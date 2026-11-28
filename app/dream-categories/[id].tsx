@@ -10,7 +10,7 @@ import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';

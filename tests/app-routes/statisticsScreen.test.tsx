@@ -247,7 +247,7 @@ jest.mock('@/hooks/useLocaleFormatting', () => ({
     },
   }),
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreams: () => mockUseDreams(),
   useDreamsData: () => mockUseDreams(),
 }));

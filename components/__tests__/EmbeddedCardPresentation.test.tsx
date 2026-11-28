@@ -119,7 +119,7 @@ jest.mock('@/context/AuthContext', () => ({
   }),
 }));
 
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: [] }),
   useDreamsActions: () => ({ reloadDreams: jest.fn() }),
   useOptionalDreamsActions: () => ({ reloadDreams: jest.fn() }),

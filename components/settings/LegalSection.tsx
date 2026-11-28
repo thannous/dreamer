@@ -27,7 +27,7 @@ import {
   finalizeAccountDeletion,
   requestAccountDeletion,
 } from '@/services/accountDeletionService';
-import { forgetJournalAccountData } from '@/services/journalAccountCleanup';
+import { forgetJournalAccountData } from '@/apps/dreamer/features/journal/accountCleanup';
 
 // react-native-web's Alert is a no-op: the browser's own dialogs ask and tell there.
 const confirmInBrowser = (title: string, message: string): boolean =>

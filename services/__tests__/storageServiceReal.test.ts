@@ -86,7 +86,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: mockAsyncStorage,
 }));
 
-jest.mock('@/lib/syncObservability', () => ({
+jest.mock('@/apps/dreamer/features/journal/sync/observability', () => ({
   reportSyncQueueClearedWithPending: (...args: unknown[]) =>
     mockReportSyncQueueClearedWithPending(...args),
 }));

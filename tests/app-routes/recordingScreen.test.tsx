@@ -526,7 +526,7 @@ jest.doMock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
 }));
 
-jest.doMock('@/context/DreamsContext', () => ({
+jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({
     addDream: mockAddDream,
     analyzeDream: mockAnalyzeDream,
@@ -751,7 +751,7 @@ jest.doMock('@/services/storageService', () => ({
 
 const { default: RecordingScreen } = require('@/app/recording');
 const AsyncStorage = require('@react-native-async-storage/async-storage');
-const { DreamPersistenceError } = require('@/lib/dreamStorageRead');
+const { DreamPersistenceError } = require('@/apps/dreamer/features/journal/storage/storageRead');
 const { Alert } = require('react-native');
 const { default: frenchTranslations } = require('@/lib/i18n/fr');
 const { getBottomNavigationLayout } = require('@/constants/layout');

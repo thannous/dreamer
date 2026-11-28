@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getAnalyzedDreamCount, getExploredDreamCount, isDreamAnalyzed, isDreamExplored } from '@/lib/dreamUsage';
 import type { DreamAnalysis } from '@/lib/types';
 import { getSavedDreams } from '@/services/storageService';
-import { requireReadableDreams } from '@/lib/dreamStorageRead';
+import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { countAiGeneratedImages, isAiGeneratedImage } from './imageUsage';
 
 type MockQuotaState = {

@@ -40,7 +40,7 @@ test('a journal path keeps the journal parcours and leaves the others out', () =
 
 test('capture save maps to sauvegarde and journal storage maps to both', () => {
   assert.deepEqual(zonesForFiles(['services/captureSave.ts']).map(zone => zone.id), ['sauvegarde']);
-  assert.deepEqual(zonesForFiles(['services/journalRepository.ts']).map(zone => zone.id).sort(), ['journal', 'sauvegarde']);
+  assert.deepEqual(zonesForFiles(['apps/dreamer/features/journal/remote/repository.ts']).map(zone => zone.id).sort(), ['journal', 'sauvegarde']);
 });
 
 test('an unmapped Dreamer component is app code and not a named zone', () => {
@@ -351,8 +351,8 @@ test('release-sensitive Dreamer sources select the journeys that exercise them',
     ['lib/recordingPermissions.ts', 'dreamer-capture-chat.web.e2e.ts'],
     ['services/geminiService.ts', 'dreamer-reflection-context.web.e2e.ts'],
     ['services/geminiServiceReal.ts', 'dreamer-ai-consent.web.e2e.ts'],
-    ['services/journalAnalysis.ts', 'dreamer-analysis-preview.web.e2e.ts'],
-    ['services/journalAnalysis.ts', 'dreamer-guest-limits.web.e2e.ts'],
+    ['apps/dreamer/features/journal/analysis.ts', 'dreamer-analysis-preview.web.e2e.ts'],
+    ['apps/dreamer/features/journal/analysis.ts', 'dreamer-guest-limits.web.e2e.ts'],
   ];
   for (const [source, file] of cases) {
     const expected = { id: 'expected', file: `tools/e2e/tests/${file}`, tags: [] };

@@ -92,7 +92,7 @@ jest.mock('@/hooks/useRecordingSession', () => ({
       stopRecording: jest.fn(async () => ({ transcript: '' })), forceStopRecording: jest.fn() };
   },
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
   useDreamsActions: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
 }));

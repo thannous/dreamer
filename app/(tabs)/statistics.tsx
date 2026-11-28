@@ -35,7 +35,7 @@ import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/constants/layou
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useAuth } from '@/context/AuthContext';
-import { useDreams } from '@/context/DreamsContext';
+import { useDreams } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';

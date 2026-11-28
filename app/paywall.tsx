@@ -20,7 +20,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { QUOTAS } from '@/constants/limits';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { whileHeld } from '@/lib/attempt';
 import { formatQuotaResetDate } from '@/lib/quotaReset';
 import { resolveDreamRoute } from '@/lib/dreamRoute';

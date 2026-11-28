@@ -69,7 +69,8 @@ module.exports = {
     '\\.css$': '<rootDir>/tests/css-stub.js',
   },
   testPathIgnorePatterns: [
-    '<rootDir>/services/__tests__/journal(DreamMapper|Repository|QueueTransitions|MutationTransport|SyncEngine)\\.test\\.ts$',
+    // These five run in the Node-only journal project (jest.config.journal.js).
+    '<rootDir>/apps/dreamer/features/journal/(remote/__tests__/(dreamMapper|repository|mutationTransport)|sync/__tests__/(queueTransitions|engine))\\.test\\.ts$',
     '<rootDir>/node_modules/',
     '<rootDir>/scripts/.*\\.test\\.js$',
     '\\.perf\\.test\\.(ts|tsx)$',

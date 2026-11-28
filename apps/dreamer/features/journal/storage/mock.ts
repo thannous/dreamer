@@ -8,8 +8,8 @@ import type {
   PendingImageJob,
 } from '@/lib/types';
 import { migrateLegacyDreamMutation } from '@/lib/dreamUtils';
-import { parsePendingDreamMutationsPayload } from '@/lib/dreamMutationPayload';
-import { reportSyncQueueClearedWithPending } from '@/lib/syncObservability';
+import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
+import { reportSyncQueueClearedWithPending } from '@/apps/dreamer/features/journal/sync/observability';
 import { getPredefinedDreamsWithTimestamps } from '@/mock-data/predefinedDreams';
 import { getMockItem, mockStorage, setMockItem } from '@/shared/storage/mockDeviceStore';
 

@@ -254,7 +254,7 @@ jest.mock('@/context/ThemeContext', () => {
     useTheme: () => ({ colors: LightTheme, mode: 'light' }),
   };
 });
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => mockUseDreamsData(),
 }));
 let mockUser: { id: string } | null = null;

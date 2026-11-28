@@ -39,7 +39,7 @@ jest.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: { id: mockAuthUserId } }),
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => { throw new Error('Lucid must not access Journal context'); },
 }));
 

@@ -16,9 +16,9 @@ This folder contains implementation specs for the top architecture failure modes
 
 These specs are based on confirmed repo evidence in:
 
-- `hooks/useDreamJournal.ts`
-- `hooks/useDreamPersistence.ts`
-- `hooks/useOfflineSyncQueue.ts`
+- `apps/dreamer/features/journal/useDreamJournal.ts`
+- `apps/dreamer/features/journal/useDreamPersistence.ts`
+- `apps/dreamer/features/journal/sync/useOfflineSyncQueue.ts`
 - `services/geminiServiceReal.ts`
 - `services/subscriptionSyncService.ts`
 - `services/quota/RemoteGuestQuotaProvider.ts`
