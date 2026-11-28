@@ -716,7 +716,7 @@ jest.doMock('@/lib/transcriptMerge', () => ({
   }),
 }));
 
-jest.doMock('@/services/geminiService', () => ({
+jest.doMock('@/apps/dreamer/features/analysis/ai', () => ({
   categorizeDream: mockCategorizeDream,
 }));
 

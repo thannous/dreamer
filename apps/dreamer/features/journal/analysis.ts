@@ -1,6 +1,6 @@
 import { stampDreamAnalysisTranscript } from '@/lib/dreamAnalysisFreshness';
 import type { DreamAnalysis } from '@/lib/types';
-import type { AnalysisResult } from '@/services/geminiServiceReal';
+import type { AnalysisResult } from '@/apps/dreamer/features/analysis/ai/real';
 
 /** Transport knowledge, kept separate from the persisted reading's status. */
 export type AnalysisSubmission = 'direct' | 'submitting' | 'accepted' | 'terminal_failure';

@@ -7,7 +7,7 @@ fallback. HTTP requests use [lib/http.ts](lib/http.ts).
 For the current server contract, follow the actual dispatcher and route modules
 in [supabase/functions/api/index.ts](supabase/functions/api/index.ts) and
 [supabase/functions/api/routes/](supabase/functions/api/routes/). The client
-integration is in [services/geminiServiceReal.ts](services/geminiServiceReal.ts).
+integration is in [apps/dreamer/features/analysis/ai/real.ts](apps/dreamer/features/analysis/ai/real.ts).
 Authentication, guest admission, quotas and durable job handling are defined by
 those implementations and their tests; this entry point does not duplicate an
 older public-endpoint contract or a standalone Express substitute.

@@ -9,7 +9,7 @@ import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
 import type { DreamAnalysis } from '@/lib/types';
 import { recordBadgeEvent } from '@/services/badgeLedgerStore';
 import { createCaptureSave, type CaptureToSave } from '@/services/captureSave';
-import { categorizeDream } from '@/services/geminiService';
+import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
 
 type SaveOptions = {
   prepare: () => Promise<CaptureToSave>;

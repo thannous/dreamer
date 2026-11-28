@@ -5,8 +5,8 @@
  */
 
 // Import both implementations
-import * as realService from './geminiServiceReal';
-import * as mockService from './mocks/geminiServiceMock';
+import * as realService from './real';
+import * as mockService from './mock';
 import { isMockModeEnabled } from '@/lib/env';
 
 // Export types that are shared between both implementations
@@ -19,7 +19,7 @@ export type {
   ImageJobCommandRequest,
   ImageJobCommandResponse,
   ImageJobStatusResponse,
-} from './geminiServiceReal';
+} from './real';
 
 // Select which implementation to use based on environment
 const isMockMode = isMockModeEnabled();

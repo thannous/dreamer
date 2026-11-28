@@ -184,7 +184,7 @@ jest.mock('../remote/supabaseDreamService', () => ({
 }));
 
 // Mock geminiService
-jest.mock('@/services/geminiService', () => ({
+jest.mock('@/apps/dreamer/features/analysis/ai', () => ({
   analyzeDream: mockAnalyzeDreamText,
   submitDreamAnalysisJob: mockSubmitDreamAnalysisJob,
   getDreamAnalysisJobStatus: mockGetDreamAnalysisJobStatus,

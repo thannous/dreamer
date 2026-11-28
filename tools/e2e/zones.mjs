@@ -201,7 +201,8 @@ export const ZONES = [
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
       'components/analysis/AnalysisReadingModal.tsx', 'components/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.
-      'services/geminiService', 'apps/dreamer/features/journal/analysis.ts',
+      'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
+      'apps/dreamer/features/journal/analysis.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-chat-category.web.e2e.ts',
@@ -216,7 +217,8 @@ export const ZONES = [
     sources: [
       'apps/dreamer/features/quota/', 'components/privacy/', 'components/settings/useAiConsentController.ts',
       'lib/aiConsent', 'constants/limits.ts',
-      'services/geminiService', 'apps/dreamer/features/journal/analysis.ts',
+      'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
+      'apps/dreamer/features/journal/analysis.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-ai-consent.web.e2e.ts',
