@@ -18,7 +18,7 @@ responsibilities are in the [brand contract](specs/noctalia-brand-contract.md).
 
 | Term | Meaning |
 | --- | --- |
-| **Journal module** | `apps/dreamer/features/journal/`: the dreams on the device and their sync. `DreamsContext.tsx` is its interface; `sync/` holds the offline queue and its replay, `remote/` what talks to the backend, `storage/` what stays on the device, `media/` image upload. Lucid's own code (`apps/lucid/`) imports none of it, even through shared files (`scripts/check-monorepo-boundaries.js`); the entry both apps share, `index.ts`, still does. |
+| **Journal module** | `apps/dreamer/features/journal/`: the dreams on the device and their sync. `DreamsContext.tsx` is its interface; `sync/` holds the offline queue and its replay, `remote/` what talks to the backend, `storage/` what stays on the device, `media/` image upload. Lucid's bundle holds none of it: `scripts/check-monorepo-boundaries.js` follows every import from `apps/lucid/` and from the shared entry `index.ts`. |
 
 ## Inside Lucid
 

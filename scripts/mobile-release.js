@@ -41,9 +41,8 @@ function affects(app, file) {
       || /\.(test|spec)\.[cm]?[jt]sx?$/.test(file) || /\.md$/.test(file)) return false;
   if (file.startsWith('apps/meditation/')) return app === 'meditation';
   if (file.startsWith('apps/lucid/')) return app === 'lucid';
-  // Lucid's bundle still holds some of apps/dreamer: both apps start from index.ts, which
-  // imports Dreamer's reminder-reply task and its storage. Until that entry is split and the
-  // boundary check covers it on every PR (ADR-003), apps/dreamer bumps both.
+  // Lucid's bundle holds none of apps/dreamer, and check-monorepo-boundaries.js proves it,
+  // but that check only runs at release. Until it runs on every PR, apps/dreamer bumps both.
   if (file.startsWith('apps/dreamer/')) return app !== 'meditation';
   if (file.startsWith('apps/') || file.startsWith('docs') || file.startsWith('release/')) return false;
   if (app === 'meditation') return false;
