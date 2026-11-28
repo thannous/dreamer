@@ -2,6 +2,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { AuthApiError } from '@supabase/supabase-js';
 
 import type { UserTier } from '@/constants/limits';
+import { getMockDataset, WORST_CASE_IDENTITY } from '@/mock-data/mockDataset';
 
 export type MockProfile = 'new' | 'existing' | 'plus';
 
@@ -154,9 +155,10 @@ async function applyProfile(profile: MockProfile, emailOverride?: string, option
   }
 
   const silentAccountId = options?.preserveStorage && currentUser?.is_anonymous ? currentUser.id : null;
+  const worstIdentity = __DEV__ && getMockDataset() !== 'demo' ? WORST_CASE_IDENTITY : null;
   currentUser = buildMockUser({
-    email: emailOverride ?? config.email,
-    displayName: config.displayName,
+    email: emailOverride ?? worstIdentity?.email ?? config.email,
+    displayName: worstIdentity?.displayName ?? config.displayName,
     tier: config.tier,
     profile,
     emailConfirmed: config.emailConfirmed,
