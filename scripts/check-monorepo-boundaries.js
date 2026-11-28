@@ -12,17 +12,11 @@ const LUCID = 'apps/lucid/';
 // Lucid domain files: core/lib/ and each feature's model.ts stay free of UI, hooks and context.
 const lucidPure = (file) => /^apps\/lucid\/core\/lib\//.test(file) || /^apps\/lucid\/features\/[^/]+\/model(?:\.[cm]?[jt]sx?)?$/.test(file);
 const lucidApplication = (target) => /^apps\/lucid\/(?:app|core\/(?:ui|hooks|context))\//.test(target) || /^apps\/lucid\/features\/[^/]+\/(?:use[A-Z]|[A-Z])/.test(target);
-// Dreamer code never reaches into Lucid. Listed exceptions only: the Lucid auth
-// sheet (metro.config.js empties it outside the Lucid build) and couplings that
-// predate apps/lucid/: shared auth UI reads Lucid theme tokens, and product
-// OAuth storage reuses Lucid's encrypted value format. Do not add to this list.
+// Dreamer code never reaches into Lucid. One exception: the shared auth sheet
+// renders Lucid's own sheet in the Lucid build (metro.config.js empties it elsewhere).
 const ROOT_APPLICATION = /^(?:app|components|constants|context|hooks|lib|services)\//;
 const ROOT_TO_LUCID = new Set([
   'components/auth/AuthBottomSheet.tsx -> apps/lucid/core/ui/LucidAuthBottomSheet',
-  ...['AppleSignInButton', 'EmailAuthCard', 'EmailVerificationBanner', 'EmailVerificationDialog', 'GoogleSignInButton', 'ResetPasswordScreen']
-    .map((name) => `components/auth/${name}.tsx -> apps/lucid/core/theme`),
-  'constants/authTheme.ts -> apps/lucid/core/theme',
-  'services/productOAuthNativeStorage.ts -> apps/lucid/core/services/secureStorage',
 ]);
 
 function targetOf(source, specifier) {

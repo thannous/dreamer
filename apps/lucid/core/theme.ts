@@ -1,5 +1,4 @@
-import { createNoctaliaTheme, getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import type { ThemeColors } from '@/constants/journalTheme';
+import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
 import { TypeScale, type TypeScaleStep } from '@/constants/typeScale';
 
 // Les quatre échelles non chromatiques. Sans elles, chaque écran a dû inventer
@@ -29,8 +28,6 @@ export const LucidType = {
   overline: step('overline'),
 } as const;
 
-/** Rayons. `full` sert les pilules et les pastilles, jamais une carte. */
-export const LucidRadius = { sm: 8, md: 12, lg: 16, xl: 24, full: 999 } as const;
 
 /** Tailles d'icône. En dehors de ces quatre valeurs, c'est une erreur de frappe. */
 export const LucidIcon = { sm: 16, md: 20, lg: 24, xl: 32 } as const;
@@ -55,41 +52,6 @@ export const LucidScene = {
 
 export const LUCID_NIGHT_GROUND = night.background;
 
-/** Lucid uses Noctalia's exact art direction, including Morning/Paper and Afterglow/Night.
- * Keep the product's semantic names so its practice and safety states stay intact.
- * `onAccent` is the ink on a filled action, never the screen's background.
- */
-export function getLucidPalette(colors: ThemeColors, mode: 'light' | 'dark') {
-  const p = getNoctaliaPalette(mode);
-  const reading = createNoctaliaTheme(mode, mode);
-  return {
-    background: p.background,
-    backgroundDeep: p.background,
-    surface: p.raised,
-    surfaceRaised: p.raised,
-    surfaceMuted: reading.backgroundSecondary,
-    border: p.line,
-    // Interactive outlines remain distinguishable on both the ground and cards.
-    borderInteractive: p.muted,
-    text: p.title,
-    textSecondary: p.muted,
-    textMuted: p.muted,
-    accent: p.accent,
-    accentStrong: p.accent,
-    // This role also backs labels directly on paintings; keep the composited
-    // opaque equivalent so Paper's bronze ink cannot land on a night image.
-    accentSoft: reading.backgroundSecondary,
-    accentOn: p.accent,
-    onAccent: p.onAccent,
-    amber: p.status.warning.text,
-    amberSoft: p.status.warning.background,
-    success: p.status.success.text,
-    successSoft: p.status.success.background,
-    danger: p.status.danger.text,
-    dangerSoft: p.status.danger.background,
-    overlay: p.navGlass.solid,
-    // The painting carries the atmosphere; do not recolour it with a jade wash.
-    atmosphere: [p.backgroundArtwork.transparent, p.backgroundArtwork.transparent, p.backgroundArtwork.transparent] as const,
-    inheritedAccent: colors.accent,
-  } as const;
-}
+// The palette and the radius scale live in constants/: the auth screens Lucid
+// shares with Dreamer read them, and shared code cannot import an app.
+export { getLucidPalette, LucidRadius } from '@/constants/lucidPalette';

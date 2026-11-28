@@ -177,7 +177,9 @@ artistique que Noctalia. L'ancienne identité « nuit jade » est remplacée par
 l'encre/champagne de nuit et le papier ivoire chaud de jour.
 
 `constants/noctaliaPalette.ts` porte les couleurs validées ;
-`apps/lucid/core/theme.ts` conserve les noms sémantiques utilisés par les parcours.
+`apps/lucid/core/theme.ts` conserve les noms sémantiques utilisés par les parcours ;
+sa palette et son échelle de rayons sont définies dans `constants/lucidPalette.ts`,
+parce que les écrans d'authentification partagés avec Dreamer les lisent.
 Les états de sécurité restent explicites. `onAccent` est réservé au texte sur un
 bouton rempli, `accentOn` au texte sur une surface teintée. Les contrôles gardent
 une bordure contrastée distincte du filet décoratif des cartes.

@@ -1,4 +1,4 @@
-import { LucidRadius } from '@/apps/lucid/core/theme';
+import { LucidRadius } from '@/constants/lucidPalette';
 import React, { useEffect, useMemo, useState } from 'react';
 import { isAuthApiError } from '@supabase/auth-js';
 import {
