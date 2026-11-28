@@ -101,6 +101,10 @@ function markdownPropsEqual(prev: MarkdownTextProps, next: MarkdownTextProps): b
     && stylesEqual(prev.containerStyle, next.containerStyle);
 }
 
+// A pasted URL has no break opportunity: without this the web keeps it on one line,
+// wider than its bubble, and the whole conversation scrolls sideways. Native wraps it.
+const WEB_WRAP_ANYWHERE = Platform.OS === 'web' ? ({ overflowWrap: 'anywhere' } as unknown as ViewStyle) : null;
+
 /** Shared native/Web renderer. Never write repaired streaming text back to the dream. */
 export const MarkdownText = React.memo(function MarkdownText({
   children, style, containerStyle, variant = 'body', tone = 'default', isStreaming = false, selectable = true, ...rest
@@ -132,7 +136,7 @@ export const MarkdownText = React.memo(function MarkdownText({
   }, []);
   const fallback = <Text selectable={selectable} style={[{ color: palette.textPrimary, fontSize: TypeScale.body.fontSize, lineHeight: 24 }, style]}>{children}</Text>;
   return (
-    <View {...rest} style={[{ alignSelf: 'stretch' }, containerStyle]}>
+    <View {...rest} style={[{ alignSelf: 'stretch' }, WEB_WRAP_ANYWHERE, containerStyle]}>
       {markdown === null ? fallback : (
         <MarkdownErrorBoundary fallback={fallback} resetKey={children}>
           <EnrichedMarkdownText

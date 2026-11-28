@@ -6,8 +6,8 @@ Run from the repository root with fontTools installed (`pip install fonttools`):
     python3 scripts/subset-app-fonts.py
 
 Text fonts: the 11 Lora, Fraunces and Outfit faces from @expo-google-fonts are
-cut down to the Latin ranges that English, French, German, Spanish, Italian and
-Portuguese need, keeping every OpenType layout feature (kerning, ligatures).
+cut down to the Latin ranges that English, French, German, Spanish, Italian,
+Portuguese and Vietnamese need, keeping every OpenType layout feature (kerning, ligatures).
 Lora is published with the Reserved Font Name "Lora", so its subsets are renamed
 "Noctalia Serif" as the SIL Open Font License requires for a modified version.
 
@@ -30,10 +30,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'fonts')
 
 # Basic Latin, Latin-1 and Latin Extended-A, the Romanian comma-below letters,
+# the Vietnamese horned letters and stacked-accent block (a dream written in
+# Vietnamese otherwise mixes our base letters with system-font accents),
 # modifier apostrophes, combining marks (NFD input), general punctuation,
 # currency signs, and the few symbols the app's copy uses.
 LATIN_UNICODES = (
-    'U+0020-007E,U+00A0-017F,U+0152-0153,U+0218-021B,U+02BB-02BC,U+02C6,'
+    'U+0020-007E,U+00A0-017F,U+0152-0153,U+01A0-01A1,U+01AF-01B0,U+0218-021B,'
+    'U+1EA0-1EF9,U+02BB-02BC,U+02C6,'
     'U+02DA,U+02DC,U+0300-036F,U+2000-206F,U+20A0-20CF,U+2122,U+2190-2199,'
     'U+2212,U+2215,U+221E,U+2248,U+2260,U+2264-2265,U+25CF,U+2713,U+FEFF,U+FFFD'
 )

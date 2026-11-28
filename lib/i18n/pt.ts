@@ -644,6 +644,8 @@ const translations: Record<string, string> = {
     'journal.detail.delete_confirm.message': 'Tem certeza de que quer excluir este sonho?',
     'journal.detail.delete_confirm.confirm': 'Excluir',
     'common.copy': 'Copiar',
+    'common.read_more': 'Continuar lendo',
+    'common.read_less': 'Mostrar menos',
     'common.quoted': '“{text}”',
     'analysis.reading.eyebrow': 'Seu sonho, sob uma nova luz',
     'analysis.reading.image_queued': 'Ilustração em preparação…',

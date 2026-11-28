@@ -644,6 +644,8 @@ const translations: Record<string, string> = {
     'journal.detail.delete_confirm.message': 'Are you sure you want to delete this dream?',
     'journal.detail.delete_confirm.confirm': 'Delete',
     'common.copy': 'Copy',
+    'common.read_more': 'Read more',
+    'common.read_less': 'Show less',
     'common.quoted': '“{text}”',
     'analysis.reading.eyebrow': 'Your dream, in a new light',
     'analysis.reading.image_queued': 'Illustration queued…',
