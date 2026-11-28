@@ -13,6 +13,22 @@ A procedure or historical result grants no additional authorization.
 Install root dependencies from the repository root. Meditation uses a separate
 lockfile and additionally requires `mise exec -- npm ci` in `apps/meditation`.
 
+Node 26.13.1 (LTS) is the pinned runtime: `.nvmrc`, `mise.toml`, the EAS build
+profiles and the CircleCI image name it exactly, and every `engines.node` (root,
+Meditation, the site, `tools/e2e`, `tools/expo-agent`) accepts only 26.x.
+`web:deploy:prod` runs `vercel build`, which refuses an `engines.node` its pinned
+CLI does not know (`BUILD_UTILS_NODE_VERSION_INVALID`): the next Node major needs
+a Vercel CLI pin that lists it (see below).
+
+Its npm 11.20 skips the install scripts of dependencies that no `allowScripts`
+entry approves and lists them at the end of the install; the project's own
+`postinstall` (`patch-package`) and `prepare` (Git hooks) still run. None of the
+skipped scripts is needed today: esbuild and workerd find their platform binary
+without theirs, `@parcel/watcher` and `fsevents` ship prebuilt binaries, and
+`react-native-enriched-markdown` downloads nothing because the root
+`enriched-markdown` block turns math and code highlighting off. A new
+dependency that needs its script gets a pinned `npm install-scripts approve`.
+
 A fresh clone or a hosted agent container gets everything `verify:pr` needs for a
 docs or web diff from one command: `script/setup_agent_session.sh` runs
 `mise install` when mise is present (otherwise it looks for an installed Node of
@@ -124,7 +140,7 @@ release-only journey file listed in `UNZONED` starts neither gate: the release
 campaign runs it. A native-only diff exits 0. Both gates fingerprint every file
 but documents and `tools/dev-local/`, on the same merge base, so a docs-only
 follow-up commit reuses their pass. On a published master their diff is empty,
-so a release run launches nothing. If a zone is touched and Node 24.22.1,
+so a release run launches nothing. If a zone is touched and Node 26.13.1,
 `tools/e2e/node_modules`, or Chromium is missing, the probe fails and the proof
 is incomplete, not passed. Each run's `qualification.json` records the change
 the filter judged and its decision (`changes`, `filters`); a filter that failed
@@ -447,20 +463,22 @@ At start the script removes stale `noctalia-vercel-*` dirs under the system temp
 killed run: only real directories owned by the user whose recorded owner pid is no longer alive, or
 without an owner pid and older than 6 hours.
 
-The Vercel CLI is the exact devDependency `vercel@62.2.0` (`package.json` and `package-lock.json`,
+The Vercel CLI is the exact devDependency `vercel@65.2.0` (`package.json` and `package-lock.json`,
 installed by `npm ci`), never run through `npx` or `node_modules/.bin`: the script runs `node` on
 the package's own entry (`bin.vercel`, `dist/vc.js`) after checking, before the guard and with
 nothing run on a refusal, that `node_modules/vercel` and that entry are real files of this checkout
 (realpath inside `<repo>/node_modules/vercel`, no symlink or `npm link`, so a checkout whose
 `node_modules` or `node_modules/vercel` is a link, like the `verify:pr` scratch worktree, is
 refused: deploy from the main checkout after `npm ci`), that `package.json` there is `vercel`
-`62.2.0`, that `package-lock.json` pins its version and integrity, that npm's install record
+`65.2.0`, that `package-lock.json` pins its version and integrity, that npm's install record
 `node_modules/.package-lock.json` matches the lock for `vercel` and its whole resolved dependency
 closure (hoisted `@vercel/*` and the rest, and nested entries), and that a sha256 over every file of
 the package (except its nested `node_modules`) equals the value committed in the script.
 
-A version bump updates the version, integrity and file hash together (follow-up: npm marks 62.2.0
-deprecated for its `vc upgrade` bug, which this script never runs). Every Vercel call gets
+A version bump updates the version, integrity and file hash together. 65.2.0's `vercel build`
+accepts Node 26 (support starts at 64.3.1, `@vercel/build-utils` 14.21.2), and it is the last release whose JavaScript CLI is whole in the `vercel` package: 65.3.1 adds the optional
+`@vercel/cli-support`, and from 65.12.0 the CLI code lives outside the package, so a later bump
+must first extend the hash to that code. Every Vercel call gets
 `VERCEL_CLI_USE_NATIVE_BINARY=0`, so `dist/vc.js` does not hand over to the optional native binary
 (the default on macOS), which the hash does not cover.
 
