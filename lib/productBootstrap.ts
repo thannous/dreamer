@@ -8,10 +8,10 @@ type Schedule = (callback: () => void) => { cancel: () => void };
 const defaultDependencies: BootstrapDependencies = {
   guestSession: () => import('@/lib/guestSession').then(({ initGuestSession }) => initGuestSession()),
   googleSignIn: () => import('@/lib/auth').then(({ initializeGoogleSignIn }) => initializeGoogleSignIn()),
-  guestAnalysisMigration: () => import('@/services/quota/GuestAnalysisCounter').then(
+  guestAnalysisMigration: () => import('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter').then(
     ({ migrateExistingGuestQuota }) => migrateExistingGuestQuota()
   ),
-  guestDreamMigration: () => import('@/services/quota/GuestDreamCounter').then(
+  guestDreamMigration: () => import('@/apps/dreamer/features/quota/providers/GuestDreamCounter').then(
     ({ migrateExistingGuestDreamRecording }) => migrateExistingGuestDreamRecording()
   ),
 };

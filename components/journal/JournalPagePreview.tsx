@@ -27,7 +27,7 @@ import { useDreamMedia } from '@/hooks/useDreamMedia';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
-import { getDreamAnalysisState } from '@/lib/dreamUsage';
+import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
 import { getDreamImageVersion, withCacheBuster } from '@/lib/imageUtils';
 import { shouldShowCompletedJournalReading } from '@/lib/journalIllustrationPolicy';
 import type { DreamAnalysis } from '@/lib/types';

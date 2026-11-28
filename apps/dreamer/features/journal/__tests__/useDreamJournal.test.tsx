@@ -193,7 +193,7 @@ jest.mock('@/services/geminiService', () => ({
 }));
 
 // Mock quotaService
-jest.mock('@/services/quotaService', () => ({
+jest.mock('@/apps/dreamer/features/quota/service', () => ({
   quotaService: {
     getQuotaStatus: mockGetQuotaStatus,
     invalidate: mockInvalidateQuota,
@@ -215,13 +215,13 @@ jest.mock('@/lib/auth', () => ({
 }));
 
 // Mock GuestAnalysisCounter
-jest.mock('@/services/quota/GuestAnalysisCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({
   incrementLocalAnalysisCount: mockIncrementLocalAnalysisCount,
   incrementLocalImageCount: mockIncrementLocalImageCount,
   syncWithServerCount: mockSyncWithServerCount,
 }));
 
-jest.mock('@/services/quota/MockQuotaEventStore', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/MockQuotaEventStore', () => ({
   markMockAnalysis: mockMarkMockAnalysis,
   markMockImage: mockMarkMockImage,
 }));
@@ -233,7 +233,7 @@ const mockCommitGuestDreamRecording = typedJestFn<(dream: DreamAnalysis) => Prom
 const mockPreserveGuestDreamRecordingCountBeforeDeletion = typedJestFn<(currentDreamCount: number) => Promise<void>>();
 const mockReconcilePendingGuestDreamRecording = typedJestFn<() => Promise<'saved' | 'absent' | 'none'>>();
 
-jest.mock('@/services/quota/GuestDreamCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   reserveGuestDreamRecording: mockReserveGuestDreamRecording,
   commitGuestDreamRecording: mockCommitGuestDreamRecording,
   preserveGuestDreamRecordingCountBeforeDeletion: mockPreserveGuestDreamRecordingCountBeforeDeletion,
@@ -3531,7 +3531,7 @@ describe('useDreamJournal', () => {
       mockEnvState.analysisJobsEnabled = true;
       setMockUser({ id: 'user-1' });
       mockSubscriptionStatus = { tier: 'free' };
-      const { getDreamAnalysisState } = require('@/lib/dreamUsage') as typeof import('@/lib/dreamUsage');
+      const { getDreamAnalysisState } = require('@/apps/dreamer/features/journal/usage') as typeof import('@/apps/dreamer/features/journal/usage');
       // Analyzed for an earlier transcript, then edited: freshness says stale, the UI offers re-analysis.
       const analyzed = buildDream({ id: 1, remoteId: 101, transcript: 'Edited transcript', interpretation: 'Old reading',
         isAnalyzed: true, analysisStatus: 'done', analysisTranscriptHash: hashDreamTranscript('Original transcript') });

@@ -59,7 +59,7 @@ jest.mock('@/apps/dreamer/features/journal/storage/real', () => ({
 }));
 
 // Mock dreamUsage - use config object for return values
-jest.mock('@/lib/dreamUsage', () => ({
+jest.mock('@/apps/dreamer/features/journal/usage', () => ({
   getAnalyzedDreamCount: () => mockDreamUsageConfig.analysisCount,
   getExploredDreamCount: () => mockDreamUsageConfig.explorationCount,
 }));

@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { SubscriptionStatus } from '@/lib/types';
 import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
 import { syncSubscriptionFromServer } from '@/shared/subscription/serverSync';
-import { useQuota } from '@/hooks/useQuota';
+import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscriptionExpiryTimer } from '../useSubscriptionExpiryTimer';
 import { useSubscriptionMonitor } from '../useSubscriptionMonitor';
 
@@ -14,7 +14,7 @@ let mockForeground: (() => Promise<void>) | undefined;
 jest.mock('@/hooks/useAppState', () => ({ useAppState: (callback: () => Promise<void>) => { mockForeground = callback; } }));
 jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/shared/subscription/useSubscription', () => ({ useSubscription: () => ({ status: mockStatus, loading: false }) }));
-jest.mock('@/services/quotaService', () => ({ quotaService: {
+jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: {
   getQuotaStatus: jest.fn(async () => ({ tier: 'free', usage: {}, canAnalyze: false, canExplore: false })),
   invalidateAll: jest.fn(), subscribe: () => () => {},
 } }));

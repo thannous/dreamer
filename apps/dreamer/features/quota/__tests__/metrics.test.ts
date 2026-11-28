@@ -4,7 +4,7 @@ import {
   buildQuotaMetric,
   defaultImageMetricForTier,
   resolveCanGenerateImage,
-} from '../quotaMetrics';
+} from '../metrics';
 
 describe('quotaMetrics', () => {
   it('builds remaining from used and limit without going negative', () => {

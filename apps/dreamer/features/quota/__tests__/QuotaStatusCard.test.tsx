@@ -98,7 +98,7 @@ jest.mock('@/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({ locale: 'en-US', formatDate: () => '1 August 2026' }),
 }));
 
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
 

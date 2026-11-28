@@ -267,7 +267,7 @@ let mockQuota: {
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
 jest.mock('@/lib/analytics', () => ({

@@ -1,11 +1,11 @@
 import type { User } from '@supabase/supabase-js';
-import type { QuotaProvider, QuotaDreamTarget } from './quota/types';
+import type { QuotaProvider, QuotaDreamTarget } from './types';
 import type { QuotaStatus } from '@/lib/types';
 import type { UserTier } from '@/constants/limits';
-import { GuestQuotaProvider } from './quota/GuestQuotaProvider';
-import { MockQuotaProvider } from './quota/MockQuotaProvider';
-import { RemoteGuestQuotaProvider } from './quota/RemoteGuestQuotaProvider';
-import { SupabaseQuotaProvider } from './quota/SupabaseQuotaProvider';
+import { GuestQuotaProvider } from './providers/GuestQuotaProvider';
+import { MockQuotaProvider } from './providers/MockQuotaProvider';
+import { RemoteGuestQuotaProvider } from './providers/RemoteGuestQuotaProvider';
+import { SupabaseQuotaProvider } from './providers/SupabaseQuotaProvider';
 import { isMockModeEnabled } from '@/lib/env';
 
 const isMockMode = isMockModeEnabled();

@@ -1,4 +1,4 @@
-import { isDreamAnalyzed } from '@/lib/dreamUsage';
+import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import type { LinkedSymbol, SymbolIndex } from '@/lib/symbolLinks';
 import type { DreamAnalysis, DreamTheme } from '@/lib/types';
 

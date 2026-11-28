@@ -4,7 +4,7 @@
 import { act, renderHook, waitFor as testingWaitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import type { QuotaStatus } from '../../lib/types';
+import type { QuotaStatus } from '@/lib/types';
 import { AppState, type AppStateStatus } from 'react-native';
 
 const waitFor = <T,>(callback: () => T | Promise<T>) =>
@@ -43,7 +43,7 @@ let mockSubscriptionLoading = false;
 let mockGuestBootstrapState: any = { status: 'ready', updatedAt: 0 };
 let mockGuestBootstrapListener: (() => void) | undefined;
 
-jest.mock('../../context/AuthContext', () => ({
+jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
     user: mockUser,
   }),
@@ -61,7 +61,7 @@ jest.mock('@/shared/subscription/useSubscription', () => {
   };
 });
 
-jest.mock('../../services/quotaService', () => ({
+jest.mock('../service', () => ({
   quotaService: {
     getQuotaStatus: mockGetQuotaStatus,
     invalidate: mockInvalidate,
@@ -76,11 +76,11 @@ jest.mock('../../services/quotaService', () => ({
   },
 }));
 
-jest.mock('../../lib/env', () => ({
+jest.mock('@/lib/env', () => ({
   isMockModeEnabled: () => mockEnvState.mockModeEnabled,
 }));
 
-jest.mock('../../lib/guestSession', () => ({
+jest.mock('@/lib/guestSession', () => ({
   getGuestBootstrapState: () => mockGuestBootstrapState,
   subscribeGuestBootstrapState: (listener: () => void) => {
     mockGuestBootstrapListener = listener;

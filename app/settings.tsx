@@ -14,7 +14,7 @@ import { EmailAuthCard } from '@/components/auth/EmailAuthCard';
 import { GuestRecordingQaReset } from '@/components/dev/GuestRecordingQaReset';
 import { GuestProdQALab } from '@/components/guest/GuestProdQALab';
 import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
-import { QuotaStatusCard } from '@/components/quota/QuotaStatusCard';
+import { QuotaStatusCard } from '@/apps/dreamer/features/quota/QuotaStatusCard';
 import { SubscriptionQALab } from '@/apps/dreamer/features/paywall/SubscriptionQALab';
 import { LegalSection } from '@/components/settings/LegalSection';
 import { SettingsSignOutAction } from '@/components/settings/SettingsSignOutAction';

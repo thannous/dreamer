@@ -8,10 +8,10 @@ import { getGuestBootstrapState, getGuestHeaders, invalidateGuestSession } from 
 import { fetchJSON } from '@/lib/http';
 import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
 import type { QuotaStatus } from '@/lib/types';
-import type { CacheEntry, QuotaDreamTarget, QuotaProvider } from './types';
+import type { CacheEntry, QuotaDreamTarget, QuotaProvider } from '../types';
 import { GuestQuotaProvider } from './GuestQuotaProvider';
 import { syncWithServerCount } from './GuestAnalysisCounter';
-import { buildQuotaMetric, isQuotaMetricAvailable } from './quotaMetrics';
+import { buildQuotaMetric, isQuotaMetricAvailable } from '../metrics';
 
 type RemoteQuotaMetric = { used?: number; limit?: number | null };
 

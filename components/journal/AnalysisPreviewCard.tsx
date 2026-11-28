@@ -10,7 +10,7 @@ import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { requestAiConsent } from '@/lib/aiConsent';
 import { attempt } from '@/lib/attempt';
-import { formatQuotaResetDate, withFirstDayOrdinal } from '@/lib/quotaReset';
+import { formatQuotaResetDate, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/lib/testIDs';
 import {
   analysisPreviewRefusal,

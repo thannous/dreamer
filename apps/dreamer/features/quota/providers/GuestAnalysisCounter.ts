@@ -12,7 +12,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getSavedDreams } from '@/apps/dreamer/features/journal/storage/real';
 import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
-import { getAnalyzedDreamCount, getExploredDreamCount } from '@/lib/dreamUsage';
+import { getAnalyzedDreamCount, getExploredDreamCount } from '@/apps/dreamer/features/journal/usage';
 import { countAiGeneratedImages } from './imageUsage';
 
 const ANALYSIS_KEY = 'guest_total_analysis_count_v1';

@@ -133,7 +133,7 @@ jest.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({
     error: null,
     loading: false,
@@ -176,14 +176,14 @@ jest.mock('@/lib/navigationIntents', () => ({
   requestStayOnSettingsIntent: jest.fn(),
 }));
 
-jest.mock('@/lib/quotaReset', () => ({
+jest.mock('@/apps/dreamer/features/quota/reset', () => ({
   getMonthlyQuotaPeriod: () => ({ periodEnd: new Date('2026-08-01T00:00:00Z') }),
   formatQuotaResetDate: () => 'August 1, 2026',
 }));
 
 jest.mock('@/lib/supabase', () => ({ isSupabaseConfigured: true }));
 
-jest.mock('@/services/quota/GuestDreamCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   getLocalDreamRecordingCount: () => Promise.resolve(0),
 }));
 

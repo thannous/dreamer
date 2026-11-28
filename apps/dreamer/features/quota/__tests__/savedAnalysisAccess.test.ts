@@ -1,4 +1,4 @@
-import { getSavedAnalysisAction } from '@/lib/savedAnalysisAccess';
+import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
 import type { QuotaStatus } from '@/lib/types';
 
 const status = (canAnalyze: boolean, remaining: number, extra: Partial<QuotaStatus> = {}): QuotaStatus => ({

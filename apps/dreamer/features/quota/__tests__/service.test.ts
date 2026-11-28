@@ -96,10 +96,10 @@ jest.mock('@/lib/env', () => ({
   isMockModeEnabled: () => mockGetMockMode(),
 }));
 
-jest.mock('../quota/GuestQuotaProvider', () => ({ GuestQuotaProvider: mockGuestQuotaProviderClass }));
-jest.mock('../quota/RemoteGuestQuotaProvider', () => ({ RemoteGuestQuotaProvider: mockRemoteGuestQuotaProviderClass }));
-jest.mock('../quota/SupabaseQuotaProvider', () => ({ SupabaseQuotaProvider: mockSupabaseQuotaProviderClass }));
-jest.mock('../quota/MockQuotaProvider', () => ({ MockQuotaProvider: mockQuotaProviderClass }));
+jest.mock('../providers/GuestQuotaProvider', () => ({ GuestQuotaProvider: mockGuestQuotaProviderClass }));
+jest.mock('../providers/RemoteGuestQuotaProvider', () => ({ RemoteGuestQuotaProvider: mockRemoteGuestQuotaProviderClass }));
+jest.mock('../providers/SupabaseQuotaProvider', () => ({ SupabaseQuotaProvider: mockSupabaseQuotaProviderClass }));
+jest.mock('../providers/MockQuotaProvider', () => ({ MockQuotaProvider: mockQuotaProviderClass }));
 
 describe('quotaService', () => {
   beforeEach(() => {
@@ -111,7 +111,7 @@ describe('quotaService', () => {
   it('given mock mode__when reading analysis count__then uses mock provider', async () => {
     mockSetMockMode(true);
 
-    const { quotaService } = require('../quotaService');
+    const { quotaService } = require('../service');
     await quotaService.getUsedAnalysisCount(null);
 
     expect(providers.mock.getUsedAnalysisCount).toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('quotaService', () => {
   it('given guest user__when reading exploration count__then uses remote guest provider', async () => {
     mockSetMockMode(false);
 
-    const { quotaService } = require('../quotaService');
+    const { quotaService } = require('../service');
     await quotaService.getUsedExplorationCount(null);
 
     expect(providers.remote.getUsedExplorationCount).toHaveBeenCalled();
@@ -133,7 +133,7 @@ describe('quotaService', () => {
   it('given authenticated user__when reading messages count__then uses supabase provider', async () => {
     mockSetMockMode(false);
 
-    const { quotaService } = require('../quotaService');
+    const { quotaService } = require('../service');
     await quotaService.getUsedMessagesCount({ dreamId: 'dream-1' } as any, { id: 'user-1' } as any);
 
     expect(providers.supabase.getUsedMessagesCount).toHaveBeenCalled();
@@ -143,7 +143,7 @@ describe('quotaService', () => {
   it('given a subscriber__when invalidating__then notifies and invalidates provider', async () => {
     mockSetMockMode(true);
 
-    const { quotaService } = require('../quotaService');
+    const { quotaService } = require('../service');
     const listener = jest.fn();
     quotaService.subscribe(listener);
 
@@ -156,7 +156,7 @@ describe('quotaService', () => {
   it('given mixed providers__when invalidating all__then clears every cache', async () => {
     mockSetMockMode(false);
 
-    const { quotaService } = require('../quotaService');
+    const { quotaService } = require('../service');
     quotaService.invalidateAll();
 
     expect(providers.guest.invalidate).toHaveBeenCalled();

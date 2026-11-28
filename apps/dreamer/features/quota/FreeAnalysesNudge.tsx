@@ -6,7 +6,7 @@ import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { PaywallTrigger } from '@/lib/analytics';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { formatQuotaResetDate } from '@/lib/quotaReset';
+import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/lib/testIDs';
 import type { QuotaUsage, SubscriptionTier } from '@/lib/types';
 

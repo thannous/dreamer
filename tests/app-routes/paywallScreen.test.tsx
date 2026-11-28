@@ -223,7 +223,7 @@ jest.doMock('@/hooks/useLocaleFormatting', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useQuota', () => ({
+jest.doMock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({ quotaStatus: null }),
 }));
 
