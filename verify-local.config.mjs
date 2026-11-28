@@ -83,10 +83,10 @@ const scoped = (inputs, alsoWhen = []) => ({ inputs, when: [...new Set([...input
 // both typechecks. scripts/verify-local-config.test.js lists both programs and
 // checks that every tracked file they read is in this scope.
 const TYPESCRIPT = [
-  '**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts', '**/*.json', 'tests/', 'app/', 'routes/',
+  '**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts', '**/*.json', 'tests/', 'app/',
   'scripts/generate-shared-route-types.cjs', 'scripts/lib/replace-file.cjs', 'scripts/verify-cache.mjs',
   // tsconfig.json excludes the Edge tree, but app and test imports reach these files.
-  '!apps/', '!tools/e2e/', '!outputs/', '!supabase/functions/',
+  '!apps/', 'apps/lucid/', '!tools/e2e/', '!outputs/', '!supabase/functions/',
   'supabase/functions/api/lib/fullMoon.ts', 'supabase/functions/api/lib/aiLanguage.ts',
   'supabase/functions/api/lib/selfHarmSupport.ts', 'supabase/functions/api/lib/revenuecatSubscriber.ts',
   // Site and repository data no source imports.
@@ -121,7 +121,7 @@ const LINT_SCRIPTS = [
 // its haste map), and the Jest and Babel settings and the packages, whose
 // breakage fails the run before any test. The same test checks the roots and
 // extensions against jest.config.js.
-const JEST_ROOTS = ['app', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'tests', 'scripts'];
+const JEST_ROOTS = ['app', 'apps/lucid', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'tests', 'scripts'];
 const JEST_EXTENSIONS = ['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx', 'json', 'node', 'snap'];
 const JEST = [
   ...JEST_ROOTS.flatMap((root) => JEST_EXTENSIONS.map((extension) => `${root}/**/*.${extension}`)),
@@ -340,8 +340,7 @@ export const SMOKE_STACK = Object.freeze([
 // Dreamer paths that run the tagged smoke journeys. Lucid, Meditation and docs
 // stay out: Lucid and Meditation have their own parcours zones.
 export const SMOKE_WHEN = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'routes/',
-  '!routes/lucid/', '!components/lucid/', '!services/lucid*', '!apps/meditation/', ...UNIT_TESTS,
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', ...UNIT_TESTS,
   // A changed Dreamer journey: its smoke-tagged tests run only in this check.
   'tools/e2e/tests/dreamer*.web.e2e.ts',
   ...SMOKE_STACK,
@@ -351,7 +350,7 @@ export const SMOKE_WHEN = [
 // verify:pr skips the check. The command still no-ops when the diff has no
 // named zone (see tools/e2e/pr-gate.mjs).
 export const PARCOURS_WHEN = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'routes/', 'apps/meditation/',
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'apps/lucid/', 'apps/meditation/',
   ...UNIT_TESTS,
   'tools/e2e/zones.mjs', 'tools/e2e/zones.d.mts', 'tools/e2e/zone-filter.ts', 'tools/e2e/zone-filter.test.mjs',
   'tools/e2e/test-ids.test.mjs',
@@ -537,7 +536,7 @@ export default {
         'scripts/web-deploy.js',
         'scripts/web-deploy.test.ts',
         'package.json',
-        // web-deploy.test.ts checks the vercel@62.2.0 lock entry.
+        // web-deploy.test.ts checks the vercel@65.2.0 lock entry.
         'package-lock.json',
         'vercel.json',
         'scripts/vercel-ignore-build.mjs',

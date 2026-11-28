@@ -1,4 +1,4 @@
-import { LucidRadius } from '@/constants/lucidTheme';
+import { LucidRadius } from '@/constants/lucidPalette';
 import { isLucidTrainer } from '@/lib/appVariant';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { router } from 'expo-router';

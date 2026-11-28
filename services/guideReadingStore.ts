@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { isMockModeEnabled } from '@/lib/env';
 import type { DreamGuideId } from '@/lib/dreamGuideTypes';
 import { GUIDE_READING_IDS, mergeGuideReading, parseGuideReading, type GuideReadingEntries, type GuideReadingScope } from '@/lib/guideReading';
-import { getLucidKeyValueStorage } from '@/services/lucidKeyValueStorage';
+import { getKeyValueStorage } from '@/services/keyValueStorage';
 import { readRemoteGuideReading, writeRemoteGuideReading } from '@/services/guideReadingRemote';
 
 export const guideReadingStorageKey = (scope: GuideReadingScope) => `noctalia_guide_reading_v1:${scope}`;
@@ -19,7 +19,7 @@ const listeners = new Set<() => void>();
 const publish = (next: Snapshot) => { snapshot = next; listeners.forEach(listener => listener()); };
 const active = (scope: GuideReadingScope, token: number) => snapshot.scope === scope && token === generation;
 const enqueue = (work: () => Promise<void>) => { queue = queue.catch(() => undefined).then(work); return queue; };
-const persist = (scope: GuideReadingScope, entries: GuideReadingEntries) => forgotten.has(scope) ? Promise.resolve() : getLucidKeyValueStorage()
+const persist = (scope: GuideReadingScope, entries: GuideReadingEntries) => forgotten.has(scope) ? Promise.resolve() : getKeyValueStorage()
   .setItem(guideReadingStorageKey(scope), JSON.stringify(entries));
 
 export function activateGuideReadingScope(scope: GuideReadingScope, options?: { transferGuest?: boolean }): Promise<void> {
@@ -32,7 +32,7 @@ export function activateGuideReadingScope(scope: GuideReadingScope, options?: { 
   publish({ ...empty, scope });
   return enqueue(async () => {
     try {
-      const storage = getLucidKeyValueStorage();
+      const storage = getKeyValueStorage();
       const guestRaw = await storage.getItem(guideReadingStorageKey('guest'));
       const guest = guestRaw ? JSON.parse(guestRaw) as Record<string, unknown> : null;
       const storedClaim = typeof guest?.__claimOwner === 'string' && guest.__claimOwner.startsWith('user:')
@@ -123,7 +123,7 @@ export function forgetGuideReading(userId: string): Promise<void> {
   if (snapshot.scope === scope) suspendGuideReadingScope();
   // Wait for already-started local writes, then remove. Future queued writes cannot recreate it.
   return enqueue(async () => {
-    const storage = getLucidKeyValueStorage();
+    const storage = getKeyValueStorage();
     await storage.removeItem(guideReadingStorageKey(scope));
     const guestRaw = await storage.getItem(guideReadingStorageKey('guest'));
     const guestOwner = guestRaw ? (JSON.parse(guestRaw) as Record<string, unknown>).__claimOwner ?? pendingGuestClaim : pendingGuestClaim;

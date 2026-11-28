@@ -3,7 +3,7 @@
   "main": "index.ts",
   "version": "4.0.1",
   "engines": {
-    "node": ">=24.22.1 <25"
+    "node": ">=26.13.1 <27"
   },
   "scripts": {
     "reflection:eval:check": "deno check --no-lock supabase/functions/api/evaluation/ti559/evaluate.ts && deno test --no-lock --allow-read=supabase/functions/api/evaluation/ti559/fixtures.json supabase/functions/api/evaluation/ti559/core.test.ts",
@@ -332,7 +332,7 @@
     "stream-json": "file:tools/stream-json",
     "supabase": "3.2.0",
     "typescript": "~6.0.3",
-    "vercel": "62.2.0",
+    "vercel": "65.2.0",
     "vitest": "4.1.12",
     "workbox-cli": "^7.0.0",
     "wrangler": "4.110.0",

@@ -7,6 +7,17 @@ const ts = require(require.resolve('typescript', { paths: [process.argv.includes
 
 const journal = /^(context\/Dreams[^/]*|hooks\/use(?:Dream|OfflineSyncQueue)|services\/(?:dream|supabaseDreamService|storageService|analysis)|lib\/(?:dreamStorageRead|analysisRequest|analysisJobPolling))(?:.*)$/;
 const pure = new Set(['lib/dateUtils.ts', 'lib/circuitBreaker.ts', 'lib/authValidation.ts']);
+// Lucid Trainer is its own app under apps/lucid/ (routes, core and features).
+const LUCID = 'apps/lucid/';
+// Lucid domain files: core/lib/ and each feature's model.ts stay free of UI, hooks and context.
+const lucidPure = (file) => /^apps\/lucid\/core\/lib\//.test(file) || /^apps\/lucid\/features\/[^/]+\/model(?:\.[cm]?[jt]sx?)?$/.test(file);
+const lucidApplication = (target) => /^apps\/lucid\/(?:app|core\/(?:ui|hooks|context))\//.test(target) || /^apps\/lucid\/features\/[^/]+\/(?:use[A-Z]|[A-Z])/.test(target);
+// Dreamer code never reaches into Lucid. One exception: the shared auth sheet
+// renders Lucid's own sheet in the Lucid build (metro.config.js empties it elsewhere).
+const ROOT_APPLICATION = /^(?:app|components|constants|context|hooks|lib|services)\//;
+const ROOT_TO_LUCID = new Set([
+  'components/auth/AuthBottomSheet.tsx -> apps/lucid/core/ui/LucidAuthBottomSheet',
+]);
 
 function targetOf(source, specifier) {
   const base = source.startsWith('apps/meditation/') ? 'apps/meditation/' : '';
@@ -24,8 +35,9 @@ function inspect(source, text) {
     if (!target) return;
     let rule;
     if (source.startsWith('apps/meditation/') && !target.startsWith('apps/meditation/')) rule = 'meditation-owned-runtime';
-    if ((source.startsWith('lib/lucid/') || source.startsWith('routes/lucid/') || source.startsWith('components/lucid/') || source.startsWith('hooks/useLucid') || source === 'context/LucidTrainerContext.tsx') && journal.test(target)) rule = 'lucid-no-journal-runtime';
-    if ((pure.has(source) || source.startsWith('lib/lucid/')) && /^(app|context|hooks|components)\//.test(target)) rule = 'domain-no-application';
+    if (source.startsWith(LUCID) && journal.test(target)) rule = 'lucid-no-journal-runtime';
+    if ((pure.has(source) || lucidPure(source)) && (/^(app|context|hooks|components)\//.test(target) || lucidApplication(target))) rule = 'domain-no-application';
+    if (ROOT_APPLICATION.test(source) && target.startsWith(LUCID) && !ROOT_TO_LUCID.has(`${source} -> ${target}`)) rule = 'dreamer-no-lucid-runtime';
     if (rule) errors.push(`${source}:${file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1} -> ${target} [${rule}]`);
   }
   function visit(node) {
@@ -48,11 +60,11 @@ function files(directory) {
 }
 
 function run() {
-  const surfaces = process.argv.includes('--meditation') ? ['apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'] : ['lib/lucid', 'routes/lucid', 'components/lucid', 'context/LucidTrainerContext.tsx', 'hooks', ...pure, 'apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'];
+  const surfaces = process.argv.includes('--meditation') ? ['apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'] : ['apps/lucid', 'app', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'];
   const sources = surfaces.flatMap(item => { const full = path.join(root, item); return fs.existsSync(full) && fs.statSync(full).isFile() ? [full] : files(full); });
   const errors = sources.flatMap(full => inspect(path.relative(root, full).split(path.sep).join('/'), fs.readFileSync(full, 'utf8')));
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
   else console.log(`Import boundaries passed (${sources.length} source files).`);
 }
 if (require.main === module) run();
-module.exports = { inspect, targetOf };
+module.exports = { inspect, targetOf, ROOT_TO_LUCID };

@@ -2,7 +2,7 @@
   "name": "@noctalia-internal/expo-agent",
   "private": true,
   "engines": {
-    "node": ">=24.22.1 <25"
+    "node": ">=26.13.1 <27"
   },
   "scripts": {
     "agent": "node run.cjs --project ../..",

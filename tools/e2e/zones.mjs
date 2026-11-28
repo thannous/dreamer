@@ -41,7 +41,7 @@ export function sentToDecisionModel(file) {
 
 /** Dreamer surfaces that should run the smoke tag, even with no named zone. */
 export const DREAMER_APP_ROOTS = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'routes/',
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/',
 ];
 
 /**
@@ -181,8 +181,6 @@ export const ZONES = [
       'lib/auth',
       'lib/supabase.ts',
       'services/accountDeletionService.ts',
-      'services/productOAuthSession.ts',
-      'services/productOAuthNativeStorage.ts',
       'lib/appleAuth.ts',
       // Settings owns the reminder switches (dreamer-settings).
       'services/notificationService',
@@ -306,7 +304,8 @@ export const ZONES = [
     tags: ['zone-lucid'],
     product: 'lucid',
     platform: 'web',
-    sources: ['routes/lucid/', 'components/lucid/', 'services/lucid'],
+    // Shared files Lucid depends on most: its stores' key-value storage and its palette.
+    sources: ['apps/lucid/', 'services/keyValueStorage.ts', 'constants/lucidPalette.ts'],
     tests: ['tools/e2e/tests/lucid.web.e2e.ts', 'tools/e2e/tests/lucid.ambience.web.e2e.ts', 'tools/e2e/tests/lucid.pr237.web.e2e.ts', 'tools/e2e/tests/lucid.sleep.web.e2e.ts'],
   },
   {
@@ -394,8 +393,7 @@ export function zonesForFiles(files) {
 /** @param {string} file */
 export function isDreamerAppPath(file) {
   if (isUnitTestPath(file)) return false;
-  if (file.startsWith('routes/lucid/') || file.startsWith('components/lucid/') || file.startsWith('services/lucid')) return false;
-  if (file.startsWith('apps/meditation/')) return false;
+  if (file.startsWith('apps/')) return false;
   return DREAMER_APP_ROOTS.some(root => file === root.slice(0, -1) || file.startsWith(root));
 }
 

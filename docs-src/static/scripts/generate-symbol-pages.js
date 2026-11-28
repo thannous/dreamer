@@ -1964,7 +1964,7 @@ ${renderAhrefsAnalyticsScript()}
 
     <!-- Open Graph -->
     <meta property="og:type" content="article">
-    <meta property="og:title" content="${escapeHtml(sharedMetaTitle)}">
+    <meta property="og:title" content="${escapeHtml(documentTitle)}">
     <meta property="og:description" content="${escapeHtml(symbolData.shortDescription)}">
     <meta property="og:url" content="https://noctalia.app/${lang}/${CONFIG.symbolsPath[lang]}/${symbolData.slug}">
     <meta property="og:image" content="${preferredImageUrl}">
@@ -1981,7 +1981,7 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${escapeHtml(sharedMetaTitle)}">
+    <meta name="twitter:title" content="${escapeHtml(documentTitle)}">
     <meta name="twitter:description" content="${escapeHtml(symbolData.shortDescription)}">
     <meta name="twitter:image" content="${preferredImageUrl}">
     <meta name="twitter:site" content="@NoctaliaDreams">

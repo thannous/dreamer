@@ -872,7 +872,7 @@ const RootNavigator = memo(function RootNavigator({
             <Stack.Screen name="weekly-recap" options={{ headerShown: false }} />
             <Stack.Screen name="moon-letter" options={{ headerShown: false }} />
             <Stack.Screen name="collection" options={{ headerShown: false }} />
-            {/* Lucid screens live under routes/lucid only (Lucid's own router root). */}
+            {/* Lucid screens live under apps/lucid/app only (Lucid's own router root). */}
             <Stack.Screen name="auth/reset-password" options={{ headerShown: false }} />
           </Stack>
           </DesktopShell>
@@ -950,7 +950,7 @@ function RootLayout() {
     if (Platform.OS === 'web' || !startupDestinationCommitted) return;
     // Lucid moved to its own app: clear notifications the former in-app trainer
     // scheduled, so they stop firing into a route Dreamer no longer has.
-    // Owner marker of services/lucidTrainerNotifications (reminders and night cues);
+    // Owner marker of apps/lucid/core/services/notifications (reminders and night cues);
     // inlined so Dreamer does not bundle the Lucid domain model for this cleanup.
     // It reads every scheduled notification, so it waits until the first screen is
     // shown and the JS thread is idle instead of running during startup.

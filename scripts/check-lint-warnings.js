@@ -6,8 +6,9 @@ const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { ESLint } = require('eslint');
 
-// Same application scope as the former expo lint package command.
-const TARGETS = ['app', 'components', 'hooks', 'lib', 'context', 'constants', 'services', 'tests', 'supabase/functions', 'scripts'];
+// Same application scope as the former expo lint package command. Lucid's routes
+// (apps/lucid/app, formerly routes/lucid) were never in it and stay out for now.
+const TARGETS = ['app', 'apps/lucid/core', 'apps/lucid/features', 'apps/lucid/tests', 'components', 'hooks', 'lib', 'context', 'constants', 'services', 'tests', 'supabase/functions', 'scripts'];
 const BASELINE = 'scripts/lint-warnings-baseline.json';
 // A change to one of these can change the result of every file.
 const WHOLE_SCOPE = ['eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'scripts/check-lint-warnings.js', BASELINE];
