@@ -1,4 +1,4 @@
-import { SubscriptionExpiryNotice } from '@/components/subscription/SubscriptionExpiryNotice';
+import { SubscriptionExpiryNotice } from '@/apps/dreamer/features/paywall/SubscriptionExpiryNotice';
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,7 +11,7 @@ import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { PressableScale, Reveal } from '@/components/motion';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { Toast } from '@/components/Toast';
-import { PricingOption } from '@/components/subscription/PricingOption';
+import { PricingOption } from '@/apps/dreamer/features/paywall/PricingOption';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { ThemeLayout } from '@/constants/journalTheme';
@@ -24,7 +24,7 @@ import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { whileHeld } from '@/lib/attempt';
 import { formatQuotaResetDate } from '@/lib/quotaReset';
 import { resolveDreamRoute } from '@/lib/dreamRoute';
-import { getSavedDreamReturnRoute, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/lib/paywallRoute';
+import { getSavedDreamReturnRoute, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
@@ -46,7 +46,7 @@ import {
   calculateMonthlyEquivalent,
   sortPackages,
 } from '@/shared/subscription/packages';
-import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/lib/paywallVariants';
+import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/apps/dreamer/features/paywall/variants';
 import { classifyPurchaseFailure } from '@/shared/subscription/errors';
 import { TID } from '@/lib/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';

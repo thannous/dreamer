@@ -96,10 +96,9 @@ et l'exclusion manuelle des modules natifs.
   Dreamer ; l'inventaire se recalcule à partir du graphe d'imports avant chaque étape.
 - La seule exception à la règle « la racine n'importe pas Lucid » reste la feuille
   d'authentification (`scripts/check-monorepo-boundaries.js`).
-- `global.css` exclut `./apps` de la détection des classes Uniwind (`@source not './apps'`). Aucun
-  fichier sous `apps/dreamer/` ou `apps/lucid/` n'utilise `className` aujourd'hui ; la première PR
-  qui y déplace un composant Uniwind doit restreindre cette exclusion à `apps/meditation` et
-  `apps/site`, sinon ses classes ne sont plus générées.
+- `global.css` n'exclut plus tout `./apps` de la détection des classes Uniwind : depuis le
+  déplacement du paywall (premier composant Uniwind sous `apps/dreamer/`), seuls `apps/meditation`
+  et `apps/site` sont exclus, et `apps/dreamer` est une racine de détection déclarée.
 - Le point d'entrée `index.ts` est commun aux deux apps. Ce que Dreamer y charge pour lui seul
   (sa tâche de réponse aux rappels) est remplacé par un module vide dans le build Lucid
   (`DREAMER_ONLY_FILES`, `scripts/metro-native-stubs.js`). Le contrôle de frontière part d'`index.ts`

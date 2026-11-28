@@ -252,7 +252,7 @@ jest.doMock('@/components/quota/QuotaStatusCard', () => ({
 }));
 
 // Billing behavior is exercised by tools/e2e/tests/dreamer-billing.web.e2e.ts; this suite isolates the settings host.
-jest.doMock('@/components/subscription/SubscriptionQALab', () => ({
+jest.doMock('@/apps/dreamer/features/paywall/SubscriptionQALab', () => ({
   SubscriptionQALab: () => null,
 }));
 

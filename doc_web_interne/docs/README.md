@@ -19,7 +19,7 @@ source assets, generated files, private QA and historical evidence;
 | Badge collection | [collection.tsx](../../app/collection.tsx) | `lib/badges/` ([counting rules](../../lib/badges/README.md)), `services/badgeLedgerStore.ts`, `components/badges/`; artwork in `assets/images/badges/` |
 | Settings and account controls | [settings.tsx](../../app/settings.tsx) | `components/settings/QuickSettingsProvider.tsx`, `context/QuickSettingsContext.tsx` |
 | Password recovery | [reset screen](../../components/auth/ResetPasswordScreen.tsx) | `lib/supabase.ts`, `lib/auth.web.ts`; [recovery rollout](password-recovery-rollout.md) |
-| Quotas and subscription | [useQuota.ts](../../hooks/useQuota.ts) | `services/quota/`, `shared/subscription/useSubscription.ts`, `components/subscription/`; [billing QA](revenuecat-qa-workflow.md) |
+| Quotas and subscription | [useQuota.ts](../../hooks/useQuota.ts) | `services/quota/`, `shared/subscription/useSubscription.ts`, `apps/dreamer/features/paywall/`; [billing QA](revenuecat-qa-workflow.md) |
 | Mock fixtures and service modes | [mock fixture guide](../../mock-data/README.md) | `apps/dreamer/features/journal/storage/mock.ts`, `shared/storage/mockDeviceStore.ts`, `mock-data/`, `scripts/expo-safe-runner.js`; use `start:mock` |
 | Backend contracts and jobs | [architecture index](architecture/README.md) | `supabase/functions/`, `supabase/migrations/`; [backend E2E](e2e-backend-qualification.md) |
 | Theme and motion | [brand token contract](architecture/NOCTALIA-BRAND-TOKEN-CONTRACT.md) | `constants/noctaliaPalette.ts`, `components/motion/`; follow AGENTS styling and motion rules |

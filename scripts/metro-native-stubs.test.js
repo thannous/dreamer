@@ -256,7 +256,7 @@ describe('build-flag stubs', () => {
   });
 
   it('renders no subscription QA lab unless mock mode or the lab flag can show it', () => {
-    const file = resolved('components/subscription/SubscriptionQALab.tsx');
+    const file = resolved('apps/dreamer/features/paywall/SubscriptionQALab.tsx');
     expect(resolveBuildFlagStub(ROOT, file, 'ios', {}, release)).toEqual(QA_SHIM);
     expect(resolveBuildFlagStub(ROOT, file, 'ios', { EXPO_PUBLIC_SUBSCRIPTION_QA_LAB: 'true' }, release)).toBeNull();
     expect(resolveBuildFlagStub(ROOT, file, 'ios', { EXPO_PUBLIC_MOCK_MODE: 'True' }, release)).toBeNull();
@@ -279,6 +279,10 @@ describe('build-flag stubs', () => {
   it('exports every QA lab component the settings screen renders', () => {
     const settings = fs.readFileSync(path.join(ROOT, 'app/settings.tsx'), 'utf8');
     const shim = fs.readFileSync(SHIMS.qaLabsOff, 'utf8');
+    // The stubs match by path: a lab moved without its condition would ship in every build.
+    for (const file of ['apps/dreamer/features/paywall/SubscriptionQALab.tsx', 'components/guest/GuestProdQALab.tsx', 'components/dev/GuestRecordingQaReset.tsx']) {
+      expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
+    }
     for (const name of ['GuestProdQALab', 'GuestRecordingQaReset', 'SubscriptionQALab']) {
       expect(settings).toContain(`import { ${name} }`);
       expect(shim).toContain(`export const ${name} = () => null;`);

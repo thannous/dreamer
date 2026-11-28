@@ -229,7 +229,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 
-const { SubscriptionQALab } = require('@/components/subscription/SubscriptionQALab');
+const { SubscriptionQALab } = require('@/apps/dreamer/features/paywall/SubscriptionQALab');
 
 describe('embedded card presentation', () => {
   afterEach(() => {

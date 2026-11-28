@@ -19,7 +19,7 @@ import { useQuota } from '@/hooks/useQuota';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isResumableAnalysisRequest } from '@/lib/analysisRequest';
 import { getDreamThemeLabel, getEmotionFamilyLabel } from '@/lib/dreamLabels';
-import { buildAnalysisPaywallHref } from '@/lib/paywallRoute';
+import { buildAnalysisPaywallHref } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { TID } from '@/lib/testIDs';
 import { requestStoreReviewIfDue } from '@/lib/storeReview';
 import { buildWeeklyRecap } from '@/lib/weeklyRecap';

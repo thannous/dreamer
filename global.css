@@ -25,6 +25,7 @@
    — a class quoted in documentation as an EXAMPLE OF A MISTAKE becomes a real rule in the
    bundle. Keep this list in step when a top-level directory is added. */
 @source './app';
+@source './apps/dreamer';
 @source './components';
 @source './context';
 @source './hooks';
@@ -46,9 +47,12 @@
 @source not './MAQUETTE';
 @source not './assets';
 @source not './public';
-/* Not Dreamer code: Meditation's own project, Expo config plugins, tooling,
-   release/CI configuration and local outputs. */
-@source not './apps';
+/* Not this package's app code: Meditation's own project, the site, Expo config plugins,
+   tooling, release/CI configuration and local outputs. apps/ is not excluded as a whole:
+   apps/dreamer holds Uniwind components, and apps/lucid, whose root layout loads this
+   file too, is scanned like the root folders. */
+@source not './apps/meditation';
+@source not './apps/site';
 @source not './plugins';
 @source not './app-intents';
 @source not './tools';

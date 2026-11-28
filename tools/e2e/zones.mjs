@@ -155,7 +155,7 @@ export const ZONES = [
     platform: 'web',
     sources: [
       'app/paywall.tsx',
-      'components/subscription/',
+      'apps/dreamer/features/paywall/',
       'components/quota/',
       // Both apps use it: a change here also selects the Lucid zone, through shared/.
       'shared/subscription/',
