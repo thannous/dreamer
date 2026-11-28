@@ -1117,4 +1117,19 @@ describe('useSubscription', () => {
       expect(result.current.processing).toBe(false);
     });
   });
+
+  // Dreamer invalidates its dream quotas from here; Lucid passes nothing.
+  it('tells the host app once the server has confirmed access', async () => {
+    const onAccessConfirmed = jest.fn();
+    const hostWrapper = ({ children }: PropsWithChildren) => (
+      <SubscriptionProvider onAccessConfirmed={onAccessConfirmed}>{children}</SubscriptionProvider>
+    );
+
+    const { result } = renderHook(() => useSubscription(), { wrapper: hostWrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    await act(async () => { await result.current.refreshSubscription(); });
+
+    await waitFor(() => expect(onAccessConfirmed).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' })));
+  });
 });

@@ -82,6 +82,8 @@ import {
   savePendingRecordingNotification,
 } from '@/services/storageService';
 import { setMockProfileHost } from '@/lib/auth';
+import { quotaService } from '@/services/quotaService';
+import type { User } from '@supabase/supabase-js';
 import { loadJournalMockProfile } from '@/apps/dreamer/core/mockProfileHost';
 
 /**
@@ -146,6 +148,9 @@ const loadRuntimeIdentity = () => import('@/lib/runtimeIdentity');
  * device, so signing back in loses nothing. A leftover legacy blob is never read.
  */
 const clearUnscopedJournalCache = () => clearRemoteDreamStorage();
+
+/** A confirmed change of plan changes what the journal may still analyse or illustrate. */
+const invalidateDreamQuotas = (user: User | null) => quotaService.invalidate(user);
 
 // Mock mode only: what a mock profile does to the journal and its quotas.
 setMockProfileHost(loadJournalMockProfile);
@@ -1106,7 +1111,7 @@ function RootLayout() {
             <ThemeProvider>
               <AuthProvider onAccountSwitch={clearUnscopedJournalCache}>
                 <OnboardingProvider>
-                  <SubscriptionProvider>
+                  <SubscriptionProvider onAccessConfirmed={invalidateDreamQuotas}>
                     <StartupRouteProvider routeCommitted={startupDestinationCommitted}>
                       <RootLayoutNav
                         nonCriticalStartupEnabled={startupDestinationCommitted}

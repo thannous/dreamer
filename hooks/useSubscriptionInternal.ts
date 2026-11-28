@@ -25,7 +25,6 @@ import { normalizeSubscriptionTier } from '@/lib/quotaTier';
 import { isEntitlementExpired } from '@/lib/revenuecat';
 import { isUserCancelledError as isSharedUserCancelledError, type RevenueCatLikeError } from '@/lib/subscriptionErrors';
 import type { PurchasePackage, SubscriptionStatus } from '@/lib/types';
-import { quotaService } from '@/services/quotaService';
 import { adoptSilentAccountGuestImages } from '@/services/silentAccountMedia';
 import {
   getGuestStoreCustomerId,
@@ -128,6 +127,11 @@ function formatError(e: unknown): Error {
 
 export type UseSubscriptionOptions = {
   loadPackages?: boolean;
+  /**
+   * Called once the server has confirmed a change of access, with the refreshed user.
+   * Dreamer invalidates its dream quotas there; pass a stable function.
+   */
+  onAccessConfirmed?: (user: User | null) => void;
 };
 
 type SubscriptionOperationResult = SubscriptionStatus & { serverConfirmed: boolean; storeActive: boolean };
@@ -160,6 +164,7 @@ export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
   const [guestStoreReady, setGuestStoreReady] = useState(false);
   const silentAccount = isSilentAccount(user);
   const shouldLoadPackages = options?.loadPackages === true;
+  const onAccessConfirmed = options?.onAccessConfirmed;
   const isMockMode = isMockSubscriptionService;
   const appMetadataTier = normalizeSubscriptionTier(user?.app_metadata?.tier, 'free');
 
@@ -325,7 +330,7 @@ export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
       if (typeof result?.version === 'number') {
         const refreshed = await waitForVersion(result.version);
         assertSession();
-        quotaService.invalidate(refreshed ?? user);
+        onAccessConfirmed?.(refreshed ?? user);
       }
       return confirmed;
     } catch (err) {
@@ -333,7 +338,7 @@ export function useSubscriptionInternal(options?: UseSubscriptionOptions) {
       if (source === 'manual_refresh') throw err;
       return unresolved;
     }
-  }, [appMetadataTier, applyCache, assertSession, isMockMode, setPending, status, user, userId, waitForVersion]);
+  }, [appMetadataTier, applyCache, assertSession, isMockMode, onAccessConfirmed, setPending, status, user, userId, waitForVersion]);
 
   const applyStoreObservationRef = useRef(applyStoreObservation);
   useLayoutEffect(() => { applyStoreObservationRef.current = applyStoreObservation; }, [applyStoreObservation]);
