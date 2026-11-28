@@ -3,7 +3,8 @@
  *
  * Same shape and boundary as `PREDEFINED_DREAMS`: `getPredefinedDreamsWithTimestamps`
  * picks one of these when a dataset is selected with the dev toggle
- * (`components/dev/MockDataToggle.tsx`) or `?data=worst|empty|one|huge` on web.
+ * (`components/dev/MockDataToggle.tsx`, shown with `?data=` on web or
+ * EXPO_PUBLIC_MOCK_DATA_TOGGLE=true on native) or `?data=worst|empty|one|huge` on web.
  * Every value is either something a real dreamer writes or the limit the backend
  * accepts (transcript 20,000 chars, AI title 500, notes 4,000 × 50, Plus chat 100).
  */

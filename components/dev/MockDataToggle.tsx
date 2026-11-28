@@ -1,9 +1,10 @@
 /**
  * Dev-only "Demo / Worst case / Empty / One / 1,000" switch for the mock journal
- * (break-ui harness). Mounted by the root layout only when `__DEV__` and mock mode
- * are both on; it never ships. On the Existing or Plus profile, switching reseeds the
- * journal through the regular mock storage boundary; from a guest it signs in as
- * Existing first (once). Plain chrome on purpose: it is not part of the design under test.
+ * (break-ui harness). Mounted by the root layout only in a `__DEV__` mock build that
+ * asks for it (`?data=` on the web, EXPO_PUBLIC_MOCK_DATA_TOGGLE=true on native); it
+ * never ships. On the Existing or Plus profile, switching reseeds the journal through
+ * the regular mock storage boundary; from a guest it signs in as Existing first (once).
+ * Plain chrome on purpose: it is not part of the design under test.
  */
 import React, { useState, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
