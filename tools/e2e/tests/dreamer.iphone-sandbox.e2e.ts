@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { currentIOSStoreUser, currentOwner, assertPendingAttempt, verifyPurchase, nativeTransactions, ATTEMPT_TTL_MS, type Attempt, type Attestation, type Subscription } from '../iphone-sandbox-guards';
-type F = Omit<TestFixtures, 'agent'> & { device: Device };
+type F = Omit<TestFixtures, 'agent' | 'request'> & { device: Device };
 const evidence = process.env.E2E_IPHONE_EVIDENCE!;
 const statePath = join(evidence, 'physical-flow-state.json');
 function state() { try { return JSON.parse(readFileSync(statePath, 'utf8')); } catch { return {}; } }
@@ -150,7 +150,7 @@ async function verifiedPendingPurchase(attempt: Attempt): Promise<Subscription> 
     assert.ok(record, 'Waiting for provider receipt propagation.');
     purchase = verifyPurchase(attempt, attestation, transaction, record);
     return true;
-  }, { timeout: Math.min(120_000, Math.max(1, attempt.expiresAt - Date.now())), interval: 1_000, message: 'Wait for matching Sandbox PURCHASE, explicit owner attestation and provider convergence; never buy again.' }).toBe(true);
+  }, { timeout: Math.min(120_000, Math.max(1, attempt.expiresAt - Date.now())), intervals: [1_000], message: 'Wait for matching Sandbox PURCHASE, explicit owner attestation and provider convergence; never buy again.' }).toBe(true);
   assert.ok(purchase); return purchase;
 }
 

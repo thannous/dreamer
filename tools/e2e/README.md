@@ -16,9 +16,10 @@ migration record (Git history).
 
 Follow https://docs.expo.dev/guides/using-e2e/ and the skill bundled in this
 package's `node_modules/e2e/skills/e2e/`. Dependencies and lockfile are isolated
-from the application's Playwright version. The runner is `e2e` 0.24.0. The web adapter 0.16.1 and mobile adapter 0.12.8
-use the runner’s `@e2e-dev/core` 0.24.0. The web adapter and the isolated
-Playwright matcher both use 1.65.1. Mobile uses `agent-device` 0.21.39.
+from the application's Playwright version. The runner is `e2e` 0.25.0. The web adapter 0.17.0 and mobile adapter 0.12.9
+use `@e2e-dev/core` 0.25.0, pinned beside the runner because both adapters ask for it
+as a peer. The web adapter and the isolated
+Playwright matcher both use 1.65.1. Mobile uses `agent-device` 0.21.42.
 The PR selection filter uses `@e2e-dev/decision` 0.3.4. The model integration
 uses `ai` 7.0.170 and `@ai-sdk/openai` 4.0.115. Node 24.22.1 is pinned at the
 repository root.
@@ -111,7 +112,7 @@ unpacked from an array in a loop and helpers called as methods are not followed.
 
 New journeys are written from this directory with
 `E2E_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 mise exec -- npx e2e run --watch`
-(e2e 0.24.0). Watch reruns when a test, a neighbouring source file, or the
+(e2e 0.25.0). Watch reruns when a test, a neighbouring source file, or the
 config is saved. It is for authoring. Qualifying runs stay on `run.mjs`.
 `run.mjs`, `full-campaign.mjs`, the bug bash, the iPhone sandbox runner and
 `npm run test:testerarmy:login` set both variables themselves; a direct `npx e2e`
@@ -284,7 +285,7 @@ unexecuted journey is not a pass. Qualify a persona campaign with its `run`;
 `collect` is reserved for the historical four-locale regression campaign and
 does not aggregate persona runs. RTL, real service behaviour, physical-device
 performance and Store behaviour remain outside this campaign. See the [SDK's subscription guide](https://e2e.tester.army/docs/subscriptions)
-for access options. No Claude route is configured. The installed 0.23.0 docs
+for access options. No Claude route is configured. The installed 0.25.0 docs
 (`node_modules/e2e/docs/subscriptions.mdx`, "Use your coding agent") describe running agent steps on a Claude Code
 or Codex login through the separate `@e2e-dev/acp` package. It is not installed
 or pinned here: using it would add a dependency and an exact pin, and a new model
@@ -405,11 +406,14 @@ consent, then opens `/`, so a body starts on onboarding. Their shared steps
 `web-journeys.ts`. A password field's attributes are withheld, so its masking is
 read with a `browser.locator` count; the forgot-password cooldown moves
 `Date.now()` because e2e has no clock yet. `surfaceOf()` stays only for what e2e 0.24.0 and
-web 0.16.1 lack, for example `page.clock`, `toBeInViewport`, `toHaveCSS`,
+web 0.16.1 lacked, for example `page.clock`, `toBeInViewport`, `toHaveCSS`,
 `toBeEditable`, `context.setOffline`, per-test `grantPermissions`,
 page events (`page.on`), `addStyleTag` (or `browser.evaluate`), second
 contexts/pages and the branch target's `routeWebSocket`. Raw-page steps are not recorded, redacted or masked in
-trace.md. Existing parity bodies keep their coverage until a replacement passes.
+trace.md. e2e 0.25.0 and web 0.17.0 add `toBeInViewport`, `toBeEditable` and
+`browser.setNetwork('offline')`; the bodies that reach them through `surfaceOf()` move
+only with a replacement journey that passes.
+Existing parity bodies keep their coverage until a replacement passes.
 TesterArmy owns isolated attempts and traces; the pinned isolated Playwright
 1.65.1 package supplies matchers only. The parity fixture preserves
 Desktop Chrome 1280x720 by default (explicit mobile overrides remain), with
@@ -808,7 +812,7 @@ typechecked test is not evidence that the user journey passed.
 ## agent-device inspection and live exploration
 
 The host CLI and the official `agent-device` Codex skill are installed. This
-package pins `agent-device` 0.21.39 for its local CLI and the mobile engine
+package pins `agent-device` 0.21.42 for its local CLI and the mobile engine
 through a targeted dependency override. A globally installed CLI may have a different version; the guarded
 package commands use this local pin. Read its version-matched `help workflow`
 or `help debugging` for specialized work. Use exact compatible pins for a measured
