@@ -74,6 +74,13 @@ export function preloadDreamsNow(): void {
   ensureDreamsPreloaded();
 }
 
+/** Dev-only break-ui toggle: replace the journal with the selected dataset, keeping everything else. */
+export function reseedPredefinedDreams(): void {
+  dreamsPreloaded = false;
+  delete mockStorage[storageKeys.dreams];
+  ensureDreamsPreloaded();
+}
+
 /**
  * Pre-load predefined dreams on first access
  */

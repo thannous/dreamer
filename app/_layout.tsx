@@ -28,6 +28,9 @@ import { AiConsentModalHost } from '@/components/privacy/AiConsentModal';
 import { OfflineModelPromptProvider } from '@/components/speech/OfflineModelPromptProvider';
 import { WhatsNewModalHost } from '@/components/releases/WhatsNewModal';
 import { VercelAnalytics } from '@/components/VercelAnalytics';
+import { MockDataToggle } from '@/components/dev/MockDataToggle';
+import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
+import { isMockModeEnabled } from '@/lib/env';
 import { VercelSpeedInsights } from '@/components/VercelSpeedInsights';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { DreamsProvider } from '@/context/DreamsContext';
@@ -876,6 +879,7 @@ const RootNavigator = memo(function RootNavigator({
           </QuickSettingsProvider>
           </OfflineModelPromptProvider>
           <AiConsentModalHost /><EngagementRemindersHost /><HomeWidgetsHost /><NotificationDreamImportHost /><BadgeLedgerHost /><GuideReadingHost /><AnalysisFlightIndicator />
+          {__DEV__ && isMockModeEnabled() && isMockDataToggleRequested() ? <MockDataToggle /> : null}
           <VercelAnalytics />
           <VercelSpeedInsights />
         </JournalRuntime>

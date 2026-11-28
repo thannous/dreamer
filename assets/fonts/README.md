@@ -16,9 +16,13 @@ upgrade a font package or add a name to the `MAPPING` of
 Each face keeps only the Latin ranges that English, French, German, Spanish,
 Italian and Portuguese need (Basic Latin, Latin-1, Latin Extended-A, the
 Romanian comma-below letters, combining marks, general punctuation, currency
-signs and a few symbols), with all of its OpenType layout features, kerning
-included. Characters outside these ranges, for example a dream typed in
-Cyrillic, Greek or Vietnamese, are drawn by the system font.
+signs and a few symbols), plus the Vietnamese letters (U+01A0-01A1,
+U+01AF-01B0, U+1EA0-1EF9), with all of its OpenType layout features, kerning
+included. Without the Vietnamese letters a dream written in Vietnamese mixed our
+base letters with the system font's accents. Lora and Fraunces draw them;
+Outfit has none, so those letters still come from the system font there.
+Characters outside these ranges, for example a dream typed in Cyrillic or
+Greek, are drawn by the system font.
 
 A subset is a Modified Version under the OFL, and Lora's license reserves the
 name "Lora". The Lora subsets are therefore renamed "Noctalia Serif" in their
