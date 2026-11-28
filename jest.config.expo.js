@@ -22,6 +22,7 @@ module.exports = {
     '<rootDir>/hooks',
     '<rootDir>/lib',
     '<rootDir>/services',
+    '<rootDir>/shared',
     '<rootDir>/tests',
     // TypeScript script tests still rely on the Expo/Babel transform.
     '<rootDir>/scripts',

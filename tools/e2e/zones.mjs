@@ -41,7 +41,7 @@ export function sentToDecisionModel(file) {
 
 /** Dreamer surfaces that should run the smoke tag, even with no named zone. */
 export const DREAMER_APP_ROOTS = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/',
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/',
 ];
 
 /**
@@ -99,6 +99,7 @@ export const ZONES = [
       'hooks/useRecordingDraftScope.ts',
       'services/storageService.ts',
       'services/storageServiceReal.ts',
+      'shared/storage/',
       'services/storageSchema.ts',
       'services/journalRepository.ts',
       'services/journalRecordStore.ts',
@@ -305,8 +306,8 @@ export const ZONES = [
     tags: ['zone-lucid'],
     product: 'lucid',
     platform: 'web',
-    // Shared files Lucid depends on most: its stores' key-value storage and its palette.
-    sources: ['apps/lucid/', 'services/keyValueStorage.ts', 'constants/lucidPalette.ts'],
+    // What Lucid shares with Dreamer: shared/, its stores' key-value storage and its palette.
+    sources: ['apps/lucid/', 'shared/', 'services/keyValueStorage.ts', 'constants/lucidPalette.ts'],
     tests: ['tools/e2e/tests/lucid.web.e2e.ts', 'tools/e2e/tests/lucid.ambience.web.e2e.ts', 'tools/e2e/tests/lucid.pr237.web.e2e.ts', 'tools/e2e/tests/lucid.sleep.web.e2e.ts'],
   },
   {

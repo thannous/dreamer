@@ -11,6 +11,7 @@
     "context",
     "constants",
     "services",
+    "shared",
     "tests",
     "supabase/functions",
     "scripts"

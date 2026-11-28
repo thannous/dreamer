@@ -25,6 +25,7 @@ module.exports = {
     'hooks/**/*.{ts,tsx}',
     'lib/**/*.{ts,tsx}',
     'services/**/*.{ts,tsx}',
+    'shared/**/*.{ts,tsx}',
     '!**/*.test.{ts,tsx}',
     '!**/__tests__/**',
   ],
