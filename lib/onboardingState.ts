@@ -10,7 +10,7 @@ import {
   getOnboardingStateSnapshot,
   saveOnboardingGuestClaimedBy,
   saveOnboardingStateSnapshot,
-} from '@/services/storageService';
+} from '@/shared/storage/preferences';
 
 export const ONBOARDING_SCHEMA_VERSION = 1 as const;
 export const ONBOARDING_EXPERIENCE_VERSION = 2 as const;

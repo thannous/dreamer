@@ -1,6 +1,6 @@
 const mockRead = jest.fn();
 const mockWrite = jest.fn();
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/shared/storage/preferences', () => ({
   getPendingAuthReturn: () => mockRead(),
   savePendingAuthReturn: (value: string) => mockWrite(value),
 }));

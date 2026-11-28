@@ -1,7 +1,7 @@
 import type { Href } from 'expo-router';
 
 import { createSerialLock } from '@/lib/serialLock';
-import { getPendingAuthReturn, savePendingAuthReturn } from '@/services/storageService';
+import { getPendingAuthReturn, savePendingAuthReturn } from '@/shared/storage/preferences';
 
 export const AUTH_RETURN_TTL_MS = 10 * 60 * 1000;
 export type AuthReturnIntent = { destination: string; createdAt: number };
