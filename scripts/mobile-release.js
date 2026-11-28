@@ -41,9 +41,9 @@ function affects(app, file) {
       || /\.(test|spec)\.[cm]?[jt]sx?$/.test(file) || /\.md$/.test(file)) return false;
   if (file.startsWith('apps/meditation/')) return app === 'meditation';
   if (file.startsWith('apps/lucid/')) return app === 'lucid';
-  // Lucid's bundle holds none of apps/dreamer, and check-monorepo-boundaries.js proves it,
-  // but that check only runs at release. Until it runs on every PR, apps/dreamer bumps both.
-  if (file.startsWith('apps/dreamer/')) return app !== 'meditation';
+  // Lucid's bundle holds none of apps/dreamer: verify:pr proves it on every PR (the
+  // `boundaries` check, scripts/check-monorepo-boundaries.js). Keep the two together.
+  if (file.startsWith('apps/dreamer/')) return app === 'noctalia';
   if (file.startsWith('apps/') || file.startsWith('docs') || file.startsWith('release/')) return false;
   if (app === 'meditation') return false;
   const lucid = /(^|\/)(lucid[^/]*|Lucid[^/]*)\//.test(file)

@@ -28,8 +28,8 @@
 //                           cover both targets.
 //
 // A check without `when` runs on every PR unless a run with identical inputs
-// already passed in this clone; only repository-hygiene and migration-grants
-// are in that case. A release reuses nothing. A `when` check runs only
+// already passed in this clone; only repository-hygiene, boundaries and
+// migration-grants are in that case. A release reuses nothing. A `when` check runs only
 // when the commit changes those paths since origin/master; on the published
 // master commit nothing changed, so a
 // surface a release always needs carries releaseAlways, and the release-only
@@ -594,6 +594,11 @@ export default {
       command: 'npm run repository:hygiene && npm run test:repository-hygiene',
       parallel: true,
     },
+    // Import boundaries between the apps (ADR-003): Lucid's bundle reaches no Dreamer file,
+    // shared code imports no app. About one second. Whole-tree inputs on purpose: a new
+    // folder Lucid starts importing must not reuse an older pass. scripts/mobile-release.js
+    // relies on this running on every PR to bump Dreamer alone for a change under apps/dreamer/.
+    { name: 'boundaries', command: 'npm run boundaries:check', parallel: true },
     // A new public table gets no Data API grant (Supabase from 2026-10-30, and
     // auto_expose_new_tables = false locally): its migration must enable RLS and
     // grant or revoke it for anon, authenticated and service_role.
