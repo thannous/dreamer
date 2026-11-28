@@ -35,6 +35,11 @@ test('Dreamer code cannot import Lucid outside the listed exceptions', () => {
   }
   expect(inspect('apps/lucid/core/ui/Example.tsx', "import { useTheme } from '@/context/ThemeContext'")).toEqual([]);
 });
+test('shared code imports no app', () => {
+  expect(inspect('shared/storage/example.ts', "import x from '@/apps/lucid/core/lib/example'")).toEqual([expect.stringContaining('[shared-no-app]')]);
+  expect(inspect('shared/storage/example.ts', "import x from '../../apps/dreamer/features/journal/example'")).toEqual([expect.stringContaining('[shared-no-app]')]);
+  expect(inspect('shared/storage/example.ts', "import { example } from '@/lib/example'")).toEqual([]);
+});
 test('pure primitives cannot depend on application providers', () => {
   expect(inspect('lib/dateUtils.ts', "import x from '././../context/ThemeContext'")).toEqual([expect.stringContaining('[domain-no-application]')]);
 });

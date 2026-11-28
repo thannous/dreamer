@@ -14,7 +14,7 @@ const lucidPure = (file) => /^apps\/lucid\/core\/lib\//.test(file) || /^apps\/lu
 const lucidApplication = (target) => /^apps\/lucid\/(?:app|core\/(?:ui|hooks|context))\//.test(target) || /^apps\/lucid\/features\/[^/]+\/(?:use[A-Z]|[A-Z])/.test(target);
 // Dreamer code never reaches into Lucid. One exception: the shared auth sheet
 // renders Lucid's own sheet in the Lucid build (metro.config.js empties it elsewhere).
-const ROOT_APPLICATION = /^(?:app|components|constants|context|hooks|lib|services)\//;
+const ROOT_APPLICATION = /^(?:app|components|constants|context|hooks|lib|services|shared)\//;
 const ROOT_TO_LUCID = new Set([
   'components/auth/AuthBottomSheet.tsx -> apps/lucid/core/ui/LucidAuthBottomSheet',
 ]);
@@ -38,6 +38,8 @@ function inspect(source, text) {
     if (source.startsWith(LUCID) && journal.test(target)) rule = 'lucid-no-journal-runtime';
     if ((pure.has(source) || lucidPure(source)) && (/^(app|context|hooks|components)\//.test(target) || lucidApplication(target))) rule = 'domain-no-application';
     if (ROOT_APPLICATION.test(source) && target.startsWith(LUCID) && !ROOT_TO_LUCID.has(`${source} -> ${target}`)) rule = 'dreamer-no-lucid-runtime';
+    // ADR-003: shared code imports no app; an app hands it what it needs.
+    if (source.startsWith('shared/') && target.startsWith('apps/')) rule = 'shared-no-app';
     if (rule) errors.push(`${source}:${file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1} -> ${target} [${rule}]`);
   }
   function visit(node) {
@@ -60,7 +62,7 @@ function files(directory) {
 }
 
 function run() {
-  const surfaces = process.argv.includes('--meditation') ? ['apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'] : ['apps/lucid', 'app', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'];
+  const surfaces = process.argv.includes('--meditation') ? ['apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'] : ['apps/lucid', 'app', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'shared', 'apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'];
   const sources = surfaces.flatMap(item => { const full = path.join(root, item); return fs.existsSync(full) && fs.statSync(full).isFile() ? [full] : files(full); });
   const errors = sources.flatMap(full => inspect(path.relative(root, full).split(path.sep).join('/'), fs.readFileSync(full, 'utf8')));
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
