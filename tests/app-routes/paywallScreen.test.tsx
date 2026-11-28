@@ -143,7 +143,7 @@ jest.doMock('@/components/Toast', () => ({
   ),
 }));
 
-jest.doMock('@/components/subscription/PricingOption', () => ({
+jest.doMock('@/apps/dreamer/features/paywall/PricingOption', () => ({
   PricingOption: ({
     billingDetail,
     id,

@@ -1,4 +1,4 @@
-import { SubscriptionExpiryNotice } from '@/components/subscription/SubscriptionExpiryNotice';
+import { SubscriptionExpiryNotice } from '@/apps/dreamer/features/paywall/SubscriptionExpiryNotice';
 import { manageSubscription } from '@/shared/subscription/store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';

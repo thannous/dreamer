@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 
 import type { PendingRecordingIntent } from '@/lib/onboardingState';
 import type { DreamAnalysis } from '@/lib/types';
-import { PURCHASE_RETURN_TTL_MS, requestAnalysisReturnRoute } from '@/lib/paywallRoute';
+import { PURCHASE_RETURN_TTL_MS, requestAnalysisReturnRoute } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
 import { TID } from '@/lib/testIDs';
 

@@ -214,7 +214,7 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   if (!mockMode && MOCK_ONLY_FILES.includes(relative)) return EMPTY;
   // Settings renders the labs unconditionally and each one hides itself; the
   // shim renders nothing under the same conditions.
-  if (relative === 'components/subscription/SubscriptionQALab.tsx'
+  if (relative === 'apps/dreamer/features/paywall/SubscriptionQALab.tsx'
     && !mockMode && env.EXPO_PUBLIC_SUBSCRIPTION_QA_LAB !== 'true') {
     return sourceFile(SHIMS.qaLabsOff);
   }

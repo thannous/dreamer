@@ -1,5 +1,5 @@
 import { SUPPORTED_APP_LANGUAGES } from '@/lib/language';
-import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/lib/paywallVariants';
+import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/apps/dreamer/features/paywall/variants';
 import { getTranslator, loadTranslations } from '@/lib/i18n';
 
 const variantKeys = [

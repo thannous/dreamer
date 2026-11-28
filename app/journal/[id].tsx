@@ -113,9 +113,10 @@ import {
 } from '@/lib/journalSavedConfirmation';
 import { FreeAnalysesNudge, getFreeAnalysesNudge } from '@/components/quota/FreeAnalysesNudge';
 import {
-  buildAnalysisPaywallHref, buildPaywallHref, consumePurchasedAnalysisReturn, hasPendingPurchasedAnalysisReturn,
+  buildAnalysisPaywallHref, consumePurchasedAnalysisReturn, hasPendingPurchasedAnalysisReturn,
   PURCHASE_RETURN_TTL_MS,
-} from '@/lib/paywallRoute';
+} from '@/apps/dreamer/features/paywall/analysisOffer';
+import { buildPaywallHref } from '@/lib/paywallRoute';
 import { sortWithSelectionFirst } from '@/lib/sorting';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';

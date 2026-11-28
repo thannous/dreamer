@@ -15,7 +15,7 @@ import { GuestRecordingQaReset } from '@/components/dev/GuestRecordingQaReset';
 import { GuestProdQALab } from '@/components/guest/GuestProdQALab';
 import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
 import { QuotaStatusCard } from '@/components/quota/QuotaStatusCard';
-import { SubscriptionQALab } from '@/components/subscription/SubscriptionQALab';
+import { SubscriptionQALab } from '@/apps/dreamer/features/paywall/SubscriptionQALab';
 import { LegalSection } from '@/components/settings/LegalSection';
 import { SettingsSignOutAction } from '@/components/settings/SettingsSignOutAction';
 import { SettingsFieldGroup } from '@/components/settings/SettingsFieldGroup';
