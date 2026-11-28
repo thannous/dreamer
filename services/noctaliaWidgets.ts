@@ -1,6 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
+import type { SleepTimerPresenter } from '@/hooks/useSleepSoundPlayer';
 import { isLucidTrainer } from '@/lib/appVariant';
 import { createScopedLogger } from '@/lib/logger';
 import type { DreamCaptureWidgetProps } from '@/widgets/DreamCaptureWidget';
@@ -121,3 +122,6 @@ export function endSleepTimer(): void {
     void activity.end('immediate').catch((error: unknown) => log.warn('Sleep timer end failed', error));
   }
 }
+
+/** The lock screen and Dynamic Island countdown, for the screens that have one. */
+export const sleepTimerPresenter: SleepTimerPresenter = { show: showSleepTimer, end: endSleepTimer };

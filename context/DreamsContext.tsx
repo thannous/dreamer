@@ -1,5 +1,6 @@
 import type { DreamTarget } from '../lib/dreamIdentity';
 import { AnalysisActivityProvider } from '@/context/AnalysisActivityContext';
+import { HostDataReloadContext } from '@/context/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/hooks/useDreamJournal';
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState } from '@/hooks/useDreamPersistence';
 import type { AnalysisSource } from '@/lib/analytics';
@@ -132,9 +133,11 @@ export const DreamsProvider: React.FC<React.PropsWithChildren> = ({ children }) 
     <DreamsDataContext.Provider value={dataValue}>
       <DreamsStatusContext.Provider value={statusValue}>
         <DreamsActionsContext.Provider value={actionsValue}>
-          <AnalysisActivityProvider value={analysisActivityValue}>
-            {children}
-          </AnalysisActivityProvider>
+          <HostDataReloadContext.Provider value={journal.reloadDreams}>
+            <AnalysisActivityProvider value={analysisActivityValue}>
+              {children}
+            </AnalysisActivityProvider>
+          </HostDataReloadContext.Provider>
         </DreamsActionsContext.Provider>
       </DreamsStatusContext.Provider>
     </DreamsDataContext.Provider>
