@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
 import {
@@ -11,14 +12,19 @@ type SubscriptionContextValue = UseSubscriptionResult & {
 
 const SubscriptionContext = createContext<SubscriptionContextValue | null>(null);
 
-export const SubscriptionProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+type SubscriptionProviderProps = React.PropsWithChildren<{
+  /** What the host app refreshes once the server confirms a change of access (Dreamer: its dream quotas). */
+  onAccessConfirmed?: (user: User | null) => void;
+}>;
+
+export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ children, onAccessConfirmed }) => {
   const [shouldLoadPackages, setShouldLoadPackages] = useState(false);
 
   const requestPackages = useCallback(() => {
     setShouldLoadPackages(true);
   }, []);
 
-  const subscription = useSubscriptionInternal({ loadPackages: shouldLoadPackages });
+  const subscription = useSubscriptionInternal({ loadPackages: shouldLoadPackages, onAccessConfirmed });
 
   const value = useMemo(
     () => ({

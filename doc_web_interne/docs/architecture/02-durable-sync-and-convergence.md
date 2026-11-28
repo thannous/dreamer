@@ -16,11 +16,11 @@ Implemented in app code, storage, UI, tests, and Supabase migration/RPC. Operati
 
 ### Confirmed
 
-- `hooks/useOfflineSyncQueue.ts` still models the authoritative sync queue as a locally persisted mutation list.
-- `services/storageServiceReal.ts` stores pending mutations under a single global `gemini_dream_journal_pending_mutations` key rather than a per-user namespace.
+- `apps/dreamer/features/journal/sync/useOfflineSyncQueue.ts` still models the authoritative sync queue as a locally persisted mutation list.
+- `apps/dreamer/features/journal/storage/real.ts` stores pending mutations under a single global `gemini_dream_journal_pending_mutations` key rather than a per-user namespace.
 - `context/AuthContext.tsx` still calls `clearRemoteDreamStorage()` on user change, which clears both the cached remote dreams and the pending mutation queue.
-- `hooks/useDreamPersistence.ts` still hydrates cached remote dreams plus pending mutations and overlays them locally with `applyPendingMutations(...)`.
-- There are still no server-side revision or conflict fields in the `dreams` contract exposed by `services/supabaseDreamService.ts` or the checked migrations.
+- `apps/dreamer/features/journal/useDreamPersistence.ts` still hydrates cached remote dreams plus pending mutations and overlays them locally with `applyPendingMutations(...)`.
+- There are still no server-side revision or conflict fields in the `dreams` contract exposed by `apps/dreamer/features/journal/remote/supabaseDreamService.ts` or the checked migrations.
 
 ### Inferred
 
@@ -38,10 +38,10 @@ The app is offline-first, but the authoritative mutation queue is currently loca
 
 Confirmed evidence:
 
-- `hooks/useOfflineSyncQueue.ts` persists pending mutations only on-device
-- `hooks/useDreamPersistence.ts` loads cached dreams plus pending mutations, then replays them
+- `apps/dreamer/features/journal/sync/useOfflineSyncQueue.ts` persists pending mutations only on-device
+- `apps/dreamer/features/journal/useDreamPersistence.ts` loads cached dreams plus pending mutations, then replays them
 - `context/AuthContext.tsx` clears remote dream cache on user change
-- `services/storageServiceReal.ts` stores cached remote dreams and pending mutations as local JSON payloads
+- `apps/dreamer/features/journal/storage/real.ts` stores cached remote dreams and pending mutations as local JSON payloads
 
 Failure cases:
 

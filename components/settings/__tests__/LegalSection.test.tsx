@@ -8,6 +8,7 @@ import {
   finalizeAccountDeletion,
   requestAccountDeletion,
 } from '@/services/accountDeletionService';
+import { forgetJournalAccountData } from '@/apps/dreamer/features/journal/accountCleanup';
 
 let mockUser: { id: string } | null = { id: 'user-1' };
 
@@ -44,6 +45,10 @@ jest.mock('@/components/ui/icon-symbol', () => ({
 jest.mock('@/services/accountDeletionService', () => ({
   requestAccountDeletion: jest.fn(),
   finalizeAccountDeletion: jest.fn(),
+}));
+
+jest.mock('@/apps/dreamer/features/journal/accountCleanup', () => ({
+  forgetJournalAccountData: jest.fn(),
 }));
 
 let mockAnalyticsAvailable = true;
@@ -207,7 +212,7 @@ describe('LegalSection', () => {
 
     // Success: local cleanup + sign-out, then the success message.
     await waitFor(() => {
-      expect(mockFinalizeAccountDeletion).toHaveBeenCalledWith('user-1');
+      expect(mockFinalizeAccountDeletion).toHaveBeenCalledWith('user-1', forgetJournalAccountData);
     });
     await waitFor(() => {
       expect(alertSpy).toHaveBeenCalledTimes(3);
@@ -247,7 +252,7 @@ describe('LegalSection', () => {
       expect(browserConfirm).toHaveBeenNthCalledWith(1, 'settings.deleteAccount.confirmTitle\n\nsettings.deleteAccount.confirmMessage');
       expect(browserConfirm).toHaveBeenNthCalledWith(2, 'settings.deleteAccount.confirmTitle\n\nsettings.deleteAccount.subscriptionWarning');
       expect(mockRequestAccountDeletion).toHaveBeenCalledTimes(1);
-      await waitFor(() => expect(mockFinalizeAccountDeletion).toHaveBeenCalledWith('user-1'));
+      await waitFor(() => expect(mockFinalizeAccountDeletion).toHaveBeenCalledWith('user-1', forgetJournalAccountData));
       await waitFor(() => expect(browserAlert).toHaveBeenCalledWith(
         'settings.deleteAccount.successTitle\n\nsettings.deleteAccount.successMessage',
       ));
@@ -312,6 +317,6 @@ describe('LegalSection', () => {
 
     await waitFor(() => expect(getByTestId('settings-delete-account').props.accessibilityState).not.toEqual(expect.objectContaining({ disabled: true })));
     confirmTwice();
-    await waitFor(() => expect(mockFinalizeAccountDeletion).toHaveBeenCalledWith('user-1'));
+    await waitFor(() => expect(mockFinalizeAccountDeletion).toHaveBeenCalledWith('user-1', forgetJournalAccountData));
   });
 });

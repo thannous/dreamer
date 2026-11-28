@@ -40,6 +40,10 @@ function affects(app, file) {
   if (/(^|\/)(__tests__|tests)\//.test(file)
       || /\.(test|spec)\.[cm]?[jt]sx?$/.test(file) || /\.md$/.test(file)) return false;
   if (file.startsWith('apps/meditation/')) return app === 'meditation';
+  if (file.startsWith('apps/lucid/')) return app === 'lucid';
+  // Lucid's bundle holds none of apps/dreamer, and check-monorepo-boundaries.js proves it,
+  // but that check only runs at release. Until it runs on every PR, apps/dreamer bumps both.
+  if (file.startsWith('apps/dreamer/')) return app !== 'meditation';
   if (file.startsWith('apps/') || file.startsWith('docs') || file.startsWith('release/')) return false;
   if (app === 'meditation') return false;
   const lucid = /(^|\/)(lucid[^/]*|Lucid[^/]*)\//.test(file)
@@ -47,7 +51,7 @@ function affects(app, file) {
   if (lucid) return app === 'lucid';
   if (/^app\/[_+][^/]*\.[jt]sx?$/.test(file)) return true;
   if (/^(app\/|assets\/images\/|lib\/i18n\/)/.test(file)) return app === 'noctalia';
-  return /^(components|context|hooks|lib|services|constants|assets|plugins|patches|data)\//.test(file)
+  return /^(components|context|hooks|lib|services|shared|constants|assets|plugins|patches|data)\//.test(file)
     || /^scripts\/(build-android[^/]*|expo-safe-runner|sync-android-native-version|sync-mobile-build-versions)\.js$/.test(file)
     || /^(app\.config\.ts|app\.json|package(-lock)?\.json|eas\.json|metro\.config\.js|babel\.config\.js|global\.css)$/.test(file);
 }

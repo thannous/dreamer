@@ -86,7 +86,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRitualStepProgress: jest.fn().mockResolvedValue(null),
   saveRitualPreference: jest.fn().mockResolvedValue(undefined),
   saveRitualStepProgress: jest.fn().mockResolvedValue(undefined),

@@ -4,7 +4,7 @@ import React from 'react';
 import { NudgeRow } from '@/components/ui/NudgeRow';
 import { QUOTAS } from '@/constants/limits';
 import { useAuth } from '@/context/AuthContext';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isMockModeEnabled } from '@/lib/env';
 import { isSupabaseConfigured } from '@/lib/supabase';

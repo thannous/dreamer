@@ -25,7 +25,7 @@ jest.mock('react-native', () => ({
     },
   },
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: mockLoaded }),
 }));
 jest.mock('@/lib/analytics', () => ({
@@ -42,7 +42,7 @@ jest.mock('@/services/notificationService', () => ({
   scheduleStreakRiskReminder: (settings: unknown, plan: unknown) => mockScheduleStreakRisk(settings, plan),
   scheduleInactivityReminders: (settings: unknown, plans: unknown) => mockScheduleInactivity(settings, plans),
 }));
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getNotificationSettings: () => mockGetSettings(),
   saveNotificationSettings: (settings: unknown) => mockSaveSettings(settings),
   getReminderPromptDismissed: () => mockGetDismissed(),

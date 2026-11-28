@@ -85,7 +85,7 @@ jest.mock('@/lib/sleepSoundsFeature', () => ({
   isSleepSoundsAvailable: () => false,
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRitualStepProgress: jest.fn().mockResolvedValue(null),
   saveRitualPreference: jest.fn().mockResolvedValue(undefined),
   saveRitualStepProgress: jest.fn().mockResolvedValue(undefined),

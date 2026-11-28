@@ -27,7 +27,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useAuth } from '@/context/AuthContext';
 import { useBadgeSyncStatus } from '@/services/badgeSyncStatus';
 import { useContentWindow } from '@/context/ContentWindowContext';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useBadgeCollection } from '@/hooks/useBadgeCollection';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';

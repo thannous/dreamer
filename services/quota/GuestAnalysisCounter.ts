@@ -10,8 +10,8 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getSavedDreams } from '@/services/storageServiceReal';
-import { requireReadableDreams } from '@/lib/dreamStorageRead';
+import { getSavedDreams } from '@/apps/dreamer/features/journal/storage/real';
+import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { getAnalyzedDreamCount, getExploredDreamCount } from '@/lib/dreamUsage';
 import { countAiGeneratedImages } from './imageUsage';
 

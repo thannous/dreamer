@@ -3,7 +3,7 @@ import { expect, type TestFixtures } from 'e2e';
 import { injectAndroidMicrophone, voiceInputUnavailable } from '../native-voice-input';
 import { nativeDismissCaptureKeyboard, nativeGuest, nativeJournal, nativeTranscript } from '../native-backend-fixtures';
 
-type VoiceFixtures = Omit<TestFixtures, 'agent'> & { device: Device };
+type VoiceFixtures = Omit<TestFixtures, 'agent' | 'request'> & { device: Device };
 const profileUnavailable = process.env.E2E_NATIVE_MOCK_MODE !== 'false' || !process.env.E2E_NATIVE_BACKEND_MANIFEST
   ? 'Requires the identified owned local-backend Release; native speech is not mocked.' : false;
 const options = { platforms: ['ios', 'android'], tags: ['native-voice', 'native-priority'], timeout: 240_000, skip: profileUnavailable };
@@ -44,7 +44,7 @@ async function startMicrophone({ app, screen }: VoiceFixtures) {
   await record.tap();
   // Both native sheets present asynchronously; iOS also omits the wrapper
   // from its tree. Wait for the actual action or an observed next speech state.
-  const allow = screen.getByTestId('btn.recording.micRationale.allow', { visible: true });
+  const allow = screen.getByTestId('btn.recording.micRationale.continue', { visible: true });
   const microphonePrompt = screen.getByTestId('com.android.permissioncontroller:id/permission_message', { visible: true });
   const speechPrompt = screen.getByText(/(?:Speech Recognition|reconnaissance vocale)/i, { visible: true });
   const denied = screen.getByText('Microphone permission is required to record dreams.', { visible: true });

@@ -138,7 +138,7 @@ describe('useSleepSoundPlayer', () => {
   });
 
   it('counts down on the lock screen while the session plays or pauses, until it runs out', async () => {
-    const lockScreenTimer = { caption: 'Fades out in', paused: 'Paused' };
+    const lockScreenTimer = { caption: 'Fades out in', paused: 'Paused', presenter: { show: showSleepTimer, end: endSleepTimer } };
     const { result } = renderHook(() =>
       useSleepSoundPlayer({
         sound,
@@ -186,7 +186,7 @@ describe('useSleepSoundPlayer', () => {
   });
 
   it('takes a paused countdown off the lock screen when the screen is left', async () => {
-    const lockScreenTimer = { caption: 'Fades out in', paused: 'Paused' };
+    const lockScreenTimer = { caption: 'Fades out in', paused: 'Paused', presenter: { show: showSleepTimer, end: endSleepTimer } };
     const { result } = renderHook(() =>
       useSleepSoundPlayer({
         sound,

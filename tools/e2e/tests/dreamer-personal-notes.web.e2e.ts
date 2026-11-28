@@ -168,11 +168,14 @@ test(`an over-limit pasted personal note stays intact with reachable actions at 
     await expectReachableEditor(browser, true);
     await save.tap();
     await expect(input).toHaveCount(0);
+    // A note this long opens on its first lines; the whole note is one tap away.
+    await notes.getByRole('button', 'Read more').tap();
     await expect(notes).toContainText(valid);
     await browser.reload();
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await screen.getByTestId('tab.journal', { visible: true }).tap();
     await screen.getByRole('button', /E2E note length/).tap();
+    await notes.getByRole('button', 'Read more').tap();
     await expect(notes).toContainText(valid);
     await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
 

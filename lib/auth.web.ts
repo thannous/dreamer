@@ -330,6 +330,29 @@ export async function signInWithEmailPassword(email: string, password: string) {
   return data.user;
 }
 
+/** Native identity sign-in asks before leaving a silent account; the web has no such exchange. */
+export const ACCOUNT_SWITCH_REQUIRED = 'ACCOUNT_SWITCH_REQUIRED';
+export async function confirmAccountSwitch(): Promise<User> {
+  throw new Error('SIGN_IN_CANCELLED');
+}
+export function cancelAccountSwitch(): void {}
+
+/**
+ * Makes the account a guest's confirmed purchase is attached to: no email, no name, nothing
+ * asked. The web build sells nothing today; this mirrors the native module for the day it does.
+ */
+export async function createSilentAccount(): Promise<User> {
+  if (isMockMode) {
+    return mockAuth.signInAnonymously();
+  }
+
+  const { data, error } = await supabase.auth.signInAnonymously();
+  if (error) throw error;
+  if (!data.user) throw new Error('No user data received from Supabase');
+  await ensureSessionPersistence(data.session ?? null);
+  return data.user;
+}
+
 export async function signUpWithEmailPassword(email: string, password: string, userLang?: string) {
   if (isMockMode) {
     return mockAuth.signUpWithEmailPassword(email, userLang);
@@ -366,7 +389,7 @@ export async function signUpWithEmailPassword(email: string, password: string, u
   return data.user;
 }
 
-export async function resendVerificationEmail(email: string) {
+export async function resendVerificationEmail(email: string, _purpose: 'signup' | 'add_email' = 'signup') {
   if (isMockMode) {
     await mockAuth.resendVerificationEmail(email);
     return;
@@ -624,6 +647,14 @@ export async function signOut() {
   // which would revoke refresh tokens in the user's other sessions.
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
+}
+
+/**
+ * Mock mode only: the host app says what its mock profiles do to its own data.
+ * Dreamer registers its journal and quota resets; Lucid registers nothing.
+ */
+export function setMockProfileHost(loader: () => mockAuth.MockProfileDependencies): void {
+  if (isMockMode) mockAuth.setMockProfileHost(loader);
 }
 
 export async function signInMock(profile: mockAuth.MockProfile): Promise<User> {

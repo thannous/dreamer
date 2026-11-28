@@ -365,7 +365,7 @@ jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({
     dreams: mockDreams,
     toggleFavorite: mockToggleFavorite,

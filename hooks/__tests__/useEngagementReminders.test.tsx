@@ -30,7 +30,7 @@ jest.mock('react-native', () => ({
   },
 }));
 
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: mockLoaded }),
 }));
 
@@ -55,7 +55,7 @@ jest.mock('@/services/notificationService', () => ({
   presentAnalysisReadyNotification: (...args: unknown[]) => mockPresentAnalysisReady(...args),
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getNotificationSettings: () => mockGetNotificationSettings(),
 }));
 

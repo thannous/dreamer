@@ -21,11 +21,21 @@ import { DreamAnalysis } from '@/lib/types';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Platform, Pressable, Text, View } from 'react-native';
+import { Dimensions, Platform, Pressable, Text, View, type TextStyle } from 'react-native';
 import { JournalCardSeal, SEAL_FADE_HEIGHT } from '@/components/journal/JournalCardSeal';
 import { FullMoonSeal } from '@/components/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { isFullMoonDream } from '@/lib/fullMoon';
+
+const WEB_HYPHENATE = { hyphens: 'auto' } as unknown as TextStyle;
+/**
+ * A word wider than a card line (a German compound) otherwise breaks mid-word. Only such
+ * titles are hyphenated, on the web, so every ordinary title keeps its exact line breaks.
+ * Native Text keeps the mid-word break: iOS has no setting, and Android's would hyphenate
+ * every title with the phone's language rules.
+ */
+const VERY_LONG_WORD = /\p{L}{18,}/u;
+const shouldHyphenateTitle = (title: string) => Platform.OS === 'web' && VERY_LONG_WORD.test(title);
 
 export type DreamCardVariant = 'standard' | 'featured';
 
@@ -336,12 +346,14 @@ export const DreamCard = memo(function DreamCard({
     ...badges.map((badge) => badge.label),
   ].filter(Boolean).join(', ');
 
+  const hyphenateTitle = shouldHyphenateTitle(dream.title);
   const readingText = (
     <>
       <Text
         key={`title-${fontScale}`}
         allowFontScaling={false}
-        style={[{ fontSize: (variant === 'featured' ? 26 : 24) * titleTextScale, lineHeight: (variant === 'featured' ? 32 : 30) * titleTextScale }]}
+        {...(hyphenateTitle ? { lang: currentLang ?? 'en' } : null)}
+        style={[{ fontSize: (variant === 'featured' ? 26 : 24) * titleTextScale, lineHeight: (variant === 'featured' ? 32 : 30) * titleTextScale }, hyphenateTitle ? WEB_HYPHENATE : null]}
         className={`font-display text-illustration-text ${variant === 'featured' ? 'text-[26px] leading-[32px]' : 'text-[24px] leading-[30px]'}`}
         numberOfLines={2}
       >

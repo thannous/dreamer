@@ -6,7 +6,7 @@ const { DatabaseSync } = require('node:sqlite');
 const ts = require('typescript');
 const Module = require('node:module');
 function loadStore() {
-  const file = path.join(__dirname, '../services/journalRecordStore.ts');
+  const file = path.join(__dirname, '../apps/dreamer/features/journal/storage/recordStore.ts');
   const mod = new Module(file, module);
   mod._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, file);
   return mod.exports.createJournalRecordStore;

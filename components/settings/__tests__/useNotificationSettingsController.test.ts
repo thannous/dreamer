@@ -43,7 +43,7 @@ jest.mock('@/context/LanguageContext', () => ({
   useLanguage: () => ({ language: 'en' }),
 }));
 
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: true }),
 }));
 
@@ -58,7 +58,7 @@ jest.mock('@/services/notificationService', () => ({
   sendTestNotification: (...args: unknown[]) => mockSendTestNotification(...args),
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getNotificationSettings: (...args: unknown[]) => mockGetNotificationSettings(...args),
   saveNotificationSettings: (...args: unknown[]) => mockSaveNotificationSettings(...args),
 }));

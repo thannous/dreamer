@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { trackProductEvent } from '@/lib/analytics';
 import { isLucidTrainer } from '@/lib/appVariant';
 import { createScopedLogger } from '@/lib/logger';
@@ -28,7 +28,7 @@ import {
   getReminderPromptDismissed,
   saveNotificationSettings,
   saveReminderPromptDismissed,
-} from '@/services/storageService';
+} from '@/apps/dreamer/core/preferences';
 
 const log = createScopedLogger('[ReminderOptIn]');
 

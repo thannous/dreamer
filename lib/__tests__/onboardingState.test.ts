@@ -18,7 +18,7 @@ const mockStorageHarness = ((factory: () => {
   operations: [],
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/shared/storage/preferences', () => ({
   getFirstLaunchCompleted: jest.fn(async () => mockStorageHarness.legacyCompleted.value),
   getOnboardingStateSnapshot: jest.fn(async (scope: string) =>
     mockStorageHarness.snapshots.get(scope) ?? null

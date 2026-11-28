@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
 const STRICT = process.argv.includes('--strict');
 const JSON_OUTPUT = process.argv.includes('--json');
 
-const APP_CODE_DIRS = ['app', 'components', 'context', 'hooks', 'lib', 'services'];
+const APP_CODE_DIRS = ['app', 'apps/dreamer', 'apps/lucid', 'components', 'context', 'hooks', 'lib', 'services', 'shared'];
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx']);
 const EXPECTED_ANDROID_PERMISSIONS = new Set([
   'android.permission.MODIFY_AUDIO_SETTINGS',

@@ -147,7 +147,7 @@ jest.mock('@/hooks/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getLastSeenReleaseNotesVersion: () => mockGetLastSeenReleaseNotesVersion(),
   saveLastSeenReleaseNotesVersion: (version: string) =>
     mockSaveLastSeenReleaseNotesVersion(version),

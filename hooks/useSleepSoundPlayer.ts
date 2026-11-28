@@ -11,7 +11,6 @@ import {
   type SleepSoundConfig,
   type SleepTimerMinutes,
 } from '@/lib/sleepSounds';
-import { endSleepTimer, showSleepTimer } from '@/services/noctaliaWidgets';
 import { ensureSleepSoundFile } from '@/services/sleepSoundFiles';
 
 const SLEEP_SOUND_VOLUME = 0.65;
@@ -37,16 +36,23 @@ function getSessionVolume(remainingMs: number) {
   return SLEEP_SOUND_VOLUME * Math.min(1, Math.max(0, remainingMs) / FADE_OUT_MS);
 }
 
+/** What shows a session's countdown outside the app. Dreamer passes its Live Activity. */
+export type SleepTimerPresenter = {
+  show(session: { sound: string; caption: string; remainingMs: number; paused: boolean }): void;
+  end(): void;
+};
+
 type UseSleepSoundPlayerOptions = {
   sound: SleepSoundConfig;
   durationMinutes: SleepTimerMinutes;
   title: string;
   albumTitle: string;
   /**
-   * The words beside the countdown on the lock screen and in the Dynamic Island, while the
-   * sound plays and while it is paused. Without them (Lucid), no countdown leaves the app.
+   * The countdown on the lock screen and in the Dynamic Island: what shows it, and the words
+   * beside it while the sound plays and while it is paused. Without it (Lucid), no countdown
+   * leaves the app.
    */
-  lockScreenTimer?: { caption: string; paused: string };
+  lockScreenTimer?: { caption: string; paused: string; presenter: SleepTimerPresenter };
 };
 
 export function useSleepSoundPlayer({
@@ -328,19 +334,20 @@ export function useSleepSoundPlayer({
   const focusedRef = useRef(false);
   const timerCaption = lockScreenTimer?.caption;
   const timerPaused = lockScreenTimer?.paused;
+  const timerPresenter = lockScreenTimer?.presenter;
   useEffect(() => {
-    if (timerCaption === undefined || timerPaused === undefined) return;
+    if (timerCaption === undefined || timerPaused === undefined || !timerPresenter) return;
     if (!focusedRef.current || !hasStarted || remainingMsRef.current <= 0) {
-      endSleepTimer();
+      timerPresenter.end();
       return;
     }
-    showSleepTimer({
+    timerPresenter.show({
       sound: title,
       caption: timerRunning ? timerCaption : timerPaused,
       remainingMs: getRemainingMs(),
       paused: !timerRunning,
     });
-  }, [getRemainingMs, hasStarted, timerCaption, timerPaused, timerRunning, title]);
+  }, [getRemainingMs, hasStarted, timerCaption, timerPaused, timerPresenter, timerRunning, title]);
 
   useFocusEffect(
     useCallback(() => {
@@ -348,7 +355,7 @@ export function useSleepSoundPlayer({
       return () => {
         // A paused session changes no state here, so the effect above would not hear of it.
         focusedRef.current = false;
-        endSleepTimer();
+        timerPresenter?.end();
         // Leaving the screen also cancels a retry that was waiting to start the sound.
         playAfterDownloadRef.current = null;
         commitElapsedTime();
@@ -361,7 +368,7 @@ export function useSleepSoundPlayer({
         }
         clearLockScreen();
       };
-    }, [clearLockScreen, commitElapsedTime, player]),
+    }, [clearLockScreen, commitElapsedTime, player, timerPresenter]),
   );
 
   return {

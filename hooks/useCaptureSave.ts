@@ -1,5 +1,5 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import { useDreamsActions, useDreamsData } from '@/context/DreamsContext';
+import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { hasAiConsent } from '@/lib/aiConsent';
 import { trackDreamSaveMilestone } from '@/lib/analytics';
 import { captureHasAnswer } from '@/lib/captureEditableDraft';

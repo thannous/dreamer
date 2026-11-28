@@ -1,5 +1,5 @@
-// The app's text faces, cut down to the Latin ranges of its six languages by
-// scripts/subset-app-fonts.py (see assets/fonts/README.md). Text outside those
+// The app's text faces, cut down to the Latin ranges of its six languages, plus
+// Vietnamese letters, by scripts/subset-app-fonts.py (see assets/fonts/README.md). Text outside those
 // ranges, such as a dream typed in Cyrillic, falls back to the system font.
 // The keys are the family names global.css and constants/theme.ts refer to.
 export const APP_FONTS = {

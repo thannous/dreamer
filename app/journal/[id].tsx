@@ -19,7 +19,8 @@ import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
 import { Toast } from '@/components/Toast';
 import { DreamRecallAssistantCard } from '@/components/journal/DreamRecallAssistantCard';
 import { DreamPersonalNotes } from '@/components/journal/DreamPersonalNotes';
-import { BOOK_MEASURE, BookOrnament, BookProse, BookSectionMark, BookStar } from '@/components/journal/JournalBook';
+import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/components/journal/JournalBook';
+import { CollapsibleStory } from '@/components/journal/CollapsibleStory';
 import { JournalCoverPlate } from '@/components/journal/JournalCoverPlate';
 import { JournalEditLink } from '@/components/journal/JournalEditLink';
 import { JournalSealShare } from '@/components/journal/JournalSealShare';
@@ -59,14 +60,14 @@ import {
 } from '@/components/journal/JournalDetailSheets';
 import { DURATION, EASING, PressableScale, Reveal } from '@/components/motion';
 import { SPREAD_GUTTER } from '@/constants/layout';
-import { DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/constants/limits';
+import { DREAM_TITLE_MAX_CHARS, DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
 import { useAuth } from '@/context/AuthContext';
 import { SignInToOpenDream } from '@/components/auth/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
 import { useOnboarding } from '@/context/OnboardingContext';
-import { useDreamsData, useDreamsActions } from '@/context/DreamsContext';
+import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/hooks/useClearWebFocus';
@@ -2243,7 +2244,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           textAlignVertical="top"
         />
       ) : (
-        <BookProse text={dream.transcript} testID={TID.Text.DreamDetailTranscript} />
+        <CollapsibleStory key={dream.id} text={dream.transcript} testID={TID.Text.DreamDetailTranscript} />
       )}
       {isEditing ? <DreamLengthCounter length={editableTranscript.length} style={{ marginTop: 6 }} /> : null}
       {dream.captureOriginalTranscript ? <CaptureOriginal source={dream.captureOriginalTranscript} /> : null}
@@ -2297,6 +2298,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               selectTextOnFocus
               value={editableTitle}
               onChangeText={setEditableTitle}
+              maxLength={Math.max(DREAM_TITLE_MAX_CHARS, dream.title.length)}
               placeholder={t('journal.detail.title_placeholder')}
               accessibilityLabel={t('journal.detail.title_placeholder')}
               placeholderTextColor={noctalia.text.secondary}

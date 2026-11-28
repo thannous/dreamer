@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo } from 'react';
 
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { buildBadgeCollection, progressFromJournal, readBadgeJournal, type BadgeCollection } from '@/lib/badges/ledger';
 import { useBadgeLedger } from '@/services/badgeLedgerStore';
 

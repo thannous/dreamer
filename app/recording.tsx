@@ -27,7 +27,7 @@ import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/const
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useOnboarding } from '@/context/OnboardingContext';
@@ -51,7 +51,7 @@ import {
   buildDraftDream as buildDraftDreamPure,
   buildRememberedDream,
 } from '@/lib/dreamUtils';
-import { DreamPersistenceError } from '@/lib/dreamStorageRead';
+import { DreamPersistenceError } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { resolveDreamTarget } from '@/lib/dreamIdentity';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
 import { markDreamNamed } from '@/lib/dreamNaming';
@@ -109,7 +109,7 @@ import {
   getRecordingVoiceHintCompleted,
   saveRecordingVoiceHintCompleted,
   saveRecordingInputModePreference,
-} from '@/services/storageService';
+} from '@/apps/dreamer/core/preferences';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -1706,12 +1706,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     capturePressHint,
   } : null);
 
-  const handleMicRationaleClose = useCallback(() => {
-    hasSeenMicRationaleRef.current = true;
-    setShowMicRationaleSheet(false);
-  }, []);
-
-  const handleMicRationaleAllow = useCallback(async () => {
+  // The only way on from the rationale: the system request follows it every time.
+  const handleMicRationaleContinue = useCallback(async () => {
     if (!isHydrated) return;
     hasSeenMicRationaleRef.current = true;
     setShowMicRationaleSheet(false);
@@ -1730,12 +1726,6 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 
   const handleDictationOffUseText = useCallback(async () => {
     setShowDictationOffSheet(false);
-    await switchToTextMode();
-  }, [switchToTextMode]);
-
-  const handleMicRationaleUseText = useCallback(async () => {
-    hasSeenMicRationaleRef.current = true;
-    setShowMicRationaleSheet(false);
     await switchToTextMode();
   }, [switchToTextMode]);
 
@@ -2141,9 +2131,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       ) : null}
       <MicPermissionRationaleSheet
         visible={showMicRationaleSheet}
-        onClose={handleMicRationaleClose}
-        onAllow={handleMicRationaleAllow}
-        onUseText={handleMicRationaleUseText}
+        onContinue={handleMicRationaleContinue}
       />
       <DictationOffSheet
         visible={showDictationOffSheet}

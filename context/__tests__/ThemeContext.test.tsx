@@ -11,7 +11,7 @@ jest.mock('../../hooks/use-color-scheme', () => ({
   useColorScheme: () => mockUseColorScheme(),
 }));
 
-jest.mock('../../services/storageService', () => ({
+jest.mock('@/shared/storage/preferences', () => ({
   getThemePreference: mockGetThemePreference,
   saveThemePreference: mockSaveThemePreference,
 }));

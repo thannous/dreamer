@@ -42,7 +42,7 @@ jest.mock('../../../lib/supabase', () => ({
   },
 }));
 
-jest.mock('../../storageService', () => ({
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   getCachedRemoteDreams: () => mockGetCachedRemoteDreams(),
 }));
 
@@ -120,7 +120,7 @@ describe('SupabaseQuotaProvider', () => {
         id: 123,
         chatHistory: Array.from({ length: 10 }, (_, i) => ({ id: `m${i}`, role: 'user' as const, text: 'x' })),
       };
-      const mockStorage = jest.requireMock('../../storageService') as any;
+      const mockStorage = jest.requireMock('@/apps/dreamer/features/journal/storage') as any;
       mockStorage.getCachedRemoteDreams = jest.fn().mockResolvedValue(loadedDreams([dream]));
       const count = await provider.getUsedMessagesCount({ dreamId: 123 }, user);
       expect(count).toBe(10);
@@ -278,7 +278,7 @@ describe('SupabaseQuotaProvider', () => {
     it('given dream ID when resolving dream then retrieves from storage', async () => {
       const dreamId = 123;
       const mockDream = { id: 123, title: 'Test Dream' };
-      const mockStorage = jest.requireMock('../../storageService') as any;
+      const mockStorage = jest.requireMock('@/apps/dreamer/features/journal/storage') as any;
       mockStorage.getCachedRemoteDreams = jest.fn().mockResolvedValue(loadedDreams([mockDream]));
       const dream = await (provider as any).resolveDream({ dreamId }, freeUser);
       expect(dream).toEqual(mockDream);
@@ -287,7 +287,7 @@ describe('SupabaseQuotaProvider', () => {
 
     it('given non-existent dream ID when resolving then returns null', async () => {
       const dreamId = 999;
-      const mockStorage = jest.requireMock('../../storageService') as any;
+      const mockStorage = jest.requireMock('@/apps/dreamer/features/journal/storage') as any;
       mockStorage.getCachedRemoteDreams = jest.fn().mockResolvedValue(loadedDreams([{ id: 123 }]));
       const dream = await (provider as any).resolveDream({ dreamId }, freeUser);
       expect(dream).toBeUndefined();
@@ -369,7 +369,7 @@ describe('SupabaseQuotaProvider', () => {
 
     it('given dream ID when resolving then returns undefined if no dream found', async () => {
       const target = { dreamId: 123 };
-      const mockStorage = jest.requireMock('../../storageService') as any;
+      const mockStorage = jest.requireMock('@/apps/dreamer/features/journal/storage') as any;
       mockStorage.getCachedRemoteDreams = jest.fn().mockResolvedValue(loadedDreams([]));
       const p = provider as any;
       const result = await p.resolveDream(target, freeUser);
