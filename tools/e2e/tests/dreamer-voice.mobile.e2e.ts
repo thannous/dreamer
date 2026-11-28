@@ -3,7 +3,7 @@ import { expect, type TestFixtures } from 'e2e';
 import { injectAndroidMicrophone, voiceInputUnavailable } from '../native-voice-input';
 import { nativeDismissCaptureKeyboard, nativeGuest, nativeJournal, nativeTranscript } from '../native-backend-fixtures';
 
-type VoiceFixtures = Omit<TestFixtures, 'agent'> & { device: Device };
+type VoiceFixtures = Omit<TestFixtures, 'agent' | 'request'> & { device: Device };
 const profileUnavailable = process.env.E2E_NATIVE_MOCK_MODE !== 'false' || !process.env.E2E_NATIVE_BACKEND_MANIFEST
   ? 'Requires the identified owned local-backend Release; native speech is not mocked.' : false;
 const options = { platforms: ['ios', 'android'], tags: ['native-voice', 'native-priority'], timeout: 240_000, skip: profileUnavailable };
