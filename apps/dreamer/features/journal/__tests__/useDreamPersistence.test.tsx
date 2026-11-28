@@ -55,7 +55,7 @@ const mockGuestMigrationOwner = { current: null as GuestDreamMigrationOwner | nu
 const mockGetGuestDreamMigrationOwner = typedJestFn<() => Promise<GuestDreamMigrationOwner | null>>();
 const mockSetGuestDreamMigrationOwner = typedJestFn<(ownerUserId: GuestDreamMigrationOwner | null) => Promise<void>>();
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   getServerDreamCheckpoint: async () => [],
   saveServerDreamCheckpoint: async () => undefined,
   getSavedDreams: () => mockGetSavedDreams(),

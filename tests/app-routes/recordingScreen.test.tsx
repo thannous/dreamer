@@ -733,16 +733,18 @@ jest.doMock('@/services/nativeSpeechRecognition', () => {
   };
 });
 
-jest.doMock('@/services/storageService', () => ({
+jest.doMock('@/apps/dreamer/core/preferences', () => ({
   getRecordingInputModePreference: mockGetInputModePreference,
   getRecordingVoiceHintCompleted: mockGetRecordingVoiceHintCompleted,
+  saveRecordingInputModePreference: mockSaveInputModePreference,
+  saveRecordingVoiceHintCompleted: jest.fn().mockResolvedValue(undefined),
+}));
+jest.doMock('@/apps/dreamer/features/capture/draftStorage', () => ({
   getSavedTranscript: mockGetSavedTranscript,
   getRecordingDraft: async (scope: string) => {
     const value = mockDraftStore ? mockDraftStore.get(scope) : await mockGetSavedTranscript();
     return value ? { status: 'loaded', value } : { status: 'absent' };
   },
-  saveRecordingInputModePreference: mockSaveInputModePreference,
-  saveRecordingVoiceHintCompleted: jest.fn().mockResolvedValue(undefined),
   saveTranscript: async (value: string, scope: string) => {
     await mockSaveTranscript(value);
     mockDraftStore?.set(scope, value);

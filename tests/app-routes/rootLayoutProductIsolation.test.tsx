@@ -110,8 +110,14 @@ jest.mock('@/services/quotaService', () => ({ quotaService: { invalidate: jest.f
 jest.mock('@/services/quota/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
 jest.mock('@/services/quota/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
 jest.mock('@/services/notificationService', () => ({ configureNotificationHandler: jest.fn() }));
-jest.mock('@/services/storageService', () => ({
+// The other shared preferences stay real, as they were: lib/authReturnIntent is required for real above.
+jest.mock('@/shared/storage/preferences', () => ({
+  ...jest.requireActual('@/shared/storage/preferences'),
   getLanguagePreference: jest.fn().mockResolvedValue('en'),
+}));
+// The layout only hands this to AuthProvider (mocked here); the real module would load the mock journal.
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({ clearRemoteDreamStorage: jest.fn() }));
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getPendingRecordingNotification: jest.fn().mockResolvedValue(null),
   clearPendingRecordingNotification: jest.fn().mockResolvedValue(undefined),
   savePendingRecordingNotification: jest.fn().mockResolvedValue(undefined),
@@ -341,7 +347,7 @@ describe('root product composition (real root and DreamsProvider)', () => {
     await act(async () => { jest.advanceTimersByTime(100); await Promise.resolve(); });
     expect(mockCaptureDream).toHaveBeenCalledWith(response);
     expect(mockReplace).not.toHaveBeenCalled();
-    expect(require('@/services/storageService').savePendingRecordingNotification).not.toHaveBeenCalled();
+    expect(require('@/apps/dreamer/core/preferences').savePendingRecordingNotification).not.toHaveBeenCalled();
   });
 
   it.each([null, { id: 'journal-account' }])('retains Journal provider, routes and hosts for user %j', async (user) => {

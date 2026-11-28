@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import type { DreamAnalysis } from '../../lib/types';
+import type { DreamAnalysis } from '@/lib/types';
 
 type AnyFunction = (...args: any[]) => any;
 const typedJestFn = <T extends AnyFunction>() => jest.fn() as jest.MockedFunction<T>;
@@ -153,7 +153,21 @@ const createFakeIndexedDB = (initialValues?: Record<string, string>) => {
   } as any;
 };
 
-describe('storageServiceReal', () => {
+/**
+ * Every owner's real storage, as one object: these tests exercise the one device store
+ * (kv-store, legacy and file-backed copies, IndexedDB) through all of their functions.
+ * Required afresh after jest.resetModules(), like the single module they used to be.
+ */
+function loadStorage() {
+  return {
+    ...require('@/shared/storage/preferences/real'),
+    ...require('@/apps/dreamer/core/preferences/real'),
+    ...require('@/apps/dreamer/features/capture/draftStorage/real'),
+    ...require('@/apps/dreamer/features/journal/storage/real'),
+  };
+}
+
+describe('device storage, through every owner', () => {
   beforeEach(async () => {
     jest.resetModules();
     jest.clearAllMocks();
@@ -191,7 +205,7 @@ describe('storageServiceReal', () => {
         const { kv, values } = nativeStore('original native draft');
         kv.setItem.mockRejectedValue(new Error('SQLITE_BUSY'));
         kv.removeItem.mockRejectedValue(new Error('SQLITE_BUSY'));
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         const pending = storage.saveTranscript(value, 'guest').then(() => null, (error: unknown) => error);
         await jest.runAllTimersAsync();
         expect(await pending).toEqual(new Error('Failed to save transcript'));
@@ -215,7 +229,7 @@ describe('storageServiceReal', () => {
       const { kv, values } = nativeStore('already journaled');
       mockAsyncStorage.getItem.mockResolvedValue('stale legacy dream');
       mockAsyncStorage.removeItem.mockRejectedValue(new Error('legacy cleanup failed'));
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       await storage.saveTranscript('', 'guest');
       expect(kv.setItem.mock.calls.some(([key, value]) => key === GUEST_DRAFT_KEY && persistedDraftText(value) === '')).toBe(true);
       expect(kv.removeItem).not.toHaveBeenCalled();
@@ -231,7 +245,7 @@ describe('storageServiceReal', () => {
         if (unavailable) throw new Error('primary unavailable');
         return { default: kv };
       });
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       await expect(storage.saveTranscript('cannot claim durable', 'guest')).rejects.toThrow('Failed to save transcript');
       await expect(storage.saveTranscript('', 'guest')).rejects.toThrow('Failed to save transcript');
       expect(mockAsyncStorage.setItem).not.toHaveBeenCalled();
@@ -250,7 +264,7 @@ describe('storageServiceReal', () => {
           return request;
         } };
         localStorage.setItem(GUEST_DRAFT_KEY, 'stale legacy dream');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         await expect(storage.saveTranscript('new draft', 'guest')).rejects.toThrow('Failed to save transcript');
         await expect(storage.saveTranscript('', 'guest')).rejects.toThrow('Failed to save transcript');
         expect(persistedDraftText(localStorage.getItem(GUEST_DRAFT_KEY))).toBe('stale legacy dream');
@@ -266,7 +280,7 @@ describe('storageServiceReal', () => {
       try {
         (globalThis as any).indexedDB = createFakeIndexedDB({ [GUEST_DRAFT_KEY]: 'already journaled' });
         localStorage.setItem(GUEST_DRAFT_KEY, 'stale legacy dream');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         await storage.saveTranscript('', 'guest');
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: '' });
         expect(persistedDraftText(localStorage.getItem(GUEST_DRAFT_KEY))).toBe('stale legacy dream');
@@ -298,7 +312,7 @@ describe('storageServiceReal', () => {
       try {
         (globalThis as any).indexedDB = factory;
         localStorage.setItem(GUEST_DRAFT_KEY, 'stale legacy dream');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         await expect(storage.saveTranscript(value, 'guest')).rejects.toThrow('Failed to save transcript');
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: 'original web draft' });
         expect(persistedDraftText(localStorage.getItem(GUEST_DRAFT_KEY))).toBe('stale legacy dream');
@@ -317,7 +331,7 @@ describe('storageServiceReal', () => {
         localStorage.setItem(GUEST_DRAFT_KEY, 'original local draft');
         const set = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota exceeded'); });
         try {
-          const storage = require('../storageServiceReal');
+          const storage = loadStorage();
           await expect(storage.saveTranscript('new local draft', 'guest')).rejects.toThrow('Failed to save transcript');
           await expect(storage.saveTranscript('', 'guest')).rejects.toThrow('Failed to save transcript');
           expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: 'original local draft' });
@@ -333,7 +347,7 @@ describe('storageServiceReal', () => {
       const { kv, values } = nativeStore('original dream');
       mockAsyncStorage.getItem.mockResolvedValue(legacy);
       kv.getItem.mockRejectedValueOnce(new Error('temporary read failure'));
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
       expect(kv.setItem).not.toHaveBeenCalled();
       expect(mockAsyncStorage.getItem).not.toHaveBeenCalled();
@@ -349,7 +363,7 @@ describe('storageServiceReal', () => {
         kv.getItem.mockRejectedValueOnce(new Error('SQLITE_BUSY'))
           .mockRejectedValueOnce(new Error('SQLITE_BUSY'))
           .mockRejectedValueOnce(new Error('SQLITE_BUSY'));
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         const pending = storage.getRecordingDraft('guest');
         await jest.runAllTimersAsync();
         expect(await pending).toEqual({ status: 'error' });
@@ -365,7 +379,7 @@ describe('storageServiceReal', () => {
       const { kv, values } = nativeStore('original dream');
       mockAsyncStorage.getItem.mockResolvedValue('older legacy text');
       kv.getItem.mockRejectedValueOnce(new Error('temporary primary read failure'));
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       expect(await storage.getSavedTranscript('guest')).toBe('');
       expect(persistedDraftText(values.get(GUEST_DRAFT_KEY))).toBe('original dream');
       expect(kv.setItem).not.toHaveBeenCalled();
@@ -374,7 +388,7 @@ describe('storageServiceReal', () => {
 
     it('reports absence only after primary and legacy reads succeed', async () => {
       const { kv } = nativeStore(null);
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'absent' });
       expect(kv.getItem).toHaveBeenCalledTimes(1);
       expect(mockAsyncStorage.getItem).toHaveBeenCalledTimes(1);
@@ -387,7 +401,7 @@ describe('storageServiceReal', () => {
       const { kv, values } = nativeStore(null);
       mockAsyncStorage.getItem.mockResolvedValue('legacy dream');
       kv.setItem.mockRejectedValueOnce(new Error('disk full'));
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
       expect(mockAsyncStorage.removeItem).not.toHaveBeenCalled();
       expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: 'legacy dream' });
@@ -403,7 +417,7 @@ describe('storageServiceReal', () => {
         return { default: kv };
       });
       mockAsyncStorage.getItem.mockResolvedValue('stale legacy');
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
       expect(mockAsyncStorage.getItem).not.toHaveBeenCalled();
       unavailable = false;
@@ -423,7 +437,7 @@ describe('storageServiceReal', () => {
       try {
         (globalThis as any).indexedDB = { open };
         localStorage.setItem(GUEST_DRAFT_KEY, 'stale legacy');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getSavedTranscript('guest')).toBe('');
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
         expect(persistedDraftText(localStorage.getItem(GUEST_DRAFT_KEY))).toBe('stale legacy');
@@ -452,7 +466,7 @@ describe('storageServiceReal', () => {
       try {
         (globalThis as any).indexedDB = factory;
         localStorage.setItem(GUEST_DRAFT_KEY, 'stale legacy');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
         unreadable = false;
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: 'original web dream' });
@@ -467,7 +481,7 @@ describe('storageServiceReal', () => {
       try {
         (globalThis as any).indexedDB = createFakeIndexedDB({ [GUEST_DRAFT_KEY]: value as string });
         localStorage.setItem(GUEST_DRAFT_KEY, 'stale legacy');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
         expect(persistedDraftText(localStorage.getItem(GUEST_DRAFT_KEY))).toBe('stale legacy');
       } finally {
@@ -486,7 +500,7 @@ describe('storageServiceReal', () => {
             return request;
           },
         };
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
         request.onsuccess();
         expect(close).toHaveBeenCalledTimes(1);
@@ -499,7 +513,7 @@ describe('storageServiceReal', () => {
       const previous = globalThis.indexedDB;
       try {
         (globalThis as any).indexedDB = { open: () => { throw new Error('temporarily inaccessible'); } };
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
         delete (globalThis as any).indexedDB;
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'error' });
@@ -513,7 +527,7 @@ describe('storageServiceReal', () => {
       const previous = globalThis.indexedDB;
       try {
         delete (globalThis as any).indexedDB;
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'absent' });
         localStorage.setItem(GUEST_DRAFT_KEY, 'local dream');
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: 'local dream' });
@@ -537,7 +551,7 @@ describe('storageServiceReal', () => {
 
       it('never shows an account draft to the next guest or account', async () => {
         const { values } = nativeStore(null);
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         await storage.saveTranscript('private dream of A', ACCOUNT_A);
         expect(persistedDraftText(values.get(GUEST_DRAFT_KEY))).toBeUndefined();
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'absent' });
@@ -551,7 +565,7 @@ describe('storageServiceReal', () => {
         const { values } = nativeStore(null);
         const legacyKey = 'gemini_dream_journal_recording_transcript';
         values.set(legacyKey, 'private dream written before account scoping');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft(ACCOUNT_B)).toEqual({ status: 'absent' });
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'absent' });
         expect(values.get(legacyKey)).toBe('private dream written before account scoping');
@@ -559,7 +573,7 @@ describe('storageServiceReal', () => {
 
       it('moves a guest draft to the account that signs in, then to no other account', async () => {
         const { values } = nativeStore('typed before signing in');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'loaded', value: 'typed before signing in' });
         expect(values.get(`${RECORDING_TRANSCRIPT_KEY}:${ACCOUNT_A}`)).toBe('typed before signing in');
         expect(persistedDraftText(values.get(GUEST_DRAFT_KEY))).toBe('');
@@ -576,10 +590,10 @@ describe('storageServiceReal', () => {
           if (key === GUEST_DRAFT_KEY && value === '') throw new Error('cleanup failed');
           await write(key, value);
         });
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'loaded', value: 'typed before signing in' });
         jest.resetModules();
-        const restored = require('../storageServiceReal');
+        const restored = loadStorage();
         expect(await restored.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: '' });
         expect(await restored.getRecordingDraft(ACCOUNT_B)).toEqual({ status: 'absent' });
         expect(values.get(`${RECORDING_TRANSCRIPT_KEY}:${ACCOUNT_A}`)).toBe('typed before signing in');
@@ -592,7 +606,7 @@ describe('storageServiceReal', () => {
           if (key === `${RECORDING_TRANSCRIPT_KEY}:${ACCOUNT_A}`) throw new Error('account write failed');
           await write(key, value);
         });
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'error' });
         expect(await storage.getRecordingDraft(ACCOUNT_B)).toEqual({ status: 'absent' });
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: '' });
@@ -611,7 +625,7 @@ describe('storageServiceReal', () => {
           if (key === GUEST_DRAFT_KEY && value === '') throw new Error('cleanup failed');
           await write(key, value);
         });
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'loaded', value: 'guest journaled by A' });
         await expect(storage.saveTranscript('', ACCOUNT_A)).rejects.toThrow('Failed to save transcript');
         kv.setItem.mockImplementation(write);
@@ -628,7 +642,7 @@ describe('storageServiceReal', () => {
           if (key === `${RECORDING_TRANSCRIPT_KEY}:${ACCOUNT_A}`) throw new Error('account write failed');
           await write(key, value);
         });
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'error' });
         kv.setItem.mockImplementation(write);
         await storage.saveTranscript('new guest dream', 'guest');
@@ -638,7 +652,7 @@ describe('storageServiceReal', () => {
 
       it('round-trips text that resembles ownership metadata without treating it as a claim', async () => {
         nativeStore(null);
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         const text = JSON.stringify({ format: 'noctalia-recording-draft-v1', owner: ACCOUNT_A, value: 'literal text' });
         await storage.saveTranscript(text, 'guest');
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: text });
@@ -647,7 +661,7 @@ describe('storageServiceReal', () => {
 
       it('does not let the Home badge adopt a guest draft before its final flush', async () => {
         nativeStore('guest v1');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         const flush = Promise.resolve().then(() => storage.saveTranscript('guest v2', 'guest'));
         const badge = storage.getSavedTranscript(ACCOUNT_A);
         await Promise.all([flush, badge]);
@@ -657,7 +671,7 @@ describe('storageServiceReal', () => {
 
       it('adopts a guest draft into an account whose own draft was journaled', async () => {
         const { values } = nativeStore(null);
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         await storage.saveTranscript('', ACCOUNT_A);
         await storage.saveTranscript('typed while signed out', 'guest');
         expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'loaded', value: 'typed while signed out' });
@@ -666,7 +680,7 @@ describe('storageServiceReal', () => {
 
       it('keeps both texts when the account already has its own draft', async () => {
         const { values } = nativeStore(null);
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         await storage.saveTranscript('own unfinished dream', ACCOUNT_A);
         await storage.saveTranscript('typed while signed out', 'guest');
         expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'loaded', value: 'own unfinished dream' });
@@ -677,7 +691,7 @@ describe('storageServiceReal', () => {
         nativeStore(null);
         mockAsyncStorage.getItem.mockImplementation(async (key) =>
           key === RECORDING_TRANSCRIPT_KEY ? 'private draft from an earlier version' : null);
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'absent' });
         expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'absent' });
         expect(mockAsyncStorage.removeItem).not.toHaveBeenCalledWith(RECORDING_TRANSCRIPT_KEY);
@@ -685,7 +699,7 @@ describe('storageServiceReal', () => {
 
       it('reports an unreadable guest draft instead of an empty account draft', async () => {
         const { kv } = nativeStore('typed before signing in');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         kv.getItem.mockImplementation(async (key) => {
           if (key === GUEST_DRAFT_KEY) throw new Error('read failure');
           return null;
@@ -696,7 +710,7 @@ describe('storageServiceReal', () => {
 
       it('does not let a stale adoption overwrite a newer account save', async () => {
         const { kv, values } = nativeStore('typed before signing in');
-        const storage = require('../storageServiceReal');
+        const storage = loadStorage();
         const firstGuestRead = deferredValue<string | null>();
         const read = kv.getItem.getMockImplementation()!;
         kv.getItem.mockImplementationOnce(async (key) => read(key))
@@ -713,7 +727,7 @@ describe('storageServiceReal', () => {
         const previous = globalThis.indexedDB;
         try {
           (globalThis as any).indexedDB = createFakeIndexedDB({ [GUEST_DRAFT_KEY]: 'typed before signing in' });
-          const storage = require('../storageServiceReal');
+          const storage = loadStorage();
           expect(await storage.getRecordingDraft(ACCOUNT_A)).toEqual({ status: 'loaded', value: 'typed before signing in' });
           await storage.saveTranscript('private dream of A', ACCOUNT_A);
           expect(await storage.getRecordingDraft('guest')).toEqual({ status: 'loaded', value: '' });
@@ -733,7 +747,7 @@ describe('storageServiceReal', () => {
       // Force IndexedDB branch to be unavailable so we fall back to localStorage.
       delete (globalThis as any).indexedDB;
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       await storage.saveNotificationSettings({
         weekdayEnabled: true,
         weekdayTime: '06:30',
@@ -764,7 +778,7 @@ describe('storageServiceReal', () => {
         JSON.stringify({ isEnabled: true, weekdayTime: '08:15' }),
       );
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       const settings = await storage.getNotificationSettings();
 
       expect(settings).toEqual({
@@ -805,7 +819,7 @@ describe('storageServiceReal', () => {
     const getInfoSpy = jest.mocked(getInfoAsync);
     getInfoSpy.mockResolvedValue({ exists: false } as any);
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
 
     const dreams = [
       {
@@ -851,7 +865,7 @@ describe('storageServiceReal', () => {
     mockAsyncStorage.getItem.mockRejectedValueOnce(new Error('Row too big'));
     mockAsyncStorage.removeItem.mockResolvedValue(undefined);
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     const loaded = await storage.getSavedDreams();
 
     expect(loaded).toEqual({ status: 'error' });
@@ -862,7 +876,7 @@ describe('storageServiceReal', () => {
     const originalIndexedDB = (globalThis as any).indexedDB;
     try {
       delete (globalThis as any).indexedDB;
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       expect(await storage.getSavedDreams()).toEqual({ status: 'absent' });
 
       localStorage.setItem(DREAMS_STORAGE_KEY, '[]');
@@ -884,7 +898,7 @@ describe('storageServiceReal', () => {
       removeItem: jest.fn(async () => undefined),
     };
     jest.doMock('expo-sqlite/kv-store', () => ({ default: kvStore }));
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
 
     expect(await storage.getSavedDreams()).toEqual({ status: 'error' });
     expect(await storage.getSavedDreams()).toEqual({
@@ -932,7 +946,7 @@ describe('storageServiceReal', () => {
     jest.mocked(getInfoAsync).mockResolvedValue({ exists: true, isDirectory: false } as any);
     const deleteSpy = jest.mocked(deleteAsync);
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     const loaded = requireLoadedDreams(await storage.getSavedDreams());
 
     expect(loaded).toHaveLength(1);
@@ -946,7 +960,7 @@ describe('storageServiceReal', () => {
     try {
       delete (globalThis as any).indexedDB;
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       await storage.saveTranscript('draft transcript', 'guest');
 
       expect(persistedDraftText(localStorage.getItem(GUEST_DRAFT_KEY))).toBe('draft transcript');
@@ -965,7 +979,7 @@ describe('storageServiceReal', () => {
     try {
       delete (globalThis as any).indexedDB;
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       const longTranscript = 'a'.repeat(10_000);
       const dream = {
         id: 123,
@@ -998,7 +1012,7 @@ describe('storageServiceReal', () => {
     try {
       delete (globalThis as any).indexedDB;
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
 
       await storage.saveThemePreference('dark');
       await storage.saveLanguagePreference('fr');
@@ -1041,7 +1055,7 @@ describe('storageServiceReal', () => {
       delete (globalThis as any).indexedDB;
       localStorage.setItem(RECORDING_INPUT_MODE_PREFERENCE_KEY, JSON.stringify('text'));
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       expect(await storage.getRecordingInputModePreference('guest')).toBe('text');
       expect(await storage.getRecordingInputModePreference('user:legacy')).toBeNull();
 
@@ -1079,7 +1093,7 @@ describe('storageServiceReal', () => {
     const originalIndexedDB = (globalThis as any).indexedDB;
     try {
       delete (globalThis as any).indexedDB;
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
 
       await storage.savePendingRecordingNotification('/recording');
       expect(await storage.getPendingRecordingNotification()).toBe('/recording');
@@ -1088,7 +1102,7 @@ describe('storageServiceReal', () => {
       jest.resetModules();
       const { Platform } = require('react-native');
       Platform.OS = 'web';
-      const restoredStorage = require('../storageServiceReal');
+      const restoredStorage = loadStorage();
       expect(await restoredStorage.getPendingRecordingNotification()).toBe('/recording');
 
       await restoredStorage.clearPendingRecordingNotification();
@@ -1104,7 +1118,7 @@ describe('storageServiceReal', () => {
     try {
       delete (globalThis as any).indexedDB;
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
 
       const { QUOTAS } = require('@/constants/limits');
       const retainedEntries = 2 * QUOTAS.plus.messagesPerDream;
@@ -1154,7 +1168,7 @@ describe('storageServiceReal', () => {
       (globalThis as any).indexedDB = createFakeIndexedDB();
       localStorage.setItem(GUEST_DRAFT_KEY, 'legacy transcript');
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       const migrated = await storage.getSavedTranscript('guest');
 
       expect(migrated).toBe('legacy transcript');
@@ -1180,7 +1194,7 @@ describe('storageServiceReal', () => {
         JSON.stringify([{ id: 2 }, { id: 5 }, { id: 3 }]),
       );
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       const sorted = requireLoadedDreams(await storage.getSavedDreams());
 
       expect(sorted.map((dream: DreamAnalysis) => dream.id)).toEqual([5, 3, 2]);
@@ -1202,7 +1216,7 @@ describe('storageServiceReal', () => {
       localStorage.setItem(REMOTE_DREAMS_CACHE_KEY, 'not-json');
       localStorage.setItem(DREAM_MUTATIONS_KEY, 'not-json');
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       expect(await storage.getCachedRemoteDreams()).toEqual({ status: 'error' });
       await expect(storage.getPendingDreamMutations()).rejects.toThrow(
         'Failed to read pending dream mutations'
@@ -1222,7 +1236,7 @@ describe('storageServiceReal', () => {
       throw new Error('kv-store unavailable');
     });
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     expect(await storage.getSavedDreams()).toEqual({ status: 'error' });
     expect(mockAsyncStorage.getItem).not.toHaveBeenCalledWith(DREAMS_STORAGE_KEY);
     (globalThis as any).__DEV__ = originalDev;
@@ -1241,7 +1255,7 @@ describe('storageServiceReal', () => {
     const { makeDirectoryAsync } = require('expo-file-system/legacy');
     jest.mocked(makeDirectoryAsync).mockRejectedValueOnce(new Error('mkdir failed'));
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     const dreams = [
       {
         id: 1,
@@ -1283,7 +1297,7 @@ describe('storageServiceReal', () => {
     jest.mocked(deleteAsync).mockRejectedValueOnce(new Error('delete failed'));
 
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     const dreams = [
       {
         id: 2,
@@ -1345,7 +1359,7 @@ describe('storageServiceReal', () => {
     const { getInfoAsync } = require('expo-file-system/legacy');
     jest.mocked(getInfoAsync).mockResolvedValue({ exists: false, isDirectory: false } as any);
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     const loaded = requireLoadedDreams(await storage.getSavedDreams());
 
     expect(loaded[0]?.title).toBe('Legacy dream');
@@ -1376,7 +1390,7 @@ describe('storageServiceReal', () => {
       key === GUEST_DRAFT_KEY ? 'legacy transcript' : null) as any);
     mockAsyncStorage.removeItem.mockResolvedValue(undefined);
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     const transcript = await storage.getSavedTranscript('guest');
 
     expect(transcript).toBe('legacy transcript');
@@ -1415,7 +1429,7 @@ describe('storageServiceReal', () => {
     const filePath = `${dir}storage/${DREAMS_STORAGE_KEY}.json`;
     await deleteAsync(filePath, { idempotent: true });
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     expect(await storage.getSavedDreams()).toEqual({ status: 'error' });
     expect(mockAsyncStorage.removeItem).not.toHaveBeenCalledWith(DREAMS_STORAGE_KEY);
 
@@ -1436,7 +1450,7 @@ describe('storageServiceReal', () => {
       throw new Error('async-storage unavailable');
     });
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     await storage.saveThemePreference('dark');
     expect(await storage.getThemePreference()).toBe('dark');
     await expect(storage.saveTranscript('non-durable transcript', 'guest')).rejects.toThrow('Failed to save transcript');
@@ -1462,7 +1476,7 @@ describe('storageServiceReal', () => {
     localStorage.setItem(THEME_PREFERENCE_KEY, JSON.stringify('dark'));
 
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
 
     expect(await storage.getThemePreference()).toBe('dark');
     expect(await storage.getSavedTranscript('guest')).toBe('');
@@ -1504,7 +1518,7 @@ describe('storageServiceReal', () => {
     };
     jest.doMock('expo-sqlite/kv-store', () => ({ default: kvStore }));
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     const loaded = requireLoadedDreams(await storage.getSavedDreams());
 
     expect(loaded[0]?.title).toBe('KV dream');
@@ -1534,7 +1548,7 @@ describe('storageServiceReal', () => {
     const { getInfoAsync } = require('expo-file-system/legacy');
     jest.mocked(getInfoAsync).mockResolvedValue({ exists: false, isDirectory: false } as any);
 
-    const storage = require('../storageServiceReal');
+    const storage = loadStorage();
     expect(await storage.getSavedDreams()).toEqual({ status: 'error' });
     expect(warnSpy).toHaveBeenCalled();
 
@@ -1547,7 +1561,7 @@ describe('storageServiceReal', () => {
     try {
       delete (globalThis as any).indexedDB;
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       await storage.savePendingDreamMutations([
         { id: 'mutation-1', type: 'delete', createdAt: 123, dreamId: 9 },
       ] as any);
@@ -1599,7 +1613,7 @@ describe('storageServiceReal', () => {
         ]),
       );
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
 
       expect(await storage.getCachedRemoteDreams('user:user-b')).toEqual({ status: 'absent' });
       expect(await storage.getPendingDreamMutations('user:user-b')).toEqual([]);
@@ -1617,7 +1631,7 @@ describe('storageServiceReal', () => {
     try {
       delete (globalThis as any).indexedDB;
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       await storage.savePendingImageJobs([
         {
           dreamId: 7,
@@ -1669,7 +1683,7 @@ describe('storageServiceReal', () => {
         ]),
       );
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       await storage.clearRemoteDreamStorage('user:user-1');
 
       expect(mockReportSyncQueueClearedWithPending).toHaveBeenCalledWith(
@@ -1701,7 +1715,7 @@ describe('storageServiceReal', () => {
         ]),
       );
 
-      const storage = require('../storageServiceReal');
+      const storage = loadStorage();
       await storage.clearRemoteDreamStorage('user:user-1');
 
       expect(mockReportSyncQueueClearedWithPending).toHaveBeenCalledWith(

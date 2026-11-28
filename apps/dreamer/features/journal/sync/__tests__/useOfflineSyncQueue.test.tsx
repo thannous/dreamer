@@ -32,7 +32,7 @@ const mockSavePendingMutations = jest.fn(
   async (_mutations: DreamMutation[], _scope?: string | null): Promise<void> => undefined
 );
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   savePendingDreamMutations: (mutations: DreamMutation[], scope?: string | null) =>
     mockSavePendingMutations(mutations, scope),
 }));

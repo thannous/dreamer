@@ -20,7 +20,7 @@ import {
   scheduleWeeklyRecapReminder,
   sendTestNotification,
 } from '@/services/notificationService';
-import { getNotificationSettings, saveNotificationSettings } from '@/services/storageService';
+import { getNotificationSettings, saveNotificationSettings } from '@/apps/dreamer/core/preferences';
 
 const DEFAULT_SETTINGS: NotificationSettings = {
   weekdayEnabled: false,

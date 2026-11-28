@@ -31,9 +31,13 @@ jest.mock('@/services/quota/GuestDreamCounter', () => ({
 jest.mock('@/services/captureQuestionStore', () => ({
   forgetCaptureQuestion: (...args: unknown[]) => mockForgetCaptureQuestion(...args),
 }));
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/features/capture/draftStorage', () => ({
   clearSavedTranscript: () => mockClearTranscript(),
+}));
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   getSavedDreams: () => mockGetSavedDreams(),
+}));
+jest.mock('@/shared/storage/preferences', () => ({
   saveOnboardingStateSnapshot: (...args: unknown[]) => mockSaveOnboardingSnapshot(...args),
 }));
 

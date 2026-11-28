@@ -52,9 +52,11 @@ jest.mock('@/lib/i18n', () => ({
   loadTranslations: jest.fn(async () => ({})),
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/shared/storage/preferences', () => ({
   getLanguagePreference: jest.fn(async () => 'auto'),
 }));
+// No stored notification settings in these tests: reading them must fail, not reach the device store.
+jest.mock('@/apps/dreamer/core/preferences', () => ({}));
 
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],

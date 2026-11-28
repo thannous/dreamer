@@ -13,7 +13,7 @@ test.each(syntaxes)('Lucid blocks Journal access: %s', source => {
   expect(inspect('apps/lucid/core/lib/example.ts', source)).toEqual([expect.stringMatching(/apps\/lucid\/core\/lib\/example.ts:1 -> apps\/dreamer\/features\/journal\/DreamsContext \[(domain-no-application|lucid-no-journal-runtime)\]/)]);
 });
 test.each(['apps/lucid/app/lucid/example.tsx', 'apps/lucid/core/context/LucidTrainerContext.tsx', 'apps/lucid/core/ui/example.tsx', 'apps/lucid/features/dream-atlas/useLucidExample.ts'])('Lucid consumer %s cannot access Journal', source => {
-  expect(inspect(source, "import x from '@/services/storageService'")).toEqual([expect.stringContaining('[lucid-no-journal-runtime]')]);
+  expect(inspect(source, "import x from '@/apps/dreamer/core/example'")).toEqual([expect.stringContaining('[lucid-no-journal-runtime]')]);
 });
 test('Meditation alias belongs to its package, relative escapes are forbidden', () => {
   expect(inspect('apps/meditation/services/example.ts', "import x from '@/context/WorldPurchaseContext'")).toEqual([]);
@@ -34,6 +34,12 @@ test('Dreamer code cannot import Lucid outside the listed exceptions', () => {
     expect(inspect(source, `import x from '@/${target}'`)).toEqual([]);
   }
   expect(inspect('apps/lucid/core/ui/Example.tsx', "import { useTheme } from '@/context/ThemeContext'")).toEqual([]);
+});
+test('Lucid cannot import Journal code still in the root folders', () => {
+  for (const target of ['@/services/dreamExample', '@/hooks/useDreamExample', '@/services/analysisExample', '@/lib/analysisRequest']) {
+    expect(inspect('apps/lucid/app/lucid/example.tsx', `import x from '${target}'`)).toEqual([expect.stringContaining('[lucid-no-journal-runtime]')]);
+  }
+  expect(inspect('apps/lucid/app/lucid/example.tsx', "import x from '@/services/keyValueExample'")).toEqual([]);
 });
 test('Lucid imports nothing from Dreamer', () => {
   expect(inspect('apps/lucid/core/lib/example.ts', "import x from '@/apps/dreamer/features/journal/example'")).toEqual([expect.stringContaining('[lucid-no-journal-runtime]')]);

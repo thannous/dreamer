@@ -5,7 +5,8 @@ import { toAccountScope } from '@/lib/accountScope';
 import { notificationDreamScope } from '@/lib/notificationDreamCapture';
 import { forgetNotificationDreams } from '@/services/notificationDreamInbox';
 import { removeAllForAccount as forgetDreamRecallDrafts } from '@/services/dreamRecallAssistantStorage';
-import { clearRemoteDreamStorage, clearSavedTranscript } from '@/services/storageService';
+import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
+import { clearSavedTranscript } from '@/apps/dreamer/features/capture/draftStorage';
 
 /**
  * What the Journal keeps on the device for one account: cached dreams, dreams dictated

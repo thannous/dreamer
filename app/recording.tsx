@@ -109,7 +109,7 @@ import {
   getRecordingVoiceHintCompleted,
   saveRecordingVoiceHintCompleted,
   saveRecordingInputModePreference,
-} from '@/services/storageService';
+} from '@/apps/dreamer/core/preferences';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';

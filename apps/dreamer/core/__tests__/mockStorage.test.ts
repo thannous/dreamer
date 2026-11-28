@@ -1,39 +1,45 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
-import { getDreamAnalysisState, getDreamDetailAction } from '../../../lib/dreamUsage';
-import type { DreamAnalysis, DreamListReadResult, DreamMutation, RitualStepProgress } from '../../../lib/types';
-import { PREDEFINED_DREAMS } from '../../../mock-data/predefinedDreams';
+import { getDreamAnalysisState, getDreamDetailAction } from '@/lib/dreamUsage';
+import type { DreamAnalysis, DreamListReadResult, DreamMutation, RitualStepProgress } from '@/lib/types';
+import { PREDEFINED_DREAMS } from '@/mock-data/predefinedDreams';
 import {
-    clearSavedTranscript,
-    getCachedRemoteDreams,
-    getFirstLaunchCompleted,
-    getJournalLayoutPreference,
-    getLanguagePreference,
-    getNotificationSettings,
-    getPendingDreamMutations,
-    getRecordingInputModePreference,
-    getRecordingDraft,
-    getRitualPreference,
-    getRitualStepProgress,
-    getSavedDreams,
-    getSavedTranscript,
-    getThemePreference,
-    preloadDreamsNow,
-    resetMockStorage,
-    saveCachedRemoteDreams,
-    saveDreams,
-    saveFirstLaunchCompleted,
-    saveJournalLayoutPreference,
-    saveLanguagePreference,
-    saveNotificationSettings,
-    savePendingDreamMutations,
-    saveRecordingInputModePreference,
-    saveRitualPreference,
-    saveRitualStepProgress,
-    saveThemePreference,
-    saveTranscript,
-    setPreloadDreamsEnabled,
-} from '../storageServiceMock';
+  clearSavedTranscript,
+  getRecordingDraft,
+  getSavedTranscript,
+  saveTranscript,
+} from '@/apps/dreamer/features/capture/draftStorage/mock';
+import {
+  getCachedRemoteDreams,
+  getPendingDreamMutations,
+  getSavedDreams,
+  preloadDreamsNow,
+  resetMockStorage,
+  saveCachedRemoteDreams,
+  saveDreams,
+  savePendingDreamMutations,
+  setPreloadDreamsEnabled,
+} from '@/apps/dreamer/features/journal/storage/mock';
+import {
+  getFirstLaunchCompleted,
+  getLanguagePreference,
+  getThemePreference,
+  saveFirstLaunchCompleted,
+  saveLanguagePreference,
+  saveThemePreference,
+} from '@/shared/storage/preferences/mock';
+import {
+  getJournalLayoutPreference,
+  getNotificationSettings,
+  getRecordingInputModePreference,
+  getRitualPreference,
+  getRitualStepProgress,
+  saveJournalLayoutPreference,
+  saveNotificationSettings,
+  saveRecordingInputModePreference,
+  saveRitualPreference,
+  saveRitualStepProgress,
+} from '@/apps/dreamer/core/preferences/mock';
 
 const buildDream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({
   id: Date.now(),
@@ -66,7 +72,7 @@ const readLoadedDreams = async (resultPromise: Promise<DreamListReadResult>): Pr
   return result.value;
 };
 
-describe('storageServiceMock', () => {
+describe('mock storage, through every owner', () => {
   beforeEach(() => {
     resetMockStorage();
     setPreloadDreamsEnabled(false);

@@ -95,7 +95,7 @@ import {
   getPendingImageJobs,
   getSavedDreams,
   savePendingImageJobs,
-} from '@/services/storageService';
+} from '@/apps/dreamer/features/journal/storage';
 import {
   deleteDreamFromSupabase,
   fetchDreamFromSupabase,

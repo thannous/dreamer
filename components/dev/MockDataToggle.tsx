@@ -27,7 +27,7 @@ async function reloadJournal(reloadDreams: (() => Promise<void>) | undefined): P
   const profile = user?.user_metadata?.profile as MockProfile | undefined;
   if (profile === 'existing' || profile === 'plus') {
     // Already a populated account: swap only the journal so onboarding and settings stay.
-    const { reseedPredefinedDreams } = await import('@/services/mocks/storageServiceMock');
+    const { reseedPredefinedDreams } = await import('@/apps/dreamer/features/journal/storage/mock');
     reseedPredefinedDreams();
     await reloadDreams?.();
     return;

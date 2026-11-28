@@ -97,8 +97,6 @@ export const ZONES = [
       'hooks/useCaptureSave.ts',
       'hooks/useRecordingDraftPersistence.ts',
       'hooks/useRecordingDraftScope.ts',
-      'services/storageService.ts',
-      'services/storageServiceReal.ts',
       'shared/storage/',
       'apps/dreamer/features/journal/storage/',
       'apps/dreamer/features/capture/draftStorage/',

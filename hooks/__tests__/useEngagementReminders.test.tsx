@@ -55,7 +55,7 @@ jest.mock('@/services/notificationService', () => ({
   presentAnalysisReadyNotification: (...args: unknown[]) => mockPresentAnalysisReady(...args),
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getNotificationSettings: () => mockGetNotificationSettings(),
 }));
 

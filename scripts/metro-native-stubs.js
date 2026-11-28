@@ -180,7 +180,6 @@ const MOCK_ONLY_FILES = [
   'lib/mockAuth.ts',
   'services/mocks/geminiServiceMock.ts',
   'services/mocks/notificationServiceMock.ts',
-  'services/mocks/storageServiceMock.ts',
   'shared/storage/mockDeviceStore.ts',
   'shared/storage/preferences/mock.ts',
   'apps/dreamer/core/preferences/mock.ts',

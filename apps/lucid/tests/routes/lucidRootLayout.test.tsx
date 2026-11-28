@@ -72,12 +72,6 @@ jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn() }));
 jest.mock('@/services/quota/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
 jest.mock('@/services/quota/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
 jest.mock('@/services/notificationService', () => ({ configureNotificationHandler: jest.fn() }));
-jest.mock('@/services/storageService', () => ({
-  getLanguagePreference: jest.fn().mockResolvedValue('en'),
-  getPendingRecordingNotification: jest.fn().mockResolvedValue(null),
-  clearPendingRecordingNotification: jest.fn().mockResolvedValue(undefined),
-  savePendingRecordingNotification: jest.fn().mockResolvedValue(undefined),
-}));
 
 
 // Root source is checked by typecheck:app (which includes generated CSS declarations).

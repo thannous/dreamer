@@ -21,7 +21,7 @@ import {
   presentAnalysisReadyNotification,
   reconcileDreamerReminders,
 } from '@/services/notificationService';
-import { getNotificationSettings } from '@/services/storageService';
+import { getNotificationSettings } from '@/apps/dreamer/core/preferences';
 
 const log = createScopedLogger('[EngagementReminders]');
 
