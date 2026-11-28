@@ -3,10 +3,11 @@ import { Fonts } from '@/constants/theme';
 import { LARGE_TEXT_FONT_SCALE } from '@/constants/layout';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
+import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TID } from '@/lib/testIDs';
 import React, { useMemo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 interface RecordingFooterProps {
   onSave: () => void;
@@ -39,7 +40,7 @@ export function RecordingFooter({
       style={styles.footerActions}
       onLayout={({ nativeEvent }) => setAvailableWidth(nativeEvent.layout.width)}
     >
-      <Pressable
+      <PressableScale
         onPress={onSave}
         disabled={isSaveDisabled}
         style={[
@@ -81,9 +82,9 @@ export function RecordingFooter({
         <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <IconSymbol name="arrow.right" size={20} color={isSaveDisabled ? colors.textTertiary : noctalia.action.primaryText} />
         </View>
-      </Pressable>
+      </PressableScale>
       {onCompleteWithHelp && helpLabel ? (
-        <Pressable
+        <PressableScale
           onPress={onCompleteWithHelp}
           disabled={isSaveDisabled}
           accessibilityRole="button"
@@ -94,7 +95,7 @@ export function RecordingFooter({
         >
           <Text key={`help-${fontScale}`} allowFontScaling={false} style={[styles.helpLabel, { fontSize: 15 * controlFontScale, lineHeight: 21 * controlFontScale, color: noctalia.accent.text }]}>{helpLabel}</Text>
           {helpHint ? <Text key={`hint-${fontScale}`} allowFontScaling={false} style={[styles.helpHint, { fontSize: 12 * controlFontScale, lineHeight: 17 * controlFontScale, color: noctalia.text.secondary }]}>{helpHint}</Text> : null}
-        </Pressable>
+        </PressableScale>
       ) : null}
     </View>
   );

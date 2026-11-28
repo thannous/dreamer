@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Reveal } from '@/components/motion';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ThemeLayout } from '@/constants/journalTheme';
@@ -139,7 +140,7 @@ function WeeklyRecapContent() {
       >
         <DreamerArtworkWindow scene="astral" bleedTop={insets.top} />
         <View style={styles.content}>
-          <View style={styles.titleSection}>
+          <Reveal index={0} style={styles.titleSection}>
             <Text style={[styles.eyebrow, { color: noctalia.accent.text }]}>{rangeLabel}</Text>
             <Text style={[styles.title, { color: noctalia.text.primary }]}>{t('weekly_recap.title')}</Text>
             <Text style={[styles.subtitle, { color: noctalia.text.secondary }]}>
@@ -147,9 +148,9 @@ function WeeklyRecapContent() {
                 ? t('weekly_recap.empty.subtitle')
                 : t('weekly_recap.subtitle')}
             </Text>
-          </View>
+          </Reveal>
 
-          <View style={styles.tiles}>
+          <Reveal index={1} style={styles.tiles}>
             <View style={[styles.tile, cardStyle]}>
               <Text style={[styles.tileValue, { color: noctalia.text.primary }]} testID={TID.Text.WeeklyRecapCount}>
                 {recap.dreamCount}
@@ -171,10 +172,10 @@ function WeeklyRecapContent() {
               <Text style={[styles.tileValue, { color: noctalia.text.primary }]}>{recap.analyzedCount}</Text>
               <Text style={[styles.tileLabel, { color: noctalia.text.secondary }]}>{t('weekly_recap.tile.analyzed')}</Text>
             </View>
-          </View>
+          </Reveal>
 
           {recap.dreamCount === 0 ? (
-            <View style={cardStyle}>
+            <Reveal index={2} style={cardStyle}>
               <Text style={[styles.cardTitle, { color: noctalia.text.primary }]}>{t('weekly_recap.empty.title')}</Text>
               <Text style={[styles.cardBody, { color: noctalia.text.secondary }]}>{t('weekly_recap.empty.body')}</Text>
               <Pressable
@@ -189,10 +190,10 @@ function WeeklyRecapContent() {
               >
                 <Text style={[styles.primaryLabel, { color: noctalia.action.primaryText }]}>{t('weekly_recap.empty.cta')}</Text>
               </Pressable>
-            </View>
+            </Reveal>
           ) : (
             <>
-              <View style={cardStyle}>
+              <Reveal index={2} style={cardStyle}>
                 <View style={styles.cardHeader}>
                   <IconSymbol name="sparkles" size={18} color={noctalia.accent.text} />
                   <Text style={[styles.cardEyebrow, { color: noctalia.accent.text }]}>{t('weekly_recap.signals.title')}</Text>
@@ -217,10 +218,10 @@ function WeeklyRecapContent() {
                     {emotionLabel ?? t('weekly_recap.signals.none')}
                   </Text>
                 </View>
-              </View>
+              </Reveal>
 
               {nextDream ? (
-                <View style={cardStyle}>
+                <Reveal index={3} style={cardStyle}>
                   <View style={styles.cardHeader}>
                     <IconSymbol name="moon.stars.fill" size={18} color={noctalia.accent.text} />
                     <Text style={[styles.cardEyebrow, { color: noctalia.accent.text }]}>
@@ -248,9 +249,9 @@ function WeeklyRecapContent() {
                         : analyzeWithPlus ? t('weekly_recap.next.analyze_cta_plus') : t('weekly_recap.next.analyze_cta')}
                     </Text>
                   </Pressable>
-                </View>
+                </Reveal>
               ) : (
-                <View style={cardStyle}>
+                <Reveal index={3} style={cardStyle}>
                   <Text style={[styles.cardTitle, { color: noctalia.text.primary }]}>{t('weekly_recap.next.all_done_title')}</Text>
                   <Text style={[styles.cardBody, { color: noctalia.text.secondary }]}>{t('weekly_recap.next.all_done_body')}</Text>
                   <Pressable
@@ -265,7 +266,7 @@ function WeeklyRecapContent() {
                   >
                     <Text style={[styles.primaryLabel, { color: noctalia.action.primaryText }]}>{t('weekly_recap.empty.cta')}</Text>
                   </Pressable>
-                </View>
+                </Reveal>
               )}
             </>
           )}

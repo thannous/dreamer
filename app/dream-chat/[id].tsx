@@ -7,6 +7,7 @@ import { useDreamMedia } from '@/hooks/useDreamMedia';
 import { ChatComposer, type ChatComposerHandle } from '@/components/chat/ChatComposer';
 import { Exploration360Panel } from '@/components/chat/Exploration360Panel';
 import { LoadingIndicator, MessagesList } from '@/components/chat/MessagesList';
+import { PressableScale } from '@/components/motion';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
@@ -56,7 +57,6 @@ import {
   Alert,
   findNodeHandle,
   Keyboard,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -840,12 +840,12 @@ function DreamChatContent() {
         {!user ? (
           <SignInToOpenDream destination={dreamAuthReturnDestination('dream-chat', { id, remoteId, clientRequestId, category, mode: routeMode, messageId: routeMessageId })} />
         ) : null}
-        <Pressable
+        <PressableScale
           onPress={handleBackPress}
           style={[styles.missingDreamBackButton, { backgroundColor: noctalia.action.primary }]}
         >
           <Text style={[styles.missingDreamBackButtonText, { color: noctalia.action.primaryText }]}>{t('dream_chat.not_found.back')}</Text>
-        </Pressable>
+        </PressableScale>
       </LinearGradient>
     );
   }
@@ -855,7 +855,7 @@ function DreamChatContent() {
     return (
       <LinearGradient colors={gradientColors} style={styles.container}>
         <DreamerArtworkWindow scene="dialogue" />
-        <Pressable
+        <PressableScale
           onPress={handleBackPress}
           style={[styles.floatingBackButton, shadows.lg, backButtonSurface]}
           accessibilityRole="button"
@@ -863,7 +863,7 @@ function DreamChatContent() {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <IconSymbol name="chevron.left" size={22} color={noctalia.accent.text} />
-        </Pressable>
+        </PressableScale>
 
         <View style={[styles.blockedContainer]} testID={TID.Chat.ScreenBlocked}>
           <IconSymbol name="lock.fill" size={64} color={noctalia.accent.text} />
@@ -875,7 +875,7 @@ function DreamChatContent() {
               ? t('dream_chat.exploration_limit.message_guest')
               : t('dream_chat.exploration_limit.message_free')}
           </Text>
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             style={[styles.upgradeButton, shadows.lg, { backgroundColor: noctalia.action.primary }]}
             onPress={() => router.push(tier === 'guest'
@@ -886,7 +886,7 @@ function DreamChatContent() {
             <Text style={[styles.upgradeButtonText, { color: noctalia.action.primaryText }]}>
               {tier === 'guest' ? t('dream_chat.exploration_limit.cta_guest') : t('dream_chat.exploration_limit.cta_free')}
             </Text>
-          </Pressable>
+          </PressableScale>
         </View>
       </LinearGradient>
     );
@@ -897,7 +897,7 @@ function DreamChatContent() {
     return (
       <LinearGradient colors={gradientColors} style={styles.container}>
         <DreamerArtworkWindow scene="dialogue" />
-        <Pressable
+        <PressableScale
           onPress={handleBackPress}
           style={[styles.floatingBackButton, shadows.lg, backButtonSurface]}
           accessibilityRole="button"
@@ -905,7 +905,7 @@ function DreamChatContent() {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <IconSymbol name="chevron.left" size={22} color={noctalia.accent.text} />
-        </Pressable>
+        </PressableScale>
 
         <View style={styles.quotaCheckContainer}>
           {quotaCheckError ? (
@@ -914,14 +914,14 @@ function DreamChatContent() {
               <Text style={[styles.errorText, { color: noctalia.text.primary, marginTop: 16 }]}>
                 {quotaCheckError}
               </Text>
-              <Pressable
+              <PressableScale
                 style={[styles.retryButton, { backgroundColor: noctalia.action.primary }]}
                 onPress={runQuotaCheck}
               >
                 <Text style={[styles.retryButtonText, { color: noctalia.action.primaryText }]}>
                   {t('analysis.retry')}
                 </Text>
-              </Pressable>
+              </PressableScale>
             </>
           ) : (
             <>
@@ -1004,7 +1004,7 @@ function DreamChatContent() {
             {targetFailedMessage.text}
           </Text>
           {targetFailedMessage.meta?.retry ? (
-            <Pressable
+            <PressableScale
               onPress={() => handleRetryMessage(targetFailedMessage)}
               disabled={isInteractionLocked}
               accessibilityRole="button"
@@ -1017,7 +1017,7 @@ function DreamChatContent() {
               <Text style={[styles.retryTargetButtonText, { color: noctalia.action.primaryText }]}>
                 {t('dream_chat.retry_target.cta')}
               </Text>
-            </Pressable>
+            </PressableScale>
           ) : null}
         </View>
       ) : null}
@@ -1102,7 +1102,7 @@ function DreamChatContent() {
     <ChatProvider isStreaming={isInteractionLocked}>
       <ScrollPerfProvider activity={scrollActivity}>
         <LinearGradient colors={gradientColors} style={styles.gradient}>
-          <Pressable
+          <PressableScale
             onPress={handleBackPress}
             style={[styles.floatingBackButton, shadows.lg, backButtonSurface]}
             accessibilityRole="button"
@@ -1110,7 +1110,7 @@ function DreamChatContent() {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <IconSymbol name="chevron.left" size={22} color={noctalia.accent.text} />
-          </Pressable>
+          </PressableScale>
 
           <MessagesList
             messages={messages}

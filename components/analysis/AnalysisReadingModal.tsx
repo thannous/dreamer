@@ -12,6 +12,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isPoeticDreamQuote } from '@/lib/dreamQuote';
 import type { DreamAnalysis } from '@/lib/types';
@@ -74,6 +75,7 @@ export function AnalysisReadingModal({ dream, imageUri, imageCacheKey, imageLoad
   const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const tokens = getNoctaliaDesignTokens(colors, mode);
   const quote = dream.shareableQuote?.trim();
   const backgroundColor = tokens.surface.raised;
@@ -84,7 +86,7 @@ export function AnalysisReadingModal({ dream, imageUri, imageCacheKey, imageLoad
   ];
 
   return (
-    <Modal visible animationType="none" presentationStyle="fullScreen" onRequestClose={onClose}
+    <Modal visible animationType={prefersReducedMotion ? 'none' : 'fade'} presentationStyle="fullScreen" onRequestClose={onClose}
       onShow={() => { if (dream.analysisRequestId) markPerformance('analysis.text_displayed', { trace: performanceTraceId(dream.analysisRequestId) }); }}>
       <View style={[styles.screen, { backgroundColor }]} accessibilityViewIsModal testID="analysis.reading.modal">
         {mode === 'dark' ? <LinearGradient colors={[tokens.screen.gradient[1], backgroundColor]} style={styles.glow} pointerEvents="none" /> : null}

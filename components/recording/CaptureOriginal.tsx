@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { DURATION, Reveal } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useTheme } from '@/context/ThemeContext';
@@ -20,7 +21,11 @@ export function CaptureOriginal({ source }: { source: string }) {
         <IconSymbol name={expanded ? 'chevron.up' : 'chevron.down'} size={20} color={theme.text.primary} />
       </View>
     </Pressable>
-    {expanded ? <Text selectable style={[styles.body, { color: theme.text.secondary }]}>{source}</Text> : null}
+    {expanded ? (
+      <Reveal distance={-4} duration={DURATION.fast}>
+        <Text selectable style={[styles.body, { color: theme.text.secondary }]}>{source}</Text>
+      </Reveal>
+    ) : null}
   </View>;
 }
 

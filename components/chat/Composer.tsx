@@ -472,13 +472,14 @@ function MicButton() {
 
   return (
     <Pressable
-      style={[
+      style={({ pressed }) => [
         styles.iconButton,
         {
           backgroundColor: isRecording ? noctalia.action.primary : noctalia.surface.soft,
           borderColor: isRecording ? noctalia.action.primaryBorder : noctalia.surface.border,
         },
         (isLoading || isDisabled) && styles.buttonDisabled,
+        pressed && styles.buttonPressed,
       ]}
       onPress={toggleRecording}
       disabled={isLoading || isDisabled}
@@ -503,13 +504,14 @@ function SendButton() {
 
   return (
     <Pressable
-      style={[
+      style={({ pressed }) => [
         styles.iconButton,
         {
           backgroundColor: noctalia.action.primary,
           borderColor: noctalia.action.primaryBorder,
         },
         !canSend && styles.buttonDisabled,
+        pressed && styles.buttonPressed,
       ]}
       onPress={handleSend}
       disabled={!canSend}
@@ -575,6 +577,10 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     opacity: 0.4,
+  },
+  // Not an animated component: opacity alone, since a scale with no transition would jump.
+  buttonPressed: {
+    opacity: 0.7,
   },
   footerContainer: {
     marginTop: 8,

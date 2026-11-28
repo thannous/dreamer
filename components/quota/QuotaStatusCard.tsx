@@ -1,8 +1,8 @@
 import { SubscriptionExpiryNotice } from '@/components/subscription/SubscriptionExpiryNotice';
 import { manageSubscription } from '@/services/subscriptionService';
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';
-import { ProgressFill } from '@/components/motion';
+import { View, Text, StyleSheet, ActivityIndicator, Platform } from 'react-native';
+import { PressableScale, ProgressFill } from '@/components/motion';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -209,16 +209,16 @@ export const QuotaStatusCard: React.FC<Props> = ({
       <SubscriptionExpiryNotice status={subscriptionStatus} loading={subscriptionPending} />
 
       {!subscriptionPending && !subscriptionKnown ? (
-        <Pressable accessibilityRole="button" onPress={() => void handleRefreshSubscription()}
+        <PressableScale accessibilityRole="button" onPress={() => void handleRefreshSubscription()}
           style={[styles.errorBanner, { backgroundColor: noctalia.status.danger.background, borderColor: noctalia.status.danger.border }]}>
           <Text style={[styles.errorText, { color: noctalia.status.danger.text }]}>
             {t('settings.quota.subscription_unavailable')}
           </Text>
-        </Pressable>
+        </PressableScale>
       ) : null}
 
       {error && (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           onPress={refetch}
           style={[
@@ -232,7 +232,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
           <Text style={[styles.errorText, { color: noctalia.status.danger.text }]}>
             {t('settings.quota.error')}
           </Text>
-        </Pressable>
+        </PressableScale>
       )}
 
       {isGuest && (
@@ -295,7 +295,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
         </Text>
       ) : null}
       {canManageSubscription && (
-        <Pressable
+        <PressableScale
           style={[styles.manageButton, { borderColor: noctalia.surface.borderStrong }]}
           accessibilityRole="button"
           accessibilityState={{ disabled: managing, busy: managing }}
@@ -310,7 +310,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
               {t('settings.quota.manage_subscription')}
             </Text>
           )}
-        </Pressable>
+        </PressableScale>
       )}
 
       {!subscriptionPending && subscriptionKnown && tier === 'free' && freeResetMessage && (
@@ -322,7 +322,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
       )}
 
       {showCta && (
-        <Pressable
+        <PressableScale
           style={[
             styles.ctaButton,
             {
@@ -334,7 +334,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
           onPress={handleUpgrade}
         >
           <Text style={[styles.ctaText, { color: noctalia.action.primaryText }]}>{ctaLabel}</Text>
-        </Pressable>
+        </PressableScale>
       )}
     </View>
   );

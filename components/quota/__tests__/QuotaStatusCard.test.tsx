@@ -76,6 +76,20 @@ jest.mock('react-native', () => {
 });
 
 jest.mock('@/components/motion', () => ({
+  // The card's buttons are PressableScale: the same stand-in as the Pressable above.
+  PressableScale: ({
+    children,
+    onPress,
+    testID,
+  }: {
+    children?: React.ReactNode;
+    onPress?: () => void;
+    testID?: string;
+  }) => (
+    <button data-testid={testID} onClick={onPress}>
+      {children}
+    </button>
+  ),
   ProgressFill: () => <div data-testid="progress-fill" />,
 }));
 

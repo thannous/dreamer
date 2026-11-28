@@ -14,6 +14,8 @@ export type RevealProps = ViewProps & {
   delay?: number;
   /** Distance travelled, in px. Set 0 for a pure fade. */
   distance?: number;
+  /** Milliseconds. Default 400; pass `DURATION.fast` when the entrance answers a tap. */
+  duration?: number;
   className?: string;
 };
 
@@ -47,6 +49,7 @@ export const Reveal = ({
   index = 0,
   delay = 0,
   distance = 12,
+  duration = DURATION.normal,
   style,
   children,
   ...rest
@@ -67,12 +70,12 @@ export const Reveal = ({
           ...(travels ? { transform: [{ translateY: 0 }] } : null),
         },
       },
-      animationDuration: DURATION.normal,
+      animationDuration: duration,
       animationDelay: staggerDelay(index) + delay,
       animationTimingFunction: EASE.out,
       animationFillMode: 'both',
     };
-  }, [delay, distance, index, reduced]);
+  }, [delay, distance, duration, index, reduced]);
 
   // Remaining props (`onLayout`, `testID`, `pointerEvents`, `className`) pass straight
   // through — a caller measuring this subtree must not have to add a wrapper View just
