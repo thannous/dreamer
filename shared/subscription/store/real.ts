@@ -6,7 +6,7 @@ import {
   mapPackage as mapPackagePure,
   mapStatus as mapStatusPure,
   type CustomerInfoLike,
-} from '@/lib/revenuecat';
+} from '@/shared/subscription/revenuecat';
 import { getExpoPublicEnvValue } from '@/lib/env';
 import { createScopedLogger } from '@/lib/logger';
 
@@ -222,7 +222,7 @@ async function assertIdentifiedUser(options?: StoreOperationOptions): Promise<vo
   }
 }
 
-// Use pure functions from lib/revenuecat.ts for mapping
+// Use pure functions from ../revenuecat.ts for mapping
 function mapStatus(info: CustomerInfo | null): SubscriptionStatus {
   const status = mapStatusPure(info as CustomerInfoLike);
   const deviceStore = Platform.OS === 'ios' ? 'APP_STORE' : Platform.OS === 'android' ? 'PLAY_STORE' : 'RC_BILLING';

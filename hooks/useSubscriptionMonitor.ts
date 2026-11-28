@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { useAppState } from '@/hooks/useAppState';
 import type { SubscriptionStatus } from '@/lib/types';
-import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/services/subscriptionService';
+import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
 
 type OnStatusChange = (status: SubscriptionStatus) => void;
 

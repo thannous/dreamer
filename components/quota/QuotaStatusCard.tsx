@@ -1,5 +1,5 @@
 import { SubscriptionExpiryNotice } from '@/components/subscription/SubscriptionExpiryNotice';
-import { manageSubscription } from '@/services/subscriptionService';
+import { manageSubscription } from '@/shared/subscription/store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';
 import { ProgressFill } from '@/components/motion';

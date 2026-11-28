@@ -21,9 +21,9 @@ import {
   type GuestPurchaseKind,
 } from '@/lib/guestPurchase';
 import { isSilentAccount } from '@/lib/silentAccount';
-import { normalizeSubscriptionTier } from '@/lib/quotaTier';
-import { isEntitlementExpired } from '@/lib/revenuecat';
-import { isUserCancelledError as isSharedUserCancelledError, type RevenueCatLikeError } from '@/lib/subscriptionErrors';
+import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
+import { isEntitlementExpired } from '@/shared/subscription/revenuecat';
+import { isUserCancelledError as isSharedUserCancelledError, type RevenueCatLikeError } from '@/shared/subscription/errors';
 import type { PurchasePackage, SubscriptionStatus } from '@/lib/types';
 import { adoptSilentAccountGuestImages } from '@/services/silentAccountMedia';
 import {
@@ -37,9 +37,9 @@ import {
   refreshSubscriptionStatus,
   restoreSubscriptionPurchases,
   syncSubscriptionPurchases,
-} from '@/services/subscriptionService';
-import { syncSubscriptionFromServer, type SubscriptionSyncResponse } from '@/services/subscriptionSyncService';
-import { simulateMockSubscriptionSync } from '@/services/mocks/subscriptionServiceMock';
+} from '@/shared/subscription/store';
+import { syncSubscriptionFromServer, type SubscriptionSyncResponse } from '@/shared/subscription/serverSync';
+import { simulateMockSubscriptionSync } from '@/shared/subscription/store/mock';
 import { useSubscriptionCustomerInfoListener } from './useSubscriptionCustomerInfoListener';
 import { useSubscriptionExpiryTimer } from './useSubscriptionExpiryTimer';
 import { useSubscriptionMonitor } from './useSubscriptionMonitor';

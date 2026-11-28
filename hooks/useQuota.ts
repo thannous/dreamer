@@ -6,7 +6,7 @@ import { getGuestBootstrapState, subscribeGuestBootstrapState } from '@/lib/gues
 import { quotaService } from '@/services/quotaService';
 import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from './useSubscription';
-import { deriveUserTier } from '@/lib/quotaTier';
+import { deriveUserTier } from '@/shared/subscription/tier';
 import { resolveCanGenerateImage, UNLIMITED_QUOTA_METRIC } from '@/services/quota/quotaMetrics';
 
 /**

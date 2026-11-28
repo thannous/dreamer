@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 
-import type { SubscriptionTier } from './types';
+import type { SubscriptionTier } from '@/lib/types';
 
 export function normalizeSubscriptionTier(
   value: unknown,

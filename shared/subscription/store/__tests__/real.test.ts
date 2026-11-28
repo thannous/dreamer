@@ -106,7 +106,7 @@ describe('subscriptionServiceReal configuration', () => {
 
   it('prefers the Expo-inlined Android key over the app config fallback', async () => {
     mockSetPublicEnvValue('EXPO_PUBLIC_REVENUECAT_ANDROID_KEY', 'test_bundle_key');
-    const service = require('../subscriptionServiceReal');
+    const service = require('../real');
 
     await service.initialize();
 
@@ -116,7 +116,7 @@ describe('subscriptionServiceReal configuration', () => {
 
   it('reports a refresh kept on cache as a warning and any other SDK failure as an error', async () => {
     mockSetPublicEnvValue('EXPO_PUBLIC_REVENUECAT_ANDROID_KEY', 'test_bundle_key');
-    const service = require('../subscriptionServiceReal');
+    const service = require('../real');
     await service.initialize();
     const forward = mockSetLogHandler.mock.calls[0]?.[0] as (level: string, message: string) => void;
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -157,7 +157,7 @@ describe('subscriptionServiceReal management', () => {
 
   it('opens the Play subscriptions page on Android when RevenueCat has no management URL', async () => {
     mockPlatform.OS = 'android';
-    const service = require('../subscriptionServiceReal');
+    const service = require('../real');
 
     await service.openManagement();
 
@@ -168,7 +168,7 @@ describe('subscriptionServiceReal management', () => {
 
   it('presents the App Store sheet on iOS', async () => {
     mockPlatform.OS = 'ios';
-    const service = require('../subscriptionServiceReal');
+    const service = require('../real');
 
     await service.openManagement();
 
@@ -181,7 +181,7 @@ describe('subscriptionServiceReal management', () => {
     const playUrl = 'https://play.google.com/store/account/subscriptions?package=com.tanuki75.noctalia';
     mockGetCustomerInfo.mockImplementationOnce(async () => ({ managementURL: playUrl }));
     mockGetCustomerInfo.mockImplementationOnce(async () => ({ managementURL: playUrl }));
-    const service = require('../subscriptionServiceReal');
+    const service = require('../real');
 
     await service.openManagement();
 
@@ -204,7 +204,7 @@ describe('subscriptionServiceReal guest store operations', () => {
   });
 
   it('refuses a purchase or a restore without an account unless the guest path asks for it', async () => {
-    const service = require('../subscriptionServiceReal');
+    const service = require('../real');
     await service.initialize(null);
 
     await expect(service.purchasePackage('$rc_monthly')).rejects.toThrow('Purchases user not identified');
@@ -214,7 +214,7 @@ describe('subscriptionServiceReal guest store operations', () => {
   });
 
   it('lets a guest buy and restore on the anonymous customer', async () => {
-    const service = require('../subscriptionServiceReal');
+    const service = require('../real');
     await service.initialize(null);
 
     await service.purchasePackage('$rc_monthly', { allowAnonymous: true });
@@ -228,7 +228,7 @@ describe('subscriptionServiceReal guest store operations', () => {
   it('leaves an account the store still remembers before a guest buys', async () => {
     // A lost session: no account in the app, the SDK still on that account's customer.
     mockStoreIdentity.isAnonymous.mockResolvedValue(false);
-    const service = require('../subscriptionServiceReal');
+    const service = require('../real');
     await service.initialize(null);
 
     await service.purchasePackage('$rc_monthly', { allowAnonymous: true });

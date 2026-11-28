@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
-import { isEntitlementExpired } from '@/lib/revenuecat';
+import { isEntitlementExpired } from '@/shared/subscription/revenuecat';
 import type { SubscriptionStatus } from '@/lib/types';
 
 /** Inform without confusing a cancelled renewal or a new free account with expiry. */

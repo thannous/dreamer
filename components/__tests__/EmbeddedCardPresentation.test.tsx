@@ -187,13 +187,13 @@ jest.mock('@/services/quota/GuestDreamCounter', () => ({
   getLocalDreamRecordingCount: () => Promise.resolve(0),
 }));
 
-jest.mock('@/services/subscriptionService', () => ({
+jest.mock('@/shared/subscription/store', () => ({
   getSubscriptionStoreMode: () => 'mock',
   initializeSubscription: jest.fn(),
   loadSubscriptionPackages: jest.fn(),
 }));
 
-jest.mock('@/services/mocks/subscriptionServiceMock', () => ({
+jest.mock('@/shared/subscription/store/mock', () => ({
   applyMockScenario: jest.fn(),
   delayMockSubscriptionActivation: jest.fn(),
   getMockBillingOperationCounts: jest.fn(() => ({ purchases: 0, restores: 0 })),

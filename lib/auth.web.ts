@@ -631,7 +631,7 @@ export async function signOut() {
   }
 
   try {
-    const subscriptionService = await import('@/services/subscriptionService');
+    const subscriptionService = await import('@/shared/subscription/store');
     const logOut =
       subscriptionService.logOutSubscriptionUser ??
       (subscriptionService as { default?: { logOutSubscriptionUser?: () => Promise<void> } }).default

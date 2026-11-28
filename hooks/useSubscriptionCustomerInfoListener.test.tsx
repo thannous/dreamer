@@ -13,7 +13,7 @@ const mockAddListener = jest.fn((callback: (status: SubscriptionStatus) => void)
 });
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));
-jest.mock('@/services/subscriptionService', () => ({
+jest.mock('@/shared/subscription/store', () => ({
   isSubscriptionInitialized: () => true,
   addSubscriptionStatusUpdateListener: (callback: (status: SubscriptionStatus) => void) => mockAddListener(callback),
 }));

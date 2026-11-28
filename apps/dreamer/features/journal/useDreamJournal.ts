@@ -34,7 +34,7 @@ import {
 } from '@/lib/analysisJobPolling';
 import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
 import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/lib/env';
-import { deriveUserTier } from '@/lib/quotaTier';
+import { deriveUserTier } from '@/shared/subscription/tier';
 import {
   areDreamsEqualForLocalState,
   areDreamsEqualForRemoteSync,

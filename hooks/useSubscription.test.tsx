@@ -10,13 +10,13 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { SubscriptionProvider } from '../context/SubscriptionContext';
 import type { UseSubscriptionOptions } from './useSubscription';
 import type { SubscriptionStatus } from '@/lib/types';
-import type { SubscriptionSyncResponse } from '@/services/subscriptionSyncService';
+import type { SubscriptionSyncResponse } from '@/shared/subscription/serverSync';
 
 // Mock __DEV__ global
 (globalThis as any).__DEV__ = true;
 let mockSelectedSubscriptionMock = false;
 
-jest.mock('../services/subscriptionService', () => {
+jest.mock('@/shared/subscription/store', () => {
   return {
     get isMockSubscriptionService() { return mockSelectedSubscriptionMock; },
     getGuestStoreCustomerId: jest.fn(async () => 'guest-device'),
@@ -62,14 +62,14 @@ jest.mock('@/lib/auth', () => ({
   createSilentAccount: () => mockCreateSilentAccount(),
 }));
 
-jest.mock('../services/subscriptionSyncService', () => ({
+jest.mock('@/shared/subscription/serverSync', () => ({
   syncSubscriptionFromServer: jest.fn(),
 }));
 
 const mockMapStatusFromInfo = jest.fn((..._args: unknown[]) => ({ tier: 'free', isActive: false }));
 const mockIsEntitlementExpired = jest.fn((..._args: unknown[]) => false);
 
-jest.mock('../lib/revenuecat', () => ({
+jest.mock('@/shared/subscription/revenuecat', () => ({
   isEntitlementExpired: (...args: unknown[]) => mockIsEntitlementExpired(...args),
   mapStatus: (...args: unknown[]) => mockMapStatusFromInfo(...args),
 }));
@@ -171,7 +171,7 @@ describe('useSubscription', () => {
     const { Platform } = require('react-native');
     Platform.OS = 'ios';
     mockCurrentUser = { id: 'user-1', app_metadata: { subscription_version: 1 }, user_metadata: {} };
-    const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+    const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
     syncSubscriptionFromServer.mockReset().mockImplementation(async (source: string) => {
       const explicit = source === 'purchase' || source === 'restore' || source === 'manual_refresh';
       const isActive = explicit || mockCurrentUser?.app_metadata?.tier === 'plus';
@@ -180,7 +180,7 @@ describe('useSubscription', () => {
     mockIsEntitlementExpired.mockReturnValue(false);
     mockMapStatusFromInfo.mockReturnValue({ tier: 'free', isActive: false });
 
-    const service = require('../services/subscriptionService');
+    const service = require('@/shared/subscription/store');
     jest.mocked(service.initializeSubscription).mockResolvedValue({ tier: 'free', isActive: false } as any);
     jest.mocked(service.isSubscriptionInitialized).mockReturnValue(false);
     jest.mocked(service.getSubscriptionStatus).mockResolvedValue({ tier: 'free', isActive: false } as any);
@@ -195,7 +195,7 @@ describe('useSubscription', () => {
   });
 
   it.each(['resume', 'customer_info_free'])('handles a background 401 from %s without rejecting or changing the user tier', async (source: string) => {
-    const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+    const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const now = jest.spyOn(Date, 'now');
     try {
@@ -227,7 +227,7 @@ describe('useSubscription', () => {
     async (source: 'status_change' | 'resume', expectedTier: 'plus' | 'free') => {
       const free = { tier: 'free', isActive: false } as const;
       const plus = { tier: 'plus', isActive: true } as const;
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       let confirm!: (value: SubscriptionSyncResponse) => void;
       const hold = () => new Promise<SubscriptionSyncResponse>(resolve => { confirm = resolve; });
       if (source === 'resume') {
@@ -270,7 +270,7 @@ describe('useSubscription', () => {
       expiryDate: new Date(Date.now() + 86_400_000).toISOString(),
     };
     const renewed = { ...prior, willRenew: true, expiryDate: new Date(Date.now() + 30 * 86_400_000).toISOString() };
-    const { initializeSubscription, refreshSubscriptionStatus } = require('../services/subscriptionService');
+    const { initializeSubscription, refreshSubscriptionStatus } = require('@/shared/subscription/store');
     mockCurrentUser = { ...mockCurrentUser, app_metadata: { tier: 'plus', subscription_version: 1 } };
     initializeSubscription.mockResolvedValue(prior);
     refreshSubscriptionStatus.mockResolvedValue(renewed);
@@ -287,7 +287,7 @@ describe('useSubscription', () => {
   it('discards a native customer-info reread when its session changes', async () => {
     const paid: SubscriptionStatus = { tier: 'plus', isActive: true, willRenew: true };
     const free: SubscriptionStatus = { tier: 'free', isActive: false };
-    const { initializeSubscription, refreshSubscriptionStatus } = require('../services/subscriptionService');
+    const { initializeSubscription, refreshSubscriptionStatus } = require('@/shared/subscription/store');
     mockCurrentUser = { ...mockCurrentUser, app_metadata: { tier: 'plus', subscription_version: 1 } };
     initializeSubscription.mockResolvedValueOnce(paid).mockResolvedValue(free);
     let finish!: (status: SubscriptionStatus) => void;
@@ -311,8 +311,8 @@ describe('useSubscription', () => {
   it.each(['customer info', 'resume'] as const)('keeps confirmed Free when a %s read returns old Plus', async (source: 'customer info' | 'resume') => {
     const paid: SubscriptionStatus = { tier: 'plus', isActive: true, willRenew: true };
     const free: SubscriptionStatus = { tier: 'free', isActive: false };
-    const { initializeSubscription, refreshSubscriptionStatus } = require('../services/subscriptionService');
-    const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+    const { initializeSubscription, refreshSubscriptionStatus } = require('@/shared/subscription/store');
+    const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
     mockCurrentUser = { ...mockCurrentUser, app_metadata: { tier: 'plus', subscription_version: 1 } };
     initializeSubscription.mockResolvedValue(paid);
     const { result } = renderSubscriptionHook();
@@ -358,7 +358,7 @@ describe('useSubscription', () => {
   describe('authentication handling', () => {
     it('does not transfer Play purchases automatically when switching accounts on Android', async () => {
       const { Platform } = require('react-native');
-      const { initializeSubscription, syncSubscriptionPurchases } = require('../services/subscriptionService');
+      const { initializeSubscription, syncSubscriptionPurchases } = require('@/shared/subscription/store');
       Platform.OS = 'android';
 
       const { rerender } = renderSubscriptionHook();
@@ -395,7 +395,7 @@ describe('useSubscription', () => {
 
     it('given unauthenticated user and no silent account on the server when loading packages then shows prices without enabling purchase', async () => {
       mockCurrentUser = null;
-      const { initializeSubscription, loadSubscriptionPackages, purchaseSubscriptionPackage } = require('../services/subscriptionService');
+      const { initializeSubscription, loadSubscriptionPackages, purchaseSubscriptionPackage } = require('@/shared/subscription/store');
       const { result } = renderSubscriptionHook({ loadPackages: true });
 
       await waitFor(() => {
@@ -445,8 +445,8 @@ describe('useSubscription', () => {
     };
 
     it('lets a guest buy, then makes the silent account once the store confirms', async () => {
-      const { purchaseSubscriptionPackage } = require('../services/subscriptionService');
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { purchaseSubscriptionPackage } = require('@/shared/subscription/store');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       const { result } = await renderGuestPaywall();
       expect(result.current.requiresAuth).toBe(false);
 
@@ -464,7 +464,7 @@ describe('useSubscription', () => {
     });
 
     it('revalidates eligibility when the guest presses buy', async () => {
-      const { purchaseSubscriptionPackage } = require('../services/subscriptionService');
+      const { purchaseSubscriptionPackage } = require('@/shared/subscription/store');
       const { result } = await renderGuestPaywall();
       mockGuestPurchase.available = false;
 
@@ -477,7 +477,7 @@ describe('useSubscription', () => {
     });
 
     it('makes no account when the guest cancels the purchase', async () => {
-      const { purchaseSubscriptionPackage } = require('../services/subscriptionService');
+      const { purchaseSubscriptionPackage } = require('@/shared/subscription/store');
       jest.mocked(purchaseSubscriptionPackage).mockRejectedValueOnce(Object.assign(new Error('cancelled'), { userCancelled: true }));
       const { result } = await renderGuestPaywall();
 
@@ -491,7 +491,7 @@ describe('useSubscription', () => {
     });
 
     it('makes no account when a guest restores and the store holds nothing', async () => {
-      const { restoreSubscriptionPurchases } = require('../services/subscriptionService');
+      const { restoreSubscriptionPurchases } = require('@/shared/subscription/store');
       jest.mocked(restoreSubscriptionPurchases).mockResolvedValueOnce({ tier: 'free', isActive: false } as any);
       const { result } = await renderGuestPaywall();
 
@@ -504,7 +504,7 @@ describe('useSubscription', () => {
     });
 
     it('keeps a paid purchase pending when the account cannot be made, and retries without a second payment', async () => {
-      const { purchaseSubscriptionPackage, refreshSubscriptionStatus } = require('../services/subscriptionService');
+      const { purchaseSubscriptionPackage, refreshSubscriptionStatus } = require('@/shared/subscription/store');
       mockCreateSilentAccount.mockRejectedValueOnce(new Error('Network request failed'));
       const { result } = await renderGuestPaywall();
 
@@ -524,7 +524,7 @@ describe('useSubscription', () => {
     });
 
     it('finishes at the next launch a purchase whose account was never made', async () => {
-      const { refreshSubscriptionStatus } = require('../services/subscriptionService');
+      const { refreshSubscriptionStatus } = require('@/shared/subscription/store');
       jest.mocked(refreshSubscriptionStatus).mockResolvedValue({ tier: 'plus', isActive: true } as any);
       mockCurrentUser = null;
       mockGuestPurchase.available = true;
@@ -536,7 +536,7 @@ describe('useSubscription', () => {
     });
 
     it('recovers a guest payment accepted before JavaScript could record confirmation', async () => {
-      const { purchaseSubscriptionPackage, refreshSubscriptionStatus } = require('../services/subscriptionService');
+      const { purchaseSubscriptionPackage, refreshSubscriptionStatus } = require('@/shared/subscription/store');
       const checkout = await renderGuestPaywall();
       let finishPurchase!: (status: SubscriptionStatus) => void;
       jest.mocked(purchaseSubscriptionPackage).mockImplementationOnce(() => new Promise(resolve => {
@@ -559,7 +559,7 @@ describe('useSubscription', () => {
     });
 
     it('keeps the handover pending if the destination has a different active subscription', async () => {
-      const { initializeSubscription, refreshSubscriptionStatus, syncSubscriptionPurchases } = require('../services/subscriptionService');
+      const { initializeSubscription, refreshSubscriptionStatus, syncSubscriptionPurchases } = require('@/shared/subscription/store');
       const destinationStatus = { tier: 'plus', isActive: true, deviceStoreReceipts: ['destination-receipt'] };
       mockGuestPurchase.handover = { sourceUserId: 'silent-1', receipts: ['source-receipt'] };
       jest.mocked(initializeSubscription).mockResolvedValue(destinationStatus);
@@ -579,7 +579,7 @@ describe('useSubscription', () => {
     });
 
     it('never makes an account for an active store customer the guest did not buy or restore as', async () => {
-      const { refreshSubscriptionStatus } = require('../services/subscriptionService');
+      const { refreshSubscriptionStatus } = require('@/shared/subscription/store');
       // A lost session can leave the store on an account's customer, active.
       jest.mocked(refreshSubscriptionStatus).mockResolvedValue({ tier: 'plus', isActive: true } as any);
       const { result } = await renderGuestPaywall();
@@ -613,12 +613,12 @@ describe('useSubscription', () => {
       await waitFor(() => expect(result.current.activationPending).toBe(true));
       expect(mockCreateSilentAccount).not.toHaveBeenCalled();
       await act(async () => { await expect(result.current.purchase('mock_monthly')).rejects.toThrow(); });
-      expect(require('../services/subscriptionService').purchaseSubscriptionPackage).not.toHaveBeenCalled();
+      expect(require('@/shared/subscription/store').purchaseSubscriptionPackage).not.toHaveBeenCalled();
     });
 
     it('confirms Plus with the server once the silent account is signed in, then forgets the pending purchase', async () => {
-      const { initializeSubscription } = require('../services/subscriptionService');
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { initializeSubscription } = require('@/shared/subscription/store');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       jest.mocked(initializeSubscription).mockResolvedValue({ tier: 'plus', isActive: true, deviceStoreReceipts: ['source-receipt'] });
       mockCurrentUser = { id: 'silent-1', is_anonymous: true, app_metadata: {}, user_metadata: {} };
       mockGuestPurchase.pending = 'purchase';
@@ -633,7 +633,7 @@ describe('useSubscription', () => {
     });
 
     it('keeps activation pending and retries a failed store login on foreground', async () => {
-      const { initializeSubscription, refreshSubscriptionStatus, syncSubscriptionPurchases } = require('../services/subscriptionService');
+      const { initializeSubscription, refreshSubscriptionStatus, syncSubscriptionPurchases } = require('@/shared/subscription/store');
       const paid = { tier: 'plus', isActive: true };
       mockCurrentUser = { id: 'silent-1', is_anonymous: true, app_metadata: {}, user_metadata: {} };
       mockGuestPurchase.pending = 'purchase';
@@ -657,8 +657,8 @@ describe('useSubscription', () => {
     });
 
     it('moves Plus from the silent account to the account that signs in after it', async () => {
-      const { initializeSubscription, refreshSubscriptionStatus, syncSubscriptionPurchases } = require('../services/subscriptionService');
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { initializeSubscription, refreshSubscriptionStatus, syncSubscriptionPurchases } = require('@/shared/subscription/store');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       // The store still holds the subscription under the silent account's customer.
       jest.mocked(initializeSubscription).mockResolvedValue({ tier: 'free', isActive: false } as any);
       jest.mocked(refreshSubscriptionStatus).mockResolvedValue({ tier: 'plus', isActive: true, deviceStoreReceipts: ['source-receipt'] });
@@ -688,7 +688,7 @@ describe('useSubscription', () => {
     });
 
     it('given authenticated user when initializing without packages then skips package loading', async () => {
-      const { loadSubscriptionPackages } = require('../services/subscriptionService');
+      const { loadSubscriptionPackages } = require('@/shared/subscription/store');
       const { result } = renderSubscriptionHook();
 
       await act(async () => {});
@@ -699,7 +699,7 @@ describe('useSubscription', () => {
     });
 
     it('given authenticated user when initializing then handles errors gracefully', async () => {
-      const { initializeSubscription } = require('../services/subscriptionService');
+      const { initializeSubscription } = require('@/shared/subscription/store');
       jest.mocked(initializeSubscription).mockRejectedValue(new Error('Purchases not initialized'));
       
       const { result } = renderSubscriptionHook();
@@ -717,7 +717,7 @@ describe('useSubscription', () => {
     it.each(['purchase', 'restore'])('confirms fallback mock %s without contacting the backend when global mock mode is off', async (action: string) => {
       const mockMode = jest.spyOn(require('../lib/env'), 'isMockModeEnabled').mockReturnValue(false);
       mockSelectedSubscriptionMock = true;
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       syncSubscriptionFromServer.mockRejectedValue(new Error('Mock receipts cannot be confirmed by the real backend'));
       try {
         const { result } = renderSubscriptionHook();
@@ -750,7 +750,7 @@ describe('useSubscription', () => {
     it.each(['purchase', 'restore'])('does not claim server confirmation when %s succeeds locally but synchronization fails', async (action: string) => {
       const { result } = renderSubscriptionHook();
       await act(async () => {});
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       syncSubscriptionFromServer.mockRejectedValueOnce(new Error('temporary sync failure'));
       let outcome: any;
       await act(async () => {
@@ -766,8 +766,8 @@ describe('useSubscription', () => {
       const { ACTIVATION_RETRY_DELAYS_MS } = require('./useSubscriptionInternal');
       const { result } = renderSubscriptionHook();
       await act(async () => {});
-      const service = require('../services/subscriptionService');
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const service = require('@/shared/subscription/store');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
 
       // The retry timer starts when the purchase is left pending, so the clock is faked first.
       jest.useFakeTimers();
@@ -803,7 +803,7 @@ describe('useSubscription', () => {
     it.each(['purchase', 'restore'])('marks %s as confirmed only after the server responds', async (action: string) => {
       const { result } = renderSubscriptionHook();
       await act(async () => {});
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       let finish!: (value: any) => void;
       syncSubscriptionFromServer.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
       let operation!: Promise<any>;
@@ -823,7 +823,7 @@ describe('useSubscription', () => {
     });
 
     it('given authenticated user when purchasing fails then sets error and throws', async () => {
-      const { purchaseSubscriptionPackage } = require('../services/subscriptionService');
+      const { purchaseSubscriptionPackage } = require('@/shared/subscription/store');
       jest.mocked(purchaseSubscriptionPackage).mockRejectedValue(new Error('Purchase failed'));
       
       const { result } = renderSubscriptionHook();
@@ -838,7 +838,7 @@ describe('useSubscription', () => {
     });
 
     it('given authenticated user when purchasing with initialization error then formats error message', async () => {
-      const { purchaseSubscriptionPackage } = require('../services/subscriptionService');
+      const { purchaseSubscriptionPackage } = require('@/shared/subscription/store');
       jest.mocked(purchaseSubscriptionPackage).mockRejectedValue(new Error('Purchases not initialized'));
       
       const { result } = renderSubscriptionHook();
@@ -856,8 +856,8 @@ describe('useSubscription', () => {
       const free: SubscriptionStatus = { tier: 'free', isActive: false };
       const plus: SubscriptionStatus = { tier: 'plus', isActive: true };
       const receiptActive = receipt === 'paid';
-      const { restoreSubscriptionPurchases, purchaseSubscriptionPackage } = require('../services/subscriptionService');
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { restoreSubscriptionPurchases, purchaseSubscriptionPackage } = require('@/shared/subscription/store');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       syncSubscriptionFromServer.mockResolvedValueOnce({ ok: true, ...free, version: 1, changed: false });
       const { result } = renderSubscriptionHook();
       await waitFor(() => expect(result.current.loading).toBe(false));
@@ -884,7 +884,7 @@ describe('useSubscription', () => {
     });
 
     it('given authenticated user when restoring successfully then updates subscription', async () => {
-      const { restoreSubscriptionPurchases } = require('../services/subscriptionService');
+      const { restoreSubscriptionPurchases } = require('@/shared/subscription/store');
       const { result } = renderSubscriptionHook();
       await act(async () => {});
 
@@ -925,7 +925,7 @@ describe('useSubscription', () => {
     });
 
     it('given authenticated user when restoring fails then sets error and throws', async () => {
-      const { restoreSubscriptionPurchases } = require('../services/subscriptionService');
+      const { restoreSubscriptionPurchases } = require('@/shared/subscription/store');
       jest.mocked(restoreSubscriptionPurchases).mockRejectedValue(new Error('Restore failed'));
       
       const { result } = renderSubscriptionHook();
@@ -940,8 +940,8 @@ describe('useSubscription', () => {
     });
 
     it('keeps the secondary account free when RevenueCat rejects a receipt owned by another account', async () => {
-      const { restoreSubscriptionPurchases } = require('../services/subscriptionService');
-      const { syncSubscriptionFromServer } = require('../services/subscriptionSyncService');
+      const { restoreSubscriptionPurchases } = require('@/shared/subscription/store');
+      const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       const receiptAlreadyInUseError = Object.assign(
         new Error('Receipt already in use by another App User ID'),
         { code: 'RECEIPT_ALREADY_IN_USE' }
@@ -980,7 +980,7 @@ describe('useSubscription', () => {
     });
 
     it('given authenticated user when restoring with initialization error then formats error message', async () => {
-      const { restoreSubscriptionPurchases } = require('../services/subscriptionService');
+      const { restoreSubscriptionPurchases } = require('@/shared/subscription/store');
       jest.mocked(restoreSubscriptionPurchases).mockRejectedValue(new Error('Purchases not initialized'));
       
       const { result } = renderSubscriptionHook();
@@ -997,7 +997,7 @@ describe('useSubscription', () => {
     it.each([false, true])('discards a refresh from an older session (same account returns: %s)', async (returnToSame: boolean) => {
       const { result, rerender } = renderSubscriptionHook();
       await waitFor(() => expect(result.current.loading).toBe(false));
-      const sync = jest.mocked(require('../services/subscriptionSyncService').syncSubscriptionFromServer);
+      const sync = jest.mocked(require('@/shared/subscription/serverSync').syncSubscriptionFromServer);
       let finish!: (value: SubscriptionSyncResponse) => void;
       sync.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
       let obsolete!: Promise<unknown>;
@@ -1028,9 +1028,9 @@ describe('useSubscription', () => {
       const free = { tier: 'free', isActive: false } as const;
       const prior = tier === 'free' ? plus : free;
       mockCurrentUser = { ...mockCurrentUser, app_metadata: { tier: prior.tier, subscription_version: 1 } };
-      const service = require('../services/subscriptionService');
+      const service = require('@/shared/subscription/store');
       service.initializeSubscription.mockResolvedValue(prior);
-      const sync = jest.mocked(require('../services/subscriptionSyncService').syncSubscriptionFromServer);
+      const sync = jest.mocked(require('@/shared/subscription/serverSync').syncSubscriptionFromServer);
       const { result } = renderSubscriptionHook();
       await waitFor(() => expect(result.current.status).toMatchObject(prior));
       const unknown = { ok: true, ...free, version: 1, changed: false, outcome: 'unknown_entitlement' };
@@ -1052,7 +1052,7 @@ describe('useSubscription', () => {
     });
 
     it('refreshes subscription status from RevenueCat', async () => {
-      const { refreshSubscriptionStatus } = require('../services/subscriptionService');
+      const { refreshSubscriptionStatus } = require('@/shared/subscription/store');
       jest.mocked(refreshSubscriptionStatus).mockResolvedValueOnce({ tier: 'plus', isActive: true } as any);
 
       const { result } = renderSubscriptionHook();
@@ -1068,7 +1068,7 @@ describe('useSubscription', () => {
     });
 
     it('does not set error state when purchase is cancelled', async () => {
-      const { purchaseSubscriptionPackage } = require('../services/subscriptionService');
+      const { purchaseSubscriptionPackage } = require('@/shared/subscription/store');
       jest.mocked(purchaseSubscriptionPackage).mockRejectedValueOnce({ userCancelled: true, message: 'cancelled' });
 
       const { result } = renderSubscriptionHook();
@@ -1083,7 +1083,7 @@ describe('useSubscription', () => {
     });
 
     it('refreshes status when entitlement is expired', async () => {
-      const { getSubscriptionStatus, initializeSubscription } = require('../services/subscriptionService');
+      const { getSubscriptionStatus, initializeSubscription } = require('@/shared/subscription/store');
       jest.mocked(getSubscriptionStatus).mockResolvedValueOnce({
         tier: 'plus',
         isActive: true,

@@ -14,7 +14,7 @@ import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
 import { router } from 'expo-router';
 import { signInMock, signOut, updateUserTier } from '@/lib/auth';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { sortPackages } from '@/lib/paywallUtils';
+import { sortPackages } from '@/shared/subscription/packages';
 import { replayReleaseNotesForQa } from '@/lib/releaseNotesQaReplay';
 import { TID } from '@/lib/testIDs';
 import type { SubscriptionStatus } from '@/lib/types';
@@ -22,7 +22,7 @@ import {
   getSubscriptionStoreMode,
   initializeSubscription,
   loadSubscriptionPackages,
-} from '@/services/subscriptionService';
+} from '@/shared/subscription/store';
 import {
   applyMockScenario,
   delayMockSubscriptionActivation,
@@ -31,7 +31,7 @@ import {
   setNextMockPurchaseOutcome,
   type MockPurchaseOutcome,
   type MockSubscriptionScenario,
-} from '@/services/mocks/subscriptionServiceMock';
+} from '@/shared/subscription/store/mock';
 
 type ProfileScenario = 'guest' | 'new' | 'existing' | 'plus';
 
