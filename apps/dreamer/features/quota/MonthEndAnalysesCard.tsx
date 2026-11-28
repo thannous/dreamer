@@ -8,8 +8,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamRouteParams } from '@/lib/dreamRoute';
-import type { MonthEndAnalyses } from '@/lib/monthEndAnalyses';
-import { formatQuotaLastDay, withFirstDayOrdinal } from '@/lib/quotaReset';
+import type { MonthEndAnalyses } from '@/apps/dreamer/features/quota/monthEndAnalyses';
+import { formatQuotaLastDay, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/lib/testIDs';
 
 /**

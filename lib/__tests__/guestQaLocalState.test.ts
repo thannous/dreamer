@@ -22,10 +22,10 @@ jest.mock('@/lib/guestSession', () => ({
 jest.mock('@/lib/onboardingState', () => ({
   getDefaultOnboardingState: () => ({ status: 'not_started', schemaVersion: 1 }),
 }));
-jest.mock('@/services/quota/GuestAnalysisCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({
   resetGuestAnalysisQuotaForQa: () => mockResetAnalysisQuota(),
 }));
-jest.mock('@/services/quota/GuestDreamCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   resetGuestDreamRecordingCount: () => mockResetDreamQuota(),
 }));
 jest.mock('@/services/captureQuestionStore', () => ({

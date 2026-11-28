@@ -3,11 +3,11 @@ import type { DreamAnalysis, QuotaStatus } from '@/lib/types';
 import { AppState } from 'react-native';
 import { isMockModeEnabled } from '@/lib/env';
 import { getGuestBootstrapState, subscribeGuestBootstrapState } from '@/lib/guestSession';
-import { quotaService } from '@/services/quotaService';
+import { quotaService } from '@/apps/dreamer/features/quota/service';
 import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { deriveUserTier } from '@/shared/subscription/tier';
-import { resolveCanGenerateImage, UNLIMITED_QUOTA_METRIC } from '@/services/quota/quotaMetrics';
+import { resolveCanGenerateImage, UNLIMITED_QUOTA_METRIC } from '@/apps/dreamer/features/quota/metrics';
 
 /**
  * React hook for quota management

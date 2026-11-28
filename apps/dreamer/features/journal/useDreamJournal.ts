@@ -79,16 +79,16 @@ import {
   incrementLocalAnalysisCount,
   incrementLocalImageCount,
   syncWithServerCount,
-} from '@/services/quota/GuestAnalysisCounter';
+} from '@/apps/dreamer/features/quota/providers/GuestAnalysisCounter';
 import {
   commitGuestDreamRecording,
   preserveGuestDreamRecordingCountBeforeDeletion,
   reconcilePendingGuestDreamRecording,
   reserveGuestDreamRecording,
   withGuestDreamRecordingLock,
-} from '@/services/quota/GuestDreamCounter';
-import { markMockAnalysis, markMockImage } from '@/services/quota/MockQuotaEventStore';
-import { quotaService } from '@/services/quotaService';
+} from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';
+import { markMockAnalysis, markMockImage } from '@/apps/dreamer/features/quota/providers/MockQuotaEventStore';
+import { quotaService } from '@/apps/dreamer/features/quota/service';
 import { remove as removeDreamRecallDraft } from '@/services/dreamRecallAssistantStorage';
 import { getDreamRecallStorageId } from '@/lib/dreamRecallIdentity';
 import {

@@ -1,8 +1,8 @@
 import { clearAccountCreatedOnDeviceForQa } from '@/lib/deviceFingerprint';
 import { getDefaultOnboardingState } from '@/lib/onboardingState';
 import { invalidateGuestSession } from '@/lib/guestSession';
-import { resetGuestAnalysisQuotaForQa } from '@/services/quota/GuestAnalysisCounter';
-import { resetGuestDreamRecordingCount } from '@/services/quota/GuestDreamCounter';
+import { resetGuestAnalysisQuotaForQa } from '@/apps/dreamer/features/quota/providers/GuestAnalysisCounter';
+import { resetGuestDreamRecordingCount } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';
 import { forgetCaptureQuestion } from '@/services/captureQuestionStore';
 import { clearSavedTranscript } from '@/apps/dreamer/features/capture/draftStorage';
 import { getSavedDreams } from '@/apps/dreamer/features/journal/storage';

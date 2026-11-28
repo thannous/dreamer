@@ -12,7 +12,7 @@ import { formatLocaleDate } from '@/lib/dateUtils';
 import { getFormattingLocale } from '@/lib/locale';
 import { areDreamMemoryMetadataEqual, getDreamSyncState } from '@/lib/dreamUtils';
 import { getShownDreamType, isRememberedDream, isRecurringDream } from '@/lib/dreamFilters';
-import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/lib/dreamUsage';
+import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { isMockModeEnabled } from '@/lib/env';
 import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, getImageConfig, withCacheBuster } from '@/lib/imageUtils';
 import { getCardPictureKey, rememberCardPicture } from '@/lib/journalCardPictures';

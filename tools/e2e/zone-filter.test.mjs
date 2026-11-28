@@ -337,7 +337,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     assert.ok(selection.exclude.billing, source);
     assert.ok(selection.exclude.bug, source);
   }
-  for (const source of ['shared/subscription/useSubscription.ts', 'shared/subscription/internal/useSubscriptionExpiryTimer.ts', 'hooks/useQuota.ts',
+  for (const source of ['shared/subscription/useSubscription.ts', 'shared/subscription/internal/useSubscriptionExpiryTimer.ts', 'apps/dreamer/features/quota/useQuota.ts',
     'shared/subscription/revenuecat.ts', 'shared/subscription/errors.ts']) {
     assert.equal(parcoursExclude([billing], [source]).exclude.billing, undefined, source);
   }

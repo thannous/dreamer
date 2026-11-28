@@ -82,7 +82,7 @@ import {
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
 import { getLanguagePreference } from '@/shared/storage/preferences';
 import { setMockProfileHost } from '@/lib/auth';
-import { quotaService } from '@/services/quotaService';
+import { quotaService } from '@/apps/dreamer/features/quota/service';
 import type { User } from '@supabase/supabase-js';
 import { loadJournalMockProfile } from '@/apps/dreamer/core/mockProfileHost';
 

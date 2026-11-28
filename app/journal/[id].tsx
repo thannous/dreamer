@@ -1,5 +1,5 @@
 import type { LayoutChangeEvent, ViewInstance, ScrollViewInstance, TextInputInstance } from 'react-native';
-import { getSavedAnalysisAction } from '@/lib/savedAnalysisAccess';
+import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
 import { attempt, whileHeld } from '@/lib/attempt';
 import { AnalysisPreviewCard } from '@/components/journal/AnalysisPreviewCard';
 import { DreamAnalysisContent, DreamQuote } from '@/components/journal/DreamAnalysisContent';
@@ -72,7 +72,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { useQuota } from '@/hooks/useQuota';
+import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/hooks/useTranslation';
 import { requestAiConsent } from '@/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/lib/contact';
@@ -93,7 +93,7 @@ import {
   getReflectionJourney,
   getReflectionQuotaHint,
   type ReflectionQuotaHint,
-} from '@/lib/dreamUsage';
+} from '@/apps/dreamer/features/journal/usage';
 import { getDreamAnalysisFreshness } from '@/lib/dreamAnalysisFreshness';
 import { isMockModeEnabled } from '@/lib/env';
 import { isFullMoonDream } from '@/lib/fullMoon';
@@ -111,7 +111,7 @@ import {
   isJournalSavedConfirmationParam,
   shouldOfferSavedDreamAnalysis,
 } from '@/lib/journalSavedConfirmation';
-import { FreeAnalysesNudge, getFreeAnalysesNudge } from '@/components/quota/FreeAnalysesNudge';
+import { FreeAnalysesNudge, getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
 import {
   buildAnalysisPaywallHref, consumePurchasedAnalysisReturn, hasPendingPurchasedAnalysisReturn,
   PURCHASE_RETURN_TTL_MS,

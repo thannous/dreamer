@@ -10,7 +10,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { attempt } from '@/lib/attempt';
 import { isLocalDevelopmentBackend } from '@/lib/devLocalBackend';
 import { startNewLocalGuest } from '@/lib/devLocalGuestReset';
-import { resetGuestDreamRecordingAllowanceForDev } from '@/services/quota/GuestDreamCounter';
+import { resetGuestDreamRecordingAllowanceForDev } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';
 
 const newGuestFailure = (error: unknown): string => {
   if ((error as { code?: unknown } | null)?.code === 'QA_LOCAL_DREAMS_PENDING') {

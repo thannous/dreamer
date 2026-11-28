@@ -1,4 +1,4 @@
-import { getMonthEndAnalyses } from '@/lib/monthEndAnalyses';
+import { getMonthEndAnalyses } from '@/apps/dreamer/features/quota/monthEndAnalyses';
 import type { DreamAnalysis, QuotaUsage } from '@/lib/types';
 
 const dream = (id: number, extra: Partial<DreamAnalysis> = {}): DreamAnalysis => ({

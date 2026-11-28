@@ -6,7 +6,7 @@ import { ProgressFill } from '@/components/motion';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useQuota } from '@/hooks/useQuota';
+import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { attempt } from '@/lib/attempt';
 import { TID } from '@/lib/testIDs';
@@ -17,7 +17,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { QUOTAS } from '@/constants/limits';
 import { createScopedLogger } from '@/lib/logger';
-import { formatQuotaResetDate } from '@/lib/quotaReset';
+import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { TypeScale } from '@/constants/typeScale';
 
 const log = createScopedLogger('[QuotaStatusCard]');

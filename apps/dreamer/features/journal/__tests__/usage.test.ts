@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { PENDING_ANALYSIS_RECOVERY_DELAY_MS } from '../analysisRequest';
+import { PENDING_ANALYSIS_RECOVERY_DELAY_MS } from '@/lib/analysisRequest';
 import {
   buildReflectionResumeHref,
   getAnalyzedDreamCount,
@@ -13,8 +13,8 @@ import {
   isDreamAnalyzed,
   isDreamExplored,
   isOriginalTranscriptMessage,
-} from '../dreamUsage';
-import type { DreamAnalysis } from '../types';
+} from '../usage';
+import type { DreamAnalysis } from '@/lib/types';
 
 const buildDream = (overrides: Partial<DreamAnalysis> & { id?: number } = {}): DreamAnalysis => ({
   id: overrides.id ?? Date.now(),

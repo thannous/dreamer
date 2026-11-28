@@ -545,7 +545,7 @@ jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   }),
 }));
 
-jest.doMock('@/services/quota/GuestDreamCounter', () => ({
+jest.doMock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   getGuestRecordedDreamCount: mockGetGuestRecordedDreamCount,
   subscribeGuestDreamRecordingCount: mockSubscribeGuestDreamRecordingCount,
 }));
@@ -594,7 +594,7 @@ jest.doMock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useQuota', () => ({
+jest.doMock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({
     canAnalyzeNow: true,
     quotaStatus: { ...mockQuotaState, canAnalyze: mockQuotaState.tier === 'plus' || mockQuotaState.usage.analysis.remaining > 0 },

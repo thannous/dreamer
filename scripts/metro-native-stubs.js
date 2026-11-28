@@ -193,7 +193,7 @@ const MOCK_ONLY_FILES = [
   'apps/dreamer/core/preferences/mock.ts',
   'apps/dreamer/features/capture/draftStorage/mock.ts',
   'apps/dreamer/features/journal/storage/mock.ts',
-  'services/quota/MockQuotaProvider.ts',
+  'apps/dreamer/features/quota/providers/MockQuotaProvider.ts',
 ];
 
 /**

@@ -1,4 +1,4 @@
-import { isDreamAnalyzed, isDreamExplored } from './dreamUsage';
+import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { normalizeDreamMemoryMetadata } from './dreamUtils';
 import type { DreamAnalysis, DreamTheme, DreamType } from './types';
 

@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js';
-import type { QuotaProvider, CacheEntry, QuotaDreamTarget } from './types';
+import type { QuotaProvider, CacheEntry, QuotaDreamTarget } from '../types';
 import type { QuotaStatus, DreamAnalysis } from '@/lib/types';
 import type { UserTier } from '@/constants/limits';
 import { QUOTAS } from '@/constants/limits';
@@ -7,12 +7,12 @@ import {
   getAnalyzedDreamCount,
   getExploredDreamCount,
   getUserChatMessageCount,
-} from '@/lib/dreamUsage';
+} from '@/apps/dreamer/features/journal/usage';
 import { getSavedDreams } from '@/apps/dreamer/features/journal/storage/real';
 import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { getLocalAnalysisCount, getLocalExplorationCount, getLocalImageCount } from './GuestAnalysisCounter';
 import { countAiGeneratedImages } from './imageUsage';
-import { buildQuotaMetric, resolveCanGenerateImage } from './quotaMetrics';
+import { buildQuotaMetric, resolveCanGenerateImage } from '../metrics';
 
 /**
  * Guest quota provider - counts quotas from local AsyncStorage

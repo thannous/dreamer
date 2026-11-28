@@ -4,7 +4,7 @@ import { assertGuestQaLocalStateReady, prepareGuestQaLocalState } from '@/lib/gu
 import { getGuestHeaders } from '@/lib/guestSession';
 import { fetchJSON } from '@/lib/http';
 import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
-import { quotaService } from '@/services/quotaService';
+import { quotaService } from '@/apps/dreamer/features/quota/service';
 
 /**
  * « Nouvel invité » on the local development backend: the server forgets what

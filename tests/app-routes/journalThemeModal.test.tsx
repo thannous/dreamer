@@ -116,7 +116,7 @@ jest.doMock('@/lib/dreamLabels', () => ({
   getDreamTypeLabel: (dreamType: string) => dreamType,
 }));
 
-jest.doMock('@/lib/dreamUsage', () => ({
+jest.doMock('@/apps/dreamer/features/journal/usage', () => ({
   isDreamAnalyzed: () => false,
 }));
 

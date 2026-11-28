@@ -450,7 +450,7 @@ jest.mock('@/hooks/useLocaleFormatting', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => {
     require('react').useContext(mockRenderContext);
     return ({

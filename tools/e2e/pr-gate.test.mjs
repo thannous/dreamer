@@ -249,7 +249,7 @@ test('parcours launch each real language/feature context with the diff filter, n
     assert.equal(call.args[call.args.indexOf('--max-failures') + 1], GATE_MAX_FAILURES);
   }
   assert.equal(calls[3].environment.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED, 'false');
-  assert.equal(runGate('parcours', '/unused', ['hooks/useQuota.ts'], { ok: true }, { model: false }, () => 3), 3);
+  assert.equal(runGate('parcours', '/unused', ['apps/dreamer/features/quota/useQuota.ts'], { ok: true }, { model: false }, () => 3), 3);
 });
 
 test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a systemic break early', () => {

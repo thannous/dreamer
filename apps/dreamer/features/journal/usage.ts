@@ -1,18 +1,18 @@
-import { getDreamRouteParams, type DreamRouteParams } from './dreamRoute';
-import type { DreamTarget } from './dreamIdentity';
+import { getDreamRouteParams, type DreamRouteParams } from '@/lib/dreamRoute';
+import type { DreamTarget } from '@/lib/dreamIdentity';
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
-} from './analysisRequest';
-import { isCategoryExplored } from './chatCategoryUtils';
+} from '@/lib/analysisRequest';
+import { isCategoryExplored } from '@/lib/chatCategoryUtils';
 import {
   canUseExploration360Synthesis,
   EXPLORATION_360_AXES,
   getExploration360Progress,
   hasExploration360Synthesis,
-} from './exploration360';
-import type { Exploration360AxisId } from './exploration360';
-import type { ChatMessage, DreamAnalysis, QuotaMetric, QuotaUsage } from './types';
+} from '@/lib/exploration360';
+import type { Exploration360AxisId } from '@/lib/exploration360';
+import type { ChatMessage, DreamAnalysis, QuotaMetric, QuotaUsage } from '@/lib/types';
 
 /**
  * Helpers to derive quota-related info from dreams.

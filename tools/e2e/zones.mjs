@@ -156,10 +156,9 @@ export const ZONES = [
     sources: [
       'app/paywall.tsx',
       'apps/dreamer/features/paywall/',
-      'components/quota/',
+      'apps/dreamer/features/quota/',
       // Both apps use it: a change here also selects the Lucid zone, through shared/.
       'shared/subscription/',
-      'services/quotaService.ts',
     ],
     tests: ['tools/e2e/tests/dreamer-billing.web.e2e.ts', 'tools/e2e/tests/dreamer-paywall-trial.web.e2e.ts'],
   },
@@ -215,8 +214,7 @@ export const ZONES = [
   {
     id: 'consentement-quota', tags: ['zone-consentement-quota'], product: 'dreamer', platform: 'web',
     sources: [
-      'hooks/useQuota.ts', 'services/quota/', 'services/quotaService.ts',
-      'components/quota/', 'components/privacy/', 'components/settings/useAiConsentController.ts',
+      'apps/dreamer/features/quota/', 'components/privacy/', 'components/settings/useAiConsentController.ts',
       'lib/aiConsent', 'constants/limits.ts',
       'services/geminiService', 'apps/dreamer/features/journal/analysis.ts',
     ],
@@ -260,8 +258,8 @@ export const ZONES = [
   },
   {
     id: 'accueil', tags: ['zone-accueil'], product: 'dreamer', platform: 'web',
-    sources: ['app/(tabs)/index.tsx', 'components/home/', 'components/quota/MonthEndAnalysesCard.tsx',
-      'lib/todayState.ts', 'lib/dreamRediscovery.ts', 'lib/dreamAnniversary.ts', 'lib/monthEndAnalyses.ts',
+    sources: ['app/(tabs)/index.tsx', 'components/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
+      'lib/todayState.ts', 'lib/dreamRediscovery.ts', 'lib/dreamAnniversary.ts', 'apps/dreamer/features/quota/monthEndAnalyses.ts',
       'lib/personalReading.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts',
       // The release notes open over the first screen after an update.
       'components/releases/'],

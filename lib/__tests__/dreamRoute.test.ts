@@ -1,5 +1,5 @@
 import { getDreamRouteParams, resolveDreamRoute } from '../dreamRoute';
-import { buildReflectionResumeHref } from '../dreamUsage';
+import { buildReflectionResumeHref } from '@/apps/dreamer/features/journal/usage';
 import type { DreamAnalysis } from '../types';
 
 const dreams = Array.from({ length: 2501 }, (_, index) => ({

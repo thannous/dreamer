@@ -23,13 +23,13 @@ jest.mock('@/apps/dreamer/features/journal/storage/mock', () => ({
   setPreloadDreamsEnabled: mockSetPreloadDreamsEnabled,
   preloadDreamsNow: mockPreloadDreamsNow,
 }));
-jest.mock('../../services/quota/MockQuotaEventStore', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/MockQuotaEventStore', () => ({
   resetMockQuotaEvents: mockResetMockQuotaEvents,
 }));
-jest.mock('../../services/quota/GuestDreamCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   resetGuestDreamRecordingCount: mockResetGuestDreamRecordingCount,
 }));
-jest.mock('../../services/quotaService', () => ({
+jest.mock('@/apps/dreamer/features/quota/service', () => ({
   quotaService: { invalidate: mockQuotaInvalidate },
 }));
 

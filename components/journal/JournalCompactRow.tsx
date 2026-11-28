@@ -10,7 +10,7 @@ import { useDreamMedia } from '@/hooks/useDreamMedia';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 import { getDreamThemeLabel } from '@/lib/dreamLabels';
-import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/lib/dreamUsage';
+import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { getDreamSyncState } from '@/lib/dreamUtils';
 import { isMockModeEnabled } from '@/lib/env';
 import {

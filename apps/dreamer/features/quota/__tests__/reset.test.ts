@@ -3,7 +3,7 @@
  * Tests monthly quota period calculation and reset logic
  */
 import { describe, expect, it } from '@jest/globals';
-import { formatQuotaLastDay, formatQuotaResetDate, getMonthlyQuotaPeriod, shouldResetQuota } from '../quotaReset';
+import { formatQuotaLastDay, formatQuotaResetDate, getMonthlyQuotaPeriod, shouldResetQuota } from '../reset';
 
 describe('quotaReset', () => {
   describe('getMonthlyQuotaPeriod', () => {

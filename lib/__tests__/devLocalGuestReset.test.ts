@@ -15,7 +15,7 @@ jest.mock('@/lib/guestSession', () => ({
     return { 'x-guest-token': 't', 'x-guest-fingerprint': 'f', 'x-guest-platform': 'ios' };
   },
 }));
-jest.mock('@/services/quotaService', () => ({
+jest.mock('@/apps/dreamer/features/quota/service', () => ({
   quotaService: {
     invalidateAll: () => { calls.push('quota caches emptied'); },
     invalidate: (user: unknown) => { calls.push(`guest quota refetched (${String(user)})`); },

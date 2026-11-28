@@ -64,7 +64,7 @@ const reactCompilerDebt = [
   'apps/lucid/features/ssild-lab/useLucidSsildSensoryLab.ts',
   'apps/lucid/features/stabilization-lab/useLucidStabilizationLab.ts',
   'hooks/useNotificationDreamImport.ts',
-  'hooks/useQuota.ts',
+  'apps/dreamer/features/quota/useQuota.ts',
   'hooks/useRecordingDraftPersistence.ts',
   'hooks/useRecordingSession.ts',
   'hooks/useReminderOptIn.ts',

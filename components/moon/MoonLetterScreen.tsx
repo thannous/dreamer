@@ -10,7 +10,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { useQuota } from '@/hooks/useQuota';
+import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/hooks/useTranslation';
 import { requestAiConsent } from '@/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/lib/contact';
@@ -18,7 +18,7 @@ import { isMockModeEnabled } from '@/lib/env';
 import { nearestFullMoon } from '@/lib/fullMoon';
 import { moonLetterTarget } from '@/lib/moonLetter';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { withFirstDayOrdinal } from '@/lib/quotaReset';
+import { withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/lib/testIDs';
 import { fetchMoonLetter, type MoonLetterResult } from '@/services/moonLetterService';
 

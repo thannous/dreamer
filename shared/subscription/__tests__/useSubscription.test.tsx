@@ -109,7 +109,7 @@ jest.mock('@/context/AuthContext', () => ({
   }),
 }));
 
-jest.mock('@/services/quotaService', () => ({
+jest.mock('@/apps/dreamer/features/quota/service', () => ({
   quotaService: {
     invalidate: jest.fn(),
   },

@@ -1,6 +1,6 @@
 import type { LinkedSymbol } from '@/lib/symbolLinks';
 import type { PeriodSymbol } from '@/lib/trendsSymbols';
-import { isDreamAnalyzed } from '@/lib/dreamUsage';
+import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { isFullMoonDream } from '@/lib/fullMoon';
 import type { DreamAnalysis } from '@/lib/types';
 
