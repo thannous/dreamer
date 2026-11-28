@@ -29,3 +29,8 @@ export async function clearMockDogfoodStorage(): Promise<void> {
     await AsyncStorage.multiRemove(keys);
   }
 }
+
+/** Empties the in-memory store. The dogfood copy is cleared by clearMockDogfoodStorage. */
+export function resetMockDeviceStore(): void {
+  Object.keys(mockStorage).forEach((key) => delete mockStorage[key]);
+}

@@ -649,6 +649,14 @@ export async function signOut() {
   if (error) throw error;
 }
 
+/**
+ * Mock mode only: the host app says what its mock profiles do to its own data.
+ * Dreamer registers its journal and quota resets; Lucid registers nothing.
+ */
+export function setMockProfileHost(loader: () => mockAuth.MockProfileDependencies): void {
+  if (isMockMode) mockAuth.setMockProfileHost(loader);
+}
+
 export async function signInMock(profile: mockAuth.MockProfile): Promise<User> {
   if (!isMockMode) {
     throw new Error('Mock sign-in is only available while running in mock mode.');

@@ -284,6 +284,8 @@ describe('Lucid Trainer settings', () => {
     const goalUpdater = mockUpdateLucidTrainerState.mock.calls[0][1];
     expect(goalUpdater(state).onboarding.goal).toBe('improve_recall');
 
+    // The choices stay disabled until the first save settles; a tap before that is ignored.
+    await waitFor(() => expect((screen.getByTestId('lucid-settings-experience-experienced') as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByTestId('lucid-settings-experience-experienced'));
     await waitFor(() => expect(mockUpdateLucidTrainerState).toHaveBeenCalledTimes(2));
     const experienceUpdater = mockUpdateLucidTrainerState.mock.calls[1][1];

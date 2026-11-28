@@ -47,44 +47,50 @@ const unconfirmedSignups = new Set<string>();
 const signupKey = (email: string) => email.trim().toLowerCase();
 const listeners = new Set<(user: User | null, session: Session | null) => void>();
 
-type MockProfileDependencies = {
-  clearMockDogfoodStorage: typeof import('@/services/mocks/storageServiceMock').clearMockDogfoodStorage;
-  preloadDreamsNow: typeof import('@/services/mocks/storageServiceMock').preloadDreamsNow;
-  resetMockStorage: typeof import('@/services/mocks/storageServiceMock').resetMockStorage;
-  setPreloadDreamsEnabled: typeof import('@/services/mocks/storageServiceMock').setPreloadDreamsEnabled;
-  resetGuestDreamRecordingCount: typeof import('@/services/quota/GuestDreamCounter').resetGuestDreamRecordingCount;
-  resetMockQuotaEvents: typeof import('@/services/quota/MockQuotaEventStore').resetMockQuotaEvents;
-  quotaService: typeof import('@/services/quotaService').quotaService;
+/** What a mock profile does to the data of the app it signs in to. */
+export type MockProfileDependencies = {
+  clearMockDogfoodStorage(): Promise<void>;
+  preloadDreamsNow(): void;
+  resetMockStorage(): void;
+  setPreloadDreamsEnabled(enabled: boolean): void;
+  resetGuestDreamRecordingCount(): Promise<void>;
+  resetMockQuotaEvents(): Promise<void>;
+  quotaService: { invalidate(user: User | null): void };
 };
 
+let mockProfileHost: (() => MockProfileDependencies) | null = null;
 let mockProfileDependencies: Promise<MockProfileDependencies> | null = null;
+
+/**
+ * The host app supplies what its mock profiles do to its own data: Dreamer preloads the
+ * journal and resets its quotas (apps/dreamer/core/mockProfileHost.ts). Without a host
+ * (Lucid), a profile only resets the shared mock device store.
+ */
+export function setMockProfileHost(loader: () => MockProfileDependencies): void {
+  mockProfileHost = loader;
+  mockProfileDependencies = null;
+}
+
+function loadSharedMockProfileDependencies(): MockProfileDependencies {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const store = require('@/shared/storage/mockDeviceStore') as typeof import('@/shared/storage/mockDeviceStore');
+  return {
+    clearMockDogfoodStorage: store.clearMockDogfoodStorage,
+    preloadDreamsNow: () => {},
+    resetMockStorage: store.resetMockDeviceStore,
+    setPreloadDreamsEnabled: () => {},
+    resetGuestDreamRecordingCount: async () => {},
+    resetMockQuotaEvents: async () => {},
+    quotaService: { invalidate: () => {} },
+  };
+}
 
 function loadMockProfileDependencies(): Promise<MockProfileDependencies> {
   if (!mockProfileDependencies) {
-    mockProfileDependencies = Promise.resolve().then(() => {
-      // Static-string requires stay visible to Metro while deferring module
-      // evaluation until a mock profile is actually used. This breaks the
-      // auth -> mockAuth -> quota -> guest/http -> auth startup cycle without
-      // relying on VM dynamic-import support in Jest.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const storage = require('@/services/mocks/storageServiceMock') as typeof import('@/services/mocks/storageServiceMock');
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const guestDreamCounter = require('@/services/quota/GuestDreamCounter') as typeof import('@/services/quota/GuestDreamCounter');
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const mockQuotaEvents = require('@/services/quota/MockQuotaEventStore') as typeof import('@/services/quota/MockQuotaEventStore');
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const quota = require('@/services/quotaService') as typeof import('@/services/quotaService');
-
-      return {
-        clearMockDogfoodStorage: storage.clearMockDogfoodStorage,
-        preloadDreamsNow: storage.preloadDreamsNow,
-        resetMockStorage: storage.resetMockStorage,
-        setPreloadDreamsEnabled: storage.setPreloadDreamsEnabled,
-        resetGuestDreamRecordingCount: guestDreamCounter.resetGuestDreamRecordingCount,
-        resetMockQuotaEvents: mockQuotaEvents.resetMockQuotaEvents,
-        quotaService: quota.quotaService,
-      };
-    });
+    // Deferred until a mock profile is actually used: the host's loader requires its
+    // modules lazily, which keeps the auth -> mockAuth -> quota -> guest/http -> auth
+    // startup cycle broken without relying on VM dynamic-import support in Jest.
+    mockProfileDependencies = Promise.resolve().then(mockProfileHost ?? loadSharedMockProfileDependencies);
   }
   return mockProfileDependencies;
 }
