@@ -1,6 +1,6 @@
 import React from 'react';
 
-import LucidAuthBottomSheet from '@/components/lucid/LucidAuthBottomSheet';
+import LucidAuthBottomSheet from '@/apps/lucid/core/ui/LucidAuthBottomSheet';
 import { StandardBottomSheet, type StandardBottomSheetProps } from '@/components/ui/StandardBottomSheet';
 import { isLucidTrainer } from '@/lib/appVariant';
 

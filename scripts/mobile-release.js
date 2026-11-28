@@ -40,6 +40,7 @@ function affects(app, file) {
   if (/(^|\/)(__tests__|tests)\//.test(file)
       || /\.(test|spec)\.[cm]?[jt]sx?$/.test(file) || /\.md$/.test(file)) return false;
   if (file.startsWith('apps/meditation/')) return app === 'meditation';
+  if (file.startsWith('apps/lucid/')) return app === 'lucid';
   if (file.startsWith('apps/') || file.startsWith('docs') || file.startsWith('release/')) return false;
   if (app === 'meditation') return false;
   const lucid = /(^|\/)(lucid[^/]*|Lucid[^/]*)\//.test(file)

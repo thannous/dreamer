@@ -1,8 +1,8 @@
 import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
 import { Platform } from 'react-native';
 import type { ProductOAuthStorage, ProductOAuthTokens } from './productOAuthSession';
-import { getLucidKeyValueStorage, isLucidNativeKeyValueStorage, type LucidKeyValueStorage } from './lucidKeyValueStorage';
-import { isLucidTrainerEncryptedValue, protectLucidTrainerStoredValue, revealLucidTrainerStoredValue } from './lucidTrainerSecureStorage';
+import { getKeyValueStorage, isNativeKeyValueStorage, type KeyValueStorage } from '@/services/keyValueStorage';
+import { isLucidTrainerEncryptedValue, protectLucidTrainerStoredValue, revealLucidTrainerStoredValue } from '@/apps/lucid/core/services/secureStorage';
 
 const locks = new Map<string, Promise<unknown>>();
 const unavailable = () => new Error('Secure product session storage unavailable');
@@ -22,7 +22,7 @@ function parseTokens(value: unknown): ProductOAuthTokens {
 }
 /** One protected KV value atomically replaces the previous token pair. Never falls back to plaintext. */
 export async function createProductOAuthNativeStorage(input: { issuerOrigin: string; clientId: string }, injected?: {
-  storage: LucidKeyValueStorage; isNative(): boolean;
+  storage: KeyValueStorage; isNative(): boolean;
   hash(value: string): Promise<string>;
   protect(key: string, value: string): Promise<string>;
   reveal(key: string, value: string): Promise<string>;
@@ -35,8 +35,8 @@ export async function createProductOAuthNativeStorage(input: { issuerOrigin: str
   // Avoid even resolving the web adapter. Device-key availability is enforced by
   // protect/reveal's existing SecureStore helper; empty reads need no key creation.
   if (!injected && Platform.OS === 'web') throw unavailable();
-  const storage = injected?.storage ?? getLucidKeyValueStorage();
-  if (!(injected ? injected.isNative() : isLucidNativeKeyValueStorage(storage))) throw unavailable();
+  const storage = injected?.storage ?? getKeyValueStorage();
+  if (!(injected ? injected.isNative() : isNativeKeyValueStorage(storage))) throw unavailable();
   const scope = JSON.stringify([origin.origin, input.clientId]);
   const digest = await (injected?.hash ?? (value => digestStringAsync(CryptoDigestAlgorithm.SHA256, value)))(scope);
   if (!/^[a-f0-9]{64}$/i.test(digest)) throw unavailable();

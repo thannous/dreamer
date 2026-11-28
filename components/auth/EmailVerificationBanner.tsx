@@ -1,4 +1,4 @@
-import { LucidRadius } from '@/constants/lucidTheme';
+import { LucidRadius } from '@/apps/lucid/core/theme';
 import { isLucidTrainer } from '@/lib/appVariant';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';

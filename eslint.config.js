@@ -40,12 +40,12 @@ const stubbedImportPaths = [
 // Files React Compiler still leaves unoptimized, or that suppress a hook rule it relies on.
 // The list only shrinks: take a file out with the change that makes it compile.
 const reactCompilerDebt = [
-  'components/lucid/LucidJournalDiscovery.tsx',
-  'components/lucid/LucidJourneyMap.tsx',
-  'components/lucid/LucidRootLayout.tsx',
+  'apps/lucid/core/ui/LucidJournalDiscovery.tsx',
+  'apps/lucid/core/ui/LucidJourneyMap.tsx',
+  'apps/lucid/core/ui/LucidRootLayout.tsx',
   'components/trends/useCountUp.ts',
   'context/AuthContext.tsx',
-  'context/LucidTrainerContext.tsx',
+  'apps/lucid/core/context/LucidTrainerContext.tsx',
   'context/OnboardingContext.tsx',
   'hooks/useAnalysisProgress.ts',
   'hooks/useCaptureConversation.ts',
@@ -56,14 +56,14 @@ const reactCompilerDebt = [
   'hooks/useDreamShareComposite.ts',
   'hooks/useEngagementReminders.ts',
   'hooks/useJournalLayoutPreference.ts',
-  'hooks/useLocalLucidVoiceAvailability.ts',
-  'hooks/useLucidDreamAtlas.ts',
-  'hooks/useLucidDreamRehearsal.ts',
-  'hooks/useLucidMorningVoiceNotes.ts',
-  'hooks/useLucidMorningVoiceRecorder.ts',
-  'hooks/useLucidNightAudio.ts',
-  'hooks/useLucidSsildSensoryLab.ts',
-  'hooks/useLucidStabilizationLab.ts',
+  'apps/lucid/features/morning-voice/useLocalLucidVoiceAvailability.ts',
+  'apps/lucid/features/dream-atlas/useLucidDreamAtlas.ts',
+  'apps/lucid/features/dream-rehearsal/useLucidDreamRehearsal.ts',
+  'apps/lucid/features/morning-voice/useLucidMorningVoiceNotes.ts',
+  'apps/lucid/features/morning-voice/useLucidMorningVoiceRecorder.ts',
+  'apps/lucid/core/hooks/useLucidNightAudio.ts',
+  'apps/lucid/features/ssild-lab/useLucidSsildSensoryLab.ts',
+  'apps/lucid/features/stabilization-lab/useLucidStabilizationLab.ts',
   'hooks/useNotificationDreamImport.ts',
   'hooks/useQuota.ts',
   'hooks/useRecordingDraftPersistence.ts',
@@ -130,7 +130,7 @@ module.exports = defineConfig([
   {
     // The build skips silently a component React Compiler cannot compile: here it is an error.
     // `todo` names what the compiler does not handle yet; lib/attempt.ts says what to do about it.
-    files: ['app/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}', 'context/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}'],
+    files: ['app/**/*.{ts,tsx}', 'apps/lucid/core/{context,hooks,ui}/**/*.{ts,tsx}', 'apps/lucid/features/**/use*.{ts,tsx}', 'apps/lucid/features/**/[A-Z]*.tsx', 'components/**/*.{ts,tsx}', 'context/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}'],
     ignores: [...testFiles, ...reactCompilerDebt],
     plugins: { noctalia: noctaliaPlugin },
     rules: {

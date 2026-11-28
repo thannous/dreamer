@@ -296,7 +296,7 @@ test('real Metro cache isolates compiled profiles while retaining identical inpu
   for (const changed of [
     [['NOCTALIA_APP_VARIANT', 'lucid'], ['EXPO_PUBLIC_APP_VARIANT', 'lucid']],
     [['EXPO_PUBLIC_MOCK_MODE', 'false']], [['EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED', 'false']],
-    [['EXPO_ROUTER_APP_ROOT', './routes/lucid']], [['EXPO_ROUTER_IMPORT_MODE', 'lazy']],
+    [['EXPO_ROUTER_APP_ROOT', './apps/lucid/app']], [['EXPO_ROUTER_IMPORT_MODE', 'lazy']],
     [['NOCTALIA_DREAMER_QA_BUILD', '1']],
     [['NOCTALIA_DISABLE_RC_WEB_STUB', '1']],
   ]) assert.notEqual(seed([...profile, ...changed]), dreamer, 'a changed compiled profile cannot reuse the other profile namespace');

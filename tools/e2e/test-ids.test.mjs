@@ -31,7 +31,7 @@ function files(dir, keep, out = []) {
 }
 
 // Where the three apps and the site write their test IDs.
-const APP_SOURCES = ['app', 'components', 'routes', 'lib', 'hooks', 'constants', 'context', 'services', 'widgets', 'apps/meditation', 'docs-src'];
+const APP_SOURCES = ['app', 'apps/lucid', 'components', 'lib', 'hooks', 'constants', 'context', 'services', 'widgets', 'apps/meditation', 'docs-src'];
 const isSource = name => /\.(tsx?|jsx?|mjs|cjs|html|njk)$/.test(name) && !/\.test\./.test(name);
 
 // The ID registries, and the sources whose `TID.…` each one resolves: Meditation has its own.

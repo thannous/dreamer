@@ -18,6 +18,7 @@ module.exports = {
   // Include application files that no test imports yet, so coverage cannot hide gaps.
   collectCoverageFrom: [
     'app/**/*.{ts,tsx}',
+    'apps/lucid/**/*.{ts,tsx}',
     'components/**/*.{ts,tsx}',
     'constants/**/*.{ts,tsx}',
     'context/**/*.{ts,tsx}',
