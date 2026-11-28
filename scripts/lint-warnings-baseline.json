@@ -2,12 +2,17 @@
   "schemaVersion": 1,
   "targets": [
     "app",
+    "apps/dreamer",
+    "apps/lucid/core",
+    "apps/lucid/features",
+    "apps/lucid/tests",
     "components",
     "hooks",
     "lib",
     "context",
     "constants",
     "services",
+    "shared",
     "tests",
     "supabase/functions",
     "scripts"

@@ -24,6 +24,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { ThemeModeScope, useTheme } from '@/context/ThemeContext';
 import { useSleepSoundPlayer } from '@/hooks/useSleepSoundPlayer';
+import { sleepTimerPresenter } from '@/services/noctaliaWidgets';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
 import {
@@ -101,7 +102,7 @@ function SleepSoundsContent() {
     durationMinutes,
     title: soundCopy.title,
     albumTitle: copy.screenTitle,
-    lockScreenTimer: { caption: copy.timerCaption, paused: copy.timerPaused },
+    lockScreenTimer: { caption: copy.timerCaption, paused: copy.timerPaused, presenter: sleepTimerPresenter },
   });
 
   useEffect(() => {

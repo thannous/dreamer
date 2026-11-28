@@ -173,6 +173,14 @@ function isMockModeBuild(env = process.env) {
   return isEnvTrue(env.EXPO_PUBLIC_MOCK_MODE);
 }
 
+// What Dreamer loads for itself from the entry both apps share (index.ts). The Lucid
+// build (NOCTALIA_APP_VARIANT=lucid, checked by app.config.ts) loads these as empty
+// modules, so its bundle holds none of Dreamer's code. scripts/check-monorepo-boundaries.js
+// reads the same list.
+//  - services/notificationDreamTask.ts: Android's reminder-reply task. Only Dreamer
+//    registers it (app/_layout.tsx), so the system never runs it in Lucid.
+const DREAMER_ONLY_FILES = ['services/notificationDreamTask.ts'];
+
 // Mock services and QA labs that a build can never use given its inlined
 // flags. Matched on the resolved file, relative to the project root, so every
 // import specifier of the same file is covered.
@@ -180,7 +188,11 @@ const MOCK_ONLY_FILES = [
   'lib/mockAuth.ts',
   'services/mocks/geminiServiceMock.ts',
   'services/mocks/notificationServiceMock.ts',
-  'services/mocks/storageServiceMock.ts',
+  'shared/storage/mockDeviceStore.ts',
+  'shared/storage/preferences/mock.ts',
+  'apps/dreamer/core/preferences/mock.ts',
+  'apps/dreamer/features/capture/draftStorage/mock.ts',
+  'apps/dreamer/features/journal/storage/mock.ts',
   'services/quota/MockQuotaProvider.ts',
 ];
 
@@ -194,6 +206,7 @@ const MOCK_ONLY_FILES = [
 function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.env, context = {}) {
   if (!resolution || resolution.type !== 'sourceFile' || !resolution.filePath) return null;
   const relative = toPosix(path.relative(projectRoot, resolution.filePath));
+  if (env.NOCTALIA_APP_VARIANT === 'lucid' && DREAMER_ONLY_FILES.includes(relative)) return EMPTY;
   const mockMode = isMockModeBuild(env);
   // Each importer only reaches these behind `isMockMode` (storage, gemini,
   // notification and quota services, lib/auth*.ts), and a namespace import of
@@ -216,6 +229,7 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
 }
 
 module.exports = {
+  DREAMER_ONLY_FILES,
   MATERIAL_SYMBOLS_FONT,
   MOCK_ONLY_FILES,
   REANIMATED_STUBBED_EXPORTS,

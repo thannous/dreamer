@@ -37,7 +37,7 @@ import {
   getRitualStepProgress,
   saveRitualPreference,
   saveRitualStepProgress,
-} from '@/services/storageService';
+} from '@/apps/dreamer/core/preferences';
 import { TypeScale } from '@/constants/typeScale';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];

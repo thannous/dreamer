@@ -13,7 +13,7 @@ import { useAuth } from '@/context/AuthContext';
 import { SignInToOpenDream } from '@/components/auth/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
 import { ChatProvider, useKeyboardStateContext } from '@/context/ChatContext';
-import { useDreamsData, useDreamsActions } from '@/context/DreamsContext';
+import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { createScrollActivity, ScrollPerfProvider } from '@/context/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';

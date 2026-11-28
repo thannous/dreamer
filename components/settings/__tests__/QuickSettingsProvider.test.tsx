@@ -135,8 +135,10 @@ it.each([
   mockUser = { email: 'camille@example.test', user_metadata: metadata };
   render(<QuickSettingsProvider><Page /></QuickSettingsProvider>);
   fireEvent.click(screen.getByText('Open quick settings'));
-  expect(screen.getByText(expected as string)).toBeTruthy();
-  expect(screen.getByText('camille@example.test')).toBeTruthy();
+  expect(screen.getByTestId('quick-settings.name').textContent).toBe(expected);
+  // The web shortens a long address in the middle, so it spans several text runs; the
+  // whole address must still read in order.
+  expect(screen.getByTestId('quick-settings.email').textContent).toBe('camille@example.test');
   expect(screen.queryByTestId('quick-settings.signin')).toBeNull();
   fireEvent.click(screen.getByTestId('quick-settings.profile'));
   expect(mockPush).toHaveBeenCalledWith('/settings?section=account');

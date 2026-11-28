@@ -1,4 +1,4 @@
-// HealthKit is only reachable from Lucid Trainer (services/lucidHealthKit.ts), and
+// HealthKit is only reachable from Lucid Trainer (apps/lucid/features/healthkit/healthKit.ts), and
 // react-native-nitro-modules is only its runtime. Dreamer builds run with
 // NOCTALIA_APP_VARIANT unset or 'noctalia', so they link neither on iOS; that
 // keeps about 1.9 MB of native code and the HealthKit framework out of the app.

@@ -4,12 +4,10 @@ import { invalidateGuestSession } from '@/lib/guestSession';
 import { resetGuestAnalysisQuotaForQa } from '@/services/quota/GuestAnalysisCounter';
 import { resetGuestDreamRecordingCount } from '@/services/quota/GuestDreamCounter';
 import { forgetCaptureQuestion } from '@/services/captureQuestionStore';
-import {
-  clearSavedTranscript,
-  getSavedDreams,
-  saveOnboardingStateSnapshot,
-} from '@/services/storageService';
-import { requireReadableDreams } from '@/lib/dreamStorageRead';
+import { clearSavedTranscript } from '@/apps/dreamer/features/capture/draftStorage';
+import { getSavedDreams } from '@/apps/dreamer/features/journal/storage';
+import { saveOnboardingStateSnapshot } from '@/shared/storage/preferences';
+import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 
 export class GuestQaLocalStateError extends Error {
   readonly code = 'QA_LOCAL_DREAMS_PENDING';

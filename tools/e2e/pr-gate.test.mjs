@@ -30,7 +30,7 @@ test('with the decision model, any Dreamer app diff lets it judge the Dreamer an
   assert.deepEqual(decideParcours(['components/ui/Toast.tsx'], { model: true }).products, ['dreamer', 'lucid']);
   assert.deepEqual(decideParcours(['app/journal/[id].tsx'], { model: true }).products, ['dreamer', 'lucid']);
   // Lucid-only and Meditation paths keep their own zone; docs and native journeys still launch nothing.
-  assert.deepEqual(decideParcours(['routes/lucid/lucid/index.tsx'], { model: true }).products, ['lucid']);
+  assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx'], { model: true }).products, ['lucid']);
   assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx'], { model: true }).products, ['meditation']);
   assert.equal(decideParcours(['doc_web_interne/docs/README.md', 'AGENTS.md'], { model: true }).launch, false);
   assert.equal(decideParcours(['tools/e2e/tests/dreamer.mobile.e2e.ts'], { model: true }).launch, false);
@@ -111,8 +111,8 @@ test('a change to the stack every journey runs on starts the smoke set, docs and
 });
 
 test('Lucid and Meditation do not start the Dreamer smoke set', () => {
-  assert.equal(decideSmoke(['routes/lucid/lucid/index.tsx']).launch, false);
-  assert.deepEqual(decideParcours(['routes/lucid/lucid/index.tsx']).products, ['lucid']);
+  assert.equal(decideSmoke(['apps/lucid/app/lucid/index.tsx']).launch, false);
+  assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx']).products, ['lucid']);
   assert.equal(decideSmoke(['apps/meditation/app/index.tsx']).launch, false);
   assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx']).products, ['meditation']);
 });
@@ -153,7 +153,7 @@ test('verify:pr scopes skip docs and keep the named app paths', async () => {
   assert.equal(matchesAny('AGENTS.md', SMOKE_WHEN), false);
   assert.equal(matchesAny('app/recording.tsx', SMOKE_WHEN), true);
   assert.equal(matchesAny('services/captureSave.ts', SMOKE_WHEN), true);
-  assert.equal(matchesAny('routes/lucid/lucid/index.tsx', SMOKE_WHEN), false);
+  assert.equal(matchesAny('apps/lucid/app/lucid/index.tsx', SMOKE_WHEN), false);
   assert.equal(matchesAny('apps/meditation/app/index.tsx', SMOKE_WHEN), false);
   assert.equal(matchesAny('app/journal/[id].tsx', PARCOURS_WHEN), true);
   assert.equal(matchesAny('tools/e2e/zones.mjs', PARCOURS_WHEN), true);

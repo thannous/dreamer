@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { BookSectionMark } from './JournalBook';
-import { useDreamsActions } from '@/context/DreamsContext';
+import { ReadMoreToggle } from '@/components/ui/ReadMoreToggle';
+import { previewText } from '@/lib/textPreview';
+import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useTheme } from '@/context/ThemeContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
@@ -72,7 +74,7 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
     {notes.map(note => <View key={note.id} testID={`dream.note.${note.id}`} className="mb-4 border-l border-line pl-4">
       <Text className="mb-2 font-sans text-[12px] text-ivory-muted">{formatDreamDate(note.createdAt, currentLang)}
         {note.updatedAt > note.createdAt ? ` · ${t('notes.updated', { date: formatDreamDate(note.updatedAt, currentLang) })}` : ''}</Text>
-      <Text selectable className="font-serif text-[18px] leading-7 text-ivory">{note.text}</Text>
+      <NoteText text={note.text} />
       <View className="flex-row flex-wrap gap-3">
         <Pressable accessibilityRole="button" disabled={locked || editing !== null} onPress={() => { setEditing(note); setDraft(note.text); setError(false); setDeleting(null); }} className="min-h-[44px] justify-center">
           <Text className="font-sans text-[14px] text-champagne-on">{t('notes.edit')}</Text>
@@ -113,4 +115,16 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
     </Pressable> : <Text className="text-ivory-muted">{t('notes.limit')}</Text>}
     {error ? <Text accessibilityRole="alert" className="mt-3 text-danger-on">{t('notes.error')}</Text> : null}
   </View>;
+}
+
+/** About eight lines of note; a note may hold 4,000 characters, several screens on a phone. */
+const NOTE_PREVIEW_CHARS = 400;
+
+function NoteText({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const preview = previewText(text, NOTE_PREVIEW_CHARS);
+  return <>
+    <Text selectable className="font-serif text-[18px] leading-7 text-ivory">{preview && !expanded ? preview : text}</Text>
+    {preview ? <ReadMoreToggle expanded={expanded} onToggle={() => setExpanded(value => !value)} /> : null}
+  </>;
 }

@@ -23,14 +23,14 @@ puis restitue des tendances personnelles et une recommandation calculée hors li
 
 Lucid possède ses observations matinales, notes vocales locales, signes confirmés et routines. Journal conserve les récits et leur réflexion facultative. Une observation d'entraînement n'est pas un doublon à supprimer ; installer Journal ou ouvrir un compte ne doit pas être nécessaire à la pratique. La composition autonome ne monte plus le fournisseur de données Journal ; les écrans utilisent les observations Lucid. TI-522 reste un import facultatif à livrer, distinct de la connexion au même compte.
 
-Trois techniques sont couvertes, et seulement trois (`LUCID_TECHNIQUES` dans `lib/lucid/model.ts`) :
+Trois techniques sont couvertes, et seulement trois (`LUCID_TECHNIQUES` dans `apps/lucid/core/lib/model.ts`) :
 **MILD**, **SSILD**, **WBTB**.
 
 ### 1.1 Ce que le module n'est pas
 
 **Ce n'est pas un outil de soin.** Ce n'est ni un dispositif médical, ni une aide au sommeil, ni un
 outil thérapeutique, et il ne pose aucun diagnostic. La limite est écrite dans le catalogue de contenu,
-dans les cinq langues (`lib/lucid/content/*.ts`, clé `onboarding.wellbeingNotice`) :
+dans les cinq langues (`apps/lucid/core/lib/content/*.ts`, clé `onboarding.wellbeingNotice`) :
 
 > « Cet outil concerne le bien-être et l'auto-observation, pas les soins. Protège d'abord ton sommeil
 > et arrête tout exercice qui provoque détresse ou fatigue inhabituelle. »
@@ -40,14 +40,14 @@ Quatre conséquences, toutes appliquées dans le code :
 1. **Aucune promesse de résultat.** L'écran de progression s'intitule « Des tendances, pas des
    promesses » et qualifie explicitement les petits échantillons de signaux précoces
    (`buildLucidWeeklyReview` renvoie `comparison.evidence: 'none' | 'early' | 'usable'`, seuil à
-   3 essais par méthode — `DEFAULT_MINIMUM_METHOD_ATTEMPTS` dans `lib/lucid/progress.ts`).
+   3 essais par méthode — `DEFAULT_MINIMUM_METHOD_ATTEMPTS` dans `apps/lucid/core/lib/progress.ts`).
 2. **Le sommeil passe avant la technique.** Le coach hors ligne dispose d'une action `protect_sleep`
    qui prend le pas sur toute recommandation d'entraînement, et chaque programme porte ses
    `stopRules`. Le calendrier de programme affiche « les jours manqués restent disponibles ; ne
    réduisez jamais votre sommeil pour rattraper ».
 3. **Aucun contenu généré par IA.** Aucun appel à Gemini, aucun service d'analyse : le catalogue est
    statique et typé, le coaching est une fonction pure sur les observations locales.
-4. **Une porte de sortie nommée.** L'aide (`routes/lucid/lucid/help.tsx`) et l'écran science
+4. **Une porte de sortie nommée.** L'aide (`apps/lucid/app/lucid/help.tsx`) et l'écran science
    (`content.science.supportAdvice`) invitent à arrêter et à consulter un professionnel adapté si la
    perturbation du sommeil, la détresse, la confusion ou la somnolence diurne persistent.
 
@@ -61,12 +61,15 @@ Quatre conséquences, toutes appliquées dans le code :
 
 Contrairement à `Noctalia Meditation` (monorepo, `apps/meditation/`, cf.
 [`noctalia-meditation.md`](noctalia-meditation.md) §3), **Lucid Trainer n'a pas de projet Expo séparé**.
-Le module vit dans l'arbre de l'app journal :
+Le module vit dans le package racine, sous son propre dossier `apps/lucid/` (même niveau
+qu'une app, sans `package.json` à lui) :
 
-- ses routes sont sous `routes/lucid/lucid/**`, enregistrées dans le `Stack` racine
-  (`app/_layout.tsx`, `<Stack.Screen name="lucid" />`) ;
-- son domaine est sous `lib/lucid/**`, ses services sous `services/lucidTrainer*.ts`, son état sous
-  `context/LucidTrainerContext.tsx`, son kit d'interface sous `components/lucid/**` ;
+- ses routes sont sous `apps/lucid/app/lucid/**` (racine Expo Router `apps/lucid/app`),
+  enregistrées dans le `Stack` racine (`app/_layout.tsx`, `<Stack.Screen name="lucid" />`) ;
+- son domaine est sous `apps/lucid/core/lib/**`, ses services sous `apps/lucid/core/services/**`, son état sous
+  `apps/lucid/core/context/LucidTrainerContext.tsx`, son kit d'interface sous `apps/lucid/core/ui/**` ;
+  chaque outil (atlas, répétition, laboratoires, voix du matin, import, HealthKit) a son dossier
+  `apps/lucid/features/<outil>/` (modèle, stockage, hooks, tests) ;
 - **une seule variante native** commute l'identité du binaire dans `app.config.ts`.
 
 Le même bundle JavaScript sert donc les deux applications. Dans le build Noctalia, `/lucid` reste
@@ -119,7 +122,7 @@ E2E_DEVICE=<émulateur> npm run test:testerarmy:mobile -- lucid android  # build
 
 ### 2.3 Microphone local et services retirés
 
-`createLucidExpoConfig` conserve l'enregistrement local avec `expo-audio` et une description de permission dédiée. `RECORD_AUDIO` n'est plus bloqué. Le plugin `expo-speech-recognition` et la permission de reconnaissance vocale iOS restent retirés : une note audio locale ne déclenche pas de transcription distante. La demande de microphone intervient à l'action d'enregistrement ; son refus laisse la saisie texte disponible. Voir `scripts/lucid-microphone-contract.js`, `routes/lucid/lucid/morning-voice.tsx` et `services/lucidMorningVoiceNoteStorage.ts`. La configuration source ne remplace pas la vérification du manifeste du binaire installé.
+`createLucidExpoConfig` conserve l'enregistrement local avec `expo-audio` et une description de permission dédiée. `RECORD_AUDIO` n'est plus bloqué. Le plugin `expo-speech-recognition` et la permission de reconnaissance vocale iOS restent retirés : une note audio locale ne déclenche pas de transcription distante. La demande de microphone intervient à l'action d'enregistrement ; son refus laisse la saisie texte disponible. Voir `scripts/lucid-microphone-contract.js`, `apps/lucid/app/lucid/morning-voice.tsx` et `apps/lucid/features/morning-voice/storage.ts`. La configuration source ne remplace pas la vérification du manifeste du binaire installé.
 
 Il ajoute en revanche neuf sons de signal groupés (`expo-audio` + `expo-notifications` avec
 `sounds:`), le plugin `./plugins/withLucidNoctaliaQueries` (déclaration `<queries>` étroite du schéma
@@ -129,50 +132,38 @@ restauration des notifications après redémarrage.
 
 ### 2.4 Intégration sommeil facultative
 
-`routes/lucid/lucid/sleep-integration.tsx` propose un import explicite de l’historique `sleepAnalysis` Apple Health, en lecture seule. Aucun appel d’autorisation au démarrage : le bouton de connexion/import déclenche la demande. Android reste utilisable sans HealthKit. Une réponse vide après demande ne permet pas de distinguer un refus, une révocation ou une absence de données ; l’interface ne doit pas prétendre les distinguer. Aucune détection REM en temps réel, écriture HealthKit ou commande des signaux nocturnes ne découle de cet import.
+`apps/lucid/app/lucid/sleep-integration.tsx` propose un import explicite de l’historique `sleepAnalysis` Apple Health, en lecture seule. Aucun appel d’autorisation au démarrage : le bouton de connexion/import déclenche la demande. Android reste utilisable sans HealthKit. Une réponse vide après demande ne permet pas de distinguer un refus, une révocation ou une absence de données ; l’interface ne doit pas prétendre les distinguer. Aucune détection REM en temps réel, écriture HealthKit ou commande des signaux nocturnes ne découle de cet import.
 
 Le snapshot a son stockage local séparé et protégé sur natif. Désactiver conserve les échantillons ; supprimer dans cet écran les efface. La suppression générale Lucid efface aussi ce snapshot. Il ne fait pas partie de l’export JSON/CSV structuré ni du transport de synchronisation Lucid. Les fichiers audio sont partagés individuellement, jamais inclus automatiquement dans cet export. Voir la [matrice des capacités et données](../doc_web_interne/docs/architecture/NOCTALIA-CAPABILITIES-2026-09-08.md) pour les distinctions code, configuration et preuve native.
 
 ### 2.5 Arborescence du module
 
 ```
-routes/lucid/lucid/
-├── _layout.tsx                     # LucidTrainerProvider + porte d'onboarding + Stack
-├── (tabs)/
-│   ├── _layout.tsx                 # barre d'onglets flottante en verre
-│   ├── index.tsx                   # Aujourd'hui
-│   ├── programs.tsx                # Programmes
-│   ├── night.tsx                   # Nuit
-│   ├── progress.tsx                # Progression
-│   └── settings.tsx                # Réglages
-├── onboarding.tsx                  # 4 écrans
-├── program/[id].tsx                # détail d'un programme
-├── session/[program]/[session].tsx # séance guidée
-├── reality-check.tsx               # modal
-├── morning.tsx                     # modal
-├── weekly.tsx                      # bilan hebdomadaire
-├── permissions.tsx · science.tsx · privacy.tsx · data.tsx · help.tsx · about.tsx
-├── account.tsx · subscription.tsx
-components/lucid/                   # LucidUI (kit), LucidGlass (verre), LucidInfoPage (pages de texte)
-constants/lucidTheme.ts             # adaptateur de la palette Noctalia partagée
-context/LucidTrainerContext.tsx     # état, commits, synchronisation, consentements
-hooks/useLucidNightAudio.ts · hooks/useLucidNow.ts
-lib/lucid/
-├── model.ts                        # types + validateurs d'entrée
-├── domain.ts                       # état initial, fusion, résolution de conflits
-├── progress.ts                     # résumés, comparaison de méthodes, tendance, coaching
-├── audio.ts                        # plans de signaux nocturnes et garde-fous
-├── reminders.ts                    # construction du plan de rappels
-├── calendar.ts                     # calendrier de programme
-├── routes.ts                       # routes sûres, porte d'onboarding
-├── deepLinks.ts                    # passage consenti vers Noctalia
-└── content/{en,fr,es,de,it,index,types,references}.ts
-services/
-├── lucidTrainerStorage.ts          # état + file, verrous, export JSON/CSV
-├── lucidTrainerSecureStorage.ts    # AES-256-GCM par clé d'appareil
-├── lucidTrainerSync.ts             # file de mutations, transports Supabase, barrière de reset
-├── lucidTrainerNotifications.ts    # rappels et signaux nocturnes
-├── lucidTrainerExport.ts · lucidTrainerCloudData.ts
+apps/lucid/
+├── app/                            # racine Expo Router de Lucid (app.config.ts)
+│   ├── _layout.tsx · index.tsx · +html.tsx · auth/…   # /auth/callback partagé avec Dreamer
+│   └── lucid/
+│       ├── _layout.tsx             # LucidTrainerProvider + porte d'onboarding + Stack
+│       ├── (tabs)/                 # Aujourd'hui, Programmes, Nuit, Progression, Réglages
+│       ├── onboarding.tsx · program/[id].tsx · session/[program]/[session].tsx
+│       ├── reality-check.tsx · morning.tsx · weekly.tsx · dream-signs.tsx · observation.tsx
+│       ├── dream-atlas.tsx · dream-rehearsal.tsx · ssild-lab.tsx · stabilization-lab.tsx
+│       ├── morning-voice.tsx · journal-import.tsx · sleep-integration.tsx
+│       └── permissions.tsx · science.tsx · privacy.tsx · data.tsx · help.tsx · about.tsx · account.tsx · subscription.tsx
+├── core/
+│   ├── lib/                        # domaine pur : model, domain, progress, audio, reminders, calendar,
+│   │   │                           # routes, deepLinks, dreamSigns, guidedRitual, safety…
+│   │   └── content/{en,fr,es,de,it,index,types,references}.ts
+│   ├── services/                   # storage (état + file, export JSON/CSV), secureStorage (AES-256-GCM),
+│   │                               # sync (mutations, transports Supabase), notifications, export, cloudData…
+│   ├── context/                    # LucidTrainerContext.tsx (état, commits, sync, consentements) + contextObject.ts
+│   ├── hooks/                      # useLucidNow, useLucidReducedMotion, useLucidNightAudio, useLucidGuidedRitualSound
+│   ├── ui/                         # LucidUI (kit), LucidGlass (verre), LucidInfoPage, LucidAuthBottomSheet…
+│   └── theme.ts                    # adaptateur de la palette Noctalia partagée
+├── features/
+│   ├── dream-atlas/ · dream-rehearsal/ · ssild-lab/ · stabilization-lab/
+│   └── morning-voice/ · journal-import/ · healthkit/     # model.ts (pur) · storage.ts · hooks · __tests__/
+└── tests/routes/                   # tests des écrans (ex tests/app-routes/lucid*)
 scripts/check-lucid-trainer-gates.js
 supabase/migrations/20260813010000_lucid_trainer_sync.sql
 ```
@@ -186,7 +177,9 @@ artistique que Noctalia. L'ancienne identité « nuit jade » est remplacée par
 l'encre/champagne de nuit et le papier ivoire chaud de jour.
 
 `constants/noctaliaPalette.ts` porte les couleurs validées ;
-`constants/lucidTheme.ts` conserve les noms sémantiques utilisés par les parcours.
+`apps/lucid/core/theme.ts` conserve les noms sémantiques utilisés par les parcours ;
+sa palette et son échelle de rayons sont définies dans `constants/lucidPalette.ts`,
+parce que les écrans d'authentification partagés avec Dreamer les lisent.
 Les états de sécurité restent explicites. `onAccent` est réservé au texte sur un
 bouton rempli, `accentOn` au texte sur une surface teintée. Les contrôles gardent
 une bordure contrastée distincte du filet décoratif des cartes.
@@ -211,7 +204,7 @@ Deux graisses de Fraunces, deux rôles, et rien d'autre :
 
 Du serif sur chaque titre de carte donnait un ton éditorial à un écran qu'on consulte, pas qu'on lit.
 
-### 3.3 Kit d'interface (`components/lucid/LucidUI.tsx`)
+### 3.3 Kit d'interface (`apps/lucid/core/ui/LucidUI.tsx`)
 
 `LucidScreen`, `LucidCard`, `LucidButton`, `LucidSectionHeader`, `LucidPill`, `LucidProgressBar`,
 `LucidMetric`, `LucidChoiceCard`, `LucidToggleRow`, `LucidIconAction`. Trois règles portées par le kit :
@@ -236,7 +229,7 @@ demande la réduction de mouvement.
 ## 4. Modèle de données
 
 Tout l'état du module tient dans un objet unique, versionné, sérialisable et validé —
-`LucidTrainerState` (`lib/lucid/model.ts`, `LUCID_TRAINER_SCHEMA_VERSION = 1`) :
+`LucidTrainerState` (`apps/lucid/core/lib/model.ts`, `LUCID_TRAINER_SCHEMA_VERSION = 1`) :
 
 ```ts
 interface LucidTrainerState {
@@ -271,7 +264,7 @@ Un état illisible n'est pas réparé : il est effacé et remplacé par un état
 
 ### 4.1 Stockage local chiffré
 
-`services/lucidTrainerStorage.ts` écrit dans `expo-sqlite/kv-store` sous deux clés par périmètre :
+`apps/lucid/core/services/storage.ts` écrit dans `expo-sqlite/kv-store` sous deux clés par périmètre :
 
 ```
 noctalia_lucid_trainer:<userScope encodé>:state_v1
@@ -281,7 +274,7 @@ noctalia_lucid_trainer:<userScope encodé>:sync_queue_v1
 `userScope` vaut `guest` ou `user:<id>`. Chaque écriture passe par un verrou sérialisé par clé
 (`runSerialized`), pour qu'un `updateState` concurrent ne perde pas de mutation.
 
-Le chiffrement est dans `services/lucidTrainerSecureStorage.ts` :
+Le chiffrement est dans `apps/lucid/core/services/secureStorage.ts` :
 
 - **AES-256-GCM**, clé d'appareil générée à la première écriture et rangée dans `expo-secure-store`
   avec `WHEN_UNLOCKED_THIS_DEVICE_ONLY` (`noctalia-lucid-trainer-device-key-v1`) ;
@@ -301,7 +294,7 @@ l'utilisateur est authentifié **et** l'a activée. Sans cela, tout reste local 
 
 Chaque changement produit une ou plusieurs `LucidSyncMutation` (`upsert` ou `delete`), rangées dans la
 file locale chiffrée, avec `clientRequestId` (idempotence), `baseRevision`, statut
-(`pending`/`sending`/`failed`/`blocked`) et compteur de tentatives. `services/lucidTrainerSync.ts` :
+(`pending`/`sending`/`failed`/`blocked`) et compteur de tentatives. `apps/lucid/core/services/sync.ts` :
 
 | Paramètre | Valeur |
 |---|---|
@@ -318,7 +311,7 @@ définis dans `supabase/migrations/20260813010000_lucid_trainer_sync.sql`. La ta
 reset indépendante des révisions d'entités** : elle survit à la recréation des singletons et empêche un
 appareil hors ligne de re-téléverser des données antérieures à une suppression demandée ailleurs.
 
-**Résolution de conflits** (`lib/lucid/domain.ts`) :
+**Résolution de conflits** (`apps/lucid/core/lib/domain.ts`) :
 
 - `progress` **fusionne** (union des exercices terminés et des dates de pratique, `currentDay` au
   maximum, `startedAt` au minimum, `completed` absorbant) — perdre une journée de pratique parce que
@@ -362,14 +355,14 @@ compte ; l'import ne touche pas aux rappels du compte (la réconciliation reste 
 
 ### 5.1 La porte d'onboarding
 
-`resolveLucidOnboardingGate` (`lib/lucid/routes.ts`) est une fonction pure : elle prend le chemin
+`resolveLucidOnboardingGate` (`apps/lucid/core/lib/routes.ts`) est une fonction pure : elle prend le chemin
 courant, le statut d'onboarding et l'état de chargement, et renvoie soit une destination, soit `null`
 quand on est déjà au bon endroit. Ce `null` est ce qui empêche une boucle de `replace` sur le web,
 où `/lucid` et `/lucid/(tabs)` désignent la même chose.
 
 ### 5.2 Parcours d'entrée — quatre écrans
 
-TI-402 regroupe l'entrée en quatre écrans (`STEP_COUNT` dans `routes/lucid/lucid/onboarding.tsx`) : réponses personnelles, rythme de sommeil, premier plan et préférences de démarrage. Les réponses alimentent un plan local réel ; les consentements ne sont pas déduits d'une connexion. Consulter le code et ses tests de parcours pour l'ordre exact des champs ; ne pas réintroduire l'ancien tunnel à sept étapes.
+TI-402 regroupe l'entrée en quatre écrans (`STEP_COUNT` dans `apps/lucid/app/lucid/onboarding.tsx`) : réponses personnelles, rythme de sommeil, premier plan et préférences de démarrage. Les réponses alimentent un plan local réel ; les consentements ne sont pas déduits d'une connexion. Consulter le code et ses tests de parcours pour l'ordre exact des champs ; ne pas réintroduire l'ancien tunnel à sept étapes.
 Le bouton d'action est **épinglé hors du `ScrollView`** : dans le flux, quatre interrupteurs de 70 px
 poussaient « Configurer mon entraînement » hors de l'écran.
 
@@ -393,7 +386,7 @@ donné au coach.
 
 ### 5.4 Coach hors ligne
 
-`buildLucidWeeklyReview` (`lib/lucid/progress.ts`) produit, à partir des seules observations locales :
+`buildLucidWeeklyReview` (`apps/lucid/core/lib/progress.ts`) produit, à partir des seules observations locales :
 deux fenêtres de 7 jours, un résumé par fenêtre, une tendance (`improving`/`steady`/`declining`/
 `insufficient_data`, seuil 0,1), une comparaison des trois méthodes avec un niveau de preuve, et une
 action de coaching parmi sept — `protect_sleep`, `start_first_session`, `complete_preparation`,
@@ -404,7 +397,7 @@ aucune IA.
 
 ## 6. Contenu et localisation
 
-Le catalogue est **statique et typé** : `lib/lucid/content/{en,fr,es,de,it}.ts`, contrat dans
+Le catalogue est **statique et typé** : `apps/lucid/core/lib/content/{en,fr,es,de,it}.ts`, contrat dans
 `types.ts`, agrégation et normalisation de locale dans `index.ts`.
 
 - **Cinq langues** : `en`, `fr`, `es`, `de`, `it`. (Noctalia en a six ; le portugais n'est pas couvert
@@ -428,7 +421,7 @@ portent leurs libellés courts.
 
 ### 7.1 Plan de rappels
 
-`buildLucidReminderPlan` (`lib/lucid/reminders.ts`) est une fonction pure qui dérive un plan de l'état :
+`buildLucidReminderPlan` (`apps/lucid/core/lib/reminders.ts`) est une fonction pure qui dérive un plan de l'état :
 
 | Famille | Heure |
 |---|---|
@@ -437,7 +430,7 @@ portent leurs libellés courts.
 | `morning_review` | réveil + 5 min |
 | `wbtb` | coucher + 4 h 30, **uniquement si le programme WBTB est actif** |
 
-`reconcileLucidTrainerReminders` (`services/lucidTrainerNotifications.ts`) réconcilie le planifié avec
+`reconcileLucidTrainerReminders` (`apps/lucid/core/services/notifications.ts`) réconcilie le planifié avec
 le plan au chargement et à chaque retour au premier plan — donc après un changement de fuseau ou de
 passage à l'heure d'été. Les notifications du module sont marquées
 (`noctaliaNotificationOwner: 'lucid-trainer'`) : la réconciliation ne touche jamais celles de l'app
@@ -449,7 +442,7 @@ Neuf fichiers sont embarqués : trois ambiances (`rain`, `ocean`, `brown-noise`)
 volume (`very_low`, `low`, `gentle`), chacun avec son propre canal de notification Android
 (le volume d'un son de notification est une propriété de canal, il ne se change pas après coup).
 
-Garde-fous, tous dans `lib/lucid/audio.ts`, appliqués par `createLucidNightSignalPlan` :
+Garde-fous, tous dans `apps/lucid/core/lib/audio.ts`, appliqués par `createLucidNightSignalPlan` :
 
 | Constante | Valeur |
 |---|---|
@@ -491,7 +484,7 @@ dans les réglages :
 
 Aucun n'implique un autre. Couper l'un ne coupe pas les autres.
 
-**Analytics** (`lib/productAnalytics.ts`, appelé par `context/LucidTrainerContext.tsx`
+**Analytics** (`lib/productAnalytics.ts`, appelé par `apps/lucid/core/context/LucidTrainerContext.tsx`
 et les routes de Lucid) : cinq événements — `lucid_activation_completed`,
 `lucid_training_completed`, `lucid_retention_observed`, `lucid_noctalia_handoff`, `lucid_conversion`.
 Chaque propriété est une **valeur d'une liste blanche fermée** ; les clés doivent correspondre
@@ -500,7 +493,7 @@ ni contenu de rêve. Le fournisseur produit refuse l'envoi sans consentement ; l
 Lucid respectent aussi `analyticsConsent`. Les contrôles de consentement, de valeurs
 fermées et de rejet des propriétés privées sont vérifiés sur ce fournisseur actif.
 
-**Export et suppression** (`routes/lucid/lucid/data.tsx`) :
+**Export et suppression** (`apps/lucid/app/lucid/data.tsx`) :
 
 - export **JSON** (enveloppe versionnée `exportVersion: 1` + horodatage) ou **CSV** via
   `expo-file-system` puis `expo-sharing`. Le CSV échappe les cellules et **préfixe d'une apostrophe
@@ -524,7 +517,7 @@ Limite à garder en tête, énoncée dans l'ADR : dans un projet Supabase partag
 applications est **logique, pas cryptographique**. Un JWT appartient au projet entier ; les politiques
 RLS protègent les autres utilisateurs, pas les autres domaines produit du même utilisateur.
 
-Monétisation : abonnement **Plus** via RevenueCat (`routes/lucid/lucid/subscription.tsx`, `useSubscription`),
+Monétisation : abonnement **Plus** via RevenueCat (`apps/lucid/app/lucid/subscription.tsx`, `useSubscription`),
 avec bénéfices, comparaison mensuel/annuel, remise annuelle calculée, achat et restauration.
 Les clés RevenueCat du compagnon sont **volontairement absentes** de `app.config.ts` : hériter la clé
 de Noctalia rattacherait les achats à la mauvaise application. La porte de release le vérifie.
@@ -540,7 +533,7 @@ Deux ponts, dans les deux sens, tous deux étroits :
 **Noctalia → Lucid.** La carte du rituel « lucide » propose « Ouvrir Lucid Trainer » et navigue vers
 `/lucid` dans le même bundle (`app/ritual/[id].tsx`). Libellés dans les six langues de Noctalia.
 
-**Lucid → Noctalia.** `lib/lucid/deepLinks.ts` construit un lien **uniquement si le consentement
+**Lucid → Noctalia.** `apps/lucid/core/lib/deepLinks.ts` construit un lien **uniquement si le consentement
 explicite est présent** (`{ dataTransfer: true }`, objet à une seule clé) et si la charge utile est
 exactement conforme :
 
@@ -586,7 +579,7 @@ Ce qui est réellement en place :
 
 | Emplacement | Fichiers | Portée |
 |---|---|---|
-| `lib/lucid/__tests__/` | 11 | modèle et validateurs, domaine et fusion, progression et coaching, audio, rappels, calendrier, routes, contenu et parité des locales, liens profonds, analytics, variante d'app |
+| `apps/lucid/core/lib/__tests__/` (+ `features/*/__tests__/`) | 11 | modèle et validateurs, domaine et fusion, progression et coaching, audio, rappels, calendrier, routes, contenu et parité des locales, liens profonds, analytics, variante d'app |
 | `services/__tests__/lucidTrainer*` | 4 | stockage et verrous, chiffrement, synchronisation, notifications |
 | `context/__tests__/` | 1 | `LucidTrainerContext` |
 | `hooks/__tests__/` | 1 | `useLucidNow` |
@@ -643,9 +636,9 @@ tait ment par omission.
 
 ### 14.1 Les échelles typographiques et de rayons ne sont pas dans `lucidTheme.ts`
 
-`constants/lucidTheme.ts` ne contient **que des couleurs**. Tailles, interlignes, rayons et espacements
-sont écrits en dur, feuille de style par feuille de style. Relevé sur `routes/lucid/lucid/**` et
-`components/lucid/**` (valeurs distinctes de `fontSize` et `borderRadius` littérales) :
+`apps/lucid/core/theme.ts` ne contient **que des couleurs**. Tailles, interlignes, rayons et espacements
+sont écrits en dur, feuille de style par feuille de style. Relevé sur `apps/lucid/app/lucid/**` et
+`apps/lucid/core/ui/**` (valeurs distinctes de `fontSize` et `borderRadius` littérales) :
 
 - **13 tailles de texte** : 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 34 — réparties sur
   **26 couples fonte + taille** ;
@@ -668,8 +661,8 @@ seulement une occurrence.
 
 Les deux champs sont malgré tout validés, persistés, chiffrés, synchronisés vers Supabase et exportés.
 Les libellés `largerText`, `screenReader` et `access` subsistent dans l'objet `COPY` de
-`routes/lucid/lucid/onboarding.tsx` **dans les cinq langues** sans être rendus une seule fois
-(`grep -c 'copy.largerText' routes/lucid/lucid/onboarding.tsx` → 0, idem pour les deux autres) :
+`apps/lucid/app/lucid/onboarding.tsx` **dans les cinq langues** sans être rendus une seule fois
+(`grep -c 'copy.largerText' apps/lucid/app/lucid/onboarding.tsx` → 0, idem pour les deux autres) :
 trois clés, quinze chaînes mortes.
 
 L'écran de réglages affirmait le contraire de ce que ces champs suggèrent : sa section Accessibilité
@@ -685,7 +678,7 @@ choix à écarter.
 
 ### 14.3 `weeklyReviews` est écrit et jamais relu
 
-`routes/lucid/lucid/weekly.tsx` enregistre un `LucidWeeklyReview` complet — semaine, jours de pratique, jours de
+`apps/lucid/app/lucid/weekly.tsx` enregistre un `LucidWeeklyReview` complet — semaine, jours de pratique, jours de
 rappel, rêves lucides, technique recommandée, notes libres. Il est validé, chiffré, synchronisé et
 présent dans l'export CSV.
 
@@ -702,7 +695,7 @@ concurrents, et rien dans l'interface ne le montre.
 
 Deux registres cohabitent, séparés par la frontière technique entre catalogue et écrans :
 
-- `lib/lucid/content/fr.ts` **tutoie**, sans exception (« Entraîne ton attention », « Que souhaites-tu
+- `apps/lucid/core/lib/content/fr.ts` **tutoie**, sans exception (« Entraîne ton attention », « Que souhaites-tu
   entraîner ? », « Chargement de ton entraînement… ») — zéro occurrence de « vous », « votre » ou
   « vos » dans tout le fichier ;
 - les objets `COPY` des écrans **vouvoient**, sans exception (« Posez une intention calme », « Votre
@@ -715,8 +708,8 @@ allemand, espagnol et italien, catalogue et écrans emploient la même forme fam
 ### 14.5 Deux systèmes de localisation en parallèle
 
 Chaque écran embarque son propre objet `COPY` dupliqué en cinq langues, en plus du catalogue typé de
-`lib/lucid/content/`. Il n'y a donc ni clé unique, ni test de parité couvrant les libellés d'écran
-(le test de parité de `lib/lucid/__tests__/content.test.ts` ne voit que le catalogue). C'est la cause
+`apps/lucid/core/lib/content/`. Il n'y a donc ni clé unique, ni test de parité couvrant les libellés d'écran
+(le test de parité de `apps/lucid/core/lib/__tests__/content.test.ts` ne voit que le catalogue). C'est la cause
 structurelle de §14.2 (chaînes mortes non détectées) et de §14.4 (registres divergents).
 
 ### 14.6 Deux sources pour « réduire le mouvement »
@@ -773,7 +766,7 @@ passation.
 
 | Document | Contenu |
 |---|---|
-| [`constants/lucidTheme.ts`](../constants/lucidTheme.ts) | **bloc normatif de la palette** — autorité sur les couleurs du module |
+| [`apps/lucid/core/theme.ts`](../apps/lucid/core/theme.ts) | **bloc normatif de la palette** — autorité sur les couleurs du module |
 | [`doc_web_interne/docs/LUCID_TRAINER_ARCHITECTURE.md`](../doc_web_interne/docs/LUCID_TRAINER_ARCHITECTURE.md) | carte d'exécution, propriété des données, variantes de build |
 | [`doc_web_interne/docs/LUCID_TRAINER_RELEASE.md`](../doc_web_interne/docs/LUCID_TRAINER_RELEASE.md) | runbook : portes locales, matrice appareil, chemins EAS, rollback |
 | [`doc_web_interne/docs/LUCID_TRAINER_SHARED_IDENTITY_ADR.md`](../doc_web_interne/docs/LUCID_TRAINER_SHARED_IDENTITY_ADR.md) | ADR : un projet Supabase Auth, domaines produit isolés |

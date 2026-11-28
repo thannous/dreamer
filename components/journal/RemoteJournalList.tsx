@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { whileHeld } from '@/lib/attempt';
-import type { DreamListItem } from '@/lib/journalReadContracts';
-import { useRemoteJournalList } from '@/hooks/useRemoteJournalList';
+import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readContracts';
+import { useRemoteJournalList } from '@/apps/dreamer/features/journal/remote/useRemoteJournalList';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 

@@ -41,7 +41,7 @@ export function sentToDecisionModel(file) {
 
 /** Dreamer surfaces that should run the smoke tag, even with no named zone. */
 export const DREAMER_APP_ROOTS = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'routes/',
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/', 'apps/dreamer/',
 ];
 
 /**
@@ -97,11 +97,13 @@ export const ZONES = [
       'hooks/useCaptureSave.ts',
       'hooks/useRecordingDraftPersistence.ts',
       'hooks/useRecordingDraftScope.ts',
-      'services/storageService.ts',
-      'services/storageServiceReal.ts',
+      'shared/storage/',
+      'apps/dreamer/features/journal/storage/',
+      'apps/dreamer/features/capture/draftStorage/',
+      'apps/dreamer/core/preferences/',
       'services/storageSchema.ts',
-      'services/journalRepository.ts',
-      'services/journalRecordStore.ts',
+      'apps/dreamer/features/journal/remote/repository.ts',
+      'apps/dreamer/features/journal/storage/recordStore.ts',
     ],
     tests: ['tools/e2e/tests/dreamer-capture-save.web.e2e.ts'],
   },
@@ -120,17 +122,17 @@ export const ZONES = [
       'lib/journalFilterLink.ts',
       'lib/dreamPersonalNotes.ts',
       'lib/journal/',
-      'hooks/useDreamJournal.ts',
-      'hooks/useDreamPersistence.ts',
-      'hooks/useRemoteJournalList.ts',
-      'hooks/useJournalListPagination.ts',
-      'services/journalRepository.ts',
-      'services/journalSyncEngine.ts',
-      'services/journalAnalysis.ts',
-      'services/journalDreamMapper.ts',
-      'services/journalMediaUploadService.ts',
-      'services/journalMutationTransport.ts',
-      'services/journalNativeImageAdapter.ts',
+      'apps/dreamer/features/journal/useDreamJournal.ts',
+      'apps/dreamer/features/journal/useDreamPersistence.ts',
+      'apps/dreamer/features/journal/remote/useRemoteJournalList.ts',
+      'apps/dreamer/features/journal/useJournalListPagination.ts',
+      'apps/dreamer/features/journal/remote/repository.ts',
+      'apps/dreamer/features/journal/sync/engine.ts',
+      'apps/dreamer/features/journal/analysis.ts',
+      'apps/dreamer/features/journal/remote/dreamMapper.ts',
+      'apps/dreamer/features/journal/media/mediaUpload.ts',
+      'apps/dreamer/features/journal/remote/mutationTransport.ts',
+      'apps/dreamer/features/journal/media/nativeImageAdapter.ts',
       'services/analysisPreviewService.ts',
     ],
     tests: [
@@ -181,8 +183,7 @@ export const ZONES = [
       'lib/auth',
       'lib/supabase.ts',
       'services/accountDeletionService.ts',
-      'services/productOAuthSession.ts',
-      'services/productOAuthNativeStorage.ts',
+      'apps/dreamer/features/journal/accountCleanup.ts',
       'lib/appleAuth.ts',
       // Settings owns the reminder switches (dreamer-settings).
       'services/notificationService',
@@ -206,7 +207,7 @@ export const ZONES = [
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
       'components/analysis/AnalysisReadingModal.tsx', 'components/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.
-      'services/geminiService', 'services/journalAnalysis.ts',
+      'services/geminiService', 'apps/dreamer/features/journal/analysis.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-chat-category.web.e2e.ts',
@@ -222,7 +223,7 @@ export const ZONES = [
       'hooks/useQuota.ts', 'services/quota/', 'services/quotaService.ts',
       'components/quota/', 'components/privacy/', 'components/settings/useAiConsentController.ts',
       'lib/aiConsent', 'constants/limits.ts',
-      'services/geminiService', 'services/journalAnalysis.ts',
+      'services/geminiService', 'apps/dreamer/features/journal/analysis.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-ai-consent.web.e2e.ts',
@@ -306,7 +307,8 @@ export const ZONES = [
     tags: ['zone-lucid'],
     product: 'lucid',
     platform: 'web',
-    sources: ['routes/lucid/', 'components/lucid/', 'services/lucid'],
+    // What Lucid shares with Dreamer: shared/, its stores' key-value storage and its palette.
+    sources: ['apps/lucid/', 'shared/', 'services/keyValueStorage.ts', 'constants/lucidPalette.ts'],
     tests: ['tools/e2e/tests/lucid.web.e2e.ts', 'tools/e2e/tests/lucid.ambience.web.e2e.ts', 'tools/e2e/tests/lucid.pr237.web.e2e.ts', 'tools/e2e/tests/lucid.sleep.web.e2e.ts'],
   },
   {
@@ -394,8 +396,7 @@ export function zonesForFiles(files) {
 /** @param {string} file */
 export function isDreamerAppPath(file) {
   if (isUnitTestPath(file)) return false;
-  if (file.startsWith('routes/lucid/') || file.startsWith('components/lucid/') || file.startsWith('services/lucid')) return false;
-  if (file.startsWith('apps/meditation/')) return false;
+  if (file.startsWith('apps/') && !file.startsWith('apps/dreamer/')) return false;
   return DREAMER_APP_ROOTS.some(root => file === root.slice(0, -1) || file.startsWith(root));
 }
 

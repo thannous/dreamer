@@ -3,8 +3,8 @@ import { getDreamAnalysisState, getUserChatMessageCount } from '@/lib/dreamUsage
 import { getMonthlyQuotaPeriod } from '@/lib/quotaReset';
 import { supabase } from '@/lib/supabase';
 import type { QuotaStatus } from '@/lib/types';
-import { getCachedRemoteDreams } from '@/services/storageService';
-import { requireReadableDreams } from '@/lib/dreamStorageRead';
+import { getCachedRemoteDreams } from '@/apps/dreamer/features/journal/storage';
+import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import type { User } from '@supabase/supabase-js';
 import type { CacheEntry, QuotaDreamTarget, QuotaProvider } from './types';
 import {

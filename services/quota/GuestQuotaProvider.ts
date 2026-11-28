@@ -8,8 +8,8 @@ import {
   getExploredDreamCount,
   getUserChatMessageCount,
 } from '@/lib/dreamUsage';
-import { getSavedDreams } from '@/services/storageServiceReal';
-import { requireReadableDreams } from '@/lib/dreamStorageRead';
+import { getSavedDreams } from '@/apps/dreamer/features/journal/storage/real';
+import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { getLocalAnalysisCount, getLocalExplorationCount, getLocalImageCount } from './GuestAnalysisCounter';
 import { countAiGeneratedImages } from './imageUsage';
 import { buildQuotaMetric, resolveCanGenerateImage } from './quotaMetrics';

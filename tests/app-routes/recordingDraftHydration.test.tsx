@@ -92,7 +92,7 @@ jest.mock('@/hooks/useRecordingSession', () => ({
       stopRecording: jest.fn(async () => ({ transcript: '' })), forceStopRecording: jest.fn() };
   },
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
   useDreamsActions: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
 }));
@@ -127,7 +127,7 @@ jest.mock('@/services/captureConversation', () => ({
 jest.mock('@/services/nativeSpeechRecognition', () => ({
   resolveDeviceSpeechCapability: jest.fn(), shouldRestartHandsFreeSpeech: () => false,
 }));
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRecordingInputModePreference: jest.fn(async () => 'text'),
   getRecordingVoiceHintCompleted: jest.fn(async () => true),
   saveRecordingInputModePreference: jest.fn(async () => {}),
@@ -142,8 +142,8 @@ jest.mock('@/components/Toast', () => ({ Toast: () => null }));
 jest.mock('@/components/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
 jest.mock('@/components/recording/RecordingSheets', () => ({
   DictationOffSheet: () => null,
-  MicPermissionRationaleSheet: ({ visible, onAllow }: { visible: boolean; onAllow: () => void }) =>
-    visible ? <button data-testid="allow-microphone" onClick={onAllow}>Allow</button> : null,
+  MicPermissionRationaleSheet: ({ visible, onContinue }: { visible: boolean; onContinue: () => void }) =>
+    visible ? <button data-testid="allow-microphone" onClick={onContinue}>Continue</button> : null,
 }));
 
 const { default: RecordingScreen } = require('@/app/recording');

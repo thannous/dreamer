@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 
 import { useTranslation } from '@/hooks/useTranslation';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/context/LanguageContext';
 import {
   resolveInactivityPlan,
@@ -20,7 +20,7 @@ import {
   scheduleWeeklyRecapReminder,
   sendTestNotification,
 } from '@/services/notificationService';
-import { getNotificationSettings, saveNotificationSettings } from '@/services/storageService';
+import { getNotificationSettings, saveNotificationSettings } from '@/apps/dreamer/core/preferences';
 
 const DEFAULT_SETTINGS: NotificationSettings = {
   weekdayEnabled: false,

@@ -236,7 +236,7 @@ describe('product route roots', () => {
     withEnv({ NOCTALIA_APP_VARIANT: 'lucid', EXPO_PUBLIC_APP_VARIANT: 'lucid-trainer' }, () => {
       const config = resolveExpoConfig({ config: baseExpo() } as any);
       expect(config.plugins?.filter((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin) === 'expo-router'))
-        .toEqual([['expo-router', { root: './routes/lucid' }]]);
+        .toEqual([['expo-router', { root: './apps/lucid/app' }]]);
       expect(config.plugins).not.toContain('./plugins/withAndroidR8Optimization');
     });
   });

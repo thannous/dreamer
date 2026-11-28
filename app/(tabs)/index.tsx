@@ -31,7 +31,7 @@ import {
 import { getNoctaliaDesignTokens } from "@/constants/noctaliaDesign";
 import { useContentWindow } from "@/context/ContentWindowContext";
 import { useTabBarInSideColumn } from "@/context/SideColumnTabBarContext";
-import { useDreamsData } from "@/context/DreamsContext";
+import { useDreamsData } from "@/apps/dreamer/features/journal/DreamsContext";
 import { useTheme } from "@/context/ThemeContext";
 import { ScrollPerfProvider } from "@/context/ScrollPerfContext";
 import { useAppState } from "@/hooks/useAppState";
@@ -55,7 +55,12 @@ import {
   shouldResetDailyProgress,
 } from "@/lib/ritualProgressUtils";
 import { resolveTodayState, type TodayState } from "@/lib/todayState";
-import { getRitualPreference, getRitualStepProgress, getSavedTranscript, saveRitualStepProgress } from "@/services/storageService";
+import {
+  getRitualPreference,
+  getRitualStepProgress,
+  saveRitualStepProgress,
+} from "@/apps/dreamer/core/preferences";
+import { getSavedTranscript } from "@/apps/dreamer/features/capture/draftStorage";
 import type { RecordingDraftScope } from "@/lib/types";
 import { useRecordingDraftScope } from "@/hooks/useRecordingDraftScope";
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';

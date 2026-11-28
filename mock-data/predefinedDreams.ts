@@ -9,6 +9,7 @@ import type { DreamAnalysis } from '@/lib/types';
 
 import { getMockDreamImage, getMockDreamThumbnail } from './assets';
 import { getShowcaseDreams } from './showcaseDreams';
+import { getMockDataset, getWorstCaseFixture, type MockFixtureDream } from './worstCaseDreams';
 
 const mockUuid = (index: number, variant = 0): string =>
   `00000000-0000-4000-8000-${String(index * 100 + variant).padStart(12, '0')}`;
@@ -249,11 +250,12 @@ export function getPredefinedDreamsWithTimestamps(): DreamAnalysis[] {
   const usedTimestamps = new Set<number>();
 
   // Store captures swap the QA states for a localized, illustrated journal.
-  const source = getShowcaseDreams() ?? PREDEFINED_DREAMS;
+  // The dev-only break-ui toggle swaps in a worst-case journal at the same boundary.
+  const source: MockFixtureDream[] = getShowcaseDreams() ?? getWorstCaseFixture(getMockDataset()) ?? PREDEFINED_DREAMS;
 
-  return source.map((dream, index) => {
+  return source.map(({ mockDaysAgo, ...dream }, index) => {
     // Space dreams out over the last ~30 days while keeping each timestamp unique.
-    const daysAgo = index * 2 + Math.random(); // disjoint ranges avoid collisions
+    const daysAgo = mockDaysAgo ?? index * 2 + Math.random(); // disjoint ranges avoid collisions
     let timestamp = Math.round(now - daysAgo * dayInMs);
 
     // Ensure uniqueness in case Math.random() produces the same fractional part.

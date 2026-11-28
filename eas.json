@@ -5,7 +5,7 @@
   },
   "build": {
     "base": {
-      "node": "24.22.1",
+      "node": "26.13.1",
       "env": {
         "SHARP_IGNORE_GLOBAL_LIBVIPS": "1"
       }

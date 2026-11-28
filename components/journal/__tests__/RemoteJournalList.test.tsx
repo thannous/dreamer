@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
 import { RemoteJournalList } from '../RemoteJournalList';
-import { useRemoteJournalList } from '@/hooks/useRemoteJournalList';
+import { useRemoteJournalList } from '@/apps/dreamer/features/journal/remote/useRemoteJournalList';
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
   const React = require('react');
   const { View } = require('react-native');
@@ -9,7 +9,7 @@ jest.mock('react-native/Libraries/Lists/FlatList', () => {
     React.createElement(View, null, ListHeaderComponent, data.map((item: any) => React.createElement(View, { key: item.id }, renderItem({ item }))), ListFooterComponent) };
 });
 jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter');
-jest.mock('@/hooks/useRemoteJournalList');
+jest.mock('@/apps/dreamer/features/journal/remote/useRemoteJournalList');
 jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ formatShortDate: () => 'Today' }) }));
 const loadMore = jest.fn();

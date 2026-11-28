@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import { createSerialLock } from '@/lib/serialLock';
 import type { RecordingDraftScope } from '@/lib/types';
-import { getRecordingDraft, saveTranscript } from '@/services/storageService';
+import { getRecordingDraft, saveTranscript } from '@/apps/dreamer/features/capture/draftStorage';
 
 export const RECORDING_DRAFT_AUTOSAVE_DELAY_MS = 300;
 

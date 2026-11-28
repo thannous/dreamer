@@ -2,7 +2,7 @@ import type { AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { AppState, Platform } from 'react-native';
 
-import { getLucidKeyValueStorage } from '@/services/lucidKeyValueStorage';
+import { getKeyValueStorage } from '@/services/keyValueStorage';
 import { isMicrophoneHeld } from '@/services/microphoneHold';
 import { isSpeechRecognitionIdle } from '@/services/nativeSpeechRecognition';
 
@@ -66,7 +66,7 @@ export async function getSignatureSoundsEnabled(): Promise<boolean> {
   const asked = choices;
   let stored: boolean;
   try {
-    stored = (await getLucidKeyValueStorage().getItem(STORAGE_KEY)) !== 'off';
+    stored = (await getKeyValueStorage().getItem(STORAGE_KEY)) !== 'off';
   } catch {
     stored = true;
   }
@@ -87,7 +87,7 @@ export async function setSignatureSoundsEnabled(next: boolean): Promise<void> {
   const choice = ++choices;
   publish(next);
   try {
-    await getLucidKeyValueStorage().setItem(STORAGE_KEY, next ? 'on' : 'off');
+    await getKeyValueStorage().setItem(STORAGE_KEY, next ? 'on' : 'off');
   } catch (error) {
     if (choice === choices) {
       enabled = null;

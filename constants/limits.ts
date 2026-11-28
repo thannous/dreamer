@@ -13,6 +13,13 @@ export const GUEST_DREAM_RECORDING_LIMIT = 5;
 export const DREAM_TRANSCRIPT_MAX_CHARS = 20_000;
 
 /**
+ * Longest title the edit field accepts: the length the server already allows for an
+ * analysis title (analysis migrations refuse more than 500). A longer title stored
+ * before stays editable as long as it does not grow.
+ */
+export const DREAM_TITLE_MAX_CHARS = 500;
+
+/**
  * Plus abuse prevention: new analyses, and new illustrations, per rolling 24 hours.
  * The server enforces it (PLUS_DAILY_LIMITS in supabase/functions/api/lib/plusDailyLimits.ts);
  * the app only names it when the server's answer omits it.

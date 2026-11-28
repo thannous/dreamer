@@ -1,5 +1,5 @@
 // Outside mock mode, metro.config.js resolves the demo dream art to empty modules, but
-// services/storageService.ts still loads the mock storage, which builds its predefined
+// the Journal storage facade (apps/dreamer/features/journal/storage) still loads its mock, which builds its predefined
 // dreams at import time. Jest does not run that Metro rule, so this reproduces it.
 const ART = ['cat', 'doors', 'floating', 'frozen-lake', 'glass-teeth', 'harbour', 'no-driver', 'staircase', 'station', 'tide'];
 

@@ -4,6 +4,8 @@ Candidate based on `3cf6e6b459647c8ade973df25b6cf45b5ce9a59a` on 2026-09-08. Sou
 
 ## Decision and compatibility
 
+> Moved on 2026-11-28: Lucid became its own app folder, `apps/lucid/`, still inside the root package. The Router root is now `root: './apps/lucid/app'` and the screens live in `apps/lucid/app/lucid/`; URLs, the custom-root tradeoff below and the Dreamer exclusion are unchanged.
+
 > Superseded on 2026-10-09: to shrink Dreamer, the Lucid screens moved from `app/lucid/` into `routes/lucid/lucid/`, replacing the re-export adapters. Dreamer no longer bundles them; its lucid ritual opens `https://lucid.noctalia.app/lucid`. The rest of this record describes the earlier shared layout.
 
 Journal keeps `app/` and the existing root layout. Lucid selects the installed Expo Router plugin's `root: './routes/lucid'`. Explicit adapters retain every existing `app/lucid/**` screen under its `/lucid` URL, along with password recovery, both auth callbacks and the web HTML document. The Lucid entry redirects `/` to `/lucid`. Screen implementations remain shared; this is route-context separation, not a package migration or a second implementation of product screens.

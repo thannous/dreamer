@@ -15,12 +15,15 @@ module.exports = {
   // Script tests run in the separate, transform-free Node project.
   roots: [
     '<rootDir>/app',
+    '<rootDir>/apps/dreamer',
+    '<rootDir>/apps/lucid',
     '<rootDir>/components',
     '<rootDir>/constants',
     '<rootDir>/context',
     '<rootDir>/hooks',
     '<rootDir>/lib',
     '<rootDir>/services',
+    '<rootDir>/shared',
     '<rootDir>/tests',
     // TypeScript script tests still rely on the Expo/Babel transform.
     '<rootDir>/scripts',
@@ -66,7 +69,8 @@ module.exports = {
     '\\.css$': '<rootDir>/tests/css-stub.js',
   },
   testPathIgnorePatterns: [
-    '<rootDir>/services/__tests__/journal(DreamMapper|Repository|QueueTransitions|MutationTransport|SyncEngine)\\.test\\.ts$',
+    // These five run in the Node-only journal project (jest.config.journal.js).
+    '<rootDir>/apps/dreamer/features/journal/(remote/__tests__/(dreamMapper|repository|mutationTransport)|sync/__tests__/(queueTransitions|engine))\\.test\\.ts$',
     '<rootDir>/node_modules/',
     '<rootDir>/scripts/.*\\.test\\.js$',
     '\\.perf\\.test\\.(ts|tsx)$',

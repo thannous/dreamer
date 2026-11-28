@@ -11,6 +11,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { QuickSettingsContext } from '@/context/QuickSettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
+import { isSilentAccount } from '@/lib/silentAccount';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
 import { useTheme } from '@/context/ThemeContext';
@@ -102,8 +103,10 @@ export function QuickSettingsContent({ onClose, onSettings, onAccount, onPlus }:
   const [showLanguage, setShowLanguage] = useState(false);
   const { user, loading: authLoading } = useAuth();
   const { isActive, loading: subscriptionLoading } = useSubscription();
+  // No email to show and nothing to sign in with yet: the drawer still offers the account.
+  const silentAccount = isSilentAccount(user);
   const profileName = getProfileName(user)
-    || t(user ? 'settings.quick.profile' : 'settings.account.status.guest');
+    || t(silentAccount ? 'settings.account.status.silent' : user ? 'settings.quick.profile' : 'settings.account.status.guest');
   const initials = profileName.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toLocaleUpperCase();
   const plusActive = Boolean(user) && isActive;
 
@@ -126,18 +129,20 @@ export function QuickSettingsContent({ onClose, onSettings, onAccount, onPlus }:
           accessibilityState={{ disabled: authLoading }} testID="quick-settings.profile"
           className="min-h-16 flex-row items-center gap-3">
           <View className="h-14 w-14 items-center justify-center rounded-full bg-ink-soft" accessible={false}>
-            {user ? <Text className="font-sans-medium text-h2 text-ivory">{initials}</Text>
+            {user && !silentAccount ? <Text className="font-sans-medium text-h2 text-ivory">{initials}</Text>
               : <IconSymbol name="person.fill" size={24} color={tokens.text.secondary} />}
           </View>
           <View className="min-w-0 flex-1 gap-1">
-            <Text numberOfLines={2} className="font-sans-medium text-h3 text-ivory">{authLoading ? t('settings.quick.loading') : profileName}</Text>
-            <Text numberOfLines={2} className="font-sans text-body-sm text-ivory-muted">
-              {user ? (user.email || t('settings.account.status.signed_in')) : t('settings.account.local_hint')}
-            </Text>
+            <Text testID="quick-settings.name" numberOfLines={2} className="font-sans-medium text-h3 text-ivory">{authLoading ? t('settings.quick.loading') : profileName}</Text>
+            {!silentAccount && user?.email ? <AccountEmail email={user.email} /> : (
+              <Text numberOfLines={2} className="font-sans text-body-sm text-ivory-muted">
+                {silentAccount ? t('settings.account.silent_hint') : user ? t('settings.account.status.signed_in') : t('settings.account.local_hint')}
+              </Text>
+            )}
           </View>
           <IconSymbol name="chevron.right" size={18} color={tokens.text.secondary} />
         </Pressable>
-        {!user ? (
+        {!user || silentAccount ? (
           <Pressable onPress={onAccount} disabled={authLoading} accessibilityRole="button"
             hitSlop={ROW_HIT_SLOP} pressRetentionOffset={PRESS_RETENTION}
             accessibilityState={{ disabled: authLoading }} testID="quick-settings.signin"
@@ -285,3 +290,27 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
     </QuickSettingsContext.Provider>
   );
 }
+
+/**
+ * An address on one line, shortened in the middle: the start names the person and the end
+ * names the provider, and addresses that share a long domain differ at their start.
+ * Native Text does this itself; the web keeps the local part's start and the domain's end.
+ */
+function AccountEmail({ email }: { email: string }) {
+  const className = 'font-sans text-body-sm text-ivory-muted';
+  const at = email.lastIndexOf('@');
+  if (Platform.OS !== 'web' || at <= 0) {
+    return <Text testID="quick-settings.email" numberOfLines={1} ellipsizeMode="middle" className={className}>{email}</Text>;
+  }
+  return (
+    <View testID="quick-settings.email" className="min-w-0 flex-row">
+      <Text numberOfLines={1} className={`min-w-0 shrink ${className}`}>{email.slice(0, at)}</Text>
+      <Text className={`shrink-0 ${className}`}>@</Text>
+      {/* Right-to-left only moves the ellipsis to the start: the domain's letters stay in order. */}
+      <Text numberOfLines={1} className={`min-w-0 shrink-0 ${className}`} style={WEB_DOMAIN}>{email.slice(at + 1)}</Text>
+    </View>
+  );
+}
+
+// The domain keeps its end and at most 60% of the line, leaving the local part its start.
+const WEB_DOMAIN = { direction: 'rtl', maxWidth: '60%' } as const;

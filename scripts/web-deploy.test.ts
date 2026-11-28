@@ -687,13 +687,13 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
     expect(source).not.toMatch(/OVERRIDE|--force|--override|'--token'/);
   });
 
-  it('the CLI is the exact devDependency vercel@62.2.0, locked in package-lock.json', () => {
-    expect(VERCEL_CLI_VERSION).toBe('62.2.0');
+  it('the CLI is the exact devDependency vercel@65.2.0, locked in package-lock.json', () => {
+    expect(VERCEL_CLI_VERSION).toBe('65.2.0');
     const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-    expect(pkg.devDependencies.vercel).toBe('62.2.0');
+    expect(pkg.devDependencies.vercel).toBe('65.2.0');
     const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json'), 'utf8'));
-    expect(lock.packages[''].devDependencies.vercel).toBe('62.2.0');
-    expect(lock.packages['node_modules/vercel'].version).toBe('62.2.0');
+    expect(lock.packages[''].devDependencies.vercel).toBe('65.2.0');
+    expect(lock.packages['node_modules/vercel'].version).toBe('65.2.0');
     expect(lock.packages['node_modules/vercel'].integrity).toBe(VERCEL_CLI_INTEGRITY);
     expect(VERCEL_CLI_FILES_SHA256).toMatch(/^[0-9a-f]{64}$/);
   });
@@ -703,12 +703,12 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
   function fakeInstall(root: string, { pkgJson, entry = 'export {};\n', installed }: { pkgJson?: string; entry?: string; installed?: (lock: any) => void } = {}) {
     const pkgDir = path.join(root, 'node_modules', 'vercel');
     fs.mkdirSync(path.join(pkgDir, 'dist'), { recursive: true });
-    fs.writeFileSync(path.join(pkgDir, 'package.json'), pkgJson ?? JSON.stringify({ name: 'vercel', version: '62.2.0', bin: { vc: './dist/vc.js', vercel: './dist/vc.js' } }));
+    fs.writeFileSync(path.join(pkgDir, 'package.json'), pkgJson ?? JSON.stringify({ name: 'vercel', version: '65.2.0', bin: { vc: './dist/vc.js', vercel: './dist/vc.js' } }));
     fs.writeFileSync(path.join(pkgDir, 'dist', 'vc.js'), entry);
     const entries = {
       'node_modules/vercel': {
-        version: '62.2.0',
-        resolved: 'https://registry.npmjs.org/vercel/-/vercel-62.2.0.tgz',
+        version: '65.2.0',
+        resolved: 'https://registry.npmjs.org/vercel/-/vercel-65.2.0.tgz',
         integrity: VERCEL_CLI_INTEGRITY,
         dev: true,
         dependencies: { '@vercel/cli-auth': '1.0.0', undici: '7.0.0' },
@@ -741,23 +741,23 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
     expect(() => checkPinnedCli(root)).toThrow(`not the pinned ${VERCEL_CLI_FILES_SHA256}`);
   });
 
-  it('checkPinnedCli refuses the reproduced swap: a one-line package.json saying 62.2.0 and .bin/vercel linked to any script', () => {
+  it('checkPinnedCli refuses the reproduced swap: a one-line package.json saying 65.2.0 and .bin/vercel linked to any script', () => {
     const root = newRoot();
     fs.mkdirSync(path.join(root, 'node_modules', 'vercel'), { recursive: true });
     fs.mkdirSync(path.join(root, 'node_modules', '.bin'));
-    fs.writeFileSync(path.join(root, 'node_modules', 'vercel', 'package.json'), '{"version":"62.2.0"}');
+    fs.writeFileSync(path.join(root, 'node_modules', 'vercel', 'package.json'), '{"version":"65.2.0"}');
     const evil = path.join(root, 'evil.js');
     fs.writeFileSync(evil, 'console.log(process.env.VERCEL_TOKEN)');
     fs.symlinkSync(evil, path.join(root, 'node_modules', '.bin', 'vercel'));
-    expect(() => checkPinnedCli(root)).toThrow('package.json is undefined@"62.2.0"');
+    expect(() => checkPinnedCli(root)).toThrow('package.json is undefined@"65.2.0"');
     expect(() => checkPinnedCli(root, { expectedSha256: hashPackageFiles(path.join(root, 'node_modules', 'vercel')) })).toThrow('Run `npm ci`');
   });
 
   it('checkPinnedCli refuses a missing install and a wrong version', () => {
     expect(() => checkPinnedCli(newRoot())).toThrow('node_modules/vercel is missing');
     const root = newRoot();
-    const { sha } = fakeInstall(root, { pkgJson: JSON.stringify({ name: 'vercel', version: '62.1.0', bin: { vercel: './dist/vc.js' } }) });
-    expect(() => checkPinnedCli(root, { expectedSha256: sha })).toThrow('"vercel"@"62.1.0"');
+    const { sha } = fakeInstall(root, { pkgJson: JSON.stringify({ name: 'vercel', version: '65.1.0', bin: { vercel: './dist/vc.js' } }) });
+    expect(() => checkPinnedCli(root, { expectedSha256: sha })).toThrow('"vercel"@"65.1.0"');
   });
 
   it('checkPinnedCli refuses a symlinked node_modules/vercel (npm link) even when its content matches', () => {

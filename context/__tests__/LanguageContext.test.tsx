@@ -11,7 +11,7 @@ jest.mock('expo-localization', () => ({
   useLocales: () => mockUseLocales(),
 }));
 
-jest.mock('../../services/storageService', () => ({
+jest.mock('@/shared/storage/preferences', () => ({
   getLanguagePreference: mockGetLanguagePreference,
   saveLanguagePreference: mockSaveLanguagePreference,
 }));

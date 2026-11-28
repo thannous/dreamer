@@ -1,3 +1,4 @@
+import { takeGuestOnboardingCarry } from '@/lib/guestPurchase';
 import type { Href } from 'expo-router';
 
 import type { AccountScope } from '@/lib/accountScope';
@@ -9,7 +10,7 @@ import {
   getOnboardingStateSnapshot,
   saveOnboardingGuestClaimedBy,
   saveOnboardingStateSnapshot,
-} from '@/services/storageService';
+} from '@/shared/storage/preferences';
 
 export const ONBOARDING_SCHEMA_VERSION = 1 as const;
 export const ONBOARDING_EXPERIENCE_VERSION = 2 as const;
@@ -333,7 +334,7 @@ async function readSnapshot(scope: OnboardingScope): Promise<{
     };
   }
 
-  if (scope.startsWith('user:mock-') && isMockDogfoodPersistenceEnabled()) {
+  if ((scope.startsWith('user:mock-') && isMockDogfoodPersistenceEnabled()) || (scope !== 'guest' && takeGuestOnboardingCarry(now))) {
     const guestSnapshot = await getOnboardingStateSnapshot('guest');
     if (guestSnapshot) {
       try {

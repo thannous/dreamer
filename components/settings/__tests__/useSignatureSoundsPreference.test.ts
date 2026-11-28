@@ -14,8 +14,8 @@ let mockWriteFails = false;
 // When set, the next write waits for the test to let it fail.
 let mockHeldWrite: { fail: () => void } | null = null;
 let mockHoldWrite = false;
-jest.mock('@/services/lucidKeyValueStorage', () => ({
-  getLucidKeyValueStorage: () => ({
+jest.mock('@/services/keyValueStorage', () => ({
+  getKeyValueStorage: () => ({
     getItem: async (key: string) => mockStore.get(key) ?? null,
     setItem: async (key: string, value: string) => {
       if (mockHoldWrite) {

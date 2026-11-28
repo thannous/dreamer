@@ -1,5 +1,5 @@
 import { AuthBottomSheet } from './AuthBottomSheet';
-import { LucidRadius } from '@/constants/lucidTheme';
+import { LucidRadius } from '@/constants/lucidPalette';
 import { isLucidTrainer } from '@/lib/appVariant';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';

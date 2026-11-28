@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAnalysisActivity } from '@/context/AnalysisActivityContext';
 import { useAppState } from '@/hooks/useAppState';
 import { isLucidTrainer } from '@/lib/appVariant';
@@ -21,7 +21,7 @@ import {
   presentAnalysisReadyNotification,
   reconcileDreamerReminders,
 } from '@/services/notificationService';
-import { getNotificationSettings } from '@/services/storageService';
+import { getNotificationSettings } from '@/apps/dreamer/core/preferences';
 
 const log = createScopedLogger('[EngagementReminders]');
 

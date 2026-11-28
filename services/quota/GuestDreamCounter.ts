@@ -5,11 +5,11 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
-import { requireReadableDreams } from '@/lib/dreamStorageRead';
+import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { isMockModeEnabled } from '@/lib/env';
 import { GuestDreamLimitError } from '@/lib/errors';
 import type { DreamAnalysis } from '@/lib/types';
-import { getSavedDreams } from '@/services/storageService';
+import { getSavedDreams } from '@/apps/dreamer/features/journal/storage';
 
 const LEGACY_COUNT_KEY = 'guest_total_dream_recording_count_v1';
 const RECORDING_STATE_KEY = 'guest_dream_recording_state_v2';
