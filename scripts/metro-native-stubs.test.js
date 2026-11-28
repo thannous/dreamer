@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const {
   MATERIAL_SYMBOLS_FONT,
+  DREAMER_ONLY_FILES,
   MOCK_ONLY_FILES,
   REANIMATED_STUBBED_EXPORTS,
   REANIMATED_STUBBED_MODULES,
@@ -231,6 +232,20 @@ describe('build-flag stubs', () => {
         expect(resolveBuildFlagStub(ROOT, resolved(file), platform, { EXPO_PUBLIC_MOCK_MODE: 'TRUE' }, release)).toBeNull();
       }
     }
+  });
+
+  it('empties what Dreamer loads from the shared entry in the Lucid build only', () => {
+    for (const file of DREAMER_ONLY_FILES) {
+      expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
+      for (const platform of [...NATIVE, 'web']) {
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, { NOCTALIA_APP_VARIANT: 'lucid' }, release)).toEqual(EMPTY);
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, { NOCTALIA_APP_VARIANT: 'lucid' }, { dev: true })).toEqual(EMPTY);
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, { NOCTALIA_APP_VARIANT: 'noctalia' }, release)).toBeNull();
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, {}, release)).toBeNull();
+      }
+    }
+    // The entry itself imports it for side effects only: an empty module is a safe stand-in.
+    expect(fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8')).toContain("import './services/notificationDreamTask';");
   });
 
   it('keeps the mocks that real builds still call', () => {

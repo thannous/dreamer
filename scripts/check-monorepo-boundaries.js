@@ -46,13 +46,13 @@ function specifiersOf(source, text) {
 const MODULE_SUFFIXES = ['', '.ts', '.tsx', '.js', '.jsx', '.web.ts', '.web.tsx', '.native.ts', '.native.tsx', '.ios.ts', '.ios.tsx', '.android.ts', '.android.tsx'];
 
 /**
- * ADR-003: Lucid's own code imports none of Dreamer's code, even through a shared file.
+ * ADR-003: Lucid's bundle holds none of Dreamer's code, even through a shared file.
  * Follows every import, type-only ones included, from the given files (all platform
  * variants) and returns one import chain for each file reached under apps/dreamer/.
  *
- * This is not yet a statement about Lucid's bundle: both apps start from the root
- * index.ts, which still imports Dreamer's reminder-reply task and, through it, Dreamer's
- * storage. Once that entry stops doing so, add 'index.ts' to the entries passed in run().
+ * run() starts from Lucid's own files and from index.ts, the entry both apps share, and
+ * skips what the Lucid build loads as empty modules (DREAMER_ONLY_FILES in
+ * scripts/metro-native-stubs.js): the result is a statement about Lucid's bundle.
  */
 function chainsIntoDreamer(entries, { read, isFile }) {
   const previous = new Map(entries.map((entry) => [entry, null]));
@@ -120,9 +120,10 @@ function run() {
   const errors = sources.flatMap(full => inspect(path.relative(root, full).split(path.sep).join('/'), fs.readFileSync(full, 'utf8')));
   if (!process.argv.includes('--meditation')) {
     const relative = full => path.relative(root, full).split(path.sep).join('/');
-    const chains = chainsIntoDreamer(files(path.join(root, 'apps/lucid')).map(relative), {
+    const { DREAMER_ONLY_FILES } = require('./metro-native-stubs');
+    const chains = chainsIntoDreamer(['index.ts', ...files(path.join(root, 'apps/lucid')).map(relative)], {
       read: file => fs.readFileSync(path.join(root, file), 'utf8'),
-      isFile: file => { try { return fs.statSync(path.join(root, file)).isFile(); } catch { return false; } },
+      isFile: file => { if (DREAMER_ONLY_FILES.includes(file)) return false; try { return fs.statSync(path.join(root, file)).isFile(); } catch { return false; } },
     });
     errors.push(...chains.map(chain => `${chain.join(' -> ')} [lucid-reaches-dreamer]`));
   }

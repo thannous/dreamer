@@ -90,8 +90,11 @@ et l'exclusion manuelle des modules natifs.
   fichier sous `apps/dreamer/` ou `apps/lucid/` n'utilise `className` aujourd'hui ; la première PR
   qui y déplace un composant Uniwind doit restreindre cette exclusion à `apps/meditation` et
   `apps/site`, sinon ses classes ne sont plus générées.
-- Tant que le point d'entrée commun `index.ts` importe du code de Dreamer (sa tâche de réponse aux
-  rappels), le bundle de Lucid en contient encore, et un changement sous `apps/dreamer/` fait monter
-  la version des deux apps (`scripts/mobile-release.js`).
+- Le point d'entrée `index.ts` est commun aux deux apps. Ce que Dreamer y charge pour lui seul
+  (sa tâche de réponse aux rappels) est remplacé par un module vide dans le build Lucid
+  (`DREAMER_ONLY_FILES`, `scripts/metro-native-stubs.js`). Le contrôle de frontière part d'`index.ts`
+  et des fichiers de Lucid : le bundle de Lucid ne contient aucun fichier de `apps/dreamer/`.
+  Ce contrôle ne tourne qu'à la release ; tant qu'il ne tourne pas à chaque PR, un changement sous
+  `apps/dreamer/` fait encore monter la version des deux apps (`scripts/mobile-release.js`).
 - Les contrôles de livraison (portées de `verify:pr`, zones e2e, lint, Jest) suivent chaque
   déplacement dans la même PR, avec la justification écrite.
