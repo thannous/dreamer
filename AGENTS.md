@@ -15,6 +15,8 @@ provider-specific copies such as `CLAUDE.md`. Meditation adds its own
 - [package.json](package.json) owns commands; `mise exec -- npm run scripts:list` and
   [scripts/README.md](scripts/README.md) explain their prerequisites and effects.
 - [GLOSSARY.md](GLOSSARY.md) names the three apps and the domain terms used in folders.
+- [ADR-003](specs/adr-003-trois-apps-et-code-partage.md) fixes where code goes: three apps under `apps/`,
+  shared code in `shared/`, and the order of the moves.
 - [Repository operations](doc_web_interne/docs/repository-operations.md) holds runtime,
   validation, native QA and publication procedures;
   [repository layout](doc_web_interne/docs/repository-layout.md) maps sources, generated

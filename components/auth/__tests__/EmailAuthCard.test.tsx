@@ -159,6 +159,10 @@ jest.mock('@/context/DreamsContext', () => ({
   useOptionalDreamsActions: () => mockOptionalDreamsActions,
 }));
 
+jest.mock('@/context/HostDataReloadContext', () => ({
+  useHostDataReload: () => mockOptionalDreamsActions?.reloadDreams ?? null,
+}));
+
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
