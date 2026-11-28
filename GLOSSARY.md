@@ -10,7 +10,7 @@ responsibilities are in the [brand contract](specs/noctalia-brand-contract.md).
 
 | Term | Meaning | Where |
 | --- | --- | --- |
-| **Dreamer** | The dream journal app, also called the Journal or Noctalia. Capture, journal, analysis and symbols. | Root package: `app/` (routes) and the shared root folders (`components/`, `hooks/`, `context/`, `lib/`, `services/`, `constants/`). |
+| **Dreamer** | The dream journal app, also called the Journal or Noctalia. Capture, journal, analysis and symbols. | Root package: `app/` (routes), `apps/dreamer/` (its own code, moving there module by module) and, until then, the root folders (`components/`, `hooks/`, `context/`, `lib/`, `services/`, `constants/`). |
 | **Lucid** (Lucid Trainer) | The lucid-dreaming practice app. Shares the root package and build with Dreamer, selected by `NOCTALIA_APP_VARIANT=lucid`. | `apps/lucid/` ([spec](specs/noctalia-lucid-trainer.md)). |
 | **Meditation** | The meditation app. Its own package and lockfile. | `apps/meditation/` ([local guide](apps/meditation/AGENTS.md)). |
 
@@ -28,4 +28,6 @@ responsibilities are in the [brand contract](specs/noctalia-brand-contract.md).
 
 | Term | Meaning |
 | --- | --- |
+| **Shared code** | `shared/`, by domain: what at least two apps use. It imports no app ([ADR-003](specs/adr-003-trois-apps-et-code-partage.md)). |
+| **Device store** | `shared/storage/deviceStore.ts`: the one storage engine (SQLite key-value on native, IndexedDB on the web) behind preferences and the Journal. Its key names never change. |
 | **Key-value storage** | `services/keyValueStorage.ts`: the device key-value store (SQLite on native, AsyncStorage on web) that Dreamer and Lucid both use. |

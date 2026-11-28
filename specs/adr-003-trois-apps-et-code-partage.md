@@ -86,5 +86,11 @@ et l'exclusion manuelle des modules natifs.
   Dreamer ; l'inventaire se recalcule à partir du graphe d'imports avant chaque étape.
 - La seule exception à la règle « la racine n'importe pas Lucid » reste la feuille
   d'authentification (`scripts/check-monorepo-boundaries.js`).
+- `global.css` exclut `./apps` de la détection des classes Uniwind (`@source not './apps'`). Aucun
+  fichier sous `apps/dreamer/` ou `apps/lucid/` n'utilise `className` aujourd'hui ; la première PR
+  qui y déplace un composant Uniwind doit restreindre cette exclusion à `apps/meditation` et
+  `apps/site`, sinon ses classes ne sont plus générées.
+- Tant que Lucid embarque encore le stockage de Dreamer par `services/storageService.ts`, un
+  changement sous `apps/dreamer/` fait monter la version des deux apps (`scripts/mobile-release.js`).
 - Les contrôles de livraison (portées de `verify:pr`, zones e2e, lint, Jest) suivent chaque
   déplacement dans la même PR, avec la justification écrite.

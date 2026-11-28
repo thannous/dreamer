@@ -35,6 +35,10 @@ test('Dreamer code cannot import Lucid outside the listed exceptions', () => {
   }
   expect(inspect('apps/lucid/core/ui/Example.tsx', "import { useTheme } from '@/context/ThemeContext'")).toEqual([]);
 });
+test('Lucid imports nothing from Dreamer', () => {
+  expect(inspect('apps/lucid/core/lib/example.ts', "import x from '@/apps/dreamer/features/journal/example'")).toEqual([expect.stringContaining('[lucid-no-journal-runtime]')]);
+  expect(inspect('apps/dreamer/core/example.ts', "import x from '@/apps/lucid/core/lib/example'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
+});
 test('shared code imports no app', () => {
   expect(inspect('shared/storage/example.ts', "import x from '@/apps/lucid/core/lib/example'")).toEqual([expect.stringContaining('[shared-no-app]')]);
   expect(inspect('shared/storage/example.ts', "import x from '../../apps/dreamer/features/journal/example'")).toEqual([expect.stringContaining('[shared-no-app]')]);

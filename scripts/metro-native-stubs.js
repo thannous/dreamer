@@ -181,6 +181,11 @@ const MOCK_ONLY_FILES = [
   'services/mocks/geminiServiceMock.ts',
   'services/mocks/notificationServiceMock.ts',
   'services/mocks/storageServiceMock.ts',
+  'shared/storage/mockDeviceStore.ts',
+  'shared/storage/preferences/mock.ts',
+  'apps/dreamer/core/preferences/mock.ts',
+  'apps/dreamer/features/capture/draftStorage/mock.ts',
+  'apps/dreamer/features/journal/storage/mock.ts',
   'services/quota/MockQuotaProvider.ts',
 ];
 

@@ -14,7 +14,7 @@ import enPack from '../i18n/en';
  * and `<key>.android` before `<key>` (lib/i18n.ts), so those follow their base key.
  */
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE_DIRS = ['app', 'apps/lucid', 'components', 'constants', 'context', 'data', 'hooks', 'lib', 'mock-data', 'services', 'shared', 'widgets'];
+const SOURCE_DIRS = ['app', 'apps/dreamer', 'apps/lucid', 'components', 'constants', 'context', 'data', 'hooks', 'lib', 'mock-data', 'services', 'shared', 'widgets'];
 const SOURCE_FILE = /\.(?:ts|tsx|js|jsx)$/;
 const EXCLUDED = /(?:^|\/)(?:__tests__|__mocks__)\/|\.(?:test|spec)\.[jt]sx?$|^lib\/i18n\//;
 
