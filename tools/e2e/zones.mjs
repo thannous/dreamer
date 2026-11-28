@@ -181,6 +181,7 @@ export const ZONES = [
       'lib/auth',
       'lib/supabase.ts',
       'services/accountDeletionService.ts',
+      'services/journalAccountCleanup.ts',
       'lib/appleAuth.ts',
       // Settings owns the reminder switches (dreamer-settings).
       'services/notificationService',

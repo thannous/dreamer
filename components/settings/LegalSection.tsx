@@ -27,6 +27,7 @@ import {
   finalizeAccountDeletion,
   requestAccountDeletion,
 } from '@/services/accountDeletionService';
+import { forgetJournalAccountData } from '@/services/journalAccountCleanup';
 
 // react-native-web's Alert is a no-op: the browser's own dialogs ask and tell there.
 const confirmInBrowser = (title: string, message: string): boolean =>
@@ -109,7 +110,7 @@ export function LegalSection() {
         // Sign out right away: the local session is dead server-side, and the
         // auth gate must route back to the sign-in screen even if the user
         // dismisses the confirmation alert.
-        await finalizeAccountDeletion(user.id).catch(() => {
+        await finalizeAccountDeletion(user.id, forgetJournalAccountData).catch(() => {
           // The account is already deleted; stale local tokens expire on their own.
         });
         tell(
