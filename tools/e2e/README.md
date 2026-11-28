@@ -21,7 +21,7 @@ use `@e2e-dev/core` 0.25.0, pinned beside the runner because both adapters ask f
 as a peer. The web adapter and the isolated
 Playwright matcher both use 1.65.1. Mobile uses `agent-device` 0.21.42.
 The PR selection filter uses `@e2e-dev/decision` 0.3.4. The model integration
-uses `ai` 7.0.170 and `@ai-sdk/openai` 4.0.115. Node 24.22.1 is pinned at the
+uses `ai` 7.0.170 and `@ai-sdk/openai` 4.0.115. Node 26.13.1 is pinned at the
 repository root.
 
 The tool manifest owns the direct pins. The runner checks installed versions and

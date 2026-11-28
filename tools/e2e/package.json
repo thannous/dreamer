@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.22.1 <25"
+    "node": ">=26.13.1 <27"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -15,7 +15,7 @@
     "@e2e-dev/decision": "0.3.4",
     "@e2e-dev/mobile": "0.12.9",
     "@e2e-dev/web": "0.17.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "agent-device": "0.21.42",
     "ai": "7.0.170",
     "e2e": "0.25.0",
