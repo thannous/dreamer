@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 
-import { useSubscriptionContext } from '@/context/SubscriptionContext';
-import type { UseSubscriptionOptions, UseSubscriptionResult } from './useSubscriptionInternal';
+import { useSubscriptionContext } from '@/shared/subscription/SubscriptionContext';
+import type { UseSubscriptionOptions, UseSubscriptionResult } from './internal/useSubscriptionInternal';
 
-export type { UseSubscriptionOptions, UseSubscriptionResult } from './useSubscriptionInternal';
+export type { UseSubscriptionOptions, UseSubscriptionResult } from './internal/useSubscriptionInternal';
 
 export function useSubscription(options?: UseSubscriptionOptions): UseSubscriptionResult {
   const { requestPackages, ...subscription } = useSubscriptionContext();

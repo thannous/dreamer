@@ -215,7 +215,7 @@ jest.doMock('@/context/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-jest.doMock('@/hooks/useSubscription', () => ({
+jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 

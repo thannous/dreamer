@@ -19,7 +19,7 @@ let mockUser: { id: string; is_anonymous?: boolean } = { id: 'user-1' };
 // The purchase a guest made on the previous paywall screen, handed to the rebuilt one.
 let mockGuestPurchaseOutcome: 'purchase' | 'restore' | null = null;
 let mockGuestPurchaseReported = false;
-jest.mock('@/lib/guestPurchase', () => ({
+jest.mock('@/shared/subscription/guestPurchase', () => ({
   peekGuestPurchaseOutcome: () => mockGuestPurchaseOutcome,
   claimGuestPurchaseOutcomeReport: () => { const first = !mockGuestPurchaseReported; mockGuestPurchaseReported = true; return first; },
 }));
@@ -227,7 +227,7 @@ jest.doMock('@/hooks/useQuota', () => ({
   useQuota: () => ({ quotaStatus: null }),
 }));
 
-jest.doMock('@/hooks/useSubscription', () => ({
+jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 

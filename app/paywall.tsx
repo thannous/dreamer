@@ -29,10 +29,10 @@ import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useQuota } from '@/hooks/useQuota';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useSubscription } from '@/shared/subscription/useSubscription';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
-import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/lib/guestPurchase';
+import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/shared/subscription/guestPurchase';
 import { isSilentAccount } from '@/lib/silentAccount';
 import { markStoreReviewPaywallSeen } from '@/lib/storeReview';
 import {

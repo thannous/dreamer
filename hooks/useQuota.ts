@@ -5,7 +5,7 @@ import { isMockModeEnabled } from '@/lib/env';
 import { getGuestBootstrapState, subscribeGuestBootstrapState } from '@/lib/guestSession';
 import { quotaService } from '@/services/quotaService';
 import { useAuth } from '@/context/AuthContext';
-import { useSubscription } from './useSubscription';
+import { useSubscription } from '@/shared/subscription/useSubscription';
 import { deriveUserTier } from '@/shared/subscription/tier';
 import { resolveCanGenerateImage, UNLIMITED_QUOTA_METRIC } from '@/services/quota/quotaMetrics';
 

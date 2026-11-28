@@ -49,7 +49,7 @@ jest.mock('../../context/AuthContext', () => ({
   }),
 }));
 
-jest.mock('../useSubscription', () => {
+jest.mock('@/shared/subscription/useSubscription', () => {
   return {
     useSubscription: () => {
       // Return values dynamically so they can be changed in tests

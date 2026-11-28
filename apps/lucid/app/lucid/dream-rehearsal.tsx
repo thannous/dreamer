@@ -18,7 +18,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLucidDreamRehearsal } from '@/apps/lucid/features/dream-rehearsal/useLucidDreamRehearsal';
 import { useLucidGuidedRitualSound } from '@/apps/lucid/core/hooks/useLucidGuidedRitualSound';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useSubscription } from '@/shared/subscription/useSubscription';
 import {
   getActiveLucidDreamSigns,
   type LucidActiveDreamSign,
