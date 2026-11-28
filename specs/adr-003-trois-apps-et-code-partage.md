@@ -94,7 +94,8 @@ et l'exclusion manuelle des modules natifs.
   (sa tâche de réponse aux rappels) est remplacé par un module vide dans le build Lucid
   (`DREAMER_ONLY_FILES`, `scripts/metro-native-stubs.js`). Le contrôle de frontière part d'`index.ts`
   et des fichiers de Lucid : le bundle de Lucid ne contient aucun fichier de `apps/dreamer/`.
-  Ce contrôle ne tourne qu'à la release ; tant qu'il ne tourne pas à chaque PR, un changement sous
-  `apps/dreamer/` fait encore monter la version des deux apps (`scripts/mobile-release.js`).
+  `verify:pr` lance ce contrôle à chaque PR (décision de Thanh, 28 novembre 2026) ; c'est ce qui
+  permet à un changement sous `apps/dreamer/` de ne faire monter que la version de Dreamer
+  (`scripts/mobile-release.js`).
 - Les contrôles de livraison (portées de `verify:pr`, zones e2e, lint, Jest) suivent chaque
   déplacement dans la même PR, avec la justification écrite.

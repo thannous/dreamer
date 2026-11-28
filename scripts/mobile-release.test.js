@@ -94,7 +94,7 @@ describe('semantic release policy', () => {
     expect(affects('noctalia', 'apps/lucid/core/lib/routine.ts')).toBe(false);
     expect(affects('meditation', 'apps/lucid/core/lib/routine.ts')).toBe(false);
     expect(affects('noctalia', 'apps/dreamer/features/journal/storage/real.ts')).toBe(true);
-    expect(affects('lucid', 'apps/dreamer/features/journal/storage/real.ts')).toBe(true);
+    expect(affects('lucid', 'apps/dreamer/features/journal/storage/real.ts')).toBe(false);
     expect(affects('meditation', 'apps/dreamer/features/journal/storage/real.ts')).toBe(false);
     expect(affects('lucid', 'shared/storage/deviceStore.ts')).toBe(true);
     expect(affects('noctalia', 'shared/storage/deviceStore.ts')).toBe(true);

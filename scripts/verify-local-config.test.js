@@ -168,9 +168,9 @@ describe('verify-local.config.mjs', () => {
     for (const name of ['site-publish-guard', 'test-supabase-guard']) {
       expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
     }
-    // Every PR still runs these two, whatever it changes.
+    // Every PR still runs these three, whatever it changes.
     const always = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr') && !check.when).map((check) => check.name);
-    expect(always).toEqual(['repository-hygiene', 'migration-grants']);
+    expect(always).toEqual(['repository-hygiene', 'boundaries', 'migration-grants']);
   }, 120000);
 
   it('flags any EAS workflow, eas.json or release guard edit as a delivery check change', () => {
