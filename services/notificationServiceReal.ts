@@ -31,7 +31,8 @@ import { getTranslator, loadTranslations } from '@/lib/i18n';
 import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/lib/language';
 import type { RitualId } from '@/lib/inspirationRituals';
 import type { LanguagePreference, NotificationSettings } from '@/lib/types';
-import { getLanguagePreference, getNotificationSettings } from '@/services/storageService';
+import { getLanguagePreference } from '@/shared/storage/preferences';
+import { getNotificationSettings } from '@/apps/dreamer/core/preferences';
 
 // Array of smart, motivational notification prompt keys
 const NOTIFICATION_PROMPT_KEYS = [

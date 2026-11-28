@@ -1,14 +1,14 @@
 /** Journal contracts execute in Node without Expo/React Native runtime setup. */
 module.exports = {
   displayName: 'journal',
-  roots: ['<rootDir>/services'],
+  roots: ['<rootDir>/apps/dreamer/features/journal'],
   testEnvironment: 'node',
   testMatch: [
-    '<rootDir>/services/__tests__/journalDreamMapper.test.ts',
-    '<rootDir>/services/__tests__/journalRepository.test.ts',
-    '<rootDir>/services/__tests__/journalQueueTransitions.test.ts',
-    '<rootDir>/services/__tests__/journalMutationTransport.test.ts',
-    '<rootDir>/services/__tests__/journalSyncEngine.test.ts',
+    '<rootDir>/apps/dreamer/features/journal/remote/__tests__/dreamMapper.test.ts',
+    '<rootDir>/apps/dreamer/features/journal/remote/__tests__/repository.test.ts',
+    '<rootDir>/apps/dreamer/features/journal/sync/__tests__/queueTransitions.test.ts',
+    '<rootDir>/apps/dreamer/features/journal/remote/__tests__/mutationTransport.test.ts',
+    '<rootDir>/apps/dreamer/features/journal/sync/__tests__/engine.test.ts',
   ],
   setupFiles: [],
   setupFilesAfterEnv: [],

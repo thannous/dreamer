@@ -2,7 +2,7 @@ import { isResumableAnalysisRequest } from '@/lib/analysisRequest';
 import { DREAM_THEMES } from '@/lib/dreamThemes';
 import { compareDreamFacets } from '@/lib/dreamFacets';
 import { matchEmotionFamily, type EmotionFamilyId } from '@/lib/dreamEmotions';
-import { isDreamAnalyzed } from '@/lib/dreamUsage';
+import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { startOfDay } from '@/lib/streakUtils';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 

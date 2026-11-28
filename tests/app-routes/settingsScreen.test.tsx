@@ -215,7 +215,7 @@ jest.doMock('@/context/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-jest.doMock('@/hooks/useSubscription', () => ({
+jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 
@@ -246,13 +246,13 @@ jest.doMock('@/components/auth/EmailAuthCard', () => ({
   EmailAuthCard: ({ initialAccountSheetOpen, presentation }: any) => { mockInitialAccountSheetOpen = initialAccountSheetOpen; return <div data-testid="email-auth-card" data-presentation={presentation} />; },
 }));
 
-jest.doMock('@/components/quota/QuotaStatusCard', () => ({
+jest.doMock('@/apps/dreamer/features/quota/QuotaStatusCard', () => ({
   QuotaStatusCard: ({ onUpgradePress }: { onUpgradePress?: () => void }) =>
     <button data-testid="quota-status-card" onClick={onUpgradePress}>subscription-options</button>,
 }));
 
 // Billing behavior is exercised by tools/e2e/tests/dreamer-billing.web.e2e.ts; this suite isolates the settings host.
-jest.doMock('@/components/subscription/SubscriptionQALab', () => ({
+jest.doMock('@/apps/dreamer/features/paywall/SubscriptionQALab', () => ({
   SubscriptionQALab: () => null,
 }));
 
@@ -289,7 +289,7 @@ jest.doMock('@/lib/devLocalGuestReset', () => ({
   startNewLocalGuest: () => mockStartNewLocalGuest(),
 }));
 
-jest.doMock('@/services/quota/GuestDreamCounter', () => ({
+jest.doMock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   resetGuestDreamRecordingAllowanceForDev: () => mockResetGuestRecordingAllowance(),
 }));
 

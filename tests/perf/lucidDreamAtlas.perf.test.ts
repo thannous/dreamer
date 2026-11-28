@@ -9,8 +9,8 @@ import {
   mergeLucidDreamAtlasNodes,
   rebuildLucidDreamAtlasAfterDreamDeleted,
   renameLucidDreamAtlasNode,
-} from '../../lib/lucid/dreamAtlas';
-import type { LucidReconciledDreamSign } from '../../lib/lucid/dreamSigns';
+} from '@/apps/lucid/features/dream-atlas/model';
+import type { LucidReconciledDreamSign } from '@/apps/lucid/core/lib/dreamSigns';
 
 const SIGN_COUNT = 180;
 const DREAM_COUNT = 1_200;

@@ -10,10 +10,9 @@ import { createCircuitBreaker } from '@/lib/circuitBreaker';
 import { getPaywallTrigger } from '@/lib/analytics';
 import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination, peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { normalizeSubscriptionTier } from '@/lib/quotaTier';
+import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { SubscriptionTier } from '@/lib/types';
 import { isLucidTrainer } from '@/lib/appVariant';
-import { clearRemoteDreamStorage } from '@/services/storageService';
 import { supabase } from '@/lib/supabase';
 import { setDreamMediaScope } from '@/services/dreamMediaService';
 
@@ -85,7 +84,16 @@ async function waitForSessionReady(): Promise<boolean> {
   return false;
 }
 
-export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+type AuthProviderProps = React.PropsWithChildren<{
+  /**
+   * What the host app does when the signed-in account changes, before the new user is
+   * published. Dreamer clears its legacy journal cache; Lucid passes nothing. Pass a
+   * stable function: a new one re-subscribes to auth changes.
+   */
+  onAccountSwitch?: () => Promise<void>;
+}>;
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountSwitch }) => {
   const [user, setUser] = useState<User | null>(null);
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -247,15 +255,11 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
         // Text typed in a dream conversation stays with the account that typed it.
         clearUnsentDrafts();
       }
-      if (!isLucidTrainer && previousUserId !== nextUserId) {
+      if (onAccountSwitch && previousUserId !== nextUserId) {
         try {
-          // Called without an account on purpose: this only removes the journal
-          // cache and queue written before they were stored per account, which
-          // no account can safely claim. Each account's own cache and unsent
-          // changes stay on the device, so signing back in loses nothing.
-          await clearRemoteDreamStorage();
+          await onAccountSwitch();
         } catch {
-          // Best-effort: a leftover legacy blob is never read.
+          // Best-effort: the host's cleanup never blocks the account change.
         }
       }
       if (!mounted || event !== authEvent) return;
@@ -284,7 +288,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
       setDreamMediaScope(null);
       unsubscribe();
     };
-  }, [isCurrentSession]);
+  }, [isCurrentSession, onAccountSwitch]);
 
   const refreshUser = useCallback(async (options?: RefreshUserOptions) => {
     const scope = authScope.current;

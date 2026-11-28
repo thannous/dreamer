@@ -28,8 +28,8 @@
 //                           cover both targets.
 //
 // A check without `when` runs on every PR unless a run with identical inputs
-// already passed in this clone; only repository-hygiene and migration-grants
-// are in that case. A release reuses nothing. A `when` check runs only
+// already passed in this clone; only repository-hygiene, boundaries and
+// migration-grants are in that case. A release reuses nothing. A `when` check runs only
 // when the commit changes those paths since origin/master; on the published
 // master commit nothing changed, so a
 // surface a release always needs carries releaseAlways, and the release-only
@@ -83,10 +83,10 @@ const scoped = (inputs, alsoWhen = []) => ({ inputs, when: [...new Set([...input
 // both typechecks. scripts/verify-local-config.test.js lists both programs and
 // checks that every tracked file they read is in this scope.
 const TYPESCRIPT = [
-  '**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts', '**/*.json', 'tests/', 'app/', 'routes/',
+  '**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts', '**/*.json', 'tests/', 'app/',
   'scripts/generate-shared-route-types.cjs', 'scripts/lib/replace-file.cjs', 'scripts/verify-cache.mjs',
   // tsconfig.json excludes the Edge tree, but app and test imports reach these files.
-  '!apps/', '!tools/e2e/', '!outputs/', '!supabase/functions/',
+  '!apps/', 'apps/dreamer/', 'apps/lucid/', '!tools/e2e/', '!outputs/', '!supabase/functions/',
   'supabase/functions/api/lib/fullMoon.ts', 'supabase/functions/api/lib/aiLanguage.ts',
   'supabase/functions/api/lib/selfHarmSupport.ts', 'supabase/functions/api/lib/revenuecatSubscriber.ts',
   // Site and repository data no source imports.
@@ -110,8 +110,8 @@ const LINT = ['**', ...not(DOCS), ...not(SITE_ONLY), ...not(AGENT_META), '!supab
 const LINT_SCRIPTS = [
   'scripts/', 'eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'jest.config.js',
   'app.config.ts', 'app.json', 'eas.json', 'apps/meditation/app.json', 'apps/meditation/app/index.tsx', 'apps/site/dependencies.js',
-  'context/DreamsContext.tsx', 'context/ThemeContext.tsx', 'lib/types.ts', 'lib/journalSyncContracts.ts',
-  'services/storageService.ts', 'services/supabaseDreamService.ts', 'data/site-manifest.json',
+  'apps/dreamer/features/journal/DreamsContext.tsx', 'context/ThemeContext.tsx', 'lib/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
+  'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs',
 ];
@@ -121,7 +121,7 @@ const LINT_SCRIPTS = [
 // its haste map), and the Jest and Babel settings and the packages, whose
 // breakage fails the run before any test. The same test checks the roots and
 // extensions against jest.config.js.
-const JEST_ROOTS = ['app', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'tests', 'scripts'];
+const JEST_ROOTS = ['app', 'apps/dreamer', 'apps/lucid', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'shared', 'tests', 'scripts'];
 const JEST_EXTENSIONS = ['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx', 'json', 'node', 'snap'];
 const JEST = [
   ...JEST_ROOTS.flatMap((root) => JEST_EXTENSIONS.map((extension) => `${root}/**/*.${extension}`)),
@@ -269,12 +269,12 @@ const DB_CONTRACTS = [
 // What db-contracts reads: the migrations, the database contract manifest and
 // the API sources its tests compare with them (supabase/), the tests and the
 // scripts they load (scripts/; the site configuration one of them loads reads
-// docs-src/config and docs-src/locales), the three app files the tests read,
+// docs-src/config and docs-src/locales), the two app files the tests read,
 // Jest (its Expo project reads tsconfig.json) and the packages (PGlite).
 // scripts/verify-local-config.test.js runs the tests with every file they read
 // recorded and checks them against this list.
 const DB = [
-  'supabase/', 'scripts/', 'constants/limits.ts', 'services/storageServiceReal.ts', 'lib/productAnalytics.ts',
+  'supabase/', 'scripts/', 'constants/limits.ts', 'lib/productAnalytics.ts',
   'docs-src/config/', 'docs-src/locales/', 'jest.config*.js', 'babel.config.js', 'tsconfig.json',
   'package.json', 'package-lock.json', '.npmrc',
 ];
@@ -340,8 +340,7 @@ export const SMOKE_STACK = Object.freeze([
 // Dreamer paths that run the tagged smoke journeys. Lucid, Meditation and docs
 // stay out: Lucid and Meditation have their own parcours zones.
 export const SMOKE_WHEN = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'routes/',
-  '!routes/lucid/', '!components/lucid/', '!services/lucid*', '!apps/meditation/', ...UNIT_TESTS,
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/', 'apps/dreamer/', ...UNIT_TESTS,
   // A changed Dreamer journey: its smoke-tagged tests run only in this check.
   'tools/e2e/tests/dreamer*.web.e2e.ts',
   ...SMOKE_STACK,
@@ -351,7 +350,7 @@ export const SMOKE_WHEN = [
 // verify:pr skips the check. The command still no-ops when the diff has no
 // named zone (see tools/e2e/pr-gate.mjs).
 export const PARCOURS_WHEN = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'routes/', 'apps/meditation/',
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/', 'apps/dreamer/', 'apps/lucid/', 'apps/meditation/',
   ...UNIT_TESTS,
   'tools/e2e/zones.mjs', 'tools/e2e/zones.d.mts', 'tools/e2e/zone-filter.ts', 'tools/e2e/zone-filter.test.mjs',
   'tools/e2e/test-ids.test.mjs',
@@ -537,7 +536,7 @@ export default {
         'scripts/web-deploy.js',
         'scripts/web-deploy.test.ts',
         'package.json',
-        // web-deploy.test.ts checks the vercel@62.2.0 lock entry.
+        // web-deploy.test.ts checks the vercel@65.2.0 lock entry.
         'package-lock.json',
         'vercel.json',
         'scripts/vercel-ignore-build.mjs',
@@ -595,6 +594,11 @@ export default {
       command: 'npm run repository:hygiene && npm run test:repository-hygiene',
       parallel: true,
     },
+    // Import boundaries between the apps (ADR-003): Lucid's bundle reaches no Dreamer file,
+    // shared code imports no app. About one second. Whole-tree inputs on purpose: a new
+    // folder Lucid starts importing must not reuse an older pass. scripts/mobile-release.js
+    // relies on this running on every PR to bump Dreamer alone for a change under apps/dreamer/.
+    { name: 'boundaries', command: 'npm run boundaries:check', parallel: true },
     // A new public table gets no Data API grant (Supabase from 2026-10-30, and
     // auto_expose_new_tables = false locally): its migration must enable RLS and
     // grant or revoke it for anon, authenticated and service_role.

@@ -1,15 +1,7 @@
-import { forgetGuideReading } from '@/services/guideReadingStore';
-import { forgetBadgeLedger } from '@/services/badgeLedgerStore';
-import { forgetCaptureQuestion } from '@/services/captureQuestionStore';
-import { toAccountScope } from '@/lib/accountScope';
 import { requestAppleAuthorizationCode, signOut } from '@/lib/auth';
 import { getApiBaseUrl } from '@/lib/config';
 import { fetchJSON } from '@/lib/http';
 import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
-import { notificationDreamScope } from '@/lib/notificationDreamCapture';
-import { forgetNotificationDreams } from '@/services/notificationDreamInbox';
-import { removeAllForAccount as forgetDreamRecallDrafts } from '@/services/dreamRecallAssistantStorage';
-import { clearRemoteDreamStorage, clearSavedTranscript } from '@/services/storageService';
 
 export type AccountDeletionResponse = {
   deleted: boolean;
@@ -49,55 +41,21 @@ export async function requestAccountDeletion(): Promise<AccountDeletionResponse>
 }
 
 /**
- * Local cleanup after a confirmed server-side deletion: drops cached dreams
- * and dreams dictated from a reminder that were still waiting on the device,
- * then signs the device out (AuthContext then routes back to the auth screen).
- * Cache clearing is best-effort; sign-out failures still surface.
+ * Local end of a confirmed server-side deletion: lets the app drop what it keeps on the
+ * device for that account, then signs the device out (AuthContext then routes back to
+ * the auth screen). Dreamer passes its Journal cleanup (apps/dreamer/features/journal/accountCleanup.ts).
+ * The cleanup is best-effort; sign-out failures still surface.
  */
-export async function finalizeAccountDeletion(deletedUserId: string): Promise<void> {
+export async function finalizeAccountDeletion(
+  deletedUserId: string,
+  forgetLocalData?: (deletedUserId: string) => Promise<void>,
+): Promise<void> {
   try {
-    // The cache, its checkpoint and the unsent queue are keyed per account:
-    // without the scope only the legacy unscoped keys would be cleared.
-    await clearRemoteDreamStorage(toAccountScope(deletedUserId));
+    // Auth may already be invalidated by the server-side deletion: the cleanup gets the
+    // identity the caller captured before it submitted the request.
+    await forgetLocalData?.(deletedUserId);
   } catch {
-    // Best-effort: the remote cache is keyed per user and becomes unreachable
-    // once the session is gone.
-  }
-  try {
-    // Auth may already be invalidated by the server-side deletion. Use the
-    // identity captured by the caller before it submitted the request.
-    await forgetNotificationDreams(notificationDreamScope(deletedUserId));
-  } catch {
-    // Best-effort: a waiting reply stays tied to the deleted account and is
-    // never imported into another journal.
-  }
-  try {
-    await forgetBadgeLedger(deletedUserId);
-  } catch {
-    // Account-scoped cache remains unreachable after sign-out; never transferred to a guest.
-  }
-  try {
-    await forgetGuideReading(deletedUserId);
-  } catch {
-    // Like the other caches, this remains scoped to the deleted account.
-  }
-  try {
-    // The unsaved capture draft holds the whole dream and the questions asked about it.
-    await clearSavedTranscript(toAccountScope(deletedUserId));
-  } catch {
-    // Like the other caches, this remains scoped to the deleted account.
-  }
-  try {
-    // The last capture question can quote the dream it was asked about.
-    await forgetCaptureQuestion(toAccountScope(deletedUserId));
-  } catch {
-    // Like the other caches, this remains scoped to the deleted account.
-  }
-  try {
-    // Each recall draft keeps a dream's transcript with its questions and answers.
-    await forgetDreamRecallDrafts(deletedUserId);
-  } catch {
-    // Like the other caches, this remains scoped to the deleted account.
+    // The account is already deleted; what stays is scoped to it and never transferred.
   }
   await signOut();
 }

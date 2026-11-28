@@ -119,7 +119,7 @@ jest.mock('@/context/AuthContext', () => ({
   }),
 }));
 
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: [] }),
   useDreamsActions: () => ({ reloadDreams: jest.fn() }),
   useOptionalDreamsActions: () => ({ reloadDreams: jest.fn() }),
@@ -133,7 +133,7 @@ jest.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({
     error: null,
     loading: false,
@@ -143,7 +143,7 @@ jest.mock('@/hooks/useQuota', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useSubscription', () => ({
+jest.mock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => ({
     error: null,
     loading: false,
@@ -176,24 +176,24 @@ jest.mock('@/lib/navigationIntents', () => ({
   requestStayOnSettingsIntent: jest.fn(),
 }));
 
-jest.mock('@/lib/quotaReset', () => ({
+jest.mock('@/apps/dreamer/features/quota/reset', () => ({
   getMonthlyQuotaPeriod: () => ({ periodEnd: new Date('2026-08-01T00:00:00Z') }),
   formatQuotaResetDate: () => 'August 1, 2026',
 }));
 
 jest.mock('@/lib/supabase', () => ({ isSupabaseConfigured: true }));
 
-jest.mock('@/services/quota/GuestDreamCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   getLocalDreamRecordingCount: () => Promise.resolve(0),
 }));
 
-jest.mock('@/services/subscriptionService', () => ({
+jest.mock('@/shared/subscription/store', () => ({
   getSubscriptionStoreMode: () => 'mock',
   initializeSubscription: jest.fn(),
   loadSubscriptionPackages: jest.fn(),
 }));
 
-jest.mock('@/services/mocks/subscriptionServiceMock', () => ({
+jest.mock('@/shared/subscription/store/mock', () => ({
   applyMockScenario: jest.fn(),
   delayMockSubscriptionActivation: jest.fn(),
   getMockBillingOperationCounts: jest.fn(() => ({ purchases: 0, restores: 0 })),
@@ -229,7 +229,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 
-const { SubscriptionQALab } = require('@/components/subscription/SubscriptionQALab');
+const { SubscriptionQALab } = require('@/apps/dreamer/features/paywall/SubscriptionQALab');
 
 describe('embedded card presentation', () => {
   afterEach(() => {

@@ -1,0 +1,57 @@
+import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
+import { TypeScale, type TypeScaleStep } from '@/constants/typeScale';
+
+// Les quatre échelles non chromatiques. Sans elles, chaque écran a dû inventer
+// ses valeurs : le module comptait 13 tailles de texte, 15 rayons, 17 tailles
+// d'icône et 13 gaps — aucune sur une grille commune. Ce ne sont pas 58 fautes
+// de goût, ce sont 34 fichiers privés de barème.
+//
+// TOUTE VALEUR HORS ÉCHELLE EST UN BUG, PAS UNE INTENTION.
+//
+// Les paliers de texte sont ceux de constants/typeScale.ts (le miroir de global.css),
+// les rayons et les tailles d'icône ceux de constants/journalTheme.ts : Lucid emprunte
+// à Noctalia ses barèmes et sa palette validés.
+
+const step = (name: TypeScaleStep) => [TypeScale[name].fontSize, TypeScale[name].lineHeight] as const;
+
+/** Paliers typographiques : [fontSize, lineHeight]. */
+export const LucidType = {
+  /** One title per screen, at the scale of the landing; Fraunces regular, as in Dreams. */
+  saga: [44, 48],
+  display: step('display'),
+  h1: step('h1'),
+  h2: step('h2'),
+  h3: step('h3'),
+  body: step('body'),
+  bodySm: step('bodySm'),
+  caption: step('caption'),
+  overline: step('overline'),
+} as const;
+
+
+/** Tailles d'icône. En dehors de ces quatre valeurs, c'est une erreur de frappe. */
+export const LucidIcon = { sm: 16, md: 20, lg: 24, xl: 32 } as const;
+
+/** Espacements. `gutter` est la marge latérale d'écran, elle ne se négocie pas. */
+export const LucidSpace = { xs: 4, sm: 8, md: 12, lg: 16, gutter: 20, xl: 24 } as const;
+
+/** Retour de pression, déclaré une fois. Quatre littéraux le contredisaient. */
+export const LucidPress = { opacity: 0.78, scale: 0.97 } as const;
+
+/** Fixed night ink for artwork that remains nocturnal in either appearance. */
+const night = getNoctaliaPalette('dark');
+export const LucidScene = {
+  text: night.title,
+  textSecondary: night.muted,
+  surface: night.navGlass.solid,
+  border: night.navGlass.rim,
+  accent: night.accent,
+  shadow: night.background,
+  scrim: night.backgroundArtwork.scrim,
+} as const;
+
+export const LUCID_NIGHT_GROUND = night.background;
+
+// The palette and the radius scale live in constants/: the auth screens Lucid
+// shares with Dreamer read them, and shared code cannot import an app.
+export { getLucidPalette, LucidRadius } from '@/constants/lucidPalette';

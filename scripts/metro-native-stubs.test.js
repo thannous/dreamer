@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const {
   MATERIAL_SYMBOLS_FONT,
+  DREAMER_ONLY_FILES,
   MOCK_ONLY_FILES,
   REANIMATED_STUBBED_EXPORTS,
   REANIMATED_STUBBED_MODULES,
@@ -136,7 +137,7 @@ describe('metro native stubs', () => {
           }
         }
       };
-      for (const dir of ['app', 'components', 'context', 'hooks', 'lib', 'routes', 'services']) walk(path.join(ROOT, dir));
+      for (const dir of ['app', 'apps/dreamer', 'apps/lucid', 'components', 'context', 'hooks', 'lib', 'services', 'shared']) walk(path.join(ROOT, dir));
       expect(offenders).toEqual([]);
     });
   });
@@ -233,15 +234,29 @@ describe('build-flag stubs', () => {
     }
   });
 
+  it('empties what Dreamer loads from the shared entry in the Lucid build only', () => {
+    for (const file of DREAMER_ONLY_FILES) {
+      expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
+      for (const platform of [...NATIVE, 'web']) {
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, { NOCTALIA_APP_VARIANT: 'lucid' }, release)).toEqual(EMPTY);
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, { NOCTALIA_APP_VARIANT: 'lucid' }, { dev: true })).toEqual(EMPTY);
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, { NOCTALIA_APP_VARIANT: 'noctalia' }, release)).toBeNull();
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, {}, release)).toBeNull();
+      }
+    }
+    // The entry itself imports it for side effects only: an empty module is a safe stand-in.
+    expect(fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8')).toContain("import './services/notificationDreamTask';");
+  });
+
   it('keeps the mocks that real builds still call', () => {
-    for (const file of ['services/mocks/subscriptionServiceMock.ts', 'services/quota/MockQuotaEventStore.ts', 'services/storageService.ts']) {
+    for (const file of ['shared/subscription/store/mock.ts', 'apps/dreamer/features/quota/providers/MockQuotaEventStore.ts', 'apps/dreamer/features/journal/storage/index.ts', 'shared/storage/preferences/index.ts']) {
       expect(resolveBuildFlagStub(ROOT, resolved(file), 'ios', {}, release)).toBeNull();
     }
     expect(resolveBuildFlagStub(ROOT, EMPTY, 'ios', {}, release)).toBeNull();
   });
 
   it('renders no subscription QA lab unless mock mode or the lab flag can show it', () => {
-    const file = resolved('components/subscription/SubscriptionQALab.tsx');
+    const file = resolved('apps/dreamer/features/paywall/SubscriptionQALab.tsx');
     expect(resolveBuildFlagStub(ROOT, file, 'ios', {}, release)).toEqual(QA_SHIM);
     expect(resolveBuildFlagStub(ROOT, file, 'ios', { EXPO_PUBLIC_SUBSCRIPTION_QA_LAB: 'true' }, release)).toBeNull();
     expect(resolveBuildFlagStub(ROOT, file, 'ios', { EXPO_PUBLIC_MOCK_MODE: 'True' }, release)).toBeNull();
@@ -264,6 +279,10 @@ describe('build-flag stubs', () => {
   it('exports every QA lab component the settings screen renders', () => {
     const settings = fs.readFileSync(path.join(ROOT, 'app/settings.tsx'), 'utf8');
     const shim = fs.readFileSync(SHIMS.qaLabsOff, 'utf8');
+    // The stubs match by path: a lab moved without its condition would ship in every build.
+    for (const file of ['apps/dreamer/features/paywall/SubscriptionQALab.tsx', 'components/guest/GuestProdQALab.tsx', 'components/dev/GuestRecordingQaReset.tsx']) {
+      expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
+    }
     for (const name of ['GuestProdQALab', 'GuestRecordingQaReset', 'SubscriptionQALab']) {
       expect(settings).toContain(`import { ${name} }`);
       expect(shim).toContain(`export const ${name} = () => null;`);

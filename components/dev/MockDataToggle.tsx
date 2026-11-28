@@ -10,7 +10,7 @@ import React, { useState, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useOptionalDreamsActions } from '@/context/DreamsContext';
+import { useOptionalDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { getCurrentUser, signInMock, type MockProfile } from '@/lib/auth';
 import { getMockDataset, setMockDataset, subscribeMockDataset, type MockDataset } from '@/mock-data/mockDataset';
 
@@ -27,7 +27,7 @@ async function reloadJournal(reloadDreams: (() => Promise<void>) | undefined): P
   const profile = user?.user_metadata?.profile as MockProfile | undefined;
   if (profile === 'existing' || profile === 'plus') {
     // Already a populated account: swap only the journal so onboarding and settings stay.
-    const { reseedPredefinedDreams } = await import('@/services/mocks/storageServiceMock');
+    const { reseedPredefinedDreams } = await import('@/apps/dreamer/features/journal/storage/mock');
     reseedPredefinedDreams();
     await reloadDreams?.();
     return;

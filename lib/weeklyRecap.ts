@@ -1,5 +1,5 @@
 import { buildEmotionProfile, type EmotionFamilyId } from '@/lib/dreamEmotions';
-import { isDreamAnalyzed, isDreamExplored } from '@/lib/dreamUsage';
+import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { calculateStreaks, startOfDay } from '@/lib/streakUtils';
 import type { DreamAnalysis, DreamTheme } from '@/lib/types';
 

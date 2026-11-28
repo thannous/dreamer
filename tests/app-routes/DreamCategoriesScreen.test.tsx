@@ -98,7 +98,7 @@ jest.mock('@/hooks/useDreamMedia', () => ({
   useDreamMedia: () => ({ imageUrl: undefined, imageCacheKey: undefined, error: false, retry: jest.fn() }),
 }));
 
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({ tier: 'plus', subscriptionLoading: false }),
 }));
 
@@ -125,7 +125,7 @@ jest.mock('@/context/ThemeContext', () => ({
 }));
 
 const mockUseDreams = jest.fn();
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => mockUseDreams(),
 }));
 

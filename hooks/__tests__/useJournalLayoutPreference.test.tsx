@@ -19,7 +19,7 @@ jest.mock('@/lib/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getJournalLayoutPreference: () => mockGetJournalLayoutPreference(),
   saveJournalLayoutPreference: (preference: unknown) => mockSaveJournalLayoutPreference(preference),
 }));

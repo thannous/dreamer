@@ -3,13 +3,13 @@ import { describe, expect, it } from '@jest/globals';
 import {
   buildReflectionResumeHref,
   getJournalDetailPrimaryFamily,
-} from '../dreamUsage';
+} from '@/apps/dreamer/features/journal/usage';
 import type {
   JournalDetailPrimaryFamily,
   ReflectionPrimaryKind,
   ReflectionResumeHref,
   ReflectionResumeTarget,
-} from '../dreamUsage';
+} from '@/apps/dreamer/features/journal/usage';
 
 const DREAM_ID = 42;
 

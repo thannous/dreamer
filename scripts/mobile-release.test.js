@@ -33,7 +33,7 @@ function buildBaseline() {
     write(root, `${prefix}package-lock.json`, { version: '3.1.0', packages: { '': { version: '3.1.0' } } });
   }
   write(root, 'app/home.tsx', 'original');
-  write(root, 'lib/lucid/routine.ts', 'original');
+  write(root, 'apps/lucid/core/lib/routine.ts', 'original');
   const base = commit(root, 'feat: baseline');
   write(root, 'release/mobile-versions.json', { schemaVersion: 1, apps: Object.fromEntries(['noctalia', 'lucid', 'meditation'].map(app => [app, { version: '3.1.0', sourceRef: base }])) });
   commit(root, 'chore: release baseline');
@@ -90,8 +90,14 @@ describe('semantic release policy', () => {
   it('routes app-specific and shared changes without counting docs or tests', () => {
     expect(affects('noctalia', 'apps/meditation/app/index.tsx')).toBe(false);
     expect(affects('meditation', 'apps/meditation/app/index.tsx')).toBe(true);
-    expect(affects('lucid', 'lib/lucid/routine.ts')).toBe(true);
-    expect(affects('noctalia', 'lib/lucid/routine.ts')).toBe(false);
+    expect(affects('lucid', 'apps/lucid/core/lib/routine.ts')).toBe(true);
+    expect(affects('noctalia', 'apps/lucid/core/lib/routine.ts')).toBe(false);
+    expect(affects('meditation', 'apps/lucid/core/lib/routine.ts')).toBe(false);
+    expect(affects('noctalia', 'apps/dreamer/features/journal/storage/real.ts')).toBe(true);
+    expect(affects('lucid', 'apps/dreamer/features/journal/storage/real.ts')).toBe(false);
+    expect(affects('meditation', 'apps/dreamer/features/journal/storage/real.ts')).toBe(false);
+    expect(affects('lucid', 'shared/storage/deviceStore.ts')).toBe(true);
+    expect(affects('noctalia', 'shared/storage/deviceStore.ts')).toBe(true);
     expect(affects('lucid', 'app/home.tsx')).toBe(false);
     expect(affects('lucid', 'app/_layout.tsx')).toBe(true);
     expect(affects('lucid', 'components/ui/Button.tsx')).toBe(true);
@@ -101,7 +107,7 @@ describe('semantic release policy', () => {
     expect(affects('lucid', 'patches/react-native-enriched-markdown+1.0.2.patch')).toBe(true);
     expect(affects('meditation', 'patches/react-native-enriched-markdown+1.0.2.patch')).toBe(false);
     expect(affects('noctalia', 'lib/a.test.ts')).toBe(false);
-    expect(affects('lucid', 'lib/lucid/README.md')).toBe(false);
+    expect(affects('lucid', 'apps/lucid/README.md')).toBe(false);
     expect(affects('noctalia', 'docs-src/index.html')).toBe(false);
   });
   it('does not turn version-only commits into more releases', () => {
@@ -140,7 +146,7 @@ describe('release planning against real Git histories', () => {
   it('aggregates changes once, writes matching app/package/lock versions, and is idempotent after commit', () => {
     const root = fixture();
     write(root, 'app/home.tsx', 'feature'); commit(root, 'feat: new home');
-    write(root, 'lib/lucid/routine.ts', 'fix'); commit(root, 'fix(lucid): correct routine');
+    write(root, 'apps/lucid/core/lib/routine.ts', 'fix'); commit(root, 'fix(lucid): correct routine');
     git(root, 'update-ref', 'refs/remotes/origin/master', 'HEAD');
     const plans = prepare(root, ['noctalia', 'lucid', 'meditation']);
     expect(plans.map(p => p.next)).toEqual(['3.2.0', '3.1.1', '3.1.0']);

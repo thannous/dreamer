@@ -14,7 +14,7 @@ jest.mock('@/context/AuthContext', () => ({ AuthContext: require('react').create
 jest.mock('@/services/dreamMediaService', () => ({ resolveDreamMedia: async (dream: any) => ({ imageUrl: dream.imageUrl ?? '', thumbnailUrl: dream.thumbnailUrl }) }));
 const mockResolveWithDiskCache = jest.fn(async (dream: any, _userId?: string | null, _cacheOnly?: boolean) => ({ imageUrl: dream.imageUrl ?? '', thumbnailUrl: dream.thumbnailUrl }));
 jest.mock('@/lib/dreamMediaDiskCache', () => ({ resolveWithDiskCache: (dream: any, userId: string | null, cacheOnly: boolean) => mockResolveWithDiskCache(dream, userId, cacheOnly) }));
-jest.mock('@/hooks/useRemoteJournalList', () => ({ useRemoteJournalList: () => ({ items: [], loading: false, error: false, complete: true, loadMore: jest.fn() }) }));
+jest.mock('@/apps/dreamer/features/journal/remote/useRemoteJournalList', () => ({ useRemoteJournalList: () => ({ items: [], loading: false, error: false, complete: true, loadMore: jest.fn() }) }));
 jest.mock('@/components/journal/RemoteJournalList', () => ({ RemoteJournalList: ({ header, onOpenDream }: any) => <div data-testid="journal-remote-preview">{header}<button onClick={() => onOpenDream({ remoteId: 2501 })}>Open remote preview</button></div> }));
 
 const mockWindow = { width: 390, height: 844, scale: 1, fontScale: 1 };
@@ -195,7 +195,7 @@ jest.mock('react-native', () => {
     StyleSheet: { create: (styles: unknown) => styles, flatten: (styles: unknown) => styles },
   };
 });
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreams: () => ({
     dreams: mockDreams,
     completeness: mockCompleteness,

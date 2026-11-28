@@ -1,13 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { forgetGuideReading } from '@/services/guideReadingStore';
 
 import { fetchJSON } from '@/lib/http';
 import { requestAppleAuthorizationCode, signOut } from '@/lib/auth';
-import { forgetBadgeLedger } from '@/services/badgeLedgerStore';
-import { forgetCaptureQuestion } from '@/services/captureQuestionStore';
-import { removeAllForAccount } from '@/services/dreamRecallAssistantStorage';
-import { forgetNotificationDreams } from '@/services/notificationDreamInbox';
-import { clearRemoteDreamStorage, clearSavedTranscript } from '@/services/storageService';
 import {
   finalizeAccountDeletion,
   requestAccountDeletion,
@@ -26,32 +20,9 @@ jest.mock('@/lib/auth', () => ({
   signOut: jest.fn(),
 }));
 
-jest.mock('@/services/guideReadingStore', () => ({ forgetGuideReading: jest.fn() }));
-
-jest.mock('@/services/badgeLedgerStore', () => ({ forgetBadgeLedger: jest.fn() }));
-
-jest.mock('@/services/captureQuestionStore', () => ({ forgetCaptureQuestion: jest.fn() }));
-jest.mock('@/services/dreamRecallAssistantStorage', () => ({ removeAllForAccount: jest.fn() }));
-
-jest.mock('@/services/notificationDreamInbox', () => ({
-  forgetNotificationDreams: jest.fn(),
-}));
-
-jest.mock('@/services/storageService', () => ({
-  clearRemoteDreamStorage: jest.fn(),
-  clearSavedTranscript: jest.fn(),
-}));
-
 const mockFetchJSON = jest.mocked(fetchJSON);
 const mockSignOut = jest.mocked(signOut);
 const mockRequestAppleAuthorizationCode = jest.mocked(requestAppleAuthorizationCode);
-const mockClearRemoteDreamStorage = jest.mocked(clearRemoteDreamStorage);
-const mockClearSavedTranscript = jest.mocked(clearSavedTranscript);
-const mockForgetGuideReading = jest.mocked(forgetGuideReading);
-const mockForgetBadgeLedger = jest.mocked(forgetBadgeLedger);
-const mockForgetNotificationDreams = jest.mocked(forgetNotificationDreams);
-const mockForgetCaptureQuestion = jest.mocked(forgetCaptureQuestion);
-const mockForgetRecallDrafts = jest.mocked(removeAllForAccount);
 
 describe('requestAccountDeletion', () => {
   beforeEach(() => {
@@ -119,35 +90,19 @@ describe('finalizeAccountDeletion', () => {
     jest.clearAllMocks();
   });
 
-  it('clears the local dream cache and the waiting dictated dreams, then signs out', async () => {
+  it('lets the app forget the account on the device, then signs out', async () => {
     const calls: string[] = [];
-    // The cache is keyed per account: an unscoped clear leaves the journal on the device.
-    mockClearRemoteDreamStorage.mockImplementation(async (scope?: string | null) => {
-      calls.push(`clear ${scope}`);
-    });
-    mockForgetNotificationDreams.mockImplementation(async (scope: string) => {
-      calls.push(`forget ${scope}`);
-    });
-    mockForgetBadgeLedger.mockImplementation(async (id: string) => { calls.push(`badges ${id}`); });
-    mockForgetGuideReading.mockImplementation(async (id: string) => { calls.push(`guides ${id}`); });
-    mockClearSavedTranscript.mockImplementation(async (scope: string) => { calls.push(`draft ${scope}`); });
-    mockForgetCaptureQuestion.mockImplementation(async (scope?: string) => { calls.push(`question ${scope}`); });
-    mockForgetRecallDrafts.mockImplementation(async (id: string) => { calls.push(`recall ${id}`); });
+    const forgetLocalData = jest.fn(async (id: string) => { calls.push(`forget ${id}`); });
     mockSignOut.mockImplementation(async () => {
       calls.push('signOut');
     });
 
-    await finalizeAccountDeletion('user-1');
+    await finalizeAccountDeletion('user-1', forgetLocalData);
 
-    expect(calls).toEqual(['clear user:user-1', 'forget user:user-1', 'badges user-1', 'guides user-1', 'draft user:user-1', 'question user:user-1', 'recall user-1', 'signOut']);
+    expect(calls).toEqual(['forget user-1', 'signOut']);
   });
 
-  it('still signs out when cache clearing fails', async () => {
-    mockClearRemoteDreamStorage.mockRejectedValue(new Error('sqlite busy'));
-    mockForgetBadgeLedger.mockRejectedValue(new Error('badge storage busy'));
-    mockForgetGuideReading.mockRejectedValue(new Error('guide storage busy'));
-    mockClearSavedTranscript.mockRejectedValue(new Error('draft storage busy'));
-    mockForgetCaptureQuestion.mockRejectedValue(new Error('question storage busy'));
+  it('signs out when the app has nothing of its own to forget', async () => {
     mockSignOut.mockResolvedValue(undefined);
 
     await finalizeAccountDeletion('user-1');
@@ -155,10 +110,17 @@ describe('finalizeAccountDeletion', () => {
     expect(mockSignOut).toHaveBeenCalledTimes(1);
   });
 
+  it('still signs out when the cleanup fails', async () => {
+    mockSignOut.mockResolvedValue(undefined);
+
+    await finalizeAccountDeletion('user-1', async () => { throw new Error('sqlite busy'); });
+
+    expect(mockSignOut).toHaveBeenCalledTimes(1);
+  });
+
   it('surfaces sign-out failures', async () => {
-    mockClearRemoteDreamStorage.mockResolvedValue(undefined);
     mockSignOut.mockRejectedValue(new Error('sign out failed'));
 
-    await expect(finalizeAccountDeletion('user-1')).rejects.toThrow('sign out failed');
+    await expect(finalizeAccountDeletion('user-1', async () => undefined)).rejects.toThrow('sign out failed');
   });
 });

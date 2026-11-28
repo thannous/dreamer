@@ -37,7 +37,7 @@ jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => mockReduce
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 24, bottom: 24 }) }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser, loading: mockAuthLoading }) }));
-jest.mock('@/hooks/useSubscription', () => ({ useSubscription: () => ({ isActive: mockPlusActive, loading: mockSubscriptionLoading }) }));
+jest.mock('@/shared/subscription/useSubscription', () => ({ useSubscription: () => ({ isActive: mockPlusActive, loading: mockSubscriptionLoading }) }));
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
 jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: {}, screen: {}, action: {} }) }));
 jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

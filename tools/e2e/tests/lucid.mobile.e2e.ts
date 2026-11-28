@@ -135,7 +135,8 @@ test('Lucid release deletes all its local data and starts again at onboarding', 
   const deleteLabel = /^(Supprimer les données Lucid|Delete Lucid data)$/i;
   const remove = screen.getByRole('button', deleteLabel, { visible: true });
   await screen.scrollUntilVisible(remove);
-  await screen.swipe({ direction: 'down' });
+  // The button ends the page. On Android a tap sent right after a swipe at that edge does not reach it.
+  if (platform === 'ios') await screen.swipe({ direction: 'down' });
   await remove.tap();
   // The confirmation repeats the label: the alert's button is the last match.
   await expect(screen.getByText(/^(Supprimer toutes les données Lucid \?|Delete all Lucid data\?)$/, { visible: true })).toBeVisible();

@@ -146,7 +146,7 @@ jest.mock('@/lib/sleepSoundsFeature', () => ({
   isSleepSoundsAvailable: () => mockSleepSoundsAvailable,
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   saveRitualPreference: (id: string) => mockSaveRitualPreference(id),
   getRitualPreference: (...args: unknown[]) => (mockGetRitualPreference as any)(...args),
 }));

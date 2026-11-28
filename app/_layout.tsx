@@ -33,16 +33,16 @@ import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
 import { isMockModeEnabled } from '@/lib/env';
 import { VercelSpeedInsights } from '@/components/VercelSpeedInsights';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { DreamsProvider } from '@/context/DreamsContext';
+import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
 import { StartupRouteProvider } from '@/context/StartupRouteContext';
-import { SubscriptionProvider } from '@/context/SubscriptionContext';
+import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { useAppState } from '@/hooks/useAppState';
 import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/hooks/useSplashFailsafe';
-import { useSubscriptionInitialize } from '@/hooks/useSubscriptionInitialize';
+import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 // useSubscriptionMonitor est maintenant intégré dans useSubscription
 import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
 import { attempt } from '@/lib/attempt';
@@ -76,10 +76,15 @@ import { registerDreamCaptureBackgroundTask } from '@/services/notificationDream
 import { configureNotificationHandler } from '@/services/notificationService';
 import {
   clearPendingRecordingNotification,
-  getLanguagePreference,
   getPendingRecordingNotification,
   savePendingRecordingNotification,
-} from '@/services/storageService';
+} from '@/apps/dreamer/core/preferences';
+import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
+import { getLanguagePreference } from '@/shared/storage/preferences';
+import { setMockProfileHost } from '@/lib/auth';
+import { quotaService } from '@/apps/dreamer/features/quota/service';
+import type { User } from '@supabase/supabase-js';
+import { loadJournalMockProfile } from '@/apps/dreamer/core/mockProfileHost';
 
 /**
  * Dream pages that arrived from the capture seal. The page clears its `saved` param as soon
@@ -135,6 +140,20 @@ void SplashScreen.preventAutoHideAsync().catch((error) => {
 const ROOT_VIEW_STYLE = { flex: 1 } as const;
 // Outside the component: React Compiler does not compile a function that holds an `import()`.
 const loadRuntimeIdentity = () => import('@/lib/runtimeIdentity');
+
+/**
+ * Runs when the signed-in account changes. Called without an account on purpose: this only
+ * removes the journal cache and queue written before they were stored per account, which
+ * no account can safely claim. Each account's own cache and unsent changes stay on the
+ * device, so signing back in loses nothing. A leftover legacy blob is never read.
+ */
+const clearUnscopedJournalCache = () => clearRemoteDreamStorage();
+
+/** A confirmed change of plan changes what the journal may still analyse or illustrate. */
+const invalidateDreamQuotas = (user: User | null) => quotaService.invalidate(user);
+
+// Mock mode only: what a mock profile does to the journal and its quotas.
+setMockProfileHost(loadJournalMockProfile);
 
 function resolveAppStartupDecision(
   input: Parameters<typeof resolveStartupDecision>[0]
@@ -872,7 +891,7 @@ const RootNavigator = memo(function RootNavigator({
             <Stack.Screen name="weekly-recap" options={{ headerShown: false }} />
             <Stack.Screen name="moon-letter" options={{ headerShown: false }} />
             <Stack.Screen name="collection" options={{ headerShown: false }} />
-            {/* Lucid screens live under routes/lucid only (Lucid's own router root). */}
+            {/* Lucid screens live under apps/lucid/app only (Lucid's own router root). */}
             <Stack.Screen name="auth/reset-password" options={{ headerShown: false }} />
           </Stack>
           </DesktopShell>
@@ -950,7 +969,7 @@ function RootLayout() {
     if (Platform.OS === 'web' || !startupDestinationCommitted) return;
     // Lucid moved to its own app: clear notifications the former in-app trainer
     // scheduled, so they stop firing into a route Dreamer no longer has.
-    // Owner marker of services/lucidTrainerNotifications (reminders and night cues);
+    // Owner marker of apps/lucid/core/services/notifications (reminders and night cues);
     // inlined so Dreamer does not bundle the Lucid domain model for this cleanup.
     // It reads every scheduled notification, so it waits until the first screen is
     // shown and the JS thread is idle instead of running during startup.
@@ -1090,9 +1109,9 @@ function RootLayout() {
         {languageBootstrapped ? (
           <LanguageProvider initialPreference={initialLanguagePreference}>
             <ThemeProvider>
-              <AuthProvider>
+              <AuthProvider onAccountSwitch={clearUnscopedJournalCache}>
                 <OnboardingProvider>
-                  <SubscriptionProvider>
+                  <SubscriptionProvider onAccessConfirmed={invalidateDreamQuotas}>
                     <StartupRouteProvider routeCommitted={startupDestinationCommitted}>
                       <RootLayoutNav
                         nonCriticalStartupEnabled={startupDestinationCommitted}

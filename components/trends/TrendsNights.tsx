@@ -10,7 +10,7 @@ import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getDreamThemeLabel } from '@/lib/dreamLabels';
 import type { DreamTrends, DreamTrendsNight } from '@/lib/dreamTrends';
-import { isDreamAnalyzed } from '@/lib/dreamUsage';
+import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import type { DreamAnalysis } from '@/lib/types';
 
 import { TrendsSectionHead } from './TrendsSectionHead';

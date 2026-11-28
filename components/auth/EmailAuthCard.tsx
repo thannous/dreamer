@@ -1,4 +1,4 @@
-import { LucidRadius } from '@/constants/lucidTheme';
+import { LucidRadius } from '@/constants/lucidPalette';
 import { isLucidTrainer } from '@/lib/appVariant';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { router } from 'expo-router';
@@ -16,7 +16,7 @@ import {
 
 import { useAuth } from '@/context/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
-import { useOptionalDreamsActions } from '@/context/DreamsContext';
+import { useHostDataReload } from '@/context/HostDataReloadContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -120,7 +120,7 @@ export const EmailAuthCard: React.FC<Props> = ({
   const silentAccount = isSilentAccount(sessionUser);
   const user = silentAccount ? null : sessionUser;
   const onboarding = useOptionalOnboarding();
-  const dreamsActions = useOptionalDreamsActions();
+  const reloadHostData = useHostDataReload();
   const { language } = useLanguage();
   const lucidDescription = {
     en: 'Local training works without an account. Sync remains optional; guest training is imported only with your agreement.',
@@ -368,7 +368,7 @@ export const EmailAuthCard: React.FC<Props> = ({
     setSubmitting('signout');
     await attempt(async () => {
       await resetMockTestState();
-      await dreamsActions?.reloadDreams();
+      await reloadHostData?.();
       // The Journal guest scope needs an explicit reload. Lucid has no Journal
       // onboarding provider, so its shared account card stays in Lucid.
       if (onboarding && !user) await onboarding.reload();

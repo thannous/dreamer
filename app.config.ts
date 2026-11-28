@@ -299,7 +299,7 @@ function createLucidExpoConfig(baseExpo: ExpoConfig): ExpoConfig {
     },
     plugins: [
       ...companionPlugins,
-      ['expo-router', { root: './routes/lucid' }],
+      ['expo-router', { root: './apps/lucid/app' }],
       ['expo-secure-store', { faceIDPermission: false }],
       [
         'expo-image-picker',

@@ -28,7 +28,6 @@ const mockSubscribeGuestDreamRecordingCount = jest.fn(() => () => undefined);
 const mockAddDream = jest.fn();
 const mockTrackDreamSaveMilestone = jest.fn(async () => undefined);
 const mockAnalyzeDream = jest.fn();
-const mockAnalysisSetStep = jest.fn();
 const mockApplyDreamCategorization = jest.fn();
 const mockCategorizeDream = jest.fn();
 const mockHasAiConsent = jest.fn(async () => true);
@@ -527,7 +526,7 @@ jest.doMock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
 }));
 
-jest.doMock('@/context/DreamsContext', () => ({
+jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({
     addDream: mockAddDream,
     analyzeDream: mockAnalyzeDream,
@@ -546,7 +545,7 @@ jest.doMock('@/context/DreamsContext', () => ({
   }),
 }));
 
-jest.doMock('@/services/quota/GuestDreamCounter', () => ({
+jest.doMock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   getGuestRecordedDreamCount: mockGetGuestRecordedDreamCount,
   subscribeGuestDreamRecordingCount: mockSubscribeGuestDreamRecordingCount,
 }));
@@ -595,27 +594,7 @@ jest.doMock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useAnalysisProgress', () => ({
-  AnalysisStep: {
-    IDLE: 'idle',
-    ANALYZING: 'analyzing',
-    GENERATING_IMAGE: 'generating_image',
-    FINALIZING: 'finalizing',
-    COMPLETE: 'complete',
-    ERROR: 'error',
-  },
-  useAnalysisProgress: () => ({
-    error: null,
-    message: '',
-    progress: 0,
-    reset: jest.fn(),
-    setError: jest.fn(),
-    setStep: mockAnalysisSetStep,
-    step: 'idle',
-  }),
-}));
-
-jest.doMock('@/hooks/useQuota', () => ({
+jest.doMock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({
     canAnalyzeNow: true,
     quotaStatus: { ...mockQuotaState, canAnalyze: mockQuotaState.tier === 'plus' || mockQuotaState.usage.analysis.remaining > 0 },
@@ -754,16 +733,18 @@ jest.doMock('@/services/nativeSpeechRecognition', () => {
   };
 });
 
-jest.doMock('@/services/storageService', () => ({
+jest.doMock('@/apps/dreamer/core/preferences', () => ({
   getRecordingInputModePreference: mockGetInputModePreference,
   getRecordingVoiceHintCompleted: mockGetRecordingVoiceHintCompleted,
+  saveRecordingInputModePreference: mockSaveInputModePreference,
+  saveRecordingVoiceHintCompleted: jest.fn().mockResolvedValue(undefined),
+}));
+jest.doMock('@/apps/dreamer/features/capture/draftStorage', () => ({
   getSavedTranscript: mockGetSavedTranscript,
   getRecordingDraft: async (scope: string) => {
     const value = mockDraftStore ? mockDraftStore.get(scope) : await mockGetSavedTranscript();
     return value ? { status: 'loaded', value } : { status: 'absent' };
   },
-  saveRecordingInputModePreference: mockSaveInputModePreference,
-  saveRecordingVoiceHintCompleted: jest.fn().mockResolvedValue(undefined),
   saveTranscript: async (value: string, scope: string) => {
     await mockSaveTranscript(value);
     mockDraftStore?.set(scope, value);
@@ -772,7 +753,7 @@ jest.doMock('@/services/storageService', () => ({
 
 const { default: RecordingScreen } = require('@/app/recording');
 const AsyncStorage = require('@react-native-async-storage/async-storage');
-const { DreamPersistenceError } = require('@/lib/dreamStorageRead');
+const { DreamPersistenceError } = require('@/apps/dreamer/features/journal/storage/storageRead');
 const { Alert } = require('react-native');
 const { default: frenchTranslations } = require('@/lib/i18n/fr');
 const { getBottomNavigationLayout } = require('@/constants/layout');

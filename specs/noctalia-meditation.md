@@ -50,7 +50,7 @@ L'accueil personnalisé, les univers et la progression existants répondent à c
 | expo-image-picker | `~58.0.10` | photo de profil |
 | react-native-purchases | `^10.7.1` | RevenueCat, achats uniques d’univers (ventes désactivées, cf. §11) |
 | Jest + jest-expo | Jest `^30.2.0` / jest-expo `~58.0.15` | tests unitaires |
-| TesterArmy (`tools/e2e/`) | `e2e` 0.24.0, web 0.16.1, mobile 0.12.8 | E2E web et natif (Android, iOS Simulator) |
+| TesterArmy (`tools/e2e/`) | `e2e` 0.25.0, web 0.17.0, mobile 0.12.9 | E2E web et natif (Android, iOS Simulator) |
 
 Plateformes : **iOS et Android**. Web non ciblé en v1 (le bundle doit néanmoins builder sans erreur).
 
@@ -523,7 +523,7 @@ Le jour venu, la marche est courte : Supabase est déjà en place pour Noctalia,
 | E2E | TesterArmy (`tools/e2e/tests/meditation*.e2e.ts`) | natif : onboarding/onglets, favoris ajoutés et retirés après redémarrage, respiration démarrage/pause/reprise/sortie, langue persistée, lecture embarquée, saut de 15 s/reprise, arrière-plan, fin et historique/série uniques, effacement local. Web : navigation compacte avec mouvement réduit, parcours éditorial/historique/réglages, favoris persistés, étape suivante, reprise et fin sans doublon. Personas web/natif : recherche/enregistrement et exercice de respiration. Aucun achat ou restauration store réel couvert |
 | Statique | `tsc --noEmit` (TS 6, strict), ESLint (config Expo) | zéro erreur, zéro warning sur `scripts` |
 
-Guides : https://docs.expo.dev/guides/using-e2e/ et [tools/e2e/README.md](../tools/e2e/README.md). Pins du manifeste et du lockfile : `e2e` 0.24.0 (stable), `@e2e-dev/web` 0.16.1, `@e2e-dev/mobile` 0.12.8 ; ne pas confondre avec la nightly 0.25. Depuis `apps/meditation` : `npm run test:testerarmy` (web), `npm run test:testerarmy:mobile -- android|ios` (Release installé, cible dédiée identifiée via `E2E_DEVICE`, reçu `E2E_RELEASE_RECEIPT=<build>/release.json`). Depuis `tools/e2e`, rédaction : `E2E_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npx e2e run --watch`. La présence des parcours ne prouve pas leur exécution sur appareil.
+Guides : https://docs.expo.dev/guides/using-e2e/ et [tools/e2e/README.md](../tools/e2e/README.md). Pins du manifeste et du lockfile : `e2e` 0.25.0 (stable), `@e2e-dev/web` 0.17.0, `@e2e-dev/mobile` 0.12.9 ; ne pas confondre avec les nightlies 0.25.1. Depuis `apps/meditation` : `npm run test:testerarmy` (web), `npm run test:testerarmy:mobile -- android|ios` (Release installé, cible dédiée identifiée via `E2E_DEVICE`, reçu `E2E_RELEASE_RECEIPT=<build>/release.json`). Depuis `tools/e2e`, rédaction : `E2E_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npx e2e run --watch`. La présence des parcours ne prouve pas leur exécution sur appareil.
 
 `testID` ajoutés uniquement là où l'automatisation en a besoin, centralisés dans `lib/testIDs.ts` (convention Noctalia).
 

@@ -12,7 +12,7 @@ import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useDreamsActions } from '@/context/DreamsContext';
+import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useSymbolContent } from '@/hooks/useSymbolContent';

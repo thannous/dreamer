@@ -24,7 +24,7 @@ const mockGetRecordingDraft = jest.fn(async (_scope: RecordingDraftScope): Promi
 const mockSaveTranscript = jest.fn(async (_value: string): Promise<void> => undefined);
 const mockWriteScopes: string[] = [];
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/features/capture/draftStorage', () => ({
   getRecordingDraft: (scope: RecordingDraftScope) => mockGetRecordingDraft(scope),
   saveTranscript: (value: string, scope: string) => {
     mockWriteScopes.push(scope);
@@ -47,13 +47,13 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function loadRealStorage(): typeof import('../../services/storageServiceReal') {
+function loadRealStorage(): typeof import('@/apps/dreamer/features/capture/draftStorage/real') {
   const nativeModule = require('react-native') as typeof import('react-native');
   // The real service lazily imports KV; reset that cache while keeping the
   // React Native objects already used by the mounted hook and test renderer.
   jest.resetModules();
   jest.doMock('react-native', () => nativeModule);
-  return jest.requireActual('../../services/storageServiceReal');
+  return jest.requireActual('@/apps/dreamer/features/capture/draftStorage/real');
 }
 
 async function flushPromises() {

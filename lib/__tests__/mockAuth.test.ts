@@ -18,18 +18,18 @@ const {
 }));
 
 // Mock storage service and quota store BEFORE importing mockAuth
-jest.mock('../../services/mocks/storageServiceMock', () => ({
+jest.mock('@/apps/dreamer/features/journal/storage/mock', () => ({
   resetMockStorage: mockResetMockStorage,
   setPreloadDreamsEnabled: mockSetPreloadDreamsEnabled,
   preloadDreamsNow: mockPreloadDreamsNow,
 }));
-jest.mock('../../services/quota/MockQuotaEventStore', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/MockQuotaEventStore', () => ({
   resetMockQuotaEvents: mockResetMockQuotaEvents,
 }));
-jest.mock('../../services/quota/GuestDreamCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   resetGuestDreamRecordingCount: mockResetGuestDreamRecordingCount,
 }));
-jest.mock('../../services/quotaService', () => ({
+jest.mock('@/apps/dreamer/features/quota/service', () => ({
   quotaService: { invalidate: mockQuotaInvalidate },
 }));
 
@@ -45,8 +45,12 @@ const {
   signInWithProfile,
   signOut,
   signUpWithEmailPassword,
+  setMockProfileHost,
   updateUserTier,
 } = require('../mockAuth');
+
+// Dreamer's host: what a profile does to the journal and its quotas (mocked above).
+setMockProfileHost(require('../../apps/dreamer/core/mockProfileHost').loadJournalMockProfile);
 
 
 describe('mockAuth', () => {
@@ -280,6 +284,25 @@ describe('mockAuth', () => {
       expect(user?.user_metadata?.tier).toBe(newTier);
       expect(user?.user_metadata?.full_name).toBe('Existing Dreamer');
       expect(user?.user_metadata?.profile).toBe('existing');
+    });
+  });
+
+  describe('without a host app (Lucid)', () => {
+    it('given no registered host when signing in and out then only the shared mock store is reset', async () => {
+      jest.resetModules();
+      const fresh = require('../mockAuth');
+      const freshStore = require('../../shared/storage/mockDeviceStore');
+      freshStore.mockStorage.leftover = 'value';
+      jest.clearAllMocks();
+
+      const user = await fresh.signInWithProfile('plus');
+      await fresh.signOut();
+
+      expect(user.user_metadata?.tier).toBe('plus');
+      expect(freshStore.mockStorage).toEqual({});
+      expect(mockSetPreloadDreamsEnabled).not.toHaveBeenCalled();
+      expect(mockResetGuestDreamRecordingCount).not.toHaveBeenCalled();
+      expect(mockQuotaInvalidate).not.toHaveBeenCalled();
     });
   });
 });

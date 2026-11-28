@@ -207,7 +207,7 @@ test('Dreamer native offer shows renewal terms, legal links and restore before p
   const fixtures = { app, screen, device, platform };
   await billingFree(fixtures);
   await billingOffer(screen);
-  // Mock Store prices (services/mocks/subscriptionServiceMock.ts). On iOS the billed amount is
+  // Mock Store prices (shared/subscription/store/mock.ts). On iOS the billed amount is
   // the card's largest price; Android leads the annual card with its monthly equivalent.
   await expect(screen.getByTestId('btn.paywall.selectMonthly.price', { visible: true })).toContainText('4,99');
   await expect(screen.getByTestId('btn.paywall.selectMonthly.detail', { visible: true })).toHaveText('Billed monthly');

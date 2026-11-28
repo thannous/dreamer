@@ -10,7 +10,7 @@ import { withUniwind } from 'uniwind';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { QuickSettingsContext } from '@/context/QuickSettingsContext';
 import { useAuth } from '@/context/AuthContext';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useSubscription } from '@/shared/subscription/useSubscription';
 import { isSilentAccount } from '@/lib/silentAccount';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { isMockDogfoodPersistenceEnabled } from '@/lib/env';

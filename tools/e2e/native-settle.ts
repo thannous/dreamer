@@ -15,7 +15,7 @@ export async function waitUntilStill(control: Locator, quietMs = 400) {
     const still = sameBox(last, box);
     last = box;
     return still;
-  }, { interval: quietMs, timeout: 10_000, message: 'the control never held still' }).toBe(true);
+  }, { intervals: [quietMs], timeout: 10_000, message: 'the control never held still' }).toBe(true);
 }
 
 /**

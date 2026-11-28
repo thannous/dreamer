@@ -30,7 +30,7 @@ test('with the decision model, any Dreamer app diff lets it judge the Dreamer an
   assert.deepEqual(decideParcours(['components/ui/Toast.tsx'], { model: true }).products, ['dreamer', 'lucid']);
   assert.deepEqual(decideParcours(['app/journal/[id].tsx'], { model: true }).products, ['dreamer', 'lucid']);
   // Lucid-only and Meditation paths keep their own zone; docs and native journeys still launch nothing.
-  assert.deepEqual(decideParcours(['routes/lucid/lucid/index.tsx'], { model: true }).products, ['lucid']);
+  assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx'], { model: true }).products, ['lucid']);
   assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx'], { model: true }).products, ['meditation']);
   assert.equal(decideParcours(['doc_web_interne/docs/README.md', 'AGENTS.md'], { model: true }).launch, false);
   assert.equal(decideParcours(['tools/e2e/tests/dreamer.mobile.e2e.ts'], { model: true }).launch, false);
@@ -111,8 +111,8 @@ test('a change to the stack every journey runs on starts the smoke set, docs and
 });
 
 test('Lucid and Meditation do not start the Dreamer smoke set', () => {
-  assert.equal(decideSmoke(['routes/lucid/lucid/index.tsx']).launch, false);
-  assert.deepEqual(decideParcours(['routes/lucid/lucid/index.tsx']).products, ['lucid']);
+  assert.equal(decideSmoke(['apps/lucid/app/lucid/index.tsx']).launch, false);
+  assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx']).products, ['lucid']);
   assert.equal(decideSmoke(['apps/meditation/app/index.tsx']).launch, false);
   assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx']).products, ['meditation']);
 });
@@ -153,13 +153,13 @@ test('verify:pr scopes skip docs and keep the named app paths', async () => {
   assert.equal(matchesAny('AGENTS.md', SMOKE_WHEN), false);
   assert.equal(matchesAny('app/recording.tsx', SMOKE_WHEN), true);
   assert.equal(matchesAny('services/captureSave.ts', SMOKE_WHEN), true);
-  assert.equal(matchesAny('routes/lucid/lucid/index.tsx', SMOKE_WHEN), false);
+  assert.equal(matchesAny('apps/lucid/app/lucid/index.tsx', SMOKE_WHEN), false);
   assert.equal(matchesAny('apps/meditation/app/index.tsx', SMOKE_WHEN), false);
   assert.equal(matchesAny('app/journal/[id].tsx', PARCOURS_WHEN), true);
   assert.equal(matchesAny('tools/e2e/zones.mjs', PARCOURS_WHEN), true);
   assert.equal(matchesAny('tools/e2e/pr-gate.mjs', PARCOURS_WHEN), true);
   // Unit tests next to app code skip both checks; the gate's own tests still reach parcours.
-  for (const file of ['lib/__tests__/dreamUtils.test.ts', 'hooks/useSubscription.test.tsx',
+  for (const file of ['lib/__tests__/dreamUtils.test.ts', 'shared/subscription/__tests__/useSubscription.test.tsx',
     'components/journal/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
     assert.equal(matchesAny(file, SMOKE_WHEN), false, file);
     assert.equal(matchesAny(file, PARCOURS_WHEN), false, file);
@@ -196,13 +196,14 @@ test('an edit to a release-only journey file starts neither gate; the release ca
 });
 
 test('unit tests and snapshots under the app folders start neither gate', () => {
-  const files = ['lib/__tests__/dreamUtils.test.ts', 'hooks/useSubscription.test.tsx',
+  const files = ['lib/__tests__/dreamUtils.test.ts', 'shared/subscription/__tests__/useSubscription.test.tsx',
     'components/journal/__tests__/__snapshots__/DreamCard.test.tsx.snap'];
   assert.equal(decideParcours(files, { model: true }).launch, false);
   assert.equal(decideSmoke(files).launch, false);
   // The source next to them still starts both.
-  assert.equal(decideSmoke(['hooks/useSubscription.ts']).launch, true);
-  assert.deepEqual(decideParcours(['hooks/useSubscription.ts'], { model: false }).products, ['dreamer']);
+  assert.equal(decideSmoke(['shared/subscription/useSubscription.ts']).launch, true);
+  // Both apps use the subscription (ADR-003): its change runs Dreamer's payment zone and Lucid's.
+  assert.deepEqual(decideParcours(['shared/subscription/useSubscription.ts'], { model: false }).products, ['dreamer', 'lucid']);
 });
 
 test('verify:pr reaches the gate for every web journey the gate would run', async () => {
@@ -248,7 +249,7 @@ test('parcours launch each real language/feature context with the diff filter, n
     assert.equal(call.args[call.args.indexOf('--max-failures') + 1], GATE_MAX_FAILURES);
   }
   assert.equal(calls[3].environment.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED, 'false');
-  assert.equal(runGate('parcours', '/unused', ['hooks/useQuota.ts'], { ok: true }, { model: false }, () => 3), 3);
+  assert.equal(runGate('parcours', '/unused', ['apps/dreamer/features/quota/useQuota.ts'], { ok: true }, { model: false }, () => 3), 3);
 });
 
 test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a systemic break early', () => {

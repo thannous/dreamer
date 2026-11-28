@@ -1,7 +1,7 @@
 // The introduction ends by saving that it was seen. When the device refuses that write, the
 // reader is told nothing was lost and can try again, or go on for this session without it.
 // The mock's storage lives in memory and cannot fail on its own: session storage asks it to
-// refuse the next writes that finish the introduction (services/mocks/storageServiceMock.ts).
+// refuse the next writes that finish the introduction (shared/storage/preferences/mock.ts).
 import type { Page } from 'playwright/test';
 import { createParityTest, expect, leaveOnboarding } from '../web-parity-fixtures';
 const test = createParityTest({ tags: ['zone-onboarding'] });

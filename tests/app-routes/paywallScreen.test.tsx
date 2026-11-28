@@ -19,7 +19,7 @@ let mockUser: { id: string; is_anonymous?: boolean } = { id: 'user-1' };
 // The purchase a guest made on the previous paywall screen, handed to the rebuilt one.
 let mockGuestPurchaseOutcome: 'purchase' | 'restore' | null = null;
 let mockGuestPurchaseReported = false;
-jest.mock('@/lib/guestPurchase', () => ({
+jest.mock('@/shared/subscription/guestPurchase', () => ({
   peekGuestPurchaseOutcome: () => mockGuestPurchaseOutcome,
   claimGuestPurchaseOutcomeReport: () => { const first = !mockGuestPurchaseReported; mockGuestPurchaseReported = true; return first; },
 }));
@@ -30,7 +30,7 @@ jest.doMock('@/context/AuthContext', () => ({ useAuth: () => ({
   user: mockUser, sessionGeneration: mockGeneration, isCurrentSession: mockIsCurrentSession,
 }) }));
 let mockDreams: { id: number; title: string; transcript: string; clientRequestId?: string }[] = [];
-jest.doMock('@/context/DreamsContext', () => ({ useDreamsData: () => ({ dreams: mockDreams }) }));
+jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({ useDreamsData: () => ({ dreams: mockDreams }) }));
 
 let mockHardwareBack: (() => boolean) | undefined;
 const mockPreventRemove = jest.fn((_prevent: boolean, _callback: () => void) => undefined);
@@ -143,7 +143,7 @@ jest.doMock('@/components/Toast', () => ({
   ),
 }));
 
-jest.doMock('@/components/subscription/PricingOption', () => ({
+jest.doMock('@/apps/dreamer/features/paywall/PricingOption', () => ({
   PricingOption: ({
     billingDetail,
     id,
@@ -223,11 +223,11 @@ jest.doMock('@/hooks/useLocaleFormatting', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useQuota', () => ({
+jest.doMock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({ quotaStatus: null }),
 }));
 
-jest.doMock('@/hooks/useSubscription', () => ({
+jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 

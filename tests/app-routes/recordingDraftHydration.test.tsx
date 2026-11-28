@@ -24,8 +24,8 @@ const mockBack = jest.fn();
 const mockRecordingRef = { current: false };
 
 jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
-jest.mock('@/hooks/useQuota', () => ({ useQuota: () => ({ tier: 'guest', loading: false }) }));
-jest.mock('@/services/quota/GuestDreamCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({ useQuota: () => ({ tier: 'guest', loading: false }) }));
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   getGuestRecordedDreamCount: jest.fn(async () => 0),
   subscribeGuestDreamRecordingCount: jest.fn(() => () => undefined),
 }));
@@ -92,7 +92,7 @@ jest.mock('@/hooks/useRecordingSession', () => ({
       stopRecording: jest.fn(async () => ({ transcript: '' })), forceStopRecording: jest.fn() };
   },
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
   useDreamsActions: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
 }));
@@ -127,7 +127,7 @@ jest.mock('@/services/captureConversation', () => ({
 jest.mock('@/services/nativeSpeechRecognition', () => ({
   resolveDeviceSpeechCapability: jest.fn(), shouldRestartHandsFreeSpeech: () => false,
 }));
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRecordingInputModePreference: jest.fn(async () => 'text'),
   getRecordingVoiceHintCompleted: jest.fn(async () => true),
   saveRecordingInputModePreference: jest.fn(async () => {}),

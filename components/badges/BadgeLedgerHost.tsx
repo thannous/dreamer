@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { BadgeSyncHost } from './BadgeSyncHost';
 
 import { useAuth } from '@/context/AuthContext';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { toAccountScope } from '@/lib/accountScope';
 import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
 import { activateBadgeScope, settleBadges, useBadgeLedger, type BadgeScope } from '@/services/badgeLedgerStore';

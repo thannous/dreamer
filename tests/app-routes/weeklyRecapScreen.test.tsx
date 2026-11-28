@@ -51,13 +51,13 @@ jest.mock('@/context/ThemeContext', () => {
   const { LightTheme } = require('@/constants/journalTheme');
   return { useTheme: () => ({ colors: LightTheme, mode: 'light', shadows: { lg: {} } }) };
 });
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: true }),
 }));
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
 jest.mock('@/hooks/useLocaleFormatting', () => ({

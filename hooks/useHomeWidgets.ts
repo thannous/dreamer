@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAuth } from '@/context/AuthContext';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAppState } from '@/hooks/useAppState';
 import { useTranslation } from '@/hooks/useTranslation';
 import { formatDreamDate, formatShortDate } from '@/lib/dateUtils';

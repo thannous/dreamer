@@ -17,7 +17,7 @@ test('an older app reads four themes and its theme edit replaces the precise one
   expect((await owner.auth.signInWithPassword(accounts.free)).error).toBeNull();
   try {
     const story = `E2E luminous dream ${randomUUID()}: a field of lanterns at dawn.`;
-    // The current app writes the full theme and its projection (services/journalDreamMapper.ts).
+    // The current app writes the full theme and its projection (apps/dreamer/features/journal/remote/dreamMapper.ts).
     const created = await owner.from('dreams').insert({
       user_id: accounts.free.id, transcript: story, title: 'Lanterns', interpretation: '', shareable_quote: '',
       dream_type: 'Symbolic Dream', client_request_id: randomUUID(), theme: 'mystical', precise_theme: 'luminous',

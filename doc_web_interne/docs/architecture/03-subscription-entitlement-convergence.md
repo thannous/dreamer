@@ -4,10 +4,10 @@
 
 ### Confirmed
 
-- `services/subscriptionServiceReal.ts` still reads RevenueCat directly on-device.
+- `shared/subscription/store/real.ts` still reads RevenueCat directly on-device.
 - `supabase/functions/revenuecat-webhook/index.ts` still writes tier changes into `auth.users.raw_app_meta_data`.
 - `supabase/functions/api/routes/subscription.ts` still performs direct RevenueCat lookups and updates auth metadata in-band.
-- `hooks/useSubscriptionInternal.ts` still uses optimistic local tier updates plus polling/reconciliation loops around `refreshUser(...)` and `/subscription/sync`.
+- `shared/subscription/internal/useSubscriptionInternal.ts` still uses optimistic local tier updates plus polling/reconciliation loops around `refreshUser(...)` and `/subscription/sync`.
 - Database quota enforcement still depends on `auth.jwt() -> app_metadata ->> 'tier'` in migrations such as `20251220000000_unify_quota_tables.sql` and `20251222115718_remote_schema.sql`.
 
 ### Inferred
@@ -33,10 +33,10 @@ Subscription state currently spans multiple layers:
 
 Confirmed evidence:
 
-- `services/subscriptionServiceReal.ts` reads RevenueCat directly on-device
+- `shared/subscription/store/real.ts` reads RevenueCat directly on-device
 - `supabase/functions/revenuecat-webhook/index.ts` writes tier into Supabase auth metadata
 - `supabase/functions/api/routes/subscription.ts` also performs RevenueCat lookups and updates metadata
-- `hooks/useSubscriptionInternal.ts` runs reconciliation loops and optimistic local tier updates
+- `shared/subscription/internal/useSubscriptionInternal.ts` runs reconciliation loops and optimistic local tier updates
 - `services/quota/SupabaseQuotaProvider.ts` and DB triggers rely on tier-dependent quota enforcement
 
 This creates convergence lag and inconsistent authorization during purchase, restore, expiration, and account switching.

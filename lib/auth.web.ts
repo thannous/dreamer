@@ -631,7 +631,7 @@ export async function signOut() {
   }
 
   try {
-    const subscriptionService = await import('@/services/subscriptionService');
+    const subscriptionService = await import('@/shared/subscription/store');
     const logOut =
       subscriptionService.logOutSubscriptionUser ??
       (subscriptionService as { default?: { logOutSubscriptionUser?: () => Promise<void> } }).default
@@ -647,6 +647,14 @@ export async function signOut() {
   // which would revoke refresh tokens in the user's other sessions.
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
+}
+
+/**
+ * Mock mode only: the host app says what its mock profiles do to its own data.
+ * Dreamer registers its journal and quota resets; Lucid registers nothing.
+ */
+export function setMockProfileHost(loader: () => mockAuth.MockProfileDependencies): void {
+  if (isMockMode) mockAuth.setMockProfileHost(loader);
 }
 
 export async function signInMock(profile: mockAuth.MockProfile): Promise<User> {

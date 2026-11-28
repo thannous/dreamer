@@ -39,7 +39,7 @@ suite('TI528 real local Supabase qualification', () => {
         expect((await client.auth.signInWithPassword({ email, password })).error).toBeNull(); clients.push(client);
       }
       holder.client = clients[0];
-      const { fetchDreamListPage, fetchDreamFullPage, iterateDreamPages, fetchDreamFromSupabase, syncDreamMutationsInSupabase } = jest.requireActual('@/services/supabaseDreamService') as typeof import('@/services/supabaseDreamService');
+      const { fetchDreamListPage, fetchDreamFullPage, iterateDreamPages, fetchDreamFromSupabase, syncDreamMutationsInSupabase } = jest.requireActual('@/apps/dreamer/features/journal/remote/supabaseDreamService') as typeof import('@/apps/dreamer/features/journal/remote/supabaseDreamService');
       for (const size of [0, 1, 1000, 1001, 2501]) {
         await db.query('delete from public.dreams where user_id=$1', [users[0]]);
         await db.query(`insert into public.dreams(user_id,transcript,title,interpretation,shareable_quote,dream_type,created_at,client_request_id)

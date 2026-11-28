@@ -22,18 +22,22 @@ jest.mock('@/lib/guestSession', () => ({
 jest.mock('@/lib/onboardingState', () => ({
   getDefaultOnboardingState: () => ({ status: 'not_started', schemaVersion: 1 }),
 }));
-jest.mock('@/services/quota/GuestAnalysisCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({
   resetGuestAnalysisQuotaForQa: () => mockResetAnalysisQuota(),
 }));
-jest.mock('@/services/quota/GuestDreamCounter', () => ({
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   resetGuestDreamRecordingCount: () => mockResetDreamQuota(),
 }));
 jest.mock('@/services/captureQuestionStore', () => ({
   forgetCaptureQuestion: (...args: unknown[]) => mockForgetCaptureQuestion(...args),
 }));
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/features/capture/draftStorage', () => ({
   clearSavedTranscript: () => mockClearTranscript(),
+}));
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   getSavedDreams: () => mockGetSavedDreams(),
+}));
+jest.mock('@/shared/storage/preferences', () => ({
   saveOnboardingStateSnapshot: (...args: unknown[]) => mockSaveOnboardingSnapshot(...args),
 }));
 

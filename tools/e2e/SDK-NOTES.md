@@ -3,6 +3,50 @@
 What each TesterArmy SDK version changed for this harness, newest first. The versions
 the harness runs today, and how to adopt a new one, are in the [README](README.md).
 
+## 0.25.0
+
+Adopted together with web 0.17.0, mobile 0.12.9, `@e2e-dev/core` 0.25.0 and
+`agent-device` 0.21.42 (released 2026-11-25); decision stays 0.3.4. Web and mobile
+ask for `@e2e-dev/core` >=0.25.0 as a peer, so the package now pins it directly
+beside the runner. Mobile 0.12.9 is built on `agent-device` 0.21.42, and the
+override hands it the direct pin, so that pin moves with it.
+
+- **Built-in `request` fixture** (breaking upstream). `TestFixtures` now holds
+  `request`. The native helpers that take a hand-built
+  `{ app, screen, device, platform }` type it as
+  `Omit<TestFixtures, 'agent' | 'request'>`; no test acquires `request`, and no
+  project fixture is named `request`.
+- `expect.poll`'s `interval` is deprecated (removal no earlier than 2027-04-01):
+  `waitUntilStill` and the iPhone sandbox purchase wait pass `intervals: [ms]`,
+  the same pause.
+- Web 0.17.0 reads a string pattern of `browser.route`, `unroute` and
+  `waitForResponse` as a Playwright URL glob (`?` literal, `{a,b}`, a relative
+  glob resolved against the app URL). Every string pattern here is absolute or
+  starts with `**/` and holds no `?` or `{`, so each matches the same requests.
+  Raw Playwright `page.route` and `context.route` were already Playwright globs.
+  Web also launches Chromium with its OS sandbox on macOS by default.
+- The `requires` test option is gone (`platforms` replaces it): no test used it.
+  A fixture that extends another no longer inherits its scope or `auto`: no
+  fixture here extends a built-in or an earlier fixture of the same name.
+- Without an interactive reporter, test output goes to stderr and stdout holds
+  only the reporter's: `run.mjs`, `zone-filter.test.mjs` and the collection read
+  `e2e list --reporter json` from stdout, and `sdk.log` keeps both streams. The
+  reporter `plan` event is deprecated for `collected`; no custom reporter exists here.
+- A `report-1` skip may carry the cause `fixme` or `todo`. `failureDigest` counts
+  only `failure-limit` and `time-limit`, so the new causes change nothing.
+- `e2e mcp`'s `run_code` runs JavaScript on the test API. Recorded journeys stay
+  on `run.mjs`.
+- Mobile 0.12.9 / agent-device 0.21.42: on iOS, `device.dismissKeyboard()` drags the
+  keyboard away instead of pressing Hide Keyboard or Done, Enter sends one Return
+  to the focused input, and a fill reaches only the input a tap there reaches.
+  The sign-in helper in `native-backend-fixtures.ts` and
+  `dreamer-essential-capture.mobile.e2e.ts` call `dismissKeyboard()` on iOS, so a
+  native campaign qualifies this version before a native result relies on it.
+- New APIs, not yet used here: `toBeInViewport`, `toBeEditable`, `toBeEmpty`,
+  `browser.setNetwork`, `device.isKeyboardShown()`, `e2e run --device`.
+
+[Official 0.25.0 release notes](https://github.com/e2e-inc/e2e/releases/tag/e2e%400.25.0)
+
 ## 0.24.0
 
 - The runner now resolves extended fixtures on demand. Dreamer’s parity tests

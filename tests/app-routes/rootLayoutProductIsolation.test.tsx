@@ -65,9 +65,9 @@ jest.mock('@/context/AuthContext', () => ({ AuthProvider: (props: React.PropsWit
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, persisting: mockOnboardingPersisting, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: mockOnboardingStatus, selectedPath: mockOnboardingPath, pendingRecordingIntent: mockPendingRecordingIntent } }) }));
 jest.mock('@/context/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/context/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
-jest.mock('@/context/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/hooks/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
-jest.mock('@/hooks/useSubscriptionInitialize', () => ({ useSubscriptionInitialize: jest.fn() }));
+jest.mock('@/shared/subscription/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
+jest.mock('@/apps/dreamer/features/journal/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
+jest.mock('@/shared/subscription/useSubscriptionInitialize', () => ({ useSubscriptionInitialize: jest.fn() }));
 jest.mock('@/hooks/useAppState', () => ({ useAppState: (callback: () => void) => { mockForeground = callback; } }));
 jest.mock('@/hooks/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
 jest.mock('@/hooks/useSplashFailsafe', () => ({ useSplashFailsafe: () => false }));
@@ -105,12 +105,19 @@ jest.mock('@/lib/analytics', () => ({ trackProductEvent: jest.fn(), getPaywallTr
 jest.mock('@/lib/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
 jest.mock('@/lib/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
 jest.mock('@/lib/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
-jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn() }));
-jest.mock('@/services/quota/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
-jest.mock('@/services/quota/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
+jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn(), setMockProfileHost: jest.fn() }));
+jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: { invalidate: jest.fn() } }));
+jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
+jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
 jest.mock('@/services/notificationService', () => ({ configureNotificationHandler: jest.fn() }));
-jest.mock('@/services/storageService', () => ({
+// The other shared preferences stay real, as they were: lib/authReturnIntent is required for real above.
+jest.mock('@/shared/storage/preferences', () => ({
+  ...jest.requireActual('@/shared/storage/preferences'),
   getLanguagePreference: jest.fn().mockResolvedValue('en'),
+}));
+// The layout only hands this to AuthProvider (mocked here); the real module would load the mock journal.
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({ clearRemoteDreamStorage: jest.fn() }));
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getPendingRecordingNotification: jest.fn().mockResolvedValue(null),
   clearPendingRecordingNotification: jest.fn().mockResolvedValue(undefined),
   savePendingRecordingNotification: jest.fn().mockResolvedValue(undefined),
@@ -340,7 +347,7 @@ describe('root product composition (real root and DreamsProvider)', () => {
     await act(async () => { jest.advanceTimersByTime(100); await Promise.resolve(); });
     expect(mockCaptureDream).toHaveBeenCalledWith(response);
     expect(mockReplace).not.toHaveBeenCalled();
-    expect(require('@/services/storageService').savePendingRecordingNotification).not.toHaveBeenCalled();
+    expect(require('@/apps/dreamer/core/preferences').savePendingRecordingNotification).not.toHaveBeenCalled();
   });
 
   it.each([null, { id: 'journal-account' }])('retains Journal provider, routes and hosts for user %j', async (user) => {

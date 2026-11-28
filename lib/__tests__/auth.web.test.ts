@@ -63,7 +63,7 @@ jest.mock('../supabase', () => ({
   clearPendingWebRecoveryTokenHash: mockClearPendingWebRecoveryTokenHash,
 }));
 
-jest.mock('@/services/subscriptionService', () => ({
+jest.mock('@/shared/subscription/store', () => ({
   logOutSubscriptionUser: jest.fn(),
 }));
 

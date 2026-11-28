@@ -23,7 +23,8 @@
   ],
   "exclude": [
     "scripts/*.posix-native.ts",
-    "apps/**",
+    "apps/meditation/**",
+    "apps/site/**",
     "**/*.test.ts",
     "**/*.test.tsx",
     "**/__tests__/**",

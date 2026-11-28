@@ -254,7 +254,7 @@ jest.mock('@/context/ThemeContext', () => {
     useTheme: () => ({ colors: LightTheme, mode: 'light' }),
   };
 });
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => mockUseDreamsData(),
 }));
 let mockUser: { id: string } | null = null;
@@ -267,7 +267,7 @@ let mockQuota: {
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
 jest.mock('@/lib/analytics', () => ({
@@ -286,8 +286,10 @@ jest.mock('@/lib/sleepSoundCopy', () => ({
     entryBody: 'sleep.entryBody',
   }),
 }));
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/features/capture/draftStorage', () => ({
   getSavedTranscript: () => mockGetSavedTranscript(),
+}));
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRitualStepProgress: () => mockGetRitualStepProgress(),
   getRitualPreference: () => mockGetRitualPreference(),
   saveRitualStepProgress: (...args: unknown[]) => mockSaveRitualStepProgress(...args),

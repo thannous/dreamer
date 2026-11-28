@@ -247,14 +247,14 @@ jest.mock('@/hooks/useLocaleFormatting', () => ({
     },
   }),
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreams: () => mockUseDreams(),
   useDreamsData: () => mockUseDreams(),
 }));
 jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
-jest.mock('@/hooks/useQuota', () => ({
+jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
 jest.mock('@/context/ThemeContext', () => {

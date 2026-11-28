@@ -1,4 +1,4 @@
-import { SubscriptionExpiryNotice } from '@/components/subscription/SubscriptionExpiryNotice';
+import { SubscriptionExpiryNotice } from '@/apps/dreamer/features/paywall/SubscriptionExpiryNotice';
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,7 +11,7 @@ import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { PressableScale, Reveal } from '@/components/motion';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { Toast } from '@/components/Toast';
-import { PricingOption } from '@/components/subscription/PricingOption';
+import { PricingOption } from '@/apps/dreamer/features/paywall/PricingOption';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { ThemeLayout } from '@/constants/journalTheme';
@@ -20,19 +20,19 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { QUOTAS } from '@/constants/limits';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { whileHeld } from '@/lib/attempt';
-import { formatQuotaResetDate } from '@/lib/quotaReset';
+import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { resolveDreamRoute } from '@/lib/dreamRoute';
-import { getSavedDreamReturnRoute, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/lib/paywallRoute';
+import { getSavedDreamReturnRoute, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { useQuota } from '@/hooks/useQuota';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
+import { useSubscription } from '@/shared/subscription/useSubscription';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
-import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/lib/guestPurchase';
+import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/shared/subscription/guestPurchase';
 import { isSilentAccount } from '@/lib/silentAccount';
 import { markStoreReviewPaywallSeen } from '@/lib/storeReview';
 import {
@@ -45,9 +45,9 @@ import {
   calculateAnnualDiscount,
   calculateMonthlyEquivalent,
   sortPackages,
-} from '@/lib/paywallUtils';
-import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/lib/paywallVariants';
-import { classifyPurchaseFailure } from '@/lib/subscriptionErrors';
+} from '@/shared/subscription/packages';
+import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/apps/dreamer/features/paywall/variants';
+import { classifyPurchaseFailure } from '@/shared/subscription/errors';
 import { TID } from '@/lib/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { useHeaderScrollY } from '@/components/ui/scrollDepth';

@@ -36,7 +36,7 @@
 // from process.env, and passed only into the env of link, pull and deploy,
 // never in argv (the CLI reads it from the env). CLI output is captured and
 // printed with the pulled env values and the token redacted. The CLI is the
-// exact devDependency vercel@62.2.0, run as `node <its entry file>` after
+// exact devDependency vercel@65.2.0, run as `node <its entry file>` after
 // checkPinnedCli verified the install. Same pattern as skillcodex's
 // scripts/deploy-production.mjs.
 
@@ -53,23 +53,26 @@ const VERCEL_PROJECT = 'noctalia';
 // this repo (projectId and teamId in the Vercel bot links on dreamer PRs).
 const VERCEL_PROJECT_ID = 'prj_ehKoWHHtWwekaivfEmqCCHRbjogu';
 const VERCEL_ORG_ID = 'team_2wbw33JALkqNG73AvmOQO17L';
-// Pinned CLI, same version as skillcodex: an exact devDependency
-// (package.json and package-lock.json, installed by `npm ci`), so a
-// production deploy never downloads or picks up whatever `vercel` is latest
-// on the day. It is not run through node_modules/.bin: checkPinnedCli checks
-// the installed package against these pins and returns `node <entry>` (see
-// there). A version bump updates all three values (follow-up: npm marks
-// 62.2.0 deprecated for its `vc upgrade` bug; this script never runs upgrade).
-const VERCEL_CLI_VERSION = '62.2.0';
+// Pinned CLI: an exact devDependency (package.json and package-lock.json,
+// installed by `npm ci`), so a production deploy never downloads or picks up
+// whatever `vercel` is latest on the day. It is not run through
+// node_modules/.bin: checkPinnedCli checks the installed package against these
+// pins and returns `node <entry>` (see there). A version bump updates all
+// three values. 65.2.0 (skillcodex still pins 62.2.0): `vercel build` accepts
+// an `engines.node` of Node 26 from 64.3.1 (@vercel/build-utils 14.21.2), and
+// 65.2.0 is the last release whose JavaScript CLI is whole in this package;
+// 65.3.1 adds the optional @vercel/cli-support and from 65.12.0 the CLI code
+// lives outside the package, where the file hash below would not reach it.
+const VERCEL_CLI_VERSION = '65.2.0';
 const VERCEL_CLI = `vercel@${VERCEL_CLI_VERSION}`;
 // The registry tarball's integrity, as in package-lock.json.
 const VERCEL_CLI_INTEGRITY =
-  'sha512-hwet6qXoOfZEc6waIx1VgI2nLl83wwuZZnFqKSsKJ47UFi9waEezPmAV7uNOx8Fq+6JTJIi+lRnxFXr9YFW3Eg==';
+  'sha512-IPalObt3xnaY9Njbwb3wbQR7ht0gyL3XYt4z1wjFui3r5pkJPKSAGaGSD4B5AX5B4tOXxSbnXpWnKx+RJgdKrg==';
 // sha256 over the installed package's own files (every file under
 // node_modules/vercel except its nested node_modules: package.json, dist/**,
 // README, LICENSE), as computed by hashPackageFiles. npm extracts the tarball
 // as is, so the value is the same on every OS.
-const VERCEL_CLI_FILES_SHA256 = '0c637f26b1511d966d0400460de088894b8c6a0d906c067df1c030bbdc98c9da';
+const VERCEL_CLI_FILES_SHA256 = '29278b19086523246d429bd3aba9743701acf46710cb6b6353681b95921eecb0';
 // The only variables a Vercel call receives, when set. Anything else in the
 // release shell (EXPO_PUBLIC_*, NOCTALIA_*, NODE_ENV, npm_*, VERCEL_PROJECT_ID,
 // VERCEL_ORG_ID...) is dropped: `vercel build` loads the pulled production env
@@ -406,7 +409,7 @@ function vercelEnv(env = process.env, platform = process.platform) {
 // takeVercelToken). npm keeps its download cache
 // (package tarballs, no credentials) through npm_config_cache. The build
 // needs no auth: it reads the link and the settings `vercel pull` cached in
-// .vercel/ (vercel@62.2.0 lists build among SUBCOMMANDS_WITHOUT_TOKEN, and
+// .vercel/ (vercel@65.2.0 lists build among SUBCOMMANDS_WITHOUT_TOKEN, and
 // without --project or --scope it resolves nothing remotely).
 function buildEnv(env, buildHome, platform = process.platform) {
   const child = vercelEnv(env, platform);

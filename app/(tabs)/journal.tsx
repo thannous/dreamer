@@ -10,7 +10,7 @@ import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { PageHeaderContent } from '@/components/inspiration/PageHeader';
 import { AdvancedFilterSheet, type JournalSortOrder } from '@/components/journal/AdvancedFilterSheet';
 import { RemoteJournalList } from '@/components/journal/RemoteJournalList';
-import type { DreamListItem } from '@/lib/journalReadContracts';
+import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readContracts';
 import { DreamCard } from '@/components/journal/DreamCard';
 import { JournalCompactRow } from '@/components/journal/JournalCompactRow';
 import { DreamShareComposer } from '@/components/journal/DreamShareComposer';
@@ -18,7 +18,7 @@ import { takeDreamStoryEpilogue } from '@/lib/dreamStoryEpilogue';
 import { EmptyState } from '@/components/journal/EmptyState';
 import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
 import { JournalFirstPage } from '@/components/journal/JournalFirstPage';
-import { useJournalListPagination } from '@/hooks/useJournalListPagination';
+import { useJournalListPagination } from '@/apps/dreamer/features/journal/useJournalListPagination';
 import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
 import { JournalCompletenessNotice } from '@/components/journal/JournalCompletenessNotice';
 import { JournalPersistenceNotice } from '@/components/journal/JournalPersistenceNotice';
@@ -34,7 +34,7 @@ import {
   getBottomNavigationLayout,
   getWindowClass,
 } from '@/constants/layout';
-import { useDreams } from '@/context/DreamsContext';
+import { useDreams } from '@/apps/dreamer/features/journal/DreamsContext';
 import { AuthContext } from '@/context/AuthContext';
 import { resolveWithDiskCache } from '@/lib/dreamMediaDiskCache';
 import { useTheme } from '@/context/ThemeContext';
@@ -86,7 +86,7 @@ const DESKTOP_MAX_WIDTH_STYLE = { alignSelf: 'center', width: '100%', maxWidth: 
 const LIST_CONTENT_STYLE = { paddingHorizontal: ThemeLayout.spacing.md } as const;
 
 const isLikelyOptimizedThumbnailUri = (uri: string): boolean => {
-  // Supabase thumbnails use a `-thumb` filename suffix (see `services/supabaseDreamService.ts`).
+  // Supabase thumbnails use a `-thumb` filename suffix (see `apps/dreamer/features/journal/remote/supabaseDreamService.ts`).
   if (uri.includes('-thumb')) return true;
   // Cloudinary transforms often include w_/h_ in path.
   if (uri.includes('cloudinary.com') && uri.includes('/upload/') && (uri.includes('w_') || uri.includes('h_'))) return true;

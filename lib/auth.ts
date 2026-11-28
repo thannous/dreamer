@@ -897,8 +897,8 @@ export async function signOut() {
   try {
     try {
       const subscriptionService = await loadModuleWithJestRequire(
-        () => import('@/services/subscriptionService'),
-        () => require('@/services/subscriptionService') as typeof import('../services/subscriptionService')
+        () => import('@/shared/subscription/store'),
+        () => require('@/shared/subscription/store') as typeof import('@/shared/subscription/store')
       );
       const logOut =
         subscriptionService.logOutSubscriptionUser ??
@@ -931,6 +931,14 @@ export async function signOut() {
     log.error('Error during sign out', error);
     throw error;
   }
+}
+
+/**
+ * Mock mode only: the host app says what its mock profiles do to its own data.
+ * Dreamer registers its journal and quota resets; Lucid registers nothing.
+ */
+export function setMockProfileHost(loader: () => mockAuth.MockProfileDependencies): void {
+  if (isMockMode) mockAuth.setMockProfileHost(loader);
 }
 
 export async function signInMock(profile: mockAuth.MockProfile): Promise<User> {
