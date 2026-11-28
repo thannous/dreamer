@@ -476,7 +476,8 @@ closure (hoisted `@vercel/*` and the rest, and nested entries), and that a sha25
 the package (except its nested `node_modules`) equals the value committed in the script.
 
 A version bump updates the version, integrity and file hash together. 65.2.0's `vercel build`
-accepts Node 26 (support starts at 64.3.1, `@vercel/build-utils` 14.21.2), and it is the last release whose JavaScript CLI is whole in the `vercel` package: 65.3.1 adds the optional
+accepts Node 26 (support starts at 64.3.1, `@vercel/build-utils` 14.21.2), and it is the last
+release whose JavaScript CLI is whole in the `vercel` package: 65.3.1 adds the optional
 `@vercel/cli-support`, and from 65.12.0 the CLI code lives outside the package, so a later bump
 must first extend the hash to that code. Every Vercel call gets
 `VERCEL_CLI_USE_NATIVE_BINARY=0`, so `dist/vc.js` does not hand over to the optional native binary
