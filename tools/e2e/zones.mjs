@@ -181,8 +181,6 @@ export const ZONES = [
       'lib/auth',
       'lib/supabase.ts',
       'services/accountDeletionService.ts',
-      'services/productOAuthSession.ts',
-      'services/productOAuthNativeStorage.ts',
       'lib/appleAuth.ts',
       // Settings owns the reminder switches (dreamer-settings).
       'services/notificationService',
@@ -306,8 +304,8 @@ export const ZONES = [
     tags: ['zone-lucid'],
     product: 'lucid',
     platform: 'web',
-    // keyValueStorage backs every Lucid store (it was services/lucidKeyValueStorage).
-    sources: ['apps/lucid/', 'services/keyValueStorage.ts'],
+    // Shared files Lucid depends on most: its stores' key-value storage and its palette.
+    sources: ['apps/lucid/', 'services/keyValueStorage.ts', 'constants/lucidPalette.ts'],
     tests: ['tools/e2e/tests/lucid.web.e2e.ts', 'tools/e2e/tests/lucid.ambience.web.e2e.ts', 'tools/e2e/tests/lucid.pr237.web.e2e.ts', 'tools/e2e/tests/lucid.sleep.web.e2e.ts'],
   },
   {
@@ -395,8 +393,6 @@ export function zonesForFiles(files) {
 /** @param {string} file */
 export function isDreamerAppPath(file) {
   if (isUnitTestPath(file)) return false;
-  // Dreamer's auth UI reads Lucid theme tokens (scripts/check-monorepo-boundaries.js).
-  if (file === 'apps/lucid/core/theme.ts') return true;
   if (file.startsWith('apps/')) return false;
   return DREAMER_APP_ROOTS.some(root => file === root.slice(0, -1) || file.startsWith(root));
 }

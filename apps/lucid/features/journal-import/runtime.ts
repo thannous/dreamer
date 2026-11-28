@@ -1,6 +1,6 @@
 import { createJournalImportEngine, type JournalImportSnapshot, type JournalImportStorage, type JournalImportProgress } from '@/apps/lucid/features/journal-import/model';
 import { createLucidJournalImportReader, type ConfirmedJournalImportGrant } from './reader';
-import { createProductOAuthSession } from '@/services/productOAuthSession';
+import { createProductOAuthSession } from './productOAuthSession';
 
 export const LUCID_JOURNAL_IMPORT_CALLBACK = 'noctalia-lucid://lucid/journal-import';
 export type JournalImportPerimeter = 'all' | 'recent30';
@@ -234,8 +234,8 @@ export async function createNativeLucidJournalImportRuntime(owner: {
   const lucidClientId = process.env.EXPO_PUBLIC_JOURNAL_IMPORT_LUCID_CLIENT_ID;
   const [crypto,browser,{ createProductOAuthNativeStorage },
     { createProductOAuthHttpTransport },{ createLucidJournalImportStorage }] = await Promise.all([
-    import('expo-crypto'),import('expo-web-browser'),import('@/services/productOAuthNativeStorage'),
-    import('@/services/productOAuthSession'),import('./storage'),
+    import('expo-crypto'),import('expo-web-browser'),import('./productOAuthNativeStorage'),
+    import('./productOAuthSession'),import('./storage'),
   ]);
   const configuration = () => {
     if (!owner.projectUrl || !owner.publicKey) throw unavailable();

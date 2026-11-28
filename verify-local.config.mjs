@@ -340,9 +340,7 @@ export const SMOKE_STACK = Object.freeze([
 // Dreamer paths that run the tagged smoke journeys. Lucid, Meditation and docs
 // stay out: Lucid and Meditation have their own parcours zones.
 export const SMOKE_WHEN = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/',
-  // Dreamer's auth UI reads Lucid theme tokens (scripts/check-monorepo-boundaries.js).
-  'apps/lucid/core/theme.ts', ...UNIT_TESTS,
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', ...UNIT_TESTS,
   // A changed Dreamer journey: its smoke-tagged tests run only in this check.
   'tools/e2e/tests/dreamer*.web.e2e.ts',
   ...SMOKE_STACK,
