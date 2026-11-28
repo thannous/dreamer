@@ -10,17 +10,18 @@ import type { MockProfileDependencies } from '@/lib/mockAuth';
  */
 export function loadJournalMockProfile(): MockProfileDependencies {
   /* eslint-disable @typescript-eslint/no-require-imports */
-  const storage = require('@/services/mocks/storageServiceMock') as typeof import('@/services/mocks/storageServiceMock');
+  const journal = require('@/apps/dreamer/features/journal/storage/mock') as typeof import('@/apps/dreamer/features/journal/storage/mock');
+  const mockStore = require('@/shared/storage/mockDeviceStore') as typeof import('@/shared/storage/mockDeviceStore');
   const guestDreamCounter = require('@/services/quota/GuestDreamCounter') as typeof import('@/services/quota/GuestDreamCounter');
   const mockQuotaEvents = require('@/services/quota/MockQuotaEventStore') as typeof import('@/services/quota/MockQuotaEventStore');
   const quota = require('@/services/quotaService') as typeof import('@/services/quotaService');
   /* eslint-enable @typescript-eslint/no-require-imports */
 
   return {
-    clearMockDogfoodStorage: storage.clearMockDogfoodStorage,
-    preloadDreamsNow: storage.preloadDreamsNow,
-    resetMockStorage: storage.resetMockStorage,
-    setPreloadDreamsEnabled: storage.setPreloadDreamsEnabled,
+    clearMockDogfoodStorage: mockStore.clearMockDogfoodStorage,
+    preloadDreamsNow: journal.preloadDreamsNow,
+    resetMockStorage: journal.resetMockStorage,
+    setPreloadDreamsEnabled: journal.setPreloadDreamsEnabled,
     resetGuestDreamRecordingCount: guestDreamCounter.resetGuestDreamRecordingCount,
     resetMockQuotaEvents: mockQuotaEvents.resetMockQuotaEvents,
     quotaService: quota.quotaService,

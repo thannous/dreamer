@@ -3,7 +3,7 @@ import type { User } from '@supabase/supabase-js';
 import { QUOTAS, type UserTier } from '@/constants/limits';
 import { getUserChatMessageCount, isDreamExplored } from '@/lib/dreamUsage';
 import type { DreamAnalysis, QuotaStatus } from '@/lib/types';
-import { getSavedDreams } from '@/services/storageService';
+import { getSavedDreams } from '@/apps/dreamer/features/journal/storage';
 import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import {
   getMockAnalysisCount,

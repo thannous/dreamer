@@ -28,7 +28,7 @@ import {
   getReminderPromptDismissed,
   saveNotificationSettings,
   saveReminderPromptDismissed,
-} from '@/services/storageService';
+} from '@/apps/dreamer/core/preferences';
 
 const log = createScopedLogger('[ReminderOptIn]');
 

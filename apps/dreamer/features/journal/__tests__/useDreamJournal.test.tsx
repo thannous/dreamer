@@ -156,7 +156,7 @@ jest.mock('@/hooks/useSubscription', () => ({
 }));
 
 // Mock storageService
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   getServerDreamCheckpoint: async () => [],
   saveServerDreamCheckpoint: async () => undefined,
   getDreamsMigrationSynced: mockGetDreamsMigrationSynced,

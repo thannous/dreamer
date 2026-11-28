@@ -39,7 +39,7 @@ describe('Journal primary storage write authority', () => {
       };
       jest.doMock('expo-sqlite/kv-store', () => ({ default: primary }));
       jest.doMock('@react-native-async-storage/async-storage', () => ({ default: legacy }));
-      const storage: typeof import('@/services/storageServiceReal') = require('@/services/storageServiceReal');
+      const storage: typeof import('../real') = require('../real');
 
       await expect(storage.getPendingDreamMutations('user:authority-test')).rejects.toThrow();
       expect(primary.setItem).not.toHaveBeenCalled();
@@ -62,7 +62,7 @@ describe('Journal primary storage write authority', () => {
     };
     jest.doMock('expo-sqlite/kv-store', () => ({ default: primary }));
     jest.doMock('@react-native-async-storage/async-storage', () => ({ default: legacy }));
-    const storage: typeof import('@/services/storageServiceReal') = require('@/services/storageServiceReal');
+    const storage: typeof import('../real') = require('../real');
 
     await expect(storage.getPendingDreamMutations('user:authority-test')).rejects.toThrow();
     expect(primary.setItem).not.toHaveBeenCalled();
@@ -89,14 +89,14 @@ describe('Journal primary storage write authority', () => {
     };
     jest.doMock('expo-sqlite/kv-store', () => ({ default: primary }));
     jest.doMock('@react-native-async-storage/async-storage', () => ({ default: legacy }));
-    const storage: typeof import('@/services/storageServiceReal') = require('@/services/storageServiceReal');
+    const storage: typeof import('../real') = require('../real');
     await expect(storage.setGuestDreamMigrationOwner({ userId: 'account-a', dreamIds: [1] })).rejects.toThrow();
     expect(values.size).toBe(0);
     expect(legacy.setItem).not.toHaveBeenCalled();
     writeFails = false;
     await storage.setGuestDreamMigrationOwner({ userId: 'account-a', dreamIds: [1] });
     jest.resetModules();
-    const restarted: typeof import('@/services/storageServiceReal') = require('@/services/storageServiceReal');
+    const restarted: typeof import('../real') = require('../real');
     expect(await restarted.getGuestDreamMigrationOwner()).toEqual({ userId: 'account-a', dreamIds: [1] });
     await restarted.setGuestDreamMigrationOwner(null);
     expect(await restarted.getGuestDreamMigrationOwner()).toBeNull();
@@ -115,7 +115,7 @@ describe('Journal primary storage write authority', () => {
     };
     jest.doMock('expo-sqlite/kv-store', () => ({ default: primary }));
     jest.doMock('@react-native-async-storage/async-storage', () => ({ default: legacy }));
-    const storage: typeof import('@/services/storageServiceReal') = require('@/services/storageServiceReal');
+    const storage: typeof import('../real') = require('../real');
     await expect(storage.getGuestDreamMigrationOwner()).rejects.toThrow();
     expect(primary.setItem).not.toHaveBeenCalled();
     expect(primary.removeItem).not.toHaveBeenCalled();
@@ -137,7 +137,7 @@ describe('Journal primary storage write authority', () => {
       Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: undefined });
       jest.doMock('react-native', () => ({ Platform: { OS: 'web' } }));
       try {
-        const storage: typeof import('@/services/storageServiceReal') = require('@/services/storageServiceReal');
+        const storage: typeof import('../real') = require('../real');
         const scope = 'user:authority-test';
         if (target === 'account-cache') {
           await expect(storage.saveCachedRemoteDreams([originalDream], scope)).resolves.toBeUndefined();
@@ -216,7 +216,7 @@ describe('Journal primary storage write authority', () => {
         },
       };
       jest.doMock('expo-sqlite', () => ({ openDatabaseAsync: async () => adapter }));
-      const storage: typeof import('@/services/storageServiceReal') = require('@/services/storageServiceReal');
+      const storage: typeof import('../real') = require('../real');
       const changed = [{ ...originalDream, title: 'Latest edit' }];
       const save = () => target === 'journal'
         ? storage.saveDreams(changed)
@@ -231,7 +231,7 @@ describe('Journal primary storage write authority', () => {
       await save();
       // A fresh module instance must find the acknowledged write, without relying on memory.
       jest.resetModules();
-      const restarted: typeof import('@/services/storageServiceReal') = require('@/services/storageServiceReal');
+      const restarted: typeof import('../real') = require('../real');
       const result = target === 'journal'
         ? await restarted.getSavedDreams()
         : await restarted.getCachedRemoteDreams(scope);

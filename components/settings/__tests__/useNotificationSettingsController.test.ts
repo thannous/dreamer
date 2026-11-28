@@ -58,7 +58,7 @@ jest.mock('@/services/notificationService', () => ({
   sendTestNotification: (...args: unknown[]) => mockSendTestNotification(...args),
 }));
 
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getNotificationSettings: (...args: unknown[]) => mockGetNotificationSettings(...args),
   saveNotificationSettings: (...args: unknown[]) => mockSaveNotificationSettings(...args),
 }));

@@ -76,11 +76,11 @@ import { registerDreamCaptureBackgroundTask } from '@/services/notificationDream
 import { configureNotificationHandler } from '@/services/notificationService';
 import {
   clearPendingRecordingNotification,
-  clearRemoteDreamStorage,
-  getLanguagePreference,
   getPendingRecordingNotification,
   savePendingRecordingNotification,
-} from '@/services/storageService';
+} from '@/apps/dreamer/core/preferences';
+import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
+import { getLanguagePreference } from '@/shared/storage/preferences';
 import { setMockProfileHost } from '@/lib/auth';
 import { quotaService } from '@/services/quotaService';
 import type { User } from '@supabase/supabase-js';

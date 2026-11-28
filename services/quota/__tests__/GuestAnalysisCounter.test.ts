@@ -54,7 +54,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 // Mock storageServiceReal
-jest.mock('@/services/storageServiceReal', () => ({
+jest.mock('@/apps/dreamer/features/journal/storage/real', () => ({
   getSavedDreams: mockGetSavedDreams,
 }));
 

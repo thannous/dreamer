@@ -5,7 +5,8 @@ const root = path.resolve(__dirname, '..');
 // Meditation CI installs only its own lockfile. Never require root dependencies there.
 const ts = require(require.resolve('typescript', { paths: [process.argv.includes('--meditation') ? path.join(root, 'apps/meditation') : root] }));
 
-const journal = /^(context\/Dreams[^/]*|hooks\/use(?:Dream|OfflineSyncQueue)|services\/(?:dream|supabaseDreamService|storageService|analysis)|lib\/(?:dreamStorageRead|analysisRequest|analysisJobPolling))(?:.*)$/;
+// Journal code still in the root folders; what has moved is covered by the apps/dreamer/ prefix.
+const journal = /^(hooks\/useDream|services\/(?:dream|analysis)|lib\/(?:analysisRequest|analysisJobPolling))(?:.*)$/;
 const pure = new Set(['lib/dateUtils.ts', 'lib/circuitBreaker.ts', 'lib/authValidation.ts']);
 // Lucid Trainer is its own app under apps/lucid/ (routes, core and features).
 const LUCID = 'apps/lucid/';

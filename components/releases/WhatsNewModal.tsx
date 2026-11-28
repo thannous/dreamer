@@ -32,7 +32,7 @@ import { TID } from '@/lib/testIDs';
 import {
   getLastSeenReleaseNotesVersion,
   saveLastSeenReleaseNotesVersion,
-} from '@/services/storageService';
+} from '@/apps/dreamer/core/preferences';
 import { TypeScale } from '@/constants/typeScale';
 
 export const RELEASE_NOTES_VERSION = '4.0.0';

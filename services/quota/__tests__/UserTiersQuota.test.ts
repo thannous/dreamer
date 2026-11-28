@@ -25,7 +25,7 @@ const setSavedDreams = (value: DreamAnalysis[]) => mockGetSavedDreams.mockResolv
 const setSavedDreamsOnce = (value: DreamAnalysis[]) => mockGetSavedDreams.mockResolvedValueOnce(loadedDreams(value));
 
 // Mock using the relative path from this test file to storageService
-jest.mock('../../storageService', () => ({
+jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   getSavedDreams: () => mockGetSavedDreams(),
 }));
 

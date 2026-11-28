@@ -16,7 +16,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { RITUALS, type RitualId } from '@/lib/inspirationRituals';
 import { isSleepSoundsAvailable } from '@/lib/sleepSoundsFeature';
 import { TID } from '@/lib/testIDs';
-import { getRitualPreference, saveRitualPreference } from '@/services/storageService';
+import { getRitualPreference, saveRitualPreference } from '@/apps/dreamer/core/preferences';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, Platform, Pressable, Text, View } from 'react-native';

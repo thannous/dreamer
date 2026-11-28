@@ -18,7 +18,7 @@ const {
 }));
 
 // Mock storage service and quota store BEFORE importing mockAuth
-jest.mock('../../services/mocks/storageServiceMock', () => ({
+jest.mock('@/apps/dreamer/features/journal/storage/mock', () => ({
   resetMockStorage: mockResetMockStorage,
   setPreloadDreamsEnabled: mockSetPreloadDreamsEnabled,
   preloadDreamsNow: mockPreloadDreamsNow,

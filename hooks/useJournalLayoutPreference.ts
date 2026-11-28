@@ -3,10 +3,7 @@ import { useFocusEffect } from 'expo-router';
 
 import { trackProductEvent } from '@/lib/analytics';
 import type { JournalLayoutPreference } from '@/lib/types';
-import {
-  getJournalLayoutPreference,
-  saveJournalLayoutPreference,
-} from '@/services/storageService';
+import { getJournalLayoutPreference, saveJournalLayoutPreference } from '@/apps/dreamer/core/preferences';
 
 // The quick-settings drawer opens over the journal without blurring it, so a choice made
 // there has to reach the journal's own instance of this hook: every mounted instance shares

@@ -127,7 +127,7 @@ jest.mock('@/services/captureConversation', () => ({
 jest.mock('@/services/nativeSpeechRecognition', () => ({
   resolveDeviceSpeechCapability: jest.fn(), shouldRestartHandsFreeSpeech: () => false,
 }));
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRecordingInputModePreference: jest.fn(async () => 'text'),
   getRecordingVoiceHintCompleted: jest.fn(async () => true),
   saveRecordingInputModePreference: jest.fn(async () => {}),

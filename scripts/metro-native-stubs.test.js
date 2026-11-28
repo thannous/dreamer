@@ -234,7 +234,7 @@ describe('build-flag stubs', () => {
   });
 
   it('keeps the mocks that real builds still call', () => {
-    for (const file of ['services/mocks/subscriptionServiceMock.ts', 'services/quota/MockQuotaEventStore.ts', 'services/storageService.ts']) {
+    for (const file of ['services/mocks/subscriptionServiceMock.ts', 'services/quota/MockQuotaEventStore.ts', 'apps/dreamer/features/journal/storage/index.ts', 'shared/storage/preferences/index.ts']) {
       expect(resolveBuildFlagStub(ROOT, resolved(file), 'ios', {}, release)).toBeNull();
     }
     expect(resolveBuildFlagStub(ROOT, EMPTY, 'ios', {}, release)).toBeNull();

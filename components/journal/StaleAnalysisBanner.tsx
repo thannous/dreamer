@@ -7,7 +7,10 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { TID } from '@/lib/testIDs';
-import { getStaleAnalysisBannerDismissed, saveStaleAnalysisBannerDismissed } from '@/services/storageService';
+import {
+  getStaleAnalysisBannerDismissed,
+  saveStaleAnalysisBannerDismissed,
+} from '@/apps/dreamer/core/preferences';
 
 /**
  * Says that the dream changed since its analysis. Closed once for good: the next-step card

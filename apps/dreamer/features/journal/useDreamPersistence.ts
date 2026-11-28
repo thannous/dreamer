@@ -48,7 +48,7 @@ import {
   setDreamsMigrationSynced,
   saveDreams,
   setGuestDreamMigrationOwner,
-} from '@/services/storageService';
+} from '@/apps/dreamer/features/journal/storage';
 import {
   createDreamInSupabase,
   deleteDreamFromSupabase,

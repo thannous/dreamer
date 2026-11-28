@@ -10,7 +10,7 @@ import { logger } from '@/lib/logger';
 import { recordSyncReplayMetrics, reportSyncQueueMetrics } from './observability';
 import type { DreamMutation } from '@/lib/types';
 import type { DreamListUpdater } from '@/lib/dreamUtils';
-import { savePendingDreamMutations } from '@/services/storageService';
+import { savePendingDreamMutations } from '@/apps/dreamer/features/journal/storage';
 import {
   createDreamInSupabase,
   deleteDreamFromSupabase,

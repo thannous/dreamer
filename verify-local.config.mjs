@@ -111,7 +111,7 @@ const LINT_SCRIPTS = [
   'scripts/', 'eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'jest.config.js',
   'app.config.ts', 'app.json', 'eas.json', 'apps/meditation/app.json', 'apps/meditation/app/index.tsx', 'apps/site/dependencies.js',
   'apps/dreamer/features/journal/DreamsContext.tsx', 'context/ThemeContext.tsx', 'lib/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
-  'services/storageService.ts', 'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
+  'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs',
 ];
@@ -269,12 +269,12 @@ const DB_CONTRACTS = [
 // What db-contracts reads: the migrations, the database contract manifest and
 // the API sources its tests compare with them (supabase/), the tests and the
 // scripts they load (scripts/; the site configuration one of them loads reads
-// docs-src/config and docs-src/locales), the three app files the tests read,
+// docs-src/config and docs-src/locales), the two app files the tests read,
 // Jest (its Expo project reads tsconfig.json) and the packages (PGlite).
 // scripts/verify-local-config.test.js runs the tests with every file they read
 // recorded and checks them against this list.
 const DB = [
-  'supabase/', 'scripts/', 'constants/limits.ts', 'services/storageServiceReal.ts', 'lib/productAnalytics.ts',
+  'supabase/', 'scripts/', 'constants/limits.ts', 'lib/productAnalytics.ts',
   'docs-src/config/', 'docs-src/locales/', 'jest.config*.js', 'babel.config.js', 'tsconfig.json',
   'package.json', 'package-lock.json', '.npmrc',
 ];

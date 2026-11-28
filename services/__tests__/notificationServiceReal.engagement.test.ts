@@ -23,8 +23,10 @@ jest.mock('@/lib/i18n', () => ({
   getTranslator: () => (key: string) => key,
   loadTranslations: jest.fn(async () => ({})),
 }));
-jest.mock('@/services/storageService', () => ({
+jest.mock('@/shared/storage/preferences', () => ({
   getLanguagePreference: jest.fn(async () => 'auto'),
+}));
+jest.mock('@/apps/dreamer/core/preferences', () => ({
   getNotificationSettings: jest.fn(async () => ({
     weekdayEnabled: false,
     weekdayTime: '07:00',
