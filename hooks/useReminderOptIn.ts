@@ -22,7 +22,7 @@ import {
   scheduleInactivityReminders,
   scheduleStreakRiskReminder,
   scheduleWeeklyRecapReminder,
-} from '@/services/notificationService';
+} from '@/apps/dreamer/core/notifications';
 import {
   getNotificationSettings,
   getReminderPromptDismissed,

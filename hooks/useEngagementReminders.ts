@@ -20,7 +20,7 @@ import type { DreamAnalysis } from '@/lib/types';
 import {
   presentAnalysisReadyNotification,
   reconcileDreamerReminders,
-} from '@/services/notificationService';
+} from '@/apps/dreamer/core/notifications';
 import { getNotificationSettings } from '@/apps/dreamer/core/preferences';
 
 const log = createScopedLogger('[EngagementReminders]');

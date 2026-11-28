@@ -44,8 +44,8 @@ jest.mock('@/lib/env', () => ({
   isMockModeEnabled: () => mockGetMockMode(),
 }));
 
-jest.mock('../mocks/notificationServiceMock', () => mockService);
-jest.mock('../notificationServiceReal', () => mockRealService);
+jest.mock('../mock', () => mockService);
+jest.mock('../real', () => mockRealService);
 jest.mock('expo-notifications', () => mockNotifications);
 jest.mock('@/lib/i18n', () => ({
   getTranslator: () => (key: string) => key,
@@ -72,7 +72,7 @@ describe('notificationService', () => {
   it('given mock mode__when scheduling notification__then uses mock implementation', async () => {
     mockSetMockMode(true);
 
-    const service = require('../notificationService');
+    const service = require('@/apps/dreamer/core/notifications');
     await service.scheduleDailyNotification({
       weekdayEnabled: true,
       weekendEnabled: false,
@@ -87,7 +87,7 @@ describe('notificationService', () => {
   it('given real mode__when checking permissions__then uses real implementation', async () => {
     mockSetMockMode(false);
 
-    const service = require('../notificationService');
+    const service = require('@/apps/dreamer/core/notifications');
     await service.hasNotificationPermissions();
 
     expect(mockRealService.hasNotificationPermissions).toHaveBeenCalled();
@@ -133,8 +133,8 @@ describe('notificationServiceReal', () => {
     });
 
     const realService = jest.requireActual(
-      '../notificationServiceReal'
-    ) as typeof import('../notificationServiceReal');
+      '../real'
+    ) as typeof import('../real');
 
     await expect(realService.requestNotificationPermissions()).resolves.toBe(true);
 

@@ -17,7 +17,7 @@ import {
   type NotificationDreamCapture,
   type NotificationDreamInbox,
 } from '@/lib/notificationDreamCapture';
-import { presentDreamCapturedNotification } from '@/services/notificationService';
+import { presentDreamCapturedNotification } from '@/apps/dreamer/core/notifications';
 
 const INBOX_KEY = 'noctalia_notification_dream_inbox_v1';
 /** The journal last open on this device; a reply made while the app is closed belongs to it. */

@@ -4,7 +4,7 @@ import { forgetGuideReading } from '@/services/guideReadingStore';
 import { forgetBadgeLedger } from '@/services/badgeLedgerStore';
 import { forgetCaptureQuestion } from '@/services/captureQuestionStore';
 import { removeAllForAccount } from '@/services/dreamRecallAssistantStorage';
-import { forgetNotificationDreams } from '@/services/notificationDreamInbox';
+import { forgetNotificationDreams } from '@/apps/dreamer/core/notifications/dreamInbox';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
 import { clearSavedTranscript } from '@/apps/dreamer/features/capture/draftStorage';
 import { forgetJournalAccountData } from '@/apps/dreamer/features/journal/accountCleanup';
@@ -16,7 +16,7 @@ jest.mock('@/services/badgeLedgerStore', () => ({ forgetBadgeLedger: jest.fn() }
 jest.mock('@/services/captureQuestionStore', () => ({ forgetCaptureQuestion: jest.fn() }));
 jest.mock('@/services/dreamRecallAssistantStorage', () => ({ removeAllForAccount: jest.fn() }));
 
-jest.mock('@/services/notificationDreamInbox', () => ({
+jest.mock('@/apps/dreamer/core/notifications/dreamInbox', () => ({
   forgetNotificationDreams: jest.fn(),
 }));
 

@@ -47,7 +47,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: true }),
 }));
 
-jest.mock('@/services/notificationService', () => ({
+jest.mock('@/apps/dreamer/core/notifications', () => ({
   cancelAllNotifications: (...args: unknown[]) => mockCancelAllNotifications(...args),
   hasNotificationPermissions: (...args: unknown[]) => mockHasNotificationPermissions(...args),
   requestNotificationPermissions: (...args: unknown[]) => mockRequestNotificationPermissions(...args),

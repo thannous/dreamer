@@ -71,9 +71,9 @@ import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
 import { QuickSettingsProvider } from '@/components/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
 import { scheduleProductBootstrap } from '@/lib/productBootstrap';
-import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/services/notificationDreamInbox';
-import { registerDreamCaptureBackgroundTask } from '@/services/notificationDreamTask';
-import { configureNotificationHandler } from '@/services/notificationService';
+import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
+import { registerDreamCaptureBackgroundTask } from '@/apps/dreamer/core/notifications/dreamTask';
+import { configureNotificationHandler } from '@/apps/dreamer/core/notifications';
 import {
   clearPendingRecordingNotification,
   getPendingRecordingNotification,
