@@ -1,7 +1,7 @@
 import { test, type Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { completeOnboarding, openLucid, waitForLucidReady } from '../lucid-web-fixtures';
-import type { LucidTrainerState } from '@/lib/lucid/model';
+import type { LucidTrainerState } from '@/apps/lucid/core/lib/model';
 
 type Fixtures = Parameters<typeof completeOnboarding>[0];
 

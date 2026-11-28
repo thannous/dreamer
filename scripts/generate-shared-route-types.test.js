@@ -10,11 +10,11 @@ it('always exposes a complete declaration to readers while generators overlap', 
   const script = path.join(root, 'scripts/generate-shared-route-types.cjs');
   const destination = path.join(root, '.expo/types/noctalia-router.d.ts');
   try {
-    for (const dir of ['scripts/lib', 'app', 'routes/lucid/lucid']) fs.mkdirSync(path.join(root, dir), { recursive: true });
+    for (const dir of ['scripts/lib', 'app', 'apps/lucid/app/lucid']) fs.mkdirSync(path.join(root, dir), { recursive: true });
     fs.copyFileSync(path.join(__dirname, 'generate-shared-route-types.cjs'), script);
     fs.copyFileSync(path.join(__dirname, 'lib/replace-file.cjs'), path.join(root, 'scripts/lib/replace-file.cjs'));
     fs.symlinkSync(path.resolve(__dirname, '../node_modules'), path.join(root, 'node_modules'), 'junction');
-    for (const route of ['app/index.tsx', 'routes/lucid/lucid/index.tsx']) fs.writeFileSync(path.join(root, route), 'export default function Screen() { return null; }');
+    for (const route of ['app/index.tsx', 'apps/lucid/app/lucid/index.tsx']) fs.writeFileSync(path.join(root, route), 'export default function Screen() { return null; }');
     const first = spawnSync(process.execPath, [script], { cwd: root, encoding: 'utf8' });
     expect({ code: first.status, stderr: first.stderr }).toEqual({ code: 0, stderr: '' });
     const expected = fs.readFileSync(destination, 'utf8');

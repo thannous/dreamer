@@ -25,7 +25,7 @@ describe('react-native-keyboard-controller deep requires', () => {
 
   it.each([
     ['app/_layout.tsx', 'src/animated', /export const KeyboardProvider\b/],
-    ['components/lucid/LucidRootLayout.tsx', 'src/animated', /export const KeyboardProvider\b/],
+    ['apps/lucid/core/ui/LucidRootLayout.tsx', 'src/animated', /export const KeyboardProvider\b/],
     ['components/chat/Composer.tsx', 'src/components/KeyboardStickyView', /export default KeyboardStickyView\b/],
     ['hooks/useChatList.ts', 'src/bindings', /export const KeyboardEvents\b/],
   ])('%s requires %s, which exports what it reads', (file, request, exported) => {

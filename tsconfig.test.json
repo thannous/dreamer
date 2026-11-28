@@ -19,7 +19,8 @@
     ".expo/types/noctalia-router.d.ts"
   ],
   "exclude": [
-    "apps/**",
+    "apps/meditation/**",
+    "apps/site/**",
     "supabase/functions/**",
     "coverage/**",
     "outputs/**",

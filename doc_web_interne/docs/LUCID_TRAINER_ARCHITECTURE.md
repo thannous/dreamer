@@ -16,26 +16,27 @@ Noctalia remains the journal and interpretation product. Lucid Trainer stores on
 
 ## Architecture decision
 
-The first release candidate is implemented as an isolated product domain inside the existing Expo application:
+Lucid is implemented as its own app folder, `apps/lucid/`, inside the root Expo package it shares with Dreamer (moved there on 2026-11-28):
 
-- `routes/lucid/lucid/`: product routes and its navigation shell, under Lucid's own Expo Router root. Dreamer's `app/` does not include them (2026-10-09).
-- `components/lucid/`: native responsive UI.
-- `context/LucidTrainerContext.tsx`: hydrated local state and commands.
-- `lib/lucid/`: typed model, embedded content, progression, coaching, analytics policy, deep links, and cue planning.
-- `services/lucidTrainer*`: storage, synchronization, notifications, and exports.
+- `apps/lucid/app/lucid/`: product routes and its navigation shell, under Lucid's own Expo Router root (`apps/lucid/app`). Dreamer's `app/` does not include them (2026-10-09).
+- `apps/lucid/core/ui/`: native responsive UI.
+- `apps/lucid/core/context/LucidTrainerContext.tsx`: hydrated local state and commands.
+- `apps/lucid/core/lib/`: typed model, embedded content, progression, coaching, analytics policy, deep links, and cue planning.
+- `apps/lucid/core/services/`: storage, synchronization, notifications, and exports.
+- `apps/lucid/features/<tool>/`: one folder per tool (dream atlas, rehearsal, SSILD and stabilization labs, morning voice, journal import, HealthKit) with its pure `model.ts`, storage, hooks and tests.
 
 This keeps the feature testable with Noctalia's established providers while avoiding coupling it to the dream journal. A separately published companion requires both `NOCTALIA_APP_VARIANT=lucid` and `EXPO_PUBLIC_APP_VARIANT=lucid`, its own identifiers, and its own universal-link host. Store publication, signing, and provider configuration are separate release steps.
 
 ### Runtime map
 
 ```text
-routes/lucid/lucid/**
+apps/lucid/app/lucid/**
   -> LucidTrainerContext
-       -> services/lucidTrainerStorage      local authoritative snapshot
-       -> services/lucidTrainerSync         optional queued Supabase sync
-       -> services/lucidTrainerNotifications owned notification family
-  -> lib/lucid/content                      embedded FR/EN/ES/DE/IT copy
-  -> lib/lucid/{progress,reminders,audio}   deterministic domain rules
+       -> apps/lucid/core/services/storage      local authoritative snapshot
+       -> apps/lucid/core/services/sync         optional queued Supabase sync
+       -> apps/lucid/core/services/notifications owned notification family
+  -> apps/lucid/core/lib/content            embedded FR/EN/ES/DE/IT copy
+  -> apps/lucid/core/lib/{progress,reminders,audio} deterministic domain rules
 
 app/ritual/[id].tsx (Noctalia lucid ritual)
   -> https://lucid.noctalia.app/lucid       opens the Lucid app (app link) or Lucid web
@@ -49,9 +50,9 @@ The Noctalia ritual bridge does not copy the journal, create an experiment, or t
 
 ### Navigation and UI
 
-`routes/lucid/lucid/_layout.tsx` owns onboarding gating and the stack. `routes/lucid/lucid/(tabs)/_layout.tsx` owns Today, Programs, Night, Progress, and Settings. Secondary screens are stack routes, while reality check and morning review are modal routes.
+`apps/lucid/app/lucid/_layout.tsx` owns onboarding gating and the stack. `apps/lucid/app/lucid/(tabs)/_layout.tsx` owns Today, Programs, Night, Progress, and Settings. Secondary screens are stack routes, while reality check and morning review are modal routes.
 
-The Lucid UI reuses the application `ThemeProvider`, but keeps product tokens in `constants/lucidTheme.ts`. The Lucid preference stores `system | light | dark`; Settings writes it both to the Trainer snapshot and the shared theme preference (`system` maps to Noctalia's `auto`) so the selection has an immediate visible effect. System text scaling and screen-reader semantics remain native. The Trainer-specific reduce-motion choice is persisted in onboarding state and must be respected by every future decorative animation.
+The Lucid UI reuses the application `ThemeProvider`, but keeps product tokens in `apps/lucid/core/theme.ts`. The Lucid preference stores `system | light | dark`; Settings writes it both to the Trainer snapshot and the shared theme preference (`system` maps to Noctalia's `auto`) so the selection has an immediate visible effect. System text scaling and screen-reader semantics remain native. The Trainer-specific reduce-motion choice is persisted in onboarding state and must be respected by every future decorative animation.
 
 ## Data ownership and offline behavior
 
@@ -128,7 +129,7 @@ Evidence remains limited, heterogeneous, and often relies on self-report and sel
 
 WBTB deliberately interrupts sleep and is always optional. Native audio scheduling does not detect REM or any sleep stage. Users are told to stop if practice harms rest, mood, clarity, or daytime functioning and to seek qualified help for persistent sleep problems, severe distress, confusion between dreaming and waking, or mental-wellbeing concerns. Lucid Trainer is neither medical care nor a substitute for professional support.
 
-The embedded structured source registry is `lib/lucid/content/references.ts`; essential localized content lives in `lib/lucid/content/{en,fr,es,de,it}.ts`. Content is bundled and does not require runtime generation or inference.
+The embedded structured source registry is `apps/lucid/core/lib/content/references.ts`; essential localized content lives in `apps/lucid/core/lib/content/{en,fr,es,de,it}.ts`. Content is bundled and does not require runtime generation or inference.
 
 | Source | What it supports | What it does not establish |
 | --- | --- | --- |

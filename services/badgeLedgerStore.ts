@@ -27,7 +27,7 @@ import {
 } from '@/lib/badges/ledger';
 import type { AccountScope } from '@/lib/accountScope';
 import type { DreamAnalysis } from '@/lib/types';
-import { getLucidKeyValueStorage } from '@/services/lucidKeyValueStorage';
+import { getKeyValueStorage } from '@/services/keyValueStorage';
 
 export type BadgeScope = AccountScope;
 
@@ -77,7 +77,7 @@ const parseRaw = (raw: string) => {
 
 /** Reads a scope's ledger. A storage failure throws, so the caller can try again later. */
 async function readLedger(scope: BadgeScope): Promise<StoredLedger> {
-  const storage = getLucidKeyValueStorage();
+  const storage = getKeyValueStorage();
   const raw = await storage.getItem(storageKey(scope));
   if (raw) {
     const ledger = parseRaw(raw);
@@ -99,7 +99,7 @@ function persist(scope: BadgeScope, ledger: BadgeLedger): Promise<void> {
   if (!writable || forgotten.has(scope)) return writes;
   writes = writes
     .catch(() => undefined)
-    .then(() => forgotten.has(scope) ? undefined : getLucidKeyValueStorage().setItem(storageKey(scope), JSON.stringify(ledger)))
+    .then(() => forgotten.has(scope) ? undefined : getKeyValueStorage().setItem(storageKey(scope), JSON.stringify(ledger)))
     .catch((error) => {
       if (__DEV__) console.warn('[Badges] Failed to save the ledger', error);
     });
@@ -166,7 +166,7 @@ function open(scope: BadgeScope, id: number, attempt: number, pending: Change[])
     if (isCurrent()) publish({ scope, ledger, ready: true });
     const legacy = own.status === 'read' && own.legacy === true;
     if (canWrite && (ledger !== initial || claimedGuest || legacy || pendingCount > 0)) {
-      await getLucidKeyValueStorage().setItem(storageKey(scope), JSON.stringify(ledger));
+      await getKeyValueStorage().setItem(storageKey(scope), JSON.stringify(ledger));
     }
     if (canWrite) pending.splice(0, pendingCount);
     // Claimed once: neither key may hand the guest's actions to another account.
@@ -265,7 +265,7 @@ export async function forgetBadgeLedger(userId: string): Promise<void> {
 }
 
 async function removeLedger(scope: BadgeScope): Promise<void> {
-  const storage = getLucidKeyValueStorage();
+  const storage = getKeyValueStorage();
   await storage.removeItem(storageKey(scope));
   await storage.removeItem(legacyKey(scope));
 }

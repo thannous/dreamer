@@ -25,8 +25,10 @@ source assets, generated files, private QA and historical evidence;
 | Theme and motion | [brand token contract](architecture/NOCTALIA-BRAND-TOKEN-CONTRACT.md) | `constants/noctaliaPalette.ts`, `components/motion/`; follow AGENTS styling and motion rules |
 | Marketing pages and symbols | [site source guide](../../docs-src/README.md) | `docs-src/`, `data/`, `scripts/lib/`; [site tooling package](../../apps/site/README.md). `docs/` is generated output. |
 
-Lucid shares the root package, but its screens live only under its own Expo
-Router root, `routes/lucid/` (`routes/lucid/lucid/`). Dreamer's `app/` does not
+Lucid is its own app under `apps/lucid/` and shares the root package: its screens
+live only under its own Expo Router root, `apps/lucid/app/` (`apps/lucid/app/lucid/`),
+with its domain in `apps/lucid/core/` and one folder per tool in `apps/lucid/features/`.
+Dreamer's `app/` does not
 bundle them; its lucid ritual opens the Lucid app. See [the Lucid specification](../../specs/noctalia-lucid-trainer.md)
 and `app.config.ts`. Meditation has its own package, lockfile and
 [local instructions](../../apps/meditation/AGENTS.md) under `apps/meditation/`.

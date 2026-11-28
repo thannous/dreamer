@@ -10,7 +10,7 @@ const mockRemoteRead = jest.fn();
 const mockRemoteWrite = jest.fn();
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));
 jest.mock('@/services/guideReadingRemote', () => ({ readRemoteGuideReading: (...args: unknown[]) => (mockRemoteRead as (...args: unknown[]) => unknown)(...args), writeRemoteGuideReading: (...args: unknown[]) => (mockRemoteWrite as (...args: unknown[]) => unknown)(...args) }));
-jest.mock('@/services/lucidKeyValueStorage', () => ({ getLucidKeyValueStorage: () => ({
+jest.mock('@/services/keyValueStorage', () => ({ getKeyValueStorage: () => ({
   getItem: async (key: string) => { if (mockReadFails) throw Error('unreadable'); return mockStore.get(key) ?? null; },
   removeItem: async (key: string) => { mockStore.delete(key); },
   setItem: async (key: string, value: string) => { if (mockWriteFails || mockFailKey === key) throw Error('full'); mockStore.set(key, value); },

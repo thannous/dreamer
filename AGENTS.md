@@ -14,6 +14,7 @@ provider-specific copies such as `CLAUDE.md`. Meditation adds its own
   `rg --files` before guessing paths.
 - [package.json](package.json) owns commands; `mise exec -- npm run scripts:list` and
   [scripts/README.md](scripts/README.md) explain their prerequisites and effects.
+- [GLOSSARY.md](GLOSSARY.md) names the three apps and the domain terms used in folders.
 - [Repository operations](doc_web_interne/docs/repository-operations.md) holds runtime,
   validation, native QA and publication procedures;
   [repository layout](doc_web_interne/docs/repository-layout.md) maps sources, generated
@@ -86,8 +87,9 @@ A procedure, a skill or a historical result guides execution; it grants no autho
 
 ## Structure and Sources of Truth
 
-- Dreamer uses `app/`. Lucid shares the root package and uses only `routes/lucid/`
-  (`routes/lucid/lucid/`); Dreamer's ritual opens Lucid. Follow its
+- Dreamer uses `app/`. Lucid is its own app under `apps/lucid/` but shares the root
+  package: routes in `apps/lucid/app/` (Router root), shared domain in `core/`, one
+  folder per tool in `features/`; Dreamer's ritual opens Lucid. Follow its
   [specification and sleep/wellbeing safeguards](specs/noctalia-lucid-trainer.md).
 - Meditation lives in `apps/meditation/`, with its own package/lockfile and local guide;
   run its commands there.

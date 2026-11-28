@@ -54,7 +54,7 @@ function routeTypes(relativeRoot) {
 
 // Dreamer and Lucid have separate runtime roots but share one TypeScript project.
 // Union the official declarations, not their route contexts: both own a '/' route.
-const products = ['app', 'routes/lucid'].map(routeTypes);
+const products = ['app', 'apps/lucid/app'].map(routeTypes);
 const members = properties.map((name) => {
   const union = products.map((types) => `(${types.get(name)})`).join(' | ');
   return `      ${name}: ${union};`;

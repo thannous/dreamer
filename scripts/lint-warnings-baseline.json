@@ -2,6 +2,9 @@
   "schemaVersion": 1,
   "targets": [
     "app",
+    "apps/lucid/core",
+    "apps/lucid/features",
+    "apps/lucid/tests",
     "components",
     "hooks",
     "lib",

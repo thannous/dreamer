@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createProductOAuthNativeStorage } from '../productOAuthNativeStorage';
-jest.mock('../lucidKeyValueStorage', () => ({ getLucidKeyValueStorage: jest.fn(), isLucidNativeKeyValueStorage: jest.fn() }));
-jest.mock('../lucidTrainerSecureStorage', () => ({ isLucidTrainerEncryptedValue: jest.fn(), protectLucidTrainerStoredValue: jest.fn(), revealLucidTrainerStoredValue: jest.fn() }));
+jest.mock('@/services/keyValueStorage', () => ({ getKeyValueStorage: jest.fn(), isNativeKeyValueStorage: jest.fn() }));
+jest.mock('@/apps/lucid/core/services/secureStorage', () => ({ isLucidTrainerEncryptedValue: jest.fn(), protectLucidTrainerStoredValue: jest.fn(), revealLucidTrainerStoredValue: jest.fn() }));
 const tokens = { accessToken: 'access', refreshToken: 'refresh', expiresAt: 1234 };
 function fixture() {
  const values = new Map<string,string>();

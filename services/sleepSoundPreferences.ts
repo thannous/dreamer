@@ -1,4 +1,4 @@
-import { getLucidKeyValueStorage } from '@/services/lucidKeyValueStorage';
+import { getKeyValueStorage } from '@/services/keyValueStorage';
 
 import {
   DEFAULT_SLEEP_SOUND_ID,
@@ -23,7 +23,7 @@ export const DEFAULT_SLEEP_SOUND_PREFERENCES: SleepSoundPreferences = {
 
 export async function getSleepSoundPreferences(): Promise<SleepSoundPreferences> {
   try {
-    const raw = await getLucidKeyValueStorage().getItem(SLEEP_SOUND_PREFERENCES_KEY);
+    const raw = await getKeyValueStorage().getItem(SLEEP_SOUND_PREFERENCES_KEY);
     if (!raw) return DEFAULT_SLEEP_SOUND_PREFERENCES;
 
     const value = JSON.parse(raw) as Partial<SleepSoundPreferences>;
@@ -47,7 +47,7 @@ export async function saveSleepSoundPreferences(
   preferences: SleepSoundPreferences,
 ): Promise<void> {
   try {
-    await getLucidKeyValueStorage().setItem(
+    await getKeyValueStorage().setItem(
       SLEEP_SOUND_PREFERENCES_KEY,
       JSON.stringify(preferences)
     );
