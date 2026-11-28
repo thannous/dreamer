@@ -10,7 +10,7 @@ import {
   Shadows,
   type ThemeColors,
 } from '@/constants/journalTheme';
-import { getThemePreference, saveThemePreference } from '@/services/storageService';
+import { getThemePreference, saveThemePreference } from '@/shared/storage/preferences';
 import {
   getThemeModeForAmbience,
   resolveThemeAmbience,
