@@ -76,10 +76,13 @@ import { registerDreamCaptureBackgroundTask } from '@/services/notificationDream
 import { configureNotificationHandler } from '@/services/notificationService';
 import {
   clearPendingRecordingNotification,
+  clearRemoteDreamStorage,
   getLanguagePreference,
   getPendingRecordingNotification,
   savePendingRecordingNotification,
 } from '@/services/storageService';
+import { setMockProfileHost } from '@/lib/auth';
+import { loadJournalMockProfile } from '@/apps/dreamer/core/mockProfileHost';
 
 /**
  * Dream pages that arrived from the capture seal. The page clears its `saved` param as soon
@@ -135,6 +138,17 @@ void SplashScreen.preventAutoHideAsync().catch((error) => {
 const ROOT_VIEW_STYLE = { flex: 1 } as const;
 // Outside the component: React Compiler does not compile a function that holds an `import()`.
 const loadRuntimeIdentity = () => import('@/lib/runtimeIdentity');
+
+/**
+ * Runs when the signed-in account changes. Called without an account on purpose: this only
+ * removes the journal cache and queue written before they were stored per account, which
+ * no account can safely claim. Each account's own cache and unsent changes stay on the
+ * device, so signing back in loses nothing. A leftover legacy blob is never read.
+ */
+const clearUnscopedJournalCache = () => clearRemoteDreamStorage();
+
+// Mock mode only: what a mock profile does to the journal and its quotas.
+setMockProfileHost(loadJournalMockProfile);
 
 function resolveAppStartupDecision(
   input: Parameters<typeof resolveStartupDecision>[0]
@@ -1090,7 +1104,7 @@ function RootLayout() {
         {languageBootstrapped ? (
           <LanguageProvider initialPreference={initialLanguagePreference}>
             <ThemeProvider>
-              <AuthProvider>
+              <AuthProvider onAccountSwitch={clearUnscopedJournalCache}>
                 <OnboardingProvider>
                   <SubscriptionProvider>
                     <StartupRouteProvider routeCommitted={startupDestinationCommitted}>

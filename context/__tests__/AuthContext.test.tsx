@@ -105,10 +105,6 @@ jest.mock('@/lib/navigationIntents', () => ({
   clearStayOnSettingsIntent: jest.fn(),
 }));
 
-jest.mock('@/services/storageService', () => ({
-  clearRemoteDreamStorage: mockClearRemoteDreamStorage,
-}));
-
 jest.mock('@/lib/supabase', () => ({
   supabase: {
     auth: {
@@ -269,11 +265,11 @@ describe('AuthContext', () => {
     expect(result.current.user?.app_metadata?.tier).toBe('free');
   });
 
-  it('given auth change to new user__when onAuthChange fires__then clears remote storage and updates state', async () => {
+  it('given auth change to new user__when onAuthChange fires__then runs the host cleanup and updates state', async () => {
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider onAccountSwitch={mockClearRemoteDreamStorage}>{children}</AuthProvider>
     );
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -330,7 +326,7 @@ describe('AuthContext', () => {
     expect(result.current.user).toBeNull();
   });
 
-  it('given Lucid auth change to signed out__when onAuthChange fires__then keeps Journal storage untouched', async () => {
+  it('given no host cleanup (Lucid) and auth change to signed out__when onAuthChange fires__then nothing else is cleared', async () => {
     mockIsLucidTrainer = true;
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
 
