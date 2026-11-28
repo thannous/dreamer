@@ -28,7 +28,6 @@ const mockSubscribeGuestDreamRecordingCount = jest.fn(() => () => undefined);
 const mockAddDream = jest.fn();
 const mockTrackDreamSaveMilestone = jest.fn(async () => undefined);
 const mockAnalyzeDream = jest.fn();
-const mockAnalysisSetStep = jest.fn();
 const mockApplyDreamCategorization = jest.fn();
 const mockCategorizeDream = jest.fn();
 const mockHasAiConsent = jest.fn(async () => true);
@@ -592,26 +591,6 @@ jest.doMock('@/context/ThemeContext', () => ({
       navbarTextActive: '#fff',
       navbarTextInactive: '#9a93b4',
     },
-  }),
-}));
-
-jest.doMock('@/hooks/useAnalysisProgress', () => ({
-  AnalysisStep: {
-    IDLE: 'idle',
-    ANALYZING: 'analyzing',
-    GENERATING_IMAGE: 'generating_image',
-    FINALIZING: 'finalizing',
-    COMPLETE: 'complete',
-    ERROR: 'error',
-  },
-  useAnalysisProgress: () => ({
-    error: null,
-    message: '',
-    progress: 0,
-    reset: jest.fn(),
-    setError: jest.fn(),
-    setStep: mockAnalysisSetStep,
-    step: 'idle',
   }),
 }));
 

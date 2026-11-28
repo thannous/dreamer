@@ -68,7 +68,6 @@ import type {
   DreamMutation,
   PendingImageJob,
 } from '@/lib/types';
-import { AnalysisStep } from '@/hooks/useAnalysisProgress';
 import {
   analyzeDream as analyzeDreamText,
   getDreamAnalysisJobStatus,
@@ -106,6 +105,16 @@ import {
 
 import { useDreamPersistence } from './useDreamPersistence';
 import { useOfflineSyncQueue } from './useOfflineSyncQueue';
+
+/** Milestones an analysis reports through `analyzeDream`'s `onProgress` option. */
+export enum AnalysisStep {
+  IDLE = 'idle',
+  ANALYZING = 'analyzing',
+  GENERATING_IMAGE = 'generating_image',
+  FINALIZING = 'finalizing',
+  COMPLETE = 'complete',
+  ERROR = 'error',
+}
 
 const isActiveImageJobStatus = (
   status: DreamAnalysis['imageJobStatus'] | 'succeeded' | 'failed' | undefined

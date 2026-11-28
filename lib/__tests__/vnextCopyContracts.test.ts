@@ -15,10 +15,6 @@ const analysisActionKeys = [
   'journal.detail.action.continue.message',
 ] as const;
 
-const analysisProgressKeys = [
-  'analysis.step.generating_image',
-] as const;
-
 const morningKeys = Array.from({ length: 15 }, (_, index) => `notifications.prompt.morning_${index + 1}`);
 
 const imagePromisePattern =
@@ -39,10 +35,6 @@ describe('VNext copy contracts', () => {
           key,
           value: expect.any(String),
         });
-        expect(translations[key]).not.toMatch(imagePromisePattern);
-      }
-
-      for (const key of analysisProgressKeys) {
         expect(translations[key]).not.toMatch(imagePromisePattern);
       }
 

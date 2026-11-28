@@ -1,10 +1,9 @@
 import type { DreamTarget } from '../lib/dreamIdentity';
 import { AnalysisActivityProvider } from '@/context/AnalysisActivityContext';
-import { useDreamJournal } from '@/hooks/useDreamJournal';
+import { type AnalysisStep, useDreamJournal } from '@/hooks/useDreamJournal';
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState } from '@/hooks/useDreamPersistence';
 import type { AnalysisSource } from '@/lib/analytics';
 import type { DreamAnalysis, DreamCategorization } from '@/lib/types';
-import { AnalysisStep } from '@/hooks/useAnalysisProgress';
 import React, { createContext, useContext, useMemo } from 'react';
 
 // Data context - changes when dreams array changes

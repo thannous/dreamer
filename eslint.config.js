@@ -47,7 +47,6 @@ const reactCompilerDebt = [
   'context/AuthContext.tsx',
   'apps/lucid/core/context/LucidTrainerContext.tsx',
   'context/OnboardingContext.tsx',
-  'hooks/useAnalysisProgress.ts',
   'hooks/useCaptureConversation.ts',
   'hooks/useDreamJournal.ts',
   'hooks/useDreamMedia.ts',
