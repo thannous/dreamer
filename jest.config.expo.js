@@ -15,6 +15,7 @@ module.exports = {
   // Script tests run in the separate, transform-free Node project.
   roots: [
     '<rootDir>/app',
+    '<rootDir>/apps/dreamer',
     '<rootDir>/apps/lucid',
     '<rootDir>/components',
     '<rootDir>/constants',

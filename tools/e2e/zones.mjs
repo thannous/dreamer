@@ -41,7 +41,7 @@ export function sentToDecisionModel(file) {
 
 /** Dreamer surfaces that should run the smoke tag, even with no named zone. */
 export const DREAMER_APP_ROOTS = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/',
+  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/', 'apps/dreamer/',
 ];
 
 /**
@@ -100,6 +100,9 @@ export const ZONES = [
       'services/storageService.ts',
       'services/storageServiceReal.ts',
       'shared/storage/',
+      'apps/dreamer/features/journal/storage/',
+      'apps/dreamer/features/capture/draftStorage/',
+      'apps/dreamer/core/preferences/',
       'services/storageSchema.ts',
       'services/journalRepository.ts',
       'services/journalRecordStore.ts',
@@ -395,7 +398,7 @@ export function zonesForFiles(files) {
 /** @param {string} file */
 export function isDreamerAppPath(file) {
   if (isUnitTestPath(file)) return false;
-  if (file.startsWith('apps/')) return false;
+  if (file.startsWith('apps/') && !file.startsWith('apps/dreamer/')) return false;
   return DREAMER_APP_ROOTS.some(root => file === root.slice(0, -1) || file.startsWith(root));
 }
 

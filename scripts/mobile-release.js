@@ -41,6 +41,9 @@ function affects(app, file) {
       || /\.(test|spec)\.[cm]?[jt]sx?$/.test(file) || /\.md$/.test(file)) return false;
   if (file.startsWith('apps/meditation/')) return app === 'meditation';
   if (file.startsWith('apps/lucid/')) return app === 'lucid';
+  // Lucid still bundles Dreamer's storage through services/storageService.ts: until the
+  // boundary check forbids that (ADR-003, step 1), apps/dreamer bumps both.
+  if (file.startsWith('apps/dreamer/')) return app !== 'meditation';
   if (file.startsWith('apps/') || file.startsWith('docs') || file.startsWith('release/')) return false;
   if (app === 'meditation') return false;
   const lucid = /(^|\/)(lucid[^/]*|Lucid[^/]*)\//.test(file)
