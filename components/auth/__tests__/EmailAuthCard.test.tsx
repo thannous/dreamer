@@ -152,7 +152,7 @@ let mockOptionalDreamsActions: { reloadDreams: typeof mockReloadDreams } | null 
   reloadDreams: mockReloadDreams,
 };
 
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsActions: () => {
     throw new Error('useDreamsActions must be used within DreamsProvider');
   },

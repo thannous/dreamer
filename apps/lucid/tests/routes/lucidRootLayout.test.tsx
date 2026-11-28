@@ -51,7 +51,7 @@ jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: Re
 jest.mock('@/context/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props), useLanguage: () => ({ language: 'en', loaded: mockPreferenceLoaded }) }));
 jest.mock('@/context/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
 jest.mock('@/context/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/hooks/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
+jest.mock('@/apps/dreamer/features/journal/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
 jest.mock('@/hooks/useSubscriptionInitialize', () => ({ useSubscriptionInitialize: jest.fn() }));
 jest.mock('@/hooks/useAppState', () => ({ useAppState: jest.fn() }));
 jest.mock('@/hooks/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));

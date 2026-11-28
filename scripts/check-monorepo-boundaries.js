@@ -26,6 +26,58 @@ function targetOf(source, specifier) {
   return null;
 }
 
+/** Every module specifier of a file: imports, re-exports, require() and import(). */
+function specifiersOf(source, text) {
+  const file = ts.createSourceFile(source, text, ts.ScriptTarget.Latest, true);
+  const found = [];
+  const add = (node) => { if (node && ts.isStringLiteralLike(node)) found.push(node.text); };
+  function visit(node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) add(node.moduleSpecifier);
+    if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) add(node.moduleReference.expression);
+    if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))) add(node.arguments[0]);
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) add(node.argument.literal);
+    ts.forEachChild(node, visit);
+  }
+  visit(file);
+  return found;
+}
+
+const MODULE_SUFFIXES = ['', '.ts', '.tsx', '.js', '.jsx', '.web.ts', '.web.tsx', '.native.ts', '.native.tsx', '.ios.ts', '.ios.tsx', '.android.ts', '.android.tsx'];
+
+/**
+ * ADR-003: Lucid's own code imports none of Dreamer's code, even through a shared file.
+ * Follows every import, type-only ones included, from the given files (all platform
+ * variants) and returns one import chain for each file reached under apps/dreamer/.
+ *
+ * This is not yet a statement about Lucid's bundle: both apps start from the root
+ * index.ts, which still imports Dreamer's reminder-reply task and, through it, Dreamer's
+ * storage. Once that entry stops doing so, add 'index.ts' to the entries passed in run().
+ */
+function chainsIntoDreamer(entries, { read, isFile }) {
+  const previous = new Map(entries.map((entry) => [entry, null]));
+  const queue = [...entries];
+  const chains = [];
+  while (queue.length) {
+    const source = queue.shift();
+    if (source.startsWith('apps/dreamer/')) {
+      const chain = [source];
+      for (let at = previous.get(source); at; at = previous.get(at)) chain.unshift(at);
+      chains.push(chain);
+      continue;
+    }
+    for (const specifier of specifiersOf(source, read(source))) {
+      const target = targetOf(source, specifier);
+      if (!target) continue;
+      for (const candidate of [...MODULE_SUFFIXES.map((suffix) => target + suffix), ...MODULE_SUFFIXES.slice(1).map((suffix) => `${target}/index${suffix}`)]) {
+        if (!/\.[cm]?[jt]sx?$/.test(candidate) || previous.has(candidate) || !isFile(candidate)) continue;
+        previous.set(candidate, source);
+        queue.push(candidate);
+      }
+    }
+  }
+  return chains;
+}
+
 function inspect(source, text) {
   const file = ts.createSourceFile(source, text, ts.ScriptTarget.Latest, true);
   const errors = [];
@@ -65,8 +117,16 @@ function run() {
   const surfaces = process.argv.includes('--meditation') ? ['apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'] : ['apps/lucid', 'apps/dreamer', 'app', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'shared', 'apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'];
   const sources = surfaces.flatMap(item => { const full = path.join(root, item); return fs.existsSync(full) && fs.statSync(full).isFile() ? [full] : files(full); });
   const errors = sources.flatMap(full => inspect(path.relative(root, full).split(path.sep).join('/'), fs.readFileSync(full, 'utf8')));
+  if (!process.argv.includes('--meditation')) {
+    const relative = full => path.relative(root, full).split(path.sep).join('/');
+    const chains = chainsIntoDreamer(files(path.join(root, 'apps/lucid')).map(relative), {
+      read: file => fs.readFileSync(path.join(root, file), 'utf8'),
+      isFile: file => { try { return fs.statSync(path.join(root, file)).isFile(); } catch { return false; } },
+    });
+    errors.push(...chains.map(chain => `${chain.join(' -> ')} [lucid-reaches-dreamer]`));
+  }
   if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
   else console.log(`Import boundaries passed (${sources.length} source files).`);
 }
 if (require.main === module) run();
-module.exports = { inspect, targetOf, ROOT_TO_LUCID };
+module.exports = { inspect, targetOf, ROOT_TO_LUCID, chainsIntoDreamer };

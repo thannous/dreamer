@@ -27,7 +27,7 @@ import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/const
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
-import { useDreamsData } from '@/context/DreamsContext';
+import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useOnboarding } from '@/context/OnboardingContext';
@@ -51,7 +51,7 @@ import {
   buildDraftDream as buildDraftDreamPure,
   buildRememberedDream,
 } from '@/lib/dreamUtils';
-import { DreamPersistenceError } from '@/lib/dreamStorageRead';
+import { DreamPersistenceError } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { resolveDreamTarget } from '@/lib/dreamIdentity';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
 import { markDreamNamed } from '@/lib/dreamNaming';

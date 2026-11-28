@@ -43,7 +43,7 @@ jest.mock('@/context/LanguageContext', () => ({
   useLanguage: () => ({ language: 'en' }),
 }));
 
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: true }),
 }));
 

@@ -43,7 +43,7 @@ export async function requestAccountDeletion(): Promise<AccountDeletionResponse>
 /**
  * Local end of a confirmed server-side deletion: lets the app drop what it keeps on the
  * device for that account, then signs the device out (AuthContext then routes back to
- * the auth screen). Dreamer passes its Journal cleanup (services/journalAccountCleanup.ts).
+ * the auth screen). Dreamer passes its Journal cleanup (apps/dreamer/features/journal/accountCleanup.ts).
  * The cleanup is best-effort; sign-out failures still surface.
  */
 export async function finalizeAccountDeletion(

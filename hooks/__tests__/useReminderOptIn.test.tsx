@@ -25,7 +25,7 @@ jest.mock('react-native', () => ({
     },
   },
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: mockLoaded }),
 }));
 jest.mock('@/lib/analytics', () => ({

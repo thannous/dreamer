@@ -64,7 +64,7 @@ Les points d’entrée observés dans le checkout local sont :
 - relecture, édition et favoris : app/journal/[id].tsx ;
 - statistiques : app/(tabs)/statistics.tsx, lib/dreamTrends.ts ;
 - découverte : app/(tabs)/explore.tsx, app/dream-guides.tsx, app/dream-guide/[id].tsx et le dictionnaire ;
-- données : context/DreamsContext.tsx, lib/types.ts ;
+- données : apps/dreamer/features/journal/DreamsContext.tsx, lib/types.ts ;
 - palette et mouvement : constants/noctaliaPalette.ts, components/motion/.
 
 Ces références sont des repères, pas une prescription d’architecture. Suivre AGENTS.md et les skills pertinents. Toute évolution de schéma nécessaire se prépare et se teste localement ; aucune migration/déploiement de production n’est autorisée ici.

@@ -30,7 +30,7 @@ jest.doMock('@/context/AuthContext', () => ({ useAuth: () => ({
   user: mockUser, sessionGeneration: mockGeneration, isCurrentSession: mockIsCurrentSession,
 }) }));
 let mockDreams: { id: number; title: string; transcript: string; clientRequestId?: string }[] = [];
-jest.doMock('@/context/DreamsContext', () => ({ useDreamsData: () => ({ dreams: mockDreams }) }));
+jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({ useDreamsData: () => ({ dreams: mockDreams }) }));
 
 let mockHardwareBack: (() => boolean) | undefined;
 const mockPreventRemove = jest.fn((_prevent: boolean, _callback: () => void) => undefined);

@@ -33,11 +33,11 @@ jest.doMock('@/services/dreamMediaService', () => ({
 jest.doMock('@/lib/dreamMediaDiskCache', () => ({
   resolveWithDiskCache: async () => ({ imageUrl: '', thumbnailUrl: undefined }),
 }));
-jest.doMock('@/services/supabaseDreamService', () => ({
+jest.doMock('@/apps/dreamer/features/journal/remote/supabaseDreamService', () => ({
   fetchDreamListPage: jest.fn(),
 }));
 
-jest.doMock('@/context/DreamsContext', () => ({
+jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreams: () => ({
     dreams: mockHasDreams ? [{ id: 1700000000000, title: 'Dream', transcript: 'A dream', dreamType: 'Symbolic Dream', chatHistory: [], isAnalyzed: false }] : [],
     persistenceState: mockPersistenceState,

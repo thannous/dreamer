@@ -3,7 +3,7 @@ import { Platform, Pressable, Text, TextInput, View, type TextInputInstance } fr
 import { BookSectionMark } from './JournalBook';
 import { ReadMoreToggle } from '@/components/ui/ReadMoreToggle';
 import { previewText } from '@/lib/textPreview';
-import { useDreamsActions } from '@/context/DreamsContext';
+import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useTheme } from '@/context/ThemeContext';
 import { useContentWindow } from '@/context/ContentWindowContext';

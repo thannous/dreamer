@@ -33,7 +33,7 @@ import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
 import { isMockModeEnabled } from '@/lib/env';
 import { VercelSpeedInsights } from '@/components/VercelSpeedInsights';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { DreamsProvider } from '@/context/DreamsContext';
+import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
 import { StartupRouteProvider } from '@/context/StartupRouteContext';

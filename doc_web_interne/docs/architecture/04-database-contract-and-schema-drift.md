@@ -5,7 +5,7 @@
 ### Confirmed
 
 - `supabase/migrations/*` still contains critical trigger, quota, auth-metadata, and RPC behavior that the app depends on.
-- `services/supabaseDreamService.ts` still assumes concrete dream columns such as `client_request_id`, `analysis_status`, `analysis_request_id`, `has_person`, and `has_animal`.
+- `apps/dreamer/features/journal/remote/supabaseDreamService.ts` still assumes concrete dream columns such as `client_request_id`, `analysis_status`, `analysis_request_id`, `has_person`, and `has_animal`.
 - `services/quota/SupabaseQuotaProvider.ts` still depends on `quota_limits` and `quota_usage`.
 - `supabase/functions/api/routes/quota.ts` still depends on `get_guest_quota_status`, `increment_guest_quota`, and `mark_fingerprint_upgraded`.
 
@@ -30,7 +30,7 @@ The app depends on a large amount of database behavior that is not just schema:
 Confirmed evidence:
 
 - `supabase/migrations/*` contains critical trigger and quota logic
-- `services/supabaseDreamService.ts` assumes specific columns and fallback behavior
+- `apps/dreamer/features/journal/remote/supabaseDreamService.ts` assumes specific columns and fallback behavior
 - `services/quota/SupabaseQuotaProvider.ts` depends on `quota_limits` and `quota_usage`
 - `supabase/functions/api/routes/quota.ts` depends on `get_guest_quota_status` and `increment_guest_quota`
 

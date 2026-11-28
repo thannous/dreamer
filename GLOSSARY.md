@@ -14,6 +14,12 @@ responsibilities are in the [brand contract](specs/noctalia-brand-contract.md).
 | **Lucid** (Lucid Trainer) | The lucid-dreaming practice app. Shares the root package and build with Dreamer, selected by `NOCTALIA_APP_VARIANT=lucid`. | `apps/lucid/` ([spec](specs/noctalia-lucid-trainer.md)). |
 | **Meditation** | The meditation app. Its own package and lockfile. | `apps/meditation/` ([local guide](apps/meditation/AGENTS.md)). |
 
+## Inside Dreamer
+
+| Term | Meaning |
+| --- | --- |
+| **Journal module** | `apps/dreamer/features/journal/`: the dreams on the device and their sync. `DreamsContext.tsx` is its interface; `sync/` holds the offline queue and its replay, `remote/` what talks to the backend, `storage/` what stays on the device, `media/` image upload. Lucid's own code (`apps/lucid/`) imports none of it, even through shared files (`scripts/check-monorepo-boundaries.js`); the entry both apps share, `index.ts`, still does. |
+
 ## Inside Lucid
 
 | Term | Meaning |

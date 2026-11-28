@@ -8,7 +8,7 @@ import {
   finalizeAccountDeletion,
   requestAccountDeletion,
 } from '@/services/accountDeletionService';
-import { forgetJournalAccountData } from '@/services/journalAccountCleanup';
+import { forgetJournalAccountData } from '@/apps/dreamer/features/journal/accountCleanup';
 
 let mockUser: { id: string } | null = { id: 'user-1' };
 
@@ -47,7 +47,7 @@ jest.mock('@/services/accountDeletionService', () => ({
   finalizeAccountDeletion: jest.fn(),
 }));
 
-jest.mock('@/services/journalAccountCleanup', () => ({
+jest.mock('@/apps/dreamer/features/journal/accountCleanup', () => ({
   forgetJournalAccountData: jest.fn(),
 }));
 

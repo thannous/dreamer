@@ -5,7 +5,7 @@ import { Alert, AppState, Platform } from 'react-native';
 import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
 
 import { useAuth } from '@/context/AuthContext';
-import { useDreamsActions, useDreamsData } from '@/context/DreamsContext';
+import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAppState } from '@/hooks/useAppState';
 import { useTranslation } from '@/hooks/useTranslation';
 import { buildDraftDream } from '@/lib/dreamUtils';

@@ -56,7 +56,7 @@ jest.mock('@/components/ui/StandardBottomSheet', () => ({
     children?: React.ReactNode;
   }) => (visible ? <section>{headerContent}{children}</section> : null),
 }));
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsActions: () => ({ updateDream: mockUpdateDream }),
 }));
 jest.mock('@/context/ThemeContext', () => {

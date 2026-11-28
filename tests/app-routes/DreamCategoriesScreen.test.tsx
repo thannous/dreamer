@@ -125,7 +125,7 @@ jest.mock('@/context/ThemeContext', () => ({
 }));
 
 const mockUseDreams = jest.fn();
-jest.mock('@/context/DreamsContext', () => ({
+jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => mockUseDreams(),
 }));
 

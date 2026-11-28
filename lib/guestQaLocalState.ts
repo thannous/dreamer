@@ -9,7 +9,7 @@ import {
   getSavedDreams,
   saveOnboardingStateSnapshot,
 } from '@/services/storageService';
-import { requireReadableDreams } from '@/lib/dreamStorageRead';
+import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 
 export class GuestQaLocalStateError extends Error {
   readonly code = 'QA_LOCAL_DREAMS_PENDING';

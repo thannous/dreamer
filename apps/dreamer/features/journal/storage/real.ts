@@ -5,12 +5,12 @@ import { Platform } from 'react-native';
 import { QUOTAS } from '@/constants/limits';
 import { scopedStorageKey, storageKeys } from '@/services/storageSchema';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
-import { parsePendingDreamMutationsPayload } from '@/lib/dreamMutationPayload';
-import { createJournalRecordStore } from '@/services/journalRecordStore';
+import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
+import { createJournalRecordStore } from '@/apps/dreamer/features/journal/storage/recordStore';
 import { getItem, isSQLiteBusyError, removeItem, setItem } from '@/shared/storage/deviceStore';
 import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
 import { logger } from '@/lib/logger';
-import { reportSyncQueueClearedWithPending } from '@/lib/syncObservability';
+import { reportSyncQueueClearedWithPending } from '@/apps/dreamer/features/journal/sync/observability';
 import type {
   DreamAnalysis,
   DreamListReadResult,
