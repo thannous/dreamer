@@ -161,7 +161,7 @@ const loadAuth = async (options?: {
     getGuestHeaders: mockGetGuestHeaders,
   }));
 
-  jest.doMock('@/services/subscriptionService', () => mockSubscriptionService);
+  jest.doMock('@/shared/subscription/store', () => mockSubscriptionService);
 
   if (googleModule) {
     jest.doMock('@react-native-google-signin/google-signin', () => googleModule);

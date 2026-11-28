@@ -1,4 +1,4 @@
-import { classifyPurchaseFailure, isUserCancelledError } from '@/lib/subscriptionErrors';
+import { classifyPurchaseFailure, isUserCancelledError } from '@/shared/subscription/errors';
 
 describe('subscriptionErrors', () => {
   it('detects RevenueCat user cancellations across SDK shapes', () => {

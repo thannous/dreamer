@@ -10,7 +10,7 @@ import { createCircuitBreaker } from '@/lib/circuitBreaker';
 import { getPaywallTrigger } from '@/lib/analytics';
 import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination, peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { normalizeSubscriptionTier } from '@/lib/quotaTier';
+import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { SubscriptionTier } from '@/lib/types';
 import { isLucidTrainer } from '@/lib/appVariant';
 import { supabase } from '@/lib/supabase';

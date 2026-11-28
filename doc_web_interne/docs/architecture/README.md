@@ -20,7 +20,7 @@ These specs are based on confirmed repo evidence in:
 - `apps/dreamer/features/journal/useDreamPersistence.ts`
 - `apps/dreamer/features/journal/sync/useOfflineSyncQueue.ts`
 - `services/geminiServiceReal.ts`
-- `services/subscriptionSyncService.ts`
+- `shared/subscription/serverSync.ts`
 - `services/quota/RemoteGuestQuotaProvider.ts`
 - `services/quota/SupabaseQuotaProvider.ts`
 - `supabase/functions/api/*`

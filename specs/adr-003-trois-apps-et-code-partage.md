@@ -37,7 +37,17 @@ atteint par ricochet à travers quatre imports du code commun (`EmailAuthCard` �
    1. couper les imports qui tirent le Journal dans le code commun, puis ajouter au contrôle de
       frontière la règle du point 4 ;
    2. Journal (stockage et synchronisation) → `apps/dreamer/features/journal` ;
-   3. abonnement, quotas et ports mock/réel → `shared/` ;
+   3. abonnement, quotas et ports mock/réel (décisions du 28 novembre 2026) :
+      - l'abonnement est commun aux deux apps → `shared/subscription/` (accès au store réel et
+        mock, RevenueCat, synchro serveur, niveau d'abonnement, fournisseur et hooks) ;
+      - les quotas de rêves ne servent qu'à Dreamer → `apps/dreamer/features/quota/` ;
+      - l'interface de paywall de Dreamer → `apps/dreamer/features/paywall/` ; le service d'IA →
+        `apps/dreamer/features/analysis/` ; le service de notification →
+        `apps/dreamer/core/notifications/` ;
+      - le code d'achat invité (achat sans compte, compte silencieux) part tel quel dans
+        `shared/subscription/` ; l'en sortir vers Dreamer touche aux parcours d'achat et fera
+        l'objet d'une PR à part, avec un essai d'achat réel ;
+      - un changement dans `shared/subscription/` lance aussi les parcours e2e de Lucid ;
    4. capture → `apps/dreamer/features/capture` ;
    5. le reste des dossiers racine → `shared/` ou `apps/dreamer/` ;
    6. rangement de la racine du dépôt et de `scripts/` ;

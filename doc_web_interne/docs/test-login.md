@@ -91,7 +91,7 @@ RevenueCat customer to `free` and writes it to the server. So the test runtime
 keeps RevenueCat out on both sides:
 - app: no `EXPO_PUBLIC_REVENUECAT_*` key. `scripts/start-branch-e2e.mjs` removes
   them and sets `EXPO_NO_DOTENV=1`, so web and dev builds use the store-less
-  subscription service of `services/subscriptionService.ts`, which reads the
+  subscription service of `shared/subscription/store/index.ts`, which reads the
   `app_metadata` tier;
 - branch functions: no `REVENUECAT_*` secret, so `/subscription/refresh` answers
   "RevenueCat not configured" (500) and applies nothing

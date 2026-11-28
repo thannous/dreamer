@@ -338,7 +338,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     assert.ok(selection.exclude.bug, source);
   }
   for (const source of ['hooks/useSubscription.ts', 'hooks/useSubscriptionExpiryTimer.ts', 'hooks/useQuota.ts',
-    'lib/revenuecat.ts', 'lib/subscriptionErrors.ts']) {
+    'shared/subscription/revenuecat.ts', 'shared/subscription/errors.ts']) {
     assert.equal(parcoursExclude([billing], [source]).exclude.billing, undefined, source);
   }
 });

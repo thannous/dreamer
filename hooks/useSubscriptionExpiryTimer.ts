@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import type { SubscriptionStatus } from '@/lib/types';
 import { isMockModeEnabled } from '@/lib/env';
-import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/services/subscriptionService';
-import { syncSubscriptionFromServer } from '@/services/subscriptionSyncService';
+import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
+import { syncSubscriptionFromServer } from '@/shared/subscription/serverSync';
 
 const EXPIRY_REFRESH_MARGIN_MS = 60 * 1000;
 const MAX_TIMER_DELAY_MS = 12 * 60 * 60 * 1000;

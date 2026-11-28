@@ -21,7 +21,7 @@ import {
   calculateAnnualDiscount,
   calculateMonthlyEquivalent,
   sortPackages,
-} from '@/lib/paywallUtils';
+} from '@/shared/subscription/packages';
 import {
   LUCID_PLUS_CURRENT_BENEFIT_IDS,
   LUCID_PLUS_PAYWALL_FREE_FEATURE_IDS,

@@ -4,7 +4,7 @@ import {
   calculateAnnualDiscount,
   calculateMonthlyEquivalent,
   sortPackages,
-} from '@/lib/paywallUtils';
+} from '@/shared/subscription/packages';
 import type { PurchasePackage } from '@/lib/types';
 
 describe('paywallUtils', () => {

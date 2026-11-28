@@ -45,9 +45,9 @@ import {
   calculateAnnualDiscount,
   calculateMonthlyEquivalent,
   sortPackages,
-} from '@/lib/paywallUtils';
+} from '@/shared/subscription/packages';
 import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/lib/paywallVariants';
-import { classifyPurchaseFailure } from '@/lib/subscriptionErrors';
+import { classifyPurchaseFailure } from '@/shared/subscription/errors';
 import { TID } from '@/lib/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { useHeaderScrollY } from '@/components/ui/scrollDepth';

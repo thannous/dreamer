@@ -897,8 +897,8 @@ export async function signOut() {
   try {
     try {
       const subscriptionService = await loadModuleWithJestRequire(
-        () => import('@/services/subscriptionService'),
-        () => require('@/services/subscriptionService') as typeof import('../services/subscriptionService')
+        () => import('@/shared/subscription/store'),
+        () => require('@/shared/subscription/store') as typeof import('@/shared/subscription/store')
       );
       const logOut =
         subscriptionService.logOutSubscriptionUser ??

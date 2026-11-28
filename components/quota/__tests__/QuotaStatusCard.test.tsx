@@ -138,7 +138,7 @@ jest.mock('@/constants/theme', () => ({
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const mockManageSubscription = jest.fn();
-jest.mock('@/services/subscriptionService', () => ({ manageSubscription: () => mockManageSubscription() }));
+jest.mock('@/shared/subscription/store', () => ({ manageSubscription: () => mockManageSubscription() }));
 
 jest.mock('@/lib/logger', () => ({
   createScopedLogger: () => ({ warn: jest.fn() }),

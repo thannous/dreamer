@@ -4,15 +4,15 @@ const { mockFetchJSON } = ((factory: any) => factory())(() => ({
   mockFetchJSON: jest.fn(),
 }));
 
-jest.mock('../lib/config', () => ({
+jest.mock('@/lib/config', () => ({
   getApiBaseUrl: () => 'https://api.dreamer.test',
 }));
 
-jest.mock('../lib/http', () => ({
+jest.mock('@/lib/http', () => ({
   fetchJSON: mockFetchJSON,
 }));
 
-const { syncSubscriptionFromServer } = require('./subscriptionSyncService');
+const { syncSubscriptionFromServer } = require('../serverSync');
 
 
 describe('subscriptionSyncService', () => {

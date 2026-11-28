@@ -1,14 +1,14 @@
 /** @jest-environment jsdom */
 import { act, renderHook } from '@testing-library/react';
 import type { SubscriptionStatus } from '@/lib/types';
-import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/services/subscriptionService';
-import { syncSubscriptionFromServer } from '@/services/subscriptionSyncService';
+import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
+import { syncSubscriptionFromServer } from '@/shared/subscription/serverSync';
 import { useQuota } from '../useQuota';
 import { useSubscriptionExpiryTimer } from '../useSubscriptionExpiryTimer';
 import { useSubscriptionMonitor } from '../useSubscriptionMonitor';
 
-jest.mock('@/services/subscriptionService', () => ({ getSubscriptionStatus: jest.fn(), refreshSubscriptionStatus: jest.fn() }));
-jest.mock('@/services/subscriptionSyncService', () => ({ syncSubscriptionFromServer: jest.fn() }));
+jest.mock('@/shared/subscription/store', () => ({ getSubscriptionStatus: jest.fn(), refreshSubscriptionStatus: jest.fn() }));
+jest.mock('@/shared/subscription/serverSync', () => ({ syncSubscriptionFromServer: jest.fn() }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));
 let mockForeground: (() => Promise<void>) | undefined;
 jest.mock('@/hooks/useAppState', () => ({ useAppState: (callback: () => Promise<void>) => { mockForeground = callback; } }));

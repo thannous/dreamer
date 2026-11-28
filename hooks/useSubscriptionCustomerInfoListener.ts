@@ -6,7 +6,7 @@ import type { SubscriptionStatus } from '@/lib/types';
 import {
   addSubscriptionStatusUpdateListener,
   isSubscriptionInitialized,
-} from '@/services/subscriptionService';
+} from '@/shared/subscription/store';
 
 type OnStatusChange = (status: SubscriptionStatus) => void;
 

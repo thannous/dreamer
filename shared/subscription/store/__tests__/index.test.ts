@@ -73,8 +73,8 @@ jest.mock('react-native', () => ({
   },
 }));
 
-jest.mock('../mocks/subscriptionServiceMock', () => mockService);
-jest.mock('../subscriptionServiceReal', () => mockRealService);
+jest.mock('../mock', () => mockService);
+jest.mock('../real', () => mockRealService);
 
 describe('subscriptionService', () => {
   beforeEach(() => {
@@ -95,7 +95,7 @@ describe('subscriptionService', () => {
   it('given mock mode__when initializing subscription__then uses mock implementation', async () => {
     mockSetMockMode(true);
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.initializeSubscription();
 
     expect(mockService.initialize).toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe('subscriptionService', () => {
     mockSetMockMode(false);
     mockSetPlatformOS('web');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     expect(service.isMockSubscriptionService).toBe(true);
     await service.getSubscriptionStatus();
 
@@ -121,7 +121,7 @@ describe('subscriptionService', () => {
     const previousDev = globals.__DEV__;
     globals.__DEV__ = false;
     try {
-      const service = require('../subscriptionService');
+      const service = require('@/shared/subscription/store');
       // The tier the server holds can still be read through the fallback...
       expect(service.isMockSubscriptionService).toBe(true);
       expect(service.isSubscriptionStoreUnavailable).toBe(true);
@@ -138,7 +138,7 @@ describe('subscriptionService', () => {
   });
 
   it('given the mock profile or a development build__when loading service__then keeps the simulated store', () => {
-    const { isSubscriptionStoreUnavailableFor } = require('../subscriptionService');
+    const { isSubscriptionStoreUnavailableFor } = require('@/shared/subscription/store');
     const webRelease = {
       isMockMode: false, isDev: false, isLucidTrainer: false, platform: 'web',
       hasWebKey: false, hasAndroidKey: false, hasIosKey: false,
@@ -154,7 +154,7 @@ describe('subscriptionService', () => {
     mockSetPlatformOS('web');
     mockSetPublicEnv('EXPO_PUBLIC_REVENUECAT_WEB_KEY', 'rc-web-key');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     expect(service.isMockSubscriptionService).toBe(false);
     await service.getSubscriptionStatus();
 
@@ -166,7 +166,7 @@ describe('subscriptionService', () => {
     mockSetMockMode(false);
     mockSetPlatformOS('ios');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     expect(service.isMockSubscriptionService).toBe(true);
     await service.getSubscriptionStatus();
 
@@ -179,7 +179,7 @@ describe('subscriptionService', () => {
     mockSetPlatformOS('ios');
     mockSetPublicEnv('EXPO_PUBLIC_REVENUECAT_IOS_KEY', 'test_ios_key');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.getSubscriptionStatus();
 
     expect(mockRealService.getStatus).toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe('subscriptionService', () => {
     mockSetPlatformOS('android');
     mockSetPublicEnv('EXPO_PUBLIC_REVENUECAT_ANDROID_KEY', 'test_android_key');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
 
     expect(service.getSubscriptionStoreMode()).toBe('test-mode');
     expect(mockRealService.getStoreMode).toHaveBeenCalledTimes(1);
@@ -201,7 +201,7 @@ describe('subscriptionService', () => {
     mockSetMockMode(false);
     mockSetPlatformOS('android');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.getSubscriptionStatus();
 
     expect(mockService.getStatus).toHaveBeenCalled();
@@ -213,7 +213,7 @@ describe('subscriptionService', () => {
     mockSetPlatformOS('android');
     mockSetPublicEnv('EXPO_PUBLIC_REVENUECAT_ANDROID_KEY', 'test_android_key');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.getSubscriptionStatus();
 
     expect(mockRealService.getStatus).toHaveBeenCalled();
@@ -226,7 +226,7 @@ describe('subscriptionService', () => {
     mockSetPublicEnv('EXPO_PUBLIC_REVENUECAT_IOS_KEY', 'test_ios_key');
     mockRealService.refreshStatus = undefined as unknown as typeof mockRealService.refreshStatus;
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.refreshSubscriptionStatus();
 
     expect(mockRealService.getStatus).toHaveBeenCalled();
@@ -235,7 +235,7 @@ describe('subscriptionService', () => {
   it('given mock mode__when logging out subscription user__then uses mock implementation', async () => {
     mockSetMockMode(true);
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.logOutSubscriptionUser();
 
     expect(mockService.logOutUser).toHaveBeenCalled();
@@ -247,7 +247,7 @@ describe('subscriptionService', () => {
     mockSetLucidTrainer(true);
     mockSetPlatformOS('ios');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.getSubscriptionStatus();
 
     expect(mockRealService.getStatus).toHaveBeenCalled();
@@ -259,7 +259,7 @@ describe('subscriptionService', () => {
     mockSetLucidTrainer(true);
     mockSetPlatformOS('web');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.getSubscriptionStatus();
 
     expect(mockRealService.getStatus).toHaveBeenCalled();
@@ -271,7 +271,7 @@ describe('subscriptionService', () => {
     mockSetLucidTrainer(true);
     mockSetPlatformOS('android');
 
-    const service = require('../subscriptionService');
+    const service = require('@/shared/subscription/store');
     await service.getSubscriptionStatus();
 
     expect(mockService.getStatus).toHaveBeenCalled();
@@ -279,7 +279,7 @@ describe('subscriptionService', () => {
   });
 
   it('selects mock only for explicit mock mode or Noctalia fallback, never for a keyless Lucid companion', () => {
-    const { shouldUseMockSubscriptionService } = require('../subscriptionService');
+    const { shouldUseMockSubscriptionService } = require('@/shared/subscription/store');
     const noctaliaIosDev = {
       isMockMode: false,
       isDev: true,

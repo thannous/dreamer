@@ -35,5 +35,6 @@ responsibilities are in the [brand contract](specs/noctalia-brand-contract.md).
 | Term | Meaning |
 | --- | --- |
 | **Shared code** | `shared/`, by domain: what at least two apps use. It imports no app ([ADR-003](specs/adr-003-trois-apps-et-code-partage.md)). |
+| **Subscription** | `shared/subscription/`: whether the user has Plus, and buying or restoring it. Both apps use it. `store/` is the access to the store (RevenueCat for real, a simulated store in mock mode). Dream quotas are not part of it: they are Dreamer's. |
 | **Device store** | `shared/storage/deviceStore.ts`: the one storage engine (SQLite key-value on native, IndexedDB on the web) behind preferences and the Journal. Its key names never change. |
 | **Key-value storage** | `services/keyValueStorage.ts`: the device key-value store (SQLite on native, AsyncStorage on web) that Dreamer and Lucid both use. |

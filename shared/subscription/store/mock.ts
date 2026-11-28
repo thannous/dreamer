@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js';
 
 import { getCurrentUser } from '@/lib/auth';
 import { isMockModeEnabled } from '@/lib/env';
-import { normalizeSubscriptionTier } from '@/lib/quotaTier';
+import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { PurchasePackage, SubscriptionStatus, SubscriptionTier } from '@/lib/types';
 
 type SubscriptionStatusListener = (status: SubscriptionStatus) => void;
