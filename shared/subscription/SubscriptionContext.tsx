@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import {
   useSubscriptionInternal,
   type UseSubscriptionResult,
-} from '@/hooks/useSubscriptionInternal';
+} from '@/shared/subscription/internal/useSubscriptionInternal';
 
 type SubscriptionContextValue = UseSubscriptionResult & {
   requestPackages: () => void;

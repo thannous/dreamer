@@ -337,7 +337,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     assert.ok(selection.exclude.billing, source);
     assert.ok(selection.exclude.bug, source);
   }
-  for (const source of ['hooks/useSubscription.ts', 'hooks/useSubscriptionExpiryTimer.ts', 'hooks/useQuota.ts',
+  for (const source of ['shared/subscription/useSubscription.ts', 'shared/subscription/internal/useSubscriptionExpiryTimer.ts', 'hooks/useQuota.ts',
     'shared/subscription/revenuecat.ts', 'shared/subscription/errors.ts']) {
     assert.equal(parcoursExclude([billing], [source]).exclude.billing, undefined, source);
   }
@@ -361,12 +361,13 @@ test('release-sensitive Dreamer sources select the journeys that exercise them',
 });
 
 test('a unit test or snapshot next to app code selects no zone and is not app code', () => {
-  for (const file of ['hooks/useSubscription.test.tsx', 'lib/__tests__/dreamUtils.test.ts',
+  for (const file of ['shared/subscription/__tests__/useSubscription.test.tsx', 'lib/__tests__/dreamUtils.test.ts',
     'components/journal/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
     assert.deepEqual(zonesForFiles([file]), [], file);
     assert.equal(isDreamerAppPath(file), false, file);
   }
-  assert.deepEqual(zonesForFiles(['hooks/useSubscription.ts']).map(zone => zone.id), ['paiement']);
+  // Both apps use the subscription (ADR-003): its change selects Dreamer's payment zone and Lucid's.
+  assert.deepEqual(zonesForFiles(['shared/subscription/useSubscription.ts']).map(zone => zone.id), ['paiement', 'lucid']);
 });
 
 test('a changed release-only journey file is not a parcours the PR gate owes', () => {

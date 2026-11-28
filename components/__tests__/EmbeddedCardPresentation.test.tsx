@@ -143,7 +143,7 @@ jest.mock('@/hooks/useQuota', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useSubscription', () => ({
+jest.mock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => ({
     error: null,
     loading: false,

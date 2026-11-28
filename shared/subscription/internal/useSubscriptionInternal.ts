@@ -19,7 +19,7 @@ import {
   setSilentPlusHandover,
   takeGuestPurchaseOutcome,
   type GuestPurchaseKind,
-} from '@/lib/guestPurchase';
+} from '@/shared/subscription/guestPurchase';
 import { isSilentAccount } from '@/lib/silentAccount';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import { isEntitlementExpired } from '@/shared/subscription/revenuecat';

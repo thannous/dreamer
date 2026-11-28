@@ -1,4 +1,4 @@
-import { takeGuestOnboardingCarry } from '@/lib/guestPurchase';
+import { takeGuestOnboardingCarry } from '@/shared/subscription/guestPurchase';
 import type { Href } from 'expo-router';
 
 import type { AccountScope } from '@/lib/accountScope';

@@ -68,7 +68,7 @@ const reactCompilerDebt = [
   'hooks/useRecordingDraftPersistence.ts',
   'hooks/useRecordingSession.ts',
   'hooks/useReminderOptIn.ts',
-  'hooks/useSubscriptionInternal.ts',
+  'shared/subscription/internal/useSubscriptionInternal.ts',
   'hooks/useTranslation.ts',
 ];
 

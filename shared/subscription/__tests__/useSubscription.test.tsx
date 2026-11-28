@@ -7,8 +7,8 @@
 import React, { type PropsWithChildren } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { SubscriptionProvider } from '../context/SubscriptionContext';
-import type { UseSubscriptionOptions } from './useSubscription';
+import { SubscriptionProvider } from '../SubscriptionContext';
+import type { UseSubscriptionOptions } from '../useSubscription';
 import type { SubscriptionStatus } from '@/lib/types';
 import type { SubscriptionSyncResponse } from '@/shared/subscription/serverSync';
 
@@ -38,10 +38,10 @@ jest.mock('@/shared/subscription/store', () => {
 const mockGuestPurchase = {
   available: false,
   pending: null as 'purchase' | 'restore' | null,
-  handover: null as import('@/lib/guestPurchase').SilentPlusHandover | null,
-  attempt: null as import('@/lib/guestPurchase').GuestPurchaseAttempt | null,
+  handover: null as import('@/shared/subscription/guestPurchase').SilentPlusHandover | null,
+  attempt: null as import('@/shared/subscription/guestPurchase').GuestPurchaseAttempt | null,
 };
-jest.mock('@/lib/guestPurchase', () => ({
+jest.mock('@/shared/subscription/guestPurchase', () => ({
   isGuestPurchaseEnabled: true,
   isSilentAccountAvailable: jest.fn(async () => mockGuestPurchase.available),
   readGuestPurchasePending: jest.fn(async () => mockGuestPurchase.pending),
@@ -87,18 +87,18 @@ const mockCustomerInfoListener = jest.fn();
 jest.mock('@/hooks/useAppState', () => ({
   useAppState: (onForeground: () => Promise<void>) => mockForegroundListener(onForeground),
 }));
-jest.mock('./useSubscriptionMonitor', () => ({
-  useSubscriptionMonitor: (...args: Parameters<typeof import('./useSubscriptionMonitor').useSubscriptionMonitor>) => {
+jest.mock('../internal/useSubscriptionMonitor', () => ({
+  useSubscriptionMonitor: (...args: Parameters<typeof import('../internal/useSubscriptionMonitor').useSubscriptionMonitor>) => {
     mockSubscriptionMonitor(...args);
-    const actual = jest.requireActual('./useSubscriptionMonitor') as typeof import('./useSubscriptionMonitor');
+    const actual = jest.requireActual('../internal/useSubscriptionMonitor') as typeof import('../internal/useSubscriptionMonitor');
     actual.useSubscriptionMonitor(...args);
   },
 }));
-jest.mock('./useSubscriptionCustomerInfoListener', () => ({
+jest.mock('../internal/useSubscriptionCustomerInfoListener', () => ({
   useSubscriptionCustomerInfoListener: (...args: unknown[]) => mockCustomerInfoListener(...args),
 }));
 
-jest.mock('../context/AuthContext', () => ({
+jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
     user: mockCurrentUser,
     sessionGeneration: mockGeneration,
@@ -109,7 +109,7 @@ jest.mock('../context/AuthContext', () => ({
   }),
 }));
 
-jest.mock('../services/quotaService', () => ({
+jest.mock('@/services/quotaService', () => ({
   quotaService: {
     invalidate: jest.fn(),
   },
@@ -152,7 +152,7 @@ jest.mock('react-native', () => ({
   },
 }));
 
-const { useSubscription } = require('./useSubscription');
+const { useSubscription } = require('../useSubscription');
 
 const wrapper = ({ children }: PropsWithChildren) => (
   <SubscriptionProvider>{children}</SubscriptionProvider>
@@ -715,7 +715,7 @@ describe('useSubscription', () => {
     // The web E2E fixture enforces global mock mode and blocks real Auth/backend
     // traffic. Cover the selected-service fallback separately with owned auth data.
     it.each(['purchase', 'restore'])('confirms fallback mock %s without contacting the backend when global mock mode is off', async (action: string) => {
-      const mockMode = jest.spyOn(require('../lib/env'), 'isMockModeEnabled').mockReturnValue(false);
+      const mockMode = jest.spyOn(require('@/lib/env'), 'isMockModeEnabled').mockReturnValue(false);
       mockSelectedSubscriptionMock = true;
       const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       syncSubscriptionFromServer.mockRejectedValue(new Error('Mock receipts cannot be confirmed by the real backend'));
@@ -763,7 +763,7 @@ describe('useSubscription', () => {
     });
 
     it('confirms a paid purchase by itself once the server answers, without the user retrying', async () => {
-      const { ACTIVATION_RETRY_DELAYS_MS } = require('./useSubscriptionInternal');
+      const { ACTIVATION_RETRY_DELAYS_MS } = require('../internal/useSubscriptionInternal');
       const { result } = renderSubscriptionHook();
       await act(async () => {});
       const service = require('@/shared/subscription/store');

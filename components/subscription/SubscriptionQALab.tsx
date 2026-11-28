@@ -8,7 +8,7 @@ import { Fonts } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useQuota } from '@/hooks/useQuota';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useSubscription } from '@/shared/subscription/useSubscription';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
 import { router } from 'expo-router';

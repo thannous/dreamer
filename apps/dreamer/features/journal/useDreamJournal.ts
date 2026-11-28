@@ -18,7 +18,7 @@ import { AppState } from 'react-native';
 
 import { useAuth } from '@/context/AuthContext';
 import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
-import { useSubscription } from '@/hooks/useSubscription';
+import { useSubscription } from '@/shared/subscription/useSubscription';
 import {
   getDurationMsBucket,
   trackProductEvent,

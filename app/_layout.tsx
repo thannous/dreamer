@@ -37,12 +37,12 @@ import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
 import { StartupRouteProvider } from '@/context/StartupRouteContext';
-import { SubscriptionProvider } from '@/context/SubscriptionContext';
+import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { useAppState } from '@/hooks/useAppState';
 import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/hooks/useSplashFailsafe';
-import { useSubscriptionInitialize } from '@/hooks/useSubscriptionInitialize';
+import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 // useSubscriptionMonitor est maintenant intégré dans useSubscription
 import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
 import { attempt } from '@/lib/attempt';

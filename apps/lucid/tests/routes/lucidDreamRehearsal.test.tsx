@@ -137,7 +137,7 @@ jest.mock('@/apps/lucid/core/lib/plusEntitlements', () => ({
   ...jest.requireActual('@/apps/lucid/core/lib/plusEntitlements'),
   LUCID_PLUS_SALES_ENABLED: true,
 }));
-jest.mock('@/hooks/useSubscription', () => ({
+jest.mock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockSubscription,
 }));
 

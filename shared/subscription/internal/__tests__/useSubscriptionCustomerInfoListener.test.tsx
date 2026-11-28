@@ -3,7 +3,7 @@ import React, { Suspense } from 'react';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 
 import type { SubscriptionStatus } from '@/lib/types';
-import { useSubscriptionCustomerInfoListener } from './useSubscriptionCustomerInfoListener';
+import { useSubscriptionCustomerInfoListener } from '../useSubscriptionCustomerInfoListener';
 
 let mockStatusListener: ((status: SubscriptionStatus) => void) | undefined;
 const mockRemoveListener = jest.fn();

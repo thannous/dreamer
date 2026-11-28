@@ -151,7 +151,7 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => {
   };
 });
 
-jest.mock('@/hooks/useSubscription', () => ({
+jest.mock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockSubscription,
 }));
 
