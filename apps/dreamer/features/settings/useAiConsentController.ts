@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
   hasAiConsent,
   requestAiConsent,
   subscribeAiConsent,
   withdrawAiConsent,
-} from '@/lib/aiConsent';
+} from '@/apps/dreamer/core/lib/aiConsent';
 import { attempt } from '@/lib/attempt';
 
 /**

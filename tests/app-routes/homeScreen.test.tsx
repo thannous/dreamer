@@ -228,8 +228,8 @@ jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
     onMomentumScrollEnd: jest.fn(),
   }),
 }));
-jest.mock('@/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => undefined }));
-jest.mock('@/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ locale: 'fr-FR' }) }));
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => undefined }));
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ locale: 'fr-FR' }) }));
 jest.mock('@/hooks/useAppState', () => ({
   useAppState: (onForeground?: () => void) => {
     mockForeground = onForeground;
@@ -242,7 +242,7 @@ jest.mock('@/apps/dreamer/features/settings/useNotificationSettingsController', 
     nextReminderText: null,
   }),
 }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     currentLang: 'en',
     t: (key: string) => key,
@@ -270,7 +270,7 @@ jest.mock('@/context/AuthContext', () => ({
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 jest.mock('@/apps/dreamer/features/home/personalReading', () => ({
@@ -279,7 +279,7 @@ jest.mock('@/apps/dreamer/features/home/personalReading', () => ({
 jest.mock('@/apps/dreamer/features/sleep-sounds/feature', () => ({
   isSleepSoundsAvailable: () => mockSleepSoundsAvailable,
 }));
-jest.mock('@/lib/sleepSoundCopy', () => ({
+jest.mock('@/shared/sleep-sounds/copy', () => ({
   getSleepSoundCopy: () => ({
     entryTitle: 'sleep.entryTitle',
     screenTitle: 'sleep.screenTitle',

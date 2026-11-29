@@ -1,6 +1,6 @@
 import { PressableScale } from '@/components/motion';
 import type { DreamPersistenceState, DreamRefreshState } from '@/apps/dreamer/features/journal/useDreamPersistence';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import React from 'react';
 import { Text, View } from 'react-native';
 

@@ -13,7 +13,7 @@ import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/constants/layou
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { RITUALS, type RitualId } from '@/lib/inspirationRituals';
 import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';
 import { TID } from '@/lib/testIDs';

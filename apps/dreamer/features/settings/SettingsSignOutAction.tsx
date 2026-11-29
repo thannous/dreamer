@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { whileHeld } from '@/lib/attempt';
 import { signOut } from '@/lib/auth';
 import { isSilentAccount } from '@/lib/silentAccount';

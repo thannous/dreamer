@@ -1,8 +1,8 @@
-import { fetchJSONWithSession } from '@/lib/apiSession';
-import { getApiBaseUrl } from '@/lib/config';
+import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { isMockModeEnabled } from '@/lib/env';
 import { moonCycleAt, MOON_LETTER_MIN_DREAMS } from '@/apps/dreamer/features/recap/moonLetter';
-import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 
 export type MoonLetter = {
   fullMoonAt: string;

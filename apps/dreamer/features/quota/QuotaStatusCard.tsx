@@ -5,9 +5,9 @@ import { View, Text, StyleSheet, ActivityIndicator, Platform } from 'react-nativ
 import { PressableScale, ProgressFill } from '@/components/motion';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { attempt } from '@/lib/attempt';
 import { TID } from '@/lib/testIDs';
 import { buildPaywallHref } from '@/lib/paywallRoute';

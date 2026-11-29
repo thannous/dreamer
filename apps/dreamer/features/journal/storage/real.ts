@@ -3,7 +3,7 @@ import * as FileSystem from 'expo-file-system';
 import * as FileSystemLegacy from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 import { QUOTAS } from '@/constants/limits';
-import { scopedStorageKey, storageKeys } from '@/services/storageSchema';
+import { scopedStorageKey, storageKeys } from '@/shared/storage/schema';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
 import { createJournalRecordStore } from '@/apps/dreamer/features/journal/storage/recordStore';

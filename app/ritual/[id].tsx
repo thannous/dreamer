@@ -21,18 +21,18 @@ import { Fonts } from '@/constants/theme';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
   RITUALS,
   type RitualId,
 } from '@/lib/inspirationRituals';
-import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
+import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
 import {
   getLocalDateKey,
-} from '@/lib/ritualProgressUtils';
+} from '@/apps/dreamer/core/lib/ritualProgress';
 import {
   getRitualStepProgress,
   saveRitualPreference,

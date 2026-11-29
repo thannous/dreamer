@@ -308,7 +308,7 @@ test('Dreamer release capture widget link starts a closed app on Capture', { tag
 // Release journeys App Review goes through on a first session (2026-11-05). They run in the
 // default campaign: release-simulators leaves out only the contextual-backgrounds captures.
 
-/** The mock chat's replies (mock-data/generators.ts), English in every UI language. */
+/** The mock chat's replies (apps/dreamer/core/mock-data/generators.ts), English in every UI language. */
 const MOCK_CHAT_REPLY = /^(That's an interesting question|Based on your dream,|Dreams like yours often|The elements you mentioned|I sense that this dream)/;
 
 /** The dream page's header scrolls with it; its return tab stays inside the usable screen. */

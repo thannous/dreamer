@@ -1,6 +1,6 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { fetchJSON } from '@/lib/http';
+import { fetchJSON } from '@/shared/network/http';
 import { isSymbolAtlas, type SymbolAtlas } from '@/apps/dreamer/features/symbols/atlas';
 
 // Published by the marketing site build (scripts/docs-build.js) from the same sources as

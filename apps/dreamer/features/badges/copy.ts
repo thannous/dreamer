@@ -1,6 +1,6 @@
 import { BADGE_CARD_COUNT, isFirstCard, type BadgeAction, type BadgeFamily, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 import type { BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
-import type { TranslateFunction as Translate } from '@/lib/errors';
+import type { TranslateFunction as Translate } from '@/shared/network/errors';
 
 import { finishOf, type BadgeFinish } from './materials';
 

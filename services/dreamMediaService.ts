@@ -1,6 +1,6 @@
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
 import Constants from 'expo-constants';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/shared/network/supabase';
 import { getGuestMediaOwner } from '@/lib/guestSession';
 
 const BUCKET = 'dream-images';

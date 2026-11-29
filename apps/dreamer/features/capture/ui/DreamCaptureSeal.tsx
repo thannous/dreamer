@@ -29,7 +29,7 @@ import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
 import { Fonts } from '@/constants/theme';
 import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 
 import { DREAM_EASE, DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';

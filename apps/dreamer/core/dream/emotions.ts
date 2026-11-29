@@ -17,7 +17,7 @@
  * (c) The 12 family ids are FIXED by the phase-1 contract. Do not add to them, rename them
  *     or merge them. Widening the union is a product decision, not a refactor.
  *
- * (d) The lexicon is DATA, not UI copy, and must never move into `lib/i18n/*`. Only the
+ * (d) The lexicon is DATA, not UI copy, and must never move into `shared/i18n/locales/*`. Only the
  *     family LABELS the user reads are UI copy; they live in the catalogues behind
  *     `stats.emotion.family.<id>` and are resolved by `getEmotionFamilyLabel`
  *     (apps/dreamer/core/dream/labels.ts).

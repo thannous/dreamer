@@ -26,15 +26,15 @@ import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
 import { getSavedDreamReturnRoute, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscription } from '@/shared/subscription/useSubscription';
-import { useTranslation } from '@/hooks/useTranslation';
-import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/shared/subscription/guestPurchase';
 import { isSilentAccount } from '@/lib/silentAccount';
-import { markStoreReviewPaywallSeen } from '@/lib/storeReview';
+import { markStoreReviewPaywallSeen } from '@/apps/dreamer/core/lib/storeReview';
 import {
   clearReturnToPaywallIntent,
   clearReturnToPaywallRestore,

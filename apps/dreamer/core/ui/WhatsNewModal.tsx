@@ -24,10 +24,10 @@ import { Fonts } from '@/constants/theme';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
 import { isOnboardingTerminal } from '@/lib/onboardingState';
-import { onReleaseNotesQaReplay } from '@/lib/releaseNotesQaReplay';
+import { onReleaseNotesQaReplay } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
 import { TID } from '@/lib/testIDs';
 import {
   getLastSeenReleaseNotesVersion,

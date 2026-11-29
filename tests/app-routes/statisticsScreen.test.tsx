@@ -223,10 +223,10 @@ jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
 jest.mock('@/components/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/hooks/useClearWebFocus', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => undefined,
 }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     currentLang: 'en',
     t: (key: string, params?: Record<string, string | number>) =>
@@ -237,7 +237,7 @@ jest.mock('@/hooks/useTranslation', () => ({
         : key,
   }),
 }));
-jest.mock('@/hooks/useLocaleFormatting', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     locale: 'en-US',
     formatNumber: (value: number) => String(value),

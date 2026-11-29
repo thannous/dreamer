@@ -8,7 +8,7 @@ import { PressableScale } from '@/components/motion/PressableScale';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { HEADLINE_SETTLE, StoryScene, STORY_DEMO_STEP } from './FeatureStory';
 import { TypingDots, WordReveal, afterTyping, wordRevealDuration } from './story/StoryText';
 import { TypeScale } from '@/constants/typeScale';

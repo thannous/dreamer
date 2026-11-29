@@ -7,7 +7,7 @@ import {
   isSleepTimerMinutes,
   type SleepSoundId,
   type SleepTimerMinutes,
-} from '@/lib/sleepSounds';
+} from '@/shared/sleep-sounds/catalog';
 
 const SLEEP_SOUND_PREFERENCES_KEY = 'noctalia_sleep_sound_preferences_v1';
 

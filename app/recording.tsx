@@ -29,24 +29,24 @@ import { useContentWindow } from '@/context/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAuth } from '@/context/AuthContext';
-import { useLanguage } from '@/context/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useOnboarding } from '@/context/OnboardingContext';
-import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
+import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useRecordingDraftPersistence } from '@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { blurActiveElement } from '@/lib/accessibility';
 import { attempt, whileHeld } from '@/lib/attempt';
 import {
   getRecordingDurationBucket,
   getTranscriptLengthBucket,
   trackProductEvent,
-} from '@/lib/analytics';
+} from '@/shared/analytics/analytics';
 import {
   buildDraftDream as buildDraftDreamPure,
   buildRememberedDream,
@@ -57,8 +57,8 @@ import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream
 import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { markDreamStoryHandoff } from '@/apps/dreamer/features/journal/story/prologue';
 import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
-import { classifyError, GuestDreamLimitError } from '@/lib/errors';
-import { requestAiConsent } from '@/lib/aiConsent';
+import { classifyError, GuestDreamLimitError } from '@/shared/network/errors';
+import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CaptureSaveValidationError } from '@/apps/dreamer/features/capture/save';
 import { isPreparingReview } from '@/apps/dreamer/features/capture/reviewPreparation';
 import {
@@ -66,7 +66,7 @@ import {
   isInitialDreamCategorizationPending,
   subscribeInitialDreamCategorization,
 } from '@/lib/initialDreamCategorization';
-import { getTranscriptionLocale } from '@/lib/locale';
+import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 import { createScopedLogger } from '@/lib/logger';
 import {
   parseRecordingRouteParams,
@@ -102,7 +102,7 @@ import type {
   RecordingInputModePreference,
   RememberedDreamKind,
 } from '@/lib/types';
-import { playSignature } from '@/services/signatureSounds';
+import { playSignature } from '@/apps/dreamer/core/signatureSounds';
 import { shouldRestartHandsFreeSpeech } from '@/apps/dreamer/core/speech/nativeRecognition';
 import {
   getRecordingInputModePreference,

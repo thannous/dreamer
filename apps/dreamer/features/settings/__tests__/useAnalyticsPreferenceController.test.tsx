@@ -8,11 +8,11 @@ const mockGetPreference = jest.fn();
 const mockIsAvailable = jest.fn();
 const mockSetEnabled = jest.fn();
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/lib/productAnalytics', () => ({
+jest.mock('@/shared/analytics/productAnalytics', () => ({
   getProductAnalyticsPreference: () => mockGetPreference(),
   isProductAnalyticsAvailable: () => mockIsAvailable(),
   setProductAnalyticsEnabled: (enabled: boolean) => mockSetEnabled(enabled),

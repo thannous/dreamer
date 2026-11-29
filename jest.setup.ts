@@ -84,7 +84,7 @@ jest.mock('react-native/Libraries/TurboModule/TurboModuleRegistry', () => ({
   },
 }), { virtual: true });
 
-// Provide a lightweight Constants mock used by lib/config and other imports.
+// Provide a lightweight Constants mock used by shared/network/config and other imports.
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: {

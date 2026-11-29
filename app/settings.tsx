@@ -11,8 +11,8 @@ import {
 } from 'react-native';
 
 import { EmailAuthCard } from '@/components/auth/EmailAuthCard';
-import { GuestRecordingQaReset } from '@/components/dev/GuestRecordingQaReset';
-import { GuestProdQALab } from '@/components/guest/GuestProdQALab';
+import { GuestRecordingQaReset } from '@/apps/dreamer/core/qa/GuestRecordingQaReset';
+import { GuestProdQALab } from '@/apps/dreamer/core/qa/GuestProdQALab';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { QuotaStatusCard } from '@/apps/dreamer/features/quota/QuotaStatusCard';
 import { SubscriptionQALab } from '@/apps/dreamer/features/paywall/SubscriptionQALab';
@@ -24,12 +24,12 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getAppVersionString } from '@/lib/appVersion';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { canOpenStoreReviewPage, openStoreReviewPage } from '@/lib/storeReview';
+import { canOpenStoreReviewPage, openStoreReviewPage } from '@/apps/dreamer/core/lib/storeReview';
 
 /**
  * `Host` is an @expo/ui component, so it takes no `className` and keeps a plain

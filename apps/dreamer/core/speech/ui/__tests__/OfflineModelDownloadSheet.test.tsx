@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { OfflineModelDownloadSheet } from '../OfflineModelDownloadSheet';
-import { loadTranslations } from '@/lib/i18n';
+import { loadTranslations } from '@/shared/i18n/i18n';
 
 let mockLanguage = 'en';
 
@@ -17,8 +17,8 @@ jest.mock('react-native', () => ({
 jest.mock('expo-speech-recognition', () => ({ ExpoSpeechRecognitionModule: {} }));
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ accent: {} }) }));
-jest.mock('@/hooks/useTranslation', () => ({
-  useTranslation: () => ({ t: require('@/lib/i18n').getTranslator(mockLanguage) }),
+jest.mock('@/shared/i18n/useTranslation', () => ({
+  useTranslation: () => ({ t: require('@/shared/i18n/i18n').getTranslator(mockLanguage) }),
 }));
 jest.mock('@/components/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ subtitle }: { subtitle?: string }) => <p data-testid="subtitle">{subtitle}</p>,

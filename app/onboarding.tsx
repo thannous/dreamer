@@ -14,8 +14,8 @@ import { Fonts } from '@/constants/theme';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
-import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt, whileHeld } from '@/lib/attempt';
 import { isOnboardingFeatureSheetsEnabled } from '@/lib/env';
 import { peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
@@ -27,7 +27,7 @@ import {
   getProductAnalyticsPreference,
   isProductAnalyticsAvailable,
   setProductAnalyticsEnabled,
-} from '@/lib/productAnalytics';
+} from '@/shared/analytics/productAnalytics';
 import { TID } from '@/lib/testIDs';
 import { Asset } from 'expo-asset';
 import { LinearGradient } from 'expo-linear-gradient';

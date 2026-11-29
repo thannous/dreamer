@@ -2,7 +2,7 @@ import { forgetGuideReading } from '@/apps/dreamer/features/guides/readingStore'
 import { forgetBadgeLedger } from '@/apps/dreamer/features/badges/ledgerStore';
 import { forgetCaptureQuestion } from '@/apps/dreamer/features/capture/conversation/questionStore';
 import { toAccountScope } from '@/lib/accountScope';
-import { notificationDreamScope } from '@/lib/notificationDreamCapture';
+import { notificationDreamScope } from '@/apps/dreamer/core/notifications/dreamCapture';
 import { forgetNotificationDreams } from '@/apps/dreamer/core/notifications/dreamInbox';
 import { removeAllForAccount as forgetDreamRecallDrafts } from '@/apps/dreamer/features/capture/recall/storage';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';

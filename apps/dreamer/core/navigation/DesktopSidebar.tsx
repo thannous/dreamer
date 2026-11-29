@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getAppVersionString } from '@/lib/appVersion';
 import { TID } from '@/lib/testIDs';
 

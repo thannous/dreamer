@@ -18,8 +18,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
 import { useHostDataReload } from '@/context/HostDataReloadContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useLanguage } from '@/context/LanguageContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
 import { Fonts } from '@/constants/theme';
@@ -49,7 +49,7 @@ import {
   requestStayOnSettingsIntent,
   type AuthReturnDestination,
 } from '@/lib/navigationIntents';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import { isSupabaseConfigured } from '@/shared/network/supabase';
 import { isMockModeEnabled as isMockModeEnabledEnv } from '@/lib/env';
 import { AuthBottomSheet as StandardBottomSheet } from '@/components/auth/AuthBottomSheet';
 import { IconSymbol } from '@/components/ui/icon-symbol';

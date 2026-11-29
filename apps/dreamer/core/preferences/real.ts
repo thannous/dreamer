@@ -1,11 +1,11 @@
 /** Dreamer's own preferences (reminders, rituals, journal layout, capture input), on the shared device store. */
-import { DEFAULT_DAILY_REMINDER_SETTINGS } from '@/lib/dreamerNotifications';
+import { DEFAULT_DAILY_REMINDER_SETTINGS } from '@/apps/dreamer/core/notifications/contract';
 import {
   DEFAULT_JOURNAL_LAYOUT_PREFERENCE,
   isJournalLayoutPreference,
   scopedStorageKey,
   storageKeys,
-} from '@/services/storageSchema';
+} from '@/shared/storage/schema';
 import { getItem, removeItem, setItem } from '@/shared/storage/deviceStore';
 import type {
   JournalLayoutPreference,

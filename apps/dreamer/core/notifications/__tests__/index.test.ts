@@ -47,7 +47,7 @@ jest.mock('@/lib/env', () => ({
 jest.mock('../mock', () => mockService);
 jest.mock('../real', () => mockRealService);
 jest.mock('expo-notifications', () => mockNotifications);
-jest.mock('@/lib/i18n', () => ({
+jest.mock('@/shared/i18n/i18n', () => ({
   getTranslator: () => (key: string) => key,
   loadTranslations: jest.fn(async () => ({})),
 }));

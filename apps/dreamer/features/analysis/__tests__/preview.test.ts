@@ -1,12 +1,12 @@
-import { HttpError } from '@/lib/http';
+import { HttpError } from '@/shared/network/http';
 import { analysisPreviewRefusal, fetchAnalysisPreview } from '@/apps/dreamer/features/analysis/preview';
 
 const mockFetch = jest.fn();
 let mockMode = false;
-jest.mock('@/lib/apiSession', () => ({ fetchJSONWithSession: (...args: unknown[]) => mockFetch(...args) }));
-jest.mock('@/lib/config', () => ({ getApiBaseUrl: () => 'https://api.test/functions/v1/api' }));
+jest.mock('@/apps/dreamer/core/lib/apiSession', () => ({ fetchJSONWithSession: (...args: unknown[]) => mockFetch(...args) }));
+jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => 'https://api.test/functions/v1/api' }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => mockMode }));
-jest.mock('@/mock-data/assets', () => ({ getMockDreamImage: () => 'http://localhost/frozen-lake.webp' }));
+jest.mock('@/apps/dreamer/core/mock-data/assets', () => ({ getMockDreamImage: () => 'http://localhost/frozen-lake.webp' }));
 
 const preview = {
   title: 'La rivière de verre',

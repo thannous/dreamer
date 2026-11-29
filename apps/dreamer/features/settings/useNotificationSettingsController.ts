@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useLanguage } from '@/context/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import {
   resolveInactivityPlan,
   resolveStreakRiskPlan,
-} from '@/lib/engagementReminders';
+} from '@/apps/dreamer/core/notifications/engagementReminders';
 import { attempt } from '@/lib/attempt';
-import { getFormattingLocale } from '@/lib/locale';
+import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import type { NotificationSettings } from '@/lib/types';
 import {
   hasNotificationPermissions,

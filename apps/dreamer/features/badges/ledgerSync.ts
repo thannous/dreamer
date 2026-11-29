@@ -6,8 +6,8 @@ import {
   settleBadgeLedger,
   type BadgeLedger,
 } from '@/apps/dreamer/features/badges/ledger';
-import { withAbortTimeout } from '@/lib/networkPolicy';
-import { supabase } from '@/lib/supabase';
+import { withAbortTimeout } from '@/shared/network/networkPolicy';
+import { supabase } from '@/shared/network/supabase';
 
 /** `legacy` when the account copy is still the first collection's, read through a conversion. */
 export type RemoteBadgeLedger = { ledger: BadgeLedger; revision: number; accepted: boolean; legacy?: boolean };

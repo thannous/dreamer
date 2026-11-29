@@ -208,19 +208,19 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
 }));
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: { primary: '#fff' }, action: { primaryText: '#111' } }) }));
-jest.mock('@/hooks/useTranslation', () => {
+jest.mock('@/shared/i18n/useTranslation', () => {
   const t = (key: string) => key;
   return { useTranslation: () => ({ t }) };
 });
-jest.mock('@/hooks/useLocaleFormatting', () => {
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => {
   const formatShortDate = () => '';
   // Stable like the real hook's, so month headings follow the dream's month only.
   const formatDate = (value: number) => { const date = new Date(value); return `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}`; };
   return { useLocaleFormatting: () => ({ formatShortDate, formatDate }) };
 });
-jest.mock('@/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => {} }));
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => {} }));
 jest.mock('@/lib/accessibility', () => ({ blurActiveElement: () => {} }));
-jest.mock('@/lib/analytics', () => ({ trackProductEvent: () => Promise.resolve() }));
+jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: () => Promise.resolve() }));
 let mockThumbnailUri: string | null = null;
 const mockPreloadImage = jest.fn(async (_uri: string, _cacheKey?: string) => undefined);
 jest.mock('@/apps/dreamer/core/dream/images', () => ({

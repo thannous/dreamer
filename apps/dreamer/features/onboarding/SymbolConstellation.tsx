@@ -8,7 +8,7 @@ import { PressableScale } from '@/components/motion/PressableScale';
 import { DURATION, EASE, EASING } from '@/components/motion/motion';
 import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { StoryScene } from './FeatureStory';
 import { TypeScale } from '@/constants/typeScale';
 

@@ -6,7 +6,7 @@ import { ScreenContainer } from '@/components/ScreenContainer';
 import { GradientText } from '@/apps/dreamer/core/ui/GradientText';
 import { ThemeLayout } from '@/constants/journalTheme';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
 
 type PageHeaderProps = {

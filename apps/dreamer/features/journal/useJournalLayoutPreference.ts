@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
-import { trackProductEvent } from '@/lib/analytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import type { JournalLayoutPreference } from '@/lib/types';
 import { getJournalLayoutPreference, saveJournalLayoutPreference } from '@/apps/dreamer/core/preferences';
 

@@ -11,7 +11,7 @@
 import { isRememberedDream } from '@/apps/dreamer/features/journal/filters';
 import { getLocalDateKey } from '@/apps/dreamer/features/trends/model';
 import { getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
-import { differenceInCalendarDays } from '@/lib/engagementReminders';
+import { differenceInCalendarDays } from '@/apps/dreamer/core/notifications/engagementReminders';
 import type { DreamAnalysis } from '@/lib/types';
 
 import {

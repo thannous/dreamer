@@ -550,7 +550,7 @@ jest.doMock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => (
   subscribeGuestDreamRecordingCount: mockSubscribeGuestDreamRecordingCount,
 }));
 
-jest.doMock('@/context/LanguageContext', () => ({
+jest.doMock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({ language: 'fr' }),
 }));
 
@@ -630,10 +630,10 @@ jest.doMock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
   },
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => (key.startsWith('journal.persistence.') || key === 'recording.conversation.question_label' || key === 'recording.conversation.answer_label')
-      ? require('@/lib/i18n/fr').default[key]
+      ? require('@/shared/i18n/locales/fr').default[key]
       : key,
   }),
 }));
@@ -646,7 +646,7 @@ jest.doMock('@/lib/auth', () => ({
   signOut: jest.fn(),
 }));
 
-jest.doMock('@/lib/activationAnalytics', () => ({
+jest.doMock('@/apps/dreamer/core/lib/activationAnalytics', () => ({
   buildFirstValueProperties: () => ({}),
 }));
 
@@ -654,7 +654,7 @@ jest.doMock('@/apps/dreamer/features/analysis/request', () => ({
   isResumableAnalysisRequest: () => false,
 }));
 
-jest.doMock('@/lib/analytics', () => ({
+jest.doMock('@/shared/analytics/analytics', () => ({
   getRecordingDurationBucket: () => 'none',
   getTranscriptLengthBucket: () => 'short',
   getTranscriptLengthBucketFromLength: () => 'short',
@@ -672,7 +672,7 @@ jest.doMock('@/lib/env', () => ({
   isMockModeEnabled: () => false,
 }));
 
-jest.doMock('@/lib/locale', () => ({
+jest.doMock('@/apps/dreamer/core/lib/locale', () => ({
   getTranscriptionLocale: () => 'fr-FR',
   getFormattingLocale: () => 'fr-FR',
 }));
@@ -720,7 +720,7 @@ jest.doMock('@/apps/dreamer/features/analysis/ai', () => ({
   categorizeDream: mockCategorizeDream,
 }));
 
-jest.doMock('@/lib/aiConsent', () => ({
+jest.doMock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: (...args: unknown[]) => mockHasAiConsent(...args),
   requestAiConsent: jest.fn(async () => true),
 }));
@@ -755,7 +755,7 @@ const { default: RecordingScreen } = require('@/app/recording');
 const AsyncStorage = require('@react-native-async-storage/async-storage');
 const { DreamPersistenceError } = require('@/apps/dreamer/features/journal/storage/storageRead');
 const { Alert } = require('react-native');
-const { default: frenchTranslations } = require('@/lib/i18n/fr');
+const { default: frenchTranslations } = require('@/shared/i18n/locales/fr');
 const { getBottomNavigationLayout } = require('@/constants/layout');
 const { RECORDING_DRAFT_AUTOSAVE_DELAY_MS } = require('@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence');
 
@@ -1767,7 +1767,7 @@ describe('Recording screen', () => {
   );
 
   it('explains the guest recording limit while preserving the unsaved text', async () => {
-    const { GuestDreamLimitError } = require('@/lib/errors');
+    const { GuestDreamLimitError } = require('@/shared/network/errors');
     mockCurrentUser = null;
     mockGetGuestRecordedDreamCount.mockResolvedValue(5);
     mockAddDream.mockRejectedValueOnce(new GuestDreamLimitError());

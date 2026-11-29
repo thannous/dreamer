@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { TID } from '@/lib/testIDs';
 
-jest.mock('@/lib/storeReview', () => ({
+jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   canOpenStoreReviewPage: () => false,
   markStoreReviewPaywallSeen: jest.fn(),
   openStoreReviewPage: jest.fn(),
@@ -210,11 +210,11 @@ jest.doMock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useClearWebFocus', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.doMock('@/hooks/useLocaleFormatting', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     locale: 'fr-FR',
     formatDate: () => '1 janvier 2026',
@@ -231,7 +231,7 @@ jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
     translationRevision: 0,
@@ -250,7 +250,7 @@ jest.doMock('@/lib/navigationIntents', () => ({
   clearReturnToPaywallRestore: mockClearReturnToPaywallRestore,
 }));
 
-jest.doMock('@/lib/analytics', () => ({
+jest.doMock('@/shared/analytics/analytics', () => ({
   getPaywallTrigger: (trigger?: string) => trigger ?? 'unknown',
   trackProductEvent: mockTrackProductEvent,
 }));

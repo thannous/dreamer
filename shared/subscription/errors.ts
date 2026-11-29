@@ -2,7 +2,7 @@
  * Store/RevenueCat error classification shared by the subscription hook and
  * purchase analytics. Pure functions only: no logging, no side effects.
  */
-import type { PurchaseFailureReason } from '@/lib/analytics';
+import type { PurchaseFailureReason } from '@/shared/analytics/analytics';
 
 export type RevenueCatLikeError = Error & {
   userCancelled?: boolean;

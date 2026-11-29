@@ -1,5 +1,5 @@
 import { fullMoonMorningKey, fullMoonsBetween } from '@/apps/dreamer/core/dream/fullMoon';
-import { getLocalDateKey } from '@/lib/ritualProgressUtils';
+import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** The full moon letter's route. */

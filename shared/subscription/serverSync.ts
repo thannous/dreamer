@@ -1,6 +1,6 @@
-import { getApiBaseUrl } from '@/lib/config';
-import { fetchJSON } from '@/lib/http';
-import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
+import { getApiBaseUrl } from '@/shared/network/config';
+import { fetchJSON } from '@/shared/network/http';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 
 export type SubscriptionSyncResponse = {
   ok: boolean;

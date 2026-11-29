@@ -6,7 +6,7 @@ import Animated, { cubicBezier, useReducedMotion, type CSSStyle } from 'react-na
 import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
 import { EASE } from '@/components/motion';
-import { SLEEP_SOUNDS, type SleepSoundId } from '@/lib/sleepSounds';
+import { SLEEP_SOUNDS, type SleepSoundId } from '@/shared/sleep-sounds/catalog';
 
 import {
   SLEEP_AMBIENCE_SCENES,

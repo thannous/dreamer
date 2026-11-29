@@ -9,13 +9,13 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscription } from '@/shared/subscription/useSubscription';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
 import { router } from 'expo-router';
 import { signInMock, signOut, updateUserTier } from '@/lib/auth';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { sortPackages } from '@/shared/subscription/packages';
-import { replayReleaseNotesForQa } from '@/lib/releaseNotesQaReplay';
+import { replayReleaseNotesForQa } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
 import { TID } from '@/lib/testIDs';
 import type { SubscriptionStatus } from '@/lib/types';
 import {

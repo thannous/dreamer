@@ -183,7 +183,7 @@ jest.mock('@/apps/dreamer/core/speech/useRecordingSession', () => {
   };
 });
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),

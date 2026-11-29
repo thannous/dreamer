@@ -6,10 +6,10 @@ import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getFullMoonMoment } from '@/apps/dreamer/core/dream/fullMoon';
-import { getLocalDateKey } from '@/lib/ritualProgressUtils';
+import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 

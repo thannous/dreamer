@@ -13,7 +13,7 @@ jest.mock('@/lib/auth', () => ({ onAuthChange: (listener: typeof mockAuthListene
 } }));
 jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ useLucidTrainer: () => ({ userScope: mockScope }) }));
-jest.mock('@/lib/supabase', () => ({ getSupabasePublicConfiguration: () => null }));
+jest.mock('@/shared/network/supabase', () => ({ getSupabasePublicConfiguration: () => null }));
 jest.mock('@/apps/lucid/features/journal-import/runtime', () => ({ createNativeLucidJournalImportRuntime: (...args: unknown[]) => mockFactory(...args) }));
 function runtime() {
   const state: LucidJournalImportRuntimeState = { status: 'idle', preparation: null, snapshot: null, progress: null, errorCode: null };

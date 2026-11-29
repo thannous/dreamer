@@ -33,7 +33,7 @@
   - Thin helper over `ExpoSpeechRecognitionModule` to start/stop a session and stitch final chunks together.
 - `services/speechToText.ts`
   - Google backup path: reads the recorded file, base64-encodes it, rejects payloads above 4,000,000 base64 characters, and posts to `/transcribe`.
-- `lib/apiSession.ts`
+- `apps/dreamer/core/lib/apiSession.ts`
   - Authenticates the request with the current Supabase access token or a verified, short-lived guest session. A rejected guest session is refreshed once, then fails closed.
 - `supabase/functions/api/index.ts`
   - Registers the `POST /transcribe` route.

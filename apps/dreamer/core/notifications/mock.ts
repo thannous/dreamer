@@ -3,7 +3,7 @@
  * Logs to console instead of scheduling real notifications
  */
 
-import type { InactivityReminderPlan, StreakRiskReminderPlan } from '@/lib/engagementReminders';
+import type { InactivityReminderPlan, StreakRiskReminderPlan } from '@/apps/dreamer/core/notifications/engagementReminders';
 import type { RitualId } from '@/lib/inspirationRituals';
 import type { NotificationSettings } from '@/lib/types';
 

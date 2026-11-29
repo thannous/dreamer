@@ -1,11 +1,11 @@
 /** Mock of Dreamer's preferences. */
-import { DEFAULT_DAILY_REMINDER_SETTINGS } from '@/lib/dreamerNotifications';
+import { DEFAULT_DAILY_REMINDER_SETTINGS } from '@/apps/dreamer/core/notifications/contract';
 import {
   DEFAULT_JOURNAL_LAYOUT_PREFERENCE,
   isJournalLayoutPreference,
   scopedStorageKey,
   storageKeys,
-} from '@/services/storageSchema';
+} from '@/shared/storage/schema';
 import type {
   JournalLayoutPreference,
   NotificationSettings,

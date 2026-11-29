@@ -17,7 +17,7 @@ import { useLocalLucidVoiceAvailability } from '@/apps/lucid/features/morning-vo
 import { useAuth } from '@/context/AuthContext';
 import { toAccountScope } from '@/lib/accountScope';
 import { projectLucidObservations, localLucidSignId, LUCID_LOCAL_SIGN_PREFIX, type LucidObservation } from '@/apps/lucid/core/lib/observations';
-import { trackProductEvent } from '@/lib/analytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import { isLucidTrainer } from '@/lib/appVariant';
 import {
   activateExclusiveLucidProgram,
@@ -88,7 +88,7 @@ import {
   getLucidWbtbDenialReason,
 } from '@/apps/lucid/core/lib/safety';
 import { resetLucidOnboardingCompletionNavigationClaim } from '@/apps/lucid/core/lib/routes';
-import { setProductAnalyticsEnabled } from '@/lib/productAnalytics';
+import { setProductAnalyticsEnabled } from '@/shared/analytics/productAnalytics';
 import { cancelLucidTrainerReminders, reconcileLucidTrainerReminders } from '@/apps/lucid/core/services/notifications';
 import {
   createLucidTrainerMutation,

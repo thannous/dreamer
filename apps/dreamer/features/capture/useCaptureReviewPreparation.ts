@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { hasAiConsent } from '@/lib/aiConsent';
+import { hasAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { formatCaptureNarrative } from '@/apps/dreamer/features/capture/conversation/api';
 import { createCaptureReviewPreparation } from '@/apps/dreamer/features/capture/reviewPreparation';

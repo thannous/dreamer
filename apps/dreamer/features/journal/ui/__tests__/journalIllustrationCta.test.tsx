@@ -10,7 +10,7 @@ import {
   shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
 } from '@/apps/dreamer/features/journal/illustrationPolicy';
-import en from '@/lib/i18n/en';
+import en from '@/shared/i18n/locales/en';
 import { TID } from '@/lib/testIDs';
 import type { UserTier } from '@/constants/limits';
 
@@ -83,7 +83,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),

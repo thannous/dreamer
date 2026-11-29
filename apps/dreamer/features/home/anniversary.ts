@@ -1,4 +1,4 @@
-import { getLocalDateKey } from '@/lib/ritualProgressUtils';
+import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** A dream noted on this very date, a month or a year ago: shown that day only. */

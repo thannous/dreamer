@@ -4,7 +4,7 @@ import { TextEncoder, TextDecoder } from 'node:util';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 
 const mockHasAiConsent = jest.fn(async () => true);
-jest.mock('@/lib/aiConsent', () => ({
+jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: () => mockHasAiConsent(),
 }));
 
@@ -13,7 +13,7 @@ jest.mock('expo/fetch', () => ({ fetch: (...args: unknown[]) => mockStreamingFet
 
 // Mock config to use our test URL
 let mockApiBaseUrl = 'https://api.example.com';
-jest.mock('@/lib/config', () => ({
+jest.mock('@/shared/network/config', () => ({
   getApiBaseUrl: () => mockApiBaseUrl,
 }));
 
@@ -43,10 +43,10 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
-// Retry timing is covered by lib/__tests__/http.test.ts. Keep this service
+// Retry timing is covered by shared/network/__tests__/http.test.ts. Keep this service
 // suite focused on request/fallback behavior without waiting for real backoff.
-jest.mock('@/lib/networkPolicy', () => {
-  const actual = jest.requireActual('@/lib/networkPolicy') as typeof import('@/lib/networkPolicy');
+jest.mock('@/shared/network/networkPolicy', () => {
+  const actual = jest.requireActual('@/shared/network/networkPolicy') as typeof import('@/shared/network/networkPolicy');
   const policies = actual.NETWORK_REQUEST_POLICIES;
   const withoutRetries = <T extends { retries: number; retryDelay: number }>(policy: T) => ({
     ...policy,

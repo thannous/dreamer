@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
-import { useNetworkOnline } from '@/hooks/useNetworkOnline';
+import { useNetworkOnline } from '@/apps/dreamer/core/hooks/useNetworkOnline';
 import { AuthContext } from '@/context/AuthContext';
 import type { DreamAnalysis } from '@/lib/types';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';

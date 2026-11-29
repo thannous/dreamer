@@ -13,9 +13,9 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { useReminderOptIn } from '@/hooks/useReminderOptIn';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
+import { useReminderOptIn } from '@/apps/dreamer/core/notifications/useReminderOptIn';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 
 const PEN_ART = require('@/assets/images/dream-seal-pen.webp');
 /** The saved moment's astrolabe, sketched where the next dream's seal will be struck. */

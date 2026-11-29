@@ -3,7 +3,7 @@ import React from 'react';
 import { act, render } from '@testing-library/react';
 import { RecordingDurationLabel } from '../RecordingDurationLabel';
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (_key: string, params: { duration: string }) => params.duration }),
 }));
 

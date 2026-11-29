@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
 
-import { HttpError } from '@/lib/http';
+import { HttpError } from '@/shared/network/http';
 import { AnalysisPreviewCard } from '../AnalysisPreviewCard';
 
 const mockFetchPreview = jest.fn();
@@ -11,14 +11,14 @@ jest.mock('@/apps/dreamer/features/analysis/preview', () => ({
   ...jest.requireActual('@/apps/dreamer/features/analysis/preview'),
   fetchAnalysisPreview: (...args: unknown[]) => mockFetchPreview(...args),
 }));
-jest.mock('@/lib/aiConsent', () => ({ requestAiConsent: () => mockConsent() }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({ requestAiConsent: () => mockConsent() }));
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, unknown>) => (params?.date ? `${key}:${params.date}` : key),
     currentLang: mockLang,
   }),
 }));
-jest.mock('@/hooks/useLocaleFormatting', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({ locale: 'fr-FR', formatDate: (time: number) => new Date(time).toISOString().slice(0, 10) }),
 }));
 jest.mock('@/apps/dreamer/features/quota/reset', () => ({ formatQuotaResetDate: () => '1er novembre', withFirstDayOrdinal: (text: string) => text }));

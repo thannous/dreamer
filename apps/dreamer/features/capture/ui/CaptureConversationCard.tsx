@@ -5,7 +5,7 @@ import { DREAM_STORY, entrance, recapLineDelay, recapSettled } from '@/apps/drea
 import { PressableScale } from '@/components/motion';
 import { useTheme } from '@/context/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';

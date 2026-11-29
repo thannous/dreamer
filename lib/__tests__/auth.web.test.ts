@@ -41,7 +41,7 @@ jest.mock('../mockAuth', () => ({
   resetTestState: mockResetMockTestState,
 }));
 
-jest.mock('../supabase', () => ({
+jest.mock('@/shared/network/supabase', () => ({
   supabase: {
     auth: {
       signInWithOAuth: mockSignInWithOAuth,

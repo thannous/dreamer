@@ -101,7 +101,7 @@ export const ZONES = [
       'apps/dreamer/features/journal/storage/',
       'apps/dreamer/features/capture/draftStorage/',
       'apps/dreamer/core/preferences/',
-      'services/storageSchema.ts',
+      'shared/storage/schema.ts',
       'apps/dreamer/features/journal/remote/repository.ts',
       'apps/dreamer/features/journal/storage/recordStore.ts',
     ],
@@ -181,13 +181,13 @@ export const ZONES = [
       'apps/dreamer/features/settings/',
       'context/AuthContext.tsx',
       'lib/auth',
-      'lib/supabase.ts',
+      'shared/network/supabase.ts',
       'services/accountDeletionService.ts',
       'apps/dreamer/features/journal/accountCleanup.ts',
       'lib/appleAuth.ts',
       // Settings owns the reminder switches (dreamer-settings).
       'apps/dreamer/core/notifications/index.ts', 'apps/dreamer/core/notifications/real.ts',
-      'lib/reminderOptIn.ts',
+      'apps/dreamer/core/notifications/reminderOptIn.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-forgot-password.web.e2e.ts',
@@ -220,8 +220,8 @@ export const ZONES = [
   {
     id: 'consentement-quota', tags: ['zone-consentement-quota'], product: 'dreamer', platform: 'web',
     sources: [
-      'apps/dreamer/features/quota/', 'components/privacy/', 'apps/dreamer/features/settings/useAiConsentController.ts',
-      'lib/aiConsent', 'constants/limits.ts',
+      'apps/dreamer/features/quota/', 'apps/dreamer/core/ui/AiConsentModal.tsx', 'apps/dreamer/features/settings/useAiConsentController.ts',
+      'apps/dreamer/core/lib/aiConsent', 'constants/limits.ts',
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
     ],

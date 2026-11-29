@@ -6,7 +6,7 @@ import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { reportStabilityError } from '@/lib/observe';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { TypeScale } from '@/constants/typeScale';

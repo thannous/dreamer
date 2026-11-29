@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { fetchJSON } from '@/lib/http';
+import { fetchJSON } from '@/shared/network/http';
 import { adoptSilentAccountGuestImages } from '@/services/silentAccountMedia';
 
 jest.mock('@/lib/auth', () => ({ getAccessToken: jest.fn(async () => 'signed-in-user') }));
-jest.mock('@/lib/config', () => ({ getApiBaseUrl: () => 'http://localhost/api' }));
+jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => 'http://localhost/api' }));
 jest.mock('@/lib/guestSession', () => ({
   backendStorageKey: (base: string) => base,
   getGuestHeaders: jest.fn(async () => ({
@@ -12,7 +12,7 @@ jest.mock('@/lib/guestSession', () => ({
     'x-guest-fingerprint': 'guest-device',
   })),
 }));
-jest.mock('@/lib/http', () => ({ fetchJSON: jest.fn() }));
+jest.mock('@/shared/network/http', () => ({ fetchJSON: jest.fn() }));
 jest.mock('@react-native-async-storage/async-storage', () => {
   const storage = new Map<string, string>();
   return {

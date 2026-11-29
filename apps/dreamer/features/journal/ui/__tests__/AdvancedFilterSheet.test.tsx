@@ -44,7 +44,7 @@ jest.mock('@/context/ThemeContext', () => {
   const { LightTheme } = require('@/constants/journalTheme');
   return { useTheme: () => ({ colors: LightTheme, mode: 'light' }) };
 });
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 

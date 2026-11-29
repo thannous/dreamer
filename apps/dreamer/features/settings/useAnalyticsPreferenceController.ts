@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
   getProductAnalyticsPreference,
   isProductAnalyticsAvailable,
   setProductAnalyticsEnabled,
-} from '@/lib/productAnalytics';
+} from '@/shared/analytics/productAnalytics';
 import { attempt } from '@/lib/attempt';
 
 export function useAnalyticsPreferenceController() {

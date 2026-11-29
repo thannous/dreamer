@@ -20,7 +20,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => 
   text: { primary: '#fff', secondary: '#aaa' }, surface: { raised: '#111', border: '#444' },
   accent: { text: '#ddd' }, action: { primary: '#ddd', primaryText: '#111' },
 }) }));
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/MicButton', () => {
   const { Pressable } = require('react-native');

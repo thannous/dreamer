@@ -2,7 +2,7 @@ import { createDreamMediaResolver, getDirectDreamMediaUrl } from '../dreamMediaS
 
 jest.mock('@/lib/guestSession', () => ({ getGuestMediaOwner: jest.fn() }));
 
-jest.mock('@/lib/supabase', () => ({ supabase: { storage: { from: jest.fn() } } }));
+jest.mock('@/shared/network/supabase', () => ({ supabase: { storage: { from: jest.fn() } } }));
 
 const ref = (path: string) => `supabase-storage://dream-images/${path}`;
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };

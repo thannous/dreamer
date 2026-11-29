@@ -19,22 +19,22 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { RouteScreenErrorFallback } from '@/apps/dreamer/core/ui/ScreenErrorBoundary';
 import { DesktopShell } from '@/apps/dreamer/core/navigation/DesktopShell';
 import { AnalysisFlightIndicator } from '@/apps/dreamer/features/analysis/AnalysisFlightIndicator';
-import { EngagementRemindersHost } from '@/components/reminders/EngagementRemindersHost';
+import { EngagementRemindersHost } from '@/apps/dreamer/core/notifications/EngagementRemindersHost';
 import { BadgeLedgerHost } from '@/apps/dreamer/features/badges/BadgeLedgerHost';
 import { GuideReadingHost } from '@/apps/dreamer/features/guides/GuideReadingHost';
 import { HomeWidgetsHost } from '@/apps/dreamer/features/widgets/HomeWidgetsHost';
-import { NotificationDreamImportHost } from '@/components/reminders/NotificationDreamImportHost';
-import { AiConsentModalHost } from '@/components/privacy/AiConsentModal';
+import { NotificationDreamImportHost } from '@/apps/dreamer/core/notifications/NotificationDreamImportHost';
+import { AiConsentModalHost } from '@/apps/dreamer/core/ui/AiConsentModal';
 import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider';
 import { WhatsNewModalHost } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { VercelAnalytics } from '@/apps/dreamer/core/web/VercelAnalytics';
-import { MockDataToggle } from '@/components/dev/MockDataToggle';
+import { MockDataToggle } from '@/apps/dreamer/core/qa/MockDataToggle';
 import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
 import { isMockModeEnabled } from '@/lib/env';
 import { VercelSpeedInsights } from '@/apps/dreamer/core/web/VercelSpeedInsights';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
-import { LanguageProvider } from '@/context/LanguageContext';
+import { LanguageProvider } from '@/shared/i18n/LanguageContext';
 import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
 import { StartupRouteProvider } from '@/context/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
@@ -44,17 +44,17 @@ import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/hooks/useSplashFailsafe';
 import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 // useSubscriptionMonitor est maintenant intégré dans useSubscription
-import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
+import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt } from '@/lib/attempt';
 import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { installBrowserAlert } from '@/apps/dreamer/core/web/browserAlert';
 import { isPasswordResetPath } from '@/lib/authRoutes';
 import { authReturnHref, completeAuthReturn, isAuthReturnObserved, type AuthReturnIntent } from '@/lib/authReturnIntent';
-import { loadTranslations } from '@/lib/i18n';
-import { isSafeAppNotificationRoute } from '@/lib/notificationRoutes';
-import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/lib/language';
-import { isDreamCaptureResponse } from '@/lib/notificationDreamCapture';
+import { loadTranslations } from '@/shared/i18n/i18n';
+import { isSafeAppNotificationRoute } from '@/apps/dreamer/core/notifications/routes';
+import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/shared/i18n/language';
+import { isDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamCapture';
 import { createNotificationResponseTracker } from '@/lib/notificationResponse';
 import { applyStabilityReportsPreference, markStartupInteractive, wrapObservedRoot } from '@/lib/observe';
 import {
@@ -66,11 +66,11 @@ import {
   type StartupDestinationDecision,
 } from '@/lib/onboardingState';
 import { markPerformance } from '@/lib/performanceTrace';
-import { setProductAnalyticsLocale } from '@/lib/productAnalytics';
+import { setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
 import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
 import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
-import { scheduleProductBootstrap } from '@/lib/productBootstrap';
+import { scheduleProductBootstrap } from '@/apps/dreamer/core/lib/productBootstrap';
 import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
 import { registerDreamCaptureBackgroundTask } from '@/apps/dreamer/core/notifications/dreamTask';
 import { configureNotificationHandler } from '@/apps/dreamer/core/notifications';
@@ -139,7 +139,7 @@ void SplashScreen.preventAutoHideAsync().catch((error) => {
 
 const ROOT_VIEW_STYLE = { flex: 1 } as const;
 // Outside the component: React Compiler does not compile a function that holds an `import()`.
-const loadRuntimeIdentity = () => import('@/lib/runtimeIdentity');
+const loadRuntimeIdentity = () => import('@/apps/dreamer/core/lib/runtimeIdentity');
 
 /**
  * Runs when the signed-in account changes. Called without an account on purpose: this only

@@ -6,7 +6,7 @@ import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { MOON_LETTER_ROUTE, type MoonLetterInvite } from '@/apps/dreamer/features/recap/moonLetter';
 import { TID } from '@/lib/testIDs';
 

@@ -10,7 +10,7 @@ module.exports = function (api) {
             // through Jest. Preserve other modules' existing semantics.
             test: [
               require('node:path').resolve(__dirname, 'app/_layout.tsx'),
-              require('node:path').resolve(__dirname, 'lib/productBootstrap.ts'),
+              require('node:path').resolve(__dirname, 'apps/dreamer/core/lib/productBootstrap.ts'),
             ],
             plugins: ['@babel/plugin-transform-dynamic-import'],
           }],

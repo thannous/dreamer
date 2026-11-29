@@ -37,10 +37,10 @@ import { ScrollPerfProvider } from "@/apps/dreamer/core/ui/ScrollPerfContext";
 import { useAppState } from "@/hooks/useAppState";
 import { useAuth } from "@/context/AuthContext";
 import { useQuota } from "@/apps/dreamer/features/quota/useQuota";
-import { useClearWebFocus } from "@/hooks/useClearWebFocus";
+import { useClearWebFocus } from "@/apps/dreamer/core/hooks/useClearWebFocus";
 import { useScrollIdle } from "@/apps/dreamer/core/ui/useScrollIdle";
-import { useTranslation } from "@/hooks/useTranslation";
-import { trackProductEvent } from "@/lib/analytics";
+import { useTranslation } from "@/shared/i18n/useTranslation";
+import { trackProductEvent } from "@/shared/analytics/analytics";
 import { pickDreamAnniversary } from "@/apps/dreamer/features/home/anniversary";
 import { isDreamAnalyzed, isDreamExplored } from "@/apps/dreamer/features/journal/usage";
 import { getMonthEndAnalyses } from "@/apps/dreamer/features/quota/monthEndAnalyses";
@@ -53,7 +53,7 @@ import {
 import {
   getLocalDateKey,
   shouldResetDailyProgress,
-} from "@/lib/ritualProgressUtils";
+} from "@/apps/dreamer/core/lib/ritualProgress";
 import { resolveTodayState, type TodayState } from "@/apps/dreamer/features/home/todayState";
 import {
   getRitualPreference,

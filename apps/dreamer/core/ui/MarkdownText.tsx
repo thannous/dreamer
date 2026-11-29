@@ -3,7 +3,7 @@ import { Linking, Platform, StyleSheet, Text, View, type StyleProp, type TextSty
 import { EnrichedMarkdownText } from 'react-native-enriched-markdown';
 import remend from 'remend';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { createMarkdownStyles } from '@/apps/dreamer/core/ui/markdownStyles';
 import { sanitizeMarkdown, isAllowedMarkdownUrl, shouldRenderMarkdown } from '@/apps/dreamer/core/ui/markdownSecurity';
 import { TypeScale } from '@/constants/typeScale';

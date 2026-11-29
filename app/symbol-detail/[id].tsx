@@ -25,9 +25,9 @@ import { useExtendedSymbolContent } from '@/apps/dreamer/features/symbols/useExt
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
 import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAtlas';
-import { useTranslation } from '@/hooks/useTranslation';
-import { buildFirstValueProperties } from '@/lib/activationAnalytics';
-import { trackProductEvent } from '@/lib/analytics';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import { atlasPictureSources } from '@/apps/dreamer/features/symbols/atlas';
 import { useBadgeReading } from '@/apps/dreamer/features/badges/useBadgeReading';
 import { TID } from '@/lib/testIDs';

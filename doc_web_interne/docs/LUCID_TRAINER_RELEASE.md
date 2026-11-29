@@ -35,12 +35,12 @@ Confirm the resolved name, slug, scheme, bundle/package identifiers, universal-l
 
 Run narrow tests first, then broaden. The file list may be extended when the candidate changes.
 
-The [productAnalytics tests](../../lib/__tests__/productAnalytics.test.ts) cover
+The [productAnalytics tests](../../shared/analytics/__tests__/productAnalytics.test.ts) cover
 Lucid's allowlisted event families, private-payload rejection and consent at the
 active analytics provider boundary.
 
 ```powershell
-npm run test:file -- lib/__tests__/appVariant.test.ts apps/lucid/core/lib/__tests__/content.test.ts apps/lucid/core/lib/__tests__/model.test.ts apps/lucid/core/lib/__tests__/domain.test.ts apps/lucid/core/lib/__tests__/progress.test.ts apps/lucid/core/lib/__tests__/reminders.test.ts apps/lucid/core/lib/__tests__/audio.test.ts apps/lucid/core/lib/__tests__/deepLinks.test.ts apps/lucid/core/lib/__tests__/routes.test.ts lib/__tests__/productAnalytics.test.ts lib/__tests__/productAnalyticsGuestSession.test.ts apps/lucid/core/services/__tests__/secureStorage.test.ts apps/lucid/core/services/__tests__/storage.test.ts apps/lucid/core/services/__tests__/sync.test.ts apps/lucid/core/services/__tests__/notifications.test.ts apps/lucid/tests/routes/lucidColdRouteNavigation.test.tsx apps/lucid/tests/routes/lucidAccount.test.tsx apps/lucid/core/context/__tests__/LucidTrainerContext.test.tsx --watchman=false
+npm run test:file -- lib/__tests__/appVariant.test.ts apps/lucid/core/lib/__tests__/content.test.ts apps/lucid/core/lib/__tests__/model.test.ts apps/lucid/core/lib/__tests__/domain.test.ts apps/lucid/core/lib/__tests__/progress.test.ts apps/lucid/core/lib/__tests__/reminders.test.ts apps/lucid/core/lib/__tests__/audio.test.ts apps/lucid/core/lib/__tests__/deepLinks.test.ts apps/lucid/core/lib/__tests__/routes.test.ts shared/analytics/__tests__/productAnalytics.test.ts shared/analytics/__tests__/guestSession.test.ts apps/lucid/core/services/__tests__/secureStorage.test.ts apps/lucid/core/services/__tests__/storage.test.ts apps/lucid/core/services/__tests__/sync.test.ts apps/lucid/core/services/__tests__/notifications.test.ts apps/lucid/tests/routes/lucidColdRouteNavigation.test.tsx apps/lucid/tests/routes/lucidAccount.test.tsx apps/lucid/core/context/__tests__/LucidTrainerContext.test.tsx --watchman=false
 npm run typecheck:app
 npm run typecheck:tests
 npx expo lint apps/lucid

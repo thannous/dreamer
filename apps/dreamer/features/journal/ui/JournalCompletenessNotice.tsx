@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { PressableScale } from '@/components/motion';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 
 export function JournalCompletenessNotice({ status, onRetry, trends = false }: {
   status?: 'local' | 'loading' | 'complete' | 'incomplete';

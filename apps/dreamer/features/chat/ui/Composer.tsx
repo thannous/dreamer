@@ -7,7 +7,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useKeyboardUp } from '@/apps/dreamer/features/chat/useChatList';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
 import {
   openGoogleVoiceSettingsBestEffort,

@@ -23,10 +23,10 @@ import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { ThemeModeScope, useTheme } from '@/context/ThemeContext';
-import { useSleepSoundPlayer } from '@/hooks/useSleepSoundPlayer';
+import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
 import { sleepTimerPresenter } from '@/apps/dreamer/features/widgets/native';
-import { useTranslation } from '@/hooks/useTranslation';
-import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import {
   DEFAULT_SLEEP_SOUND_ID,
   DEFAULT_SLEEP_TIMER_MINUTES,
@@ -34,7 +34,7 @@ import {
   SLEEP_SOUND_TIMER_OPTIONS,
   type SleepSoundId,
   type SleepTimerMinutes,
-} from '@/lib/sleepSounds';
+} from '@/shared/sleep-sounds/catalog';
 import {
   getSleepSoundPreferences,
   saveSleepSoundPreferences,

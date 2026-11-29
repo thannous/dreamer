@@ -63,10 +63,10 @@ jest.mock('@/context/ThemeContext', () => {
   const { DarkTheme } = require('@/constants/journalTheme');
   return { useTheme: () => ({ colors: DarkTheme, mode: 'dark' }) };
 });
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ currentLang: 'en', t: (key: string) => key }),
 }));
-jest.mock('@/hooks/useLocaleFormatting', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({ formatDate: (value: number) => new Date(value).toISOString().slice(0, 10) }),
 }));
 

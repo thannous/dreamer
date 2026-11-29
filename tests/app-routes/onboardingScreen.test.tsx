@@ -274,7 +274,7 @@ jest.doMock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
@@ -282,11 +282,11 @@ jest.doMock('@/hooks/useTranslation', () => ({
 
 jest.doMock('expo-image', () => ({ Image: require('react-native').Image }));
 
-jest.doMock('@/lib/analytics', () => ({
+jest.doMock('@/shared/analytics/analytics', () => ({
   trackProductEvent: mockTrackProductEvent,
 }));
 
-jest.doMock('@/lib/productAnalytics', () => ({
+jest.doMock('@/shared/analytics/productAnalytics', () => ({
   getProductAnalyticsPreference: mockGetProductAnalyticsPreference,
   isProductAnalyticsAvailable: () => true,
   setProductAnalyticsEnabled: mockSetProductAnalyticsEnabled,

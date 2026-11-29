@@ -40,7 +40,7 @@ jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser, lo
 jest.mock('@/shared/subscription/useSubscription', () => ({ useSubscription: () => ({ isActive: mockPlusActive, loading: mockSubscriptionLoading }) }));
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
 jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: {}, screen: {}, action: {} }) }));
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../useSettingsPreferences', () => {
   const preference = (values: string[], select: (...args: any[]) => any) => ({
     title: values[0], currentLabel: values[0], select,

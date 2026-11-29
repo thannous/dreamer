@@ -3,11 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAppState } from '@/hooks/useAppState';
-import { useTranslation } from '@/hooks/useTranslation';
-import { formatDreamDate, formatShortDate } from '@/lib/dateUtils';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { formatDreamDate, formatShortDate } from '@/apps/dreamer/core/lib/dateUtils';
 import { upcomingAnniversaries } from '@/apps/dreamer/features/home/anniversary';
 import { lastDreamImageKey, pickLastPaintedDream } from '@/apps/dreamer/features/widgets/model';
-import { getLocalDateKey } from '@/lib/ritualProgressUtils';
+import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 import { updateLastDreamWidget, type WidgetAnniversary } from '@/apps/dreamer/features/widgets/lastDream';
 import { endSleepTimer, getNoctaliaWidgets, updateCaptureWidget } from '@/apps/dreamer/features/widgets/native';
 

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 
 type LanguagePackMissingSheetProps = {
   visible: boolean;
