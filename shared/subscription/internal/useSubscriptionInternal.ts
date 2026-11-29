@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import type { User } from '@supabase/supabase-js';
 import { useAuth } from '@/context/AuthContext';
-import { useAppState } from '@/hooks/useAppState';
+import { useAppState } from '@/shared/platform/useAppState';
 import { createSilentAccount } from '@/lib/auth';
 import {
   carryGuestOnboardingToNextAccount,

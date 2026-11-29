@@ -20,7 +20,7 @@ import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { useBadgeSummary } from '@/apps/dreamer/features/badges/useBadgeSummary';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
 // Each tile's words sit on a night veil over its painting, whatever the theme.

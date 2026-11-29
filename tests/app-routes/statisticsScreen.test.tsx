@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme } from '@/lib/types';
 
 const mockPush = jest.fn();

@@ -1,4 +1,4 @@
-import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { PressableScale } from '@/components/motion/PressableScale';
@@ -9,26 +9,26 @@ import { NightSky } from '@/apps/dreamer/features/onboarding/story/NightSky';
 import { STORY, TRAVEL, reducedDelay } from '@/apps/dreamer/features/onboarding/story/storyMotion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { DarkTheme } from '@/shared/design/journalTheme';
-import { getLegalLink } from '@/constants/legalLinks';
+import { getLegalLink } from '@/shared/platform/legalLinks';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
-import { attempt, whileHeld } from '@/lib/attempt';
-import { isOnboardingFeatureSheetsEnabled } from '@/lib/env';
+import { attempt, whileHeld } from '@/shared/platform/attempt';
+import { isOnboardingFeatureSheetsEnabled } from '@/shared/platform/env';
 import { peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
 import { getAuthReturnSnapshot } from '@/lib/authReturnIntent';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import type { OnboardingPath, OnboardingStep } from '@/lib/onboardingState';
-import { markPerformance } from '@/lib/performanceTrace';
+import { markPerformance } from '@/shared/platform/performanceTrace';
 import {
   getProductAnalyticsPreference,
   isProductAnalyticsAvailable,
   setProductAnalyticsEnabled,
 } from '@/shared/analytics/productAnalytics';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { Asset } from 'expo-asset';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';

@@ -1,4 +1,4 @@
-import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import '@/global.css';
 import 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -30,22 +30,22 @@ import { WhatsNewModalHost } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { VercelAnalytics } from '@/apps/dreamer/core/web/VercelAnalytics';
 import { MockDataToggle } from '@/apps/dreamer/core/qa/MockDataToggle';
 import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { VercelSpeedInsights } from '@/apps/dreamer/core/web/VercelSpeedInsights';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
 import { LanguageProvider } from '@/shared/i18n/LanguageContext';
 import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
-import { StartupRouteProvider } from '@/context/StartupRouteContext';
+import { StartupRouteProvider } from '@/shared/platform/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
 import { ThemeProvider, useTheme } from '@/shared/design/ThemeContext';
-import { useAppState } from '@/hooks/useAppState';
+import { useAppState } from '@/shared/platform/useAppState';
 import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
-import { useSplashFailsafe } from '@/hooks/useSplashFailsafe';
+import { useSplashFailsafe } from '@/shared/platform/useSplashFailsafe';
 import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 // useSubscriptionMonitor est maintenant intégré dans useSubscription
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { installBrowserAlert } from '@/apps/dreamer/core/web/browserAlert';
@@ -55,8 +55,8 @@ import { loadTranslations } from '@/shared/i18n/i18n';
 import { isSafeAppNotificationRoute } from '@/apps/dreamer/core/notifications/routes';
 import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/shared/i18n/language';
 import { isDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamCapture';
-import { createNotificationResponseTracker } from '@/lib/notificationResponse';
-import { applyStabilityReportsPreference, markStartupInteractive, wrapObservedRoot } from '@/lib/observe';
+import { createNotificationResponseTracker } from '@/shared/platform/notificationResponse';
+import { applyStabilityReportsPreference, markStartupInteractive, wrapObservedRoot } from '@/shared/platform/observe';
 import {
   canReuseObservedStartupDestination,
   isOnboardingTerminal,
@@ -65,9 +65,9 @@ import {
   resolveStartupDecision,
   type StartupDestinationDecision,
 } from '@/lib/onboardingState';
-import { markPerformance } from '@/lib/performanceTrace';
+import { markPerformance } from '@/shared/platform/performanceTrace';
 import { setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
-import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
+import { scheduleAfterStartupPaint } from '@/shared/platform/startupPaint';
 import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
 import { scheduleProductBootstrap } from '@/apps/dreamer/core/lib/productBootstrap';

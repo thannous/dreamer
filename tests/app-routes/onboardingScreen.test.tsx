@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, jest } from '@je
 
 import type { OnboardingContextValue } from '@/context/OnboardingContext';
 import type { OnboardingEvent, OnboardingState } from '@/lib/onboardingState';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockContinueForSession = jest.fn();
 const mockAnnounceForAccessibility = jest.fn();

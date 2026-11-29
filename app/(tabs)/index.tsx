@@ -34,7 +34,7 @@ import { useTabBarInSideColumn } from "@/apps/dreamer/core/navigation/SideColumn
 import { useDreamsData } from "@/apps/dreamer/features/journal/DreamsContext";
 import { useTheme } from "@/shared/design/ThemeContext";
 import { ScrollPerfProvider } from "@/apps/dreamer/core/ui/ScrollPerfContext";
-import { useAppState } from "@/hooks/useAppState";
+import { useAppState } from "@/shared/platform/useAppState";
 import { useAuth } from "@/context/AuthContext";
 import { useQuota } from "@/apps/dreamer/features/quota/useQuota";
 import { useClearWebFocus } from "@/apps/dreamer/core/hooks/useClearWebFocus";

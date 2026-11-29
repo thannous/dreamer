@@ -1,4 +1,4 @@
-import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
+import { scheduleAfterStartupPaint } from '@/shared/platform/startupPaint';
 
 describe('scheduleAfterStartupPaint', () => {
   it('waits for two animation frames before revealing the destination', () => {

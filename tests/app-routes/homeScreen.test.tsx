@@ -4,7 +4,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 
 const mockPush = jest.fn();
@@ -166,7 +166,7 @@ jest.mock('@/apps/dreamer/features/home/TodayHero', () => ({
     onOpenSettings: () => void;
   }) => {
     const { TodayCard } = require('@/apps/dreamer/features/home/TodayCard');
-    const { TID } = require('@/lib/testIDs');
+    const { TID } = require('@/shared/platform/testIDs');
     return <div>
       <button data-testid={TID.Button.HeaderHomeSettings} aria-label="nav.settings" onClick={onOpenSettings} />
       <TodayCard state={state} onPressCta={onPressCta} />
@@ -230,7 +230,7 @@ jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
 }));
 jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => undefined }));
 jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ locale: 'fr-FR' }) }));
-jest.mock('@/hooks/useAppState', () => ({
+jest.mock('@/shared/platform/useAppState', () => ({
   useAppState: (onForeground?: () => void) => {
     mockForeground = onForeground;
   },

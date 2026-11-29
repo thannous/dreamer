@@ -15,7 +15,7 @@ import {
   startDreamRecallAssistant,
   type DreamRecallAssistantState,
 } from '@/apps/dreamer/features/capture/recall/assistant';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { DreamRecallAssistantCard } from '../DreamRecallAssistantCard';
 
 const ORIGINAL = 'I flew over a quiet city with a blue door.';

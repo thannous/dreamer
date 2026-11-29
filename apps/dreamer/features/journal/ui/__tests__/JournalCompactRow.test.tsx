@@ -22,7 +22,7 @@ jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
     error: false,
   }),
 }));
-jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => true }));
+jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => true }));
 // The painting is a native view: a host view keeps its source and error callback inspectable.
 jest.mock('expo-image', () => {
   const { View: MockView } = require('react-native');

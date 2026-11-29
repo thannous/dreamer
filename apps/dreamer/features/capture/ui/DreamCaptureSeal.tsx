@@ -30,7 +30,7 @@ import { Fonts } from '@/shared/design/theme';
 import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 import { DREAM_EASE, DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import {

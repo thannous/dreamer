@@ -11,7 +11,7 @@ import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
 import type { DreamSymbol, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { TypeScale } from '@/shared/design/typeScale';
 
 interface SymbolCardProps {

@@ -1,6 +1,6 @@
 import { AuthBottomSheet } from './AuthBottomSheet';
 import { LucidRadius } from '@/shared/design/lucidPalette';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
@@ -12,7 +12,7 @@ import { getAuthDesignTokens } from '@/constants/authTheme';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { TypeScale } from '@/shared/design/typeScale';
 
 export type EmailVerificationPendingDialogProps = {

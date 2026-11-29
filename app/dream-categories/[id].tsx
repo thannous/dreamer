@@ -24,7 +24,7 @@ import { isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
 import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
 import { TypeScale } from '@/shared/design/typeScale';

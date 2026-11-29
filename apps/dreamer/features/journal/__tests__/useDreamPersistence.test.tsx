@@ -88,7 +88,7 @@ jest.mock('../remote/supabaseDreamService', () => ({
 }));
 
 // Mock logger
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   logger: {
     warn: jest.fn(),
     error: jest.fn(),

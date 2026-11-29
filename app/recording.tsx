@@ -1,4 +1,4 @@
-import { markPerformance } from '@/lib/performanceTrace';
+import { markPerformance } from '@/shared/platform/performanceTrace';
 import { RecordingDurationLabel } from '@/apps/dreamer/features/capture/ui/RecordingDurationLabel';
 import { BOTTOM_NAV_HREFS, NoctaliaBottomNav } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
@@ -40,8 +40,8 @@ import { useRecordingDraftPersistence } from '@/apps/dreamer/features/capture/dr
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { blurActiveElement } from '@/lib/accessibility';
-import { attempt, whileHeld } from '@/lib/attempt';
+import { blurActiveElement } from '@/shared/platform/accessibility';
+import { attempt, whileHeld } from '@/shared/platform/attempt';
 import {
   getRecordingDurationBucket,
   getTranscriptLengthBucket,
@@ -67,7 +67,7 @@ import {
   subscribeInitialDreamCategorization,
 } from '@/lib/initialDreamCategorization';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import {
   parseRecordingRouteParams,
   resolveRecordingEntryIntent,
@@ -93,7 +93,7 @@ import {
   type DictationInsertion,
   type TranscriptSelection,
 } from '@/apps/dreamer/features/capture/draft/dictationInsertion';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type {
   DreamAnalysis,
   DreamApproximatePeriod,

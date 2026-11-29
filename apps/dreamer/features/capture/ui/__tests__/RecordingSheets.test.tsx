@@ -8,7 +8,7 @@ import {
   MicPermissionRationaleSheet,
   QuotaLimitSheet,
 } from '@/apps/dreamer/features/capture/ui/RecordingSheets';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('react-native', () => {
   const React = require('react');

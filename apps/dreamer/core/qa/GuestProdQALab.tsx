@@ -16,9 +16,9 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 import { signOut } from '@/lib/auth';
-import { isGuestQaLabEnabled } from '@/lib/env';
+import { isGuestQaLabEnabled } from '@/shared/platform/env';
 import {
   enrollGuestQaDevice,
   getGuestQaStatus,

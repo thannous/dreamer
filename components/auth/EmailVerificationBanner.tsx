@@ -1,5 +1,5 @@
 import { LucidRadius } from '@/shared/design/lucidPalette';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -10,7 +10,7 @@ import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
 import { Fonts } from '@/shared/design/theme';
 import { resendVerificationEmail } from '@/lib/auth';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { TypeScale } from '@/shared/design/typeScale';
 
 type Props = {

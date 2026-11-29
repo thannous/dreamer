@@ -7,8 +7,8 @@ import {
   mapStatus as mapStatusPure,
   type CustomerInfoLike,
 } from '@/shared/subscription/revenuecat';
-import { getExpoPublicEnvValue } from '@/lib/env';
-import { createScopedLogger } from '@/lib/logger';
+import { getExpoPublicEnvValue } from '@/shared/platform/env';
+import { createScopedLogger } from '@/shared/platform/logger';
 
 import type { PurchasePackage, SubscriptionStatus } from '@/lib/types';
 

@@ -3,8 +3,8 @@ import { Platform } from 'react-native';
 
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { trackProductEvent } from '@/shared/analytics/analytics';
-import { isLucidTrainer } from '@/lib/appVariant';
-import { createScopedLogger } from '@/lib/logger';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
+import { createScopedLogger } from '@/shared/platform/logger';
 import {
   resolveInactivityPlan,
   resolveStreakRiskPlan,

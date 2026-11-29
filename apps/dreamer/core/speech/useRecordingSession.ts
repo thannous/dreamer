@@ -5,7 +5,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Linking, Platform } from 'react-native';
 
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import { waitForPermissionActivityToSettle } from '@/apps/dreamer/core/speech/permissionActivity';
 import { holdMicrophone } from '@/apps/dreamer/core/speech/microphoneHold';
 import {

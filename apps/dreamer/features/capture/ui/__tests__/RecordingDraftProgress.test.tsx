@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { RecordingDraftProgress } from '@/apps/dreamer/features/capture/ui/RecordingDraftProgress';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('react-native', () => {
   const React = require('react');

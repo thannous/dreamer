@@ -40,7 +40,7 @@ const {
   };
 });
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockGetMockMode(),
 }));
 

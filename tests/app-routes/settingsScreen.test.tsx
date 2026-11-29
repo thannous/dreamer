@@ -164,7 +164,7 @@ jest.doMock('@/shared/design/theme', () => ({
   },
 }));
 
-jest.doMock('@/lib/appVersion', () => ({
+jest.doMock('@/shared/platform/appVersion', () => ({
   getAppVersionString: () => '3.0.1 (42)',
 }));
 

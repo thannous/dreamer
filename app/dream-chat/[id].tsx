@@ -1,6 +1,6 @@
 import type { ViewInstance } from 'react-native';
-import { attempt } from '@/lib/attempt';
-import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
+import { attempt } from '@/shared/platform/attempt';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { resolveDreamRoute, getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
@@ -28,14 +28,14 @@ import { createStreamingReplyChannel } from '@/apps/dreamer/features/chat/stream
 import { QUOTAS } from '@/constants/limits';
 import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
 import { generateUUID } from '@/apps/dreamer/core/dream/utils';
-import { isChatDebugEnabled, isMockModeEnabled } from '@/lib/env';
+import { isChatDebugEnabled, isMockModeEnabled } from '@/shared/platform/env';
 import { AiConsentWithdrawnError, classifyError, coerceQuotaError, QuotaError, QuotaErrorCode } from '@/shared/network/errors';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
 import { HttpError } from '@/shared/network/http';
 import { getImageConfig } from '@/apps/dreamer/core/dream/images';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { ChatMessage, DreamAnalysis, type DreamChatCategory, type ThemeMode } from '@/lib/types';
 import { incrementLocalExplorationCount } from '@/apps/dreamer/features/quota/providers/GuestAnalysisCounter';
 import { markMockExploration } from '@/apps/dreamer/features/quota/providers/MockQuotaEventStore';

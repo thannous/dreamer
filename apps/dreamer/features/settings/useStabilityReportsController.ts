@@ -5,8 +5,8 @@ import {
   getStabilityReportsEnabled,
   isStabilityReportingAvailable,
   setStabilityReportsEnabled,
-} from '@/lib/observe';
-import { attempt } from '@/lib/attempt';
+} from '@/shared/platform/observe';
+import { attempt } from '@/shared/platform/attempt';
 
 /** The opt-out for EAS Observe, which runs on legitimate interest and so is on by default. */
 export function useStabilityReportsController() {

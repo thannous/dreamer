@@ -9,7 +9,7 @@ jest.mock('expo-observe', () => ({
   ObserveRoot: { wrap: jest.fn((Component: unknown) => Component) },
 }));
 
-type ObserveLib = typeof import('@/lib/observe');
+type ObserveLib = typeof import('@/shared/platform/observe');
 type ObserveMock = { configure: jest.Mock; reportError: jest.Mock; logEvent: jest.Mock };
 
 // Observe runs only in a native build, so no E2E journey can see what it is told.
@@ -18,8 +18,8 @@ function load(variant: 'journal' | 'lucid'): { lib: ObserveLib; observe: Observe
   let lib!: ObserveLib;
   let observe!: ObserveMock;
   jest.isolateModules(() => {
-    jest.doMock('@/lib/appVariant', () => ({ isLucidTrainer: variant === 'lucid' }));
-    lib = require('@/lib/observe');
+    jest.doMock('@/shared/platform/appVariant', () => ({ isLucidTrainer: variant === 'lucid' }));
+    lib = require('@/shared/platform/observe');
     observe = (require('expo-observe') as { Observe: ObserveMock }).Observe;
   });
   return { lib, observe };

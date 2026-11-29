@@ -54,7 +54,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (process.env.NOCTALIA_APP_VARIANT !== 'lucid' && moduleName === '@/apps/lucid/core/ui/LucidAuthBottomSheet') {
     return { type: 'empty' };
   }
-  // Only mock journals (EXPO_PUBLIC_MOCK_MODE=true, read like lib/env.ts) show the demo
+  // Only mock journals (EXPO_PUBLIC_MOCK_MODE=true, read like shared/platform/env.ts) show the demo
   // dream art from apps/dreamer/core/mock-data/assets.ts; other builds leave its ten images (~0.5 MB) out.
   if (
     String(process.env.EXPO_PUBLIC_MOCK_MODE ?? '').toLowerCase() !== 'true' &&

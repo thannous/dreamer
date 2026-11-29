@@ -25,10 +25,10 @@ import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
+import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { isOnboardingTerminal } from '@/lib/onboardingState';
 import { onReleaseNotesQaReplay } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import {
   getLastSeenReleaseNotesVersion,
   saveLastSeenReleaseNotesVersion,

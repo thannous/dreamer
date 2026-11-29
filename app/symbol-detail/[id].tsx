@@ -30,7 +30,7 @@ import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAna
 import { trackProductEvent } from '@/shared/analytics/analytics';
 import { atlasPictureSources } from '@/apps/dreamer/features/symbols/atlas';
 import { useBadgeReading } from '@/apps/dreamer/features/badges/useBadgeReading';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import type { DreamSymbol, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import {

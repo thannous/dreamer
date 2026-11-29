@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { Alert, Platform } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockSignInWithGoogle = jest.fn();
 const mockSignInWithGoogleWeb = jest.fn();
@@ -60,7 +60,7 @@ jest.mock('@/lib/navigationIntents', () => ({
   clearStayOnSettingsIntent: mockClearStayOnSettingsIntent,
 }));
 
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   createScopedLogger: () => mockLogger,
 }));
 

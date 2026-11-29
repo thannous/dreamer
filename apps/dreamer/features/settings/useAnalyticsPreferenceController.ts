@@ -6,7 +6,7 @@ import {
   isProductAnalyticsAvailable,
   setProductAnalyticsEnabled,
 } from '@/shared/analytics/productAnalytics';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 
 export function useAnalyticsPreferenceController() {
   const { t } = useTranslation();

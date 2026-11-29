@@ -2,7 +2,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
 jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
@@ -109,13 +109,13 @@ jest.mock('@/shared/design/ThemeContext', () => ({
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/shared/design/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
 jest.mock('@/apps/dreamer/core/ui/moti', () => ({ MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div> }));
-jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false, isPerformanceTracingEnabled: () => false }));
+jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => false, isPerformanceTracingEnabled: () => false }));
 jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: jest.fn(async () => {}), getRecordingDurationBucket: () => 'none',
   trackDreamSaveMilestone: jest.fn(async () => {}),
   getTranscriptLengthBucket: () => 'short',
 }));
-jest.mock('@/lib/logger', () => ({ createScopedLogger: () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() }) }));
+jest.mock('@/shared/platform/logger', () => ({ createScopedLogger: () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() }) }));
 jest.mock('@/apps/dreamer/features/analysis/ai', () => ({ categorizeDream: jest.fn(async () => ({})) }));
 jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: jest.fn(async () => true),

@@ -10,7 +10,7 @@ import { useDreamShareComposite } from '@/apps/dreamer/features/journal/share/us
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
-import { whileHeld } from '@/lib/attempt';
+import { whileHeld } from '@/shared/platform/attempt';
 import { getDreamImageCacheKey } from '@/apps/dreamer/core/dream/images';
 import type { ShareCardOptions } from '@/apps/dreamer/features/journal/share/shareCard';
 import type { DreamAnalysis } from '@/lib/types';

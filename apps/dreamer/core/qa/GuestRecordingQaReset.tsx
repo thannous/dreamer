@@ -7,7 +7,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAuth } from '@/context/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 import { isLocalDevelopmentBackend } from '@/apps/dreamer/core/qa/devLocalBackend';
 import { startNewLocalGuest } from '@/apps/dreamer/core/qa/devLocalGuestReset';
 import { resetGuestDreamRecordingAllowanceForDev } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';

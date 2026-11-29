@@ -20,7 +20,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { getDreamThemeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { buildAnalysisPaywallHref } from '@/apps/dreamer/features/paywall/analysisOffer';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
 import { buildWeeklyRecap } from '@/apps/dreamer/features/recap/weeklyRecap';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';

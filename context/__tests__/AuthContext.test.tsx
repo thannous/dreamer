@@ -78,7 +78,7 @@ const {
 
 let mockIsLucidTrainer = false;
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockGetMockMode(),
 }));
 
@@ -92,7 +92,7 @@ jest.mock('@/shared/network/circuitBreaker', () => ({
   createCircuitBreaker: mockCreateCircuitBreaker,
 }));
 
-jest.mock('@/lib/appVariant', () => ({
+jest.mock('@/shared/platform/appVariant', () => ({
   get isLucidTrainer() {
     return mockIsLucidTrainer;
   },

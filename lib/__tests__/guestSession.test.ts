@@ -42,10 +42,10 @@ const loadGuestSessionModule = (
   jest.doMock('@/lib/auth', () => ({
     getAccessToken: jest.fn().mockResolvedValue(null),
   }));
-  jest.doMock('@/lib/env', () => ({
+  jest.doMock('@/shared/platform/env', () => ({
     getExpoPublicEnvValue: jest.fn(),
   }));
-  jest.doMock('@/lib/logger', () => ({
+  jest.doMock('@/shared/platform/logger', () => ({
     logger: {
       warn: jest.fn(),
       debug: jest.fn(),
@@ -66,8 +66,8 @@ describe('guestSession bootstrap state', () => {
     jest.unmock('@/shared/network/config');
     jest.unmock('@/lib/deviceFingerprint');
     jest.unmock('@/lib/auth');
-    jest.unmock('@/lib/env');
-    jest.unmock('@/lib/logger');
+    jest.unmock('@/shared/platform/env');
+    jest.unmock('@/shared/platform/logger');
     jest.unmock('@/lib/turnstileWeb');
     mockTurnstileSiteKey = null;
     mockGetTurnstileToken.mockReset();
@@ -177,7 +177,7 @@ describe('guestSession bootstrap state', () => {
     const now = 1_761_609_600_000;
     jest.spyOn(Date, 'now').mockReturnValue(now);
     const guestSession = loadGuestSessionModule('android');
-    (require('@/lib/env') as { getExpoPublicEnvValue: jest.Mock }).getExpoPublicEnvValue.mockReturnValue('123456789');
+    (require('@/shared/platform/env') as { getExpoPublicEnvValue: jest.Mock }).getExpoPublicEnvValue.mockReturnValue('123456789');
     const crypto = require('expo-crypto') as { digestStringAsync: jest.Mock };
     crypto.digestStringAsync.mockResolvedValue('bound-request-hash');
     const appIntegrity = require('@expo/app-integrity') as { requestIntegrityCheckAsync: jest.Mock };

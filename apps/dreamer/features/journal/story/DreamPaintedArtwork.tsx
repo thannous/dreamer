@@ -5,7 +5,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/motion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 import { paintSettle } from './dreamStoryMotion';
 

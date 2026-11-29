@@ -8,7 +8,7 @@ let mockWriteFails = false;
 let mockFailKey: string | null = null;
 const mockRemoteRead = jest.fn();
 const mockRemoteWrite = jest.fn();
-jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));
+jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => false }));
 jest.mock('@/apps/dreamer/features/guides/readingRemote', () => ({ readRemoteGuideReading: (...args: unknown[]) => (mockRemoteRead as (...args: unknown[]) => unknown)(...args), writeRemoteGuideReading: (...args: unknown[]) => (mockRemoteWrite as (...args: unknown[]) => unknown)(...args) }));
 jest.mock('@/services/keyValueStorage', () => ({ getKeyValueStorage: () => ({
   getItem: async (key: string) => { if (mockReadFails) throw Error('unreadable'); return mockStore.get(key) ?? null; },

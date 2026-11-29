@@ -1,5 +1,5 @@
 import { applyJournalAnalysisResult, getAnalysisFailureDisposition, type AnalysisSubmission } from '@/apps/dreamer/features/journal/analysis';
-import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
+import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
 import { mergeServerDreamWithLocalState } from '@/apps/dreamer/features/journal/sync/queueTransitions';
 import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 /**
@@ -33,7 +33,7 @@ import {
   MAX_ANALYSIS_JOB_POLL_ATTEMPTS,
 } from '@/apps/dreamer/features/analysis/jobPolling';
 import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
-import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/lib/env';
+import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env';
 import { deriveUserTier } from '@/shared/subscription/tier';
 import {
   areDreamsEqualForLocalState,
@@ -61,7 +61,7 @@ import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaE
 import { wasHttpRequestDispatched } from '@/shared/network/httpDispatch';
 import { getThumbnailUrl } from '@/apps/dreamer/core/dream/images';
 import { getImageJobPollDelay } from '@/apps/dreamer/features/analysis/imageJobPolling';
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 import type {
   DreamAnalysis,
   DreamCategorization,

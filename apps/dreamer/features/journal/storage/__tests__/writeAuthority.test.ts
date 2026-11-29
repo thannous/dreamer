@@ -16,7 +16,7 @@ describe('Journal primary storage write authority', () => {
   beforeEach(() => {
     jest.resetModules();
     jest.doMock('react-native', () => ({ Platform: { OS: 'android' } }));
-    jest.doMock('@/lib/logger', () => ({
+    jest.doMock('@/shared/platform/logger', () => ({
       logger: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() },
     }));
     jest.doMock('@/apps/dreamer/features/journal/sync/observability', () => ({

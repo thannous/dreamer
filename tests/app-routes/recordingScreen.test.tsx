@@ -8,7 +8,7 @@ import type { DreamAnalysis } from '@/lib/types';
 import { encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { isInitialDreamCategorizationPending } from '@/lib/initialDreamCategorization';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
 jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
@@ -638,7 +638,7 @@ jest.doMock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-jest.doMock('@/lib/accessibility', () => ({
+jest.doMock('@/shared/platform/accessibility', () => ({
   blurActiveElement: jest.fn(),
 }));
 
@@ -667,7 +667,7 @@ jest.doMock('@/apps/dreamer/core/dream/utils', () => ({
   buildRememberedDream: (transcript: string) => buildDream(transcript, 1),
 }));
 
-jest.doMock('@/lib/env', () => ({
+jest.doMock('@/shared/platform/env', () => ({
   isPerformanceTracingEnabled: () => false,
   isMockModeEnabled: () => false,
 }));
@@ -677,7 +677,7 @@ jest.doMock('@/apps/dreamer/core/lib/locale', () => ({
   getFormattingLocale: () => 'fr-FR',
 }));
 
-jest.doMock('@/lib/logger', () => ({
+jest.doMock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({
     debug: jest.fn(),
     error: jest.fn(),

@@ -12,7 +12,7 @@ import type { DreamAnalysis } from '@/lib/types';
 import type { DreamAnniversary } from '@/apps/dreamer/features/home/anniversary';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const FACE = 64;
 

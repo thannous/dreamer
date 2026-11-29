@@ -1,4 +1,4 @@
-import { isPerformanceTracingEnabled } from '@/lib/env';
+import { isPerformanceTracingEnabled } from '@/shared/platform/env';
 
 type PerformanceMarkDetails = Record<
   string,
@@ -23,7 +23,7 @@ export function markPerformance(
   try {
     // Keep native storage/module setup lazy when diagnostics are disabled.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { recordPerformanceEvent } = require('@/lib/observe') as typeof import('@/lib/observe');
+    const { recordPerformanceEvent } = require('@/shared/platform/observe') as typeof import('@/shared/platform/observe');
     recordPerformanceEvent(name, attributes);
   } catch {
     // User Timing and console remain usable without the optional native recorder.

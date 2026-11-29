@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetSurface } from './BottomSheetSurface';
 
-import { blurActiveElement } from '@/lib/accessibility';
+import { blurActiveElement } from '@/shared/platform/accessibility';
 
 export type BottomSheetProps = {
   visible: boolean;

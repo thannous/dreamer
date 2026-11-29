@@ -1,4 +1,4 @@
-import { getExpoPublicEnvValue } from '@/lib/env';
+import { getExpoPublicEnvValue } from '@/shared/platform/env';
 
 export function isSleepSoundsEnabled(): boolean {
   return (

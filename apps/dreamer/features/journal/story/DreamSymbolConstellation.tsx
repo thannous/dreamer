@@ -6,7 +6,7 @@ import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
 import { useOnScreen } from '@/components/ui/headerStretch';
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { playSignature } from '@/apps/dreamer/core/signatureSounds';
 import { useLiveTestID } from '@/apps/dreamer/features/journal/ui/DecorativeCopy';
 import { SymbolMedallion } from '../symbols/SymbolMedallion';

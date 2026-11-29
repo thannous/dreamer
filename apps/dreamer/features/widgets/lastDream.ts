@@ -4,7 +4,7 @@ import { matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { lastDreamImageKey } from '@/apps/dreamer/features/widgets/model';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import type { DreamAnalysis } from '@/lib/types';
 import { appLink, getNoctaliaWidgets } from '@/apps/dreamer/features/widgets/native';
 import type { LastDreamWidgetProps } from '@/widgets/LastDreamWidget';

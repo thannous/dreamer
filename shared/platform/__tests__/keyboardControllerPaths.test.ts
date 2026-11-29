@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(__dirname, '../../..');
 const PACKAGE = path.join(ROOT, 'node_modules/react-native-keyboard-controller');
 
 function resolveSource(request: string, platformExtensions: string[]): string {

@@ -14,12 +14,12 @@ import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { nearestFullMoon } from '@/apps/dreamer/core/dream/fullMoon';
 import { moonLetterTarget } from '@/apps/dreamer/features/recap/moonLetter';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { fetchMoonLetter, type MoonLetterResult } from '@/apps/dreamer/features/recap/moonLetterService';
 
 const SYNODIC_MONTH_MS = 29.530588861 * 24 * 60 * 60 * 1000;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { createNotificationResponseTracker } from '@/lib/notificationResponse';
+import { createNotificationResponseTracker } from '@/shared/platform/notificationResponse';
 
 describe('createNotificationResponseTracker', () => {
   it('claims one native response only once per app session', () => {

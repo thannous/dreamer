@@ -8,15 +8,15 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { attempt } from '@/lib/attempt';
-import { TID } from '@/lib/testIDs';
+import { attempt } from '@/shared/platform/attempt';
+import { TID } from '@/shared/platform/testIDs';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { router } from 'expo-router';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { QUOTAS } from '@/constants/limits';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { TypeScale } from '@/shared/design/typeScale';
 

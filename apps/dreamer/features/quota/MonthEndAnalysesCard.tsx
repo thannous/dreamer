@@ -10,7 +10,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import type { MonthEndAnalyses } from '@/apps/dreamer/features/quota/monthEndAnalyses';
 import { formatQuotaLastDay, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /**
  * The month's last days: how many included analyses are left until its end, and the dream

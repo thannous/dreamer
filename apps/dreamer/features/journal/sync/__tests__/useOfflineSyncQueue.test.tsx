@@ -48,7 +48,7 @@ jest.mock('@/apps/dreamer/features/journal/remote/supabaseDreamService', () => (
   deleteDreamFromSupabase: (...args: unknown[]) => mockDeleteDream(...args),
 }));
 
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   logger: {
     warn: jest.fn(),
     error: jest.fn(),
@@ -57,7 +57,7 @@ jest.mock('@/lib/logger', () => ({
   },
 }));
 
-const getMockLogger = () => require('@/lib/logger').logger as {
+const getMockLogger = () => require('@/shared/platform/logger').logger as {
   warn: jest.Mock;
   error: jest.Mock;
   info: jest.Mock;

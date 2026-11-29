@@ -1,4 +1,4 @@
-import { markPerformance } from '@/lib/performanceTrace';
+import { markPerformance } from '@/shared/platform/performanceTrace';
 import { mergeDreamSnapshot, retainCaptureSources } from './storage/snapshotMerge';
 /**
  * useDreamPersistence - Handles dream storage and loading
@@ -20,7 +20,7 @@ import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dre
 import { DreamPersistenceError } from './storage/storageRead';
 import { IncompleteJournalAckError } from './remote/errors';
 import type { JournalCursor } from './remote/readContracts';
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 import { reportSyncQueueMetrics } from './sync/observability';
 import type { DreamAnalysis, DreamListReadResult, DreamMutation } from '@/lib/types';
 import {

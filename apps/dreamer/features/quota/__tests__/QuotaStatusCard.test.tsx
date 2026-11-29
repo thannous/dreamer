@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import React from 'react';
 
 import type { QuotaStatus, SubscriptionStatus } from '@/lib/types';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const flattenStyle = (style: unknown) =>
   Object.assign(
@@ -140,7 +140,7 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 const mockManageSubscription = jest.fn();
 jest.mock('@/shared/subscription/store', () => ({ manageSubscription: () => mockManageSubscription() }));
 
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({ warn: jest.fn() }),
 }));
 

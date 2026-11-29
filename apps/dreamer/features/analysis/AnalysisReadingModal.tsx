@@ -1,4 +1,4 @@
-import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
+import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { ImageGenerationDots } from './ImageGenerationDots';
 import React, { useMemo, useState } from 'react';

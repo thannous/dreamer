@@ -12,7 +12,7 @@ import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext
 import type { SideColumn, SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /**
  * The navigation in the iPhone Duo's side column, drawn by the root shell: the same five

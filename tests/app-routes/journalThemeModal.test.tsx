@@ -100,7 +100,7 @@ jest.doMock('@/apps/dreamer/core/ui/moti', () => ({
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));
 
-jest.doMock('@/lib/accessibility', () => ({
+jest.doMock('@/shared/platform/accessibility', () => ({
   blurActiveElement: () => {},
 }));
 

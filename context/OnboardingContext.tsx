@@ -21,7 +21,7 @@ import {
   type OnboardingScope,
   type OnboardingState,
 } from '@/lib/onboardingState';
-import { markPerformance } from '@/lib/performanceTrace';
+import { markPerformance } from '@/shared/platform/performanceTrace';
 
 export type OnboardingContextValue = {
   state: OnboardingState;

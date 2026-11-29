@@ -6,9 +6,9 @@ import { QUOTAS } from '@/constants/limits';
 import { useAuth } from '@/context/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { isSupabaseConfigured } from '@/shared/network/supabase';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /** The screen asking, which decides what a free account is offered for there. */
 export type GuestAccountReason = 'journal' | 'trends' | 'explore';

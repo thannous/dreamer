@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import type { User } from '@supabase/supabase-js';
 import { router } from 'expo-router';
 
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { getAuthReturnSnapshot } from '@/lib/authReturnIntent';
 import { getCurrentUser, onAuthChange } from '@/lib/auth';
 import { clearUnsentDrafts } from '@/lib/chat/unsentDrafts';
@@ -12,7 +12,7 @@ import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination, peekReturn
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { SubscriptionTier } from '@/lib/types';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import { supabase } from '@/shared/network/supabase';
 import { setDreamMediaScope } from '@/services/dreamMediaService';
 

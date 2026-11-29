@@ -20,12 +20,12 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { toJournalFilterParams } from '@/apps/dreamer/features/journal/filterLink';
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 import {
   confirmPersonalSymbol, isNewPersonalSymbol, type LinkedSymbol, type SymbolAppearance, type SymbolIndex,
 } from '@/apps/dreamer/features/symbols/links';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 

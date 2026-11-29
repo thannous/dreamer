@@ -6,7 +6,7 @@
  *
  * Usage:
  * ```typescript
- * import { logger } from '@/lib/logger';
+ * import { logger } from '@/shared/platform/logger';
  *
  * logger.debug('[Module]', 'Debug message', { data });
  * logger.warn('[Module]', 'Warning message');

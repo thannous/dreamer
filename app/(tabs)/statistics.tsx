@@ -59,7 +59,7 @@ import { toJournalFilterParams, type JournalFilterRequest } from '@/apps/dreamer
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeek, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/components/ui/headerStretch';

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 import { DesktopSidebar } from '@/apps/dreamer/core/navigation/DesktopSidebar';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockPush = jest.fn();
 const mockNavigate = jest.fn();
@@ -76,7 +76,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/lib/appVersion', () => ({
+jest.mock('@/shared/platform/appVersion', () => ({
   getAppVersionString: () => 'v3.1.0',
 }));
 
