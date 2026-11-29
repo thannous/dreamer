@@ -1,5 +1,6 @@
 /** Mock of the Journal's storage, with the predefined dreams of mock mode. */
 import { scopedStorageKey, storageKeys } from '@/shared/storage/schema';
+import { journalStorageKeys } from '@/apps/dreamer/features/journal/storage/storageSchema';
 import type {
   DreamAnalysis,
   DreamListReadResult,
@@ -89,23 +90,23 @@ export async function saveDreams(dreams: DreamAnalysis[]): Promise<void> {
 
 export async function getDreamsMigrationSynced(userId: string): Promise<boolean> {
   if (!userId) return false;
-  const key = `${storageKeys.dreamsMigrationSyncedPrefix}${userId}`;
+  const key = `${journalStorageKeys.dreamsMigrationSyncedPrefix}${userId}`;
   return mockStorage[key] === 'true';
 }
 
 export async function setDreamsMigrationSynced(userId: string, synced: boolean): Promise<void> {
   if (!userId) return;
-  const key = `${storageKeys.dreamsMigrationSyncedPrefix}${userId}`;
+  const key = `${journalStorageKeys.dreamsMigrationSyncedPrefix}${userId}`;
   mockStorage[key] = synced ? 'true' : 'false';
 }
 
 export async function getGuestDreamMigrationOwner(): Promise<GuestDreamMigrationOwner | null> {
-  const raw = mockStorage[storageKeys.guestDreamMigrationOwner];
+  const raw = mockStorage[journalStorageKeys.guestDreamMigrationOwner];
   return raw ? JSON.parse(raw) as GuestDreamMigrationOwner : null;
 }
 
 export async function setGuestDreamMigrationOwner(owner: GuestDreamMigrationOwner | null): Promise<void> {
-  mockStorage[storageKeys.guestDreamMigrationOwner] = owner ? JSON.stringify(owner) : '';
+  mockStorage[journalStorageKeys.guestDreamMigrationOwner] = owner ? JSON.stringify(owner) : '';
 }
 
 export async function getCachedRemoteDreams(
@@ -216,7 +217,7 @@ export async function savePendingDreamMutations(
 export async function getPendingImageJobs(): Promise<PendingImageJob[]> {
   console.log('[MOCK STORAGE] getPendingImageJobs called');
   try {
-    const pending = mockStorage[storageKeys.imageJobs];
+    const pending = mockStorage[journalStorageKeys.imageJobs];
     if (pending) {
       return JSON.parse(pending) as PendingImageJob[];
     }
@@ -229,7 +230,7 @@ export async function getPendingImageJobs(): Promise<PendingImageJob[]> {
 export async function savePendingImageJobs(jobs: PendingImageJob[]): Promise<void> {
   console.log('[MOCK STORAGE] savePendingImageJobs called with', jobs.length, 'jobs');
   try {
-    mockStorage[storageKeys.imageJobs] = JSON.stringify(jobs);
+    mockStorage[journalStorageKeys.imageJobs] = JSON.stringify(jobs);
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save pending image jobs:', error);
     throw new Error('Failed to save pending image jobs');

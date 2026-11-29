@@ -1,6 +1,6 @@
 /** The capture draft: the transcript being dictated or typed, kept durably until the dream is saved. */
 import { Platform } from 'react-native';
-import { GUEST_RECORDING_DRAFT_KEY, recordingDraftKey } from '@/shared/storage/schema';
+import { GUEST_RECORDING_DRAFT_KEY, recordingDraftKey } from '@/apps/dreamer/features/capture/draftStorage/storageSchema';
 import {
   getIndexedDBStorage,
   getLegacyAsyncStorage,

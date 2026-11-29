@@ -1,5 +1,5 @@
 /** Mock of the capture draft storage. */
-import { GUEST_RECORDING_DRAFT_KEY, recordingDraftKey } from '@/shared/storage/schema';
+import { GUEST_RECORDING_DRAFT_KEY, recordingDraftKey } from '@/apps/dreamer/features/capture/draftStorage/storageSchema';
 import type { RecordingDraftReadResult, RecordingDraftScope } from '@/lib/types';
 import { getMockItem, mockStorage, setMockItem } from '@/shared/storage/mockDeviceStore';
 

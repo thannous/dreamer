@@ -4,6 +4,7 @@ import * as FileSystemLegacy from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 import { QUOTAS } from '@/constants/limits';
 import { scopedStorageKey, storageKeys } from '@/shared/storage/schema';
+import { journalStorageKeys } from '@/apps/dreamer/features/journal/storage/storageSchema';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
 import { createJournalRecordStore } from '@/apps/dreamer/features/journal/storage/recordStore';
@@ -227,7 +228,7 @@ export async function saveDreams(dreams: DreamAnalysis[]): Promise<void> {
 export async function getDreamsMigrationSynced(userId: string): Promise<boolean> {
   if (!userId) return false;
   try {
-    return (await getItem(`${storageKeys.dreamsMigrationSyncedPrefix}${userId}`)) === 'true';
+    return (await getItem(`${journalStorageKeys.dreamsMigrationSyncedPrefix}${userId}`)) === 'true';
   } catch {
     return false;
   }
@@ -235,12 +236,12 @@ export async function getDreamsMigrationSynced(userId: string): Promise<boolean>
 
 export async function setDreamsMigrationSynced(userId: string, synced: boolean): Promise<void> {
   if (!userId) return;
-  await setItem(`${storageKeys.dreamsMigrationSyncedPrefix}${userId}`, synced ? 'true' : 'false');
+  await setItem(`${journalStorageKeys.dreamsMigrationSyncedPrefix}${userId}`, synced ? 'true' : 'false');
 }
 
 export async function getGuestDreamMigrationOwner(): Promise<GuestDreamMigrationOwner | null> {
   try {
-    const raw = await getItem(storageKeys.guestDreamMigrationOwner, { strict: true });
+    const raw = await getItem(journalStorageKeys.guestDreamMigrationOwner, { strict: true });
     if (raw == null || raw === '') return null;
     const owner: unknown = JSON.parse(raw);
     if (!owner || typeof owner !== 'object' || !('userId' in owner) ||
@@ -258,7 +259,7 @@ export async function getGuestDreamMigrationOwner(): Promise<GuestDreamMigration
 
 export async function setGuestDreamMigrationOwner(owner: GuestDreamMigrationOwner | null): Promise<void> {
   try {
-    await setItem(storageKeys.guestDreamMigrationOwner, owner ? JSON.stringify(owner) : '', { strict: true });
+    await setItem(journalStorageKeys.guestDreamMigrationOwner, owner ? JSON.stringify(owner) : '', { strict: true });
   } catch {
     if (__DEV__) console.error('Failed to save guest dream migration owner');
     throw new Error('Failed to save guest dream migration owner');
@@ -419,7 +420,7 @@ export async function savePendingDreamMutations(
 
 export async function getPendingImageJobs(): Promise<PendingImageJob[]> {
   try {
-    const pending = await getItem(storageKeys.imageJobs);
+    const pending = await getItem(journalStorageKeys.imageJobs);
     if (pending) {
       return JSON.parse(pending) as PendingImageJob[];
     }
@@ -433,7 +434,7 @@ export async function getPendingImageJobs(): Promise<PendingImageJob[]> {
 
 export async function savePendingImageJobs(jobs: PendingImageJob[]): Promise<void> {
   try {
-    await setItem(storageKeys.imageJobs, JSON.stringify(jobs));
+    await setItem(journalStorageKeys.imageJobs, JSON.stringify(jobs));
   } catch (error) {
     if (__DEV__) {
       console.error('Failed to save pending image jobs:', error);
