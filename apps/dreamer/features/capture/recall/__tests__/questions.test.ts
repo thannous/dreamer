@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { DreamRecallAssistantError, isNeutralRecallQuestion } from '../dreamRecallAssistant';
+import { DreamRecallAssistantError, isNeutralRecallQuestion } from '../assistant';
 import {
   DREAM_RECALL_MAX_QUESTIONS,
   DREAM_RECALL_QUESTION_I18N_KEYS,
@@ -8,7 +8,7 @@ import {
   dreamRecallQuestionKey,
   getCaptureFallbackQuestion,
   getDreamRecallQuestion,
-} from '../dreamRecallQuestions';
+} from '../questions';
 
 const ORIGINAL = 'I flew over a quiet city with a blue door.';
 

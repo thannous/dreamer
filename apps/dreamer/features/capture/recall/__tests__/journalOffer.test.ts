@@ -1,5 +1,5 @@
 
-import { resolveJournalDreamRecallOfferEligible } from '../journalDreamRecallOffer';
+import { resolveJournalDreamRecallOfferEligible } from '../journalOffer';
 
 describe('resolveJournalDreamRecallOfferEligible', () => {
   it('keeps saved=1 eligibility after the param is cleared on the same id', () => {

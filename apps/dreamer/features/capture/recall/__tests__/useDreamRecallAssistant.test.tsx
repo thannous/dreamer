@@ -16,12 +16,12 @@ import {
   serializeDreamRecallAssistantState,
   startDreamRecallAssistant,
   type DreamRecallAssistantState,
-} from '@/lib/dreamRecallAssistant';
+} from '@/apps/dreamer/features/capture/recall/assistant';
 import {
   DREAM_RECALL_MAX_QUESTIONS,
   DREAM_RECALL_QUESTION_SEQUENCE,
   getDreamRecallQuestion,
-} from '@/lib/dreamRecallQuestions';
+} from '@/apps/dreamer/features/capture/recall/questions';
 import { useDreamRecallAssistant } from '../useDreamRecallAssistant';
 
 const NOW = 1_700_000_000_000;
@@ -48,7 +48,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-jest.mock('@/services/dreamRecallAssistantStorage', () => ({
+jest.mock('@/apps/dreamer/features/capture/recall/storage', () => ({
   load: (dreamId: string) => mockLoad(dreamId),
   save: (state: DreamRecallAssistantState) => mockSave(state),
 }));
@@ -210,8 +210,8 @@ describe('useDreamRecallAssistant', () => {
 
   describe('durable recall drafts with real storage', () => {
     const storage = jest.requireActual(
-      '@/services/dreamRecallAssistantStorage'
-    ) as typeof import('@/services/dreamRecallAssistantStorage');
+      '@/apps/dreamer/features/capture/recall/storage'
+    ) as typeof import('@/apps/dreamer/features/capture/recall/storage');
 
     beforeEach(async () => {
       await AsyncStorage.clear();

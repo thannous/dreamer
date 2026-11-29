@@ -338,7 +338,7 @@ jest.mock('@/components/journal/JournalDetailSheets', () => ({
   ReplaceImageSheet: () => null,
 }));
 
-jest.mock('@/components/journal/DreamRecallAssistantCard', () => ({
+jest.mock('@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard', () => ({
   DreamRecallAssistantCard: ({
     dreamId,
     offerEligible,

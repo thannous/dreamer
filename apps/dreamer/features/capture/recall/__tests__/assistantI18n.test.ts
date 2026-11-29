@@ -1,18 +1,18 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isNeutralRecallQuestion } from '../dreamRecallAssistant';
+import { isNeutralRecallQuestion } from '../assistant';
 import {
   DREAM_RECALL_MAX_QUESTIONS,
   DREAM_RECALL_QUESTION_I18N_KEYS,
   DREAM_RECALL_QUESTION_SEQUENCE,
   getDreamRecallQuestion,
-} from '../dreamRecallQuestions';
-import de from '../i18n/de';
-import en from '../i18n/en';
-import es from '../i18n/es';
-import fr from '../i18n/fr';
-import italian from '../i18n/it';
-import pt from '../i18n/pt';
+} from '../questions';
+import de from '@/lib/i18n/de';
+import en from '@/lib/i18n/en';
+import es from '@/lib/i18n/es';
+import fr from '@/lib/i18n/fr';
+import italian from '@/lib/i18n/it';
+import pt from '@/lib/i18n/pt';
 
 const packs = { de, en, es, fr, it: italian, pt } as const;
 

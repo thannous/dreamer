@@ -4,7 +4,7 @@ import {
   hydrateDreamRecallAssistantState,
   serializeDreamRecallAssistantState,
   type DreamRecallAssistantState,
-} from '@/lib/dreamRecallAssistant';
+} from '@/apps/dreamer/features/capture/recall/assistant';
 
 const KEY_PREFIX = 'dream_recall_assistant:';
 

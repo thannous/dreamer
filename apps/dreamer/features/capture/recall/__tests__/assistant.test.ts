@@ -20,7 +20,7 @@ import {
   validateDreamRecallAssistantState,
   updateDreamRecallAnswerDraft,
   type DreamRecallAssistantState,
-} from '../dreamRecallAssistant';
+} from '../assistant';
 
 const NOW = 1_700_000_000_000;
 const ORIGINAL = 'I flew over a quiet city with a blue door.';

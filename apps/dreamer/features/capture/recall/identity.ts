@@ -1,4 +1,4 @@
-import type { DreamAnalysis } from './types';
+import type { DreamAnalysis } from '@/lib/types';
 
 /**
  * Recall drafts follow their original client identity through remote promotion.

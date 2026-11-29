@@ -51,7 +51,7 @@ const reactCompilerDebt = [
   'apps/dreamer/features/journal/useDreamJournal.ts',
   'hooks/useDreamMedia.ts',
   'apps/dreamer/features/journal/useDreamPersistence.ts',
-  'hooks/useDreamRecallAssistant.ts',
+  'apps/dreamer/features/capture/recall/useDreamRecallAssistant.ts',
   'hooks/useDreamShareComposite.ts',
   'hooks/useEngagementReminders.ts',
   'hooks/useJournalLayoutPreference.ts',

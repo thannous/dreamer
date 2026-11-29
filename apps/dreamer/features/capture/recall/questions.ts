@@ -2,7 +2,7 @@ import {
   DreamRecallAssistantError,
   isNeutralRecallQuestion,
   type DreamRecallQuestionKind,
-} from './dreamRecallAssistant';
+} from './assistant';
 import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 
 export const DREAM_RECALL_QUESTION_SEQUENCE = [
