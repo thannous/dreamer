@@ -60,7 +60,7 @@ jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode
 jest.mock('@/constants/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({ action: { primaryText: '#382D35' } }),
 }));
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const dream = {
   id: 1,

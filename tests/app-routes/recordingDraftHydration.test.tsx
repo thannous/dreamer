@@ -96,7 +96,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
   useDreamsActions: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
 }));
-jest.mock('@/context/LanguageContext', () => ({ useLanguage: () => ({ language: 'fr' }) }));
+jest.mock('@/shared/i18n/LanguageContext', () => ({ useLanguage: () => ({ language: 'fr' }) }));
 jest.mock('@/context/OnboardingContext', () => ({
   useOnboarding: () => ({ scope: 'guest', state: { pendingRecordingIntent: null }, transition: jest.fn() }),
 }));
@@ -106,7 +106,7 @@ jest.mock('@/context/ThemeContext', () => ({
     textPrimary: '#fff', textSecondary: '#ccc', textTertiary: '#aaa', accent: '#6f62b5',
   } }),
 }));
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
 jest.mock('@/apps/dreamer/core/ui/moti', () => ({ MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div> }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false, isPerformanceTracingEnabled: () => false }));

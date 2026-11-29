@@ -85,7 +85,7 @@ jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode
 jest.mock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   useAnalysisActivity: () => ({ activeAnalysis: mockActiveAnalysis, lastAnalysisOutcome: null }),
 }));
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const TAB_IDS = [TID.Tab.Home, TID.Tab.Journal, TID.Tab.AddDream, TID.Tab.Stats, TID.Tab.Explore];
 const styleOf = (node: Element | null | undefined) => JSON.parse(node?.getAttribute('data-native-style') ?? '{}');

@@ -63,7 +63,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
 jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({ formatDate: (date: Date) => date.toISOString().slice(5, 10) }),
 }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, replacements?: Record<string, string | number>) =>
       replacements ? `${key}|${Object.values(replacements).join(',')}` : key,

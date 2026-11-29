@@ -63,7 +63,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ currentLang: 'en', t: (key: string) => key === 'navigation.back' ? 'Back' : key }),
 }));
 

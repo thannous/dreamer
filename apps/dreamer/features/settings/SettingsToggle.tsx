@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform, Switch, Text, View } from 'react-native';
 
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 
 const SWITCH_STYLE = { transform: [{ scale: 1.08 }] } as const;
 const WEB_SWITCH_STYLE = { height: 28, width: 50 } as const;

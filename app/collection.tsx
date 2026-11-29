@@ -31,7 +31,7 @@ import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useBadgeCollection } from '@/apps/dreamer/features/badges/useBadgeCollection';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { BADGE_CARD_COUNT, BADGE_CHAPTERS, BADGE_TIERS, type BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';
 import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
 import { prefetchRemoteArt, type RemoteArtKey } from '@/apps/dreamer/features/badges/remoteArt';

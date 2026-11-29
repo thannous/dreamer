@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import enPack from '../i18n/en';
+import enPack from '../locales/en';
 
 /**
  * Every en key must be read by app code, so the six catalogues (compiled into
@@ -11,12 +11,12 @@ import enPack from '../i18n/en';
  * within a segment, as in `choice_${option}`), when a template appends a fixed
  * ending to a string held elsewhere (`${prefix}.title`), or when a string ending
  * in a dot prefixes it (`'stats.mood.' + id`). The translator reads `<key>.ios`
- * and `<key>.android` before `<key>` (lib/i18n.ts), so those follow their base key.
+ * and `<key>.android` before `<key>` (shared/i18n/i18n.ts), so those follow their base key.
  */
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(__dirname, '../../..');
 const SOURCE_DIRS = ['app', 'apps/dreamer', 'apps/lucid', 'components', 'constants', 'context', 'data', 'hooks', 'lib', 'mock-data', 'services', 'shared', 'widgets'];
 const SOURCE_FILE = /\.(?:ts|tsx|js|jsx)$/;
-const EXCLUDED = /(?:^|\/)(?:__tests__|__mocks__)\/|\.(?:test|spec)\.[jt]sx?$|^lib\/i18n\//;
+const EXCLUDED = /(?:^|\/)(?:__tests__|__mocks__)\/|\.(?:test|spec)\.[jt]sx?$|^shared\/i18n\/locales\//;
 
 function sourceFiles(): string[] {
   const files: string[] = [];

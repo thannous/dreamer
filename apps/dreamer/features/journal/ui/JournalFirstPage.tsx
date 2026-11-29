@@ -6,7 +6,7 @@ import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeade
 
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 
 /** The same journal and pen as the save animation's, cut out so one image sits on both grounds. */

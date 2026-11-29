@@ -16,7 +16,7 @@ import { getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalyses
 import { useAuth } from '@/context/AuthContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { getDreamThemeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { buildAnalysisPaywallHref } from '@/apps/dreamer/features/paywall/analysisOffer';

@@ -5,7 +5,7 @@ import { NudgeRow } from '@/apps/dreamer/core/ui/NudgeRow';
 import { QUOTAS } from '@/constants/limits';
 import { useAuth } from '@/context/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isMockModeEnabled } from '@/lib/env';
 import { isSupabaseConfigured } from '@/shared/network/supabase';
 import { TID } from '@/lib/testIDs';

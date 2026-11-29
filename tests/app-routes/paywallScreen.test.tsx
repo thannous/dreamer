@@ -231,7 +231,7 @@ jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
     translationRevision: 0,

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAppState } from '@/hooks/useAppState';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { formatDreamDate, formatShortDate } from '@/apps/dreamer/core/lib/dateUtils';
 import { upcomingAnniversaries } from '@/apps/dreamer/features/home/anniversary';
 import { lastDreamImageKey, pickLastPaintedDream } from '@/apps/dreamer/features/widgets/model';

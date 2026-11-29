@@ -7,7 +7,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';

@@ -68,12 +68,12 @@ import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOp
 import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useLanguage } from '@/context/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
 import { blurActiveElement } from '@/lib/accessibility';

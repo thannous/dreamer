@@ -40,7 +40,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
     status: { warning: { text: '#f80' }, danger: { text: '#f00' } },
   }),
 }));
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/apps/dreamer/features/journal/cardPictures', () => ({ getCardPictureKey: () => 'key', rememberCardPicture: () => {} }));
 
 const THUMB = 'https://cdn.example/dream-thumb.webp';

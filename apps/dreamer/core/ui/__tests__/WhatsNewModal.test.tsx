@@ -7,12 +7,12 @@ import {
   WhatsNewModal,
   WhatsNewModalHost,
 } from '@/apps/dreamer/core/ui/WhatsNewModal';
-import de from '@/lib/i18n/de';
-import en from '@/lib/i18n/en';
-import es from '@/lib/i18n/es';
-import fr from '@/lib/i18n/fr';
-import italian from '@/lib/i18n/it';
-import pt from '@/lib/i18n/pt';
+import de from '@/shared/i18n/locales/de';
+import en from '@/shared/i18n/locales/en';
+import es from '@/shared/i18n/locales/es';
+import fr from '@/shared/i18n/locales/fr';
+import italian from '@/shared/i18n/locales/it';
+import pt from '@/shared/i18n/locales/pt';
 import { TID } from '@/lib/testIDs';
 
 const mockNavigate = jest.fn();
@@ -135,7 +135,7 @@ const copy: Record<string, string> = {
   "release_notes.close": "Fermer les nouveautés"
 };
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, replacements?: Record<string, string | number>) => {
       let value = copy[key] ?? key;

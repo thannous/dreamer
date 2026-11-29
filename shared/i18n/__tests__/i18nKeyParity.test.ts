@@ -1,12 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
-import dePack from '../i18n/de';
-import enPack from '../i18n/en';
-import esPack from '../i18n/es';
-import frPack from '../i18n/fr';
+import dePack from '../locales/de';
+import enPack from '../locales/en';
+import esPack from '../locales/es';
+import frPack from '../locales/fr';
 // Aliased: a bare `it` import collides with the jest global of the same name.
-import itPack from '../i18n/it';
-import ptPack from '../i18n/pt';
+import itPack from '../locales/it';
+import ptPack from '../locales/pt';
 
 /**
  * Strict key-set parity across the six packs.

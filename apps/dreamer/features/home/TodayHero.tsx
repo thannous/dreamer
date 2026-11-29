@@ -10,7 +10,7 @@ import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { TID } from '@/lib/testIDs';

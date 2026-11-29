@@ -15,7 +15,7 @@ import { useGuideReading } from '@/apps/dreamer/features/guides/useGuideReading'
 import { guideReadingStatus } from '@/apps/dreamer/features/guides/reading';
 import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamGuideCopy } from '@/apps/dreamer/features/guides/copy';
 import type { DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';
 import {

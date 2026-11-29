@@ -10,7 +10,7 @@ jest.mock('react-native/Libraries/Lists/FlatList', () => {
 });
 jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter');
 jest.mock('@/apps/dreamer/features/journal/remote/useRemoteJournalList');
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ formatShortDate: () => 'Today' }) }));
 const loadMore = jest.fn();
 beforeEach(() => {

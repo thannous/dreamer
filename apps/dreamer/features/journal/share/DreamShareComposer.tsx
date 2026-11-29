@@ -8,7 +8,7 @@ import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useDreamShareComposite } from '@/apps/dreamer/features/journal/share/useDreamShareComposite';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { whileHeld } from '@/lib/attempt';
 import { getDreamImageCacheKey } from '@/apps/dreamer/core/dream/images';

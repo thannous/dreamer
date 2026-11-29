@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useLanguage } from '@/context/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import {
   resolveInactivityPlan,
   resolveStreakRiskPlan,

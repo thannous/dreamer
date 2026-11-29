@@ -2,7 +2,7 @@ import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
 import { getApiBaseUrl } from '@/shared/network/config';
 import { isMockModeEnabled } from '@/lib/env';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
-import { getTranslator } from '@/lib/i18n';
+import { getTranslator } from '@/shared/i18n/i18n';
 import { buildCaptureNarrative } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 
 export async function formatCaptureNarrative(transcript: string, lang: string, signal?: AbortSignal): Promise<string> {

@@ -25,7 +25,7 @@ import { Fonts } from '@/constants/theme';
 import { ThemeModeScope, useTheme } from '@/context/ThemeContext';
 import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
 import { sleepTimerPresenter } from '@/apps/dreamer/features/widgets/native';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import {
   DEFAULT_SLEEP_SOUND_ID,

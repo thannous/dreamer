@@ -1,8 +1,8 @@
 import { useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { useLanguage } from '@/context/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJournalLayoutPreference';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { attempt } from '@/lib/attempt';
 import { updateLanguagePreference } from '@/apps/dreamer/features/settings/languagePreference';
 import { TID } from '@/lib/testIDs';

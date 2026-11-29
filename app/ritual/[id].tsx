@@ -21,7 +21,7 @@ import { Fonts } from '@/constants/theme';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
   RITUALS,
   type RitualId,

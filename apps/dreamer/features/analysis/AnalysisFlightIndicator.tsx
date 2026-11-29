@@ -8,7 +8,7 @@ import { Fonts } from '@/constants/theme';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { getScreenInsets } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import { TypeScale } from '@/constants/typeScale';

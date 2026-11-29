@@ -5,7 +5,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Fonts } from '@/constants/theme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { serializeCaptureEditableDraft, type CaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
 

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View, type ViewProps } from 'react-native';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
 import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/lib/performanceTrace';
 import { getSymbolIndex, isNewPersonalSymbol, readingSymbols } from '@/apps/dreamer/features/symbols/links';

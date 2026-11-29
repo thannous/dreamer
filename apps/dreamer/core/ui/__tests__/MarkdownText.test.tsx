@@ -8,7 +8,7 @@ jest.mock('react-native-enriched-markdown', () => {
   const mock = require('react-native-enriched-markdown/jest');
   return { ...mock, EnrichedMarkdownText: jest.fn(mock.EnrichedMarkdownText) };
 });
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {
   accent: '#d4a574', accentLight: '#f0dbbf', accentDark: '#805026', textOnAccentSurface: '#24160b', accentText: '#9a6332', backgroundSecondary: '#222222', backgroundCard: '#111111',
   divider: '#444444', textPrimary: '#ffffff', textSecondary: '#cccccc',

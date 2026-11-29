@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 
 /** "Read more / Show less" under a shortened text, in the symbol reading's pill style. */
 export function ReadMoreToggle({ expanded, onToggle, testID }: {

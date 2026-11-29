@@ -9,7 +9,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isNewPersonalSymbol, type LinkedSymbol, type SymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/lib/testIDs';
 import type { DreamSymbolInsight } from '@/lib/types';

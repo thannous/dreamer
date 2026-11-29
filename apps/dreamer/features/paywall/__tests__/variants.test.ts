@@ -1,6 +1,6 @@
-import { SUPPORTED_APP_LANGUAGES } from '@/lib/language';
+import { SUPPORTED_APP_LANGUAGES } from '@/shared/i18n/language';
 import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/apps/dreamer/features/paywall/variants';
-import { getTranslator, loadTranslations } from '@/lib/i18n';
+import { getTranslator, loadTranslations } from '@/shared/i18n/i18n';
 
 const variantKeys = [
   'subscription.paywall.variant.analysis_limit.title',

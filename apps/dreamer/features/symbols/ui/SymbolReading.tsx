@@ -8,7 +8,7 @@ import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { TypeScale } from '@/constants/typeScale';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { SymbolVariation } from '@/apps/dreamer/features/symbols/types';
 import { TID } from '@/lib/testIDs';
 import { parseHtmlParagraphs } from '@/apps/dreamer/features/symbols/dictionary';

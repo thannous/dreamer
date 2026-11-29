@@ -24,7 +24,7 @@ import { useContentWindow } from '@/context/ContentWindowContext';
 import { useSideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];

@@ -389,7 +389,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   }),
 }));
 
-jest.mock('@/context/LanguageContext', () => ({
+jest.mock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({ language: 'fr' }),
 }));
 
@@ -475,7 +475,7 @@ jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: { text?: string }) => (key === 'common.quoted' ? `« ${params?.text} »` : key),
   }),

@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 
 import type { AppLanguage } from '@/lib/types';
 
-import en from './i18n/en';
+import en from './locales/en';
 
 export type Translations = Record<string, string>;
 
@@ -84,29 +84,29 @@ async function importLanguagePack(language: AppLanguage): Promise<Translations> 
 
   const loaders: Partial<Record<AppLanguage, LanguageModuleLoader>> = {
     fr: {
-      importModule: () => import('./i18n/fr'),
+      importModule: () => import('./locales/fr'),
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./i18n/fr') as TranslationModule,
+      requireModule: () => require('./locales/fr') as TranslationModule,
     },
     es: {
-      importModule: () => import('./i18n/es'),
+      importModule: () => import('./locales/es'),
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./i18n/es') as TranslationModule,
+      requireModule: () => require('./locales/es') as TranslationModule,
     },
     de: {
-      importModule: () => import('./i18n/de'),
+      importModule: () => import('./locales/de'),
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./i18n/de') as TranslationModule,
+      requireModule: () => require('./locales/de') as TranslationModule,
     },
     it: {
-      importModule: () => import('./i18n/it'),
+      importModule: () => import('./locales/it'),
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./i18n/it') as TranslationModule,
+      requireModule: () => require('./locales/it') as TranslationModule,
     },
     pt: {
-      importModule: () => import('./i18n/pt'),
+      importModule: () => import('./locales/pt'),
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./i18n/pt') as TranslationModule,
+      requireModule: () => require('./locales/pt') as TranslationModule,
     },
   };
 

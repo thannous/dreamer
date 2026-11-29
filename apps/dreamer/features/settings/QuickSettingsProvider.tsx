@@ -15,7 +15,7 @@ import { isSilentAccount } from '@/lib/silentAccount';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import {
   useJournalLayoutSettingsPreference,

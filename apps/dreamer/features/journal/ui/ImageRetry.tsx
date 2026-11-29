@@ -1,7 +1,7 @@
 import { PressableScale } from '@/components/motion';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getImageJobFailure } from '@/lib/imageJobErrors';
 import { ErrorType } from '@/shared/network/errors';
 import { TID } from '@/lib/testIDs';

@@ -8,7 +8,7 @@ import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPaintin
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { atlasPictureSources, type AtlasScene, type SymbolAtlas } from '@/apps/dreamer/features/symbols/atlas';
 import type { SymbolLanguage, SymbolVariation } from '@/apps/dreamer/features/symbols/types';
 import { TypeScale } from '@/constants/typeScale';

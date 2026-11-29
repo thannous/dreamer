@@ -196,7 +196,7 @@ jest.mock('@/constants/theme', () => ({
   },
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string | number>) => {
       const values: Record<string, string> = {

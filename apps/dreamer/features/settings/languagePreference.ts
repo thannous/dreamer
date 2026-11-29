@@ -1,5 +1,5 @@
 import type { AppLanguage, LanguagePreference } from '@/lib/types';
-import { resolveEffectiveLanguage } from '@/lib/language';
+import { resolveEffectiveLanguage } from '@/shared/i18n/language';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 
 type UpdateLanguagePreferenceParams = {
