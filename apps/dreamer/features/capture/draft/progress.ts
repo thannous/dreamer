@@ -1,4 +1,4 @@
-import { RECORDING } from '@/constants/appConfig';
+import { RECORDING } from '@/apps/dreamer/core/lib/appConfig';
 
 export type RecordingDraftProgressState = 'empty' | 'short' | 'ready';
 

@@ -101,7 +101,7 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
   ),
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     accessibilityState,
@@ -127,7 +127,7 @@ jest.mock('@/components/motion', () => ({
   Reveal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 

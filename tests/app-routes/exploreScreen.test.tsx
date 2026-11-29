@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockAccessibilityFocus = jest.fn();
 const mockAccessibilityAnnouncement = jest.fn();
@@ -86,7 +86,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: mockBottomInset, left: 0 }),
 }));
 
-jest.mock('@/components/NoctaliaScreenHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({ actions, titleKey, subtitle }: any) => (
     <div data-testid="explorer-header">
       <span>{titleKey}</span>
@@ -105,25 +105,25 @@ jest.mock('@/components/NoctaliaScreenHeader', () => ({
 }));
 
 // The collection's door has its own journey; here it only takes its place in the list.
-jest.mock('@/components/badges/CollectionEntry', () => ({
+jest.mock('@/apps/dreamer/features/badges/CollectionEntry', () => ({
   CollectionEntryCard: ({ testID }: { testID?: string }) => <button data-testid={testID} />,
 }));
 // The guest's account row needs auth and dreams providers this screen test does not mount.
-jest.mock('@/components/guest/GuestAccountRow', () => ({ GuestAccountRow: () => null }));
+jest.mock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({ GuestAccountRow: () => null }));
 
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: any) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/ui/DreamerBackground', () => ({
+jest.mock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null, DreamerBackground: () => null,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span />,
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     accent: { text: '#accent' },
     surface: { border: '#border', raised: '#raised' },
@@ -131,18 +131,18 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string>) =>
       params?.ritual ? `${key}:${params.ritual}` : key,
   }),
 }));
 
-jest.mock('@/lib/sleepSoundsFeature', () => ({
+jest.mock('@/apps/dreamer/features/sleep-sounds/feature', () => ({
   isSleepSoundsAvailable: () => mockSleepSoundsAvailable,
 }));
 
@@ -151,10 +151,10 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRitualPreference: (...args: unknown[]) => (mockGetRitualPreference as any)(...args),
 }));
 
-jest.mock('@/context/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
+jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 
 const { default: ExploreScreen } = require('@/app/(tabs)/explore');
-const { getBottomNavigationLayout } = require('@/constants/layout');
+const { getBottomNavigationLayout } = require('@/shared/design/layout');
 
 afterEach(() => {
   cleanup();
@@ -187,7 +187,7 @@ describe('ExploreScreen', () => {
     render(<ExploreScreen />);
     await screen.findByText('explore.ritual.open:inspiration.ritual.variant.starter');
 
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     const content = JSON.parse(screen.getByTestId('explorer-scroll').getAttribute('data-content-style') ?? '{}');
     expect(content.paddingBottom).toBe(34 + ThemeLayout.spacing.lg);
   });

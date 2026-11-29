@@ -7,7 +7,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LUCID_HERO_DARK_SHARE, LUCID_TAB_BAR_INSET, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
-import { PressableScale, Reveal } from '@/components/motion';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
 import {
   getLucidPalette,
   LucidIcon,
@@ -16,7 +16,7 @@ import {
   LucidType,
 } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import { getLucidLocalDateKey } from '@/apps/lucid/core/lib/calendar';
 import type { LucidLocale } from '@/apps/lucid/core/lib/model';

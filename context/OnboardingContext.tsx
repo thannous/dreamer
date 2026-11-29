@@ -8,8 +8,8 @@ import React, {
   useState,
 } from 'react';
 
-import { useAuth } from '@/context/AuthContext';
-import { toAccountScope } from '@/lib/accountScope';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import {
   claimGuestOnboardingState,
   getDefaultOnboardingState,
@@ -21,7 +21,7 @@ import {
   type OnboardingScope,
   type OnboardingState,
 } from '@/lib/onboardingState';
-import { markPerformance } from '@/lib/performanceTrace';
+import { markPerformance } from '@/shared/platform/performanceTrace';
 
 export type OnboardingContextValue = {
   state: OnboardingState;

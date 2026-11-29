@@ -168,7 +168,7 @@ function isEnvTrue(value) {
   return String(value ?? '').toLowerCase() === 'true';
 }
 
-// Read like lib/env.ts isMockModeEnabled().
+// Read like shared/platform/env.ts isMockModeEnabled().
 function isMockModeBuild(env = process.env) {
   return isEnvTrue(env.EXPO_PUBLIC_MOCK_MODE);
 }
@@ -185,7 +185,7 @@ const DREAMER_ONLY_FILES = ['apps/dreamer/core/notifications/dreamTask.ts'];
 // flags. Matched on the resolved file, relative to the project root, so every
 // import specifier of the same file is covered.
 const MOCK_ONLY_FILES = [
-  'lib/mockAuth.ts',
+  'shared/auth/mockAuth.ts',
   'apps/dreamer/features/analysis/ai/mock.ts',
   'apps/dreamer/core/notifications/mock.ts',
   'shared/storage/mockDeviceStore.ts',
@@ -209,7 +209,7 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   if (env.NOCTALIA_APP_VARIANT === 'lucid' && DREAMER_ONLY_FILES.includes(relative)) return EMPTY;
   const mockMode = isMockModeBuild(env);
   // Each importer only reaches these behind `isMockMode` (storage, gemini,
-  // notification and quota services, lib/auth*.ts), and a namespace import of
+  // notification and quota services, shared/auth/auth*.ts), and a namespace import of
   // an empty module is an empty object, so loading the importer stays safe.
   if (!mockMode && MOCK_ONLY_FILES.includes(relative)) return EMPTY;
   // Settings renders the labs unconditionally and each one hides itself; the
@@ -218,11 +218,11 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
     && !mockMode && env.EXPO_PUBLIC_SUBSCRIPTION_QA_LAB !== 'true') {
     return sourceFile(SHIMS.qaLabsOff);
   }
-  if (relative === 'components/guest/GuestProdQALab.tsx'
+  if (relative === 'apps/dreamer/core/qa/GuestProdQALab.tsx'
     && (platform !== 'android' || !isEnvTrue(env.EXPO_PUBLIC_GUEST_QA_LAB))) {
     return sourceFile(SHIMS.qaLabsOff);
   }
-  if (relative === 'components/dev/GuestRecordingQaReset.tsx' && !context.dev) {
+  if (relative === 'apps/dreamer/core/qa/GuestRecordingQaReset.tsx' && !context.dev) {
     return sourceFile(SHIMS.qaLabsOff);
   }
   return null;

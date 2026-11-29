@@ -4,14 +4,14 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-jest.mock('@/lib/storeReview', () => ({
+jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   canOpenStoreReviewPage: () => false,
   markStoreReviewPaywallSeen: jest.fn(),
   openStoreReviewPage: jest.fn(),
   recordStoreReviewAnalysisRead: jest.fn(async () => undefined),
   requestStoreReviewIfDue: jest.fn(async () => false),
 }));
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 afterEach(() => {
   cleanup();
@@ -133,18 +133,18 @@ jest.doMock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/hooks/useClearWebFocus', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.doMock('@/hooks/useLocaleFormatting', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     formatDate: () => '1 janvier 2026',
     formatTime: () => '10:30',
   }),
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, replacements?: Record<string, string>) =>
       key === 'settings.app_version'
@@ -153,7 +153,7 @@ jest.doMock('@/hooks/useTranslation', () => ({
   }),
 }));
 
-jest.doMock('@/constants/theme', () => ({
+jest.doMock('@/shared/design/theme', () => ({
   Fonts: {
     fraunces: { semiBold: 'Fraunces-SemiBold', medium: 'Fraunces-Medium' },
     outfit: {
@@ -164,33 +164,33 @@ jest.doMock('@/constants/theme', () => ({
   },
 }));
 
-jest.doMock('@/lib/appVersion', () => ({
+jest.doMock('@/shared/platform/appVersion', () => ({
   getAppVersionString: () => '3.0.1 (42)',
 }));
 
-jest.doMock('@/lib/moti', () => ({
+jest.doMock('@/apps/dreamer/core/ui/moti', () => ({
   MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));
 
-jest.doMock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.doMock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmospheric-background" />,
 }));
 
-jest.doMock('@/components/inspiration/PageHeader', () => ({
+jest.doMock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeader: ({ titleKey }: { titleKey: string }) => <div>{titleKey}</div>,
 }));
 
-jest.doMock('@/components/NoctaliaScreenHeader', () => ({
+jest.doMock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({ titleKey, actions = [] }: any) => <div>{titleKey}{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} onClick={action.onPress} />)}</div>,
 }));
 
-jest.doMock('@/components/inspiration/GlassCard', () => ({
+jest.doMock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   StaticFlatGlassCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'light',
     colors: {
@@ -211,7 +211,7 @@ jest.doMock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/context/AuthContext', () => ({
+jest.doMock('@/shared/auth/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
@@ -219,15 +219,15 @@ jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 
-jest.doMock('@/components/ScreenContainer', () => ({
+jest.doMock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/context/ScrollPerfContext', () => ({
+jest.doMock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({
   ScrollPerfProvider: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/hooks/useScrollIdle', () => ({
+jest.doMock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
   useScrollIdle: () => ({
     isScrolling: false,
     onScrollBeginDrag: jest.fn(),
@@ -238,7 +238,7 @@ jest.doMock('@/hooks/useScrollIdle', () => ({
 }));
 
 // This route fixture isolates leaf components; real sign-out is covered by web E2E.
-jest.doMock('@/components/settings/SettingsSignOutAction', () => ({
+jest.doMock('@/apps/dreamer/features/settings/SettingsSignOutAction', () => ({
   SettingsSignOutAction: () => null,
 }));
 
@@ -256,11 +256,11 @@ jest.doMock('@/apps/dreamer/features/paywall/SubscriptionQALab', () => ({
   SubscriptionQALab: () => null,
 }));
 
-jest.doMock('@/components/settings/LegalSection', () => ({
+jest.doMock('@/apps/dreamer/features/settings/LegalSection', () => ({
   LegalSection: () => <div data-testid="legal-section" />,
 }));
 
-jest.doMock('@/components/settings/SettingsFieldGroup', () => ({
+jest.doMock('@/apps/dreamer/features/settings/SettingsFieldGroup', () => ({
   SettingsFieldGroup: function MockSettingsFieldGroup(props: any) {
     capturedSettingsProps = props;
     return (
@@ -275,17 +275,17 @@ jest.doMock('@/components/settings/SettingsFieldGroup', () => ({
   },
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span data-testid="icon-symbol" />,
 }));
 
-jest.doMock('@/lib/devLocalBackend', () => ({
+jest.doMock('@/apps/dreamer/core/qa/devLocalBackend', () => ({
   isLocalDevelopmentBackend: () => mockLocalBackend,
 }));
 jest.doMock('@/context/OnboardingContext', () => ({
   useOptionalOnboarding: () => ({ reload: mockReloadOnboarding }),
 }));
-jest.doMock('@/lib/devLocalGuestReset', () => ({
+jest.doMock('@/apps/dreamer/core/qa/devLocalGuestReset', () => ({
   startNewLocalGuest: () => mockStartNewLocalGuest(),
 }));
 

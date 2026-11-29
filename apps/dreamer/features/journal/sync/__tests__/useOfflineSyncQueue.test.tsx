@@ -21,7 +21,7 @@ jest.mock('react-native', () => ({ AppState: {
 // Mock AuthContext
 const mockUser = ((factory: any) => factory())(() => ({ current: { id: 'user-123' } as { id: string } | null }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockUser.current,
   }),
@@ -48,7 +48,7 @@ jest.mock('@/apps/dreamer/features/journal/remote/supabaseDreamService', () => (
   deleteDreamFromSupabase: (...args: unknown[]) => mockDeleteDream(...args),
 }));
 
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   logger: {
     warn: jest.fn(),
     error: jest.fn(),
@@ -57,7 +57,7 @@ jest.mock('@/lib/logger', () => ({
   },
 }));
 
-const getMockLogger = () => require('@/lib/logger').logger as {
+const getMockLogger = () => require('@/shared/platform/logger').logger as {
   warn: jest.Mock;
   error: jest.Mock;
   info: jest.Mock;

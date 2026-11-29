@@ -1,19 +1,19 @@
 import type { ScrollViewInstance } from 'react-native';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { useTheme } from '@/context/ThemeContext';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTranslation } from '@/hooks/useTranslation';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { TID } from '@/lib/testIDs';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { TID } from '@/shared/platform/testIDs';
 import type { MicButtonStatus } from './MicButton';
 import { RecordingTextInput } from './RecordingTextInput';
 import { CaptureConversationCard } from './CaptureConversationCard';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
-import { Fonts } from '@/constants/theme';
+import { Fonts } from '@/shared/design/theme';
 import { CaptureWeaving } from './CaptureWeaving';
 import { ListeningHalo } from './ListeningHalo';
 

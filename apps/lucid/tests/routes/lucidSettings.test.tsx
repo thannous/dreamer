@@ -94,7 +94,7 @@ jest.mock('@/apps/lucid/core/theme', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {},
     mode: 'light',
@@ -103,7 +103,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 

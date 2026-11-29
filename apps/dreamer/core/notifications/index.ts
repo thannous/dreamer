@@ -7,7 +7,7 @@
 // Import both implementations
 import * as mockService from './mock';
 import * as realService from './real';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 
 // Select which implementation to use based on environment
 const isMockMode = isMockModeEnabled();

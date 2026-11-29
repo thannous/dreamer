@@ -5,7 +5,7 @@ import { lucidObservationSourceId } from '@/apps/lucid/core/lib/observations';
 import React from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
-import { trackProductEvent } from '@/lib/analytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import { getLucidDateKeyInTimeZone } from '@/apps/lucid/core/lib/morningCapture';
 import type { LucidDreamAtlasOverlay } from '@/apps/lucid/features/dream-atlas/model';
 import type { LucidExperiment, LucidTrainerState } from '@/apps/lucid/core/lib/model';
@@ -36,16 +36,16 @@ jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'))
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'en-US' }] }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000001' }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: { id: mockAuthUserId } }),
 }));
 jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => { throw new Error('Lucid must not access Journal context'); },
 }));
 
-jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: true }));
-jest.mock('@/lib/analytics', () => ({ trackProductEvent: jest.fn() }));
-jest.mock('@/lib/productAnalytics', () => ({ setProductAnalyticsEnabled: jest.fn() }));
+jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: true }));
+jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn() }));
+jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsEnabled: jest.fn() }));
 const mockCancelReminders = jest.fn(async () => [] as string[]);
 jest.mock('@/apps/lucid/core/services/notifications', () => ({
   reconcileLucidTrainerReminders: (...args: unknown[]) => mockReconcileReminders(...args),

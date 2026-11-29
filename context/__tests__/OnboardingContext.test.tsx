@@ -25,7 +25,7 @@ const mockHarness = ((factory: any) => factory())(() => {
   };
 });
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => mockHarness.auth,
 }));
 

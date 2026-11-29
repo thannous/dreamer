@@ -56,9 +56,9 @@ jest.mock('@/shared/subscription/guestPurchase', () => ({
   takeGuestPurchaseOutcome: jest.fn(() => null),
   carryGuestOnboardingToNextAccount: jest.fn(),
 }));
-jest.mock('@/services/silentAccountMedia', () => ({ adoptSilentAccountGuestImages: jest.fn(async () => {}) }));
+jest.mock('@/shared/subscription/silentAccountMedia', () => ({ adoptSilentAccountGuestImages: jest.fn(async () => {}) }));
 const mockCreateSilentAccount = jest.fn(async (): Promise<unknown> => ({ id: 'silent-1', is_anonymous: true }));
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   createSilentAccount: () => mockCreateSilentAccount(),
 }));
 
@@ -84,7 +84,7 @@ const mockSetUserTierLocally = jest.fn();
 const mockSubscriptionMonitor = jest.fn();
 const mockForegroundListener = jest.fn();
 const mockCustomerInfoListener = jest.fn();
-jest.mock('@/hooks/useAppState', () => ({
+jest.mock('@/shared/platform/useAppState', () => ({
   useAppState: (onForeground: () => Promise<void>) => mockForegroundListener(onForeground),
 }));
 jest.mock('../internal/useSubscriptionMonitor', () => ({
@@ -98,7 +98,7 @@ jest.mock('../internal/useSubscriptionCustomerInfoListener', () => ({
   useSubscriptionCustomerInfoListener: (...args: unknown[]) => mockCustomerInfoListener(...args),
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockCurrentUser,
     sessionGeneration: mockGeneration,
@@ -715,7 +715,7 @@ describe('useSubscription', () => {
     // The web E2E fixture enforces global mock mode and blocks real Auth/backend
     // traffic. Cover the selected-service fallback separately with owned auth data.
     it.each(['purchase', 'restore'])('confirms fallback mock %s without contacting the backend when global mock mode is off', async (action: string) => {
-      const mockMode = jest.spyOn(require('@/lib/env'), 'isMockModeEnabled').mockReturnValue(false);
+      const mockMode = jest.spyOn(require('@/shared/platform/env'), 'isMockModeEnabled').mockReturnValue(false);
       mockSelectedSubscriptionMock = true;
       const { syncSubscriptionFromServer } = require('@/shared/subscription/serverSync');
       syncSubscriptionFromServer.mockRejectedValue(new Error('Mock receipts cannot be confirmed by the real backend'));

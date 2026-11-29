@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { hashDreamTranscript } from '../../../lib/dreamAnalysisFreshness';
+import { hashDreamTranscript } from '../../../apps/dreamer/features/analysis/freshness';
 import { test, expect, login, journal, client, admin } from '../backend-recovery-fixtures';
 
 const analysisText = 'A lighthouse can be a point of orientation. What does this particular lighthouse bring to mind for you?';

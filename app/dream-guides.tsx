@@ -1,30 +1,30 @@
 import React, { useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useGuideReading } from '@/hooks/useGuideReading';
-import { GUIDE_READING_IDS, guideReadingStatus } from '@/lib/guideReading';
-import { getGuideReadingCopy } from '@/lib/guideReadingCopy';
-import { retryGuideReading } from '@/services/guideReadingStore';
-import { DreamGuideCard } from '@/components/guides/DreamGuideCard';
-import { BOOK_MEASURE } from '@/components/journal/JournalBook';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useScrollIdle } from '@/hooks/useScrollIdle';
-import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamGuideCopy } from '@/lib/dreamGuideCopy';
-import type { DreamGuideLanguage } from '@/lib/dreamGuideTypes';
-import { getGeneralDreamGuides, getImportantDreamGuides } from '@/services/dreamGuideService';
-import { getAllSymbols } from '@/services/symbolDictionaryService';
+import { useGuideReading } from '@/apps/dreamer/features/guides/useGuideReading';
+import { GUIDE_READING_IDS, guideReadingStatus } from '@/apps/dreamer/features/guides/reading';
+import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy';
+import { retryGuideReading } from '@/apps/dreamer/features/guides/readingStore';
+import { DreamGuideCard } from '@/apps/dreamer/features/guides/DreamGuideCard';
+import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getDreamGuideCopy } from '@/apps/dreamer/features/guides/copy';
+import type { DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';
+import { getGeneralDreamGuides, getImportantDreamGuides } from '@/apps/dreamer/features/guides/service';
+import { getAllSymbols } from '@/apps/dreamer/features/symbols/dictionary';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { TypeScale } from '@/constants/typeScale';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
+import { TypeScale } from '@/shared/design/typeScale';
 
 function DreamGuidesScreen() {
   // This screen's own scroll, published to its header painting and title.

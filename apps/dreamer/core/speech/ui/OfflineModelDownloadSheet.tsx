@@ -1,9 +1,9 @@
-import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { attempt } from '@/lib/attempt';
-import { createScopedLogger } from '@/lib/logger';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { attempt } from '@/shared/platform/attempt';
+import { createScopedLogger } from '@/shared/platform/logger';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';

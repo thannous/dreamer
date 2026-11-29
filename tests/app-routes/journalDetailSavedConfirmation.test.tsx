@@ -7,18 +7,18 @@ import type { PendingRecordingIntent } from '@/lib/onboardingState';
 import type { DreamAnalysis } from '@/lib/types';
 import { PURCHASE_RETURN_TTL_MS, requestAnalysisReturnRoute } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 // Static hook fixtures need an actual context notification across a memo boundary.
 const mockMarkPerformance = jest.fn();
-jest.mock('@/lib/storeReview', () => ({
+jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   canOpenStoreReviewPage: () => false,
   markStoreReviewPaywallSeen: jest.fn(),
   openStoreReviewPage: jest.fn(),
   recordStoreReviewAnalysisRead: jest.fn(async () => undefined),
   requestStoreReviewIfDue: jest.fn(async () => false),
 }));
-jest.mock('@/lib/performanceTrace', () => ({
+jest.mock('@/shared/platform/performanceTrace', () => ({
   markPerformance: (...args: unknown[]) => mockMarkPerformance(...args),
   performanceTraceId: () => 1,
   markPerformanceAfterFrames: () => () => undefined,
@@ -56,14 +56,14 @@ const mockShareComposite = jest.fn();
 const mockShareImageRef: { current: HTMLDivElement | null } = { current: null };
 const mockHasAiConsent = jest.fn(async () => true);
 const mockRequestAiConsent = jest.fn(async () => true);
-jest.mock('@/lib/aiConsent', () => ({
+jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: (...args: unknown[]) => mockHasAiConsent(...args),
   requestAiConsent: (...args: unknown[]) => mockRequestAiConsent(...args),
 }));
 
-jest.mock('@/components/ui/MarkdownText', () => ({ MarkdownText: ({ children }: { children: string }) => <span>{children}</span> }));
+jest.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({ MarkdownText: ({ children }: { children: string }) => <span>{children}</span> }));
 
-jest.mock('@/hooks/useDreamMedia', () => ({ useDreamMedia: (dream: any) => mockMedia ?? ({ imageUrl: dream?.imageUrl ?? '', thumbnailUrl: dream?.thumbnailUrl, loading: false, error: false, retry: mockRetryMedia }) }));
+jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({ useDreamMedia: (dream: any) => mockMedia ?? ({ imageUrl: dream?.imageUrl ?? '', thumbnailUrl: dream?.thumbnailUrl, loading: false, error: false, retry: mockRetryMedia }) }));
 
 const mockToggleFavorite = jest.fn();
 const mockAnalyzeDream = jest.fn();
@@ -212,19 +212,19 @@ jest.mock('expo-asset', () => ({ Asset: {
   fromModule: (source: unknown) => ({ uri: typeof source === 'string' ? source : 'file:///bundled-test-artwork.webp' }),
 } }));
 
-jest.mock('@/components/analysis/AnalysisReadingModal', () => ({
+jest.mock('@/apps/dreamer/features/analysis/AnalysisReadingModal', () => ({
   AnalysisReadingModal: ({ onClose }: { onClose: () => void }) => (
     <div data-testid="analysis.reading.modal"><button onClick={onClose}>Close reading</button></div>
   ),
 }));
 
-jest.mock('@/components/Toast', () => ({
+jest.mock('@/apps/dreamer/core/ui/Toast', () => ({
   Toast: ({ message, testID }: { message: string; testID?: string }) => (
     <div data-testid={testID}>{message}</div>
   ),
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     accessibilityRole,
@@ -257,16 +257,16 @@ jest.mock('@/components/motion', () => ({
   Reveal: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
 
 // The page's paper grain is decorative art; these journeys only need the page.
-jest.mock('@/components/journal/JournalPaper', () => ({ JournalPaper: () => null }));
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
 // The prepared analysis has its own tests; this page's saved moment never shows it.
-jest.mock('@/components/journal/AnalysisPreviewCard', () => ({ AnalysisPreviewCard: () => null }));
+jest.mock('@/apps/dreamer/features/journal/ui/AnalysisPreviewCard', () => ({ AnalysisPreviewCard: () => null }));
 // Leafing through the journal is a gesture around the page; these journeys only need the page.
-jest.mock('@/components/journal/JournalPageTurner', () => ({
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   JournalPageTurner: ({ children, newer, older, onTurn }: {
     children: React.ReactNode; newer: DreamAnalysis | null; older: DreamAnalysis | null;
     onTurn: (dream: DreamAnalysis) => void;
@@ -281,11 +281,11 @@ jest.mock('@/components/journal/JournalPageTurner', () => ({
   useJournalPageTurnedTo: () => false,
 }));
 
-jest.mock('@/components/inspiration/GlassCard', () => ({
+jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/journal/DreamShareImage', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/DreamShareImage', () => ({
   DreamShareImage: require('react').forwardRef(function MockDreamShareImage(
     { resolvedMedia, onMediaReady, options }: any,
     ref: React.ForwardedRef<HTMLDivElement>
@@ -307,7 +307,7 @@ jest.mock('@/components/journal/DreamShareImage', () => ({
 }));
 
 // The composer as the screen drives it: what it offers and what the dreamer picks.
-jest.mock('@/components/journal/DreamShareSheet', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/DreamShareSheet', () => ({
   DreamShareSheet: ({ visible, onShare, onClose, painting, paintingPending, capturing }: any) => visible ? (
     <div data-testid="sheet.dreamShare" data-painting={painting} data-painting-pending={String(paintingPending)}
       data-capturing={String(capturing)}>
@@ -318,11 +318,11 @@ jest.mock('@/components/journal/DreamShareSheet', () => ({
   ) : null,
 }));
 
-jest.mock('@/components/journal/ImageRetry', () => ({
+jest.mock('@/apps/dreamer/features/journal/ui/ImageRetry', () => ({
   ImageRetry: ({ onRetry }: { onRetry: () => void }) => <button onClick={onRetry}>Retry illustration</button>,
 }));
 
-jest.mock('@/components/journal/JournalDetailSheets', () => ({
+jest.mock('@/apps/dreamer/features/journal/ui/JournalDetailSheets', () => ({
   SavedDreamAnalysisSheet: ({ visible, onClose, onPrimary, action }: any) => visible ? (
     <div data-testid="sheet.savedDreamAnalysis">
       <button disabled={action === 'checking'} onClick={onPrimary}>{action === 'upgrade' ? 'Discover Plus' : action === 'signup' ? 'Create account' : action === 'login' ? 'Sign in' : 'Analyze saved dream'}</button>
@@ -357,11 +357,11 @@ jest.mock('@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard', () 
     ) : null,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 
@@ -389,7 +389,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   }),
 }));
 
-jest.mock('@/context/LanguageContext', () => ({
+jest.mock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({ language: 'fr' }),
 }));
 
@@ -403,7 +403,7 @@ jest.mock('@/context/OnboardingContext', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: mockThemeMode,
     colors: {
@@ -429,11 +429,11 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useClearWebFocus', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.mock('@/hooks/useDreamShareComposite', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/useDreamShareComposite', () => ({
   useDreamShareComposite: () => ({
     shareImageRef: mockShareImageRef,
     shareComposite: mockShareComposite,
@@ -441,7 +441,7 @@ jest.mock('@/hooks/useDreamShareComposite', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useLocaleFormatting', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     formatDreamDate: () => '3 sept.',
     formatDreamTime: () => '07:12',
@@ -465,7 +465,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   }); },
 }));
 
-jest.mock('@/hooks/useScrollIdle', () => ({
+jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
   useScrollIdle: () => ({
     isScrolling: false,
     onScrollBeginDrag: () => {},
@@ -475,18 +475,18 @@ jest.mock('@/hooks/useScrollIdle', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: { text?: string }) => (key === 'common.quoted' ? `« ${params?.text} »` : key),
   }),
 }));
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => false,
 }));
 
 const mockTrackProductEvent = jest.fn();
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 
@@ -495,7 +495,7 @@ jest.mock('@/apps/dreamer/features/analysis/ai', () => ({
 }));
 
 const mockOpenContactMail = jest.fn(async (_options: { subject?: string; body?: string }) => undefined);
-jest.mock('@/lib/contact', () => ({
+jest.mock('@/apps/dreamer/core/lib/contact', () => ({
   CONTACT_EMAIL: 'contact@noctalia.app',
   openContactMail: (options: { subject?: string; body?: string }) => mockOpenContactMail(options),
 }));
@@ -1887,8 +1887,8 @@ it('renders a sparse unclassified reflection without empty insight sections', ()
 // An invisible preview's performance marker has no visual E2E assertion; retain
 // this isolated counterexample so latency evidence describes only live content.
 it('does not report a decorative analysis as committed but reports the live reading', () => {
-  const { DecorativeCopy } = require('@/components/journal/DecorativeCopy');
-  const { DreamAnalysisContent } = require('@/components/journal/DreamAnalysisContent');
+  const { DecorativeCopy } = require('@/apps/dreamer/features/journal/ui/DecorativeCopy');
+  const { DreamAnalysisContent } = require('@/apps/dreamer/features/journal/ui/DreamAnalysisContent');
   const dream = buildDream({ analysisRequestId: 'reading-42', isAnalyzed: true,
     analysisStatus: 'done', interpretation: 'A quiet city.' });
   mockMarkPerformance.mockClear();

@@ -1,7 +1,7 @@
 import { applyJournalAnalysisResult, getAnalysisFailureDisposition, type AnalysisSubmission } from '@/apps/dreamer/features/journal/analysis';
-import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
+import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
 import { mergeServerDreamWithLocalState } from '@/apps/dreamer/features/journal/sync/queueTransitions';
-import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 /**
  * useDreamJournal - Main hook for dream journal operations
  *
@@ -16,24 +16,24 @@ import { useNetworkState } from 'expo-network';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import {
   getDurationMsBucket,
   trackProductEvent,
   type AnalysisSource,
-} from '@/lib/analytics';
-import { isResumableAnalysisRequest } from '@/lib/analysisRequest';
-import { keepsDreamName } from '@/lib/dreamNaming';
+} from '@/shared/analytics/analytics';
+import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
+import { keepsDreamName } from '@/apps/dreamer/core/dream/naming';
 import { DreamPersistenceError, requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { IncompleteJournalAckError } from '@/apps/dreamer/features/journal/remote/errors';
 import {
   getAnalysisJobPollDelay,
   MAX_ANALYSIS_JOB_POLL_ATTEMPTS,
-} from '@/lib/analysisJobPolling';
-import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
-import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/lib/env';
+} from '@/apps/dreamer/features/analysis/jobPolling';
+import { getDeviceFingerprint } from '@/shared/auth/deviceFingerprint';
+import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env';
 import { deriveUserTier } from '@/shared/subscription/tier';
 import {
   areDreamsEqualForLocalState,
@@ -54,14 +54,14 @@ import {
   removeDream,
   setDreamSyncState,
   upsertDream,
-} from '@/lib/dreamUtils';
-import { stampDreamAnalysisTranscript } from '@/lib/dreamAnalysisFreshness';
-import { collectKnownSymbols } from '@/lib/symbolLinks';
-import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/lib/errors';
-import { wasHttpRequestDispatched } from '@/lib/httpDispatch';
-import { getThumbnailUrl } from '@/lib/imageUtils';
-import { getImageJobPollDelay } from '@/lib/imageJobPolling';
-import { logger } from '@/lib/logger';
+} from '@/apps/dreamer/core/dream/utils';
+import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
+import { collectKnownSymbols } from '@/apps/dreamer/features/symbols/links';
+import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/shared/network/errors';
+import { wasHttpRequestDispatched } from '@/shared/network/httpDispatch';
+import { getThumbnailUrl } from '@/apps/dreamer/core/dream/images';
+import { getImageJobPollDelay } from '@/apps/dreamer/features/analysis/imageJobPolling';
+import { logger } from '@/shared/platform/logger';
 import type {
   DreamAnalysis,
   DreamCategorization,

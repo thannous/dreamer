@@ -4,7 +4,7 @@
  */
 import type { Href } from 'expo-router';
 
-import { getDreamRouteParams, type DreamRouteParams } from '@/lib/dreamRoute';
+import { getDreamRouteParams, type DreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import type { DreamAnalysis } from '@/lib/types';
 
 export type AnalysisPaywallParams = {

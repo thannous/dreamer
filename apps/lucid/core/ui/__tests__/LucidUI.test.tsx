@@ -74,7 +74,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
@@ -104,7 +104,7 @@ jest.mock('@/apps/lucid/core/theme', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 

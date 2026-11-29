@@ -6,20 +6,20 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 
 import type { DreamAnalysis } from '@/lib/types';
 import { encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { isInitialDreamCategorizationPending } from '@/lib/initialDreamCategorization';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
-jest.mock('@/components/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
+jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // The seal's legend asks whether its face has loaded; expo-font needs native assets the test runtime lacks.
 jest.mock('expo-font', () => ({ isLoaded: () => true }));
 // The capture conversation keeps its last question in AsyncStorage; the native module is absent here.
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 // The seal's length is a motion choice; these journeys only need it to end before the next page.
-jest.mock('@/components/journal/story/dreamStoryMotion', () => {
-  const actual = jest.requireActual('@/components/journal/story/dreamStoryMotion');
+jest.mock('@/apps/dreamer/features/journal/story/dreamStoryMotion', () => {
+  const actual = jest.requireActual('@/apps/dreamer/features/journal/story/dreamStoryMotion');
   return { ...actual, DREAM_STORY: { ...actual.DREAM_STORY, prologue: 300 } };
 });
 
@@ -301,7 +301,7 @@ jest.doMock('expo-linear-gradient', () => ({
 }));
 
 
-jest.doMock('@/context/SideColumnTabBarContext', () => ({
+jest.doMock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({
   useTabBarInSideColumn: () => mockInSideColumn,
   useSideColumnTabBar: (_owner: string, bar: typeof mockSideColumnBar) => {
     mockSideColumnBar = bar;
@@ -309,7 +309,7 @@ jest.doMock('@/context/SideColumnTabBarContext', () => ({
   },
 }));
 
-jest.doMock('@/components/navigation/NoctaliaBottomNav', () => ({
+jest.doMock('@/apps/dreamer/core/navigation/NoctaliaBottomNav', () => ({
   BOTTOM_NAV_HREFS: {
     home: '/(tabs)',
     journal: '/(tabs)/journal',
@@ -323,7 +323,7 @@ jest.doMock('@/components/navigation/NoctaliaBottomNav', () => ({
   },
 }));
 
-jest.doMock('@/components/ui/DreamerBackground', () => ({
+jest.doMock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null, DreamerBackground: () => null,
 }));
 
@@ -502,13 +502,13 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', ()
   RememberedDreamProfileChips: () => null,
 }));
 
-jest.doMock('@/components/Toast', () => ({
+jest.doMock('@/apps/dreamer/core/ui/Toast', () => ({
   Toast: ({ message, testID }: { message: string; testID?: string }) => (
     <div data-testid={testID}>{message}</div>
   ),
 }));
 
-jest.doMock('@/components/ui/StandardBottomSheet', () => ({
+jest.doMock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ visible, title, subtitle, actions, onClose, testID }: any) => visible ? <div data-testid={testID}>
     <span>{title}</span><span>{subtitle}</span>
     <button data-testid={actions.primaryTestID} disabled={actions.primaryDisabled || actions.primaryLoading} onClick={actions.onPrimary}>{actions.primaryLabel}</button>
@@ -518,11 +518,11 @@ jest.doMock('@/components/ui/StandardBottomSheet', () => ({
   </div> : null,
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 
-jest.doMock('@/context/AuthContext', () => ({
+jest.doMock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
 }));
 
@@ -550,7 +550,7 @@ jest.doMock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => (
   subscribeGuestDreamRecordingCount: mockSubscribeGuestDreamRecordingCount,
 }));
 
-jest.doMock('@/context/LanguageContext', () => ({
+jest.doMock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({ language: 'fr' }),
 }));
 
@@ -569,7 +569,7 @@ jest.doMock('@/context/OnboardingContext', () => ({
   }),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {
@@ -630,31 +630,31 @@ jest.doMock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
   },
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => (key.startsWith('journal.persistence.') || key === 'recording.conversation.question_label' || key === 'recording.conversation.answer_label')
-      ? require('@/lib/i18n/fr').default[key]
+      ? require('@/shared/i18n/locales/fr').default[key]
       : key,
   }),
 }));
 
-jest.doMock('@/lib/accessibility', () => ({
+jest.doMock('@/shared/platform/accessibility', () => ({
   blurActiveElement: jest.fn(),
 }));
 
-jest.doMock('@/lib/auth', () => ({
+jest.doMock('@/shared/auth/auth', () => ({
   signOut: jest.fn(),
 }));
 
-jest.doMock('@/lib/activationAnalytics', () => ({
+jest.doMock('@/apps/dreamer/core/lib/activationAnalytics', () => ({
   buildFirstValueProperties: () => ({}),
 }));
 
-jest.doMock('@/lib/analysisRequest', () => ({
+jest.doMock('@/apps/dreamer/features/analysis/request', () => ({
   isResumableAnalysisRequest: () => false,
 }));
 
-jest.doMock('@/lib/analytics', () => ({
+jest.doMock('@/shared/analytics/analytics', () => ({
   getRecordingDurationBucket: () => 'none',
   getTranscriptLengthBucket: () => 'short',
   getTranscriptLengthBucketFromLength: () => 'short',
@@ -662,22 +662,22 @@ jest.doMock('@/lib/analytics', () => ({
   trackDreamSaveMilestone: mockTrackDreamSaveMilestone,
 }));
 
-jest.doMock('@/lib/dreamUtils', () => ({
+jest.doMock('@/apps/dreamer/core/dream/utils', () => ({
   buildDraftDream: (transcript: string) => buildDream(transcript, 1),
   buildRememberedDream: (transcript: string) => buildDream(transcript, 1),
 }));
 
-jest.doMock('@/lib/env', () => ({
+jest.doMock('@/shared/platform/env', () => ({
   isPerformanceTracingEnabled: () => false,
   isMockModeEnabled: () => false,
 }));
 
-jest.doMock('@/lib/locale', () => ({
+jest.doMock('@/apps/dreamer/core/lib/locale', () => ({
   getTranscriptionLocale: () => 'fr-FR',
   getFormattingLocale: () => 'fr-FR',
 }));
 
-jest.doMock('@/lib/logger', () => ({
+jest.doMock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({
     debug: jest.fn(),
     error: jest.fn(),
@@ -720,7 +720,7 @@ jest.doMock('@/apps/dreamer/features/analysis/ai', () => ({
   categorizeDream: mockCategorizeDream,
 }));
 
-jest.doMock('@/lib/aiConsent', () => ({
+jest.doMock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: (...args: unknown[]) => mockHasAiConsent(...args),
   requestAiConsent: jest.fn(async () => true),
 }));
@@ -755,8 +755,8 @@ const { default: RecordingScreen } = require('@/app/recording');
 const AsyncStorage = require('@react-native-async-storage/async-storage');
 const { DreamPersistenceError } = require('@/apps/dreamer/features/journal/storage/storageRead');
 const { Alert } = require('react-native');
-const { default: frenchTranslations } = require('@/lib/i18n/fr');
-const { getBottomNavigationLayout } = require('@/constants/layout');
+const { default: frenchTranslations } = require('@/shared/i18n/locales/fr');
+const { getBottomNavigationLayout } = require('@/shared/design/layout');
 const { RECORDING_DRAFT_AUTOSAVE_DELAY_MS } = require('@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence');
 
 const pendingDraftReads = new Set<(value: string) => void>();
@@ -1767,7 +1767,7 @@ describe('Recording screen', () => {
   );
 
   it('explains the guest recording limit while preserving the unsaved text', async () => {
-    const { GuestDreamLimitError } = require('@/lib/errors');
+    const { GuestDreamLimitError } = require('@/shared/network/errors');
     mockCurrentUser = null;
     mockGetGuestRecordedDreamCount.mockResolvedValue(5);
     mockAddDream.mockRejectedValueOnce(new GuestDreamLimitError());

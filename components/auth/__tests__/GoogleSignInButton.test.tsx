@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { Alert, Platform } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockSignInWithGoogle = jest.fn();
 const mockSignInWithGoogleWeb = jest.fn();
@@ -50,21 +50,21 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   signInWithGoogle: mockSignInWithGoogle,
   signInWithGoogleWeb: mockSignInWithGoogleWeb,
 }));
 
-jest.mock('@/lib/navigationIntents', () => ({
+jest.mock('@/shared/auth/navigationIntents', () => ({
   requestStayOnSettingsIntent: mockRequestStayOnSettingsIntent,
   clearStayOnSettingsIntent: mockClearStayOnSettingsIntent,
 }));
 
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   createScopedLogger: () => mockLogger,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       backgroundSecondary: '#fff',
@@ -74,26 +74,26 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span data-testid="google-icon" />,
 }));
 jest.mock('@expo/vector-icons/Ionicons', () => ({ __esModule: true, default: () => <span data-testid="google-icon" />,
 }));
 
-jest.mock('@/constants/journalTheme', () => ({
+jest.mock('@/shared/design/journalTheme', () => ({
   ThemeLayout: {
     borderRadius: { sm: 4 },
     spacing: { sm: 8, md: 16 },
   },
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: {
       bold: 'Outfit-Bold',

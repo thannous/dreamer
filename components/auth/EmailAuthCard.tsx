@@ -1,5 +1,5 @@
-import { LucidRadius } from '@/constants/lucidPalette';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { LucidRadius } from '@/shared/design/lucidPalette';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { router } from 'expo-router';
 import { AuthApiError, isAuthApiError } from '@supabase/auth-js';
@@ -14,23 +14,23 @@ import {
   View,
 } from 'react-native';
 
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
-import { useHostDataReload } from '@/context/HostDataReloadContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useLanguage } from '@/context/LanguageContext';
-import { useTranslation } from '@/hooks/useTranslation';
-import { ThemeLayout } from '@/constants/journalTheme';
+import { useHostDataReload } from '@/shared/platform/HostDataReloadContext';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
-import { Fonts } from '@/constants/theme';
-import { IoniconGlyph } from '@/components/ui/IoniconGlyph';
+import { Fonts } from '@/shared/design/theme';
+import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';
 import { EmailVerificationPendingDialog, EmailVerificationSuccessDialog } from '@/components/auth/EmailVerificationDialog';
 import AppleSignInButton from '@/components/auth/AppleSignInButton';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 import EmailVerificationBanner from '@/components/auth/EmailVerificationBanner';
 import { askAccountSwitch } from '@/components/auth/accountSwitch';
-import { getPendingAccountEmail, isSilentAccount } from '@/lib/silentAccount';
-import { EyeIcon, EyeOffIcon } from '@/components/icons/DreamIcons';
+import { getPendingAccountEmail, isSilentAccount } from '@/shared/subscription/silentAccount';
+import { EyeIcon, EyeOffIcon } from '@/shared/ui/DreamIcons';
 import {
   requestPasswordReset,
   resetMockTestState,
@@ -39,21 +39,21 @@ import {
   signInWithEmailPassword,
   signOut,
   signUpWithEmailPassword,
-} from '@/lib/auth';
-import { attempt } from '@/lib/attempt';
-import { EMAIL_REGEX, PASSWORD_MIN_LENGTH } from '@/lib/authValidation';
-import { TID } from '@/lib/testIDs';
-import type { MockProfile } from '@/lib/auth';
+} from '@/shared/auth/auth';
+import { attempt } from '@/shared/platform/attempt';
+import { EMAIL_REGEX, PASSWORD_MIN_LENGTH } from '@/shared/auth/validation';
+import { TID } from '@/shared/platform/testIDs';
+import type { MockProfile } from '@/shared/auth/auth';
 import {
   clearStayOnSettingsIntent,
   requestStayOnSettingsIntent,
   type AuthReturnDestination,
-} from '@/lib/navigationIntents';
-import { isSupabaseConfigured } from '@/lib/supabase';
-import { isMockModeEnabled as isMockModeEnabledEnv } from '@/lib/env';
+} from '@/shared/auth/navigationIntents';
+import { isSupabaseConfigured } from '@/shared/network/supabase';
+import { isMockModeEnabled as isMockModeEnabledEnv } from '@/shared/platform/env';
 import { AuthBottomSheet as StandardBottomSheet } from '@/components/auth/AuthBottomSheet';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { TypeScale } from '@/constants/typeScale';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const isMockModeEnabled = isMockModeEnabledEnv();
 const VERIFICATION_POLL_INTERVAL_MS = 15000;

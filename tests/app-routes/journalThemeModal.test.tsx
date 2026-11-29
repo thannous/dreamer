@@ -3,7 +3,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-jest.doMock('@/components/ui/DreamerBackground', () => ({
+jest.doMock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null,
   DreamerBackground: () => null,
 }));
@@ -26,11 +26,11 @@ const mockRetryPersistence = jest.fn(async () => undefined);
 
 // This route test exercises filter controls, not authentication or media I/O.
 // Keep their SDK initialization out of the isolated UI environment.
-jest.doMock('@/context/AuthContext', () => ({ AuthContext: React.createContext(null) }));
+jest.doMock('@/shared/auth/AuthContext', () => ({ AuthContext: React.createContext(null) }));
 jest.doMock('@/services/dreamMediaService', () => ({
   resolveDreamMedia: async () => ({ imageUrl: '', thumbnailUrl: undefined }),
 }));
-jest.doMock('@/lib/dreamMediaDiskCache', () => ({
+jest.doMock('@/apps/dreamer/features/journal/media/diskCache', () => ({
   resolveWithDiskCache: async () => ({ imageUrl: '', thumbnailUrl: undefined }),
 }));
 jest.doMock('@/apps/dreamer/features/journal/remote/supabaseDreamService', () => ({
@@ -45,7 +45,7 @@ jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   }),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       accent: '#6f62b5',
@@ -61,30 +61,30 @@ jest.doMock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
 }));
 
-jest.doMock('@/hooks/useClearWebFocus', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.doMock('@/hooks/useLocaleFormatting', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     formatShortDate: () => '2024-01-01',
     formatDate: () => 'January 2024',
   }),
 }));
 
-jest.doMock('@/hooks/useJournalLayoutPreference', () => ({
+jest.doMock('@/apps/dreamer/features/journal/useJournalLayoutPreference', () => ({
   useJournalLayoutPreference: () => ({ loaded: true, preference: 'cards', setPreference: jest.fn() }),
 }));
 
-jest.doMock('@/components/journal/JournalCompactRow', () => ({ JournalCompactRow: () => null }));
+jest.doMock('@/apps/dreamer/features/journal/ui/JournalCompactRow', () => ({ JournalCompactRow: () => null }));
 
-jest.doMock('@/constants/theme', () => ({
+jest.doMock('@/shared/design/theme', () => ({
   Fonts: {
     fraunces: { semiBold: 'Fraunces-SemiBold', medium: 'Fraunces-Medium' },
     outfit: {
@@ -95,23 +95,23 @@ jest.doMock('@/constants/theme', () => ({
   },
 }));
 
-jest.doMock('@/lib/moti', () => ({
+jest.doMock('@/apps/dreamer/core/ui/moti', () => ({
   MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));
 
-jest.doMock('@/lib/accessibility', () => ({
+jest.doMock('@/shared/platform/accessibility', () => ({
   blurActiveElement: () => {},
 }));
 
-jest.doMock('@/lib/dreamFilters', () => ({
+jest.doMock('@/apps/dreamer/features/journal/filters', () => ({
   createNarrowingFilter: () => (dreams: any[]) => dreams,
   getUniqueThemes: jest.fn(() => ['mystical']),
   getUniqueDreamTypes: jest.fn(() => []),
   sortDreamsByDate: (dreams: any[]) => dreams,
 }));
 
-jest.doMock('@/lib/dreamLabels', () => ({
+jest.doMock('@/apps/dreamer/core/dream/labels', () => ({
   getDreamThemeLabel: () => 'Mystique',
   getDreamTypeLabel: (dreamType: string) => dreamType,
 }));
@@ -120,12 +120,12 @@ jest.doMock('@/apps/dreamer/features/journal/usage', () => ({
   isDreamAnalyzed: () => false,
 }));
 
-jest.doMock('@/lib/imageUtils', () => ({
+jest.doMock('@/apps/dreamer/core/dream/images', () => ({
   getDreamThumbnailUri: () => null,
   preloadImage: () => Promise.resolve(),
 }));
 
-jest.doMock('@/components/journal/FilterBar', () => ({
+jest.doMock('@/apps/dreamer/features/journal/ui/FilterBar', () => ({
   FilterBar: function MockFilterBar({
     items,
     onClear,
@@ -153,8 +153,8 @@ jest.doMock('@/components/journal/FilterBar', () => ({
   },
 }));
 
-jest.doMock('@/components/ui/SearchBar', () => {
-  const { searchBarLayout } = jest.requireActual('@/components/ui/SearchBar') as {
+jest.doMock('@/apps/dreamer/core/ui/SearchBar', () => {
+  const { searchBarLayout } = jest.requireActual('@/apps/dreamer/core/ui/SearchBar') as {
     searchBarLayout: (fontScale: number) => { minHeight: number };
   };
   return {
@@ -181,26 +181,26 @@ jest.doMock('@/components/ui/SearchBar', () => {
   };
 });
 
-jest.doMock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.doMock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmospheric-background" />,
 }));
 
-jest.doMock('@/components/NoctaliaScreenHeader', () => ({
+jest.doMock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({ titleKey, actions = [], slot, inlineSlot }: any) => <header data-testid="journal-shared-header"><span>Noctalia</span><span>{titleKey}</span>{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} aria-label={action.accessibilityLabel} onClick={action.onPress} />)}{inlineSlot ?? slot}</header>,
 }));
-jest.doMock('@/components/inspiration/PageHeader', () => ({
+jest.doMock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeaderContent: () => <div data-testid="page-header-content" />,
 }));
 
-jest.doMock('@/components/journal/DateRangePicker', () => ({
+jest.doMock('@/apps/dreamer/features/journal/ui/DateRangePicker', () => ({
   DateRangePicker: () => <div />,
 }));
 
-jest.doMock('@/components/journal/DreamCard', () => ({
+jest.doMock('@/apps/dreamer/features/journal/ui/DreamCard', () => ({
   DreamCard: () => <div />,
 }));
 
-jest.doMock('@/components/guest/GuestAccountRow', () => ({
+jest.doMock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({
   GuestAccountRow: () => <div />,
 }));
 
@@ -302,13 +302,13 @@ jest.doMock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
 }));
 
-jest.doMock('@/components/ui/BottomSheet', () => ({
+jest.doMock('@/shared/ui/BottomSheet', () => ({
   BottomSheet: ({ children, visible, testID }: { children: React.ReactNode; visible: boolean; testID?: string }) => (
     visible ? <div data-testid={testID}>{children}</div> : null
   ),
 }));
 
-jest.doMock('@/components/journal/EmptyState', () => ({
+jest.doMock('@/apps/dreamer/features/journal/ui/EmptyState', () => ({
   EmptyState: () => <div data-testid="empty-state" />,
 }));
 
@@ -376,7 +376,7 @@ jest.doMock('react-native-reanimated', () => {
       cubic: {},
       bezier: (..._points: number[]) => (value: any) => value,
     },
-    // Reanimated CSS easing helpers, used by `@/components/motion`. They only need to be
+    // Reanimated CSS easing helpers, used by `@/shared/ui/motion`. They only need to be
     // inert values that survive being spread into a style object.
     cubicBezier: (...points: number[]) => `cubic-bezier(${points.join(', ')})`,
     linear: (...points: any[]) => `linear(${points.join(', ')})`,
@@ -394,13 +394,13 @@ jest.doMock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 
-jest.doMock('@/components/journal/JournalFirstPage', () => ({ JournalFirstPage: () => <div data-testid="journal-first-page" /> }));
+jest.doMock('@/apps/dreamer/features/journal/ui/JournalFirstPage', () => ({ JournalFirstPage: () => <div data-testid="journal-first-page" /> }));
 // Sharing a card is covered with the screens that open it, not here.
-jest.doMock('@/components/journal/DreamShareComposer', () => ({ DreamShareComposer: () => null }));
+jest.doMock('@/apps/dreamer/features/journal/share/DreamShareComposer', () => ({ DreamShareComposer: () => null }));
 
 const { default: JournalListScreen } = require('@/app/(tabs)/journal');
 
@@ -522,7 +522,7 @@ describe('Journal advanced filter sheet', () => {
   });
 
   it('keeps recurrence combinable with a dream type and resets both in one action', () => {
-    const { getUniqueDreamTypes } = require('@/lib/dreamFilters');
+    const { getUniqueDreamTypes } = require('@/apps/dreamer/features/journal/filters');
     getUniqueDreamTypes.mockReturnValue(['Symbolic Dream', 'Recurring Dream']);
     render(<JournalListScreen />);
 

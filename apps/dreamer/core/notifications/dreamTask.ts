@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
-import { DREAM_CAPTURE_BACKGROUND_TASK } from '@/lib/notificationDreamCapture';
+import { DREAM_CAPTURE_BACKGROUND_TASK } from '@/apps/dreamer/core/notifications/dreamCapture';
 import { captureDreamFromNotificationResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
 
 const CAPTURE_ATTEMPTS = 3;

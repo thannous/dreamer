@@ -1,6 +1,6 @@
 /** The capture draft: the transcript being dictated or typed, kept durably until the dream is saved. */
 import { Platform } from 'react-native';
-import { GUEST_RECORDING_DRAFT_KEY, recordingDraftKey } from '@/services/storageSchema';
+import { GUEST_RECORDING_DRAFT_KEY, recordingDraftKey } from '@/shared/storage/schema';
 import {
   getIndexedDBStorage,
   getLegacyAsyncStorage,
@@ -11,7 +11,7 @@ import {
   webStorage,
   withKvRetry,
 } from '@/shared/storage/deviceStore';
-import { createSerialLock } from '@/lib/serialLock';
+import { createSerialLock } from '@/shared/platform/serialLock';
 import type { RecordingDraftReadResult, RecordingDraftScope } from '@/lib/types';
 
 export async function getSavedTranscript(scope: RecordingDraftScope): Promise<string> {

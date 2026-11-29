@@ -308,7 +308,7 @@ test('Dreamer release capture widget link starts a closed app on Capture', { tag
 // Release journeys App Review goes through on a first session (2026-11-05). They run in the
 // default campaign: release-simulators leaves out only the contextual-backgrounds captures.
 
-/** The mock chat's replies (mock-data/generators.ts), English in every UI language. */
+/** The mock chat's replies (apps/dreamer/core/mock-data/generators.ts), English in every UI language. */
 const MOCK_CHAT_REPLY = /^(That's an interesting question|Based on your dream,|Dreams like yours often|The elements you mentioned|I sense that this dream)/;
 
 /** The dream page's header scrolls with it; its return tab stays inside the usable screen. */
@@ -551,7 +551,7 @@ test('Dreamer release every destination opens in system dark mode', {
     if (route === 'moon-letter' && platform === 'ios') {
       // From the morning after a full moon the screen asks for the letter of the cycle under way,
       // which is written on request: an iPhone asks the AI consent first. Before that morning it
-      // shows the previous letter, which is only read (lib/moonLetter.ts, moonLetterTarget).
+      // shows the previous letter, which is only read (apps/dreamer/features/recap/moonLetter.ts, moonLetterTarget).
       const consent = screen.getByTestId('modal.aiConsent', { visible: true });
       const letter = screen.getByTestId(id, { visible: true });
       const loading = screen.getByTestId('text.moonLetter.loading', { visible: true });

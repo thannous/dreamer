@@ -1,54 +1,54 @@
 import type { LayoutChangeEvent, ViewInstance, ScrollViewInstance, TextInputInstance } from 'react-native';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
-import { attempt, whileHeld } from '@/lib/attempt';
-import { AnalysisPreviewCard } from '@/components/journal/AnalysisPreviewCard';
-import { DreamAnalysisContent, DreamQuote } from '@/components/journal/DreamAnalysisContent';
-import { countStoryWords } from '@/lib/badges/ledger';
-import { isPoeticDreamQuote } from '@/lib/dreamQuote';
+import { attempt, whileHeld } from '@/shared/platform/attempt';
+import { AnalysisPreviewCard } from '@/apps/dreamer/features/journal/ui/AnalysisPreviewCard';
+import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
+import { countStoryWords } from '@/apps/dreamer/features/badges/ledger';
+import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
 import { CaptureOriginal } from '@/apps/dreamer/features/capture/ui/CaptureOriginal';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { getDreamRecallStorageId } from '@/apps/dreamer/features/capture/recall/identity';
-import { getDreamRouteParams, resolveDreamRoute } from '@/lib/dreamRoute';
-import { getDreamIdentityKey, matchesDreamTarget } from '@/lib/dreamIdentity';
+import { getDreamRouteParams, resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
+import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { getDreamTextInputLimit, isDreamTextTooLong } from '@/lib/dreamTextLimit';
-import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/lib/performanceTrace';
+import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/shared/platform/performanceTrace';
 import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, subscribeInitialDreamCategorization } from '@/lib/initialDreamCategorization';
-import { useDreamCoverPlaceholder } from '@/hooks/useDreamCoverPlaceholder';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
-import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
-import { Toast } from '@/components/Toast';
+import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
+import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
+import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
-import { DreamPersonalNotes } from '@/components/journal/DreamPersonalNotes';
-import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/components/journal/JournalBook';
-import { CollapsibleStory } from '@/components/journal/CollapsibleStory';
-import { JournalCoverPlate } from '@/components/journal/JournalCoverPlate';
-import { JournalEditLink } from '@/components/journal/JournalEditLink';
-import { JournalSealShare } from '@/components/journal/JournalSealShare';
-import { JournalFolio } from '@/components/journal/JournalFolio';
-import { JournalPageEdges } from '@/components/journal/JournalPageEdges';
+import { DreamPersonalNotes } from '@/apps/dreamer/features/journal/ui/DreamPersonalNotes';
+import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { CollapsibleStory } from '@/apps/dreamer/features/journal/ui/CollapsibleStory';
+import { JournalCoverPlate } from '@/apps/dreamer/features/journal/ui/JournalCoverPlate';
+import { JournalEditLink } from '@/apps/dreamer/features/journal/ui/JournalEditLink';
+import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';
+import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
+import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import {
   JournalPageTurner, JournalSpreadLeaf, useJournalPageLaidOut, useJournalPageTurnedTo, useJournalPageTurnLock,
-} from '@/components/journal/JournalPageTurner';
-import { JournalPaper } from '@/components/journal/JournalPaper';
-import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/components/journal/JournalRunningHead';
-import { StaleAnalysisBanner } from '@/components/journal/StaleAnalysisBanner';
-import { SavedDreamMoment, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/components/journal/SavedDreamMoment';
-import { CoverFlight } from '@/components/journal/story/CoverFlight';
-import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SEAL_NAME_LINES } from '@/components/journal/story/sealMarks';
-import { WrittenTitle } from '@/components/journal/story/WrittenTitle';
-import { DreamPaintedArtwork } from '@/components/journal/story/DreamPaintedArtwork';
-import { DreamPaintingWait } from '@/components/journal/story/DreamPaintingWait';
-import { PaintingCanvas } from '@/components/journal/story/PaintingCanvas';
-import { DREAM_STORY } from '@/components/journal/story/dreamStoryMotion';
-import { useJournalSpread } from '@/components/journal/useJournalSpread';
-import { WaitingStars } from '@/components/journal/story/WaitingStars';
-import { markDreamStoryEpilogue } from '@/lib/dreamStoryEpilogue';
-import { markDreamNamed } from '@/lib/dreamNaming';
-import { DREAM_THEMES } from '@/lib/dreamThemes';
-import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryPageReady } from '@/lib/dreamStoryPrologue';
-import { DreamShareComposer } from '@/components/journal/DreamShareComposer';
+} from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
+import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
+import { StaleAnalysisBanner } from '@/apps/dreamer/features/journal/ui/StaleAnalysisBanner';
+import { SavedDreamMoment, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
+import { CoverFlight } from '@/apps/dreamer/features/journal/story/CoverFlight';
+import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SEAL_NAME_LINES } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { WrittenTitle } from '@/apps/dreamer/features/journal/story/WrittenTitle';
+import { DreamPaintedArtwork } from '@/apps/dreamer/features/journal/story/DreamPaintedArtwork';
+import { DreamPaintingWait } from '@/apps/dreamer/features/journal/story/DreamPaintingWait';
+import { PaintingCanvas } from '@/apps/dreamer/features/journal/story/PaintingCanvas';
+import { DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
+import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
+import { WaitingStars } from '@/apps/dreamer/features/journal/story/WaitingStars';
+import { markDreamStoryEpilogue } from '@/apps/dreamer/features/journal/story/epilogue';
+import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
+import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
+import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryPageReady } from '@/apps/dreamer/features/journal/story/prologue';
+import { DreamShareComposer } from '@/apps/dreamer/features/journal/share/DreamShareComposer';
 import { getImageJobFailure } from '@/lib/imageJobErrors';
-import { ImageRetry } from '@/components/journal/ImageRetry';
+import { ImageRetry } from '@/apps/dreamer/features/journal/ui/ImageRetry';
 import {
   AnalysisNoticeSheet,
   DeleteConfirmSheet,
@@ -57,35 +57,35 @@ import {
   ReanalyzeSheet,
   ReplaceImageSheet,
   type AnalysisNotice,
-} from '@/components/journal/JournalDetailSheets';
-import { DURATION, EASING, PressableScale, Reveal } from '@/components/motion';
-import { SPREAD_GUTTER } from '@/constants/layout';
+} from '@/apps/dreamer/features/journal/ui/JournalDetailSheets';
+import { DURATION, EASING, PressableScale, Reveal } from '@/shared/ui/motion';
+import { SPREAD_GUTTER } from '@/shared/design/layout';
 import { DREAM_TITLE_MAX_CHARS, DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/constants/limits';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
-import { useAuth } from '@/context/AuthContext';
-import { SignInToOpenDream } from '@/components/auth/SignInToOpenDream';
-import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
+import { dreamAuthReturnDestination } from '@/shared/auth/returnIntent';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useLanguage } from '@/context/LanguageContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
-import { useTranslation } from '@/hooks/useTranslation';
-import { requestAiConsent } from '@/lib/aiConsent';
-import { CONTACT_EMAIL, openContactMail } from '@/lib/contact';
-import { blurActiveElement } from '@/lib/accessibility';
-import { buildFirstValueProperties } from '@/lib/activationAnalytics';
-import { trackProductEvent } from '@/lib/analytics';
-import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/lib/storeReview';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
+import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
+import { blurActiveElement } from '@/shared/platform/accessibility';
+import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
+import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
-} from '@/lib/analysisRequest';
-import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
-import { deriveDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/lib/dreamUtils';
+} from '@/apps/dreamer/features/analysis/request';
+import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
+import { deriveDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/apps/dreamer/core/dream/utils';
 import {
   buildReflectionResumeHref,
   getDreamAnalysisState,
@@ -94,35 +94,35 @@ import {
   getReflectionQuotaHint,
   type ReflectionQuotaHint,
 } from '@/apps/dreamer/features/journal/usage';
-import { getDreamAnalysisFreshness } from '@/lib/dreamAnalysisFreshness';
-import { isMockModeEnabled } from '@/lib/env';
-import { isFullMoonDream } from '@/lib/fullMoon';
-import { AiConsentWithdrawnError, classifyError, ErrorType, QuotaError } from '@/lib/errors';
-import { getDreamImageCacheKey, getDreamImageVersion, getImageConfig, withCacheBuster } from '@/lib/imageUtils';
+import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/freshness';
+import { isMockModeEnabled } from '@/shared/platform/env';
+import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
+import { AiConsentWithdrawnError, classifyError, ErrorType, QuotaError } from '@/shared/network/errors';
+import { getDreamImageCacheKey, getDreamImageVersion, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,
   resolveJournalIllustrationCta,
   resolveJournalIllustrationSidecar,
   shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
-} from '@/lib/journalIllustrationPolicy';
+} from '@/apps/dreamer/features/journal/illustrationPolicy';
 import { resolveJournalDreamRecallOfferEligible } from '@/apps/dreamer/features/capture/recall/journalOffer';
 import {
   isJournalSavedConfirmationParam,
   shouldOfferSavedDreamAnalysis,
-} from '@/lib/journalSavedConfirmation';
+} from '@/apps/dreamer/features/journal/savedConfirmation';
 import { FreeAnalysesNudge, getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
 import {
   buildAnalysisPaywallHref, consumePurchasedAnalysisReturn, hasPendingPurchasedAnalysisReturn,
   PURCHASE_RETURN_TTL_MS,
 } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { sortWithSelectionFirst } from '@/lib/sorting';
-import { TID } from '@/lib/testIDs';
+import { sortWithSelectionFirst } from '@/apps/dreamer/core/lib/sorting';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
-import { playSignature } from '@/services/signatureSounds';
+import { playSignature } from '@/apps/dreamer/core/signatureSounds';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -146,13 +146,13 @@ import Animated, {
   interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { PaintingTilt } from '@/components/ui/PaintingTilt';
-import { useOnScreen } from '@/components/ui/headerStretch';
-import { isRestingScroll, useFrameParallax, useHeaderScrollY } from '@/components/ui/scrollDepth';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
+import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
+import { useOnScreen } from '@/shared/ui/headerStretch';
+import { isRestingScroll, useFrameParallax, useHeaderScrollY } from '@/shared/ui/scrollDepth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FullMoonSeal } from '@/components/ui/FullMoonSeal';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 const ReadingScrollView = Platform.OS === 'web' ? ScrollView : Animated.ScrollView;
 

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createJournalMutationTransport } from '../mutationTransport';
-import { createDreamMutation } from '@/lib/dreamUtils';
+import { createDreamMutation } from '@/apps/dreamer/core/dream/utils';
 import type { DreamAnalysis } from '@/lib/types';
 
 const dream: DreamAnalysis = {

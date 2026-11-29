@@ -38,7 +38,7 @@ export type LastDreamWidgetProps = {
 /**
  * The last painted dream on the home screen, its title laid on the painting; a tap opens
  * it. The widget runtime draws it without the app: it imports nothing, and its colours
- * are the palette's night and paper (constants/noctaliaPalette.ts).
+ * are the palette's night and paper (shared/design/noctaliaPalette.ts).
  */
 const LastDreamWidget = (props: LastDreamWidgetProps, environment: WidgetEnvironment) => {
   'widget';

@@ -27,7 +27,7 @@ vi.mock('react-native/Libraries/TurboModule/TurboModuleRegistry', () => ({
   },
 }));
 
-// Provide a lightweight Constants mock used by lib/config and other imports.
+// Provide a lightweight Constants mock used by shared/network/config and other imports.
 vi.mock('expo-constants', () => ({
   default: {
     appOwnership: 'standalone',

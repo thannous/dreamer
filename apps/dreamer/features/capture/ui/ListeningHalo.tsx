@@ -11,10 +11,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
-import { EASE } from '@/components/motion/motion';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { EASE } from '@/shared/ui/motion/motion';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { subscribeVoiceLevel } from '@/apps/dreamer/core/speech/voiceLevel';
 
 /** The halo's box where it shows: above the reply in Tell, in the text area's foot in Write. */

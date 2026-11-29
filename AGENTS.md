@@ -95,8 +95,8 @@ A procedure, a skill or a historical result guides execution; it grants no autho
   [specification and sleep/wellbeing safeguards](specs/noctalia-lucid-trainer.md).
 - Meditation lives in `apps/meditation/`, with its own package/lockfile and local guide;
   run its commands there.
-- Backend code and migrations live in `supabase/`. App requests use `lib/http.ts`; URL
-  resolution lives in `lib/config.ts`.
+- Backend code and migrations live in `supabase/`. App requests use `shared/network/http.ts`; URL
+  resolution lives in `shared/network/config.ts`.
 - Site: edit `docs-src/` and canonical `data/` inputs, rebuild ignored `docs/`, and
   never commit generated site output.
 - Local task artifacts belong in the canonical ignored `outputs/` directory; nothing
@@ -142,12 +142,12 @@ runs require an owned isolated target and the correct Dreamer/Lucid/Meditation p
 
 ## Styling and Motion
 
-Uniwind is canonical. Edit shared colours in `constants/noctaliaPalette.ts`, derive
+Uniwind is canonical. Edit shared colours in `shared/design/noctaliaPalette.ts`, derive
 journal/design themes from it, and regenerate tokens with `npm run uniwind:types`
 after palette or `global.css` changes; do not hand-edit its generated colour block.
 `champagne` is a fill, never text: use `text-champagne-on`. Migrate a component fully
 or not at all; props such as gradient/icon colours stay on `useTheme()`. Use the
-existing motion primitives in `components/motion/`; tabs never slide. The
+existing motion primitives in `shared/ui/motion/`; tabs never slide. The
 [styling procedure](doc_web_interne/docs/repository-operations.md#styling-and-motion)
 links the migration guide and token checks. Unchecked release-device motion remains
 unqualified.

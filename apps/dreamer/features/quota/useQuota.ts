@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { DreamAnalysis, QuotaStatus } from '@/lib/types';
 import { AppState } from 'react-native';
-import { isMockModeEnabled } from '@/lib/env';
-import { getGuestBootstrapState, subscribeGuestBootstrapState } from '@/lib/guestSession';
+import { isMockModeEnabled } from '@/shared/platform/env';
+import { getGuestBootstrapState, subscribeGuestBootstrapState } from '@/shared/auth/guestSession';
 import { quotaService } from '@/apps/dreamer/features/quota/service';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { deriveUserTier } from '@/shared/subscription/tier';
 import { resolveCanGenerateImage, UNLIMITED_QUOTA_METRIC } from '@/apps/dreamer/features/quota/metrics';

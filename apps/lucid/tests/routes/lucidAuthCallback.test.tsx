@@ -6,15 +6,15 @@ import AuthCallbackScreen from '@/components/auth/AuthCallbackScreen';
 import LucidCallback from '@/apps/lucid/app/auth/callback';
 import LucidSuccess from '@/apps/lucid/app/auth/callback/success';
 
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 const mockReplace = jest.fn();
 let mockReturnState: { ready: boolean; intent: { destination: string; createdAt: number } | null } = { ready: true, intent: null };
 jest.mock('@/hooks/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => mockReturnState }));
 jest.mock('expo-router', () => ({ router: { replace: (...args: unknown[]) => mockReplace(...args) } }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ screen: { background: '#000' }, accent: { text: '#fff' } }) }));
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({ AtmosphericBackground: () => null }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ screen: { background: '#000' }, accent: { text: '#fff' } }) }));
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({ AtmosphericBackground: () => null }));
 afterEach(() => { cleanup(); jest.clearAllMocks(); mockReturnState = { ready: true, intent: null }; });
 it.each([LucidCallback, LucidSuccess])('returns a Lucid callback to its own route', (Callback) => {
   render(<Callback />);

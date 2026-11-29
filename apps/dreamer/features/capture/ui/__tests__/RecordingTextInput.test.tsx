@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { RecordingTextInput } from '@/apps/dreamer/features/capture/ui/RecordingTextInput';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 let mockWindowWidth = 390;
 let mockWindowHeight = 844;
@@ -162,11 +162,11 @@ jest.mock('expo-linear-gradient', () => ({
   ),
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       backgroundCard: '#171322',
@@ -185,7 +185,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     lora: { regular: 'Lora-Regular', regularItalic: 'Lora-Italic' },
     outfit: {
@@ -196,7 +196,7 @@ jest.mock('@/constants/theme', () => ({
   },
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string | number>) => {
       const values: Record<string, string> = {

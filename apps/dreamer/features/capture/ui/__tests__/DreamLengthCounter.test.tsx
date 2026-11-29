@@ -2,9 +2,9 @@ import React from 'react';
 import { render } from '@testing-library/react-native-legacy';
 import { DreamLengthCounter } from '../DreamLengthCounter';
 
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: { secondary: '#aaa' } }) }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: { secondary: '#aaa' } }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     currentLang: 'en',
     t: (key: string, params: Record<string, string> = {}) =>

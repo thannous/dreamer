@@ -1,4 +1,4 @@
-import type { MockProfileDependencies } from '@/lib/mockAuth';
+import type { MockProfileDependencies } from '@/shared/auth/mockAuth';
 
 /**
  * What a mock profile does to Dreamer's data: it preloads or empties the journal and

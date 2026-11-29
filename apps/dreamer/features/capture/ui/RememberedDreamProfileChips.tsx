@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { TID } from '@/shared/platform/testIDs';
 import type {
   DreamApproximatePeriod,
   DreamStrongestFragment,

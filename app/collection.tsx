@@ -4,8 +4,8 @@ import { Modal, Pressable, Text, View, type LayoutChangeEvent } from 'react-nati
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BadgeCard, TierPips } from '@/components/badges/BadgeCard';
-import { BadgeDetail } from '@/components/badges/BadgeDetail';
+import { BadgeCard, TierPips } from '@/apps/dreamer/features/badges/BadgeCard';
+import { BadgeDetail } from '@/apps/dreamer/features/badges/BadgeDetail';
 import {
   badgeAccessibilityLabel,
   badgeGuestBodyText,
@@ -14,29 +14,29 @@ import {
   badgeNewCardsText,
   badgeStatus,
   badgeTierName,
-} from '@/components/badges/badgeCopy';
-import { COLLECTION } from '@/components/badges/badgeMaterials';
-import { SIGN_UP_ROUTE } from '@/components/guest/GuestAccountRow';
-import { PressableScale, ProgressFill, Reveal } from '@/components/motion';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getBadgeArtwork } from '@/constants/badgeArtwork';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useAuth } from '@/context/AuthContext';
-import { useBadgeSyncStatus } from '@/services/badgeSyncStatus';
-import { useContentWindow } from '@/context/ContentWindowContext';
+} from '@/apps/dreamer/features/badges/copy';
+import { COLLECTION } from '@/apps/dreamer/features/badges/materials';
+import { SIGN_UP_ROUTE } from '@/apps/dreamer/features/settings/GuestAccountRow';
+import { PressableScale, ProgressFill, Reveal } from '@/shared/ui/motion';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { getBadgeArtwork } from '@/apps/dreamer/features/badges/artwork';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { useBadgeSyncStatus } from '@/apps/dreamer/features/badges/syncStatus';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useBadgeCollection } from '@/hooks/useBadgeCollection';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { useTranslation } from '@/hooks/useTranslation';
-import { BADGE_CARD_COUNT, BADGE_CHAPTERS, BADGE_TIERS, type BadgeFamilyId } from '@/lib/badges/catalog';
-import { nextTierPercent, type BadgeFamilyState } from '@/lib/badges/ledger';
-import { prefetchRemoteArt, type RemoteArtKey } from '@/lib/remoteArt';
-import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
-import { markBadgeFamilyRevealed, settleBadges } from '@/services/badgeLedgerStore';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useBadgeCollection } from '@/apps/dreamer/features/badges/useBadgeCollection';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { BADGE_CARD_COUNT, BADGE_CHAPTERS, BADGE_TIERS, type BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';
+import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
+import { prefetchRemoteArt, type RemoteArtKey } from '@/apps/dreamer/features/badges/remoteArt';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
+import { markBadgeFamilyRevealed, settleBadges } from '@/apps/dreamer/features/badges/ledgerStore';
 
 const GAP = 12;
 const GUTTER = 20;

@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme } from '@/lib/types';
 
 const mockPush = jest.fn();
@@ -17,14 +17,14 @@ let mockInSideColumn = false;
 let mockPlatformOS: 'web' | 'ios' = 'web';
 let mockUser: { id: string } | null = null;
 let mockQuota: { tier: string; usage?: unknown; loading: boolean; error: Error | null } = { tier: 'guest', loading: false, error: null };
-jest.mock('@/components/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
+jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // This DOM fixture models the web scroll view; jest-expo otherwise selects .native.
-jest.mock('@/components/trends/useTrendsReveal', () => jest.requireActual('@/components/trends/useTrendsReveal.ts'));
+jest.mock('@/apps/dreamer/features/trends/useTrendsReveal', () => jest.requireActual('@/apps/dreamer/features/trends/useTrendsReveal.ts'));
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: mockBottomInset, left: 0, right: 0 }),
 }));
-jest.mock('@/context/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
+jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 
 const NOW = new Date(2026, 7, 29, 18, 0, 0).getTime();
 const localDay = (year: number, monthIndex: number, day: number, hour = 9): number =>
@@ -149,27 +149,27 @@ jest.mock('react-native', () => {
 });
 
 jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({ children, onPress, testID, accessibilityLabel }: any) => (
     <button type="button" data-testid={testID} aria-label={accessibilityLabel} onClick={onPress}>{children}</button>
   ),
 }));
 // The seal, the calendar and the rest have their own motion; here they only report what the page hands them.
-jest.mock('@/components/trends/PeriodSeal', () => ({
+jest.mock('@/apps/dreamer/features/trends/PeriodSeal', () => ({
   PERIOD_SEAL_SIZE: 312,
   PeriodSeal: (props: any) => {
     mockSealProps(props);
     return <div data-testid="seal" />;
   },
 }));
-jest.mock('@/components/trends/TrendsFigures', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsFigures', () => ({
   TrendsFigures: (props: any) => {
     mockFiguresProps(props);
     return <div data-testid="figures" />;
   },
 }));
-jest.mock('@/components/trends/TrendsPeriodSwitch', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsPeriodSwitch', () => ({
   TrendsPeriodSwitch: ({ onChange }: any) => (
     <div>
       {['7', '30', 'all'].map((period) => (
@@ -178,10 +178,10 @@ jest.mock('@/components/trends/TrendsPeriodSwitch', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/trends/TrendsNights', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsNights', () => ({
   TrendsNights: () => <div data-testid="trends.section.nights" />,
 }));
-jest.mock('@/components/trends/TrendsReturns', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsReturns', () => ({
   TrendsReturns: ({ onOpenUnanalyzed, onOpenType, plusHint }: any) => (
     <div data-testid="trends.section.returns">
       <button type="button" data-testid="returns.unanalyzed" onClick={onOpenUnanalyzed} />
@@ -190,15 +190,15 @@ jest.mock('@/components/trends/TrendsReturns', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/trends/TrendsSky', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsSky', () => ({
   TrendsSky: ({ sky, onOpenDream }: any) => (
     <div data-testid="trends.section.sky" data-stars={sky.stars.length}>
       <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
     </div>
   ),
 }));
-jest.mock('@/components/journal/symbols/DreamSymbolSheet', () => ({ DreamSymbolSheet: () => null }));
-jest.mock('@/components/NoctaliaScreenHeader', () => ({
+jest.mock('@/apps/dreamer/features/journal/symbols/DreamSymbolSheet', () => ({ DreamSymbolSheet: () => null }));
+jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({
     titleKey,
     actions = [],
@@ -220,13 +220,13 @@ jest.mock('@/components/NoctaliaScreenHeader', () => ({
     </header>
   ),
 }));
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/hooks/useClearWebFocus', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => undefined,
 }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     currentLang: 'en',
     t: (key: string, params?: Record<string, string | number>) =>
@@ -237,7 +237,7 @@ jest.mock('@/hooks/useTranslation', () => ({
         : key,
   }),
 }));
-jest.mock('@/hooks/useLocaleFormatting', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     locale: 'en-US',
     formatNumber: (value: number) => String(value),
@@ -251,14 +251,14 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreams: () => mockUseDreams(),
   useDreamsData: () => mockUseDreams(),
 }));
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
-jest.mock('@/context/ThemeContext', () => {
-  const { DarkTheme } = require('@/constants/journalTheme');
+jest.mock('@/shared/design/ThemeContext', () => {
+  const { DarkTheme } = require('@/shared/design/journalTheme');
   return {
     useTheme: () => ({ colors: DarkTheme, mode: 'dark' }),
   };
@@ -452,8 +452,8 @@ describe('Tendances screen', () => {
     renderJournal([analyzed(nightsAgo(1), { theme: 'calm' })]);
 
     expect(mockFiguresProps.mock.calls.at(-1)?.[0]).toMatchObject({ stacked: true });
-    const { getBottomNavigationLayout } = require('@/constants/layout');
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { getBottomNavigationLayout } = require('@/shared/design/layout');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     const layout = getBottomNavigationLayout(390, 844, 2);
     const expected = layout.barHeight + layout.minimumBottomInset + ThemeLayout.spacing.lg;
     const scroller = screen.getByTestId('trends.section.seal').closest('[data-content-container-style]');
@@ -469,7 +469,7 @@ describe('Tendances screen', () => {
     mockWindow.height = 678;
     renderJournal([analyzed(nightsAgo(1), { theme: 'calm' })]);
 
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     const scroller = screen.getByTestId('trends.section.seal').closest('[data-content-container-style]');
     expect(scroller?.getAttribute('data-content-container-style')).toContain(`"paddingBottom":${34 + ThemeLayout.spacing.lg}`);
   });

@@ -1,49 +1,49 @@
-import { EASE } from '@/components/motion/motion';
-import { LivingPainting } from '@/components/symbols/LivingPainting';
-import { SymbolArtwork } from '@/components/symbols/SymbolArtwork';
+import { EASE } from '@/shared/ui/motion/motion';
+import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
+import { SymbolArtwork } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
 import {
   SymbolInterpretation,
   SymbolInterpretationUnavailable,
   SymbolQuestions,
   SymbolSection,
   SymbolVariations,
-} from '@/components/symbols/SymbolReading';
-import { readScenes, SymbolScenes } from '@/components/symbols/SymbolScenes';
-import { MarkdownText } from '@/components/ui/MarkdownText';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { DarkTheme, ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { getSymbolIllustration } from '@/constants/symbolIllustrations';
-import { DREAMER_ARTWORK } from '@/constants/dreamerArtwork';
-import { Fonts } from '@/constants/theme';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
+} from '@/apps/dreamer/features/symbols/ui/SymbolReading';
+import { readScenes, SymbolScenes } from '@/apps/dreamer/features/symbols/ui/SymbolScenes';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { DarkTheme, ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
+import { DREAMER_ARTWORK } from '@/shared/design/dreamerArtwork';
+import { Fonts } from '@/shared/design/theme';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useOnboarding } from '@/context/OnboardingContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useExtendedSymbolContent } from '@/hooks/useExtendedSymbolContent';
-import { useScrollIdle } from '@/hooks/useScrollIdle';
-import { useSymbolContent } from '@/hooks/useSymbolContent';
-import { useSymbolAtlasEntry } from '@/hooks/useSymbolAtlas';
-import { useTranslation } from '@/hooks/useTranslation';
-import { buildFirstValueProperties } from '@/lib/activationAnalytics';
-import { trackProductEvent } from '@/lib/analytics';
-import { atlasPictureSources } from '@/lib/symbolAtlas';
-import { useBadgeReading } from '@/hooks/useBadgeReading';
-import { TID } from '@/lib/testIDs';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
-import type { DreamSymbol, SymbolLanguage } from '@/lib/symbolTypes';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useExtendedSymbolContent } from '@/apps/dreamer/features/symbols/useExtendedSymbolContent';
+import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
+import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
+import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAtlas';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
+import { atlasPictureSources } from '@/apps/dreamer/features/symbols/atlas';
+import { useBadgeReading } from '@/apps/dreamer/features/badges/useBadgeReading';
+import { TID } from '@/shared/platform/testIDs';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
+import type { DreamSymbol, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import {
   getCategoryName,
   getRelatedSymbols,
   getSymbolById,
-} from '@/services/symbolDictionaryService';
+} from '@/apps/dreamer/features/symbols/dictionary';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import { usePaintingArrival } from '@/components/ui/headerStretch';
+import { usePaintingArrival } from '@/shared/ui/headerStretch';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -55,7 +55,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type Tokens = ReturnType<typeof getNoctaliaDesignTokens>;
 

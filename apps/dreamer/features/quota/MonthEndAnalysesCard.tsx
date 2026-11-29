@@ -2,15 +2,15 @@ import { router } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamRouteParams } from '@/lib/dreamRoute';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import type { MonthEndAnalyses } from '@/apps/dreamer/features/quota/monthEndAnalyses';
 import { formatQuotaLastDay, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /**
  * The month's last days: how many included analyses are left until its end, and the dream

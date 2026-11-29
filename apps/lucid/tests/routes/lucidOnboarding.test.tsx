@@ -77,7 +77,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/ui/DateTimePicker', () => ({
+jest.mock('@/shared/ui/DateTimePicker', () => ({
   DateTimePicker: ({ onValueChange, testID, value }: {
     onValueChange?: (_event: unknown, date: Date) => void;
     testID?: string;
@@ -166,7 +166,7 @@ jest.mock('@/apps/lucid/core/theme', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   ThemeAmbienceScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useTheme: () => ({ ambience: 'light', colors: {}, mode: 'light' }),
 }));

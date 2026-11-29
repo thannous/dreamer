@@ -56,7 +56,7 @@ jest.mock('@/apps/lucid/core/theme', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 
@@ -78,7 +78,7 @@ jest.mock('@/apps/lucid/core/ui/LucidGuideOrb', () => ({
   ),
 }));
 
-jest.mock('@/components/motion/PressableScale', () => ({
+jest.mock('@/shared/ui/motion/PressableScale', () => ({
   PressableScale: ({ accessibilityLabel, accessibilityState, children, disabled, onPress, testID }: any) => (
     <button
       aria-checked={accessibilityState?.checked}

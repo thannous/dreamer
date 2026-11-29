@@ -1,7 +1,7 @@
 // A new account must confirm its address before it is signed in. The dialog names the address,
 // waits, and lets the reader ask for the email again after a minute; closing it leaves a reminder
 // on the sign-in form. The mock has no mailbox: an address tagged "+verify" signs up unconfirmed,
-// and asking for the email again stands for the reader opening its link (lib/mockAuth.ts).
+// and asking for the email again stands for the reader opening its link (shared/auth/mockAuth.ts).
 import type { Page } from 'playwright/test';
 import { createParityTest, expect, leaveOnboarding } from '../web-parity-fixtures';
 const test = createParityTest({ tags: ['zone-connexion'] });

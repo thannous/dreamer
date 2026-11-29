@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
-import { DREAM_STORY, entrance, recapLineDelay, recapSettled } from '@/components/journal/story/dreamStoryMotion';
-import { useTheme } from '@/context/ThemeContext';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTranslation } from '@/hooks/useTranslation';
+import { DREAM_STORY, entrance, recapLineDelay, recapSettled } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 type Props = {
   text: string;

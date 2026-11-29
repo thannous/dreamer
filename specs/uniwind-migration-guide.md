@@ -11,14 +11,14 @@ Working agreement for porting Noctalia's screens from `StyleSheet` to Uniwind
 
 | Piece | Where |
 |---|---|
-| Canonical colours | [`constants/noctaliaPalette.ts`](../constants/noctaliaPalette.ts) |
+| Canonical colours | [`shared/design/noctaliaPalette.ts`](../shared/design/noctaliaPalette.ts) |
 | Generated CSS colours | [`global.css`](../global.css), `npm run theme:generate` / `npm run theme:check` |
 | Metro integration | [`metro.config.js`](../metro.config.js) — `withUniwindConfig` is outermost |
 | CSS entry import | first line of [`app/_layout.tsx`](../app/_layout.tsx) |
-| Theme sync | [`context/ThemeContext.tsx`](../context/ThemeContext.tsx) → `Uniwind.setTheme` |
+| Theme sync | [`shared/design/ThemeContext.tsx`](../shared/design/ThemeContext.tsx) → `Uniwind.setTheme` |
 | Generated types | `uniwind-types.d.ts` (`npm run uniwind:types`) |
 | Jest stubs | `tests/uniwind-stub.tsx`, `tests/css-stub.js` |
-| Motion primitives | [`components/motion/`](../components/motion) |
+| Motion primitives | [`shared/ui/motion/`](../shared/ui/motion) |
 
 **Uniwind and StyleSheet coexist.** Nothing forces a big bang. Migrate a component
 completely or not at all — a component half in `className` and half in `StyleSheet` is
@@ -113,7 +113,7 @@ Keep `variant` = font + size, `tone` = colour.
 - anything passed to a native module
 
 This is expected and permanent, not debt. The values are the same on both sides because
-`constants/noctaliaPalette.ts` owns the colour values. `journalTheme.ts` and
+`shared/design/noctaliaPalette.ts` owns the colour values. `journalTheme.ts` and
 `noctaliaDesign.ts` derive runtime values from it; `npm run theme:generate` updates the
 colour block in `global.css`. **Edit the source palette, never the generated CSS block.**
 `npm run uniwind:types` includes generation. `npm run theme:check` and `npm run brand:check`
@@ -190,7 +190,7 @@ toggles) gets **no** animation. Tens of times a day (press, row selection) gets 
 (success, empty states, first run) is where delight is allowed. **Tabs never slide** —
 they are peers, and the user pays for that transition dozens of times a session.
 
-**The primitives.** Import from `@/components/motion`:
+**The primitives.** Import from `@/shared/ui/motion`:
 
 - `PressableScale` — the standard pressable. Answers on press-in, 120 ms, scale 0.97,
   44pt targets via `hitSlop`, opt-in `haptic`. Replaces bare `TouchableOpacity`.

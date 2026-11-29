@@ -4,7 +4,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 
 const mockPush = jest.fn();
@@ -28,7 +28,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: mockBottomInset, left: 0, right: 0 }),
 }));
 let mockInSideColumn = false;
-jest.mock('@/context/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
+jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 let mockPlatformOS: 'web' | 'ios' | 'android' = 'web';
 let mockSleepSoundsAvailable = false;
 let mockForeground: (() => void) | undefined;
@@ -114,7 +114,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     children,
@@ -133,7 +133,7 @@ jest.mock('@/components/motion', () => ({
   Reveal: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/inspiration/GlassCard', () => ({
+jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: ({
     accessibilityLabel,
     children,
@@ -156,27 +156,27 @@ jest.mock('@/components/inspiration/GlassCard', () => ({
     ),
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
-jest.mock('@/components/home/TodayHero', () => ({
+jest.mock('@/apps/dreamer/features/home/TodayHero', () => ({
   TodayHero: ({ state, onPressCta, onOpenSettings }: {
     state: unknown;
     onPressCta: () => void;
     onOpenSettings: () => void;
   }) => {
-    const { TodayCard } = require('@/components/home/TodayCard');
-    const { TID } = require('@/lib/testIDs');
+    const { TodayCard } = require('@/apps/dreamer/features/home/TodayCard');
+    const { TID } = require('@/shared/platform/testIDs');
     return <div>
       <button data-testid={TID.Button.HeaderHomeSettings} aria-label="nav.settings" onClick={onOpenSettings} />
       <TodayCard state={state} onPressCta={onPressCta} />
     </div>;
   },
 }));
-jest.mock('@/components/inspiration/PageHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeader: ({ titleKey }: { titleKey: string }) => <header>{titleKey}</header>,
 }));
-jest.mock('@/components/NoctaliaScreenHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({
     titleKey,
     actions = [],
@@ -202,24 +202,24 @@ jest.mock('@/components/NoctaliaScreenHeader', () => ({
     </header>
   ),
 }));
-jest.mock('@/components/home/HomeWeekNights', () => ({
+jest.mock('@/apps/dreamer/features/home/HomeWeekNights', () => ({
   HomeWeekNights: () => null,
 }));
-jest.mock('@/components/home/HomeRecurringCard', () => ({
+jest.mock('@/apps/dreamer/features/home/HomeRecurringCard', () => ({
   HomeRecurringCard: () => null,
 }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-icon={name} />,
 }));
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/context/ScrollPerfContext', () => ({
+jest.mock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({
   ScrollPerfProvider: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/hooks/useScrollIdle', () => ({
+jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
   useScrollIdle: () => ({
     isScrolling: false,
     onScrollBeginDrag: jest.fn(),
@@ -228,28 +228,28 @@ jest.mock('@/hooks/useScrollIdle', () => ({
     onMomentumScrollEnd: jest.fn(),
   }),
 }));
-jest.mock('@/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => undefined }));
-jest.mock('@/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ locale: 'fr-FR' }) }));
-jest.mock('@/hooks/useAppState', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => undefined }));
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ locale: 'fr-FR' }) }));
+jest.mock('@/shared/platform/useAppState', () => ({
   useAppState: (onForeground?: () => void) => {
     mockForeground = onForeground;
   },
 }));
-jest.mock('@/components/settings/useNotificationSettingsController', () => ({
+jest.mock('@/apps/dreamer/features/settings/useNotificationSettingsController', () => ({
   useNotificationSettingsController: () => ({
     unsupported: true,
     notificationsEnabled: false,
     nextReminderText: null,
   }),
 }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     currentLang: 'en',
     t: (key: string) => key,
   }),
 }));
-jest.mock('@/context/ThemeContext', () => {
-  const { LightTheme } = require('@/constants/journalTheme');
+jest.mock('@/shared/design/ThemeContext', () => {
+  const { LightTheme } = require('@/shared/design/journalTheme');
   return {
     useTheme: () => ({ colors: LightTheme, mode: 'light' }),
   };
@@ -264,22 +264,22 @@ let mockQuota: {
   error?: Error | null;
   usage?: { analysis: { used: number; limit: number | null; remaining: number | null } };
 } = { tier: 'guest', loading: false };
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
-jest.mock('@/lib/personalReading', () => ({
+jest.mock('@/apps/dreamer/features/home/personalReading', () => ({
   buildPersonalReading: () => null,
 }));
-jest.mock('@/lib/sleepSoundsFeature', () => ({
+jest.mock('@/apps/dreamer/features/sleep-sounds/feature', () => ({
   isSleepSoundsAvailable: () => mockSleepSoundsAvailable,
 }));
-jest.mock('@/lib/sleepSoundCopy', () => ({
+jest.mock('@/shared/sleep-sounds/copy', () => ({
   getSleepSoundCopy: () => ({
     entryTitle: 'sleep.entryTitle',
     screenTitle: 'sleep.screenTitle',
@@ -509,8 +509,8 @@ describe('Home Accueil Aujourd’hui', () => {
     mockFontScale = 2;
     await renderHome([]);
 
-    const { getBottomNavigationLayout } = require('@/constants/layout');
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { getBottomNavigationLayout } = require('@/shared/design/layout');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     const layout = getBottomNavigationLayout(390, 844, 2);
     const base = getBottomNavigationLayout(390, 844, 1);
     const expected = layout.barHeight + layout.minimumBottomInset + ThemeLayout.spacing.lg;
@@ -529,7 +529,7 @@ describe('Home Accueil Aujourd’hui', () => {
     mockHeight = 678;
     await renderHome([]);
 
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     expect(screen.getByTestId('home-scroll').getAttribute('data-padding-bottom')).toBe(String(34 + ThemeLayout.spacing.lg));
   });
 

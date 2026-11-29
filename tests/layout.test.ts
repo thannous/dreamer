@@ -12,7 +12,7 @@ import {
   getWindowClass,
   isNarrowBottomNavigation,
   type WindowClass,
-} from '@/constants/layout';
+} from '@/shared/design/layout';
 
 describe('getBottomNavigationLayout', () => {
   it.each([320, 361, 375, 390, 399, 400, 430, 768])('sizes portrait labels at %i dp without changing narrow classification', (width: number) => {

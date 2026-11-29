@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { JournalCursor, JournalPage } from '../remote/readContracts';
 import type { GuestDreamMigrationOwner, DreamAnalysis, DreamListReadResult, DreamMutation } from '@/lib/types';
 import { useDreamPersistence } from '../useDreamPersistence';
-import * as dreamUtils from '@/lib/dreamUtils';
+import * as dreamUtils from '@/apps/dreamer/core/dream/utils';
 import { IncompleteJournalAckError } from '../remote/errors';
 
 const flushEffects = () => act(async () => {});
@@ -36,7 +36,7 @@ const deferred = <T,>() => {
 const mockUser = ((factory: any) => factory())(() => ({ current: { id: 'user-123' } as { id: string } | null }));
 const mockSessionReady = ((factory: any) => factory())(() => ({ current: true }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockUser.current,
     sessionReady: mockSessionReady.current,
@@ -73,7 +73,7 @@ jest.mock('@/apps/dreamer/features/journal/storage', () => ({
 
 const mockGetAccessToken = typedJestFn<() => Promise<string | null>>();
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   getAccessToken: () => mockGetAccessToken(),
 }));
 
@@ -88,7 +88,7 @@ jest.mock('../remote/supabaseDreamService', () => ({
 }));
 
 // Mock logger
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   logger: {
     warn: jest.fn(),
     error: jest.fn(),

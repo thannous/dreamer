@@ -1,4 +1,4 @@
-import { isJournalSavedConfirmationParam } from '@/lib/journalSavedConfirmation';
+import { isJournalSavedConfirmationParam } from '@/apps/dreamer/features/journal/savedConfirmation';
 
 export type JournalDreamRecallOfferInput = {
   dreamId: string | string[] | number | null | undefined;

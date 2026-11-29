@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fnv1a32Hex } from '@/lib/dreamAnalysisFreshness';
+import { fnv1a32Hex } from '@/apps/dreamer/features/analysis/freshness';
 
 /**
  * The question Noctalia last asked about a capture draft, so reopening the draft shows it

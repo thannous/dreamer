@@ -3,7 +3,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 afterEach(() => {
   cleanup();
@@ -82,19 +82,19 @@ jest.mock('react-native', () => {
 // This route fixture exercises navigation; actual media is qualified in web E2E.
 jest.mock('expo-image', () => ({ Image: () => null }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/hooks/useClearWebFocus', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.mock('@/components/analysis/AnalysisReadingModal', () => ({
+jest.mock('@/apps/dreamer/features/analysis/AnalysisReadingModal', () => ({
   AnalysisReadingModal: () => null,
 }));
 
-jest.mock('@/hooks/useDreamMedia', () => ({
+jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
   useDreamMedia: () => ({ imageUrl: undefined, imageCacheKey: undefined, error: false, retry: jest.fn() }),
 }));
 
@@ -102,7 +102,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({ tier: 'plus', subscriptionLoading: false }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {
@@ -134,11 +134,11 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 
-jest.mock('@/components/inspiration/GlassCard', () => ({
+jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: function MockFlatGlassCard({
     children,
     testID,
@@ -165,11 +165,11 @@ jest.mock('@/components/inspiration/GlassCard', () => ({
   },
 }));
 
-jest.mock('@/components/inspiration/PageHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeaderContent: () => <div data-testid="page-header" />,
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     fraunces: {
       medium: 'Fraunces-Medium',
@@ -185,12 +185,12 @@ jest.mock('@/constants/theme', () => ({
   },
 }));
 
-jest.mock('@/lib/moti', () => ({
+jest.mock('@/apps/dreamer/core/ui/moti', () => ({
   MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));
 
-jest.mock('@/components/ui/DreamerBackground', () => ({
+jest.mock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: (props: { style?: { marginHorizontal?: number } }) => {
     mockArtworkProps = props;
     return null;

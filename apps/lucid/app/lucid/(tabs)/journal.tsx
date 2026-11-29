@@ -21,7 +21,7 @@ import {
 } from '@/apps/lucid/core/theme';
 import { useLucidObservations } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type { LucidObservation } from '@/apps/lucid/core/lib/observations';
 
 const PAGE_SIZE = 50;

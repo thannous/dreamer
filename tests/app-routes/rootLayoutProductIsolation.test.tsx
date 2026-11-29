@@ -2,7 +2,7 @@
 import React from 'react';
 import { URL as NodeURL } from 'node:url';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { clearReturnToPaywallIntent, requestReturnToPaywallIntent } from '@/lib/navigationIntents';
+import { clearReturnToPaywallIntent, requestReturnToPaywallIntent } from '@/shared/auth/navigationIntents';
 
 let mockPlatform = 'ios';
 const mockReportRuntimeIdentity = jest.fn();
@@ -33,7 +33,7 @@ const mockNavigation = { isReady: () => true, addListener: () => () => undefined
 const mockChildren = ({ children }: React.PropsWithChildren) => <>{children}</>;
 
 jest.mock('@/global.css', () => ({}));
-jest.mock('@/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
+jest.mock('@/apps/dreamer/core/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
 jest.mock('react-native', () => ({
   ...jest.requireActual('../react-native-stub'),
   StatusBar: () => null,
@@ -59,19 +59,19 @@ jest.mock('expo-router', () => {
   return { Stack, router: { replace: mockReplace, push: jest.fn() }, usePathname: () => mockPathname, useGlobalSearchParams: () => mockSearchParams, useNavigationContainerRef: () => mockNavigation, useRootNavigationState: () => ({ key: 'root' }) };
 });
 jest.mock('@/hooks/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => ({ intent: mockAuthReturn, ready: true }) }));
-jest.mock('@/lib/authReturnIntent', () => ({ ...jest.requireActual('@/lib/authReturnIntent'), completeAuthReturn: (...args: unknown[]) => mockCompleteAuthReturn(...args) }));
-jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: false }));
-jest.mock('@/context/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: false }) }));
+jest.mock('@/shared/auth/returnIntent', () => ({ ...jest.requireActual('@/shared/auth/returnIntent'), completeAuthReturn: (...args: unknown[]) => mockCompleteAuthReturn(...args) }));
+jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: false }));
+jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: false }) }));
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, persisting: mockOnboardingPersisting, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: mockOnboardingStatus, selectedPath: mockOnboardingPath, pendingRecordingIntent: mockPendingRecordingIntent } }) }));
-jest.mock('@/context/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/context/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
+jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
 jest.mock('@/shared/subscription/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/journal/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
 jest.mock('@/shared/subscription/useSubscriptionInitialize', () => ({ useSubscriptionInitialize: jest.fn() }));
-jest.mock('@/hooks/useAppState', () => ({ useAppState: (callback: () => void) => { mockForeground = callback; } }));
-jest.mock('@/hooks/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
-jest.mock('@/hooks/useSplashFailsafe', () => ({ useSplashFailsafe: () => false }));
-jest.mock('@/components/StartupSplashScreen', () => ({
+jest.mock('@/shared/platform/useAppState', () => ({ useAppState: (callback: () => void) => { mockForeground = callback; } }));
+jest.mock('@/shared/design/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
+jest.mock('@/shared/platform/useSplashFailsafe', () => ({ useSplashFailsafe: () => false }));
+jest.mock('@/shared/ui/StartupSplashScreen', () => ({
   __esModule: true,
   default: ({ done, onDone }: { done?: boolean; onDone?: () => void }) => {
     mockSplashDone = Boolean(done);
@@ -79,38 +79,38 @@ jest.mock('@/components/StartupSplashScreen', () => ({
     return <div data-testid="startup-splash" />;
   },
 }));
-jest.mock('@/components/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/components/ScreenErrorBoundary', () => ({ RouteScreenErrorFallback: () => null }));
-jest.mock('@/lib/observe', () => ({
+jest.mock('@/shared/ui/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
+jest.mock('@/apps/dreamer/core/ui/ScreenErrorBoundary', () => ({ RouteScreenErrorFallback: () => null }));
+jest.mock('@/shared/platform/observe', () => ({
   applyStabilityReportsPreference: jest.fn(async () => undefined),
   markStartupInteractive: () => mockMarkStartupInteractive(),
   wrapObservedRoot: <P,>(Component: P) => Component,
 }));
-jest.mock('@/components/navigation/DesktopShell', () => ({ DesktopShell: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/components/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlightIndicator: () => <div data-testid="analysis-host" /> }));
-jest.mock('@/components/reminders/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
-jest.mock('@/components/reminders/NotificationDreamImportHost', () => ({ NotificationDreamImportHost: () => <div data-testid="dream-reply-host" /> }));
-jest.mock('@/components/widgets/HomeWidgetsHost', () => ({ HomeWidgetsHost: () => <div data-testid="widgets-host" /> }));
+jest.mock('@/apps/dreamer/core/navigation/DesktopShell', () => ({ DesktopShell: (props: React.PropsWithChildren) => mockChildren(props) }));
+jest.mock('@/apps/dreamer/features/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlightIndicator: () => <div data-testid="analysis-host" /> }));
+jest.mock('@/apps/dreamer/core/notifications/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
+jest.mock('@/apps/dreamer/core/notifications/NotificationDreamImportHost', () => ({ NotificationDreamImportHost: () => <div data-testid="dream-reply-host" /> }));
+jest.mock('@/apps/dreamer/features/widgets/HomeWidgetsHost', () => ({ HomeWidgetsHost: () => <div data-testid="widgets-host" /> }));
 jest.mock('@/apps/dreamer/core/notifications/dreamInbox', () => ({ captureDreamFromNotificationResponse: (...args: unknown[]) => mockCaptureDream(...args), clearDreamCaptureResponse: jest.fn() }));
 jest.mock('@/apps/dreamer/core/notifications/dreamTask', () => ({ registerDreamCaptureBackgroundTask: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider', () => ({ OfflineModelPromptProvider: ({ children }: React.PropsWithChildren) => <div data-testid="speech-host">{children}</div> }));
-jest.mock('@/components/releases/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
-jest.mock('@/components/settings/QuickSettingsProvider', () => ({ QuickSettingsProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/components/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
-jest.mock('@/components/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
+jest.mock('@/apps/dreamer/core/ui/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
+jest.mock('@/apps/dreamer/features/settings/QuickSettingsProvider', () => ({ QuickSettingsProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
+jest.mock('@/apps/dreamer/core/web/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
+jest.mock('@/apps/dreamer/core/web/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
 // The consent modal draws native SF Symbols; this suite checks which hosts start, not its look.
-jest.mock('@/components/privacy/AiConsentModal', () => ({ AiConsentModalHost: () => null }));
-jest.mock('@/lib/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('@/lib/analytics', () => ({ trackProductEvent: jest.fn(), getPaywallTrigger: jest.fn(() => 'settings') }));
-jest.mock('@/lib/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
-jest.mock('@/lib/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
-jest.mock('@/lib/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
-jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn(), setMockProfileHost: jest.fn() }));
+jest.mock('@/apps/dreamer/core/ui/AiConsentModal', () => ({ AiConsentModalHost: () => null }));
+jest.mock('@/shared/i18n/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn(), getPaywallTrigger: jest.fn(() => 'settings') }));
+jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
+jest.mock('@/shared/platform/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
+jest.mock('@/shared/auth/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
+jest.mock('@/shared/auth/auth', () => ({ initializeGoogleSignIn: jest.fn(), setMockProfileHost: jest.fn() }));
 jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: { invalidate: jest.fn() } }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
 jest.mock('@/apps/dreamer/core/notifications', () => ({ configureNotificationHandler: jest.fn() }));
-// The other shared preferences stay real, as they were: lib/authReturnIntent is required for real above.
+// The other shared preferences stay real, as they were: shared/auth/returnIntent is required for real above.
 jest.mock('@/shared/storage/preferences', () => ({
   ...jest.requireActual('@/shared/storage/preferences'),
   getLanguagePreference: jest.fn().mockResolvedValue('en'),

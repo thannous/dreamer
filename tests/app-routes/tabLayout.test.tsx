@@ -175,7 +175,7 @@ jest.doMock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 34, left: 0 }),
 }));
 
-jest.doMock('@/components/haptic-tab', () => ({
+jest.doMock('@/shared/ui/haptic-tab', () => ({
   HapticTab: ({
     children,
     testID,
@@ -203,15 +203,15 @@ jest.doMock('@/components/haptic-tab', () => ({
   ),
 }));
 
-jest.doMock('@/components/navigation/DesktopSidebar', () => ({
+jest.doMock('@/apps/dreamer/core/navigation/DesktopSidebar', () => ({
   DesktopSidebar: () => <aside />,
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span />,
 }));
 
-jest.doMock('@/constants/noctaliaDesign', () => ({
+jest.doMock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     action: {
       primary: '#9a6332',
@@ -231,35 +231,35 @@ jest.doMock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.doMock('@/constants/theme', () => ({
+jest.doMock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: { bold: 'Outfit-Bold', medium: 'Outfit-Medium' },
   },
 }));
 
-jest.doMock('@/context/StartupRouteContext', () => ({
+jest.doMock('@/shared/platform/StartupRouteContext', () => ({
   useStartupRoute: () => ({ routeCommitted: mockRouteCommitted }),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 
-jest.doMock('@/context/AnalysisActivityContext', () => ({
+jest.doMock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   useAnalysisActivity: () => ({
     activeAnalysis: mockActiveAnalysis,
     lastAnalysisOutcome: null,
   }),
 }));
 
-jest.doMock('@/context/SideColumnTabBarContext', () => ({
+jest.doMock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({
   useSideColumnTabBar: (owner: string, bar: typeof mockSideColumnBar) => {
     if (owner === 'tabs') mockSideColumnBar = bar;
     return mockInSideColumn;
   },
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 

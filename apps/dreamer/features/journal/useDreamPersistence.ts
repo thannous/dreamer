@@ -1,4 +1,4 @@
-import { markPerformance } from '@/lib/performanceTrace';
+import { markPerformance } from '@/shared/platform/performanceTrace';
 import { mergeDreamSnapshot, retainCaptureSources } from './storage/snapshotMerge';
 /**
  * useDreamPersistence - Handles dream storage and loading
@@ -14,13 +14,13 @@ import { mergeDreamSnapshot, retainCaptureSources } from './storage/snapshotMerg
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { useAuth } from '@/context/AuthContext';
-import { getAccessToken } from '@/lib/auth';
-import { getDreamIdentityKey, matchesDreamTarget } from '@/lib/dreamIdentity';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { getAccessToken } from '@/shared/auth/auth';
+import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from './storage/storageRead';
 import { IncompleteJournalAckError } from './remote/errors';
 import type { JournalCursor } from './remote/readContracts';
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 import { reportSyncQueueMetrics } from './sync/observability';
 import type { DreamAnalysis, DreamListReadResult, DreamMutation } from '@/lib/types';
 import {
@@ -35,7 +35,7 @@ import {
   sortDreams,
   setDreamSyncState,
   upsertDream,
-} from '@/lib/dreamUtils';
+} from '@/apps/dreamer/core/dream/utils';
 import {
   getServerDreamCheckpoint,
   saveServerDreamCheckpoint,

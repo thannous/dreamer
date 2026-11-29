@@ -9,7 +9,7 @@ jest.mock('@/apps/lucid/core/context/contextObject', () => ({
   useOptionalLucidTrainer: () => mockUseOptionalLucidTrainer(),
 }));
 
-jest.mock('@/hooks/usePrefersReducedMotion', () => ({
+jest.mock('@/shared/design/usePrefersReducedMotion', () => ({
   usePrefersReducedMotion: () => mockUsePrefersReducedMotion(),
 }));
 

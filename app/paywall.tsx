@@ -7,40 +7,40 @@ import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-na
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { PressableScale, Reveal } from '@/components/motion';
-import { ScreenContainer } from '@/components/ScreenContainer';
-import { Toast } from '@/components/Toast';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
+import { ScreenContainer } from '@/shared/ui/ScreenContainer';
+import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { PricingOption } from '@/apps/dreamer/features/paywall/PricingOption';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getLegalLink, type LegalLinkKind } from '@/constants/legalLinks';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useAuth } from '@/context/AuthContext';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getLegalLink, type LegalLinkKind } from '@/shared/platform/legalLinks';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { QUOTAS } from '@/constants/limits';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { whileHeld } from '@/lib/attempt';
+import { whileHeld } from '@/shared/platform/attempt';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
-import { resolveDreamRoute } from '@/lib/dreamRoute';
+import { resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
 import { getSavedDreamReturnRoute, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/apps/dreamer/features/paywall/analysisOffer';
-import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscription } from '@/shared/subscription/useSubscription';
-import { useTranslation } from '@/hooks/useTranslation';
-import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/shared/subscription/guestPurchase';
-import { isSilentAccount } from '@/lib/silentAccount';
-import { markStoreReviewPaywallSeen } from '@/lib/storeReview';
+import { isSilentAccount } from '@/shared/subscription/silentAccount';
+import { markStoreReviewPaywallSeen } from '@/apps/dreamer/core/lib/storeReview';
 import {
   clearReturnToPaywallIntent,
   clearReturnToPaywallRestore,
   peekReturnToPaywallRestore,
   requestReturnToPaywallIntent,
-} from '@/lib/navigationIntents';
+} from '@/shared/auth/navigationIntents';
 import {
   calculateAnnualDiscount,
   calculateMonthlyEquivalent,
@@ -48,11 +48,11 @@ import {
 } from '@/shared/subscription/packages';
 import { getPaywallVariant, PLUS_PAYWALL_FEATURE_KEYS } from '@/apps/dreamer/features/paywall/variants';
 import { classifyPurchaseFailure } from '@/shared/subscription/errors';
-import { TID } from '@/lib/testIDs';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { useHeaderScrollY } from '@/components/ui/scrollDepth';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { TypeScale } from '@/constants/typeScale';
+import { TID } from '@/shared/platform/testIDs';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const PAYWALL_MAX_WIDTH = 720;
 const PAYWALL_PAINTING_HEIGHT = 170;

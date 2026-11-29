@@ -19,7 +19,7 @@ import {
   LucidType,
 } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidMorningVoiceNotes } from '@/apps/lucid/features/morning-voice/useLucidMorningVoiceNotes';
 import { useLucidMorningVoicePlayer } from '@/apps/lucid/features/morning-voice/useLucidMorningVoicePlayer';
 import { useLucidMorningVoiceRecorder } from '@/apps/lucid/features/morning-voice/useLucidMorningVoiceRecorder';

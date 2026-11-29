@@ -3,16 +3,16 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
-jest.mock('@/lib/storeReview', () => ({
+jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   canOpenStoreReviewPage: () => false,
   markStoreReviewPaywallSeen: jest.fn(),
   openStoreReviewPage: jest.fn(),
   recordStoreReviewAnalysisRead: jest.fn(async () => undefined),
   requestStoreReviewIfDue: jest.fn(async () => false),
 }));
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 let mockParams: Record<string, string> = { trigger: 'settings' };
 let mockUser: { id: string; is_anonymous?: boolean } = { id: 'user-1' };
@@ -26,7 +26,7 @@ jest.mock('@/shared/subscription/guestPurchase', () => ({
 let mockGeneration = 1;
 const mockIsCurrentSession = (id: string | null, generation: number) =>
   (mockUser?.id ?? null) === id && mockGeneration === generation;
-jest.doMock('@/context/AuthContext', () => ({ useAuth: () => ({
+jest.doMock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({
   user: mockUser, sessionGeneration: mockGeneration, isCurrentSession: mockIsCurrentSession,
 }) }));
 let mockDreams: { id: number; title: string; transcript: string; clientRequestId?: string }[] = [];
@@ -129,15 +129,15 @@ jest.doMock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-jest.doMock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.doMock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmospheric-background" />,
 }));
 
-jest.doMock('@/components/ScreenContainer', () => ({
+jest.doMock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/components/Toast', () => ({
+jest.doMock('@/apps/dreamer/core/ui/Toast', () => ({
   Toast: ({ message, testID }: { message: string; testID?: string }) => (
     <div data-testid={testID}>{message}</div>
   ),
@@ -169,11 +169,11 @@ jest.doMock('@/apps/dreamer/features/paywall/PricingOption', () => ({
   ),
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span data-testid="icon-symbol" />,
 }));
 
-jest.doMock('@/components/ui/StandardBottomSheet', () => ({
+jest.doMock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({
     visible,
     subtitle,
@@ -185,7 +185,7 @@ jest.doMock('@/components/ui/StandardBottomSheet', () => ({
   }) => (visible ? <div data-testid={testID}>{subtitle}</div> : null),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {
@@ -210,11 +210,11 @@ jest.doMock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useClearWebFocus', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.doMock('@/hooks/useLocaleFormatting', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     locale: 'fr-FR',
     formatDate: () => '1 janvier 2026',
@@ -231,7 +231,7 @@ jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
     translationRevision: 0,
@@ -243,25 +243,25 @@ const mockRequestReturnToPaywallIntent = jest.fn();
 const mockClearReturnToPaywallIntent = jest.fn();
 const mockPeekReturnToPaywallRestore = jest.fn(() => false);
 const mockClearReturnToPaywallRestore = jest.fn();
-jest.doMock('@/lib/navigationIntents', () => ({
+jest.doMock('@/shared/auth/navigationIntents', () => ({
   requestReturnToPaywallIntent: mockRequestReturnToPaywallIntent,
   clearReturnToPaywallIntent: mockClearReturnToPaywallIntent,
   peekReturnToPaywallRestore: mockPeekReturnToPaywallRestore,
   clearReturnToPaywallRestore: mockClearReturnToPaywallRestore,
 }));
 
-jest.doMock('@/lib/analytics', () => ({
+jest.doMock('@/shared/analytics/analytics', () => ({
   getPaywallTrigger: (trigger?: string) => trigger ?? 'unknown',
   trackProductEvent: mockTrackProductEvent,
 }));
 
-jest.doMock('@/lib/logger', () => ({
+jest.doMock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({
     debug: jest.fn(),
   }),
 }));
 
-const { getLegalLink } = require('@/constants/legalLinks') as typeof import('@/constants/legalLinks');
+const { getLegalLink } = require('@/shared/platform/legalLinks') as typeof import('@/shared/platform/legalLinks');
 const { default: PaywallScreen } = require('@/app/paywall');
 
 const packages = [

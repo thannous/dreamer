@@ -6,7 +6,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimen
 import { LucidButton, LucidCard, LucidChoiceCard, LucidIconAction, LucidIconTile, LucidPill, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import {
   LUCID_MORNING_VOICE_AUTOSTART_HREF,

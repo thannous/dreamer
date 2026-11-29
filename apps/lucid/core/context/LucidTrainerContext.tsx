@@ -14,11 +14,11 @@ import { AppState } from 'react-native';
 
 import { LucidTrainerContext } from '@/apps/lucid/core/context/contextObject';
 import { useLocalLucidVoiceAvailability } from '@/apps/lucid/features/morning-voice/useLocalLucidVoiceAvailability';
-import { useAuth } from '@/context/AuthContext';
-import { toAccountScope } from '@/lib/accountScope';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import { projectLucidObservations, localLucidSignId, LUCID_LOCAL_SIGN_PREFIX, type LucidObservation } from '@/apps/lucid/core/lib/observations';
-import { trackProductEvent } from '@/lib/analytics';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { trackProductEvent } from '@/shared/analytics/analytics';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import {
   activateExclusiveLucidProgram,
   applyLucidProgramProgress,
@@ -88,7 +88,7 @@ import {
   getLucidWbtbDenialReason,
 } from '@/apps/lucid/core/lib/safety';
 import { resetLucidOnboardingCompletionNavigationClaim } from '@/apps/lucid/core/lib/routes';
-import { setProductAnalyticsEnabled } from '@/lib/productAnalytics';
+import { setProductAnalyticsEnabled } from '@/shared/analytics/productAnalytics';
 import { cancelLucidTrainerReminders, reconcileLucidTrainerReminders } from '@/apps/lucid/core/services/notifications';
 import {
   createLucidTrainerMutation,

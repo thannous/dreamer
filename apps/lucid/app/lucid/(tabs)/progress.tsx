@@ -22,7 +22,7 @@ import {
   LucidType,
 } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import { useLucidStabilizationLab } from '@/apps/lucid/features/stabilization-lab/useLucidStabilizationLab';
 import { getLucidGuidanceProfile } from '@/apps/lucid/core/lib/personalization';

@@ -1,4 +1,4 @@
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 
 import * as mockPreferences from './mock';
 import * as realPreferences from './real';

@@ -2,7 +2,7 @@
  * Guest sessions for the iOS Simulator, on the local development backend only.
  *
  * The Simulator has no App Attest, so a development build there sends
- * `{ platform: 'ios', localSimulator: true }` without a proof (lib/guestSession.ts).
+ * `{ platform: 'ios', localSimulator: true }` without a proof (shared/auth/guestSession.ts).
  * This never-deployed server answers it with the same signed iOS guest token a
  * verified Dreamer build gets, so every later guest route, quota and limit runs
  * as on an iPhone. The hosted `/guest/session` ignores the field and still

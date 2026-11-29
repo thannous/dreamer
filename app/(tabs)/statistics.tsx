@@ -1,8 +1,8 @@
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
-import { useQuickSettings } from '@/context/QuickSettingsContext';
-import { JournalCompletenessNotice } from '@/components/journal/JournalCompletenessNotice';
-import { DreamSymbolSheet } from '@/components/journal/symbols/DreamSymbolSheet';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
+import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
+import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/JournalCompletenessNotice';
+import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
@@ -14,39 +14,39 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
-import { ScreenContainer } from '@/components/ScreenContainer';
-import { sparklePath } from '@/components/journal/story/sparkle';
-import { PressableScale } from '@/components/motion';
+import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
+import { ScreenContainer } from '@/shared/ui/ScreenContainer';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
+import { PressableScale } from '@/shared/ui/motion';
 import { getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
-import { GuestAccountRow } from '@/components/guest/GuestAccountRow';
-import { PeriodSeal, PERIOD_SEAL_SIZE } from '@/components/trends/PeriodSeal';
-import { TrendsConstellations } from '@/components/trends/TrendsConstellations';
-import { TrendsFigures } from '@/components/trends/TrendsFigures';
-import { TrendsMoonLetters } from '@/components/trends/TrendsMoonLetters';
-import { TrendsNights } from '@/components/trends/TrendsNights';
-import { TrendsPeriodSwitch } from '@/components/trends/TrendsPeriodSwitch';
-import { TrendsReturns } from '@/components/trends/TrendsReturns';
-import { TrendsSky } from '@/components/trends/TrendsSky';
-import { useEndOfLocalDay } from '@/components/trends/useEndOfLocalDay';
-import { useTrendsReveal } from '@/components/trends/useTrendsReveal';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/constants/layout';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useAuth } from '@/context/AuthContext';
+import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
+import { PeriodSeal, PERIOD_SEAL_SIZE } from '@/apps/dreamer/features/trends/PeriodSeal';
+import { TrendsConstellations } from '@/apps/dreamer/features/trends/TrendsConstellations';
+import { TrendsFigures } from '@/apps/dreamer/features/trends/TrendsFigures';
+import { TrendsMoonLetters } from '@/apps/dreamer/features/trends/TrendsMoonLetters';
+import { TrendsNights } from '@/apps/dreamer/features/trends/TrendsNights';
+import { TrendsPeriodSwitch } from '@/apps/dreamer/features/trends/TrendsPeriodSwitch';
+import { TrendsReturns } from '@/apps/dreamer/features/trends/TrendsReturns';
+import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
+import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
+import { useTrendsReveal } from '@/apps/dreamer/features/trends/useTrendsReveal';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/shared/design/layout';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useDreams } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
-import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamThemeLabel } from '@/lib/dreamLabels';
-import { getDreamRouteParams } from '@/lib/dreamRoute';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { formatQuotaResetDate, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
-import { buildDreamSky } from '@/lib/dreamSky';
-import { MOON_LETTER_ROUTE } from '@/lib/moonLetter';
+import { buildDreamSky } from '@/apps/dreamer/features/trends/sky';
+import { MOON_LETTER_ROUTE } from '@/apps/dreamer/features/recap/moonLetter';
 import {
   buildDreamTrends,
   DEFAULT_DREAM_TRENDS_PERIOD,
@@ -54,16 +54,16 @@ import {
   MIN_DREAMS_FOR_TRENDS,
   type DreamTrends,
   type DreamTrendsPeriod,
-} from '@/lib/dreamTrends';
-import { toJournalFilterParams, type JournalFilterRequest } from '@/lib/journalFilterLink';
-import { getSymbolIndex } from '@/lib/symbolLinks';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
-import { getPeriodSymbols } from '@/lib/trendsSymbols';
-import { TID } from '@/lib/testIDs';
+} from '@/apps/dreamer/features/trends/model';
+import { toJournalFilterParams, type JournalFilterRequest } from '@/apps/dreamer/features/journal/filterLink';
+import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
+import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
-import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeek, type WeekNights } from '@/lib/weekConstellations';
-import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeek, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
+import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 
 const COMPACT_BREAKPOINT = 360;
 

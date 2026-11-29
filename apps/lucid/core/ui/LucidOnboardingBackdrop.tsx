@@ -9,11 +9,11 @@ import {
 } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
-import { DURATION, EASE } from '@/components/motion/motion';
-import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
+import { DURATION, EASE } from '@/shared/ui/motion/motion';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { getLucidPalette } from '@/apps/lucid/core/theme';
-import { useTheme } from '@/context/ThemeContext';
-import type { ThemeAmbience } from '@/lib/themeAmbience';
+import { useTheme } from '@/shared/design/ThemeContext';
+import type { ThemeAmbience } from '@/shared/design/themeAmbience';
 
 const ONBOARDING_SCENES = [
   require('@/assets/images/lucid/onboarding/onboarding-step-1-reference.webp'),

@@ -1,12 +1,12 @@
-import { isLucidTrainer } from '@/lib/appVariant';
-import { isMockModeEnabled } from '@/lib/env';
-import { fetchJSON } from '@/lib/http';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
+import { isMockModeEnabled } from '@/shared/platform/env';
+import { fetchJSON } from '@/shared/network/http';
 
 /**
  * Buying Noctalia Plus without registering (App Review 5.1.1(v)).
  *
  * A guest pays on the store's anonymous customer. Once the store confirms, the app makes a
- * silent account (`lib/silentAccount.ts`) and signing it in moves the purchase onto it; the
+ * silent account (`shared/subscription/silentAccount.ts`) and signing it in moves the purchase onto it; the
  * server then grants Plus exactly as it does for any account. Lucid keeps its own flow.
  */
 export const isGuestPurchaseEnabled = !isLucidTrainer;
@@ -36,7 +36,7 @@ const getStorage = (): Storage =>
   (require('@react-native-async-storage/async-storage') as { default: Storage }).default;
 const getPublicConfiguration = () =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  (require('@/lib/supabase') as typeof import('@/lib/supabase')).getSupabasePublicConfiguration();
+  (require('@/shared/network/supabase') as typeof import('@/shared/network/supabase')).getSupabasePublicConfiguration();
 
 const SETTINGS_TIMEOUT_MS = 8000;
 

@@ -23,7 +23,7 @@ import {
   LucidIconTile,
   LucidScreen,
 } from '@/apps/lucid/core/ui/LucidUI';
-import { PressableScale } from '@/components/motion/PressableScale';
+import { PressableScale } from '@/shared/ui/motion/PressableScale';
 import {
   getLucidPalette,
   LucidIcon,
@@ -32,7 +32,7 @@ import {
   LucidType,
 } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import {
   MAX_LUCID_REALITY_CHECK_RESPONSE_LENGTH,
   persistLucidMindfulPauseTrigger,

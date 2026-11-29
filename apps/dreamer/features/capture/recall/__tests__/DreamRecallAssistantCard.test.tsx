@@ -15,7 +15,7 @@ import {
   startDreamRecallAssistant,
   type DreamRecallAssistantState,
 } from '@/apps/dreamer/features/capture/recall/assistant';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { DreamRecallAssistantCard } from '../DreamRecallAssistantCard';
 
 const ORIGINAL = 'I flew over a quiet city with a blue door.';
@@ -73,7 +73,7 @@ const hook: UseDreamRecallAssistantResult = {
   complete: mockComplete,
 };
 
-jest.mock('@/components/ui/MarkdownText', () => ({ MarkdownText: ({ children }: { children: string }) => <span>{children}</span> }));
+jest.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({ MarkdownText: ({ children }: { children: string }) => <span>{children}</span> }));
 
 jest.mock('@/apps/dreamer/features/capture/recall/useDreamRecallAssistant', () => ({
   useDreamRecallAssistant: (params: unknown) => {
@@ -90,7 +90,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => ({
       'dream_recall.question.what_else': QUESTION.text,
@@ -100,7 +100,7 @@ jest.mock('@/hooks/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       textSecondary: '#57516f',
@@ -108,7 +108,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     children,

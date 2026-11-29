@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useTranslation } from '@/hooks/useTranslation';
-import { useTheme } from '@/context/ThemeContext';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 
 export function CaptureOriginal({ source }: { source: string }) {
   const [expanded, setExpanded] = useState(false);

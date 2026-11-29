@@ -1,18 +1,18 @@
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { MicButton } from '@/apps/dreamer/features/capture/ui/MicButton';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamRecallAssistant } from '@/apps/dreamer/features/capture/recall/useDreamRecallAssistant';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { DREAM_RECALL_MAX_QUESTIONS } from '@/apps/dreamer/features/capture/recall/questions';
-import { getTranscriptionLocale } from '@/lib/locale';
-import { attempt, whileHeld } from '@/lib/attempt';
+import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
+import { attempt, whileHeld } from '@/shared/platform/attempt';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { combineTranscript } from '@/apps/dreamer/features/capture/recall/transcriptMerge';
 
 export type DreamRecallAssistantCardProps = {

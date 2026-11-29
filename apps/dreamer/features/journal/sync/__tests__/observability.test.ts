@@ -7,7 +7,7 @@ const mockLogger = {
   log: jest.fn(),
 };
 
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   logger: mockLogger,
 }));
 

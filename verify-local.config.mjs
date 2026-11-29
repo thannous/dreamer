@@ -110,7 +110,7 @@ const LINT = ['**', ...not(DOCS), ...not(SITE_ONLY), ...not(AGENT_META), '!supab
 const LINT_SCRIPTS = [
   'scripts/', 'eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'jest.config.js',
   'app.config.ts', 'app.json', 'eas.json', 'apps/meditation/app.json', 'apps/meditation/app/index.tsx', 'apps/site/dependencies.js',
-  'apps/dreamer/features/journal/DreamsContext.tsx', 'context/ThemeContext.tsx', 'lib/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
+  'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'lib/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs',
@@ -274,7 +274,7 @@ const DB_CONTRACTS = [
 // scripts/verify-local-config.test.js runs the tests with every file they read
 // recorded and checks them against this list.
 const DB = [
-  'supabase/', 'scripts/', 'constants/limits.ts', 'lib/productAnalytics.ts',
+  'supabase/', 'scripts/', 'constants/limits.ts', 'shared/analytics/productAnalytics.ts',
   'docs-src/config/', 'docs-src/locales/', 'jest.config*.js', 'babel.config.js', 'tsconfig.json',
   'package.json', 'package-lock.json', '.npmrc',
 ];
@@ -332,6 +332,10 @@ const UNIT_TESTS = ['!**/__tests__/', '!**/*.test.*', '!**/*.snap'];
 export const SMOKE_STACK = Object.freeze([
   '.nvmrc', 'package.json', 'package-lock.json', 'patches/', 'app.json', 'app.config.ts', 'metro.config.js', 'babel.config.js',
   '.env.mock', 'scripts/expo-safe-runner.js', 'global.css', 'mock-data/',
+  // The mock web app's fixtures and demo art that moved out of mock-data/ (their unit test stays out).
+  'apps/dreamer/core/mock-data/assets/', 'apps/dreamer/core/mock-data/assets.ts', 'apps/dreamer/core/mock-data/generators.ts',
+  'apps/dreamer/core/mock-data/predefinedDreams.ts', 'apps/dreamer/core/mock-data/showcaseDreams.ts',
+  'apps/dreamer/core/mock-data/worstCaseDreams.ts', 'apps/dreamer/core/mock-data/README.md',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',

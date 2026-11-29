@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import React from 'react';
 
 import type { QuotaStatus, SubscriptionStatus } from '@/lib/types';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const flattenStyle = (style: unknown) =>
   Object.assign(
@@ -75,26 +75,26 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   ProgressFill: () => <div data-testid="progress-fill" />,
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: null }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, vars?: Record<string, unknown>) =>
       vars ? `${key}:${JSON.stringify(vars)}` : key,
   }),
 }));
 
-jest.mock('@/hooks/useLocaleFormatting', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({ locale: 'en-US', formatDate: () => '1 August 2026' }),
 }));
 
@@ -102,7 +102,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     accent: { base: '#accent', text: '#accent' },
     action: {
@@ -118,14 +118,14 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/constants/journalTheme', () => ({
+jest.mock('@/shared/design/journalTheme', () => ({
   ThemeLayout: {
     borderRadius: { xl: 24 },
     spacing: { lg20: 20 },
   },
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: {
       bold: 'Outfit-Bold',
@@ -140,7 +140,7 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 const mockManageSubscription = jest.fn();
 jest.mock('@/shared/subscription/store', () => ({ manageSubscription: () => mockManageSubscription() }));
 
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({ warn: jest.fn() }),
 }));
 

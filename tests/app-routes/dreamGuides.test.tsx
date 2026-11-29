@@ -4,15 +4,15 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 // These route tests cover content and navigation. Account ownership, storage and
 // explicit completion are exercised by the guide-progress E2E journeys/store tests;
 // loading AuthContext here would initialize unrelated native asset and auth services.
-jest.mock('@/hooks/useGuideReading', () => ({
+jest.mock('@/apps/dreamer/features/guides/useGuideReading', () => ({
   useGuideReading: () => ({ scope: 'guest', ready: true, entries: {}, saving: false, error: false }),
 }));
-jest.mock('@/services/guideReadingStore', () => ({
+jest.mock('@/apps/dreamer/features/guides/readingStore', () => ({
   updateGuideReading: jest.fn(),
   retryGuideReading: jest.fn(),
 }));
@@ -44,7 +44,7 @@ jest.mock('expo-router', () => {
 
 jest.mock('react-native', () => jest.requireActual('../react-native-stub'));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {
@@ -63,11 +63,11 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ currentLang: 'en', t: (key: string) => key === 'navigation.back' ? 'Back' : key }),
 }));
 
-jest.mock('@/hooks/useScrollIdle', () => ({
+jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
   useScrollIdle: () => ({
     isScrolling: false,
     onScrollBeginDrag: jest.fn(),
@@ -77,19 +77,19 @@ jest.mock('@/hooks/useScrollIdle', () => ({
   }),
 }));
 
-jest.mock('@/context/ScrollPerfContext', () => ({
+jest.mock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({
   ScrollPerfProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
 
-jest.mock('@/components/inspiration/GlassCard', () => ({
+jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 

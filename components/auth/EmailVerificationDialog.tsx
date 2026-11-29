@@ -1,19 +1,19 @@
 import { AuthBottomSheet } from './AuthBottomSheet';
-import { LucidRadius } from '@/constants/lucidPalette';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { LucidRadius } from '@/shared/design/lucidPalette';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { BottomSheet } from '@/components/ui/BottomSheet';
-import { BottomSheetActions, BottomSheetPrimaryAction, BottomSheetSecondaryAction } from '@/components/ui/BottomSheetActions';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
+import { BottomSheetActions, BottomSheetPrimaryAction, BottomSheetSecondaryAction } from '@/shared/ui/BottomSheetActions';
 import { EmailVerificationIcon } from '@/components/icons/EmailVerificationIcon';
-import { ThemeLayout } from '@/constants/journalTheme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
-import { TID } from '@/lib/testIDs';
-import { TypeScale } from '@/constants/typeScale';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { TID } from '@/shared/platform/testIDs';
+import { TypeScale } from '@/shared/design/typeScale';
 
 export type EmailVerificationPendingDialogProps = {
   visible: boolean;

@@ -17,12 +17,12 @@ import {
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ScreenContainer, useWideConstrainedLayout } from '@/components/ScreenContainer';
+import { ScreenContainer, useWideConstrainedLayout } from '@/shared/ui/ScreenContainer';
 import { LucidArtStatusBar, type LucidArtStatusBarController } from '@/apps/lucid/core/ui/LucidArtStatusBar';
 import { LucidGlass } from '@/apps/lucid/core/ui/LucidGlass';
 import { LucidStatusBarVeil, VEIL_EDGE_FADE } from '@/apps/lucid/core/ui/LucidStatusBarVeil';
 import { getLucidPalette, LUCID_NIGHT_GROUND, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];

@@ -1,5 +1,5 @@
 import { buildCaptureNarrative, type CaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
-import { createExternalStore } from '@/lib/externalStore';
+import { createExternalStore } from '@/apps/dreamer/core/lib/externalStore';
 import { isTranscriptSaveable } from '@/apps/dreamer/features/capture/draft/progress';
 
 export type CaptureReviewPreparationState =

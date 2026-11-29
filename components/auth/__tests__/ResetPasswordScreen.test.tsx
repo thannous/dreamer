@@ -3,9 +3,9 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 type RecoveryListener = (event: string, session: unknown) => void;
 
@@ -38,20 +38,20 @@ jest.mock('@supabase/auth-js', () => ({
     Boolean(error && typeof error === 'object' && 'status' in error && 'code' in error),
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmosphere" />,
 }));
 
-jest.mock('@/components/icons/DreamIcons', () => ({
+jest.mock('@/shared/ui/DreamIcons', () => ({
   EyeIcon: () => <div data-testid="eye-icon" />,
   EyeOffIcon: () => <div data-testid="eye-off-icon" />,
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       accent: '#f58c8c',
@@ -67,17 +67,17 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
 }));
 
-jest.mock('@/lib/appVariant', () => ({
+jest.mock('@/shared/platform/appVariant', () => ({
   isLucidTrainer: false,
 }));
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   onPasswordRecovery: (cb: RecoveryListener) => {
     mockRecoveryListeners.push(cb);
     return mockUnsubscribe;
@@ -89,14 +89,14 @@ jest.mock('@/lib/auth', () => ({
   webAuthCallbackPromise: Promise.resolve(),
 }));
 
-jest.mock('@/constants/journalTheme', () => ({
+jest.mock('@/shared/design/journalTheme', () => ({
   ThemeLayout: {
     borderRadius: { sm: 4, md: 8, lg: 12, xl: 16 },
     spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
   },
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: {
       regular: 'Outfit-Regular',

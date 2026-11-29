@@ -1,9 +1,9 @@
-import type { DreamTarget } from '@/lib/dreamIdentity';
-import { AnalysisActivityProvider } from '@/context/AnalysisActivityContext';
-import { HostDataReloadContext } from '@/context/HostDataReloadContext';
+import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
+import { AnalysisActivityProvider } from '@/apps/dreamer/core/AnalysisActivityContext';
+import { HostDataReloadContext } from '@/shared/platform/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/journal/useDreamJournal';
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState } from '@/apps/dreamer/features/journal/useDreamPersistence';
-import type { AnalysisSource } from '@/lib/analytics';
+import type { AnalysisSource } from '@/shared/analytics/analytics';
 import type { DreamAnalysis, DreamCategorization } from '@/lib/types';
 import React, { createContext, useContext, useMemo } from 'react';
 

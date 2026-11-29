@@ -16,7 +16,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { DURATION, EASING, PressableScale } from '@/components/motion';
+import { DURATION, EASING, PressableScale } from '@/shared/ui/motion';
 import {
   getLucidPalette,
   LucidIcon,
@@ -26,8 +26,8 @@ import {
   LucidScene,
   LucidType,
 } from '@/apps/lucid/core/theme';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type { LucidProgramSession } from '@/apps/lucid/core/lib/content/types';
 
 const JOURNEY_BACKGROUND = require('@/assets/images/lucid/mild-journey-path.webp');

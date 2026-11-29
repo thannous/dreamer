@@ -80,7 +80,7 @@ the probe itself fails — a failed probe is not proof of a missing microphone.
 | Surface | Behaviour on `unavailable` |
 |---|---|
 | [`app/recording.tsx`](../../../app/recording.tsx) | Hides the mic (`voiceSupported` on `RecordingTextInput`), forces text mode, sets the `voice_unsupported` fallback reason |
-| [`components/chat/Composer.tsx`](../../../components/chat/Composer.tsx) | Hides `Composer.MicButton`; the text input and send button are untouched |
+| [`apps/dreamer/features/chat/ui/Composer.tsx`](../../../apps/dreamer/features/chat/ui/Composer.tsx) | Hides `Composer.MicButton`; the text input and send button are untouched |
 
 The chat composer needs no message: text is already its primary input, so the
 absent mic costs the user nothing to explain.
@@ -107,7 +107,7 @@ The `<queries>` element for `android.speech.RecognitionService` is required for
 ## Verification
 
 ```bash
-npm run test:file -- apps/dreamer/core/speech/__tests__/capability.test.ts apps/dreamer/core/speech/__tests__/nativeRecognition.test.ts components/chat/__tests__/Composer.test.tsx
+npm run test:file -- apps/dreamer/core/speech/__tests__/capability.test.ts apps/dreamer/core/speech/__tests__/nativeRecognition.test.ts apps/dreamer/features/chat/ui/__tests__/Composer.test.tsx
 ```
 
 The first two suites pin the ladder at API 28, 29, 30, 31, 32, 33 and 34, cover

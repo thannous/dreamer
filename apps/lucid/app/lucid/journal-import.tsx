@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { LucidButton, LucidCard, LucidIconAction, LucidScreen, LucidScreenHeader, LucidSectionHeader } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidJournalImport } from '@/apps/lucid/features/journal-import/useLucidJournalImport';
 import { closeLucidRoute } from '@/apps/lucid/core/lib/routes';
 import type { JournalImportPerimeter } from '@/apps/lucid/features/journal-import/runtime';

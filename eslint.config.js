@@ -43,18 +43,18 @@ const reactCompilerDebt = [
   'apps/lucid/core/ui/LucidJournalDiscovery.tsx',
   'apps/lucid/core/ui/LucidJourneyMap.tsx',
   'apps/lucid/core/ui/LucidRootLayout.tsx',
-  'components/trends/useCountUp.ts',
-  'context/AuthContext.tsx',
+  'apps/dreamer/features/trends/useCountUp.ts',
+  'shared/auth/AuthContext.tsx',
   'apps/lucid/core/context/LucidTrainerContext.tsx',
   'context/OnboardingContext.tsx',
   'apps/dreamer/features/capture/conversation/useCaptureConversation.ts',
   'apps/dreamer/features/journal/useDreamJournal.ts',
-  'hooks/useDreamMedia.ts',
+  'apps/dreamer/features/journal/media/useDreamMedia.ts',
   'apps/dreamer/features/journal/useDreamPersistence.ts',
   'apps/dreamer/features/capture/recall/useDreamRecallAssistant.ts',
-  'hooks/useDreamShareComposite.ts',
-  'hooks/useEngagementReminders.ts',
-  'hooks/useJournalLayoutPreference.ts',
+  'apps/dreamer/features/journal/share/useDreamShareComposite.ts',
+  'apps/dreamer/core/notifications/useEngagementReminders.ts',
+  'apps/dreamer/features/journal/useJournalLayoutPreference.ts',
   'apps/lucid/features/morning-voice/useLocalLucidVoiceAvailability.ts',
   'apps/lucid/features/dream-atlas/useLucidDreamAtlas.ts',
   'apps/lucid/features/dream-rehearsal/useLucidDreamRehearsal.ts',
@@ -63,13 +63,13 @@ const reactCompilerDebt = [
   'apps/lucid/core/hooks/useLucidNightAudio.ts',
   'apps/lucid/features/ssild-lab/useLucidSsildSensoryLab.ts',
   'apps/lucid/features/stabilization-lab/useLucidStabilizationLab.ts',
-  'hooks/useNotificationDreamImport.ts',
+  'apps/dreamer/core/notifications/useNotificationDreamImport.ts',
   'apps/dreamer/features/quota/useQuota.ts',
   'apps/dreamer/features/capture/draft/useRecordingDraftPersistence.ts',
   'apps/dreamer/core/speech/useRecordingSession.ts',
-  'hooks/useReminderOptIn.ts',
+  'apps/dreamer/core/notifications/useReminderOptIn.ts',
   'shared/subscription/internal/useSubscriptionInternal.ts',
-  'hooks/useTranslation.ts',
+  'shared/i18n/useTranslation.ts',
 ];
 
 // React Compiler skips a component or hook that suppresses one of these rules.
@@ -128,7 +128,7 @@ module.exports = defineConfig([
   },
   {
     // The build skips silently a component React Compiler cannot compile: here it is an error.
-    // `todo` names what the compiler does not handle yet; lib/attempt.ts says what to do about it.
+    // `todo` names what the compiler does not handle yet; shared/platform/attempt.ts says what to do about it.
     files: ['app/**/*.{ts,tsx}', 'apps/dreamer/**/*.{ts,tsx}', 'apps/lucid/core/{context,hooks,ui}/**/*.{ts,tsx}', 'apps/lucid/features/**/use*.{ts,tsx}', 'apps/lucid/features/**/[A-Z]*.tsx', 'components/**/*.{ts,tsx}', 'context/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}', 'shared/**/*.{ts,tsx}'],
     ignores: [...testFiles, ...reactCompilerDebt],
     plugins: { noctalia: noctaliaPlugin },
@@ -189,7 +189,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['lib/auth.ts', 'apps/dreamer/features/journal/remote/supabaseDreamService.ts'],
+    files: ['shared/auth/auth.ts', 'apps/dreamer/features/journal/remote/supabaseDreamService.ts'],
     rules: {
       // These runtime bridges intentionally require optional native/mock modules
       // after environment detection so web, native, and Jest bundles stay loadable.

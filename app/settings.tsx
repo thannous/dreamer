@@ -11,25 +11,25 @@ import {
 } from 'react-native';
 
 import { EmailAuthCard } from '@/components/auth/EmailAuthCard';
-import { GuestRecordingQaReset } from '@/components/dev/GuestRecordingQaReset';
-import { GuestProdQALab } from '@/components/guest/GuestProdQALab';
-import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
+import { GuestRecordingQaReset } from '@/apps/dreamer/core/qa/GuestRecordingQaReset';
+import { GuestProdQALab } from '@/apps/dreamer/core/qa/GuestProdQALab';
+import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { QuotaStatusCard } from '@/apps/dreamer/features/quota/QuotaStatusCard';
 import { SubscriptionQALab } from '@/apps/dreamer/features/paywall/SubscriptionQALab';
-import { LegalSection } from '@/components/settings/LegalSection';
-import { SettingsSignOutAction } from '@/components/settings/SettingsSignOutAction';
-import { SettingsFieldGroup } from '@/components/settings/SettingsFieldGroup';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
-import { useTranslation } from '@/hooks/useTranslation';
-import { getAppVersionString } from '@/lib/appVersion';
-import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
+import { LegalSection } from '@/apps/dreamer/features/settings/LegalSection';
+import { SettingsSignOutAction } from '@/apps/dreamer/features/settings/SettingsSignOutAction';
+import { SettingsFieldGroup } from '@/apps/dreamer/features/settings/SettingsFieldGroup';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { getAppVersionString } from '@/shared/platform/appVersion';
+import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { canOpenStoreReviewPage, openStoreReviewPage } from '@/lib/storeReview';
+import { canOpenStoreReviewPage, openStoreReviewPage } from '@/apps/dreamer/core/lib/storeReview';
 
 /**
  * `Host` is an @expo/ui component, so it takes no `className` and keeps a plain

@@ -4,29 +4,29 @@ import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } fr
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { DreamerArtworkWindow } from "@/components/ui/DreamerBackground";
-import { CategoryHeader } from "@/components/symbols/CategoryHeader";
-import { LetterHeader } from "@/components/symbols/LetterHeader";
-import { SymbolArtwork } from "@/components/symbols/SymbolArtwork";
-import { SymbolCard } from "@/components/symbols/SymbolCard";
-import { SymbolLink } from "@/components/symbols/SymbolLink";
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import { SearchBar } from "@/components/ui/SearchBar";
-import { DarkTheme, ThemeLayout } from "@/constants/journalTheme";
-import { getNoctaliaDesignTokens } from "@/constants/noctaliaDesign";
-import { Fonts } from "@/constants/theme";
-import { useTheme } from "@/context/ThemeContext";
-import { useSymbolContent } from "@/hooks/useSymbolContent";
-import { useTranslation } from "@/hooks/useTranslation";
-import { trackProductEvent } from "@/lib/analytics";
-import { getDreamGuideCopy } from "@/lib/dreamGuideCopy";
-import { HeaderFlatList, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { DreamerArtworkWindow } from "@/shared/ui/DreamerBackground";
+import { CategoryHeader } from "@/apps/dreamer/features/symbols/ui/CategoryHeader";
+import { LetterHeader } from "@/apps/dreamer/features/symbols/ui/LetterHeader";
+import { SymbolArtwork } from "@/apps/dreamer/features/symbols/ui/SymbolArtwork";
+import { SymbolCard } from "@/apps/dreamer/features/symbols/ui/SymbolCard";
+import { SymbolLink } from "@/apps/dreamer/features/symbols/ui/SymbolLink";
+import { IconSymbol } from "@/shared/ui/icon-symbol";
+import { SearchBar } from "@/apps/dreamer/core/ui/SearchBar";
+import { DarkTheme, ThemeLayout } from "@/shared/design/journalTheme";
+import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
+import { Fonts } from "@/shared/design/theme";
+import { useTheme } from "@/shared/design/ThemeContext";
+import { useSymbolContent } from "@/apps/dreamer/features/symbols/useSymbolContent";
+import { useTranslation } from "@/shared/i18n/useTranslation";
+import { trackProductEvent } from "@/shared/analytics/analytics";
+import { getDreamGuideCopy } from "@/apps/dreamer/features/guides/copy";
+import { HeaderFlatList, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import type {
   DreamSymbol,
   SymbolCategory,
   SymbolLanguage,
-} from "@/lib/symbolTypes";
+} from "@/apps/dreamer/features/symbols/types";
 import {
   getAllSymbols,
   getCategoryList,
@@ -34,8 +34,8 @@ import {
   getPopularSymbols,
   getSymbolsByCategory,
   searchSymbols,
-} from "@/services/symbolDictionaryService";
-import { TypeScale } from '@/constants/typeScale';
+} from "@/apps/dreamer/features/symbols/dictionary";
+import { TypeScale } from '@/shared/design/typeScale';
 
 type BrowseMode = "theme" | "alphabetical";
 

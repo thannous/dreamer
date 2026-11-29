@@ -3,7 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { LucidButton, LucidCard } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type { LucidLocale } from '@/apps/lucid/core/lib/model';
 import { hideJournalDiscovery, isJournalDiscoveryVisible, openJournalDiscovery } from '@/apps/lucid/core/services/journalDiscovery';
 

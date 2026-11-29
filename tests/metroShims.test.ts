@@ -25,7 +25,7 @@ describe('culori-lite (Uniwind native runtime)', () => {
   };
 
   it('parses every theme colour exactly like the full library', () => {
-    const sources = ['global.css', 'constants/noctaliaPalette.ts'].map((file) => fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const sources = ['global.css', 'shared/design/noctaliaPalette.ts'].map((file) => fs.readFileSync(path.join(ROOT, file), 'utf8'));
     const colours = new Set(sources.flatMap((source) => source.match(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)/gi) ?? []));
     expect(colours.size).toBeGreaterThan(20);
     for (const colour of colours) {
@@ -65,7 +65,7 @@ describe('character-entities-lite (Markdown policy pass)', () => {
   });
 
   it('keeps the link policy at least as strict', () => {
-    const { sanitizeMarkdown } = require('@/lib/markdownSecurity') as typeof import('@/lib/markdownSecurity');
+    const { sanitizeMarkdown } = require('@/apps/dreamer/core/ui/markdownSecurity') as typeof import('@/apps/dreamer/core/ui/markdownSecurity');
     expect(sanitizeMarkdown('[Site](https://example.com?a=1&amp;b=2)')).toBe('[Site](https://example.com?a=1&amp;b=2)');
     expect(sanitizeMarkdown('[Bad](javascript&colon;alert(1))')).not.toContain('](');
     expect(sanitizeMarkdown('Un caf&eacute; et caf&#233;.')).toBe('Un caf&eacute; et caf&#233;.');

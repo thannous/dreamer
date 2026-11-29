@@ -7,7 +7,7 @@
 // Import both implementations
 import * as realService from './real';
 import * as mockService from './mock';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 
 // Export types that are shared between both implementations
 export type {

@@ -50,7 +50,7 @@ environment whose setup script starts one directory above the clone runs
 - Local Android Release: Java 17 and Android SDK are required. The runner checks Java before build preparation; see [tooling prerequisites](../../scripts/README.md#local-android-prerequisites).
 
 Backend URL resolution uses `EXPO_PUBLIC_API_URL`, then `app.json` `expo.extra.apiUrl`; see
-`lib/config.ts`. Use `lib/http.ts` for network requests and its timeout/auth conventions.
+`shared/network/config.ts`. Use `shared/network/http.ts` for network requests and its timeout/auth conventions.
 
 ### Local development backend
 
@@ -80,23 +80,23 @@ the port). The private `dream-images` bucket is created at start. Data lives in 
   App Attest in its development environment for this team's builds (physical iPhone Debug
   builds), any Play Integrity token on Android, and Cloudflare's always-pass Turnstile test
   keys on the web. The iOS Simulator has no App Attest: a development build there sends
-  `localSimulator: true` without a proof (`lib/guestSession.ts`), and only this server answers
+  `localSimulator: true` without a proof (`shared/auth/guestSession.ts`), and only this server answers
   it with a Dreamer iOS guest token (`tools/dev-local/simulatorGuest.ts`). The hosted API still
   refuses an iOS session without App Attest, and a release build never sends the field. The server refuses to start unless its
   backend is an identified native stack on loopback and its public origin a private HTTP address.
 - **A new guest** without `--reset`: a guest device keeps its usage (2 analyses, exchanges,
   illustrations, the rolling AI windows). In a development build on this backend, signed out,
-  Settings shows « Nouvel invité » (`components/dev/GuestRecordingQaReset.tsx`): once the guest
+  Settings shows « Nouvel invité » (`apps/dreamer/core/qa/GuestRecordingQaReset.tsx`): once the guest
   journal is empty, `POST /dev-local/guest-reset` makes the server forget that device only
   (`public.dev_local_reset_guest`, from `tools/dev-local/guest-reset.sql`, installed at each start
   and never a migration), the device clears its guest counters, session and onboarding, and the
   welcome reopens with a new guest session. Accounts and their data are kept. `check.mjs` proves
   it on the API.
 - The app keeps a separate guest session, App Attest key and refusal pause per plain-HTTP API
-  (`backendStorageKey` in `lib/guestSession.ts`), so switching between production and the local
+  (`backendStorageKey` in `shared/auth/guestSession.ts`), so switching between production and the local
   backend carries neither server's state to the other. Production key names are unchanged.
 - Development builds send the signed-in session token over plain HTTP to a private-network
-  address as well as loopback (`lib/http.ts`), so a phone can use the local accounts; a release
+  address as well as loopback (`shared/network/http.ts`), so a phone can use the local accounts; a release
   build keeps cleartext tokens to loopback only.
 - Store sync (`subscription/refresh`, `subscription/sync`) reports the stored entitlement without
   calling RevenueCat, so the Plus account stays Plus.
@@ -271,21 +271,21 @@ Choose one appropriate entry point; these are alternatives, not a sequence:
 ## Styling and Motion
 
 - Styling is **Uniwind** (Tailwind v4 bindings for React Native). Canonical colours live in
-  `constants/noctaliaPalette.ts`; `global.css` contains generated colour tokens. `metro.config.js` wraps
+  `shared/design/noctaliaPalette.ts`; `global.css` contains generated colour tokens. `metro.config.js` wraps
   the config with `withUniwindConfig` as the
   outermost wrapper. See `specs/uniwind-migration-guide.md` and `specs/adr-001-nativewind-vs-uniwind.md`.
 - Colour vocabulary: `ink` (grounds and surfaces), `ivory` (text), `champagne` (accent).
   **`champagne` is never a text colour** — accented copy uses `text-champagne-on`, which is
   WCAG AA on both grounds.
-- `constants/journalTheme.ts` / `constants/noctaliaDesign.ts` derive from the common palette.
-  Edit colour values there only via `constants/noctaliaPalette.ts`, then run
+- `shared/design/journalTheme.ts` / `shared/design/noctaliaDesign.ts` derive from the common palette.
+  Edit colour values there only via `shared/design/noctaliaPalette.ts`, then run
   `npm run uniwind:types` (includes CSS generation). Do not hand-edit the generated
   colour block in `global.css`; `npm run theme:check` and `npm run brand:check` verify parity.
 - Uniwind and `StyleSheet` coexist; migration is incremental. Migrate a component fully or not
   at all — a component half in `className` is where contrast and spacing regressions hide.
 - Colour values passed as *props* (LinearGradient `colors`, icon `color=`, chart colours) stay
   on `useTheme()`. That is expected, not debt.
-- Motion primitives are in `components/motion/` (`PressableScale`, `Reveal`, `DURATION`, `EASE`,
+- Motion primitives are in `shared/ui/motion/` (`PressableScale`, `Reveal`, `DURATION`, `EASE`,
   `SPRING`). Most things should not animate. Tabs never slide.
 - Missing release-device evidence does not block authorized local motion work. Report
   motion quality as unqualified until the relevant release-device checks are complete.

@@ -55,7 +55,7 @@ jest.mock('@/apps/dreamer/features/journal/storage', () => ({
 }));
 
 let mockIsMockModeEnabled = false;
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockIsMockModeEnabled,
 }));
 

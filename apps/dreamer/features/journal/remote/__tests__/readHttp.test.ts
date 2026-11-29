@@ -7,7 +7,7 @@ import { fetchDreamListPage, iterateDreamPages } from '../supabaseDreamService';
 // The transport simulates PostgREST's configured cap; this is not a live RLS test.
 const mockTransport = jest.fn(async (_input: RequestInfo | URL): Promise<Response> => new Response('[]'));
 const mockClient = new PostgrestClient('https://journal.invalid/rest/v1', { fetch: mockTransport });
-jest.mock('@/lib/supabase', () => ({
+jest.mock('@/shared/network/supabase', () => ({
   isSupabaseConfigured: true,
   supabase: {
     from: (table: string) => mockClient.from(table),

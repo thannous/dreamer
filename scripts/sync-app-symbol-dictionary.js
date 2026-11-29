@@ -10,7 +10,7 @@
  * each symbol's category, priority, related symbols and names. The short descriptions
  * and questions are one bundled asset per language, `data/app/symbol-content/<lang>.txt`
  * (JSON under an asset extension, so Metro copies it instead of compiling it into the
- * JavaScript bundle), read on first use by services/symbolContent.ts. The extended
+ * JavaScript bundle), read on first use by apps/dreamer/features/symbols/content.ts. The extended
  * file is bundled on web only, and the native app downloads the same content per
  * language from the site (see buildSymbolContentByLanguage). The atlas (living paintings
  * and painted scenes of the symbols that have them) is read the same way, from
@@ -45,7 +45,7 @@ const OUTPUTS = {
 
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 
-// Mirrors DreamSymbol / SymbolContent / ExtendedSymbolContent in lib/symbolTypes.ts.
+// Mirrors DreamSymbol / SymbolContent / ExtendedSymbolContent in apps/dreamer/features/symbols/types.ts.
 const pickContent = ({ shortDescription, askYourself }) => ({ shortDescription, askYourself });
 
 const pickExtended = ({ fullInterpretation, variations }) => ({ fullInterpretation, variations });
@@ -69,7 +69,7 @@ function buildExtendedMap() {
 /**
  * One id -> content file per language. The marketing site publishes these under
  * /content/symbols/ and the native app downloads the reader's language on first
- * use (services/symbolExtendedContent.ts) instead of bundling all six.
+ * use (apps/dreamer/features/symbols/extendedContent.ts) instead of bundling all six.
  */
 function buildSymbolContentByLanguage() {
   const extended = buildExtendedMap();
@@ -96,13 +96,13 @@ const plainContext = (html) =>
     .trim();
 
 /**
- * The atlas as the app reads it (lib/symbolAtlas.ts): per symbol with its paintings, the
+ * The atlas as the app reads it (apps/dreamer/features/symbols/atlas.ts): per symbol with its paintings, the
  * portrait painting the detail opens on and its two textures, then its three painted
  * scenes, each with its two textures and the context of the variation card it paints in
  * every language. Files are named relative to `<base>/<id>/`; a texture's box is already
  * placed on its painting by the site's own geometry (lib/atlas-motion.js), so the app
  * never recomputes it. The site's motion runs in a loop; the app plays it for a few
- * seconds, flow copies included, then rests (components/symbols/LivingPainting.tsx). A
+ * seconds, flow copies included, then rests (apps/dreamer/features/symbols/ui/LivingPainting.tsx). A
  * symbol still waiting for its paintings, or a scene for its own, is skipped.
  */
 function buildSymbolAtlas(extended = buildExtendedMap()) {
@@ -167,7 +167,7 @@ function buildSymbolAtlas(extended = buildExtendedMap()) {
 }
 
 /**
- * The symbol guides the app shows (services/dreamGuideService.ts): the site's featured
+ * The symbol guides the app shows (apps/dreamer/features/guides/service.ts): the site's featured
  * guides, in the same order, with only the fields the app reads.
  */
 function buildAppGuides() {

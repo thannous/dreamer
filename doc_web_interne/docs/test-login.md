@@ -102,12 +102,12 @@ the two rules above (to confirm on the first real run).
 ## Login path and captcha
 
 - Password sign-in already exists in the app (`components/auth/EmailAuthCard.tsx`,
-  `signInWithEmailPassword` in `lib/auth.ts` and `lib/auth.web.ts`), in every build,
+  `signInWithEmailPassword` in `shared/auth/auth.ts` and `shared/auth/auth.web.ts`), in every build,
   for real users. It is a product feature of the production project, not a test
   switch, so this PR does not and cannot make password login "test only". The test
   project needs Email provider with password sign-in on; nothing is enabled on
   production by this work.
-- Turnstile is used only for web guest sessions (`lib/turnstileWeb.ts`, edge
+- Turnstile is used only for web guest sessions (`shared/auth/turnstileWeb.ts`, edge
   function `guestSession`); no sign-in call passes a captcha token, and Supabase Auth
   captcha is off in `supabase/config.toml`. On the hosted test project, Auth captcha
   must stay off (dashboard) or the password grant fails. Production is unchanged.

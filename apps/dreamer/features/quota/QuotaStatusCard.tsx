@@ -2,23 +2,23 @@ import { SubscriptionExpiryNotice } from '@/apps/dreamer/features/paywall/Subscr
 import { manageSubscription } from '@/shared/subscription/store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';
-import { ProgressFill } from '@/components/motion';
-import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { ProgressFill } from '@/shared/ui/motion';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { attempt } from '@/lib/attempt';
-import { TID } from '@/lib/testIDs';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
+import { attempt } from '@/shared/platform/attempt';
+import { TID } from '@/shared/platform/testIDs';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { router } from 'expo-router';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { QUOTAS } from '@/constants/limits';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const log = createScopedLogger('[QuotaStatusCard]');
 

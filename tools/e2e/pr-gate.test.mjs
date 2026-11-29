@@ -159,8 +159,8 @@ test('verify:pr scopes skip docs and keep the named app paths', async () => {
   assert.equal(matchesAny('tools/e2e/zones.mjs', PARCOURS_WHEN), true);
   assert.equal(matchesAny('tools/e2e/pr-gate.mjs', PARCOURS_WHEN), true);
   // Unit tests next to app code skip both checks; the gate's own tests still reach parcours.
-  for (const file of ['lib/__tests__/dreamUtils.test.ts', 'shared/subscription/__tests__/useSubscription.test.tsx',
-    'components/journal/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
+  for (const file of ['apps/dreamer/core/dream/__tests__/utils.test.ts', 'shared/subscription/__tests__/useSubscription.test.tsx',
+    'apps/dreamer/features/journal/ui/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
     assert.equal(matchesAny(file, SMOKE_WHEN), false, file);
     assert.equal(matchesAny(file, PARCOURS_WHEN), false, file);
   }
@@ -196,8 +196,8 @@ test('an edit to a release-only journey file starts neither gate; the release ca
 });
 
 test('unit tests and snapshots under the app folders start neither gate', () => {
-  const files = ['lib/__tests__/dreamUtils.test.ts', 'shared/subscription/__tests__/useSubscription.test.tsx',
-    'components/journal/__tests__/__snapshots__/DreamCard.test.tsx.snap'];
+  const files = ['apps/dreamer/core/dream/__tests__/utils.test.ts', 'shared/subscription/__tests__/useSubscription.test.tsx',
+    'apps/dreamer/features/journal/ui/__tests__/__snapshots__/DreamCard.test.tsx.snap'];
   assert.equal(decideParcours(files, { model: true }).launch, false);
   assert.equal(decideSmoke(files).launch, false);
   // The source next to them still starts both.

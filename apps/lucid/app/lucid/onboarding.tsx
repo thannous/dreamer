@@ -1,4 +1,4 @@
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
@@ -19,10 +19,10 @@ import {
   LucidOverline,
   LucidScreen,
 } from '@/apps/lucid/core/ui/LucidUI';
-import { DateTimePicker } from '@/components/ui/DateTimePicker';
+import { DateTimePicker } from '@/shared/ui/DateTimePicker';
 import { getLucidPalette, LucidIcon, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type {
   LucidExperienceLevel,
   LucidGoal,
@@ -32,7 +32,7 @@ import { isLucidLocalTime } from '@/apps/lucid/core/lib/model';
 import { getLucidPersonalizedPlan } from '@/apps/lucid/core/lib/personalization';
 import { LUCID_ACCOUNT_HREF } from '@/apps/lucid/core/lib/routes';
 import { evaluateLucidSafetyPolicyFromState } from '@/apps/lucid/core/lib/safety';
-import type { ThemeAmbience } from '@/lib/themeAmbience';
+import type { ThemeAmbience } from '@/shared/design/themeAmbience';
 
 const STEP_COUNT = 4;
 

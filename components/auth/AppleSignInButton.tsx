@@ -1,24 +1,24 @@
-import { LucidRadius } from '@/constants/lucidPalette';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { LucidRadius } from '@/shared/design/lucidPalette';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Alert, Platform } from 'react-native';
 
-import { ThemeLayout } from '@/constants/journalTheme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
-import { attempt } from '@/lib/attempt';
-import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithApple } from '@/lib/auth';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { attempt } from '@/shared/platform/attempt';
+import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithApple } from '@/shared/auth/auth';
 import { askAccountSwitch } from '@/components/auth/accountSwitch';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import {
   clearStayOnSettingsIntent,
   requestStayOnSettingsIntent,
   type AuthReturnDestination,
-} from '@/lib/navigationIntents';
-import { TID } from '@/lib/testIDs';
-import { TypeScale } from '@/constants/typeScale';
+} from '@/shared/auth/navigationIntents';
+import { TID } from '@/shared/platform/testIDs';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const log = createScopedLogger('[AppleSignInButton]');
 

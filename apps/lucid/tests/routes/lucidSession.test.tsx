@@ -120,7 +120,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   DURATION: { fast: 200 },
   EASE: { out: 'ease-out' },
   PressableScale: ({
@@ -179,7 +179,7 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
   ),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 

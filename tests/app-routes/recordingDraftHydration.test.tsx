@@ -2,10 +2,10 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
-jest.mock('@/components/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
+jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // The seal's legend asks whether its face has loaded; expo-font needs native assets the test runtime lacks.
 jest.mock('expo-font', () => ({ isLoaded: () => true }));
 // The capture conversation keeps its last question in AsyncStorage; the native module is absent here.
@@ -23,7 +23,7 @@ const mockAddDream = jest.fn(async (dream: object) => ({ ...dream, id: 42 }));
 const mockBack = jest.fn();
 const mockRecordingRef = { current: false };
 
-jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({ useQuota: () => ({ tier: 'guest', loading: false }) }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   getGuestRecordedDreamCount: jest.fn(async () => 0),
@@ -96,28 +96,28 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
   useDreamsActions: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
 }));
-jest.mock('@/context/LanguageContext', () => ({ useLanguage: () => ({ language: 'fr' }) }));
+jest.mock('@/shared/i18n/LanguageContext', () => ({ useLanguage: () => ({ language: 'fr' }) }));
 jest.mock('@/context/OnboardingContext', () => ({
   useOnboarding: () => ({ scope: 'guest', state: { pendingRecordingIntent: null }, transition: jest.fn() }),
 }));
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ mode: 'dark', shadows: { xl: {} }, colors: {
     backgroundCard: '#221b3b', backgroundDark: '#0b0a12', backgroundSecondary: '#2f274f',
     textPrimary: '#fff', textSecondary: '#ccc', textTertiary: '#aaa', accent: '#6f62b5',
   } }),
 }));
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/hooks/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
-jest.mock('@/lib/moti', () => ({ MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div> }));
-jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false, isPerformanceTracingEnabled: () => false }));
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/design/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
+jest.mock('@/apps/dreamer/core/ui/moti', () => ({ MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div> }));
+jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => false, isPerformanceTracingEnabled: () => false }));
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: jest.fn(async () => {}), getRecordingDurationBucket: () => 'none',
   trackDreamSaveMilestone: jest.fn(async () => {}),
   getTranscriptLengthBucket: () => 'short',
 }));
-jest.mock('@/lib/logger', () => ({ createScopedLogger: () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() }) }));
+jest.mock('@/shared/platform/logger', () => ({ createScopedLogger: () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() }) }));
 jest.mock('@/apps/dreamer/features/analysis/ai', () => ({ categorizeDream: jest.fn(async () => ({})) }));
-jest.mock('@/lib/aiConsent', () => ({
+jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: jest.fn(async () => true),
   requestAiConsent: jest.fn(async () => true),
 }));
@@ -133,13 +133,13 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
   saveRecordingInputModePreference: jest.fn(async () => {}),
   saveRecordingVoiceHintCompleted: jest.fn(async () => {}),
 }));
-jest.mock('@/components/navigation/NoctaliaBottomNav', () => ({ NoctaliaBottomNav: () => null }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/apps/dreamer/core/navigation/NoctaliaBottomNav', () => ({ NoctaliaBottomNav: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', () => ({ RememberedDreamProfileChips: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RecordingDraftProgress', () => ({ RecordingDraftProgress: () => null }));
-jest.mock('@/components/Toast', () => ({ Toast: () => null }));
-jest.mock('@/components/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
+jest.mock('@/apps/dreamer/core/ui/Toast', () => ({ Toast: () => null }));
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RecordingSheets', () => ({
   DictationOffSheet: () => null,
   MicPermissionRationaleSheet: ({ visible, onContinue }: { visible: boolean; onContinue: () => void }) =>

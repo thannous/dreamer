@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, jest } from '@je
 
 import type { OnboardingContextValue } from '@/context/OnboardingContext';
 import type { OnboardingEvent, OnboardingState } from '@/lib/onboardingState';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockContinueForSession = jest.fn();
 const mockAnnounceForAccessibility = jest.fn();
@@ -97,7 +97,7 @@ jest.doMock('expo-router', () => ({
   useFocusEffect: () => undefined,
   useLocalSearchParams: () => ({}),
 }));
-jest.doMock('@/lib/authReturnIntent', () => ({ getAuthReturnSnapshot: () => ({ intent: mockAuthReturn, ready: true }) }));
+jest.doMock('@/shared/auth/returnIntent', () => ({ getAuthReturnSnapshot: () => ({ intent: mockAuthReturn, ready: true }) }));
 
 jest.doMock('expo-asset', () => ({
   Asset: {
@@ -225,11 +225,11 @@ jest.doMock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span data-testid="icon-symbol" />,
 }));
 
-jest.doMock('@/components/ui/StandardBottomSheet', () => ({
+jest.doMock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({
     children,
     testID,
@@ -249,7 +249,7 @@ jest.doMock('@/context/OnboardingContext', () => ({
   useOnboarding: () => mockUseOnboarding(),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {
@@ -274,7 +274,7 @@ jest.doMock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
@@ -282,11 +282,11 @@ jest.doMock('@/hooks/useTranslation', () => ({
 
 jest.doMock('expo-image', () => ({ Image: require('react-native').Image }));
 
-jest.doMock('@/lib/analytics', () => ({
+jest.doMock('@/shared/analytics/analytics', () => ({
   trackProductEvent: mockTrackProductEvent,
 }));
 
-jest.doMock('@/lib/productAnalytics', () => ({
+jest.doMock('@/shared/analytics/productAnalytics', () => ({
   getProductAnalyticsPreference: mockGetProductAnalyticsPreference,
   isProductAnalyticsAvailable: () => true,
   setProductAnalyticsEnabled: mockSetProductAnalyticsEnabled,

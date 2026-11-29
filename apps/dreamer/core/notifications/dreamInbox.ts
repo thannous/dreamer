@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { generateUUID } from '@/lib/dreamUtils';
-import { logger } from '@/lib/logger';
+import { generateUUID } from '@/apps/dreamer/core/dream/utils';
+import { logger } from '@/shared/platform/logger';
 import {
   addNotificationDreamCapture,
   claimNotificationDreamCaptures,
@@ -16,7 +16,7 @@ import {
   type DreamCaptureResponseLike,
   type NotificationDreamCapture,
   type NotificationDreamInbox,
-} from '@/lib/notificationDreamCapture';
+} from '@/apps/dreamer/core/notifications/dreamCapture';
 import { presentDreamCapturedNotification } from '@/apps/dreamer/core/notifications';
 
 const INBOX_KEY = 'noctalia_notification_dream_inbox_v1';

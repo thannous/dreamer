@@ -10,35 +10,35 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import type { DreamerScene } from '@/constants/dreamerArtwork';
-import { GlassCard } from '@/components/inspiration/GlassCard';
-import { DURATION, EASE, ProgressFill, SPRING } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useScrollIdle } from '@/hooks/useScrollIdle';
-import { useTranslation } from '@/hooks/useTranslation';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import type { DreamerScene } from '@/shared/design/dreamerArtwork';
+import { GlassCard } from '@/apps/dreamer/core/ui/GlassCard';
+import { DURATION, EASE, ProgressFill, SPRING } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
   RITUALS,
   type RitualId,
 } from '@/lib/inspirationRituals';
-import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
-import { isSleepSoundsAvailable } from '@/lib/sleepSoundsFeature';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
+import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import {
   getLocalDateKey,
-} from '@/lib/ritualProgressUtils';
+} from '@/apps/dreamer/core/lib/ritualProgress';
 import {
   getRitualStepProgress,
   saveRitualPreference,
   saveRitualStepProgress,
 } from '@/apps/dreamer/core/preferences';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];
 

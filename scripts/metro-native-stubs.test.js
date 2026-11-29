@@ -69,7 +69,7 @@ describe('metro native stubs', () => {
     expect(resolveNativeStub('expo-symbols', 'android', {}, origin)).toEqual(EMPTY);
     expect(resolveNativeStub('expo-symbols', 'ios', {}, origin)).toBeNull();
     expect(resolveNativeStub('expo-symbols', 'web', {}, origin)).toBeNull();
-    expect(resolveNativeStub('expo-symbols', 'android', {}, { originModulePath: path.join(ROOT, 'components/ui/icon-symbol.tsx') })).toBeNull();
+    expect(resolveNativeStub('expo-symbols', 'android', {}, { originModulePath: path.join(ROOT, 'shared/ui/icon-symbol.tsx') })).toBeNull();
   });
 
   it('stubs RevenueCat\'s browser module next to the web SDK, with the same opt-out', () => {
@@ -151,7 +151,7 @@ describe('metro native stubs', () => {
     }
     expect(resolveNativeStub('@supabase/realtime-js', 'web', {}, supabase)).toBeNull();
     expect(resolveNativeStub('iceberg-js', 'web', {}, storage)).toBeNull();
-    expect(resolveNativeStub('@supabase/realtime-js', 'ios', {}, { originModulePath: path.join(ROOT, 'lib/supabase.ts') })).toBeNull();
+    expect(resolveNativeStub('@supabase/realtime-js', 'ios', {}, { originModulePath: path.join(ROOT, 'shared/network/supabase.ts') })).toBeNull();
   });
 
   it('shims culori for Uniwind\'s native runtime and character-entities for micromark', () => {
@@ -222,7 +222,7 @@ describe('build-flag stubs', () => {
   const QA_SHIM = { type: 'sourceFile', filePath: SHIMS.qaLabsOff };
   const release = { dev: false };
 
-  it('leaves the mock services out unless EXPO_PUBLIC_MOCK_MODE is true, read like lib/env.ts', () => {
+  it('leaves the mock services out unless EXPO_PUBLIC_MOCK_MODE is true, read like shared/platform/env.ts', () => {
     for (const file of MOCK_ONLY_FILES) {
       expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
       for (const platform of [...NATIVE, 'web']) {
@@ -263,7 +263,7 @@ describe('build-flag stubs', () => {
   });
 
   it('keeps the guest QA lab only in Android builds with its flag', () => {
-    const file = resolved('components/guest/GuestProdQALab.tsx');
+    const file = resolved('apps/dreamer/core/qa/GuestProdQALab.tsx');
     expect(resolveBuildFlagStub(ROOT, file, 'android', {}, release)).toEqual(QA_SHIM);
     expect(resolveBuildFlagStub(ROOT, file, 'android', { EXPO_PUBLIC_GUEST_QA_LAB: 'true' }, release)).toBeNull();
     expect(resolveBuildFlagStub(ROOT, file, 'android', { EXPO_PUBLIC_GUEST_QA_LAB: 'TRUE' }, release)).toBeNull();
@@ -271,7 +271,7 @@ describe('build-flag stubs', () => {
   });
 
   it('keeps the guest recording reset in development only', () => {
-    const file = resolved('components/dev/GuestRecordingQaReset.tsx');
+    const file = resolved('apps/dreamer/core/qa/GuestRecordingQaReset.tsx');
     expect(resolveBuildFlagStub(ROOT, file, 'ios', {}, release)).toEqual(QA_SHIM);
     expect(resolveBuildFlagStub(ROOT, file, 'ios', {}, { dev: true })).toBeNull();
   });
@@ -280,7 +280,7 @@ describe('build-flag stubs', () => {
     const settings = fs.readFileSync(path.join(ROOT, 'app/settings.tsx'), 'utf8');
     const shim = fs.readFileSync(SHIMS.qaLabsOff, 'utf8');
     // The stubs match by path: a lab moved without its condition would ship in every build.
-    for (const file of ['apps/dreamer/features/paywall/SubscriptionQALab.tsx', 'components/guest/GuestProdQALab.tsx', 'components/dev/GuestRecordingQaReset.tsx']) {
+    for (const file of ['apps/dreamer/features/paywall/SubscriptionQALab.tsx', 'apps/dreamer/core/qa/GuestProdQALab.tsx', 'apps/dreamer/core/qa/GuestRecordingQaReset.tsx']) {
       expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
     }
     for (const name of ['GuestProdQALab', 'GuestRecordingQaReset', 'SubscriptionQALab']) {

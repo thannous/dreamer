@@ -1,8 +1,8 @@
-import { useTheme } from '@/context/ThemeContext';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { useTranslation } from '@/hooks/useTranslation';
-import { MotiView } from '@/lib/moti';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
+import { useTranslation } from '@/shared/i18n/useTranslation';
+import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import {
   shouldAnimateMicButtonSurface,
   type MicButtonMotionStatus,
@@ -11,7 +11,7 @@ import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View, type AccessibilityState } from 'react-native';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 export type MicButtonStatus = MicButtonMotionStatus;
 export type MicButtonInteraction = 'enabled' | 'disabled';

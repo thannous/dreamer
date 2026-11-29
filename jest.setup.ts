@@ -14,7 +14,7 @@ for (const name of ['structuredClone', '__ExpoImportMetaRegistry']) {
 
 jest.mock('react-native-enriched-markdown', () => require('react-native-enriched-markdown/jest'));
 // A required `.txt` asset is its path in Jest (tests/jest/text-asset-transformer.js).
-jest.mock('@/services/symbolContentAsset', () => ({
+jest.mock('@/apps/dreamer/features/symbols/contentAsset', () => ({
   readSymbolContentAsset: (source: unknown) => require('node:fs').promises.readFile(String(source), 'utf8'),
 }));
 
@@ -84,7 +84,7 @@ jest.mock('react-native/Libraries/TurboModule/TurboModuleRegistry', () => ({
   },
 }), { virtual: true });
 
-// Provide a lightweight Constants mock used by lib/config and other imports.
+// Provide a lightweight Constants mock used by shared/network/config and other imports.
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: {

@@ -6,7 +6,7 @@ import { GuestQuotaProvider } from './providers/GuestQuotaProvider';
 import { MockQuotaProvider } from './providers/MockQuotaProvider';
 import { RemoteGuestQuotaProvider } from './providers/RemoteGuestQuotaProvider';
 import { SupabaseQuotaProvider } from './providers/SupabaseQuotaProvider';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 
 const isMockMode = isMockModeEnabled();
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { RITUALS } from '../inspirationRituals';
-import { getTranslator, loadTranslations } from '../i18n';
+import { getTranslator, loadTranslations } from '@/shared/i18n/i18n';
 
 describe('Inspiration rituals configuration', () => {
   it('defines three rituals with four steps each', () => {

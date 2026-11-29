@@ -37,7 +37,7 @@ const isSource = name => /\.(tsx?|jsx?|mjs|cjs|html|njk)$/.test(name) && !/\.tes
 // The ID registries, and the sources whose `TID.…` each one resolves: Meditation has its own.
 const MEDITATION = 'apps/meditation/';
 const REGISTRIES = [
-  { file: 'lib/testIDs.ts', reads: file => !file.startsWith(MEDITATION) },
+  { file: 'shared/platform/testIDs.ts', reads: file => !file.startsWith(MEDITATION) },
   { file: `${MEDITATION}lib/testIDs.ts`, reads: file => file.startsWith(MEDITATION) },
 ];
 
@@ -298,7 +298,7 @@ test('a registry entry the app no longer reads is not written by the app', () =>
     '} as const;',
   ].join('\n');
   const sources = [
-    { file: 'lib/testIDs.ts', text: registry },
+    { file: 'shared/platform/testIDs.ts', text: registry },
     { file: 'app/save.tsx', text: '<Button testID={TID.Button.Save} /> {dreams.map(d => <Row testID={TID.Button.Item(d.id)} />)}' },
     { file: 'app/legacy.tsx', text: "<Text testID='screen.journal' />" },
     { file: `${MEDITATION}lib/testIDs.ts`, text: registry },

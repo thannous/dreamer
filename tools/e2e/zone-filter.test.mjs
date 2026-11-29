@@ -53,8 +53,8 @@ test('Lucid and Meditation stay out of the Dreamer smoke set', () => {
   assert.equal(isDreamerAppPath('apps/lucid/core/services/storage.ts'), false);
   assert.equal(isDreamerAppPath('apps/meditation/app/index.tsx'), false);
   assert.equal(isDreamerAppPath('apps/lucid/core/theme.ts'), false);
-  assert.equal(isDreamerAppPath('constants/lucidPalette.ts'), true);
-  assert.deepEqual(zonesForFiles(['constants/lucidPalette.ts']).map(zone => zone.id), ['lucid']);
+  assert.equal(isDreamerAppPath('shared/design/lucidPalette.ts'), true);
+  assert.deepEqual(zonesForFiles(['shared/design/lucidPalette.ts']).map(zone => zone.id), ['lucid']);
   assert.deepEqual(zonesForFiles(['services/keyValueStorage.ts']).map(zone => zone.id), ['lucid']);
   assert.equal(isDreamerAppPath('app/recording.tsx'), true);
   assert.deepEqual(zonesForFiles(['apps/lucid/core/ui/Atlas.tsx']).map(zone => zone.id), ['lucid']);
@@ -79,7 +79,7 @@ test('only static skips the diff does not select leave the parcours selection em
   const journalSkip = { id: 'journal-fr', tags: ['zone-journal', 'locale-fr-FR'], file: 'tests/dreamer-journal-margin.web.e2e.ts', disposition: 'skip' };
   const skips = [localeSkip, journalSkip];
   // A smoke-only journey change: its test is the smoke check's, the skips are untouched.
-  assert.equal(selectionOwesNothing(skips, ['tools/e2e/tests/dreamer-capture-save.web.e2e.ts', 'components/releases/WhatsNewModal.tsx']), true);
+  assert.equal(selectionOwesNothing(skips, ['tools/e2e/tests/dreamer-capture-save.web.e2e.ts', 'apps/dreamer/core/ui/WhatsNewModal.tsx']), true);
   // A changed locale-only journey is selected but cannot run here: the gate still fails.
   assert.equal(selectionOwesNothing(skips, ['tools/e2e/tests/dreamer-backgrounds.web.e2e.ts']), false);
   // So does a locale-only journey of a zone the diff touches.
@@ -96,7 +96,7 @@ test('a selected static skip is owed only in its own locale', () => {
 });
 
 test('journal filter and label dependencies select the journal journeys', () => {
-  for (const file of ['lib/dreamFilters.ts', 'lib/dreamLabels.ts', 'lib/dreamUtils.ts', 'lib/journalFilterLink.ts']) {
+  for (const file of ['apps/dreamer/features/journal/filters.ts', 'apps/dreamer/core/dream/labels.ts', 'apps/dreamer/core/dream/utils.ts', 'apps/dreamer/features/journal/filterLink.ts']) {
     assert.ok(zonesForFiles([file]).some(zone => zone.id === 'journal'), file);
     assert.equal(parcoursExclude([{ id: 'journal-filter', tags: [], file: 'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts' }], [file]).exclude['journal-filter'], undefined, file);
   }
@@ -301,33 +301,33 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/capture/conversation/useCaptureConversation.ts', 'dreamer-capture-chat.web.e2e.ts'],
     ['apps/dreamer/features/capture/useCaptureSave.ts', 'dreamer-capture-save.web.e2e.ts'],
     ['apps/dreamer/features/capture/draft/useRecordingDraftScope.ts', 'dreamer-capture-save.web.e2e.ts'],
-    ['hooks/useDreamChatSend.ts', 'dreamer-reflection-context.web.e2e.ts'],
-    ['services/dreamChatSend.ts', 'dreamer-chat-category.web.e2e.ts'],
-    ['components/chat/MessagesList.tsx', 'dreamer-plus-channels.web.e2e.ts'],
+    ['apps/dreamer/features/chat/useDreamChatSend.ts', 'dreamer-reflection-context.web.e2e.ts'],
+    ['apps/dreamer/features/chat/send.ts', 'dreamer-chat-category.web.e2e.ts'],
+    ['apps/dreamer/features/chat/ui/MessagesList.tsx', 'dreamer-plus-channels.web.e2e.ts'],
     ['apps/dreamer/core/speech/nativeRecognition.ts', 'dreamer-system-speech.web.e2e.ts'],
-    ['lib/auth.web.ts', 'dreamer-forgot-password.web.e2e.ts'],
-    ['lib/supabase.ts', 'dreamer-security-url.web.e2e.ts'],
+    ['shared/auth/auth.web.ts', 'dreamer-forgot-password.web.e2e.ts'],
+    ['shared/network/supabase.ts', 'dreamer-security-url.web.e2e.ts'],
     ['app/symbol-detail/[id].tsx', 'dreamer-symbol-links.web.e2e.ts'],
     ['app/moon-letter.tsx', 'dreamer-moon-letter.web.e2e.ts'],
-    ['lib/moonLetter.ts', 'dreamer-moon-letter.web.e2e.ts'],
-    ['lib/weeklyRecap.ts', 'dreamer-weekly-recap.web.e2e.ts'],
-    ['components/recap/WeeklyRecapScreen.tsx', 'dreamer-weekly-recap.web.e2e.ts'],
-    ['lib/guideReading.ts', 'dreamer-guide-progress.web.e2e.ts'],
-    ['components/guides/GuideReadingHost.tsx', 'dreamer-guide-progress.web.e2e.ts'],
-    ['components/analysis/AnalysisReadingModal.tsx', 'dreamer-reflection-context.web.e2e.ts'],
-    ['components/guides/GuideReadingHost.tsx', 'dreamer-dream-guides.web.e2e.ts', 'fr-FR'],
+    ['apps/dreamer/features/recap/moonLetter.ts', 'dreamer-moon-letter.web.e2e.ts'],
+    ['apps/dreamer/features/recap/weeklyRecap.ts', 'dreamer-weekly-recap.web.e2e.ts'],
+    ['apps/dreamer/features/recap/WeeklyRecapScreen.tsx', 'dreamer-weekly-recap.web.e2e.ts'],
+    ['apps/dreamer/features/guides/reading.ts', 'dreamer-guide-progress.web.e2e.ts'],
+    ['apps/dreamer/features/guides/GuideReadingHost.tsx', 'dreamer-guide-progress.web.e2e.ts'],
+    ['apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'dreamer-reflection-context.web.e2e.ts'],
+    ['apps/dreamer/features/guides/GuideReadingHost.tsx', 'dreamer-dream-guides.web.e2e.ts', 'fr-FR'],
     ['app/settings.tsx', 'dreamer-settings.web.e2e.ts', 'fr-FR'],
-    ['components/journal/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
-    ['components/journal/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
-    ['lib/dreamPersonalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
-    ['services/analysisPreviewService.ts', 'dreamer-analysis-preview.web.e2e.ts'],
+    ['apps/dreamer/features/journal/share/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
+    ['apps/dreamer/features/journal/ui/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
+    ['apps/dreamer/core/dream/personalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
+    ['apps/dreamer/features/analysis/preview.ts', 'dreamer-analysis-preview.web.e2e.ts'],
     ['app/(tabs)/journal.tsx', 'dreamer-native-large-text-polish.web.e2e.ts', 'fr-FR'],
-    ['lib/browserAlert.ts', 'dreamer-web-dialogs.web.e2e.ts'],
-    ['components/home/TodayHero.tsx', 'dreamer-home-editorial.web.e2e.ts'],
-    ['components/trends/TrendsSky.tsx', 'dreamer-trends-editorial.web.e2e.ts'],
+    ['apps/dreamer/core/web/browserAlert.ts', 'dreamer-web-dialogs.web.e2e.ts'],
+    ['apps/dreamer/features/home/TodayHero.tsx', 'dreamer-home-editorial.web.e2e.ts'],
+    ['apps/dreamer/features/trends/TrendsSky.tsx', 'dreamer-trends-editorial.web.e2e.ts'],
     ['lib/onboardingState.ts', 'dreamer-onboarding-features.web.e2e.ts'],
-    ['components/navigation/DesktopSidebar.tsx', 'dreamer-desktop-shell.web.e2e.ts'],
-    ['components/ui/DreamerBackground.tsx', 'dreamer-backgrounds.web.e2e.ts', 'fr-FR'],
+    ['apps/dreamer/core/navigation/DesktopSidebar.tsx', 'dreamer-desktop-shell.web.e2e.ts'],
+    ['shared/ui/DreamerBackground.tsx', 'dreamer-backgrounds.web.e2e.ts', 'fr-FR'],
   ];
   for (const [source, file, locale] of cases) {
     // A French-only journey is selected in its own French context.
@@ -345,9 +345,9 @@ test('changes in behavioral owners select their journeys without selecting unrel
 
 test('release-sensitive Dreamer sources select the journeys that exercise them', () => {
   const cases = [
-    ['lib/appleAuth.ts', 'dreamer-forgot-password.web.e2e.ts'],
+    ['shared/auth/appleAuth.ts', 'dreamer-forgot-password.web.e2e.ts'],
     ['apps/dreamer/core/notifications/real.ts', 'dreamer-settings.web.e2e.ts'],
-    ['lib/reminderOptIn.ts', 'dreamer-settings.web.e2e.ts'],
+    ['apps/dreamer/core/notifications/reminderOptIn.ts', 'dreamer-settings.web.e2e.ts'],
     ['apps/dreamer/core/speech/permissionActivity.ts', 'dreamer-capture-chat.web.e2e.ts'],
     ['apps/dreamer/features/analysis/ai/index.ts', 'dreamer-reflection-context.web.e2e.ts'],
     ['apps/dreamer/features/analysis/ai/real.ts', 'dreamer-ai-consent.web.e2e.ts'],
@@ -361,8 +361,8 @@ test('release-sensitive Dreamer sources select the journeys that exercise them',
 });
 
 test('a unit test or snapshot next to app code selects no zone and is not app code', () => {
-  for (const file of ['shared/subscription/__tests__/useSubscription.test.tsx', 'lib/__tests__/dreamUtils.test.ts',
-    'components/journal/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
+  for (const file of ['shared/subscription/__tests__/useSubscription.test.tsx', 'apps/dreamer/core/dream/__tests__/utils.test.ts',
+    'apps/dreamer/features/journal/ui/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
     assert.deepEqual(zonesForFiles([file]), [], file);
     assert.equal(isDreamerAppPath(file), false, file);
   }
@@ -381,7 +381,7 @@ test('a changed release-only journey file is not a parcours the PR gate owes', (
 
 test('the guest account row selects the journey that opens account creation from it', () => {
   const row = { id: 'row', tags: ['zone-connexion'], file: 'tools/e2e/tests/dreamer-journeys.web.e2e.ts' };
-  assert.equal(parcoursExclude([row], ['components/guest/GuestAccountRow.tsx']).exclude.row, undefined);
+  assert.equal(parcoursExclude([row], ['apps/dreamer/features/settings/GuestAccountRow.tsx']).exclude.row, undefined);
 });
 
 test('a French-only selected journey runs in French rather than becoming an English skipped pass', () => {

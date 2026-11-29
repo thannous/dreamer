@@ -1,13 +1,13 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { hasAiConsent } from '@/lib/aiConsent';
-import { trackDreamSaveMilestone } from '@/lib/analytics';
+import { hasAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
+import { trackDreamSaveMilestone } from '@/shared/analytics/analytics';
 import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editableDraft';
-import { AiConsentWithdrawnError } from '@/lib/errors';
+import { AiConsentWithdrawnError } from '@/shared/network/errors';
 import { getInitialDreamCategorizationKey, trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
-import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
+import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
 import type { DreamAnalysis } from '@/lib/types';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { createCaptureSave, type CaptureToSave } from '@/apps/dreamer/features/capture/save';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
 

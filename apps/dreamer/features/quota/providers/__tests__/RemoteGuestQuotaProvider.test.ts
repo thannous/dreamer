@@ -5,21 +5,21 @@ import type { QuotaStatus } from '@/lib/types';
 type AnyFunction = (...args: any[]) => any;
 const typedJestFn = <T extends AnyFunction>() => jest.fn() as jest.MockedFunction<T>;
 
-jest.mock('@/lib/http', () => ({
+jest.mock('@/shared/network/http', () => ({
   fetchJSON: jest.fn(),
 }));
 
-jest.mock('@/lib/deviceFingerprint', () => ({
+jest.mock('@/shared/auth/deviceFingerprint', () => ({
   getDeviceFingerprint: jest.fn().mockResolvedValue('fingerprint'),
 }));
 
-jest.mock('@/lib/guestSession', () => ({
+jest.mock('@/shared/auth/guestSession', () => ({
   getGuestHeaders: jest.fn().mockResolvedValue({}),
   invalidateGuestSession: jest.fn().mockResolvedValue(undefined),
   getGuestBootstrapState: jest.fn().mockReturnValue({ status: 'ready', updatedAt: 0 }),
 }));
 
-jest.mock('@/lib/errors', () => {
+jest.mock('@/shared/network/errors', () => {
   const GuestSessionErrorCode = {
     UNAVAILABLE: 'guest_session_unavailable',
     EXPIRED: 'guest_session_expired',
@@ -44,7 +44,7 @@ jest.mock('@/lib/errors', () => {
   };
 });
 
-jest.mock('@/lib/config', () => ({
+jest.mock('@/shared/network/config', () => ({
   getApiBaseUrl: () => 'https://example.com',
 }));
 
@@ -96,15 +96,15 @@ describe('RemoteGuestQuotaProvider', () => {
   beforeEach(async () => {
     jest.resetModules();
     jest.clearAllMocks();
-    const { fetchJSON } = require('@/lib/http');
+    const { fetchJSON } = require('@/shared/network/http');
     mockFetchJSON = jest.mocked(fetchJSON);
     const { syncWithServerCount } = require('../GuestAnalysisCounter');
     mockSyncWithServerCount = jest.mocked(syncWithServerCount);
-    const { getGuestHeaders, invalidateGuestSession } = require('@/lib/guestSession');
+    const { getGuestHeaders, invalidateGuestSession } = require('@/shared/auth/guestSession');
     mockGetGuestHeaders = jest.mocked(getGuestHeaders);
     mockInvalidateGuestSession = jest.mocked(invalidateGuestSession);
-    mockGetGuestBootstrapState = jest.mocked(require('@/lib/guestSession').getGuestBootstrapState);
-    const { isGuestSessionError } = require('@/lib/errors');
+    mockGetGuestBootstrapState = jest.mocked(require('@/shared/auth/guestSession').getGuestBootstrapState);
+    const { isGuestSessionError } = require('@/shared/network/errors');
     mockIsGuestSessionError = jest.mocked(isGuestSessionError);
     mockFetchJSON.mockReset();
     mockSyncWithServerCount.mockResolvedValue(undefined);

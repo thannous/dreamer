@@ -10,8 +10,8 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 interface EmailVerificationIconProps {
   size?: number;

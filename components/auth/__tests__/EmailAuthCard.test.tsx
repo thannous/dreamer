@@ -3,9 +3,9 @@ import React from 'react';
 import { act, cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Alert } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
-jest.mock('@/components/auth/AuthBottomSheet', () => ({ AuthBottomSheet: require('@/components/ui/StandardBottomSheet').StandardBottomSheet }));
+jest.mock('@/components/auth/AuthBottomSheet', () => ({ AuthBottomSheet: require('@/shared/ui/StandardBottomSheet').StandardBottomSheet }));
 
 jest.mock('react-native', () => {
   const React = require('react');
@@ -132,7 +132,7 @@ jest.mock('@supabase/auth-js', () => {
   return { AuthApiError, isAuthApiError };
 });
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
 }));
 
@@ -159,11 +159,11 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useOptionalDreamsActions: () => mockOptionalDreamsActions,
 }));
 
-jest.mock('@/context/HostDataReloadContext', () => ({
+jest.mock('@/shared/platform/HostDataReloadContext', () => ({
   useHostDataReload: () => mockOptionalDreamsActions?.reloadDreams ?? null,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       accent: '#f58c8c',
@@ -177,13 +177,13 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
 }));
 
-jest.mock('@/context/LanguageContext', () => ({
+jest.mock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({
     language: 'en',
     locale: { languageTag: 'en-US' },
@@ -206,16 +206,16 @@ jest.mock('@/components/auth/EmailVerificationBanner', () => ({
   default: () => <div data-testid="banner" />,
 }));
 
-jest.mock('@/components/icons/DreamIcons', () => ({
+jest.mock('@/shared/ui/DreamIcons', () => ({
   EyeIcon: () => <div data-testid="eye-icon" />,
   EyeOffIcon: () => <div data-testid="eye-off-icon" />,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <div data-testid="account-icon" />,
 }));
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   requestPasswordReset: mockRequestPasswordReset,
   signInMock: jest.fn(),
   signInWithEmailPassword: mockSignInWithEmailPassword,
@@ -225,12 +225,12 @@ jest.mock('@/lib/auth', () => ({
   resendVerificationEmail: mockResendVerificationEmail,
 }));
 
-jest.mock('@/lib/navigationIntents', () => ({
+jest.mock('@/shared/auth/navigationIntents', () => ({
   clearStayOnSettingsIntent: mockClearStayOnSettingsIntent,
   requestStayOnSettingsIntent: mockRequestStayOnSettingsIntent,
 }));
 
-jest.mock('@/lib/supabase', () => ({
+jest.mock('@/shared/network/supabase', () => ({
   get isSupabaseConfigured() {
     return mockSupabaseConfigured;
   },
@@ -241,7 +241,7 @@ jest.mock('@/components/auth/EmailVerificationDialog', () => ({
   EmailVerificationSuccessDialog: () => <div data-testid="email-verification-dialog" />,
 }));
 
-jest.mock('@/components/ui/StandardBottomSheet', () => ({
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({
     children,
     snapPoints,
@@ -268,14 +268,14 @@ jest.mock('@/components/ui/StandardBottomSheet', () => ({
   ) : null,
 }));
 
-jest.mock('@/constants/journalTheme', () => ({
+jest.mock('@/shared/design/journalTheme', () => ({
   ThemeLayout: {
     borderRadius: { sm: 4, md: 8, lg: 12 },
     spacing: { xs: 4, sm: 8, md: 16, lg: 24 },
   },
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: {
       regular: 'Outfit-Regular',

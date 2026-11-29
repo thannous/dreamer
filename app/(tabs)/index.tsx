@@ -1,4 +1,4 @@
-import { useQuickSettings } from '@/context/QuickSettingsContext';
+import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { router, useFocusEffect, useIsFocused } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -8,44 +8,44 @@ import {
   Text,
   View,
 } from "react-native";
-import { ScreenContainer } from "@/components/ScreenContainer";
-import { HomeAnniversaryCard } from "@/components/home/HomeAnniversaryCard";
-import { HomeDiscoverTiles } from "@/components/home/HomeDiscoverTiles";
-import { HomeFullMoonRow } from "@/components/home/HomeFullMoonRow";
-import { HomeMoonLetterRow } from "@/components/home/HomeMoonLetterRow";
-import { HomeRecurringCard } from "@/components/home/HomeRecurringCard";
-import { HomeWeekConstellation } from "@/components/home/HomeWeekConstellation";
-import { HomeWeekNights } from "@/components/home/HomeWeekNights";
-import { TodayHero } from "@/components/home/TodayHero";
+import { ScreenContainer } from "@/shared/ui/ScreenContainer";
+import { HomeAnniversaryCard } from "@/apps/dreamer/features/home/HomeAnniversaryCard";
+import { HomeDiscoverTiles } from "@/apps/dreamer/features/home/HomeDiscoverTiles";
+import { HomeFullMoonRow } from "@/apps/dreamer/features/home/HomeFullMoonRow";
+import { HomeMoonLetterRow } from "@/apps/dreamer/features/home/HomeMoonLetterRow";
+import { HomeRecurringCard } from "@/apps/dreamer/features/home/HomeRecurringCard";
+import { HomeWeekConstellation } from "@/apps/dreamer/features/home/HomeWeekConstellation";
+import { HomeWeekNights } from "@/apps/dreamer/features/home/HomeWeekNights";
+import { TodayHero } from "@/apps/dreamer/features/home/TodayHero";
 import { FreeAnalysesNudge, getFreeAnalysesNudge } from "@/apps/dreamer/features/quota/FreeAnalysesNudge";
 import { MonthEndAnalysesCard } from "@/apps/dreamer/features/quota/MonthEndAnalysesCard";
-import { useNotificationSettingsController } from "@/components/settings/useNotificationSettingsController";
-import { pickDreamRediscovery } from '@/lib/dreamRediscovery';
-import { buildPersonalReading } from "@/lib/personalReading";
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import { ThemeLayout } from "@/constants/journalTheme";
+import { useNotificationSettingsController } from "@/apps/dreamer/features/settings/useNotificationSettingsController";
+import { pickDreamRediscovery } from '@/apps/dreamer/features/home/rediscovery';
+import { buildPersonalReading } from "@/apps/dreamer/features/home/personalReading";
+import { IconSymbol } from "@/shared/ui/icon-symbol";
+import { ThemeLayout } from "@/shared/design/journalTheme";
 import {
   DESKTOP_BREAKPOINT,
   getBottomNavigationLayout,
-} from "@/constants/layout";
-import { getNoctaliaDesignTokens } from "@/constants/noctaliaDesign";
-import { useContentWindow } from "@/context/ContentWindowContext";
-import { useTabBarInSideColumn } from "@/context/SideColumnTabBarContext";
+} from "@/shared/design/layout";
+import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
+import { useContentWindow } from "@/shared/design/ContentWindowContext";
+import { useTabBarInSideColumn } from "@/apps/dreamer/core/navigation/SideColumnTabBarContext";
 import { useDreamsData } from "@/apps/dreamer/features/journal/DreamsContext";
-import { useTheme } from "@/context/ThemeContext";
-import { ScrollPerfProvider } from "@/context/ScrollPerfContext";
-import { useAppState } from "@/hooks/useAppState";
-import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/shared/design/ThemeContext";
+import { ScrollPerfProvider } from "@/apps/dreamer/core/ui/ScrollPerfContext";
+import { useAppState } from "@/shared/platform/useAppState";
+import { useAuth } from "@/shared/auth/AuthContext";
 import { useQuota } from "@/apps/dreamer/features/quota/useQuota";
-import { useClearWebFocus } from "@/hooks/useClearWebFocus";
-import { useScrollIdle } from "@/hooks/useScrollIdle";
-import { useTranslation } from "@/hooks/useTranslation";
-import { trackProductEvent } from "@/lib/analytics";
-import { pickDreamAnniversary } from "@/lib/dreamAnniversary";
+import { useClearWebFocus } from "@/apps/dreamer/core/hooks/useClearWebFocus";
+import { useScrollIdle } from "@/apps/dreamer/core/ui/useScrollIdle";
+import { useTranslation } from "@/shared/i18n/useTranslation";
+import { trackProductEvent } from "@/shared/analytics/analytics";
+import { pickDreamAnniversary } from "@/apps/dreamer/features/home/anniversary";
 import { isDreamAnalyzed, isDreamExplored } from "@/apps/dreamer/features/journal/usage";
 import { getMonthEndAnalyses } from "@/apps/dreamer/features/quota/monthEndAnalyses";
-import { getMoonLetterInvite } from "@/lib/moonLetter";
-import { isSleepSoundsAvailable } from "@/lib/sleepSoundsFeature";
+import { getMoonLetterInvite } from "@/apps/dreamer/features/recap/moonLetter";
+import { isSleepSoundsAvailable } from "@/apps/dreamer/features/sleep-sounds/feature";
 import {
   RITUALS,
   type RitualId,
@@ -53,8 +53,8 @@ import {
 import {
   getLocalDateKey,
   shouldResetDailyProgress,
-} from "@/lib/ritualProgressUtils";
-import { resolveTodayState, type TodayState } from "@/lib/todayState";
+} from "@/apps/dreamer/core/lib/ritualProgress";
+import { resolveTodayState, type TodayState } from "@/apps/dreamer/features/home/todayState";
 import {
   getRitualPreference,
   getRitualStepProgress,
@@ -63,8 +63,8 @@ import {
 import { getSavedTranscript } from "@/apps/dreamer/features/capture/draftStorage";
 import type { RecordingDraftScope } from "@/lib/types";
 import { useRecordingDraftScope } from "@/apps/dreamer/features/capture/draft/useRecordingDraftScope";
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 
 const DATE_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 

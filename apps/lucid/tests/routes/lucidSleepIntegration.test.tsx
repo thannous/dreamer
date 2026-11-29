@@ -72,7 +72,7 @@ jest.mock('react-native', () => {
   const native = jest.requireActual('@/tests/react-native-stub');
   return { ...native, Alert: { alert: jest.fn() } };
 });
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 jest.mock('@/apps/lucid/core/theme', () => ({

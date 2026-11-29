@@ -8,7 +8,7 @@ import {
   MicPermissionRationaleSheet,
   QuotaLimitSheet,
 } from '@/apps/dreamer/features/capture/ui/RecordingSheets';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('react-native', () => {
   const React = require('react');
@@ -26,7 +26,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/ui/StandardBottomSheet', () => ({
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({
     visible,
     title,
@@ -90,18 +90,18 @@ jest.mock('@/components/ui/StandardBottomSheet', () => ({
   ),
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {},
     mode: 'dark',
   }),
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     accent: { base: '#ddb070', soft: '#f0d5ae', strong: '#9a6332', text: '#9a6332'},
     surface: {
@@ -119,7 +119,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     lora: {
       regular: 'Lora-Regular',
@@ -132,7 +132,7 @@ jest.mock('@/constants/theme', () => ({
   },
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string | number>) => {
       const values: Record<string, string> = {

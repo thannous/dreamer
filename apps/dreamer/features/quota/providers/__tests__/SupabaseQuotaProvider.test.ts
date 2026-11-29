@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/shared/network/supabase';
 import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
 import { SupabaseQuotaProvider } from '../SupabaseQuotaProvider';
 
@@ -36,7 +36,7 @@ const { mockBuilder, mockGetCachedRemoteDreams } = ((factory: any) => factory())
 });
 
 // Mock using relative paths from this test file
-jest.mock('@/lib/supabase', () => ({
+jest.mock('@/shared/network/supabase', () => ({
   supabase: {
     from: () => mockBuilder,
   },
@@ -82,7 +82,7 @@ describe('SupabaseQuotaProvider', () => {
   describe('private method testing via public interface', () => {
     it('given user when getting used analysis count then queries Supabase correctly', async () => {
       const user = { id: 'test-user' } as any;
-      const mockSupabase = jest.requireMock('@/lib/supabase') as any;
+      const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const mockBuilder: any = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
@@ -99,7 +99,7 @@ describe('SupabaseQuotaProvider', () => {
 
     it('given user when getting used exploration count then queries Supabase correctly', async () => {
       const user = { id: 'test-user' } as any;
-      const mockSupabase = jest.requireMock('@/lib/supabase') as any;
+      const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const mockBuilder: any = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
@@ -128,7 +128,7 @@ describe('SupabaseQuotaProvider', () => {
 
     it('given Supabase error when counting analyses then handles error gracefully', async () => {
       const user = { id: 'test-user' } as any;
-      const mockSupabase = jest.requireMock('@/lib/supabase') as any;
+      const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const mockBuilder = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
@@ -143,7 +143,7 @@ describe('SupabaseQuotaProvider', () => {
 
     it('given Supabase error when counting explorations then returns tier limit', async () => {
       const user = { id: 'test-user' } as any;
-      const mockSupabase = jest.requireMock('@/lib/supabase') as any;
+      const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const mockBuilder = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
@@ -162,7 +162,7 @@ describe('SupabaseQuotaProvider', () => {
     it('given user when getting monthly analysis count then queries with date range', async () => {
       const user = { id: 'test-user' } as any;
       const p = provider as any;
-      const mockSupabase = jest.requireMock('@/lib/supabase') as any;
+      const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const eventsBuilder: any = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
@@ -195,7 +195,7 @@ describe('SupabaseQuotaProvider', () => {
     it('given user when getting monthly exploration count then queries with date range', async () => {
       const user = { id: 'test-user' } as any;
       const p = provider as any;
-      const mockSupabase = jest.requireMock('@/lib/supabase') as any;
+      const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const eventsBuilder: any = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
@@ -229,7 +229,7 @@ describe('SupabaseQuotaProvider', () => {
     it('given Supabase error when counting monthly analyses then returns monthly limit', async () => {
       const user = { id: 'test-user' } as any;
       const p = provider as any;
-      const mockSupabase = jest.requireMock('@/lib/supabase') as any;
+      const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const mockBuilder: any = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
@@ -246,7 +246,7 @@ describe('SupabaseQuotaProvider', () => {
     it('given Supabase error when counting monthly explorations then returns monthly limit', async () => {
       const user = { id: 'test-user' } as any;
       const p = provider as any;
-      const mockSupabase = jest.requireMock('@/lib/supabase') as any;
+      const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const mockBuilder: any = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),

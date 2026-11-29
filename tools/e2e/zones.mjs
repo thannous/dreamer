@@ -62,7 +62,7 @@ export const ZONES = [
       'app/(tabs)/add-dream.tsx',
       'apps/dreamer/features/capture/ui/',
       'apps/dreamer/core/speech/ui/',
-      'components/chat/',
+      'apps/dreamer/features/chat/ui/',
       'apps/dreamer/features/capture/conversation/useCaptureConversation.ts',
       'apps/dreamer/core/speech/useDictationAvailability.ts',
       'apps/dreamer/features/capture/useCaptureReviewPreparation.ts',
@@ -75,7 +75,7 @@ export const ZONES = [
       'apps/dreamer/core/speech/nativeRecognition.ts',
       'apps/dreamer/core/speech/permissionActivity.ts',
       // On the web every Alert.alert of the capture (refused microphone, restart) is a browser dialog.
-      'lib/browserAlert.ts',
+      'apps/dreamer/core/web/browserAlert.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-capture-chat.web.e2e.ts',
@@ -102,7 +102,7 @@ export const ZONES = [
       'apps/dreamer/features/journal/storage/',
       'apps/dreamer/features/capture/draftStorage/',
       'apps/dreamer/core/preferences/',
-      'services/storageSchema.ts',
+      'shared/storage/schema.ts',
       'apps/dreamer/features/journal/remote/repository.ts',
       'apps/dreamer/features/journal/storage/recordStore.ts',
     ],
@@ -116,15 +116,18 @@ export const ZONES = [
     sources: [
       'app/journal/',
       'app/(tabs)/journal.tsx',
-      'components/journal/',
+      'apps/dreamer/features/journal/ui/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
-      'lib/dreamFilters.ts',
-      'lib/dreamLabels.ts',
-      'lib/dreamUtils.ts',
-      'lib/journalFilterLink.ts',
-      'lib/dreamPersonalNotes.ts',
-      'lib/journal/',
+      'apps/dreamer/features/journal/filters.ts',
+      'apps/dreamer/core/dream/labels.ts',
+      'apps/dreamer/core/dream/utils.ts',
+      'apps/dreamer/features/journal/filterLink.ts',
+      'apps/dreamer/core/dream/personalNotes.ts',
+      // The dream page's story, share and symbol components (with the share card and its hook).
+      'apps/dreamer/features/journal/story/',
+      'apps/dreamer/features/journal/share/',
+      'apps/dreamer/features/journal/symbols/',
       'apps/dreamer/features/journal/useDreamJournal.ts',
       'apps/dreamer/features/journal/useDreamPersistence.ts',
       'apps/dreamer/features/journal/remote/useRemoteJournalList.ts',
@@ -136,7 +139,7 @@ export const ZONES = [
       'apps/dreamer/features/journal/media/mediaUpload.ts',
       'apps/dreamer/features/journal/remote/mutationTransport.ts',
       'apps/dreamer/features/journal/media/nativeImageAdapter.ts',
-      'services/analysisPreviewService.ts',
+      'apps/dreamer/features/analysis/preview.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts',
@@ -174,17 +177,21 @@ export const ZONES = [
       'app/auth/',
       'app/settings.tsx',
       'components/auth/',
-      'components/guest/GuestAccountRow.tsx',
-      'components/settings/',
-      'context/AuthContext.tsx',
-      'lib/auth',
-      'lib/supabase.ts',
-      'services/accountDeletionService.ts',
+      // The journal's prompt to sign in and open a requested dream.
+      'apps/dreamer/features/journal/ui/SignInToOpenDream.tsx',
+      'apps/dreamer/features/settings/',
+      'shared/auth/AuthContext.tsx',
+      'shared/auth/auth',
+      'shared/auth/returnIntent.ts',
+      'shared/auth/routes.ts',
+      'shared/auth/validation.ts',
+      'shared/network/supabase.ts',
+      'shared/auth/accountDeletion.ts',
       'apps/dreamer/features/journal/accountCleanup.ts',
-      'lib/appleAuth.ts',
+      'shared/auth/appleAuth.ts',
       // Settings owns the reminder switches (dreamer-settings).
       'apps/dreamer/core/notifications/index.ts', 'apps/dreamer/core/notifications/real.ts',
-      'lib/reminderOptIn.ts',
+      'apps/dreamer/core/notifications/reminderOptIn.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-forgot-password.web.e2e.ts',
@@ -197,12 +204,11 @@ export const ZONES = [
   {
     id: 'reflexion', tags: ['zone-reflexion'], product: 'dreamer', platform: 'web',
     sources: [
-      'app/dream-chat/', 'app/dream-categories/', 'components/chat/',
-      'components/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
-      'context/ChatContext.tsx', 'hooks/useDreamChatSend.ts', 'hooks/useChat',
-      'services/dreamChatSend.ts', 'lib/chat/',
+      'app/dream-chat/', 'app/dream-categories/', 'apps/dreamer/features/chat/',
+      'apps/dreamer/core/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
+      'lib/chat/',
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
-      'components/analysis/AnalysisReadingModal.tsx', 'components/analysis/ImageGenerationDots.tsx',
+      'apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'apps/dreamer/features/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
@@ -218,8 +224,8 @@ export const ZONES = [
   {
     id: 'consentement-quota', tags: ['zone-consentement-quota'], product: 'dreamer', platform: 'web',
     sources: [
-      'apps/dreamer/features/quota/', 'components/privacy/', 'components/settings/useAiConsentController.ts',
-      'lib/aiConsent', 'constants/limits.ts',
+      'apps/dreamer/features/quota/', 'apps/dreamer/core/ui/AiConsentModal.tsx', 'apps/dreamer/features/settings/useAiConsentController.ts',
+      'apps/dreamer/core/lib/aiConsent', 'constants/limits.ts',
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
     ],
@@ -238,9 +244,7 @@ export const ZONES = [
     sources: [
       'app/(tabs)/explore.tsx', 'app/symbol-detail/', 'app/symbol-dictionary.tsx',
       'app/dream-guide/', 'app/dream-guides.tsx', 'app/collection.tsx',
-      'components/symbols/', 'components/badges/', 'components/guides/', 'services/symbol',
-      'services/dreamGuideService.ts', 'services/guideReading', 'services/badgeLedger', 'lib/badges/', 'lib/guideReading',
-      'lib/dreamGuide',
+      'apps/dreamer/features/symbols/', 'apps/dreamer/features/badges/', 'apps/dreamer/features/guides/',
     ],
     tests: [
       'tools/e2e/tests/dreamer-explorer-repertoire.web.e2e.ts',
@@ -255,32 +259,30 @@ export const ZONES = [
   },
   {
     id: 'lettre-recap', tags: ['zone-lettre-recap'], product: 'dreamer', platform: 'web',
-    sources: ['app/moon-letter.tsx', 'app/weekly-recap.tsx', 'components/moon/', 'components/recap/',
-      'components/home/HomeMoonLetterRow.tsx', 'components/home/HomeWeekNights.tsx', 'components/home/HomeRecurringCard.tsx',
-      'services/moonLetterService.ts', 'lib/moonLetter.ts', 'lib/weeklyRecap.ts'],
+    sources: ['app/moon-letter.tsx', 'app/weekly-recap.tsx', 'apps/dreamer/features/recap/',
+      'apps/dreamer/features/home/HomeMoonLetterRow.tsx', 'apps/dreamer/features/home/HomeWeekNights.tsx', 'apps/dreamer/features/home/HomeRecurringCard.tsx'],
     tests: ['tools/e2e/tests/dreamer-moon-letter.web.e2e.ts', 'tools/e2e/tests/dreamer-weekly-recap.web.e2e.ts',
       'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },
   {
     id: 'accueil', tags: ['zone-accueil'], product: 'dreamer', platform: 'web',
-    sources: ['app/(tabs)/index.tsx', 'components/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
-      'lib/todayState.ts', 'lib/dreamRediscovery.ts', 'lib/dreamAnniversary.ts', 'apps/dreamer/features/quota/monthEndAnalyses.ts',
-      'lib/personalReading.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts',
+    sources: ['app/(tabs)/index.tsx', 'apps/dreamer/features/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
+      'apps/dreamer/features/quota/monthEndAnalyses.ts', 'apps/dreamer/core/dream/fullMoon.ts', 'apps/dreamer/features/trends/weekConstellations.ts',
       // The release notes open over the first screen after an update.
-      'components/releases/'],
+      'apps/dreamer/core/ui/WhatsNewModal.tsx'],
     tests: ['tools/e2e/tests/dreamer-home-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts',
       'tools/e2e/tests/dreamer-whats-new.web.e2e.ts'],
   },
   {
     id: 'tendances', tags: ['zone-tendances'], product: 'dreamer', platform: 'web',
     // Each Trends door opens the journal through its filter link.
-    sources: ['app/(tabs)/statistics.tsx', 'components/trends/', 'lib/dreamTrends.ts', 'lib/trendsSymbols.ts',
-      'lib/dreamSky.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts', 'lib/journalFilterLink.ts'],
+    sources: ['app/(tabs)/statistics.tsx', 'apps/dreamer/features/trends/', 'apps/dreamer/core/dream/fullMoon.ts',
+      'apps/dreamer/features/journal/filterLink.ts'],
     tests: ['tools/e2e/tests/dreamer-trends-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },
   {
     id: 'onboarding', tags: ['zone-onboarding'], product: 'dreamer', platform: 'web',
-    sources: ['app/onboarding.tsx', 'components/onboarding/', 'context/OnboardingContext.tsx', 'lib/onboardingState.ts'],
+    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'context/OnboardingContext.tsx', 'lib/onboardingState.ts'],
     // Settings replays the introduction and keeps a finished onboarding finished.
     tests: ['tools/e2e/tests/dreamer-onboarding-features.web.e2e.ts', 'tools/e2e/tests/dreamer-onboarding-features-stories.web.e2e.ts',
       'tools/e2e/tests/dreamer-onboarding-features-explorer.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts',
@@ -288,16 +290,16 @@ export const ZONES = [
   },
   {
     id: 'navigation', tags: ['zone-navigation'], product: 'dreamer', platform: 'web',
-    sources: ['app/(tabs)/_layout.tsx', 'components/navigation/', 'context/SideColumnTabBarContext.tsx',
-      'context/ContentWindowContext.tsx', 'constants/layout.ts'],
+    sources: ['app/(tabs)/_layout.tsx', 'shared/ui/TabBarGlass.tsx', 'apps/dreamer/core/navigation/',
+      'shared/design/ContentWindowContext.tsx', 'shared/design/layout.ts'],
     tests: ['tools/e2e/tests/dreamer-desktop-shell.web.e2e.ts', 'tools/e2e/tests/dreamer-visual-overflow.web.e2e.ts'],
   },
   {
     id: 'apparence', tags: ['zone-apparence'], product: 'dreamer', platform: 'web',
     // The palette is the colour source of the CSS and of every contextual background.
-    sources: ['components/ui/DreamerBackground.tsx', 'components/ui/NightSkyBand.tsx',
-      'components/inspiration/AtmosphericBackground.tsx', 'constants/dreamerArtwork.ts',
-      'constants/noctaliaPalette.ts', 'context/ThemeContext.tsx'],
+    sources: ['shared/ui/DreamerBackground.tsx', 'apps/dreamer/core/ui/NightSkyBand.tsx',
+      'shared/ui/AtmosphericBackground.tsx', 'shared/design/dreamerArtwork.ts',
+      'shared/design/noctaliaPalette.ts', 'shared/design/ThemeContext.tsx'],
     tests: ['tools/e2e/tests/dreamer-backgrounds.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts'],
   },
   {
@@ -306,7 +308,7 @@ export const ZONES = [
     product: 'lucid',
     platform: 'web',
     // What Lucid shares with Dreamer: shared/, its stores' key-value storage and its palette.
-    sources: ['apps/lucid/', 'shared/', 'services/keyValueStorage.ts', 'constants/lucidPalette.ts'],
+    sources: ['apps/lucid/', 'shared/', 'services/keyValueStorage.ts', 'shared/design/lucidPalette.ts'],
     tests: ['tools/e2e/tests/lucid.web.e2e.ts', 'tools/e2e/tests/lucid.ambience.web.e2e.ts', 'tools/e2e/tests/lucid.pr237.web.e2e.ts', 'tools/e2e/tests/lucid.sleep.web.e2e.ts'],
   },
   {

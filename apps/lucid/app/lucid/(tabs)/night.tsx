@@ -16,9 +16,9 @@ import {
 } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNightAudio, type LucidNightRemaining } from '@/apps/lucid/core/hooks/useLucidNightAudio';
-import { useSleepSoundPlayer } from '@/hooks/useSleepSoundPlayer';
+import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
 import {
   MAX_LUCID_NIGHT_VOLUME,
   resolveLucidNightCueCalibration,
@@ -27,8 +27,8 @@ import {
   canUseLucidNightSignals,
   evaluateLucidSafetyPolicyFromState,
 } from '@/apps/lucid/core/lib/safety';
-import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
-import { DEFAULT_SLEEP_SOUND_ID, SLEEP_SOUNDS, type SleepSoundId } from '@/lib/sleepSounds';
+import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
+import { DEFAULT_SLEEP_SOUND_ID, SLEEP_SOUNDS, type SleepSoundId } from '@/shared/sleep-sounds/catalog';
 
 const NIGHT_SANCTUARY = require('@/assets/images/lucid/night-ritual-sanctuary.webp');
 

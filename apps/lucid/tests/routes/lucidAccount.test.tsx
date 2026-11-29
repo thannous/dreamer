@@ -65,7 +65,7 @@ jest.mock('@/apps/lucid/core/theme', () => ({
   getLucidPalette: () => ({ text: '#111', textSecondary: '#555' }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 
@@ -80,7 +80,7 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => {
   };
 });
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   isGoogleSignInAvailable: () => false,
 }));
 

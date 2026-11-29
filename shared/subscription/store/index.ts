@@ -2,8 +2,8 @@ import { Platform } from 'react-native';
 
 import * as mockService from './mock';
 import * as realService from './real';
-import { isLucidTrainer } from '@/lib/appVariant';
-import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
+import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
 
 type SubscriptionServicePlatform = 'ios' | 'android' | 'web' | string;
 

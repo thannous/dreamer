@@ -19,7 +19,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const STATIC_DIR = path.join(ROOT, 'docs-src', 'static');
-const MANIFEST = path.join(ROOT, 'constants', 'symbolIllustrations.ts');
+const MANIFEST = path.join(ROOT, 'apps', 'dreamer', 'features', 'symbols', 'illustrations.ts');
 const WIDTHS = [240, 480, 1200];
 
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));

@@ -69,12 +69,12 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
   LucidButton: () => <button type="button">retry</button>,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   ThemeAmbienceScope: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   useTheme: () => ({ ambience: 'dark', colors: {}, mode: 'dark' }),
 }));
 
-jest.mock('@/lib/themeAmbience', () => ({
+jest.mock('@/shared/design/themeAmbience', () => ({
   isThemeAmbience: () => false,
 }));
 

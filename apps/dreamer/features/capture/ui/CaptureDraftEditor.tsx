@@ -1,11 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { Fonts } from '@/shared/design/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { serializeCaptureEditableDraft, type CaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
 

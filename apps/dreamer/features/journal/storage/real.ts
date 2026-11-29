@@ -3,13 +3,13 @@ import * as FileSystem from 'expo-file-system';
 import * as FileSystemLegacy from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 import { QUOTAS } from '@/constants/limits';
-import { scopedStorageKey, storageKeys } from '@/services/storageSchema';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { scopedStorageKey, storageKeys } from '@/shared/storage/schema';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
 import { createJournalRecordStore } from '@/apps/dreamer/features/journal/storage/recordStore';
 import { getItem, isSQLiteBusyError, removeItem, setItem } from '@/shared/storage/deviceStore';
-import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
-import { logger } from '@/lib/logger';
+import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
+import { logger } from '@/shared/platform/logger';
 import { reportSyncQueueClearedWithPending } from '@/apps/dreamer/features/journal/sync/observability';
 import type {
   DreamAnalysis,

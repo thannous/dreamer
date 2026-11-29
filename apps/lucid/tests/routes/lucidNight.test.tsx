@@ -96,7 +96,7 @@ jest.mock('@/apps/lucid/core/theme', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 
@@ -121,7 +121,7 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => {
 
 let mockAmbienceError: string | null = null;
 
-jest.mock('@/hooks/useSleepSoundPlayer', () => ({
+jest.mock('@/shared/sleep-sounds/useSleepSoundPlayer', () => ({
   useSleepSoundPlayer: () => ({
     error: mockAmbienceError,
     hasStarted: false,

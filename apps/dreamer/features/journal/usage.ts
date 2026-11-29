@@ -1,17 +1,17 @@
-import { getDreamRouteParams, type DreamRouteParams } from '@/lib/dreamRoute';
-import type { DreamTarget } from '@/lib/dreamIdentity';
+import { getDreamRouteParams, type DreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
-} from '@/lib/analysisRequest';
-import { isCategoryExplored } from '@/lib/chatCategoryUtils';
+} from '@/apps/dreamer/features/analysis/request';
+import { isCategoryExplored } from '@/apps/dreamer/features/chat/categories';
 import {
   canUseExploration360Synthesis,
   EXPLORATION_360_AXES,
   getExploration360Progress,
   hasExploration360Synthesis,
-} from '@/lib/exploration360';
-import type { Exploration360AxisId } from '@/lib/exploration360';
+} from '@/apps/dreamer/features/chat/exploration360';
+import type { Exploration360AxisId } from '@/apps/dreamer/features/chat/exploration360';
 import type { ChatMessage, DreamAnalysis, QuotaMetric, QuotaUsage } from '@/lib/types';
 
 /**

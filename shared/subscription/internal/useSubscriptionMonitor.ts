@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 
-import { useAppState } from '@/hooks/useAppState';
+import { useAppState } from '@/shared/platform/useAppState';
 import type { SubscriptionStatus } from '@/lib/types';
 import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
 

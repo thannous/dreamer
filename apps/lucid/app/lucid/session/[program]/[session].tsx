@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 
-import { DURATION, EASE, PressableScale } from '@/components/motion';
+import { DURATION, EASE, PressableScale } from '@/shared/ui/motion';
 import { LucidGuideOrb } from '@/apps/lucid/core/ui/LucidGuideOrb';
 import { LucidButton, LucidIconAction, LucidOverline, LucidPill, LucidProgressBar, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
@@ -25,7 +25,7 @@ import {
   useLucidTrainer,
   type LucidGuidedRitualMutationInput,
 } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidGuidedRitualSound } from '@/apps/lucid/core/hooks/useLucidGuidedRitualSound';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 import {

@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { StyleSheet, View } from 'react-native';
 
 import { RecordingFooter } from '../RecordingFooter';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 
 let mockDimensions = { width: 390, height: 844, scale: 1, fontScale: 1 };
 jest.mock('react-native', () => {
@@ -17,10 +17,10 @@ jest.mock('react-native', () => {
   });
 });
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: { backgroundCard: '#111', textTertiary: '#aaa' }, mode: 'dark' }),
 }));
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     action: { primary: '#dcaf70', primaryBorder: '#eac291', primaryText: '#21180f' },
     surface: { borderStrong: '#555' },
