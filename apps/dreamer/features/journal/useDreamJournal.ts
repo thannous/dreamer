@@ -16,7 +16,7 @@ import { useNetworkState } from 'expo-network';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import {
@@ -32,7 +32,7 @@ import {
   getAnalysisJobPollDelay,
   MAX_ANALYSIS_JOB_POLL_ATTEMPTS,
 } from '@/apps/dreamer/features/analysis/jobPolling';
-import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
+import { getDeviceFingerprint } from '@/shared/auth/deviceFingerprint';
 import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env';
 import { deriveUserTier } from '@/shared/subscription/tier';
 import {

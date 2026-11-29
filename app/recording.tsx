@@ -28,7 +28,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';

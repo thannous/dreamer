@@ -19,14 +19,14 @@ import { SettingsToggle } from './SettingsToggle';
 import { useAiConsentController } from '@/apps/dreamer/features/settings/useAiConsentController';
 import { useAnalyticsPreferenceController } from '@/apps/dreamer/features/settings/useAnalyticsPreferenceController';
 import { useStabilityReportsController } from '@/apps/dreamer/features/settings/useStabilityReportsController';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
 import {
   finalizeAccountDeletion,
   requestAccountDeletion,
-} from '@/services/accountDeletionService';
+} from '@/shared/auth/accountDeletion';
 import { forgetJournalAccountData } from '@/apps/dreamer/features/journal/accountCleanup';
 
 // react-native-web's Alert is a no-op: the browser's own dialogs ask and tell there.

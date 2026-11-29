@@ -47,7 +47,7 @@ jest.mock('@/shared/ui/DreamIcons', () => ({
   EyeOffIcon: () => <div data-testid="eye-off-icon" />,
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
 }));
 
@@ -77,7 +77,7 @@ jest.mock('@/shared/platform/appVariant', () => ({
   isLucidTrainer: false,
 }));
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   onPasswordRecovery: (cb: RecoveryListener) => {
     mockRecoveryListeners.push(cb);
     return mockUnsubscribe;

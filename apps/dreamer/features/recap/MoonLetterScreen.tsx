@@ -7,7 +7,7 @@ import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeade
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';

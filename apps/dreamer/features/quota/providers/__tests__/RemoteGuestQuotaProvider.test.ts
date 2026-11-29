@@ -9,11 +9,11 @@ jest.mock('@/shared/network/http', () => ({
   fetchJSON: jest.fn(),
 }));
 
-jest.mock('@/lib/deviceFingerprint', () => ({
+jest.mock('@/shared/auth/deviceFingerprint', () => ({
   getDeviceFingerprint: jest.fn().mockResolvedValue('fingerprint'),
 }));
 
-jest.mock('@/lib/guestSession', () => ({
+jest.mock('@/shared/auth/guestSession', () => ({
   getGuestHeaders: jest.fn().mockResolvedValue({}),
   invalidateGuestSession: jest.fn().mockResolvedValue(undefined),
   getGuestBootstrapState: jest.fn().mockReturnValue({ status: 'ready', updatedAt: 0 }),
@@ -100,10 +100,10 @@ describe('RemoteGuestQuotaProvider', () => {
     mockFetchJSON = jest.mocked(fetchJSON);
     const { syncWithServerCount } = require('../GuestAnalysisCounter');
     mockSyncWithServerCount = jest.mocked(syncWithServerCount);
-    const { getGuestHeaders, invalidateGuestSession } = require('@/lib/guestSession');
+    const { getGuestHeaders, invalidateGuestSession } = require('@/shared/auth/guestSession');
     mockGetGuestHeaders = jest.mocked(getGuestHeaders);
     mockInvalidateGuestSession = jest.mocked(invalidateGuestSession);
-    mockGetGuestBootstrapState = jest.mocked(require('@/lib/guestSession').getGuestBootstrapState);
+    mockGetGuestBootstrapState = jest.mocked(require('@/shared/auth/guestSession').getGuestBootstrapState);
     const { isGuestSessionError } = require('@/shared/network/errors');
     mockIsGuestSessionError = jest.mocked(isGuestSessionError);
     mockFetchJSON.mockReset();

@@ -1,7 +1,7 @@
 import { getApiBaseUrl } from '@/shared/network/config';
 import { isLocalDevelopmentBackend } from '@/apps/dreamer/core/qa/devLocalBackend';
 import { assertGuestQaLocalStateReady, prepareGuestQaLocalState } from '@/apps/dreamer/core/qa/guestQaLocalState';
-import { getGuestHeaders } from '@/lib/guestSession';
+import { getGuestHeaders } from '@/shared/auth/guestSession';
 import { fetchJSON } from '@/shared/network/http';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import { quotaService } from '@/apps/dreamer/features/quota/service';

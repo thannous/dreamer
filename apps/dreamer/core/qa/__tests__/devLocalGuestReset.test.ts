@@ -9,7 +9,7 @@ const mockFetchJSON = jest.fn(async (..._args: unknown[]) => { calls.push('serve
 jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => mockApiBaseUrl }));
 jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => mockMockMode }));
 jest.mock('@/shared/network/http', () => ({ fetchJSON: (...args: unknown[]) => mockFetchJSON(...args) }));
-jest.mock('@/lib/guestSession', () => ({
+jest.mock('@/shared/auth/guestSession', () => ({
   getGuestHeaders: async () => {
     calls.push('guest session');
     return { 'x-guest-token': 't', 'x-guest-fingerprint': 'f', 'x-guest-platform': 'ios' };

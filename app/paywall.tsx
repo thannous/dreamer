@@ -18,7 +18,7 @@ import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getLegalLink, type LegalLinkKind } from '@/shared/platform/legalLinks';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { QUOTAS } from '@/constants/limits';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { whileHeld } from '@/shared/platform/attempt';
@@ -33,14 +33,14 @@ import { useSubscription } from '@/shared/subscription/useSubscription';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/shared/subscription/guestPurchase';
-import { isSilentAccount } from '@/lib/silentAccount';
+import { isSilentAccount } from '@/shared/subscription/silentAccount';
 import { markStoreReviewPaywallSeen } from '@/apps/dreamer/core/lib/storeReview';
 import {
   clearReturnToPaywallIntent,
   clearReturnToPaywallRestore,
   peekReturnToPaywallRestore,
   requestReturnToPaywallIntent,
-} from '@/lib/navigationIntents';
+} from '@/shared/auth/navigationIntents';
 import {
   calculateAnnualDiscount,
   calculateMonthlyEquivalent,

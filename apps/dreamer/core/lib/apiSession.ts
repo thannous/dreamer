@@ -1,10 +1,10 @@
-import { getAccessToken } from '@/lib/auth';
+import { getAccessToken } from '@/shared/auth/auth';
 import {
   GuestSessionError,
   GuestSessionErrorCode,
   isGuestSessionError,
 } from '@/shared/network/errors';
-import { getGuestHeaders, invalidateGuestSession } from '@/lib/guestSession';
+import { getGuestHeaders, invalidateGuestSession } from '@/shared/auth/guestSession';
 import { fetchJSON, type HttpOptions } from '@/shared/network/http';
 
 /**

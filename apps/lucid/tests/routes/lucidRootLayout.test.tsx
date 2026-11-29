@@ -45,7 +45,7 @@ jest.mock('expo-router', () => {
   return { Stack, router: { replace: mockReplace, push: jest.fn() }, usePathname: () => mockPathname, useNavigationContainerRef: () => mockNavigation, useRootNavigationState: () => ({ key: 'root' }) };
 });
 jest.mock('@/shared/platform/appVariant', () => ({ get isLucidTrainer() { return mockLucid; } }));
-jest.mock('@/context/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: mockAuthLoading }) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: mockAuthLoading }) }));
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ LucidTrainerProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: 'completed', pendingRecordingIntent: null } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props), useLanguage: () => ({ language: 'en', loaded: mockPreferenceLoaded }) }));
@@ -67,8 +67,8 @@ jest.mock('@/shared/i18n/i18n', () => ({ loadTranslations: jest.fn().mockResolve
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn() }));
 jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
 jest.mock('@/shared/platform/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
-jest.mock('@/lib/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
-jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn() }));
+jest.mock('@/shared/auth/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
+jest.mock('@/shared/auth/auth', () => ({ initializeGoogleSignIn: jest.fn() }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
 jest.mock('@/apps/dreamer/core/notifications', () => ({ configureNotificationHandler: jest.fn() }));

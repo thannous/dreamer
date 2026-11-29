@@ -132,7 +132,7 @@ jest.mock('@/apps/lucid/core/hooks/useLucidNow', () => ({
   useLucidNow: () => Date.UTC(2026, 7, 13, 8),
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: null }),
 }));
 
@@ -144,7 +144,7 @@ jest.mock('@/apps/lucid/core/lib/deepLinks', () => ({
   buildNoctaliaHandoffLinks: jest.fn(),
 }));
 
-jest.mock('@/services/accountDeletionService', () => ({
+jest.mock('@/shared/auth/accountDeletion', () => ({
   requestAccountDeletion: jest.fn(),
   finalizeAccountDeletion: jest.fn(),
 }));

@@ -26,7 +26,7 @@ const mockRetryPersistence = jest.fn(async () => undefined);
 
 // This route test exercises filter controls, not authentication or media I/O.
 // Keep their SDK initialization out of the isolated UI environment.
-jest.doMock('@/context/AuthContext', () => ({ AuthContext: React.createContext(null) }));
+jest.doMock('@/shared/auth/AuthContext', () => ({ AuthContext: React.createContext(null) }));
 jest.doMock('@/services/dreamMediaService', () => ({
   resolveDreamMedia: async () => ({ imageUrl: '', thumbnailUrl: undefined }),
 }));

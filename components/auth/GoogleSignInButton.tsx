@@ -3,7 +3,7 @@ import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Alert, Platform } from 'react-native';
 import { attempt } from '@/shared/platform/attempt';
-import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithGoogle, signInWithGoogleWeb } from '@/lib/auth';
+import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithGoogle, signInWithGoogleWeb } from '@/shared/auth/auth';
 import { askAccountSwitch } from '@/components/auth/accountSwitch';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
@@ -14,7 +14,7 @@ import {
   clearStayOnSettingsIntent,
   requestStayOnSettingsIntent,
   type AuthReturnDestination,
-} from '@/lib/navigationIntents';
+} from '@/shared/auth/navigationIntents';
 import { createScopedLogger } from '@/shared/platform/logger';
 import { TID } from '@/shared/platform/testIDs';
 import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';

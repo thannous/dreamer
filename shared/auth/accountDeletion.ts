@@ -1,4 +1,4 @@
-import { requestAppleAuthorizationCode, signOut } from '@/lib/auth';
+import { requestAppleAuthorizationCode, signOut } from '@/shared/auth/auth';
 import { getApiBaseUrl } from '@/shared/network/config';
 import { fetchJSON } from '@/shared/network/http';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';

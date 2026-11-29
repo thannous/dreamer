@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { onAuthChange } from '@/lib/auth';
-import { toAccountScope } from '@/lib/accountScope';
+import { onAuthChange } from '@/shared/auth/auth';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import { getSupabasePublicConfiguration } from '@/shared/network/supabase';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import {
   createNativeLucidJournalImportRuntime,

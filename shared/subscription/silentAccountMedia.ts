@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getAccessToken } from '@/lib/auth';
+import { getAccessToken } from '@/shared/auth/auth';
 import { getApiBaseUrl } from '@/shared/network/config';
-import { backendStorageKey, getGuestHeaders } from '@/lib/guestSession';
+import { backendStorageKey, getGuestHeaders } from '@/shared/auth/guestSession';
 import { fetchJSON } from '@/shared/network/http';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 

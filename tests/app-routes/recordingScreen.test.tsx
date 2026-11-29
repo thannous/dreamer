@@ -522,7 +522,7 @@ jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 
-jest.doMock('@/context/AuthContext', () => ({
+jest.doMock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
 }));
 
@@ -642,7 +642,7 @@ jest.doMock('@/shared/platform/accessibility', () => ({
   blurActiveElement: jest.fn(),
 }));
 
-jest.doMock('@/lib/auth', () => ({
+jest.doMock('@/shared/auth/auth', () => ({
   signOut: jest.fn(),
 }));
 

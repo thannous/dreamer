@@ -4,7 +4,7 @@ import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { createJournalSyncEngine, matchesInitialJournalScope, type JournalSyncOptions } from './engine';
 import { getNetworkStateAsync } from 'expo-network';
 import { AppState } from 'react-native';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { nextJournalRetryDelayMs } from './queueTransitions';
 import { logger } from '@/shared/platform/logger';
 import { recordSyncReplayMetrics, reportSyncQueueMetrics } from './observability';

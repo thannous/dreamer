@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
 import { useHostDataReload } from '@/shared/platform/HostDataReloadContext';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -29,7 +29,7 @@ import AppleSignInButton from '@/components/auth/AppleSignInButton';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 import EmailVerificationBanner from '@/components/auth/EmailVerificationBanner';
 import { askAccountSwitch } from '@/components/auth/accountSwitch';
-import { getPendingAccountEmail, isSilentAccount } from '@/lib/silentAccount';
+import { getPendingAccountEmail, isSilentAccount } from '@/shared/subscription/silentAccount';
 import { EyeIcon, EyeOffIcon } from '@/shared/ui/DreamIcons';
 import {
   requestPasswordReset,
@@ -39,16 +39,16 @@ import {
   signInWithEmailPassword,
   signOut,
   signUpWithEmailPassword,
-} from '@/lib/auth';
+} from '@/shared/auth/auth';
 import { attempt } from '@/shared/platform/attempt';
-import { EMAIL_REGEX, PASSWORD_MIN_LENGTH } from '@/lib/authValidation';
+import { EMAIL_REGEX, PASSWORD_MIN_LENGTH } from '@/shared/auth/validation';
 import { TID } from '@/shared/platform/testIDs';
-import type { MockProfile } from '@/lib/auth';
+import type { MockProfile } from '@/shared/auth/auth';
 import {
   clearStayOnSettingsIntent,
   requestStayOnSettingsIntent,
   type AuthReturnDestination,
-} from '@/lib/navigationIntents';
+} from '@/shared/auth/navigationIntents';
 import { isSupabaseConfigured } from '@/shared/network/supabase';
 import { isMockModeEnabled as isMockModeEnabledEnv } from '@/shared/platform/env';
 import { AuthBottomSheet as StandardBottomSheet } from '@/components/auth/AuthBottomSheet';

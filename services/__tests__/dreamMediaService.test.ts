@@ -1,6 +1,6 @@
 import { createDreamMediaResolver, getDirectDreamMediaUrl } from '../dreamMediaService';
 
-jest.mock('@/lib/guestSession', () => ({ getGuestMediaOwner: jest.fn() }));
+jest.mock('@/shared/auth/guestSession', () => ({ getGuestMediaOwner: jest.fn() }));
 
 jest.mock('@/shared/network/supabase', () => ({ supabase: { storage: { from: jest.fn() } } }));
 

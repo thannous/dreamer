@@ -141,7 +141,7 @@ jest.mock('@/shared/platform/env', () => ({
 });
 
 // Mock AuthContext with hoisted mock function
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: mockUseAuth,
 }));
 
@@ -210,7 +210,7 @@ jest.mock('@/apps/dreamer/core/dream/images', () => ({
   getThumbnailUrl: mockGetThumbnailUrl,
 }));
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   getAccessToken: mockGetAccessToken,
 }));
 

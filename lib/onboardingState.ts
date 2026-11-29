@@ -1,7 +1,7 @@
 import { takeGuestOnboardingCarry } from '@/shared/subscription/guestPurchase';
 import type { Href } from 'expo-router';
 
-import type { AccountScope } from '@/lib/accountScope';
+import type { AccountScope } from '@/shared/auth/accountScope';
 import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { logger } from '@/shared/platform/logger';
 import {

@@ -86,7 +86,7 @@ jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 
@@ -138,7 +138,7 @@ jest.mock('@/apps/lucid/core/lib/deepLinks', () => ({
     mockBuildNoctaliaHandoffLinks(...args),
 }));
 
-jest.mock('@/services/accountDeletionService', () => ({
+jest.mock('@/shared/auth/accountDeletion', () => ({
   requestAccountDeletion: (...args: unknown[]) => mockRequestAccountDeletion(...args),
   finalizeAccountDeletion: (...args: unknown[]) => mockFinalizeAccountDeletion(...args),
 }));

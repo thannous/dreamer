@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import ResetPasswordScreen from '@/components/auth/ResetPasswordScreen';
-import { parseNativeRecoveryLink, type NativeRecoveryLink } from '@/lib/nativeRecoveryLink';
+import { parseNativeRecoveryLink, type NativeRecoveryLink } from '@/shared/auth/nativeRecoveryLink';
 
 export default function ResetPasswordRoute() {
   const params = useLocalSearchParams();

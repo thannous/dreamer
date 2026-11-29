@@ -14,10 +14,10 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { attempt } from '@/shared/platform/attempt';
-import { signOut } from '@/lib/auth';
+import { signOut } from '@/shared/auth/auth';
 import { isGuestQaLabEnabled } from '@/shared/platform/env';
 import {
   enrollGuestQaDevice,

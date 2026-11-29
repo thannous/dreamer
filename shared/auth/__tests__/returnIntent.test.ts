@@ -6,12 +6,12 @@ jest.mock('@/shared/storage/preferences', () => ({
 }));
 
 describe('authentication return intent', () => {
-  let intent: typeof import('../authReturnIntent');
+  let intent: typeof import('../returnIntent');
   beforeEach(() => {
     jest.resetModules();
     mockRead.mockReset().mockResolvedValue(null);
     mockWrite.mockReset().mockResolvedValue(undefined);
-    intent = require('../authReturnIntent');
+    intent = require('../returnIntent');
   });
 
   it.each([

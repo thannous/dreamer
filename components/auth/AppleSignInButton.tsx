@@ -9,14 +9,14 @@ import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { attempt } from '@/shared/platform/attempt';
-import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithApple } from '@/lib/auth';
+import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithApple } from '@/shared/auth/auth';
 import { askAccountSwitch } from '@/components/auth/accountSwitch';
 import { createScopedLogger } from '@/shared/platform/logger';
 import {
   clearStayOnSettingsIntent,
   requestStayOnSettingsIntent,
   type AuthReturnDestination,
-} from '@/lib/navigationIntents';
+} from '@/shared/auth/navigationIntents';
 import { TID } from '@/shared/platform/testIDs';
 import { TypeScale } from '@/shared/design/typeScale';
 

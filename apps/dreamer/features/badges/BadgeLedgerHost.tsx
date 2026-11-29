@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 
 import { BadgeSyncHost } from './BadgeSyncHost';
 
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { toAccountScope } from '@/lib/accountScope';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { activateBadgeScope, settleBadges, useBadgeLedger, type BadgeScope } from '@/apps/dreamer/features/badges/ledgerStore';
 

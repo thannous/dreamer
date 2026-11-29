@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAppState } from '@/shared/platform/useAppState';
 import { useTranslation } from '@/shared/i18n/useTranslation';

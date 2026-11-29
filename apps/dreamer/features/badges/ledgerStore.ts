@@ -25,7 +25,7 @@ import {
   type BadgeEvent,
   type BadgeLedger,
 } from '@/apps/dreamer/features/badges/ledger';
-import type { AccountScope } from '@/lib/accountScope';
+import type { AccountScope } from '@/shared/auth/accountScope';
 import type { DreamAnalysis } from '@/lib/types';
 import { getKeyValueStorage } from '@/services/keyValueStorage';
 

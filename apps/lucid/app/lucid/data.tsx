@@ -12,14 +12,14 @@ import {
   LucidSectionHeader,
 } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { trackProductEvent } from '@/shared/analytics/analytics';
 import { buildNoctaliaHandoffLinks, type NoctaliaScoreBand } from '@/apps/lucid/core/lib/deepLinks';
 import type { LucidExperiment, LucidExperimentResult, LucidTechnique } from '@/apps/lucid/core/lib/model';
 import { closeLucidRoute } from '@/apps/lucid/core/lib/routes';
-import { finalizeAccountDeletion, requestAccountDeletion } from '@/services/accountDeletionService';
+import { finalizeAccountDeletion, requestAccountDeletion } from '@/shared/auth/accountDeletion';
 import { clearLucidMorningVoiceNotes } from '@/apps/lucid/features/morning-voice/storage';
 import { deleteLucidTrainerCloudData } from '@/apps/lucid/core/services/cloudData';
 import { shareLucidTrainerExport } from '@/apps/lucid/core/services/export';

@@ -13,7 +13,7 @@ import { Fonts } from '@/shared/design/theme';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/shared/i18n/useTranslation';

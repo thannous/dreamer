@@ -8,7 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 import { URL as ExpoURL, URLSearchParams as ExpoURLSearchParams } from 'whatwg-url-minimum';
 
 import { parseNoctaliaHandoffUrl } from '@/apps/lucid/core/lib/deepLinks';
-import { normalizeAuthReturnDestination } from '@/lib/authReturnIntent';
+import { normalizeAuthReturnDestination } from '@/shared/auth/returnIntent';
 
 const NodeURL = globalThis.URL;
 const NodeURLSearchParams = globalThis.URLSearchParams;

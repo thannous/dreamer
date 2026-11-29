@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser } from '@/shared/auth/auth';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { PurchasePackage, SubscriptionStatus, SubscriptionTier } from '@/lib/types';

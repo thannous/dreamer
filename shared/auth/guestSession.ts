@@ -5,11 +5,11 @@ import { Platform } from 'react-native';
 
 import { fetchJSON } from '@/shared/network/http';
 import { getApiBaseUrl } from '@/shared/network/config';
-import { getDeviceFingerprint, getExistingDeviceFingerprint } from '@/lib/deviceFingerprint';
-import { getAccessToken } from '@/lib/auth';
+import { getDeviceFingerprint, getExistingDeviceFingerprint } from '@/shared/auth/deviceFingerprint';
+import { getAccessToken } from '@/shared/auth/auth';
 import { GuestSessionError, GuestSessionErrorCode } from '@/shared/network/errors';
 import { getExpoPublicEnvValue } from '@/shared/platform/env';
-import { getTurnstileToken, isWebGuestSessionAvailable } from '@/lib/turnstileWeb';
+import { getTurnstileToken, isWebGuestSessionAvailable } from '@/shared/auth/turnstileWeb';
 import { logger } from '@/shared/platform/logger';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 

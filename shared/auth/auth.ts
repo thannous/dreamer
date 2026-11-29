@@ -13,10 +13,10 @@ import * as mockAuth from './mockAuth';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
 import { createScopedLogger } from '@/shared/platform/logger';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
-import { isSilentAccount } from './silentAccount';
-import type { SubscriptionTier } from './types';
+import { isSilentAccount } from '../subscription/silentAccount';
+import type { SubscriptionTier } from '@/lib/types';
 import { isLucidTrainer } from '@/shared/platform/appVariant';
-import { PASSWORD_RESET_ROUTE } from './authRoutes';
+import { PASSWORD_RESET_ROUTE } from './routes';
 
 export type { MockProfile } from './mockAuth';
 

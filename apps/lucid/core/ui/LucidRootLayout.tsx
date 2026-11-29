@@ -15,7 +15,7 @@ import StartupSplashScreen, {
   STARTUP_SPLASH_MINIMUM_VISIBLE_MS,
 } from '@/shared/ui/StartupSplashScreen';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
-import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
 import { LanguageProvider, useLanguage } from '@/shared/i18n/LanguageContext';
 import { LucidTrainerProvider } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { StartupRouteProvider } from '@/shared/platform/StartupRouteContext';
@@ -24,7 +24,7 @@ import { ThemeProvider, useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useSplashFailsafe } from '@/shared/platform/useSplashFailsafe';
 import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
-import { initializeGoogleSignIn } from '@/lib/auth';
+import { initializeGoogleSignIn } from '@/shared/auth/auth';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { loadTranslations } from '@/shared/i18n/i18n';
 import { isSafeLucidNotificationRoute } from '@/apps/lucid/core/lib/routes';

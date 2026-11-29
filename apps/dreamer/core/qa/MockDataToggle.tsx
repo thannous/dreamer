@@ -11,7 +11,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOptionalDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
-import { getCurrentUser, signInMock, type MockProfile } from '@/lib/auth';
+import { getCurrentUser, signInMock, type MockProfile } from '@/shared/auth/auth';
 import { getMockDataset, setMockDataset, subscribeMockDataset, type MockDataset } from '@/mock-data/mockDataset';
 
 const SEGMENTS: { id: MockDataset; label: string }[] = [

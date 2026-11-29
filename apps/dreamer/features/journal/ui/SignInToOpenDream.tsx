@@ -3,8 +3,8 @@ import { Alert, Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { requestAuthReturn } from '@/lib/authReturnIntent';
-import { clearReturnToPaywallIntent } from '@/lib/navigationIntents';
+import { requestAuthReturn } from '@/shared/auth/returnIntent';
+import { clearReturnToPaywallIntent } from '@/shared/auth/navigationIntents';
 
 export function SignInToOpenDream({ destination }: { destination: string | null }) {
   const { t } = useTranslation();

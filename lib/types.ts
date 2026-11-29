@@ -1,4 +1,4 @@
-import type { AccountScope } from './accountScope';
+import type { AccountScope } from '@/shared/auth/accountScope';
 import type { RitualId } from './inspirationRituals';
 
 export type DreamChatCategory = 'symbols' | 'emotions' | 'growth' | 'general';

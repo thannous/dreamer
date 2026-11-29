@@ -11,7 +11,7 @@ const calls: string[] = [];
 
 // One stable context value, as the real provider memoizes it: a new identity per render would rerun the hook.
 const mockAuth = { user: { id: 'user-1' }, sessionGeneration: 1, isCurrentSession: () => true, refreshUser: mockRefreshUser };
-jest.mock('@/context/AuthContext', () => ({ useAuth: () => mockAuth }));
+jest.mock('@/shared/auth/AuthContext', () => ({ useAuth: () => mockAuth }));
 jest.mock('@/shared/subscription/store', () => ({
   initializeSubscription: (userId: string | null) => mockInitialize(userId),
   isSubscriptionInitialized: () => false,
