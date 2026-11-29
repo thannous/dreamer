@@ -1,4 +1,4 @@
-import type { SymbolLanguage } from '@/lib/symbolTypes';
+import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 
 export type DreamGuideLanguage = SymbolLanguage;
 

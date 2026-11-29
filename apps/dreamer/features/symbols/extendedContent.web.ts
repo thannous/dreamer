@@ -1,4 +1,4 @@
-import type { ExtendedSymbolContent, SymbolLanguage } from '@/lib/symbolTypes';
+import type { ExtendedSymbolContent, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 
 // Web keeps the bundled copy: a cross-origin fetch to noctalia.app would need
 // CORS headers, and download size is a native concern.

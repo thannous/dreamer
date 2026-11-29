@@ -1,6 +1,6 @@
 import type { ImageContentPosition } from 'expo-image';
 
-import type { SymbolLanguage } from '@/lib/symbolTypes';
+import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 
 /**
  * The atlas: the living paintings and painted scenes of the symbols that have them,

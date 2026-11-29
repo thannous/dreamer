@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
-import { buildSymbolIndex } from '@/lib/symbolLinks';
+import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import type { DreamAnalysis } from '@/lib/types';
 
 // Isolation control: in the web journey the dreamer's own symbol is always opened from its

@@ -4,13 +4,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { EASE } from '@/components/motion/motion';
-import { LivingPainting } from '@/components/symbols/LivingPainting';
+import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
 import { MarkdownText } from '@/components/ui/MarkdownText';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTranslation } from '@/hooks/useTranslation';
-import { atlasPictureSources, type AtlasScene, type SymbolAtlas } from '@/lib/symbolAtlas';
-import type { SymbolLanguage, SymbolVariation } from '@/lib/symbolTypes';
+import { atlasPictureSources, type AtlasScene, type SymbolAtlas } from '@/apps/dreamer/features/symbols/atlas';
+import type { SymbolLanguage, SymbolVariation } from '@/apps/dreamer/features/symbols/types';
 import { TypeScale } from '@/constants/typeScale';
 
 type Tokens = ReturnType<typeof getNoctaliaDesignTokens>;

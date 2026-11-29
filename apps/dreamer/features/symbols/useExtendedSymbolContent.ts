@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useNetworkOnline } from '@/hooks/useNetworkOnline';
-import type { ExtendedSymbolContent, SymbolLanguage } from '@/lib/symbolTypes';
+import type { ExtendedSymbolContent, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import {
   loadExtendedSymbolContent,
   peekExtendedSymbolContent,
   type ExtendedSymbolContentMap,
-} from '@/services/symbolExtendedContent';
+} from '@/apps/dreamer/features/symbols/extendedContent';
 
 export type ExtendedSymbolContentState =
   | { status: 'loading'; content: undefined }

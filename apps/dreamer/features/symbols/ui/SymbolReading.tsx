@@ -9,9 +9,9 @@ import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { TypeScale } from '@/constants/typeScale';
 import { useTranslation } from '@/hooks/useTranslation';
-import type { SymbolVariation } from '@/lib/symbolTypes';
+import type { SymbolVariation } from '@/apps/dreamer/features/symbols/types';
 import { TID } from '@/lib/testIDs';
-import { parseHtmlParagraphs } from '@/services/symbolDictionaryService';
+import { parseHtmlParagraphs } from '@/apps/dreamer/features/symbols/dictionary';
 
 export interface InterpretationChapter {
   /** The paragraph's own lead-in, when it names what follows ("Eau, pas inondation :", a question). */

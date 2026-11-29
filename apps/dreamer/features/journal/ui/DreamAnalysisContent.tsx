@@ -5,7 +5,7 @@ import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isPoeticDreamQuote } from '@/lib/dreamQuote';
 import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/lib/performanceTrace';
-import { getSymbolIndex, isNewPersonalSymbol, readingSymbols } from '@/lib/symbolLinks';
+import { getSymbolIndex, isNewPersonalSymbol, readingSymbols } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/lib/testIDs';
 import { useIsDecorativeCopy, useLiveTestID } from './DecorativeCopy';
 import { BookOrnament, BookSectionMark, BookSubheading, useBookBody } from './JournalBook';

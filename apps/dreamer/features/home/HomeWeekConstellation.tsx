@@ -8,7 +8,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamThemeLabel } from '@/lib/dreamLabels';
-import { getSymbolIndex } from '@/lib/symbolLinks';
+import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 import { canStillForm, CONSTELLATION_NIGHTS, getWeekNights, nameWeek } from '@/lib/weekConstellations';

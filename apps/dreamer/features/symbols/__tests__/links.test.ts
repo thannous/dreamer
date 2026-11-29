@@ -6,8 +6,8 @@ import {
   isNewPersonalSymbol,
   readingSymbols,
   TELLING_COMPANIONS_FROM,
-} from '../symbolLinks';
-import type { DreamAnalysis, DreamSymbolInsight } from '../types';
+} from '../links';
+import type { DreamAnalysis, DreamSymbolInsight } from '@/lib/types';
 
 // Isolation control: the web journey sees one language, new readings only and a few dreams.
 // These combinations (older readings named in other languages or before keys, a key the

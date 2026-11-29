@@ -3,13 +3,13 @@ import type {
   SymbolCategory,
   SymbolCategoryInfo,
   SymbolLanguage,
-} from '@/lib/symbolTypes';
-import type { SymbolContentMap } from '@/services/symbolContent';
+} from '@/apps/dreamer/features/symbols/types';
+import type { SymbolContentMap } from '@/apps/dreamer/features/symbols/content';
 
 // The index of the app copy (ids, categories, names, related symbols); regenerate
 // with `npm run symbols:dictionary:sync` after editing data/dream-symbols*.json.
-// Short descriptions and questions load per language from services/symbolContent,
-// full interpretations from services/symbolExtendedContent.
+// Short descriptions and questions load per language from ./content,
+// full interpretations from ./extendedContent.
 import symbolsDataJson from '@/data/app/dream-symbols.json';
 
 type IconSymbolName = Parameters<typeof import('@/components/ui/icon-symbol').IconSymbol>[0]['name'];

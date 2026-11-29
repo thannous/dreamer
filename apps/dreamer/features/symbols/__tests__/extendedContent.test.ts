@@ -35,10 +35,10 @@ jest.mock('@/lib/http', () => ({ fetchJSON: (...args: unknown[]) => mockFetchJSO
 const WATER = { water: { fullInterpretation: '<p>Deep water.</p>', variations: [] } };
 const CACHE_URI = 'doc/symbol-content/en.json';
 
-function loadFreshModule(): typeof import('@/services/symbolExtendedContent') {
-  let mod: typeof import('@/services/symbolExtendedContent') | undefined;
+function loadFreshModule(): typeof import('@/apps/dreamer/features/symbols/extendedContent') {
+  let mod: typeof import('@/apps/dreamer/features/symbols/extendedContent') | undefined;
   jest.isolateModules(() => {
-    mod = require('@/services/symbolExtendedContent');
+    mod = require('@/apps/dreamer/features/symbols/extendedContent');
   });
   return mod!;
 }

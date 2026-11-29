@@ -2,15 +2,15 @@ import { Link } from 'expo-router';
 import React, { memo, useMemo } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { SymbolArtwork } from '@/components/symbols/SymbolArtwork';
-import { SymbolLink, type SymbolDetailSource } from '@/components/symbols/SymbolLink';
+import { SymbolArtwork } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
+import { SymbolLink, type SymbolDetailSource } from '@/apps/dreamer/features/symbols/ui/SymbolLink';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import { useSymbolContent } from '@/hooks/useSymbolContent';
-import type { DreamSymbol, SymbolLanguage } from '@/lib/symbolTypes';
+import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
+import type { DreamSymbol, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { TID } from '@/lib/testIDs';
 import { TypeScale } from '@/constants/typeScale';
 

@@ -241,7 +241,7 @@ export const ZONES = [
     sources: [
       'app/(tabs)/explore.tsx', 'app/symbol-detail/', 'app/symbol-dictionary.tsx',
       'app/dream-guide/', 'app/dream-guides.tsx', 'app/collection.tsx',
-      'components/symbols/', 'apps/dreamer/features/badges/', 'apps/dreamer/features/guides/', 'services/symbol',
+      'apps/dreamer/features/symbols/', 'apps/dreamer/features/badges/', 'apps/dreamer/features/guides/',
     ],
     tests: [
       'tools/e2e/tests/dreamer-explorer-repertoire.web.e2e.ts',

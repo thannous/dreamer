@@ -56,7 +56,7 @@ import {
   upsertDream,
 } from '@/lib/dreamUtils';
 import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
-import { collectKnownSymbols } from '@/lib/symbolLinks';
+import { collectKnownSymbols } from '@/apps/dreamer/features/symbols/links';
 import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/lib/errors';
 import { wasHttpRequestDispatched } from '@/lib/httpDispatch';
 import { getThumbnailUrl } from '@/lib/imageUtils';

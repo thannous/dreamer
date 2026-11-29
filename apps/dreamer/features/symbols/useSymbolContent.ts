@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import type { SymbolLanguage } from '@/lib/symbolTypes';
-import { loadSymbolContent, peekSymbolContent, type SymbolContentMap } from '@/services/symbolContent';
+import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
+import { loadSymbolContent, peekSymbolContent, type SymbolContentMap } from '@/apps/dreamer/features/symbols/content';
 
 /**
  * Every symbol's short description and questions in one language, or

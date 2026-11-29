@@ -6,8 +6,8 @@ import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import type { SymbolCategory, SymbolLanguage } from '@/lib/symbolTypes';
-import { getCategoryIcon, getCategoryName } from '@/services/symbolDictionaryService';
+import type { SymbolCategory, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
+import { getCategoryIcon, getCategoryName } from '@/apps/dreamer/features/symbols/dictionary';
 import { TypeScale } from '@/constants/typeScale';
 
 interface CategoryHeaderProps {

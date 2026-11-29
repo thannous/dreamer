@@ -1,4 +1,4 @@
-import { isSymbolAtlas, type SymbolAtlas } from '@/lib/symbolAtlas';
+import { isSymbolAtlas, type SymbolAtlas } from '@/apps/dreamer/features/symbols/atlas';
 
 // Web keeps the bundled copy, like the symbol texts: a cross-origin fetch to noctalia.app
 // would need CORS headers. The paintings themselves load from the site as images.

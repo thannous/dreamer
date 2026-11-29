@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import published from '../../data/app/symbol-atlas.json';
-import { isSymbolAtlas } from '../symbolAtlas';
+import published from '../../../../../data/app/symbol-atlas.json';
+import { isSymbolAtlas } from '../atlas';
 
 // The atlas reaches installed apps from the site, so a damaged publish must be refused
 // before a sheet draws from it; no journey can serve the app such a file.
