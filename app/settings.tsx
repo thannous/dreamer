@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 import { EmailAuthCard, type EmailAuthCardMockReset } from '@/shared/auth/ui/EmailAuthCard';
-import { useOptionalOnboarding } from '@/context/OnboardingContext';
+import { useOptionalOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { GuestRecordingQaReset } from '@/apps/dreamer/core/qa/GuestRecordingQaReset';
 import { GuestProdQALab } from '@/apps/dreamer/core/qa/GuestProdQALab';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';

@@ -7,7 +7,7 @@ const { createHash } = require('node:crypto');
 const { ESLint } = require('eslint');
 
 // Same application scope as the former expo lint package command, plus Lucid's routes.
-const TARGETS = ['app', 'apps/dreamer', 'apps/lucid/app', 'apps/lucid/core', 'apps/lucid/features', 'apps/lucid/tests', 'components', 'hooks', 'lib', 'context', 'constants', 'services', 'shared', 'tests', 'supabase/functions', 'scripts'];
+const TARGETS = ['app', 'apps/dreamer', 'apps/lucid/app', 'apps/lucid/core', 'apps/lucid/features', 'apps/lucid/tests', 'shared', 'tests', 'supabase/functions', 'scripts'];
 const BASELINE = 'scripts/lint-warnings-baseline.json';
 // A change to one of these can change the result of every file.
 const WHOLE_SCOPE = ['eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'scripts/check-lint-warnings.js', BASELINE];

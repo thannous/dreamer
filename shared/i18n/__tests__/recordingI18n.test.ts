@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { getTranslator, loadTranslations } from '../i18n';
-import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
+import { GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 
 const languages: ('en' | 'fr' | 'es' | 'de' | 'it' | 'pt')[] = ['en', 'fr', 'es', 'de', 'it', 'pt'];
 

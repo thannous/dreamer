@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
+import { GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAuth } from '@/shared/auth/AuthContext';
-import { useOptionalOnboarding } from '@/context/OnboardingContext';
+import { useOptionalOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { attempt } from '@/shared/platform/attempt';
 import { isLocalDevelopmentBackend } from '@/apps/dreamer/core/qa/devLocalBackend';

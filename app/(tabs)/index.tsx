@@ -49,7 +49,7 @@ import { isSleepSoundsAvailable } from "@/apps/dreamer/features/sleep-sounds/fea
 import {
   RITUALS,
   type RitualId,
-} from "@/lib/inspirationRituals";
+} from "@/apps/dreamer/features/ritual/rituals";
 import {
   getLocalDateKey,
   shouldResetDailyProgress,

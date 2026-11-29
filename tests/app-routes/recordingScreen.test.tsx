@@ -555,7 +555,7 @@ jest.doMock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({ language: 'fr' }),
 }));
 
-jest.doMock('@/context/OnboardingContext', () => ({
+jest.doMock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({
   useOnboarding: () => ({
     scope: 'guest',
     state: {

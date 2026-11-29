@@ -54,7 +54,7 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ LucidTrainer
 } }));
 jest.mock('@/apps/lucid/core/ui/LucidAuthBottomSheet', () => ({ __esModule: true, default: ({ title }: { title: string }) => <div data-testid="lucid-auth-sheet">{title}</div> }));
 jest.mock('@/shared/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => <div data-testid="standard-auth-sheet" /> }));
-jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: 'completed', pendingRecordingIntent: null } }) }));
+jest.mock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: 'completed', pendingRecordingIntent: null } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props), useLanguage: () => ({ language: 'en', loaded: mockPreferenceLoaded }) }));
 jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
 jest.mock('@/shared/subscription/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));

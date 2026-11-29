@@ -137,7 +137,7 @@ describe('metro native stubs', () => {
           }
         }
       };
-      for (const dir of ['app', 'apps/dreamer', 'apps/lucid', 'components', 'context', 'hooks', 'lib', 'services', 'shared']) walk(path.join(ROOT, dir));
+      for (const dir of ['app', 'apps/dreamer', 'apps/lucid', 'shared']) walk(path.join(ROOT, dir));
       expect(offenders).toEqual([]);
     });
   });

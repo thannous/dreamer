@@ -10,7 +10,7 @@ jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => 
 
 const mockReplace = jest.fn();
 let mockReturnState: { ready: boolean; intent: { destination: string; createdAt: number } | null } = { ready: true, intent: null };
-jest.mock('@/hooks/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => mockReturnState }));
+jest.mock('@/shared/auth/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => mockReturnState }));
 jest.mock('expo-router', () => ({ router: { replace: (...args: unknown[]) => mockReplace(...args) } }));
 jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ screen: { background: '#000' }, accent: { text: '#fff' } }) }));

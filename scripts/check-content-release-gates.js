@@ -98,10 +98,10 @@ const HOME_PRODUCT_FACTS = {
   fr: { audio: 'L’audio vocal sert uniquement à la transcription et n’est pas conservé durablement par Noctalia' },
   it: { audio: 'L’audio vocale viene usato solo per la trascrizione e non viene conservato in modo permanente da Noctalia' },
 };
-// Plan facts follow the app: `constants/limits.ts` is the source of truth and
+// Plan facts follow the app: `apps/dreamer/features/quota/limits.ts` is the source of truth and
 // `{n}` is filled from it, so a changed limit fails this gate until the copy
 // is updated. `retired` lists claims the app no longer supports.
-const LIMITS_FILE = path.join(ROOT_DIR, 'constants', 'limits.ts');
+const LIMITS_FILE = path.join(ROOT_DIR, 'apps', 'dreamer', 'features', 'quota', 'limits.ts');
 const PLAN_FACT_PAGES = [
   ['page.home', true],
   ['page.pricing', true],
@@ -664,10 +664,10 @@ function checkCommercialContent(errors) {
   return pageCount;
 }
 
-/** Reads the `QUOTAS` table from constants/limits.ts (null = unlimited). */
+/** Reads the `QUOTAS` table from apps/dreamer/features/quota/limits.ts (null = unlimited). */
 function readAppQuotas(source = fs.readFileSync(LIMITS_FILE, 'utf8')) {
   const block = source.match(/export const QUOTAS\b[^=]*=\s*\{([\s\S]*?)\n\};/);
-  if (!block) throw new Error('constants/limits.ts: QUOTAS table not found');
+  if (!block) throw new Error('apps/dreamer/features/quota/limits.ts: QUOTAS table not found');
   const quotas = {};
   for (const [, tier, body] of block[1].matchAll(/(\w+):\s*\{([^}]*)\}/g)) {
     quotas[tier] = {};
@@ -687,14 +687,14 @@ function buildPlanFacts(lang, quotas) {
   const copy = PLAN_FACT_COPY[lang];
   if (!copy) return null;
   const { free, plus } = quotas;
-  if (!free || !plus) throw new Error('constants/limits.ts: free and plus tiers are required');
+  if (!free || !plus) throw new Error('apps/dreamer/features/quota/limits.ts: free and plus tiers are required');
   if (free.exploration !== null || plus.exploration !== null) {
-    throw new Error('constants/limits.ts meters explorations again; update PLAN_FACT_COPY');
+    throw new Error('apps/dreamer/features/quota/limits.ts meters explorations again; update PLAN_FACT_COPY');
   }
-  if (plus.analysis !== null) throw new Error('constants/limits.ts caps Plus analyses; update PLAN_FACT_COPY');
+  if (plus.analysis !== null) throw new Error('apps/dreamer/features/quota/limits.ts caps Plus analyses; update PLAN_FACT_COPY');
   for (const [tier, key] of [['free', 'analysis'], ['free', 'messagesPerDream'], ['plus', 'messagesPerDream']]) {
     if (!Number.isInteger(quotas[tier][key])) {
-      throw new Error(`constants/limits.ts: ${tier}.${key} must be a number for PLAN_FACT_COPY`);
+      throw new Error(`apps/dreamer/features/quota/limits.ts: ${tier}.${key} must be a number for PLAN_FACT_COPY`);
     }
   }
   const fill = (template, n) => template.replace('{n}', String(n));

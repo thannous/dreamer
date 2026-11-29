@@ -17,7 +17,7 @@ const mockStore = new Map<string, string>();
 let mockWriteFails = false;
 let mockReadFailures = 0;
 let mockDeferredRead: { key: string; started: () => void; result: Promise<string | null> } | null = null;
-jest.mock('@/services/keyValueStorage', () => ({
+jest.mock('@/shared/storage/keyValueStorage', () => ({
   getKeyValueStorage: () => ({
     getItem: async (key: string) => {
       if (mockDeferredRead?.key === key) {

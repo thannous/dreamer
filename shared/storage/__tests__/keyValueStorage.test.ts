@@ -31,7 +31,7 @@ function loadStorage(os: 'web' | 'ios' | 'android') {
   }
   const { Platform } = require('react-native') as typeof import('react-native');
   Platform.OS = os;
-  return require('@/services/keyValueStorage') as typeof import('@/services/keyValueStorage');
+  return require('@/shared/storage/keyValueStorage') as typeof import('@/shared/storage/keyValueStorage');
 }
 
 describe('keyValueStorage', () => {

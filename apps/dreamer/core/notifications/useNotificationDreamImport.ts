@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 
-import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
+import { GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';

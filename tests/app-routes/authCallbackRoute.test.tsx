@@ -12,7 +12,7 @@ let mockReturnState: { ready: boolean; intent: { destination: string; createdAt:
 
 jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'));
 jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: ({ scene }: { scene: string }) => <div data-testid="dreamer-artwork" data-scene={scene} /> }));
-jest.mock('@/hooks/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => mockReturnState }));
+jest.mock('@/shared/auth/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => mockReturnState }));
 jest.mock('expo-router', () => ({ router: { replace: (...args: unknown[]) => mockReplace(...args) } }));
 jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ screen: { background: '#000' }, accent: { text: '#fff' } }) }));

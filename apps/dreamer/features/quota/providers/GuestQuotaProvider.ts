@@ -1,8 +1,8 @@
 import type { User } from '@supabase/supabase-js';
 import type { QuotaProvider, CacheEntry, QuotaDreamTarget } from '../types';
 import type { QuotaStatus, DreamAnalysis } from '@/apps/dreamer/core/types';
-import type { UserTier } from '@/constants/limits';
-import { QUOTAS } from '@/constants/limits';
+import type { UserTier } from '@/apps/dreamer/features/quota/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import {
   getAnalyzedDreamCount,
   getExploredDreamCount,

@@ -23,14 +23,14 @@ import { RememberedDreamProfileChips } from '@/apps/dreamer/features/capture/ui/
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
-import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
+import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
-import { useOnboarding } from '@/context/OnboardingContext';
+import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';

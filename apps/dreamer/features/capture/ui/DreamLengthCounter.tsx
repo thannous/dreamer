@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 
-import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
+import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/apps/dreamer/features/quota/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';

@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 
-import { QUOTAS, type UserTier } from '@/constants/limits';
+import { QUOTAS, type UserTier } from '@/apps/dreamer/features/quota/limits';
 import { getApiBaseUrl } from '@/shared/network/config';
 import { getDeviceFingerprint } from '@/shared/auth/deviceFingerprint';
 import { GuestSessionError, GuestSessionErrorCode, isGuestSessionError } from '@/shared/network/errors';

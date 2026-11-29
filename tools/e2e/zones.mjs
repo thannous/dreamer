@@ -98,7 +98,12 @@ export const ZONES = [
       'apps/dreamer/features/capture/useCaptureSave.ts',
       'apps/dreamer/features/capture/draft/useRecordingDraftPersistence.ts',
       'apps/dreamer/features/capture/draft/useRecordingDraftScope.ts',
-      'shared/storage/',
+      // The device store and the preferences under shared/storage/, by name: keyValueStorage.ts
+      // beside them backs Lucid's stores and small Dreamer preferences, not the dream save, and
+      // keeps the Lucid zone alone. zone-filter.test.mjs makes a new file there choose.
+      'shared/storage/deviceStore',
+      'shared/storage/mockDeviceStore',
+      'shared/storage/preferences/',
       'apps/dreamer/features/journal/storage/',
       'apps/dreamer/features/capture/draftStorage/',
       'apps/dreamer/core/preferences/',
@@ -225,7 +230,7 @@ export const ZONES = [
     id: 'consentement-quota', tags: ['zone-consentement-quota'], product: 'dreamer', platform: 'web',
     sources: [
       'apps/dreamer/features/quota/', 'apps/dreamer/core/ui/AiConsentModal.tsx', 'apps/dreamer/features/settings/useAiConsentController.ts',
-      'apps/dreamer/core/lib/aiConsent', 'constants/limits.ts',
+      'apps/dreamer/core/lib/aiConsent', 'apps/dreamer/features/quota/limits.ts',
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
     ],
@@ -282,7 +287,7 @@ export const ZONES = [
   },
   {
     id: 'onboarding', tags: ['zone-onboarding'], product: 'dreamer', platform: 'web',
-    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'context/OnboardingContext.tsx', 'apps/dreamer/features/onboarding/state.ts'],
+    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'apps/dreamer/features/onboarding/OnboardingContext.tsx', 'apps/dreamer/features/onboarding/state.ts'],
     // Settings replays the introduction and keeps a finished onboarding finished.
     tests: ['tools/e2e/tests/dreamer-onboarding-features.web.e2e.ts', 'tools/e2e/tests/dreamer-onboarding-features-stories.web.e2e.ts',
       'tools/e2e/tests/dreamer-onboarding-features-explorer.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts',
@@ -308,7 +313,7 @@ export const ZONES = [
     product: 'lucid',
     platform: 'web',
     // What Lucid shares with Dreamer: shared/, its stores' key-value storage and its palette.
-    sources: ['apps/lucid/', 'shared/', 'services/keyValueStorage.ts', 'shared/design/lucidPalette.ts'],
+    sources: ['apps/lucid/', 'shared/', 'shared/storage/keyValueStorage.ts', 'shared/design/lucidPalette.ts'],
     tests: ['tools/e2e/tests/lucid.web.e2e.ts', 'tools/e2e/tests/lucid.ambience.web.e2e.ts', 'tools/e2e/tests/lucid.pr237.web.e2e.ts', 'tools/e2e/tests/lucid.sleep.web.e2e.ts'],
   },
   {

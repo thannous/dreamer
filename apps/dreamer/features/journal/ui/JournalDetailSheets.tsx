@@ -10,7 +10,7 @@ import {
   BottomSheetSecondaryAction,
 } from '@/shared/ui/BottomSheetActions';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
-import { QUOTAS } from '@/constants/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';

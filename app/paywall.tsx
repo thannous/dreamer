@@ -19,7 +19,7 @@ import { getLegalLink, type LegalLinkKind } from '@/shared/platform/legalLinks';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/shared/auth/AuthContext';
-import { QUOTAS } from '@/constants/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { whileHeld } from '@/shared/platform/attempt';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';

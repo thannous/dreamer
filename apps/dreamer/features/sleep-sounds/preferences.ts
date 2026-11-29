@@ -1,4 +1,4 @@
-import { getKeyValueStorage } from '@/services/keyValueStorage';
+import { getKeyValueStorage } from '@/shared/storage/keyValueStorage';
 
 import {
   DEFAULT_SLEEP_SOUND_ID,

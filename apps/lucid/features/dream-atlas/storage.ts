@@ -3,7 +3,7 @@ import {
   getKeyValueStorage,
   isNativeKeyValueStorage,
   type KeyValueStorage,
-} from '@/services/keyValueStorage';
+} from '@/shared/storage/keyValueStorage';
 
 import {
   LUCID_DREAM_ATLAS_VERSION,

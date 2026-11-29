@@ -25,7 +25,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
   RITUALS,
   type RitualId,
-} from '@/lib/inspirationRituals';
+} from '@/apps/dreamer/features/ritual/rituals';
 import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';
 import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';

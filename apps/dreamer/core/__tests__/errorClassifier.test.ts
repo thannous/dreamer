@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { dreamerErrorClassifier } from '@/apps/dreamer/core/errorClassifier';
-import { PLUS_DAILY_LIMIT } from '@/constants/limits';
+import { PLUS_DAILY_LIMIT } from '@/apps/dreamer/features/quota/limits';
 import { classifyError, ErrorType, setAppErrorClassifier } from '@/shared/network/errors';
 
 const http = (status: number, body: Record<string, unknown>) =>

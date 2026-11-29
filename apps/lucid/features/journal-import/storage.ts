@@ -1,7 +1,7 @@
 import { canonicalLucidJson } from '@/apps/lucid/core/lib/domain';
 import type { JournalImportSnapshot, JournalImportStorage } from '@/apps/lucid/features/journal-import/model';
 import { isJournalImportSourceDate, isJournalImportRevision, journalCopyIdentity, mergeJournalImportSnapshots } from '@/apps/lucid/features/journal-import/model';
-import { getKeyValueStorage, isNativeKeyValueStorage, type KeyValueStorage } from '@/services/keyValueStorage';
+import { getKeyValueStorage, isNativeKeyValueStorage, type KeyValueStorage } from '@/shared/storage/keyValueStorage';
 import { isLucidTrainerEncryptedValue, protectLucidTrainerStoredValue, revealLucidTrainerStoredValue } from '@/apps/lucid/core/services/secureStorage';
 
 function key(scope: string): string {

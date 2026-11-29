@@ -1,4 +1,4 @@
-import { QUOTAS } from '@/constants/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 
 describe('interpretation and chat safety limits', () => {
   it('does not expose exploration as a separate entitlement', () => {

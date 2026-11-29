@@ -40,7 +40,7 @@ test('real ESLint accepts known warnings after line-only moves, rejects a new wa
   fs.writeFileSync(path.join(root, 'app', 'example.js'), '// An unrelated comment shifts diagnostic locations.\n\nconst known = 1;\nconst retired = 2;\nconst former = 3;\n');
   expect(run().status).toBe(0);
   fs.writeFileSync(path.join(root, 'app', 'example.js'), 'const known = 1;\n');
-  fs.writeFileSync(path.join(root, 'components', 'new.js'), 'const surprise = 4;\n');
+  fs.writeFileSync(path.join(root, 'shared', 'new.js'), 'const surprise = 4;\n');
   const prior = fs.readFileSync(path.join(root, BASELINE), 'utf8');
   const result = run('--prune');
   expect(result.status).toBe(1); expect(result.output).toContain('New ESLint warnings');
@@ -72,27 +72,27 @@ test('warning multiplicity and ESLint errors cannot use an existing warning fing
 describe('--changed', () => {
   const { lintScope, WHOLE_SCOPE } = require('./check-lint-warnings');
   const sources = {
-    'components/Card.tsx': "import { tone } from '@/constants/tone';\nexport const Card = () => tone;\n",
-    'components/index.ts': "export * from './Card';\n",
-    'app/home.tsx': "import { Card } from '../components';\n",
-    'app/settings.tsx': "const Legacy = require('../lib/legacy');\n",
+    'shared/ui/Card.tsx': "import { tone } from '@/shared/design/tone';\nexport const Card = () => tone;\n",
+    'shared/ui/index.ts': "export * from './Card';\n",
+    'app/home.tsx': "import { Card } from '../shared/ui';\n",
+    'app/settings.tsx': "const Legacy = require('../shared/lib/legacy');\n",
     'app/about.tsx': "import Icon from './icon.web';\n",
     'app/icon.web.tsx': 'export default function Icon() {}\n',
-    'constants/tone.ts': "export const tone = 'night';\n",
-    'lib/unrelated.ts': "import { tone } from 'tone-package';\n",
+    'shared/design/tone.ts': "export const tone = 'night';\n",
+    'shared/lib/unrelated.ts': "import { tone } from 'tone-package';\n",
     'docs/readme.md': '# Not code\n',
   };
   const scope = (changed) => lintScope({ changed, files: Object.keys(sources), read: (file) => sources[file] });
 
   it('lints the changed files and the files importing them, through re-exports', () => {
-    expect(scope(['constants/tone.ts'])).toEqual(['components/Card.tsx', 'constants/tone.ts']);
-    expect(scope(['components/Card.tsx'])).toEqual(['app/home.tsx', 'components/Card.tsx', 'components/index.ts']);
+    expect(scope(['shared/design/tone.ts'])).toEqual(['shared/design/tone.ts', 'shared/ui/Card.tsx']);
+    expect(scope(['shared/ui/Card.tsx'])).toEqual(['app/home.tsx', 'shared/ui/Card.tsx', 'shared/ui/index.ts']);
     expect(scope(['app/icon.web.tsx'])).toEqual(['app/about.tsx', 'app/icon.web.tsx']);
     expect(scope(['docs/readme.md'])).toEqual([]);
   });
 
   it('lints the importers of a deleted file, and everything after a change every result depends on', () => {
-    expect(scope(['lib/legacy.js'])).toEqual(['app/settings.tsx']);
+    expect(scope(['shared/lib/legacy.js'])).toEqual(['app/settings.tsx']);
     for (const file of WHOLE_SCOPE) expect(scope([file])).toBeNull();
   });
 
@@ -105,7 +105,7 @@ describe('--changed', () => {
     git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@noctalia.invalid', 'commit', '-qm', 'fixture');
     git('update-ref', 'refs/remotes/origin/master', 'HEAD');
     // An unchanged file gains a warning the baseline does not allow: only a full run sees it.
-    fs.writeFileSync(path.join(root, 'components', 'empty.js'), 'const surprise = 1;\n');
+    fs.writeFileSync(path.join(root, 'shared', 'empty.js'), 'const surprise = 1;\n');
     git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@noctalia.invalid', 'commit', '-qam', 'warning');
     git('update-ref', 'refs/remotes/origin/master', 'HEAD');
     fs.writeFileSync(path.join(root, 'app', 'example.js'), '// A comment.\nconst known = 1;\n');

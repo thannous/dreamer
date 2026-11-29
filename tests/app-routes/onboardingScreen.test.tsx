@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import type { OnboardingContextValue } from '@/context/OnboardingContext';
+import type { OnboardingContextValue } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import type { OnboardingEvent, OnboardingState } from '@/apps/dreamer/features/onboarding/state';
 import { TID } from '@/shared/platform/testIDs';
 
@@ -245,7 +245,7 @@ jest.doMock('@/shared/ui/StandardBottomSheet', () => ({
   </div> : null),
 }));
 
-jest.doMock('@/context/OnboardingContext', () => ({
+jest.doMock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({
   useOnboarding: () => mockUseOnboarding(),
 }));
 

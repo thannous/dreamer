@@ -1,5 +1,5 @@
 import { createKeyedSerialLock } from '@/shared/platform/serialLock';
-import { isNativeKeyValueStorage, type KeyValueStorage } from '@/services/keyValueStorage';
+import { isNativeKeyValueStorage, type KeyValueStorage } from '@/shared/storage/keyValueStorage';
 import {
   isLucidTrainerEncryptedValueError,
   isLucidTrainerStorageCapacityError,

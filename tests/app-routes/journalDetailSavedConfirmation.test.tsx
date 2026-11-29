@@ -393,7 +393,7 @@ jest.mock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({ language: 'fr' }),
 }));
 
-jest.mock('@/context/OnboardingContext', () => ({
+jest.mock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({
   useOnboarding: () => ({
     state: {
       pendingRecordingIntent: mockPendingRecordingIntent,

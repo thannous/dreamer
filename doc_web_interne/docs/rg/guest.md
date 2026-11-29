@@ -10,7 +10,7 @@ Ce document décrit les **règles de gestion** appliquées quand l’utilisateur
 
 ## Source de vérité (quotas guest)
 
-La source de vérité des quotas “guest” est dans `constants/limits.ts` :
+La source de vérité des quotas “guest” est dans `apps/dreamer/features/quota/limits.ts` :
 
 - Analyses (IA) : `QUOTAS.guest.analysis = 2`
 - Explorations (début de chat sur un rêve) : `QUOTAS.guest.exploration` n’est plus une entitlement produit (voir `limits.ts`)
