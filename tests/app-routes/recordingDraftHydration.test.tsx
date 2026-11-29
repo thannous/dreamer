@@ -112,7 +112,7 @@ jest.mock('@/apps/dreamer/core/ui/moti', () => ({ MotiView: ({ children }: { chi
 jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => false, isPerformanceTracingEnabled: () => false }));
 jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: jest.fn(async () => {}), getRecordingDurationBucket: () => 'none',
-  trackDreamSaveMilestone: jest.fn(async () => {}),
+  trackProductAnalyticsCohort: jest.fn(async () => {}),
   getTranscriptLengthBucket: () => 'short',
 }));
 jest.mock('@/shared/platform/logger', () => ({ createScopedLogger: () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() }) }));

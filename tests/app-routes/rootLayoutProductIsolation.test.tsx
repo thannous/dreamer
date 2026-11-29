@@ -103,7 +103,7 @@ jest.mock('@/apps/dreamer/core/web/VercelSpeedInsights', () => ({ VercelSpeedIns
 jest.mock('@/apps/dreamer/core/ui/AiConsentModal', () => ({ AiConsentModalHost: () => null }));
 jest.mock('@/shared/i18n/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn(), getPaywallTrigger: jest.fn(() => 'settings') }));
-jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
+jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn(), setProductAnalyticsCohort: jest.fn() }));
 jest.mock('@/shared/platform/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
 jest.mock('@/shared/auth/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
 jest.mock('@/shared/auth/auth', () => ({ initializeGoogleSignIn: jest.fn(), setMockProfileHost: jest.fn() }));
@@ -127,6 +127,8 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
 
 // Root source is checked by typecheck:app (which includes generated CSS declarations).
 const RootLayout: React.ComponentType = require('@/app/_layout').default;
+// Registered while the root module evaluates, before any render (beforeEach clears mock calls).
+const cohortRegistrations = [...require('@/shared/analytics/productAnalytics').setProductAnalyticsCohort.mock.calls];
 
 async function mountStartup() {
   const view = render(<RootLayout />);
@@ -488,5 +490,11 @@ describe('root product composition (real root and DreamsProvider)', () => {
     mockUser = null;
     await mountStartup();
     expect(mockAuthProviderProps.onUserScope).toBe(setDreamMediaScope);
+  });
+
+  it('registers the dream-save cohort with product analytics once, when the root module loads', () => {
+    const { dreamSaveCohort } = require('@/lib/dreamSaveMilestone');
+    expect(cohortRegistrations).toEqual([[dreamSaveCohort]]);
+    expect(dreamSaveCohort.storageKey).toBe('product-analytics-dream-save-cohort-v1');
   });
 });

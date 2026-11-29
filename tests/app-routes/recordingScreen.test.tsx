@@ -26,7 +26,8 @@ jest.mock('@/apps/dreamer/features/journal/story/dreamStoryMotion', () => {
 const mockGetGuestRecordedDreamCount = jest.fn(async () => 0);
 const mockSubscribeGuestDreamRecordingCount = jest.fn(() => () => undefined);
 const mockAddDream = jest.fn();
-const mockTrackDreamSaveMilestone = jest.fn(async () => undefined);
+const mockTrackDreamSaveMilestone = jest.fn(async (..._args: unknown[]) => undefined);
+const dreamSaveCohortShape = expect.objectContaining({ storageKey: 'product-analytics-dream-save-cohort-v1' });
 const mockAnalyzeDream = jest.fn();
 const mockApplyDreamCategorization = jest.fn();
 const mockCategorizeDream = jest.fn();
@@ -659,7 +660,7 @@ jest.doMock('@/shared/analytics/analytics', () => ({
   getTranscriptLengthBucket: () => 'short',
   getTranscriptLengthBucketFromLength: () => 'short',
   trackProductEvent: mockTrackProductEvent,
-  trackDreamSaveMilestone: mockTrackDreamSaveMilestone,
+  trackProductAnalyticsCohort: mockTrackDreamSaveMilestone,
 }));
 
 jest.doMock('@/apps/dreamer/core/dream/utils', () => ({
@@ -1823,7 +1824,7 @@ describe('Recording screen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockTrackDreamSaveMilestone).not.toHaveBeenCalled();
     await act(async () => { finish(buildDream('A blue room under the rain', 42)); });
-    await waitFor(() => expect(mockTrackDreamSaveMilestone).toHaveBeenCalledWith(true));
+    await waitFor(() => expect(mockTrackDreamSaveMilestone).toHaveBeenCalledWith(dreamSaveCohortShape, true));
     expect(mockTrackDreamSaveMilestone).toHaveBeenCalledTimes(1);
     // The detail opens once the capture seal (the story's prologue) has played.
     await answerTheJournal();
@@ -1838,7 +1839,7 @@ describe('Recording screen', () => {
     await awaitEditorReady();
     fireEvent.change(screen.getByTestId(TID.Input.DreamTranscript), { target: { value: 'A blue room under the rain' } });
     fireEvent.click(getCaptureSaveAction());
-    await waitFor(() => expect(mockTrackDreamSaveMilestone).toHaveBeenCalledWith(false));
+    await waitFor(() => expect(mockTrackDreamSaveMilestone).toHaveBeenCalledWith(dreamSaveCohortShape, false));
   });
 
   it('saves a dream without launching analysis or illustration', async () => {
