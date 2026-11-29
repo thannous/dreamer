@@ -5,7 +5,7 @@ grow from bronze to diamond, four stop at gold, and the chapter Â« First steps Â
 the cards earned the first time a gesture is made. The catalogue (`catalog.ts`) holds
 the thresholds; `ledger.ts` decides what counts; the store
 (`ledgerStore.ts`) keeps it on the device, with an account backup via
-`ledgerSync.ts`; `app/collection.tsx` and the components of this folder show it.
+`ledgerSync.ts`; `apps/dreamer/features/badges/CollectionScreen.tsx` and the components of this folder show it.
 Card ids match Codex's artwork files (`assets/images/badges/<family-id>-v1.png`, see its
 `catalogue.json`), except `night-echoes` and `dream-questions`, which wear the paintings
 of the retired `favorite-echoes` and `night-thread`.
