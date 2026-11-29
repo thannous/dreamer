@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { GATE_MAX_FAILURES, decideParcours, decideSmoke, runGate, probeWebBrowser } from './pr-gate.mjs';
+import { GATE_MAX_FAILURES, changedFiles, decideParcours, decideSmoke, diffBase, runGate, probeWebBrowser } from './pr-gate.mjs';
 import { SDK_PINS } from './qualification.mjs';
 import { SMOKE_STACK, UNZONED, parcoursExclude, selectionOwesNothing } from './zones.mjs';
 
@@ -345,4 +345,28 @@ test('a Markdown file under an app folder starts no journey and no Meditation ch
   // In a mixed diff the document adds no product to what the code selects.
   assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx', 'apps/meditation/AGENTS.md'], { model: false }).products, ['lucid']);
   assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx', 'apps/meditation/AGENTS.md'], { model: false }).products, ['meditation']);
+});
+
+test('the diff starts at verify:pr\'s merge base in its isolated copy, at origin/master anywhere else', () => {
+  const base = 'a'.repeat(40);
+  const calls = [];
+  const git = (tree) => (_command, args) => {
+    calls.push(args);
+    if (args[0] === 'rev-parse') return tree === null ? { status: 128, stdout: '' } : { status: 0, stdout: `${tree}\n` };
+    if (args[0] === 'merge-base') return { status: 0, stdout: `${args[1]}\n` };
+    return { status: 0, stdout: 'app/index.tsx\0' };
+  };
+  const copy = { VERIFY_LOCAL_MERGE_BASE: base, VERIFY_LOCAL_TREE: 'tree' };
+  assert.equal(diffBase('/copy', copy, git('tree')), base, 'HEAD has the verified tree: the engine\'s base');
+  assert.equal(diffBase('/copy', {}, git('tree')), 'origin/master', 'by hand');
+  assert.equal(diffBase('/other', copy, git('other tree')), 'origin/master', 'a scratch repository of a test');
+  assert.equal(diffBase('/unused', copy, git(null)), 'origin/master', 'not a repository');
+  assert.equal(diffBase('/copy', { ...copy, VERIFY_LOCAL_MERGE_BASE: 'origin/main' }, git('tree')), 'origin/master', 'only a commit id');
+  // The diff and the journeys' --changed-since use that same base.
+  calls.length = 0;
+  assert.deepEqual(changedFiles('/copy', git('tree'), base), { files: ['app/index.tsx'] });
+  assert.deepEqual(calls[0], ['merge-base', base, 'HEAD']);
+  const runs = [];
+  runGate('parcours', '/copy', ['app/moon-letter.tsx'], { ok: true }, { model: false, since: base }, (_root, _product, args) => { runs.push(args); return 0; });
+  assert.ok(runs.length > 0 && runs.every(args => args[args.indexOf('--changed-since') + 1] === base));
 });

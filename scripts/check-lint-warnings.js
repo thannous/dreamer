@@ -120,12 +120,24 @@ function git(root, args) {
   return result.status === 0 ? result.stdout : null;
 }
 
-// A PR lints what changed since its merge base with origin/master and what
-// depends on it; a release (VERIFY_LOCAL_KIND=release) lints every file.
+// The base of the diff: in verify:pr's isolated copy (HEAD has the verified
+// tree, VERIFY_LOCAL_TREE), the merge base the engine scoped the run with
+// (VERIFY_LOCAL_MERGE_BASE, a stacked parent's with `verify:pr --base`), so
+// the files linted match the engine's fingerprint; elsewhere origin/master.
+function diffBase(root, env) {
+  const base = env.VERIFY_LOCAL_MERGE_BASE;
+  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.VERIFY_LOCAL_TREE) return 'origin/master';
+  return git(root, ['rev-parse', 'HEAD^{tree}'])?.trim() === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
+}
+
+// A PR lints what changed since its merge base with origin/master (or the
+// engine's base above) and what depends on it; a release
+// (VERIFY_LOCAL_KIND=release) lints every file.
 function changedScope(root, env) {
   if (env.VERIFY_LOCAL_KIND === 'release') return { files: null, reason: 'a release lints every file' };
-  const base = git(root, ['merge-base', 'HEAD', 'origin/master'])?.trim();
-  if (!base) return { files: null, reason: 'no merge base with origin/master' };
+  const since = diffBase(root, env);
+  const base = git(root, ['merge-base', 'HEAD', since])?.trim();
+  if (!base) return { files: null, reason: `no merge base with ${since}` };
   const diff = git(root, ['diff', '--name-only', '--no-renames', base]);
   const tracked = git(root, ['ls-files', '--cached', '--others', '--exclude-standard', '--', ...TARGETS]);
   if (diff === null || tracked === null) return { files: null, reason: 'git could not list the changes' };

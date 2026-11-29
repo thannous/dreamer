@@ -71,10 +71,25 @@ export function decideSmoke(files) {
   return { launch: true, products: ['dreamer'] };
 }
 
-export function changedFiles(root, git = spawnSync) {
-  const base = git('git', ['merge-base', 'origin/master', 'HEAD'], { cwd: root, encoding: 'utf8' });
+/**
+ * The base the diff is taken from: in verify:pr's isolated copy, the merge
+ * base the engine scoped the run with (VERIFY_LOCAL_MERGE_BASE, which a
+ * `verify:pr --base` run of a stacked PR sets to its parent's), so the
+ * journeys picked match the engine's fingerprint. It counts only where HEAD
+ * has the verified tree (VERIFY_LOCAL_TREE): elsewhere (by hand, a test's
+ * scratch repository, the probe in the main checkout) origin/master, as before.
+ */
+export function diffBase(root, env = process.env, git = spawnSync) {
+  const base = env.VERIFY_LOCAL_MERGE_BASE;
+  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.VERIFY_LOCAL_TREE) return 'origin/master';
+  const tree = git('git', ['rev-parse', 'HEAD^{tree}'], { cwd: root, encoding: 'utf8' });
+  return tree.status === 0 && tree.stdout.trim() === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
+}
+
+export function changedFiles(root, git = spawnSync, since = diffBase(root, process.env, git)) {
+  const base = git('git', ['merge-base', since, 'HEAD'], { cwd: root, encoding: 'utf8' });
   if (base.status !== 0) {
-    return { error: 'merge-base origin/master introuvable. Lancer git fetch origin master avant verify:pr.' };
+    return { error: `merge-base ${since} introuvable. Lancer git fetch origin master avant verify:pr.` };
   }
   const diff = git('git', ['diff', '--name-only', '-z', '--no-renames', base.stdout.trim(), 'HEAD'], { cwd: root, encoding: 'utf8' });
   if (diff.status !== 0) return { error: (diff.stderr || 'git diff a echoue').trim() };
@@ -192,7 +207,7 @@ export function runGate(mode, root, files, ready = runnerReady(root), options = 
   }
   const shared = [...(mode === 'smoke'
     ? ['--tag', 'smoke', '--exclude-tag', 'bugbash']
-    : ['--changed-since', 'origin/master', '--exclude-tag', 'smoke', '--exclude-tag', 'bugbash', '--pass-with-no-tests']),
+    : ['--changed-since', options.since ?? diffBase(root), '--exclude-tag', 'smoke', '--exclude-tag', 'bugbash', '--pass-with-no-tests']),
   '--max-failures', GATE_MAX_FAILURES];
   for (const product of decision.products) {
     // The source filter remains active in each context. A French-only parcours
@@ -217,7 +232,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       process.exitCode = 2;
     } else {
       const root = repoRoot();
-      const diff = changedFiles(root);
+      const since = diffBase(root);
+      const diff = changedFiles(root, spawnSync, since);
       if (diff.error) {
         console.error(diff.error);
         process.exitCode = 1;
@@ -232,7 +248,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
           }
         }
       } else {
-        process.exitCode = runGate(which, root, diff.files);
+        process.exitCode = runGate(which, root, diff.files, undefined, { since });
       }
     }
   }

@@ -8,7 +8,7 @@
 // verify-local.config.mjs), and describes its checks in verify-local.config.mjs
 // at its root. Nothing here reads or compares another repository.
 //
-//   node scripts/verify-local.mjs pr       [--rev <rev>] [--force] [--keep] [--external <check>=<evidence>] [--plan [--json]] [--post-status]
+//   node scripts/verify-local.mjs pr       [--rev <rev>] [--base <rev>] [--force] [--keep] [--external <check>=<evidence>] [--plan [--json]] [--post-status]
 //   node scripts/verify-local.mjs release  [--rev <rev>] [--target <name>]... [--force] [--keep] [--external ...] [--plan [--json]]
 //   node scripts/verify-local.mjs status   [--rev <rev>] [--json]
 //   node scripts/verify-local.mjs proof-block [--rev <rev>]
@@ -26,18 +26,42 @@
 // nothing for it. verify:release reuses nothing: every release check runs on
 // the delivered commit, so a publication never rests on an earlier run.
 //
+// A check declared perBase picks its work from the diff against the merge
+// base (changed files, affected tests, touched journeys): its fingerprint also
+// holds the TREE of that merge base, never its commit id, since that diff is a
+// function of the two trees alone. A check that reads anything of a commit
+// beyond its tree (message, author, date, SHA) is perCommit instead.
+//
+// pr --base <rev> (a stacked PR verified ahead of time against its parent)
+// takes its scope from the merge base of <rev> and the commit instead of
+// origin/<main>. Such a run is never the commit's proof: it writes
+// <tree>.pr-stacked.<sha>.json beside the proofs (never <tree>.json, nor an
+// attempt file), which status, proof-block, the hook, --post-status and the
+// deploy guard never read. Its passes only feed the pool of passed
+// fingerprints: once the parent is merged and origin/<main> has the parent's
+// tree, the default run of the commit (or of its rebase, same tree) finds
+// every fingerprint passed, reuses them, and writes the proof. If the base
+// tree differs, the perBase fingerprints differ and those checks run.
+// --base cannot be combined with --external or --post-status, and needs a
+// merge base and `stackedBase: true` in the config: the repository's promise
+// that each perBase check diffs from VERIFY_LOCAL_MERGE_BASE (below), not from
+// origin/<main>. Without it, a check would do other work than its fingerprint says.
+//
 // deps.mode 'link' links the main checkout's node_modules when the lockfile
 // is the same (workspace links point at the copy); a check with install: true
 // (a bundler that refuses links) gets a real deps.install first.
 //
 // Checks run in the isolated copy with VERIFY_LOCAL_KIND, VERIFY_LOCAL_SHA,
-// VERIFY_LOCAL_TREE, VERIFY_LOCAL_ROOT (the main checkout) and
-// VERIFY_LOCAL_COMMON_DIR (the shared git directory, for caches) set, with
+// VERIFY_LOCAL_TREE, VERIFY_LOCAL_ROOT (the main checkout),
+// VERIFY_LOCAL_COMMON_DIR (the shared git directory, for caches) and, when
+// the merge base is known, VERIFY_LOCAL_MERGE_BASE (the commit the scope is
+// taken from, which a check that diffs uses instead of origin/<main>; never
+// inherited from the caller) set, with
 // TMPDIR in a directory of their own removed with the copy, and without the
 // GIT_* variables of a hook nor the variables that narrow what a check runs
 // (SCOPE_ENV, plus the config's stripEnv). In a PR, a `when` check runs only
-// if its paths changed since origin/<main> (a docs-only PR skips typecheck in a
-// fresh clone). A release runs every check, `when` ones included: on the main
+// if its paths changed since origin/<main>, or the --base (a docs-only PR skips
+// typecheck in a fresh clone). A release runs every check, `when` ones included: on the main
 // commit nothing changed since origin/<main>, and a release proves the
 // delivered commit, not a diff (releaseAlways is implied). In `when`, `inputs`
 // and `exclude`, a glob starting with `!` takes files back; the last glob that
@@ -247,6 +271,8 @@ export function normaliseConfig(raw) {
     // Repository variables that narrow what a check runs, stripped like SCOPE_ENV.
     stripEnv: raw.stripEnv ?? [],
     externalSources,
+    // Every perBase check takes its diff from VERIFY_LOCAL_MERGE_BASE: pr --base is allowed.
+    stackedBase: raw.stackedBase === true,
     checks,
     hook: {
       forbidden: raw.hook?.forbidden ?? DEFAULT_FORBIDDEN,
@@ -337,6 +363,14 @@ export function readProofFor(commonDir, tree, sha) {
 /** The file of a run kept beside the tree's proof: one per commit and kind. */
 export function attemptName(tree, kind, sha) {
   return `${tree}.${kind}-attempt.${sha}.json`;
+}
+
+/**
+ * The file of a pr --base run of <sha>: never the tree's proof nor an attempt
+ * (readProofFor reads neither), only a source of passed fingerprints to reuse.
+ */
+export function stackedName(tree, sha) {
+  return `${tree}.pr-stacked.${sha}.json`;
 }
 
 /** The run log of commit <sha>: one JSON line per verify run, appended. */
@@ -708,13 +742,14 @@ function lockfileBlob(git, rev, config) {
   return git(['rev-parse', `${rev}:${config.deps.lockfile}`], { allowFailure: true });
 }
 
-export function checkFingerprint({ check, files, tree, sha, environment, mergeBase = null }) {
+export function checkFingerprint({ check, files, tree, sha, environment, baseTree = null }) {
   const hash = createHash('sha256');
   hash.update(JSON.stringify({ engine: ENGINE_VERSION, engineSha256: ENGINE_FILE_SHA256, name: check.name, command: check.command, env: check.env, environment }));
   if (check.perCommit) hash.update(`\ncommit ${sha}`);
   // A check that picks its work from the diff against the base (affected
-  // packages, changed files) is reused only against the same merge base.
-  if (check.perBase) hash.update(`\nbase ${mergeBase ?? 'none'}`);
+  // packages, changed files) is reused only against a merge base with the
+  // same tree: the diff depends on the two trees, not on commit ids.
+  if (check.perBase) hash.update(`\nbase-tree ${baseTree ?? 'none'}`);
   if (!check.inputs && check.exclude.length === 0) {
     hash.update(`\ntree ${tree}`);
   } else {
@@ -742,7 +777,13 @@ function listTreeFiles(git, sha) {
 
 // ---------------------------------------------------------------- base and scope
 
-function resolveBase(git, config) {
+function resolveBase(git, config, rev = null) {
+  if (rev !== null) {
+    // pr --base: a stacked run, never the commit's proof.
+    const sha = git(['rev-parse', '--verify', '--quiet', `${rev}^{commit}`], { allowFailure: true });
+    if (!sha) throw new UsageError(`--base ${rev}: no such commit.`);
+    return { ref: rev, sha, stacked: true };
+  }
   const ref = `origin/${config.mainBranch}`;
   const sha = git(['rev-parse', '--verify', '--quiet', `refs/remotes/${ref}^{commit}`], { allowFailure: true });
   return sha ? { ref, sha } : { ref, sha: null };
@@ -1386,7 +1427,7 @@ function removeWorktree(git, dir) {
 // ---------------------------------------------------------------- verify
 
 function parseArgs(argv) {
-  const options = { rev: 'HEAD', targets: [], external: {}, force: false, keep: false, json: false, plan: false, postStatus: false, rest: [] };
+  const options = { rev: 'HEAD', base: null, targets: [], external: {}, force: false, keep: false, json: false, plan: false, postStatus: false, rest: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const value = () => {
@@ -1395,6 +1436,7 @@ function parseArgs(argv) {
       return argv[i];
     };
     if (arg === '--rev') options.rev = value();
+    else if (arg === '--base') options.base = value();
     else if (arg === '--target') options.targets.push(value());
     else if (arg === '--external') {
       const raw = value();
@@ -1736,6 +1778,7 @@ export async function verify(kind, argv = [], options = {}) {
   if (!parsed.postStatus) return runVerify(kind, argv, options);
   if (kind !== 'pr') throw new UsageError('--post-status applies to pr only.');
   if (parsed.plan) throw new UsageError('--plan posts no status.');
+  if (parsed.base !== null) throw new UsageError('--post-status: a --base run is never the commit\'s proof, so it posts no status.');
   // postStatusExecute: test seam only (the JS API, never the CLI or the environment).
   const { cwd = process.cwd(), env = cleanGitEnv(), log = (line) => console.log(line), postStatusExecute = spawnSync } = options;
   const { root, git } = resolveRepository(cwd, env);
@@ -1772,6 +1815,8 @@ async function runVerify(kind, argv = [], {
   const options = parseArgs(argv);
   if (options.rest.length) throw new UsageError(`unknown argument ${options.rest[0]}.`);
   if (options.plan && options.keep) throw new UsageError('--plan makes no isolated copy to keep.');
+  if (options.base !== null && kind !== 'pr') throw new UsageError('--base applies to pr only.');
+  if (options.base !== null && Object.keys(options.external).length) throw new UsageError('--external names the verified commit\'s proof; a --base run writes none.');
   // --plan --json prints the plan alone.
   const report = log;
   if (options.plan && options.json) log = () => {};
@@ -1787,6 +1832,11 @@ async function runVerify(kind, argv = [], {
     env = { ...env };
     for (const name of narrowing) delete env[name];
     log(`${PREFIX} ignored ${narrowing.join(', ')} from the environment: they narrow what a check runs.`);
+  }
+  // The engine's own, set below from the scope it computes, never the caller's.
+  if (env.VERIFY_LOCAL_MERGE_BASE !== undefined) {
+    env = { ...env };
+    delete env.VERIFY_LOCAL_MERGE_BASE;
   }
   const targets = [...new Set(options.targets)].sort();
   const knownTargets = new Set(config.checks.flatMap((check) => check.targets ?? []));
@@ -1809,8 +1859,16 @@ async function runVerify(kind, argv = [], {
   }
   const shellRecord = { path: shell, probe: shellProbe.detail };
   const startedAt = now().toISOString();
-  const base = resolveBase(git, config);
+  if (options.base !== null && !config.stackedBase) {
+    throw new UsageError(`--base needs stackedBase: true in ${CONFIG_FILE}, once every perBase check takes its diff from VERIFY_LOCAL_MERGE_BASE.`);
+  }
+  const base = resolveBase(git, config, options.base);
   const scope = changedFiles(git, base, sha);
+  if (base.stacked && !scope) throw new UsageError(`--base ${base.ref}: no merge base with ${sha}.`);
+  // What a perBase check's diff depends on: the tree of the merge base.
+  const baseTree = scope ? git(['rev-parse', `${scope.mergeBase}^{tree}`]) : null;
+  // The checks that diff use the engine's merge base, not origin/<main>.
+  const scopeEnv = scope ? { VERIFY_LOCAL_MERGE_BASE: scope.mergeBase } : {};
   const files = listTreeFiles(git, sha);
   const environment = {
     node: process.version,
@@ -1852,7 +1910,7 @@ async function runVerify(kind, argv = [], {
   const openItems = openChecks(readRunLog(commonDir, sha), config.checks.map((check) => check.name));
   const open = new Set(openItems.map((item) => item.check));
   const decisions = new Map(selected.map((check) => {
-    const fingerprint = checkFingerprint({ check, files, tree, sha, environment, mergeBase: scope?.mergeBase ?? null });
+    const fingerprint = checkFingerprint({ check, files, tree, sha, environment, baseTree });
     const entry = { name: check.name, command: check.command, fingerprint, specialised: check.specialised };
     if (check.targets) entry.targets = check.targets;
     return [check.name, { entry, decision: decideCheck(check, fingerprint, { kind, scope, base, proofs, open, probe, external: options.external }) }];
@@ -1875,7 +1933,7 @@ async function runVerify(kind, argv = [], {
   let pending = [];
   const finishParallel = () => {
     if (pending.length === 0) return;
-    const fixedEnv = { ...worktree.env, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree };
+    const fixedEnv = { ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree };
     log(`${PREFIX} parallel: ${pending.map(({ check }) => check.name).join(', ')} (one heavy step).`);
     const runs = runParallel(pending.map(({ check }) => ({ command: check.command, env: check.env })), {
       cwd: worktree.dir, tmp: worktree.tmp, env: { ...env, ...fixedEnv }, fixedEnv, log, shell,
@@ -1950,7 +2008,7 @@ async function runVerify(kind, argv = [], {
       }
       const run = runShell(check.command, {
         cwd: worktree.dir,
-        env: { ...env, ...check.env, ...worktree.env, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree },
+        env: { ...env, ...check.env, ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree },
         log,
         shell,
       });
@@ -1994,7 +2052,9 @@ async function runVerify(kind, argv = [], {
     node: environment.node,
     packageManager: environment.packageManager,
     shell: shellRecord,
-    base: { ref: base.ref, sha: base.sha, mergeBase: scope?.mergeBase ?? null },
+    base: { ref: base.ref, sha: base.sha, mergeBase: scope?.mergeBase ?? null, tree: baseTree },
+    // A --base run: never the commit's proof (see the header).
+    ...(base.stacked ? { stacked: true } : {}),
     targets: kind === 'release' ? targets : [],
     checks: results,
   };
@@ -2005,17 +2065,26 @@ async function runVerify(kind, argv = [], {
   // that fails or is incomplete, or a PR run over a release proof): such a run
   // is kept beside it as <tree>.<kind>-attempt.<sha>.json, unless a passed run
   // of the same kind is already there; the run log keeps every result anyway.
-  // A rerun that only reused this tree's own results leaves the proof as it is.
+  // A rerun on the same merge base that only reused this tree's own results
+  // leaves the proof as it is. A pr --base run writes only its own file.
   const entry = {
     kind, sha, tree, runId, result, targets: proof.targets, startedAt, finishedAt: proof.finishedAt, shell: shellRecord,
+    ...(base.stacked ? { stacked: base.ref } : {}),
     known: config.checks.map((check) => check.name),
     checks: results.map((check) => ({ name: check.name, result: check.result, ...(check.reused ? { reused: true } : {}), ...(check.external ? { external: true } : {}) })),
   };
   const locked = withProofLock(commonDir, () => {
+    if (base.stacked) {
+      // Never the tree's proof: only a source of passed fingerprints.
+      appendRun(commonDir, sha, entry);
+      log(`${PREFIX} a --base run is not this commit's proof; once origin/${config.mainBranch} has the tree of ${base.ref}, ${command} on this tree reuses its passes.`);
+      return { proofFile: writeProof(commonDir, proof, stackedName(tree, sha)), kept: null };
+    }
     const existing = readProof(commonDir, tree);
     const existingPassed = existing?.result === 'passed';
     const weaker = existingPassed && (result !== 'passed' || (kind === 'pr' && existing.kind === 'release'));
     const nothingNew = existingPassed && result === 'passed' && existing.kind === kind && existing.sha === sha
+      && existing.base?.mergeBase === proof.base.mergeBase
       && (kind === 'pr' || targets.every((target) => (existing.targets ?? []).includes(target)))
       && results.every((check) => check.result === 'skipped' || (check.reused && check.reusedFrom?.tree === tree));
     const dir = proofsDir(commonDir);
@@ -2050,7 +2119,7 @@ async function runVerify(kind, argv = [], {
   const { proofFile, kept } = locked.value;
   const ran = results.filter((check) => check.durationMs !== undefined).length;
   const reused = results.filter((check) => check.reused).length;
-  log(`${PREFIX} ${result}: ${ran} run, ${reused} reused, ${results.filter((check) => check.result === 'skipped').length} out of scope. Proof: ${proofFile}.`);
+  log(`${PREFIX} ${result}: ${ran} run, ${reused} reused, ${results.filter((check) => check.result === 'skipped').length} out of scope. ${base.stacked ? 'Stacked run (not a proof)' : 'Proof'}: ${proofFile}.`);
   if (incomplete && !failed) {
     log(`${PREFIX} incomplete: run the unavailable checks on a machine that can run them (or a listed external CI, on demand), then rerun with --external <check>=<evidence> from the machine that ran the check.`);
   }

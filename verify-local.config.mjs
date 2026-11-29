@@ -9,7 +9,9 @@
 //   npm run verify:pr       before every push: the former pre-push `verify:fast`, split
 //                           into checks, plus the surfaces the PR changed.
 //                           App diffs also run the local web smoke journeys and
-//                           the named parcours (`--changed-since origin/master`).
+//                           the named parcours (`--changed-since` the merge base
+//                           with origin/master, or with `--base <parent>` for a
+//                           stacked PR verified ahead of time: never its proof).
 //                           No GitHub Actions minutes, and no model call unless
 //                           OPENAI_API_KEY is set. A docs-only diff skips both.
 //                           A touched zone without the pinned Node, the e2e
@@ -382,7 +384,8 @@ export const PARCOURS_WHEN = [
 // What the two web gates read: everything but documents and the local
 // development backend, which no web journey starts. They pick their journeys
 // from the diff against the merge base, hence perBase: a docs-only follow-up
-// commit on the same base reuses their pass.
+// commit on a base with the same tree (the same base, or the squash of a stack
+// parent verified with `verify:pr --base`) reuses their pass.
 const E2E_GATE_READS = ['**', ...not(DOCS), '!tools/dev-local/'];
 
 // The full campaign and release gate share these four complete coverage contexts.
@@ -408,7 +411,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  'fc0ec5dd46ffb937ef2ef100b98d80bd790bcf228c55a86c612a5d2c4da7a0a1';
+  '5e3db3e34c99af54663144fa350fa30baca3bdd98df0109e727dcf89b3857d7c';
 
 export default {
   mainBranch: 'master',
@@ -429,6 +432,12 @@ export default {
   // VERIFY_LOCAL_KEEP_FAILED=1; a check never inherits it (the engine tests,
   // which expect their scratch copies removed, would fail).
   stripEnv: ['VERIFY_LOCAL_KEEP_FAILED'],
+  // `verify:pr -- --base <parent>` (a stacked PR verified ahead of time) is
+  // sound here: every perBase check (lint, jest-changed, parcours-touches,
+  // smoke-journeys) takes its diff from the engine's VERIFY_LOCAL_MERGE_BASE
+  // (tools/e2e/pr-gate.mjs, scripts/check-lint-warnings.js,
+  // scripts/run-jest-changed.js). A new perBase check must do the same.
+  stackedBase: true,
   // The scripts these checks run: changing them changes what a proof proves,
   // so proof-block flags them for the owner's review like this file.
   deliveryFiles: [
@@ -650,7 +659,7 @@ export default {
     // the merge base and the files importing them (scripts/check-lint-warnings.js
     // --changed); a change to the ESLint config, the packages or the baseline,
     // and every release, lint every file. On PR #570: 190 files of 1,580. The
-    // files linted come from the diff: reused only against the same merge base.
+    // files linted come from the diff: reused only against a merge base with the same tree.
     { name: 'lint', command: 'npm run brand:check && npm run lint:warnings -- --changed', perBase: true, parallel: true, inputs: LINT, when: LINT },
     // All of scripts/ with no warning allowed, for a PR that changes scripts/
     // or what they import (LINT_SCRIPTS): 21 to 29 s.
@@ -690,8 +699,9 @@ export default {
     // jest-changed: its own workers fill the machine, and a test under Jest's
     // 5 s timeout would flake beside the step above.
     // Root Jest tests related to the files changed since the merge-base with
-    // origin/master (scripts/run-jest-changed.js). Whole tree: tests read files.
-    // Picks its tests from the diff: reused only against the same merge base.
+    // origin/master, or the engine's VERIFY_LOCAL_MERGE_BASE
+    // (scripts/run-jest-changed.js). Whole tree: tests read files.
+    // Picks its tests from the diff: reused only against a merge base with the same tree.
     // JEST_CHANGED_SINCE would override that base (HEAD selects no test), so
     // the check never inherits it. Workers come from jest.config.js: on PR
     // #570's 1,314 related tests, 95 s in band against 42 s on 4 workers. A PR
