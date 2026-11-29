@@ -285,7 +285,7 @@ jest.mock('@/components/inspiration/GlassCard', () => ({
   FlatGlassCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/journal/DreamShareImage', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/DreamShareImage', () => ({
   DreamShareImage: require('react').forwardRef(function MockDreamShareImage(
     { resolvedMedia, onMediaReady, options }: any,
     ref: React.ForwardedRef<HTMLDivElement>
@@ -307,7 +307,7 @@ jest.mock('@/components/journal/DreamShareImage', () => ({
 }));
 
 // The composer as the screen drives it: what it offers and what the dreamer picks.
-jest.mock('@/components/journal/DreamShareSheet', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/DreamShareSheet', () => ({
   DreamShareSheet: ({ visible, onShare, onClose, painting, paintingPending, capturing }: any) => visible ? (
     <div data-testid="sheet.dreamShare" data-painting={painting} data-painting-pending={String(paintingPending)}
       data-capturing={String(capturing)}>
@@ -433,7 +433,7 @@ jest.mock('@/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.mock('@/hooks/useDreamShareComposite', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/useDreamShareComposite', () => ({
   useDreamShareComposite: () => ({
     shareImageRef: mockShareImageRef,
     shareComposite: mockShareComposite,

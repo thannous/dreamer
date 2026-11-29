@@ -257,7 +257,7 @@ jest.mock('@/components/journal/JournalCompactRow', () => ({
     </>
   ),
 }));
-jest.mock('@/components/journal/DreamShareComposer', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/DreamShareComposer', () => ({
   DreamShareComposer: ({ dream, visible, onClose }: any) => (
     <div data-testid="share-composer" data-dream={dream.title} data-visible={String(visible)}>
       <button onClick={onClose}>Close the share composer</button>

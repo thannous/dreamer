@@ -3,7 +3,7 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { DreamSymbolSheet } from '@/components/journal/symbols/DreamSymbolSheet';
+import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { buildSymbolIndex } from '@/lib/symbolLinks';
 import type { DreamAnalysis } from '@/lib/types';
 
@@ -48,7 +48,7 @@ jest.mock('@/components/journal/JournalBook', () => ({
   BookStar: () => null,
   BookSubheading: ({ children }: { children?: React.ReactNode }) => <h2>{children}</h2>,
 }));
-jest.mock('@/components/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
+jest.mock('@/apps/dreamer/features/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
 jest.mock('@/components/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ visible, headerContent, children }: {
     visible: boolean;

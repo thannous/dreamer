@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { DreamSymbolSheet } from '@/components/journal/symbols/DreamSymbolSheet';
-import { SymbolMedallion } from '@/components/journal/symbols/SymbolMedallion';
+import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
+import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';

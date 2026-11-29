@@ -7,14 +7,14 @@ import { DreamAnalysisContent, DreamQuote } from '@/components/journal/DreamAnal
 import { BOOK_MEASURE, BookOrnament, BookProse, BookSectionMark, BookStar } from '@/components/journal/JournalBook';
 import { JournalCoverPlate } from '@/components/journal/JournalCoverPlate';
 import { JournalEditLink } from '@/components/journal/JournalEditLink';
-import { JournalSealShare } from '@/components/journal/JournalSealShare';
+import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';
 import { JournalFolio } from '@/components/journal/JournalFolio';
 import { JournalPageEdges } from '@/components/journal/JournalPageEdges';
 import { JournalPaper } from '@/components/journal/JournalPaper';
 import { JournalRunningHead, RUNNING_HEAD_GAP } from '@/components/journal/JournalRunningHead';
 import { DecorativeCopy } from '@/components/journal/DecorativeCopy';
 import { SavedDreamMoment } from '@/components/journal/SavedDreamMoment';
-import { SEAL_EMBLEMS, SEAL_NAME_LINES } from '@/components/journal/story/sealMarks';
+import { SEAL_EMBLEMS, SEAL_NAME_LINES } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { useJournalSpread } from '@/components/journal/useJournalSpread';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { PaintingAtRest } from '@/components/ui/PaintingTilt';

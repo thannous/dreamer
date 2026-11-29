@@ -2,7 +2,7 @@ import type { ImageSource } from 'expo-image';
 import React, { useMemo, useState } from 'react';
 import { Text, View, type LayoutChangeEvent } from 'react-native';
 
-import { DreamShareImage } from '@/components/journal/DreamShareImage';
+import { DreamShareImage } from '@/apps/dreamer/features/journal/share/DreamShareImage';
 import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
@@ -14,7 +14,7 @@ import {
   getShareCardTexts,
   type ShareCardOptions,
   type ShareCardText,
-} from '@/lib/journal/shareCard';
+} from '@/apps/dreamer/features/journal/share/shareCard';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 

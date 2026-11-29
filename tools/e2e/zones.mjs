@@ -123,7 +123,10 @@ export const ZONES = [
       'lib/dreamUtils.ts',
       'apps/dreamer/features/journal/filterLink.ts',
       'lib/dreamPersonalNotes.ts',
-      'lib/journal/',
+      // The dream page's story, share and symbol components (with the share card and its hook).
+      'apps/dreamer/features/journal/story/',
+      'apps/dreamer/features/journal/share/',
+      'apps/dreamer/features/journal/symbols/',
       'apps/dreamer/features/journal/useDreamJournal.ts',
       'apps/dreamer/features/journal/useDreamPersistence.ts',
       'apps/dreamer/features/journal/remote/useRemoteJournalList.ts',

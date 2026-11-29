@@ -2,7 +2,7 @@ import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
 import { useQuickSettings } from '@/context/QuickSettingsContext';
 import { JournalCompletenessNotice } from '@/components/journal/JournalCompletenessNotice';
-import { DreamSymbolSheet } from '@/components/journal/symbols/DreamSymbolSheet';
+import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
@@ -16,7 +16,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
 import { ScreenContainer } from '@/components/ScreenContainer';
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
 import { getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
 import { GuestAccountRow } from '@/components/guest/GuestAccountRow';

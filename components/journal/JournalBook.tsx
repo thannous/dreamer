@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Platform, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { MarkdownText } from '@/components/ui/MarkdownText';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';

@@ -317,7 +317,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'dreamer-reflection-context.web.e2e.ts'],
     ['apps/dreamer/features/guides/GuideReadingHost.tsx', 'dreamer-dream-guides.web.e2e.ts', 'fr-FR'],
     ['app/settings.tsx', 'dreamer-settings.web.e2e.ts', 'fr-FR'],
-    ['components/journal/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
+    ['apps/dreamer/features/journal/share/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
     ['components/journal/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
     ['lib/dreamPersonalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
     ['apps/dreamer/features/analysis/preview.ts', 'dreamer-analysis-preview.web.e2e.ts'],

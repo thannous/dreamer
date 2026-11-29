@@ -10,7 +10,7 @@ import type { DreamAnalysis } from '@/lib/types';
 // With VoiceOver or TalkBack the stars cannot be touched one by one: the sky must let a
 // screen reader step from dream to dream and open the one it is on, as a finger would.
 
-jest.mock('@/components/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
+jest.mock('@/apps/dreamer/features/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
 
 const dream = (day: number, title: string): DreamAnalysis => ({
   id: new Date(2026, 9, day, 6).getTime(),
