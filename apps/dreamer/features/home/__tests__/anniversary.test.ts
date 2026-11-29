@@ -1,4 +1,4 @@
-import { pickDreamAnniversary, upcomingAnniversaries } from '@/lib/dreamAnniversary';
+import { pickDreamAnniversary, upcomingAnniversaries } from '@/apps/dreamer/features/home/anniversary';
 import type { DreamAnalysis } from '@/lib/types';
 
 const dream = (id: number, painted: boolean, title = `Dream ${id}`): DreamAnalysis => ({

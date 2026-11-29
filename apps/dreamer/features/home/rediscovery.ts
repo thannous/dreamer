@@ -1,5 +1,5 @@
-import type { DreamAnalysis } from './types';
-import { getDreamIdentityKey } from './dreamIdentity';
+import type { DreamAnalysis } from '@/lib/types';
+import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 
 /** A quiet daily invitation, including unread and unillustrated dreams. */
 export function pickDreamRediscovery(dreams: readonly DreamAnalysis[], now: number): DreamAnalysis | null {

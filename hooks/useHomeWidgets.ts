@@ -5,7 +5,7 @@ import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAppState } from '@/hooks/useAppState';
 import { useTranslation } from '@/hooks/useTranslation';
 import { formatDreamDate, formatShortDate } from '@/lib/dateUtils';
-import { upcomingAnniversaries } from '@/lib/dreamAnniversary';
+import { upcomingAnniversaries } from '@/apps/dreamer/features/home/anniversary';
 import { lastDreamImageKey, pickLastPaintedDream } from '@/lib/homeWidgets';
 import { getLocalDateKey } from '@/lib/ritualProgressUtils';
 import { updateLastDreamWidget, type WidgetAnniversary } from '@/services/lastDreamWidget';
