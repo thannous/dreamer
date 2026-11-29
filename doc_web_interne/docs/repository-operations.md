@@ -174,10 +174,15 @@ observations awaiting triage, or 2 for incomplete exploration. Follow the
 does not prove that the exploration was completed.
 The PR gate excludes the tag. An empty repro directory passes.
 
-Every PR runs three checks whatever it changes: repository hygiene, migration grants
-and the import boundaries between the apps (`npm run boundaries:check`: Lucid's bundle
+Every PR runs four checks whatever it changes: repository hygiene (which also refuses
+a second instruction file such as `CLAUDE.md`), migration grants,
+the import boundaries between the apps (`npm run boundaries:check`: Lucid's bundle
 reaches no file under `apps/dreamer/`, shared code imports no app;
-[ADR-003](../../specs/adr-003-trois-apps-et-code-partage.md)).
+[ADR-003](../../specs/adr-003-trois-apps-et-code-partage.md)) and the source contracts:
+`npm run paths:check` refuses a path that `AGENTS.md`, `apps/meditation/AGENTS.md` or the
+build and test configuration names and the Git index does not hold (a file moved without
+its references), and `npm run siblings:check` refuses an export that one platform file
+(`x.web.ts`, `x.ios.tsx`...) has and its sibling lacks.
 `verify:pr` runs engine tests, application/test types, lint and script lint,
 related Jest and static database contracts, each only when the PR changes a file
 it reads: their scopes in the configuration are checked against the two tsc

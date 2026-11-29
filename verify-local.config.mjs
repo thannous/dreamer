@@ -28,8 +28,8 @@
 //                           cover both targets.
 //
 // A check without `when` runs on every PR unless a run with identical inputs
-// already passed in this clone; only repository-hygiene, boundaries and
-// migration-grants are in that case. A release reuses nothing. A `when` check runs only
+// already passed in this clone; only repository-hygiene, boundaries,
+// source-contracts and migration-grants are in that case. A release reuses nothing. A `when` check runs only
 // when the commit changes those paths since origin/master; on the published
 // master commit nothing changed, so a
 // surface a release always needs carries releaseAlways, and the release-only
@@ -425,6 +425,12 @@ export default {
     // Owner-requested maintenance guards: changes to their policy require review.
     'scripts/check-repository-hygiene.cjs',
     'scripts/check-repository-hygiene.test.cjs',
+    // The paths the guides and the build configuration name, and the exports of
+    // the platform siblings: their lists of files and accepted differences.
+    'scripts/check-named-paths.cjs',
+    'scripts/check-named-paths.test.cjs',
+    'scripts/check-platform-siblings.cjs',
+    'scripts/check-platform-siblings.test.cjs',
     'scripts/check-lint-warnings.js',
     'scripts/check-lint-warnings.test.js',
     // Which new public tables may skip explicit grants: only the closed historical list.
@@ -603,6 +609,16 @@ export default {
     // folder Lucid starts importing must not reuse an older pass. scripts/mobile-release.js
     // relies on this running on every PR to bump Dreamer alone for a change under apps/dreamer/.
     { name: 'boundaries', command: 'npm run boundaries:check', parallel: true },
+    // What the agent guides and the build configuration name by path must be in
+    // the index, and the platform files Metro picks between must export the same
+    // names: a moved file, or an export added to one sibling, fails no compiler
+    // and no unit test. About one second. Whole-tree inputs on purpose: the
+    // failure is a path that left the tree.
+    {
+      name: 'source-contracts',
+      command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts',
+      parallel: true,
+    },
     // A new public table gets no Data API grant (Supabase from 2026-10-30, and
     // auto_expose_new_tables = false locally): its migration must enable RLS and
     // grant or revoke it for anon, authenticated and service_role.

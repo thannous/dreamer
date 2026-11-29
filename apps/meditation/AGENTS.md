@@ -50,7 +50,7 @@ et gates du dépôt parent ; un plan ou smoke ne remplace pas TesterArmy.
 2. **Aucune couleur en dur.** Les tokens vivent dans `global.css` (`@theme` pour
    l'invariant, `@layer theme` + `@variant` pour les couleurs par thème) et
    `constants/theme.ts` (valeurs brutes pour SVG et dégradés). Les blocs de palette,
-   navigation et atmosphère dérivent de `../../constants/noctaliaPalette.ts` :
+   navigation et atmosphère dérivent de `../../shared/design/noctaliaPalette.ts` :
    lancer `npm run uniwind:types` à la racine, puis
    `npx uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts`
    ici. Ne pas modifier ces blocs générés à la main.
