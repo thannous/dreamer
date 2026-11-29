@@ -343,6 +343,15 @@ export function isUnitTestPath(file) {
   return file.includes('__tests__/') || /\.test\.[^/]+$/.test(file) || file.endsWith('.snap');
 }
 
+/**
+ * A Markdown file: no bundle loads it (metro.config.js assetExts has no md), so
+ * a README or a guide under an app folder starts no web journey.
+ * @param {string} file
+ */
+export function isDocumentPath(file) {
+  return /\.mdx?$/i.test(file);
+}
+
 /** @param {string} file */
 export function isSmokeStackPath(file) {
   return SMOKE_STACK.some(path => (path.endsWith('/') ? file.startsWith(path) : file === path));
@@ -381,7 +390,7 @@ export function journeysOfChange(file) {
 
 /** @param {string} source @param {string} file */
 export function sourceMatches(source, file) {
-  if (isUnitTestPath(file)) return false;
+  if (isUnitTestPath(file) || isDocumentPath(file)) return false;
   if (source.endsWith('/')) return file.startsWith(source);
   if (file === source) return true;
   if (!source.includes('.')) return file.startsWith(source);
@@ -395,7 +404,7 @@ export function zonesForFiles(files) {
 
 /** @param {string} file */
 export function isDreamerAppPath(file) {
-  if (isUnitTestPath(file)) return false;
+  if (isUnitTestPath(file) || isDocumentPath(file)) return false;
   if (file.startsWith('apps/') && !file.startsWith('apps/dreamer/')) return false;
   return DREAMER_APP_ROOTS.some(root => file === root.slice(0, -1) || file.startsWith(root));
 }

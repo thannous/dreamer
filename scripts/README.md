@@ -166,6 +166,13 @@ npm run workspace -- status --repo "$PWD" --task example-check
 npm run workspace -- release --repo "$PWD" --task example-check --owner-pid $$
 ```
 
+`prepare --setup` also runs `script/setup_agent_session.sh --meditation` in the
+workspace (root dependencies, e2e tooling and browsers, Meditation) and declares
+those three `node_modules` folders regenerable, so the first `npm run verify:pr`
+there is not left `incomplete` and `release` can remove the workspace. The
+installs report on stderr; stdout stays the one JSON line. A failed install
+exits 1 with `WORKSPACE_SETUP_FAILED` and leaves the checkout ready.
+
 The owner PID must belong to the process coordinating the work for its entire
 duration. A live different owner is refused; a dead owner can be reclaimed.
 Preparing the same task and commit reuses its path. A conflicting commit or an
