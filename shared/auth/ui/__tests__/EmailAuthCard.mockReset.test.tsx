@@ -18,11 +18,11 @@ jest.mock('@/shared/platform/HostDataReloadContext', () => ({ useHostDataReload:
 jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ useLanguage: () => ({ language: 'en' }) }));
-jest.mock('@/components/auth/GoogleSignInButton', () => ({ __esModule: true, default: () => null }));
-jest.mock('@/components/auth/AppleSignInButton', () => ({ __esModule: true, default: () => null }));
-jest.mock('@/components/auth/EmailVerificationBanner', () => ({ __esModule: true, default: () => null }));
-jest.mock('@/components/auth/EmailVerificationDialog', () => ({ EmailVerificationPendingDialog: () => null, EmailVerificationSuccessDialog: () => null }));
-jest.mock('@/components/auth/AuthBottomSheet', () => ({ AuthBottomSheet: () => null }));
+jest.mock('@/shared/auth/ui/GoogleSignInButton', () => ({ __esModule: true, default: () => null }));
+jest.mock('@/shared/auth/ui/AppleSignInButton', () => ({ __esModule: true, default: () => null }));
+jest.mock('@/shared/auth/ui/EmailVerificationBanner', () => ({ __esModule: true, default: () => null }));
+jest.mock('@/shared/auth/ui/EmailVerificationDialog', () => ({ EmailVerificationPendingDialog: () => null, EmailVerificationSuccessDialog: () => null }));
+jest.mock('@/shared/auth/ui/AuthBottomSheet', () => ({ AuthBottomSheet: () => null }));
 jest.mock('@/shared/ui/DreamIcons', () => ({ EyeIcon: () => null, EyeOffIcon: () => null }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/shared/network/supabase', () => ({ isSupabaseConfigured: true }));

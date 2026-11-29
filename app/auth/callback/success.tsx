@@ -1,4 +1,4 @@
-import AuthCallbackScreen from '@/components/auth/AuthCallbackScreen';
+import AuthCallbackScreen from '@/shared/auth/ui/AuthCallbackScreen';
 import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 
 export default function DreamerAuthCallback() {

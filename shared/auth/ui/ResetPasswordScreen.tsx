@@ -16,7 +16,7 @@ import { router, type Href } from 'expo-router';
 import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { EyeIcon, EyeOffIcon } from '@/shared/ui/DreamIcons';
 import { ThemeLayout } from '@/shared/design/journalTheme';
-import { getAuthDesignTokens } from '@/constants/authTheme';
+import { getAuthDesignTokens } from '@/shared/auth/ui/theme';
 import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';

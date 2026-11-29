@@ -4,13 +4,13 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Alert, Platform } from 'react-native';
 
 import { ThemeLayout } from '@/shared/design/journalTheme';
-import { getAuthDesignTokens } from '@/constants/authTheme';
+import { getAuthDesignTokens } from '@/shared/auth/ui/theme';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { attempt } from '@/shared/platform/attempt';
 import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithApple } from '@/shared/auth/auth';
-import { askAccountSwitch } from '@/components/auth/accountSwitch';
+import { askAccountSwitch } from '@/shared/auth/ui/accountSwitch';
 import { createScopedLogger } from '@/shared/platform/logger';
 import {
   clearStayOnSettingsIntent,

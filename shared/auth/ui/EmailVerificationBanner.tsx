@@ -7,7 +7,7 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { ThemeLayout } from '@/shared/design/journalTheme';
-import { getAuthDesignTokens } from '@/constants/authTheme';
+import { getAuthDesignTokens } from '@/shared/auth/ui/theme';
 import { Fonts } from '@/shared/design/theme';
 import { resendVerificationEmail } from '@/shared/auth/auth';
 import { TID } from '@/shared/platform/testIDs';

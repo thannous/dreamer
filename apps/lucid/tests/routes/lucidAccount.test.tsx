@@ -21,7 +21,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 
-jest.mock('@/components/auth/EmailAuthCard', () => ({
+jest.mock('@/shared/auth/ui/EmailAuthCard', () => ({
   EmailAuthCard: ({ showGoogleSignIn }: { showGoogleSignIn?: boolean }) => (
     <div data-testid="email-auth-card" data-google-enabled={String(showGoogleSignIn)} />
   ),

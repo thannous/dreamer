@@ -13,8 +13,8 @@ const LUCID = 'apps/lucid/';
 // Lucid domain files: core/lib/ and each feature's model.ts stay free of UI, hooks and context.
 const lucidPure = (file) => /^apps\/lucid\/core\/lib\//.test(file) || /^apps\/lucid\/features\/[^/]+\/model(?:\.[cm]?[jt]sx?)?$/.test(file);
 // Components, contexts and hooks keep counting as application code after a move from components/,
-// context/ or hooks/ to shared/.
-const sharedApplication = (target) => /^shared\/ui\//.test(target) || /^shared\/(?:[^/]+\/)+(?:use[A-Z-][^/]*|[A-Z][A-Za-z]*Context)(?:\.[cm]?[jt]sx?)?$/.test(target);
+// context/ or hooks/ to shared/ (shared/ui/ and a domain's ui/ folder, such as shared/auth/ui/).
+const sharedApplication = (target) => /^shared\/(?:[^/]+\/)?ui\//.test(target) || /^shared\/(?:[^/]+\/)+(?:use[A-Z-][^/]*|[A-Z][A-Za-z]*Context)(?:\.[cm]?[jt]sx?)?$/.test(target);
 const lucidApplication = (target) => /^apps\/lucid\/(?:app|core\/(?:ui|hooks|context))\//.test(target) || /^apps\/lucid\/features\/[^/]+\/(?:use[A-Z]|[A-Z])/.test(target);
 // Dreamer and shared code never reach into Lucid; Lucid hands them what they need.
 const ROOT_APPLICATION = /^(?:app|apps\/dreamer|components|constants|context|hooks|lib|services|shared)\//;
