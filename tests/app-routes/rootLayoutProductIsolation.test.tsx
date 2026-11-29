@@ -31,6 +31,7 @@ const mockReplace = jest.fn();
 const mockGuestSession = jest.fn();
 const mockNavigation = { isReady: () => true, addListener: () => () => undefined };
 const mockChildren = ({ children }: React.PropsWithChildren) => <>{children}</>;
+let mockAuthProviderProps: Record<string, unknown> = {};
 
 jest.mock('@/global.css', () => ({}));
 jest.mock('@/apps/dreamer/core/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
@@ -61,7 +62,7 @@ jest.mock('expo-router', () => {
 jest.mock('@/hooks/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => ({ intent: mockAuthReturn, ready: true }) }));
 jest.mock('@/shared/auth/returnIntent', () => ({ ...jest.requireActual('@/shared/auth/returnIntent'), completeAuthReturn: (...args: unknown[]) => mockCompleteAuthReturn(...args) }));
 jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: false }));
-jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: false }) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => { mockAuthProviderProps = props; return mockChildren(props); }, useAuth: () => ({ user: mockUser, loading: false }) }));
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, persisting: mockOnboardingPersisting, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: mockOnboardingStatus, selectedPath: mockOnboardingPath, pendingRecordingIntent: mockPendingRecordingIntent } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
@@ -461,5 +462,24 @@ describe('root product composition (real root and DreamsProvider)', () => {
     expect(mockReplace).toHaveBeenCalledWith(status === 'completed'
       ? { pathname: '/symbol-dictionary', params: { source: 'onboarding' } }
       : '/recording');
+  });
+
+  // AuthProvider is mocked here, so this checks the account-switch host Dreamer hands it.
+  it('clears unsent chat drafts, then the unscoped journal cache, when the account switches', async () => {
+    const { getUnsentDraft, setUnsentDraft } = require('@/lib/chat/unsentDrafts');
+    const { clearRemoteDreamStorage } = require('@/apps/dreamer/features/journal/storage');
+    const journalCleared = Promise.resolve();
+    let draftWhenJournalCleared: string | undefined;
+    clearRemoteDreamStorage.mockImplementationOnce(() => {
+      draftWhenJournalCleared = getUnsentDraft('user-1:client:dream-a');
+      return journalCleared;
+    });
+    mockUser = null;
+    await mountStartup();
+    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
+    const onAccountSwitch = mockAuthProviderProps.onAccountSwitch as () => Promise<void>;
+    expect(onAccountSwitch()).toBe(journalCleared);
+    expect(draftWhenJournalCleared).toBe('');
+    expect(clearRemoteDreamStorage).toHaveBeenCalledWith();
   });
 });

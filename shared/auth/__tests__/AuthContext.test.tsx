@@ -122,7 +122,13 @@ jest.mock('expo-router', () => ({
 
 const { AuthProvider, useAuth } = require('../AuthContext');
 const { getPaywallReturnHref } = require('@/lib/paywallRoute');
-const { getUnsentDraft, setUnsentDraft } = require('@/lib/chat/unsentDrafts');
+const { clearUnsentDrafts, getUnsentDraft, setUnsentDraft } = require('@/lib/chat/unsentDrafts');
+
+// What Dreamer's root passes (app/_layout.tsx): unsent chat drafts first, then the journal cleanup.
+const dreamerAccountSwitch = () => {
+  clearUnsentDrafts();
+  return mockClearRemoteDreamStorage();
+};
 
 describe('AuthContext', () => {
   beforeEach(() => {
@@ -291,7 +297,7 @@ describe('AuthContext', () => {
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider onAccountSwitch={mockClearRemoteDreamStorage}>{children}</AuthProvider>
+      <AuthProvider onAccountSwitch={dreamerAccountSwitch}>{children}</AuthProvider>
     );
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -318,11 +324,11 @@ describe('AuthContext', () => {
     expect(result.current.sessionReady).toBe(true);
   });
 
-  it('given an unsent chat draft__when the user signs out__then the draft is gone', async () => {
+  it('given an unsent chat draft__when the user signs out__then the host clears the draft', async () => {
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider onAccountSwitch={dreamerAccountSwitch}>{children}</AuthProvider>
     );
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -346,6 +352,30 @@ describe('AuthContext', () => {
 
     expect(getUnsentDraft('user-1:client:dream-a')).toBe('');
     expect(result.current.user).toBeNull();
+  });
+
+  it('given no host cleanup and an unsent chat draft__when the user signs out__then the draft is left alone', async () => {
+    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <AuthProvider>{children}</AuthProvider>
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
+
+    await act(async () => {
+      await mockGetAuthChangeHandler()?.(null);
+    });
+
+    expect(getUnsentDraft('user-1:client:dream-a')).toBe('Pourquoi cette porte bleue ?');
+    expect(result.current.user).toBeNull();
+    clearUnsentDrafts();
   });
 
   it('given no host cleanup (Lucid) and auth change to signed out__when onAuthChange fires__then nothing else is cleared', async () => {
