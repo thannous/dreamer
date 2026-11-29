@@ -88,8 +88,8 @@ jest.mock('@/lib/observe', () => ({
 }));
 jest.mock('@/apps/dreamer/core/navigation/DesktopShell', () => ({ DesktopShell: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlightIndicator: () => <div data-testid="analysis-host" /> }));
-jest.mock('@/components/reminders/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
-jest.mock('@/components/reminders/NotificationDreamImportHost', () => ({ NotificationDreamImportHost: () => <div data-testid="dream-reply-host" /> }));
+jest.mock('@/apps/dreamer/core/notifications/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
+jest.mock('@/apps/dreamer/core/notifications/NotificationDreamImportHost', () => ({ NotificationDreamImportHost: () => <div data-testid="dream-reply-host" /> }));
 jest.mock('@/apps/dreamer/features/widgets/HomeWidgetsHost', () => ({ HomeWidgetsHost: () => <div data-testid="widgets-host" /> }));
 jest.mock('@/apps/dreamer/core/notifications/dreamInbox', () => ({ captureDreamFromNotificationResponse: (...args: unknown[]) => mockCaptureDream(...args), clearDreamCaptureResponse: jest.fn() }));
 jest.mock('@/apps/dreamer/core/notifications/dreamTask', () => ({ registerDreamCaptureBackgroundTask: jest.fn().mockResolvedValue(undefined) }));

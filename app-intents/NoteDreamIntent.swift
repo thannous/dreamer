@@ -4,7 +4,7 @@ internal import ExpoAppIntents
 /// « Noter un rêve » from Siri or Shortcuts, without opening the app.
 ///
 /// The words wait in the native queue until the journal's JavaScript picks them
-/// up (`hooks/useSiriDreamCapture.ts`), right away when the app is running and
+/// up (`apps/dreamer/core/notifications/useSiriDreamCapture.ts`), right away when the app is running and
 /// otherwise at its next launch. The dialog only says the dream is kept, not that
 /// it is already in the journal.
 struct NoteDreamIntent: AppIntent {

@@ -10,7 +10,7 @@ import {
   parseNotificationDreamInbox,
   removeNotificationDreamCaptures,
   type DreamCaptureResponseLike,
-} from '../notificationDreamCapture';
+} from '../dreamCapture';
 
 const reply = (overrides: Partial<DreamCaptureResponseLike> = {}): DreamCaptureResponseLike => ({
   actionIdentifier: DICTATE_DREAM_ACTION_ID,

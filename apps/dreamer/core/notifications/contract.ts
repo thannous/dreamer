@@ -31,7 +31,7 @@
  */
 
 import type { InactivityReminderPlan, StreakRiskReminderPlan } from './engagementReminders';
-import type { AnalysisStatus, NotificationSettings } from './types';
+import type { AnalysisStatus, NotificationSettings } from '@/lib/types';
 
 export const DREAMER_NOTIFICATION_OWNER = 'dreamer';
 export const DREAMER_REMINDER_TYPE_KEY = 'dreamerReminderType';

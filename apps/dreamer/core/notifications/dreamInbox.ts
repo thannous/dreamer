@@ -16,7 +16,7 @@ import {
   type DreamCaptureResponseLike,
   type NotificationDreamCapture,
   type NotificationDreamInbox,
-} from '@/lib/notificationDreamCapture';
+} from '@/apps/dreamer/core/notifications/dreamCapture';
 import { presentDreamCapturedNotification } from '@/apps/dreamer/core/notifications';
 
 const INBOX_KEY = 'noctalia_notification_dream_inbox_v1';

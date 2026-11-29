@@ -1,4 +1,4 @@
-import { addNotificationDreamCapture, removeNotificationDreamCaptures } from '../notificationDreamCapture';
+import { addNotificationDreamCapture, removeNotificationDreamCaptures } from '../dreamCapture';
 import { NOTE_DREAM_INTENT, parseSiriDreamInvocation, type SiriDreamInvocationLike } from '../siriDreamCapture';
 
 const invocation = (overrides: Partial<SiriDreamInvocationLike> = {}): SiriDreamInvocationLike => ({

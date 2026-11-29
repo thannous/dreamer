@@ -12,7 +12,7 @@ import {
   buildDreamerNotificationContentData,
   buildDreamerNotificationPlan,
   type DreamerTimeContext,
-} from '@/lib/dreamerNotifications';
+} from '@/apps/dreamer/core/notifications/contract';
 
 const mockNotifications = {
   scheduleNotificationAsync: jest.fn(async () => 'id'),

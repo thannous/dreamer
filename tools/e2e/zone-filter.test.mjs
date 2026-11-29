@@ -347,7 +347,7 @@ test('release-sensitive Dreamer sources select the journeys that exercise them',
   const cases = [
     ['lib/appleAuth.ts', 'dreamer-forgot-password.web.e2e.ts'],
     ['apps/dreamer/core/notifications/real.ts', 'dreamer-settings.web.e2e.ts'],
-    ['lib/reminderOptIn.ts', 'dreamer-settings.web.e2e.ts'],
+    ['apps/dreamer/core/notifications/reminderOptIn.ts', 'dreamer-settings.web.e2e.ts'],
     ['apps/dreamer/core/speech/permissionActivity.ts', 'dreamer-capture-chat.web.e2e.ts'],
     ['apps/dreamer/features/analysis/ai/index.ts', 'dreamer-reflection-context.web.e2e.ts'],
     ['apps/dreamer/features/analysis/ai/real.ts', 'dreamer-ai-consent.web.e2e.ts'],

@@ -1,4 +1,4 @@
-import { useEngagementReminders } from '@/hooks/useEngagementReminders';
+import { useEngagementReminders } from '@/apps/dreamer/core/notifications/useEngagementReminders';
 
 /**
  * Headless host for the streak-risk and comeback reminders. Mounted inside

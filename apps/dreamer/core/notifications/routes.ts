@@ -1,4 +1,4 @@
-import { isJournalNotificationUrl, WEEKLY_RECAP_NOTIFICATION_URL } from './dreamerNotifications';
+import { isJournalNotificationUrl, WEEKLY_RECAP_NOTIFICATION_URL } from './contract';
 
 /**
  * In-app routes that a Noctalia (non-Lucid) notification may open. Kept as an

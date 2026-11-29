@@ -1,4 +1,4 @@
-import { isSafeAppNotificationRoute } from '@/lib/notificationRoutes';
+import { isSafeAppNotificationRoute } from '@/apps/dreamer/core/notifications/routes';
 
 describe('notificationRoutes', () => {
   it('only accepts the allowlisted in-app routes', () => {

@@ -9,7 +9,7 @@ import {
   deriveWeekendTime,
   getReminderTimeBucket,
   REMINDER_OPT_IN_PRESETS,
-} from '@/lib/reminderOptIn';
+} from '@/apps/dreamer/core/notifications/reminderOptIn';
 
 const notificationCopyKeys = [
   'notifications.analysis_ready.title',
