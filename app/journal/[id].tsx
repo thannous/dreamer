@@ -65,7 +65,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
-import { dreamAuthReturnDestination } from '@/shared/auth/returnIntent';
+import { dreamAuthReturnDestination } from '@/apps/dreamer/core/authReturnRoutes';
 import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
