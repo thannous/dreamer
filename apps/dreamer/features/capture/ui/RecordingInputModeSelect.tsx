@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { Fonts } from '@/constants/theme';
 import { TID } from '@/lib/testIDs';
 import type { RecordingInputModePreference } from '@/lib/types';

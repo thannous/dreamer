@@ -137,7 +137,7 @@ jest.mock('@/shared/sleep-sounds/useSleepSoundPlayer', () => ({
   useSleepSoundPlayer: () => mockPlayer,
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     currentLang: 'en',
     t: (key: string) => key,

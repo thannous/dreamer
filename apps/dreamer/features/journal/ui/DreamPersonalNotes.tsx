@@ -4,7 +4,7 @@ import { BookSectionMark } from './JournalBook';
 import { ReadMoreToggle } from '@/apps/dreamer/core/ui/ReadMoreToggle';
 import { previewText } from '@/apps/dreamer/core/lib/textPreview';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useTheme } from '@/context/ThemeContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { formatDreamDate } from '@/apps/dreamer/core/lib/dateUtils';

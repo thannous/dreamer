@@ -1,10 +1,10 @@
 /** @jest-environment jsdom */
 import { act, renderHook } from '@testing-library/react';
-import { areTranslationsLoaded, loadTranslations } from '@/lib/i18n';
+import { areTranslationsLoaded, loadTranslations } from '@/shared/i18n/i18n';
 import { useTranslation } from '../useTranslation';
 
 let mockLanguage = 'en';
-jest.mock('@/context/LanguageContext', () => ({
+jest.mock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({ language: mockLanguage }),
 }));
 

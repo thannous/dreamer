@@ -12,7 +12,7 @@ jest.mock('@/apps/dreamer/features/analysis/preview', () => ({
   fetchAnalysisPreview: (...args: unknown[]) => mockFetchPreview(...args),
 }));
 jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({ requestAiConsent: () => mockConsent() }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, unknown>) => (params?.date ? `${key}:${params.date}` : key),
     currentLang: mockLang,

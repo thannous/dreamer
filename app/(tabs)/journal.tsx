@@ -41,7 +41,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJournalLayoutPreference';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { blurActiveElement } from '@/lib/accessibility';
 import { createNarrowingFilter, getUniqueDreamTypes, getUniqueThemes, sortDreamsByDate, type JournalAnalysisStatusFilter, type JournalQuickFilter } from '@/apps/dreamer/features/journal/filters';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';

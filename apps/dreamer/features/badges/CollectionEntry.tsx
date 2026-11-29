@@ -6,7 +6,7 @@ import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useBadgeSummary } from '@/apps/dreamer/features/badges/useBadgeSummary';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { BADGE_FAMILIES, getBadgeFamily } from '@/apps/dreamer/features/badges/catalog';
 
 import { BADGE_CARD_RATIO, BadgeCardFrame } from './BadgeCard';

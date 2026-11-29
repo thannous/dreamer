@@ -1,9 +1,9 @@
-import en from '@/lib/i18n/en';
-import de from '@/lib/i18n/de';
-import es from '@/lib/i18n/es';
-import fr from '@/lib/i18n/fr';
-import italian from '@/lib/i18n/it';
-import pt from '@/lib/i18n/pt';
+import en from '@/shared/i18n/locales/en';
+import de from '@/shared/i18n/locales/de';
+import es from '@/shared/i18n/locales/es';
+import fr from '@/shared/i18n/locales/fr';
+import italian from '@/shared/i18n/locales/it';
+import pt from '@/shared/i18n/locales/pt';
 import {
   buildOptInNotificationSettings,
   deriveWeekendTime,

@@ -26,7 +26,7 @@ jest.mock('@/apps/dreamer/core/ui/markdownStyles', () => {
   };
 });
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 

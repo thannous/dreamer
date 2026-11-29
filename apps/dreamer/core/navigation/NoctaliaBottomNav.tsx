@@ -13,7 +13,7 @@ import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext
 import { useContentWindow } from '@/context/ContentWindowContext';
 import type { NavigationKey } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 import { router, type Href } from 'expo-router';
 import React, { useMemo } from 'react';

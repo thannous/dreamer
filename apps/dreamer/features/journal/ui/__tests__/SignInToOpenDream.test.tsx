@@ -8,7 +8,7 @@ const mockAlert = jest.fn();
 jest.mock('@/lib/authReturnIntent', () => ({ requestAuthReturn: (destination: string) => mockRequest(destination) }));
 jest.mock('@/lib/navigationIntents', () => ({ clearReturnToPaywallIntent: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { replace: (...args: unknown[]) => mockReplace(...args) } }));
-jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('react-native', () => ({
   Alert: { alert: (...args: unknown[]) => mockAlert(...args) },
   Pressable: ({ children, onPress, disabled }: React.PropsWithChildren<{ onPress: () => void; disabled: boolean }>) => <button onClick={onPress} disabled={disabled}>{children}</button>,

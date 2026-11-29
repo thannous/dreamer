@@ -48,7 +48,7 @@ jest.mock('@/lib/appVariant', () => ({ get isLucidTrainer() { return mockLucid; 
 jest.mock('@/context/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: mockAuthLoading }) }));
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ LucidTrainerProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: 'completed', pendingRecordingIntent: null } }) }));
-jest.mock('@/context/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props), useLanguage: () => ({ language: 'en', loaded: mockPreferenceLoaded }) }));
+jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props), useLanguage: () => ({ language: 'en', loaded: mockPreferenceLoaded }) }));
 jest.mock('@/context/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
 jest.mock('@/shared/subscription/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/journal/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
@@ -63,7 +63,7 @@ jest.mock('@/apps/dreamer/core/notifications/EngagementRemindersHost', () => ({ 
 jest.mock('@/apps/dreamer/core/ui/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
 jest.mock('@/apps/dreamer/core/web/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
 jest.mock('@/apps/dreamer/core/web/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
-jest.mock('@/lib/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('@/shared/i18n/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn() }));
 jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
 jest.mock('@/lib/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));

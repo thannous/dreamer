@@ -1,4 +1,4 @@
-import { SUPPORTED_APP_LANGUAGES } from '@/lib/language';
+import { SUPPORTED_APP_LANGUAGES } from '@/shared/i18n/language';
 import type { AppLanguage } from '@/lib/types';
 
 /** BCP 47 tag used for each language the app ships. */

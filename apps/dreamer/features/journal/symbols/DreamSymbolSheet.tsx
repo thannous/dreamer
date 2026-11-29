@@ -16,7 +16,7 @@ import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext'
 import { useTheme } from '@/context/ThemeContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { toJournalFilterParams } from '@/apps/dreamer/features/journal/filterLink';

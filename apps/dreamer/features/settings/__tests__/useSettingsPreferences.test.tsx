@@ -19,7 +19,7 @@ jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => mockUseTheme(),
 }));
 
-jest.mock('@/context/LanguageContext', () => ({
+jest.mock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => mockUseLanguage(),
 }));
 
@@ -27,7 +27,7 @@ jest.mock('@/apps/dreamer/features/journal/useJournalLayoutPreference', () => ({
   useJournalLayoutPreference: () => mockUseJournalLayoutPreference(),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),

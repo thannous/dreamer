@@ -1,5 +1,5 @@
 import React, { useEffect, useState, type RefObject } from 'react';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 
 /** Mount inside a Text only while listening; ticks do not rerender the capture screen. */
 export function RecordingDurationLabel({ startedAtRef }: { startedAtRef: RefObject<number | null> }) {

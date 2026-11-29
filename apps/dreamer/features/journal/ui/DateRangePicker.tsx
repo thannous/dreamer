@@ -4,7 +4,7 @@ import { View, Text, Pressable, Platform } from 'react-native';
 import { PressableScale } from '@/components/motion';
 import { DateTimePicker } from '@/components/ui/DateTimePicker';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 
 interface DateRangePickerProps {

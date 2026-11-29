@@ -21,7 +21,7 @@ import { useAnalyticsPreferenceController } from '@/apps/dreamer/features/settin
 import { useStabilityReportsController } from '@/apps/dreamer/features/settings/useStabilityReportsController';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 import {
   finalizeAccountDeletion,

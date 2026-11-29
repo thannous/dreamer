@@ -1,9 +1,9 @@
-import de from '@/lib/i18n/de';
-import en from '@/lib/i18n/en';
-import es from '@/lib/i18n/es';
-import fr from '@/lib/i18n/fr';
-import italian from '@/lib/i18n/it';
-import pt from '@/lib/i18n/pt';
+import de from '@/shared/i18n/locales/de';
+import en from '@/shared/i18n/locales/en';
+import es from '@/shared/i18n/locales/es';
+import fr from '@/shared/i18n/locales/fr';
+import italian from '@/shared/i18n/locales/it';
+import pt from '@/shared/i18n/locales/pt';
 
 const dreamImageProgressKeys = [
   'journal.detail.image.generating_title',

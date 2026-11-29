@@ -12,7 +12,7 @@ import { DarkTheme } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamGuideCopy } from '@/apps/dreamer/features/guides/copy';
 import type { DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';
 import type { RitualId } from '@/lib/inspirationRituals';

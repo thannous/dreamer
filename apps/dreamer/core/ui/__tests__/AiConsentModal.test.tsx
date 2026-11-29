@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { AiConsentModal, AiConsentModalHost } from '@/apps/dreamer/core/ui/AiConsentModal';
 import { hasAiConsent, requestAiConsent, resetAiConsentCacheForTests } from '@/apps/dreamer/core/lib/aiConsent';
-import fr from '@/lib/i18n/fr';
+import fr from '@/shared/i18n/locales/fr';
 import { TID } from '@/lib/testIDs';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -133,7 +133,7 @@ const mockCopy: Record<string, string> = {
   'settings.legal.privacyPolicy': 'Politique de confidentialité',
 };
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     currentLang: 'fr',
     t: (key: string) => mockCopy[key] ?? key,

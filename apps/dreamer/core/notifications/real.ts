@@ -27,8 +27,8 @@ import {
   type DreamerTimeContext,
 } from '@/apps/dreamer/core/notifications/contract';
 import { DICTATE_DREAM_ACTION_ID, DREAM_CAPTURE_CATEGORY_ID } from '@/apps/dreamer/core/notifications/dreamCapture';
-import { getTranslator, loadTranslations } from '@/lib/i18n';
-import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/lib/language';
+import { getTranslator, loadTranslations } from '@/shared/i18n/i18n';
+import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/shared/i18n/language';
 import type { RitualId } from '@/lib/inspirationRituals';
 import type { LanguagePreference, NotificationSettings } from '@/lib/types';
 import { getLanguagePreference } from '@/shared/storage/preferences';

@@ -3,7 +3,7 @@ import { FlatList, Pressable, Text, View, type NativeScrollEvent, type NativeSyn
 import { whileHeld } from '@/lib/attempt';
 import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readContracts';
 import { useRemoteJournalList } from '@/apps/dreamer/features/journal/remote/useRemoteJournalList';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 
 export function RemoteJournalList({ userId, searchQuery, onOpenDream, header, bottomInset = 0, onScroll }: {

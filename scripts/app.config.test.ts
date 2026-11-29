@@ -274,7 +274,7 @@ describe('product route roots', () => {
   it('asks for the microphone and speech recognition in each language of the app, Lucid in its own words', () => {
     const permissionKeys = ['NSMicrophoneUsageDescription', 'NSSpeechRecognitionUsageDescription'];
     // Portuguese is Brazilian, like the Siri strings already in the app bundle (app-intents/pt-BR.lproj).
-    const languages = readdirSync(join(__dirname, '../lib/i18n'))
+    const languages = readdirSync(join(__dirname, '../shared/i18n/locales'))
       .filter((file) => /^[a-z]{2}\.ts$/.test(file))
       .map((file) => (file === 'pt.ts' ? 'pt-BR' : file.slice(0, 2)))
       .sort();
@@ -304,8 +304,8 @@ describe('product route roots', () => {
     expect(indexOf('./plugins/withWidgetPrivacyManifest')).toBeGreaterThan(-1);
     expect(indexOf('./plugins/withWidgetPrivacyManifest')).toBeLessThan(indexOf('expo-widgets'));
     const english = widgets[1].widgets.flatMap(({ displayName, description }) => [displayName, description]).sort();
-    // The app's own languages (lib/i18n), English being the one app.json writes.
-    const languages = readdirSync(join(__dirname, '../lib/i18n'))
+    // The app's own languages (shared/i18n/locales), English being the one app.json writes.
+    const languages = readdirSync(join(__dirname, '../shared/i18n/locales'))
       .filter((file) => /^[a-z]{2}\.ts$/.test(file) && file !== 'en.ts')
       .map((file) => file.slice(0, 2))
       .sort();

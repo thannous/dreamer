@@ -177,13 +177,13 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
 }));
 
-jest.mock('@/context/LanguageContext', () => ({
+jest.mock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({
     language: 'en',
     locale: { languageTag: 'en-US' },

@@ -11,7 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
 import { isMockModeEnabled } from '@/lib/env';

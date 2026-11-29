@@ -7,7 +7,7 @@ import { MicButton } from '@/apps/dreamer/features/capture/ui/MicButton';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamRecallAssistant } from '@/apps/dreamer/features/capture/recall/useDreamRecallAssistant';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { DREAM_RECALL_MAX_QUESTIONS } from '@/apps/dreamer/features/capture/recall/questions';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 import { attempt, whileHeld } from '@/lib/attempt';

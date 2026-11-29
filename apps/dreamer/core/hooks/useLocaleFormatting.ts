@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { useLanguage } from '@/context/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import {
   formatDreamDate as baseFormatDreamDate,

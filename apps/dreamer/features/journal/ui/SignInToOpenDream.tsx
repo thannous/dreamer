@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Alert, Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAuthReturn } from '@/lib/authReturnIntent';
 import { clearReturnToPaywallIntent } from '@/lib/navigationIntents';
 

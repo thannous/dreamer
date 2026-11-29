@@ -14,7 +14,7 @@ const mockLocale = {
   textDirection: 'ltr',
 };
 
-jest.mock('@/context/LanguageContext', () => ({
+jest.mock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({
     locale: mockLocale,
     language: 'en',

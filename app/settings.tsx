@@ -25,7 +25,7 @@ import { useContentWindow } from '@/context/ContentWindowContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getAppVersionString } from '@/lib/appVersion';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
 import { buildPaywallHref } from '@/lib/paywallRoute';

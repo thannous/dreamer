@@ -6,7 +6,7 @@ import { DreamStoryHalo } from '@/apps/dreamer/features/journal/story/DreamStory
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { formatLocaleDate } from '@/apps/dreamer/core/lib/dateUtils';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';

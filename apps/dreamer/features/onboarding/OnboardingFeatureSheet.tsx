@@ -10,7 +10,7 @@ import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { DarkTheme } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { CAPTURE_BEATS, CaptureStory } from './CaptureStory';
 import { DialogueStory, EXPLORE_BEATS } from './DialogueStory';
 import {

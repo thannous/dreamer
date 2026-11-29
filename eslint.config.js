@@ -69,7 +69,7 @@ const reactCompilerDebt = [
   'apps/dreamer/core/speech/useRecordingSession.ts',
   'apps/dreamer/core/notifications/useReminderOptIn.ts',
   'shared/subscription/internal/useSubscriptionInternal.ts',
-  'hooks/useTranslation.ts',
+  'shared/i18n/useTranslation.ts',
 ];
 
 // React Compiler skips a component or hook that suppresses one of these rules.

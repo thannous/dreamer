@@ -16,7 +16,7 @@ import StartupSplashScreen, {
 } from '@/components/StartupSplashScreen';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { LanguageProvider, useLanguage } from '@/context/LanguageContext';
+import { LanguageProvider, useLanguage } from '@/shared/i18n/LanguageContext';
 import { LucidTrainerProvider } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { StartupRouteProvider } from '@/context/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
@@ -26,7 +26,7 @@ import { useSplashFailsafe } from '@/hooks/useSplashFailsafe';
 import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 import { initializeGoogleSignIn } from '@/lib/auth';
 import { isMockModeEnabled } from '@/lib/env';
-import { loadTranslations } from '@/lib/i18n';
+import { loadTranslations } from '@/shared/i18n/i18n';
 import { isSafeLucidNotificationRoute } from '@/apps/lucid/core/lib/routes';
 import { createNotificationResponseTracker } from '@/lib/notificationResponse';
 import { markPerformance } from '@/lib/performanceTrace';

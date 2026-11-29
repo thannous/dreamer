@@ -226,7 +226,7 @@ jest.mock('@/components/ScreenContainer', () => ({
 jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => undefined,
 }));
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     currentLang: 'en',
     t: (key: string, params?: Record<string, string | number>) =>

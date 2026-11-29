@@ -14,7 +14,7 @@ import { Fonts } from '@/constants/theme';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt, whileHeld } from '@/lib/attempt';
 import { isOnboardingFeatureSheetsEnabled } from '@/lib/env';

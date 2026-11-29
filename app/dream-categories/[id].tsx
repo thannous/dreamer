@@ -18,7 +18,7 @@ import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamRouteParams, resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
 import { isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';

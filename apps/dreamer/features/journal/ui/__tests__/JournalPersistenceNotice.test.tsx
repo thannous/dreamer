@@ -3,7 +3,7 @@ import React from 'react';
 
 import { JournalPersistenceNotice } from '../JournalPersistenceNotice';
 
-jest.mock('@/hooks/useTranslation', () => ({
+jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 

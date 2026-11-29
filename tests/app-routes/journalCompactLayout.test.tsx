@@ -208,7 +208,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
 }));
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: { primary: '#fff' }, action: { primaryText: '#111' } }) }));
-jest.mock('@/hooks/useTranslation', () => {
+jest.mock('@/shared/i18n/useTranslation', () => {
   const t = (key: string) => key;
   return { useTranslation: () => ({ t }) };
 });

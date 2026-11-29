@@ -1,4 +1,4 @@
-import { getTranslator, loadTranslations } from '@/lib/i18n';
+import { getTranslator, loadTranslations } from '@/shared/i18n/i18n';
 
 // The dream's summary line is quoted in the chat header, on the dream page, in the
 // reading and in the shared text. Each language uses its own quote marks.

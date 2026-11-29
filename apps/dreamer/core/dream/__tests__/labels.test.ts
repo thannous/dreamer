@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { EMOTION_FAMILY_IDS } from '../emotions';
 import { getDreamThemeLabel, getDreamTypeLabel, getEmotionFamilyLabel } from '../labels';
-import { getTranslator, loadTranslations } from '@/lib/i18n';
+import { getTranslator, loadTranslations } from '@/shared/i18n/i18n';
 
 const languages = ['en', 'fr', 'es', 'de', 'it', 'pt'] as const;
 

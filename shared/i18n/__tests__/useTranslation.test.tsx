@@ -11,7 +11,7 @@ const mockLanguage = ((factory: any) => factory())(() => ({ current: 'en' }));
 const mockLoadTranslations = jest.fn((_language: string) => new Promise<void>(() => {}));
 const mockLoadedLanguages = new Set(['en']);
 
-jest.mock('../../context/LanguageContext', () => ({
+jest.mock('../LanguageContext', () => ({
   useLanguage: () => ({
     language: mockLanguage.current,
     setLanguage: jest.fn(),
@@ -20,7 +20,7 @@ jest.mock('../../context/LanguageContext', () => ({
 }));
 
 // Mock i18n getTranslator
-jest.mock('../../lib/i18n', () => ({
+jest.mock('../i18n', () => ({
   areTranslationsLoaded: (language: string) => mockLoadedLanguages.has(language),
   getTranslator: (lang: string) => {
     const translations: Record<string, Record<string, string>> = {

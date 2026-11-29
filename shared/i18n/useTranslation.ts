@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { areTranslationsLoaded, getTranslator, loadTranslations } from '@/lib/i18n';
-import { useLanguage } from '@/context/LanguageContext';
+import { areTranslationsLoaded, getTranslator, loadTranslations } from '@/shared/i18n/i18n';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 
 export const useTranslation = () => {
   'use no memo'; // Language-pack readiness comes from an external mutable cache.

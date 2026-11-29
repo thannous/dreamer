@@ -550,7 +550,7 @@ jest.doMock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => (
   subscribeGuestDreamRecordingCount: mockSubscribeGuestDreamRecordingCount,
 }));
 
-jest.doMock('@/context/LanguageContext', () => ({
+jest.doMock('@/shared/i18n/LanguageContext', () => ({
   useLanguage: () => ({ language: 'fr' }),
 }));
 
@@ -630,10 +630,10 @@ jest.doMock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
   },
 }));
 
-jest.doMock('@/hooks/useTranslation', () => ({
+jest.doMock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => (key.startsWith('journal.persistence.') || key === 'recording.conversation.question_label' || key === 'recording.conversation.answer_label')
-      ? require('@/lib/i18n/fr').default[key]
+      ? require('@/shared/i18n/locales/fr').default[key]
       : key,
   }),
 }));
@@ -755,7 +755,7 @@ const { default: RecordingScreen } = require('@/app/recording');
 const AsyncStorage = require('@react-native-async-storage/async-storage');
 const { DreamPersistenceError } = require('@/apps/dreamer/features/journal/storage/storageRead');
 const { Alert } = require('react-native');
-const { default: frenchTranslations } = require('@/lib/i18n/fr');
+const { default: frenchTranslations } = require('@/shared/i18n/locales/fr');
 const { getBottomNavigationLayout } = require('@/constants/layout');
 const { RECORDING_DRAFT_AUTOSAVE_DELAY_MS } = require('@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence');
 

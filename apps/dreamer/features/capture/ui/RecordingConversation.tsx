@@ -5,7 +5,7 @@ import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, V
 import { useReducedMotion } from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TID } from '@/lib/testIDs';
 import type { MicButtonStatus } from './MicButton';

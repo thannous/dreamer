@@ -14,14 +14,14 @@ import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOp
 import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
 import { ChatProvider, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useLanguage } from '@/context/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { createScrollActivity, ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useChatSendLock } from '@/apps/dreamer/features/chat/useChatSendLock';
 import { useDreamChatSend } from '@/apps/dreamer/features/chat/useDreamChatSend';
 import { useChatCategoryPrompt } from '@/apps/dreamer/features/chat/useChatCategoryPrompt';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { restoreUnsentChatText } from '@/apps/dreamer/features/chat/unsentText';
 import { createStreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';

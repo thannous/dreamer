@@ -5,7 +5,7 @@ import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { formatLocaleNumber } from '@/apps/dreamer/core/lib/dateUtils';
 import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';

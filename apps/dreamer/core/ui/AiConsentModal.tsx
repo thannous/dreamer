@@ -28,7 +28,7 @@ import { Fonts } from '@/constants/theme';
 import { TypeScale } from '@/constants/typeScale';
 import { useTheme } from '@/context/ThemeContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 import { registerAiConsentPromptHandler, type AiConsentPromptHandler } from '@/apps/dreamer/core/lib/aiConsent';
 import { TID } from '@/lib/testIDs';
 
