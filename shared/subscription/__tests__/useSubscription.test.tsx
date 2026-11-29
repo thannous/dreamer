@@ -109,12 +109,6 @@ jest.mock('@/shared/auth/AuthContext', () => ({
   }),
 }));
 
-jest.mock('@/apps/dreamer/features/quota/service', () => ({
-  quotaService: {
-    invalidate: jest.fn(),
-  },
-}));
-
 jest.mock('react-native-purchases', () => ({
   __esModule: true,
   default: {

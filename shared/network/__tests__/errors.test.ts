@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { dreamerErrorClassifier } from '@/apps/dreamer/core/errorClassifier';
 import {
     canRetryError,
     classifyError,
@@ -150,8 +149,9 @@ describe('classifyError', () => {
   });
 
   it('tells a Plus account past its daily ceiling to come back tomorrow, never to retry in a moment', () => {
-    // Dreamer's host gives the ceiling a response may omit.
-    setAppErrorClassifier(dreamerErrorClassifier);
+    // The app's classifier gives the ceiling a response may omit (Dreamer's is 10) and no
+    // answer of its own for the daily-limit codes.
+    setAppErrorClassifier({ classifyHttpCode: () => null, defaultDailyLimit: 10 });
     const analysis = classifyError(Object.assign(new Error('HTTP 429 Too Many Requests'), {
       status: 429,
       body: { code: 'DAILY_ANALYSIS_LIMIT', dailyLimit: 10, retryAfter: 3600 },

@@ -1,7 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { getTranslator, loadTranslations } from '../i18n';
-import { GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
+
+// Any count shows whether the message interpolates it.
+const GUEST_DREAM_RECORDING_LIMIT = 5;
 
 const languages: ('en' | 'fr' | 'es' | 'de' | 'it' | 'pt')[] = ['en', 'fr', 'es', 'de', 'it', 'pt'];
 
