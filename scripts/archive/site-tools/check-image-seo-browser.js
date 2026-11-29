@@ -5,13 +5,13 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { DOCS_DIR } = require('./lib/docs-site-config');
-const { walkFiles } = require('./lib/docs-source-utils');
-const { readImageAssetRegistry } = require('./lib/image-seo-assets');
+const { DOCS_DIR } = require('../../lib/docs-site-config');
+const { walkFiles } = require('../../lib/docs-source-utils');
+const { readImageAssetRegistry } = require('../../lib/image-seo-assets');
 const {
   listPageIllustrationRoutes,
   readCompleteImageAssetRegistry,
-} = require('./lib/page-illustrations');
+} = require('../../lib/page-illustrations');
 
 function argumentValue(name, fallback) {
   const prefix = `--${name}=`;

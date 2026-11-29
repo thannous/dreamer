@@ -146,28 +146,20 @@ Kept for tickets that are closed; read the ticket's guide before running one.
 - `ti560/`: no command; run by hand as its guides in `doc_web_interne/docs/architecture/` (file names containing `TI560`) describe.
 - `run-ti559-compact.cjs`, `run-ti559-completion.cjs`: `reflection:compact:run`, `reflection:completion:run`.
 - `run-chat20-optimized.cjs`, `run-chat20-signed.cjs`: `reflection:chat:20:preview`, `reflection:chat:20:run`, `reflection:chat:signed:run`.
-- `archive/`: one-time migrations, with no command.
+- `archive/`: one-time migrations and retired tools, with no command: `seo-one-shots/` and `site-tools/`, each with its README.
 
 ### No invoker found
 
 Top-level files that no npm command, engine check, hook, EAS workflow, Vercel setting,
-script or tool runs (checked on 2026-11-29). Nothing was deleted or moved.
+script or tool runs (checked on 2026-11-29). On the same day the unused ones were
+removed when their target no longer existed, or archived in `archive/site-tools/`.
 
-Manual tools, cited as the way to regenerate files:
+Kept as manual tools or as the record of how files were made:
 
 - `export-badge-artwork.mjs`: cited by `apps/dreamer/features/badges/artwork.ts` and `assets/images/badges/README.md`.
 - `subset-app-fonts.py`: cited by `shared/design/appFonts.ts` and `assets/fonts/README.md`.
-- `atlas-review-pages.example.json`: an example input of `site:atlas:gallery`, cited above.
-
-Unused:
-
-- `audit-components-composition.js`: audits `components/`, a folder that no longer exists.
-- `check-jest-duration-regression.js`: only its own test reads it; it reads `artifacts/jest-results.json`, which nothing writes.
-- `check-image-seo-browser.js`, `import-generated-symbol-image.js`, `fix-blog-index-itemlist-source.js`: no reference anywhere.
-- `browser-use-docs-server.mjs`: named only in a dated report (`doc_web_interne/docs/seo-j56-2026-09-09/`).
-- `generate_link_opportunities_report.py`: no reference; it wrote the root `link-opportunities-summary.md`.
 - `generate-sleep-sounds.sh`: no reference; its header records how the sleep loops were made.
-- `clean-bin-temp.cmd`, `start-metro-background.cmd`: Windows helpers, no reference.
+- `atlas-review-pages.example.json`: an example input of `site:atlas:gallery`, cited above.
 
 ## Atlas pages: asset packs, handoffs, qualification receipts and review galleries
 

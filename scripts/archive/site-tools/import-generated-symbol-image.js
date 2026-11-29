@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
-const { ROOT_DIR } = require('./lib/docs-site-config');
+const { ROOT_DIR } = require('../../lib/docs-site-config');
 
 const WIDTH = 1600;
 const HEIGHT = 900;
@@ -60,7 +60,7 @@ async function importGeneratedSymbolImage(sourcePath, symbolId) {
 async function main() {
   const [, , sourcePath, symbolId] = process.argv;
   if (!sourcePath || !symbolId) {
-    throw new Error('Usage: node scripts/import-generated-symbol-image.js <source.png> <symbol-id>');
+    throw new Error('Usage: node scripts/archive/site-tools/import-generated-symbol-image.js <source.png> <symbol-id>');
   }
   const outputPath = await importGeneratedSymbolImage(sourcePath, symbolId);
   console.log(path.relative(ROOT_DIR, outputPath));
