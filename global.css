@@ -33,7 +33,6 @@
 @source not './marketing';
 @source not './data';
 @source not './scripts';
-@source not './script';
 @source not './supabase';
 @source not './tests';
 @source not './apps/dreamer/tests';

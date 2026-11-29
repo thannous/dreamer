@@ -244,7 +244,7 @@ describe('local workspace CLI failure and recovery journeys', () => {
 
   it('installs the proof tooling with --setup, keeps stdout to its JSON line and reports a failed install', () => {
     // A fresh workspace left verify:pr incomplete until three installs were run by hand.
-    const script = path.join(repo, 'script/setup_agent_session.sh');
+    const script = path.join(repo, 'scripts/setup_agent_session.sh');
     write(script, '#!/usr/bin/env bash\necho "setup: installing $*"\nmkdir -p node_modules tools/e2e/node_modules apps/meditation/node_modules\ntouch node_modules/.setup-agent-session\n');
     git(['add', '.']);
     git(['commit', '--quiet', '-m', 'setup script']);
@@ -270,7 +270,7 @@ describe('local workspace CLI failure and recovery journeys', () => {
     expect(passed(invoke('status')).state).toBe('ready');
     passed(invoke('release'));
 
-    git(['rm', '--quiet', 'script/setup_agent_session.sh']);
+    git(['rm', '--quiet', 'scripts/setup_agent_session.sh']);
     git(['commit', '--quiet', '-m', 'no setup script']);
     expect(invoke('prepare', { extra: ['--setup'] }).stderr).toContain('WORKSPACE_SETUP_UNAVAILABLE');
   });

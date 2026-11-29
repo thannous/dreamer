@@ -74,7 +74,7 @@ are source configuration; their values must be safe to expose. Every
 `EXPO_PUBLIC_*` value reaches the client bundle.
 
 An optional `.codex/environments/environment.toml` may delegate desktop Run to
-`script/build_and_run.sh`; it is not distributed. Agent skills under hidden machine
+`scripts/build_and_run.sh`; it is not distributed. Agent skills under hidden machine
 directories are also local resources. See
 [runtime procedures](repository-operations.md#runtime-and-prerequisites) and
 [requested media](repository-operations.md#requested-media) for their use.

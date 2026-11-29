@@ -10,7 +10,7 @@ const { prepare, release, status } = require('./lib/local-workspace');
 // `prepare --setup` installs what `npm run verify:pr` needs in the workspace
 // (root, e2e tooling and browsers, Meditation), so that a first proof there is
 // not left incomplete. What it installs is declared regenerable, for release.
-const SETUP_SCRIPT = 'script/setup_agent_session.sh';
+const SETUP_SCRIPT = 'scripts/setup_agent_session.sh';
 const SETUP_REGENERABLE = ['node_modules', 'tools/e2e/node_modules', 'apps/meditation/node_modules'];
 
 function setup(workspace) {
@@ -23,7 +23,7 @@ function setup(workspace) {
 function main(args = process.argv.slice(2)) {
   if (!args.length || args.includes('--help')) {
     console.log('Usage: npm run workspace -- <prepare|scratch|status|release|retain> --task <name> [--repo <primary-project>] [--ref <commit>] [--owner-pid <pid>] [--regenerable <relative-path>] [--setup]');
-    console.log('prepare --setup also installs what verify:pr needs there (script/setup_agent_session.sh --meditation) and declares those node_modules regenerable.');
+    console.log('prepare --setup also installs what verify:pr needs there (scripts/setup_agent_session.sh --meditation) and declares those node_modules regenerable.');
     console.log('Workspaces live under ~/Projects/.workspaces/<repo>/<task>. Pass --projects for an explicit Projects root. Release refuses changed commits, WIP and undeclared ignored files. Existing npm/pnpm caches are inherited.');
     return;
   }

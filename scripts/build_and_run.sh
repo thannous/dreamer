@@ -12,7 +12,7 @@ fi
 
 show_usage() {
   cat <<'USAGE'
-usage: ./script/build_and_run.sh [mode] [Expo options]
+usage: ./scripts/build_and_run.sh [mode] [Expo options]
 
 Modes:
   start, run        Start the Expo dev server
