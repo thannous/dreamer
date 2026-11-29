@@ -22,14 +22,14 @@ import { SPREAD_GUTTER } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useDreamCoverPlaceholder } from '@/hooks/useDreamCoverPlaceholder';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
 import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
 import { getDreamImageVersion, withCacheBuster } from '@/lib/imageUtils';
-import { shouldShowCompletedJournalReading } from '@/lib/journalIllustrationPolicy';
+import { shouldShowCompletedJournalReading } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import type { DreamAnalysis } from '@/lib/types';
 
 /**

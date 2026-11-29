@@ -19,7 +19,7 @@ import { useSymbolContent } from '@/hooks/useSymbolContent';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 import { getDreamRouteParams } from '@/lib/dreamRoute';
-import { toJournalFilterParams } from '@/lib/journalFilterLink';
+import { toJournalFilterParams } from '@/apps/dreamer/features/journal/filterLink';
 import { logger } from '@/lib/logger';
 import {
   confirmPersonalSymbol, isNewPersonalSymbol, type LinkedSymbol, type SymbolAppearance, type SymbolIndex,

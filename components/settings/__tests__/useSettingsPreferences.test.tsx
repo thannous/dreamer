@@ -23,7 +23,7 @@ jest.mock('@/context/LanguageContext', () => ({
   useLanguage: () => mockUseLanguage(),
 }));
 
-jest.mock('@/hooks/useJournalLayoutPreference', () => ({
+jest.mock('@/apps/dreamer/features/journal/useJournalLayoutPreference', () => ({
   useJournalLayoutPreference: () => mockUseJournalLayoutPreference(),
 }));
 

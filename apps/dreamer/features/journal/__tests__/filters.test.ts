@@ -17,8 +17,8 @@ import {
     isRecurringDream,
     sortDreamsByDate,
     type DreamFilters,
-} from '../dreamFilters';
-import type { DreamAnalysis, DreamTheme, DreamType } from '../types';
+} from '../filters';
+import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 
 describe('dreamFilters', () => {
   const buildDream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({

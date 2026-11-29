@@ -4,8 +4,8 @@ import { Alert, View } from 'react-native';
 
 import { DreamShareImage } from '@/components/journal/DreamShareImage';
 import { DreamShareSheet } from '@/components/journal/DreamShareSheet';
-import { useDreamCoverPlaceholder } from '@/hooks/useDreamCoverPlaceholder';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useDreamShareComposite } from '@/hooks/useDreamShareComposite';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';

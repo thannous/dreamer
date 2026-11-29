@@ -6,7 +6,7 @@ import {
   resolveJournalIllustrationSidecar,
   shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
-} from '../journalIllustrationPolicy';
+} from '../illustrationPolicy';
 
 const BUNDLED_REQUEST_ID = '3f73ab45-9a14-4db9-94a3-d24724457d9e';
 

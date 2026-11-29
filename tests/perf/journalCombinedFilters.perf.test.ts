@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyFilters } from '../../lib/dreamFilters';
+import { applyFilters } from '@/apps/dreamer/features/journal/filters';
 import type { DreamAnalysis } from '../../lib/types';
 
 const DREAM_COUNT = 8_000;

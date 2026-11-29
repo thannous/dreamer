@@ -12,7 +12,7 @@ import type { DreamAnalysis } from '@/lib/types';
 const mockLoadOriginal = jest.fn();
 let mockOriginalUrl = '';
 let mockThumbnailUrl = '';
-jest.mock('@/hooks/useDreamMedia', () => ({
+jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
   useDreamMedia: () => ({
     accessScope: null,
     imageUrl: mockOriginalUrl,
@@ -41,7 +41,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/lib/journalCardPictures', () => ({ getCardPictureKey: () => 'key', rememberCardPicture: () => {} }));
+jest.mock('@/apps/dreamer/features/journal/cardPictures', () => ({ getCardPictureKey: () => 'key', rememberCardPicture: () => {} }));
 
 const THUMB = 'https://cdn.example/dream-thumb.webp';
 const ORIGINAL = 'https://cdn.example/dream.webp';

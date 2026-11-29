@@ -9,7 +9,7 @@ import { getDreamerArtwork } from '@/constants/dreamerArtwork';
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamImageVersion, withCacheBuster } from '@/lib/imageUtils';
 import { getFormattingLocale } from '@/lib/locale';

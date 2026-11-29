@@ -94,7 +94,7 @@ jest.mock('@/apps/dreamer/features/analysis/AnalysisReadingModal', () => ({
   AnalysisReadingModal: () => null,
 }));
 
-jest.mock('@/hooks/useDreamMedia', () => ({
+jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
   useDreamMedia: () => ({ imageUrl: undefined, imageCacheKey: undefined, error: false, retry: jest.fn() }),
 }));
 

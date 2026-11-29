@@ -118,10 +118,10 @@ export const ZONES = [
       'components/journal/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
-      'lib/dreamFilters.ts',
+      'apps/dreamer/features/journal/filters.ts',
       'lib/dreamLabels.ts',
       'lib/dreamUtils.ts',
-      'lib/journalFilterLink.ts',
+      'apps/dreamer/features/journal/filterLink.ts',
       'lib/dreamPersonalNotes.ts',
       'lib/journal/',
       'apps/dreamer/features/journal/useDreamJournal.ts',
@@ -269,7 +269,7 @@ export const ZONES = [
     id: 'tendances', tags: ['zone-tendances'], product: 'dreamer', platform: 'web',
     // Each Trends door opens the journal through its filter link.
     sources: ['app/(tabs)/statistics.tsx', 'components/trends/', 'lib/dreamTrends.ts', 'lib/trendsSymbols.ts',
-      'lib/dreamSky.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts', 'lib/journalFilterLink.ts'],
+      'lib/dreamSky.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts', 'apps/dreamer/features/journal/filterLink.ts'],
     tests: ['tools/e2e/tests/dreamer-trends-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },
   {

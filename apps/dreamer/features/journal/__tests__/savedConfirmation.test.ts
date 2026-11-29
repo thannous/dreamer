@@ -2,7 +2,7 @@ import {
   buildJournalDetailHref,
   isJournalSavedConfirmationParam,
   shouldOfferSavedDreamAnalysis,
-} from '@/lib/journalSavedConfirmation';
+} from '@/apps/dreamer/features/journal/savedConfirmation';
 
 describe('journalSavedConfirmation', () => {
   it('builds a detail href without a confirmation param by default', () => {
