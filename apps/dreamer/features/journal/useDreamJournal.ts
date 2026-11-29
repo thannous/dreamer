@@ -17,7 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AppState } from 'react-native';
 
 import { useAuth } from '@/shared/auth/AuthContext';
-import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
+import { GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import {
   getDurationMsBucket,

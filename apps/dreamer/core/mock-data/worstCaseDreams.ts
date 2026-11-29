@@ -9,7 +9,7 @@
  * accepts (transcript 20,000 chars, AI title 500, notes 4,000 × 50, Plus chat 100).
  */
 import type { ChatMessage, DreamAnalysis, DreamPersonalNote } from '@/apps/dreamer/core/types';
-import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
+import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/apps/dreamer/features/quota/limits';
 import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/apps/dreamer/core/dream/personalNotes';
 
 import { getMockDreamImage, getMockDreamThumbnail } from './assets';

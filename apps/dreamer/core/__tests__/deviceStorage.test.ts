@@ -1120,7 +1120,7 @@ describe('device storage, through every owner', () => {
 
       const storage = loadStorage();
 
-      const { QUOTAS } = require('@/constants/limits');
+      const { QUOTAS } = require('@/apps/dreamer/features/quota/limits');
       const retainedEntries = 2 * QUOTAS.plus.messagesPerDream;
       const chatHistory = Array.from({ length: retainedEntries + 10 }, (_, index) => ({
         role: index % 2 === 0 ? 'user' : 'model',

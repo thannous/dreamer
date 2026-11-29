@@ -4,7 +4,7 @@
  */
 
 import type { InactivityReminderPlan, StreakRiskReminderPlan } from '@/apps/dreamer/core/notifications/engagementReminders';
-import type { RitualId } from '@/lib/inspirationRituals';
+import type { RitualId } from '@/apps/dreamer/features/ritual/rituals';
 import type { NotificationSettings } from '@/apps/dreamer/core/types';
 
 // Mock notification requests for getScheduledNotifications

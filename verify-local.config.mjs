@@ -123,7 +123,7 @@ const LINT_SCRIPTS = [
 // its haste map), and the Jest and Babel settings and the packages, whose
 // breakage fails the run before any test. The same test checks the roots and
 // extensions against jest.config.js.
-const JEST_ROOTS = ['app', 'apps/dreamer', 'apps/lucid', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'shared', 'tests', 'scripts'];
+const JEST_ROOTS = ['app', 'apps/dreamer', 'apps/lucid', 'shared', 'tests', 'scripts'];
 const JEST_EXTENSIONS = ['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx', 'json', 'node', 'snap'];
 const JEST = [
   ...JEST_ROOTS.flatMap((root) => JEST_EXTENSIONS.map((extension) => `${root}/**/*.${extension}`)),
@@ -165,7 +165,7 @@ const SITE = [
   // docs:check scans the archived one-shot SEO scripts.
   'scripts/archive/seo-one-shots/',
   // The plan facts the pages state, and the site's own dependency manifest.
-  'constants/limits.ts',
+  'apps/dreamer/features/quota/limits.ts',
   'apps/site/dependencies.js',
   'apps/site/package.json',
   'package.json',
@@ -278,7 +278,7 @@ const DB_CONTRACTS = [
 // scripts/verify-local-config.test.js runs the tests with every file they read
 // recorded and checks them against this list.
 const DB = [
-  'supabase/', 'scripts/', 'constants/limits.ts', 'shared/analytics/productAnalytics.ts',
+  'supabase/', 'scripts/', 'apps/dreamer/features/quota/limits.ts', 'shared/analytics/productAnalytics.ts',
   'docs-src/config/', 'docs-src/locales/', 'jest.config*.js', 'babel.config.js', 'tsconfig.json',
   'package.json', 'package-lock.json', '.npmrc',
 ];

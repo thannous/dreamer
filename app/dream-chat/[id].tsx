@@ -25,7 +25,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { restoreUnsentChatText } from '@/apps/dreamer/features/chat/unsentText';
 import { createStreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
-import { QUOTAS } from '@/constants/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
 import { generateUUID } from '@/apps/dreamer/core/dream/utils';
 import { isChatDebugEnabled, isMockModeEnabled } from '@/shared/platform/env';

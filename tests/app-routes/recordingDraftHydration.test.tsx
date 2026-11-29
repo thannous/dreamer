@@ -97,7 +97,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsActions: () => ({ addDream: mockAddDream, applyDreamCategorization: jest.fn(), dreams: [] }),
 }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ useLanguage: () => ({ language: 'fr' }) }));
-jest.mock('@/context/OnboardingContext', () => ({
+jest.mock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({
   useOnboarding: () => ({ scope: 'guest', state: { pendingRecordingIntent: null }, transition: jest.fn() }),
 }));
 jest.mock('@/shared/design/ThemeContext', () => ({

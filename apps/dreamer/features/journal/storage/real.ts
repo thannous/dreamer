@@ -2,7 +2,7 @@
 import * as FileSystem from 'expo-file-system';
 import * as FileSystemLegacy from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
-import { QUOTAS } from '@/constants/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { scopedStorageKey, storageKeys } from '@/shared/storage/schema';
 import { journalStorageKeys } from '@/apps/dreamer/features/journal/storage/storageSchema';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';

@@ -43,6 +43,21 @@ test('capture save maps to sauvegarde and journal storage maps to both', () => {
   assert.deepEqual(zonesForFiles(['apps/dreamer/features/journal/remote/repository.ts']).map(zone => zone.id).sort(), ['journal', 'sauvegarde']);
 });
 
+test('every shared/storage source selects sauvegarde, except the key-value store', () => {
+  // sauvegarde names its shared/storage entries one by one, so a new file there must be added
+  // to the zone or to this list of exceptions: none falls out of the gate unnoticed.
+  const notDreamSave = new Set(['shared/storage/keyValueStorage.ts']);
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const sources = readdirSync(join(root, 'shared/storage'), { recursive: true })
+    .map(name => `shared/storage/${String(name).split('\\').join('/')}`)
+    .filter(file => /\.[jt]sx?$/.test(file) && !/(^|\/)__tests__\//.test(file) && !/\.test\.[^/]+$/.test(file));
+  assert.ok(sources.length >= 6, sources.join(', '));
+  for (const file of sources) {
+    const ids = zonesForFiles([file]).map(zone => zone.id);
+    assert.equal(ids.includes('sauvegarde'), !notDreamSave.has(file), `${file}: ${ids}`);
+  }
+});
+
 test('an unmapped Dreamer component is app code and not a named zone', () => {
   assert.equal(isDreamerAppPath('components/ui/Toast.tsx'), true);
   assert.deepEqual(zonesForFiles(['components/ui/Toast.tsx']), []);
@@ -55,7 +70,7 @@ test('Lucid and Meditation stay out of the Dreamer smoke set', () => {
   assert.equal(isDreamerAppPath('apps/lucid/core/theme.ts'), false);
   assert.equal(isDreamerAppPath('shared/design/lucidPalette.ts'), true);
   assert.deepEqual(zonesForFiles(['shared/design/lucidPalette.ts']).map(zone => zone.id), ['lucid']);
-  assert.deepEqual(zonesForFiles(['services/keyValueStorage.ts']).map(zone => zone.id), ['lucid']);
+  assert.deepEqual(zonesForFiles(['shared/storage/keyValueStorage.ts']).map(zone => zone.id), ['lucid']);
   assert.equal(isDreamerAppPath('app/recording.tsx'), true);
   assert.deepEqual(zonesForFiles(['apps/lucid/core/ui/Atlas.tsx']).map(zone => zone.id), ['lucid']);
   assert.deepEqual(zonesForFiles(['apps/meditation/app/paywall.tsx']).map(zone => zone.id), ['meditation']);

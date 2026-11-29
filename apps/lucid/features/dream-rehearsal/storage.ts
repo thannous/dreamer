@@ -8,7 +8,7 @@ import {
   type LucidDreamRehearsalCompletion,
   type LucidDreamRehearsalSession,
 } from '@/apps/lucid/features/dream-rehearsal/model';
-import { getKeyValueStorage, type KeyValueStorage } from '@/services/keyValueStorage';
+import { getKeyValueStorage, type KeyValueStorage } from '@/shared/storage/keyValueStorage';
 import {
   createLucidPracticeStore,
   hasPracticeEnvelopeKeys,

@@ -84,7 +84,7 @@ jest.mock('@/shared/ui/icon-symbol', () => ({
   },
 }));
 
-jest.mock('@/context/OnboardingContext', () => ({
+jest.mock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({
   useOnboarding: () => ({
     loading: mockOnboardingLoading,
     scope: mockOnboardingScope,

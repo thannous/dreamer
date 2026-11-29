@@ -15,7 +15,7 @@ import { router } from 'expo-router';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
-import { QUOTAS } from '@/constants/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { createScopedLogger } from '@/shared/platform/logger';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { TypeScale } from '@/shared/design/typeScale';

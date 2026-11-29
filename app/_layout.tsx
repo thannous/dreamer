@@ -35,12 +35,12 @@ import { VercelSpeedInsights } from '@/apps/dreamer/core/web/VercelSpeedInsights
 import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
 import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
 import { LanguageProvider } from '@/shared/i18n/LanguageContext';
-import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
+import { OnboardingProvider, useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { StartupRouteProvider } from '@/shared/platform/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
 import { ThemeProvider, useTheme } from '@/shared/design/ThemeContext';
 import { useAppState } from '@/shared/platform/useAppState';
-import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
+import { useAuthReturnIntent } from '@/shared/auth/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/shared/platform/useSplashFailsafe';
 import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 // useSubscriptionMonitor est maintenant intégré dans useSubscription

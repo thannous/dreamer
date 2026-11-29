@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 
-import { QUOTAS, type UserTier } from '@/constants/limits';
+import { QUOTAS, type UserTier } from '@/apps/dreamer/features/quota/limits';
 import { getUserChatMessageCount, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import type { DreamAnalysis, QuotaStatus } from '@/apps/dreamer/core/types';
 import { getSavedDreams } from '@/apps/dreamer/features/journal/storage';

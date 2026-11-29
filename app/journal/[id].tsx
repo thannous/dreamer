@@ -60,13 +60,13 @@ import {
 } from '@/apps/dreamer/features/journal/ui/JournalDetailSheets';
 import { DURATION, EASING, PressableScale, Reveal } from '@/shared/ui/motion';
 import { SPREAD_GUTTER } from '@/shared/design/layout';
-import { DREAM_TITLE_MAX_CHARS, DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/constants/limits';
+import { DREAM_TITLE_MAX_CHARS, DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/shared/auth/returnIntent';
-import { useOnboarding } from '@/context/OnboardingContext';
+import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTheme } from '@/shared/design/ThemeContext';

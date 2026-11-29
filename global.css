@@ -26,10 +26,6 @@
    bundle. Keep this list in step when a top-level directory is added. */
 @source './app';
 @source './apps/dreamer';
-@source './components';
-@source './context';
-@source './hooks';
-@source './lib';
 
 @source not './specs';
 @source not './docs';

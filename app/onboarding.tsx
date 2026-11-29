@@ -12,7 +12,7 @@ import { DarkTheme } from '@/shared/design/journalTheme';
 import { getLegalLink } from '@/shared/platform/legalLinks';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
-import { useOnboarding } from '@/context/OnboardingContext';
+import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';

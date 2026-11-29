@@ -284,7 +284,7 @@ jest.doMock('@/shared/ui/icon-symbol', () => ({
 jest.doMock('@/apps/dreamer/core/qa/devLocalBackend', () => ({
   isLocalDevelopmentBackend: () => mockLocalBackend,
 }));
-jest.doMock('@/context/OnboardingContext', () => ({
+jest.doMock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({
   useOptionalOnboarding: () => ({ reload: mockReloadOnboarding }),
 }));
 jest.doMock('@/apps/dreamer/core/qa/devLocalGuestReset', () => ({

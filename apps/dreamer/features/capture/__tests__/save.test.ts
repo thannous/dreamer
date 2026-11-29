@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
+import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/apps/dreamer/features/quota/limits';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { CaptureSaveValidationError, createCaptureSave, type CaptureToSave } from '../save';
 

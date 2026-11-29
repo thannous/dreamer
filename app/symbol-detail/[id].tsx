@@ -19,7 +19,7 @@ import { DREAMER_ARTWORK } from '@/shared/design/dreamerArtwork';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
-import { useOnboarding } from '@/context/OnboardingContext';
+import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useExtendedSymbolContent } from '@/apps/dreamer/features/symbols/useExtendedSymbolContent';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';

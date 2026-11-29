@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
+import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/apps/dreamer/features/quota/limits';
 import { getDreamTextInputLimit, isDreamTextTooLong, shouldShowDreamLengthCounter } from '@/apps/dreamer/features/capture/dreamTextLimit';
 
 describe('dream text limit', () => {

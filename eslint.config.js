@@ -46,7 +46,7 @@ const reactCompilerDebt = [
   'apps/dreamer/features/trends/useCountUp.ts',
   'shared/auth/AuthContext.tsx',
   'apps/lucid/core/context/LucidTrainerContext.tsx',
-  'context/OnboardingContext.tsx',
+  'apps/dreamer/features/onboarding/OnboardingContext.tsx',
   'apps/dreamer/features/capture/conversation/useCaptureConversation.ts',
   'apps/dreamer/features/journal/useDreamJournal.ts',
   'apps/dreamer/features/journal/media/useDreamMedia.ts',

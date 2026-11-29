@@ -1,4 +1,4 @@
-import type { RitualId } from '@/lib/inspirationRituals';
+import type { RitualId } from '@/apps/dreamer/features/ritual/rituals';
 import type { AccountScope } from '@/shared/auth/accountScope';
 import type { SubscriptionTier } from '@/shared/subscription/types';
 

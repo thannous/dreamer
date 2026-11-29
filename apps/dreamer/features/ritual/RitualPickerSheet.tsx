@@ -15,7 +15,7 @@ import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
 import { useTheme } from "@/shared/design/ThemeContext";
 import { useTranslation } from "@/shared/i18n/useTranslation";
 import { whileHeld } from "@/shared/platform/attempt";
-import { RITUALS, type RitualId } from "@/lib/inspirationRituals";
+import { RITUALS, type RitualId } from "@/apps/dreamer/features/ritual/rituals";
 
 const ORDER: RitualId[] = ["starter", "memory", "lucid"];
 

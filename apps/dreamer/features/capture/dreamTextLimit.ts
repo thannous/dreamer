@@ -1,4 +1,4 @@
-import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
+import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/apps/dreamer/features/quota/limits';
 
 // Text inputs count UTF-16 units, never fewer than the characters the sync
 // function counts, so an input limit is never looser than the server. A save

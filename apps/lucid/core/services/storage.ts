@@ -2,7 +2,7 @@ import {
   getKeyValueStorage,
   isNativeKeyValueStorage,
   type KeyValueStorage,
-} from '@/services/keyValueStorage';
+} from '@/shared/storage/keyValueStorage';
 
 import { canonicalLucidJson, createInitialLucidTrainerState } from '@/apps/lucid/core/lib/domain';
 import {
