@@ -4,7 +4,7 @@ import { Text, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale, ProgressFill } from '@/components/motion';
 import { BADGE_TIERS, getBadgeFamily, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 

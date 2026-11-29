@@ -197,7 +197,7 @@ jest.mock('@/components/trends/TrendsSky', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/journal/symbols/DreamSymbolSheet', () => ({ DreamSymbolSheet: () => null }));
+jest.mock('@/apps/dreamer/features/journal/symbols/DreamSymbolSheet', () => ({ DreamSymbolSheet: () => null }));
 jest.mock('@/components/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({
     titleKey,

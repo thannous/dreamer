@@ -2,17 +2,17 @@ import type { ImageSource } from 'expo-image';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 
-import { DreamShareImage } from '@/components/journal/DreamShareImage';
-import { DreamShareSheet } from '@/components/journal/DreamShareSheet';
+import { DreamShareImage } from '@/apps/dreamer/features/journal/share/DreamShareImage';
+import { DreamShareSheet } from '@/apps/dreamer/features/journal/share/DreamShareSheet';
 import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { useDreamShareComposite } from '@/hooks/useDreamShareComposite';
+import { useDreamShareComposite } from '@/apps/dreamer/features/journal/share/useDreamShareComposite';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 import { whileHeld } from '@/lib/attempt';
 import { getDreamImageCacheKey } from '@/lib/imageUtils';
-import type { ShareCardOptions } from '@/lib/journal/shareCard';
+import type { ShareCardOptions } from '@/apps/dreamer/features/journal/share/shareCard';
 import type { DreamAnalysis } from '@/lib/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 

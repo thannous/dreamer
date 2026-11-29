@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
-import { DREAM_STORY, entrance, recapLineDelay, recapSettled } from '@/components/journal/story/dreamStoryMotion';
+import { DREAM_STORY, entrance, recapLineDelay, recapSettled } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { useTheme } from '@/context/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTranslation } from '@/hooks/useTranslation';

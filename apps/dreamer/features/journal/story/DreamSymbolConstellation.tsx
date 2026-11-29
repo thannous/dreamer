@@ -8,7 +8,7 @@ import { useOnScreen } from '@/components/ui/headerStretch';
 import type { LinkedSymbol } from '@/lib/symbolLinks';
 import { TID } from '@/lib/testIDs';
 import { playSignature } from '@/services/signatureSounds';
-import { useLiveTestID } from '../DecorativeCopy';
+import { useLiveTestID } from '@/components/journal/DecorativeCopy';
 import { SymbolMedallion } from '../symbols/SymbolMedallion';
 
 import { DREAM_STORY, reducedDelay } from './dreamStoryMotion';

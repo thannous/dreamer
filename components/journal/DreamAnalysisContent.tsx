@@ -10,10 +10,10 @@ import { TID } from '@/lib/testIDs';
 import { useIsDecorativeCopy, useLiveTestID } from './DecorativeCopy';
 import { BookOrnament, BookSectionMark, BookSubheading, useBookBody } from './JournalBook';
 import type { DreamAnalysis } from '@/lib/types';
-import { DreamReadingWait } from './story/DreamReadingWait';
-import { DreamSymbolConstellation } from './story/DreamSymbolConstellation';
-import { DreamSymbolEntry } from './symbols/DreamSymbolEntry';
-import { DreamSymbolSheet } from './symbols/DreamSymbolSheet';
+import { DreamReadingWait } from '@/apps/dreamer/features/journal/story/DreamReadingWait';
+import { DreamSymbolConstellation } from '@/apps/dreamer/features/journal/story/DreamSymbolConstellation';
+import { DreamSymbolEntry } from '@/apps/dreamer/features/journal/symbols/DreamSymbolEntry';
+import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 
 /** Ready text is readable immediately; the decorative constellation has its own timeline. */
 function Chapter({ className, testID, onLayout, children }: {

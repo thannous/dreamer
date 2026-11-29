@@ -18,8 +18,8 @@ jest.mock('expo-font', () => ({ isLoaded: () => true }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 // The seal's length is a motion choice; these journeys only need it to end before the next page.
-jest.mock('@/components/journal/story/dreamStoryMotion', () => {
-  const actual = jest.requireActual('@/components/journal/story/dreamStoryMotion');
+jest.mock('@/apps/dreamer/features/journal/story/dreamStoryMotion', () => {
+  const actual = jest.requireActual('@/apps/dreamer/features/journal/story/dreamStoryMotion');
   return { ...actual, DREAM_STORY: { ...actual.DREAM_STORY, prologue: 300 } };
 });
 

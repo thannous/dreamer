@@ -3,8 +3,8 @@ import React from 'react';
 import { Image, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { SEAL_EMBLEMS, SEAL_GOLD } from '@/components/journal/story/sealEmblems';
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { SEAL_EMBLEMS, SEAL_GOLD } from '@/apps/dreamer/features/journal/story/sealEmblems';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
 import { useTheme } from '@/context/ThemeContext';
 import type { DreamTheme, ThemeMode } from '@/lib/types';

@@ -2,8 +2,8 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { sparklePath } from '@/components/journal/story/sparkle';
-import { SymbolMedallion } from '@/components/journal/symbols/SymbolMedallion';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
+import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
 import { PressableScale, ProgressFill } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getDreamTypeLabel, getEmotionFamilyLabel } from '@/lib/dreamLabels';

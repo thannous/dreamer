@@ -1,5 +1,5 @@
-import { keepsDreamName, markDreamNamed } from '../dreamNaming';
-import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryHandoff, markDreamStoryPageReady } from '../dreamStoryPrologue';
+import { keepsDreamName, markDreamNamed } from '@/lib/dreamNaming';
+import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryHandoff, markDreamStoryPageReady } from '../prologue';
 
 // Synchronization can give a signed-in dream its remote id while the capture seal plays.
 // The name it wrote and the window it handed over must still be found for that dream.

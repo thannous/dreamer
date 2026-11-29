@@ -5,8 +5,8 @@ import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimat
 import Svg, { Path } from 'react-native-svg';
 
 import { BookStar, BookSubheading } from '@/components/journal/JournalBook';
-import { entrance, reducedDelay } from '@/components/journal/story/dreamStoryMotion';
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { entrance, reducedDelay } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';

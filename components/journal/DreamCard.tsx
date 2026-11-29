@@ -2,7 +2,7 @@ import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { PressableScale } from '@/components/motion';
-import { DreamStoryHalo } from '@/components/journal/story/DreamStoryHalo';
+import { DreamStoryHalo } from '@/apps/dreamer/features/journal/story/DreamStoryHalo';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';

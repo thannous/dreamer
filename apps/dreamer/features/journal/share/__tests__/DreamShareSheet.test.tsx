@@ -3,7 +3,7 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { DreamShareSheet } from '@/components/journal/DreamShareSheet';
+import { DreamShareSheet } from '@/apps/dreamer/features/journal/share/DreamShareSheet';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 
@@ -49,7 +49,7 @@ jest.mock('@/components/motion', () => ({
 }));
 
 // The preview shows the very card that will be shared.
-jest.mock('@/components/journal/DreamShareImage', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/DreamShareImage', () => ({
   DreamShareImage: ({ options, resolvedMedia, date }: any) => (
     <div data-testid="share-preview" data-options={JSON.stringify(options)} data-painting={resolvedMedia.imageUrl} data-date={date} />
   ),

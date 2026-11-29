@@ -2,7 +2,7 @@ import React from 'react';
 import { act, render } from '@testing-library/react-native-legacy';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { DreamSymbolConstellation } from '@/components/journal/story/DreamSymbolConstellation';
+import { DreamSymbolConstellation } from '@/apps/dreamer/features/journal/story/DreamSymbolConstellation';
 
 // The echo is heard as the returning symbol lights, on the page being read. A page left
 // before that moment stays mounted behind the next screen: its echo must not sound there,
@@ -12,7 +12,7 @@ const mockPlaySignature = jest.fn();
 jest.mock('@/services/signatureSounds', () => ({ playSignature: (sound: string) => mockPlaySignature(sound) }));
 let mockOnScreen = true;
 jest.mock('@/components/ui/headerStretch', () => ({ useOnScreen: () => mockOnScreen }));
-jest.mock('@/components/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
+jest.mock('@/apps/dreamer/features/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
 
 const stars = [
   { name: 'Water', count: 1, fresh: false },
