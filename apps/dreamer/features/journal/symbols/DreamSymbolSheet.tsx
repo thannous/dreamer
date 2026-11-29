@@ -4,7 +4,7 @@ import { Text, View, type StyleProp, type ViewProps, type ViewStyle } from 'reac
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { BookStar, BookSubheading } from '@/components/journal/JournalBook';
+import { BookStar, BookSubheading } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { entrance, reducedDelay } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';

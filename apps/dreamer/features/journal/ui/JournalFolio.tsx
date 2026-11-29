@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { BookStar } from '@/components/journal/JournalBook';
-import { useJournalPageTurns, type JournalPageTurns } from '@/components/journal/journalPageTurns';
+import { BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { useJournalPageTurns, type JournalPageTurns } from '@/apps/dreamer/features/journal/ui/pageTurns';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';

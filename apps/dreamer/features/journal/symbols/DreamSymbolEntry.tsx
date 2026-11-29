@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
-import { BookStar } from '@/components/journal/JournalBook';
+import { BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';

@@ -1,7 +1,7 @@
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
 import { useQuickSettings } from '@/context/QuickSettingsContext';
-import { JournalCompletenessNotice } from '@/components/journal/JournalCompletenessNotice';
+import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/JournalCompletenessNotice';
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

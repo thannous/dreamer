@@ -25,7 +25,7 @@ jest.mock('@/components/ui/BottomSheet', () => {
       visible ? React.createElement('div', null, children) : null,
   };
 });
-jest.mock('@/components/journal/DateRangePicker', () => {
+jest.mock('@/apps/dreamer/features/journal/ui/DateRangePicker', () => {
   const React = require('react');
   return {
     DateRangePicker: ({ onClose }: { onClose: () => void }) =>

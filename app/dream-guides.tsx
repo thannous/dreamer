@@ -6,7 +6,7 @@ import { GUIDE_READING_IDS, guideReadingStatus } from '@/apps/dreamer/features/g
 import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy';
 import { retryGuideReading } from '@/apps/dreamer/features/guides/readingStore';
 import { DreamGuideCard } from '@/apps/dreamer/features/guides/DreamGuideCard';
-import { BOOK_MEASURE } from '@/components/journal/JournalBook';
+import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ThemeLayout } from '@/constants/journalTheme';

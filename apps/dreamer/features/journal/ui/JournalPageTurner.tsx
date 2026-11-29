@@ -8,12 +8,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
-import { JournalPageEdges } from '@/components/journal/JournalPageEdges';
-import { JournalPagePreview } from '@/components/journal/JournalPagePreview';
-import { JournalPaper } from '@/components/journal/JournalPaper';
-import { PageTurnsContext } from '@/components/journal/journalPageTurns';
-import { JournalTonightPage } from '@/components/journal/JournalTonightPage';
-import { useJournalSpread } from '@/components/journal/useJournalSpread';
+import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
+import { JournalPagePreview } from '@/apps/dreamer/features/journal/ui/JournalPagePreview';
+import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { PageTurnsContext } from '@/apps/dreamer/features/journal/ui/pageTurns';
+import { JournalTonightPage } from '@/apps/dreamer/features/journal/ui/JournalTonightPage';
+import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { EASING } from '@/components/motion/motion';
 import type { JournalSpread } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';

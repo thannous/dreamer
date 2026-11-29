@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { BookProse } from '@/components/journal/JournalBook';
+import { BookProse } from '@/apps/dreamer/features/journal/ui/JournalBook';
 
 // Native selection and the Markdown renderer are outside the web e2e journey: its stories
 // are plain prose, read in a browser. These cases cover a story copied on a phone and a

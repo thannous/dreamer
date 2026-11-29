@@ -44,7 +44,7 @@ jest.mock('@/components/motion', () => ({
   ),
 }));
 jest.mock('@/components/motion/motion', () => ({ EASE: { out: 'ease-out' } }));
-jest.mock('@/components/journal/JournalBook', () => ({
+jest.mock('@/apps/dreamer/features/journal/ui/JournalBook', () => ({
   BookStar: () => null,
   BookSubheading: ({ children }: { children?: React.ReactNode }) => <h2>{children}</h2>,
 }));

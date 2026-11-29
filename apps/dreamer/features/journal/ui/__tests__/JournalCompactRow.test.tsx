@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native-legacy';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { JournalCompactRow } from '@/components/journal/JournalCompactRow';
+import { JournalCompactRow } from '@/apps/dreamer/features/journal/ui/JournalCompactRow';
 import { getDreamThumbnailUri } from '@/lib/imageUtils';
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
 import type { DreamAnalysis } from '@/lib/types';

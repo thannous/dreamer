@@ -1,8 +1,8 @@
 import type { LayoutChangeEvent, ViewInstance, ScrollViewInstance, TextInputInstance } from 'react-native';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
 import { attempt, whileHeld } from '@/lib/attempt';
-import { AnalysisPreviewCard } from '@/components/journal/AnalysisPreviewCard';
-import { DreamAnalysisContent, DreamQuote } from '@/components/journal/DreamAnalysisContent';
+import { AnalysisPreviewCard } from '@/apps/dreamer/features/journal/ui/AnalysisPreviewCard';
+import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
 import { countStoryWords } from '@/apps/dreamer/features/badges/ledger';
 import { isPoeticDreamQuote } from '@/lib/dreamQuote';
 import { CaptureOriginal } from '@/apps/dreamer/features/capture/ui/CaptureOriginal';
@@ -18,21 +18,21 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
 import { Toast } from '@/components/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
-import { DreamPersonalNotes } from '@/components/journal/DreamPersonalNotes';
-import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/components/journal/JournalBook';
-import { CollapsibleStory } from '@/components/journal/CollapsibleStory';
-import { JournalCoverPlate } from '@/components/journal/JournalCoverPlate';
-import { JournalEditLink } from '@/components/journal/JournalEditLink';
+import { DreamPersonalNotes } from '@/apps/dreamer/features/journal/ui/DreamPersonalNotes';
+import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { CollapsibleStory } from '@/apps/dreamer/features/journal/ui/CollapsibleStory';
+import { JournalCoverPlate } from '@/apps/dreamer/features/journal/ui/JournalCoverPlate';
+import { JournalEditLink } from '@/apps/dreamer/features/journal/ui/JournalEditLink';
 import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';
-import { JournalFolio } from '@/components/journal/JournalFolio';
-import { JournalPageEdges } from '@/components/journal/JournalPageEdges';
+import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
+import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import {
   JournalPageTurner, JournalSpreadLeaf, useJournalPageLaidOut, useJournalPageTurnedTo, useJournalPageTurnLock,
-} from '@/components/journal/JournalPageTurner';
-import { JournalPaper } from '@/components/journal/JournalPaper';
-import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/components/journal/JournalRunningHead';
-import { StaleAnalysisBanner } from '@/components/journal/StaleAnalysisBanner';
-import { SavedDreamMoment, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/components/journal/SavedDreamMoment';
+} from '@/apps/dreamer/features/journal/ui/JournalPageTurner';
+import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
+import { StaleAnalysisBanner } from '@/apps/dreamer/features/journal/ui/StaleAnalysisBanner';
+import { SavedDreamMoment, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
 import { CoverFlight } from '@/apps/dreamer/features/journal/story/CoverFlight';
 import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SEAL_NAME_LINES } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { WrittenTitle } from '@/apps/dreamer/features/journal/story/WrittenTitle';
@@ -40,7 +40,7 @@ import { DreamPaintedArtwork } from '@/apps/dreamer/features/journal/story/Dream
 import { DreamPaintingWait } from '@/apps/dreamer/features/journal/story/DreamPaintingWait';
 import { PaintingCanvas } from '@/apps/dreamer/features/journal/story/PaintingCanvas';
 import { DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
-import { useJournalSpread } from '@/components/journal/useJournalSpread';
+import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { WaitingStars } from '@/apps/dreamer/features/journal/story/WaitingStars';
 import { markDreamStoryEpilogue } from '@/apps/dreamer/features/journal/story/epilogue';
 import { markDreamNamed } from '@/lib/dreamNaming';
@@ -48,7 +48,7 @@ import { DREAM_THEMES } from '@/lib/dreamThemes';
 import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryPageReady } from '@/apps/dreamer/features/journal/story/prologue';
 import { DreamShareComposer } from '@/apps/dreamer/features/journal/share/DreamShareComposer';
 import { getImageJobFailure } from '@/lib/imageJobErrors';
-import { ImageRetry } from '@/components/journal/ImageRetry';
+import { ImageRetry } from '@/apps/dreamer/features/journal/ui/ImageRetry';
 import {
   AnalysisNoticeSheet,
   DeleteConfirmSheet,
@@ -57,14 +57,14 @@ import {
   ReanalyzeSheet,
   ReplaceImageSheet,
   type AnalysisNotice,
-} from '@/components/journal/JournalDetailSheets';
+} from '@/apps/dreamer/features/journal/ui/JournalDetailSheets';
 import { DURATION, EASING, PressableScale, Reveal } from '@/components/motion';
 import { SPREAD_GUTTER } from '@/constants/layout';
 import { DREAM_TITLE_MAX_CHARS, DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
 import { useAuth } from '@/context/AuthContext';
-import { SignInToOpenDream } from '@/components/auth/SignInToOpenDream';
+import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
