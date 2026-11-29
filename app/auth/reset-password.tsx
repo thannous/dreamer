@@ -1,1 +1,5 @@
-export { default } from '@/shared/auth/ui/ResetPasswordRoute';
+import ResetPasswordRoute from '@/shared/auth/ui/ResetPasswordRoute';
+
+export default function DreamerResetPasswordRoute() {
+  return <ResetPasswordRoute continueDestination="/recording" signInDestination="/settings" />;
+}

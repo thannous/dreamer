@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import ResetPasswordScreen from '@/components/auth/ResetPasswordScreen';
+import ResetPasswordScreen, { type ResetPasswordDestinations } from '@/components/auth/ResetPasswordScreen';
 import { parseNativeRecoveryLink, type NativeRecoveryLink } from '@/shared/auth/nativeRecoveryLink';
 
-export default function ResetPasswordRoute() {
+export default function ResetPasswordRoute({ continueDestination, signInDestination }: ResetPasswordDestinations) {
   const params = useLocalSearchParams();
   const { token_hash, type, code, access_token, refresh_token,
     provider_token, provider_refresh_token } = params;
@@ -36,5 +36,5 @@ export default function ResetPasswordRoute() {
   }, [token_hash, type, code, access_token, refresh_token,
     provider_token, provider_refresh_token]);
 
-  return <ResetPasswordScreen nativeRecoveryLink={captured ?? incoming} />;
+  return <ResetPasswordScreen nativeRecoveryLink={captured ?? incoming} continueDestination={continueDestination} signInDestination={signInDestination} />;
 }
