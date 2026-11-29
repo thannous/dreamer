@@ -43,7 +43,7 @@ const reactCompilerDebt = [
   'apps/lucid/core/ui/LucidJournalDiscovery.tsx',
   'apps/lucid/core/ui/LucidJourneyMap.tsx',
   'apps/lucid/core/ui/LucidRootLayout.tsx',
-  'components/trends/useCountUp.ts',
+  'apps/dreamer/features/trends/useCountUp.ts',
   'context/AuthContext.tsx',
   'apps/lucid/core/context/LucidTrainerContext.tsx',
   'context/OnboardingContext.tsx',

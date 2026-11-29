@@ -3,8 +3,8 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native-legacy';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { TrendsSky } from '@/components/trends/TrendsSky';
-import type { DreamSky } from '@/lib/dreamSky';
+import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
+import type { DreamSky } from '@/apps/dreamer/features/trends/sky';
 import type { DreamAnalysis } from '@/lib/types';
 
 // With VoiceOver or TalkBack the stars cannot be touched one by one: the sky must let a

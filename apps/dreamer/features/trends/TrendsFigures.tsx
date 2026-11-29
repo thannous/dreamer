@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PixelRatio, Text, View } from 'react-native';
 
-import type { DreamTrends } from '@/lib/dreamTrends';
+import type { DreamTrends } from '@/apps/dreamer/features/trends/model';
 
 import { useCountUp } from './useCountUp';
 

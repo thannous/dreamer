@@ -1,7 +1,7 @@
-import { buildDreamSky, MAX_SKY_STARS } from '../dreamSky';
+import { buildDreamSky, MAX_SKY_STARS } from '../sky';
 import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
-import { getPeriodSymbols } from '../trendsSymbols';
-import type { DreamAnalysis, DreamSymbolInsight } from '../types';
+import { getPeriodSymbols } from '../symbols';
+import type { DreamAnalysis, DreamSymbolInsight } from '@/lib/types';
 
 // A constellation must join only the dreams the sky shows, in the order they came: a line
 // drawn to a dream outside the period would point at a star that is not there.
@@ -83,7 +83,7 @@ describe('buildDreamSky', () => {
   });
 
   // Meaningful where the clocks change: the owners' machines run on Europe/Paris, and
-  // `TZ=Europe/Paris npx jest lib/__tests__/dreamSky.test.ts` checks it from anywhere.
+  // `TZ=Europe/Paris npx jest apps/dreamer/features/trends/__tests__/sky.test.ts` checks it from anywhere.
   it('keeps a dream noted late on the last night short of the edge, the night the clocks go back too', () => {
     // Europe and North America turn their clocks back on these nights of 2026.
     for (const last of [new Date(2026, 9, 25), new Date(2026, 10, 1)]) {

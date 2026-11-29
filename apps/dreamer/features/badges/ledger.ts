@@ -9,7 +9,7 @@
  * existed counts. The other families start from their first recorded action.
  */
 import { isRememberedDream } from '@/apps/dreamer/features/journal/filters';
-import { getLocalDateKey } from '@/lib/dreamTrends';
+import { getLocalDateKey } from '@/apps/dreamer/features/trends/model';
 import { getDreamSyncState } from '@/lib/dreamUtils';
 import { differenceInCalendarDays } from '@/lib/engagementReminders';
 import type { DreamAnalysis } from '@/lib/types';

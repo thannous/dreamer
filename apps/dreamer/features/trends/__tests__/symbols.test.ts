@@ -1,6 +1,6 @@
 import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
-import { getPeriodSymbols } from '../trendsSymbols';
-import type { DreamAnalysis, DreamSymbolInsight } from '../types';
+import { getPeriodSymbols } from '../symbols';
+import type { DreamAnalysis, DreamSymbolInsight } from '@/lib/types';
 
 // Isolation control: the web journey's mock readings all fall inside the period and name
 // the same three symbols. A symbol that came back before the period, and not within it,

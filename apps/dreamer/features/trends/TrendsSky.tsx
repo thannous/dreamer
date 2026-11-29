@@ -18,7 +18,7 @@ import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
 import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
-import type { DreamSky, SkyConstellation } from '@/lib/dreamSky';
+import type { DreamSky, SkyConstellation } from '@/apps/dreamer/features/trends/sky';
 import { isFullMoonDream } from '@/lib/fullMoon';
 import type { DreamAnalysis } from '@/lib/types';
 

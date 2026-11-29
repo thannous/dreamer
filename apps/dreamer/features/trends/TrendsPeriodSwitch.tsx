@@ -4,7 +4,7 @@ import Animated, { type CSSStyle } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
-import { DREAM_TRENDS_PERIODS, type DreamTrendsPeriod } from '@/lib/dreamTrends';
+import { DREAM_TRENDS_PERIODS, type DreamTrendsPeriod } from '@/apps/dreamer/features/trends/model';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
