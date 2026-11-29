@@ -12,7 +12,7 @@ const originalFlag = process.env.EXPO_PUBLIC_SLEEP_SOUNDS_ENABLED;
 const originalExpoOs = process.env.EXPO_OS;
 
 jest.mock('react-native', () => ({
-  ...jest.requireActual('../react-native-stub'),
+  ...jest.requireActual('@/tests/react-native-stub'),
   Platform: { get OS() { return mockPlatform; }, select: (options: Record<string, unknown>) => options[mockPlatform] ?? options.default },
 }));
 

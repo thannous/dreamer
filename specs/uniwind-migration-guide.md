@@ -177,7 +177,7 @@ Uniwind resolves `className` in the Metro transformer, which Jest never runs —
 `className` is an inert string (`tests/uniwind-stub.tsx`). A test that asserted resolved
 style values will fail after migration. Port it to assert the class string instead: with
 arbitrary values the pixels live *in* the class (`w-[64px]`), so the assertion stays
-exactly as precise. See `tests/app-routes/tabLayout.test.tsx` for the pattern — its local
+exactly as precise. See `apps/dreamer/tests/routes/tabLayout.test.tsx` for the pattern — its local
 React Native mock exposes `data-native-class` alongside `data-native-style`.
 
 ## 4. Motion

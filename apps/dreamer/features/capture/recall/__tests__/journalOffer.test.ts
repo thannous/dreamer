@@ -64,4 +64,4 @@ describe('resolveJournalDreamRecallOfferEligible', () => {
 });
 
 // Rendered zone order (with and without illustration) is covered by
-// tests/app-routes/journalDetailSavedConfirmation.test.tsx.
+// apps/dreamer/tests/routes/journalDetailSavedConfirmation.test.tsx.

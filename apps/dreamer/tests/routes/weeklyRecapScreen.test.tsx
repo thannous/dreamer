@@ -28,7 +28,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();
 
 jest.mock('react-native', () => ({
-  ...jest.requireActual('../react-native-stub'),
+  ...jest.requireActual('@/tests/react-native-stub'),
 }));
 jest.mock('expo-router', () => ({
   router: {

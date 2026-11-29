@@ -36,7 +36,7 @@ let mockAuthProviderProps: Record<string, unknown> = {};
 jest.mock('@/global.css', () => ({}));
 jest.mock('@/apps/dreamer/core/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
 jest.mock('react-native', () => ({
-  ...jest.requireActual('../react-native-stub'),
+  ...jest.requireActual('@/tests/react-native-stub'),
   StatusBar: () => null,
   Platform: { get OS() { return mockPlatform; } },
   LogBox: { ignoreLogs: jest.fn() },

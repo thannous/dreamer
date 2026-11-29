@@ -68,7 +68,7 @@ jest.mock('expo-router', () => ({
 // subscribes; scrolling does not cause the Journal screen to render in this adapter.
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
-  const base = jest.requireActual('../../tests/react-native-reanimated-stub');
+  const base = jest.requireActual('@/tests/react-native-reanimated-stub');
   const listeners = new Set<() => void>();
   const View = (props: any) => {
     const [, update] = React.useReducer((n: number) => n + 1, 0);

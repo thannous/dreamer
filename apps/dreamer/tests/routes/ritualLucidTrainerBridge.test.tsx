@@ -11,7 +11,7 @@ let mockRitualId = 'lucid';
 const mockOpenURL = jest.fn().mockResolvedValue(undefined);
 
 jest.mock('react-native', () => {
-  const actual = jest.requireActual('../react-native-stub');
+  const actual = jest.requireActual('@/tests/react-native-stub');
   return { ...actual, Linking: { ...actual.Linking, openURL: mockOpenURL } };
 });
 

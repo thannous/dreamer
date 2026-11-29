@@ -42,7 +42,7 @@ jest.mock('expo-router', () => {
   };
 });
 
-jest.mock('react-native', () => jest.requireActual('../react-native-stub'));
+jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'));
 
 jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
