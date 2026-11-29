@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-type Registry = typeof import('../supabaseReturnPaths');
+type Registry = typeof import('@/shared/auth/supabaseReturnPaths');
 
 const mockExchangeCodeForSession = jest.fn(async () => ({ data: { session: null }, error: null }));
 jest.mock('@supabase/supabase-js', () => ({
@@ -10,11 +10,11 @@ jest.mock('expo-secure-store', () => ({}));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
 jest.mock('react-native', () => ({ Platform: { OS: 'web' } }));
 
-const loadRegistry = (): Registry => require('../supabaseReturnPaths') as Registry;
+const loadRegistry = (): Registry => require('@/shared/auth/supabaseReturnPaths') as Registry;
 
 /** The predicate the shared client used before each app supplied its paths (supabase.ts:124). */
 function acceptedBefore(pathname: string): boolean {
-  const { isPasswordResetPath } = require('../routes') as typeof import('../routes');
+  const { isPasswordResetPath } = require('@/shared/auth/routes') as typeof import('@/shared/auth/routes');
   return pathname === '/recording' || isPasswordResetPath(pathname);
 }
 
@@ -71,7 +71,7 @@ const pathOf = (href: string) => new URL(href).pathname;
 describe('Supabase return paths', () => {
   beforeEach(() => {
     jest.resetModules();
-    jest.dontMock('../supabaseReturnPaths');
+    jest.dontMock('@/shared/auth/supabaseReturnPaths');
     jest.dontMock('@/shared/platform/appVariant');
     mockExchangeCodeForSession.mockClear();
   });
@@ -121,7 +121,7 @@ describe('Supabase return paths', () => {
   ])('registers exactly one app list from the entry when isLucidTrainer is %s', (isLucidTrainer: boolean, owner: string, name: string) => {
     const register = jest.fn();
     jest.doMock('@/shared/platform/appVariant', () => ({ isLucidTrainer }));
-    jest.doMock('../supabaseReturnPaths', () => ({ registerSupabaseReturnPaths: register }));
+    jest.doMock('@/shared/auth/supabaseReturnPaths', () => ({ registerSupabaseReturnPaths: register }));
     // The two imports of index.ts, in its order.
     require('@/apps/dreamer/core/supabaseReturnPaths');
     require('@/apps/lucid/core/supabaseReturnPaths');
@@ -134,7 +134,7 @@ describe('Supabase return paths', () => {
     // through shared/auth/webAuthBootstrap.web.ts); a registration after that is too late.
     const fs = require('node:fs') as typeof import('node:fs');
     const path = require('node:path') as typeof import('node:path');
-    const entry = fs.readFileSync(path.join(__dirname, '../../../index.ts'), 'utf8');
+    const entry = fs.readFileSync(path.join(__dirname, '../../index.ts'), 'utf8');
     const at = (line: string) => {
       const index = entry.indexOf(`import '${line}';`);
       expect([line, index >= 0]).toEqual([line, true]);

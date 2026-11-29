@@ -21,7 +21,7 @@ function storeExistingSession() {
 }
 
 // The entry registers the app's return paths before the client loads (index.ts). Both apps
-// register these two (shared/auth/__tests__/supabaseReturnPaths.test.ts checks their lists).
+// register these two (tests/auth/supabaseReturnPaths.test.ts checks their lists).
 function registerAppReturnPaths() {
   const { registerSupabaseReturnPaths } = require('@/shared/auth/supabaseReturnPaths') as typeof import('@/shared/auth/supabaseReturnPaths');
   const { PASSWORD_RESET_ROUTE } = require('@/shared/auth/routes') as typeof import('@/shared/auth/routes');
