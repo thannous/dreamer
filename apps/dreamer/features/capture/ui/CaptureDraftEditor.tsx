@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { DreamLengthCounter } from '@/components/recording/DreamLengthCounter';
+import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Fonts } from '@/constants/theme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';

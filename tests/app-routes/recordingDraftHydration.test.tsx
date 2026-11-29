@@ -136,11 +136,11 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
 jest.mock('@/components/navigation/NoctaliaBottomNav', () => ({ NoctaliaBottomNav: () => null }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
-jest.mock('@/components/recording/RememberedDreamProfileChips', () => ({ RememberedDreamProfileChips: () => null }));
-jest.mock('@/components/recording/RecordingDraftProgress', () => ({ RecordingDraftProgress: () => null }));
+jest.mock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', () => ({ RememberedDreamProfileChips: () => null }));
+jest.mock('@/apps/dreamer/features/capture/ui/RecordingDraftProgress', () => ({ RecordingDraftProgress: () => null }));
 jest.mock('@/components/Toast', () => ({ Toast: () => null }));
 jest.mock('@/components/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
-jest.mock('@/components/recording/RecordingSheets', () => ({
+jest.mock('@/apps/dreamer/features/capture/ui/RecordingSheets', () => ({
   DictationOffSheet: () => null,
   MicPermissionRationaleSheet: ({ visible, onContinue }: { visible: boolean; onContinue: () => void }) =>
     visible ? <button data-testid="allow-microphone" onClick={onContinue}>Continue</button> : null,

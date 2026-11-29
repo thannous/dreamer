@@ -7,7 +7,7 @@ import {
   DictationOffSheet,
   MicPermissionRationaleSheet,
   QuotaLimitSheet,
-} from '@/components/recording/RecordingSheets';
+} from '@/apps/dreamer/features/capture/ui/RecordingSheets';
 import { TID } from '@/lib/testIDs';
 
 jest.mock('react-native', () => {

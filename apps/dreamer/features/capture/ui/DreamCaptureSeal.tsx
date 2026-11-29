@@ -32,12 +32,12 @@ import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { TID } from '@/lib/testIDs';
 
-import { DREAM_EASE, DREAM_STORY } from './dreamStoryMotion';
+import { DREAM_EASE, DREAM_STORY } from '@/components/journal/story/dreamStoryMotion';
 import {
   SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SEAL_NAME_LINES, SealChoice, SealLegend, sealHeadingHeight, sealTextScales,
   type SealMark,
-} from './sealMarks';
-import { sparklePath } from './sparkle';
+} from '@/components/journal/story/sealMarks';
+import { sparklePath } from '@/components/journal/story/sparkle';
 
 const IVORY_JOURNAL = require('@/assets/images/dream-seal-book.webp');
 const NIGHT_JOURNAL = require('@/assets/images/dream-seal-book-night.webp');

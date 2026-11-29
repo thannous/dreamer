@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, useWindowDimensions, type ViewProps } from 'rea
 
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { useDreamLengthLabel } from '@/components/recording/DreamLengthCounter';
+import { useDreamLengthLabel } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { useTheme } from '@/context/ThemeContext';
 import { TID } from '@/lib/testIDs';
 

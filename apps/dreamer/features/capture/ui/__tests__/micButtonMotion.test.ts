@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { shouldAnimateMicButtonSurface } from '@/lib/recordingMotion';
+import { shouldAnimateMicButtonSurface } from '@/apps/dreamer/features/capture/ui/micButtonMotion';
 
 describe('shouldAnimateMicButtonSurface', () => {
   it('keeps the idle microphone surface static', () => {

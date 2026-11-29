@@ -6,7 +6,7 @@ import { MotiView } from '@/lib/moti';
 import {
   shouldAnimateMicButtonSurface,
   type MicButtonMotionStatus,
-} from '@/lib/recordingMotion';
+} from '@/apps/dreamer/features/capture/ui/micButtonMotion';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';

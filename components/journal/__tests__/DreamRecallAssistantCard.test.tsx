@@ -137,7 +137,7 @@ jest.mock('@/components/motion', () => ({
   ),
 }));
 
-jest.mock('@/components/recording/MicButton', () => ({
+jest.mock('@/apps/dreamer/features/capture/ui/MicButton', () => ({
   MicButton: ({
     accessibilityLabel,
     interaction,
