@@ -40,7 +40,7 @@ describe('notificationServiceReal reminder rotation', () => {
   });
 
   it('assigns a distinct prompt to each weekday', async () => {
-    const { buildWeeklyPromptRotation } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { buildWeeklyPromptRotation } = require('../real') as typeof import('../real');
     const t = (key: string) => key;
     let seed = 0.13;
     const rotation = buildWeeklyPromptRotation(t, () => {
@@ -55,7 +55,7 @@ describe('notificationServiceReal reminder rotation', () => {
   });
 
   it('schedules seven weekly reminders with different bodies when weekdays and weekends are on', async () => {
-    const { scheduleDailyNotification } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleDailyNotification } = require('../real') as typeof import('../real');
 
     await scheduleDailyNotification({
       weekdayEnabled: true,

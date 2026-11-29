@@ -346,7 +346,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
 test('release-sensitive Dreamer sources select the journeys that exercise them', () => {
   const cases = [
     ['lib/appleAuth.ts', 'dreamer-forgot-password.web.e2e.ts'],
-    ['services/notificationServiceReal.ts', 'dreamer-settings.web.e2e.ts'],
+    ['apps/dreamer/core/notifications/real.ts', 'dreamer-settings.web.e2e.ts'],
     ['lib/reminderOptIn.ts', 'dreamer-settings.web.e2e.ts'],
     ['lib/recordingPermissions.ts', 'dreamer-capture-chat.web.e2e.ts'],
     ['apps/dreamer/features/analysis/ai/index.ts', 'dreamer-reflection-context.web.e2e.ts'],

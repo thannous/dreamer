@@ -96,7 +96,7 @@ describe('reconcileDreamerReminders', () => {
       scheduled('legacy-ritual', { url: '/recording', ritualId: 'starter' }, "Today's ritual"),
     ]);
 
-    const { reconcileDreamerReminders } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { reconcileDreamerReminders } = require('../real') as typeof import('../real');
     const result = await reconcileDreamerReminders({
       settings,
       now: NOW,
@@ -125,7 +125,7 @@ describe('reconcileDreamerReminders', () => {
       scheduled('keep-streak', buildDreamerNotificationContentData(streak, PARIS_CEST)),
     ]);
 
-    const { reconcileDreamerReminders } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { reconcileDreamerReminders } = require('../real') as typeof import('../real');
     const result = await reconcileDreamerReminders({
       settings,
       now: NOW,
@@ -144,7 +144,7 @@ describe('presentAnalysisReadyNotification', () => {
   });
 
   it('deep-links to the existing journal detail screen', async () => {
-    const { presentAnalysisReadyNotification } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { presentAnalysisReadyNotification } = require('../real') as typeof import('../real');
     await presentAnalysisReadyNotification(42);
 
     expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
@@ -191,7 +191,7 @@ describe('presentAnalysisReadyNotification', () => {
       }),
     ]);
 
-    const { presentAnalysisReadyNotification } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { presentAnalysisReadyNotification } = require('../real') as typeof import('../real');
     await presentAnalysisReadyNotification(42);
 
     expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('ready-42');
@@ -239,7 +239,7 @@ describe('reconcileDreamerReminders analysis_ready obsolescence', () => {
       }),
     ]);
 
-    const { reconcileDreamerReminders } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { reconcileDreamerReminders } = require('../real') as typeof import('../real');
     const result = await reconcileDreamerReminders({
       settings,
       now: NOW,
@@ -274,7 +274,7 @@ describe('reconcileDreamerReminders analysis_ready obsolescence', () => {
       }),
     ]);
 
-    const { reconcileDreamerReminders } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { reconcileDreamerReminders } = require('../real') as typeof import('../real');
     const result = await reconcileDreamerReminders({
       settings,
       now: NOW,

@@ -35,7 +35,7 @@ jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: false }));
 jest.mock('@/lib/logger', () => ({
   createScopedLogger: () => ({ warn: jest.fn(), debug: jest.fn() }),
 }));
-jest.mock('@/services/notificationService', () => ({
+jest.mock('@/apps/dreamer/core/notifications', () => ({
   requestNotificationPermissions: () => mockRequestPermissions(),
   scheduleDailyNotification: (settings: unknown) => mockScheduleDaily(settings),
   scheduleWeeklyRecapReminder: (settings: unknown) => mockScheduleWeekly(settings),

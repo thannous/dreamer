@@ -70,7 +70,7 @@ describe('scheduleStreakRiskReminder', () => {
   });
 
   it('schedules a single dated reminder carrying the streak length', async () => {
-    const { scheduleStreakRiskReminder } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleStreakRiskReminder } = require('../real') as typeof import('../real');
     const triggerAt = IN_TWO_HOURS();
 
     await scheduleStreakRiskReminder(
@@ -106,7 +106,7 @@ describe('scheduleStreakRiskReminder', () => {
       scheduled('inactivity', { dreamerReminderType: 'inactivity' }),
     ]);
 
-    const { scheduleStreakRiskReminder } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleStreakRiskReminder } = require('../real') as typeof import('../real');
     await scheduleStreakRiskReminder(
       { ...baseSettings, streakRiskEnabled: true },
       { triggerAt: IN_TWO_HOURS(), streakLength: 2 }
@@ -121,7 +121,7 @@ describe('scheduleStreakRiskReminder', () => {
       scheduled('legacy-daily', { url: '/recording' }, 'Dream Journal Reminder'),
     ]);
 
-    const { scheduleStreakRiskReminder } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleStreakRiskReminder } = require('../real') as typeof import('../real');
     await scheduleStreakRiskReminder(
       { ...baseSettings, streakRiskEnabled: true },
       { triggerAt: IN_TWO_HOURS(), streakLength: 2 }
@@ -135,7 +135,7 @@ describe('scheduleStreakRiskReminder', () => {
       scheduled('streak-old', { dreamerReminderType: 'streak_risk' }),
     ]);
 
-    const { scheduleStreakRiskReminder } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleStreakRiskReminder } = require('../real') as typeof import('../real');
     await scheduleStreakRiskReminder(
       { ...quietSettings, streakRiskEnabled: false },
       { triggerAt: IN_TWO_HOURS(), streakLength: 4 }
@@ -146,14 +146,14 @@ describe('scheduleStreakRiskReminder', () => {
   });
 
   it('schedules nothing for a null plan', async () => {
-    const { scheduleStreakRiskReminder } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleStreakRiskReminder } = require('../real') as typeof import('../real');
     await scheduleStreakRiskReminder({ ...quietSettings, streakRiskEnabled: true }, null);
 
     expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 
   it('refuses a trigger already in the past instead of firing immediately', async () => {
-    const { scheduleStreakRiskReminder } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleStreakRiskReminder } = require('../real') as typeof import('../real');
     await scheduleStreakRiskReminder(
       { ...quietSettings, streakRiskEnabled: true },
       { triggerAt: Date.now() - 1000, streakLength: 3 }
@@ -170,7 +170,7 @@ describe('scheduleInactivityReminders', () => {
   });
 
   it('gives the J+3 and J+7 stages distinct copy', async () => {
-    const { scheduleInactivityReminders } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleInactivityReminders } = require('../real') as typeof import('../real');
     const day3 = IN_TWO_HOURS();
     const day7 = day3 + 4 * 24 * 60 * 60 * 1000;
 
@@ -207,7 +207,7 @@ describe('scheduleInactivityReminders', () => {
       scheduled('daily', { dreamerReminderType: 'daily' }),
     ]);
 
-    const { scheduleInactivityReminders } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleInactivityReminders } = require('../real') as typeof import('../real');
     await scheduleInactivityReminders({ ...baseSettings, inactivityNudgeEnabled: true }, []);
 
     expect(
@@ -222,7 +222,7 @@ describe('scheduleInactivityReminders', () => {
   });
 
   it('schedules nothing when the toggle is off', async () => {
-    const { scheduleInactivityReminders } = require('../notificationServiceReal') as typeof import('../notificationServiceReal');
+    const { scheduleInactivityReminders } = require('../real') as typeof import('../real');
     await scheduleInactivityReminders({ ...baseSettings, inactivityNudgeEnabled: false }, [
       { stage: 3, triggerAt: IN_TWO_HOURS() },
     ]);

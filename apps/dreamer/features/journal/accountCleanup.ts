@@ -3,7 +3,7 @@ import { forgetBadgeLedger } from '@/services/badgeLedgerStore';
 import { forgetCaptureQuestion } from '@/services/captureQuestionStore';
 import { toAccountScope } from '@/lib/accountScope';
 import { notificationDreamScope } from '@/lib/notificationDreamCapture';
-import { forgetNotificationDreams } from '@/services/notificationDreamInbox';
+import { forgetNotificationDreams } from '@/apps/dreamer/core/notifications/dreamInbox';
 import { removeAllForAccount as forgetDreamRecallDrafts } from '@/services/dreamRecallAssistantStorage';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
 import { clearSavedTranscript } from '@/apps/dreamer/features/capture/draftStorage';

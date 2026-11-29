@@ -19,10 +19,10 @@ import {
   readNotificationDreamInbox,
   removeImportedNotificationDreams,
   subscribeNotificationDreamInbox,
-} from '@/services/notificationDreamInbox';
+} from '@/apps/dreamer/core/notifications/dreamInbox';
 import { recordBadgeEvent } from '@/services/badgeLedgerStore';
-import { registerDreamCaptureBackgroundTask } from '@/services/notificationDreamTask';
-import { ensureDreamCaptureReplyAction } from '@/services/notificationService';
+import { registerDreamCaptureBackgroundTask } from '@/apps/dreamer/core/notifications/dreamTask';
+import { ensureDreamCaptureReplyAction } from '@/apps/dreamer/core/notifications';
 
 const log = createScopedLogger('[NotificationDreamImport]');
 

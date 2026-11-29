@@ -19,7 +19,7 @@ import {
   scheduleStreakRiskReminder,
   scheduleWeeklyRecapReminder,
   sendTestNotification,
-} from '@/services/notificationService';
+} from '@/apps/dreamer/core/notifications';
 import { getNotificationSettings, saveNotificationSettings } from '@/apps/dreamer/core/preferences';
 
 const DEFAULT_SETTINGS: NotificationSettings = {
