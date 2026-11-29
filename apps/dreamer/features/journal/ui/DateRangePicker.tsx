@@ -3,7 +3,7 @@ import { View, Text, Pressable, Platform } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
 import { DateTimePicker } from '@/components/ui/DateTimePicker';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 

@@ -17,7 +17,7 @@ let mockObservations = projectLucidObservations(mockExperiments, new Set(['morni
 jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) }, useLocalSearchParams: () => ({ id: mockId }) }));
 jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'));
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ useLucidTrainer: () => ({ observations: mockObservations, loading: false, content: { locale: 'en', chrome: { common: { back: 'Back', loading: 'Loading' } } } }) }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
 jest.mock('@/apps/lucid/core/theme', () => ({ getLucidPalette: () => ({ text: '#fff', textSecondary: '#ddd' }), LucidSpace: { lg: 16 }, LucidType: { body: [16, 24] } }));
 jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
   LucidScreen: ({ children, title }: { children: React.ReactNode; title: string }) => <main><h1>{title}</h1>{children}</main>,

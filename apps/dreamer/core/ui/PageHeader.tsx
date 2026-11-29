@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { GradientText } from '@/apps/dreamer/core/ui/GradientText';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { useTheme } from '@/context/ThemeContext';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
 

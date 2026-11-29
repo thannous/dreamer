@@ -1,10 +1,10 @@
-import { Fonts } from '@/constants/theme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { Fonts } from '@/shared/design/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { reportStabilityError } from '@/lib/observe';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;

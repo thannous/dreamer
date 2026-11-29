@@ -14,7 +14,7 @@ import { Reveal } from '@/components/motion';
 import { getLucidPalette, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidObservations } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidDreamRehearsal } from '@/apps/lucid/features/dream-rehearsal/useLucidDreamRehearsal';
 import { useLucidGuidedRitualSound } from '@/apps/lucid/core/hooks/useLucidGuidedRitualSound';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';

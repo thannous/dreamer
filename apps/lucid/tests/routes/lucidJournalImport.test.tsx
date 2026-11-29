@@ -23,7 +23,7 @@ let mockRemoteAvailable = true;
 let mockState: LucidJournalImportRuntimeState;
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ useLucidTrainer: () => ({ content: { locale: 'en' }, userScope: mockUserScope }) }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/apps/lucid/core/theme', () => ({ ...jest.requireActual('@/apps/lucid/core/theme'), LucidSpace: { md: 16 }, LucidType: { ...jest.requireActual('@/apps/lucid/core/theme').LucidType, caption: [14,20] }, getLucidPalette: () => ({ text: '#fff', textSecondary: '#ddd' }) }));
 jest.mock('@/apps/lucid/core/ui/LucidUI', () => {
   const { View, Text, Pressable } = require('react-native');

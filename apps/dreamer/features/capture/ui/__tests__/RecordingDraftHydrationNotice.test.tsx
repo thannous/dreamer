@@ -4,11 +4,11 @@ import { StyleSheet } from 'react-native';
 
 import { RecordingDraftHydrationNotice } from '../RecordingDraftHydrationNotice';
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     text: { primary: '#fff' },
     surface: { raised: '#222', soft: '#333', border: '#444' },

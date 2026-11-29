@@ -94,7 +94,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   },
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {},
     mode: 'dark',
@@ -102,7 +102,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     text: { primary: '#fff', secondary: '#ccc', tertiary: '#888' },
     accent: { base: '#D4A574', strong: '#9A6332', soft: '#EAD4B4', text: '#EAD4B4' },
@@ -111,7 +111,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/hooks/usePrefersReducedMotion', () => ({
+jest.mock('@/shared/design/usePrefersReducedMotion', () => ({
   usePrefersReducedMotion: () => true,
 }));
 

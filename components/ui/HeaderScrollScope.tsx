@@ -4,8 +4,8 @@ import { StyleSheet } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { SafeAreaInsetsContext, type EdgeInsets } from 'react-native-safe-area-context';
 
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { HeaderScrollContext, useScreenScrollValue } from './scrollDepth';
 
 // Read without requiring a provider: a screen rendered outside one simply has no veil.

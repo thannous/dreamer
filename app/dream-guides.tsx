@@ -9,11 +9,11 @@ import { DreamGuideCard } from '@/apps/dreamer/features/guides/DreamGuideCard';
 import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamGuideCopy } from '@/apps/dreamer/features/guides/copy';
@@ -24,7 +24,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 function DreamGuidesScreen() {
   // This screen's own scroll, published to its header painting and title.

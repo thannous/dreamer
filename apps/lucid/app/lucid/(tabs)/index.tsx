@@ -16,7 +16,7 @@ import {
   LucidType,
 } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import { getLucidLocalDateKey } from '@/apps/lucid/core/lib/calendar';
 import type { LucidLocale } from '@/apps/lucid/core/lib/model';

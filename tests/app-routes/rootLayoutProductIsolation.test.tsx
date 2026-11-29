@@ -64,12 +64,12 @@ jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: false }));
 jest.mock('@/context/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: false }) }));
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, persisting: mockOnboardingPersisting, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: mockOnboardingStatus, selectedPath: mockOnboardingPath, pendingRecordingIntent: mockPendingRecordingIntent } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/context/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
 jest.mock('@/shared/subscription/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/journal/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
 jest.mock('@/shared/subscription/useSubscriptionInitialize', () => ({ useSubscriptionInitialize: jest.fn() }));
 jest.mock('@/hooks/useAppState', () => ({ useAppState: (callback: () => void) => { mockForeground = callback; } }));
-jest.mock('@/hooks/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
+jest.mock('@/shared/design/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
 jest.mock('@/hooks/useSplashFailsafe', () => ({ useSplashFailsafe: () => false }));
 jest.mock('@/components/StartupSplashScreen', () => ({
   __esModule: true,

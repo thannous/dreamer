@@ -32,7 +32,7 @@ import {
   LucidType,
 } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import {
   MAX_LUCID_REALITY_CHECK_RESPONSE_LENGTH,
   persistLucidMindfulPauseTrigger,

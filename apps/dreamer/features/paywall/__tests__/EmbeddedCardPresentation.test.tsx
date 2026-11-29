@@ -69,14 +69,14 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/constants/journalTheme', () => ({
+jest.mock('@/shared/design/journalTheme', () => ({
   ThemeLayout: {
     borderRadius: { full: 999, md: 12, sm: 8, xl: 24 },
     spacing: { lg: 24, lg20: 20, md: 16, sm: 12, xl: 32, xs: 8 },
   },
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     accent: { base: '#accent', text: '#accent'},
     action: {
@@ -96,7 +96,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: {
       bold: 'Outfit-Bold',
@@ -106,7 +106,7 @@ jest.mock('@/constants/theme', () => ({
   },
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 

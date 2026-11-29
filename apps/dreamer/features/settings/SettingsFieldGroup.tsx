@@ -18,9 +18,9 @@ import {
   BottomSheet,
 } from '@/components/ui/BottomSheet';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 import { SettingsSection } from './SettingsSection';
@@ -35,7 +35,7 @@ import {
   type SettingsPreferenceController,
   useSettingsPreferences,
 } from './useSettingsPreferences';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 type SettingsFieldGroupProps = {
   account: ReactElement;
   appVersionLabel?: string;

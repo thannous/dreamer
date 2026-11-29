@@ -59,17 +59,17 @@ import {
   type AnalysisNotice,
 } from '@/apps/dreamer/features/journal/ui/JournalDetailSheets';
 import { DURATION, EASING, PressableScale, Reveal } from '@/components/motion';
-import { SPREAD_GUTTER } from '@/constants/layout';
+import { SPREAD_GUTTER } from '@/shared/design/layout';
 import { DREAM_TITLE_MAX_CHARS, DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/constants/limits';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
 import { useAuth } from '@/context/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';

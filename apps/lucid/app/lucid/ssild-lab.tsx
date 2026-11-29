@@ -21,7 +21,7 @@ import {
 } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidGuidedRitualSound } from '@/apps/lucid/core/hooks/useLucidGuidedRitualSound';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 import { useLucidSsildSensoryLab } from '@/apps/lucid/features/ssild-lab/useLucidSsildSensoryLab';

@@ -7,8 +7,8 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { ChatComposer, type ChatComposerHandle } from '@/apps/dreamer/features/chat/ui/ChatComposer';
 import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration360Panel';
 import { LoadingIndicator, MessagesList } from '@/apps/dreamer/features/chat/ui/MessagesList';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/context/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
@@ -16,7 +16,7 @@ import { ChatProvider, useKeyboardStateContext } from '@/apps/dreamer/features/c
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { createScrollActivity, ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useChatSendLock } from '@/apps/dreamer/features/chat/useChatSendLock';
 import { useDreamChatSend } from '@/apps/dreamer/features/chat/useDreamChatSend';
 import { useChatCategoryPrompt } from '@/apps/dreamer/features/chat/useChatCategoryPrompt';
@@ -43,7 +43,7 @@ import { quotaService } from '@/apps/dreamer/features/quota/service';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { FlatGlassCard } from '@/apps/dreamer/core/ui/GlassCard';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { DecoLines } from '@/constants/journalTheme';
+import { DecoLines } from '@/shared/design/journalTheme';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -63,7 +63,7 @@ import {
 } from 'react-native';
 import { Pressable as GesturePressable } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type CategoryType = DreamChatCategory;
 type SendMessageOptions = {

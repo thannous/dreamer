@@ -3,11 +3,11 @@ import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type
 
 import { ListeningHalo } from '@/apps/dreamer/features/capture/ui/ListeningHalo';
 import { MicButton, type MicButtonStatus } from '@/apps/dreamer/features/capture/ui/MicButton';
-import { getRecordingComposerLayout, LARGE_TEXT_FONT_SCALE } from '@/constants/layout';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { getRecordingComposerLayout, LARGE_TEXT_FONT_SCALE } from '@/shared/design/layout';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
 import { TID } from '@/lib/testIDs';

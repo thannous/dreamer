@@ -163,7 +163,7 @@ jest.mock('@/context/HostDataReloadContext', () => ({
   useHostDataReload: () => mockOptionalDreamsActions?.reloadDreams ?? null,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       accent: '#f58c8c',
@@ -268,14 +268,14 @@ jest.mock('@/components/ui/StandardBottomSheet', () => ({
   ) : null,
 }));
 
-jest.mock('@/constants/journalTheme', () => ({
+jest.mock('@/shared/design/journalTheme', () => ({
   ThemeLayout: {
     borderRadius: { sm: 4, md: 8, lg: 12 },
     spacing: { xs: 4, sm: 8, md: 16, lg: 24 },
   },
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: {
       regular: 'Outfit-Regular',

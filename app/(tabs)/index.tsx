@@ -23,16 +23,16 @@ import { useNotificationSettingsController } from "@/apps/dreamer/features/setti
 import { pickDreamRediscovery } from '@/apps/dreamer/features/home/rediscovery';
 import { buildPersonalReading } from "@/apps/dreamer/features/home/personalReading";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { ThemeLayout } from "@/constants/journalTheme";
+import { ThemeLayout } from "@/shared/design/journalTheme";
 import {
   DESKTOP_BREAKPOINT,
   getBottomNavigationLayout,
-} from "@/constants/layout";
-import { getNoctaliaDesignTokens } from "@/constants/noctaliaDesign";
-import { useContentWindow } from "@/context/ContentWindowContext";
+} from "@/shared/design/layout";
+import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
+import { useContentWindow } from "@/shared/design/ContentWindowContext";
 import { useTabBarInSideColumn } from "@/apps/dreamer/core/navigation/SideColumnTabBarContext";
 import { useDreamsData } from "@/apps/dreamer/features/journal/DreamsContext";
-import { useTheme } from "@/context/ThemeContext";
+import { useTheme } from "@/shared/design/ThemeContext";
 import { ScrollPerfProvider } from "@/apps/dreamer/core/ui/ScrollPerfContext";
 import { useAppState } from "@/hooks/useAppState";
 import { useAuth } from "@/context/AuthContext";

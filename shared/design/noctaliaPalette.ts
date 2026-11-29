@@ -1,6 +1,6 @@
 import type { ThemeColors } from './journalTheme';
 import type { ThemeMode } from '@/lib/types';
-import type { ThemeAmbience } from '@/lib/themeAmbience';
+import type { ThemeAmbience } from '@/shared/design/themeAmbience';
 
 /** Canonical app palette. CSS, native props and image gradients derive from this file. */
 export function getNoctaliaPalette(mode: ThemeMode) {

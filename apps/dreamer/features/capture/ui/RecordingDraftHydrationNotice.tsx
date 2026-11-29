@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 export interface RecordingDraftHydrationNoticeProps {
   hydrationStatus: 'loading' | 'ready' | 'error';

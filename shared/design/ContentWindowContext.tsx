@@ -2,7 +2,7 @@ import React, { createContext, useContext, useMemo, type ReactNode } from 'react
 import { useWindowDimensions, type ScaledSize } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
-import { ThemeLayout } from '@/constants/journalTheme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 
 type SideGutters = { left: number; right: number };
 

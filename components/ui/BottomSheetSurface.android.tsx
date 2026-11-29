@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Host, ModalBottomSheet, Column, type ModalBottomSheetRef } from '@expo/ui/jetpack-compose';
 import { fillMaxHeight, testID as testIDModifier } from '@expo/ui/jetpack-compose/modifiers';
-import { useTheme } from '@/context/ThemeContext';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import type { BottomSheetSurfaceProps } from './BottomSheetSurface.types';
 
 export function BottomSheetSurface({

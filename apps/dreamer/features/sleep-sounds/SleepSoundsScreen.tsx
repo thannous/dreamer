@@ -19,10 +19,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EASE, PressableScale, Reveal } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { ThemeModeScope, useTheme } from '@/context/ThemeContext';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { ThemeModeScope, useTheme } from '@/shared/design/ThemeContext';
 import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
 import { sleepTimerPresenter } from '@/apps/dreamer/features/widgets/native';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -43,7 +43,7 @@ import {
 import { SleepAmbienceScene } from './SleepAmbienceScene';
 import { SLEEP_AMBIENCE_SCENES } from './ambienceScenes';
 import { SleepTimerRing } from './SleepTimerRing';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 /**
  * Selected state on this screen is carried by colour and a ring, so colour crosses over

@@ -14,7 +14,7 @@ describe('CSS and native theme contract', () => {
   it.each(variants)('keeps every generated CSS colour in sync for $ambience', ({ ambience, mode }) => {
     const colors = createNoctaliaTheme(mode, ambience);
     const variables = getNoctaliaCSSVariables(colors, mode);
-    const css = fs.readFileSync(path.join(__dirname, '../../global.css'), 'utf8');
+    const css = fs.readFileSync(path.join(__dirname, '../../../global.css'), 'utf8');
     const body = css.match(new RegExp(`@variant ${ambience} \\{([^}]+)\\}`))?.[1] ?? '';
     const actual = Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, key, value]) => [key, value.trim()]));
     expect(actual).toEqual(variables);

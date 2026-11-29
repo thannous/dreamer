@@ -9,7 +9,7 @@ import {
 } from '@/apps/lucid/core/ui/LucidArtStatusBar';
 import { LucidButton } from '@/apps/lucid/core/ui/LucidUI';
 import { LucidTrainerProvider, useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { ThemeAmbienceScope, useTheme } from '@/context/ThemeContext';
+import { ThemeAmbienceScope, useTheme } from '@/shared/design/ThemeContext';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 import { LUCID_HEALTH_IMPORT_ENABLED } from '@/apps/lucid/features/healthkit/model';
 import { LUCID_PLUS_SALES_ENABLED } from '@/apps/lucid/core/lib/plusEntitlements';
@@ -19,7 +19,7 @@ import {
   LUCID_HOME_HREF,
   LUCID_ONBOARDING_HREF,
 } from '@/apps/lucid/core/lib/routes';
-import { isThemeAmbience } from '@/lib/themeAmbience';
+import { isThemeAmbience } from '@/shared/design/themeAmbience';
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',

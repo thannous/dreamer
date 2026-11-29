@@ -3,9 +3,9 @@ import { memo, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { DarkTheme } from '@/constants/journalTheme';
-import { Fonts } from '@/constants/theme';
-import { TypeScale } from '@/constants/typeScale';
+import { DarkTheme } from '@/shared/design/journalTheme';
+import { Fonts } from '@/shared/design/theme';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const COLORS = {
   bgStart: DarkTheme.backgroundDark,

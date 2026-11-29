@@ -248,8 +248,8 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
     t: (key: string) => key,
   }),
 }));
-jest.mock('@/context/ThemeContext', () => {
-  const { LightTheme } = require('@/constants/journalTheme');
+jest.mock('@/shared/design/ThemeContext', () => {
+  const { LightTheme } = require('@/shared/design/journalTheme');
   return {
     useTheme: () => ({ colors: LightTheme, mode: 'light' }),
   };
@@ -509,8 +509,8 @@ describe('Home Accueil Aujourd’hui', () => {
     mockFontScale = 2;
     await renderHome([]);
 
-    const { getBottomNavigationLayout } = require('@/constants/layout');
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { getBottomNavigationLayout } = require('@/shared/design/layout');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     const layout = getBottomNavigationLayout(390, 844, 2);
     const base = getBottomNavigationLayout(390, 844, 1);
     const expected = layout.barHeight + layout.minimumBottomInset + ThemeLayout.spacing.lg;
@@ -529,7 +529,7 @@ describe('Home Accueil Aujourd’hui', () => {
     mockHeight = 678;
     await renderHome([]);
 
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     expect(screen.getByTestId('home-scroll').getAttribute('data-padding-bottom')).toBe(String(34 + ThemeLayout.spacing.lg));
   });
 

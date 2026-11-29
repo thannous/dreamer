@@ -6,9 +6,9 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { DURATION, EASE } from '@/components/motion/motion';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { TypeScale } from '@/constants/typeScale';
+import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const RADIUS = 22;
 /** One pass of light across the button when it arrives. */

@@ -85,7 +85,7 @@ jest.mock('@/apps/lucid/core/theme', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   ThemeModeScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));

@@ -15,10 +15,10 @@ import { PageTurnsContext } from '@/apps/dreamer/features/journal/ui/pageTurns';
 import { JournalTonightPage } from '@/apps/dreamer/features/journal/ui/JournalTonightPage';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { EASING } from '@/components/motion/motion';
-import type { JournalSpread } from '@/constants/layout';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import type { JournalSpread } from '@/shared/design/layout';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
 import type { DreamAnalysis } from '@/lib/types';
 

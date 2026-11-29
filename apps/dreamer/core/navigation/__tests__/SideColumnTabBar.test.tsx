@@ -70,7 +70,7 @@ jest.mock('@/components/navigation/TabBarGlass', () => ({
 jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <em>{name}</em>,
 }));
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     action: { primary: '#primary', primaryBorder: '#primary-border', primaryText: '#primary-text' },
     nav: {
@@ -81,7 +81,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
     },
   }),
 }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   useAnalysisActivity: () => ({ activeAnalysis: mockActiveAnalysis, lastAnalysisOutcome: null }),
 }));

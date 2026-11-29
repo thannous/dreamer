@@ -6,12 +6,12 @@ import { DURATION, EASE } from '@/components/motion/motion';
 
 import { PressableScale } from '@/components/motion/PressableScale';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { HEADLINE_SETTLE, StoryScene, STORY_DEMO_STEP } from './FeatureStory';
 import { TypingDots, WordReveal, afterTyping, wordRevealDuration } from './story/StoryText';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 /** Beats of the dialogue scenes, in milliseconds from the slide's arrival. */
 export const EXPLORE_BEATS = {

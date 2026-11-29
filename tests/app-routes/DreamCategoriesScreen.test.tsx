@@ -102,7 +102,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => ({ tier: 'plus', subscriptionLoading: false }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {
@@ -169,7 +169,7 @@ jest.mock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeaderContent: () => <div data-testid="page-header" />,
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     fraunces: {
       medium: 'Fraunces-Medium',

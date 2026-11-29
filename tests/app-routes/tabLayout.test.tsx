@@ -211,7 +211,7 @@ jest.doMock('@/components/ui/icon-symbol', () => ({
   IconSymbol: () => <span />,
 }));
 
-jest.doMock('@/constants/noctaliaDesign', () => ({
+jest.doMock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     action: {
       primary: '#9a6332',
@@ -231,7 +231,7 @@ jest.doMock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.doMock('@/constants/theme', () => ({
+jest.doMock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: { bold: 'Outfit-Bold', medium: 'Outfit-Medium' },
   },
@@ -241,7 +241,7 @@ jest.doMock('@/context/StartupRouteContext', () => ({
   useStartupRoute: () => ({ routeCommitted: mockRouteCommitted }),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 

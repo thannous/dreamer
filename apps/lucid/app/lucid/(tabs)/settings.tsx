@@ -17,7 +17,7 @@ import { LucidJournalDiscovery } from '@/apps/lucid/core/ui/LucidJournalDiscover
 import { getLucidPalette, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { isLucidLocalTime } from '@/apps/lucid/core/lib/model';
 import { LUCID_PLUS_SALES_ENABLED } from '@/apps/lucid/core/lib/plusEntitlements';
 import type {

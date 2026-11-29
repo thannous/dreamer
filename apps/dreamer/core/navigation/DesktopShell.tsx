@@ -5,17 +5,17 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area
 
 import { DesktopSidebar } from '@/apps/dreamer/core/navigation/DesktopSidebar';
 import { SideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBar';
-import { DarkTheme } from '@/constants/journalTheme';
-import { DESKTOP_BREAKPOINT } from '@/constants/layout';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { SideGuttersProvider, getScreenInsets } from '@/context/ContentWindowContext';
+import { DarkTheme } from '@/shared/design/journalTheme';
+import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { SideGuttersProvider, getScreenInsets } from '@/shared/design/ContentWindowContext';
 import {
   SideColumnTabBarProvider,
   getSideColumn,
   pickSideColumnTabBar,
   useSideColumnTabBarRegistry,
 } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 /**
  * Routes that own the whole window on desktop: first-run and account flows,

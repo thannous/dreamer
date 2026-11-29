@@ -1,6 +1,6 @@
-import { useTheme } from '@/context/ThemeContext';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import {

@@ -3,10 +3,10 @@
  * Appears when user has scrolled up (not near the bottom), just above the composer
  */
 
-import { Fonts } from '@/constants/theme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useComposerHeightContext, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { composerBottomOffset, useScrollToBottomButton } from '@/apps/dreamer/features/chat/useChatList';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isChatDebugEnabled } from '@/lib/env';
@@ -21,7 +21,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 

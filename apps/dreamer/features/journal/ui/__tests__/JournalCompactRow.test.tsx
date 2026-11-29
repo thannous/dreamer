@@ -32,8 +32,8 @@ jest.mock('@/components/ui/icon-symbol', () => {
   const { View: MockView } = require('react-native');
   return { IconSymbol: ({ name }: { name: string }) => <MockView testID={`icon-${name}`} /> };
 });
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ mode: 'dark', colors: {} }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ mode: 'dark', colors: {} }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     accent: { soft: '#fff', text: '#fff' },
     text: { secondary: '#aaa' },

@@ -22,8 +22,8 @@ jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({ locale: 'fr-FR', formatDate: (time: number) => new Date(time).toISOString().slice(0, 10) }),
 }));
 jest.mock('@/apps/dreamer/features/quota/reset', () => ({ formatQuotaResetDate: () => '1er novembre', withFirstDayOrdinal: (text: string) => text }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     surface: { base: '#14131A' }, accent: { text: '#EAD4B4' }, text: { tertiary: '#888888' }, action: { primaryText: '#03040D' },
   }),

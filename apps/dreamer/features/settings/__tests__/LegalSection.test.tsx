@@ -16,7 +16,7 @@ jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 
@@ -28,7 +28,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     surface: { raised: '#fff', borderStrong: '#000', border: '#000', soft: '#eee' },
     text: { primary: '#000', secondary: '#111', tertiary: '#222' },

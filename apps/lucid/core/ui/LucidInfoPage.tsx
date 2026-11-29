@@ -6,7 +6,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 import { LucidCard, LucidIconAction, LucidIconTile, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { closeLucidRoute } from '@/apps/lucid/core/lib/routes';
 
 export type LucidInfoSection = { title: string; body?: string; bullets?: readonly string[]; link?: { label: string; url: string } };

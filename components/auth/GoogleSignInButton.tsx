@@ -1,14 +1,14 @@
-import { LucidRadius } from '@/constants/lucidPalette';
+import { LucidRadius } from '@/shared/design/lucidPalette';
 import { isLucidTrainer } from '@/lib/appVariant';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Alert, Platform } from 'react-native';
 import { attempt } from '@/lib/attempt';
 import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithGoogle, signInWithGoogleWeb } from '@/lib/auth';
 import { askAccountSwitch } from '@/components/auth/accountSwitch';
-import { ThemeLayout } from '@/constants/journalTheme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
   clearStayOnSettingsIntent,
@@ -18,7 +18,7 @@ import {
 import { createScopedLogger } from '@/lib/logger';
 import { TID } from '@/lib/testIDs';
 import { IoniconGlyph } from '@/components/ui/IoniconGlyph';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const log = createScopedLogger('[GoogleSignInButton]');
 

@@ -1,10 +1,10 @@
 import React, { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { WordReveal } from './StoryText';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 /** Room kept under the scene for its subtitle. */
 export const SUBTITLE_SPACE = 68;

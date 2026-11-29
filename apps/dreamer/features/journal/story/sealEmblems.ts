@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import type { DreamTheme } from '@/lib/types';
 
 /*

@@ -185,7 +185,7 @@ jest.doMock('@/components/ui/StandardBottomSheet', () => ({
   }) => (visible ? <div data-testid={testID}>{subtitle}</div> : null),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {

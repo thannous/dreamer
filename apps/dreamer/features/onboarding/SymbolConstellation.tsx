@@ -6,11 +6,11 @@ import Animated, { ReduceMotion, useAnimatedProps, useReducedMotion, useSharedVa
 
 import { PressableScale } from '@/components/motion/PressableScale';
 import { DURATION, EASE, EASING } from '@/components/motion/motion';
-import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { StoryScene } from './FeatureStory';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type SymbolName = 'house' | 'door' | 'water' | 'cat';
 const SYMBOLS: { id: SymbolName; x: number; y: number; image: number }[] = [

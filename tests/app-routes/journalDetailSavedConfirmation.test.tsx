@@ -403,7 +403,7 @@ jest.mock('@/context/OnboardingContext', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: mockThemeMode,
     colors: {

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { getLucidPalette, LucidRadius, LucidSpace } from '@/apps/lucid/core/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 export function LucidSegmentedProgress({
   current,

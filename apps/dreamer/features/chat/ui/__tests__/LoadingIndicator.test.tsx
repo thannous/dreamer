@@ -14,8 +14,8 @@ jest.mock('react-native-reanimated', () => {
     useReducedMotion: () => mockReducedMotion,
     useSharedValue: (value: unknown) => React.useRef(actual.useSharedValue(value)).current };
 });
-jest.mock('@/context/ThemeContext', () => ({
-  useTheme: () => ({ colors: require('@/constants/journalTheme').DarkTheme, mode: 'dark' }),
+jest.mock('@/shared/design/ThemeContext', () => ({
+  useTheme: () => ({ colors: require('@/shared/design/journalTheme').DarkTheme, mode: 'dark' }),
 }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 

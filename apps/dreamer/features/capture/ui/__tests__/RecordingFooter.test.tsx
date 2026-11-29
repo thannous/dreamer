@@ -17,10 +17,10 @@ jest.mock('react-native', () => {
   });
 });
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: { backgroundCard: '#111', textTertiary: '#aaa' }, mode: 'dark' }),
 }));
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     action: { primary: '#dcaf70', primaryBorder: '#eac291', primaryText: '#21180f' },
     surface: { borderStrong: '#555' },

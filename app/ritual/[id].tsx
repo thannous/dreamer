@@ -11,15 +11,15 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import type { DreamerScene } from '@/constants/dreamerArtwork';
+import type { DreamerScene } from '@/shared/design/dreamerArtwork';
 import { GlassCard } from '@/apps/dreamer/core/ui/GlassCard';
 import { DURATION, EASE, ProgressFill, SPRING } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import {
@@ -38,7 +38,7 @@ import {
   saveRitualPreference,
   saveRitualStepProgress,
 } from '@/apps/dreamer/core/preferences';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];
 

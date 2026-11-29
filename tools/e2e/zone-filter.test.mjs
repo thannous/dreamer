@@ -53,8 +53,8 @@ test('Lucid and Meditation stay out of the Dreamer smoke set', () => {
   assert.equal(isDreamerAppPath('apps/lucid/core/services/storage.ts'), false);
   assert.equal(isDreamerAppPath('apps/meditation/app/index.tsx'), false);
   assert.equal(isDreamerAppPath('apps/lucid/core/theme.ts'), false);
-  assert.equal(isDreamerAppPath('constants/lucidPalette.ts'), true);
-  assert.deepEqual(zonesForFiles(['constants/lucidPalette.ts']).map(zone => zone.id), ['lucid']);
+  assert.equal(isDreamerAppPath('shared/design/lucidPalette.ts'), true);
+  assert.deepEqual(zonesForFiles(['shared/design/lucidPalette.ts']).map(zone => zone.id), ['lucid']);
   assert.deepEqual(zonesForFiles(['services/keyValueStorage.ts']).map(zone => zone.id), ['lucid']);
   assert.equal(isDreamerAppPath('app/recording.tsx'), true);
   assert.deepEqual(zonesForFiles(['apps/lucid/core/ui/Atlas.tsx']).map(zone => zone.id), ['lucid']);

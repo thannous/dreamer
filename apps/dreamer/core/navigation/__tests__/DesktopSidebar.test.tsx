@@ -55,7 +55,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: () => <span />,
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     accent: { base: '#accent', text: '#accent'},
     screen: { background: '#bg' },
@@ -64,11 +64,11 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: { outfit: { bold: 'Outfit-Bold', medium: 'Outfit-Medium', regular: 'Outfit-Regular' } },
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 

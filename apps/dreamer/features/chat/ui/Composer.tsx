@@ -1,11 +1,11 @@
 import { LanguagePackMissingSheet } from '@/apps/dreamer/core/speech/ui/LanguagePackMissingSheet';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useComposerHeightContext, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { useScrollPerf } from '@/apps/dreamer/core/ui/ScrollPerfContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useKeyboardUp } from '@/apps/dreamer/features/chat/useChatList';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
@@ -37,7 +37,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 // Try to import KeyboardStickyView if the native module exists.
 // Guard with NativeModules so Expo Go (no native module) doesn't throw during require.

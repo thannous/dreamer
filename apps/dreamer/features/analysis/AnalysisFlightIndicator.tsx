@@ -3,15 +3,15 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, usePathname } from 'expo-router';
 
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
-import { getScreenInsets } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { getScreenInsets } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 // How long the completion pill stays on screen after the analysis settles.
 const OUTCOME_VISIBLE_MS = 6000;

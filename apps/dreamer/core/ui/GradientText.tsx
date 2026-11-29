@@ -3,8 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { type ReactNode } from 'react';
 import { Platform, Text, type TextProps, type TextStyle } from 'react-native';
 
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 type GradientTextProps = {
   children: ReactNode;

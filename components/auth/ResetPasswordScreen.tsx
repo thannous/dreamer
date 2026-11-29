@@ -1,4 +1,4 @@
-import { LucidRadius } from '@/constants/lucidPalette';
+import { LucidRadius } from '@/shared/design/lucidPalette';
 import React, { useEffect, useMemo, useState } from 'react';
 import { isAuthApiError } from '@supabase/auth-js';
 import {
@@ -15,11 +15,11 @@ import { router } from 'expo-router';
 
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { EyeIcon, EyeOffIcon } from '@/components/icons/DreamIcons';
-import { ThemeLayout } from '@/constants/journalTheme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
-import { Fonts } from '@/constants/theme';
+import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isLucidTrainer } from '@/lib/appVariant';
 import { attempt } from '@/lib/attempt';
@@ -29,7 +29,7 @@ import type { NativeRecoveryLink } from '@/lib/nativeRecoveryLink';
 import { TID } from '@/lib/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type Phase = 'checking' | 'ready' | 'success' | 'expired';
 

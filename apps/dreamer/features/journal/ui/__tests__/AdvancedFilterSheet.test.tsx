@@ -40,8 +40,8 @@ jest.mock('@/components/ui/icon-symbol', () => {
   const React = require('react');
   return { IconSymbol: ({ name }: { name: string }) => React.createElement('span', { 'data-icon': name }) };
 });
-jest.mock('@/context/ThemeContext', () => {
-  const { LightTheme } = require('@/constants/journalTheme');
+jest.mock('@/shared/design/ThemeContext', () => {
+  const { LightTheme } = require('@/shared/design/journalTheme');
   return { useTheme: () => ({ colors: LightTheme, mode: 'light' }) };
 });
 jest.mock('@/shared/i18n/useTranslation', () => ({

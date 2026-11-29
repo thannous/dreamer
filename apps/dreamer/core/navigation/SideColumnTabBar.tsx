@@ -6,11 +6,11 @@ import { BAR_SHADOW, getBottomNavItems } from '@/apps/dreamer/core/navigation/No
 import { ActiveTabPill, TabBarGlass } from '@/components/navigation/TabBarGlass';
 import { getSideColumnBarLayout } from '@/apps/dreamer/core/navigation/tabBarMetrics';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER } from '@/constants/layout';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER } from '@/shared/design/layout';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
 import type { SideColumn, SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 

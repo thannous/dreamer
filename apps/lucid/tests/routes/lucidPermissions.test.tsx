@@ -21,7 +21,7 @@ jest.mock('@expo/vector-icons/Ionicons', () => ({
 
 jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 

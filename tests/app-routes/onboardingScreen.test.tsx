@@ -249,7 +249,7 @@ jest.doMock('@/context/OnboardingContext', () => ({
   useOnboarding: () => mockUseOnboarding(),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {

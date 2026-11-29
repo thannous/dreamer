@@ -153,7 +153,7 @@ jest.doMock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-jest.doMock('@/constants/theme', () => ({
+jest.doMock('@/shared/design/theme', () => ({
   Fonts: {
     fraunces: { semiBold: 'Fraunces-SemiBold', medium: 'Fraunces-Medium' },
     outfit: {
@@ -190,7 +190,7 @@ jest.doMock('@/apps/dreamer/core/ui/GlassCard', () => ({
   StaticFlatGlassCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'light',
     colors: {
