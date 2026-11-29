@@ -8,10 +8,13 @@ import {
 
 import type { SleepSoundConfig } from '@/shared/sleep-sounds/catalog';
 import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
-import { endSleepTimer, showSleepTimer } from '@/apps/dreamer/features/widgets/native';
 import { ensureSleepSoundFile } from '@/shared/sleep-sounds/files';
 
 let focusCleanup: (() => void) | undefined;
+
+// The countdown presenter an app passes (SleepTimerPresenter: show(session), end()).
+const showSleepTimer = jest.fn();
+const endSleepTimer = jest.fn();
 
 const mockPlayer = {
   clearLockScreenControls: jest.fn(),
@@ -40,11 +43,6 @@ jest.mock('expo-audio', () => ({
 
 jest.mock('@/shared/sleep-sounds/files', () => ({
   ensureSleepSoundFile: jest.fn(),
-}));
-
-jest.mock('@/apps/dreamer/features/widgets/native', () => ({
-  endSleepTimer: jest.fn(),
-  showSleepTimer: jest.fn(),
 }));
 
 jest.mock('expo-router', () => ({
