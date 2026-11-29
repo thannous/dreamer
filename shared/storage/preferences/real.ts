@@ -6,7 +6,8 @@ import {
   storageKeys,
 } from '@/shared/storage/schema';
 import { getItem, setItem } from '@/shared/storage/deviceStore';
-import type { LanguagePreference, ThemePreference } from '@/lib/types';
+import type { LanguagePreference } from '@/shared/i18n/types';
+import type { ThemePreference } from '@/shared/design/types';
 
 export async function getThemePreference(): Promise<ThemePreference> {
   try {
@@ -86,7 +87,7 @@ export async function saveFirstLaunchCompleted(completed: boolean): Promise<void
 /**
  * Low-level storage for the versioned onboarding state machine.
  *
- * Validation and migration intentionally live in lib/onboardingState so both
+ * Validation and migration intentionally live in apps/dreamer/features/onboarding/state so both
  * real and mock storage follow the exact same state rules.
  */
 export async function getOnboardingStateSnapshot(actorScope: string): Promise<string | null> {

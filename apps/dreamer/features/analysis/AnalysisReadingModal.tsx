@@ -15,7 +15,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { TypeScale } from '@/shared/design/typeScale';
 
 export type AnalysisReadingModalProps = {

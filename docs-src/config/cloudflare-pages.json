@@ -17,7 +17,6 @@
       "lib/*",
       "services/*",
       "tests/*",
-      "__mocks__/*",
       "mock-data/*",
       "marketing/*",
       "specs/*",

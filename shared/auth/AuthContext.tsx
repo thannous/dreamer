@@ -1,20 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { getAuthReturnSnapshot } from '@/shared/auth/returnIntent';
 import { getCurrentUser, onAuthChange } from '@/shared/auth/auth';
-import { clearUnsentDrafts } from '@/lib/chat/unsentDrafts';
 import { createCircuitBreaker } from '@/shared/network/circuitBreaker';
-import { getPaywallTrigger } from '@/shared/analytics/analytics';
-import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination, peekReturnToPaywallTrigger } from '@/shared/auth/navigationIntents';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination } from '@/shared/auth/navigationIntents';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
-import type { SubscriptionTier } from '@/lib/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 import { isLucidTrainer } from '@/shared/platform/appVariant';
 import { supabase } from '@/shared/network/supabase';
-import { setDreamMediaScope } from '@/services/dreamMediaService';
 
 export type AuthContextValue = {
   user: User | null;
@@ -86,14 +82,31 @@ async function waitForSessionReady(): Promise<boolean> {
 
 type AuthProviderProps = React.PropsWithChildren<{
   /**
-   * What the host app does when the signed-in account changes, before the new user is
-   * published. Dreamer clears its legacy journal cache; Lucid passes nothing. Pass a
-   * stable function: a new one re-subscribes to auth changes.
+   * What the host app does when the signed-in account changes (sign-out included), before
+   * the new user is published. Dreamer clears its unsent chat drafts and legacy journal
+   * cache; Lucid passes nothing. Pass a stable function: a new one re-subscribes to auth
+   * changes.
    */
   onAccountSwitch?: () => Promise<void>;
+  /**
+   * Where the host app sends a user who has just signed in, or null to fall through to
+   * the settings destination. Called synchronously each time a signed-in user is
+   * published, after a pending dream return; a non-null answer clears the
+   * stay-on-settings intent and replaces the route. Dreamer returns to the screen the
+   * sign-in started from. Pass a stable function: a new one re-subscribes to auth changes.
+   */
+  getSignedInReturnHref?: () => Href | null;
+  /**
+   * Called synchronously with the id of the user about to be published (null when signed
+   * out, and on unmount), before React state or the user ref sees it, so that screens
+   * rendering for that user already find the host's per-user state scoped to it. Dreamer
+   * scopes its journal media cache; Lucid passes nothing. Pass a stable function: a new one
+   * re-subscribes to auth changes.
+   */
+  onUserScope?: (userId: string | null) => void;
 }>;
 
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountSwitch }) => {
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountSwitch, getSignedInReturnHref, onUserScope }) => {
   const [user, setUser] = useState<User | null>(null);
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -115,7 +128,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
     sessionReadyRef.current = sessionReady;
   }, [sessionReady]);
 
-  const ensureSettingsTab = (nextUser: User | null) => {
+  const ensureSettingsTab = useCallback((nextUser: User | null) => {
     if (!nextUser) {
       if (__DEV__) {
         console.log('[AuthContext] ensureSettingsTab: no user, skipping');
@@ -126,14 +139,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
       clearStayOnSettingsIntent();
       return; // Root navigation resumes the requested dream after its gates.
     }
-    const paywallTrigger = peekReturnToPaywallTrigger();
-    if (paywallTrigger) {
-      // The user signed in from the paywall: bring them straight back to it.
-      // The intent is cleared by the paywall screen itself, so if a route gate
-      // (e.g. onboarding for a fresh user scope) replaces this navigation, the
-      // gate's exit can still honour it.
+    const returnHref = getSignedInReturnHref?.() ?? null;
+    if (returnHref) {
+      // The host brings the user straight back to where the sign-in started. Any
+      // intent behind it stays the host's to clear, so if a route gate (e.g.
+      // onboarding for a fresh user scope) replaces this navigation, the gate's
+      // exit can still honour it.
       clearStayOnSettingsIntent();
-      router.replace(buildPaywallHref(getPaywallTrigger(paywallTrigger)));
+      router.replace(returnHref);
       return;
     }
     const settingsDestination = consumeStayOnSettingsDestination();
@@ -146,7 +159,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
     if (settingsDestination) {
       router.replace(settingsDestination);
     }
-  };
+  }, [getSignedInReturnHref]);
 
   useEffect(() => {
     let mounted = true;
@@ -181,7 +194,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
                 tier: mockUser?.app_metadata?.tier ?? mockUser?.user_metadata?.tier,
               });
             }
-            setDreamMediaScope(mockUser?.id ?? null);
+            onUserScope?.(mockUser?.id ?? null);
             publishUser(mockUser, advanceSession(mockUser));
             setSessionReady(Boolean(mockUser));
 
@@ -205,7 +218,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
               tier: sessionUser?.app_metadata?.tier ?? sessionUser?.user_metadata?.tier,
             });
           }
-          setDreamMediaScope(sessionUser?.id ?? null);
+          onUserScope?.(sessionUser?.id ?? null);
           publishUser(sessionUser, scope);
           setSessionReady(Boolean(data.session?.access_token));
 
@@ -249,12 +262,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
           tier: nextUser?.app_metadata?.tier ?? nextUser?.user_metadata?.tier,
         });
       }
-      setDreamMediaScope(nextUser?.id ?? null);
+      onUserScope?.(nextUser?.id ?? null);
       const nextUserId = nextUser?.id ?? null;
-      if (previousUserId !== nextUserId) {
-        // Text typed in a dream conversation stays with the account that typed it.
-        clearUnsentDrafts();
-      }
       if (onAccountSwitch && previousUserId !== nextUserId) {
         try {
           await onAccountSwitch();
@@ -285,10 +294,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
     return () => {
       mounted = false;
       authScope.current = { userId: null, generation: authScope.current.generation + 1 };
-      setDreamMediaScope(null);
+      onUserScope?.(null);
       unsubscribe();
     };
-  }, [isCurrentSession, onAccountSwitch]);
+  }, [isCurrentSession, onAccountSwitch, onUserScope, ensureSettingsTab]);
 
   const refreshUser = useCallback(async (options?: RefreshUserOptions) => {
     const scope = authScope.current;

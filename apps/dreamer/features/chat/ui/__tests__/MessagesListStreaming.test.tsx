@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { createStreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
-import type { ChatMessage } from '@/lib/types';
+import type { ChatMessage } from '@/apps/dreamer/core/types';
 
 const mockAnimatedMessages = { current: new Set<string>() };
 const mockListData: string[][] = [];

@@ -3,7 +3,7 @@ import {
   getAnalyticsOnboardingPath,
   getHoursSinceOnboardingBucket,
 } from '@/apps/dreamer/core/lib/activationAnalytics';
-import { getDefaultOnboardingState } from '@/lib/onboardingState';
+import { getDefaultOnboardingState } from '@/apps/dreamer/features/onboarding/state';
 
 describe('activationAnalytics', () => {
   it('uses the terminal completion reason for the onboarding path', () => {

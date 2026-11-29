@@ -9,7 +9,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { SubscriptionProvider } from '../SubscriptionContext';
 import type { UseSubscriptionOptions } from '../useSubscription';
-import type { SubscriptionStatus } from '@/lib/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 import type { SubscriptionSyncResponse } from '@/shared/subscription/serverSync';
 
 // Mock __DEV__ global
@@ -107,12 +107,6 @@ jest.mock('@/shared/auth/AuthContext', () => ({
     refreshUser: mockRefreshUser,
     setUserTierLocally: mockSetUserTierLocally,
   }),
-}));
-
-jest.mock('@/apps/dreamer/features/quota/service', () => ({
-  quotaService: {
-    invalidate: jest.fn(),
-  },
 }));
 
 jest.mock('react-native-purchases', () => ({

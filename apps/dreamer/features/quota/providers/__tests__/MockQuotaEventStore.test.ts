@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
+import type { DreamAnalysis, DreamListReadResult } from '@/apps/dreamer/core/types';
 
 const storage = new Map<string, string>();
 

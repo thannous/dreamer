@@ -5,7 +5,7 @@ import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/disk
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { lastDreamImageKey } from '@/apps/dreamer/features/widgets/model';
 import { createScopedLogger } from '@/shared/platform/logger';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { appLink, getNoctaliaWidgets } from '@/apps/dreamer/features/widgets/native';
 import type { LastDreamWidgetProps } from '@/widgets/LastDreamWidget';
 

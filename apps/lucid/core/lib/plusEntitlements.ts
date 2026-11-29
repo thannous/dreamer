@@ -1,4 +1,4 @@
-import type { SubscriptionStatus } from '@/lib/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 
 export const LUCID_PLUS_FEATURE_IDS = [
   'journal_text',

@@ -7,7 +7,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { Fonts } from '@/shared/design/theme';
 import { TID } from '@/shared/platform/testIDs';
-import type { RecordingInputModePreference } from '@/lib/types';
+import type { RecordingInputModePreference } from '@/apps/dreamer/core/types';
 
 interface RecordingInputModeSelectProps {
   value: RecordingInputModePreference;

@@ -1,4 +1,4 @@
-import type { ThemeMode } from '@/lib/types';
+import type { ThemeMode } from '@/shared/design/types';
 
 export type ThemeAmbience = 'morning' | 'light' | 'afterglow' | 'dark';
 

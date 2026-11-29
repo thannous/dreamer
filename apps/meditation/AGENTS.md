@@ -50,7 +50,7 @@ et gates du dépôt parent ; un plan ou smoke ne remplace pas TesterArmy.
 2. **Aucune couleur en dur.** Les tokens vivent dans `global.css` (`@theme` pour
    l'invariant, `@layer theme` + `@variant` pour les couleurs par thème) et
    `constants/theme.ts` (valeurs brutes pour SVG et dégradés). Les blocs de palette,
-   navigation et atmosphère dérivent de `../../constants/noctaliaPalette.ts` :
+   navigation et atmosphère dérivent de `../../shared/design/noctaliaPalette.ts` :
    lancer `npm run uniwind:types` à la racine, puis
    `npx uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts`
    ici. Ne pas modifier ces blocs générés à la main.
@@ -130,19 +130,16 @@ Pour une modification documentaire, vérifier le contenu et les liens sans lance
 les suites applicatives. Les règles parentes de confidentialité, autorisation,
 préservation du travail et verrou partagé de l'appareil restent applicables.
 Les chemins de thème et de services de ce guide sont propres à Meditation.
-Un travail natif demandé inclut sa génération locale nécessaire dans un worktree
-isolé, après contrôle SDK/profil ; réutiliser le projet compatible existant avant
-un `prebuild --no-install`. Ne pas redemander une confirmation pour ce même
-périmètre. Garder un propriétaire par appareil et ne réinitialiser que l'état QA
-possédé. EAS/Store, publication, données personnelles et nouveau coût externe
-ne sont pas autorisés par cette génération locale.
+Pour un travail natif, ce que la demande autorise et ce qu'elle n'autorise pas est
+dans le [guide parent](../../AGENTS.md#authority) ; la génération locale
+suit ses [procédures natives](../../doc_web_interne/docs/repository-operations.md#native-journeys-and-inspection).
 
 Le contrat fonctionnel actuel guide les attentes. Un ancien scénario ou
 contournement informe le diagnostic, sans interdire une évolution justifiée ;
 documenter le changement et conserver son ancien résultat comme historique.
 Référencer le rapport canonique et ses pièces utiles plutôt que dupliquer toutes
 les captures et leurs vérifications à chaque étape. Lire le guide parent pour
-les mises à jour compatibles de TesterArmy et la validation proportionnée.
+la validation proportionnée.
 
 ## E2E — TesterArmy
 

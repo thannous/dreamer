@@ -12,9 +12,11 @@ import {
   resetProductAnalyticsForTesting,
   resolveDefaultProductAnalyticsPreference,
   setProductAnalyticsLocale,
+  setProductAnalyticsCohort,
   setProductAnalyticsEnabled,
-  trackDreamSaveMilestone,
+  trackProductAnalyticsCohort,
 } from '@/shared/analytics/productAnalytics';
+import { dreamSaveCohort } from '@/apps/dreamer/core/lib/dreamSaveMilestone';
 import { canDeliverProductAnalytics, fetchProductAnalyticsJSON } from '@/shared/analytics/guestSession';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -44,6 +46,9 @@ jest.mock('@/shared/network/config', () => ({
 const mockFetch = jest.mocked(fetchProductAnalyticsJSON);
 const mockCanDeliver = jest.mocked(canDeliverProductAnalytics);
 const mockNetworkState = jest.mocked(Network.getNetworkStateAsync);
+// Dreamer's cohort, as its root layout registers it and its capture save passes it.
+const trackDreamSaveMilestone = (isFirstDream: boolean) => trackProductAnalyticsCohort(dreamSaveCohort, isFirstDream);
+const COHORT_KEY = 'product-analytics-dream-save-cohort-v1';
 
 describe('first-party product analytics', () => {
   const originalPlatform = Platform.OS;
@@ -53,6 +58,7 @@ describe('first-party product analytics', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
     await resetProductAnalyticsForTesting();
+    setProductAnalyticsCohort(dreamSaveCohort);
     await AsyncStorage.setItem('product-analytics-preference-v1', 'enabled');
     Platform.OS = 'android';
     process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS_ENABLED = 'true';
@@ -592,6 +598,51 @@ describe('first-party product analytics', () => {
     const queue = JSON.parse((await AsyncStorage.getItem('product-analytics-queue-v1')) ?? '[]');
     expect(queue[0].platform).toBe('web');
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('prunes a cohort state past its return window at start-up when the app registered the cohort', async () => {
+    const first = Date.parse('2026-09-01T12:00:00Z');
+    jest.spyOn(Date, 'now').mockReturnValue(first + 7 * 86400_000 + 1);
+    await AsyncStorage.setItem(COHORT_KEY, JSON.stringify({ firstSavedAt: first, returned: false }));
+    await initializeProductAnalytics();
+    expect(await AsyncStorage.getItem(COHORT_KEY)).toBeNull();
+  });
+
+  it('keeps a cohort state inside its return window at start-up', async () => {
+    const first = Date.parse('2026-09-01T12:00:00Z');
+    jest.spyOn(Date, 'now').mockReturnValue(first + 7 * 86400_000);
+    const stored = JSON.stringify({ firstSavedAt: first, returned: false });
+    await AsyncStorage.setItem(COHORT_KEY, stored);
+    await initializeProductAnalytics();
+    expect(await AsyncStorage.getItem(COHORT_KEY)).toBe(stored);
+  });
+
+  it('without a registered cohort, neither prunes nor purges any cohort state', async () => {
+    setProductAnalyticsCohort(null);
+    await AsyncStorage.setItem(COHORT_KEY, 'corrupt');
+    await initializeProductAnalytics();
+    expect(await AsyncStorage.getItem(COHORT_KEY)).toBe('corrupt');
+    await setProductAnalyticsEnabled(false);
+    expect(await AsyncStorage.getItem(COHORT_KEY)).toBe('corrupt');
+    expect(await AsyncStorage.getItem('product-analytics-queue-v1')).toBeNull();
+  });
+
+  it('stores the state and the event the passed cohort decides, under its own key', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-09-01T12:00:00Z'));
+    await trackProductAnalyticsCohort({
+      storageKey: 'test-cohort',
+      isStale: () => false,
+      advance: (stored: unknown, input: string) => ({
+        state: { seen: input },
+        event: stored === null ? { name: 'dream_save_milestone', properties: { stage: 'first', cohort_day: 20_000 } } : null,
+      }),
+    }, 'a');
+    expect(await AsyncStorage.getItem('test-cohort')).toBe('{"seen":"a"}');
+    const queue = JSON.parse((await AsyncStorage.getItem('product-analytics-queue-v1')) ?? '[]');
+    expect(queue).toEqual([expect.objectContaining({
+      event_name: 'dream_save_milestone', properties: { stage: 'first', cohort_day: 20_000 },
+    })]);
+    expect(await AsyncStorage.getItem(COHORT_KEY)).toBeNull();
   });
 
 });

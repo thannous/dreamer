@@ -154,7 +154,7 @@ chaque fois (une à deux secondes). Selon les chemins changés, il ajoute
 `docs:build` et `docs:check` (site : `docs-src/`, `data/`, `scripts/`, fichiers
 de paquet), les contrats CI/benchmark (`.circleci/` et outils d’installation E2E), Meditation
 (`apps/meditation` et fichiers partagés) et les Edge Functions sous Deno
-(`supabase/functions`, `supabase/lib`, `supabase/migrations`, `deno.lock`).
+(`supabase/functions`, `supabase/lib`, `supabase/migrations`).
 La liste exacte est dans `verify-local.config.mjs`. Les contrôles indépendants
 (moteur, gardes, types, lint, contrats) passent en une seule étape parallèle ;
 Jest, Meditation, Edge, le site et les parcours web suivent un par un. Un diff
@@ -175,6 +175,26 @@ lié au système d'exploitation, peut encore venir d'une autre machine avec
 `--external e2e-backend="owner-machine: <hôte> <note> on <SHA>"` ; tant que la preuve est `incomplete`, ne pas pousser et
 le signaler comme bloquant
 ([règle commune](regle-commune-livraison.md)).
+
+Une PR empilée peut être vérifiée d'avance contre sa PR parente, pendant que
+celle-ci attend sa revue : `npm run verify:pr -- --base <commit parent>`. Le
+diff et les contrôles qui choisissent leur travail dans le diff (`lint`,
+`test:changed`, parcours web, fumée) partent alors du parent, et non de
+`origin/master`. Ce passage n'est jamais la preuve du commit : il n'écrit qu'un
+fichier `<arbre>.pr-stacked.<sha>.json`, que le hook, `status`, `proof-block`,
+`verify:pr:status` et les gardes de publication ignorent. Un échec de ce passage
+laisse le contrôle ouvert sur le commit, mais une réussite ne referme jamais un
+contrôle ouvert : seul un `verify:pr` par défaut le referme. La sonde de
+disponibilité des parcours juge le même intervalle que le contrôle (le commit
+vérifié depuis son merge-base), pas le HEAD du checkout. Une fois le parent
+fusionné (squash ou commit de fusion) et la PR rebasée, `git fetch origin master`
+puis `npm run verify:pr` écrit la vraie preuve en réutilisant chaque contrôle
+(« 0 run, N reused ») : un contrôle lié au diff retient l'arbre du merge-base,
+pas son commit, donc il n'est réutilisé que si `origin/master` porte exactement
+l'arbre du parent. Si `master` a reçu autre chose entre-temps, ces contrôles
+tournent à nouveau. `--base` n'est accepté que parce que la configuration
+déclare `stackedBase: true` : tout nouveau contrôle `perBase` doit prendre son
+diff depuis `VERIFY_LOCAL_MERGE_BASE`, comme les quatre actuels.
 
 Ce contrôle qualifie une PR, pas une publication. Une publication, une branche
 `release` ou `release/*` et un tag exigent `npm run verify:release` sur le SHA

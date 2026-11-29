@@ -1,4 +1,4 @@
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 
 export type SyncMutationResultStatus = 'ack' | 'conflict' | 'failed';
 

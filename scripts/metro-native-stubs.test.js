@@ -137,7 +137,7 @@ describe('metro native stubs', () => {
           }
         }
       };
-      for (const dir of ['app', 'apps/dreamer', 'apps/lucid', 'components', 'context', 'hooks', 'lib', 'services', 'shared']) walk(path.join(ROOT, dir));
+      for (const dir of ['app', 'apps/dreamer', 'apps/lucid', 'shared']) walk(path.join(ROOT, dir));
       expect(offenders).toEqual([]);
     });
   });
@@ -244,8 +244,9 @@ describe('build-flag stubs', () => {
         expect(resolveBuildFlagStub(ROOT, resolved(file), platform, {}, release)).toBeNull();
       }
     }
-    // The entry itself imports it for side effects only: an empty module is a safe stand-in.
+    // The entry itself imports them for side effects only: an empty module is a safe stand-in.
     expect(fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8')).toContain("import './apps/dreamer/core/notifications/dreamTask';");
+    expect(fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8')).toContain("import './apps/dreamer/core/supabaseReturnPaths';");
   });
 
   it('keeps the mocks that real builds still call', () => {

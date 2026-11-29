@@ -6,9 +6,8 @@ const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { ESLint } = require('eslint');
 
-// Same application scope as the former expo lint package command. Lucid's routes
-// (apps/lucid/app, formerly routes/lucid) were never in it and stay out for now.
-const TARGETS = ['app', 'apps/dreamer', 'apps/lucid/core', 'apps/lucid/features', 'apps/lucid/tests', 'components', 'hooks', 'lib', 'context', 'constants', 'services', 'shared', 'tests', 'supabase/functions', 'scripts'];
+// Same application scope as the former expo lint package command, plus Lucid's routes.
+const TARGETS = ['app', 'apps/dreamer', 'apps/lucid/app', 'apps/lucid/core', 'apps/lucid/features', 'apps/lucid/tests', 'shared', 'tests', 'supabase/functions', 'scripts'];
 const BASELINE = 'scripts/lint-warnings-baseline.json';
 // A change to one of these can change the result of every file.
 const WHOLE_SCOPE = ['eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'scripts/check-lint-warnings.js', BASELINE];
@@ -121,12 +120,24 @@ function git(root, args) {
   return result.status === 0 ? result.stdout : null;
 }
 
-// A PR lints what changed since its merge base with origin/master and what
-// depends on it; a release (VERIFY_LOCAL_KIND=release) lints every file.
+// The base of the diff: in verify:pr's isolated copy (HEAD has the verified
+// tree, VERIFY_LOCAL_TREE), the merge base the engine scoped the run with
+// (VERIFY_LOCAL_MERGE_BASE, a stacked parent's with `verify:pr --base`), so
+// the files linted match the engine's fingerprint; elsewhere origin/master.
+function diffBase(root, env) {
+  const base = env.VERIFY_LOCAL_MERGE_BASE;
+  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.VERIFY_LOCAL_TREE) return 'origin/master';
+  return git(root, ['rev-parse', 'HEAD^{tree}'])?.trim() === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
+}
+
+// A PR lints what changed since its merge base with origin/master (or the
+// engine's base above) and what depends on it; a release
+// (VERIFY_LOCAL_KIND=release) lints every file.
 function changedScope(root, env) {
   if (env.VERIFY_LOCAL_KIND === 'release') return { files: null, reason: 'a release lints every file' };
-  const base = git(root, ['merge-base', 'HEAD', 'origin/master'])?.trim();
-  if (!base) return { files: null, reason: 'no merge base with origin/master' };
+  const since = diffBase(root, env);
+  const base = git(root, ['merge-base', 'HEAD', since])?.trim();
+  if (!base) return { files: null, reason: `no merge base with ${since}` };
   const diff = git(root, ['diff', '--name-only', '--no-renames', base]);
   const tracked = git(root, ['ls-files', '--cached', '--others', '--exclude-standard', '--', ...TARGETS]);
   if (diff === null || tracked === null) return { files: null, reason: 'git could not list the changes' };

@@ -29,28 +29,29 @@ import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/Offlin
 import { WhatsNewModalHost } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { VercelAnalytics } from '@/apps/dreamer/core/web/VercelAnalytics';
 import { MockDataToggle } from '@/apps/dreamer/core/qa/MockDataToggle';
-import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
+import { isMockDataToggleRequested } from '@/apps/dreamer/core/mock-data/mockDataset';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { VercelSpeedInsights } from '@/apps/dreamer/core/web/VercelSpeedInsights';
 import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
 import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
 import { LanguageProvider } from '@/shared/i18n/LanguageContext';
-import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
+import { OnboardingProvider, useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { StartupRouteProvider } from '@/shared/platform/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
 import { ThemeProvider, useTheme } from '@/shared/design/ThemeContext';
 import { useAppState } from '@/shared/platform/useAppState';
-import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
+import { useAuthReturnIntent } from '@/shared/auth/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/shared/platform/useSplashFailsafe';
 import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 // useSubscriptionMonitor est maintenant intégré dans useSubscription
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt } from '@/shared/platform/attempt';
 import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/shared/auth/navigationIntents';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref, getPaywallReturnHref } from '@/apps/dreamer/features/paywall/route';
 import { installBrowserAlert } from '@/apps/dreamer/core/web/browserAlert';
 import { isPasswordResetPath } from '@/shared/auth/routes';
-import { authReturnHref, completeAuthReturn, isAuthReturnObserved, type AuthReturnIntent } from '@/shared/auth/returnIntent';
+import { authReturnHref, completeAuthReturn, isAuthReturnObserved, registerAuthReturnPaths, type AuthReturnIntent } from '@/shared/auth/returnIntent';
+import { DREAMER_AUTH_RETURN_PATHS, DREAMER_AUTH_RETURN_SHAPE } from '@/apps/dreamer/core/authReturnRoutes';
 import { loadTranslations } from '@/shared/i18n/i18n';
 import { isSafeAppNotificationRoute } from '@/apps/dreamer/core/notifications/routes';
 import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/shared/i18n/language';
@@ -64,12 +65,15 @@ import {
   resolveExplicitStartupDestination,
   resolveStartupDecision,
   type StartupDestinationDecision,
-} from '@/lib/onboardingState';
+} from '@/apps/dreamer/features/onboarding/state';
 import { markPerformance } from '@/shared/platform/performanceTrace';
-import { setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
+import { setProductAnalyticsCohort, setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
+import { dreamSaveCohort } from '@/apps/dreamer/core/lib/dreamSaveMilestone';
+import { setAppErrorClassifier } from '@/shared/network/errors';
+import { dreamerErrorClassifier } from '@/apps/dreamer/core/errorClassifier';
 import { scheduleAfterStartupPaint } from '@/shared/platform/startupPaint';
 import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
-import type { LanguagePreference } from '@/lib/types';
+import type { LanguagePreference } from '@/shared/i18n/types';
 import { scheduleProductBootstrap } from '@/apps/dreamer/core/lib/productBootstrap';
 import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
 import { registerDreamCaptureBackgroundTask } from '@/apps/dreamer/core/notifications/dreamTask';
@@ -80,6 +84,8 @@ import {
   savePendingRecordingNotification,
 } from '@/apps/dreamer/core/preferences';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
+import { clearUnsentDrafts } from '@/apps/dreamer/features/chat/unsentDrafts';
+import { setDreamMediaScope } from '@/apps/dreamer/features/journal/media/dreamMediaService';
 import { getLanguagePreference } from '@/shared/storage/preferences';
 import { setMockProfileHost } from '@/shared/auth/auth';
 import { quotaService } from '@/apps/dreamer/features/quota/service';
@@ -149,11 +155,32 @@ const loadRuntimeIdentity = () => import('@/apps/dreamer/core/lib/runtimeIdentit
  */
 const clearUnscopedJournalCache = () => clearRemoteDreamStorage();
 
+/**
+ * `AuthProvider`'s `onAccountSwitch`: runs when the signed-in user id changes, sign-out
+ * included. Text typed in a dream conversation stays with the account that typed it, so the
+ * unsent drafts go first, synchronously, then the journal cleanup's promise is returned as is.
+ */
+const clearPreviousAccountState = () => {
+  clearUnsentDrafts();
+  return clearUnscopedJournalCache();
+};
+
 /** A confirmed change of plan changes what the journal may still analyse or illustrate. */
 const invalidateDreamQuotas = (user: User | null) => quotaService.invalidate(user);
 
 // Mock mode only: what a mock profile does to the journal and its quotas.
 setMockProfileHost(loadJournalMockProfile);
+// Where a sign-in may return: these paths, a dream, the tab group. Registered at module load,
+// before any screen or effect of this root can request or restore a return.
+registerAuthReturnPaths(DREAMER_AUTH_RETURN_PATHS, DREAMER_AUTH_RETURN_SHAPE);
+
+// Product analytics prunes and purges the dream-save cohort state; registered before any
+// analytics call, which all run from effects and handlers.
+setProductAnalyticsCohort(dreamSaveCohort);
+
+// Image-job failures and the Plus daily ceiling in error messages; registered before any
+// request can fail (no request or classification runs at module evaluation).
+setAppErrorClassifier(dreamerErrorClassifier);
 
 function resolveAppStartupDecision(
   input: Parameters<typeof resolveStartupDecision>[0]
@@ -1109,7 +1136,7 @@ function RootLayout() {
         {languageBootstrapped ? (
           <LanguageProvider initialPreference={initialLanguagePreference}>
             <ThemeProvider>
-              <AuthProvider onAccountSwitch={clearUnscopedJournalCache}>
+              <AuthProvider onAccountSwitch={clearPreviousAccountState} getSignedInReturnHref={getPaywallReturnHref} onUserScope={setDreamMediaScope}>
                 <OnboardingProvider>
                   <SubscriptionProvider onAccessConfirmed={invalidateDreamQuotas}>
                     <StartupRouteProvider routeCommitted={startupDestinationCommitted}>

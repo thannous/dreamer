@@ -4,7 +4,7 @@ import {
   DREAMER_QA_IOS_BUNDLE_IDENTIFIER,
   DREAMER_QA_SCHEME,
 } from '@/app.config';
-import { getNoctaliaIdentity } from '@/identity';
+import { getNoctaliaIdentity } from '@/release/identity';
 
 const buildAndroidReleaseLocal = require('../../scripts/build-android-release-local.js') as {
   DREAMER_QA_ANDROID_PACKAGE: string;

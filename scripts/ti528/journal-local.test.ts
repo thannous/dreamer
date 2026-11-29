@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 
 const { Client } = require('pg');
 const { readLocalStatus } = require('./local-config.cjs');
@@ -19,7 +19,7 @@ const transport: typeof fetch = (input, init) => {
   return realFetch(input, init);
 };
 jest.mock('@/shared/network/supabase', () => ({ isSupabaseConfigured: true, get supabase() { return holder.client; } }));
-jest.mock('@/services/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
+jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
 jest.mock('expo-image-manipulator', () => ({ SaveFormat: { WEBP: 'webp' } }));
 
 suite('TI528 real local Supabase qualification', () => {

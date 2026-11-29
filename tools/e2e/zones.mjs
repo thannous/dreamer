@@ -40,9 +40,7 @@ export function sentToDecisionModel(file) {
 }
 
 /** Dreamer surfaces that should run the smoke tag, even with no named zone. */
-export const DREAMER_APP_ROOTS = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/', 'apps/dreamer/',
-];
+export const DREAMER_APP_ROOTS = ['app/', 'shared/', 'apps/dreamer/'];
 
 /**
  * @typedef {'dreamer'|'lucid'|'meditation'} Product
@@ -58,6 +56,7 @@ export const ZONES = [
     platform: 'web',
     sources: [
       'app/recording.tsx',
+      'apps/dreamer/features/capture/CaptureScreen.tsx',
       'app/(tabs)/add-dream.tsx',
       'apps/dreamer/features/capture/ui/',
       'apps/dreamer/core/speech/ui/',
@@ -97,7 +96,12 @@ export const ZONES = [
       'apps/dreamer/features/capture/useCaptureSave.ts',
       'apps/dreamer/features/capture/draft/useRecordingDraftPersistence.ts',
       'apps/dreamer/features/capture/draft/useRecordingDraftScope.ts',
-      'shared/storage/',
+      // The device store and the preferences under shared/storage/, by name: keyValueStorage.ts
+      // beside them backs Lucid's stores and small Dreamer preferences, not the dream save, and
+      // keeps the Lucid zone alone. zone-filter.test.mjs makes a new file there choose.
+      'shared/storage/deviceStore',
+      'shared/storage/mockDeviceStore',
+      'shared/storage/preferences/',
       'apps/dreamer/features/journal/storage/',
       'apps/dreamer/features/capture/draftStorage/',
       'apps/dreamer/core/preferences/',
@@ -114,7 +118,9 @@ export const ZONES = [
     platform: 'web',
     sources: [
       'app/journal/',
+      'apps/dreamer/features/journal/JournalDetailScreen.tsx',
       'app/(tabs)/journal.tsx',
+      'apps/dreamer/features/journal/JournalListScreen.tsx',
       'apps/dreamer/features/journal/ui/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
@@ -175,7 +181,8 @@ export const ZONES = [
     sources: [
       'app/auth/',
       'app/settings.tsx',
-      'components/auth/',
+      // The sign-in UI, and the reset-password route body re-exported by app/auth/reset-password.tsx.
+      'shared/auth/ui/',
       // The journal's prompt to sign in and open a requested dream.
       'apps/dreamer/features/journal/ui/SignInToOpenDream.tsx',
       'apps/dreamer/features/settings/',
@@ -205,7 +212,6 @@ export const ZONES = [
     sources: [
       'app/dream-chat/', 'app/dream-categories/', 'apps/dreamer/features/chat/',
       'apps/dreamer/core/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
-      'lib/chat/',
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
       'apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'apps/dreamer/features/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.
@@ -224,7 +230,7 @@ export const ZONES = [
     id: 'consentement-quota', tags: ['zone-consentement-quota'], product: 'dreamer', platform: 'web',
     sources: [
       'apps/dreamer/features/quota/', 'apps/dreamer/core/ui/AiConsentModal.tsx', 'apps/dreamer/features/settings/useAiConsentController.ts',
-      'apps/dreamer/core/lib/aiConsent', 'constants/limits.ts',
+      'apps/dreamer/core/lib/aiConsent', 'apps/dreamer/features/quota/limits.ts',
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
     ],
@@ -281,7 +287,7 @@ export const ZONES = [
   },
   {
     id: 'onboarding', tags: ['zone-onboarding'], product: 'dreamer', platform: 'web',
-    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'context/OnboardingContext.tsx', 'lib/onboardingState.ts'],
+    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'apps/dreamer/features/onboarding/OnboardingContext.tsx', 'apps/dreamer/features/onboarding/state.ts'],
     // Settings replays the introduction and keeps a finished onboarding finished.
     tests: ['tools/e2e/tests/dreamer-onboarding-features.web.e2e.ts', 'tools/e2e/tests/dreamer-onboarding-features-stories.web.e2e.ts',
       'tools/e2e/tests/dreamer-onboarding-features-explorer.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts',
@@ -307,7 +313,7 @@ export const ZONES = [
     product: 'lucid',
     platform: 'web',
     // What Lucid shares with Dreamer: shared/, its stores' key-value storage and its palette.
-    sources: ['apps/lucid/', 'shared/', 'services/keyValueStorage.ts', 'shared/design/lucidPalette.ts'],
+    sources: ['apps/lucid/', 'shared/', 'shared/storage/keyValueStorage.ts', 'shared/design/lucidPalette.ts'],
     tests: ['tools/e2e/tests/lucid.web.e2e.ts', 'tools/e2e/tests/lucid.ambience.web.e2e.ts', 'tools/e2e/tests/lucid.pr237.web.e2e.ts', 'tools/e2e/tests/lucid.sleep.web.e2e.ts'],
   },
   {
@@ -340,6 +346,15 @@ export const UNZONED = Object.freeze({
  */
 export function isUnitTestPath(file) {
   return file.includes('__tests__/') || /\.test\.[^/]+$/.test(file) || file.endsWith('.snap');
+}
+
+/**
+ * A Markdown file: no bundle loads it (metro.config.js assetExts has no md), so
+ * a README or a guide under an app folder starts no web journey.
+ * @param {string} file
+ */
+export function isDocumentPath(file) {
+  return /\.mdx?$/i.test(file);
 }
 
 /** @param {string} file */
@@ -380,7 +395,7 @@ export function journeysOfChange(file) {
 
 /** @param {string} source @param {string} file */
 export function sourceMatches(source, file) {
-  if (isUnitTestPath(file)) return false;
+  if (isUnitTestPath(file) || isDocumentPath(file)) return false;
   if (source.endsWith('/')) return file.startsWith(source);
   if (file === source) return true;
   if (!source.includes('.')) return file.startsWith(source);
@@ -394,7 +409,7 @@ export function zonesForFiles(files) {
 
 /** @param {string} file */
 export function isDreamerAppPath(file) {
-  if (isUnitTestPath(file)) return false;
+  if (isUnitTestPath(file) || isDocumentPath(file)) return false;
   if (file.startsWith('apps/') && !file.startsWith('apps/dreamer/')) return false;
   return DREAMER_APP_ROOTS.some(root => file === root.slice(0, -1) || file.startsWith(root));
 }

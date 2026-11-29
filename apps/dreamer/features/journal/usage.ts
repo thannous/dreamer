@@ -12,7 +12,7 @@ import {
   hasExploration360Synthesis,
 } from '@/apps/dreamer/features/chat/exploration360';
 import type { Exploration360AxisId } from '@/apps/dreamer/features/chat/exploration360';
-import type { ChatMessage, DreamAnalysis, QuotaMetric, QuotaUsage } from '@/lib/types';
+import type { ChatMessage, DreamAnalysis, QuotaMetric, QuotaUsage } from '@/apps/dreamer/core/types';
 
 /**
  * Helpers to derive quota-related info from dreams.

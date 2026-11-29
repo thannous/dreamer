@@ -1,6 +1,6 @@
 import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { symbolLinkKey } from '@/apps/dreamer/features/symbols/links';
-import type { DreamAnalysis, DreamTheme } from '@/lib/types';
+import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const PERSONAL_READING_WINDOW_DAYS = 30;

@@ -5,7 +5,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { DreamPersistenceError } from '@/apps/dreamer/features/journal/storage/storageRead';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import { useOfflineSyncQueue } from '../useOfflineSyncQueue';
 
 const mockGetNetworkState = jest.fn(async () => ({ isConnected: true, isInternetReachable: true }));

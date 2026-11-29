@@ -1,5 +1,5 @@
 import type { ThemeColors } from './journalTheme';
-import type { ThemeMode } from '@/lib/types';
+import type { ThemeMode } from '@/shared/design/types';
 import type { ThemeAmbience } from '@/shared/design/themeAmbience';
 
 /** Canonical app palette. CSS, native props and image gradients derive from this file. */

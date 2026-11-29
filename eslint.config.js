@@ -46,7 +46,7 @@ const reactCompilerDebt = [
   'apps/dreamer/features/trends/useCountUp.ts',
   'shared/auth/AuthContext.tsx',
   'apps/lucid/core/context/LucidTrainerContext.tsx',
-  'context/OnboardingContext.tsx',
+  'apps/dreamer/features/onboarding/OnboardingContext.tsx',
   'apps/dreamer/features/capture/conversation/useCaptureConversation.ts',
   'apps/dreamer/features/journal/useDreamJournal.ts',
   'apps/dreamer/features/journal/media/useDreamMedia.ts',
@@ -70,6 +70,27 @@ const reactCompilerDebt = [
   'apps/dreamer/core/notifications/useReminderOptIn.ts',
   'shared/subscription/internal/useSubscriptionInternal.ts',
   'shared/i18n/useTranslation.ts',
+  // Lucid routes whose handlers hold a `finally` or a `throw` inside `try` (react-hooks/todo).
+  // shared/platform/attempt.ts would compile them, but its `finally` runs microtasks later than the block
+  // does, so the busy/saving flags would drop at a different time.
+  'apps/lucid/app/lucid/(tabs)/settings.tsx',
+  'apps/lucid/app/lucid/account.tsx',
+  'apps/lucid/app/lucid/data.tsx',
+  'apps/lucid/app/lucid/dream-rehearsal.tsx',
+  'apps/lucid/app/lucid/dream-signs.tsx',
+  'apps/lucid/app/lucid/journal-import.tsx',
+  'apps/lucid/app/lucid/morning-voice.tsx',
+  'apps/lucid/app/lucid/morning.tsx',
+  'apps/lucid/app/lucid/onboarding.tsx',
+  'apps/lucid/app/lucid/permissions.tsx',
+  'apps/lucid/app/lucid/program/\\[id\\].tsx',
+  'apps/lucid/app/lucid/reality-check.tsx',
+  'apps/lucid/app/lucid/session/\\[program\\]/\\[session\\].tsx',
+  'apps/lucid/app/lucid/sleep-integration.tsx',
+  'apps/lucid/app/lucid/ssild-lab.tsx',
+  'apps/lucid/app/lucid/stabilization-lab.tsx',
+  'apps/lucid/app/lucid/subscription.tsx',
+  'apps/lucid/app/lucid/weekly.tsx',
 ];
 
 // React Compiler skips a component or hook that suppresses one of these rules.
@@ -129,7 +150,7 @@ module.exports = defineConfig([
   {
     // The build skips silently a component React Compiler cannot compile: here it is an error.
     // `todo` names what the compiler does not handle yet; shared/platform/attempt.ts says what to do about it.
-    files: ['app/**/*.{ts,tsx}', 'apps/dreamer/**/*.{ts,tsx}', 'apps/lucid/core/{context,hooks,ui}/**/*.{ts,tsx}', 'apps/lucid/features/**/use*.{ts,tsx}', 'apps/lucid/features/**/[A-Z]*.tsx', 'components/**/*.{ts,tsx}', 'context/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}', 'shared/**/*.{ts,tsx}'],
+    files: ['app/**/*.{ts,tsx}', 'apps/lucid/app/**/*.{ts,tsx}', 'apps/dreamer/**/*.{ts,tsx}', 'apps/lucid/core/{context,hooks,ui}/**/*.{ts,tsx}', 'apps/lucid/features/**/use*.{ts,tsx}', 'apps/lucid/features/**/[A-Z]*.tsx', 'shared/**/*.{ts,tsx}'],
     ignores: [...testFiles, ...reactCompilerDebt],
     plugins: { noctalia: noctaliaPlugin },
     rules: {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { isCategoryExplored } from '../categories';
-import type { ChatMessage } from '@/lib/types';
+import type { ChatMessage } from '@/apps/dreamer/core/types';
 
 describe('chatCategoryUtils', () => {
   it('returns false when history is empty', () => {

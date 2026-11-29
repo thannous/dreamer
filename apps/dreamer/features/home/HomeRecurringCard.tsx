@@ -14,7 +14,7 @@ import { PERSONAL_READING_WINDOW_DAYS, type PersonalReading } from '@/apps/dream
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/shared/platform/testIDs';
 import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -43,9 +43,24 @@ test('capture save maps to sauvegarde and journal storage maps to both', () => {
   assert.deepEqual(zonesForFiles(['apps/dreamer/features/journal/remote/repository.ts']).map(zone => zone.id).sort(), ['journal', 'sauvegarde']);
 });
 
+test('every shared/storage source selects sauvegarde, except the key-value store', () => {
+  // sauvegarde names its shared/storage entries one by one, so a new file there must be added
+  // to the zone or to this list of exceptions: none falls out of the gate unnoticed.
+  const notDreamSave = new Set(['shared/storage/keyValueStorage.ts']);
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const sources = readdirSync(join(root, 'shared/storage'), { recursive: true })
+    .map(name => `shared/storage/${String(name).split('\\').join('/')}`)
+    .filter(file => /\.[jt]sx?$/.test(file) && !/(^|\/)__tests__\//.test(file) && !/\.test\.[^/]+$/.test(file));
+  assert.ok(sources.length >= 6, sources.join(', '));
+  for (const file of sources) {
+    const ids = zonesForFiles([file]).map(zone => zone.id);
+    assert.equal(ids.includes('sauvegarde'), !notDreamSave.has(file), `${file}: ${ids}`);
+  }
+});
+
 test('an unmapped Dreamer component is app code and not a named zone', () => {
-  assert.equal(isDreamerAppPath('components/ui/Toast.tsx'), true);
-  assert.deepEqual(zonesForFiles(['components/ui/Toast.tsx']), []);
+  assert.equal(isDreamerAppPath('apps/dreamer/core/ui/Toast.tsx'), true);
+  assert.deepEqual(zonesForFiles(['apps/dreamer/core/ui/Toast.tsx']), []);
 });
 
 test('Lucid and Meditation stay out of the Dreamer smoke set', () => {
@@ -55,7 +70,7 @@ test('Lucid and Meditation stay out of the Dreamer smoke set', () => {
   assert.equal(isDreamerAppPath('apps/lucid/core/theme.ts'), false);
   assert.equal(isDreamerAppPath('shared/design/lucidPalette.ts'), true);
   assert.deepEqual(zonesForFiles(['shared/design/lucidPalette.ts']).map(zone => zone.id), ['lucid']);
-  assert.deepEqual(zonesForFiles(['services/keyValueStorage.ts']).map(zone => zone.id), ['lucid']);
+  assert.deepEqual(zonesForFiles(['shared/storage/keyValueStorage.ts']).map(zone => zone.id), ['lucid']);
   assert.equal(isDreamerAppPath('app/recording.tsx'), true);
   assert.deepEqual(zonesForFiles(['apps/lucid/core/ui/Atlas.tsx']).map(zone => zone.id), ['lucid']);
   assert.deepEqual(zonesForFiles(['apps/meditation/app/paywall.tsx']).map(zone => zone.id), ['meditation']);
@@ -196,7 +211,7 @@ test('internal docs and Markdown stay out of the model\'s diff; app code and loc
   assert.equal(sentToDecisionModel('doc_web_interne/docs/security/audit.example.json'), false);
   assert.equal(sentToDecisionModel('specs/a.md'), false);
   assert.equal(sentToDecisionModel('package-lock.json'), true);
-  assert.equal(sentToDecisionModel('components/ui/Toast.tsx'), true);
+  assert.equal(sentToDecisionModel('apps/dreamer/core/ui/Toast.tsx'), true);
 });
 
 test('the zone filter keeps the zones when the model is off or cannot answer', async () => {
@@ -306,6 +321,8 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/chat/ui/MessagesList.tsx', 'dreamer-plus-channels.web.e2e.ts'],
     ['apps/dreamer/core/speech/nativeRecognition.ts', 'dreamer-system-speech.web.e2e.ts'],
     ['shared/auth/auth.web.ts', 'dreamer-forgot-password.web.e2e.ts'],
+    // The reset-password route body, moved out of app/auth/.
+    ['shared/auth/ui/ResetPasswordRoute.tsx', 'dreamer-forgot-password.web.e2e.ts'],
     ['shared/network/supabase.ts', 'dreamer-security-url.web.e2e.ts'],
     ['app/symbol-detail/[id].tsx', 'dreamer-symbol-links.web.e2e.ts'],
     ['app/moon-letter.tsx', 'dreamer-moon-letter.web.e2e.ts'],
@@ -325,7 +342,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/core/web/browserAlert.ts', 'dreamer-web-dialogs.web.e2e.ts'],
     ['apps/dreamer/features/home/TodayHero.tsx', 'dreamer-home-editorial.web.e2e.ts'],
     ['apps/dreamer/features/trends/TrendsSky.tsx', 'dreamer-trends-editorial.web.e2e.ts'],
-    ['lib/onboardingState.ts', 'dreamer-onboarding-features.web.e2e.ts'],
+    ['apps/dreamer/features/onboarding/state.ts', 'dreamer-onboarding-features.web.e2e.ts'],
     ['apps/dreamer/core/navigation/DesktopSidebar.tsx', 'dreamer-desktop-shell.web.e2e.ts'],
     ['shared/ui/DreamerBackground.tsx', 'dreamer-backgrounds.web.e2e.ts', 'fr-FR'],
   ];

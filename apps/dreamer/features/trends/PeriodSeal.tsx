@@ -16,7 +16,7 @@ import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/shared/ui/motion';
 import { EASE, EASING } from '@/shared/ui/motion/motion';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
-import type { DreamTheme } from '@/lib/types';
+import type { DreamTheme } from '@/apps/dreamer/core/types';
 
 const ASTRAL_ART = require('@/assets/images/onboarding-astral-background.webp');
 

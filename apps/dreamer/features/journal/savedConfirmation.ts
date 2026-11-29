@@ -1,5 +1,5 @@
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import type { Href } from 'expo-router';
 
 export const JOURNAL_SAVED_CONFIRMATION_PARAM = 'saved';

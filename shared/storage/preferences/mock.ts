@@ -5,7 +5,8 @@ import {
   scopedStorageKey,
   storageKeys,
 } from '@/shared/storage/schema';
-import type { LanguagePreference, ThemePreference } from '@/lib/types';
+import type { LanguagePreference } from '@/shared/i18n/types';
+import type { ThemePreference } from '@/shared/design/types';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { getMockItem, mockStorage, setMockItem } from '@/shared/storage/mockDeviceStore';
 

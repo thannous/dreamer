@@ -4,9 +4,17 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import type { GuestDreamMigrationOwner, DreamAnalysis, DreamListReadResult, DreamMutation, PendingImageJob, QuotaStatus } from '@/lib/types';
+import type {
+  GuestDreamMigrationOwner,
+  DreamAnalysis,
+  DreamListReadResult,
+  DreamMutation,
+  PendingImageJob,
+  QuotaStatus,
+} from '@/apps/dreamer/core/types';
 import { wasHttpRequestDispatched } from '@/shared/network/httpDispatch';
-import { AiConsentWithdrawnError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/shared/network/errors';
+import { AiConsentWithdrawnError, GuestDreamLimitError } from '@/shared/network/errors';
+import { QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
 import { getDreamAnalysisFreshness, hashDreamTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { IncompleteJournalAckError } from '../remote/errors';

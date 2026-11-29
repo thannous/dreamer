@@ -12,7 +12,7 @@ import {
 } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import en from '@/shared/i18n/locales/en';
 import { TID } from '@/shared/platform/testIDs';
-import type { UserTier } from '@/constants/limits';
+import type { UserTier } from '@/apps/dreamer/features/quota/limits';
 
 jest.mock('react-native', () => {
   const React = require('react');

@@ -2,7 +2,7 @@ import type { AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { AppState, Platform } from 'react-native';
 
-import { getKeyValueStorage } from '@/services/keyValueStorage';
+import { getKeyValueStorage } from '@/shared/storage/keyValueStorage';
 import { isMicrophoneHeld } from '@/apps/dreamer/core/speech/microphoneHold';
 import { isSpeechRecognitionIdle } from '@/apps/dreamer/core/speech/nativeRecognition';
 

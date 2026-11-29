@@ -15,7 +15,8 @@ const getSessionStorage = (): Storage | null => {
 
 type StayIntentOptions = {
   persist?: boolean;
-  destination?: AuthReturnDestination;
+  /** The host app's screen to return to. */
+  destination: AuthReturnDestination;
 };
 
 /**
@@ -23,9 +24,9 @@ type StayIntentOptions = {
  * successful authentication event. When `persist` is true the intent survives
  * a full page reload (useful for OAuth flows on web).
  */
-export function requestStayOnSettingsIntent(options?: StayIntentOptions) {
-  stayOnSettingsRequested = options?.destination ?? '/settings';
-  if (options?.persist) {
+export function requestStayOnSettingsIntent(options: StayIntentOptions) {
+  stayOnSettingsRequested = options.destination;
+  if (options.persist) {
     getSessionStorage()?.setItem(STAY_ON_SETTINGS_KEY, stayOnSettingsRequested);
   }
 }

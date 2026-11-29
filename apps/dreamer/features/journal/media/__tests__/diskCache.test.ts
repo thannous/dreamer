@@ -16,7 +16,7 @@ jest.mock('@/shared/network/supabase', () => ({
 }));
 
 const { resolveWithDiskCache } = require('@/apps/dreamer/features/journal/media/diskCache');
-const { resolveDreamMedia, setDreamMediaScope, invalidateDreamMedia } = require('@/services/dreamMediaService');
+const { resolveDreamMedia, setDreamMediaScope, invalidateDreamMedia } = require('@/apps/dreamer/features/journal/media/dreamMediaService');
 
 const dreams = Array.from({ length: 20 }, (_, index) => ({
   imageUrl: `supabase-storage://dream-images/user-1/dream-${index}.png`,

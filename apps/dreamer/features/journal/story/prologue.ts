@@ -1,5 +1,5 @@
 import { matchesDreamTarget, type DreamTarget } from '@/apps/dreamer/core/dream/identity';
-import type { DreamTheme } from '@/lib/types';
+import type { DreamTheme } from '@/apps/dreamer/core/types';
 
 /**
  * The dream story's prologue hand-off: the capture seal ends on the saved moment's window,

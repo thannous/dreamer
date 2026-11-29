@@ -13,7 +13,7 @@ import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';
 
 const NIGHTS = 7;

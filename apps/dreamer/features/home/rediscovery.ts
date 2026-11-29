@@ -1,4 +1,4 @@
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 
 /** A quiet daily invitation, including unread and unillustrated dreams. */

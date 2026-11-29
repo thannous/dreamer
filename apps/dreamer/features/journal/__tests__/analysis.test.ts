@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/freshness';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { applyJournalAnalysisResult, getAnalysisFailureDisposition, type AnalysisSubmission } from '../analysis';
 
 const failure = (submission: AnalysisSubmission, error: unknown) =>

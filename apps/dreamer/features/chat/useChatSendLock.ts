@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
-import type { DreamChatCategory } from '@/lib/types';
+import type { DreamChatCategory } from '@/apps/dreamer/core/types';
 
 export function useChatSendLock() {
   const lockRef = useRef<DreamChatCategory | null>(null);

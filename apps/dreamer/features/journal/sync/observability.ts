@@ -1,5 +1,5 @@
 import { logger } from '@/shared/platform/logger';
-import type { DreamMutation } from '@/lib/types';
+import type { DreamMutation } from '@/apps/dreamer/core/types';
 
 const SYNC_LOG_PREFIX = '[dreamSyncObservability]';
 

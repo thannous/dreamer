@@ -1,6 +1,6 @@
 import { isCategoryExplored } from '@/apps/dreamer/features/chat/categories';
-import type { UserTier } from '@/constants/limits';
-import type { ChatMessage, DreamAnalysis, DreamChatCategory } from '@/lib/types';
+import type { UserTier } from '@/apps/dreamer/features/quota/limits';
+import type { ChatMessage, DreamAnalysis, DreamChatCategory } from '@/apps/dreamer/core/types';
 
 export type Exploration360AxisId = Exclude<DreamChatCategory, 'general'>;
 

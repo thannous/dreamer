@@ -120,8 +120,19 @@ jest.mock('expo-router', () => ({
   },
 }));
 
+// AuthContext no longer imports it; mocked so the no-host test can show it stays untouched.
+const mockSetDreamMediaScope = jest.fn();
+jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({ setDreamMediaScope: mockSetDreamMediaScope }));
+
 const { AuthProvider, useAuth } = require('../AuthContext');
-const { getUnsentDraft, setUnsentDraft } = require('@/lib/chat/unsentDrafts');
+const { getPaywallReturnHref } = require('@/apps/dreamer/features/paywall/route');
+const { clearUnsentDrafts, getUnsentDraft, setUnsentDraft } = require('@/apps/dreamer/features/chat/unsentDrafts');
+
+// What Dreamer's root passes (app/_layout.tsx): unsent chat drafts first, then the journal cleanup.
+const dreamerAccountSwitch = () => {
+  clearUnsentDrafts();
+  return mockClearRemoteDreamStorage();
+};
 
 describe('AuthContext', () => {
   beforeEach(() => {
@@ -131,6 +142,7 @@ describe('AuthContext', () => {
     mockSetAccountCreated(false);
     mockSetStayOnSettings(false);
     mockIsLucidTrainer = false;
+    mockConsumeReturnToPaywallTrigger.mockReturnValue(null);
   });
 
   it('given mock mode with user__when provider mounts__then exposes user and session ready', async () => {
@@ -190,7 +202,25 @@ describe('AuthContext', () => {
 
   it('given a pending paywall return__when user loads__then goes back to the paywall with its trigger', async () => {
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+    mockSetStayOnSettings(true);
     mockConsumeReturnToPaywallTrigger.mockReturnValueOnce('analysis_limit');
+
+    // The host (Dreamer's and Lucid's root layouts) supplies the paywall return.
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <AuthProvider getSignedInReturnHref={getPaywallReturnHref}>{children}</AuthProvider>
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(mockRouterReplace).toHaveBeenCalledTimes(1);
+    expect(mockRouterReplace).toHaveBeenCalledWith({ pathname: '/paywall', params: { trigger: 'analysis_limit' } });
+  });
+
+  it('given no host return__when user loads__then goes to the settings destination without reading a paywall return', async () => {
+    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+    mockSetStayOnSettings(true);
+    mockConsumeReturnToPaywallTrigger.mockReturnValue('analysis_limit');
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <AuthProvider>{children}</AuthProvider>
@@ -199,7 +229,9 @@ describe('AuthContext', () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
 
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(mockRouterReplace).toHaveBeenCalledWith({ pathname: '/paywall', params: { trigger: 'analysis_limit' } });
+    expect(mockConsumeReturnToPaywallTrigger).not.toHaveBeenCalled();
+    expect(mockRouterReplace).toHaveBeenCalledTimes(1);
+    expect(mockRouterReplace).toHaveBeenCalledWith('/settings');
   });
 
   it('given a Lucid auth intent__when user loads__then stays inside Lucid Trainer', async () => {
@@ -269,7 +301,7 @@ describe('AuthContext', () => {
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider onAccountSwitch={mockClearRemoteDreamStorage}>{children}</AuthProvider>
+      <AuthProvider onAccountSwitch={dreamerAccountSwitch}>{children}</AuthProvider>
     );
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -296,11 +328,11 @@ describe('AuthContext', () => {
     expect(result.current.sessionReady).toBe(true);
   });
 
-  it('given an unsent chat draft__when the user signs out__then the draft is gone', async () => {
+  it('given an unsent chat draft__when the user signs out__then the host clears the draft', async () => {
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider onAccountSwitch={dreamerAccountSwitch}>{children}</AuthProvider>
     );
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -324,6 +356,30 @@ describe('AuthContext', () => {
 
     expect(getUnsentDraft('user-1:client:dream-a')).toBe('');
     expect(result.current.user).toBeNull();
+  });
+
+  it('given no host cleanup and an unsent chat draft__when the user signs out__then the draft is left alone', async () => {
+    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <AuthProvider>{children}</AuthProvider>
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
+
+    await act(async () => {
+      await mockGetAuthChangeHandler()?.(null);
+    });
+
+    expect(getUnsentDraft('user-1:client:dream-a')).toBe('Pourquoi cette porte bleue ?');
+    expect(result.current.user).toBeNull();
+    clearUnsentDrafts();
   });
 
   it('given no host cleanup (Lucid) and auth change to signed out__when onAuthChange fires__then nothing else is cleared', async () => {
@@ -350,5 +406,52 @@ describe('AuthContext', () => {
     expect(mockClearRemoteDreamStorage).not.toHaveBeenCalled();
     expect(result.current.user).toBeNull();
     expect(result.current.sessionReady).toBe(false);
+  });
+
+  it('given a host user scope__when users load, switch, sign out and the provider unmounts__then scopes each before it is published', async () => {
+    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+    let result!: { current: { user: { id: string } | null } };
+    // What React state showed when the host was told about each user.
+    const scoped: [string | null, string | null][] = [];
+    const onUserScope = jest.fn((userId: string | null) => {
+      scoped.push([userId, result?.current?.user?.id ?? null]);
+    });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <AuthProvider onUserScope={onUserScope}>{children}</AuthProvider>
+    );
+
+    const view = renderHook(() => useAuth(), { wrapper });
+    result = view.result;
+    await waitFor(() => expect(result.current.user?.id).toBe('user-1'));
+    const handler = mockGetAuthChangeHandler();
+    await act(async () => {
+      await handler?.({ id: 'user-2', email: 'next@example.com', app_metadata: {}, user_metadata: {} }, { access_token: 'token' });
+    });
+    expect(result.current.user?.id).toBe('user-2');
+    await act(async () => {
+      await handler?.(null);
+    });
+    expect(result.current.user).toBeNull();
+    view.unmount();
+
+    expect(scoped).toEqual([['user-1', null], ['user-2', 'user-1'], [null, 'user-2'], [null, null]]);
+    expect(mockSetDreamMediaScope).not.toHaveBeenCalled();
+  });
+
+  it('given no host user scope__when a user loads, signs out and the provider unmounts__then no media scope is set', async () => {
+    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <AuthProvider>{children}</AuthProvider>
+    );
+
+    const { result, unmount } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.user?.id).toBe('user-1'));
+    await act(async () => {
+      await mockGetAuthChangeHandler()?.(null);
+    });
+    expect(result.current.user).toBeNull();
+    unmount();
+
+    expect(mockSetDreamMediaScope).not.toHaveBeenCalled();
   });
 });

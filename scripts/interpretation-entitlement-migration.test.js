@@ -72,7 +72,7 @@ describe('interpretation entitlement and device risk database contract', () => {
 });
 
 describe('Plus chat ceiling', () => {
-  // The site copy is checked against constants/limits.ts; this keeps the
+  // The site copy is checked against apps/dreamer/features/quota/limits.ts; this keeps the
   // database, which enforces the ceiling, on the same number.
   it('is the same in the latest migration, the app quotas and the database contract', () => {
     const { readAppQuotas } = require('./check-content-release-gates');

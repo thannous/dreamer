@@ -17,7 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AppState } from 'react-native';
 
 import { useAuth } from '@/shared/auth/AuthContext';
-import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
+import { GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import {
   getDurationMsBucket,
@@ -57,7 +57,8 @@ import {
 } from '@/apps/dreamer/core/dream/utils';
 import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { collectKnownSymbols } from '@/apps/dreamer/features/symbols/links';
-import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/shared/network/errors';
+import { AiConsentWithdrawnError, GuestDreamLimitError } from '@/shared/network/errors';
+import { coerceQuotaError, QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
 import { wasHttpRequestDispatched } from '@/shared/network/httpDispatch';
 import { getThumbnailUrl } from '@/apps/dreamer/core/dream/images';
 import { getImageJobPollDelay } from '@/apps/dreamer/features/analysis/imageJobPolling';
@@ -67,7 +68,7 @@ import type {
   DreamCategorization,
   DreamMutation,
   PendingImageJob,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 import {
   analyzeDream as analyzeDreamText,
   getDreamAnalysisJobStatus,

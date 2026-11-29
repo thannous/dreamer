@@ -6,7 +6,6 @@ import * as Network from 'expo-network';
 import { AppState, Platform } from 'react-native';
 
 import type { AnalyticsEventMap, AnalyticsEventName, AnalyticsProvider } from '@/shared/analytics/analytics';
-import { nextDreamSaveMilestone, DREAM_RETURN_WINDOW_MS } from '@/lib/dreamSaveMilestone';
 import { isLucidTrainer } from '@/shared/platform/appVariant';
 import { getApiBaseUrl } from '@/shared/network/config';
 import { createScopedLogger } from '@/shared/platform/logger';
@@ -28,7 +27,6 @@ const log = createScopedLogger('[ProductAnalytics]');
 const QUEUE_KEY = 'product-analytics-queue-v1';
 const PREFERENCE_KEY = 'product-analytics-preference-v1';
 const JOURNEY_KEY = 'product-analytics-journey-v1';
-const DREAM_SAVE_COHORT_KEY = 'product-analytics-dream-save-cohort-v1';
 const ONCE_KEY = 'product-analytics-once-v1';
 const PENDING_DELETION_KEY = 'product-analytics-pending-deletion-v1';
 const PRODUCT_ANALYTICS_DELETION_TTL_MS = PRODUCT_ANALYTICS_QUEUE_TTL_MS;
@@ -322,6 +320,23 @@ type JourneyRecord = { id: string; createdAt: number; expiresAt: number };
 type OnceRecord = { journeyId: string; expiresAt: number; eventNames: string[] };
 type PendingDeletion = { journeyId: string; expiresAt: number };
 
+/**
+ * A small state an app keeps next to the product-analytics queue to decide a once-only
+ * event (Dreamer: the dream-save milestone). The app owns the key, the rule and the event;
+ * this module only stores the state and the event together, serialized with every other
+ * analytics write, and removes the state when product analytics is purged.
+ */
+export type ProductAnalyticsCohort<TInput> = {
+  storageKey: string;
+  /** Checked at start-up and on each return to the foreground: true removes the stored state. */
+  isStale: (stored: unknown) => boolean;
+  /** One step from the stored state: `state` null removes it, `event` is queued with it. */
+  advance: (stored: unknown, input: TInput, now: number) => {
+    state: unknown;
+    event: { name: AnalyticsEventName; properties: Record<string, ProductAnalyticsPrimitive> } | null;
+  };
+};
+
 type IngestResponse = {
   accepted_event_ids?: string[];
   rejected_event_ids?: string[];
@@ -338,6 +353,18 @@ let remoteDisabled = false;
 let effectiveLocale: ProductAnalyticsEnvelope['locale'] | null = null;
 let appStateSubscription: { remove: () => void } | null = null;
 let networkSubscription: { remove: () => void } | null = null;
+let registeredCohort: Pick<ProductAnalyticsCohort<never>, 'storageKey' | 'isStale'> | null = null;
+
+/**
+ * The app's cohort, registered once at start-up (Dreamer's root layout), before any
+ * analytics call: start-up pruning and the purge on opt-out read its key. With none
+ * (Lucid), no cohort state is read, pruned or removed.
+ */
+export function setProductAnalyticsCohort(
+  cohort: Pick<ProductAnalyticsCohort<never>, 'storageKey' | 'isStale'> | null
+): void {
+  registeredCohort = cohort;
+}
 
 export function resolveDefaultProductAnalyticsPreference(
   lucidTrainer = isLucidTrainer
@@ -644,8 +671,11 @@ export function createProductAnalyticsProvider(): AnalyticsProvider {
   };
 }
 
-/** Called only after a genuinely new dream has been durably saved. */
-export async function trackDreamSaveMilestone(isFirstDream: boolean): Promise<void> {
+/** Advances the app's cohort by one input; the app calls it after the matching action. */
+export async function trackProductAnalyticsCohort<TInput>(
+  cohort: ProductAnalyticsCohort<TInput>,
+  input: TInput
+): Promise<void> {
   if (isLucidTrainer || !isProductAnalyticsAvailable() ||
     (await getProductAnalyticsPreference()) !== 'enabled') return;
   const journey = await getJourneyRecord();
@@ -655,19 +685,19 @@ export async function trackDreamSaveMilestone(isFirstDream: boolean): Promise<vo
   await runSerialized(async () => {
     if (preferenceCache !== 'enabled' || !isProductAnalyticsAvailable()) return;
     const now = Date.now();
-    const raw = await AsyncStorage.getItem(DREAM_SAVE_COHORT_KEY);
-    const next = nextDreamSaveMilestone(parseJson<unknown>(raw, null), isFirstDream, now);
+    const raw = await AsyncStorage.getItem(cohort.storageKey);
+    const next = cohort.advance(parseJson<unknown>(raw, null), input, now);
     if (!next.state) {
-      if (raw) await AsyncStorage.removeItem(DREAM_SAVE_COHORT_KEY);
+      if (raw) await AsyncStorage.removeItem(cohort.storageKey);
       return;
     }
-    const writes: [string, string][] = [[DREAM_SAVE_COHORT_KEY, JSON.stringify(next.state)]];
-    if (next.milestone) {
+    const writes: [string, string][] = [[cohort.storageKey, JSON.stringify(next.state)]];
+    if (next.event) {
       const queue = await loadQueue();
       const envelope: ProductAnalyticsEnvelope = {
-        event_id: Crypto.randomUUID(), event_name: 'dream_save_milestone', schema_version: 1,
+        event_id: Crypto.randomUUID(), event_name: next.event.name, schema_version: 1,
         occurred_at: new Date(now).toISOString(), journey_id: journey.id, platform,
-        app_version: getAppVersion(), locale: getLocale(), properties: next.milestone,
+        app_version: getAppVersion(), locale: getLocale(), properties: next.event.properties,
       };
       // Persist milestone and its once-only marker together before any network work.
       writes.push([QUEUE_KEY, JSON.stringify(pruneProductAnalyticsQueue([...queue, envelope]))]);
@@ -677,14 +707,14 @@ export async function trackDreamSaveMilestone(isFirstDream: boolean): Promise<vo
   void flushProductAnalytics();
 }
 
-async function pruneDreamSaveCohort(): Promise<void> {
+async function pruneProductAnalyticsCohort(): Promise<void> {
   await runSerialized(async () => {
-    const raw = await AsyncStorage.getItem(DREAM_SAVE_COHORT_KEY);
+    const cohort = registeredCohort;
+    if (!cohort) return;
+    const raw = await AsyncStorage.getItem(cohort.storageKey);
     if (!raw) return;
-    const state = parseJson<{ firstSavedAt?: number } | null>(raw, null);
-    if (!state || typeof state.firstSavedAt !== 'number' || !Number.isFinite(state.firstSavedAt) ||
-      state.firstSavedAt > Date.now() || Date.now() - state.firstSavedAt > DREAM_RETURN_WINDOW_MS) {
-      await AsyncStorage.removeItem(DREAM_SAVE_COHORT_KEY);
+    if (cohort.isStale(parseJson<unknown>(raw, null))) {
+      await AsyncStorage.removeItem(cohort.storageKey);
     }
   });
 }
@@ -920,7 +950,8 @@ async function purgeProductAnalyticsWithDeletion(): Promise<void> {
       writes.push([PENDING_DELETION_KEY, JSON.stringify([...merged.values()])]);
     }
     if (writes.length > 0) await AsyncStorage.multiSet(writes);
-    await AsyncStorage.multiRemove([QUEUE_KEY, JOURNEY_KEY, ONCE_KEY, DREAM_SAVE_COHORT_KEY]);
+    const cohortKeys = registeredCohort ? [registeredCohort.storageKey] : [];
+    await AsyncStorage.multiRemove([QUEUE_KEY, JOURNEY_KEY, ONCE_KEY, ...cohortKeys]);
   });
   journeyPromise = null;
   await flushPendingProductAnalyticsDeletions();
@@ -932,7 +963,7 @@ export async function initializeProductAnalytics(): Promise<void> {
     return;
   }
   initialized = true;
-  await pruneDreamSaveCohort().catch(() => {});
+  await pruneProductAnalyticsCohort().catch(() => {});
 
   if (isProductAnalyticsPlatform()) {
     networkSubscription = Network.addNetworkStateListener((state) => {
@@ -943,7 +974,7 @@ export async function initializeProductAnalytics(): Promise<void> {
     });
     appStateSubscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        void pruneDreamSaveCohort().catch(() => {});
+        void pruneProductAnalyticsCohort().catch(() => {});
         void flushPendingProductAnalyticsDeletions();
         void flushProductAnalytics();
       }

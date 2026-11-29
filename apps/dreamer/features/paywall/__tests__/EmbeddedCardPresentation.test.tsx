@@ -201,17 +201,17 @@ jest.mock('@/shared/subscription/store/mock', () => ({
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-jest.mock('@/components/auth/EmailVerificationBanner', () => ({
+jest.mock('@/shared/auth/ui/EmailVerificationBanner', () => ({
   __esModule: true,
   default: () => null,
 }));
 
-jest.mock('@/components/auth/EmailVerificationDialog', () => ({
+jest.mock('@/shared/auth/ui/EmailVerificationDialog', () => ({
   EmailVerificationPendingDialog: () => null,
   EmailVerificationSuccessDialog: () => null,
 }));
 
-jest.mock('@/components/auth/GoogleSignInButton', () => ({
+jest.mock('@/shared/auth/ui/GoogleSignInButton', () => ({
   __esModule: true,
   default: () => null,
 }));

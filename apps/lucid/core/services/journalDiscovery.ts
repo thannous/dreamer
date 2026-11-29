@@ -1,6 +1,6 @@
 import { Linking, Platform } from 'react-native';
 
-import { getKeyValueStorage } from '@/services/keyValueStorage';
+import { getKeyValueStorage } from '@/shared/storage/keyValueStorage';
 
 // Device preference, deliberately outside account state and sync/export queues.
 const HIDDEN_KEY = 'noctalia_lucid_discovery:journal_hidden_v1';

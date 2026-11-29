@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { DreamImageUploadError, createJournalMediaUploadService } from '../mediaUpload';
 
 const ref = (path: string) => `supabase-storage://dream-images/${path}`;

@@ -24,7 +24,7 @@ import { isSilentAccount } from '@/shared/subscription/silentAccount';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import { isEntitlementExpired } from '@/shared/subscription/revenuecat';
 import { isUserCancelledError as isSharedUserCancelledError, type RevenueCatLikeError } from '@/shared/subscription/errors';
-import type { PurchasePackage, SubscriptionStatus } from '@/lib/types';
+import type { PurchasePackage, SubscriptionStatus } from '@/shared/subscription/types';
 import { adoptSilentAccountGuestImages } from '@/shared/subscription/silentAccountMedia';
 import {
   getGuestStoreCustomerId,

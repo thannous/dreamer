@@ -1,5 +1,5 @@
 import { createExternalStore } from '@/apps/dreamer/core/lib/externalStore';
-import type { ChatMessage, DreamAnalysis } from '@/lib/types';
+import type { ChatMessage, DreamAnalysis } from '@/apps/dreamer/core/types';
 
 type ReplyRequest = typeof import('@/apps/dreamer/features/analysis/ai').startOrContinueChat;
 export type DreamChatSendState =

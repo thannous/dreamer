@@ -1,6 +1,6 @@
 /** The capture draft: the transcript being dictated or typed, kept durably until the dream is saved. */
 import { Platform } from 'react-native';
-import { GUEST_RECORDING_DRAFT_KEY, recordingDraftKey } from '@/shared/storage/schema';
+import { GUEST_RECORDING_DRAFT_KEY, recordingDraftKey } from '@/apps/dreamer/features/capture/draftStorage/storageSchema';
 import {
   getIndexedDBStorage,
   getLegacyAsyncStorage,
@@ -12,7 +12,7 @@ import {
   withKvRetry,
 } from '@/shared/storage/deviceStore';
 import { createSerialLock } from '@/shared/platform/serialLock';
-import type { RecordingDraftReadResult, RecordingDraftScope } from '@/lib/types';
+import type { RecordingDraftReadResult, RecordingDraftScope } from '@/apps/dreamer/core/types';
 
 export async function getSavedTranscript(scope: RecordingDraftScope): Promise<string> {
   // A badge read must not adopt a guest draft before Capture's final flush.

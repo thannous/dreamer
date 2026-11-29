@@ -49,7 +49,7 @@ import { isSleepSoundsAvailable } from "@/apps/dreamer/features/sleep-sounds/fea
 import {
   RITUALS,
   type RitualId,
-} from "@/lib/inspirationRituals";
+} from "@/apps/dreamer/features/ritual/rituals";
 import {
   getLocalDateKey,
   shouldResetDailyProgress,
@@ -61,7 +61,7 @@ import {
   saveRitualStepProgress,
 } from "@/apps/dreamer/core/preferences";
 import { getSavedTranscript } from "@/apps/dreamer/features/capture/draftStorage";
-import type { RecordingDraftScope } from "@/lib/types";
+import type { RecordingDraftScope } from "@/apps/dreamer/core/types";
 import { useRecordingDraftScope } from "@/apps/dreamer/features/capture/draft/useRecordingDraftScope";
 import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
 import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';

@@ -1,8 +1,7 @@
 import type { Session, User } from '@supabase/supabase-js';
 import { AuthApiError } from '@supabase/supabase-js';
 
-import type { UserTier } from '@/constants/limits';
-import { getMockDataset, WORST_CASE_IDENTITY } from '@/mock-data/mockDataset';
+import type { SubscriptionTier as UserTier } from '@/shared/subscription/types';
 
 export type MockProfile = 'new' | 'existing' | 'plus';
 
@@ -56,6 +55,8 @@ export type MockProfileDependencies = {
   resetGuestDreamRecordingCount(): Promise<void>;
   resetMockQuotaEvents(): Promise<void>;
   quotaService: { invalidate(user: User | null): void };
+  /** Read at each profile sign-in: replaces the profile's email (unless one is typed) and name. */
+  mockIdentity(): { email: string; displayName: string } | null;
 };
 
 let mockProfileHost: (() => MockProfileDependencies) | null = null;
@@ -63,8 +64,9 @@ let mockProfileDependencies: Promise<MockProfileDependencies> | null = null;
 
 /**
  * The host app supplies what its mock profiles do to its own data: Dreamer preloads the
- * journal and resets its quotas (apps/dreamer/core/mockProfileHost.ts). Without a host
- * (Lucid), a profile only resets the shared mock device store.
+ * journal and resets its quotas (apps/dreamer/core/mockProfileHost.ts), and gives the
+ * worst-case identity for its break-ui datasets. Without a host (Lucid), a profile only
+ * resets the shared mock device store and keeps its own email and name.
  */
 export function setMockProfileHost(loader: () => MockProfileDependencies): void {
   mockProfileHost = loader;
@@ -82,6 +84,7 @@ function loadSharedMockProfileDependencies(): MockProfileDependencies {
     resetGuestDreamRecordingCount: async () => {},
     resetMockQuotaEvents: async () => {},
     quotaService: { invalidate: () => {} },
+    mockIdentity: () => null,
   };
 }
 
@@ -136,6 +139,7 @@ async function applyProfile(profile: MockProfile, emailOverride?: string, option
   const config = PROFILE_CONFIG[profile];
   const shouldResetState = !options?.preserveStorage;
   const {
+    mockIdentity,
     preloadDreamsNow,
     quotaService,
     resetGuestDreamRecordingCount,
@@ -161,10 +165,10 @@ async function applyProfile(profile: MockProfile, emailOverride?: string, option
   }
 
   const silentAccountId = options?.preserveStorage && currentUser?.is_anonymous ? currentUser.id : null;
-  const worstIdentity = __DEV__ && getMockDataset() !== 'demo' ? WORST_CASE_IDENTITY : null;
+  const identity = mockIdentity();
   currentUser = buildMockUser({
-    email: emailOverride ?? worstIdentity?.email ?? config.email,
-    displayName: worstIdentity?.displayName ?? config.displayName,
+    email: emailOverride ?? identity?.email ?? config.email,
+    displayName: identity?.displayName ?? config.displayName,
     tier: config.tier,
     profile,
     emailConfirmed: config.emailConfirmed,

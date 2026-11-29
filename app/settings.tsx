@@ -10,7 +10,8 @@ import {
   View,
 } from 'react-native';
 
-import { EmailAuthCard } from '@/components/auth/EmailAuthCard';
+import { EmailAuthCard, type EmailAuthCardMockReset } from '@/shared/auth/ui/EmailAuthCard';
+import { useOptionalOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { GuestRecordingQaReset } from '@/apps/dreamer/core/qa/GuestRecordingQaReset';
 import { GuestProdQALab } from '@/apps/dreamer/core/qa/GuestProdQALab';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
@@ -28,7 +29,7 @@ import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getAppVersionString } from '@/shared/platform/appVersion';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { canOpenStoreReviewPage, openStoreReviewPage } from '@/apps/dreamer/core/lib/storeReview';
 
 /**
@@ -75,6 +76,11 @@ export default function SettingsScreen() {
   const directAccountForm = section === 'account' && (auth === 'signin' || auth === 'signup');
   const { colors, mode } = useTheme();
   const { user } = useAuth();
+  // Mock mode's "reset test state" reloads the guest onboarding and reopens the welcome.
+  const onboarding = useOptionalOnboarding();
+  const mockReset: EmailAuthCardMockReset | undefined = onboarding
+    ? { reloadGuest: onboarding.reload, destination: '/onboarding' }
+    : undefined;
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
@@ -124,7 +130,7 @@ export default function SettingsScreen() {
       className={Platform.OS === 'android' ? ACCOUNT_SLOT_ANDROID_CLASS : RN_SLOT_CLASS}
       testID="settings-account-rn-content"
     >
-      <EmailAuthCard isCompact={isCompactLayout} presentation="embedded" showSignOut={false} initialAccountSheetOpen={auth === 'signin'} />
+      <EmailAuthCard isCompact={isCompactLayout} presentation="embedded" returnTo="/settings" mockReset={mockReset} showSignOut={false} initialAccountSheetOpen={auth === 'signin'} />
       <GuestRecordingQaReset />
       <GuestProdQALab />
     </View>
@@ -159,7 +165,7 @@ export default function SettingsScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: ThemeLayout.spacing.lg, paddingBottom: bottomPadding }}>
           <View className="w-full max-w-[760px] self-center">
-            <EmailAuthCard key={auth} isCompact={isCompactLayout} presentation={directAccountForm ? 'card' : 'embedded'} initialMode={directAccountForm ? auth as 'signin' | 'signup' : undefined} />
+            <EmailAuthCard key={auth} isCompact={isCompactLayout} presentation={directAccountForm ? 'card' : 'embedded'} returnTo="/settings" mockReset={mockReset} initialMode={directAccountForm ? auth as 'signin' | 'signup' : undefined} />
             {directAccountForm ? null : <View className="mt-8">{quota}</View>}
           </View>
         </ScrollView>

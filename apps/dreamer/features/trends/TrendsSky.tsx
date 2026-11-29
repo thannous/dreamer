@@ -20,7 +20,7 @@ import { PressableScale } from '@/shared/ui/motion';
 import { EASE } from '@/shared/ui/motion/motion';
 import type { DreamSky, SkyConstellation } from '@/apps/dreamer/features/trends/sky';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 import { TrendsSectionHead } from './TrendsSectionHead';
 

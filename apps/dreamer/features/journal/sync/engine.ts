@@ -2,7 +2,7 @@
 import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, recoverIncompleteAck } from './queueTransitions';
 import { type DreamTarget, matchesDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from '../storage/storageRead';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import type { SyncMutationResult } from './contracts';
 import { type DreamListUpdater, generateMutationId, getMutationDreamTarget, getMutationRemoteId, upsertDream, generateUUID } from '@/apps/dreamer/core/dream/utils';
 import type { recordSyncReplayMetrics as recordMetrics, reportSyncQueueMetrics as reportMetrics } from './observability';

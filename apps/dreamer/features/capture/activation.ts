@@ -1,4 +1,4 @@
-import type { DreamMemoryCreatedFrom } from '@/lib/types';
+import type { DreamMemoryCreatedFrom } from '@/apps/dreamer/core/types';
 
 export type RecordingCaptureIntent = 'fresh' | 'remembered';
 export type RememberedCaptureSource = Extract<

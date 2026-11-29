@@ -242,6 +242,39 @@ describe('local workspace CLI failure and recovery journeys', () => {
     } finally { if (!closed) { owner.kill(); await stopped; } }
   });
 
+  it('installs the proof tooling with --setup, keeps stdout to its JSON line and reports a failed install', () => {
+    // A fresh workspace left verify:pr incomplete until three installs were run by hand.
+    const script = path.join(repo, 'scripts/setup_agent_session.sh');
+    write(script, '#!/usr/bin/env bash\necho "setup: installing $*"\nmkdir -p node_modules tools/e2e/node_modules apps/meditation/node_modules\ntouch node_modules/.setup-agent-session\n');
+    git(['add', '.']);
+    git(['commit', '--quiet', '-m', 'setup script']);
+    const prepared = invoke('prepare', { extra: ['--setup'] });
+    expect(prepared.status).toBe(0);
+    const current = JSON.parse(prepared.stdout);
+    expect(current.setup).toBe('done');
+    expect(prepared.stderr).toContain('setup: installing --meditation');
+    expect(current.regenerable).toEqual(['apps/meditation/node_modules', 'node_modules', 'tools/e2e/node_modules']);
+    expect(fs.existsSync(path.join(current.path, 'node_modules/.setup-agent-session'))).toBe(true);
+    // What the setup installed is declared, so release removes the workspace.
+    expect(passed(invoke('release')).released).toBe(true);
+    expect(fs.existsSync(current.path)).toBe(false);
+
+    expect(invoke('status', { extra: ['--setup'] }).stderr).toContain('WORKSPACE_SETUP_ONLY_WITH_PREPARE');
+    write(script, '#!/usr/bin/env bash\necho "setup: Node is not installed" >&2\nexit 1\n');
+    git(['commit', '--quiet', '-am', 'failing setup']);
+    const failed = invoke('prepare', { extra: ['--setup'] });
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).toBe('');
+    expect(failed.stderr).toContain('WORKSPACE_SETUP_FAILED');
+    // The checkout itself is ready: the work can start while the install is repaired.
+    expect(passed(invoke('status')).state).toBe('ready');
+    passed(invoke('release'));
+
+    git(['rm', '--quiet', 'scripts/setup_agent_session.sh']);
+    git(['commit', '--quiet', '-m', 'no setup script']);
+    expect(invoke('prepare', { extra: ['--setup'] }).stderr).toContain('WORKSPACE_SETUP_UNAVAILABLE');
+  });
+
   it('refuses symlink destinations and a different revision without touching the existing checkout', () => {
     const current = passed(invoke('prepare'));
     write(path.join(repo, 'source.txt'), 'next source\n');

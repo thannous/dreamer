@@ -3,7 +3,7 @@ import type { User } from '@supabase/supabase-js';
 import { getCurrentUser } from '@/shared/auth/auth';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
-import type { PurchasePackage, SubscriptionStatus, SubscriptionTier } from '@/lib/types';
+import type { PurchasePackage, SubscriptionStatus, SubscriptionTier } from '@/shared/subscription/types';
 
 type SubscriptionStatusListener = (status: SubscriptionStatus) => void;
 export type MockSubscriptionScenario = 'free' | 'monthly' | 'annual' | 'cancelled' | 'expired' | 'restore_available';

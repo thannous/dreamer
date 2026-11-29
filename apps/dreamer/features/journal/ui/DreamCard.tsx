@@ -1,4 +1,4 @@
-import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
+import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { PressableScale } from '@/shared/ui/motion';
@@ -17,7 +17,7 @@ import { isMockModeEnabled } from '@/shared/platform/env';
 import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, rememberCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
 import { isSquareDreamThumbnail } from '@/apps/dreamer/features/journal/media/imageReference';
-import { DreamAnalysis } from '@/lib/types';
+import { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';

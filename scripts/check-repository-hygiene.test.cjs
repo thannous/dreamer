@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ruleFor, inspectPaths, indexPaths, registryEvidencePaths, missingEvidence, checkRepositoryHygiene } = require('./check-repository-hygiene.cjs');
+const { retiredSourceRoots, ruleFor, inspectPaths, indexPaths, registryEvidencePaths, missingEvidence, checkRepositoryHygiene } = require('./check-repository-hygiene.cjs');
 
 // These path/index failures occur before any application/browser journey starts.
 test('new local configuration, raw run output and temporary paths are refused', () => {
@@ -16,6 +16,7 @@ test('new local configuration, raw run output and temporary paths are refused', 
     'tools/e2e/.e2e/dreamer-web/run/report.json', 'apps/meditation/.expo/settings.json',
     'docs/en/index.html', 'android/app/build/app.apk', 'apps/meditation/ios/project.pbxproj',
     'tmp-stage/new.png', 'tmp-stage-index/new.tsx', '.tmp/new.json', 'metro.log', '.tmp-memo-ref.tsx', 'sample.wav',
+    'CLAUDE.md', 'apps/meditation/GEMINI.md', '.cursorrules',
   ];
   assert.equal(inspectPaths(paths).length, paths.length);
   assert.ok(inspectPaths(paths).every(row => row.rule));
@@ -28,7 +29,22 @@ test('product assets, source profiles, fixtures and redacted durable QA remain p
     'doc_web_interne/docs/qa/audit.md', 'doc_web_interne/docs/qa/evidence/public-screen.png',
     'tests/fixtures/public-response.json', '.env.example', '.env.test.example', '.env.mock',
     '.env.lucid', 'apps/meditation/.env.example', 'app/recording.tsx',
+    'AGENTS.md', 'apps/meditation/AGENTS.md', 'doc_web_interne/docs/CLAUDE.md.notes.md',
   ]) assert.equal(ruleFor(file), null, file);
+  // A second instruction file is named for what it is, so the message can say what to do.
+  assert.equal(ruleFor('apps/meditation/CLAUDE.md'), 'second-instruction-file');
+});
+
+test('a file under a retired root source folder is refused, the same name elsewhere is not', () => {
+  assert.deepEqual(retiredSourceRoots, ['components/', 'constants/', 'context/', 'hooks/', 'lib/', 'mock-data/', 'services/']);
+  for (const file of ['components/ui/Example.tsx', 'constants/example.ts', 'context/ExampleContext.tsx', 'hooks/useExample.ts',
+    'lib/example.ts', 'lib/__tests__/example.test.ts', 'mock-data/example.ts', 'services/README.md']) {
+    assert.equal(ruleFor(file), 'retired-source-folder', file);
+  }
+  for (const file of ['apps/dreamer/core/lib/example.ts', 'apps/lucid/core/services/example.ts', 'shared/ui/Example.tsx',
+    'scripts/lib/example.js', 'apps/meditation/components/Example.tsx', 'libraries.md']) {
+    assert.equal(ruleFor(file), null, file);
+  }
 });
 
 test('no tracked path is exempt: the former historical output folders are refused like any other', () => {

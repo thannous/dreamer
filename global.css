@@ -26,10 +26,6 @@
    bundle. Keep this list in step when a top-level directory is added. */
 @source './app';
 @source './apps/dreamer';
-@source './components';
-@source './context';
-@source './hooks';
-@source './lib';
 
 @source not './specs';
 @source not './docs';
@@ -37,10 +33,9 @@
 @source not './marketing';
 @source not './data';
 @source not './scripts';
-@source not './script';
 @source not './supabase';
 @source not './tests';
-@source not './__mocks__';
+@source not './apps/dreamer/tests';
 @source not './android';
 @source not './ios';
 @source not './doc_web_interne';
@@ -59,7 +54,6 @@
 @source not './e2e';
 @source not './fastlane';
 @source not './release';
-@source not './identity';
 @source not './patches';
 @source not './outputs';
 @source not './screenshots';

@@ -30,7 +30,7 @@ import {
 import { buildDisplayMessages } from '@/apps/dreamer/features/chat/streamingDisplay';
 import type { StreamingReply, StreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
-import type { ChatMessage } from '@/lib/types';
+import type { ChatMessage } from '@/apps/dreamer/core/types';
 import { AnimatedLegendList } from '@legendapp/list/reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';

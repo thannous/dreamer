@@ -5,7 +5,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import React from 'react';
 
-import type { QuotaStatus, SubscriptionStatus } from '@/lib/types';
+import type { QuotaStatus } from '@/apps/dreamer/core/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 import { TID } from '@/shared/platform/testIDs';
 
 const flattenStyle = (style: unknown) =>

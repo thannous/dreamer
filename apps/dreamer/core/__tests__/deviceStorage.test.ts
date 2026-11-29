@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 type AnyFunction = (...args: any[]) => any;
 const typedJestFn = <T extends AnyFunction>() => jest.fn() as jest.MockedFunction<T>;
@@ -1120,7 +1120,7 @@ describe('device storage, through every owner', () => {
 
       const storage = loadStorage();
 
-      const { QUOTAS } = require('@/constants/limits');
+      const { QUOTAS } = require('@/apps/dreamer/features/quota/limits');
       const retainedEntries = 2 * QUOTAS.plus.messagesPerDream;
       const chatHistory = Array.from({ length: retainedEntries + 10 }, (_, index) => ({
         role: index % 2 === 0 ? 'user' : 'model',

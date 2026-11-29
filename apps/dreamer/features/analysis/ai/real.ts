@@ -23,7 +23,7 @@ import type {
   DreamSymbolInsight,
   DreamTheme,
   DreamType,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 
 // The deployed cleanup contract accepts Storage object URLs. Convert stable
 // references without signing or waiting for the illustration to load.

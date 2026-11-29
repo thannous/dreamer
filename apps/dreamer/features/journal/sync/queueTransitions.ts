@@ -1,7 +1,7 @@
 import { retainedImageJobError } from '../storage/snapshotMerge';
 /** Journal queue transitions. No React, persistence or network side effects. */
 import { resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import type { SyncMutationResult } from './contracts';
 import {
   buildDreamMutationEntityKey,

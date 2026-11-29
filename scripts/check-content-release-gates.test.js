@@ -8,9 +8,9 @@ const {
   readAppQuotas,
 } = require('./check-content-release-gates');
 
-const LIMITS_SOURCE = fs.readFileSync(path.join(__dirname, '..', 'constants', 'limits.ts'), 'utf8');
+const LIMITS_SOURCE = fs.readFileSync(path.join(__dirname, '..', 'apps', 'dreamer', 'features', 'quota', 'limits.ts'), 'utf8');
 
-describe('plan facts follow constants/limits.ts', () => {
+describe('plan facts follow apps/dreamer/features/quota/limits.ts', () => {
   const quotas = readAppQuotas(LIMITS_SOURCE);
 
   it('reads the app quotas, with explorations unmetered', () => {

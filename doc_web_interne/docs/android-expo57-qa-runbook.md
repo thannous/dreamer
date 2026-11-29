@@ -3,7 +3,7 @@
 Ce document conserve le protocole et les résultats de migration en versionCode 34.
 Les versions, comptes, gates et blocages cités ci-dessous sont historiques.
 Pour un candidat actuel, partir du [guide mobile](MOBILE_VERSIONING.md), de la
-[checklist Play](android-release-checklist.md) et du [guide E2E](../../e2e/README.md).
+[checklist Play](android-release-checklist.md) et du [guide E2E](../../tools/e2e/CAMPAIGN.md).
 Les règles actuelles d'AGENTS.md et les autorisations de la session priment sur
 ce protocole ancien ; il ne justifie pas une installation ou un effacement.
 

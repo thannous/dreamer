@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { GATE_MAX_FAILURES, decideParcours, decideSmoke, runGate, probeWebBrowser } from './pr-gate.mjs';
+import { GATE_MAX_FAILURES, changedFiles, decideParcours, decideSmoke, diffBase, probeRange, runGate, probeWebBrowser } from './pr-gate.mjs';
 import { SDK_PINS } from './qualification.mjs';
 import { SMOKE_STACK, UNZONED, parcoursExclude, selectionOwesNothing } from './zones.mjs';
 
@@ -21,13 +19,13 @@ test('a Dreamer recording change runs parcours and smoke on web', () => {
 });
 
 test('an unmapped component runs smoke only', () => {
-  const files = ['components/ui/Toast.tsx'];
+  const files = ['apps/dreamer/core/ui/Toast.tsx'];
   assert.equal(decideParcours(files, { model: false }).launch, false);
   assert.equal(decideSmoke(files).launch, true);
 });
 
 test('with the decision model, any Dreamer app diff lets it judge the Dreamer and Lucid parcours', () => {
-  assert.deepEqual(decideParcours(['components/ui/Toast.tsx'], { model: true }).products, ['dreamer', 'lucid']);
+  assert.deepEqual(decideParcours(['apps/dreamer/core/ui/Toast.tsx'], { model: true }).products, ['dreamer', 'lucid']);
   assert.deepEqual(decideParcours(['app/journal/[id].tsx'], { model: true }).products, ['dreamer', 'lucid']);
   // Lucid-only and Meditation paths keep their own zone; docs and native journeys still launch nothing.
   assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx'], { model: true }).products, ['lucid']);
@@ -38,9 +36,9 @@ test('with the decision model, any Dreamer app diff lets it judge the Dreamer an
   const saved = process.env.OPENAI_API_KEY;
   try {
     process.env.OPENAI_API_KEY = 'test-key';
-    assert.equal(decideParcours(['components/ui/Toast.tsx']).launch, true);
+    assert.equal(decideParcours(['apps/dreamer/core/ui/Toast.tsx']).launch, true);
     process.env.OPENAI_API_KEY = '  ';
-    assert.equal(decideParcours(['components/ui/Toast.tsx']).launch, false);
+    assert.equal(decideParcours(['apps/dreamer/core/ui/Toast.tsx']).launch, false);
   } finally {
     if (saved === undefined) delete process.env.OPENAI_API_KEY;
     else process.env.OPENAI_API_KEY = saved;
@@ -88,8 +86,8 @@ test('an empty English selection advances to the changed French journey', () => 
 
 test('a model-judged diff without the runner fails like a touched zone', () => {
   const missing = { ok: false, reason: 'PARCOURS NON JOUE: Chromium absent' };
-  assert.equal(runGate('parcours', '/tmp', ['components/ui/Toast.tsx'], missing, { model: false }), 0);
-  assert.equal(runGate('parcours', '/tmp', ['components/ui/Toast.tsx'], missing, { model: true }), 1);
+  assert.equal(runGate('parcours', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing, { model: false }), 0);
+  assert.equal(runGate('parcours', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing, { model: true }), 1);
 });
 
 test('a native-only diff skips instead of failing', () => {
@@ -123,7 +121,7 @@ test('a missing runner fails only when a web zone would actually run', () => {
   assert.equal(runGate('parcours', '/tmp', ['tools/e2e/tests/dreamer.mobile.e2e.ts'], missing), 0);
   assert.equal(runGate('smoke', '/tmp', ['doc_web_interne/docs/README.md'], missing), 0);
   assert.equal(runGate('parcours', '/tmp', ['app/recording.tsx'], missing), 1);
-  assert.equal(runGate('smoke', '/tmp', ['components/ui/Toast.tsx'], missing), 1);
+  assert.equal(runGate('smoke', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing), 1);
 });
 
 test('a change to a shared journey step runs the journeys that import it', async () => {
@@ -263,7 +261,7 @@ test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a
 test('model selection retains Dreamer language passes and the Lucid campaign', () => {
   const calls = [];
   const execute = (_root, product, args, environment) => { calls.push({ product, args, environment }); return 0; };
-  assert.equal(runGate('parcours', '/unused', ['components/ui/Toast.tsx'], { ok: true }, { model: true }, execute), 0);
+  assert.equal(runGate('parcours', '/unused', ['apps/dreamer/core/ui/Toast.tsx'], { ok: true }, { model: true }, execute), 0);
   assert.deepEqual(calls.map(call => call.product), ['dreamer', 'dreamer', 'dreamer', 'dreamer', 'lucid']);
   assert.deepEqual(calls.slice(0, 4).map(call => call.environment.E2E_WEB_LOCALE), ['en-US', 'fr-FR', 'de-DE', 'en-US']);
   for (const call of calls) {
@@ -319,4 +317,79 @@ test('browser readiness refuses a failed browser cleanup', async () => {
   const { runtime, browser } = browserRuntime();
   browser.close = async () => { throw new Error('cleanup failed'); };
   assert.deepEqual(await probeWebBrowser('/unused', () => runtime), { ok: false, code: 'BROWSER_CLEANUP' });
+});
+
+test('a Markdown file under an app folder starts no journey and no Meditation check', async () => {
+  // No bundle loads it: before this, editing apps/meditation/AGENTS.md ran the Meditation
+  // checks and its seven web journeys.
+  const { matchesAny } = await import(new URL('../../scripts/verify-local.mjs', import.meta.url).href);
+  const config = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+  const meditation = config.default.checks.find(check => check.name === 'meditation');
+  for (const file of ['apps/meditation/AGENTS.md', 'apps/meditation/store/privacy.md', 'apps/dreamer/features/badges/README.md',
+    'apps/dreamer/core/mock-data/README.md', 'apps/lucid/README.md', 'shared/ui/README.mdx']) {
+    assert.equal(decideParcours([file], { model: true }).launch, false, file);
+    assert.equal(decideSmoke([file]).launch, false, file);
+    assert.equal(matchesAny(file, config.PARCOURS_WHEN), false, file);
+    assert.equal(matchesAny(file, config.SMOKE_WHEN), false, file);
+    assert.equal(matchesAny(file, meditation.when), false, file);
+    assert.equal(matchesAny(file, meditation.inputs), false, file);
+  }
+  // Code beside those documents still starts everything it started.
+  assert.equal(matchesAny('apps/meditation/app/index.tsx', meditation.when), true);
+  assert.equal(matchesAny('apps/meditation/package.json', meditation.when), true);
+  assert.equal(matchesAny('apps/meditation/app/index.tsx', config.PARCOURS_WHEN), true);
+  assert.equal(matchesAny('apps/dreamer/features/badges/BadgeGrid.tsx', config.SMOKE_WHEN), true);
+  assert.equal(matchesAny('apps/dreamer/core/mock-data/generators.ts', config.SMOKE_WHEN), true);
+  // In a mixed diff the document adds no product to what the code selects.
+  assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx', 'apps/meditation/AGENTS.md'], { model: false }).products, ['lucid']);
+  assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx', 'apps/meditation/AGENTS.md'], { model: false }).products, ['meditation']);
+});
+
+test('the diff starts at verify:pr\'s merge base in its isolated copy, at origin/master anywhere else', () => {
+  const base = 'a'.repeat(40);
+  const calls = [];
+  const git = (tree) => (_command, args) => {
+    calls.push(args);
+    if (args[0] === 'rev-parse') return tree === null ? { status: 128, stdout: '' } : { status: 0, stdout: `${tree}\n` };
+    if (args[0] === 'merge-base') return { status: 0, stdout: `${args[1]}\n` };
+    return { status: 0, stdout: 'app/index.tsx\0' };
+  };
+  const copy = { VERIFY_LOCAL_MERGE_BASE: base, VERIFY_LOCAL_TREE: 'tree' };
+  assert.equal(diffBase('/copy', copy, git('tree')), base, 'HEAD has the verified tree: the engine\'s base');
+  assert.equal(diffBase('/copy', {}, git('tree')), 'origin/master', 'by hand');
+  assert.equal(diffBase('/other', copy, git('other tree')), 'origin/master', 'a scratch repository of a test');
+  assert.equal(diffBase('/unused', copy, git(null)), 'origin/master', 'not a repository');
+  assert.equal(diffBase('/copy', { ...copy, VERIFY_LOCAL_MERGE_BASE: 'origin/main' }, git('tree')), 'origin/master', 'only a commit id');
+  // The diff and the journeys' --changed-since use that same base.
+  calls.length = 0;
+  assert.deepEqual(changedFiles('/copy', git('tree'), base), { files: ['app/index.tsx'] });
+  assert.deepEqual(calls[0], ['merge-base', base, 'HEAD']);
+  const runs = [];
+  runGate('parcours', '/copy', ['app/moon-letter.tsx'], { ok: true }, { model: false, since: base }, (_root, _product, args) => { runs.push(args); return 0; });
+  assert.ok(runs.length > 0 && runs.every(args => args[args.indexOf('--changed-since') + 1] === base));
+});
+
+test('a readiness probe judges the verified commit against the engine\'s merge base, not the checkout\'s HEAD', () => {
+  const [parent, child] = ['a'.repeat(40), 'c'.repeat(40)];
+  const known = new Set([parent, child]);
+  // A stacked child that changes only a gate test, over a parent that changes a capture screen.
+  const diffs = { [`${parent}..${child}`]: 'tools/e2e/pr-gate.test.mjs\0', 'master..HEAD': 'app/recording.tsx\0tools/e2e/pr-gate.test.mjs\0' };
+  const git = (_command, args) => {
+    if (args[0] === 'cat-file') return { status: known.has(args[2].replace('^{commit}', '')) ? 0 : 1, stdout: '' };
+    if (args[0] === 'rev-parse') return { status: 0, stdout: 'checkout tree\n' };
+    if (args[0] === 'merge-base') return { status: 0, stdout: `${args[1] === 'origin/master' ? 'master' : args[1]}\n` };
+    return { status: 0, stdout: diffs[`${args[4]}..${args[5]}`] ?? '' };
+  };
+  const env = { VERIFY_LOCAL_SHA: child, VERIFY_LOCAL_MERGE_BASE: parent, VERIFY_LOCAL_TREE: 'verified tree' };
+  const range = probeRange('/main-checkout', env, git);
+  assert.deepEqual(range, { since: parent, rev: child });
+  const files = changedFiles('/main-checkout', git, range.since, range.rev).files;
+  assert.deepEqual(files, ['tools/e2e/pr-gate.test.mjs']);
+  assert.equal(decideParcours(files, { model: false }).launch, false, 'no browser journey: the probe needs no browser');
+  // Before: HEAD of the main checkout against origin/master, which includes the parent's screen.
+  const before = changedFiles('/main-checkout', git, 'origin/master', 'HEAD').files;
+  assert.equal(decideParcours(before, { model: false }).launch, true);
+  // Without both commits (by hand, a test's scratch repository): HEAD against diffBase(), as before.
+  assert.deepEqual(probeRange('/scratch', { ...env, VERIFY_LOCAL_SHA: 'd'.repeat(40) }, git), { since: 'origin/master', rev: 'HEAD' });
+  assert.deepEqual(probeRange('/scratch', {}, git), { since: 'origin/master', rev: 'HEAD' });
 });

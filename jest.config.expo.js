@@ -17,12 +17,6 @@ module.exports = {
     '<rootDir>/app',
     '<rootDir>/apps/dreamer',
     '<rootDir>/apps/lucid',
-    '<rootDir>/components',
-    '<rootDir>/constants',
-    '<rootDir>/context',
-    '<rootDir>/hooks',
-    '<rootDir>/lib',
-    '<rootDir>/services',
     '<rootDir>/shared',
     '<rootDir>/tests',
     // TypeScript script tests still rely on the Expo/Babel transform.

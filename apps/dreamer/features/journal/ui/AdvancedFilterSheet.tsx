@@ -7,7 +7,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { JournalAnalysisStatusFilter } from '@/apps/dreamer/features/journal/filters';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamTheme, DreamType } from '@/lib/types';
+import type { DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 

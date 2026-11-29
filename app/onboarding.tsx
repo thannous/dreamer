@@ -12,7 +12,7 @@ import { DarkTheme } from '@/shared/design/journalTheme';
 import { getLegalLink } from '@/shared/platform/legalLinks';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
-import { useOnboarding } from '@/context/OnboardingContext';
+import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
@@ -20,8 +20,8 @@ import { attempt, whileHeld } from '@/shared/platform/attempt';
 import { isOnboardingFeatureSheetsEnabled } from '@/shared/platform/env';
 import { peekReturnToPaywallTrigger } from '@/shared/auth/navigationIntents';
 import { getAuthReturnSnapshot } from '@/shared/auth/returnIntent';
-import { buildPaywallHref } from '@/lib/paywallRoute';
-import type { OnboardingPath, OnboardingStep } from '@/lib/onboardingState';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
+import type { OnboardingPath, OnboardingStep } from '@/apps/dreamer/features/onboarding/state';
 import { markPerformance } from '@/shared/platform/performanceTrace';
 import {
   getProductAnalyticsPreference,

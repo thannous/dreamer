@@ -30,7 +30,7 @@ without theirs, `@parcel/watcher` and `fsevents` ship prebuilt binaries, and
 dependency that needs its script gets a pinned `npm install-scripts approve`.
 
 A fresh clone or a hosted agent container gets everything `verify:pr` needs for a
-docs or web diff from one command: `script/setup_agent_session.sh` runs
+docs or web diff from one command: `scripts/setup_agent_session.sh` runs
 `mise install` when mise is present (otherwise it looks for an installed Node of
 the pinned version), then the root install, the e2e tooling and its browsers, and
 skips an install that already succeeded for the same lockfile and patches. `--link`
@@ -38,7 +38,7 @@ links that Node into `~/.local/bin` when another version is the default,
 `--meditation` adds Meditation. It installs no tool manager: without mise or Deno
 a diff under `supabase/functions` still leaves the proof incomplete there. A hosted
 environment whose setup script starts one directory above the clone runs
-`cd dreamer && script/setup_agent_session.sh --link`.
+`cd dreamer && scripts/setup_agent_session.sh --link`.
 
 - Install: `npm ci` (reproducible), `npm install` (update), `npx expo install <package>` (Expo-compatible package).
 - Run: `npm run start`, `npm run web`, `npm run android`, `npm run ios`.
@@ -105,10 +105,10 @@ the port). The private `dream-images` bucket is created at start. Data lives in 
   journal into the local account: prefer an owned QA install, the Simulator or the web.
 - No npm script: `package.json` scripts feed the runtime fingerprint.
 
-The canonical desktop/runtime entry point is `script/build_and_run.sh`, which keeps
+The canonical desktop/runtime entry point is `scripts/build_and_run.sh`, which keeps
 Metro in the foreground. An optional local `.codex/environments/environment.toml`
 can delegate desktop Run actions to it; this checkout does not ship that file.
-Use the package scripts when it is absent. See `./script/build_and_run.sh --help`
+Use the package scripts when it is absent. See `./scripts/build_and_run.sh --help`
 for supported modes.
 
 ## Local validation and CI
@@ -122,7 +122,7 @@ is the executable source of truth.
 
 `verify:pr` also runs two local web gates when the diff touches the app, with no
 GitHub Actions minutes and, by default, no model call. `parcours-touches` maps changed paths
-(`app/`, `components/`, `services/`, and the other roots in `tools/e2e/zones.mjs`)
+(`app/`, `shared/`, `apps/dreamer/` and the other roots in `tools/e2e/zones.mjs`)
 to e2e tags and test files, then runs `e2e run --changed-since origin/master`.
 Every Dreamer, Lucid and Meditation web journey belongs to a zone or is listed
 in `UNZONED` with its reason; `zone-filter.test.mjs` refuses one that is neither.
@@ -174,10 +174,15 @@ observations awaiting triage, or 2 for incomplete exploration. Follow the
 does not prove that the exploration was completed.
 The PR gate excludes the tag. An empty repro directory passes.
 
-Every PR runs three checks whatever it changes: repository hygiene, migration grants
-and the import boundaries between the apps (`npm run boundaries:check`: Lucid's bundle
+Every PR runs four checks whatever it changes: repository hygiene (which also refuses
+a second instruction file such as `CLAUDE.md`), migration grants,
+the import boundaries between the apps (`npm run boundaries:check`: Lucid's bundle
 reaches no file under `apps/dreamer/`, shared code imports no app;
-[ADR-003](../../specs/adr-003-trois-apps-et-code-partage.md)).
+[ADR-003](../../specs/adr-003-trois-apps-et-code-partage.md)) and the source contracts:
+`npm run paths:check` refuses a path that `AGENTS.md`, `apps/meditation/AGENTS.md` or the
+build and test configuration names and the Git index does not hold (a file moved without
+its references), and `npm run siblings:check` refuses an export that one platform file
+(`x.web.ts`, `x.ios.tsx`...) has and its sibling lacks.
 `verify:pr` runs engine tests, application/test types, lint and script lint,
 related Jest and static database contracts, each only when the PR changes a file
 it reads: their scopes in the configuration are checked against the two tsc
@@ -330,7 +335,7 @@ deep links. Check SDK/dependency compatibility before costly builds and pilot a
 measurement method on one sample before scaling it. Necessary requested native
 work uses isolated generation, preferably explicit `prebuild --no-install`, and
 compatible existing projects. Do not regenerate another task's native project;
-a stale primary project (for example after an Expo SDK upgrade) may be regenerated. `script/build_and_run.sh` start modes do not prebuild.
+a stale primary project (for example after an Expo SDK upgrade) may be regenerated. `scripts/build_and_run.sh` start modes do not prebuild.
 
 TI-429's physical Motorola VNext/Maestro base-app harness was retired with Maestro
 on 2026-10-14. Its base-app-only rule ended; owned emulator/Simulator TesterArmy

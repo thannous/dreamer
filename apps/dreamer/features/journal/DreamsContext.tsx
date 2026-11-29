@@ -4,7 +4,7 @@ import { HostDataReloadContext } from '@/shared/platform/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/journal/useDreamJournal';
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState } from '@/apps/dreamer/features/journal/useDreamPersistence';
 import type { AnalysisSource } from '@/shared/analytics/analytics';
-import type { DreamAnalysis, DreamCategorization } from '@/lib/types';
+import type { DreamAnalysis, DreamCategorization } from '@/apps/dreamer/core/types';
 import React, { createContext, useContext, useMemo } from 'react';
 
 // Data context - changes when dreams array changes

@@ -18,7 +18,7 @@ import type {
   DreamType,
   RememberedDreamKind,
   SyncMutationStatus,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 
 /**
  * Sort dreams by ID (timestamp) in descending order (newest first)

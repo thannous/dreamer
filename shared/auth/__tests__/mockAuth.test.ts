@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 // Use jest.hoisted to ensure mocks are created before module loading
 const {
@@ -287,7 +287,44 @@ describe('mockAuth', () => {
     });
   });
 
+  describe('break-ui dataset identity (Dreamer host)', () => {
+    const { setMockDataset, WORST_CASE_IDENTITY } = require('@/apps/dreamer/core/mock-data/mockDataset');
+    afterEach(() => setMockDataset('demo'));
+
+    it('given a non-demo dataset when signing in then the worst-case identity replaces the profile, a typed email wins', async () => {
+      setMockDataset('worst');
+
+      const profileUser = await signInWithProfile('existing');
+      const typedUser = await signInWithEmailPassword('typed@dreamer.test');
+
+      expect(profileUser.email).toBe(WORST_CASE_IDENTITY.email);
+      expect(profileUser.user_metadata?.full_name).toBe(WORST_CASE_IDENTITY.displayName);
+      expect(typedUser.email).toBe('typed@dreamer.test');
+      expect(typedUser.user_metadata?.full_name).toBe(WORST_CASE_IDENTITY.displayName);
+    });
+
+    it('given the demo dataset when signing in then the profile keeps its own identity', async () => {
+      setMockDataset('demo');
+
+      const user = await signInWithProfile('existing');
+
+      expect(user.email).toBe('mock.existing@dreamer.app');
+      expect(user.user_metadata?.full_name).toBe('Existing Dreamer');
+    });
+  });
+
   describe('without a host app (Lucid)', () => {
+    it('given no registered host when a dataset is selected then the profile keeps its own identity', async () => {
+      jest.resetModules();
+      const fresh = require('../mockAuth');
+      require('@/apps/dreamer/core/mock-data/mockDataset').setMockDataset('worst');
+
+      const user = await fresh.signInWithProfile('existing');
+
+      expect(user.email).toBe('mock.existing@dreamer.app');
+      expect(user.user_metadata?.full_name).toBe('Existing Dreamer');
+    });
+
     it('given no registered host when signing in and out then only the shared mock store is reset', async () => {
       jest.resetModules();
       const fresh = require('../mockAuth');
