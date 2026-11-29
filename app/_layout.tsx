@@ -81,6 +81,7 @@ import {
 } from '@/apps/dreamer/core/preferences';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
 import { clearUnsentDrafts } from '@/lib/chat/unsentDrafts';
+import { setDreamMediaScope } from '@/services/dreamMediaService';
 import { getLanguagePreference } from '@/shared/storage/preferences';
 import { setMockProfileHost } from '@/shared/auth/auth';
 import { quotaService } from '@/apps/dreamer/features/quota/service';
@@ -1120,7 +1121,7 @@ function RootLayout() {
         {languageBootstrapped ? (
           <LanguageProvider initialPreference={initialLanguagePreference}>
             <ThemeProvider>
-              <AuthProvider onAccountSwitch={clearPreviousAccountState} getSignedInReturnHref={getPaywallReturnHref}>
+              <AuthProvider onAccountSwitch={clearPreviousAccountState} getSignedInReturnHref={getPaywallReturnHref} onUserScope={setDreamMediaScope}>
                 <OnboardingProvider>
                   <SubscriptionProvider onAccessConfirmed={invalidateDreamQuotas}>
                     <StartupRouteProvider routeCommitted={startupDestinationCommitted}>
