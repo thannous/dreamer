@@ -2,24 +2,24 @@ import React from 'react';
 import { Platform, Text, View } from 'react-native';
 import { render } from '@testing-library/react-native-legacy';
 import { EnrichedMarkdownText } from 'react-native-enriched-markdown';
-import { createMarkdownStyles } from '@/constants/markdownStyles';
-import { sanitizeMarkdown } from '@/lib/markdownSecurity';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { createMarkdownStyles } from '@/apps/dreamer/core/ui/markdownStyles';
+import { sanitizeMarkdown } from '@/apps/dreamer/core/ui/markdownSecurity';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 
 jest.mock('react-native-enriched-markdown', () => ({
   EnrichedMarkdownText: jest.fn(() => null),
 }));
 
-jest.mock('@/lib/markdownSecurity', () => {
-  const actual = jest.requireActual('@/lib/markdownSecurity');
+jest.mock('@/apps/dreamer/core/ui/markdownSecurity', () => {
+  const actual = jest.requireActual('@/apps/dreamer/core/ui/markdownSecurity');
   return {
     ...actual,
     sanitizeMarkdown: jest.fn((value: string) => actual.sanitizeMarkdown(value)),
   };
 });
 
-jest.mock('@/constants/markdownStyles', () => {
-  const actual = jest.requireActual('@/constants/markdownStyles');
+jest.mock('@/apps/dreamer/core/ui/markdownStyles', () => {
+  const actual = jest.requireActual('@/apps/dreamer/core/ui/markdownStyles');
   return {
     ...actual,
     createMarkdownStyles: jest.fn(actual.createMarkdownStyles),

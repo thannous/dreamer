@@ -1,5 +1,5 @@
 import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
-import { AnalysisActivityProvider } from '@/context/AnalysisActivityContext';
+import { AnalysisActivityProvider } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { HostDataReloadContext } from '@/context/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/journal/useDreamJournal';
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState } from '@/apps/dreamer/features/journal/useDreamPersistence';

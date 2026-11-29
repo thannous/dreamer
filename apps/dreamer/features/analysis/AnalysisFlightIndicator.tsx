@@ -5,12 +5,12 @@ import { router, usePathname } from 'expo-router';
 
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { useAnalysisActivity } from '@/context/AnalysisActivityContext';
+import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { getScreenInsets } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { MotiView } from '@/lib/moti';
+import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import { TypeScale } from '@/constants/typeScale';
 
 // How long the completion pill stays on screen after the analysis settles.

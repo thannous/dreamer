@@ -95,7 +95,7 @@ jest.doMock('@/constants/theme', () => ({
   },
 }));
 
-jest.doMock('@/lib/moti', () => ({
+jest.doMock('@/apps/dreamer/core/ui/moti', () => ({
   MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));
@@ -153,8 +153,8 @@ jest.doMock('@/apps/dreamer/features/journal/ui/FilterBar', () => ({
   },
 }));
 
-jest.doMock('@/components/ui/SearchBar', () => {
-  const { searchBarLayout } = jest.requireActual('@/components/ui/SearchBar') as {
+jest.doMock('@/apps/dreamer/core/ui/SearchBar', () => {
+  const { searchBarLayout } = jest.requireActual('@/apps/dreamer/core/ui/SearchBar') as {
     searchBarLayout: (fontScale: number) => { minHeight: number };
   };
   return {
@@ -185,10 +185,10 @@ jest.doMock('@/components/inspiration/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmospheric-background" />,
 }));
 
-jest.doMock('@/components/NoctaliaScreenHeader', () => ({
+jest.doMock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({ titleKey, actions = [], slot, inlineSlot }: any) => <header data-testid="journal-shared-header"><span>Noctalia</span><span>{titleKey}</span>{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} aria-label={action.accessibilityLabel} onClick={action.onPress} />)}{inlineSlot ?? slot}</header>,
 }));
-jest.doMock('@/components/inspiration/PageHeader', () => ({
+jest.doMock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeaderContent: () => <div data-testid="page-header-content" />,
 }));
 

@@ -4,10 +4,10 @@ import { Platform, Pressable, StyleSheet, type PressableProps, type ViewStyle } 
 
 import { GlassCardTokens } from '@/constants/theme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useScrollPerf } from '@/context/ScrollPerfContext';
+import { useScrollPerf } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { MotiView } from '@/lib/moti';
+import { MotiView } from '@/apps/dreamer/core/ui/moti';
 
 export type GlassCardProps = {
   children: ReactNode;

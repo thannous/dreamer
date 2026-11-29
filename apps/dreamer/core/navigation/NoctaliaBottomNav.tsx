@@ -1,5 +1,5 @@
 import { ActiveTabPill, TabBarGlass } from '@/components/navigation/TabBarGlass';
-import { CAPTURE_GLOW, getActivePillFrame, getCaptureAction, getCaptureOverhang, getIconSlotSize, getTabBarFrame } from '@/components/navigation/tabBarMetrics';
+import { CAPTURE_GLOW, getActivePillFrame, getCaptureAction, getCaptureOverhang, getIconSlotSize, getTabBarFrame } from '@/apps/dreamer/core/navigation/tabBarMetrics';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import {
   BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER,
@@ -9,9 +9,9 @@ import {
   getTabBarHorizontalLayout,
 } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useAnalysisActivity } from '@/context/AnalysisActivityContext';
+import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
-import type { NavigationKey } from '@/context/SideColumnTabBarContext';
+import type { NavigationKey } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { TID } from '@/lib/testIDs';

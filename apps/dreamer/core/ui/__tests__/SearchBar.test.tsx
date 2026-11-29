@@ -134,7 +134,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-const { SearchBar, sanitizeSearchQuery } = require('@/components/ui/SearchBar') as {
+const { SearchBar, sanitizeSearchQuery } = require('@/apps/dreamer/core/ui/SearchBar') as {
   SearchBar: React.ComponentType<{
     autoFocus?: boolean;
     value: string;

@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
-import { NoctaliaBottomNav } from '@/components/navigation/NoctaliaBottomNav';
+import { NoctaliaBottomNav } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
 import { TID } from '@/lib/testIDs';
 
 let mockPlatformOS: 'android' | 'web' = 'web';
@@ -161,7 +161,7 @@ jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 
-jest.mock('@/context/AnalysisActivityContext', () => ({
+jest.mock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   useAnalysisActivity: () => ({ activeAnalysis: mockActiveAnalysis, lastAnalysisOutcome: null }),
 }));
 

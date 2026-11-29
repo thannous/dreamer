@@ -147,7 +147,7 @@ jest.mock('@/apps/dreamer/features/chat/ChatContext', () => ({
   }),
 }));
 
-jest.mock('@/context/ScrollPerfContext', () => ({
+jest.mock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({
   useScrollPerf: () => false,
 }));
 

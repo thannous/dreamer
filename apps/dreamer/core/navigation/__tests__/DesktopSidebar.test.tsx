@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
-import { DesktopSidebar } from '@/components/navigation/DesktopSidebar';
+import { DesktopSidebar } from '@/apps/dreamer/core/navigation/DesktopSidebar';
 import { TID } from '@/lib/testIDs';
 
 const mockPush = jest.fn();

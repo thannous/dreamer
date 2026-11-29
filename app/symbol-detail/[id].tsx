@@ -9,7 +9,7 @@ import {
   SymbolVariations,
 } from '@/apps/dreamer/features/symbols/ui/SymbolReading';
 import { readScenes, SymbolScenes } from '@/apps/dreamer/features/symbols/ui/SymbolScenes';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { DarkTheme, ThemeLayout } from '@/constants/journalTheme';
@@ -18,11 +18,11 @@ import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrat
 import { DREAMER_ARTWORK } from '@/constants/dreamerArtwork';
 import { Fonts } from '@/constants/theme';
 import { useContentWindow } from '@/context/ContentWindowContext';
-import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
+import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useExtendedSymbolContent } from '@/apps/dreamer/features/symbols/useExtendedSymbolContent';
-import { useScrollIdle } from '@/hooks/useScrollIdle';
+import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
 import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAtlas';
 import { useTranslation } from '@/hooks/useTranslation';

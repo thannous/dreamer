@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { PressableScale, Reveal } from '@/components/motion';
 import { ScreenContainer } from '@/components/ScreenContainer';
-import { Toast } from '@/components/Toast';
+import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { PricingOption } from '@/apps/dreamer/features/paywall/PricingOption';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';

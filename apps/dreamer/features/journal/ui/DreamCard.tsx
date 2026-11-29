@@ -23,7 +23,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Platform, Pressable, Text, View, type TextStyle } from 'react-native';
 import { JournalCardSeal, SEAL_FADE_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalCardSeal';
-import { FullMoonSeal } from '@/components/ui/FullMoonSeal';
+import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 

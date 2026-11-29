@@ -137,7 +137,7 @@ jest.doMock('@/components/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/components/Toast', () => ({
+jest.doMock('@/apps/dreamer/core/ui/Toast', () => ({
   Toast: ({ message, testID }: { message: string; testID?: string }) => (
     <div data-testid={testID}>{message}</div>
   ),

@@ -1,13 +1,13 @@
 import { markPerformance } from '@/lib/performanceTrace';
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
+import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { PageHeaderContent } from '@/components/inspiration/PageHeader';
+import { PageHeaderContent } from '@/apps/dreamer/core/ui/PageHeader';
 import { AdvancedFilterSheet, type JournalSortOrder } from '@/apps/dreamer/features/journal/ui/AdvancedFilterSheet';
 import { RemoteJournalList } from '@/apps/dreamer/features/journal/ui/RemoteJournalList';
 import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readContracts';
@@ -16,7 +16,7 @@ import { JournalCompactRow } from '@/apps/dreamer/features/journal/ui/JournalCom
 import { DreamShareComposer } from '@/apps/dreamer/features/journal/share/DreamShareComposer';
 import { takeDreamStoryEpilogue } from '@/apps/dreamer/features/journal/story/epilogue';
 import { EmptyState } from '@/apps/dreamer/features/journal/ui/EmptyState';
-import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
+import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { JournalFirstPage } from '@/apps/dreamer/features/journal/ui/JournalFirstPage';
 import { useJournalListPagination } from '@/apps/dreamer/features/journal/useJournalListPagination';
 import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
@@ -24,7 +24,7 @@ import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/Jo
 import { JournalPersistenceNotice } from '@/apps/dreamer/features/journal/ui/JournalPersistenceNotice';
 import { FilterBar } from '@/apps/dreamer/features/journal/ui/FilterBar';
 import { PressableScale } from '@/components/motion';
-import { SearchBar, searchBarLayout } from '@/components/ui/SearchBar';
+import { SearchBar, searchBarLayout } from '@/apps/dreamer/core/ui/SearchBar';
 import { JOURNAL_LIST } from '@/constants/appConfig';
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';

@@ -86,7 +86,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: mockBottomInset, left: 0 }),
 }));
 
-jest.mock('@/components/NoctaliaScreenHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({ actions, titleKey, subtitle }: any) => (
     <div data-testid="explorer-header">
       <span>{titleKey}</span>
@@ -151,7 +151,7 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
   getRitualPreference: (...args: unknown[]) => (mockGetRitualPreference as any)(...args),
 }));
 
-jest.mock('@/context/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
+jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 
 const { default: ExploreScreen } = require('@/app/(tabs)/explore');
 const { getBottomNavigationLayout } = require('@/constants/layout');

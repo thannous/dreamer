@@ -1,5 +1,5 @@
 import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { ImageGenerationDots } from './ImageGenerationDots';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';

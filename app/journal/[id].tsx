@@ -16,7 +16,7 @@ import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, 
 import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
-import { Toast } from '@/components/Toast';
+import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
 import { DreamPersonalNotes } from '@/apps/dreamer/features/journal/ui/DreamPersonalNotes';
 import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
@@ -147,11 +147,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { PaintingTilt } from '@/components/ui/PaintingTilt';
+import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
 import { useOnScreen } from '@/components/ui/headerStretch';
 import { isRestingScroll, useFrameParallax, useHeaderScrollY } from '@/components/ui/scrollDepth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FullMoonSeal } from '@/components/ui/FullMoonSeal';
+import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 
 const ReadingScrollView = Platform.OS === 'web' ? ScrollView : Animated.ScrollView;

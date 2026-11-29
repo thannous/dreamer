@@ -2,19 +2,19 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { FlatGlassCard } from '@/components/inspiration/GlassCard';
+import { FlatGlassCard } from '@/apps/dreamer/core/ui/GlassCard';
 import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { SymbolCard } from '@/apps/dreamer/features/symbols/ui/SymbolCard';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { DecoLines, ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
+import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useGuideReading } from '@/apps/dreamer/features/guides/useGuideReading';
 import { guideReadingStatus } from '@/apps/dreamer/features/guides/reading';
 import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy';
-import { useScrollIdle } from '@/hooks/useScrollIdle';
+import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamGuideCopy } from '@/apps/dreamer/features/guides/copy';
 import type { DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';

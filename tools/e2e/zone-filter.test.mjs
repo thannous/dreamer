@@ -79,7 +79,7 @@ test('only static skips the diff does not select leave the parcours selection em
   const journalSkip = { id: 'journal-fr', tags: ['zone-journal', 'locale-fr-FR'], file: 'tests/dreamer-journal-margin.web.e2e.ts', disposition: 'skip' };
   const skips = [localeSkip, journalSkip];
   // A smoke-only journey change: its test is the smoke check's, the skips are untouched.
-  assert.equal(selectionOwesNothing(skips, ['tools/e2e/tests/dreamer-capture-save.web.e2e.ts', 'components/releases/WhatsNewModal.tsx']), true);
+  assert.equal(selectionOwesNothing(skips, ['tools/e2e/tests/dreamer-capture-save.web.e2e.ts', 'apps/dreamer/core/ui/WhatsNewModal.tsx']), true);
   // A changed locale-only journey is selected but cannot run here: the gate still fails.
   assert.equal(selectionOwesNothing(skips, ['tools/e2e/tests/dreamer-backgrounds.web.e2e.ts']), false);
   // So does a locale-only journey of a zone the diff touches.
@@ -322,11 +322,11 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/core/dream/personalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
     ['apps/dreamer/features/analysis/preview.ts', 'dreamer-analysis-preview.web.e2e.ts'],
     ['app/(tabs)/journal.tsx', 'dreamer-native-large-text-polish.web.e2e.ts', 'fr-FR'],
-    ['lib/browserAlert.ts', 'dreamer-web-dialogs.web.e2e.ts'],
+    ['apps/dreamer/core/web/browserAlert.ts', 'dreamer-web-dialogs.web.e2e.ts'],
     ['apps/dreamer/features/home/TodayHero.tsx', 'dreamer-home-editorial.web.e2e.ts'],
     ['apps/dreamer/features/trends/TrendsSky.tsx', 'dreamer-trends-editorial.web.e2e.ts'],
     ['lib/onboardingState.ts', 'dreamer-onboarding-features.web.e2e.ts'],
-    ['components/navigation/DesktopSidebar.tsx', 'dreamer-desktop-shell.web.e2e.ts'],
+    ['apps/dreamer/core/navigation/DesktopSidebar.tsx', 'dreamer-desktop-shell.web.e2e.ts'],
     ['components/ui/DreamerBackground.tsx', 'dreamer-backgrounds.web.e2e.ts', 'fr-FR'],
   ];
   for (const [source, file, locale] of cases) {

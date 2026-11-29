@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import { Alert, Platform } from 'react-native';
-import { installBrowserAlert, showBrowserAlert } from '@/lib/browserAlert';
+import { installBrowserAlert, showBrowserAlert } from '@/apps/dreamer/core/web/browserAlert';
 
 const browser = (answer = true) => ({ alert: jest.fn(), confirm: jest.fn(() => answer) });
 

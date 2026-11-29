@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getBottomNavigationLayout } from '@/constants/layout';
 import { TID } from '@/lib/testIDs';
-import { searchBarLayout } from '@/components/ui/SearchBar';
+import { searchBarLayout } from '@/apps/dreamer/core/ui/SearchBar';
 
 jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
@@ -91,7 +91,7 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 24, bottom: 24, left: 0, right: 0 }) }));
 let mockInSideColumn = false;
-jest.mock('@/context/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
+jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 jest.mock('react-native', () => {
   const React = require('react');
   const element = (tag: string) => function MockNativeElement({ children, testID, onPress, accessibilityLabel }: any) {
@@ -231,10 +231,10 @@ jest.mock('@/apps/dreamer/core/dream/images', () => ({
 jest.mock('@/components/inspiration/AtmosphericBackground', () => ({ AtmosphericBackground: () => null }));
 // The header gets new inline actions on each render of the screen: its renders count the screen's.
 let mockHeaderRenders = 0;
-jest.mock('@/components/NoctaliaScreenHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({ titleKey, actions = [], slot, inlineSlot }: any) => (mockHeaderRenders += 1) && <header data-testid="journal-shared-header"><span>Noctalia</span><span>{titleKey}</span>{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} aria-label={action.accessibilityLabel} onClick={action.onPress} />)}{inlineSlot ?? slot}</header>,
 }));
-jest.mock('@/components/inspiration/PageHeader', () => ({ PageHeaderContent: () => <header data-testid="journal-header">Journal</header> }));
+jest.mock('@/apps/dreamer/core/ui/PageHeader', () => ({ PageHeaderContent: () => <header data-testid="journal-header">Journal</header> }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({ GuestAccountRow: () => <div data-testid="journal-guest-account" /> }));
 jest.mock('@/apps/dreamer/features/journal/ui/DreamCard', () => ({
@@ -270,9 +270,9 @@ jest.mock('@/components/motion', () => ({ PressableScale: ({ children, onPress, 
 jest.mock('@/apps/dreamer/features/journal/ui/AdvancedFilterSheet', () => ({
   AdvancedFilterSheet: ({ visible, onClose }: any) => visible ? <button data-testid="advanced-filters" onClick={onClose}>Close</button> : null,
 }));
-jest.mock('@/components/ui/SearchBar', () => {
+jest.mock('@/apps/dreamer/core/ui/SearchBar', () => {
   const React = require('react');
-  const { searchBarLayout: actualSearchBarLayout } = jest.requireActual('@/components/ui/SearchBar') as {
+  const { searchBarLayout: actualSearchBarLayout } = jest.requireActual('@/apps/dreamer/core/ui/SearchBar') as {
     searchBarLayout: (fontScale: number) => { minHeight: number };
   };
   const { useWindowDimensions } = require('react-native') as { useWindowDimensions: () => { fontScale: number } };

@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useMemo, useState } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 
-import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
+import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { TodayCard } from '@/apps/dreamer/features/home/TodayCard';
 import { getDreamerArtwork } from '@/constants/dreamerArtwork';
 import { ThemeLayout } from '@/constants/journalTheme';
@@ -17,7 +17,7 @@ import { TID } from '@/lib/testIDs';
 import type { TodayState } from '@/apps/dreamer/features/home/todayState';
 import type { DreamAnalysis } from '@/lib/types';
 import { useHeaderStretchStyle, usePaintingArrival, usePaintingDepthStyle } from '@/components/ui/headerStretch';
-import { PaintingTilt } from '@/components/ui/PaintingTilt';
+import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
 import Animated from 'react-native-reanimated';
 
 type Props = {

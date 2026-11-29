@@ -3,8 +3,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
-import { SideColumnTabBar } from '@/components/navigation/SideColumnTabBar';
-import type { SideColumnTabBar as SideColumnTabBarState } from '@/context/SideColumnTabBarContext';
+import { SideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBar';
+import type { SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { TID } from '@/lib/testIDs';
 
 let mockFontScale = 1;
@@ -82,7 +82,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
-jest.mock('@/context/AnalysisActivityContext', () => ({
+jest.mock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   useAnalysisActivity: () => ({ activeAnalysis: mockActiveAnalysis, lastAnalysisOutcome: null }),
 }));
 jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

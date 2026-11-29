@@ -138,7 +138,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 
-jest.mock('@/components/inspiration/GlassCard', () => ({
+jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: function MockFlatGlassCard({
     children,
     testID,
@@ -165,7 +165,7 @@ jest.mock('@/components/inspiration/GlassCard', () => ({
   },
 }));
 
-jest.mock('@/components/inspiration/PageHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeaderContent: () => <div data-testid="page-header" />,
 }));
 
@@ -185,7 +185,7 @@ jest.mock('@/constants/theme', () => ({
   },
 }));
 
-jest.mock('@/lib/moti', () => ({
+jest.mock('@/apps/dreamer/core/ui/moti', () => ({
   MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));

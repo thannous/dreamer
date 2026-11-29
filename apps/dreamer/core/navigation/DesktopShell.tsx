@@ -3,8 +3,8 @@ import React, { useMemo } from 'react';
 import { Platform, View, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DesktopSidebar } from '@/components/navigation/DesktopSidebar';
-import { SideColumnTabBar } from '@/components/navigation/SideColumnTabBar';
+import { DesktopSidebar } from '@/apps/dreamer/core/navigation/DesktopSidebar';
+import { SideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBar';
 import { DarkTheme } from '@/constants/journalTheme';
 import { DESKTOP_BREAKPOINT } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
@@ -14,7 +14,7 @@ import {
   getSideColumn,
   pickSideColumnTabBar,
   useSideColumnTabBarRegistry,
-} from '@/context/SideColumnTabBarContext';
+} from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/context/ThemeContext';
 
 /**

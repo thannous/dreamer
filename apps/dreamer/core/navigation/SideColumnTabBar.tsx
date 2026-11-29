@@ -2,14 +2,14 @@ import * as Haptics from 'expo-haptics';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { BAR_SHADOW, getBottomNavItems } from '@/components/navigation/NoctaliaBottomNav';
+import { BAR_SHADOW, getBottomNavItems } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
 import { ActiveTabPill, TabBarGlass } from '@/components/navigation/TabBarGlass';
-import { getSideColumnBarLayout } from '@/components/navigation/tabBarMetrics';
+import { getSideColumnBarLayout } from '@/apps/dreamer/core/navigation/tabBarMetrics';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useAnalysisActivity } from '@/context/AnalysisActivityContext';
-import type { SideColumn, SideColumnTabBar as SideColumnTabBarState } from '@/context/SideColumnTabBarContext';
+import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
+import type { SideColumn, SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { TID } from '@/lib/testIDs';

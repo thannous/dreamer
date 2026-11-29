@@ -3,11 +3,11 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenContainer } from '@/components/ScreenContainer';
-import { GradientText } from '@/components/inspiration/GradientText';
+import { GradientText } from '@/apps/dreamer/core/ui/GradientText';
 import { ThemeLayout } from '@/constants/journalTheme';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { MotiView } from '@/lib/moti';
+import { MotiView } from '@/apps/dreamer/core/ui/moti';
 
 type PageHeaderProps = {
   titleKey: string;

@@ -2,7 +2,7 @@ import { LanguagePackMissingSheet } from '@/apps/dreamer/core/speech/ui/Language
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useComposerHeightContext, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
-import { useScrollPerf } from '@/context/ScrollPerfContext';
+import { useScrollPerf } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useKeyboardUp } from '@/apps/dreamer/features/chat/useChatList';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';

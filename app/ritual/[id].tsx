@@ -12,15 +12,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import type { DreamerScene } from '@/constants/dreamerArtwork';
-import { GlassCard } from '@/components/inspiration/GlassCard';
+import { GlassCard } from '@/apps/dreamer/core/ui/GlassCard';
 import { DURATION, EASE, ProgressFill, SPRING } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
+import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useScrollIdle } from '@/hooks/useScrollIdle';
+import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
   RITUALS,

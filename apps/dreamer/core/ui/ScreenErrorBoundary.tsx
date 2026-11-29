@@ -8,7 +8,7 @@ import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { reportStabilityError } from '@/lib/observe';
-import { ErrorBoundary } from './ErrorBoundary';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { TypeScale } from '@/constants/typeScale';
 
 interface ScreenErrorFallbackProps {

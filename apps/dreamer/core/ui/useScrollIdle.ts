@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { createScrollActivity, type ScrollActivity } from '@/context/ScrollPerfContext';
+import { createScrollActivity, type ScrollActivity } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 
 type ScrollIdleHandlers = {
   onScrollBeginDrag: () => void;
