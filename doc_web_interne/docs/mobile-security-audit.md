@@ -109,7 +109,7 @@ iOS release expectations:
 - Scope: whole repository. No paths or attacker classes are excluded; no risks are accepted.
 - Initial context inspected at revision `2d097c84666d626243e068c5302cfe27d85b7bc7`; targeted architecture/control changes reviewed at `9fd3e5325fb6d4a965180ef7f5fbd3dc0d6fcca2` on the default branch `master`. These revisions describe threat-model evidence, not proof of production state or the revision covered by a particular scan run.
 - Existing owner-maintained baseline: the mobile controls above. Its documented priorities include sensitive storage, per-user authorization, guest admission, service-role secrecy, payment integrity, secure transport and privacy-preserving logs.
-- Additional system contracts: [README](../../README.md), [backend entry point](../../README_BACKEND.md), [Meditation guide](../../apps/meditation/AGENTS.md) and [analytics privacy assessment](product-analytics-privacy-assessment.md).
+- Additional system contracts: [README](../../README.md), [backend guide](../../supabase/README.md), [Meditation guide](../../apps/meditation/AGENTS.md) and [analytics privacy assessment](product-analytics-privacy-assessment.md).
 - Deployment context exists in this repository: `supabase/config.toml`, `supabase/migrations/`, Edge Function entry points, `vercel.json`, `app.config.ts`, `eas.json`, publication scripts and site-media configuration. No separate infrastructure repository was used. Live cloud configuration, secrets, storage ACLs, deployed versions and provider contracts were not independently inspected.
 
 #### System overview and trust boundaries
