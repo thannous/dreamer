@@ -267,7 +267,7 @@ const DB_CONTRACTS = [
   '&& npm run test:analysis-authorization:db',
   '&& npm run test:analysis-admission:db',
   '&& node scripts/verify-guest-qa-passports.mjs',
-  '&& node --test scripts/ai-daily-budget-migration.test.cjs scripts/dream-sync-limits-migration.test.cjs',
+  '&& node --test scripts/ai-daily-budget-migration.test.cjs scripts/dream-sync-limits-migration.test.cjs scripts/ios-app-attest-migration.test.cjs',
 ].join(' ');
 
 // What db-contracts reads: the migrations, the database contract manifest and
