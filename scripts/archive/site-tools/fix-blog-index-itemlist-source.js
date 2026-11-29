@@ -9,9 +9,9 @@ const {
   readSourceDocument,
   walkFiles,
   writeSourceDocument,
-} = require('./lib/docs-source-utils');
+} = require('../../lib/docs-source-utils');
 
-const ROOT_DIR = path.resolve(__dirname, '..');
+const ROOT_DIR = path.resolve(__dirname, '../../..');
 const BLOG_SRC_DIR = path.join(ROOT_DIR, 'docs-src', 'content', 'blog');
 const DOMAIN = 'https://noctalia.app';
 const LANGS = ['en', 'fr', 'es', 'de', 'it'];

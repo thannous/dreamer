@@ -154,7 +154,7 @@ chaque fois (une à deux secondes). Selon les chemins changés, il ajoute
 `docs:build` et `docs:check` (site : `docs-src/`, `data/`, `scripts/`, fichiers
 de paquet), les contrats CI/benchmark (`.circleci/` et outils d’installation E2E), Meditation
 (`apps/meditation` et fichiers partagés) et les Edge Functions sous Deno
-(`supabase/functions`, `supabase/lib`, `supabase/migrations`, `deno.lock`).
+(`supabase/functions`, `supabase/lib`, `supabase/migrations`).
 La liste exacte est dans `verify-local.config.mjs`. Les contrôles indépendants
 (moteur, gardes, types, lint, contrats) passent en une seule étape parallèle ;
 Jest, Meditation, Edge, le site et les parcours web suivent un par un. Un diff

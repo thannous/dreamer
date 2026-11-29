@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { contentTypeFor, resolveRequestToFile, send } from './lib/docs-preview.js';
+import { contentTypeFor, resolveRequestToFile, send } from '../../lib/docs-preview.js';
 
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 8020;

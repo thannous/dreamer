@@ -206,7 +206,7 @@ const MOBILE_VERSIONS = [
 ];
 
 // Deno runtime sources; the Edge tests also read supabase/migrations.
-const EDGE = ['supabase/functions/', 'supabase/migrations/', 'deno.lock', 'mise.toml', 'tools/dev-local/'];
+const EDGE = ['supabase/functions/', 'supabase/migrations/', 'mise.toml', 'tools/dev-local/'];
 // What edge-functions reads beyond EDGE: the target guard tools/dev-local
 // imports, and the pinned Deno version.
 const EDGE_READS = [...EDGE, 'scripts/lib/backend-e2e-local.cjs'];

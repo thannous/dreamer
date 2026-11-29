@@ -37,7 +37,6 @@
 @source not './supabase';
 @source not './tests';
 @source not './apps/dreamer/tests';
-@source not './__mocks__';
 @source not './android';
 @source not './ios';
 @source not './doc_web_interne';
