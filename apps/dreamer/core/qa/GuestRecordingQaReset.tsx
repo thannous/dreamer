@@ -8,8 +8,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { attempt } from '@/lib/attempt';
-import { isLocalDevelopmentBackend } from '@/lib/devLocalBackend';
-import { startNewLocalGuest } from '@/lib/devLocalGuestReset';
+import { isLocalDevelopmentBackend } from '@/apps/dreamer/core/qa/devLocalBackend';
+import { startNewLocalGuest } from '@/apps/dreamer/core/qa/devLocalGuestReset';
 import { resetGuestDreamRecordingAllowanceForDev } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';
 
 const newGuestFailure = (error: unknown): string => {

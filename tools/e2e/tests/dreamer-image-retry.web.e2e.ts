@@ -7,7 +7,7 @@ import { journeyTest } from '../traced-parity-test';
 import { journal, openDream, selectProfile } from '../web-journeys';
 const test = journeyTest({ tags: ['zone-journal'] });
 
-// The mock's one dream analysed without a picture (mock-data/predefinedDreams.ts).
+// The mock's one dream analysed without a picture (apps/dreamer/core/mock-data/predefinedDreams.ts).
 const DREAM = 'Garden in the Clouds';
 
 // The button that opens the picture is there before the picture is: wait for decoded pixels

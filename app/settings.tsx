@@ -11,8 +11,8 @@ import {
 } from 'react-native';
 
 import { EmailAuthCard } from '@/components/auth/EmailAuthCard';
-import { GuestRecordingQaReset } from '@/components/dev/GuestRecordingQaReset';
-import { GuestProdQALab } from '@/components/guest/GuestProdQALab';
+import { GuestRecordingQaReset } from '@/apps/dreamer/core/qa/GuestRecordingQaReset';
+import { GuestProdQALab } from '@/apps/dreamer/core/qa/GuestProdQALab';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { QuotaStatusCard } from '@/apps/dreamer/features/quota/QuotaStatusCard';
 import { SubscriptionQALab } from '@/apps/dreamer/features/paywall/SubscriptionQALab';

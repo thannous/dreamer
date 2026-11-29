@@ -18,7 +18,7 @@ mise exec -- npm run start:mock -- --web
 
 Use the existing guest, new-user, existing-user and Plus personas exposed by the
 mock sign-in controls. The existing-user profile loads the catalogue from
-[mock-data/predefinedDreams.ts](mock-data/predefinedDreams.ts). Normal mock storage
+[apps/dreamer/core/mock-data/predefinedDreams.ts](apps/dreamer/core/mock-data/predefinedDreams.ts). Normal mock storage
 is in memory. To exercise persistence across reloads, start the dedicated profile:
 
 ```sh
@@ -42,6 +42,6 @@ The mock journeys exercise simulated authentication, analysis, notifications and
 purchase behavior. Native storage, real backend access and purchase transactions
 have their own qualification paths in the [repository task index](doc_web_interne/docs/README.md).
 
-For fixtures and generators, use [mock-data/README.md](mock-data/README.md).
+For fixtures and generators, use [apps/dreamer/core/mock-data/README.md](apps/dreamer/core/mock-data/README.md).
 The runtime profile implementation lives in [scripts/expo-safe-runner.js](scripts/expo-safe-runner.js);
 [AGENTS.md](AGENTS.md) defines contribution and delivery rules.

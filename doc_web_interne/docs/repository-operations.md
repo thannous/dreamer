@@ -86,7 +86,7 @@ the port). The private `dream-images` bucket is created at start. Data lives in 
   backend is an identified native stack on loopback and its public origin a private HTTP address.
 - **A new guest** without `--reset`: a guest device keeps its usage (2 analyses, exchanges,
   illustrations, the rolling AI windows). In a development build on this backend, signed out,
-  Settings shows « Nouvel invité » (`components/dev/GuestRecordingQaReset.tsx`): once the guest
+  Settings shows « Nouvel invité » (`apps/dreamer/core/qa/GuestRecordingQaReset.tsx`): once the guest
   journal is empty, `POST /dev-local/guest-reset` makes the server forget that device only
   (`public.dev_local_reset_guest`, from `tools/dev-local/guest-reset.sql`, installed at each start
   and never a migration), the device clears its guest counters, session and onboarding, and the

@@ -21,7 +21,7 @@ jest.mock('@/apps/dreamer/features/quota/service', () => ({
     invalidate: (user: unknown) => { calls.push(`guest quota refetched (${String(user)})`); },
   },
 }));
-jest.mock('@/lib/guestQaLocalState', () => ({
+jest.mock('@/apps/dreamer/core/qa/guestQaLocalState', () => ({
   assertGuestQaLocalStateReady: async () => {
     calls.push('journal checked');
     if (mockPendingDreams) throw Object.assign(new Error('pending'), { code: 'QA_LOCAL_DREAMS_PENDING' });

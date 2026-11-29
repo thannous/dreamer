@@ -3,7 +3,7 @@
  *
  * Same shape and boundary as `PREDEFINED_DREAMS`: `getPredefinedDreamsWithTimestamps`
  * picks one of these when a dataset is selected with the dev toggle
- * (`components/dev/MockDataToggle.tsx`, shown with `?data=` on web or
+ * (`apps/dreamer/core/qa/MockDataToggle.tsx`, shown with `?data=` on web or
  * EXPO_PUBLIC_MOCK_DATA_TOGGLE=true on native) or `?data=worst|empty|one|huge` on web.
  * Every value is either something a real dreamer writes or the limit the backend
  * accepts (transcript 20,000 chars, AI title 500, notes 4,000 × 50, Plus chat 100).
@@ -13,9 +13,9 @@ import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
 import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/apps/dreamer/core/dream/personalNotes';
 
 import { getMockDreamImage, getMockDreamThumbnail } from './assets';
-import type { MockDataset } from './mockDataset';
+import type { MockDataset } from '@/mock-data/mockDataset';
 
-export { getMockDataset } from './mockDataset';
+export { getMockDataset } from '@/mock-data/mockDataset';
 
 /** A worst-case dream may pin its age, to hit today, midnight and multi-year spreads. */
 export type MockFixtureDream = Omit<DreamAnalysis, 'id'> & { mockDaysAgo?: number };

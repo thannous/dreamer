@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { getDreamAnalysisState, getDreamDetailAction } from '@/apps/dreamer/features/journal/usage';
 import type { DreamAnalysis, DreamListReadResult, DreamMutation, RitualStepProgress } from '@/lib/types';
-import { PREDEFINED_DREAMS } from '@/mock-data/predefinedDreams';
+import { PREDEFINED_DREAMS } from '@/apps/dreamer/core/mock-data/predefinedDreams';
 import {
   clearSavedTranscript,
   getRecordingDraft,

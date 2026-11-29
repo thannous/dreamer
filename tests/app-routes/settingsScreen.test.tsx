@@ -279,13 +279,13 @@ jest.doMock('@/components/ui/icon-symbol', () => ({
   IconSymbol: () => <span data-testid="icon-symbol" />,
 }));
 
-jest.doMock('@/lib/devLocalBackend', () => ({
+jest.doMock('@/apps/dreamer/core/qa/devLocalBackend', () => ({
   isLocalDevelopmentBackend: () => mockLocalBackend,
 }));
 jest.doMock('@/context/OnboardingContext', () => ({
   useOptionalOnboarding: () => ({ reload: mockReloadOnboarding }),
 }));
-jest.doMock('@/lib/devLocalGuestReset', () => ({
+jest.doMock('@/apps/dreamer/core/qa/devLocalGuestReset', () => ({
   startNewLocalGuest: () => mockStartNewLocalGuest(),
 }));
 

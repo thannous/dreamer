@@ -1,6 +1,6 @@
 import { getApiBaseUrl } from '@/lib/config';
-import { isLocalDevelopmentBackend } from '@/lib/devLocalBackend';
-import { assertGuestQaLocalStateReady, prepareGuestQaLocalState } from '@/lib/guestQaLocalState';
+import { isLocalDevelopmentBackend } from '@/apps/dreamer/core/qa/devLocalBackend';
+import { assertGuestQaLocalStateReady, prepareGuestQaLocalState } from '@/apps/dreamer/core/qa/guestQaLocalState';
 import { getGuestHeaders } from '@/lib/guestSession';
 import { fetchJSON } from '@/lib/http';
 import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';

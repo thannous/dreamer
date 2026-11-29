@@ -332,6 +332,10 @@ const UNIT_TESTS = ['!**/__tests__/', '!**/*.test.*', '!**/*.snap'];
 export const SMOKE_STACK = Object.freeze([
   '.nvmrc', 'package.json', 'package-lock.json', 'patches/', 'app.json', 'app.config.ts', 'metro.config.js', 'babel.config.js',
   '.env.mock', 'scripts/expo-safe-runner.js', 'global.css', 'mock-data/',
+  // The mock web app's fixtures and demo art that moved out of mock-data/ (their unit test stays out).
+  'apps/dreamer/core/mock-data/assets/', 'apps/dreamer/core/mock-data/assets.ts', 'apps/dreamer/core/mock-data/generators.ts',
+  'apps/dreamer/core/mock-data/predefinedDreams.ts', 'apps/dreamer/core/mock-data/showcaseDreams.ts',
+  'apps/dreamer/core/mock-data/worstCaseDreams.ts', 'apps/dreamer/core/mock-data/README.md',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',

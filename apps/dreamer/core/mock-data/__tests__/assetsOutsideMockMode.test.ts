@@ -6,8 +6,8 @@ const ART = ['cat', 'doors', 'floating', 'frozen-lake', 'glass-teeth', 'harbour'
 describe('mock dream art in a non-mock build', () => {
   it('lets the predefined dreams load without any image', () => {
     jest.isolateModules(() => {
-      for (const name of ART) jest.doMock(`@/mock-data/assets/dreams/${name}.webp`, () => ({}));
-      const { PREDEFINED_DREAMS } = require('@/mock-data/predefinedDreams');
+      for (const name of ART) jest.doMock(`@/apps/dreamer/core/mock-data/assets/dreams/${name}.webp`, () => ({}));
+      const { PREDEFINED_DREAMS } = require('@/apps/dreamer/core/mock-data/predefinedDreams');
       expect(PREDEFINED_DREAMS.length).toBeGreaterThan(0);
       expect(PREDEFINED_DREAMS[0].imageUrl).toBe('');
     });

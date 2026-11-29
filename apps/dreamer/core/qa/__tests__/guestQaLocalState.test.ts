@@ -1,4 +1,4 @@
-import type { DreamAnalysis, DreamListReadResult } from '../types';
+import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
 import type { GuestQaLocalStateError } from '../guestQaLocalState';
 
 const mockClearAccountCreated = jest.fn();
@@ -43,7 +43,7 @@ jest.mock('@/shared/storage/preferences', () => ({
 
 const {
   prepareGuestQaLocalState,
-} = require('@/lib/guestQaLocalState') as typeof import('@/lib/guestQaLocalState');
+} = require('@/apps/dreamer/core/qa/guestQaLocalState') as typeof import('@/apps/dreamer/core/qa/guestQaLocalState');
 
 describe('guest QA local preparation', () => {
   beforeEach(() => {

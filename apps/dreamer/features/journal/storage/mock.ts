@@ -10,7 +10,7 @@ import type {
 import { migrateLegacyDreamMutation } from '@/apps/dreamer/core/dream/utils';
 import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
 import { reportSyncQueueClearedWithPending } from '@/apps/dreamer/features/journal/sync/observability';
-import { getPredefinedDreamsWithTimestamps } from '@/mock-data/predefinedDreams';
+import { getPredefinedDreamsWithTimestamps } from '@/apps/dreamer/core/mock-data/predefinedDreams';
 import { getMockItem, mockStorage, setMockItem } from '@/shared/storage/mockDeviceStore';
 
 let dreamsPreloaded = false;
