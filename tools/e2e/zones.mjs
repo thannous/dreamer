@@ -177,6 +177,8 @@ export const ZONES = [
       'app/auth/',
       'app/settings.tsx',
       'components/auth/',
+      // The reset-password route body, re-exported by app/auth/reset-password.tsx.
+      'shared/auth/ui/',
       // The journal's prompt to sign in and open a requested dream.
       'apps/dreamer/features/journal/ui/SignInToOpenDream.tsx',
       'apps/dreamer/features/settings/',

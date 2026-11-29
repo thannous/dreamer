@@ -107,6 +107,8 @@ jest.mock('@/shared/design/theme', () => ({
 }));
 
 const { default: ResetPasswordScreen } = require('../ResetPasswordScreen');
+// Dreamer's route passes these (app/auth/reset-password.tsx).
+const dreamerDestinations = { continueDestination: '/recording', signInDestination: '/settings' };
 
 const emitRecovery = (event: string, session: unknown = null) => {
   act(() => {
@@ -138,7 +140,7 @@ describe('ResetPasswordScreen', () => {
   it('shows a checking state while auth is still loading', () => {
     mockAuthLoading = true;
 
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
 
     expect(screen.getByText('auth.reset_password.checking')).toBeDefined();
     expect(screen.queryByTestId(TID.Input.AuthNewPassword)).toBeNull();
@@ -146,7 +148,7 @@ describe('ResetPasswordScreen', () => {
   });
 
   it('shows the expired state with a way back to sign-in when no recovery session exists', () => {
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
 
     expect(screen.getByText('auth.reset_password.expired_title')).toBeDefined();
     expect(screen.getByText('auth.reset_password.expired_message')).toBeDefined();
@@ -159,7 +161,7 @@ describe('ResetPasswordScreen', () => {
   });
 
   it('unlocks the form when supabase emits PASSWORD_RECOVERY', () => {
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
     expect(screen.getByText('auth.reset_password.expired_title')).toBeDefined();
 
     emitRecovery('PASSWORD_RECOVERY', { access_token: 'token' });
@@ -170,7 +172,7 @@ describe('ResetPasswordScreen', () => {
   });
 
   it('unlocks the form from an existing session delivered as INITIAL_SESSION', () => {
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
 
     emitRecovery('INITIAL_SESSION', null);
     expect(screen.getByText('auth.reset_password.expired_title')).toBeDefined();
@@ -180,7 +182,7 @@ describe('ResetPasswordScreen', () => {
   });
 
   it('unsubscribes from recovery events on unmount', () => {
-    const { unmount } = render(<ResetPasswordScreen />);
+    const { unmount } = render(<ResetPasswordScreen {...dreamerDestinations} />);
     unmount();
     expect(mockUnsubscribe).toHaveBeenCalledTimes(1);
   });
@@ -188,7 +190,7 @@ describe('ResetPasswordScreen', () => {
   it('validates the new password length and confirmation before enabling submit', () => {
     mockCurrentUser = { id: 'user-1' };
 
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
 
     const submit = () => screen.getByTestId(TID.Button.AuthUpdatePassword) as HTMLButtonElement;
     expect(submit().disabled).toBe(true);
@@ -210,7 +212,7 @@ describe('ResetPasswordScreen', () => {
   it('updates the password, shows the success state and continues to the app', async () => {
     mockCurrentUser = { id: 'user-1' };
 
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
     fillPasswords('secret123', 'secret123');
     fireEvent.click(screen.getByTestId(TID.Button.AuthUpdatePassword));
 
@@ -230,7 +232,7 @@ describe('ResetPasswordScreen', () => {
     mockCurrentUser = { id: 'user-1' };
     mockUpdatePassword.mockRejectedValue(new Error('network'));
 
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
     fillPasswords('secret123', 'secret123');
     fireEvent.click(screen.getByTestId(TID.Button.AuthUpdatePassword));
 
@@ -249,7 +251,7 @@ describe('ResetPasswordScreen', () => {
       Object.assign(new Error('New password should be different'), { status: 422, code: 'same_password' })
     );
 
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
     fillPasswords('secret123', 'secret123');
     fireEvent.click(screen.getByTestId(TID.Button.AuthUpdatePassword));
 
@@ -263,7 +265,7 @@ describe('ResetPasswordScreen', () => {
   it('requires an account email for an implicit recovery link before changing or activating its session', async () => {
     mockWebRecoveryLinkState = 'pending';
     mockCurrentUser = { id: 'other-user' };
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
 
     fillPasswords('secret123', 'secret123');
     const submit = screen.getByTestId(TID.Button.AuthUpdatePassword) as HTMLButtonElement;
@@ -280,7 +282,7 @@ describe('ResetPasswordScreen', () => {
 
   it('finishes an isolated recovery at explicit sign-in without claiming a session', async () => {
     mockWebRecoveryLinkState = 'pending';
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
     fillPasswords('secret123', 'secret123');
     fireEvent.change(screen.getByTestId(TID.Input.AuthRecoveryEmail), { target: { value: 'user@example.com' } });
     fireEvent.click(screen.getByTestId(TID.Button.AuthUpdatePassword));
@@ -295,7 +297,7 @@ describe('ResetPasswordScreen', () => {
   it('shows a mismatched recovery email error while retaining the form', async () => {
     mockWebRecoveryLinkState = 'pending';
     mockUpdatePasswordFromWebRecovery.mockRejectedValue(new Error('recovery_email_mismatch'));
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
     fillPasswords('secret123', 'secret123');
     fireEvent.change(screen.getByTestId(TID.Input.AuthRecoveryEmail), { target: { value: 'guest@example.com' } });
     fireEvent.click(screen.getByTestId(TID.Button.AuthUpdatePassword));
@@ -309,7 +311,7 @@ describe('ResetPasswordScreen', () => {
   it('does not use an existing session for a malformed recovery link', () => {
     mockWebRecoveryLinkState = 'invalid';
     mockCurrentUser = { id: 'other-user' };
-    render(<ResetPasswordScreen />);
+    render(<ResetPasswordScreen {...dreamerDestinations} />);
 
     expect(screen.getByText('auth.reset_password.expired_title')).toBeDefined();
     expect(screen.queryByTestId(TID.Input.AuthNewPassword)).toBeNull();
@@ -321,7 +323,7 @@ describe('ResetPasswordScreen', () => {
     Platform.OS = 'ios';
     try {
       mockCurrentUser = { id: 'other-user' };
-      render(<ResetPasswordScreen nativeRecoveryLink={{ state: 'pending', tokenHash: 'one-use-hash' }} />);
+      render(<ResetPasswordScreen {...dreamerDestinations} nativeRecoveryLink={{ state: 'pending', tokenHash: 'one-use-hash' }} />);
       fillPasswords('secret123', 'secret123');
       fireEvent.change(screen.getByTestId(TID.Input.AuthRecoveryEmail), { target: { value: 'user@example.com' } });
       fireEvent.click(screen.getByTestId(TID.Button.AuthUpdatePassword));
