@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { Text, View, type TextStyle } from 'react-native';
 
-import { PressableScale, Reveal } from '@/components/motion';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
 import { TrendsSectionHead } from '@/apps/dreamer/features/trends/TrendsSectionHead';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { TypeScale } from '@/shared/design/typeScale';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { SymbolVariation } from '@/apps/dreamer/features/symbols/types';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { parseHtmlParagraphs } from '@/apps/dreamer/features/symbols/dictionary';
 
 export interface InterpretationChapter {

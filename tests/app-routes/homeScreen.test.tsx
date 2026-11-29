@@ -4,7 +4,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 
 const mockPush = jest.fn();
@@ -114,7 +114,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     children,
@@ -156,7 +156,7 @@ jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
     ),
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
 jest.mock('@/apps/dreamer/features/home/TodayHero', () => ({
@@ -166,7 +166,7 @@ jest.mock('@/apps/dreamer/features/home/TodayHero', () => ({
     onOpenSettings: () => void;
   }) => {
     const { TodayCard } = require('@/apps/dreamer/features/home/TodayCard');
-    const { TID } = require('@/lib/testIDs');
+    const { TID } = require('@/shared/platform/testIDs');
     return <div>
       <button data-testid={TID.Button.HeaderHomeSettings} aria-label="nav.settings" onClick={onOpenSettings} />
       <TodayCard state={state} onPressCta={onPressCta} />
@@ -210,10 +210,10 @@ jest.mock('@/apps/dreamer/features/home/HomeRecurringCard', () => ({
 }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-icon={name} />,
 }));
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({
@@ -230,7 +230,7 @@ jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
 }));
 jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => undefined }));
 jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ locale: 'fr-FR' }) }));
-jest.mock('@/hooks/useAppState', () => ({
+jest.mock('@/shared/platform/useAppState', () => ({
   useAppState: (onForeground?: () => void) => {
     mockForeground = onForeground;
   },

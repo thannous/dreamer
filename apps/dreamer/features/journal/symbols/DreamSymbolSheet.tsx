@@ -7,10 +7,10 @@ import Svg, { Path } from 'react-native-svg';
 import { BookStar, BookSubheading } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { entrance, reducedDelay } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
-import { PressableScale } from '@/components/motion';
-import { EASE } from '@/components/motion/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { PressableScale } from '@/shared/ui/motion';
+import { EASE } from '@/shared/ui/motion/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -20,12 +20,12 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { toJournalFilterParams } from '@/apps/dreamer/features/journal/filterLink';
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 import {
   confirmPersonalSymbol, isNewPersonalSymbol, type LinkedSymbol, type SymbolAppearance, type SymbolIndex,
 } from '@/apps/dreamer/features/symbols/links';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 

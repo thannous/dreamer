@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { generateUUID } from '@/apps/dreamer/core/dream/utils';
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 import {
   addNotificationDreamCapture,
   claimNotificationDreamCaptures,

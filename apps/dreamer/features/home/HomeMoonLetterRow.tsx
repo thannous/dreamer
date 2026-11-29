@@ -3,12 +3,12 @@ import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { MOON_LETTER_ROUTE, type MoonLetterInvite } from '@/apps/dreamer/features/recap/moonLetter';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /** The morning after a full moon and the two days after: this cycle's letter waits to be opened. */
 export function HomeMoonLetterRow({ invite }: { invite: MoonLetterInvite }) {

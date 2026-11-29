@@ -7,8 +7,8 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import { PressableScale, SPRING } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale, SPRING } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';

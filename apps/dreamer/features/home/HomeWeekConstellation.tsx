@@ -3,13 +3,13 @@ import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { WeekConstellationFigure } from '@/apps/dreamer/features/trends/WeekConstellationFigure';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 import { canStillForm, CONSTELLATION_NIGHTS, getWeekNights, nameWeek } from '@/apps/dreamer/features/trends/weekConstellations';
 

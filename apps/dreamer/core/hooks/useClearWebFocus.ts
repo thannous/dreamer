@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 
-import { blurActiveElement } from '@/lib/accessibility';
+import { blurActiveElement } from '@/shared/platform/accessibility';
 
 function useClearFocusOnBlur() {
   useFocusEffect(

@@ -1,5 +1,5 @@
-import { isLucidTrainer } from '@/lib/appVariant';
-import { isMockModeEnabled } from '@/lib/env';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { fetchJSON } from '@/shared/network/http';
 
 /**

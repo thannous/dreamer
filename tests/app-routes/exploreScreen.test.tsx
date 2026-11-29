@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockAccessibilityFocus = jest.fn();
 const mockAccessibilityAnnouncement = jest.fn();
@@ -111,15 +111,15 @@ jest.mock('@/apps/dreamer/features/badges/CollectionEntry', () => ({
 // The guest's account row needs auth and dreams providers this screen test does not mount.
 jest.mock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({ GuestAccountRow: () => null }));
 
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: any) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/ui/DreamerBackground', () => ({
+jest.mock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null, DreamerBackground: () => null,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span />,
 }));
 

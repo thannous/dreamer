@@ -4,7 +4,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import { EASE } from '@/components/motion/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 
 const SKY = require('@/assets/images/onboarding-reverie-background.webp');

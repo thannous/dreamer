@@ -8,7 +8,7 @@ import {
   buildLucidJourneyDays,
   LucidJourneyMap,
 } from '@/apps/lucid/core/ui/LucidJourneyMap';
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import {
   LucidButton,
   LucidIconAction,

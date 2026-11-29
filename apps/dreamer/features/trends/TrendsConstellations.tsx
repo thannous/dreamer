@@ -1,7 +1,7 @@
 import React from 'react';
 import { FlatList, Text, View } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import type { WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 
 import { TrendsSectionHead } from './TrendsSectionHead';

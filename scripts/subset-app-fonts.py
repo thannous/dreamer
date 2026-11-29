@@ -16,7 +16,7 @@ Android and web IconSymbol fallback can render, and a matching glyph map is
 written next to it.
 
 The outputs are committed; rerun this script after upgrading a font package or
-adding a name to the MAPPING of components/ui/icon-symbol.tsx.
+adding a name to the MAPPING of shared/ui/icon-symbol.tsx.
 """
 import json
 import os
@@ -55,7 +55,7 @@ LORA_POSTSCRIPT_RENAME = ('Lora', 'NoctaliaSerif')
 
 VECTOR_ICONS = os.path.join(ROOT, 'node_modules', '@expo', 'vector-icons', 'build', 'vendor',
                             'react-native-vector-icons')
-ICON_SYMBOL = os.path.join(ROOT, 'components', 'ui', 'icon-symbol.tsx')
+ICON_SYMBOL = os.path.join(ROOT, 'shared', 'ui', 'icon-symbol.tsx')
 # IconSymbol renders this name when MAPPING has no entry.
 FALLBACK_ICON = 'help'
 
@@ -107,7 +107,7 @@ def write_material_icons():
     source_text = open(ICON_SYMBOL).read()
     mapping = re.search(r'const MAPPING[^=]*= \{(.*?)\n\};', source_text, re.S)
     if not mapping:
-        sys.exit('MAPPING not found in components/ui/icon-symbol.tsx')
+        sys.exit('MAPPING not found in shared/ui/icon-symbol.tsx')
     names = re.findall(r":\s*'([a-z0-9-]+)',", mapping.group(1)) + [FALLBACK_ICON]
     full_map = json.load(open(os.path.join(VECTOR_ICONS, 'glyphmaps', 'MaterialIcons.json')))
     missing = [name for name in names if name not in full_map]

@@ -4,8 +4,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import Animated, { ReduceMotion, useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { PressableScale } from '@/components/motion/PressableScale';
-import { DURATION, EASE, EASING } from '@/components/motion/motion';
+import { PressableScale } from '@/shared/ui/motion/PressableScale';
+import { DURATION, EASE, EASING } from '@/shared/ui/motion/motion';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';

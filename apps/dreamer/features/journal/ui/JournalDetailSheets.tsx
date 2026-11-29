@@ -1,22 +1,22 @@
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { PressableScale } from '@/shared/ui/motion';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
 import {
   BottomSheetActions,
   BottomSheetLinkAction,
   BottomSheetPrimaryAction,
   BottomSheetSecondaryAction,
-} from '@/components/ui/BottomSheetActions';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+} from '@/shared/ui/BottomSheetActions';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { QUOTAS } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { SubscriptionTier } from '@/lib/types';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 /**
  * `BottomSheet` styles its content through a `style` prop, so the sheet shells stay

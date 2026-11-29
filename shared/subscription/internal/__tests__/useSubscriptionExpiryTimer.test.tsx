@@ -9,9 +9,9 @@ import { useSubscriptionMonitor } from '../useSubscriptionMonitor';
 
 jest.mock('@/shared/subscription/store', () => ({ getSubscriptionStatus: jest.fn(), refreshSubscriptionStatus: jest.fn() }));
 jest.mock('@/shared/subscription/serverSync', () => ({ syncSubscriptionFromServer: jest.fn() }));
-jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));
+jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => false }));
 let mockForeground: (() => Promise<void>) | undefined;
-jest.mock('@/hooks/useAppState', () => ({ useAppState: (callback: () => Promise<void>) => { mockForeground = callback; } }));
+jest.mock('@/shared/platform/useAppState', () => ({ useAppState: (callback: () => Promise<void>) => { mockForeground = callback; } }));
 jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/shared/subscription/useSubscription', () => ({ useSubscription: () => ({ status: mockStatus, loading: false }) }));
 jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: {

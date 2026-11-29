@@ -3,7 +3,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-jest.doMock('@/components/ui/DreamerBackground', () => ({
+jest.doMock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null,
   DreamerBackground: () => null,
 }));
@@ -100,7 +100,7 @@ jest.doMock('@/apps/dreamer/core/ui/moti', () => ({
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));
 
-jest.doMock('@/lib/accessibility', () => ({
+jest.doMock('@/shared/platform/accessibility', () => ({
   blurActiveElement: () => {},
 }));
 
@@ -181,7 +181,7 @@ jest.doMock('@/apps/dreamer/core/ui/SearchBar', () => {
   };
 });
 
-jest.doMock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.doMock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmospheric-background" />,
 }));
 
@@ -302,7 +302,7 @@ jest.doMock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
 }));
 
-jest.doMock('@/components/ui/BottomSheet', () => ({
+jest.doMock('@/shared/ui/BottomSheet', () => ({
   BottomSheet: ({ children, visible, testID }: { children: React.ReactNode; visible: boolean; testID?: string }) => (
     visible ? <div data-testid={testID}>{children}</div> : null
   ),
@@ -376,7 +376,7 @@ jest.doMock('react-native-reanimated', () => {
       cubic: {},
       bezier: (..._points: number[]) => (value: any) => value,
     },
-    // Reanimated CSS easing helpers, used by `@/components/motion`. They only need to be
+    // Reanimated CSS easing helpers, used by `@/shared/ui/motion`. They only need to be
     // inert values that survive being spread into a style object.
     cubicBezier: (...points: number[]) => `cubic-bezier(${points.join(', ')})`,
     linear: (...points: any[]) => `linear(${points.join(', ')})`,
@@ -394,7 +394,7 @@ jest.doMock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { DreamAnalysis, QuotaStatus } from '@/lib/types';
 import { AppState } from 'react-native';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { getGuestBootstrapState, subscribeGuestBootstrapState } from '@/lib/guestSession';
 import { quotaService } from '@/apps/dreamer/features/quota/service';
 import { useAuth } from '@/context/AuthContext';

@@ -1,4 +1,4 @@
-import { markPerformance } from '@/lib/performanceTrace';
+import { markPerformance } from '@/shared/platform/performanceTrace';
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
@@ -6,7 +6,7 @@ import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettings
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { PageHeaderContent } from '@/apps/dreamer/core/ui/PageHeader';
 import { AdvancedFilterSheet, type JournalSortOrder } from '@/apps/dreamer/features/journal/ui/AdvancedFilterSheet';
 import { RemoteJournalList } from '@/apps/dreamer/features/journal/ui/RemoteJournalList';
@@ -23,7 +23,7 @@ import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisib
 import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/JournalCompletenessNotice';
 import { JournalPersistenceNotice } from '@/apps/dreamer/features/journal/ui/JournalPersistenceNotice';
 import { FilterBar } from '@/apps/dreamer/features/journal/ui/FilterBar';
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { SearchBar, searchBarLayout } from '@/apps/dreamer/core/ui/SearchBar';
 import { JOURNAL_LIST } from '@/apps/dreamer/core/lib/appConfig';
 import { ThemeLayout } from '@/shared/design/journalTheme';
@@ -42,14 +42,14 @@ import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJournalLayoutPreference';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { blurActiveElement } from '@/lib/accessibility';
+import { blurActiveElement } from '@/shared/platform/accessibility';
 import { createNarrowingFilter, getUniqueDreamTypes, getUniqueThemes, sortDreamsByDate, type JournalAnalysisStatusFilter, type JournalQuickFilter } from '@/apps/dreamer/features/journal/filters';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { parseJournalFilterParams, type JournalFilterRouteParams } from '@/apps/dreamer/features/journal/filterLink';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri, preloadImage } from '@/apps/dreamer/core/dream/images';
 import { trackProductEvent } from '@/shared/analytics/analytics';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { FlashList, type FlashListRef, type ListRenderItemInfo, type ViewToken } from '@shopify/flash-list';
@@ -67,9 +67,9 @@ import {
   type TextInputInstance,
   View,
 } from 'react-native';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { useHeaderScrollY } from '@/components/ui/scrollDepth';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
+import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
 
 const SCROLL_IDLE_MS = 140;
 const PREFETCH_CACHE_LIMIT = 250;

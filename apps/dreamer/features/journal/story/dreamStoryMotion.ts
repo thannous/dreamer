@@ -1,7 +1,7 @@
 import type { ViewStyle } from 'react-native';
 import { cubicBezier, type CSSStyle } from 'react-native-reanimated';
 
-import { EASE } from '@/components/motion/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 
 /**
  * The dream story's choreography, in one place: what happens to a dream after capture,

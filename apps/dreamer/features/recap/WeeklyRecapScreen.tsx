@@ -5,9 +5,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Reveal } from '@/components/motion';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { Reveal } from '@/shared/ui/motion';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -21,11 +21,11 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { getDreamThemeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { buildAnalysisPaywallHref } from '@/apps/dreamer/features/paywall/analysisOffer';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
 import { buildWeeklyRecap } from '@/apps/dreamer/features/recap/weeklyRecap';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import { TypeScale } from '@/shared/design/typeScale';
 
 /**

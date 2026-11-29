@@ -3,9 +3,9 @@ import { Fonts } from '@/shared/design/theme';
 import { LARGE_TEXT_FONT_SCALE } from '@/shared/design/layout';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { TID } from '@/lib/testIDs';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { TID } from '@/shared/platform/testIDs';
+import { PressableScale } from '@/shared/ui/motion';
 import React, { useMemo, useState } from 'react';
 import { Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 

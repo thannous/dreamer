@@ -6,12 +6,12 @@ import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
 
 import { useAuth } from '@/context/AuthContext';
 import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useAppState } from '@/hooks/useAppState';
+import { useAppState } from '@/shared/platform/useAppState';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { buildDraftDream } from '@/apps/dreamer/core/dream/utils';
 import { GuestDreamLimitError } from '@/shared/network/errors';
 import { canImportNotificationDream, notificationDreamScope } from '@/apps/dreamer/core/notifications/dreamCapture';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import { isSiriDreamCapture } from '@/apps/dreamer/core/notifications/siriDreamCapture';
 import {
   claimNotificationDreams,

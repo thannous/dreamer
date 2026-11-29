@@ -1,7 +1,7 @@
 import { Fonts } from '@/shared/design/theme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { reportStabilityError } from '@/lib/observe';
+import { reportStabilityError } from '@/shared/platform/observe';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { TypeScale } from '@/shared/design/typeScale';

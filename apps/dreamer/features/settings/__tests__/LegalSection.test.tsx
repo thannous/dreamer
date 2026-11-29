@@ -38,7 +38,7 @@ jest.mock('@/shared/design/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 
@@ -69,7 +69,7 @@ jest.mock('@/apps/dreamer/features/settings/useAnalyticsPreferenceController', (
   }),
 }));
 
-// Stability reports exist only in a native build; lib/observe's own test covers them.
+// Stability reports exist only in a native build; shared/platform/observe's own test covers them.
 jest.mock('@/apps/dreamer/features/settings/useStabilityReportsController', () => ({
   useStabilityReportsController: () => ({ available: false }),
 }));

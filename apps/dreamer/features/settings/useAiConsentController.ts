@@ -7,7 +7,7 @@ import {
   subscribeAiConsent,
   withdrawAiConsent,
 } from '@/apps/dreamer/core/lib/aiConsent';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 
 /**
  * The AI permission as a setting. Turning it on shows the same disclosure as any AI action;

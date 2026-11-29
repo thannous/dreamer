@@ -3,7 +3,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('react-native', () => {
   const React = require('react');
@@ -63,7 +63,7 @@ jest.mock('react-native-reanimated', () => {
       View: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
       createAnimatedComponent: (Component: unknown) => Component,
     },
-    // `Reveal` and `PressableScale` (via `components/motion`) read these at module scope.
+    // `Reveal` and `PressableScale` (via `shared/ui/motion`) read these at module scope.
     createAnimatedComponent: (Component: unknown) => Component,
     cubicBezier: (...points: number[]) => `cubic-bezier(${points.join(', ')})`,
     Easing: { bezier: () => (value: unknown) => value },
@@ -84,7 +84,7 @@ jest.mock('react-native-svg', () => {
   };
 });
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 

@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { DURATION, EASE } from '@/components/motion/motion';
+import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';

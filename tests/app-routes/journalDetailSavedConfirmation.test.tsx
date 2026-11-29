@@ -7,7 +7,7 @@ import type { PendingRecordingIntent } from '@/lib/onboardingState';
 import type { DreamAnalysis } from '@/lib/types';
 import { PURCHASE_RETURN_TTL_MS, requestAnalysisReturnRoute } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 // Static hook fixtures need an actual context notification across a memo boundary.
 const mockMarkPerformance = jest.fn();
@@ -18,7 +18,7 @@ jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   recordStoreReviewAnalysisRead: jest.fn(async () => undefined),
   requestStoreReviewIfDue: jest.fn(async () => false),
 }));
-jest.mock('@/lib/performanceTrace', () => ({
+jest.mock('@/shared/platform/performanceTrace', () => ({
   markPerformance: (...args: unknown[]) => mockMarkPerformance(...args),
   performanceTraceId: () => 1,
   markPerformanceAfterFrames: () => () => undefined,
@@ -224,7 +224,7 @@ jest.mock('@/apps/dreamer/core/ui/Toast', () => ({
   ),
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     accessibilityRole,
@@ -257,7 +257,7 @@ jest.mock('@/components/motion', () => ({
   Reveal: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
 
@@ -357,7 +357,7 @@ jest.mock('@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard', () 
     ) : null,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 
@@ -481,7 +481,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => false,
 }));
 

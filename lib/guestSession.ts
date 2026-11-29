@@ -8,9 +8,9 @@ import { getApiBaseUrl } from '@/shared/network/config';
 import { getDeviceFingerprint, getExistingDeviceFingerprint } from '@/lib/deviceFingerprint';
 import { getAccessToken } from '@/lib/auth';
 import { GuestSessionError, GuestSessionErrorCode } from '@/shared/network/errors';
-import { getExpoPublicEnvValue } from '@/lib/env';
+import { getExpoPublicEnvValue } from '@/shared/platform/env';
 import { getTurnstileToken, isWebGuestSessionAvailable } from '@/lib/turnstileWeb';
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 
 type GuestSessionResponse = {

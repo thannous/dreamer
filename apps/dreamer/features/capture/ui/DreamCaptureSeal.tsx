@@ -22,15 +22,15 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-na
 import { JOURNAL_LEAF_BLOCK, JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
-import { PressableScale, Reveal } from '@/components/motion';
-import { EASE } from '@/components/motion/motion';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 import { DREAM_EASE, DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import {

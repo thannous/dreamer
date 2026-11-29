@@ -28,11 +28,11 @@ const mockOnAuthStateChange = jest.fn();
 
 jest.mock('@supabase/supabase-js', () => ({ createClient: mockCreateClient }));
 
-jest.mock('../env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockModeEnabled,
 }));
 
-jest.mock('../logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({ warn: jest.fn(), error: jest.fn(), debug: jest.fn() }),
 }));
 

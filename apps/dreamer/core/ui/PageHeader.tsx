@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ScreenContainer } from '@/components/ScreenContainer';
+import { ScreenContainer } from '@/shared/ui/ScreenContainer';
 import { GradientText } from '@/apps/dreamer/core/ui/GradientText';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { useTheme } from '@/shared/design/ThemeContext';

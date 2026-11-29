@@ -31,8 +31,8 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
 jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
-jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: false }));
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: false }));
+jest.mock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({ warn: jest.fn(), debug: jest.fn() }),
 }));
 jest.mock('@/apps/dreamer/core/notifications', () => ({

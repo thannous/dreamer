@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import type { SubscriptionStatus } from '@/lib/types';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
 import { syncSubscriptionFromServer } from '@/shared/subscription/serverSync';
 

@@ -167,7 +167,7 @@ jest.mock('@/lib/auth', () => ({
   updateUserTier: jest.fn(),
 }));
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   getExpoPublicEnvValue: jest.fn(),
   isMockModeEnabled: () => mockIsMockModeEnabled(),
 }));
@@ -216,16 +216,16 @@ jest.mock('@/components/auth/GoogleSignInButton', () => ({
   default: () => null,
 }));
 
-jest.mock('@/components/icons/DreamIcons', () => ({
+jest.mock('@/shared/ui/DreamIcons', () => ({
   EyeIcon: () => null,
   EyeOffIcon: () => null,
 }));
 
-jest.mock('@/components/ui/StandardBottomSheet', () => ({
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: () => null,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 

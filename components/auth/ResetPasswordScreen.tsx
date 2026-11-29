@@ -13,22 +13,22 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { EyeIcon, EyeOffIcon } from '@/components/icons/DreamIcons';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { EyeIcon, EyeOffIcon } from '@/shared/ui/DreamIcons';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
 import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { isLucidTrainer } from '@/lib/appVariant';
-import { attempt } from '@/lib/attempt';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
+import { attempt } from '@/shared/platform/attempt';
 import { getWebRecoveryLinkState, onPasswordRecovery, updatePassword, updatePasswordFromNativeRecovery, updatePasswordFromWebRecovery, webAuthCallbackPromise } from '@/lib/auth';
 import { isValidEmail, PASSWORD_MIN_LENGTH } from '@/lib/authValidation';
 import type { NativeRecoveryLink } from '@/lib/nativeRecoveryLink';
-import { TID } from '@/lib/testIDs';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { TID } from '@/shared/platform/testIDs';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import { TypeScale } from '@/shared/design/typeScale';
 
 type Phase = 'checking' | 'ready' | 'success' | 'expired';

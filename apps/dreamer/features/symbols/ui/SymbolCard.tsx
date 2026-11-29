@@ -4,14 +4,14 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { SymbolArtwork } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
 import { SymbolLink, type SymbolDetailSource } from '@/apps/dreamer/features/symbols/ui/SymbolLink';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
 import type { DreamSymbol, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { TypeScale } from '@/shared/design/typeScale';
 
 interface SymbolCardProps {

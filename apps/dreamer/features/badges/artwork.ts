@@ -1,4 +1,4 @@
-import type { IconSymbol } from '@/components/ui/icon-symbol';
+import type { IconSymbol } from '@/shared/ui/icon-symbol';
 import type { BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';
 import type { RemoteArtKey } from '@/apps/dreamer/features/badges/remoteArt';
 

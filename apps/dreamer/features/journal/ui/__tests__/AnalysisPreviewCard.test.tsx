@@ -28,7 +28,7 @@ jest.mock('@/shared/design/noctaliaDesign', () => ({
     surface: { base: '#14131A' }, accent: { text: '#EAD4B4' }, text: { tertiary: '#888888' }, action: { primaryText: '#03040D' },
   }),
 }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('../JournalBook', () => {

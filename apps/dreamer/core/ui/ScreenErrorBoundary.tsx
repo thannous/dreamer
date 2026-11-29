@@ -7,8 +7,8 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { reportStabilityError } from '@/lib/observe';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { reportStabilityError } from '@/shared/platform/observe';
+import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { TypeScale } from '@/shared/design/typeScale';
 
 interface ScreenErrorFallbackProps {

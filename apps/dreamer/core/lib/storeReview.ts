@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
 import { Linking, Platform } from 'react-native';
 
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 
 /**
  * In-app store review requests. The native sheet is shown by Apple or Google,

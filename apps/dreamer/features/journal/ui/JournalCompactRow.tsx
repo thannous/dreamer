@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
@@ -12,7 +12,7 @@ import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import {
   getDreamImageVersion,
   getDreamThumbnailCacheKey,

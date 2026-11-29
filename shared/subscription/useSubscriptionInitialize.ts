@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/context/AuthContext';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import { initializeSubscription, isSubscriptionInitialized } from '@/shared/subscription/store';
 
 const log = createScopedLogger('[useSubscriptionInitialize]');

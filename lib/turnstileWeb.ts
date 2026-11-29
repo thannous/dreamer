@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
-import { getExpoPublicEnvValue } from '@/lib/env';
-import { createScopedLogger } from '@/lib/logger';
+import { getExpoPublicEnvValue } from '@/shared/platform/env';
+import { createScopedLogger } from '@/shared/platform/logger';
 
 const log = createScopedLogger('[Turnstile]');
 

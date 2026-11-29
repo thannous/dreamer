@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native-legacy';
 import { RecordingConversation } from '../RecordingConversation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('react-native/Libraries/Components/Keyboard/Keyboard', () => ({
   __esModule: true,
@@ -21,7 +21,7 @@ jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: ()
   accent: { text: '#ddd' }, action: { primary: '#ddd', primaryText: '#111' },
 }) }));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/MicButton', () => {
   const { Pressable } = require('react-native');
   return {

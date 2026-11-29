@@ -168,7 +168,7 @@ function isEnvTrue(value) {
   return String(value ?? '').toLowerCase() === 'true';
 }
 
-// Read like lib/env.ts isMockModeEnabled().
+// Read like shared/platform/env.ts isMockModeEnabled().
 function isMockModeBuild(env = process.env) {
   return isEnvTrue(env.EXPO_PUBLIC_MOCK_MODE);
 }

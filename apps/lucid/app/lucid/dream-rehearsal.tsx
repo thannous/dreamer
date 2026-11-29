@@ -10,7 +10,7 @@ import {
   LucidProgressBar,
   LucidScreen,
 } from '@/apps/lucid/core/ui/LucidUI';
-import { Reveal } from '@/components/motion';
+import { Reveal } from '@/shared/ui/motion';
 import { getLucidPalette, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidObservations } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';

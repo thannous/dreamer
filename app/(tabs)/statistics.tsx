@@ -15,9 +15,9 @@ import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
-import { ScreenContainer } from '@/components/ScreenContainer';
+import { ScreenContainer } from '@/shared/ui/ScreenContainer';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
 import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
 import { PeriodSeal, PERIOD_SEAL_SIZE } from '@/apps/dreamer/features/trends/PeriodSeal';
@@ -30,7 +30,7 @@ import { TrendsReturns } from '@/apps/dreamer/features/trends/TrendsReturns';
 import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
 import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
 import { useTrendsReveal } from '@/apps/dreamer/features/trends/useTrendsReveal';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/shared/design/layout';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -59,11 +59,11 @@ import { toJournalFilterParams, type JournalFilterRequest } from '@/apps/dreamer
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeek, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
-import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 
 const COMPACT_BREAKPOINT = 360;
 

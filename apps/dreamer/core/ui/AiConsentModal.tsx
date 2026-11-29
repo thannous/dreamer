@@ -20,9 +20,9 @@ import Animated, { type CSSStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { EASE } from '@/components/motion/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getLegalLink } from '@/constants/legalLinks';
+import { EASE } from '@/shared/ui/motion/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { getLegalLink } from '@/shared/platform/legalLinks';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { TypeScale } from '@/shared/design/typeScale';
@@ -30,7 +30,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { registerAiConsentPromptHandler, type AiConsentPromptHandler } from '@/apps/dreamer/core/lib/aiConsent';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const webTitleFocusResetStyle: TextStyle | null = process.env.EXPO_OS === 'web'
   ? ({

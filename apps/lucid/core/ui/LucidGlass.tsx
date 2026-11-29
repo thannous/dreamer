@@ -1,7 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { TabBarGlass } from '@/components/navigation/TabBarGlass';
+import { TabBarGlass } from '@/shared/ui/TabBarGlass';
 import { LucidRadius } from '@/apps/lucid/core/theme';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useTheme } from '@/shared/design/ThemeContext';

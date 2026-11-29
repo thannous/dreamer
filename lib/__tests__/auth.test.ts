@@ -120,7 +120,7 @@ const loadAuth = async (options?: {
     Platform: { OS: platformOS },
   }));
 
-  jest.doMock('../env', () => ({
+  jest.doMock('@/shared/platform/env', () => ({
     isMockModeEnabled: () => mockMode,
     getExpoPublicEnvValue: (key: string) => {
       const value = process.env[key];
@@ -128,11 +128,11 @@ const loadAuth = async (options?: {
     },
   }));
 
-  jest.doMock('../logger', () => ({
+  jest.doMock('@/shared/platform/logger', () => ({
     createScopedLogger: () => mockLogger,
   }));
 
-  jest.doMock('../appVariant', () => ({ isLucidTrainer: lucidTrainer }));
+  jest.doMock('@/shared/platform/appVariant', () => ({ isLucidTrainer: lucidTrainer }));
 
   jest.doMock('@/shared/network/supabase', () => ({
     supabase: mockSupabase,

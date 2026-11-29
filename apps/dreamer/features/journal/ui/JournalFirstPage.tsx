@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { IoniconGlyph } from '@/components/ui/IoniconGlyph';
+import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /** The same journal and pen as the save animation's, cut out so one image sits on both grounds. */
 const NOTEBOOK = require('@/assets/images/journal-first-page.webp');

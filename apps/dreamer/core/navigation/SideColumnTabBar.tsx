@@ -3,16 +3,16 @@ import React, { useMemo } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { BAR_SHADOW, getBottomNavItems } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
-import { ActiveTabPill, TabBarGlass } from '@/components/navigation/TabBarGlass';
+import { ActiveTabPill, TabBarGlass } from '@/shared/ui/TabBarGlass';
 import { getSideColumnBarLayout } from '@/apps/dreamer/core/navigation/tabBarMetrics';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
 import type { SideColumn, SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /**
  * The navigation in the iPhone Duo's side column, drawn by the root shell: the same five

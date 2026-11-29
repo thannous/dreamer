@@ -43,7 +43,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => { throw new Error('Lucid must not access Journal context'); },
 }));
 
-jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: true }));
+jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: true }));
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn() }));
 jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsEnabled: jest.fn() }));
 const mockCancelReminders = jest.fn(async () => [] as string[]);

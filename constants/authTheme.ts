@@ -1,7 +1,7 @@
 import type { ThemeColors } from '@/shared/design/journalTheme';
 import { getLucidPalette } from '@/shared/design/lucidPalette';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import type { ThemeMode } from '@/lib/types';
 
 /** Shared auth keeps Journal's default contract; the standalone Lucid app uses jade. */

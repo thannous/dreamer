@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AiConsentModal, AiConsentModalHost } from '@/apps/dreamer/core/ui/AiConsentModal';
 import { hasAiConsent, requestAiConsent, resetAiConsentCacheForTests } from '@/apps/dreamer/core/lib/aiConsent';
 import fr from '@/shared/i18n/locales/fr';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -87,7 +87,7 @@ jest.mock('expo-blur', () => ({
   BlurView: () => null,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => {
     const { Text } = require('react-native');
     return <Text>{name}</Text>;

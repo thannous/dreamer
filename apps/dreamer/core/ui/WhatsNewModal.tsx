@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -25,10 +25,10 @@ import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
+import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { isOnboardingTerminal } from '@/lib/onboardingState';
 import { onReleaseNotesQaReplay } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import {
   getLastSeenReleaseNotesVersion,
   saveLastSeenReleaseNotesVersion,

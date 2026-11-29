@@ -6,7 +6,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { badgeNewCardsText } from '@/apps/dreamer/features/badges/copy';
 import { CollectionFan, COLLECTION_ROUTE } from '@/apps/dreamer/features/badges/CollectionEntry';
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { getDreamerArtwork } from '@/shared/design/dreamerArtwork';
 import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -20,7 +20,7 @@ import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { useBadgeSummary } from '@/apps/dreamer/features/badges/useBadgeSummary';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
 // Each tile's words sit on a night veil over its painting, whatever the theme.

@@ -101,7 +101,7 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
   ),
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     accessibilityState,

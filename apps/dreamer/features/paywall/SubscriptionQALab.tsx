@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -10,13 +10,13 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
+import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
 import { router } from 'expo-router';
 import { signInMock, signOut, updateUserTier } from '@/lib/auth';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { sortPackages } from '@/shared/subscription/packages';
 import { replayReleaseNotesForQa } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { SubscriptionStatus } from '@/lib/types';
 import {
   getSubscriptionStoreMode,

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import { DURATION, EASE } from '@/components/motion/motion';
+import { DURATION, EASE } from '@/shared/ui/motion/motion';
 
 /**
  * The words of a sentence as they are revealed. French sets a space before `?`,

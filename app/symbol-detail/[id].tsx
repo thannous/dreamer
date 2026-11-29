@@ -1,4 +1,4 @@
-import { EASE } from '@/components/motion/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
 import { SymbolArtwork } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
 import {
@@ -10,8 +10,8 @@ import {
 } from '@/apps/dreamer/features/symbols/ui/SymbolReading';
 import { readScenes, SymbolScenes } from '@/apps/dreamer/features/symbols/ui/SymbolScenes';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { DarkTheme, ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
@@ -30,7 +30,7 @@ import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAna
 import { trackProductEvent } from '@/shared/analytics/analytics';
 import { atlasPictureSources } from '@/apps/dreamer/features/symbols/atlas';
 import { useBadgeReading } from '@/apps/dreamer/features/badges/useBadgeReading';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import type { DreamSymbol, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import {
@@ -43,7 +43,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import { usePaintingArrival } from '@/components/ui/headerStretch';
+import { usePaintingArrival } from '@/shared/ui/headerStretch';
 import Animated, {
   Extrapolation,
   interpolate,

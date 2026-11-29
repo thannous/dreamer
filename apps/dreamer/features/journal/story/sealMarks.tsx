@@ -4,7 +4,7 @@ import { Image, Platform, Text, View, type StyleProp, type ViewStyle } from 'rea
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { EASE } from '@/components/motion/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import type { DreamTheme } from '@/lib/types';
 

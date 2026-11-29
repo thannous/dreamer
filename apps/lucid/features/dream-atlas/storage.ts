@@ -1,4 +1,4 @@
-import { createKeyedSerialLock } from '@/lib/serialLock';
+import { createKeyedSerialLock } from '@/shared/platform/serialLock';
 import {
   getKeyValueStorage,
   isNativeKeyValueStorage,

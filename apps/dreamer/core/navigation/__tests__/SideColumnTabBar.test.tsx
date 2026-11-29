@@ -5,7 +5,7 @@ import React from 'react';
 
 import { SideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBar';
 import type { SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 let mockFontScale = 1;
 let mockActiveAnalysis: { dreamId: number } | null = null;
@@ -63,11 +63,11 @@ jest.mock('expo-router', () => ({ router: { dismissTo: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('@/components/navigation/TabBarGlass', () => ({
+jest.mock('@/shared/ui/TabBarGlass', () => ({
   TabBarGlass: () => null,
   ActiveTabPill: () => <i data-testid="active-pill" />,
 }));
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <em>{name}</em>,
 }));
 jest.mock('@/shared/design/noctaliaDesign', () => ({

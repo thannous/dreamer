@@ -4,8 +4,8 @@ import Svg, { Path } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
-import { PressableScale, ProgressFill } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale, ProgressFill } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getDreamTypeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { MIN_DREAMS_FOR_TRENDS, type DreamTrends } from '@/apps/dreamer/features/trends/model';
 import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';

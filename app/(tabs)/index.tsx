@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { ScreenContainer } from "@/components/ScreenContainer";
+import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { HomeAnniversaryCard } from "@/apps/dreamer/features/home/HomeAnniversaryCard";
 import { HomeDiscoverTiles } from "@/apps/dreamer/features/home/HomeDiscoverTiles";
 import { HomeFullMoonRow } from "@/apps/dreamer/features/home/HomeFullMoonRow";
@@ -22,7 +22,7 @@ import { MonthEndAnalysesCard } from "@/apps/dreamer/features/quota/MonthEndAnal
 import { useNotificationSettingsController } from "@/apps/dreamer/features/settings/useNotificationSettingsController";
 import { pickDreamRediscovery } from '@/apps/dreamer/features/home/rediscovery';
 import { buildPersonalReading } from "@/apps/dreamer/features/home/personalReading";
-import { IconSymbol } from "@/components/ui/icon-symbol";
+import { IconSymbol } from "@/shared/ui/icon-symbol";
 import { ThemeLayout } from "@/shared/design/journalTheme";
 import {
   DESKTOP_BREAKPOINT,
@@ -34,7 +34,7 @@ import { useTabBarInSideColumn } from "@/apps/dreamer/core/navigation/SideColumn
 import { useDreamsData } from "@/apps/dreamer/features/journal/DreamsContext";
 import { useTheme } from "@/shared/design/ThemeContext";
 import { ScrollPerfProvider } from "@/apps/dreamer/core/ui/ScrollPerfContext";
-import { useAppState } from "@/hooks/useAppState";
+import { useAppState } from "@/shared/platform/useAppState";
 import { useAuth } from "@/context/AuthContext";
 import { useQuota } from "@/apps/dreamer/features/quota/useQuota";
 import { useClearWebFocus } from "@/apps/dreamer/core/hooks/useClearWebFocus";
@@ -63,8 +63,8 @@ import {
 import { getSavedTranscript } from "@/apps/dreamer/features/capture/draftStorage";
 import type { RecordingDraftScope } from "@/lib/types";
 import { useRecordingDraftScope } from "@/apps/dreamer/features/capture/draft/useRecordingDraftScope";
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 
 const DATE_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 

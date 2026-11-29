@@ -4,7 +4,7 @@ import Animated, {
   useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type CSSStyle,
 } from 'react-native-reanimated';
 
-import { EASING } from '@/components/motion/motion';
+import { EASING } from '@/shared/ui/motion/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 

@@ -1,6 +1,6 @@
 import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
 import { getApiBaseUrl } from '@/shared/network/config';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { moonCycleAt, MOON_LETTER_MIN_DREAMS } from '@/apps/dreamer/features/recap/moonLetter';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 

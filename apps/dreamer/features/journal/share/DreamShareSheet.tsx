@@ -3,9 +3,9 @@ import React, { useMemo, useState } from 'react';
 import { Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { DreamShareImage } from '@/apps/dreamer/features/journal/share/DreamShareImage';
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -15,7 +15,7 @@ import {
   type ShareCardOptions,
   type ShareCardText,
 } from '@/apps/dreamer/features/journal/share/shareCard';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** The card is drawn at 1080x1350 and shown here at a fifth of its size. */

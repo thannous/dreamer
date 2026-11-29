@@ -1,12 +1,12 @@
-import { PressableScale } from '@/components/motion';
-import { BottomSheet } from '@/components/ui/BottomSheet';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { JournalAnalysisStatusFilter } from '@/apps/dreamer/features/journal/filters';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamTheme, DreamType } from '@/lib/types';
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';

@@ -1,9 +1,9 @@
-import { isPerformanceTracingEnabled } from '@/lib/env';
-import { recordPerformanceEvent } from '@/lib/observe';
-import { markPerformance, markPerformanceAfterFrames } from '@/lib/performanceTrace';
+import { isPerformanceTracingEnabled } from '@/shared/platform/env';
+import { recordPerformanceEvent } from '@/shared/platform/observe';
+import { markPerformance, markPerformanceAfterFrames } from '@/shared/platform/performanceTrace';
 
-jest.mock('@/lib/env', () => ({ isPerformanceTracingEnabled: jest.fn(() => true) }));
-jest.mock('@/lib/observe', () => ({ recordPerformanceEvent: jest.fn() }));
+jest.mock('@/shared/platform/env', () => ({ isPerformanceTracingEnabled: jest.fn(() => true) }));
+jest.mock('@/shared/platform/observe', () => ({ recordPerformanceEvent: jest.fn() }));
 
 // Browser/native journeys cannot inspect the opt-in Observe payload or a canceled
 // off-screen callback. These controls cover privacy and stale timing attribution.

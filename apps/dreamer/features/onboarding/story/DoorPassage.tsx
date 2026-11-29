@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { EASE, EASING } from '@/components/motion/motion';
+import { EASE, EASING } from '@/shared/ui/motion/motion';
 import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { StoryNight } from './StoryNight';

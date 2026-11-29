@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 
-import { createSerialLock } from '@/lib/serialLock';
+import { createSerialLock } from '@/shared/platform/serialLock';
 import { getPendingAuthReturn, savePendingAuthReturn } from '@/shared/storage/preferences';
 
 export const AUTH_RETURN_TTL_MS = 10 * 60 * 1000;

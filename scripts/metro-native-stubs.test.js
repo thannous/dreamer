@@ -69,7 +69,7 @@ describe('metro native stubs', () => {
     expect(resolveNativeStub('expo-symbols', 'android', {}, origin)).toEqual(EMPTY);
     expect(resolveNativeStub('expo-symbols', 'ios', {}, origin)).toBeNull();
     expect(resolveNativeStub('expo-symbols', 'web', {}, origin)).toBeNull();
-    expect(resolveNativeStub('expo-symbols', 'android', {}, { originModulePath: path.join(ROOT, 'components/ui/icon-symbol.tsx') })).toBeNull();
+    expect(resolveNativeStub('expo-symbols', 'android', {}, { originModulePath: path.join(ROOT, 'shared/ui/icon-symbol.tsx') })).toBeNull();
   });
 
   it('stubs RevenueCat\'s browser module next to the web SDK, with the same opt-out', () => {
@@ -222,7 +222,7 @@ describe('build-flag stubs', () => {
   const QA_SHIM = { type: 'sourceFile', filePath: SHIMS.qaLabsOff };
   const release = { dev: false };
 
-  it('leaves the mock services out unless EXPO_PUBLIC_MOCK_MODE is true, read like lib/env.ts', () => {
+  it('leaves the mock services out unless EXPO_PUBLIC_MOCK_MODE is true, read like shared/platform/env.ts', () => {
     for (const file of MOCK_ONLY_FILES) {
       expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
       for (const platform of [...NATIVE, 'web']) {

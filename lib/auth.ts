@@ -10,12 +10,12 @@ import { Platform } from 'react-native';
 
 import { getSupabasePublicConfiguration, supabase } from '@/shared/network/supabase';
 import * as mockAuth from './mockAuth';
-import { getExpoPublicEnvValue, isMockModeEnabled } from './env';
-import { createScopedLogger } from './logger';
+import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
+import { createScopedLogger } from '@/shared/platform/logger';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import { isSilentAccount } from './silentAccount';
 import type { SubscriptionTier } from './types';
-import { isLucidTrainer } from './appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import { PASSWORD_RESET_ROUTE } from './authRoutes';
 
 export type { MockProfile } from './mockAuth';

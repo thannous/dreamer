@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { FlatGlassCard } from '@/apps/dreamer/core/ui/GlassCard';
 import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { SymbolCard } from '@/apps/dreamer/features/symbols/ui/SymbolCard';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { DecoLines, ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -30,8 +30,8 @@ import {
 import { retryGuideReading, updateGuideReading } from '@/apps/dreamer/features/guides/readingStore';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import { TypeScale } from '@/shared/design/typeScale';
 
 function DreamGuideDetailScreen() {

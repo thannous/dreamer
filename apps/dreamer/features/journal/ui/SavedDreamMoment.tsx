@@ -5,13 +5,13 @@ import { AccessibilityInfo, Image as Mark, Text, View, type StyleProp, type View
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { EASE } from '@/components/motion/motion';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { EASE } from '@/shared/ui/motion/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { useLiveTestID } from './DecorativeCopy';
 
 import { DREAM_STORY, entrance, paintSettle, twinkle } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';

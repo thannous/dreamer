@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme } from '@/lib/types';
 
 const mockPush = jest.fn();
@@ -149,8 +149,8 @@ jest.mock('react-native', () => {
 });
 
 jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({ children, onPress, testID, accessibilityLabel }: any) => (
     <button type="button" data-testid={testID} aria-label={accessibilityLabel} onClick={onPress}>{children}</button>
   ),
@@ -220,7 +220,7 @@ jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
     </header>
   ),
 }));
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({

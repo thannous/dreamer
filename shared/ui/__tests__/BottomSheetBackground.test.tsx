@@ -3,11 +3,11 @@
 import { cleanup, render } from '@testing-library/react';
 import React from 'react';
 
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 34, left: 0, right: 84 }) }));
 jest.mock('react-native', () => {
-  const stub = require('../../../tests/react-native-stub');
+  const stub = require('@/tests/react-native-stub');
   const React = require('react');
   const View = ({ children, className }: any) => React.createElement('div', { 'data-class': className }, children);
   return { ...stub, Platform: { ...stub.Platform, OS: 'ios' }, View, ScrollView: View };

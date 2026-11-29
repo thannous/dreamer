@@ -1,4 +1,4 @@
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
@@ -19,7 +19,7 @@ import {
   LucidOverline,
   LucidScreen,
 } from '@/apps/lucid/core/ui/LucidUI';
-import { DateTimePicker } from '@/components/ui/DateTimePicker';
+import { DateTimePicker } from '@/shared/ui/DateTimePicker';
 import { getLucidPalette, LucidIcon, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';

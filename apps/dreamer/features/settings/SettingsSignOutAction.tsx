@@ -1,14 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { whileHeld } from '@/lib/attempt';
+import { whileHeld } from '@/shared/platform/attempt';
 import { signOut } from '@/lib/auth';
 import { isSilentAccount } from '@/lib/silentAccount';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /** The existing sign-out service, presented as a secondary footer action. */
 export function SettingsSignOutAction() {

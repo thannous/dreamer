@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 
 export type BadgeSyncState = 'pending' | 'synced' | 'unavailable';
 let status: { userId: string | null; state: BadgeSyncState } = { userId: null, state: 'pending' };

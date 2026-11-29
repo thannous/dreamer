@@ -2,8 +2,8 @@ import React, { useEffect, useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 
-import { AtmosphericBackground } from '@/components/inspiration/AtmosphericBackground';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
+import { AtmosphericBackground } from '@/shared/ui/AtmosphericBackground';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';

@@ -7,9 +7,9 @@ import { AppState, Platform } from 'react-native';
 
 import type { AnalyticsEventMap, AnalyticsEventName, AnalyticsProvider } from '@/shared/analytics/analytics';
 import { nextDreamSaveMilestone, DREAM_RETURN_WINDOW_MS } from '@/lib/dreamSaveMilestone';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import { getApiBaseUrl } from '@/shared/network/config';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import {
   canDeliverProductAnalytics,
   fetchProductAnalyticsJSON,

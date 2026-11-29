@@ -5,7 +5,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { EASE } from '@/components/motion';
+import { EASE } from '@/shared/ui/motion';
 
 import { STORY } from './storyMotion';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';

@@ -5,7 +5,7 @@ const mockFetch = jest.fn();
 let mockMode = false;
 jest.mock('@/apps/dreamer/core/lib/apiSession', () => ({ fetchJSONWithSession: (...args: unknown[]) => mockFetch(...args) }));
 jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => 'https://api.test/functions/v1/api' }));
-jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => mockMode }));
+jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => mockMode }));
 jest.mock('@/apps/dreamer/core/mock-data/assets', () => ({ getMockDreamImage: () => 'http://localhost/frozen-lake.webp' }));
 
 const preview = {

@@ -1,4 +1,4 @@
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import type { DreamPersistenceState, DreamRefreshState } from '@/apps/dreamer/features/journal/useDreamPersistence';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import React from 'react';

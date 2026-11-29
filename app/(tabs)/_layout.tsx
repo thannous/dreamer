@@ -4,11 +4,11 @@ import React, { createRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HapticTab } from '@/components/haptic-tab';
+import { HapticTab } from '@/shared/ui/haptic-tab';
 import { BOTTOM_NAV_HREFS } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
-import { ActiveTabPill, TabBarGlass, type BlurTarget } from '@/components/navigation/TabBarGlass';
+import { ActiveTabPill, TabBarGlass, type BlurTarget } from '@/shared/ui/TabBarGlass';
 import { CAPTURE_GLOW, getActivePillFrame, getCaptureAction, getCaptureOverhang, getIconSlotSize, getTabBarFrame } from '@/apps/dreamer/core/navigation/tabBarMetrics';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import {
   BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER,
   DESKTOP_BREAKPOINT,
@@ -19,13 +19,13 @@ import {
 } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
-import { useStartupRoute } from '@/context/StartupRouteContext';
+import { useStartupRoute } from '@/shared/platform/StartupRouteContext';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];
 

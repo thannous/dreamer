@@ -9,9 +9,9 @@ import {
   View,
 } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getLegalLink, type LegalLinkKind } from '@/constants/legalLinks';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { getLegalLink, type LegalLinkKind } from '@/shared/platform/legalLinks';
 import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { SettingsSection } from './SettingsSection';
@@ -22,7 +22,7 @@ import { useStabilityReportsController } from '@/apps/dreamer/features/settings/
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import {
   finalizeAccountDeletion,
   requestAccountDeletion,

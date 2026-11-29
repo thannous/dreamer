@@ -13,8 +13,8 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { PressableScale } from '@/components/motion/PressableScale';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion/PressableScale';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';

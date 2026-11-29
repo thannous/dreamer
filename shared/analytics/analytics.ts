@@ -1,5 +1,5 @@
-import { getExpoPublicEnvValue, isAnalyticsDebugEnabled, isMockModeEnabled } from '@/lib/env';
-import { createScopedLogger } from '@/lib/logger';
+import { getExpoPublicEnvValue, isAnalyticsDebugEnabled, isMockModeEnabled } from '@/shared/platform/env';
+import { createScopedLogger } from '@/shared/platform/logger';
 import type { SubscriptionTier } from '@/lib/types';
 
 const log = createScopedLogger('[Analytics]');

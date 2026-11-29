@@ -3,8 +3,8 @@ import { AppState, Platform } from 'react-native';
 
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
-import { useAppState } from '@/hooks/useAppState';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { useAppState } from '@/shared/platform/useAppState';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import {
   analysisReadyJournalSignature,
   isAnalysisReadyApplicable,
@@ -15,7 +15,7 @@ import {
   buildEngagementReminderPlan,
   getEngagementReminderPlanSignature,
 } from '@/apps/dreamer/core/notifications/engagementReminders';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 import type { DreamAnalysis } from '@/lib/types';
 import {
   presentAnalysisReadyNotification,

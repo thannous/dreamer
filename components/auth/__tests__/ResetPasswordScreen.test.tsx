@@ -3,9 +3,9 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 type RecoveryListener = (event: string, session: unknown) => void;
 
@@ -38,11 +38,11 @@ jest.mock('@supabase/auth-js', () => ({
     Boolean(error && typeof error === 'object' && 'status' in error && 'code' in error),
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmosphere" />,
 }));
 
-jest.mock('@/components/icons/DreamIcons', () => ({
+jest.mock('@/shared/ui/DreamIcons', () => ({
   EyeIcon: () => <div data-testid="eye-icon" />,
   EyeOffIcon: () => <div data-testid="eye-off-icon" />,
 }));
@@ -73,7 +73,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/lib/appVariant', () => ({
+jest.mock('@/shared/platform/appVariant', () => ({
   isLucidTrainer: false,
 }));
 

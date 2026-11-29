@@ -7,13 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, usePathname } from 'expo-router';
 import { withUniwind } from 'uniwind';
 
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { QuickSettingsContext } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { isSilentAccount } from '@/lib/silentAccount';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
+import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';

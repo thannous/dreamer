@@ -11,7 +11,7 @@ import {
   shouldShowCompletedJournalReading,
 } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import en from '@/shared/i18n/locales/en';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { UserTier } from '@/constants/limits';
 
 jest.mock('react-native', () => {
@@ -63,7 +63,7 @@ jest.mock('react-native-reanimated', () => ({
   useReducedMotion: () => false,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 

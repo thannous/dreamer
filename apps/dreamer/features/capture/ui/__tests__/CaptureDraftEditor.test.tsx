@@ -8,7 +8,7 @@ jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: ()
   text: { primary: '#fff', secondary: '#aaa' }, surface: { border: '#444' }, accent: { base: '#ddd' },
 }) }));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 
 it('exposes the narrative and answers as inputs but leaves each question read-only', () => {
   const onChange = jest.fn();

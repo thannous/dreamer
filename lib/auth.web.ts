@@ -2,8 +2,8 @@ import { createClient, type AuthChangeEvent, type Session, type User } from '@su
 
 import * as mockAuth from './mockAuth';
 import { PASSWORD_RESET_ROUTE } from './authRoutes';
-import { isMockModeEnabled } from './env';
-import { createScopedLogger } from './logger';
+import { isMockModeEnabled } from '@/shared/platform/env';
+import { createScopedLogger } from '@/shared/platform/logger';
 import {
   clearPendingWebRecoveryTokenHash,
   getPendingWebRecoveryTokenHash,

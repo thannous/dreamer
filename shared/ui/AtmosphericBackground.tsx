@@ -13,7 +13,7 @@ import Svg, {
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { DreamerBackground } from '@/components/ui/DreamerBackground';
+import { DreamerBackground } from '@/shared/ui/DreamerBackground';
 import type { DreamerScene } from '@/shared/design/dreamerArtwork';
 
 type AtmosphericBackgroundVariant = 'immersive' | 'subtle';

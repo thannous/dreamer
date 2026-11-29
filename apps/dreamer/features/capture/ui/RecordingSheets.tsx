@@ -9,14 +9,14 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { QUOTAS } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { SubscriptionTier } from '@/lib/types';
 
 /**

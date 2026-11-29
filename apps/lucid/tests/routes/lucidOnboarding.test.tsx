@@ -77,7 +77,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/ui/DateTimePicker', () => ({
+jest.mock('@/shared/ui/DateTimePicker', () => ({
   DateTimePicker: ({ onValueChange, testID, value }: {
     onValueChange?: (_event: unknown, date: Date) => void;
     testID?: string;

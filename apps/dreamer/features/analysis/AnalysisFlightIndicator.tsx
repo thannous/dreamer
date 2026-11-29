@@ -9,7 +9,7 @@ import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext
 import { getScreenInsets } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import { TypeScale } from '@/shared/design/typeScale';
 

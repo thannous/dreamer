@@ -147,7 +147,7 @@ journal/design themes from it, and regenerate tokens with `npm run uniwind:types
 after palette or `global.css` changes; do not hand-edit its generated colour block.
 `champagne` is a fill, never text: use `text-champagne-on`. Migrate a component fully
 or not at all; props such as gradient/icon colours stay on `useTheme()`. Use the
-existing motion primitives in `components/motion/`; tabs never slide. The
+existing motion primitives in `shared/ui/motion/`; tabs never slide. The
 [styling procedure](doc_web_interne/docs/repository-operations.md#styling-and-motion)
 links the migration guide and token checks. Unchecked release-device motion remains
 unqualified.

@@ -12,17 +12,17 @@ import {
   type TextStyle,
 } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { DateTimePicker } from '@/components/ui/DateTimePicker';
+import { PressableScale } from '@/shared/ui/motion';
+import { DateTimePicker } from '@/shared/ui/DateTimePicker';
 import {
   BottomSheet,
-} from '@/components/ui/BottomSheet';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+} from '@/shared/ui/BottomSheet';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { SettingsSection } from './SettingsSection';
 import { SettingsToggle } from './SettingsToggle';
 import { useSignatureSoundsPreference } from './useSignatureSoundsPreference';

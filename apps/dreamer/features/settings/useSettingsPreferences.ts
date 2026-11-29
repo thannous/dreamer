@@ -3,9 +3,9 @@ import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJournalLayoutPreference';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 import { updateLanguagePreference } from '@/apps/dreamer/features/settings/languagePreference';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type {
   JournalLayoutPreference,
   LanguagePreference,

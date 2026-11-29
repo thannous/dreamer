@@ -5,7 +5,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useDreamLengthLabel } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 type RecordingDraftProgressProps = {
   value: string;

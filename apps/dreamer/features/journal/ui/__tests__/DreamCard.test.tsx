@@ -12,7 +12,7 @@ const mockIsMockModeEnabled = jest.fn(() => false);
 
 jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({ useDreamMedia: (dream: any) => ({ imageUrl: mockMediaPending ? undefined : dream.imageUrl, thumbnailUrl: mockMediaPending ? undefined : dream.thumbnailUrl, loadOriginal: () => {}, loading: mockMediaPending, error: false }) }));
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockIsMockModeEnabled(),
 }));
 
@@ -70,7 +70,7 @@ jest.mock('react-native-reanimated', () => {
   return {
     __esModule: true,
     default: Animated,
-    // `PressableScale` (via `components/motion`) reads these at module scope.
+    // `PressableScale` (via `shared/ui/motion`) reads these at module scope.
     createAnimatedComponent: (Component: any) => Component,
     cubicBezier: (...points: number[]) => `cubic-bezier(${points.join(', ')})`,
     Easing: { bezier: () => (value: unknown) => value },
@@ -132,7 +132,7 @@ jest.mock('@/shared/design/theme', () => ({
   },
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <div data-testid="icon-symbol" />,
 }));
 

@@ -76,7 +76,7 @@ jest.mock('../service', () => ({
   },
 }));
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockEnvState.mockModeEnabled,
 }));
 

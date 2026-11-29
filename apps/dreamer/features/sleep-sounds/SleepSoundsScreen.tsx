@@ -17,8 +17,8 @@ import { NavigationBar } from '@zoontek/react-native-navigation-bar';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EASE, PressableScale, Reveal } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { EASE, PressableScale, Reveal } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';

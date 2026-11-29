@@ -14,12 +14,12 @@ import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { PageTurnsContext } from '@/apps/dreamer/features/journal/ui/pageTurns';
 import { JournalTonightPage } from '@/apps/dreamer/features/journal/ui/JournalTonightPage';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
-import { EASING } from '@/components/motion/motion';
+import { EASING } from '@/shared/ui/motion/motion';
 import type { JournalSpread } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** Turning to a later page lifts this one over the binding; an earlier page comes back over it. */

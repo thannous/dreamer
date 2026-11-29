@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalysisReadingModal } from '@/apps/dreamer/features/analysis/AnalysisReadingModal';
 import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration360Panel';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
@@ -24,9 +24,9 @@ import { isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
 import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { TID } from '@/lib/testIDs';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { TID } from '@/shared/platform/testIDs';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import { TypeScale } from '@/shared/design/typeScale';
 
 const CATEGORY_ICONS = { symbols: 'sparkles', emotions: 'heart.fill', growth: 'leaf.fill' } as const;

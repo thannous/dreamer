@@ -128,7 +128,7 @@ module.exports = defineConfig([
   },
   {
     // The build skips silently a component React Compiler cannot compile: here it is an error.
-    // `todo` names what the compiler does not handle yet; lib/attempt.ts says what to do about it.
+    // `todo` names what the compiler does not handle yet; shared/platform/attempt.ts says what to do about it.
     files: ['app/**/*.{ts,tsx}', 'apps/dreamer/**/*.{ts,tsx}', 'apps/lucid/core/{context,hooks,ui}/**/*.{ts,tsx}', 'apps/lucid/features/**/use*.{ts,tsx}', 'apps/lucid/features/**/[A-Z]*.tsx', 'components/**/*.{ts,tsx}', 'context/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}', 'shared/**/*.{ts,tsx}'],
     ignores: [...testFiles, ...reactCompilerDebt],
     plugins: { noctalia: noctaliaPlugin },

@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -12,7 +12,7 @@ import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { PERSONAL_READING_WINDOW_DAYS, type PersonalReading } from '@/apps/dreamer/features/home/personalReading';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
 import type { DreamAnalysis } from '@/lib/types';
 import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';

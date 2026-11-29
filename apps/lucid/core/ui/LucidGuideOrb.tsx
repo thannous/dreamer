@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { EASING } from '@/components/motion/motion';
+import { EASING } from '@/shared/ui/motion/motion';
 import { getLucidPalette, LucidRadius } from '@/apps/lucid/core/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 

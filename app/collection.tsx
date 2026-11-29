@@ -17,11 +17,11 @@ import {
 } from '@/apps/dreamer/features/badges/copy';
 import { COLLECTION } from '@/apps/dreamer/features/badges/materials';
 import { SIGN_UP_ROUTE } from '@/apps/dreamer/features/settings/GuestAccountRow';
-import { PressableScale, ProgressFill, Reveal } from '@/components/motion';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale, ProgressFill, Reveal } from '@/shared/ui/motion';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getBadgeArtwork } from '@/apps/dreamer/features/badges/artwork';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAuth } from '@/context/AuthContext';
@@ -35,7 +35,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { BADGE_CARD_COUNT, BADGE_CHAPTERS, BADGE_TIERS, type BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';
 import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
 import { prefetchRemoteArt, type RemoteArtKey } from '@/apps/dreamer/features/badges/remoteArt';
-import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { markBadgeFamilyRevealed, settleBadges } from '@/apps/dreamer/features/badges/ledgerStore';
 
 const GAP = 12;

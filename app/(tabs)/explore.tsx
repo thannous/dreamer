@@ -4,11 +4,11 @@ import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumn
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { CollectionEntryCard } from '@/apps/dreamer/features/badges/CollectionEntry';
 import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { RitualPickerSheet } from '@/apps/dreamer/features/ritual/RitualPickerSheet';
-import { ScreenContainer } from '@/components/ScreenContainer';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { ScreenContainer } from '@/shared/ui/ScreenContainer';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/shared/design/layout';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -16,14 +16,14 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { RITUALS, type RitualId } from '@/lib/inspirationRituals';
 import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { getRitualPreference, saveRitualPreference } from '@/apps/dreamer/core/preferences';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 
 // TalkBack rejects input-focus events while its window transition is unstable.
 // Its WindowEventInterpreter uses 550 ms; leave one small scheduling margin.

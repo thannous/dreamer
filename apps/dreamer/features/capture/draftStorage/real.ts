@@ -11,7 +11,7 @@ import {
   webStorage,
   withKvRetry,
 } from '@/shared/storage/deviceStore';
-import { createSerialLock } from '@/lib/serialLock';
+import { createSerialLock } from '@/shared/platform/serialLock';
 import type { RecordingDraftReadResult, RecordingDraftScope } from '@/lib/types';
 
 export async function getSavedTranscript(scope: RecordingDraftScope): Promise<string> {

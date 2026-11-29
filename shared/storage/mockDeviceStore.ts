@@ -1,5 +1,5 @@
 /** The in-memory device store of mock mode, with its opt-in dogfood persistence. One copy for every mock. */
-import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
+import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 
 export const mockStorage: Record<string, string> = {};
 
