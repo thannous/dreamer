@@ -44,7 +44,7 @@ import { trackProductEvent } from "@/lib/analytics";
 import { pickDreamAnniversary } from "@/lib/dreamAnniversary";
 import { isDreamAnalyzed, isDreamExplored } from "@/apps/dreamer/features/journal/usage";
 import { getMonthEndAnalyses } from "@/apps/dreamer/features/quota/monthEndAnalyses";
-import { getMoonLetterInvite } from "@/lib/moonLetter";
+import { getMoonLetterInvite } from "@/apps/dreamer/features/recap/moonLetter";
 import { isSleepSoundsAvailable } from "@/lib/sleepSoundsFeature";
 import {
   RITUALS,

@@ -1,5 +1,5 @@
 import { fullMoonMorningKey, nearestFullMoon } from '@/lib/fullMoon';
-import { countCycleDreams, getMoonLetterInvite, moonCycleAt, moonLetterTarget } from '@/lib/moonLetter';
+import { countCycleDreams, getMoonLetterInvite, moonCycleAt, moonLetterTarget } from '@/apps/dreamer/features/recap/moonLetter';
 import type { DreamAnalysis } from '@/lib/types';
 import * as server from '@/supabase/functions/api/lib/fullMoon';
 

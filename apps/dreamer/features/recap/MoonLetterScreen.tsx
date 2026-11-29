@@ -16,11 +16,11 @@ import { requestAiConsent } from '@/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/lib/contact';
 import { isMockModeEnabled } from '@/lib/env';
 import { nearestFullMoon } from '@/lib/fullMoon';
-import { moonLetterTarget } from '@/lib/moonLetter';
+import { moonLetterTarget } from '@/apps/dreamer/features/recap/moonLetter';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/lib/testIDs';
-import { fetchMoonLetter, type MoonLetterResult } from '@/services/moonLetterService';
+import { fetchMoonLetter, type MoonLetterResult } from '@/apps/dreamer/features/recap/moonLetterService';
 
 const SYNODIC_MONTH_MS = 29.530588861 * 24 * 60 * 60 * 1000;
 /** While another request writes the letter, look again this often, for as long as the api holds it. */

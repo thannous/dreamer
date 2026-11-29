@@ -14,7 +14,7 @@ import { getFormattingLocale } from '@/lib/locale';
 import { getLocalDateKey } from '@/lib/ritualProgressUtils';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
-import { WEEKLY_RECAP_ROUTE } from '@/lib/weeklyRecap';
+import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';
 
 const NIGHTS = 7;
 const FACE = 42;
