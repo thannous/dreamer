@@ -20,7 +20,7 @@ describe('navigation intents', () => {
   });
 
   it('returns the paywall trigger once and outranks the settings intent', () => {
-    requestStayOnSettingsIntent();
+    requestStayOnSettingsIntent({ destination: '/settings' });
     requestReturnToPaywallIntent('analysis_limit');
 
     // Peeking never consumes; consuming does.

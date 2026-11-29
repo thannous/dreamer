@@ -1,1 +1,1 @@
-export { default } from '@/app/+html';
+export { default } from '@/shared/platform/HtmlShell';

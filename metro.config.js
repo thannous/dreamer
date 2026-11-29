@@ -49,11 +49,6 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (stub) {
     return stub;
   }
-  // Only the Lucid build renders the Lucid auth sheet (`isLucidTrainer`); keep its
-  // design system out of Dreamer. app.config.ts rejects a partial Lucid variant.
-  if (process.env.NOCTALIA_APP_VARIANT !== 'lucid' && moduleName === '@/apps/lucid/core/ui/LucidAuthBottomSheet') {
-    return { type: 'empty' };
-  }
   // Only mock journals (EXPO_PUBLIC_MOCK_MODE=true, read like shared/platform/env.ts) show the demo
   // dream art from apps/dreamer/core/mock-data/assets.ts; other builds leave its ten images (~0.5 MB) out.
   if (

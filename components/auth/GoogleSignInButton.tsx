@@ -33,9 +33,10 @@ function getErrorMessage(error: unknown): string | undefined {
 }
 
 export default function GoogleSignInButton({
-  returnTo = '/settings',
+  returnTo,
 }: {
-  returnTo?: AuthReturnDestination | null;
+  /** Where the host app returns after this sign-in; null records no return. */
+  returnTo: AuthReturnDestination | null;
 }) {
   const [loading, setLoading] = useState(false);
   const { colors, mode } = useTheme();

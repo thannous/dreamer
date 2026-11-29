@@ -135,7 +135,7 @@ describe('GoogleSignInButton', () => {
     });
     mockSignInWithGoogle.mockRejectedValueOnce(developerError);
 
-    render(<GoogleSignInButton />);
+    render(<GoogleSignInButton returnTo="/settings" />);
 
     fireEvent.click(screen.getByTestId(TID.Button.AuthGoogle));
 

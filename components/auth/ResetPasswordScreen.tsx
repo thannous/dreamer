@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 
 import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { EyeIcon, EyeOffIcon } from '@/shared/ui/DreamIcons';
@@ -33,9 +33,6 @@ import { TypeScale } from '@/shared/design/typeScale';
 
 type Phase = 'checking' | 'ready' | 'success' | 'expired';
 
-const CONTINUE_DESTINATION = isLucidTrainer ? '/lucid' : '/recording';
-const SIGN_IN_DESTINATION = isLucidTrainer ? '/lucid/account' : '/settings';
-
 const getUpdateErrorKey = (error: unknown): string => {
   if (error instanceof Error && error.message === 'recovery_email_mismatch') {
     return 'auth.reset_password.email_mismatch';
@@ -53,7 +50,14 @@ const getUpdateErrorKey = (error: unknown): string => {
  * confirmation and complete in isolated sessions. Native sessions use their
  * existing recovery events.
  */
-const ResetPasswordScreen: React.FC<{ nativeRecoveryLink?: NativeRecoveryLink }> = ({ nativeRecoveryLink }) => {
+export type ResetPasswordDestinations = {
+  /** Where "continue" goes after a reset in the app's own session. */
+  continueDestination: Href;
+  /** The app's sign-in screen: "back to sign in", and "continue" after an isolated web reset. */
+  signInDestination: Href;
+};
+
+const ResetPasswordScreen: React.FC<ResetPasswordDestinations & { nativeRecoveryLink?: NativeRecoveryLink }> = ({ nativeRecoveryLink, continueDestination, signInDestination }) => {
   // This screen's own scroll, published to its header painting and title.
   const onHeaderScroll = useHeaderScroll();
   const { colors, mode } = useTheme();
@@ -146,11 +150,11 @@ const ResetPasswordScreen: React.FC<{ nativeRecoveryLink?: NativeRecoveryLink }>
   };
 
   const handleContinue = () => {
-    router.replace(isolatedRecoveryCompleted ? SIGN_IN_DESTINATION : CONTINUE_DESTINATION);
+    router.replace(isolatedRecoveryCompleted ? signInDestination : continueDestination);
   };
 
   const handleBackToSignIn = () => {
-    router.replace(SIGN_IN_DESTINATION);
+    router.replace(signInDestination);
   };
 
   const inputStyle = [
