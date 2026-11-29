@@ -6,7 +6,7 @@ import { GUIDE_READING_IDS, guideReadingStatus } from '@/apps/dreamer/features/g
 import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy';
 import { retryGuideReading } from '@/apps/dreamer/features/guides/readingStore';
 import { DreamGuideCard } from '@/apps/dreamer/features/guides/DreamGuideCard';
-import { BOOK_MEASURE } from '@/components/journal/JournalBook';
+import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ThemeLayout } from '@/constants/journalTheme';
@@ -19,7 +19,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamGuideCopy } from '@/apps/dreamer/features/guides/copy';
 import type { DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';
 import { getGeneralDreamGuides, getImportantDreamGuides } from '@/apps/dreamer/features/guides/service';
-import { getAllSymbols } from '@/services/symbolDictionaryService';
+import { getAllSymbols } from '@/apps/dreamer/features/symbols/dictionary';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';

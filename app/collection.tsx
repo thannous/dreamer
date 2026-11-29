@@ -16,7 +16,7 @@ import {
   badgeTierName,
 } from '@/apps/dreamer/features/badges/copy';
 import { COLLECTION } from '@/apps/dreamer/features/badges/materials';
-import { SIGN_UP_ROUTE } from '@/components/guest/GuestAccountRow';
+import { SIGN_UP_ROUTE } from '@/apps/dreamer/features/settings/GuestAccountRow';
 import { PressableScale, ProgressFill, Reveal } from '@/components/motion';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';

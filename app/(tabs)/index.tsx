@@ -1,4 +1,4 @@
-import { useQuickSettings } from '@/context/QuickSettingsContext';
+import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { router, useFocusEffect, useIsFocused } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -19,7 +19,7 @@ import { HomeWeekNights } from "@/apps/dreamer/features/home/HomeWeekNights";
 import { TodayHero } from "@/apps/dreamer/features/home/TodayHero";
 import { FreeAnalysesNudge, getFreeAnalysesNudge } from "@/apps/dreamer/features/quota/FreeAnalysesNudge";
 import { MonthEndAnalysesCard } from "@/apps/dreamer/features/quota/MonthEndAnalysesCard";
-import { useNotificationSettingsController } from "@/components/settings/useNotificationSettingsController";
+import { useNotificationSettingsController } from "@/apps/dreamer/features/settings/useNotificationSettingsController";
 import { pickDreamRediscovery } from '@/apps/dreamer/features/home/rediscovery';
 import { buildPersonalReading } from "@/apps/dreamer/features/home/personalReading";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -45,7 +45,7 @@ import { pickDreamAnniversary } from "@/apps/dreamer/features/home/anniversary";
 import { isDreamAnalyzed, isDreamExplored } from "@/apps/dreamer/features/journal/usage";
 import { getMonthEndAnalyses } from "@/apps/dreamer/features/quota/monthEndAnalyses";
 import { getMoonLetterInvite } from "@/apps/dreamer/features/recap/moonLetter";
-import { isSleepSoundsAvailable } from "@/lib/sleepSoundsFeature";
+import { isSleepSoundsAvailable } from "@/apps/dreamer/features/sleep-sounds/feature";
 import {
   RITUALS,
   type RitualId,

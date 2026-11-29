@@ -5,18 +5,18 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DreamerArtworkWindow } from "@/components/ui/DreamerBackground";
-import { CategoryHeader } from "@/components/symbols/CategoryHeader";
-import { LetterHeader } from "@/components/symbols/LetterHeader";
-import { SymbolArtwork } from "@/components/symbols/SymbolArtwork";
-import { SymbolCard } from "@/components/symbols/SymbolCard";
-import { SymbolLink } from "@/components/symbols/SymbolLink";
+import { CategoryHeader } from "@/apps/dreamer/features/symbols/ui/CategoryHeader";
+import { LetterHeader } from "@/apps/dreamer/features/symbols/ui/LetterHeader";
+import { SymbolArtwork } from "@/apps/dreamer/features/symbols/ui/SymbolArtwork";
+import { SymbolCard } from "@/apps/dreamer/features/symbols/ui/SymbolCard";
+import { SymbolLink } from "@/apps/dreamer/features/symbols/ui/SymbolLink";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { DarkTheme, ThemeLayout } from "@/constants/journalTheme";
 import { getNoctaliaDesignTokens } from "@/constants/noctaliaDesign";
 import { Fonts } from "@/constants/theme";
 import { useTheme } from "@/context/ThemeContext";
-import { useSymbolContent } from "@/hooks/useSymbolContent";
+import { useSymbolContent } from "@/apps/dreamer/features/symbols/useSymbolContent";
 import { useTranslation } from "@/hooks/useTranslation";
 import { trackProductEvent } from "@/lib/analytics";
 import { getDreamGuideCopy } from "@/apps/dreamer/features/guides/copy";
@@ -26,7 +26,7 @@ import type {
   DreamSymbol,
   SymbolCategory,
   SymbolLanguage,
-} from "@/lib/symbolTypes";
+} from "@/apps/dreamer/features/symbols/types";
 import {
   getAllSymbols,
   getCategoryList,
@@ -34,7 +34,7 @@ import {
   getPopularSymbols,
   getSymbolsByCategory,
   searchSymbols,
-} from "@/services/symbolDictionaryService";
+} from "@/apps/dreamer/features/symbols/dictionary";
 import { TypeScale } from '@/constants/typeScale';
 
 type BrowseMode = "theme" | "alphabetical";

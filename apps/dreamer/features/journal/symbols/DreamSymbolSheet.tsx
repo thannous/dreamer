@@ -4,7 +4,7 @@ import { Text, View, type StyleProp, type ViewProps, type ViewStyle } from 'reac
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { BookStar, BookSubheading } from '@/components/journal/JournalBook';
+import { BookStar, BookSubheading } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { entrance, reducedDelay } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
@@ -15,7 +15,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
-import { useSymbolContent } from '@/hooks/useSymbolContent';
+import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 import { getDreamRouteParams } from '@/lib/dreamRoute';
@@ -23,11 +23,11 @@ import { toJournalFilterParams } from '@/apps/dreamer/features/journal/filterLin
 import { logger } from '@/lib/logger';
 import {
   confirmPersonalSymbol, isNewPersonalSymbol, type LinkedSymbol, type SymbolAppearance, type SymbolIndex,
-} from '@/lib/symbolLinks';
-import type { SymbolLanguage } from '@/lib/symbolTypes';
+} from '@/apps/dreamer/features/symbols/links';
+import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
-import { getSymbolById } from '@/services/symbolDictionaryService';
+import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
 import { SymbolMedallion } from './SymbolMedallion';
 import { symbolStatusLabel } from './symbolStatusLabel';

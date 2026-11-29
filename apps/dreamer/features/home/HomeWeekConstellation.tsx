@@ -2,16 +2,16 @@ import { router } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { WeekConstellationFigure } from '@/components/trends/WeekConstellationFigure';
+import { WeekConstellationFigure } from '@/apps/dreamer/features/trends/WeekConstellationFigure';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamThemeLabel } from '@/lib/dreamLabels';
-import { getSymbolIndex } from '@/lib/symbolLinks';
+import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
-import { canStillForm, CONSTELLATION_NIGHTS, getWeekNights, nameWeek } from '@/lib/weekConstellations';
+import { canStillForm, CONSTELLATION_NIGHTS, getWeekNights, nameWeek } from '@/apps/dreamer/features/trends/weekConstellations';
 
 /**
  * The week under way as its constellation in the making: the nights noted since Monday,

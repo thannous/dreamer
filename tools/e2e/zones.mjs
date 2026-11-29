@@ -115,7 +115,7 @@ export const ZONES = [
     sources: [
       'app/journal/',
       'app/(tabs)/journal.tsx',
-      'components/journal/',
+      'apps/dreamer/features/journal/ui/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
       'apps/dreamer/features/journal/filters.ts',
@@ -176,8 +176,9 @@ export const ZONES = [
       'app/auth/',
       'app/settings.tsx',
       'components/auth/',
-      'components/guest/GuestAccountRow.tsx',
-      'components/settings/',
+      // The journal's prompt to sign in and open a requested dream.
+      'apps/dreamer/features/journal/ui/SignInToOpenDream.tsx',
+      'apps/dreamer/features/settings/',
       'context/AuthContext.tsx',
       'lib/auth',
       'lib/supabase.ts',
@@ -219,7 +220,7 @@ export const ZONES = [
   {
     id: 'consentement-quota', tags: ['zone-consentement-quota'], product: 'dreamer', platform: 'web',
     sources: [
-      'apps/dreamer/features/quota/', 'components/privacy/', 'components/settings/useAiConsentController.ts',
+      'apps/dreamer/features/quota/', 'components/privacy/', 'apps/dreamer/features/settings/useAiConsentController.ts',
       'lib/aiConsent', 'constants/limits.ts',
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
@@ -239,7 +240,7 @@ export const ZONES = [
     sources: [
       'app/(tabs)/explore.tsx', 'app/symbol-detail/', 'app/symbol-dictionary.tsx',
       'app/dream-guide/', 'app/dream-guides.tsx', 'app/collection.tsx',
-      'components/symbols/', 'apps/dreamer/features/badges/', 'apps/dreamer/features/guides/', 'services/symbol',
+      'apps/dreamer/features/symbols/', 'apps/dreamer/features/badges/', 'apps/dreamer/features/guides/',
     ],
     tests: [
       'tools/e2e/tests/dreamer-explorer-repertoire.web.e2e.ts',
@@ -262,7 +263,7 @@ export const ZONES = [
   {
     id: 'accueil', tags: ['zone-accueil'], product: 'dreamer', platform: 'web',
     sources: ['app/(tabs)/index.tsx', 'apps/dreamer/features/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
-      'apps/dreamer/features/quota/monthEndAnalyses.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts',
+      'apps/dreamer/features/quota/monthEndAnalyses.ts', 'lib/fullMoon.ts', 'apps/dreamer/features/trends/weekConstellations.ts',
       // The release notes open over the first screen after an update.
       'components/releases/'],
     tests: ['tools/e2e/tests/dreamer-home-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts',
@@ -271,8 +272,8 @@ export const ZONES = [
   {
     id: 'tendances', tags: ['zone-tendances'], product: 'dreamer', platform: 'web',
     // Each Trends door opens the journal through its filter link.
-    sources: ['app/(tabs)/statistics.tsx', 'components/trends/', 'lib/dreamTrends.ts', 'lib/trendsSymbols.ts',
-      'lib/dreamSky.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts', 'apps/dreamer/features/journal/filterLink.ts'],
+    sources: ['app/(tabs)/statistics.tsx', 'apps/dreamer/features/trends/', 'lib/fullMoon.ts',
+      'apps/dreamer/features/journal/filterLink.ts'],
     tests: ['tools/e2e/tests/dreamer-trends-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },
   {

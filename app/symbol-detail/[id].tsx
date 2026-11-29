@@ -1,43 +1,43 @@
 import { EASE } from '@/components/motion/motion';
-import { LivingPainting } from '@/components/symbols/LivingPainting';
-import { SymbolArtwork } from '@/components/symbols/SymbolArtwork';
+import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
+import { SymbolArtwork } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
 import {
   SymbolInterpretation,
   SymbolInterpretationUnavailable,
   SymbolQuestions,
   SymbolSection,
   SymbolVariations,
-} from '@/components/symbols/SymbolReading';
-import { readScenes, SymbolScenes } from '@/components/symbols/SymbolScenes';
+} from '@/apps/dreamer/features/symbols/ui/SymbolReading';
+import { readScenes, SymbolScenes } from '@/apps/dreamer/features/symbols/ui/SymbolScenes';
 import { MarkdownText } from '@/components/ui/MarkdownText';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { DarkTheme, ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { getSymbolIllustration } from '@/constants/symbolIllustrations';
+import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { DREAMER_ARTWORK } from '@/constants/dreamerArtwork';
 import { Fonts } from '@/constants/theme';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useExtendedSymbolContent } from '@/hooks/useExtendedSymbolContent';
+import { useExtendedSymbolContent } from '@/apps/dreamer/features/symbols/useExtendedSymbolContent';
 import { useScrollIdle } from '@/hooks/useScrollIdle';
-import { useSymbolContent } from '@/hooks/useSymbolContent';
-import { useSymbolAtlasEntry } from '@/hooks/useSymbolAtlas';
+import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
+import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAtlas';
 import { useTranslation } from '@/hooks/useTranslation';
 import { buildFirstValueProperties } from '@/lib/activationAnalytics';
 import { trackProductEvent } from '@/lib/analytics';
-import { atlasPictureSources } from '@/lib/symbolAtlas';
+import { atlasPictureSources } from '@/apps/dreamer/features/symbols/atlas';
 import { useBadgeReading } from '@/apps/dreamer/features/badges/useBadgeReading';
 import { TID } from '@/lib/testIDs';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
-import type { DreamSymbol, SymbolLanguage } from '@/lib/symbolTypes';
+import type { DreamSymbol, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import {
   getCategoryName,
   getRelatedSymbols,
   getSymbolById,
-} from '@/services/symbolDictionaryService';
+} from '@/apps/dreamer/features/symbols/dictionary';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router, useLocalSearchParams } from 'expo-router';

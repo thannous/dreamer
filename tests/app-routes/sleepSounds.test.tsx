@@ -7,7 +7,7 @@ jest.mock('react-native', () => ({ Platform: { get OS() { return mockPlatform; }
 jest.mock('expo-router', () => ({
   Redirect: ({ href }: { href: string }) => <div data-testid="redirect">{href}</div>,
 }));
-jest.mock('@/components/sleep/SleepSoundsScreen', () => ({
+jest.mock('@/apps/dreamer/features/sleep-sounds/SleepSoundsScreen', () => ({
   SleepSoundsScreen: () => <div data-testid="sleep-sounds-screen" />,
 }));
 const { default: SleepSoundsRoute } = require('@/app/sleep-sounds');

@@ -14,10 +14,10 @@ source assets, generated files, private QA and historical evidence;
 | --- | --- | --- |
 | Capture and save | [recording.tsx](../../app/recording.tsx) | [`apps/dreamer/features/capture/`](../../apps/dreamer/features/capture/): `ui/` (the screen's components), `draft/` (the draft, its persistence and progress), `conversation/` (the follow-up questions), `recall/` (the questions to remember more, on the journal detail screen), `draftStorage/`; `useCaptureSave` / `useCaptureReviewPreparation` bind the independent operations in `save.ts` and `reviewPreparation.ts`. |
 | Journal, filters and storage | [journal.tsx](<../../app/(tabs)/journal.tsx>) | `apps/dreamer/features/journal/useDreamJournal.ts`, `apps/dreamer/features/journal/useDreamPersistence.ts`, `apps/dreamer/features/journal/remote/useRemoteJournalList.ts`, `apps/dreamer/features/journal/storage/`, `apps/dreamer/features/journal/filters.ts` and `filterLink.ts`; `apps/dreamer/features/journal/media/` (image references, disk cache, `useDreamMedia`) |
-| Dream detail and reading | [dream detail](<../../app/journal/[id].tsx>) | `components/journal/`, `apps/dreamer/features/journal/story/` (the dream page's story, seal and painting), `share/` (the share card and sheet), `symbols/` (the symbols of one dream), `apps/dreamer/features/analysis/` (the reading modal, the analysis requests and job polling, the freshness check, the preview); `apps/dreamer/features/journal/analysis.ts` owns recovery decisions and result merging, called by `apps/dreamer/features/journal/useDreamJournal.ts`; [appearance guide](../../components/journal/README.md). |
+| Dream detail and reading | [dream detail](<../../app/journal/[id].tsx>) | `apps/dreamer/features/journal/ui/` (the journal list, filters and the dream page's book components), `story/` (the dream page's story, seal and painting), `share/` (the share card and sheet), `symbols/` (the symbols of one dream), `apps/dreamer/features/analysis/` (the reading modal, the analysis requests and job polling, the freshness check, the preview); `apps/dreamer/features/journal/analysis.ts` owns recovery decisions and result merging, called by `apps/dreamer/features/journal/useDreamJournal.ts`; [appearance guide](../../apps/dreamer/features/journal/ui/README.md). |
 | Reflection and chat | [dream chat](<../../app/dream-chat/[id].tsx>) | [`apps/dreamer/features/chat/`](../../apps/dreamer/features/chat/): `ui/` (the message list and composer), `ChatContext.tsx`; `useDreamChatSend.ts` binds the send transaction in `send.ts`. |
 | Badge collection | [collection.tsx](../../app/collection.tsx) | [`apps/dreamer/features/badges/`](../../apps/dreamer/features/badges/) ([counting rules](../../apps/dreamer/features/badges/README.md)): `catalog.ts`, `ledger.ts`, `ledgerStore.ts`, the cards; artwork in `assets/images/badges/` |
-| Settings and account controls | [settings.tsx](../../app/settings.tsx) | `components/settings/QuickSettingsProvider.tsx`, `context/QuickSettingsContext.tsx` |
+| Settings and account controls | [settings.tsx](../../app/settings.tsx) | `apps/dreamer/features/settings/QuickSettingsProvider.tsx`, `apps/dreamer/features/settings/QuickSettingsContext.tsx` |
 | Password recovery | [reset screen](../../components/auth/ResetPasswordScreen.tsx) | `lib/supabase.ts`, `lib/auth.web.ts`; [recovery rollout](password-recovery-rollout.md) |
 | Quotas and subscription | [useQuota.ts](../../apps/dreamer/features/quota/useQuota.ts) | `apps/dreamer/features/quota/`, `shared/subscription/useSubscription.ts`, `apps/dreamer/features/paywall/`; [billing QA](revenuecat-qa-workflow.md) |
 | Mock fixtures and service modes | [mock fixture guide](../../mock-data/README.md) | `apps/dreamer/features/journal/storage/mock.ts`, `shared/storage/mockDeviceStore.ts`, `mock-data/`, `scripts/expo-safe-runner.js`; use `start:mock` |
@@ -69,7 +69,7 @@ of source searches.
 
 ```sh
 # Locate chat and settings implementations without guessing their filenames.
-rg --files apps/dreamer/features/chat components/settings
+rg --files apps/dreamer/features/chat apps/dreamer/features/settings
 # Find active release guidance and runners.
 rg -l 'release:build|runtimeVersion' scripts/mobile-release.js doc_web_interne/docs/MOBILE_VERSIONING.md app.config.ts
 # OTA is a whole word; an unbounded substring also matches quota.

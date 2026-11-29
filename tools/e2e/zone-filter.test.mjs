@@ -318,13 +318,13 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/guides/GuideReadingHost.tsx', 'dreamer-dream-guides.web.e2e.ts', 'fr-FR'],
     ['app/settings.tsx', 'dreamer-settings.web.e2e.ts', 'fr-FR'],
     ['apps/dreamer/features/journal/share/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
-    ['components/journal/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
+    ['apps/dreamer/features/journal/ui/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
     ['lib/dreamPersonalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
     ['apps/dreamer/features/analysis/preview.ts', 'dreamer-analysis-preview.web.e2e.ts'],
     ['app/(tabs)/journal.tsx', 'dreamer-native-large-text-polish.web.e2e.ts', 'fr-FR'],
     ['lib/browserAlert.ts', 'dreamer-web-dialogs.web.e2e.ts'],
     ['apps/dreamer/features/home/TodayHero.tsx', 'dreamer-home-editorial.web.e2e.ts'],
-    ['components/trends/TrendsSky.tsx', 'dreamer-trends-editorial.web.e2e.ts'],
+    ['apps/dreamer/features/trends/TrendsSky.tsx', 'dreamer-trends-editorial.web.e2e.ts'],
     ['lib/onboardingState.ts', 'dreamer-onboarding-features.web.e2e.ts'],
     ['components/navigation/DesktopSidebar.tsx', 'dreamer-desktop-shell.web.e2e.ts'],
     ['components/ui/DreamerBackground.tsx', 'dreamer-backgrounds.web.e2e.ts', 'fr-FR'],
@@ -362,7 +362,7 @@ test('release-sensitive Dreamer sources select the journeys that exercise them',
 
 test('a unit test or snapshot next to app code selects no zone and is not app code', () => {
   for (const file of ['shared/subscription/__tests__/useSubscription.test.tsx', 'lib/__tests__/dreamUtils.test.ts',
-    'components/journal/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
+    'apps/dreamer/features/journal/ui/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
     assert.deepEqual(zonesForFiles([file]), [], file);
     assert.equal(isDreamerAppPath(file), false, file);
   }
@@ -381,7 +381,7 @@ test('a changed release-only journey file is not a parcours the PR gate owes', (
 
 test('the guest account row selects the journey that opens account creation from it', () => {
   const row = { id: 'row', tags: ['zone-connexion'], file: 'tools/e2e/tests/dreamer-journeys.web.e2e.ts' };
-  assert.equal(parcoursExclude([row], ['components/guest/GuestAccountRow.tsx']).exclude.row, undefined);
+  assert.equal(parcoursExclude([row], ['apps/dreamer/features/settings/GuestAccountRow.tsx']).exclude.row, undefined);
 });
 
 test('a French-only selected journey runs in French rather than becoming an English skipped pass', () => {

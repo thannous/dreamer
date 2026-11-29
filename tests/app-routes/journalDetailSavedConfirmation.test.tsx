@@ -262,11 +262,11 @@ jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
 }));
 
 // The page's paper grain is decorative art; these journeys only need the page.
-jest.mock('@/components/journal/JournalPaper', () => ({ JournalPaper: () => null }));
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
 // The prepared analysis has its own tests; this page's saved moment never shows it.
-jest.mock('@/components/journal/AnalysisPreviewCard', () => ({ AnalysisPreviewCard: () => null }));
+jest.mock('@/apps/dreamer/features/journal/ui/AnalysisPreviewCard', () => ({ AnalysisPreviewCard: () => null }));
 // Leafing through the journal is a gesture around the page; these journeys only need the page.
-jest.mock('@/components/journal/JournalPageTurner', () => ({
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   JournalPageTurner: ({ children, newer, older, onTurn }: {
     children: React.ReactNode; newer: DreamAnalysis | null; older: DreamAnalysis | null;
     onTurn: (dream: DreamAnalysis) => void;
@@ -318,11 +318,11 @@ jest.mock('@/apps/dreamer/features/journal/share/DreamShareSheet', () => ({
   ) : null,
 }));
 
-jest.mock('@/components/journal/ImageRetry', () => ({
+jest.mock('@/apps/dreamer/features/journal/ui/ImageRetry', () => ({
   ImageRetry: ({ onRetry }: { onRetry: () => void }) => <button onClick={onRetry}>Retry illustration</button>,
 }));
 
-jest.mock('@/components/journal/JournalDetailSheets', () => ({
+jest.mock('@/apps/dreamer/features/journal/ui/JournalDetailSheets', () => ({
   SavedDreamAnalysisSheet: ({ visible, onClose, onPrimary, action }: any) => visible ? (
     <div data-testid="sheet.savedDreamAnalysis">
       <button disabled={action === 'checking'} onClick={onPrimary}>{action === 'upgrade' ? 'Discover Plus' : action === 'signup' ? 'Create account' : action === 'login' ? 'Sign in' : 'Analyze saved dream'}</button>
@@ -1887,8 +1887,8 @@ it('renders a sparse unclassified reflection without empty insight sections', ()
 // An invisible preview's performance marker has no visual E2E assertion; retain
 // this isolated counterexample so latency evidence describes only live content.
 it('does not report a decorative analysis as committed but reports the live reading', () => {
-  const { DecorativeCopy } = require('@/components/journal/DecorativeCopy');
-  const { DreamAnalysisContent } = require('@/components/journal/DreamAnalysisContent');
+  const { DecorativeCopy } = require('@/apps/dreamer/features/journal/ui/DecorativeCopy');
+  const { DreamAnalysisContent } = require('@/apps/dreamer/features/journal/ui/DreamAnalysisContent');
   const dream = buildDream({ analysisRequestId: 'reading-42', isAnalyzed: true,
     analysisStatus: 'done', interpretation: 'A quiet city.' });
   mockMarkPerformance.mockClear();

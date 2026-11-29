@@ -22,7 +22,7 @@ import { AnalysisFlightIndicator } from '@/apps/dreamer/features/analysis/Analys
 import { EngagementRemindersHost } from '@/components/reminders/EngagementRemindersHost';
 import { BadgeLedgerHost } from '@/apps/dreamer/features/badges/BadgeLedgerHost';
 import { GuideReadingHost } from '@/apps/dreamer/features/guides/GuideReadingHost';
-import { HomeWidgetsHost } from '@/components/widgets/HomeWidgetsHost';
+import { HomeWidgetsHost } from '@/apps/dreamer/features/widgets/HomeWidgetsHost';
 import { NotificationDreamImportHost } from '@/components/reminders/NotificationDreamImportHost';
 import { AiConsentModalHost } from '@/components/privacy/AiConsentModal';
 import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider';
@@ -68,7 +68,7 @@ import {
 import { markPerformance } from '@/lib/performanceTrace';
 import { setProductAnalyticsLocale } from '@/lib/productAnalytics';
 import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
-import { QuickSettingsProvider } from '@/components/settings/QuickSettingsProvider';
+import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
 import { scheduleProductBootstrap } from '@/lib/productBootstrap';
 import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
