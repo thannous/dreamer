@@ -11,7 +11,7 @@ service, prefers a supplied thumbnail and derives a thumbnail URL when needed.
 
 `getDreamThumbnailCacheKey` keeps a supplied thumbnail's identity separate from
 a thumbnail derived from the full image. The
-[journal route](<../../../../../app/(tabs)/journal.tsx>) uses that identity while preloading;
+[journal list screen](../JournalListScreen.tsx) uses that identity while preloading;
 `preloadImage` releases the decoded image after warming the native cache. The
 thumbnail utility defaults to 160 pixels and retains provider-specific URL
 rewrites with the original URL as fallback.

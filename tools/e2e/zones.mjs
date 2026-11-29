@@ -120,6 +120,7 @@ export const ZONES = [
       'app/journal/',
       'apps/dreamer/features/journal/JournalDetailScreen.tsx',
       'app/(tabs)/journal.tsx',
+      'apps/dreamer/features/journal/JournalListScreen.tsx',
       'apps/dreamer/features/journal/ui/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
