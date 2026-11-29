@@ -92,7 +92,6 @@ const {
   mockResendVerificationEmail,
   mockRequestPasswordReset,
   mockReloadDreams,
-  mockReloadOnboarding,
   mockRouterReplace,
 } = ((factory: any) => factory())(() => ({
   mockAlert: jest.fn(),
@@ -104,7 +103,6 @@ const {
   mockResendVerificationEmail: jest.fn(),
   mockRequestPasswordReset: jest.fn(),
   mockReloadDreams: jest.fn(),
-  mockReloadOnboarding: jest.fn(),
   mockRouterReplace: jest.fn(),
 }));
 
@@ -113,7 +111,6 @@ const {
 let mockCurrentUser: any = null;
 let mockAuthLoading = false;
 let mockSupabaseConfigured = true;
-let mockHasOnboardingProvider = true;
 
 jest.mock('@supabase/auth-js', () => {
   class AuthApiError extends Error {
@@ -134,14 +131,6 @@ jest.mock('@supabase/auth-js', () => {
 
 jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
-}));
-
-jest.mock('@/context/OnboardingContext', () => ({
-  useOnboarding: () => {
-    if (!mockHasOnboardingProvider) throw new Error('useOnboarding must be used within OnboardingProvider');
-    return { reload: mockReloadOnboarding };
-  },
-  useOptionalOnboarding: () => mockHasOnboardingProvider ? { reload: mockReloadOnboarding } : null,
 }));
 
 jest.mock('expo-router', () => ({
@@ -310,13 +299,11 @@ describe('EmailAuthCard', () => {
     mockCurrentUser = null;
     mockAuthLoading = false;
     mockSupabaseConfigured = true;
-    mockHasOnboardingProvider = true;
     Alert.alert = mockAlert;
     mockSignInWithEmailPassword.mockResolvedValue(undefined);
     mockSignUpWithEmailPassword.mockResolvedValue({ email_confirmed_at: null });
     mockSignOut.mockResolvedValue(undefined);
     mockReloadDreams.mockResolvedValue(undefined);
-    mockReloadOnboarding.mockResolvedValue(undefined);
     mockRequestPasswordReset.mockResolvedValue(undefined);
     mockOptionalDreamsActions = { reloadDreams: mockReloadDreams };
   });
@@ -534,7 +521,6 @@ describe('EmailAuthCard', () => {
   // DreamsProvider or OnboardingProvider; an unconditional hook crashes on render.
   it('renders the Lucid return path without Journal providers', () => {
     mockOptionalDreamsActions = null;
-    mockHasOnboardingProvider = false;
     expect(() => render(<EmailAuthCard returnTo="/lucid/(tabs)/settings" />)).not.toThrow();
     expect(screen.getByTestId(TID.Button.AuthSignIn)).toBeDefined();
     expect(screen.getByTestId(TID.Input.AuthEmail)).toBeDefined();

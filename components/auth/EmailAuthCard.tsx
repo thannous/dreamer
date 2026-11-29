@@ -1,7 +1,7 @@
 import { LucidRadius } from '@/shared/design/lucidPalette';
 import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { AuthApiError, isAuthApiError } from '@supabase/auth-js';
 import {
   ActivityIndicator,
@@ -15,7 +15,6 @@ import {
 } from 'react-native';
 
 import { useAuth } from '@/shared/auth/AuthContext';
-import { useOptionalOnboarding } from '@/context/OnboardingContext';
 import { useHostDataReload } from '@/shared/platform/HostDataReloadContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
@@ -90,6 +89,16 @@ const isUnverifiedEmailError = (error: unknown): error is AuthApiError => {
   return error.status === 400 && (code === 'email_not_confirmed' || mentionsConfirmation);
 };
 
+/**
+ * What the host app does when the mock-mode "reset test state" action has reset the mock
+ * account and reloaded the host's data: reload its guest state (only when no user is signed
+ * in), then, once the card has closed, go to `destination`.
+ */
+export type EmailAuthCardMockReset = {
+  reloadGuest: () => Promise<unknown>;
+  destination: Href;
+};
+
 type Props = {
   isCompact?: boolean;
   presentation?: 'card' | 'embedded';
@@ -99,6 +108,8 @@ type Props = {
   initialAccountSheetOpen?: boolean;
   initialMode?: 'signin' | 'signup';
   showSignOut?: boolean;
+  /** Mock mode only. Without it the reset stays on this card. */
+  mockReset?: EmailAuthCardMockReset;
 };
 
 export const EmailAuthCard: React.FC<Props> = ({
@@ -109,6 +120,7 @@ export const EmailAuthCard: React.FC<Props> = ({
   initialAccountSheetOpen = false,
   initialMode,
   showSignOut = true,
+  mockReset,
 }) => {
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getAuthDesignTokens(colors, mode), [colors, mode]);
@@ -120,7 +132,6 @@ export const EmailAuthCard: React.FC<Props> = ({
   // this card keeps offering to create an account or sign in, which upgrades it in place.
   const silentAccount = isSilentAccount(sessionUser);
   const user = silentAccount ? null : sessionUser;
-  const onboarding = useOptionalOnboarding();
   const reloadHostData = useHostDataReload();
   const { language } = useLanguage();
   const lucidDescription = {
@@ -370,13 +381,13 @@ export const EmailAuthCard: React.FC<Props> = ({
     await attempt(async () => {
       await resetMockTestState();
       await reloadHostData?.();
-      // The Journal guest scope needs an explicit reload. Lucid has no Journal
-      // onboarding provider, so its shared account card stays in Lucid.
-      if (onboarding && !user) await onboarding.reload();
+      // Dreamer's guest onboarding needs an explicit reload. Lucid passes no
+      // mockReset, so its account card stays in Lucid.
+      if (mockReset && !user) await mockReset.reloadGuest();
       clearPendingVerification();
       clearStayOnSettingsIntent();
       setAccountSheetVisible(false);
-      if (onboarding) router.replace('/onboarding');
+      if (mockReset) router.replace(mockReset.destination);
     }, {
       catch: (error) => { handleSupabaseError(error, 'settings.account.alert.signout_failed.title'); },
       finally: () => { setSubmitting(null); },
