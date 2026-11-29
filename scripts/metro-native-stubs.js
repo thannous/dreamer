@@ -179,7 +179,9 @@ function isMockModeBuild(env = process.env) {
 // reads the same list.
 //  - apps/dreamer/core/notifications/dreamTask.ts: Android's reminder-reply task. Only Dreamer
 //    registers it (app/_layout.tsx), so the system never runs it in Lucid.
-const DREAMER_ONLY_FILES = ['apps/dreamer/core/notifications/dreamTask.ts'];
+//  - apps/dreamer/core/supabaseReturnPaths.ts: Dreamer's web auth return paths. Lucid
+//    registers its own (apps/lucid/core/supabaseReturnPaths.ts).
+const DREAMER_ONLY_FILES = ['apps/dreamer/core/notifications/dreamTask.ts', 'apps/dreamer/core/supabaseReturnPaths.ts'];
 
 // Mock services and QA labs that a build can never use given its inlined
 // flags. Matched on the resolved file, relative to the project root, so every

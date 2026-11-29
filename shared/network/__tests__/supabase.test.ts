@@ -47,6 +47,13 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
 }));
 
+// The entry registers the app's return paths before the client loads (index.ts).
+function registerDreamerReturnPaths() {
+  const { registerSupabaseReturnPaths } = require('@/shared/auth/supabaseReturnPaths') as typeof import('@/shared/auth/supabaseReturnPaths');
+  const { DREAMER_SUPABASE_RETURN_PATHS } = require('@/apps/dreamer/core/supabaseReturnPaths') as typeof import('@/apps/dreamer/core/supabaseReturnPaths');
+  registerSupabaseReturnPaths(DREAMER_SUPABASE_RETURN_PATHS);
+}
+
 describe('supabase client without configuration', () => {
   it('points at an unresolvable placeholder, never a guessed local port', () => {
     jest.resetModules();
@@ -152,6 +159,7 @@ describe('supabase secure storage adapter', () => {
         },
       },
     });
+    registerDreamerReturnPaths();
     return { module: require('../supabase') as typeof import('../supabase'), replaceState };
   };
 
