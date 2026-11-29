@@ -1,8 +1,8 @@
 import React from 'react';
 import { Text } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 

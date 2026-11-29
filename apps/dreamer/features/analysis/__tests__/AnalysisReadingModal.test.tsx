@@ -21,8 +21,8 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 24, bottom: 24, left: 0, right: 0 }) }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/components/motion', () => ({ PressableScale: require('react-native').Pressable }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/motion', () => ({ PressableScale: require('react-native').Pressable }));
 
 const dream = { title: 'Un nouveau départ', shareableQuote: 'Le voyage commence.', interpretation: 'La gare pourrait évoquer une transition.', imageUrl: '',
   symbols: [{ name: 'La gare', meaning: 'Un lieu de passage, présent dans le récit.' }],

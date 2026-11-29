@@ -112,7 +112,7 @@ jest.mock('@/apps/dreamer/core/speech/ui/LanguagePackMissingSheet', () => ({
 }));
 
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 

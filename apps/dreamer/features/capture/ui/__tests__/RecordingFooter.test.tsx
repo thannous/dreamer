@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { RecordingFooter } from '../RecordingFooter';
 import { TID } from '@/shared/platform/testIDs';
 
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 
 let mockDimensions = { width: 390, height: 844, scale: 1, fontScale: 1 };
 jest.mock('react-native', () => {

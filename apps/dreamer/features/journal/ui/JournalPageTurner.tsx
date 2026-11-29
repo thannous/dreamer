@@ -14,7 +14,7 @@ import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { PageTurnsContext } from '@/apps/dreamer/features/journal/ui/pageTurns';
 import { JournalTonightPage } from '@/apps/dreamer/features/journal/ui/JournalTonightPage';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
-import { EASING } from '@/components/motion/motion';
+import { EASING } from '@/shared/ui/motion/motion';
 import type { JournalSpread } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';

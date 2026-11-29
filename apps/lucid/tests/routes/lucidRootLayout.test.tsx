@@ -56,8 +56,8 @@ jest.mock('@/shared/subscription/useSubscriptionInitialize', () => ({ useSubscri
 jest.mock('@/shared/platform/useAppState', () => ({ useAppState: jest.fn() }));
 jest.mock('@/shared/design/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
 jest.mock('@/shared/platform/useSplashFailsafe', () => ({ useSplashFailsafe: () => false }));
-jest.mock('@/components/StartupSplashScreen', () => ({ __esModule: true, default: () => null, STARTUP_SPLASH_MINIMUM_VISIBLE_MS: 0 }));
-jest.mock('@/components/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
+jest.mock('@/shared/ui/StartupSplashScreen', () => ({ __esModule: true, default: () => null, STARTUP_SPLASH_MINIMUM_VISIBLE_MS: 0 }));
+jest.mock('@/shared/ui/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlightIndicator: () => <div data-testid="analysis-host" /> }));
 jest.mock('@/apps/dreamer/core/notifications/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
 jest.mock('@/apps/dreamer/core/ui/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));

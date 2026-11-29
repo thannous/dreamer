@@ -2,8 +2,8 @@ import React, { useMemo } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
-import { EASE } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { EASE } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { Fonts } from '@/shared/design/theme';
 
 import { STORY, reducedDelay } from './storyMotion';

@@ -7,7 +7,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/components/motion', () => {
+jest.mock('@/shared/ui/motion', () => {
   const React = require('react');
   const { Pressable } = require('react-native');
   return {

@@ -17,7 +17,7 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: require('@/shared/design/journalTheme').DarkTheme, mode: 'dark' }),
 }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 
 const originalAppState = AppState.currentState;
 beforeEach(() => { jest.clearAllMocks(); mockReducedMotion = false; AppState.currentState = 'active'; });

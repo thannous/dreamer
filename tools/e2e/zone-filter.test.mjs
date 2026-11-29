@@ -327,7 +327,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/trends/TrendsSky.tsx', 'dreamer-trends-editorial.web.e2e.ts'],
     ['lib/onboardingState.ts', 'dreamer-onboarding-features.web.e2e.ts'],
     ['apps/dreamer/core/navigation/DesktopSidebar.tsx', 'dreamer-desktop-shell.web.e2e.ts'],
-    ['components/ui/DreamerBackground.tsx', 'dreamer-backgrounds.web.e2e.ts', 'fr-FR'],
+    ['shared/ui/DreamerBackground.tsx', 'dreamer-backgrounds.web.e2e.ts', 'fr-FR'],
   ];
   for (const [source, file, locale] of cases) {
     // A French-only journey is selected in its own French context.

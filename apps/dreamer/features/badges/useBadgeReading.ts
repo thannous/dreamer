@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import { useOnScreen } from '@/components/ui/headerStretch';
+import { useOnScreen } from '@/shared/ui/headerStretch';
 
 /** Long enough to read the opening of a page; a page flipped past does not count. */
 export const BADGE_READING_DWELL_MS = 2000;

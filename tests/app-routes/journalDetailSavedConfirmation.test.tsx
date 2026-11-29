@@ -224,7 +224,7 @@ jest.mock('@/apps/dreamer/core/ui/Toast', () => ({
   ),
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     accessibilityRole,
@@ -257,7 +257,7 @@ jest.mock('@/components/motion', () => ({
   Reveal: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
 
@@ -357,7 +357,7 @@ jest.mock('@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard', () 
     ) : null,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 

@@ -25,7 +25,7 @@ jest.mock('react-native', () => {
 // What the sheet and the body measure, as a short window would.
 let mockReportBodyRoom: ((room: number) => void) | undefined;
 const mockLayouts: Record<string, (event: unknown) => void> = {};
-jest.mock('@/components/ui/StandardBottomSheet', () => ({
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ visible, title, children, actions, dismissBehavior, onBodyRoom }: any) => {
     mockReportBodyRoom = onBodyRoom;
     return visible ? (
@@ -40,7 +40,7 @@ jest.mock('@/components/ui/StandardBottomSheet', () => ({
   },
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({ children, onPress, accessibilityRole, accessibilityState, accessibilityLabel }: any) => (
     <button role={accessibilityRole} aria-checked={accessibilityState?.checked} aria-label={accessibilityLabel} onClick={onPress}>
       {children}
@@ -55,7 +55,7 @@ jest.mock('@/apps/dreamer/features/journal/share/DreamShareImage', () => ({
   ),
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({ action: { primaryText: '#382D35' } }),

@@ -70,7 +70,7 @@ jest.mock('react-native-reanimated', () => {
   return {
     __esModule: true,
     default: Animated,
-    // `PressableScale` (via `components/motion`) reads these at module scope.
+    // `PressableScale` (via `shared/ui/motion`) reads these at module scope.
     createAnimatedComponent: (Component: any) => Component,
     cubicBezier: (...points: number[]) => `cubic-bezier(${points.join(', ')})`,
     Easing: { bezier: () => (value: unknown) => value },
@@ -132,7 +132,7 @@ jest.mock('@/shared/design/theme', () => ({
   },
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <div data-testid="icon-symbol" />,
 }));
 

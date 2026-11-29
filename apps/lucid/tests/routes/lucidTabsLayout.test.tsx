@@ -49,7 +49,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 24, left: 0 }),
 }));
 
-jest.mock('@/components/haptic-tab', () => ({
+jest.mock('@/shared/ui/haptic-tab', () => ({
   HapticTab: ({ children }: { children?: React.ReactNode }) => <button>{children}</button>,
 }));
 

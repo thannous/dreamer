@@ -18,7 +18,7 @@ jest.mock('react-native', () => {
       React.createElement('div', { 'data-testid': testID }, children),
   };
 });
-jest.mock('@/components/ui/BottomSheet', () => {
+jest.mock('@/shared/ui/BottomSheet', () => {
   const React = require('react');
   return {
     BottomSheet: ({ children, visible }: { children?: React.ReactNode; visible: boolean }) =>
@@ -36,7 +36,7 @@ jest.mock('@/apps/dreamer/features/journal/ui/DateRangePicker', () => {
       ),
   };
 });
-jest.mock('@/components/ui/icon-symbol', () => {
+jest.mock('@/shared/ui/icon-symbol', () => {
   const React = require('react');
   return { IconSymbol: ({ name }: { name: string }) => React.createElement('span', { 'data-icon': name }) };
 });

@@ -3,9 +3,9 @@ import React, { useMemo } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { BAR_SHADOW, getBottomNavItems } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
-import { ActiveTabPill, TabBarGlass } from '@/components/navigation/TabBarGlass';
+import { ActiveTabPill, TabBarGlass } from '@/shared/ui/TabBarGlass';
 import { getSideColumnBarLayout } from '@/apps/dreamer/core/navigation/tabBarMetrics';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';

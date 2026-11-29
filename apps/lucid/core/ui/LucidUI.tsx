@@ -17,7 +17,7 @@ import {
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ScreenContainer, useWideConstrainedLayout } from '@/components/ScreenContainer';
+import { ScreenContainer, useWideConstrainedLayout } from '@/shared/ui/ScreenContainer';
 import { LucidArtStatusBar, type LucidArtStatusBarController } from '@/apps/lucid/core/ui/LucidArtStatusBar';
 import { LucidGlass } from '@/apps/lucid/core/ui/LucidGlass';
 import { LucidStatusBarVeil, VEIL_EDGE_FADE } from '@/apps/lucid/core/ui/LucidStatusBarVeil';

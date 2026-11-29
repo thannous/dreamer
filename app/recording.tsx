@@ -2,7 +2,7 @@ import { markPerformance } from '@/shared/platform/performanceTrace';
 import { RecordingDurationLabel } from '@/apps/dreamer/features/capture/ui/RecordingDurationLabel';
 import { BOTTOM_NAV_HREFS, NoctaliaBottomNav } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { NightSkyBand } from '@/apps/dreamer/core/ui/NightSkyBand';
 import { RecordingFooter } from '@/apps/dreamer/features/capture/ui/RecordingFooter';
 import { DictationOffSheet, MicPermissionRationaleSheet } from '@/apps/dreamer/features/capture/ui/RecordingSheets';
@@ -21,7 +21,7 @@ import { RecordingDraftProgress } from '@/apps/dreamer/features/capture/ui/Recor
 import { RecordingDraftHydrationNotice } from '@/apps/dreamer/features/capture/ui/RecordingDraftHydrationNotice';
 import { RememberedDreamProfileChips } from '@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips';
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
 import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -132,8 +132,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SealMark } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { DreamCaptureSeal } from '@/apps/dreamer/features/capture/ui/DreamCaptureSeal';
 import { DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 
 const log = createScopedLogger('[Recording]');
 

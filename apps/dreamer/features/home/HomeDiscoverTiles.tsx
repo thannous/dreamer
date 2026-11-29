@@ -6,7 +6,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { badgeNewCardsText } from '@/apps/dreamer/features/badges/copy';
 import { CollectionFan, COLLECTION_ROUTE } from '@/apps/dreamer/features/badges/CollectionEntry';
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { getDreamerArtwork } from '@/shared/design/dreamerArtwork';
 import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';

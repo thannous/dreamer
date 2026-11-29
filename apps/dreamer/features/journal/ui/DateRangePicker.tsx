@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Platform } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { DateTimePicker } from '@/components/ui/DateTimePicker';
+import { PressableScale } from '@/shared/ui/motion';
+import { DateTimePicker } from '@/shared/ui/DateTimePicker';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';

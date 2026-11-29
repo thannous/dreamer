@@ -71,7 +71,7 @@ jest.mock('@/shared/subscription/useSubscriptionInitialize', () => ({ useSubscri
 jest.mock('@/shared/platform/useAppState', () => ({ useAppState: (callback: () => void) => { mockForeground = callback; } }));
 jest.mock('@/shared/design/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
 jest.mock('@/shared/platform/useSplashFailsafe', () => ({ useSplashFailsafe: () => false }));
-jest.mock('@/components/StartupSplashScreen', () => ({
+jest.mock('@/shared/ui/StartupSplashScreen', () => ({
   __esModule: true,
   default: ({ done, onDone }: { done?: boolean; onDone?: () => void }) => {
     mockSplashDone = Boolean(done);
@@ -79,7 +79,7 @@ jest.mock('@/components/StartupSplashScreen', () => ({
     return <div data-testid="startup-splash" />;
   },
 }));
-jest.mock('@/components/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
+jest.mock('@/shared/ui/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/core/ui/ScreenErrorBoundary', () => ({ RouteScreenErrorFallback: () => null }));
 jest.mock('@/shared/platform/observe', () => ({
   applyStabilityReportsPreference: jest.fn(async () => undefined),

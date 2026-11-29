@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import React, { memo } from 'react';
 import { Text, View } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { useBadgeSummary } from '@/apps/dreamer/features/badges/useBadgeSummary';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';

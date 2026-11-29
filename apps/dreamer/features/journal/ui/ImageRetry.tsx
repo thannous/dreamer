@@ -1,4 +1,4 @@
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -7,7 +7,7 @@ import { ErrorType } from '@/shared/network/errors';
 import { TID } from '@/shared/platform/testIDs';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 interface ImageRetryProps {
   onRetry: () => void;

@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { TID } from '@/shared/platform/testIDs';
 
-jest.mock('@/components/auth/AuthBottomSheet', () => ({ AuthBottomSheet: require('@/components/ui/StandardBottomSheet').StandardBottomSheet }));
+jest.mock('@/components/auth/AuthBottomSheet', () => ({ AuthBottomSheet: require('@/shared/ui/StandardBottomSheet').StandardBottomSheet }));
 
 jest.mock('react-native', () => {
   const React = require('react');
@@ -206,12 +206,12 @@ jest.mock('@/components/auth/EmailVerificationBanner', () => ({
   default: () => <div data-testid="banner" />,
 }));
 
-jest.mock('@/components/icons/DreamIcons', () => ({
+jest.mock('@/shared/ui/DreamIcons', () => ({
   EyeIcon: () => <div data-testid="eye-icon" />,
   EyeOffIcon: () => <div data-testid="eye-off-icon" />,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <div data-testid="account-icon" />,
 }));
 
@@ -241,7 +241,7 @@ jest.mock('@/components/auth/EmailVerificationDialog', () => ({
   EmailVerificationSuccessDialog: () => <div data-testid="email-verification-dialog" />,
 }));
 
-jest.mock('@/components/ui/StandardBottomSheet', () => ({
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({
     children,
     snapPoints,

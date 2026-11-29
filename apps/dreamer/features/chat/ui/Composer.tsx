@@ -27,7 +27,7 @@ import {
   type ViewInstance,
   type TextInputInstance,
 } from 'react-native';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { Pressable } from 'react-native-gesture-handler';
 
 import Animated, {

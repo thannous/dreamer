@@ -16,8 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
-import { DURATION, EASING, PressableScale, ProgressFill, Reveal, SPRING } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { DURATION, EASING, PressableScale, ProgressFill, Reveal, SPRING } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
 import { BADGE_TIERS, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';

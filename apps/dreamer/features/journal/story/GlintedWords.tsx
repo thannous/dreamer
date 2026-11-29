@@ -10,7 +10,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { useOnScreen } from '@/components/ui/headerStretch';
+import { useOnScreen } from '@/shared/ui/headerStretch';
 
 import { DREAM_STORY } from './dreamStoryMotion';
 

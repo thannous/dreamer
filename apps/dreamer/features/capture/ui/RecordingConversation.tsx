@@ -6,7 +6,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { TID } from '@/shared/platform/testIDs';
 import type { MicButtonStatus } from './MicButton';
 import { RecordingTextInput } from './RecordingTextInput';

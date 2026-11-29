@@ -134,12 +134,12 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
   saveRecordingVoiceHintCompleted: jest.fn(async () => {}),
 }));
 jest.mock('@/apps/dreamer/core/navigation/NoctaliaBottomNav', () => ({ NoctaliaBottomNav: () => null }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', () => ({ RememberedDreamProfileChips: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RecordingDraftProgress', () => ({ RecordingDraftProgress: () => null }));
 jest.mock('@/apps/dreamer/core/ui/Toast', () => ({ Toast: () => null }));
-jest.mock('@/components/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RecordingSheets', () => ({
   DictationOffSheet: () => null,
   MicPermissionRationaleSheet: ({ visible, onContinue }: { visible: boolean; onContinue: () => void }) =>

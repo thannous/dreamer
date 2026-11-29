@@ -30,7 +30,7 @@ vi.mock('react-native', async () => {
   };
 });
 
-vi.mock('@/components/ui/icon-symbol', () => ({
+vi.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 

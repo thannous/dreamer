@@ -26,7 +26,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/ui/StandardBottomSheet', () => ({
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({
     visible,
     title,
@@ -90,7 +90,7 @@ jest.mock('@/components/ui/StandardBottomSheet', () => ({
   ),
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 

@@ -23,7 +23,7 @@ import {
   LucidIconTile,
   LucidScreen,
 } from '@/apps/lucid/core/ui/LucidUI';
-import { PressableScale } from '@/components/motion/PressableScale';
+import { PressableScale } from '@/shared/ui/motion/PressableScale';
 import {
   getLucidPalette,
   LucidIcon,

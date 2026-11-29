@@ -4,7 +4,7 @@ import { usePathname, useRouter, type Href } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getAppVersionString } from '@/shared/platform/appVersion';

@@ -104,7 +104,7 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 

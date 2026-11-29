@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('react-native-reanimated', () => ({}));
 jest.mock('react-native-worklets', () => ({}));
-jest.mock('@/components/motion', () => ({ DURATION: {}, EASING: {} }));
+jest.mock('@/shared/ui/motion', () => ({ DURATION: {}, EASING: {} }));
 jest.mock('@/shared/design/noctaliaDesign', () => ({}));
 jest.mock('@/shared/design/ThemeContext', () => ({}));
 jest.mock('react-native', () => ({ Text: () => null }));

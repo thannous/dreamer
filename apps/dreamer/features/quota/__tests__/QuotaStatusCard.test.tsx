@@ -75,7 +75,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   ProgressFill: () => <div data-testid="progress-fill" />,
 }));
 

@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RitualPickerSurface } from "./RitualPickerSurface";
-import { IconSymbol } from "@/components/ui/icon-symbol";
+import { IconSymbol } from "@/shared/ui/icon-symbol";
 import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
 import { useTheme } from "@/shared/design/ThemeContext";
 import { useTranslation } from "@/shared/i18n/useTranslation";

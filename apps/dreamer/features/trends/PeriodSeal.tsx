@@ -13,8 +13,8 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-na
 
 import { SEAL_EMBLEMS, SEAL_GOLD, SealLegend } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
-import { PressableScale } from '@/components/motion';
-import { EASE, EASING } from '@/components/motion/motion';
+import { PressableScale } from '@/shared/ui/motion';
+import { EASE, EASING } from '@/shared/ui/motion/motion';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import type { DreamTheme } from '@/lib/types';
 

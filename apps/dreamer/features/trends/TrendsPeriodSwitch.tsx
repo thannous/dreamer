@@ -2,8 +2,8 @@ import React from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 
-import { PressableScale } from '@/components/motion';
-import { EASE } from '@/components/motion/motion';
+import { PressableScale } from '@/shared/ui/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 import { DREAM_TRENDS_PERIODS, type DreamTrendsPeriod } from '@/apps/dreamer/features/trends/model';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;

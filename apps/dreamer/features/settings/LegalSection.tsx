@@ -9,8 +9,8 @@ import {
   View,
 } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getLegalLink, type LegalLinkKind } from '@/shared/platform/legalLinks';
 import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';

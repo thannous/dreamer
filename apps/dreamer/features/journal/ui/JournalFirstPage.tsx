@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { IoniconGlyph } from '@/components/ui/IoniconGlyph';
+import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';

@@ -11,7 +11,7 @@ jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   recordStoreReviewAnalysisRead: jest.fn(async () => undefined),
   requestStoreReviewIfDue: jest.fn(async () => false),
 }));
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 afterEach(() => {
   cleanup();
@@ -173,7 +173,7 @@ jest.doMock('@/apps/dreamer/core/ui/moti', () => ({
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));
 
-jest.doMock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.doMock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmospheric-background" />,
 }));
 
@@ -219,7 +219,7 @@ jest.doMock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockUseSubscription(),
 }));
 
-jest.doMock('@/components/ScreenContainer', () => ({
+jest.doMock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
@@ -275,7 +275,7 @@ jest.doMock('@/apps/dreamer/features/settings/SettingsFieldGroup', () => ({
   },
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span data-testid="icon-symbol" />,
 }));
 

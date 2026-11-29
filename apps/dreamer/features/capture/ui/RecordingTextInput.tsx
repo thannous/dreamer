@@ -11,7 +11,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
 import { TID } from '@/shared/platform/testIDs';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 export interface RecordingTextInputProps {
   compact?: boolean;

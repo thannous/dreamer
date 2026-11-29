@@ -22,8 +22,8 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-na
 import { JOURNAL_LEAF_BLOCK, JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
-import { PressableScale, Reveal } from '@/components/motion';
-import { EASE } from '@/components/motion/motion';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { Fonts } from '@/shared/design/theme';

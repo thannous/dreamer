@@ -6,11 +6,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { DURATION, EASING } from '@/components/motion/motion';
+import { DURATION, EASING } from '@/shared/ui/motion/motion';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 
-import { useOnScreen } from '@/components/ui/headerStretch';
-import { useHeaderScrollY } from '@/components/ui/scrollDepth';
+import { useOnScreen } from '@/shared/ui/headerStretch';
+import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
 
 /** How far the painting slides each way at full tilt, in points. */
 const SHIFT_X = 12;

@@ -1,8 +1,8 @@
 import React, { forwardRef, memo, useCallback, useMemo, useRef, useState } from 'react';
 import { Platform, TextInput, View, useWindowDimensions, type TextStyle, type TextInputInstance } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { TypeScale } from '@/shared/design/typeScale';

@@ -285,7 +285,7 @@ Choose one appropriate entry point; these are alternatives, not a sequence:
   at all — a component half in `className` is where contrast and spacing regressions hide.
 - Colour values passed as *props* (LinearGradient `colors`, icon `color=`, chart colours) stay
   on `useTheme()`. That is expected, not debt.
-- Motion primitives are in `components/motion/` (`PressableScale`, `Reveal`, `DURATION`, `EASE`,
+- Motion primitives are in `shared/ui/motion/` (`PressableScale`, `Reveal`, `DURATION`, `EASE`,
   `SPRING`). Most things should not animate. Tabs never slide.
 - Missing release-device evidence does not block authorized local motion work. Report
   motion quality as unqualified until the relevant release-device checks are complete.

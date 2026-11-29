@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewProps, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
-import { DURATION, EASE } from '@/components/motion/motion';
+import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 
 /** Three told scenes, then the interactive example. */

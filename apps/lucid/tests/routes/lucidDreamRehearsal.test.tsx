@@ -178,7 +178,7 @@ jest.mock('@/apps/lucid/core/hooks/useLucidGuidedRitualSound', () => ({
   useLucidGuidedRitualSound: (enabled: boolean) => mockUseGuidedRitualSound(enabled),
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   Reveal: ({ children, distance, testID }: any) => (
     <div data-distance={String(distance)} data-testid={testID}>
       {children}

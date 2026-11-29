@@ -3,9 +3,9 @@ import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'reac
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
 import { BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
-import { PressableScale } from '@/components/motion';
-import { EASE } from '@/components/motion/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { EASE } from '@/shared/ui/motion/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
