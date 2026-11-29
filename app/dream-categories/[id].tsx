@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalysisReadingModal } from '@/components/analysis/AnalysisReadingModal';
-import { Exploration360Panel } from '@/components/chat/Exploration360Panel';
+import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration360Panel';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
@@ -21,7 +21,7 @@ import { useScrollIdle } from '@/hooks/useScrollIdle';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamRouteParams, resolveDreamRoute } from '@/lib/dreamRoute';
 import { isDreamExplored } from '@/apps/dreamer/features/journal/usage';
-import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/lib/exploration360';
+import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
 import { getDreamImageVersion, withCacheBuster } from '@/lib/imageUtils';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { TID } from '@/lib/testIDs';

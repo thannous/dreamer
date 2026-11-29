@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// The app shows some paintings from the site's CDN (lib/remoteArt.ts). Journeys block every
+// The app shows some paintings from the site's CDN (apps/dreamer/features/badges/remoteArt.ts). Journeys block every
 // external request, so they answer those URLs with the committed exports the manifest names,
 // exactly as media.noctalia.app would once they are published: same bytes, type and CORS.
 const root = fileURLToPath(new URL('../../', import.meta.url));

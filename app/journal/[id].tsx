@@ -3,11 +3,11 @@ import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnaly
 import { attempt, whileHeld } from '@/lib/attempt';
 import { AnalysisPreviewCard } from '@/components/journal/AnalysisPreviewCard';
 import { DreamAnalysisContent, DreamQuote } from '@/components/journal/DreamAnalysisContent';
-import { countStoryWords } from '@/lib/badges/ledger';
+import { countStoryWords } from '@/apps/dreamer/features/badges/ledger';
 import { isPoeticDreamQuote } from '@/lib/dreamQuote';
 import { CaptureOriginal } from '@/apps/dreamer/features/capture/ui/CaptureOriginal';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
-import { getDreamRecallStorageId } from '@/lib/dreamRecallIdentity';
+import { getDreamRecallStorageId } from '@/apps/dreamer/features/capture/recall/identity';
 import { getDreamRouteParams, resolveDreamRoute } from '@/lib/dreamRoute';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/lib/dreamIdentity';
 import { getDreamTextInputLimit, isDreamTextTooLong } from '@/lib/dreamTextLimit';
@@ -17,7 +17,7 @@ import { useDreamCoverPlaceholder } from '@/hooks/useDreamCoverPlaceholder';
 import { useDreamMedia } from '@/hooks/useDreamMedia';
 import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
 import { Toast } from '@/components/Toast';
-import { DreamRecallAssistantCard } from '@/components/journal/DreamRecallAssistantCard';
+import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
 import { DreamPersonalNotes } from '@/components/journal/DreamPersonalNotes';
 import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/components/journal/JournalBook';
 import { CollapsibleStory } from '@/components/journal/CollapsibleStory';
@@ -106,7 +106,7 @@ import {
   shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
 } from '@/lib/journalIllustrationPolicy';
-import { resolveJournalDreamRecallOfferEligible } from '@/lib/journalDreamRecallOffer';
+import { resolveJournalDreamRecallOfferEligible } from '@/apps/dreamer/features/capture/recall/journalOffer';
 import {
   isJournalSavedConfirmationParam,
   shouldOfferSavedDreamAnalysis,
@@ -120,7 +120,7 @@ import { buildPaywallHref } from '@/lib/paywallRoute';
 import { sortWithSelectionFirst } from '@/lib/sorting';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
 import { playSignature } from '@/services/signatureSounds';
 import * as Haptics from 'expo-haptics';

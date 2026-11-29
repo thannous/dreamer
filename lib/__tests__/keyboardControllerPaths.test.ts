@@ -26,8 +26,8 @@ describe('react-native-keyboard-controller deep requires', () => {
   it.each([
     ['app/_layout.tsx', 'src/animated', /export const KeyboardProvider\b/],
     ['apps/lucid/core/ui/LucidRootLayout.tsx', 'src/animated', /export const KeyboardProvider\b/],
-    ['components/chat/Composer.tsx', 'src/components/KeyboardStickyView', /export default KeyboardStickyView\b/],
-    ['hooks/useChatList.ts', 'src/bindings', /export const KeyboardEvents\b/],
+    ['apps/dreamer/features/chat/ui/Composer.tsx', 'src/components/KeyboardStickyView', /export default KeyboardStickyView\b/],
+    ['apps/dreamer/features/chat/useChatList.ts', 'src/bindings', /export const KeyboardEvents\b/],
   ])('%s requires %s, which exports what it reads', (file, request, exported) => {
     const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
     expect(source).toContain(`require('react-native-keyboard-controller/${request}')`);

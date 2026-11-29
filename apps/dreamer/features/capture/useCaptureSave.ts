@@ -7,7 +7,7 @@ import { AiConsentWithdrawnError } from '@/lib/errors';
 import { getInitialDreamCategorizationKey, trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
 import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
 import type { DreamAnalysis } from '@/lib/types';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { createCaptureSave, type CaptureToSave } from '@/apps/dreamer/features/capture/save';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
 

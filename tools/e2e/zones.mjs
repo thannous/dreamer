@@ -61,7 +61,7 @@ export const ZONES = [
       'app/(tabs)/add-dream.tsx',
       'apps/dreamer/features/capture/ui/',
       'apps/dreamer/core/speech/ui/',
-      'components/chat/',
+      'apps/dreamer/features/chat/ui/',
       'apps/dreamer/features/capture/conversation/useCaptureConversation.ts',
       'apps/dreamer/core/speech/useDictationAvailability.ts',
       'apps/dreamer/features/capture/useCaptureReviewPreparation.ts',
@@ -117,6 +117,7 @@ export const ZONES = [
       'app/(tabs)/journal.tsx',
       'components/journal/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
+      'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
       'lib/dreamFilters.ts',
       'lib/dreamLabels.ts',
       'lib/dreamUtils.ts',
@@ -195,10 +196,9 @@ export const ZONES = [
   {
     id: 'reflexion', tags: ['zone-reflexion'], product: 'dreamer', platform: 'web',
     sources: [
-      'app/dream-chat/', 'app/dream-categories/', 'components/chat/',
+      'app/dream-chat/', 'app/dream-categories/', 'apps/dreamer/features/chat/',
       'components/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
-      'context/ChatContext.tsx', 'hooks/useDreamChatSend.ts', 'hooks/useChat',
-      'services/dreamChatSend.ts', 'lib/chat/',
+      'lib/chat/',
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
       'components/analysis/AnalysisReadingModal.tsx', 'components/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.
@@ -236,9 +236,7 @@ export const ZONES = [
     sources: [
       'app/(tabs)/explore.tsx', 'app/symbol-detail/', 'app/symbol-dictionary.tsx',
       'app/dream-guide/', 'app/dream-guides.tsx', 'app/collection.tsx',
-      'components/symbols/', 'components/badges/', 'components/guides/', 'services/symbol',
-      'services/dreamGuideService.ts', 'services/guideReading', 'services/badgeLedger', 'lib/badges/', 'lib/guideReading',
-      'lib/dreamGuide',
+      'components/symbols/', 'apps/dreamer/features/badges/', 'apps/dreamer/features/guides/', 'services/symbol',
     ],
     tests: [
       'tools/e2e/tests/dreamer-explorer-repertoire.web.e2e.ts',
@@ -278,7 +276,7 @@ export const ZONES = [
   },
   {
     id: 'onboarding', tags: ['zone-onboarding'], product: 'dreamer', platform: 'web',
-    sources: ['app/onboarding.tsx', 'components/onboarding/', 'context/OnboardingContext.tsx', 'lib/onboardingState.ts'],
+    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'context/OnboardingContext.tsx', 'lib/onboardingState.ts'],
     // Settings replays the introduction and keeps a finished onboarding finished.
     tests: ['tools/e2e/tests/dreamer-onboarding-features.web.e2e.ts', 'tools/e2e/tests/dreamer-onboarding-features-stories.web.e2e.ts',
       'tools/e2e/tests/dreamer-onboarding-features-explorer.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts',

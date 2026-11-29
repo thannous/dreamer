@@ -125,7 +125,7 @@ Comme pour les analyses :
   garde actions et faits du journal, y compris rêves supprimés et favoris retirés.
 - À l’ouverture du premier compte, ce registre lui est remis (`claimGuestLedger`) :
   les niveaux atteints sont obtenus à cette date et attendent d’être retournés.
-  Détails : [lib/badges/README.md](../../../lib/badges/README.md).
+  Détails : [apps/dreamer/features/badges/README.md](../../../apps/dreamer/features/badges/README.md).
 
 ## Passage guest → compte (création / connexion)
 

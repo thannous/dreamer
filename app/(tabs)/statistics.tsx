@@ -57,7 +57,7 @@ import {
 } from '@/lib/dreamTrends';
 import { toJournalFilterParams, type JournalFilterRequest } from '@/lib/journalFilterLink';
 import { getSymbolIndex } from '@/lib/symbolLinks';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { getPeriodSymbols } from '@/lib/trendsSymbols';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';

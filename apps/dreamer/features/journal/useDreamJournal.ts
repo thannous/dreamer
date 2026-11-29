@@ -89,8 +89,8 @@ import {
 } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';
 import { markMockAnalysis, markMockImage } from '@/apps/dreamer/features/quota/providers/MockQuotaEventStore';
 import { quotaService } from '@/apps/dreamer/features/quota/service';
-import { remove as removeDreamRecallDraft } from '@/services/dreamRecallAssistantStorage';
-import { getDreamRecallStorageId } from '@/lib/dreamRecallIdentity';
+import { remove as removeDreamRecallDraft } from '@/apps/dreamer/features/capture/recall/storage';
+import { getDreamRecallStorageId } from '@/apps/dreamer/features/capture/recall/identity';
 import {
   getPendingImageJobs,
   getSavedDreams,
