@@ -91,7 +91,7 @@ vi.mock('@legendapp/list/reanimated', async () => {
   };
 });
 
-vi.mock('../../../context/ThemeContext', () => ({
+vi.mock('@/context/ThemeContext', () => ({
   useTheme: () => {
     return {
       mode: 'dark',
@@ -110,7 +110,7 @@ vi.mock('../../../context/ThemeContext', () => ({
   },
 }));
 
-vi.mock('../../../context/ChatContext', () => ({
+vi.mock('@/apps/dreamer/features/chat/ChatContext', () => ({
   MessageContextProvider: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   useComposerHeightContext: () => ({ composerHeight: { value: { value: 0 }, get: () => 0, set: () => {} } }),
   useKeyboardStateContext: () => ({ isKeyboardVisible: { value: { value: false }, get: () => false, set: () => {} } }),
@@ -121,7 +121,7 @@ vi.mock('../../../context/ChatContext', () => ({
   }),
 }));
 
-vi.mock('../../../hooks/useChatList', () => ({
+vi.mock('@/apps/dreamer/features/chat/useChatList', () => ({
   useAutoScrollOnNewMessage: () => {},
   useKeyboardAwareMessageList: () => {},
   useKeyboardSpacer: () => ({ height: 0, onLayout: () => {} }),

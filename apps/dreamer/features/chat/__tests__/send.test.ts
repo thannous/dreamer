@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import type { DreamAnalysis } from '@/lib/types';
-import { createDreamChatSend, type DreamChatSendRequest } from '../dreamChatSend';
+import { createDreamChatSend, type DreamChatSendRequest } from '../send';
 
 type Ports = Parameters<ReturnType<typeof createDreamChatSend>['send']>[1];
 const deferred = <T,>() => {

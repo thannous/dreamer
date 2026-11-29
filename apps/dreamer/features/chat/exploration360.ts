@@ -1,4 +1,4 @@
-import { isCategoryExplored } from '@/lib/chatCategoryUtils';
+import { isCategoryExplored } from '@/apps/dreamer/features/chat/categories';
 import type { UserTier } from '@/constants/limits';
 import type { ChatMessage, DreamAnalysis, DreamChatCategory } from '@/lib/types';
 

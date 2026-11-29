@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { createStreamingReplyChannel } from '@/lib/chat/streamingReplyChannel';
+import { createStreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
 import type { ChatMessage } from '@/lib/types';
 
 const mockAnimatedMessages = { current: new Set<string>() };
@@ -19,7 +19,7 @@ jest.mock('react-native', () => ({
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ colors: require('@/constants/journalTheme').DarkTheme, mode: 'dark' }),
 }));
-jest.mock('@/context/ChatContext', () => ({
+jest.mock('@/apps/dreamer/features/chat/ChatContext', () => ({
   MessageContextProvider: ({ children, messageId, isNew }: any) => (
     <div data-testid={`row-${messageId}`} data-new={String(isNew)}>{children}</div>
   ),
@@ -28,7 +28,7 @@ jest.mock('@/context/ChatContext', () => ({
   useMessageListContext: () => ({ isNearBottom: { get: () => true } }),
   useNewMessageAnimationContext: () => ({ isStreaming: { get: () => true }, hasAnimatedMessages: mockAnimatedMessages }),
 }));
-jest.mock('@/hooks/useChatList', () => ({
+jest.mock('@/apps/dreamer/features/chat/useChatList', () => ({
   useKeyboardAwareMessageList: () => {},
   useKeyboardSpacer: () => ({ height: 0, onLayout: () => {} }),
   useFollowComposerResize: () => () => {},

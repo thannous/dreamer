@@ -61,7 +61,7 @@ export const ZONES = [
       'app/(tabs)/add-dream.tsx',
       'apps/dreamer/features/capture/ui/',
       'apps/dreamer/core/speech/ui/',
-      'components/chat/',
+      'apps/dreamer/features/chat/ui/',
       'apps/dreamer/features/capture/conversation/useCaptureConversation.ts',
       'apps/dreamer/core/speech/useDictationAvailability.ts',
       'apps/dreamer/features/capture/useCaptureReviewPreparation.ts',
@@ -196,10 +196,9 @@ export const ZONES = [
   {
     id: 'reflexion', tags: ['zone-reflexion'], product: 'dreamer', platform: 'web',
     sources: [
-      'app/dream-chat/', 'app/dream-categories/', 'components/chat/',
+      'app/dream-chat/', 'app/dream-categories/', 'apps/dreamer/features/chat/',
       'components/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
-      'context/ChatContext.tsx', 'hooks/useDreamChatSend.ts', 'hooks/useChat',
-      'services/dreamChatSend.ts', 'lib/chat/',
+      'lib/chat/',
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
       'components/analysis/AnalysisReadingModal.tsx', 'components/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.

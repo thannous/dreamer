@@ -4,7 +4,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { Composer } from '@/components/chat/Composer';
+import { Composer } from '@/apps/dreamer/features/chat/ui/Composer';
 
 const mockAlert = jest.fn();
 const mockStartRecording = jest.fn();
@@ -137,7 +137,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/context/ChatContext', () => ({
+jest.mock('@/apps/dreamer/features/chat/ChatContext', () => ({
   useComposerHeightContext: () => ({
     composerHeight: { get: () => 0, set: jest.fn() },
   }),

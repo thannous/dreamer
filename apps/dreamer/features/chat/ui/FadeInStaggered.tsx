@@ -1,4 +1,4 @@
-import { useMessageContext } from '@/context/ChatContext';
+import { useMessageContext } from '@/apps/dreamer/features/chat/ChatContext';
 import React, { useEffect } from 'react';
 import type { StyleProp, TextStyle } from 'react-native';
 import Animated, {

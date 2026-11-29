@@ -1,10 +1,10 @@
 import { LanguagePackMissingSheet } from '@/apps/dreamer/core/speech/ui/LanguagePackMissingSheet';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { useComposerHeightContext, useKeyboardStateContext } from '@/context/ChatContext';
+import { useComposerHeightContext, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { useScrollPerf } from '@/context/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useKeyboardUp } from '@/hooks/useChatList';
+import { useKeyboardUp } from '@/apps/dreamer/features/chat/useChatList';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/hooks/useTranslation';

@@ -5,9 +5,9 @@
 
 import { Fonts } from '@/constants/theme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useComposerHeightContext, useKeyboardStateContext } from '@/context/ChatContext';
+import { useComposerHeightContext, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { useTheme } from '@/context/ThemeContext';
-import { composerBottomOffset, useScrollToBottomButton } from '@/hooks/useChatList';
+import { composerBottomOffset, useScrollToBottomButton } from '@/apps/dreamer/features/chat/useChatList';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isChatDebugEnabled } from '@/lib/env';
 import React, { useCallback, useEffect, useMemo } from 'react';

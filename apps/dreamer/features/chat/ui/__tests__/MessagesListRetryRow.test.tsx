@@ -19,14 +19,14 @@ jest.mock('react-native', () => ({
 jest.mock('@/context/ThemeContext', () => ({
   useTheme: () => ({ colors: require('@/constants/journalTheme').DarkTheme, mode: 'dark' }),
 }));
-jest.mock('@/context/ChatContext', () => ({
+jest.mock('@/apps/dreamer/features/chat/ChatContext', () => ({
   MessageContextProvider: ({ children }: any) => <>{children}</>,
   useComposerHeightContext: () => ({ composerHeight: { get: () => 0 } }),
   useKeyboardStateContext: () => ({ isKeyboardVisible: { get: () => false } }),
   useMessageListContext: () => ({ isNearBottom: { get: () => true } }),
   useNewMessageAnimationContext: () => ({ isStreaming: { get: () => false }, hasAnimatedMessages: { current: new Set() } }),
 }));
-jest.mock('@/hooks/useChatList', () => ({
+jest.mock('@/apps/dreamer/features/chat/useChatList', () => ({
   useKeyboardAwareMessageList: () => {},
   useKeyboardSpacer: () => ({ height: 0, onLayout: () => {} }),
   useFollowComposerResize: () => () => {},

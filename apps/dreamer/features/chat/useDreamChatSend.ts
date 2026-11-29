@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
 import { generateUUID } from '@/lib/dreamUtils';
-import { createDreamChatSend, type DreamChatSendRequest } from '@/services/dreamChatSend';
+import { createDreamChatSend, type DreamChatSendRequest } from '@/apps/dreamer/features/chat/send';
 import { startOrContinueChat } from '@/apps/dreamer/features/analysis/ai';
 import { createDreamInSupabase } from '@/apps/dreamer/features/journal/remote/supabaseDreamService';
 

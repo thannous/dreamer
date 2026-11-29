@@ -17,7 +17,7 @@ import {
   useKeyboardStateContext,
   useMessageListContext,
   useNewMessageAnimationContext,
-} from '@/context/ChatContext';
+} from '@/apps/dreamer/features/chat/ChatContext';
 import { useTheme } from '@/context/ThemeContext';
 import {
   useFollowComposerResize,
@@ -26,9 +26,9 @@ import {
   useMessageListProps,
   useRevealLatestMessageOnOpen,
   useUpdateLastMessageIndex,
-} from '@/hooks/useChatList';
-import { buildDisplayMessages } from '@/lib/chat/streamingDisplay';
-import type { StreamingReply, StreamingReplyChannel } from '@/lib/chat/streamingReplyChannel';
+} from '@/apps/dreamer/features/chat/useChatList';
+import { buildDisplayMessages } from '@/apps/dreamer/features/chat/streamingDisplay';
+import type { StreamingReply, StreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
 import { MotiView } from '@/lib/moti';
 import type { ChatMessage } from '@/lib/types';
 import { AnimatedLegendList } from '@legendapp/list/reanimated';
