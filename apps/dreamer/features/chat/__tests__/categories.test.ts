@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isCategoryExplored } from '../chatCategoryUtils';
-import type { ChatMessage } from '../types';
+import { isCategoryExplored } from '../categories';
+import type { ChatMessage } from '@/lib/types';
 
 describe('chatCategoryUtils', () => {
   it('returns false when history is empty', () => {

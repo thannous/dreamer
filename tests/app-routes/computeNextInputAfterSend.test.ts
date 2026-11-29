@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { computeNextInputAfterSend } from '@/lib/chat/composerUtils';
+import { computeNextInputAfterSend } from '@/apps/dreamer/features/chat/composerUtils';
 
 describe('computeNextInputAfterSend', () => {
   it('clears when the current text matches the sent text', () => {

@@ -1,5 +1,5 @@
-import { Composer } from '@/components/chat/Composer';
-import { computeNextInputAfterSend } from '@/lib/chat/composerUtils';
+import { Composer } from '@/apps/dreamer/features/chat/ui/Composer';
+import { computeNextInputAfterSend } from '@/apps/dreamer/features/chat/composerUtils';
 import { getUnsentDraft, setUnsentDraft } from '@/lib/chat/unsentDrafts';
 import { TID } from '@/lib/testIDs';
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';

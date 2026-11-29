@@ -7,7 +7,7 @@ import {
     useComposerHeightContext,
     useKeyboardStateContext,
     useMessageListContext,
-} from '@/context/ChatContext';
+} from '@/apps/dreamer/features/chat/ChatContext';
 import { isChatDebugEnabled } from '@/lib/env';
 import type { ChatMessage } from '@/lib/types';
 import { useCallback, useEffect, useRef, useState } from 'react';
