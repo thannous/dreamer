@@ -1,8 +1,8 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { PLUS_DAILY_LIMIT } from '@/constants/limits';
+import { dreamerErrorClassifier } from '@/apps/dreamer/core/errorClassifier';
 import {
     canRetryError,
     classifyError,
@@ -11,9 +11,7 @@ import {
     GuestSessionErrorCode,
     getUserErrorMessage,
     isGuestSessionError,
-    QuotaError,
-    QuotaErrorCode,
-    coerceQuotaError,
+    setAppErrorClassifier,
     SubscriptionError,
     SubscriptionErrorCode,
 } from '../errors';
@@ -152,6 +150,8 @@ describe('classifyError', () => {
   });
 
   it('tells a Plus account past its daily ceiling to come back tomorrow, never to retry in a moment', () => {
+    // Dreamer's host gives the ceiling a response may omit.
+    setAppErrorClassifier(dreamerErrorClassifier);
     const analysis = classifyError(Object.assign(new Error('HTTP 429 Too Many Requests'), {
       status: 429,
       body: { code: 'DAILY_ANALYSIS_LIMIT', dailyLimit: 10, retryAfter: 3600 },
@@ -169,6 +169,7 @@ describe('classifyError', () => {
     }), t);
     expect(image.canRetry).toBe(false);
     expect(image.userMessage).toBe('error.daily_image_limit:10');
+    setAppErrorClassifier(null);
   });
 
   it('tells an account past a daily AI budget that the help comes back tomorrow, without a retry', () => {
@@ -181,11 +182,6 @@ describe('classifyError', () => {
     expect(result.userMessage).toBe(
       'You reached today’s limit that protects Noctalia from abuse. This feature will be available again by tomorrow, and your dreams stay saved.'
     );
-  });
-
-  it('names the same Plus daily ceiling as the server', () => {
-    const server = readFileSync(join(__dirname, '../../../supabase/functions/api/lib/plusDailyLimits.ts'), 'utf8');
-    expect(server).toContain(`PLUS_DAILY_LIMITS = { analysis: ${PLUS_DAILY_LIMIT}, image: ${PLUS_DAILY_LIMIT} }`);
   });
 
   it('should classify HTTP 503 status as server error', () => {
@@ -377,112 +373,6 @@ describe('canRetryError', () => {
   });
 });
 
-describe('QuotaError', () => {
-  it('coerces a typed analysis quota response even when HTTP status is 429', () => {
-    const error = Object.assign(new Error('HTTP 429 Too Many Requests'), {
-      status: 429,
-      body: {
-        code: 'QUOTA_EXCEEDED',
-        tier: 'free',
-        usage: { analysis: { used: 6, limit: 3 } },
-      },
-    });
-
-    expect(coerceQuotaError(error, 'plus')).toEqual(expect.objectContaining({
-      code: QuotaErrorCode.ANALYSIS_LIMIT_REACHED,
-      tier: 'free',
-      canUpgrade: true,
-    }));
-  });
-
-  it('should create error with correct code and tier', () => {
-    const error = new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'guest');
-    
-    expect(error.code).toBe(QuotaErrorCode.ANALYSIS_LIMIT_REACHED);
-    expect(error.tier).toBe('guest');
-    expect(error.name).toBe('QuotaError');
-  });
-
-  it('should generate default message for guest analysis limit', () => {
-    const error = new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'guest');
-    
-    expect(error.userMessage).toContain('2 included guest interpretations');
-  });
-
-  it('should generate default message for free analysis limit', () => {
-    const error = new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'free');
-    
-    expect(error.userMessage).toContain('3 included interpretations');
-    expect(error.userMessage).toContain('Plus');
-  });
-
-  it('should allow custom user message', () => {
-    const customMessage = 'Custom quota message';
-    const error = new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'guest', customMessage);
-    
-    expect(error.userMessage).toBe(customMessage);
-    expect(error.message).toBe(customMessage);
-  });
-
-  it('should set canUpgrade correctly', () => {
-    const guestError = new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'guest');
-    const freeError = new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'free');
-    const plusError = new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, 'plus');
-
-    expect(guestError.canUpgrade).toBe(true);
-    expect(freeError.canUpgrade).toBe(true);
-    expect(plusError.canUpgrade).toBe(false);
-  });
-
-  describe('EXPLORATION_LIMIT_REACHED', () => {
-    it('should generate message for guest exploration limit', () => {
-      const error = new QuotaError(QuotaErrorCode.EXPLORATION_LIMIT_REACHED, 'guest');
-
-      expect(error.userMessage).toContain('temporarily unavailable');
-    });
-
-    it('should generate message for free exploration limit', () => {
-      const error = new QuotaError(QuotaErrorCode.EXPLORATION_LIMIT_REACHED, 'free');
-
-      expect(error.userMessage).toContain('temporarily unavailable');
-    });
-
-    it('should generate message for Plus exploration limit', () => {
-      const error = new QuotaError(QuotaErrorCode.EXPLORATION_LIMIT_REACHED, 'plus');
-
-      expect(error.userMessage).toContain('temporarily unavailable');
-    });
-  });
-
-  describe('MESSAGE_LIMIT_REACHED', () => {
-    it('should generate message for guest message limit', () => {
-      const error = new QuotaError(QuotaErrorCode.MESSAGE_LIMIT_REACHED, 'guest');
-
-      expect(error.userMessage).toContain('chat safety limit');
-    });
-
-    it('should generate message for free message limit', () => {
-      const error = new QuotaError(QuotaErrorCode.MESSAGE_LIMIT_REACHED, 'free');
-
-      expect(error.userMessage).toContain('chat safety limit');
-    });
-
-    it('should generate message for Plus message limit', () => {
-      const error = new QuotaError(QuotaErrorCode.MESSAGE_LIMIT_REACHED, 'plus');
-
-      expect(error.userMessage).toContain('chat safety limit');
-    });
-  });
-
-  describe('GUEST_LIMIT_REACHED', () => {
-    it('should generate backward-compatible message', () => {
-      const error = new QuotaError(QuotaErrorCode.GUEST_LIMIT_REACHED, 'guest');
-
-      expect(error.userMessage).toContain('2 included guest interpretations');
-    });
-  });
-});
-
 describe('SubscriptionError', () => {
   it('should create error with correct code', () => {
     const error = new SubscriptionError(SubscriptionErrorCode.PURCHASE_FAILED);
@@ -565,5 +455,39 @@ describe('AI admission delay', () => {
     const result = classifyError(error);
     expect(result.canRetry).toBe(false);
     expect(result.userMessage).toContain('540 s');
+  });
+});
+
+describe('app error classifier', () => {
+  const http = (status: number, body: Record<string, unknown>) =>
+    Object.assign(new Error(`HTTP ${status}`), { status, body });
+  afterEach(() => setAppErrorClassifier(null));
+
+  it('without one, an app-specific code gets the status-based answer and a daily message names no ceiling', () => {
+    expect(classifyError(http(403, { code: 'FREE_IMAGE_ANALYSIS_REQUIRED' }))).toEqual(expect.objectContaining({
+      type: ErrorType.CLIENT, userMessage: 'Invalid request. Please check your input and try again.', canRetry: false,
+    }));
+    expect(classifyError(http(500, { code: 'AI_JOB_ATTEMPTS_EXHAUSTED' }))).toEqual(expect.objectContaining({
+      type: ErrorType.SERVER, canRetry: true,
+    }));
+    const t = jest.fn((key: string) => key);
+    expect(classifyError(http(429, { code: 'DAILY_IMAGE_LIMIT' }), t).canRetry).toBe(false);
+    expect(t).toHaveBeenCalledWith('error.daily_image_limit');
+  });
+
+  it('with one, its answer for a response code comes before every shared HTTP rule', () => {
+    setAppErrorClassifier({
+      classifyHttpCode: (code) => (code === 'OWNER_AGENT_LIMIT_REACHED'
+        ? { type: ErrorType.IMAGE_EXHAUSTED, messageKey: 'image_retry.exhausted_message', canRetry: false }
+        : null),
+      defaultDailyLimit: 4,
+    });
+    expect(classifyError(http(400, { code: 'OWNER_AGENT_LIMIT_REACHED' }))).toEqual(expect.objectContaining({
+      type: ErrorType.IMAGE_EXHAUSTED,
+      userMessage: 'This image request could not be completed and cannot be retried. Your dream and its analysis are saved.',
+      canRetry: false,
+    }));
+    expect(classifyError(http(429, { code: 'DAILY_ANALYSIS_LIMIT' })).userMessage).toContain('You started 4 analyses');
+    expect(classifyError(http(503, {})).type).toBe(ErrorType.SERVER);
   });
 });

@@ -1,4 +1,9 @@
-import { classifyError, ErrorType } from '@/shared/network/errors';
+import { dreamerErrorClassifier } from '@/apps/dreamer/core/errorClassifier';
+import { classifyError, ErrorType, setAppErrorClassifier } from '@/shared/network/errors';
+
+// Dreamer's root layout registers this mapping with the shared classifier at start-up.
+beforeAll(() => setAppErrorClassifier(dreamerErrorClassifier));
+afterAll(() => setAppErrorClassifier(null));
 
 it.each(['FREE_IMAGE_ANALYSIS_REQUIRED', 'FREE_IMAGE_ANALYSIS_CLAIM_PENDING', 'HD_IMAGE_PLUS_REQUIRED'])(
   'classifies %s as a rights issue rather than a transient client error', code => {

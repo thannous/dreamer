@@ -57,7 +57,8 @@ import {
 } from '@/apps/dreamer/core/dream/utils';
 import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { collectKnownSymbols } from '@/apps/dreamer/features/symbols/links';
-import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/shared/network/errors';
+import { AiConsentWithdrawnError, GuestDreamLimitError } from '@/shared/network/errors';
+import { coerceQuotaError, QuotaError, QuotaErrorCode } from '@/apps/dreamer/features/quota/errors';
 import { wasHttpRequestDispatched } from '@/shared/network/httpDispatch';
 import { getThumbnailUrl } from '@/apps/dreamer/core/dream/images';
 import { getImageJobPollDelay } from '@/apps/dreamer/features/analysis/imageJobPolling';

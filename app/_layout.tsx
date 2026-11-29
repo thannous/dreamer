@@ -68,6 +68,8 @@ import {
 import { markPerformance } from '@/shared/platform/performanceTrace';
 import { setProductAnalyticsCohort, setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
 import { dreamSaveCohort } from '@/lib/dreamSaveMilestone';
+import { setAppErrorClassifier } from '@/shared/network/errors';
+import { dreamerErrorClassifier } from '@/apps/dreamer/core/errorClassifier';
 import { scheduleAfterStartupPaint } from '@/shared/platform/startupPaint';
 import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
@@ -171,6 +173,10 @@ setMockProfileHost(loadJournalMockProfile);
 // Product analytics prunes and purges the dream-save cohort state; registered before any
 // analytics call, which all run from effects and handlers.
 setProductAnalyticsCohort(dreamSaveCohort);
+
+// Image-job failures and the Plus daily ceiling in error messages; registered before any
+// request can fail (no request or classification runs at module evaluation).
+setAppErrorClassifier(dreamerErrorClassifier);
 
 function resolveAppStartupDecision(
   input: Parameters<typeof resolveStartupDecision>[0]
