@@ -1,7 +1,8 @@
 import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { getMonthlyQuotaPeriod } from '@/apps/dreamer/features/quota/reset';
-import type { DreamAnalysis, QuotaUsage, SubscriptionTier } from '@/lib/types';
+import type { DreamAnalysis, QuotaUsage } from '@/apps/dreamer/core/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 
 /** The month's last days: the included analyses left then do not carry over. */
 export const MONTH_END_DAYS = 5;

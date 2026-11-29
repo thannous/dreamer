@@ -17,7 +17,7 @@ import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { sortPackages } from '@/shared/subscription/packages';
 import { replayReleaseNotesForQa } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
 import { TID } from '@/shared/platform/testIDs';
-import type { SubscriptionStatus } from '@/lib/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 import {
   getSubscriptionStoreMode,
   initializeSubscription,

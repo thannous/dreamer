@@ -1,7 +1,7 @@
 import { buildEmotionProfile, type EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { calculateStreaks, startOfDay } from '@/apps/dreamer/core/dream/streaks';
-import type { DreamAnalysis, DreamTheme } from '@/lib/types';
+import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
 
 export const WEEKLY_RECAP_ROUTE = '/weekly-recap' as const;
 

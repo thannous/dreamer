@@ -60,7 +60,7 @@ import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
+import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeek, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/shared/ui/headerStretch';
 import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';

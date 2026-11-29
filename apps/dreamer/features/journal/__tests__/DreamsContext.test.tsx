@@ -2,7 +2,7 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const { mockJournal } = ((factory: any) => factory())(() => {
   const mockJournal = {

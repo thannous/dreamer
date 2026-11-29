@@ -6,7 +6,8 @@ import {
   storageKeys,
 } from '@/shared/storage/schema';
 import { getItem, setItem } from '@/shared/storage/deviceStore';
-import type { LanguagePreference, ThemePreference } from '@/lib/types';
+import type { LanguagePreference } from '@/shared/i18n/types';
+import type { ThemePreference } from '@/shared/design/types';
 
 export async function getThemePreference(): Promise<ThemePreference> {
   try {

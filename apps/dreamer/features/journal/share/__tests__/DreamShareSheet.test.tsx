@@ -5,7 +5,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { DreamShareSheet } from '@/apps/dreamer/features/journal/share/DreamShareSheet';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 jest.mock('react-native', () => {
   const React = require('react');

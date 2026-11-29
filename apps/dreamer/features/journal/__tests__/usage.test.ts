@@ -14,7 +14,7 @@ import {
   isDreamExplored,
   isOriginalTranscriptMessage,
 } from '../usage';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const buildDream = (overrides: Partial<DreamAnalysis> & { id?: number } = {}): DreamAnalysis => ({
   id: overrides.id ?? Date.now(),

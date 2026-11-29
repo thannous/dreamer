@@ -11,7 +11,7 @@ import type {
   NotificationSettings,
   RecordingInputModePreference,
   RitualStepProgress,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 import { getMockItem, mockStorage, setMockItem } from '@/shared/storage/mockDeviceStore';
 
 export async function getNotificationSettings(): Promise<NotificationSettings> {

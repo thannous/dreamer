@@ -1,5 +1,5 @@
 import { mergeDreamSnapshot, retainedImageJobError } from '../snapshotMerge';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const dream = (id: number, remoteId?: number): DreamAnalysis => ({
   id, remoteId, title: 'original', transcript: 'complete transcript', interpretation: '',

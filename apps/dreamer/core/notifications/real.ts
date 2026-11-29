@@ -30,7 +30,8 @@ import { DICTATE_DREAM_ACTION_ID, DREAM_CAPTURE_CATEGORY_ID } from '@/apps/dream
 import { getTranslator, loadTranslations } from '@/shared/i18n/i18n';
 import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/shared/i18n/language';
 import type { RitualId } from '@/lib/inspirationRituals';
-import type { LanguagePreference, NotificationSettings } from '@/lib/types';
+import type { LanguagePreference } from '@/shared/i18n/types';
+import type { NotificationSettings } from '@/apps/dreamer/core/types';
 import { getLanguagePreference } from '@/shared/storage/preferences';
 import { getNotificationSettings } from '@/apps/dreamer/core/preferences';
 

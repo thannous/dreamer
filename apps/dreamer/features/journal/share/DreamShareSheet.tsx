@@ -16,7 +16,7 @@ import {
   type ShareCardText,
 } from '@/apps/dreamer/features/journal/share/shareCard';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** The card is drawn at 1080x1350 and shown here at a fifth of its size. */
 const PREVIEW_SCALE = 0.2;

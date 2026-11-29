@@ -3,7 +3,7 @@ import { mapRowToDream, mapDreamToRow, mapDreamToSyncPayload, parseSyncResult } 
 import { formatError, type CodedError } from '@/apps/dreamer/features/journal/remote/errors';
 import type { SyncMutationResult } from '@/apps/dreamer/features/journal/sync/contracts';
 import { buildDreamMutationEntityKey, getMutationDreamId, getMutationRemoteId, normalizeDreamMemoryMetadata } from '@/apps/dreamer/core/dream/utils';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import { DREAM_IMAGE_UPLOAD_ATTEMPTS, type EnsureRemoteImageOptions } from '../media/mediaUpload';
 
 export interface JournalMutationTransportDependencies {

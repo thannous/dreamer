@@ -11,7 +11,7 @@ import {
   resetBadgeLedgerStoreForTests,
   settleBadges,
 } from '@/apps/dreamer/features/badges/ledgerStore';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const mockStore = new Map<string, string>();
 let mockWriteFails = false;

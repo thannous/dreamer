@@ -4,7 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { AuthContext } from '@/shared/auth/AuthContext';
 import { resolveDreamMedia } from '@/apps/dreamer/features/journal/media/dreamMediaService';
 import { useDreamMedia } from '../useDreamMedia';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 jest.mock('@/shared/auth/AuthContext', () => ({ AuthContext: require('react').createContext(null) }));
 jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({

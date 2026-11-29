@@ -15,7 +15,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
-import type { SubscriptionTier } from '@/lib/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 /**

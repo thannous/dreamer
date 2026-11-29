@@ -1,4 +1,5 @@
-import type { QuotaStatus, SubscriptionTier } from '@/lib/types';
+import type { QuotaStatus } from '@/apps/dreamer/core/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 
 export type SavedAnalysisAction = 'analyze' | 'upgrade' | 'signup' | 'checking' | 'check';
 

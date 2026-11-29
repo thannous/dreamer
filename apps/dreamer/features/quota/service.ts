@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import type { QuotaProvider, QuotaDreamTarget } from './types';
-import type { QuotaStatus } from '@/lib/types';
+import type { QuotaStatus } from '@/apps/dreamer/core/types';
 import type { UserTier } from '@/constants/limits';
 import { GuestQuotaProvider } from './providers/GuestQuotaProvider';
 import { MockQuotaProvider } from './providers/MockQuotaProvider';

@@ -101,7 +101,7 @@ import type {
   RecordingDraftScope,
   RecordingInputModePreference,
   RememberedDreamKind,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 import { playSignature } from '@/apps/dreamer/core/signatureSounds';
 import { shouldRestartHandsFreeSpeech } from '@/apps/dreamer/core/speech/nativeRecognition';
 import {

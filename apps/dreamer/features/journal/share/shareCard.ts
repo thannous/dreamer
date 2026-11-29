@@ -1,5 +1,5 @@
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** The words a share card carries under its name: none, the dream as told, or the line it inspired. */
 export type ShareCardText = 'none' | 'story' | 'quote';

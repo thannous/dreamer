@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js';
-import type { QuotaStatus, DreamAnalysis } from '@/lib/types';
+import type { QuotaStatus, DreamAnalysis } from '@/apps/dreamer/core/types';
 import type { UserTier } from '@/constants/limits';
 
 export interface QuotaDreamTarget {

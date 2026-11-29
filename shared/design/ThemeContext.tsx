@@ -16,7 +16,7 @@ import {
   resolveThemeAmbience,
   type ThemeAmbience,
 } from '@/shared/design/themeAmbience';
-import type { ThemePreference, ThemeMode } from '@/lib/types';
+import type { ThemePreference, ThemeMode } from '@/shared/design/types';
 
 export type ThemeContextValue = {
   /** Current theme colors (DarkTheme or LightTheme) */

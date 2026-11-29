@@ -6,7 +6,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
+import type { DreamAnalysis, DreamListReadResult } from '@/apps/dreamer/core/types';
 
 let getLocalAnalysisCount: typeof import('../GuestAnalysisCounter').getLocalAnalysisCount;
 let getLocalExplorationCount: typeof import('../GuestAnalysisCounter').getLocalExplorationCount;

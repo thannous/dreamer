@@ -14,7 +14,7 @@ import {
   updatePasswordFromPendingWebRecoveryPkce,
   webAuthCallbackPromise,
 } from '@/shared/network/supabase';
-import type { SubscriptionTier } from '@/lib/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 
 export type { MockProfile } from './mockAuth';
 

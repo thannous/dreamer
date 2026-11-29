@@ -1,7 +1,7 @@
 import { applyPendingMutations } from '@/apps/dreamer/core/dream/utils';
 import type { SyncMutationResult } from '../contracts';
 import { DreamPersistenceError } from '@/apps/dreamer/features/journal/storage/storageRead';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import { createJournalSyncEngine, type JournalSyncDependencies, type JournalSyncOptions } from '../engine';
 
 const dream = (id = 1): DreamAnalysis => ({

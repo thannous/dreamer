@@ -72,7 +72,7 @@ import { setAppErrorClassifier } from '@/shared/network/errors';
 import { dreamerErrorClassifier } from '@/apps/dreamer/core/errorClassifier';
 import { scheduleAfterStartupPaint } from '@/shared/platform/startupPaint';
 import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
-import type { LanguagePreference } from '@/lib/types';
+import type { LanguagePreference } from '@/shared/i18n/types';
 import { scheduleProductBootstrap } from '@/apps/dreamer/core/lib/productBootstrap';
 import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
 import { registerDreamCaptureBackgroundTask } from '@/apps/dreamer/core/notifications/dreamTask';

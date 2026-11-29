@@ -11,9 +11,7 @@ import {
   generateUUID,
 } from '@/apps/dreamer/core/dream/utils';
 import { isSupabaseConfigured, supabase } from '@/shared/network/supabase';
-import type {
-  DreamAnalysis,
-} from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 export type { SyncMutationResult, SyncMutationResultStatus } from '@/apps/dreamer/features/journal/sync/contracts';
 

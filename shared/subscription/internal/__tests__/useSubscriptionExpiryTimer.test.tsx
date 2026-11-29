@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import { act, renderHook } from '@testing-library/react';
-import type { SubscriptionStatus } from '@/lib/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
 import { syncSubscriptionFromServer } from '@/shared/subscription/serverSync';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';

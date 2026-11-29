@@ -120,7 +120,7 @@ import {
 import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { sortWithSelectionFirst } from '@/apps/dreamer/core/lib/sorting';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
+import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
 import { playSignature } from '@/apps/dreamer/core/signatureSounds';

@@ -1,4 +1,11 @@
-import type { ChatMessage, DreamAnalysis, DreamMemoryMetadata, DreamMutation, DreamTheme, DreamType } from '@/lib/types';
+import type {
+  ChatMessage,
+  DreamAnalysis,
+  DreamMemoryMetadata,
+  DreamMutation,
+  DreamTheme,
+  DreamType,
+} from '@/apps/dreamer/core/types';
 import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readContracts';
 import type { SyncMutationResult, SyncMutationResultStatus } from '@/apps/dreamer/features/journal/sync/contracts';
 import { normalizeDreamMemoryMetadata } from '@/apps/dreamer/core/dream/utils';

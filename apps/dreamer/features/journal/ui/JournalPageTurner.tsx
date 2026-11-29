@@ -20,7 +20,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** Turning to a later page lifts this one over the binding; an earlier page comes back over it. */
 const FORWARD = -1;

@@ -18,7 +18,7 @@ import type {
   DreamMutation,
   GuestDreamMigrationOwner,
   PendingImageJob,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 
 // Each user turn and its reply occupy two entries in the stored chat history.
 const MAX_CHAT_HISTORY_FOR_STORAGE = 2 * (QUOTAS.plus.messagesPerDream ?? Infinity);

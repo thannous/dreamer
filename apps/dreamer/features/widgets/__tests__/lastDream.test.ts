@@ -1,4 +1,4 @@
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 // The widget sits on the home screen, outside the app: it must never keep another
 // dreamer's dream after a sign-out, never put back an older state once a newer one is

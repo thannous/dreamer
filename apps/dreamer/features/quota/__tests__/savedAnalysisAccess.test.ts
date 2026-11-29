@@ -1,5 +1,5 @@
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
-import type { QuotaStatus } from '@/lib/types';
+import type { QuotaStatus } from '@/apps/dreamer/core/types';
 
 const status = (canAnalyze: boolean, remaining: number, extra: Partial<QuotaStatus> = {}): QuotaStatus => ({
   tier: 'free', canAnalyze, canExplore: false,

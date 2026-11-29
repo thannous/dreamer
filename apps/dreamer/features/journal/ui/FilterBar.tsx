@@ -3,7 +3,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
-import type { DreamTheme, DreamType } from '@/lib/types';
+import type { DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';

@@ -9,7 +9,7 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getDreamTypeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { MIN_DREAMS_FOR_TRENDS, type DreamTrends } from '@/apps/dreamer/features/trends/model';
 import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
-import type { DreamType } from '@/lib/types';
+import type { DreamType } from '@/apps/dreamer/core/types';
 
 import { TrendsSectionHead } from './TrendsSectionHead';
 

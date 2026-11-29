@@ -22,7 +22,7 @@ import { IncompleteJournalAckError } from './remote/errors';
 import type { JournalCursor } from './remote/readContracts';
 import { logger } from '@/shared/platform/logger';
 import { reportSyncQueueMetrics } from './sync/observability';
-import type { DreamAnalysis, DreamListReadResult, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamListReadResult, DreamMutation } from '@/apps/dreamer/core/types';
 import {
   applyPendingMutations,
   areDreamsEqualForLocalState,

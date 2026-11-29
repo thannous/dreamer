@@ -1,4 +1,4 @@
-import type { SubscriptionTier } from '@/lib/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 
 export type UserTier = SubscriptionTier;
 

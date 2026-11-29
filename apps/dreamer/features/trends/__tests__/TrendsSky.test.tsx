@@ -5,7 +5,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
 import type { DreamSky } from '@/apps/dreamer/features/trends/sky';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 // With VoiceOver or TalkBack the stars cannot be touched one by one: the sky must let a
 // screen reader step from dream to dream and open the one it is on, as a finger would.

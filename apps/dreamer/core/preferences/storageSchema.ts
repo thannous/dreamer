@@ -1,4 +1,4 @@
-import type { JournalLayoutPreference } from '@/lib/types';
+import type { JournalLayoutPreference } from '@/apps/dreamer/core/types';
 
 /** Device storage keys of Dreamer's own preferences. Key strings never change: they are the users' data. */
 export const dreamerPreferenceStorageKeys = {

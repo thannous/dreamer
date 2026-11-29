@@ -7,7 +7,8 @@ import { SEAL_EMBLEMS, SEAL_GOLD } from '@/apps/dreamer/features/journal/story/s
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useTheme } from '@/shared/design/ThemeContext';
-import type { DreamTheme, ThemeMode } from '@/lib/types';
+import type { DreamTheme } from '@/apps/dreamer/core/types';
+import type { ThemeMode } from '@/shared/design/types';
 
 const NIGHT_ART = require('@/assets/images/onboarding-astral-background.webp');
 

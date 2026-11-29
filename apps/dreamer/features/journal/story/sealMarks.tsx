@@ -6,7 +6,7 @@ import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg'
 
 import { EASE } from '@/shared/ui/motion/motion';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
-import type { DreamTheme } from '@/lib/types';
+import type { DreamTheme } from '@/apps/dreamer/core/types';
 
 import { DREAM_EASE, DREAM_STORY } from './dreamStoryMotion';
 import { SEAL_EMBLEMS, SEAL_GOLD } from './sealEmblems';

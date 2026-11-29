@@ -27,7 +27,8 @@
  */
 
 import { compareDreamFacets } from '@/apps/dreamer/core/dream/facets';
-import type { AppLanguage, DreamAnalysis } from '@/lib/types';
+import type { AppLanguage } from '@/shared/i18n/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 export type EmotionFamilyId =
   | 'fear'

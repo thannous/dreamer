@@ -7,7 +7,7 @@ import {
   readingSymbols,
   TELLING_COMPANIONS_FROM,
 } from '../links';
-import type { DreamAnalysis, DreamSymbolInsight } from '@/lib/types';
+import type { DreamAnalysis, DreamSymbolInsight } from '@/apps/dreamer/core/types';
 
 // Isolation control: the web journey sees one language, new readings only and a few dreams.
 // These combinations (older readings named in other languages or before keys, a key the

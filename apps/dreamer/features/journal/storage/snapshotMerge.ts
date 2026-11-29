@@ -1,5 +1,5 @@
 import { matchesDreamTarget as sameIdentity } from '@/apps/dreamer/core/dream/identity';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** Server failures win. A legacy server without the new column keeps a matching cached reason. */
 export function retainedImageJobError(remote: DreamAnalysis, local?: DreamAnalysis): string | undefined {

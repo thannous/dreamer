@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { DREAM_IMAGE_BUCKET, SQUARE_THUMBNAIL_SUFFIX, isStoredDreamImageValue, buildStorageRef, extractStoragePathFromUrl } from '@/apps/dreamer/features/journal/media/imageReference';
 export type WebpOptions = {
   compress?: number;

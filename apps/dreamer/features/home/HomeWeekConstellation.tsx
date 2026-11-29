@@ -10,7 +10,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { canStillForm, CONSTELLATION_NIGHTS, getWeekNights, nameWeek } from '@/apps/dreamer/features/trends/weekConstellations';
 
 /**

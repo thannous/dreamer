@@ -11,7 +11,7 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import type { DreamTrends, DreamTrendsNight } from '@/apps/dreamer/features/trends/model';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 import { TrendsSectionHead } from './TrendsSectionHead';
 

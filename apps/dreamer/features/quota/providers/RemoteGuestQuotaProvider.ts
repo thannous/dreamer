@@ -7,7 +7,7 @@ import { GuestSessionError, GuestSessionErrorCode, isGuestSessionError } from '@
 import { getGuestBootstrapState, getGuestHeaders, invalidateGuestSession } from '@/shared/auth/guestSession';
 import { fetchJSON } from '@/shared/network/http';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
-import type { QuotaStatus } from '@/lib/types';
+import type { QuotaStatus } from '@/apps/dreamer/core/types';
 import type { CacheEntry, QuotaDreamTarget, QuotaProvider } from '../types';
 import { GuestQuotaProvider } from './GuestQuotaProvider';
 import { syncWithServerCount } from './GuestAnalysisCounter';

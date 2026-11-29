@@ -50,7 +50,7 @@ import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri, preloadImage } from '@/apps/dreamer/core/dream/images';
 import { trackProductEvent } from '@/shared/analytics/analytics';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
+import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { FlashList, type FlashListRef, type ListRenderItemInfo, type ViewToken } from '@shopify/flash-list';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';

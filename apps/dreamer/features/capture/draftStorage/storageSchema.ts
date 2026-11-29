@@ -1,4 +1,4 @@
-import type { RecordingDraftScope } from '@/lib/types';
+import type { RecordingDraftScope } from '@/apps/dreamer/core/types';
 
 // Unscoped drafts predate account ownership and must remain unclaimed.
 export const recordingDraftKey = (scope: RecordingDraftScope): string =>
