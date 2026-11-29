@@ -47,7 +47,7 @@ import { useSubscriptionInitialize } from '@/shared/subscription/useSubscription
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt } from '@/shared/platform/attempt';
 import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/shared/auth/navigationIntents';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref, getPaywallReturnHref } from '@/lib/paywallRoute';
 import { installBrowserAlert } from '@/apps/dreamer/core/web/browserAlert';
 import { isPasswordResetPath } from '@/shared/auth/routes';
 import { authReturnHref, completeAuthReturn, isAuthReturnObserved, type AuthReturnIntent } from '@/shared/auth/returnIntent';
@@ -1109,7 +1109,7 @@ function RootLayout() {
         {languageBootstrapped ? (
           <LanguageProvider initialPreference={initialLanguagePreference}>
             <ThemeProvider>
-              <AuthProvider onAccountSwitch={clearUnscopedJournalCache}>
+              <AuthProvider onAccountSwitch={clearUnscopedJournalCache} getSignedInReturnHref={getPaywallReturnHref}>
                 <OnboardingProvider>
                   <SubscriptionProvider onAccessConfirmed={invalidateDreamQuotas}>
                     <StartupRouteProvider routeCommitted={startupDestinationCommitted}>

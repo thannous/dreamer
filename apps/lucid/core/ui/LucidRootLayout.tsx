@@ -26,6 +26,7 @@ import { useSplashFailsafe } from '@/shared/platform/useSplashFailsafe';
 import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 import { initializeGoogleSignIn } from '@/shared/auth/auth';
 import { isMockModeEnabled } from '@/shared/platform/env';
+import { getPaywallReturnHref } from '@/lib/paywallRoute';
 import { loadTranslations } from '@/shared/i18n/i18n';
 import { isSafeLucidNotificationRoute } from '@/apps/lucid/core/lib/routes';
 import { createNotificationResponseTracker } from '@/shared/platform/notificationResponse';
@@ -294,7 +295,9 @@ function LucidRootContent() {
         {languageBootstrapped ? (
           <>
             <ThemeProvider>
-              <AuthProvider>
+              {/* Same paywall return as before AuthProvider took it from the host: Lucid writes
+                  no such intent, but a web tab can still carry Dreamer's persisted one. */}
+              <AuthProvider getSignedInReturnHref={getPaywallReturnHref}>
 
                   <SubscriptionProvider>
                     <LucidTrainerProvider>
