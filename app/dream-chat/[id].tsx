@@ -11,7 +11,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
-import { dreamAuthReturnDestination } from '@/shared/auth/returnIntent';
+import { dreamAuthReturnDestination } from '@/apps/dreamer/core/authReturnRoutes';
 import { ChatProvider, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';

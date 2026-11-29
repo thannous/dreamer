@@ -6,56 +6,80 @@ import { getPendingAuthReturn, savePendingAuthReturn } from '@/shared/storage/pr
 export const AUTH_RETURN_TTL_MS = 10 * 60 * 1000;
 export type AuthReturnIntent = { destination: string; createdAt: number };
 
-const DREAM_PATH = /^\/(journal|dream-chat)\/[1-9]\d*$/;
-const IDENTITY_PARAMS = new Set(['remoteId', 'clientRequestId', 'category', 'mode', 'messageId']);
-// The host app's other return paths. Until an app registers them, no destination is accepted.
-let safePaths: ReadonlySet<string> | null = null;
+/**
+ * The rest of the host app's route shape a return may name, besides its exact paths.
+ * Nothing registered here means none of it is accepted.
+ */
+export type AuthReturnRouteShape = {
+  /** Root route groups a destination may name (`/(group)/path`); dropped before matching. */
+  groups?: readonly string[];
+  /** Screens reached as `/<screen>/<id>`, where `id` is a positive safe integer. */
+  detailScreens?: readonly string[];
+  /**
+   * Query keys a detail destination may carry, each at most once, with a value of 1 to 128
+   * characters in [A-Za-z0-9_-]; an `id` value must also be a positive safe integer.
+   * No other destination may carry a query.
+   */
+  detailParams?: Readonly<Record<string, 'token' | 'id'>>;
+};
+
+type RegisteredRoutes = {
+  paths: ReadonlySet<string>;
+  groups: readonly string[];
+  detailScreens: ReadonlySet<string>;
+  detailParams: ReadonlyMap<string, 'token' | 'id'>;
+};
+
+const POSITIVE_ID = /^[1-9]\d*$/;
+// The host app's return routes. Until an app registers them, no destination is accepted.
+let registered: RegisteredRoutes | null = null;
 
 /**
- * Registers the exact paths, besides a dream, that a sign-in may return to. The app calls
- * it once at module load of its root, before anything can request or restore a return.
+ * Registers the exact paths, and the route shape, that a sign-in may return to. The app
+ * calls it once at module load of its root, before anything can request or restore a return.
  */
-export function registerAuthReturnPaths(paths: readonly string[]): void {
-  safePaths = new Set(paths);
+export function registerAuthReturnPaths(paths: readonly string[], shape: AuthReturnRouteShape = {}): void {
+  registered = {
+    paths: new Set(paths),
+    groups: [...(shape.groups ?? [])],
+    detailScreens: new Set(shape.detailScreens ?? []),
+    detailParams: new Map(Object.entries(shape.detailParams ?? {})),
+  };
+}
+
+/** Drops the first registered root group that prefixes the path (`/(group)/rest` -> `/rest`). */
+function withoutGroup(pathname: string, groups: readonly string[]): string {
+  const group = groups.find((name) => pathname.startsWith(`/${name}/`));
+  return group === undefined ? pathname : pathname.slice(group.length + 1);
+}
+
+function isDetailPath(path: string, screens: ReadonlySet<string>): boolean {
+  const segments = path.split('/');
+  return segments.length === 3 && segments[0] === '' && screens.has(segments[1]) && POSITIVE_ID.test(segments[2]);
 }
 
 /** Only app destinations, never auth callbacks, external URLs or action flags. */
 export function normalizeAuthReturnDestination(value: unknown): string | null {
-  const allowedPaths = safePaths;
-  if (!allowedPaths) return null;
+  const routes = registered;
+  if (!routes) return null;
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\s]/.test(value)) return null;
   try {
     const url = new URL(value, 'https://noctalia.invalid');
     if (url.origin !== 'https://noctalia.invalid' || url.hash) return null;
-    const path = url.pathname.replace(/^\/\(tabs\)(?=\/)/, '');
-    if (!DREAM_PATH.test(path) && !allowedPaths.has(path)) return null;
-    if (DREAM_PATH.test(path) && !Number.isSafeInteger(Number(path.split('/').pop()))) return null;
+    const path = withoutGroup(url.pathname, routes.groups);
+    const detail = isDetailPath(path, routes.detailScreens);
+    if (!detail && !routes.paths.has(path)) return null;
+    if (detail && !Number.isSafeInteger(Number(path.split('/').pop()))) return null;
     for (const [key, param] of url.searchParams) {
-      if (!DREAM_PATH.test(path) || !IDENTITY_PARAMS.has(key) || url.searchParams.getAll(key).length !== 1) return null;
+      const kind = detail ? routes.detailParams.get(key) : undefined;
+      if (!kind || url.searchParams.getAll(key).length !== 1) return null;
       if (!/^[a-zA-Z0-9_-]{1,128}$/.test(param)) return null;
-      if (key === 'remoteId' && (!/^[1-9]\d*$/.test(param) || !Number.isSafeInteger(Number(param)))) return null;
+      if (kind === 'id' && (!POSITIVE_ID.test(param) || !Number.isSafeInteger(Number(param)))) return null;
     }
     return `${path}${url.search}`;
   } catch {
     return null;
   }
-}
-
-export function dreamAuthReturnDestination(
-  screen: 'journal' | 'dream-chat',
-  params: Record<string, unknown>
-): string | null {
-  if (typeof params.id !== 'string') return null;
-  const query = new URLSearchParams();
-  for (const key of IDENTITY_PARAMS) {
-    const value = params[key];
-    if (value !== undefined) {
-      if (typeof value !== 'string') return null;
-      query.set(key, value);
-    }
-  }
-  const suffix = query.toString();
-  return normalizeAuthReturnDestination(`/${screen}/${params.id}${suffix ? `?${suffix}` : ''}`);
 }
 
 export function parseAuthReturnIntent(raw: string | null, now = Date.now()): AuthReturnIntent | null {
@@ -135,7 +159,7 @@ export function isAuthReturnObserved(
   params: Record<string, unknown>
 ): boolean {
   const url = new URL(intent.destination, 'https://noctalia.invalid');
-  return pathname.replace(/^\/\(tabs\)(?=\/)/, '') === url.pathname &&
+  return withoutGroup(pathname, registered?.groups ?? []) === url.pathname &&
     [...url.searchParams].every(([key, value]) => params[key] === value);
 }
 
