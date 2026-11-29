@@ -3,10 +3,10 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { DURATION, EASE } from '@/components/motion/motion';
-import type { OnboardingFeature } from '@/components/onboarding/OnboardingFeatureSheet';
-import { LoopConstellation, type LoopNode } from '@/components/onboarding/story/LoopConstellation';
-import { NightSky } from '@/components/onboarding/story/NightSky';
-import { STORY, TRAVEL, reducedDelay } from '@/components/onboarding/story/storyMotion';
+import type { OnboardingFeature } from '@/apps/dreamer/features/onboarding/OnboardingFeatureSheet';
+import { LoopConstellation, type LoopNode } from '@/apps/dreamer/features/onboarding/story/LoopConstellation';
+import { NightSky } from '@/apps/dreamer/features/onboarding/story/NightSky';
+import { STORY, TRAVEL, reducedDelay } from '@/apps/dreamer/features/onboarding/story/storyMotion';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { DarkTheme } from '@/constants/journalTheme';
 import { getLegalLink } from '@/constants/legalLinks';
@@ -84,10 +84,10 @@ const SIGNALS = [
 ] satisfies { id: OnboardingFeature; copy: string; icon: React.ComponentProps<typeof IconSymbol>['name'] }[];
 
 // Keep the disabled previews from initializing their motion/gesture modules.
-const OnboardingFeatureSheet = React.lazy(() => import('@/components/onboarding/OnboardingFeatureSheet')
+const OnboardingFeatureSheet = React.lazy(() => import('@/apps/dreamer/features/onboarding/OnboardingFeatureSheet')
   .then((module) => ({ default: module.OnboardingFeatureSheet })));
 // Fetched as soon as the stories open, so the door is ready the moment the reader steps through.
-const loadDoorPassage = () => import('@/components/onboarding/story/DoorPassage');
+const loadDoorPassage = () => import('@/apps/dreamer/features/onboarding/story/DoorPassage');
 const DoorPassage = React.lazy(() => loadDoorPassage().then((module) => ({ default: module.DoorPassage })));
 
 const BACKGROUND_IMAGE = require('@/assets/images/onboarding-reverie-background.webp');

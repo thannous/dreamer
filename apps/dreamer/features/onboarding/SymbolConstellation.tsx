@@ -14,10 +14,10 @@ import { TypeScale } from '@/constants/typeScale';
 
 type SymbolName = 'house' | 'door' | 'water' | 'cat';
 const SYMBOLS: { id: SymbolName; x: number; y: number; image: number }[] = [
-  { id: 'house', x: 150, y: 105, image: require('../../docs-src/static/img/starmap/house-160w.webp') },
-  { id: 'door', x: 245, y: 48, image: require('../../docs-src/static/img/starmap/door-160w.webp') },
-  { id: 'water', x: 55, y: 154, image: require('../../docs-src/static/img/starmap/water-160w.webp') },
-  { id: 'cat', x: 178, y: 205, image: require('../../docs-src/static/img/starmap/cat-160w.webp') },
+  { id: 'house', x: 150, y: 105, image: require('../../../../docs-src/static/img/starmap/house-160w.webp') },
+  { id: 'door', x: 245, y: 48, image: require('../../../../docs-src/static/img/starmap/door-160w.webp') },
+  { id: 'water', x: 55, y: 154, image: require('../../../../docs-src/static/img/starmap/water-160w.webp') },
+  { id: 'cat', x: 178, y: 205, image: require('../../../../docs-src/static/img/starmap/cat-160w.webp') },
 ];
 // The three nights of the story (Monday, Thursday, Saturday) and the symbols each one shows.
 const DREAMS: { symbols: SymbolName[] }[] = [

@@ -13,7 +13,7 @@ import { WordReveal, loopsUntil } from './story/StoryText';
 import { TypeScale } from '@/constants/typeScale';
 
 // The 800 px painting stays sharp when the camera reaches the door.
-const ARTWORK = require('../../docs-src/static/img/dreams/staircase-800w.webp');
+const ARTWORK = require('../../../../docs-src/static/img/dreams/staircase-800w.webp');
 const VOICE_BARS = [10, 20, 32, 24, 38, 26, 16, 10];
 /** Details of the dream that slip away on waking, each from its own place around it. */
 const FADING = [
