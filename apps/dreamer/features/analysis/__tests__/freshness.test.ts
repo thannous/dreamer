@@ -4,8 +4,8 @@ import {
   getDreamAnalysisFreshness,
   hashDreamTranscript,
   stampDreamAnalysisTranscript,
-} from '../dreamAnalysisFreshness';
-import type { DreamAnalysis } from '../types';
+} from '../freshness';
+import type { DreamAnalysis } from '@/lib/types';
 
 const buildDream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({
   id: 1,

@@ -1,4 +1,4 @@
-import { isResumableAnalysisRequest } from '@/lib/analysisRequest';
+import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { getMonthlyQuotaPeriod } from '@/apps/dreamer/features/quota/reset';
 import type { DreamAnalysis, QuotaUsage, SubscriptionTier } from '@/lib/types';

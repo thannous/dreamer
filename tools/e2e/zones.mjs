@@ -135,7 +135,7 @@ export const ZONES = [
       'apps/dreamer/features/journal/media/mediaUpload.ts',
       'apps/dreamer/features/journal/remote/mutationTransport.ts',
       'apps/dreamer/features/journal/media/nativeImageAdapter.ts',
-      'services/analysisPreviewService.ts',
+      'apps/dreamer/features/analysis/preview.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts',
@@ -200,7 +200,7 @@ export const ZONES = [
       'components/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
       'lib/chat/',
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
-      'components/analysis/AnalysisReadingModal.tsx', 'components/analysis/ImageGenerationDots.tsx',
+      'apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'apps/dreamer/features/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
