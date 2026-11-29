@@ -1,11 +1,11 @@
-import { useAuth } from '@/shared/auth/AuthContext';
+import { NoteDraftsContext, type NoteDraft } from './NoteDraftsContext';
 import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { AnalysisActivityProvider } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { HostDataReloadContext } from '@/shared/platform/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/journal/useDreamJournal';
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState } from '@/apps/dreamer/features/journal/useDreamPersistence';
 import type { AnalysisSource } from '@/shared/analytics/analytics';
-import type { DreamAnalysis, DreamCategorization, DreamPersonalNote } from '@/lib/types';
+import type { DreamAnalysis, DreamCategorization } from '@/lib/types';
 import React, { createContext, useContext, useMemo, useState } from 'react';
 
 // Data context - changes when dreams array changes
@@ -66,17 +66,14 @@ const DreamsDataContext = createContext<DreamsDataContextValue | null>(null);
 const DreamsStatusContext = createContext<DreamsStatusContextValue | null>(null);
 const DreamsActionsContext = createContext<DreamsActionsContextValue | null>(null);
 
-type NoteDraft = { editing: DreamPersonalNote | 'new'; text: string };
-const NoteDraftsContext = createContext<Map<string, NoteDraft> | null>(null);
-export const useNoteDrafts = () => useContext(NoteDraftsContext);
 
 export const DreamsProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const journal = useDreamJournal();
-  const { user } = useAuth();
+  const { accountId } = journal;
   // Drafts outlive route unmounts, but never outlive their account or guest session.
-  const [draftSession, setDraftSession] = useState(() => ({ owner: user?.id, drafts: new Map<string, NoteDraft>() }));
-  if (draftSession.owner !== user?.id) {
-    setDraftSession({ owner: user?.id, drafts: new Map() });
+  const [draftSession, setDraftSession] = useState(() => ({ owner: accountId, drafts: new Map<string, NoteDraft>() }));
+  if (draftSession.owner !== accountId) {
+    setDraftSession({ owner: accountId, drafts: new Map() });
   }
 
   // Data context - only changes when dreams/loaded changes

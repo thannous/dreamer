@@ -129,6 +129,7 @@ export type UseDreamPersistenceResult = {
 type WriteScopeState = {
   durable: DreamAnalysis[] | null;
   hydrated: boolean;
+  conflictGeneration: number;
   sequence: number;
   pendingCount: number;
   tail: Promise<void>;
@@ -300,6 +301,7 @@ export function useDreamPersistence({
     if (existing) return existing;
     const created: WriteScopeState = {
       durable: null,
+      conflictGeneration: 0,
       hydrated: false,
       sequence: 0,
       pendingCount: 0,
@@ -389,6 +391,7 @@ export function useDreamPersistence({
       }
 
       const sequence = ++scope.sequence;
+      const conflictGeneration = scope.conflictGeneration;
       setStateForScope(scopeKey, { status: 'saving', target });
       // The running write remains immutable. Waiters for superseded queued
       // snapshots all wait for the newest snapshot to become durable (or fail).
@@ -406,6 +409,7 @@ export function useDreamPersistence({
       const run = scope.tail.catch(() => undefined).then(async () => {
         if (scope.queuedWrite === job) scope.queuedWrite = undefined;
         try {
+          if (scope.conflictGeneration !== conflictGeneration) throw new DreamPersistenceError('write', target);
           let committed = job.dreams;
           if (scopeKey === 'local' && commitWebGuestDreams) {
             committed = await commitWebGuestDreams(job.options.base ?? scope.durable ?? [], job.dreams);
@@ -420,13 +424,15 @@ export function useDreamPersistence({
             setStateForScope(scopeKey, { status: 'ready', target });
           }
         } catch (error) {
+          if (scope.conflictGeneration !== conflictGeneration) throw error;
           if (error instanceof GuestDreamConflictError) {
+            // Queued snapshots predate this conflict. Replaying them could delete unseen entries.
+            scope.conflictGeneration++;
+            scope.queuedWrite = undefined;
             scope.durable = error.current;
             scope.failed = null;
-            if (scope.sequence === job.sequence) {
-              setDreamsForScope(scopeKey, error.current);
-              setStateForScope(scopeKey, { status: 'ready', target });
-            }
+            setDreamsForScope(scopeKey, error.current);
+            setStateForScope(scopeKey, { status: 'ready', target });
             throw new DreamPersistenceError('write', target);
           }
           if (job.options.discardFailedWrite) {

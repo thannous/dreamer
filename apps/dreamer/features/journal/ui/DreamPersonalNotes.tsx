@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { BookSectionMark } from './JournalBook';
 import { ReadMoreToggle } from '@/apps/dreamer/core/ui/ReadMoreToggle';
 import { previewText } from '@/apps/dreamer/core/lib/textPreview';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
-import { useDreamsActions, useNoteDrafts } from '@/apps/dreamer/features/journal/DreamsContext';
+import { NoteDraftsContext } from '../NoteDraftsContext';
+import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
@@ -28,7 +29,7 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
   const { height } = useContentWindow();
   const inputRef = useRef<TextInputInstance | null>(null);
   const [inputFocused, setInputFocused] = useState(false);
-  const drafts = useNoteDrafts();
+  const drafts = useContext(NoteDraftsContext);
   const draftKey = dream.clientRequestId ?? getDreamIdentityKey(dream);
   const [editing, setEditing] = useState<DreamPersonalNote | 'new' | null>(() => drafts?.get(draftKey)?.editing ?? null);
   const [draft, setDraft] = useState(() => drafts?.get(draftKey)?.text ?? '');
@@ -55,15 +56,17 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
   }, [draftKey, drafts]);
   const write = useCallback(async (next: DreamPersonalNote[]) => {
     if (locked || busy.current) return;
+    const submittedDraft = drafts?.get(draftKey);
     setSaving(true); setError(false);
     await whileHeld(busy, async () => {
       await updateDream({ ...dream, personalNotes: next, clientUpdatedAt: Date.now() });
-      close(); setDeleting(null);
+      if (drafts?.get(draftKey) === submittedDraft) close();
+      setDeleting(null);
     }, {
       catch: () => { setError(true); },
       finally: () => { setSaving(false); },
     });
-  }, [close, dream, locked, updateDream]);
+  }, [close, draftKey, drafts, dream, locked, updateDream]);
   const save = useCallback(() => {
     const text = draft.trim();
     if (!text || draftTooLong || !editing) return;
