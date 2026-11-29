@@ -90,7 +90,7 @@ jest.mock('@/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.mock('@/components/analysis/AnalysisReadingModal', () => ({
+jest.mock('@/apps/dreamer/features/analysis/AnalysisReadingModal', () => ({
   AnalysisReadingModal: () => null,
 }));
 

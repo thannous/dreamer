@@ -3,7 +3,7 @@ import type { DreamTarget } from '@/lib/dreamIdentity';
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
-} from '@/lib/analysisRequest';
+} from '@/apps/dreamer/features/analysis/request';
 import { isCategoryExplored } from '@/apps/dreamer/features/chat/categories';
 import {
   canUseExploration360Synthesis,

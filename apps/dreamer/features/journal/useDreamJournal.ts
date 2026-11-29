@@ -24,14 +24,14 @@ import {
   trackProductEvent,
   type AnalysisSource,
 } from '@/lib/analytics';
-import { isResumableAnalysisRequest } from '@/lib/analysisRequest';
+import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { keepsDreamName } from '@/lib/dreamNaming';
 import { DreamPersistenceError, requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { IncompleteJournalAckError } from '@/apps/dreamer/features/journal/remote/errors';
 import {
   getAnalysisJobPollDelay,
   MAX_ANALYSIS_JOB_POLL_ATTEMPTS,
-} from '@/lib/analysisJobPolling';
+} from '@/apps/dreamer/features/analysis/jobPolling';
 import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
 import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/lib/env';
 import { deriveUserTier } from '@/shared/subscription/tier';
@@ -55,12 +55,12 @@ import {
   setDreamSyncState,
   upsertDream,
 } from '@/lib/dreamUtils';
-import { stampDreamAnalysisTranscript } from '@/lib/dreamAnalysisFreshness';
+import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { collectKnownSymbols } from '@/lib/symbolLinks';
 import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/lib/errors';
 import { wasHttpRequestDispatched } from '@/lib/httpDispatch';
 import { getThumbnailUrl } from '@/lib/imageUtils';
-import { getImageJobPollDelay } from '@/lib/imageJobPolling';
+import { getImageJobPollDelay } from '@/apps/dreamer/features/analysis/imageJobPolling';
 import { logger } from '@/lib/logger';
 import type {
   DreamAnalysis,

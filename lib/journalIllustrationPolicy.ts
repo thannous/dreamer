@@ -1,5 +1,5 @@
 import type { UserTier } from '@/constants/limits';
-import { isAnalysisRequestId } from '@/lib/analysisRequest';
+import { isAnalysisRequestId } from '@/apps/dreamer/features/analysis/request';
 import type { AnalysisStatus, ImageJobStatus } from '@/lib/types';
 
 export type JournalIllustrationAccessReason =

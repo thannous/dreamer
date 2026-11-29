@@ -1,4 +1,4 @@
-import { isResumableAnalysisRequest } from '@/lib/analysisRequest';
+import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { DREAM_THEMES } from '@/lib/dreamThemes';
 import { compareDreamFacets } from '@/lib/dreamFacets';
 import { matchEmotionFamily, type EmotionFamilyId } from '@/lib/dreamEmotions';

@@ -83,7 +83,7 @@ import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/lib/st
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
-} from '@/lib/analysisRequest';
+} from '@/apps/dreamer/features/analysis/request';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
 import { deriveDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/lib/dreamUtils';
 import {
@@ -94,7 +94,7 @@ import {
   getReflectionQuotaHint,
   type ReflectionQuotaHint,
 } from '@/apps/dreamer/features/journal/usage';
-import { getDreamAnalysisFreshness } from '@/lib/dreamAnalysisFreshness';
+import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/freshness';
 import { isMockModeEnabled } from '@/lib/env';
 import { isFullMoonDream } from '@/lib/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType, QuotaError } from '@/lib/errors';

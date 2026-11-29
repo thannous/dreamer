@@ -650,7 +650,7 @@ jest.doMock('@/lib/activationAnalytics', () => ({
   buildFirstValueProperties: () => ({}),
 }));
 
-jest.doMock('@/lib/analysisRequest', () => ({
+jest.doMock('@/apps/dreamer/features/analysis/request', () => ({
   isResumableAnalysisRequest: () => false,
 }));
 

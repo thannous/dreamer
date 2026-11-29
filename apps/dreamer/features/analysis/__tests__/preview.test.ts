@@ -1,5 +1,5 @@
 import { HttpError } from '@/lib/http';
-import { analysisPreviewRefusal, fetchAnalysisPreview } from '@/services/analysisPreviewService';
+import { analysisPreviewRefusal, fetchAnalysisPreview } from '@/apps/dreamer/features/analysis/preview';
 
 const mockFetch = jest.fn();
 let mockMode = false;

@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { GuestDreamMigrationOwner, DreamAnalysis, DreamListReadResult, DreamMutation, PendingImageJob, QuotaStatus } from '@/lib/types';
 import { wasHttpRequestDispatched } from '@/lib/httpDispatch';
 import { AiConsentWithdrawnError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/lib/errors';
-import { getDreamAnalysisFreshness, hashDreamTranscript } from '@/lib/dreamAnalysisFreshness';
+import { getDreamAnalysisFreshness, hashDreamTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { markDreamNamed } from '@/lib/dreamNaming';
 import { IncompleteJournalAckError } from '../remote/errors';
 

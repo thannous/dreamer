@@ -17,7 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/hooks/useTranslation';
-import { isResumableAnalysisRequest } from '@/lib/analysisRequest';
+import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { getDreamThemeLabel, getEmotionFamilyLabel } from '@/lib/dreamLabels';
 import { buildAnalysisPaywallHref } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { TID } from '@/lib/testIDs';

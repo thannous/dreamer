@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   PENDING_ANALYSIS_RECOVERY_DELAY_MS,
   isRecoverablePendingAnalysis,
-} from '../analysisRequest';
+} from '../request';
 
 describe('analysisRequest recovery', () => {
   const now = 1_000_000;

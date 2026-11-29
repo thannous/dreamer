@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnalysisReadingModal } from '@/components/analysis/AnalysisReadingModal';
+import { AnalysisReadingModal } from '@/apps/dreamer/features/analysis/AnalysisReadingModal';
 import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration360Panel';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
