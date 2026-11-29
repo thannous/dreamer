@@ -422,8 +422,17 @@ test('a guest can leave a personal note, return to its draft and save it', {
   const draft = 'Au réveil, la lumière était dorée. 🌙';
   await note.fill(draft);
   const done = screen.getByTestId('dream.note.dismissKeyboard', { visible: true });
-  if (await done.count()) await done.tap();
-  await billingTap(screen, 'btn.navigateJournal', 'up');
+  if (await done.count()) await tapWhenStill(done);
+  // From the editor, scroll the reading to its top. A half-visible header under the
+  // iOS status bar receives a scroll-to-top gesture instead of the Back tap.
+  const frame = await screen.getByTestId('screen.dreamDetail', { visible: true }).boundingBox();
+  if (!frame) throw new Error('The dream detail frame is missing');
+  const x = frame.x + frame.width / 2;
+  await screen.swipe({ from: { x, y: frame.y + frame.height * 0.25 },
+    to: { x, y: frame.y + frame.height * 0.85 }, duration: 600 });
+  const back = screen.getByTestId('btn.navigateJournal', { visible: true });
+  await screen.scrollUntilVisible(back, { direction: 'up' });
+  await tapWhenStill(back);
   const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
   await expect(entry).toHaveCount(1);
   await entry.tap();
