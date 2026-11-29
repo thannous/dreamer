@@ -112,8 +112,6 @@ const LINT_SCRIPTS = [
   'app.config.ts', 'app.json', 'eas.json', 'apps/meditation/app.json', 'apps/meditation/app/index.tsx', 'apps/site/dependencies.js',
   'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'lib/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
-  // The one Lucid file the root may import (the auth sheet): the boundaries check and its test name it.
-  'apps/lucid/core/ui/LucidAuthBottomSheet.tsx',
   'supabase/db-contract.manifest.json',
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs',
 ];
@@ -667,7 +665,9 @@ export default {
       name: 'verify-config',
       command: 'npm run test:file -- scripts/verify-local-config.test.js',
       parallel: true,
-      when: ['verify-local.config.mjs', 'scripts/verify-local.mjs', '.gitattributes'],
+      // scripts/: the scope guards walk the quoted specifiers of every script and script test, so
+      // an edit there can break them (a test example naming a real module did, unseen, in #824).
+      when: ['verify-local.config.mjs', 'scripts/verify-local.mjs', '.gitattributes', 'scripts/'],
     },
     // These read only the files of their `when` (and EAS_WORKFLOW_READS): a
     // pass is reused by a later commit that leaves them as they were, as a PR
