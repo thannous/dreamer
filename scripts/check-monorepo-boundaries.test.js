@@ -30,7 +30,9 @@ test('Dreamer code cannot import Lucid, with no exception', () => {
   expect(inspect('components/journal/Example.tsx', "import x from '@/apps/lucid/core/lib/example'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
   expect(inspect('services/nested/example.ts', "import x from '../../apps/lucid/core/services/missing'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
   // The former single exception: Lucid's root now provides its sheet to the shared one.
-  expect(inspect('components/auth/AuthBottomSheet.tsx', "import LucidAuthBottomSheet from '@/apps/lucid/core/ui/LucidAuthBottomSheet'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
+  // A fictional module name: scripts/verify-local-config.test.js reads this file's quoted
+  // specifiers as imports, and a real Lucid file here would join the lint-scripts graph.
+  expect(inspect('components/auth/AuthBottomSheet.tsx', "import ExampleSheet from '@/apps/lucid/core/ui/ExampleSheet'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
   expect(inspect('apps/lucid/core/ui/Example.tsx', "import { useTheme } from '@/context/ThemeContext'")).toEqual([]);
 });
 test('Lucid cannot import Journal code still in the root folders', () => {
