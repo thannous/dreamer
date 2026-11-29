@@ -141,7 +141,7 @@ jest.mock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockSubscription,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 

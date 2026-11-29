@@ -11,11 +11,11 @@ import {
 } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { attempt } from '@/lib/attempt';
 import { signOut } from '@/lib/auth';
 import { isGuestQaLabEnabled } from '@/lib/env';
@@ -25,7 +25,7 @@ import {
   revokeGuestQaDevice,
   type GuestQaStatus,
 } from '@/apps/dreamer/core/qa/guestQaService';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const getErrorCode = (error: unknown): string | null => {
   if (typeof error !== 'object' || !error) {

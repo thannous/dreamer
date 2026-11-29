@@ -8,7 +8,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { EASE } from '@/components/motion';
 
 import { STORY } from './storyMotion';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 
 const ARTWORK_SOURCE = require('@/assets/images/onboarding-reverie-background.webp');
 /** Intrinsic size of the painting and its moon, in source pixels. */

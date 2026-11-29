@@ -24,11 +24,11 @@ import { JOURNAL_LEAF_BLOCK, JournalPageEdges } from '@/apps/dreamer/features/jo
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { PressableScale, Reveal } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import { Fonts } from '@/constants/theme';
-import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
+import { Fonts } from '@/shared/design/theme';
+import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 

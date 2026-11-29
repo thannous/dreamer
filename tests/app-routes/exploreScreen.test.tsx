@@ -123,7 +123,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: () => <span />,
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     accent: { text: '#accent' },
     surface: { border: '#border', raised: '#raised' },
@@ -131,7 +131,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 
@@ -154,7 +154,7 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
 jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 
 const { default: ExploreScreen } = require('@/app/(tabs)/explore');
-const { getBottomNavigationLayout } = require('@/constants/layout');
+const { getBottomNavigationLayout } = require('@/shared/design/layout');
 
 afterEach(() => {
   cleanup();
@@ -187,7 +187,7 @@ describe('ExploreScreen', () => {
     render(<ExploreScreen />);
     await screen.findByText('explore.ritual.open:inspiration.ritual.variant.starter');
 
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     const content = JSON.parse(screen.getByTestId('explorer-scroll').getAttribute('data-content-style') ?? '{}');
     expect(content.paddingBottom).toBe(34 + ThemeLayout.spacing.lg);
   });

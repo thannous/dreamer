@@ -19,7 +19,7 @@ import {
 } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { ThemeModeScope, useTheme } from '@/context/ThemeContext';
+import { ThemeModeScope, useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import {
   buildLucidProgramCalendar,

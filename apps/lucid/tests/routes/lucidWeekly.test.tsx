@@ -41,7 +41,7 @@ const mockState = {
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), replace: jest.fn(), canGoBack: () => false } }));
 jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/apps/lucid/core/hooks/useLucidNow', () => ({ useLucidNow: () => mockNow }));
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => {
   const { getLucidContent } = jest.requireActual('@/apps/lucid/core/lib/content');

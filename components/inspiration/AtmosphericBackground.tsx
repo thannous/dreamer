@@ -10,11 +10,11 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { DreamerBackground } from '@/components/ui/DreamerBackground';
-import type { DreamerScene } from '@/constants/dreamerArtwork';
+import type { DreamerScene } from '@/shared/design/dreamerArtwork';
 
 type AtmosphericBackgroundVariant = 'immersive' | 'subtle';
 

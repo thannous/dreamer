@@ -3,8 +3,8 @@ import { fireEvent, render } from '@testing-library/react-native-legacy';
 import { CaptureDraftEditor } from '../CaptureDraftEditor';
 import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({
   text: { primary: '#fff', secondary: '#aaa' }, surface: { border: '#444' }, accent: { base: '#ddd' },
 }) }));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

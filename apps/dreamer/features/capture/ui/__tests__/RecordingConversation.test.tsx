@@ -15,8 +15,8 @@ jest.mock('react-native/Libraries/Components/ScrollView/ScrollView', () => {
     return <View {...props} />;
   }) };
 });
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({
   text: { primary: '#fff', secondary: '#aaa' }, surface: { raised: '#111', border: '#444' },
   accent: { text: '#ddd' }, action: { primary: '#ddd', primaryText: '#111' },
 }) }));

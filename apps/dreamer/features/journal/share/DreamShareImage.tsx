@@ -1,9 +1,9 @@
 import type { ViewInstance } from 'react-native';
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { DarkTheme } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { DarkTheme } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { getShareCardStory, type ShareCardOptions } from '@/apps/dreamer/features/journal/share/shareCard';
 import type { DreamAnalysis } from '@/lib/types';
 import { Image, type ImageSource } from 'expo-image';

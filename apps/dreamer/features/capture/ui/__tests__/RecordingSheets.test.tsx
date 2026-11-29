@@ -94,14 +94,14 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {},
     mode: 'dark',
   }),
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     accent: { base: '#ddb070', soft: '#f0d5ae', strong: '#9a6332', text: '#9a6332'},
     surface: {
@@ -119,7 +119,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     lora: {
       regular: 'Lora-Regular',

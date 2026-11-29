@@ -7,7 +7,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { DURATION, EASING } from '@/components/motion/motion';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 
 import { useOnScreen } from '@/components/ui/headerStretch';
 import { useHeaderScrollY } from '@/components/ui/scrollDepth';

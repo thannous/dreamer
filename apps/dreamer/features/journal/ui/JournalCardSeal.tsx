@@ -5,8 +5,8 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-na
 
 import { SEAL_EMBLEMS, SEAL_GOLD } from '@/apps/dreamer/features/journal/story/sealEmblems';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
-import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type { DreamTheme, ThemeMode } from '@/lib/types';
 
 const NIGHT_ART = require('@/assets/images/onboarding-astral-background.webp');

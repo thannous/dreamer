@@ -5,7 +5,7 @@ import { Alert, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'r
 import { LucidButton, LucidCard, LucidIconAction, LucidIconTile, LucidMetric, LucidPill, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import {
   buildLucidCalendarWeeklyReview,

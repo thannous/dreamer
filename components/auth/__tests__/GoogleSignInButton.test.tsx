@@ -64,7 +64,7 @@ jest.mock('@/lib/logger', () => ({
   createScopedLogger: () => mockLogger,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       backgroundSecondary: '#fff',
@@ -86,14 +86,14 @@ jest.mock('@/components/ui/icon-symbol', () => ({
 jest.mock('@expo/vector-icons/Ionicons', () => ({ __esModule: true, default: () => <span data-testid="google-icon" />,
 }));
 
-jest.mock('@/constants/journalTheme', () => ({
+jest.mock('@/shared/design/journalTheme', () => ({
   ThemeLayout: {
     borderRadius: { sm: 4 },
     spacing: { sm: 8, md: 16 },
   },
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: {
       bold: 'Outfit-Bold',

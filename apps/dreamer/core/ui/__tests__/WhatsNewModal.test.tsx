@@ -92,7 +92,7 @@ jest.mock('@/context/OnboardingContext', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {},
     mode: mockMode,
@@ -100,7 +100,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: (_colors: unknown, mode: 'light' | 'dark') => ({
     text: { primary: mode === 'dark' ? '#fff' : '#222', secondary: '#777', tertiary: '#888' },
     accent: { base: '#D4A574', strong: '#9A6332', soft: '#EAD4B4', text: '#9A6332'},
@@ -109,7 +109,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/hooks/usePrefersReducedMotion', () => ({
+jest.mock('@/shared/design/usePrefersReducedMotion', () => ({
   usePrefersReducedMotion: () => true,
 }));
 

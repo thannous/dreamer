@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-const { createNoctaliaTheme, getNoctaliaCSSVariables, getNoctaliaPalette, getNoctaliaDesignTokens } = createRequire(import.meta.url)('../constants/noctaliaPalette.ts');
+const { createNoctaliaTheme, getNoctaliaCSSVariables, getNoctaliaPalette, getNoctaliaDesignTokens } = createRequire(import.meta.url)('../shared/design/noctaliaPalette.ts');
 
 const cssPath = fileURLToPath(new URL('../global.css', import.meta.url));
 const themes = [ ['dark', 'dark'], ['light', 'light'], ['morning', 'light'], ['afterglow', 'dark'] ];
@@ -9,10 +9,10 @@ const blocks = themes.map(([ambience, mode]) => {
   const variables = getNoctaliaCSSVariables(createNoctaliaTheme(mode, ambience), mode);
   return `    @variant ${ambience} {\n${Object.entries(variables).map(([key, value]) => `      ${key}: ${value};`).join('\n')}\n    }`;
 });
-const generated = `/* Generated from constants/noctaliaPalette.ts. Run npm run theme:generate. */\n@layer theme {\n  :root {\n${blocks.join('\n\n')}\n  }\n}\n\n`;
+const generated = `/* Generated from shared/design/noctaliaPalette.ts. Run npm run theme:generate. */\n@layer theme {\n  :root {\n${blocks.join('\n\n')}\n  }\n}\n\n`;
 const current = fs.readFileSync(cssPath, 'utf8');
-const start = current.includes('/* Generated from constants/noctaliaPalette.ts.')
-  ? current.indexOf('/* Generated from constants/noctaliaPalette.ts.')
+const start = current.includes('/* Generated from shared/design/noctaliaPalette.ts.')
+  ? current.indexOf('/* Generated from shared/design/noctaliaPalette.ts.')
   : current.indexOf('@layer theme {');
 const end = current.indexOf('/* ==========================================================================\n   Composite utilities', start);
 if (start < 0 || end < 0) throw new Error('Missing theme block boundaries in global.css');

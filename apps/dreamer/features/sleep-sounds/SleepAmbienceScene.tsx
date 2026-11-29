@@ -15,7 +15,7 @@ import {
   type SceneLight,
   type SleepAmbienceScene as Scene,
 } from './ambienceScenes';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 
 const WARM = '#F6DFB8';
 const RAIN = '214, 224, 245';

@@ -18,12 +18,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useOnboarding } from '@/context/OnboardingContext';
-import { useTheme } from '@/context/ThemeContext';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
 import { isOnboardingTerminal } from '@/lib/onboardingState';
@@ -33,7 +33,7 @@ import {
   getLastSeenReleaseNotesVersion,
   saveLastSeenReleaseNotesVersion,
 } from '@/apps/dreamer/core/preferences';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 export const RELEASE_NOTES_VERSION = '4.0.0';
 // The title names the release series (4.0), so a version bump cannot leave an older one behind.

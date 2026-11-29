@@ -8,12 +8,12 @@ import { AnalysisReadingModal } from '@/apps/dreamer/features/analysis/AnalysisR
 import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration360Panel';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
@@ -27,7 +27,7 @@ import { buildPaywallHref } from '@/lib/paywallRoute';
 import { TID } from '@/lib/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const CATEGORY_ICONS = { symbols: 'sparkles', emotions: 'heart.fill', growth: 'leaf.fill' } as const;
 

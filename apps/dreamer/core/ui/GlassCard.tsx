@@ -2,11 +2,11 @@ import { BlurView } from 'expo-blur';
 import React, { type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, type PressableProps, type ViewStyle } from 'react-native';
 
-import { GlassCardTokens } from '@/constants/theme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { GlassCardTokens } from '@/shared/design/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useScrollPerf } from '@/apps/dreamer/core/ui/ScrollPerfContext';
-import { useTheme } from '@/context/ThemeContext';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
 
 export type GlassCardProps = {

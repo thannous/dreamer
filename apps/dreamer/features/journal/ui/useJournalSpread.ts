@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 
-import { getJournalSpread, type JournalSpread } from '@/constants/layout';
-import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
+import { getJournalSpread, type JournalSpread } from '@/shared/design/layout';
+import { useContentWindow, useSideGutters } from '@/shared/design/ContentWindowContext';
 
 /**
  * The dream's two facing pages in the window it has now, or null for its single page.

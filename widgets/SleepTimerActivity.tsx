@@ -28,7 +28,7 @@ export type SleepTimerActivityProps = {
  * left shows without opening the app. The system counts it down by itself; the app only
  * sends a new interval when the sound pauses or resumes. Once the sound should be over and
  * the app could not end the activity (it was closed), the system marks it stale and only the
- * sound's name stays. Colours are the palette's night (constants/noctaliaPalette.ts): the
+ * sound's name stays. Colours are the palette's night (shared/design/noctaliaPalette.ts): the
  * activity is a night one in either theme.
  */
 const SleepTimerActivity = (props: SleepTimerActivityProps, environment: LiveActivityEnvironment) => {

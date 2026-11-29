@@ -41,10 +41,10 @@ jest.mock('@/components/ui/BottomSheetActions', () => ({
   BottomSheetSecondaryAction: () => null,
 }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark', shadows: { xl: { boxShadow: 'xl' } } }),
 }));
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({ surface: { overlay: '#000' }, accent: { soft: '#fff' } }),
 }));
 

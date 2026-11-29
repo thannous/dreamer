@@ -257,8 +257,8 @@ jest.mock('@/context/AuthContext', () => ({
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
-jest.mock('@/context/ThemeContext', () => {
-  const { DarkTheme } = require('@/constants/journalTheme');
+jest.mock('@/shared/design/ThemeContext', () => {
+  const { DarkTheme } = require('@/shared/design/journalTheme');
   return {
     useTheme: () => ({ colors: DarkTheme, mode: 'dark' }),
   };
@@ -452,8 +452,8 @@ describe('Tendances screen', () => {
     renderJournal([analyzed(nightsAgo(1), { theme: 'calm' })]);
 
     expect(mockFiguresProps.mock.calls.at(-1)?.[0]).toMatchObject({ stacked: true });
-    const { getBottomNavigationLayout } = require('@/constants/layout');
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { getBottomNavigationLayout } = require('@/shared/design/layout');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     const layout = getBottomNavigationLayout(390, 844, 2);
     const expected = layout.barHeight + layout.minimumBottomInset + ThemeLayout.spacing.lg;
     const scroller = screen.getByTestId('trends.section.seal').closest('[data-content-container-style]');
@@ -469,7 +469,7 @@ describe('Tendances screen', () => {
     mockWindow.height = 678;
     renderJournal([analyzed(nightsAgo(1), { theme: 'calm' })]);
 
-    const { ThemeLayout } = require('@/constants/journalTheme');
+    const { ThemeLayout } = require('@/shared/design/journalTheme');
     const scroller = screen.getByTestId('trends.section.seal').closest('[data-content-container-style]');
     expect(scroller?.getAttribute('data-content-container-style')).toContain(`"paddingBottom":${34 + ThemeLayout.spacing.lg}`);
   });

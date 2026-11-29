@@ -5,10 +5,10 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDreamerArtwork, type DreamerScene } from '@/constants/dreamerArtwork';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { getDreamerArtwork, type DreamerScene } from '@/shared/design/dreamerArtwork';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { usePaintingArrival, usePaintingDepthStyle, useHeaderStretchStyle } from './headerStretch';
 
 type Props = {

@@ -6,7 +6,7 @@ import { EmailAuthCard } from '@/components/auth/EmailAuthCard';
 import { LucidButton, LucidCard, LucidIconAction, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { isGoogleSignInAvailable } from '@/lib/auth';
 import { closeLucidRoute, LUCID_ONBOARDING_HREF } from '@/apps/lucid/core/lib/routes';
 

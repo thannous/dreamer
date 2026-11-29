@@ -4,9 +4,9 @@ import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, G, LinearGradient as Gradient, Mask, Path, Rect, Stop } from 'react-native-svg';
 
-import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 /** The block of leaves still to turn; the capture seal lands the journal's own paper's edge where it starts. */
 export const JOURNAL_LEAF_BLOCK = 10;

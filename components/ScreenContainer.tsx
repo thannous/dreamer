@@ -1,8 +1,8 @@
 import React, { type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
-import { LAYOUT_MAX_WIDTH, TABLET_BREAKPOINT } from '@/constants/layout';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { LAYOUT_MAX_WIDTH, TABLET_BREAKPOINT } from '@/shared/design/layout';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 
 export type ScreenContainerProps = ViewProps & {
   children: ReactNode;

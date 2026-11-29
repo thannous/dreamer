@@ -1,5 +1,5 @@
 import type { ViewInstance } from 'react-native';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { CollectionEntryCard } from '@/apps/dreamer/features/badges/CollectionEntry';
@@ -9,10 +9,10 @@ import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeade
 import { RitualPickerSheet } from '@/apps/dreamer/features/ritual/RitualPickerSheet';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/constants/layout';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/shared/design/layout';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { RITUALS, type RitualId } from '@/lib/inspirationRituals';
 import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';

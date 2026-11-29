@@ -15,10 +15,10 @@ import Animated, {
 
 import { PressableScale } from '@/components/motion/PressableScale';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 // Reuse the landing's artwork and Fibonacci sphere, with native image cards.
 const IMAGES = [

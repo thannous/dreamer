@@ -4,10 +4,10 @@ import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimat
 
 import { EASE } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import { Fonts } from '@/shared/design/theme';
 
 import { STORY, reducedDelay } from './storyMotion';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 export type LoopNode = {
   id: string;

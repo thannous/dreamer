@@ -50,7 +50,7 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 

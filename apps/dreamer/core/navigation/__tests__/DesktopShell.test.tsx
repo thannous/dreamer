@@ -4,9 +4,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 import { DesktopShell } from '@/apps/dreamer/core/navigation/DesktopShell';
-import { DarkTheme, LightTheme } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { getScreenInsets, useContentWindow } from '@/context/ContentWindowContext';
+import { DarkTheme, LightTheme } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { getScreenInsets, useContentWindow } from '@/shared/design/ContentWindowContext';
 import {
   getSideColumn,
   useSideColumnTabBar,
@@ -64,8 +64,8 @@ jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBar', () => ({
     />
   ),
 }));
-jest.mock('@/context/ThemeContext', () => ({
-  useTheme: () => ({ colors: jest.requireActual('@/constants/journalTheme').LightTheme, mode: 'light' }),
+jest.mock('@/shared/design/ThemeContext', () => ({
+  useTheme: () => ({ colors: jest.requireActual('@/shared/design/journalTheme').LightTheme, mode: 'light' }),
 }));
 
 function ContentWidth() {

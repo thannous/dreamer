@@ -6,12 +6,12 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { EASE } from '@/components/motion/motion';
 import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { atlasPictureSources, type AtlasScene, type SymbolAtlas } from '@/apps/dreamer/features/symbols/atlas';
 import type { SymbolLanguage, SymbolVariation } from '@/apps/dreamer/features/symbols/types';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type Tokens = ReturnType<typeof getNoctaliaDesignTokens>;
 

@@ -5,8 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
-import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 /** Where the running head is printed, as on a page without a plate. */
 const HEAD_TOP = 76 - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP;

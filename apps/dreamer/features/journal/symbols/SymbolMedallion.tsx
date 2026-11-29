@@ -4,9 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { getDreamImageVersion, getDreamThumbnailUri, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';

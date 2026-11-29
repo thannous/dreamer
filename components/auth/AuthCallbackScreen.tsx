@@ -4,8 +4,8 @@ import { router, type Href } from 'expo-router';
 
 import { AtmosphericBackground } from '@/components/inspiration/AtmosphericBackground';
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
 
 const AuthCallbackScreen: React.FC<{ destination?: Href }> = ({ destination = '/recording' }) => {

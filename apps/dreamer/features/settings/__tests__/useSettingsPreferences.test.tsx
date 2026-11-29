@@ -15,7 +15,7 @@ const mockUseTheme = jest.fn();
 const mockUseLanguage = jest.fn();
 const mockUseJournalLayoutPreference = jest.fn();
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => mockUseTheme(),
 }));
 

@@ -91,7 +91,7 @@ vi.mock('@legendapp/list/reanimated', async () => {
   };
 });
 
-vi.mock('@/context/ThemeContext', () => ({
+vi.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => {
     return {
       mode: 'dark',

@@ -1,5 +1,5 @@
 import type { ViewStyle } from 'react-native';
-import { BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER, LARGE_TEXT_FONT_SCALE } from '@/constants/layout';
+import { BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER, LARGE_TEXT_FONT_SCALE } from '@/shared/design/layout';
 
 type TabBarLayout = { compact: boolean; narrow: boolean; largeText: boolean };
 

@@ -1,17 +1,17 @@
-import { LucidRadius } from '@/constants/lucidPalette';
+import { LucidRadius } from '@/shared/design/lucidPalette';
 import { isLucidTrainer } from '@/lib/appVariant';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { ThemeLayout } from '@/constants/journalTheme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
-import { Fonts } from '@/constants/theme';
+import { Fonts } from '@/shared/design/theme';
 import { resendVerificationEmail } from '@/lib/auth';
 import { TID } from '@/lib/testIDs';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type Props = {
   isCompact?: boolean;

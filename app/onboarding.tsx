@@ -7,13 +7,13 @@ import type { OnboardingFeature } from '@/apps/dreamer/features/onboarding/Onboa
 import { LoopConstellation, type LoopNode } from '@/apps/dreamer/features/onboarding/story/LoopConstellation';
 import { NightSky } from '@/apps/dreamer/features/onboarding/story/NightSky';
 import { STORY, TRAVEL, reducedDelay } from '@/apps/dreamer/features/onboarding/story/storyMotion';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { DarkTheme } from '@/constants/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { DarkTheme } from '@/shared/design/journalTheme';
 import { getLegalLink } from '@/constants/legalLinks';
-import { Fonts } from '@/constants/theme';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { Fonts } from '@/shared/design/theme';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useOnboarding } from '@/context/OnboardingContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt, whileHeld } from '@/lib/attempt';
@@ -55,7 +55,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type PathDefinition = {
   id: OnboardingPath;

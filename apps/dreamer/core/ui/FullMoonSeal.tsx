@@ -2,8 +2,8 @@ import React, { useId, useMemo } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 // The seas as they face us on a full night, drawn on a 100-unit face: the great ocean on the
 // left, the Rains above it, Serenity and Tranquillity to the right, Crises on the eastern limb,

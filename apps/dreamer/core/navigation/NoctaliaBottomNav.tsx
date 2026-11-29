@@ -7,12 +7,12 @@ import {
   getBottomNavigationLayout,
   getBottomNavigationItemStyle,
   getTabBarHorizontalLayout,
-} from '@/constants/layout';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+} from '@/shared/design/layout';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import type { NavigationKey } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 import { router, type Href } from 'expo-router';

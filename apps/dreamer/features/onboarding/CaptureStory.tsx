@@ -4,13 +4,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { DURATION, EASE } from '@/components/motion/motion';
-import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { DreamGlobe } from './DreamGlobe';
 import { StoryScene, STORY_DEMO_STEP } from './FeatureStory';
 import { WordReveal, loopsUntil } from './story/StoryText';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 // The 800 px painting stays sharp when the camera reaches the door.
 const ARTWORK = require('../../../../docs-src/static/img/dreams/staircase-800w.webp');

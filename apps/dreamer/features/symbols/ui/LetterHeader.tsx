@@ -1,11 +1,11 @@
 import React, { useMemo } from "react";
 import { Text, View } from "react-native";
 
-import { ThemeLayout } from "@/constants/journalTheme";
-import { getNoctaliaDesignTokens } from "@/constants/noctaliaDesign";
-import { Fonts } from "@/constants/theme";
-import { useTheme } from "@/context/ThemeContext";
-import { TypeScale } from '@/constants/typeScale';
+import { ThemeLayout } from "@/shared/design/journalTheme";
+import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
+import { Fonts } from "@/shared/design/theme";
+import { useTheme } from "@/shared/design/ThemeContext";
+import { TypeScale } from '@/shared/design/typeScale';
 
 interface LetterHeaderProps {
   letter: string;

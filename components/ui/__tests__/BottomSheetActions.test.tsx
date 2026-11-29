@@ -8,14 +8,14 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {},
     mode: 'light',
   }),
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     action: {
       primary: '#d6a86f',

@@ -1,12 +1,12 @@
-import { LucidRadius } from '@/constants/lucidPalette';
+import { LucidRadius } from '@/shared/design/lucidPalette';
 import { isLucidTrainer } from '@/lib/appVariant';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Alert, Platform } from 'react-native';
 
-import { ThemeLayout } from '@/constants/journalTheme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { attempt } from '@/lib/attempt';
 import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithApple } from '@/lib/auth';
@@ -18,7 +18,7 @@ import {
   type AuthReturnDestination,
 } from '@/lib/navigationIntents';
 import { TID } from '@/lib/testIDs';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const log = createScopedLogger('[AppleSignInButton]');
 

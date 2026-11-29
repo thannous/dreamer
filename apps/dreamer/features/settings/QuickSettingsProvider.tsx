@@ -14,9 +14,9 @@ import { useSubscription } from '@/shared/subscription/useSubscription';
 import { isSilentAccount } from '@/lib/silentAccount';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import {
   useJournalLayoutSettingsPreference,
   useLanguageSettingsPreference,

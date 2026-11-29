@@ -5,9 +5,9 @@ import Svg, { Path } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { MAX_MARKDOWN_INPUT_LENGTH } from '@/apps/dreamer/core/ui/markdownSecurity';
 
 /**

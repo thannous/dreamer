@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewProps,
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
 import { DURATION, EASE } from '@/components/motion/motion';
-import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 
 /** Three told scenes, then the interactive example. */
 export const STORY_DEMO_STEP = 3;

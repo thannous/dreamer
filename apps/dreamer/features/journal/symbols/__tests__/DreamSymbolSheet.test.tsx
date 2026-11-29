@@ -59,8 +59,8 @@ jest.mock('@/components/ui/StandardBottomSheet', () => ({
 jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsActions: () => ({ updateDream: mockUpdateDream }),
 }));
-jest.mock('@/context/ThemeContext', () => {
-  const { DarkTheme } = require('@/constants/journalTheme');
+jest.mock('@/shared/design/ThemeContext', () => {
+  const { DarkTheme } = require('@/shared/design/journalTheme');
   return { useTheme: () => ({ colors: DarkTheme, mode: 'dark' }) };
 });
 jest.mock('@/shared/i18n/useTranslation', () => ({

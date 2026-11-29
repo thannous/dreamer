@@ -22,7 +22,7 @@ import { LucidArtStatusBar, type LucidArtStatusBarController } from '@/apps/luci
 import { LucidGlass } from '@/apps/lucid/core/ui/LucidGlass';
 import { LucidStatusBarVeil, VEIL_EDGE_FADE } from '@/apps/lucid/core/ui/LucidStatusBarVeil';
 import { getLucidPalette, LUCID_NIGHT_GROUND, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];

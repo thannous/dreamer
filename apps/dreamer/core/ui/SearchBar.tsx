@@ -3,9 +3,9 @@ import { Platform, TextInput, View, useWindowDimensions, type TextStyle, type Te
 
 import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
-import { TypeScale } from '@/constants/typeScale';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { TypeScale } from '@/shared/design/typeScale';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 
 interface SearchBarProps {

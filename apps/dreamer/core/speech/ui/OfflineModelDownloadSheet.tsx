@@ -1,7 +1,7 @@
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { attempt } from '@/lib/attempt';
 import { createScopedLogger } from '@/lib/logger';
 import React, { useCallback, useMemo, useState } from 'react';

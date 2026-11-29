@@ -12,10 +12,10 @@ import { SymbolCard } from "@/apps/dreamer/features/symbols/ui/SymbolCard";
 import { SymbolLink } from "@/apps/dreamer/features/symbols/ui/SymbolLink";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { SearchBar } from "@/apps/dreamer/core/ui/SearchBar";
-import { DarkTheme, ThemeLayout } from "@/constants/journalTheme";
-import { getNoctaliaDesignTokens } from "@/constants/noctaliaDesign";
-import { Fonts } from "@/constants/theme";
-import { useTheme } from "@/context/ThemeContext";
+import { DarkTheme, ThemeLayout } from "@/shared/design/journalTheme";
+import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
+import { Fonts } from "@/shared/design/theme";
+import { useTheme } from "@/shared/design/ThemeContext";
 import { useSymbolContent } from "@/apps/dreamer/features/symbols/useSymbolContent";
 import { useTranslation } from "@/shared/i18n/useTranslation";
 import { trackProductEvent } from "@/shared/analytics/analytics";
@@ -35,7 +35,7 @@ import {
   getSymbolsByCategory,
   searchSymbols,
 } from "@/apps/dreamer/features/symbols/dictionary";
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type BrowseMode = "theme" | "alphabetical";
 

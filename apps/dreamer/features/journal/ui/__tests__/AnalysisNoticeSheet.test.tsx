@@ -7,10 +7,10 @@ jest.mock('@/components/motion', () => ({ PressableScale: require('react-native'
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/ui/BottomSheet', () => ({ BottomSheet: ({ visible, children }: { visible: boolean; children: React.ReactNode }) => visible ? children : null }));
-jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({
   status: { success: {}, warning: {}, danger: {} }, surface: {}, text: {}, accent: {},
 }) }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark', shadows: { xl: {} } }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark', shadows: { xl: {} } }) }));
 jest.mock('@/components/ui/BottomSheetActions', () => ({
   BottomSheetActions: ({ children }: { children: React.ReactNode }) => children,
   BottomSheetPrimaryAction: ({ label, onPress }: { label: string; onPress: () => void }) => {

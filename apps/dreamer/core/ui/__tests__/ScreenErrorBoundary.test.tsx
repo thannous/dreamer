@@ -12,8 +12,8 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 jest.mock('@/lib/observe', () => ({ reportStabilityError: jest.fn() }));
-jest.mock('@/context/ThemeContext', () => {
-  const { DarkTheme, Shadows } = jest.requireActual('@/constants/journalTheme');
+jest.mock('@/shared/design/ThemeContext', () => {
+  const { DarkTheme, Shadows } = jest.requireActual('@/shared/design/journalTheme');
   return { useTheme: () => ({ colors: DarkTheme, mode: 'dark', shadows: Shadows.dark }) };
 });
 

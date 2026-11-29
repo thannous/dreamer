@@ -1,5 +1,5 @@
 import { useOptionalLucidTrainer } from '@/apps/lucid/core/context/contextObject';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 
 /**
  * Lucid motion is reduced when either the Trainer preference or the system

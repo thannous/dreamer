@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform, Switch, Text, View } from 'react-native';
 
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 
 const SWITCH_STYLE = { transform: [{ scale: 1.08 }] } as const;

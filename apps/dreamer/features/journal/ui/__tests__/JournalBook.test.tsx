@@ -27,8 +27,8 @@ jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Pa
 jest.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({
   MarkdownText: ({ children }: { children: string }) => <div data-testid="markdown">{children}</div>,
 }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({ text: { primary: '#1c1a24' }, accent: { text: '#7a3f1d' } }),
 }));
 

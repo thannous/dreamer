@@ -2,10 +2,10 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { Fonts } from '@/constants/theme';
+import { Fonts } from '@/shared/design/theme';
 import { TID } from '@/lib/testIDs';
 import type { RecordingInputModePreference } from '@/lib/types';
 

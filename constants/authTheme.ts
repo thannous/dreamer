@@ -1,6 +1,6 @@
-import type { ThemeColors } from './journalTheme';
-import { getLucidPalette } from '@/constants/lucidPalette';
-import { getNoctaliaDesignTokens } from './noctaliaDesign';
+import type { ThemeColors } from '@/shared/design/journalTheme';
+import { getLucidPalette } from '@/shared/design/lucidPalette';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { isLucidTrainer } from '@/lib/appVariant';
 import type { ThemeMode } from '@/lib/types';
 

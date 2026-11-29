@@ -21,7 +21,7 @@ export type DreamCaptureWidgetProps = {
 /**
  * One tap from the lock screen or the home screen to the capture screen, before the
  * dream fades. The widget runtime draws it without the app: it imports nothing, and
- * its colours are the palette's night and paper (constants/noctaliaPalette.ts).
+ * its colours are the palette's night and paper (shared/design/noctaliaPalette.ts).
  */
 const DreamCaptureWidget = (props: DreamCaptureWidgetProps, environment: WidgetEnvironment) => {
   'widget';

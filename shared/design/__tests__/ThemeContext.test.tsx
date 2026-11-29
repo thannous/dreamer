@@ -7,7 +7,7 @@ const mockUseColorScheme = jest.fn();
 const mockGetThemePreference = jest.fn();
 const mockSaveThemePreference = jest.fn();
 
-jest.mock('../../hooks/use-color-scheme', () => ({
+jest.mock('../use-color-scheme', () => ({
   useColorScheme: () => mockUseColorScheme(),
 }));
 
@@ -16,7 +16,7 @@ jest.mock('@/shared/storage/preferences', () => ({
   saveThemePreference: mockSaveThemePreference,
 }));
 
-const { DarkTheme, Shadows } = require('../../constants/journalTheme');
+const { DarkTheme, Shadows } = require('../journalTheme');
 const { ThemeProvider, useTheme } = require('../ThemeContext');
 
 describe('ThemeContext', () => {

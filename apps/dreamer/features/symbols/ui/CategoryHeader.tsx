@@ -2,13 +2,13 @@ import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type { SymbolCategory, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { getCategoryIcon, getCategoryName } from '@/apps/dreamer/features/symbols/dictionary';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 interface CategoryHeaderProps {
   category: SymbolCategory;
