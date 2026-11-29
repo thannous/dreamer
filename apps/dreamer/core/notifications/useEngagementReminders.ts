@@ -10,11 +10,11 @@ import {
   isAnalysisReadyApplicable,
   resolveDreamerTimeContext,
   shouldPresentAnalysisReadyNotification,
-} from '@/lib/dreamerNotifications';
+} from '@/apps/dreamer/core/notifications/contract';
 import {
   buildEngagementReminderPlan,
   getEngagementReminderPlanSignature,
-} from '@/lib/engagementReminders';
+} from '@/apps/dreamer/core/notifications/engagementReminders';
 import { createScopedLogger } from '@/lib/logger';
 import type { DreamAnalysis } from '@/lib/types';
 import {

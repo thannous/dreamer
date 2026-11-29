@@ -9,7 +9,7 @@ import {
   resolveInactivityPlan,
   resolveStreakRiskPlan,
   STREAK_RISK_HOUR,
-} from '@/lib/engagementReminders';
+} from '@/apps/dreamer/core/notifications/engagementReminders';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** Local-time helper so every expectation is expressed in the device timezone. */

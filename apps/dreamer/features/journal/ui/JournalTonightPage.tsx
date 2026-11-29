@@ -14,7 +14,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
-import { useReminderOptIn } from '@/hooks/useReminderOptIn';
+import { useReminderOptIn } from '@/apps/dreamer/core/notifications/useReminderOptIn';
 import { useTranslation } from '@/hooks/useTranslation';
 
 const PEN_ART = require('@/assets/images/dream-seal-pen.webp');

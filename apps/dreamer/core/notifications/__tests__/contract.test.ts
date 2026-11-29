@@ -25,7 +25,7 @@ import {
   shouldPresentAnalysisReadyNotification,
   type DreamerScheduledRequest,
   type DreamerTimeContext,
-} from '@/lib/dreamerNotifications';
+} from '@/apps/dreamer/core/notifications/contract';
 
 const PARIS_CEST: DreamerTimeContext = { timeZone: 'Europe/Paris', offsetMinutes: -120 };
 const PARIS_CET: DreamerTimeContext = { timeZone: 'Europe/Paris', offsetMinutes: -60 };

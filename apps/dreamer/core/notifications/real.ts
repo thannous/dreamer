@@ -7,7 +7,7 @@ import type {
   InactivityReminderPlan,
   InactivityReminderStage,
   StreakRiskReminderPlan,
-} from '@/lib/engagementReminders';
+} from '@/apps/dreamer/core/notifications/engagementReminders';
 import {
   DREAMER_REMINDER_TYPE_KEY,
   RECORDING_NOTIFICATION_URL,
@@ -25,8 +25,8 @@ import {
   type DreamerDesiredOccurrence,
   type DreamerScheduledRequest,
   type DreamerTimeContext,
-} from '@/lib/dreamerNotifications';
-import { DICTATE_DREAM_ACTION_ID, DREAM_CAPTURE_CATEGORY_ID } from '@/lib/notificationDreamCapture';
+} from '@/apps/dreamer/core/notifications/contract';
+import { DICTATE_DREAM_ACTION_ID, DREAM_CAPTURE_CATEGORY_ID } from '@/apps/dreamer/core/notifications/dreamCapture';
 import { getTranslator, loadTranslations } from '@/lib/i18n';
 import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/lib/language';
 import type { RitualId } from '@/lib/inspirationRituals';

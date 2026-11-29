@@ -8,7 +8,7 @@
  * No React, Expo, or platform imports.
  */
 
-import { MAX_NOTIFICATION_DREAM_LENGTH, type NotificationDreamCapture } from '@/lib/notificationDreamCapture';
+import { MAX_NOTIFICATION_DREAM_LENGTH, type NotificationDreamCapture } from '@/apps/dreamer/core/notifications/dreamCapture';
 
 /** The dispatch name `NoteDreamIntent` uses. Changing it strands dreams queued by an older build. */
 export const NOTE_DREAM_INTENT = 'noteDream';

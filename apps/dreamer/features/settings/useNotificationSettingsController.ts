@@ -7,7 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import {
   resolveInactivityPlan,
   resolveStreakRiskPlan,
-} from '@/lib/engagementReminders';
+} from '@/apps/dreamer/core/notifications/engagementReminders';
 import { attempt } from '@/lib/attempt';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import type { NotificationSettings } from '@/lib/types';

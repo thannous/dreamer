@@ -8,14 +8,14 @@ import { createScopedLogger } from '@/lib/logger';
 import {
   resolveInactivityPlan,
   resolveStreakRiskPlan,
-} from '@/lib/engagementReminders';
+} from '@/apps/dreamer/core/notifications/engagementReminders';
 import {
   buildOptInNotificationSettings,
   DEFAULT_REMINDER_OPT_IN_TIME,
   getReminderTimeBucket,
   REMINDER_OPT_IN_PRESETS,
   type ReminderOptInPreset,
-} from '@/lib/reminderOptIn';
+} from '@/apps/dreamer/core/notifications/reminderOptIn';
 import {
   requestNotificationPermissions,
   scheduleDailyNotification,

@@ -187,7 +187,7 @@ export const ZONES = [
       'lib/appleAuth.ts',
       // Settings owns the reminder switches (dreamer-settings).
       'apps/dreamer/core/notifications/index.ts', 'apps/dreamer/core/notifications/real.ts',
-      'lib/reminderOptIn.ts',
+      'apps/dreamer/core/notifications/reminderOptIn.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-forgot-password.web.e2e.ts',

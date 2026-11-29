@@ -1,5 +1,5 @@
-import { useNotificationDreamImport } from '@/hooks/useNotificationDreamImport';
-import { useSiriDreamCapture } from '@/hooks/useSiriDreamCapture';
+import { useNotificationDreamImport } from '@/apps/dreamer/core/notifications/useNotificationDreamImport';
+import { useSiriDreamCapture } from '@/apps/dreamer/core/notifications/useSiriDreamCapture';
 
 /**
  * Headless host that saves dreams dictated from a reminder reply or told to
