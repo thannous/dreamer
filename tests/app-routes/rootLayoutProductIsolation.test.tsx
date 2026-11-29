@@ -497,4 +497,10 @@ describe('root product composition (real root and DreamsProvider)', () => {
     expect(cohortRegistrations).toEqual([[dreamSaveCohort]]);
     expect(dreamSaveCohort.storageKey).toBe('product-analytics-dream-save-cohort-v1');
   });
+
+  it("registers Dreamer's error classifier when the root module loads: an image-job failure is terminal", () => {
+    const { classifyError, ErrorType } = require('@/shared/network/errors');
+    const failure = Object.assign(new Error('HTTP 403'), { status: 403, body: { code: 'HD_IMAGE_PLUS_REQUIRED' } });
+    expect(classifyError(failure)).toEqual(expect.objectContaining({ type: ErrorType.IMAGE_AUTHORIZATION, canRetry: false }));
+  });
 });
