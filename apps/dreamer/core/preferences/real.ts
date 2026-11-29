@@ -2,10 +2,10 @@
 import { DEFAULT_DAILY_REMINDER_SETTINGS } from '@/apps/dreamer/core/notifications/contract';
 import {
   DEFAULT_JOURNAL_LAYOUT_PREFERENCE,
+  dreamerPreferenceStorageKeys,
   isJournalLayoutPreference,
-  scopedStorageKey,
-  storageKeys,
-} from '@/shared/storage/schema';
+} from '@/apps/dreamer/core/preferences/storageSchema';
+import { scopedStorageKey } from '@/shared/storage/schema';
 import { getItem, removeItem, setItem } from '@/shared/storage/deviceStore';
 import type {
   JournalLayoutPreference,
@@ -16,7 +16,7 @@ import type {
 
 export async function getNotificationSettings(): Promise<NotificationSettings> {
   try {
-    const savedSettings = await getItem(storageKeys.notificationSettings);
+    const savedSettings = await getItem(dreamerPreferenceStorageKeys.notificationSettings);
     if (savedSettings) {
       const parsed = JSON.parse(savedSettings) as unknown;
 
@@ -51,7 +51,7 @@ export async function getNotificationSettings(): Promise<NotificationSettings> {
 
 export async function saveNotificationSettings(settings: NotificationSettings): Promise<void> {
   try {
-    await setItem(storageKeys.notificationSettings, JSON.stringify(settings));
+    await setItem(dreamerPreferenceStorageKeys.notificationSettings, JSON.stringify(settings));
   } catch (error) {
     if (__DEV__) {
       console.error('Failed to save notification settings:', error);
@@ -62,7 +62,7 @@ export async function saveNotificationSettings(settings: NotificationSettings): 
 
 export async function getJournalLayoutPreference(): Promise<JournalLayoutPreference> {
   try {
-    const savedPreference = await getItem(storageKeys.journalLayoutPreference);
+    const savedPreference = await getItem(dreamerPreferenceStorageKeys.journalLayoutPreference);
     if (savedPreference) {
       const parsed = JSON.parse(savedPreference) as unknown;
       if (isJournalLayoutPreference(parsed)) {
@@ -79,7 +79,7 @@ export async function getJournalLayoutPreference(): Promise<JournalLayoutPrefere
 
 export async function saveJournalLayoutPreference(preference: JournalLayoutPreference): Promise<void> {
   try {
-    await setItem(storageKeys.journalLayoutPreference, JSON.stringify(preference));
+    await setItem(dreamerPreferenceStorageKeys.journalLayoutPreference, JSON.stringify(preference));
   } catch (error) {
     if (__DEV__) {
       console.error('Failed to save journal layout preference:', error);
@@ -92,10 +92,10 @@ export async function getRecordingInputModePreference(
   actorScope?: string | null
 ): Promise<RecordingInputModePreference | null> {
   try {
-    const scopedKey = scopedStorageKey(storageKeys.recordingInputModePreference, actorScope);
+    const scopedKey = scopedStorageKey(dreamerPreferenceStorageKeys.recordingInputModePreference, actorScope);
     const savedPreference =
       (await getItem(scopedKey)) ??
-      (actorScope === 'guest' ? await getItem(storageKeys.recordingInputModePreference) : null);
+      (actorScope === 'guest' ? await getItem(dreamerPreferenceStorageKeys.recordingInputModePreference) : null);
     if (savedPreference) {
       const parsed = JSON.parse(savedPreference);
       if (parsed === 'text' || parsed === 'voice') {
@@ -116,7 +116,7 @@ export async function saveRecordingInputModePreference(
 ): Promise<void> {
   try {
     await setItem(
-      scopedStorageKey(storageKeys.recordingInputModePreference, actorScope),
+      scopedStorageKey(dreamerPreferenceStorageKeys.recordingInputModePreference, actorScope),
       JSON.stringify(preference)
     );
   } catch (error) {
@@ -133,7 +133,7 @@ export async function saveRecordingInputModePreference(
  */
 export async function getReminderPromptDismissed(): Promise<boolean> {
   try {
-    const savedPreference = await getItem(storageKeys.reminderPromptDismissed);
+    const savedPreference = await getItem(dreamerPreferenceStorageKeys.reminderPromptDismissed);
     if (savedPreference) {
       return JSON.parse(savedPreference) === true;
     }
@@ -147,7 +147,7 @@ export async function getReminderPromptDismissed(): Promise<boolean> {
 
 export async function saveReminderPromptDismissed(dismissed: boolean): Promise<void> {
   try {
-    await setItem(storageKeys.reminderPromptDismissed, JSON.stringify(dismissed));
+    await setItem(dreamerPreferenceStorageKeys.reminderPromptDismissed, JSON.stringify(dismissed));
   } catch (error) {
     if (__DEV__) {
       console.error('Failed to save reminder prompt state:', error);
@@ -162,7 +162,7 @@ export async function saveReminderPromptDismissed(dismissed: boolean): Promise<v
  */
 export async function getStaleAnalysisBannerDismissed(): Promise<boolean> {
   try {
-    const savedPreference = await getItem(storageKeys.staleAnalysisBannerDismissed);
+    const savedPreference = await getItem(dreamerPreferenceStorageKeys.staleAnalysisBannerDismissed);
     if (savedPreference) {
       return JSON.parse(savedPreference) === true;
     }
@@ -176,7 +176,7 @@ export async function getStaleAnalysisBannerDismissed(): Promise<boolean> {
 
 export async function saveStaleAnalysisBannerDismissed(dismissed: boolean): Promise<void> {
   try {
-    await setItem(storageKeys.staleAnalysisBannerDismissed, JSON.stringify(dismissed));
+    await setItem(dreamerPreferenceStorageKeys.staleAnalysisBannerDismissed, JSON.stringify(dismissed));
   } catch (error) {
     if (__DEV__) {
       console.error('Failed to save stale analysis banner state:', error);
@@ -187,7 +187,7 @@ export async function saveStaleAnalysisBannerDismissed(dismissed: boolean): Prom
 
 export async function getRecordingVoiceHintCompleted(actorScope?: string | null): Promise<boolean> {
   try {
-    const savedFlag = await getItem(scopedStorageKey(storageKeys.recordingVoiceHintCompleted, actorScope));
+    const savedFlag = await getItem(scopedStorageKey(dreamerPreferenceStorageKeys.recordingVoiceHintCompleted, actorScope));
     if (savedFlag) {
       return JSON.parse(savedFlag) === true;
     }
@@ -205,7 +205,7 @@ export async function saveRecordingVoiceHintCompleted(
 ): Promise<void> {
   try {
     await setItem(
-      scopedStorageKey(storageKeys.recordingVoiceHintCompleted, actorScope),
+      scopedStorageKey(dreamerPreferenceStorageKeys.recordingVoiceHintCompleted, actorScope),
       JSON.stringify(completed)
     );
   } catch (error) {
@@ -218,7 +218,7 @@ export async function saveRecordingVoiceHintCompleted(
 
 export async function getRitualPreference(): Promise<string | null> {
   try {
-    const savedPreference = await getItem(storageKeys.ritualPreference);
+    const savedPreference = await getItem(dreamerPreferenceStorageKeys.ritualPreference);
     if (savedPreference) {
       return JSON.parse(savedPreference) as string;
     }
@@ -232,7 +232,7 @@ export async function getRitualPreference(): Promise<string | null> {
 
 export async function saveRitualPreference(preference: string): Promise<void> {
   try {
-    await setItem(storageKeys.ritualPreference, JSON.stringify(preference));
+    await setItem(dreamerPreferenceStorageKeys.ritualPreference, JSON.stringify(preference));
   } catch (error) {
     if (__DEV__) {
       console.error('Failed to save ritual preference:', error);
@@ -243,7 +243,7 @@ export async function saveRitualPreference(preference: string): Promise<void> {
 
 export async function getRitualStepProgress(): Promise<RitualStepProgress | null> {
   try {
-    const savedProgress = await getItem(storageKeys.ritualProgress);
+    const savedProgress = await getItem(dreamerPreferenceStorageKeys.ritualProgress);
     if (savedProgress) {
       return JSON.parse(savedProgress) as RitualStepProgress;
     }
@@ -257,7 +257,7 @@ export async function getRitualStepProgress(): Promise<RitualStepProgress | null
 
 export async function saveRitualStepProgress(progress: RitualStepProgress): Promise<void> {
   try {
-    await setItem(storageKeys.ritualProgress, JSON.stringify(progress));
+    await setItem(dreamerPreferenceStorageKeys.ritualProgress, JSON.stringify(progress));
   } catch (error) {
     if (__DEV__) {
       console.error('Failed to save ritual step progress:', error);
@@ -268,7 +268,7 @@ export async function saveRitualStepProgress(progress: RitualStepProgress): Prom
 
 export async function getLastSeenReleaseNotesVersion(): Promise<string | null> {
   try {
-    const savedVersion = await getItem(storageKeys.lastSeenReleaseNotesVersion);
+    const savedVersion = await getItem(dreamerPreferenceStorageKeys.lastSeenReleaseNotesVersion);
     if (!savedVersion) return null;
     const parsed = JSON.parse(savedVersion) as unknown;
     return typeof parsed === 'string' && parsed.length > 0 ? parsed : null;
@@ -282,7 +282,7 @@ export async function getLastSeenReleaseNotesVersion(): Promise<string | null> {
 
 export async function saveLastSeenReleaseNotesVersion(version: string): Promise<void> {
   try {
-    await setItem(storageKeys.lastSeenReleaseNotesVersion, JSON.stringify(version));
+    await setItem(dreamerPreferenceStorageKeys.lastSeenReleaseNotesVersion, JSON.stringify(version));
   } catch (error) {
     if (__DEV__) {
       console.error('Failed to save release notes version:', error);
@@ -292,7 +292,7 @@ export async function saveLastSeenReleaseNotesVersion(version: string): Promise<
 }
 
 export async function getPendingRecordingNotification(): Promise<'/recording' | null> {
-  const serialized = await getItem(storageKeys.pendingRecordingNotification);
+  const serialized = await getItem(dreamerPreferenceStorageKeys.pendingRecordingNotification);
   if (!serialized) return null;
 
   try {
@@ -314,11 +314,11 @@ export async function getPendingRecordingNotification(): Promise<'/recording' | 
 
 export async function savePendingRecordingNotification(url: '/recording'): Promise<void> {
   await setItem(
-    storageKeys.pendingRecordingNotification,
+    dreamerPreferenceStorageKeys.pendingRecordingNotification,
     JSON.stringify({ url, queuedAt: Date.now() })
   );
 }
 
 export async function clearPendingRecordingNotification(): Promise<void> {
-  await removeItem(storageKeys.pendingRecordingNotification);
+  await removeItem(dreamerPreferenceStorageKeys.pendingRecordingNotification);
 }

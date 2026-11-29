@@ -2,10 +2,10 @@
 import { DEFAULT_DAILY_REMINDER_SETTINGS } from '@/apps/dreamer/core/notifications/contract';
 import {
   DEFAULT_JOURNAL_LAYOUT_PREFERENCE,
+  dreamerPreferenceStorageKeys,
   isJournalLayoutPreference,
-  scopedStorageKey,
-  storageKeys,
-} from '@/shared/storage/schema';
+} from '@/apps/dreamer/core/preferences/storageSchema';
+import { scopedStorageKey } from '@/shared/storage/schema';
 import type {
   JournalLayoutPreference,
   NotificationSettings,
@@ -17,7 +17,7 @@ import { getMockItem, mockStorage, setMockItem } from '@/shared/storage/mockDevi
 export async function getNotificationSettings(): Promise<NotificationSettings> {
   console.log('[MOCK STORAGE] getNotificationSettings called');
   try {
-    const savedSettings = mockStorage[storageKeys.notificationSettings];
+    const savedSettings = mockStorage[dreamerPreferenceStorageKeys.notificationSettings];
     if (savedSettings) {
       const settings = JSON.parse(savedSettings) as NotificationSettings;
       console.log('[MOCK STORAGE] Returning saved notification settings');
@@ -33,7 +33,7 @@ export async function getNotificationSettings(): Promise<NotificationSettings> {
 export async function saveNotificationSettings(settings: NotificationSettings): Promise<void> {
   console.log('[MOCK STORAGE] saveNotificationSettings called:', settings);
   try {
-    mockStorage[storageKeys.notificationSettings] = JSON.stringify(settings);
+    mockStorage[dreamerPreferenceStorageKeys.notificationSettings] = JSON.stringify(settings);
     console.log('[MOCK STORAGE] Notification settings saved');
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save notification settings:', error);
@@ -44,7 +44,7 @@ export async function saveNotificationSettings(settings: NotificationSettings): 
 export async function getJournalLayoutPreference(): Promise<JournalLayoutPreference> {
   console.log('[MOCK STORAGE] getJournalLayoutPreference called');
   try {
-    const savedPreference = mockStorage[storageKeys.journalLayoutPreference];
+    const savedPreference = mockStorage[dreamerPreferenceStorageKeys.journalLayoutPreference];
     if (savedPreference) {
       const preference = JSON.parse(savedPreference) as unknown;
       if (isJournalLayoutPreference(preference)) {
@@ -62,7 +62,7 @@ export async function getJournalLayoutPreference(): Promise<JournalLayoutPrefere
 export async function saveJournalLayoutPreference(preference: JournalLayoutPreference): Promise<void> {
   console.log('[MOCK STORAGE] saveJournalLayoutPreference called:', preference);
   try {
-    mockStorage[storageKeys.journalLayoutPreference] = JSON.stringify(preference);
+    mockStorage[dreamerPreferenceStorageKeys.journalLayoutPreference] = JSON.stringify(preference);
     console.log('[MOCK STORAGE] Journal layout preference saved');
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save journal layout preference:', error);
@@ -75,10 +75,10 @@ export async function getRecordingInputModePreference(
 ): Promise<RecordingInputModePreference | null> {
   console.log('[MOCK STORAGE] getRecordingInputModePreference called');
   try {
-    const scopedKey = scopedStorageKey(storageKeys.recordingInputModePreference, actorScope);
+    const scopedKey = scopedStorageKey(dreamerPreferenceStorageKeys.recordingInputModePreference, actorScope);
     const savedPreference =
       (await getMockItem(scopedKey)) ??
-      (actorScope === 'guest' ? await getMockItem(storageKeys.recordingInputModePreference) : undefined);
+      (actorScope === 'guest' ? await getMockItem(dreamerPreferenceStorageKeys.recordingInputModePreference) : undefined);
     if (savedPreference) {
       const parsed = JSON.parse(savedPreference);
       if (parsed === 'text' || parsed === 'voice') {
@@ -97,7 +97,7 @@ export async function saveRecordingInputModePreference(
 ): Promise<void> {
   console.log('[MOCK STORAGE] saveRecordingInputModePreference called:', preference);
   try {
-    await setMockItem(scopedStorageKey(storageKeys.recordingInputModePreference, actorScope), JSON.stringify(preference));
+    await setMockItem(scopedStorageKey(dreamerPreferenceStorageKeys.recordingInputModePreference, actorScope), JSON.stringify(preference));
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save recording input mode preference:', error);
     throw new Error('Failed to save recording input mode preference');
@@ -107,7 +107,7 @@ export async function saveRecordingInputModePreference(
 export async function getReminderPromptDismissed(): Promise<boolean> {
   console.log('[MOCK STORAGE] getReminderPromptDismissed called');
   try {
-    const savedPreference = mockStorage[storageKeys.reminderPromptDismissed];
+    const savedPreference = mockStorage[dreamerPreferenceStorageKeys.reminderPromptDismissed];
     if (savedPreference) {
       return JSON.parse(savedPreference) === true;
     }
@@ -120,7 +120,7 @@ export async function getReminderPromptDismissed(): Promise<boolean> {
 export async function saveReminderPromptDismissed(dismissed: boolean): Promise<void> {
   console.log('[MOCK STORAGE] saveReminderPromptDismissed called:', dismissed);
   try {
-    mockStorage[storageKeys.reminderPromptDismissed] = JSON.stringify(dismissed);
+    mockStorage[dreamerPreferenceStorageKeys.reminderPromptDismissed] = JSON.stringify(dismissed);
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save reminder prompt state:', error);
     throw new Error('Failed to save reminder prompt state');
@@ -130,7 +130,7 @@ export async function saveReminderPromptDismissed(dismissed: boolean): Promise<v
 export async function getStaleAnalysisBannerDismissed(): Promise<boolean> {
   console.log('[MOCK STORAGE] getStaleAnalysisBannerDismissed called');
   try {
-    const savedPreference = mockStorage[storageKeys.staleAnalysisBannerDismissed];
+    const savedPreference = mockStorage[dreamerPreferenceStorageKeys.staleAnalysisBannerDismissed];
     if (savedPreference) {
       return JSON.parse(savedPreference) === true;
     }
@@ -143,7 +143,7 @@ export async function getStaleAnalysisBannerDismissed(): Promise<boolean> {
 export async function saveStaleAnalysisBannerDismissed(dismissed: boolean): Promise<void> {
   console.log('[MOCK STORAGE] saveStaleAnalysisBannerDismissed called:', dismissed);
   try {
-    mockStorage[storageKeys.staleAnalysisBannerDismissed] = JSON.stringify(dismissed);
+    mockStorage[dreamerPreferenceStorageKeys.staleAnalysisBannerDismissed] = JSON.stringify(dismissed);
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save stale analysis banner state:', error);
     throw new Error('Failed to save stale analysis banner state');
@@ -153,7 +153,7 @@ export async function saveStaleAnalysisBannerDismissed(dismissed: boolean): Prom
 export async function getRecordingVoiceHintCompleted(actorScope?: string | null): Promise<boolean> {
   console.log('[MOCK STORAGE] getRecordingVoiceHintCompleted called');
   try {
-    const savedFlag = mockStorage[scopedStorageKey(storageKeys.recordingVoiceHintCompleted, actorScope)];
+    const savedFlag = mockStorage[scopedStorageKey(dreamerPreferenceStorageKeys.recordingVoiceHintCompleted, actorScope)];
     if (savedFlag) {
       return JSON.parse(savedFlag) === true;
     }
@@ -169,7 +169,7 @@ export async function saveRecordingVoiceHintCompleted(
 ): Promise<void> {
   console.log('[MOCK STORAGE] saveRecordingVoiceHintCompleted called:', completed);
   try {
-    mockStorage[scopedStorageKey(storageKeys.recordingVoiceHintCompleted, actorScope)] =
+    mockStorage[scopedStorageKey(dreamerPreferenceStorageKeys.recordingVoiceHintCompleted, actorScope)] =
       JSON.stringify(completed);
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save recording voice hint flag:', error);
@@ -180,7 +180,7 @@ export async function saveRecordingVoiceHintCompleted(
 export async function getRitualPreference(): Promise<string | null> {
   console.log('[MOCK STORAGE] getRitualPreference called');
   try {
-    const savedPreference = mockStorage[storageKeys.ritualPreference];
+    const savedPreference = mockStorage[dreamerPreferenceStorageKeys.ritualPreference];
     if (savedPreference) {
       const preference = JSON.parse(savedPreference) as string;
       console.log('[MOCK STORAGE] Returning saved ritual preference:', preference);
@@ -196,7 +196,7 @@ export async function getRitualPreference(): Promise<string | null> {
 export async function saveRitualPreference(preference: string): Promise<void> {
   console.log('[MOCK STORAGE] saveRitualPreference called:', preference);
   try {
-    mockStorage[storageKeys.ritualPreference] = JSON.stringify(preference);
+    mockStorage[dreamerPreferenceStorageKeys.ritualPreference] = JSON.stringify(preference);
     console.log('[MOCK STORAGE] Ritual preference saved');
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save ritual preference:', error);
@@ -207,7 +207,7 @@ export async function saveRitualPreference(preference: string): Promise<void> {
 export async function getRitualStepProgress(): Promise<RitualStepProgress | null> {
   console.log('[MOCK STORAGE] getRitualStepProgress called');
   try {
-    const savedProgress = mockStorage[storageKeys.ritualProgress];
+    const savedProgress = mockStorage[dreamerPreferenceStorageKeys.ritualProgress];
     if (savedProgress) {
       const parsed = JSON.parse(savedProgress) as RitualStepProgress;
       console.log('[MOCK STORAGE] Returning ritual step progress');
@@ -223,7 +223,7 @@ export async function getRitualStepProgress(): Promise<RitualStepProgress | null
 export async function saveRitualStepProgress(progress: RitualStepProgress): Promise<void> {
   console.log('[MOCK STORAGE] saveRitualStepProgress called');
   try {
-    mockStorage[storageKeys.ritualProgress] = JSON.stringify(progress);
+    mockStorage[dreamerPreferenceStorageKeys.ritualProgress] = JSON.stringify(progress);
     console.log('[MOCK STORAGE] Ritual step progress saved');
   } catch (error) {
     console.error('[MOCK STORAGE] Failed to save ritual step progress:', error);
@@ -232,7 +232,7 @@ export async function saveRitualStepProgress(progress: RitualStepProgress): Prom
 }
 
 export async function getLastSeenReleaseNotesVersion(): Promise<string | null> {
-  const savedVersion = mockStorage[storageKeys.lastSeenReleaseNotesVersion];
+  const savedVersion = mockStorage[dreamerPreferenceStorageKeys.lastSeenReleaseNotesVersion];
   if (!savedVersion) return null;
   try {
     const parsed = JSON.parse(savedVersion) as unknown;
@@ -243,11 +243,11 @@ export async function getLastSeenReleaseNotesVersion(): Promise<string | null> {
 }
 
 export async function saveLastSeenReleaseNotesVersion(version: string): Promise<void> {
-  mockStorage[storageKeys.lastSeenReleaseNotesVersion] = JSON.stringify(version);
+  mockStorage[dreamerPreferenceStorageKeys.lastSeenReleaseNotesVersion] = JSON.stringify(version);
 }
 
 export async function getPendingRecordingNotification(): Promise<'/recording' | null> {
-  const serialized = mockStorage[storageKeys.pendingRecordingNotification];
+  const serialized = mockStorage[dreamerPreferenceStorageKeys.pendingRecordingNotification];
   if (!serialized) return null;
   try {
     const parsed = JSON.parse(serialized) as unknown;
@@ -267,12 +267,12 @@ export async function getPendingRecordingNotification(): Promise<'/recording' | 
 }
 
 export async function savePendingRecordingNotification(url: '/recording'): Promise<void> {
-  mockStorage[storageKeys.pendingRecordingNotification] = JSON.stringify({
+  mockStorage[dreamerPreferenceStorageKeys.pendingRecordingNotification] = JSON.stringify({
     url,
     queuedAt: Date.now(),
   });
 }
 
 export async function clearPendingRecordingNotification(): Promise<void> {
-  delete mockStorage[storageKeys.pendingRecordingNotification];
+  delete mockStorage[dreamerPreferenceStorageKeys.pendingRecordingNotification];
 }
