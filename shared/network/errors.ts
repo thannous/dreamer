@@ -1,10 +1,5 @@
 // Error classification and user-friendly message generation for API errors
 
-import { getImageJobFailure } from '@/lib/imageJobErrors';
-
-import { PLUS_DAILY_LIMIT, QUOTAS } from '@/constants/limits';
-import type { SubscriptionTier } from '@/lib/types';
-
 /**
  * Translation function type for i18n support
  */
@@ -61,6 +56,24 @@ export interface ClassifiedError {
   canRetry: boolean;
 }
 
+/**
+ * What an app adds to the shared classification, registered once at start-up (Dreamer's
+ * root layout). Without one (Lucid), an app-specific response code gets the generic,
+ * status-based answer.
+ */
+export type AppErrorClassifier = {
+  /** Consulted first for every HTTP error: a terminal failure the app knows for this response code. */
+  classifyHttpCode(code: string): { type: ErrorType; messageKey: string; canRetry: boolean } | null;
+  /** The {limit} of a DAILY_ANALYSIS_LIMIT / DAILY_IMAGE_LIMIT message when the response gives none. */
+  defaultDailyLimit: number;
+};
+
+let appErrorClassifier: AppErrorClassifier | null = null;
+
+export function setAppErrorClassifier(classifier: AppErrorClassifier | null): void {
+  appErrorClassifier = classifier;
+}
+
 type HttpErrorDetails = {
   status: number;
   retryAfterMs?: number;
@@ -90,7 +103,7 @@ const formatMessageTemplate = (
   return message;
 };
 
-const extractApiErrorInfo = (body: Record<string, unknown>): ApiErrorInfo => {
+export const extractApiErrorInfo = (body: Record<string, unknown>): ApiErrorInfo => {
   const topLevelCode = typeof body.code === 'string' ? body.code : undefined;
   const topLevelError = typeof body.error === 'string' ? body.error : undefined;
   const topLevelMessage = typeof body.message === 'string' ? body.message : undefined;
@@ -117,7 +130,7 @@ const extractApiErrorInfo = (body: Record<string, unknown>): ApiErrorInfo => {
   };
 };
 
-const getHttpErrorDetails = (error: unknown): HttpErrorDetails | null => {
+export const getHttpErrorDetails = (error: unknown): HttpErrorDetails | null => {
   if (!error || typeof error !== 'object') return null;
   const candidate = error as Record<string, unknown>;
   const status = candidate.status;
@@ -255,14 +268,14 @@ export function classifyError(error: Error, t?: TranslateFunction): ClassifiedEr
     const body = httpDetails.body ?? {};
     const { code = '', message: bodyError = '', details } = extractApiErrorInfo(body);
     const isUpgraded = body.isUpgraded === true;
-    const imageFailure = getImageJobFailure(code);
-    if (imageFailure) {
+    const appFailure = appErrorClassifier?.classifyHttpCode(code) ?? null;
+    if (appFailure) {
       return {
-        type: imageFailure.action === 'subscription' ? ErrorType.IMAGE_AUTHORIZATION : ErrorType.IMAGE_EXHAUSTED,
+        type: appFailure.type,
         message: error.message,
         originalError: error,
-        userMessage: translate(imageFailure.messageKey),
-        canRetry: false,
+        userMessage: translate(appFailure.messageKey),
+        canRetry: appFailure.canRetry,
       };
     }
 
@@ -343,12 +356,12 @@ export function classifyError(error: Error, t?: TranslateFunction): ClassifiedEr
     // Plus is unlimited under fair use: past its 24-hour ceiling, waiting a moment does not help.
     if (status === 429 && (code === 'DAILY_ANALYSIS_LIMIT' || code === 'DAILY_IMAGE_LIMIT')) {
       const key = code === 'DAILY_ANALYSIS_LIMIT' ? 'error.daily_analysis_limit' : 'error.daily_image_limit';
-      const limit = typeof body.dailyLimit === 'number' ? body.dailyLimit : PLUS_DAILY_LIMIT;
+      const limit = typeof body.dailyLimit === 'number' ? body.dailyLimit : appErrorClassifier?.defaultDailyLimit;
       return {
         type: ErrorType.CLIENT,
         message: error.message,
         originalError: error,
-        userMessage: translate(key, key, { limit }),
+        userMessage: translate(key, key, limit != null ? { limit } : undefined),
         canRetry: false,
       };
     }
@@ -550,132 +563,6 @@ export function getUserErrorMessage(error: Error, t?: TranslateFunction): string
 export function canRetryError(error: Error, t?: TranslateFunction): boolean {
   return classifyError(error, t).canRetry;
 }
-
-/**
- * Quota error codes
- */
-export enum QuotaErrorCode {
-  ANALYSIS_LIMIT_REACHED = 'ANALYSIS_LIMIT_REACHED',
-  EXPLORATION_LIMIT_REACHED = 'EXPLORATION_LIMIT_REACHED',
-  MESSAGE_LIMIT_REACHED = 'MESSAGE_LIMIT_REACHED',
-  GUEST_LIMIT_REACHED = 'GUEST_LIMIT_REACHED', // Backward compatibility
-}
-
-/**
- * Custom error for quota violations
- */
-export class QuotaError extends Error {
-  public readonly code: QuotaErrorCode;
-  public readonly tier: SubscriptionTier;
-  public readonly userMessage: string;
-  public readonly canUpgrade: boolean;
-
-  constructor(
-    code: QuotaErrorCode,
-    tier: SubscriptionTier,
-    userMessage?: string
-  ) {
-    super(userMessage || QuotaError.getDefaultMessage(code, tier));
-    this.name = 'QuotaError';
-    this.code = code;
-    this.tier = tier;
-    this.userMessage = userMessage || QuotaError.getDefaultMessage(code, tier);
-    // Only guests/free users can upgrade (top tier is "plus").
-    this.canUpgrade = tier === 'guest' || tier === 'free';
-  }
-
-  private static getDefaultMessage(code: QuotaErrorCode, tier: SubscriptionTier): string {
-    switch (code) {
-      case QuotaErrorCode.ANALYSIS_LIMIT_REACHED:
-        if (tier === 'guest') {
-          return `You have used your ${QUOTAS.guest.analysis ?? 0} included guest interpretations. Create a free account to continue.`;
-        } else if (tier === 'free') {
-          return `You have used your ${QUOTAS.free.analysis ?? 0} included interpretations for this month. Upgrade to Noctalia Plus for unlimited interpretations.`;
-        }
-        return 'Included interpretations used.';
-
-      case QuotaErrorCode.EXPLORATION_LIMIT_REACHED:
-        return 'Chat access is temporarily unavailable for this interpretation.';
-
-      case QuotaErrorCode.MESSAGE_LIMIT_REACHED:
-        return 'This dream has reached its chat safety limit. Its interpretation remains available.';
-
-      case QuotaErrorCode.GUEST_LIMIT_REACHED:
-        return `You have used your ${QUOTAS.guest.analysis ?? 0} included guest interpretations. Create a free account to continue.`;
-
-      default:
-        return 'Quota limit reached.';
-    }
-  }
-}
-
-type CodedError = Error & { code?: string };
-
-const getErrorMessage = (error: unknown): string => {
-  if (typeof error === 'string') return error;
-  if (error instanceof Error) return error.message;
-  if (error && typeof error === 'object' && 'message' in (error as Record<string, unknown>)) {
-    const msg = (error as Record<string, unknown>).message;
-    return typeof msg === 'string' ? msg : '';
-  }
-  return '';
-};
-
-/**
- * Converts a Postgres/PostgREST quota violation into a typed QuotaError.
- * Designed to work with errors coming from Supabase/PostgREST (e.g. `RAISE EXCEPTION`).
- */
-export const coerceQuotaError = (
-  error: unknown,
-  tier: SubscriptionTier
-): QuotaError | null => {
-  const message = getErrorMessage(error);
-  const httpDetails = getHttpErrorDetails(error);
-  const apiError = httpDetails?.body ? extractApiErrorInfo(httpDetails.body) : null;
-  const responseTier = httpDetails?.body?.tier;
-  const effectiveTier: SubscriptionTier =
-    responseTier === 'guest' || responseTier === 'free' || responseTier === 'plus'
-      ? responseTier
-      : tier;
-  const usage = httpDetails?.body?.usage;
-  const usageRecord = usage && typeof usage === 'object'
-    ? (usage as Record<string, unknown>)
-    : null;
-
-  if (apiError?.code === 'QUOTA_EXPLORATION_LIMIT_REACHED') {
-    return new QuotaError(QuotaErrorCode.EXPLORATION_LIMIT_REACHED, effectiveTier);
-  }
-
-  if (apiError?.code === 'QUOTA_EXCEEDED') {
-    if (usageRecord?.analysis && typeof usageRecord.analysis === 'object') {
-      return new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, effectiveTier);
-    }
-    if (usageRecord?.exploration && typeof usageRecord.exploration === 'object') {
-      return new QuotaError(QuotaErrorCode.EXPLORATION_LIMIT_REACHED, effectiveTier);
-    }
-  }
-
-  if (message.includes('QUOTA_EXPLORATION_LIMIT_REACHED')) {
-    return new QuotaError(QuotaErrorCode.EXPLORATION_LIMIT_REACHED, effectiveTier);
-  }
-
-  if (message.includes('QUOTA_ANALYSIS_LIMIT_REACHED')) {
-    return new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, effectiveTier);
-  }
-
-  // Fallback: some backends may only expose a generic Postgres error code.
-  const coded = error as CodedError | null;
-  if (coded?.code === 'P0001' && /quota/i.test(message)) {
-    if (/analysis/i.test(message)) {
-      return new QuotaError(QuotaErrorCode.ANALYSIS_LIMIT_REACHED, effectiveTier);
-    }
-    if (/exploration/i.test(message)) {
-      return new QuotaError(QuotaErrorCode.EXPLORATION_LIMIT_REACHED, effectiveTier);
-    }
-  }
-
-  return null;
-};
 
 export enum SubscriptionErrorCode {
   PURCHASE_FAILED = 'PURCHASE_FAILED',

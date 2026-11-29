@@ -46,7 +46,14 @@ jest.mock('expo-router', () => {
 });
 jest.mock('@/shared/platform/appVariant', () => ({ get isLucidTrainer() { return mockLucid; } }));
 jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: mockAuthLoading }) }));
-jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ LucidTrainerProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
+// A sign-in dialog drawn anywhere under Lucid's providers, to see which sheet the shared code gets.
+let mockSheetProbe = false;
+jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ LucidTrainerProvider: ({ children }: React.PropsWithChildren) => {
+  const { AuthBottomSheet } = require('@/components/auth/AuthBottomSheet');
+  return <>{children}{mockSheetProbe ? <AuthBottomSheet visible onClose={() => undefined} title="Sign in" actions={{ primaryLabel: 'Continue', onPrimary: () => undefined }} /> : null}</>;
+} }));
+jest.mock('@/apps/lucid/core/ui/LucidAuthBottomSheet', () => ({ __esModule: true, default: ({ title }: { title: string }) => <div data-testid="lucid-auth-sheet">{title}</div> }));
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => <div data-testid="standard-auth-sheet" /> }));
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: 'completed', pendingRecordingIntent: null } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props), useLanguage: () => ({ language: 'en', loaded: mockPreferenceLoaded }) }));
 jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
@@ -155,6 +162,17 @@ describe('dedicated Lucid composition', () => {
     mockPathname = '/lucid/onboarding';
     await mountStartup();
     expect(mockMark).toHaveBeenCalledWith('startup.route_committed');
+  });
+
+  it("draws the shared sign-in dialogs with Lucid's sheet", async () => {
+    mockSheetProbe = true;
+    try {
+      await mountStartup();
+      expect(screen.getByTestId('lucid-auth-sheet').textContent).toBe('Sign in');
+      expect(screen.queryByTestId('standard-auth-sheet')).toBeNull();
+    } finally {
+      mockSheetProbe = false;
+    }
   });
 
   it('preserves cold auth callback parameters', async () => {

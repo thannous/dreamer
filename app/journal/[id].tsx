@@ -97,7 +97,8 @@ import {
 import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/freshness';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
-import { AiConsentWithdrawnError, classifyError, ErrorType, QuotaError } from '@/shared/network/errors';
+import { AiConsentWithdrawnError, classifyError, ErrorType } from '@/shared/network/errors';
+import { QuotaError } from '@/apps/dreamer/features/quota/errors';
 import { getDreamImageCacheKey, getDreamImageVersion, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,

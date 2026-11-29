@@ -1,7 +1,7 @@
 import type { Session, User } from '@supabase/supabase-js';
 import { AuthApiError } from '@supabase/supabase-js';
 
-import type { UserTier } from '@/constants/limits';
+import type { SubscriptionTier as UserTier } from '@/lib/types';
 
 export type MockProfile = 'new' | 'existing' | 'plus';
 
