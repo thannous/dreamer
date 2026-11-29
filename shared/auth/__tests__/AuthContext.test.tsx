@@ -120,6 +120,10 @@ jest.mock('expo-router', () => ({
   },
 }));
 
+// AuthContext no longer imports it; mocked so the no-host test can show it stays untouched.
+const mockSetDreamMediaScope = jest.fn();
+jest.mock('@/services/dreamMediaService', () => ({ setDreamMediaScope: mockSetDreamMediaScope }));
+
 const { AuthProvider, useAuth } = require('../AuthContext');
 const { getPaywallReturnHref } = require('@/lib/paywallRoute');
 const { clearUnsentDrafts, getUnsentDraft, setUnsentDraft } = require('@/lib/chat/unsentDrafts');
@@ -402,5 +406,52 @@ describe('AuthContext', () => {
     expect(mockClearRemoteDreamStorage).not.toHaveBeenCalled();
     expect(result.current.user).toBeNull();
     expect(result.current.sessionReady).toBe(false);
+  });
+
+  it('given a host user scope__when users load, switch, sign out and the provider unmounts__then scopes each before it is published', async () => {
+    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+    let result!: { current: { user: { id: string } | null } };
+    // What React state showed when the host was told about each user.
+    const scoped: [string | null, string | null][] = [];
+    const onUserScope = jest.fn((userId: string | null) => {
+      scoped.push([userId, result?.current?.user?.id ?? null]);
+    });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <AuthProvider onUserScope={onUserScope}>{children}</AuthProvider>
+    );
+
+    const view = renderHook(() => useAuth(), { wrapper });
+    result = view.result;
+    await waitFor(() => expect(result.current.user?.id).toBe('user-1'));
+    const handler = mockGetAuthChangeHandler();
+    await act(async () => {
+      await handler?.({ id: 'user-2', email: 'next@example.com', app_metadata: {}, user_metadata: {} }, { access_token: 'token' });
+    });
+    expect(result.current.user?.id).toBe('user-2');
+    await act(async () => {
+      await handler?.(null);
+    });
+    expect(result.current.user).toBeNull();
+    view.unmount();
+
+    expect(scoped).toEqual([['user-1', null], ['user-2', 'user-1'], [null, 'user-2'], [null, null]]);
+    expect(mockSetDreamMediaScope).not.toHaveBeenCalled();
+  });
+
+  it('given no host user scope__when a user loads, signs out and the provider unmounts__then no media scope is set', async () => {
+    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <AuthProvider>{children}</AuthProvider>
+    );
+
+    const { result, unmount } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.user?.id).toBe('user-1'));
+    await act(async () => {
+      await mockGetAuthChangeHandler()?.(null);
+    });
+    expect(result.current.user).toBeNull();
+    unmount();
+
+    expect(mockSetDreamMediaScope).not.toHaveBeenCalled();
   });
 });

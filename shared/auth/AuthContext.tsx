@@ -11,7 +11,6 @@ import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { SubscriptionTier } from '@/lib/types';
 import { isLucidTrainer } from '@/shared/platform/appVariant';
 import { supabase } from '@/shared/network/supabase';
-import { setDreamMediaScope } from '@/services/dreamMediaService';
 
 export type AuthContextValue = {
   user: User | null;
@@ -97,9 +96,17 @@ type AuthProviderProps = React.PropsWithChildren<{
    * sign-in started from. Pass a stable function: a new one re-subscribes to auth changes.
    */
   getSignedInReturnHref?: () => Href | null;
+  /**
+   * Called synchronously with the id of the user about to be published (null when signed
+   * out, and on unmount), before React state or the user ref sees it, so that screens
+   * rendering for that user already find the host's per-user state scoped to it. Dreamer
+   * scopes its journal media cache; Lucid passes nothing. Pass a stable function: a new one
+   * re-subscribes to auth changes.
+   */
+  onUserScope?: (userId: string | null) => void;
 }>;
 
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountSwitch, getSignedInReturnHref }) => {
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountSwitch, getSignedInReturnHref, onUserScope }) => {
   const [user, setUser] = useState<User | null>(null);
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -187,7 +194,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
                 tier: mockUser?.app_metadata?.tier ?? mockUser?.user_metadata?.tier,
               });
             }
-            setDreamMediaScope(mockUser?.id ?? null);
+            onUserScope?.(mockUser?.id ?? null);
             publishUser(mockUser, advanceSession(mockUser));
             setSessionReady(Boolean(mockUser));
 
@@ -211,7 +218,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
               tier: sessionUser?.app_metadata?.tier ?? sessionUser?.user_metadata?.tier,
             });
           }
-          setDreamMediaScope(sessionUser?.id ?? null);
+          onUserScope?.(sessionUser?.id ?? null);
           publishUser(sessionUser, scope);
           setSessionReady(Boolean(data.session?.access_token));
 
@@ -255,7 +262,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
           tier: nextUser?.app_metadata?.tier ?? nextUser?.user_metadata?.tier,
         });
       }
-      setDreamMediaScope(nextUser?.id ?? null);
+      onUserScope?.(nextUser?.id ?? null);
       const nextUserId = nextUser?.id ?? null;
       if (onAccountSwitch && previousUserId !== nextUserId) {
         try {
@@ -287,10 +294,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
     return () => {
       mounted = false;
       authScope.current = { userId: null, generation: authScope.current.generation + 1 };
-      setDreamMediaScope(null);
+      onUserScope?.(null);
       unsubscribe();
     };
-  }, [isCurrentSession, onAccountSwitch, ensureSettingsTab]);
+  }, [isCurrentSession, onAccountSwitch, onUserScope, ensureSettingsTab]);
 
   const refreshUser = useCallback(async (options?: RefreshUserOptions) => {
     const scope = authScope.current;

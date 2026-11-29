@@ -482,4 +482,11 @@ describe('root product composition (real root and DreamsProvider)', () => {
     expect(draftWhenJournalCleared).toBe('');
     expect(clearRemoteDreamStorage).toHaveBeenCalledWith();
   });
+
+  it('hands AuthProvider the journal media scope as its user scope', async () => {
+    const { setDreamMediaScope } = require('@/services/dreamMediaService');
+    mockUser = null;
+    await mountStartup();
+    expect(mockAuthProviderProps.onUserScope).toBe(setDreamMediaScope);
+  });
 });
