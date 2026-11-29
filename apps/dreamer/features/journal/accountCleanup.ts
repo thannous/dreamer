@@ -4,7 +4,7 @@ import { forgetCaptureQuestion } from '@/apps/dreamer/features/capture/conversat
 import { toAccountScope } from '@/lib/accountScope';
 import { notificationDreamScope } from '@/lib/notificationDreamCapture';
 import { forgetNotificationDreams } from '@/apps/dreamer/core/notifications/dreamInbox';
-import { removeAllForAccount as forgetDreamRecallDrafts } from '@/services/dreamRecallAssistantStorage';
+import { removeAllForAccount as forgetDreamRecallDrafts } from '@/apps/dreamer/features/capture/recall/storage';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
 import { clearSavedTranscript } from '@/apps/dreamer/features/capture/draftStorage';
 

@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { UseDreamRecallAssistantResult } from '@/hooks/useDreamRecallAssistant';
+import type { UseDreamRecallAssistantResult } from '@/apps/dreamer/features/capture/recall/useDreamRecallAssistant';
 import {
   addDreamRecallUserSegment,
   appendNeutralRecallQuestion,
@@ -14,7 +14,7 @@ import {
   serializeDreamRecallAssistantState,
   startDreamRecallAssistant,
   type DreamRecallAssistantState,
-} from '@/lib/dreamRecallAssistant';
+} from '@/apps/dreamer/features/capture/recall/assistant';
 import { TID } from '@/lib/testIDs';
 import { DreamRecallAssistantCard } from '../DreamRecallAssistantCard';
 
@@ -75,11 +75,11 @@ const hook: UseDreamRecallAssistantResult = {
 
 jest.mock('@/components/ui/MarkdownText', () => ({ MarkdownText: ({ children }: { children: string }) => <span>{children}</span> }));
 
-jest.mock('@/hooks/useDreamRecallAssistant', () => ({
+jest.mock('@/apps/dreamer/features/capture/recall/useDreamRecallAssistant', () => ({
   useDreamRecallAssistant: (params: unknown) => {
     const [, publish] = require('react').useState(0);
     mockPublishDraft = () => publish((value: number) => value + 1);
-    const actual = jest.requireActual('@/hooks/useDreamRecallAssistant') as typeof import('@/hooks/useDreamRecallAssistant');
+    const actual = jest.requireActual('@/apps/dreamer/features/capture/recall/useDreamRecallAssistant') as typeof import('@/apps/dreamer/features/capture/recall/useDreamRecallAssistant');
     return mockUseRealRecall
       ? actual.useDreamRecallAssistant(params as Parameters<typeof actual.useDreamRecallAssistant>[0])
       : hook;

@@ -201,7 +201,7 @@ jest.mock('@/apps/dreamer/features/quota/service', () => ({
 }));
 
 const mockRemoveRecallDraft = jest.fn(async (_dreamId: string) => {});
-jest.mock('@/services/dreamRecallAssistantStorage', () => ({
+jest.mock('@/apps/dreamer/features/capture/recall/storage', () => ({
   remove: (dreamId: string) => mockRemoveRecallDraft(dreamId),
 }));
 

@@ -7,7 +7,7 @@ import { countStoryWords } from '@/lib/badges/ledger';
 import { isPoeticDreamQuote } from '@/lib/dreamQuote';
 import { CaptureOriginal } from '@/apps/dreamer/features/capture/ui/CaptureOriginal';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
-import { getDreamRecallStorageId } from '@/lib/dreamRecallIdentity';
+import { getDreamRecallStorageId } from '@/apps/dreamer/features/capture/recall/identity';
 import { getDreamRouteParams, resolveDreamRoute } from '@/lib/dreamRoute';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/lib/dreamIdentity';
 import { getDreamTextInputLimit, isDreamTextTooLong } from '@/lib/dreamTextLimit';
@@ -17,7 +17,7 @@ import { useDreamCoverPlaceholder } from '@/hooks/useDreamCoverPlaceholder';
 import { useDreamMedia } from '@/hooks/useDreamMedia';
 import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
 import { Toast } from '@/components/Toast';
-import { DreamRecallAssistantCard } from '@/components/journal/DreamRecallAssistantCard';
+import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
 import { DreamPersonalNotes } from '@/components/journal/DreamPersonalNotes';
 import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/components/journal/JournalBook';
 import { CollapsibleStory } from '@/components/journal/CollapsibleStory';
@@ -106,7 +106,7 @@ import {
   shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
 } from '@/lib/journalIllustrationPolicy';
-import { resolveJournalDreamRecallOfferEligible } from '@/lib/journalDreamRecallOffer';
+import { resolveJournalDreamRecallOfferEligible } from '@/apps/dreamer/features/capture/recall/journalOffer';
 import {
   isJournalSavedConfirmationParam,
   shouldOfferSavedDreamAnalysis,

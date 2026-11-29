@@ -709,7 +709,7 @@ jest.doMock('@/apps/dreamer/features/capture/draft/progress', () => ({
   }),
 }));
 
-jest.doMock('@/lib/transcriptMerge', () => ({
+jest.doMock('@/apps/dreamer/features/capture/recall/transcriptMerge', () => ({
   combineTranscript: ({ addition, base }: { addition: string; base: string }) => ({
     text: [base, addition].filter(Boolean).join(' '),
     truncated: false,

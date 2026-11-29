@@ -1,11 +1,11 @@
-import { getDreamRecallStorageId } from '@/lib/dreamRecallIdentity';
+import { getDreamRecallStorageId } from '@/apps/dreamer/features/capture/recall/identity';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import {
   serializeDreamRecallAssistantState,
   startDreamRecallAssistant,
   type DreamRecallAssistantState,
-} from '@/lib/dreamRecallAssistant';
+} from '@/apps/dreamer/features/capture/recall/assistant';
 
 const NOW = 1_700_000_000_000;
 const DREAM_ID = 'dream-42';
@@ -38,7 +38,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 const { getKey, load, remove, removeAllForAccount, save } =
-  require('../dreamRecallAssistantStorage') as typeof import('../dreamRecallAssistantStorage');
+  require('../storage') as typeof import('../storage');
 
 function startedState(): DreamRecallAssistantState {
   return startDreamRecallAssistant({

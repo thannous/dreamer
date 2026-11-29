@@ -12,18 +12,18 @@ import {
   startDreamRecallAssistant,
   updateDreamRecallAnswerDraft,
   type DreamRecallAssistantState,
-} from '@/lib/dreamRecallAssistant';
+} from '@/apps/dreamer/features/capture/recall/assistant';
 import {
   DREAM_RECALL_MAX_QUESTIONS,
   getDreamRecallQuestion,
   type DreamRecallQuestion,
   type DreamRecallQuestionTranslator,
   type DreamRecallSequenceKind,
-} from '@/lib/dreamRecallQuestions';
+} from '@/apps/dreamer/features/capture/recall/questions';
 import {
   load as loadDreamRecallAssistantState,
   save as saveDreamRecallAssistantState,
-} from '@/services/dreamRecallAssistantStorage';
+} from '@/apps/dreamer/features/capture/recall/storage';
 
 export type UseDreamRecallAssistantParams = {
   dreamId: string;

@@ -5,15 +5,15 @@ import { AppState, Text, TextInput, View, type TextInputInstance } from 'react-n
 import { PressableScale } from '@/components/motion';
 import { MicButton } from '@/apps/dreamer/features/capture/ui/MicButton';
 import { useTheme } from '@/context/ThemeContext';
-import { useDreamRecallAssistant } from '@/hooks/useDreamRecallAssistant';
+import { useDreamRecallAssistant } from '@/apps/dreamer/features/capture/recall/useDreamRecallAssistant';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/hooks/useTranslation';
-import { DREAM_RECALL_MAX_QUESTIONS } from '@/lib/dreamRecallQuestions';
+import { DREAM_RECALL_MAX_QUESTIONS } from '@/apps/dreamer/features/capture/recall/questions';
 import { getTranscriptionLocale } from '@/lib/locale';
 import { attempt, whileHeld } from '@/lib/attempt';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
 import { TID } from '@/lib/testIDs';
-import { combineTranscript } from '@/lib/transcriptMerge';
+import { combineTranscript } from '@/apps/dreamer/features/capture/recall/transcriptMerge';
 
 export type DreamRecallAssistantCardProps = {
   dreamId: string;

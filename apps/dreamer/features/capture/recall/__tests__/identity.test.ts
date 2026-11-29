@@ -1,4 +1,4 @@
-import { getDreamRecallStorageId } from '../dreamRecallIdentity';
+import { getDreamRecallStorageId } from '../identity';
 
 it('keeps the client key stable when remote identity is assigned or the date changes', () => {
   const dream = { id: 42, clientRequestId: 'original-request' };
