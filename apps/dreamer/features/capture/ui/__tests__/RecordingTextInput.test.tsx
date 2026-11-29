@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { RecordingTextInput } from '@/components/recording/RecordingTextInput';
+import { RecordingTextInput } from '@/apps/dreamer/features/capture/ui/RecordingTextInput';
 import { TID } from '@/lib/testIDs';
 
 let mockWindowWidth = 390;
@@ -132,7 +132,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/recording/MicButton', () => ({
+jest.mock('@/apps/dreamer/features/capture/ui/MicButton', () => ({
   MicButton: ({
     accessibilityLabel,
     onPress,

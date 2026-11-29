@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { AppState, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
-import { MicButton } from '@/components/recording/MicButton';
+import { MicButton } from '@/apps/dreamer/features/capture/ui/MicButton';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamRecallAssistant } from '@/hooks/useDreamRecallAssistant';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';

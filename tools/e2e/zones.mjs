@@ -59,7 +59,7 @@ export const ZONES = [
     sources: [
       'app/recording.tsx',
       'app/(tabs)/add-dream.tsx',
-      'components/recording/',
+      'apps/dreamer/features/capture/ui/',
       'apps/dreamer/core/speech/ui/',
       'components/chat/',
       'apps/dreamer/features/capture/conversation/useCaptureConversation.ts',
@@ -116,6 +116,7 @@ export const ZONES = [
       'app/journal/',
       'app/(tabs)/journal.tsx',
       'components/journal/',
+      'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'lib/dreamFilters.ts',
       'lib/dreamLabels.ts',
       'lib/dreamUtils.ts',

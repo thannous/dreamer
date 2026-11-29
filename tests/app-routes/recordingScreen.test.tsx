@@ -328,7 +328,7 @@ jest.doMock('@/components/ui/DreamerBackground', () => ({
 }));
 
 
-jest.doMock('@/components/recording/RecordingInputModeSelect', () => ({
+jest.doMock('@/apps/dreamer/features/capture/ui/RecordingInputModeSelect', () => ({
   RecordingInputModeSelect: ({
     onChange,
     value,
@@ -347,7 +347,7 @@ jest.doMock('@/components/recording/RecordingInputModeSelect', () => ({
   ),
 }));
 
-jest.doMock('@/components/recording/RecordingTextInput', () => {
+jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
   const React = require('react');
   const RecordingTextInput = React.forwardRef(
     (
@@ -404,9 +404,9 @@ jest.doMock('@/components/recording/RecordingTextInput', () => {
 
 jest.doMock('@/apps/dreamer/features/capture/conversation/api', () => ({ requestCaptureQuestion: mockRequestCaptureQuestion, formatCaptureNarrative: mockFormatCaptureNarrative }));
 
-jest.doMock('@/components/recording/RecordingConversation', () => ({
+jest.doMock('@/apps/dreamer/features/capture/ui/RecordingConversation', () => ({
   RecordingConversation: (props: any) => {
-    const Editor = jest.requireMock('@/components/recording/RecordingTextInput').RecordingTextInput;
+    const Editor = jest.requireMock('@/apps/dreamer/features/capture/ui/RecordingTextInput').RecordingTextInput;
     return <>
       <Editor layout="voiceFirst" value={props.transcript} onChange={props.onAnswerChange}
         onSwitchToVoice={props.onVoice} voiceStatus={props.voiceStatus} disabled={props.disabled} />
@@ -428,7 +428,7 @@ jest.doMock('@/components/recording/RecordingConversation', () => ({
   },
 }));
 
-jest.doMock('@/components/recording/CaptureDraftEditor', () => ({
+jest.doMock('@/apps/dreamer/features/capture/ui/CaptureDraftEditor', () => ({
   CaptureDraftEditor: ({ draft, disabled, onChange, onClose }: any) => <div data-testid="capture-draft-editor">
     {draft.sections.map((section: any, index: number) => <div key={index}>
       <span>{section.question}</span>
@@ -439,7 +439,7 @@ jest.doMock('@/components/recording/CaptureDraftEditor', () => ({
   </div>,
 }));
 
-jest.doMock('@/components/recording/RecordingFooter', () => ({
+jest.doMock('@/apps/dreamer/features/capture/ui/RecordingFooter', () => ({
   RecordingFooter: ({
     isSaveDisabled,
     onSave,
@@ -456,7 +456,7 @@ jest.doMock('@/components/recording/RecordingFooter', () => ({
   ),
 }));
 
-jest.doMock('@/components/recording/RecordingSheets', () => ({
+jest.doMock('@/apps/dreamer/features/capture/ui/RecordingSheets', () => ({
   MicPermissionRationaleSheet: ({
     onContinue,
     visible,
@@ -498,7 +498,7 @@ jest.doMock('@/components/recording/RecordingSheets', () => ({
   QuotaLimitSheet: () => null,
 }));
 
-jest.doMock('@/components/recording/RememberedDreamProfileChips', () => ({
+jest.doMock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', () => ({
   RememberedDreamProfileChips: () => null,
 }));
 

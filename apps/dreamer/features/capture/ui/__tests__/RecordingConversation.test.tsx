@@ -22,7 +22,7 @@ jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => 
 }) }));
 jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/components/recording/MicButton', () => {
+jest.mock('@/apps/dreamer/features/capture/ui/MicButton', () => {
   const { Pressable } = require('react-native');
   return {
     MicButton: ({ onPress, interaction, testID, accessibilityLabel }: {

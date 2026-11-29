@@ -1,8 +1,8 @@
 import React, { forwardRef, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextInputInstance } from 'react-native';
 
-import { ListeningHalo } from '@/components/recording/ListeningHalo';
-import { MicButton, type MicButtonStatus } from '@/components/recording/MicButton';
+import { ListeningHalo } from '@/apps/dreamer/features/capture/ui/ListeningHalo';
+import { MicButton, type MicButtonStatus } from '@/apps/dreamer/features/capture/ui/MicButton';
 import { getRecordingComposerLayout, LARGE_TEXT_FONT_SCALE } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';

@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { RememberedDreamProfileChips } from '@/components/recording/RememberedDreamProfileChips';
+import { RememberedDreamProfileChips } from '@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips';
 import { TID } from '@/lib/testIDs';
 
 jest.mock('react-native', () => {

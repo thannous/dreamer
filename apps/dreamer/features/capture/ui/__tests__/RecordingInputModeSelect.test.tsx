@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { RecordingInputModeSelect } from '@/components/recording/RecordingInputModeSelect';
+import { RecordingInputModeSelect } from '@/apps/dreamer/features/capture/ui/RecordingInputModeSelect';
 import { TID } from '@/lib/testIDs';
 
 jest.mock('react-native', () => {
