@@ -2,7 +2,7 @@ import { PressableScale } from '@/shared/ui/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getImageJobFailure } from '@/lib/imageJobErrors';
+import { getImageJobFailure } from '@/apps/dreamer/features/analysis/imageJobErrors';
 import { ErrorType } from '@/shared/network/errors';
 import { TID } from '@/shared/platform/testIDs';
 import React, { useMemo } from 'react';

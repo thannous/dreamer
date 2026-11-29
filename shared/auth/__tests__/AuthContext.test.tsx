@@ -122,11 +122,11 @@ jest.mock('expo-router', () => ({
 
 // AuthContext no longer imports it; mocked so the no-host test can show it stays untouched.
 const mockSetDreamMediaScope = jest.fn();
-jest.mock('@/services/dreamMediaService', () => ({ setDreamMediaScope: mockSetDreamMediaScope }));
+jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({ setDreamMediaScope: mockSetDreamMediaScope }));
 
 const { AuthProvider, useAuth } = require('../AuthContext');
-const { getPaywallReturnHref } = require('@/lib/paywallRoute');
-const { clearUnsentDrafts, getUnsentDraft, setUnsentDraft } = require('@/lib/chat/unsentDrafts');
+const { getPaywallReturnHref } = require('@/apps/dreamer/features/paywall/route');
+const { clearUnsentDrafts, getUnsentDraft, setUnsentDraft } = require('@/apps/dreamer/features/chat/unsentDrafts');
 
 // What Dreamer's root passes (app/_layout.tsx): unsent chat drafts first, then the journal cleanup.
 const dreamerAccountSwitch = () => {

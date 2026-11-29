@@ -3,7 +3,7 @@ import { useNetworkOnline } from '@/apps/dreamer/core/hooks/useNetworkOnline';
 import { AuthContext } from '@/shared/auth/AuthContext';
 import type { DreamAnalysis } from '@/lib/types';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
-import { getDirectDreamMediaUrl, type DreamMediaResult } from '@/services/dreamMediaService';
+import { getDirectDreamMediaUrl, type DreamMediaResult } from '@/apps/dreamer/features/journal/media/dreamMediaService';
 
 /** Resolve only mounted media; never replace durable references in journal state. */
 export function useDreamMedia(dream?: DreamAnalysis | null, options?: { variant: 'thumbnail' }) {

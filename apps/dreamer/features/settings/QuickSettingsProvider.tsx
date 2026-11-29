@@ -12,7 +12,7 @@ import { QuickSettingsContext } from '@/apps/dreamer/features/settings/QuickSett
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { isSilentAccount } from '@/shared/subscription/silentAccount';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';

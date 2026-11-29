@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import {
   getDreamMediaCacheKeys, resolveDreamMedia, type DreamMediaInput, type DreamMediaResult,
-} from '@/services/dreamMediaService';
+} from '@/apps/dreamer/features/journal/media/dreamMediaService';
 
 async function readDiskCache(cacheKey?: string): Promise<string | null> {
   if (!cacheKey || Platform.OS === 'web') return null;

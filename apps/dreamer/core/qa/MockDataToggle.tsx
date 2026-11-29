@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOptionalDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { getCurrentUser, signInMock, type MockProfile } from '@/shared/auth/auth';
-import { getMockDataset, setMockDataset, subscribeMockDataset, type MockDataset } from '@/mock-data/mockDataset';
+import { getMockDataset, setMockDataset, subscribeMockDataset, type MockDataset } from '@/apps/dreamer/core/mock-data/mockDataset';
 
 const SEGMENTS: { id: MockDataset; label: string }[] = [
   { id: 'demo', label: 'Demo' },

@@ -9,7 +9,7 @@ import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
+import { getDreamTextInputLimit } from '@/apps/dreamer/features/capture/dreamTextLimit';
 import { TID } from '@/shared/platform/testIDs';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 

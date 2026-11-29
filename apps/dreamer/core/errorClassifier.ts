@@ -1,5 +1,5 @@
 import { PLUS_DAILY_LIMIT } from '@/constants/limits';
-import { getImageJobFailure } from '@/lib/imageJobErrors';
+import { getImageJobFailure } from '@/apps/dreamer/features/analysis/imageJobErrors';
 import { ErrorType, type AppErrorClassifier } from '@/shared/network/errors';
 
 /**

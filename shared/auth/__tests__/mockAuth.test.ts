@@ -288,7 +288,7 @@ describe('mockAuth', () => {
   });
 
   describe('break-ui dataset identity (Dreamer host)', () => {
-    const { setMockDataset, WORST_CASE_IDENTITY } = require('@/mock-data/mockDataset');
+    const { setMockDataset, WORST_CASE_IDENTITY } = require('@/apps/dreamer/core/mock-data/mockDataset');
     afterEach(() => setMockDataset('demo'));
 
     it('given a non-demo dataset when signing in then the worst-case identity replaces the profile, a typed email wins', async () => {
@@ -317,7 +317,7 @@ describe('mockAuth', () => {
     it('given no registered host when a dataset is selected then the profile keeps its own identity', async () => {
       jest.resetModules();
       const fresh = require('../mockAuth');
-      require('@/mock-data/mockDataset').setMockDataset('worst');
+      require('@/apps/dreamer/core/mock-data/mockDataset').setMockDataset('worst');
 
       const user = await fresh.signInWithProfile('existing');
 

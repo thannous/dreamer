@@ -21,7 +21,7 @@ import {
   withCacheBuster,
 } from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, rememberCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
-import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
+import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
 import type { DreamAnalysis } from '@/lib/types';
 
 interface JournalCompactRowProps {

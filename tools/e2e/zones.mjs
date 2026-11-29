@@ -207,7 +207,6 @@ export const ZONES = [
     sources: [
       'app/dream-chat/', 'app/dream-categories/', 'apps/dreamer/features/chat/',
       'apps/dreamer/core/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
-      'lib/chat/',
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
       'apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'apps/dreamer/features/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.
@@ -283,7 +282,7 @@ export const ZONES = [
   },
   {
     id: 'onboarding', tags: ['zone-onboarding'], product: 'dreamer', platform: 'web',
-    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'context/OnboardingContext.tsx', 'lib/onboardingState.ts'],
+    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'context/OnboardingContext.tsx', 'apps/dreamer/features/onboarding/state.ts'],
     // Settings replays the introduction and keeps a finished onboarding finished.
     tests: ['tools/e2e/tests/dreamer-onboarding-features.web.e2e.ts', 'tools/e2e/tests/dreamer-onboarding-features-stories.web.e2e.ts',
       'tools/e2e/tests/dreamer-onboarding-features-explorer.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts',

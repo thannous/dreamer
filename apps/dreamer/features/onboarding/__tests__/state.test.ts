@@ -59,7 +59,7 @@ import {
   resolveStartupDestination,
   resolveStartupDecision,
   resolveExplicitStartupDestination,
-} from '@/lib/onboardingState';
+} from '@/apps/dreamer/features/onboarding/state';
 
 describe('onboardingState', () => {
   beforeEach(() => {

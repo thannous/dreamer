@@ -20,8 +20,8 @@ import { attempt, whileHeld } from '@/shared/platform/attempt';
 import { isOnboardingFeatureSheetsEnabled } from '@/shared/platform/env';
 import { peekReturnToPaywallTrigger } from '@/shared/auth/navigationIntents';
 import { getAuthReturnSnapshot } from '@/shared/auth/returnIntent';
-import { buildPaywallHref } from '@/lib/paywallRoute';
-import type { OnboardingPath, OnboardingStep } from '@/lib/onboardingState';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
+import type { OnboardingPath, OnboardingStep } from '@/apps/dreamer/features/onboarding/state';
 import { markPerformance } from '@/shared/platform/performanceTrace';
 import {
   getProductAnalyticsPreference,

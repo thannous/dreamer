@@ -16,7 +16,7 @@ import {
   setProductAnalyticsEnabled,
   trackProductAnalyticsCohort,
 } from '@/shared/analytics/productAnalytics';
-import { dreamSaveCohort } from '@/lib/dreamSaveMilestone';
+import { dreamSaveCohort } from '@/apps/dreamer/core/lib/dreamSaveMilestone';
 import { canDeliverProductAnalytics, fetchProductAnalyticsJSON } from '@/shared/analytics/guestSession';
 
 jest.mock('@react-native-async-storage/async-storage', () =>

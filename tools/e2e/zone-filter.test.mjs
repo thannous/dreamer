@@ -327,7 +327,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/core/web/browserAlert.ts', 'dreamer-web-dialogs.web.e2e.ts'],
     ['apps/dreamer/features/home/TodayHero.tsx', 'dreamer-home-editorial.web.e2e.ts'],
     ['apps/dreamer/features/trends/TrendsSky.tsx', 'dreamer-trends-editorial.web.e2e.ts'],
-    ['lib/onboardingState.ts', 'dreamer-onboarding-features.web.e2e.ts'],
+    ['apps/dreamer/features/onboarding/state.ts', 'dreamer-onboarding-features.web.e2e.ts'],
     ['apps/dreamer/core/navigation/DesktopSidebar.tsx', 'dreamer-desktop-shell.web.e2e.ts'],
     ['shared/ui/DreamerBackground.tsx', 'dreamer-backgrounds.web.e2e.ts', 'fr-FR'],
   ];

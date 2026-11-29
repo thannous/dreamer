@@ -3,7 +3,7 @@ import { createJournalMutationTransport, type JournalMutationSyncOptions } from 
 import { IncompleteJournalAckError, type CodedError } from '@/apps/dreamer/features/journal/remote/errors';
 import { createJournalMediaUploadService } from '../media/mediaUpload';
 import { readImageFileBase64, convertToWebpBase64 } from '../media/nativeImageAdapter';
-import { invalidateDreamMedia } from '@/services/dreamMediaService';
+import { invalidateDreamMedia } from '@/apps/dreamer/features/journal/media/dreamMediaService';
 
 import {
   buildDreamMutationEntityKey,

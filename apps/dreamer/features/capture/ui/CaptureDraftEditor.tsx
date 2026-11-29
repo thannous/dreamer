@@ -7,7 +7,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { serializeCaptureEditableDraft, type CaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
-import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
+import { getDreamTextInputLimit } from '@/apps/dreamer/features/capture/dreamTextLimit';
 
 export function CaptureDraftEditor({ draft, disabled, onChange, onClose }: {
   draft: CaptureEditableDraft;

@@ -17,7 +17,7 @@ import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact'
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { nearestFullMoon } from '@/apps/dreamer/core/dream/fullMoon';
 import { moonLetterTarget } from '@/apps/dreamer/features/recap/moonLetter';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/shared/platform/testIDs';
 import { fetchMoonLetter, type MoonLetterResult } from '@/apps/dreamer/features/recap/moonLetterService';

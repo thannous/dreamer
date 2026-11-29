@@ -35,7 +35,7 @@ import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from 
 import { HttpError } from '@/shared/network/http';
 import { getImageConfig } from '@/apps/dreamer/core/dream/images';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { TID } from '@/shared/platform/testIDs';
 import { ChatMessage, DreamAnalysis, type DreamChatCategory, type ThemeMode } from '@/lib/types';
 import { incrementLocalExplorationCount } from '@/apps/dreamer/features/quota/providers/GuestAnalysisCounter';

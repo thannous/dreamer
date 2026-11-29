@@ -17,7 +17,7 @@ jest.mock('@/shared/network/supabase', () => ({
     },
   },
 }));
-jest.mock('@/services/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
+jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
 
 const makeRows = (count: number) => Array.from({ length: count }, (_, i) => ({
   id: count - i, created_at: '2026-09-08T00:00:00Z', user_id: 'owner-a',

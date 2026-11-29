@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import type { DreamAnalysis } from '@/lib/types';
 import { encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
-import { isInitialDreamCategorizationPending } from '@/lib/initialDreamCategorization';
+import { isInitialDreamCategorizationPending } from '@/apps/dreamer/features/capture/initialDreamCategorization';
 import { TID } from '@/shared/platform/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
@@ -686,7 +686,7 @@ jest.doMock('@/shared/platform/logger', () => ({
   }),
 }));
 
-jest.doMock('@/lib/onboardingState', () => ({
+jest.doMock('@/apps/dreamer/features/onboarding/state', () => ({
   parseRecordingRouteParams: () => ({
     entryId: null,
     intent: null,
