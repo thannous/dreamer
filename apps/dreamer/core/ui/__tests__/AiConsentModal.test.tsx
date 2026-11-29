@@ -3,8 +3,8 @@ import { fireEvent, render, waitFor } from '@testing-library/react-native-legacy
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { AiConsentModal, AiConsentModalHost } from '@/components/privacy/AiConsentModal';
-import { hasAiConsent, requestAiConsent, resetAiConsentCacheForTests } from '@/lib/aiConsent';
+import { AiConsentModal, AiConsentModalHost } from '@/apps/dreamer/core/ui/AiConsentModal';
+import { hasAiConsent, requestAiConsent, resetAiConsentCacheForTests } from '@/apps/dreamer/core/lib/aiConsent';
 import fr from '@/lib/i18n/fr';
 import { TID } from '@/lib/testIDs';
 

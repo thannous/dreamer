@@ -67,11 +67,11 @@ jest.doMock('@/hooks/useTranslation', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useClearWebFocus', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
-jest.doMock('@/hooks/useLocaleFormatting', () => ({
+jest.doMock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     formatShortDate: () => '2024-01-01',
     formatDate: () => 'January 2024',

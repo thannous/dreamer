@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, expect, it, jest } from '@jest/globals';
 
-import { getSignatureSoundsEnabled } from '@/services/signatureSounds';
+import { getSignatureSoundsEnabled } from '@/apps/dreamer/core/signatureSounds';
 import { useSignatureSoundsPreference } from '../useSignatureSoundsPreference';
 
 // The switch and the cues follow one choice. When flips cannot be stored, both go back to

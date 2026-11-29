@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import {
   AI_CONSENT_STORAGE_KEY, hasAiConsent, registerAiConsentPromptHandler,
   requestAiConsent, resetAiConsentCacheForTests, subscribeAiConsent, withdrawAiConsent,
-} from '@/lib/aiConsent';
+} from '@/apps/dreamer/core/lib/aiConsent';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),

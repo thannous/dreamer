@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { useNetworkOnline } from '@/hooks/useNetworkOnline';
+import { useNetworkOnline } from '@/apps/dreamer/core/hooks/useNetworkOnline';
 import type { ExtendedSymbolContent, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import {
   loadExtendedSymbolContent,

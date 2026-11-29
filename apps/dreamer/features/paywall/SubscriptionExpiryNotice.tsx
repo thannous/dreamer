@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isEntitlementExpired } from '@/shared/subscription/revenuecat';
 import type { SubscriptionStatus } from '@/lib/types';

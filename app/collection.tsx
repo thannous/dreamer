@@ -30,7 +30,7 @@ import { useContentWindow } from '@/context/ContentWindowContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useBadgeCollection } from '@/apps/dreamer/features/badges/useBadgeCollection';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { BADGE_CARD_COUNT, BADGE_CHAPTERS, BADGE_TIERS, type BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';
 import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';

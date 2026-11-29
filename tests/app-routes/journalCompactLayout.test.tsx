@@ -212,13 +212,13 @@ jest.mock('@/hooks/useTranslation', () => {
   const t = (key: string) => key;
   return { useTranslation: () => ({ t }) };
 });
-jest.mock('@/hooks/useLocaleFormatting', () => {
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => {
   const formatShortDate = () => '';
   // Stable like the real hook's, so month headings follow the dream's month only.
   const formatDate = (value: number) => { const date = new Date(value); return `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}`; };
   return { useLocaleFormatting: () => ({ formatShortDate, formatDate }) };
 });
-jest.mock('@/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => {} }));
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => {} }));
 jest.mock('@/lib/accessibility', () => ({ blurActiveElement: () => {} }));
 jest.mock('@/lib/analytics', () => ({ trackProductEvent: () => Promise.resolve() }));
 let mockThumbnailUri: string | null = null;

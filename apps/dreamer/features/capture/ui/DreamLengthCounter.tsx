@@ -6,9 +6,9 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { formatLocaleNumber } from '@/lib/dateUtils';
+import { formatLocaleNumber } from '@/apps/dreamer/core/lib/dateUtils';
 import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
-import { getFormattingLocale } from '@/lib/locale';
+import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 
 /** A dream's count against its maximum length, or null while the dream is far from it. */
 export function useDreamLengthLabel(length: number): { text: string; accessibilityLabel?: string } | null {

@@ -12,7 +12,7 @@ import {
 import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getLegalLink, type LegalLinkKind } from '@/constants/legalLinks';
-import { CONTACT_EMAIL, openContactMail } from '@/lib/contact';
+import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { SettingsSection } from './SettingsSection';
 import { SettingsToggle } from './SettingsToggle';

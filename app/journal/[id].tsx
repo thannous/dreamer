@@ -15,7 +15,7 @@ import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from 
 import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, subscribeInitialDreamCategorization } from '@/lib/initialDreamCategorization';
 import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
+import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
 import { DreamPersonalNotes } from '@/apps/dreamer/features/journal/ui/DreamPersonalNotes';
@@ -70,16 +70,16 @@ import { useOnboarding } from '@/context/OnboardingContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/hooks/useTranslation';
-import { requestAiConsent } from '@/lib/aiConsent';
-import { CONTACT_EMAIL, openContactMail } from '@/lib/contact';
+import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
+import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
 import { blurActiveElement } from '@/lib/accessibility';
-import { buildFirstValueProperties } from '@/lib/activationAnalytics';
+import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
 import { trackProductEvent } from '@/lib/analytics';
-import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/lib/storeReview';
+import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
@@ -117,12 +117,12 @@ import {
   PURCHASE_RETURN_TTL_MS,
 } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { sortWithSelectionFirst } from '@/lib/sorting';
+import { sortWithSelectionFirst } from '@/apps/dreamer/core/lib/sorting';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
-import { playSignature } from '@/services/signatureSounds';
+import { playSignature } from '@/apps/dreamer/core/signatureSounds';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';

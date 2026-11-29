@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 
 import { BookProse } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { ReadMoreToggle } from '@/apps/dreamer/core/ui/ReadMoreToggle';
-import { previewText } from '@/lib/textPreview';
+import { previewText } from '@/apps/dreamer/core/lib/textPreview';
 
 /**
  * About twelve phone lines of story. A dictated dream can reach the 20,000-character

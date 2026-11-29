@@ -5,7 +5,7 @@ import {
   isFullMoonDream,
   nearestFullMoon,
 } from '@/apps/dreamer/core/dream/fullMoon';
-import { getLocalDateKey } from '@/lib/ritualProgressUtils';
+import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 
 // Full moons as the US Naval Observatory publishes them (aa.usno.navy.mil, Moon phases API),
 // in UTC to the minute. The computation was checked against all 99 of 2000, 2020, 2024-2028

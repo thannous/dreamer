@@ -228,8 +228,8 @@ jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
     onMomentumScrollEnd: jest.fn(),
   }),
 }));
-jest.mock('@/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => undefined }));
-jest.mock('@/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ locale: 'fr-FR' }) }));
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => undefined }));
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({ useLocaleFormatting: () => ({ locale: 'fr-FR' }) }));
 jest.mock('@/hooks/useAppState', () => ({
   useAppState: (onForeground?: () => void) => {
     mockForeground = onForeground;

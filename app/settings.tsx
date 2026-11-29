@@ -24,12 +24,12 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getAppVersionString } from '@/lib/appVersion';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { canOpenStoreReviewPage, openStoreReviewPage } from '@/lib/storeReview';
+import { canOpenStoreReviewPage, openStoreReviewPage } from '@/apps/dreamer/core/lib/storeReview';
 
 /**
  * `Host` is an @expo/ui component, so it takes no `className` and keeps a plain

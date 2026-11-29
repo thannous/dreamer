@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { getLocalDateKey, shouldResetDailyProgress } from '@/lib/ritualProgressUtils';
+import { getLocalDateKey, shouldResetDailyProgress } from '@/apps/dreamer/core/lib/ritualProgress';
 
 describe('ritualProgressUtils', () => {
   it('[B] Given a local Date When building the key Then it returns YYYY-MM-DD', () => {

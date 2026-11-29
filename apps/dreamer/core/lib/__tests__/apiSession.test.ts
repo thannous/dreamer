@@ -5,16 +5,16 @@ const mockGetGuestHeaders = jest.fn();
 const mockInvalidateGuestSession = jest.fn();
 const mockFetchJSON = jest.fn();
 
-jest.mock('../auth', () => ({
+jest.mock('@/lib/auth', () => ({
   getAccessToken: () => mockGetAccessToken(),
 }));
 
-jest.mock('../guestSession', () => ({
+jest.mock('@/lib/guestSession', () => ({
   getGuestHeaders: (options: unknown) => mockGetGuestHeaders(options),
   invalidateGuestSession: () => mockInvalidateGuestSession(),
 }));
 
-jest.mock('../http', () => ({
+jest.mock('@/lib/http', () => ({
   fetchJSON: (url: string, options: unknown) => mockFetchJSON(url, options),
 }));
 

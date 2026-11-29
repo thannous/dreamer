@@ -23,7 +23,7 @@ import { useStartupRoute } from '@/context/StartupRouteContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useSideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
+import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { useTranslation } from '@/hooks/useTranslation';
 import { TID } from '@/lib/testIDs';
 

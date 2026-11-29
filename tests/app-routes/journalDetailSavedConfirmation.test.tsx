@@ -11,7 +11,7 @@ import { TID } from '@/lib/testIDs';
 
 // Static hook fixtures need an actual context notification across a memo boundary.
 const mockMarkPerformance = jest.fn();
-jest.mock('@/lib/storeReview', () => ({
+jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   canOpenStoreReviewPage: () => false,
   markStoreReviewPaywallSeen: jest.fn(),
   openStoreReviewPage: jest.fn(),
@@ -56,7 +56,7 @@ const mockShareComposite = jest.fn();
 const mockShareImageRef: { current: HTMLDivElement | null } = { current: null };
 const mockHasAiConsent = jest.fn(async () => true);
 const mockRequestAiConsent = jest.fn(async () => true);
-jest.mock('@/lib/aiConsent', () => ({
+jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: (...args: unknown[]) => mockHasAiConsent(...args),
   requestAiConsent: (...args: unknown[]) => mockRequestAiConsent(...args),
 }));
@@ -429,7 +429,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useClearWebFocus', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({
   useClearWebFocus: () => {},
 }));
 
@@ -441,7 +441,7 @@ jest.mock('@/apps/dreamer/features/journal/share/useDreamShareComposite', () => 
   }),
 }));
 
-jest.mock('@/hooks/useLocaleFormatting', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     formatDreamDate: () => '3 sept.',
     formatDreamTime: () => '07:12',
@@ -495,7 +495,7 @@ jest.mock('@/apps/dreamer/features/analysis/ai', () => ({
 }));
 
 const mockOpenContactMail = jest.fn(async (_options: { subject?: string; body?: string }) => undefined);
-jest.mock('@/lib/contact', () => ({
+jest.mock('@/apps/dreamer/core/lib/contact', () => ({
   CONTACT_EMAIL: 'contact@noctalia.app',
   openContactMail: (options: { subject?: string; body?: string }) => mockOpenContactMail(options),
 }));

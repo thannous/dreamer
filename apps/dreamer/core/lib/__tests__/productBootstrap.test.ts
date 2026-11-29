@@ -1,4 +1,4 @@
-import { runProductBootstrap, scheduleProductBootstrap } from '@/lib/productBootstrap';
+import { runProductBootstrap, scheduleProductBootstrap } from '@/apps/dreamer/core/lib/productBootstrap';
 
 function dependencies() {
   return {

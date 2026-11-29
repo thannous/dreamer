@@ -24,7 +24,7 @@ import { BadgeLedgerHost } from '@/apps/dreamer/features/badges/BadgeLedgerHost'
 import { GuideReadingHost } from '@/apps/dreamer/features/guides/GuideReadingHost';
 import { HomeWidgetsHost } from '@/apps/dreamer/features/widgets/HomeWidgetsHost';
 import { NotificationDreamImportHost } from '@/components/reminders/NotificationDreamImportHost';
-import { AiConsentModalHost } from '@/components/privacy/AiConsentModal';
+import { AiConsentModalHost } from '@/apps/dreamer/core/ui/AiConsentModal';
 import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider';
 import { WhatsNewModalHost } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { VercelAnalytics } from '@/apps/dreamer/core/web/VercelAnalytics';
@@ -70,7 +70,7 @@ import { setProductAnalyticsLocale } from '@/lib/productAnalytics';
 import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
 import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
-import { scheduleProductBootstrap } from '@/lib/productBootstrap';
+import { scheduleProductBootstrap } from '@/apps/dreamer/core/lib/productBootstrap';
 import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
 import { registerDreamCaptureBackgroundTask } from '@/apps/dreamer/core/notifications/dreamTask';
 import { configureNotificationHandler } from '@/apps/dreamer/core/notifications';
@@ -139,7 +139,7 @@ void SplashScreen.preventAutoHideAsync().catch((error) => {
 
 const ROOT_VIEW_STYLE = { flex: 1 } as const;
 // Outside the component: React Compiler does not compile a function that holds an `import()`.
-const loadRuntimeIdentity = () => import('@/lib/runtimeIdentity');
+const loadRuntimeIdentity = () => import('@/apps/dreamer/core/lib/runtimeIdentity');
 
 /**
  * Runs when the signed-in account changes. Called without an account on purpose: this only

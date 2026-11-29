@@ -66,7 +66,7 @@ jest.mock('@/context/ThemeContext', () => {
 jest.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ currentLang: 'en', t: (key: string) => key }),
 }));
-jest.mock('@/hooks/useLocaleFormatting', () => ({
+jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({ formatDate: (value: number) => new Date(value).toISOString().slice(0, 10) }),
 }));
 

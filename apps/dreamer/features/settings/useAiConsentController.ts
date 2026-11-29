@@ -6,7 +6,7 @@ import {
   requestAiConsent,
   subscribeAiConsent,
   withdrawAiConsent,
-} from '@/lib/aiConsent';
+} from '@/apps/dreamer/core/lib/aiConsent';
 import { attempt } from '@/lib/attempt';
 
 /**

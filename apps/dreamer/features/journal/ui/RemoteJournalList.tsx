@@ -4,7 +4,7 @@ import { whileHeld } from '@/lib/attempt';
 import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readContracts';
 import { useRemoteJournalList } from '@/apps/dreamer/features/journal/remote/useRemoteJournalList';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 
 export function RemoteJournalList({ userId, searchQuery, onOpenDream, header, bottomInset = 0, onScroll }: {
   userId: string; searchQuery: string; onOpenDream: (item: DreamListItem) => Promise<void>;
