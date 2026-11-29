@@ -39,7 +39,7 @@ test('a journal path keeps the journal parcours and leaves the others out', () =
 });
 
 test('capture save maps to sauvegarde and journal storage maps to both', () => {
-  assert.deepEqual(zonesForFiles(['services/captureSave.ts']).map(zone => zone.id), ['sauvegarde']);
+  assert.deepEqual(zonesForFiles(['apps/dreamer/features/capture/save.ts']).map(zone => zone.id), ['sauvegarde']);
   assert.deepEqual(zonesForFiles(['apps/dreamer/features/journal/remote/repository.ts']).map(zone => zone.id).sort(), ['journal', 'sauvegarde']);
 });
 
@@ -298,13 +298,13 @@ test('every web journey is reachable by a zone, or kept release-only with a reas
 
 test('changes in behavioral owners select their journeys without selecting unrelated billing', () => {
   const cases = [
-    ['hooks/useCaptureConversation.ts', 'dreamer-capture-chat.web.e2e.ts'],
-    ['hooks/useCaptureSave.ts', 'dreamer-capture-save.web.e2e.ts'],
-    ['hooks/useRecordingDraftScope.ts', 'dreamer-capture-save.web.e2e.ts'],
+    ['apps/dreamer/features/capture/conversation/useCaptureConversation.ts', 'dreamer-capture-chat.web.e2e.ts'],
+    ['apps/dreamer/features/capture/useCaptureSave.ts', 'dreamer-capture-save.web.e2e.ts'],
+    ['apps/dreamer/features/capture/draft/useRecordingDraftScope.ts', 'dreamer-capture-save.web.e2e.ts'],
     ['hooks/useDreamChatSend.ts', 'dreamer-reflection-context.web.e2e.ts'],
     ['services/dreamChatSend.ts', 'dreamer-chat-category.web.e2e.ts'],
     ['components/chat/MessagesList.tsx', 'dreamer-plus-channels.web.e2e.ts'],
-    ['services/nativeSpeechRecognition.ts', 'dreamer-system-speech.web.e2e.ts'],
+    ['apps/dreamer/core/speech/nativeRecognition.ts', 'dreamer-system-speech.web.e2e.ts'],
     ['lib/auth.web.ts', 'dreamer-forgot-password.web.e2e.ts'],
     ['lib/supabase.ts', 'dreamer-security-url.web.e2e.ts'],
     ['app/symbol-detail/[id].tsx', 'dreamer-symbol-links.web.e2e.ts'],
@@ -346,11 +346,11 @@ test('changes in behavioral owners select their journeys without selecting unrel
 test('release-sensitive Dreamer sources select the journeys that exercise them', () => {
   const cases = [
     ['lib/appleAuth.ts', 'dreamer-forgot-password.web.e2e.ts'],
-    ['services/notificationServiceReal.ts', 'dreamer-settings.web.e2e.ts'],
+    ['apps/dreamer/core/notifications/real.ts', 'dreamer-settings.web.e2e.ts'],
     ['lib/reminderOptIn.ts', 'dreamer-settings.web.e2e.ts'],
-    ['lib/recordingPermissions.ts', 'dreamer-capture-chat.web.e2e.ts'],
-    ['services/geminiService.ts', 'dreamer-reflection-context.web.e2e.ts'],
-    ['services/geminiServiceReal.ts', 'dreamer-ai-consent.web.e2e.ts'],
+    ['apps/dreamer/core/speech/permissionActivity.ts', 'dreamer-capture-chat.web.e2e.ts'],
+    ['apps/dreamer/features/analysis/ai/index.ts', 'dreamer-reflection-context.web.e2e.ts'],
+    ['apps/dreamer/features/analysis/ai/real.ts', 'dreamer-ai-consent.web.e2e.ts'],
     ['apps/dreamer/features/journal/analysis.ts', 'dreamer-analysis-preview.web.e2e.ts'],
     ['apps/dreamer/features/journal/analysis.ts', 'dreamer-guest-limits.web.e2e.ts'],
   ];

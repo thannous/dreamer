@@ -74,7 +74,7 @@ import {
   getImageGenerationJobStatus,
   submitDreamAnalysisJob,
   submitImageGenerationJob,
-} from '@/services/geminiService';
+} from '@/apps/dreamer/features/analysis/ai';
 import {
   incrementLocalAnalysisCount,
   incrementLocalImageCount,

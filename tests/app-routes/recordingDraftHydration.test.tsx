@@ -76,7 +76,7 @@ jest.mock('expo-router', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('@/hooks/useRecordingDraftPersistence', () => ({
+jest.mock('@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence', () => ({
   useRecordingDraftPersistence: ({ onRestore }: { onRestore: (value: string) => void }) => {
     mockRestore = onRestore;
     return { isHydrated: mockHydrated, hydrationStatus: mockHydrated ? 'ready' : 'loading',
@@ -84,7 +84,7 @@ jest.mock('@/hooks/useRecordingDraftPersistence', () => ({
       clearAfterSuccessfulSave: mockClear, lastPersistedValue: '' };
   },
 }));
-jest.mock('@/hooks/useRecordingSession', () => ({
+jest.mock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
   useRecordingSession: ({ onPartialTranscript }: { onPartialTranscript: (value: string) => void }) => {
     mockPartial = onPartialTranscript;
     return { isRecording: false, isRecordingRef: mockRecordingRef,
@@ -116,15 +116,15 @@ jest.mock('@/lib/analytics', () => ({
   getTranscriptLengthBucket: () => 'short',
 }));
 jest.mock('@/lib/logger', () => ({ createScopedLogger: () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() }) }));
-jest.mock('@/services/geminiService', () => ({ categorizeDream: jest.fn(async () => ({})) }));
+jest.mock('@/apps/dreamer/features/analysis/ai', () => ({ categorizeDream: jest.fn(async () => ({})) }));
 jest.mock('@/lib/aiConsent', () => ({
   hasAiConsent: jest.fn(async () => true),
   requestAiConsent: jest.fn(async () => true),
 }));
-jest.mock('@/services/captureConversation', () => ({
+jest.mock('@/apps/dreamer/features/capture/conversation/api', () => ({
   requestCaptureQuestion: jest.fn(async () => ({ question: 'De quoi te souviens-tu ?', done: false })),
 }));
-jest.mock('@/services/nativeSpeechRecognition', () => ({
+jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({
   resolveDeviceSpeechCapability: jest.fn(), shouldRestartHandsFreeSpeech: () => false,
 }));
 jest.mock('@/apps/dreamer/core/preferences', () => ({
@@ -136,11 +136,11 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
 jest.mock('@/components/navigation/NoctaliaBottomNav', () => ({ NoctaliaBottomNav: () => null }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
-jest.mock('@/components/recording/RememberedDreamProfileChips', () => ({ RememberedDreamProfileChips: () => null }));
-jest.mock('@/components/recording/RecordingDraftProgress', () => ({ RecordingDraftProgress: () => null }));
+jest.mock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', () => ({ RememberedDreamProfileChips: () => null }));
+jest.mock('@/apps/dreamer/features/capture/ui/RecordingDraftProgress', () => ({ RecordingDraftProgress: () => null }));
 jest.mock('@/components/Toast', () => ({ Toast: () => null }));
 jest.mock('@/components/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
-jest.mock('@/components/recording/RecordingSheets', () => ({
+jest.mock('@/apps/dreamer/features/capture/ui/RecordingSheets', () => ({
   DictationOffSheet: () => null,
   MicPermissionRationaleSheet: ({ visible, onContinue }: { visible: boolean; onContinue: () => void }) =>
     visible ? <button data-testid="allow-microphone" onClick={onContinue}>Continue</button> : null,

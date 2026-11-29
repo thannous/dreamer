@@ -245,7 +245,7 @@ describe('build-flag stubs', () => {
       }
     }
     // The entry itself imports it for side effects only: an empty module is a safe stand-in.
-    expect(fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8')).toContain("import './services/notificationDreamTask';");
+    expect(fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8')).toContain("import './apps/dreamer/core/notifications/dreamTask';");
   });
 
   it('keeps the mocks that real builds still call', () => {

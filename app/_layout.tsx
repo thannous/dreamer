@@ -25,7 +25,7 @@ import { GuideReadingHost } from '@/components/guides/GuideReadingHost';
 import { HomeWidgetsHost } from '@/components/widgets/HomeWidgetsHost';
 import { NotificationDreamImportHost } from '@/components/reminders/NotificationDreamImportHost';
 import { AiConsentModalHost } from '@/components/privacy/AiConsentModal';
-import { OfflineModelPromptProvider } from '@/components/speech/OfflineModelPromptProvider';
+import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider';
 import { WhatsNewModalHost } from '@/components/releases/WhatsNewModal';
 import { VercelAnalytics } from '@/components/VercelAnalytics';
 import { MockDataToggle } from '@/components/dev/MockDataToggle';
@@ -71,9 +71,9 @@ import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
 import { QuickSettingsProvider } from '@/components/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
 import { scheduleProductBootstrap } from '@/lib/productBootstrap';
-import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/services/notificationDreamInbox';
-import { registerDreamCaptureBackgroundTask } from '@/services/notificationDreamTask';
-import { configureNotificationHandler } from '@/services/notificationService';
+import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamInbox';
+import { registerDreamCaptureBackgroundTask } from '@/apps/dreamer/core/notifications/dreamTask';
+import { configureNotificationHandler } from '@/apps/dreamer/core/notifications';
 import {
   clearPendingRecordingNotification,
   getPendingRecordingNotification,

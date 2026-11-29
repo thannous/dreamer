@@ -3,15 +3,15 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { AppState, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
-import { MicButton } from '@/components/recording/MicButton';
+import { MicButton } from '@/apps/dreamer/features/capture/ui/MicButton';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamRecallAssistant } from '@/hooks/useDreamRecallAssistant';
-import { useRecordingSession } from '@/hooks/useRecordingSession';
+import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/hooks/useTranslation';
 import { DREAM_RECALL_MAX_QUESTIONS } from '@/lib/dreamRecallQuestions';
 import { getTranscriptionLocale } from '@/lib/locale';
 import { attempt, whileHeld } from '@/lib/attempt';
-import { useDictationAvailability } from '@/hooks/useDictationAvailability';
+import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
 import { TID } from '@/lib/testIDs';
 import { combineTranscript } from '@/lib/transcriptMerge';
 

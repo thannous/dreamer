@@ -91,9 +91,9 @@ jest.mock('@/components/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlig
 jest.mock('@/components/reminders/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
 jest.mock('@/components/reminders/NotificationDreamImportHost', () => ({ NotificationDreamImportHost: () => <div data-testid="dream-reply-host" /> }));
 jest.mock('@/components/widgets/HomeWidgetsHost', () => ({ HomeWidgetsHost: () => <div data-testid="widgets-host" /> }));
-jest.mock('@/services/notificationDreamInbox', () => ({ captureDreamFromNotificationResponse: (...args: unknown[]) => mockCaptureDream(...args), clearDreamCaptureResponse: jest.fn() }));
-jest.mock('@/services/notificationDreamTask', () => ({ registerDreamCaptureBackgroundTask: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('@/components/speech/OfflineModelPromptProvider', () => ({ OfflineModelPromptProvider: ({ children }: React.PropsWithChildren) => <div data-testid="speech-host">{children}</div> }));
+jest.mock('@/apps/dreamer/core/notifications/dreamInbox', () => ({ captureDreamFromNotificationResponse: (...args: unknown[]) => mockCaptureDream(...args), clearDreamCaptureResponse: jest.fn() }));
+jest.mock('@/apps/dreamer/core/notifications/dreamTask', () => ({ registerDreamCaptureBackgroundTask: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider', () => ({ OfflineModelPromptProvider: ({ children }: React.PropsWithChildren) => <div data-testid="speech-host">{children}</div> }));
 jest.mock('@/components/releases/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
 jest.mock('@/components/settings/QuickSettingsProvider', () => ({ QuickSettingsProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/components/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
@@ -109,7 +109,7 @@ jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn(), setMockProfi
 jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: { invalidate: jest.fn() } }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
-jest.mock('@/services/notificationService', () => ({ configureNotificationHandler: jest.fn() }));
+jest.mock('@/apps/dreamer/core/notifications', () => ({ configureNotificationHandler: jest.fn() }));
 // The other shared preferences stay real, as they were: lib/authReturnIntent is required for real above.
 jest.mock('@/shared/storage/preferences', () => ({
   ...jest.requireActual('@/shared/storage/preferences'),

@@ -177,17 +177,17 @@ function isMockModeBuild(env = process.env) {
 // build (NOCTALIA_APP_VARIANT=lucid, checked by app.config.ts) loads these as empty
 // modules, so its bundle holds none of Dreamer's code. scripts/check-monorepo-boundaries.js
 // reads the same list.
-//  - services/notificationDreamTask.ts: Android's reminder-reply task. Only Dreamer
+//  - apps/dreamer/core/notifications/dreamTask.ts: Android's reminder-reply task. Only Dreamer
 //    registers it (app/_layout.tsx), so the system never runs it in Lucid.
-const DREAMER_ONLY_FILES = ['services/notificationDreamTask.ts'];
+const DREAMER_ONLY_FILES = ['apps/dreamer/core/notifications/dreamTask.ts'];
 
 // Mock services and QA labs that a build can never use given its inlined
 // flags. Matched on the resolved file, relative to the project root, so every
 // import specifier of the same file is covered.
 const MOCK_ONLY_FILES = [
   'lib/mockAuth.ts',
-  'services/mocks/geminiServiceMock.ts',
-  'services/mocks/notificationServiceMock.ts',
+  'apps/dreamer/features/analysis/ai/mock.ts',
+  'apps/dreamer/core/notifications/mock.ts',
   'shared/storage/mockDeviceStore.ts',
   'shared/storage/preferences/mock.ts',
   'apps/dreamer/core/preferences/mock.ts',

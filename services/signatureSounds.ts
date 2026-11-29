@@ -3,8 +3,8 @@ import * as Haptics from 'expo-haptics';
 import { AppState, Platform } from 'react-native';
 
 import { getKeyValueStorage } from '@/services/keyValueStorage';
-import { isMicrophoneHeld } from '@/services/microphoneHold';
-import { isSpeechRecognitionIdle } from '@/services/nativeSpeechRecognition';
+import { isMicrophoneHeld } from '@/apps/dreamer/core/speech/microphoneHold';
+import { isSpeechRecognitionIdle } from '@/apps/dreamer/core/speech/nativeRecognition';
 
 /**
  * Noctalia's three signature moments, each heard once as it happens and felt under the finger:

@@ -12,7 +12,7 @@
 4. The recorded temporary file is deleted in a `finally` block after stop, whether transcription succeeds or fails.
 
 ## Key Files
-- `hooks/useRecordingSession.ts`
+- `apps/dreamer/core/speech/useRecordingSession.ts`
   - Starts native STT alongside the recording session.
   - Prefers a non-empty native transcript, then tries the server fallback when audio is available.
   - Deletes the temporary recording after processing.
@@ -29,7 +29,7 @@
     });
   }
   ```
-- `services/nativeSpeechRecognition.ts`
+- `apps/dreamer/core/speech/nativeRecognition.ts`
   - Thin helper over `ExpoSpeechRecognitionModule` to start/stop a session and stitch final chunks together.
 - `services/speechToText.ts`
   - Google backup path: reads the recorded file, base64-encodes it, rejects payloads above 4,000,000 base64 characters, and posts to `/transcribe`.

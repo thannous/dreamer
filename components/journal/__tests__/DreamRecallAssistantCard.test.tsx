@@ -137,7 +137,7 @@ jest.mock('@/components/motion', () => ({
   ),
 }));
 
-jest.mock('@/components/recording/MicButton', () => ({
+jest.mock('@/apps/dreamer/features/capture/ui/MicButton', () => ({
   MicButton: ({
     accessibilityLabel,
     interaction,
@@ -163,7 +163,7 @@ jest.mock('@/components/recording/MicButton', () => ({
   ),
 }));
 
-jest.mock('@/hooks/useRecordingSession', () => ({
+jest.mock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
   useRecordingSession: (options: {
     onNativeEnd?: () => void;
     onPartialTranscript?: (text: string, meta: { baseTranscript: string }) => void;
@@ -182,11 +182,11 @@ jest.mock('@/hooks/useRecordingSession', () => ({
   },
 }));
 
-jest.mock('@/lib/speechCapability', () => ({
+jest.mock('@/apps/dreamer/core/speech/capability', () => ({
   canDictate: (capability: { tier: string }) => mockCanDictate(capability),
 }));
 
-jest.mock('@/services/nativeSpeechRecognition', () => ({
+jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({
   resolveDeviceSpeechCapability: (locale: string) => mockResolveCapability(locale),
 }));
 

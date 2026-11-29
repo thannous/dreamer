@@ -50,7 +50,7 @@ jest.mock('@/lib/logger', () => ({
   createScopedLogger: () => ({ warn: (...args: unknown[]) => mockLogWarn(...args) }),
 }));
 
-jest.mock('@/services/notificationService', () => ({
+jest.mock('@/apps/dreamer/core/notifications', () => ({
   reconcileDreamerReminders: (...args: unknown[]) => mockReconcile(...args),
   presentAnalysisReadyNotification: (...args: unknown[]) => mockPresentAnalysisReady(...args),
 }));

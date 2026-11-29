@@ -3,7 +3,7 @@ import { getDefaultOnboardingState } from '@/lib/onboardingState';
 import { invalidateGuestSession } from '@/lib/guestSession';
 import { resetGuestAnalysisQuotaForQa } from '@/apps/dreamer/features/quota/providers/GuestAnalysisCounter';
 import { resetGuestDreamRecordingCount } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';
-import { forgetCaptureQuestion } from '@/services/captureQuestionStore';
+import { forgetCaptureQuestion } from '@/apps/dreamer/features/capture/conversation/questionStore';
 import { clearSavedTranscript } from '@/apps/dreamer/features/capture/draftStorage';
 import { getSavedDreams } from '@/apps/dreamer/features/journal/storage';
 import { saveOnboardingStateSnapshot } from '@/shared/storage/preferences';

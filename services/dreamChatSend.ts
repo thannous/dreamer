@@ -1,7 +1,7 @@
 import { createExternalStore } from '@/lib/externalStore';
 import type { ChatMessage, DreamAnalysis } from '@/lib/types';
 
-type ReplyRequest = typeof import('./geminiService').startOrContinueChat;
+type ReplyRequest = typeof import('@/apps/dreamer/features/analysis/ai').startOrContinueChat;
 export type DreamChatSendState =
   | { status: 'idle' }
   | { status: 'sending'; phase: 'syncing' | 'requesting' | 'persisting'; requestId: string }

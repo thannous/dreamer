@@ -71,7 +71,7 @@ jest.mock('@/lib/guestSession', () => ({ initGuestSession: () => mockGuestSessio
 jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn() }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
-jest.mock('@/services/notificationService', () => ({ configureNotificationHandler: jest.fn() }));
+jest.mock('@/apps/dreamer/core/notifications', () => ({ configureNotificationHandler: jest.fn() }));
 
 
 // Root source is checked by typecheck:app (which includes generated CSS declarations).

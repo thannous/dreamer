@@ -18,7 +18,7 @@ jest.mock('expo-app-intents', () => ({
   removePendingInvocationAsync: (id: string) => mockRemovePending(id),
 }));
 
-jest.mock('@/services/notificationDreamInbox', () => ({
+jest.mock('@/apps/dreamer/core/notifications/dreamInbox', () => ({
   keepDictatedDream: (capture: unknown) => mockKeepDictatedDream(capture),
 }));
 
