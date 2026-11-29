@@ -91,7 +91,7 @@ temporaire n'est pas conservée dans l'app. Aucune donnée de l'app n'a été co
 aucune désinstallation ni réinitialisation n'a été effectuée pour ce test.
 
 Pour refaire ce contrôle, modifier temporairement un libellé visible dans
-`app/onboarding.tsx`, sauvegarder, constater son arrivée sans Reload, puis
+`apps/dreamer/features/onboarding/OnboardingScreen.tsx`, sauvegarder, constater son arrivée sans Reload, puis
 restaurer le texte et vérifier son retour. Conserver les captures avant/après et
 l'identité du binaire dans les preuves privées.
 
