@@ -4,10 +4,10 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
-import { JournalPageEdges } from '@/components/journal/JournalPageEdges';
-import { JournalPaper } from '@/components/journal/JournalPaper';
-import { JournalFolio } from '@/components/journal/JournalFolio';
-import { JournalRunningHead, RUNNING_HEAD_GAP } from '@/components/journal/JournalRunningHead';
+import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
+import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
+import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
+import { JournalRunningHead, RUNNING_HEAD_GAP } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';

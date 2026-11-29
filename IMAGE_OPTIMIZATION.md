@@ -3,7 +3,7 @@
 The current image contract lives in [lib/imageUtils.ts](lib/imageUtils.ts) and
 [services/dreamMediaService.ts](services/dreamMediaService.ts).
 
-[DreamCard](components/journal/DreamCard.tsx) resolves media through the media
+[DreamCard](apps/dreamer/features/journal/ui/DreamCard.tsx) resolves media through the media
 service, prefers a supplied thumbnail and derives a thumbnail URL when needed.
 `getDreamThumbnailUri` versions the URL using `imageUpdatedAt`,
 `analysisRequestId`, `analyzedAt` or the dream ID. `withCacheBuster` preserves local

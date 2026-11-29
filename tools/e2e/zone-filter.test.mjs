@@ -318,7 +318,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/guides/GuideReadingHost.tsx', 'dreamer-dream-guides.web.e2e.ts', 'fr-FR'],
     ['app/settings.tsx', 'dreamer-settings.web.e2e.ts', 'fr-FR'],
     ['apps/dreamer/features/journal/share/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
-    ['components/journal/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
+    ['apps/dreamer/features/journal/ui/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
     ['lib/dreamPersonalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
     ['apps/dreamer/features/analysis/preview.ts', 'dreamer-analysis-preview.web.e2e.ts'],
     ['app/(tabs)/journal.tsx', 'dreamer-native-large-text-polish.web.e2e.ts', 'fr-FR'],
@@ -362,7 +362,7 @@ test('release-sensitive Dreamer sources select the journeys that exercise them',
 
 test('a unit test or snapshot next to app code selects no zone and is not app code', () => {
   for (const file of ['shared/subscription/__tests__/useSubscription.test.tsx', 'lib/__tests__/dreamUtils.test.ts',
-    'components/journal/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
+    'apps/dreamer/features/journal/ui/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
     assert.deepEqual(zonesForFiles([file]), [], file);
     assert.equal(isDreamerAppPath(file), false, file);
   }

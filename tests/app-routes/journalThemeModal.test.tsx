@@ -82,7 +82,7 @@ jest.doMock('@/apps/dreamer/features/journal/useJournalLayoutPreference', () => 
   useJournalLayoutPreference: () => ({ loaded: true, preference: 'cards', setPreference: jest.fn() }),
 }));
 
-jest.doMock('@/components/journal/JournalCompactRow', () => ({ JournalCompactRow: () => null }));
+jest.doMock('@/apps/dreamer/features/journal/ui/JournalCompactRow', () => ({ JournalCompactRow: () => null }));
 
 jest.doMock('@/constants/theme', () => ({
   Fonts: {
@@ -125,7 +125,7 @@ jest.doMock('@/lib/imageUtils', () => ({
   preloadImage: () => Promise.resolve(),
 }));
 
-jest.doMock('@/components/journal/FilterBar', () => ({
+jest.doMock('@/apps/dreamer/features/journal/ui/FilterBar', () => ({
   FilterBar: function MockFilterBar({
     items,
     onClear,
@@ -192,11 +192,11 @@ jest.doMock('@/components/inspiration/PageHeader', () => ({
   PageHeaderContent: () => <div data-testid="page-header-content" />,
 }));
 
-jest.doMock('@/components/journal/DateRangePicker', () => ({
+jest.doMock('@/apps/dreamer/features/journal/ui/DateRangePicker', () => ({
   DateRangePicker: () => <div />,
 }));
 
-jest.doMock('@/components/journal/DreamCard', () => ({
+jest.doMock('@/apps/dreamer/features/journal/ui/DreamCard', () => ({
   DreamCard: () => <div />,
 }));
 
@@ -308,7 +308,7 @@ jest.doMock('@/components/ui/BottomSheet', () => ({
   ),
 }));
 
-jest.doMock('@/components/journal/EmptyState', () => ({
+jest.doMock('@/apps/dreamer/features/journal/ui/EmptyState', () => ({
   EmptyState: () => <div data-testid="empty-state" />,
 }));
 
@@ -398,7 +398,7 @@ jest.doMock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 
-jest.doMock('@/components/journal/JournalFirstPage', () => ({ JournalFirstPage: () => <div data-testid="journal-first-page" /> }));
+jest.doMock('@/apps/dreamer/features/journal/ui/JournalFirstPage', () => ({ JournalFirstPage: () => <div data-testid="journal-first-page" /> }));
 // Sharing a card is covered with the screens that open it, not here.
 jest.doMock('@/apps/dreamer/features/journal/share/DreamShareComposer', () => ({ DreamShareComposer: () => null }));
 

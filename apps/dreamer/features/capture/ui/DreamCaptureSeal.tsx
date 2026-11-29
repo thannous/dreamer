@@ -19,9 +19,9 @@ import Animated, { type CSSAnimationKeyframes, type CSSStyle } from 'react-nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { JOURNAL_LEAF_BLOCK, JournalPageEdges } from '@/components/journal/JournalPageEdges';
+import { JOURNAL_LEAF_BLOCK, JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 
-import { JournalPaper } from '@/components/journal/JournalPaper';
+import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { PressableScale, Reveal } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';

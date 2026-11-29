@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View, type NativeScrollEvent, ty
 
 import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
 import { FlatGlassCard } from '@/components/inspiration/GlassCard';
-import { BOOK_MEASURE } from '@/components/journal/JournalBook';
+import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { SymbolCard } from '@/components/symbols/SymbolCard';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { DecoLines, ThemeLayout } from '@/constants/journalTheme';

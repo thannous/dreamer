@@ -115,7 +115,7 @@ export const ZONES = [
     sources: [
       'app/journal/',
       'app/(tabs)/journal.tsx',
-      'components/journal/',
+      'apps/dreamer/features/journal/ui/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
       'apps/dreamer/features/journal/filters.ts',
@@ -176,6 +176,8 @@ export const ZONES = [
       'app/auth/',
       'app/settings.tsx',
       'components/auth/',
+      // The journal's prompt to sign in and open a requested dream.
+      'apps/dreamer/features/journal/ui/SignInToOpenDream.tsx',
       'components/guest/GuestAccountRow.tsx',
       'components/settings/',
       'context/AuthContext.tsx',

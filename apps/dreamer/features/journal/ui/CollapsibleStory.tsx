@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 
-import { BookProse } from '@/components/journal/JournalBook';
+import { BookProse } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { ReadMoreToggle } from '@/components/ui/ReadMoreToggle';
 import { previewText } from '@/lib/textPreview';
 
