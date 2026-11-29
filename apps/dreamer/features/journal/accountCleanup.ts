@@ -1,6 +1,6 @@
 import { forgetGuideReading } from '@/services/guideReadingStore';
 import { forgetBadgeLedger } from '@/services/badgeLedgerStore';
-import { forgetCaptureQuestion } from '@/services/captureQuestionStore';
+import { forgetCaptureQuestion } from '@/apps/dreamer/features/capture/conversation/questionStore';
 import { toAccountScope } from '@/lib/accountScope';
 import { notificationDreamScope } from '@/lib/notificationDreamCapture';
 import { forgetNotificationDreams } from '@/apps/dreamer/core/notifications/dreamInbox';

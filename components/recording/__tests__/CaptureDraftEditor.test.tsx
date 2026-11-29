@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native-legacy';
 import { CaptureDraftEditor } from '../CaptureDraftEditor';
-import { parseCaptureEditableDraft } from '@/lib/captureEditableDraft';
+import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({

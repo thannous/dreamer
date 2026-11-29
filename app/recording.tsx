@@ -8,14 +8,14 @@ import { RecordingFooter } from '@/components/recording/RecordingFooter';
 import { DictationOffSheet, MicPermissionRationaleSheet } from '@/components/recording/RecordingSheets';
 import { RecordingInputModeSelect } from '@/components/recording/RecordingInputModeSelect';
 import { CaptureDraftEditor } from '@/components/recording/CaptureDraftEditor';
-import { parseCaptureEditableDraft, serializeCaptureEditableDraft, updateCaptureDraftSection, type CaptureEditableDraft } from '@/lib/captureEditableDraft';
+import { parseCaptureEditableDraft, serializeCaptureEditableDraft, updateCaptureDraftSection, type CaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { CaptureReviewPanel } from '@/components/recording/CaptureReviewPanel';
-import { buildCaptureNarrative, decodeCaptureDraft, encodeCaptureReview, type CaptureReview } from '@/lib/captureReviewDraft';
+import { buildCaptureNarrative, decodeCaptureDraft, encodeCaptureReview, type CaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { RecordingConversation } from '@/components/recording/RecordingConversation';
-import { useCaptureConversation } from '@/hooks/useCaptureConversation';
-import { useCaptureSave } from '@/hooks/useCaptureSave';
-import { useCaptureReviewPreparation } from '@/hooks/useCaptureReviewPreparation';
-import { useRecordingDraftScope } from '@/hooks/useRecordingDraftScope';
+import { useCaptureConversation } from '@/apps/dreamer/features/capture/conversation/useCaptureConversation';
+import { useCaptureSave } from '@/apps/dreamer/features/capture/useCaptureSave';
+import { useCaptureReviewPreparation } from '@/apps/dreamer/features/capture/useCaptureReviewPreparation';
+import { useRecordingDraftScope } from '@/apps/dreamer/features/capture/draft/useRecordingDraftScope';
 import { RecordingTextInput } from '@/components/recording/RecordingTextInput';
 import { RecordingDraftProgress } from '@/components/recording/RecordingDraftProgress';
 import { RecordingDraftHydrationNotice } from '@/components/recording/RecordingDraftHydrationNotice';
@@ -36,7 +36,7 @@ import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
 import { useQuickSettings } from '@/context/QuickSettingsContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useRecordingDraftPersistence } from '@/hooks/useRecordingDraftPersistence';
+import { useRecordingDraftPersistence } from '@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -59,8 +59,8 @@ import { markDreamStoryHandoff } from '@/lib/dreamStoryPrologue';
 import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
 import { classifyError, GuestDreamLimitError } from '@/lib/errors';
 import { requestAiConsent } from '@/lib/aiConsent';
-import { CaptureSaveValidationError } from '@/services/captureSave';
-import { isPreparingReview } from '@/services/captureReviewPreparation';
+import { CaptureSaveValidationError } from '@/apps/dreamer/features/capture/save';
+import { isPreparingReview } from '@/apps/dreamer/features/capture/reviewPreparation';
 import {
   getInitialDreamCategorizationKey,
   isInitialDreamCategorizationPending,
@@ -77,22 +77,22 @@ import {
   type RecordingCaptureIntent,
   resolveRememberedCaptureSource,
   type RememberedCaptureSource,
-} from '@/lib/recordingActivation';
+} from '@/apps/dreamer/features/capture/activation';
 import {
   preserveVoiceModeAfterFailure,
   type VoiceCaptureFailure,
   type VoiceFallbackReason,
-} from '@/lib/recordingVoiceMode';
+} from '@/apps/dreamer/features/capture/voiceMode';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
 import { buildJournalDetailHref } from '@/lib/journalSavedConfirmation';
-import { isTranscriptSaveable } from '@/lib/recordingDraftProgress';
+import { isTranscriptSaveable } from '@/apps/dreamer/features/capture/draft/progress';
 import {
   insertDictation,
   rebaseDictation,
   type DictationAnchor,
   type DictationInsertion,
   type TranscriptSelection,
-} from '@/lib/dictationInsertion';
+} from '@/apps/dreamer/features/capture/draft/dictationInsertion';
 import { TID } from '@/lib/testIDs';
 import type {
   DreamAnalysis,

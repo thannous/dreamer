@@ -1,4 +1,4 @@
-import { requestCaptureQuestion, formatCaptureNarrative } from '../captureConversation';
+import { requestCaptureQuestion, formatCaptureNarrative } from '../api';
 import { fetchJSONWithSession } from '@/lib/apiSession';
 
 jest.mock('@/lib/apiSession', () => ({ fetchJSONWithSession: jest.fn() }));

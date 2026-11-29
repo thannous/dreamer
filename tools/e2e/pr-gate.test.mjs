@@ -152,7 +152,7 @@ test('verify:pr scopes skip docs and keep the named app paths', async () => {
   assert.equal(matchesAny('doc_web_interne/docs/README.md', PARCOURS_WHEN), false);
   assert.equal(matchesAny('AGENTS.md', SMOKE_WHEN), false);
   assert.equal(matchesAny('app/recording.tsx', SMOKE_WHEN), true);
-  assert.equal(matchesAny('services/captureSave.ts', SMOKE_WHEN), true);
+  assert.equal(matchesAny('apps/dreamer/features/capture/save.ts', SMOKE_WHEN), true);
   assert.equal(matchesAny('apps/lucid/app/lucid/index.tsx', SMOKE_WHEN), false);
   assert.equal(matchesAny('apps/meditation/app/index.tsx', SMOKE_WHEN), false);
   assert.equal(matchesAny('app/journal/[id].tsx', PARCOURS_WHEN), true);

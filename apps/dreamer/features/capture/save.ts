@@ -1,6 +1,6 @@
 import { isDreamTextTooLong } from '@/lib/dreamTextLimit';
 import { createExternalStore } from '@/lib/externalStore';
-import { isTranscriptSaveable } from '@/lib/recordingDraftProgress';
+import { isTranscriptSaveable } from '@/apps/dreamer/features/capture/draft/progress';
 import type { DreamAnalysis } from '@/lib/types';
 
 export type CaptureToSave = {

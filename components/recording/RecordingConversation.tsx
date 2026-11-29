@@ -12,7 +12,7 @@ import type { MicButtonStatus } from './MicButton';
 import { RecordingTextInput } from './RecordingTextInput';
 import { CaptureConversationCard } from './CaptureConversationCard';
 import { attempt } from '@/lib/attempt';
-import { parseCaptureEditableDraft } from '@/lib/captureEditableDraft';
+import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { Fonts } from '@/constants/theme';
 import { CaptureWeaving } from './CaptureWeaving';
 import { ListeningHalo } from './ListeningHalo';

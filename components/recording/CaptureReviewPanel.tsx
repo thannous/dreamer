@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { parseCaptureEditableDraft } from '@/lib/captureEditableDraft';
+import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { RecordingTextInput } from './RecordingTextInput';

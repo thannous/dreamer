@@ -1,4 +1,4 @@
-import { parseCaptureEditableDraft } from './captureEditableDraft';
+import { parseCaptureEditableDraft } from './editableDraft';
 
 /** `woven`: the text was proposed by the faithful formatter rather than gathered locally. */
 export type CaptureReview = { source: string; text: string; pendingAnswer?: string; woven?: boolean };

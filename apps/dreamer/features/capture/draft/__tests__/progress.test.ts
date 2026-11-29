@@ -1,7 +1,7 @@
 import {
   getRecordingDraftProgress,
   isTranscriptSaveable,
-} from '@/lib/recordingDraftProgress';
+} from '@/apps/dreamer/features/capture/draft/progress';
 
 describe('isTranscriptSaveable', () => {
   it('treats any trimmed fragment as saveable, including short remembered notes', () => {

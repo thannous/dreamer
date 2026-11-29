@@ -1,4 +1,4 @@
-import { buildCaptureNarrative, decodeCaptureDraft, encodeCaptureReview } from '../captureReviewDraft';
+import { buildCaptureNarrative, decodeCaptureDraft, encodeCaptureReview } from '../reviewDraft';
 
 it('round-trips an edited proposal and exact original including uncertainty and line breaks', () => {
   const review = { source: 'Une plage.\nQuestion : Sa couleur ?\nRéponse : noire, je crois.', text: 'Une plage noire, je crois.' };

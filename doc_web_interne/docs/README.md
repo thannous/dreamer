@@ -12,7 +12,7 @@ source assets, generated files, private QA and historical evidence;
 
 | Task | Screen or entry point | Logic and supporting guide |
 | --- | --- | --- |
-| Capture and save | [recording.tsx](../../app/recording.tsx) | `components/recording/`, `hooks/useCaptureConversation.ts`, `hooks/useRecordingDraftPersistence.ts`; `useCaptureSave` / `useCaptureReviewPreparation` bind the independent operations in `services/captureSave.ts` and `services/captureReviewPreparation.ts`. |
+| Capture and save | [recording.tsx](../../app/recording.tsx) | `components/recording/` and [`apps/dreamer/features/capture/`](../../apps/dreamer/features/capture/): `draft/` (the draft, its persistence and progress), `conversation/` (the follow-up questions), `draftStorage/`; `useCaptureSave` / `useCaptureReviewPreparation` bind the independent operations in `save.ts` and `reviewPreparation.ts`. |
 | Journal, filters and storage | [journal.tsx](<../../app/(tabs)/journal.tsx>) | `apps/dreamer/features/journal/useDreamJournal.ts`, `apps/dreamer/features/journal/useDreamPersistence.ts`, `apps/dreamer/features/journal/remote/useRemoteJournalList.ts`, `apps/dreamer/features/journal/storage/` |
 | Dream detail and reading | [dream detail](<../../app/journal/[id].tsx>) | `components/journal/`, `components/analysis/`; `apps/dreamer/features/journal/analysis.ts` owns recovery decisions and result merging, called by `apps/dreamer/features/journal/useDreamJournal.ts`; [appearance guide](../../components/journal/README.md). |
 | Reflection and chat | [dream chat](<../../app/dream-chat/[id].tsx>) | `components/chat/MessagesList.tsx`, `context/ChatContext.tsx`; `hooks/useDreamChatSend.ts` binds the send transaction in `services/dreamChatSend.ts`. |

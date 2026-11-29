@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { hasAiConsent } from '@/lib/aiConsent';
-import { captureHasAnswer } from '@/lib/captureEditableDraft';
-import { formatCaptureNarrative } from '@/services/captureConversation';
-import { createCaptureReviewPreparation } from '@/services/captureReviewPreparation';
+import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editableDraft';
+import { formatCaptureNarrative } from '@/apps/dreamer/features/capture/conversation/api';
+import { createCaptureReviewPreparation } from '@/apps/dreamer/features/capture/reviewPreparation';
 
 /** The screen remounts for another account, so a preparation ends with its screen. */
 export function useCaptureReviewPreparation(language: string) {

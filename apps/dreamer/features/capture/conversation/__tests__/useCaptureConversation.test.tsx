@@ -2,9 +2,9 @@
 import { act, renderHook } from '@testing-library/react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCaptureConversation } from '../useCaptureConversation';
-import { requestCaptureQuestion } from '@/services/captureConversation';
+import { requestCaptureQuestion } from '@/apps/dreamer/features/capture/conversation/api';
 import { hasAiConsent } from '@/lib/aiConsent';
-jest.mock('@/services/captureConversation', () => ({ requestCaptureQuestion: jest.fn() }));
+jest.mock('@/apps/dreamer/features/capture/conversation/api', () => ({ requestCaptureQuestion: jest.fn() }));
 jest.mock('@/lib/aiConsent', () => ({ hasAiConsent: jest.fn() }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'));

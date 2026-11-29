@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   preserveVoiceModeAfterFailure,
   type VoiceCaptureFailure,
-} from '@/lib/recordingVoiceMode';
+} from '@/apps/dreamer/features/capture/voiceMode';
 
 describe('recording voice mode', () => {
   const failures: VoiceCaptureFailure[] = [

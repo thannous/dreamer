@@ -60,7 +60,7 @@ const mockAsyncStorage = {
 const mockReportSyncQueueClearedWithPending = jest.fn();
 const mockForgetCaptureQuestion = jest.fn(async (_scope?: string) => undefined);
 
-jest.mock('@/services/captureQuestionStore', () => ({
+jest.mock('@/apps/dreamer/features/capture/conversation/questionStore', () => ({
   forgetCaptureQuestion: (scope?: string) => mockForgetCaptureQuestion(scope),
 }));
 

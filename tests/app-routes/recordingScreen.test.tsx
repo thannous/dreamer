@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { DreamAnalysis } from '@/lib/types';
-import { encodeCaptureReview } from '@/lib/captureReviewDraft';
+import { encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 import { isInitialDreamCategorizationPending } from '@/lib/initialDreamCategorization';
 import { TID } from '@/lib/testIDs';
@@ -402,7 +402,7 @@ jest.doMock('@/components/recording/RecordingTextInput', () => {
   return { RecordingTextInput };
 });
 
-jest.doMock('@/services/captureConversation', () => ({ requestCaptureQuestion: mockRequestCaptureQuestion, formatCaptureNarrative: mockFormatCaptureNarrative }));
+jest.doMock('@/apps/dreamer/features/capture/conversation/api', () => ({ requestCaptureQuestion: mockRequestCaptureQuestion, formatCaptureNarrative: mockFormatCaptureNarrative }));
 
 jest.doMock('@/components/recording/RecordingConversation', () => ({
   RecordingConversation: (props: any) => {
@@ -698,11 +698,11 @@ jest.doMock('@/lib/onboardingState', () => ({
   resolveRecordingEntryIntent: () => null,
 }));
 
-jest.doMock('@/lib/recordingActivation', () => ({
+jest.doMock('@/apps/dreamer/features/capture/activation', () => ({
   resolveRememberedCaptureSource: () => 'journal',
 }));
 
-jest.doMock('@/lib/recordingDraftProgress', () => ({
+jest.doMock('@/apps/dreamer/features/capture/draft/progress', () => ({
   isTranscriptSaveable: (transcript: string) => transcript.trim().length > 0,
   getRecordingDraftProgress: (transcript: string) => ({
     state: transcript.trim() ? 'ready' : 'empty',
@@ -757,7 +757,7 @@ const { DreamPersistenceError } = require('@/apps/dreamer/features/journal/stora
 const { Alert } = require('react-native');
 const { default: frenchTranslations } = require('@/lib/i18n/fr');
 const { getBottomNavigationLayout } = require('@/constants/layout');
-const { RECORDING_DRAFT_AUTOSAVE_DELAY_MS } = require('@/hooks/useRecordingDraftPersistence');
+const { RECORDING_DRAFT_AUTOSAVE_DELAY_MS } = require('@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence');
 
 const pendingDraftReads = new Set<(value: string) => void>();
 
