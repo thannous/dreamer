@@ -1,4 +1,4 @@
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** A projection, never a replacement for a durable DreamAnalysis. */
 export type DreamListItem = Pick<DreamAnalysis,

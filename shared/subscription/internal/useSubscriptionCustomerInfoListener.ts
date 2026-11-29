@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { isMockModeEnabled } from '@/shared/platform/env';
 
-import type { SubscriptionStatus } from '@/lib/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 import {
   addSubscriptionStatusUpdateListener,
   isSubscriptionInitialized,

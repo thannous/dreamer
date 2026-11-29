@@ -4,7 +4,7 @@ import type { AlertButton } from 'react-native';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { isInitialDreamCategorizationPending } from '@/apps/dreamer/features/capture/initialDreamCategorization';

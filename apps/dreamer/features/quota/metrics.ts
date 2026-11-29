@@ -1,5 +1,5 @@
 import { QUOTAS, type UserTier } from '@/constants/limits';
-import type { QuotaMetric } from '@/lib/types';
+import type { QuotaMetric } from '@/apps/dreamer/core/types';
 
 export const UNLIMITED_QUOTA_METRIC: QuotaMetric = {
   used: 0,

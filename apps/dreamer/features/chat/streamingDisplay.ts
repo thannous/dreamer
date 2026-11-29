@@ -1,4 +1,4 @@
-import type { ChatMessage } from '@/lib/types';
+import type { ChatMessage } from '@/apps/dreamer/core/types';
 
 export const STREAMING_MESSAGE_ID = 'streaming-reply';
 

@@ -1,6 +1,6 @@
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import type { JournalAnalysisStatusFilter } from '@/apps/dreamer/features/journal/filters';
-import type { DreamTheme, DreamType } from '@/lib/types';
+import type { DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 
 /**
  * Opening the journal on a set of dreams from another screen (Tendances, a symbol's

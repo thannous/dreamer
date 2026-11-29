@@ -5,7 +5,12 @@ import { act, renderHook, waitFor as testingWaitFor } from '@testing-library/rea
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { JournalCursor, JournalPage } from '../remote/readContracts';
-import type { GuestDreamMigrationOwner, DreamAnalysis, DreamListReadResult, DreamMutation } from '@/lib/types';
+import type {
+  GuestDreamMigrationOwner,
+  DreamAnalysis,
+  DreamListReadResult,
+  DreamMutation,
+} from '@/apps/dreamer/core/types';
 import { useDreamPersistence } from '../useDreamPersistence';
 import * as dreamUtils from '@/apps/dreamer/core/dream/utils';
 import { IncompleteJournalAckError } from '../remote/errors';

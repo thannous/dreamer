@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 let mockMediaPending = false;
 let mockTranscriptHeight = 0;

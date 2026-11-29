@@ -68,7 +68,7 @@ import type {
   DreamCategorization,
   DreamMutation,
   PendingImageJob,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 import {
   analyzeDream as analyzeDreamText,
   getDreamAnalysisJobStatus,

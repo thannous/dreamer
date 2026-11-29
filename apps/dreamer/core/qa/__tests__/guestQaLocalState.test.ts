@@ -1,4 +1,4 @@
-import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
+import type { DreamAnalysis, DreamListReadResult } from '@/apps/dreamer/core/types';
 import type { GuestQaLocalStateError } from '../guestQaLocalState';
 
 const mockClearAccountCreated = jest.fn();

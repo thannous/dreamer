@@ -7,7 +7,7 @@ import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editable
 import { AiConsentWithdrawnError } from '@/shared/network/errors';
 import { getInitialDreamCategorizationKey, trackInitialDreamCategorization } from '@/apps/dreamer/features/capture/initialDreamCategorization';
 import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { createCaptureSave, type CaptureToSave } from '@/apps/dreamer/features/capture/save';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';

@@ -1,5 +1,5 @@
 import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import type { AnalysisResult } from '@/apps/dreamer/features/analysis/ai/real';
 
 /** Transport knowledge, kept separate from the persisted reading's status. */

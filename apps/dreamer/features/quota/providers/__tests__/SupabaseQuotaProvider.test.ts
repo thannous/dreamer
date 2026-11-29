@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { supabase } from '@/shared/network/supabase';
-import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
+import type { DreamAnalysis, DreamListReadResult } from '@/apps/dreamer/core/types';
 import { SupabaseQuotaProvider } from '../SupabaseQuotaProvider';
 
 type AnyFunction = (...args: any[]) => any;

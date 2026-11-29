@@ -5,7 +5,7 @@ import {
   calculateMonthlyEquivalent,
   sortPackages,
 } from '@/shared/subscription/packages';
-import type { PurchasePackage } from '@/lib/types';
+import type { PurchasePackage } from '@/shared/subscription/types';
 
 describe('paywallUtils', () => {
   it('[B] Given monthly+annual packages When sorting Then monthly comes first', () => {

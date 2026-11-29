@@ -8,7 +8,7 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { nextJournalRetryDelayMs } from './queueTransitions';
 import { logger } from '@/shared/platform/logger';
 import { recordSyncReplayMetrics, reportSyncQueueMetrics } from './observability';
-import type { DreamMutation } from '@/lib/types';
+import type { DreamMutation } from '@/apps/dreamer/core/types';
 import type { DreamListUpdater } from '@/apps/dreamer/core/dream/utils';
 import { savePendingDreamMutations } from '@/apps/dreamer/features/journal/storage';
 import {

@@ -17,7 +17,7 @@ import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
-import type { SubscriptionTier } from '@/lib/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 
 /**
  * Says what the microphone is for before the system asks. One action only, and no way

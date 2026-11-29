@@ -27,7 +27,7 @@ import {
   LUCID_PLUS_PAYWALL_FREE_FEATURE_IDS,
   listLucidPlusPaywallItems,
 } from '@/apps/lucid/core/lib/plusEntitlements';
-import type { PurchasePackage, SubscriptionTier } from '@/lib/types';
+import type { PurchasePackage, SubscriptionTier } from '@/shared/subscription/types';
 
 export const COPY = {
   en: {

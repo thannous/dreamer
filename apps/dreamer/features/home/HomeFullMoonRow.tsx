@@ -11,7 +11,7 @@ import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getFullMoonMoment } from '@/apps/dreamer/core/dream/fullMoon';
 import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /**
  * Once a month, on the day before a full moon's night and on the day after it: the dream

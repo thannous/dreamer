@@ -1,5 +1,5 @@
 import { SUPPORTED_APP_LANGUAGES } from '@/shared/i18n/language';
-import type { AppLanguage } from '@/lib/types';
+import type { AppLanguage } from '@/shared/i18n/types';
 
 /** BCP 47 tag used for each language the app ships. */
 const APP_LANGUAGE_TAGS: Record<AppLanguage, string> = {

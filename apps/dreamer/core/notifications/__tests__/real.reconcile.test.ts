@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import type { NotificationSettings } from '@/lib/types';
+import type { NotificationSettings } from '@/apps/dreamer/core/types';
 import {
   DREAMER_OCCURRENCE_ID_KEY,
   DREAMER_OFFSET_KEY,

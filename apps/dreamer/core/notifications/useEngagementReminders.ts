@@ -16,7 +16,7 @@ import {
   getEngagementReminderPlanSignature,
 } from '@/apps/dreamer/core/notifications/engagementReminders';
 import { createScopedLogger } from '@/shared/platform/logger';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import {
   presentAnalysisReadyNotification,
   reconcileDreamerReminders,

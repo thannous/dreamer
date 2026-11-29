@@ -1,5 +1,5 @@
 import { buildWeeklyRecap } from '../weeklyRecap';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = new Date(2026, 7, 16, 9, 0).getTime(); // Sunday 16 Aug 2026 09:00 local

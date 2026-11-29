@@ -1,5 +1,5 @@
 import { fnv1a32Hex } from '@/apps/dreamer/features/analysis/freshness';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** The newest dream with a painting, the one the home screen widget shows. */
 export function pickLastPaintedDream(dreams: readonly DreamAnalysis[]): DreamAnalysis | null {

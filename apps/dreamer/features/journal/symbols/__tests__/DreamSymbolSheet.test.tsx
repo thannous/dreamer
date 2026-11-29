@@ -5,7 +5,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 // Isolation control: in the web journey the dreamer's own symbol is always opened from its
 // first reading before Tendances lists it, so a symbol never opened is not reached there;

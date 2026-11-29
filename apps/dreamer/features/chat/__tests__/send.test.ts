@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { createDreamChatSend, type DreamChatSendRequest } from '../send';
 
 type Ports = Parameters<ReturnType<typeof createDreamChatSend>['send']>[1];

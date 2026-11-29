@@ -5,7 +5,7 @@
 import React, { useMemo } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
-import type { ChatMessage } from '@/lib/types';
+import type { ChatMessage } from '@/apps/dreamer/core/types';
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'android', select: (options: any) => options.android ?? options.default },

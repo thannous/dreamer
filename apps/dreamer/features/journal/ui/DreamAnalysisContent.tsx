@@ -9,7 +9,7 @@ import { getSymbolIndex, isNewPersonalSymbol, readingSymbols } from '@/apps/drea
 import { TID } from '@/shared/platform/testIDs';
 import { useIsDecorativeCopy, useLiveTestID } from './DecorativeCopy';
 import { BookOrnament, BookSectionMark, BookSubheading, useBookBody } from './JournalBook';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { DreamReadingWait } from '@/apps/dreamer/features/journal/story/DreamReadingWait';
 import { DreamSymbolConstellation } from '@/apps/dreamer/features/journal/story/DreamSymbolConstellation';
 import { DreamSymbolEntry } from '@/apps/dreamer/features/journal/symbols/DreamSymbolEntry';

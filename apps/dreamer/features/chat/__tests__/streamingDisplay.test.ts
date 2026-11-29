@@ -1,7 +1,7 @@
 
 import { describe, expect, it } from '@jest/globals';
 
-import type { ChatMessage } from '@/lib/types';
+import type { ChatMessage } from '@/apps/dreamer/core/types';
 
 import {
   STREAMING_MESSAGE_ID,

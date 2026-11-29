@@ -13,7 +13,7 @@ import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { whileHeld } from '@/shared/platform/attempt';
 import { getDreamImageCacheKey } from '@/apps/dreamer/core/dream/images';
 import type { ShareCardOptions } from '@/apps/dreamer/features/journal/share/shareCard';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 
 /** The dream's painting as the screen behind the composer already resolved it. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { CaptureSaveValidationError, createCaptureSave, type CaptureToSave } from '../save';
 
 const capture = (transcript = 'A blue door beside the lake'): CaptureToSave => ({ transcript, voiced: false });

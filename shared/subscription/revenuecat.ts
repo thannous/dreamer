@@ -3,7 +3,7 @@
  * Extracted for testability without native module dependencies.
  */
 
-import type { PurchasePackage, SubscriptionStatus, SubscriptionTier } from '@/lib/types';
+import type { PurchasePackage, SubscriptionStatus, SubscriptionTier } from '@/shared/subscription/types';
 
 /**
  * Entitlement interface matching RevenueCat's CustomerInfo structure.

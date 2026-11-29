@@ -6,7 +6,7 @@ import {
   parseSyncResult,
   type SupabaseDreamRow,
 } from '../dreamMapper';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const NOW = 1_735_689_600_000;
 const CREATED_AT = '2026-01-01T08:00:00.000Z';

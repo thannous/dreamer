@@ -1,4 +1,4 @@
-import type { AppLanguage, LanguagePreference } from '@/lib/types';
+import type { AppLanguage, LanguagePreference } from '@/shared/i18n/types';
 
 export const SUPPORTED_APP_LANGUAGES: readonly AppLanguage[] = ['en', 'fr', 'es', 'de', 'it', 'pt'] as const;
 

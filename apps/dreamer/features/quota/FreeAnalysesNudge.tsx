@@ -8,7 +8,8 @@ import type { PaywallTrigger } from '@/shared/analytics/analytics';
 import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/shared/platform/testIDs';
-import type { QuotaUsage, SubscriptionTier } from '@/lib/types';
+import type { QuotaUsage } from '@/apps/dreamer/core/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 
 export type FreeAnalysesNudgeState = {
   remaining: number;

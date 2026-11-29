@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isEntitlementExpired } from '@/shared/subscription/revenuecat';
-import type { SubscriptionStatus } from '@/lib/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 
 /** Inform without confusing a cancelled renewal or a new free account with expiry. */
 export function SubscriptionExpiryNotice({ status, loading = false }: {

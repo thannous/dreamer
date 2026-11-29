@@ -15,7 +15,7 @@ import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { TID } from '@/shared/platform/testIDs';
 import type { TodayState } from '@/apps/dreamer/features/home/todayState';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { useHeaderStretchStyle, usePaintingArrival, usePaintingDepthStyle } from '@/shared/ui/headerStretch';
 import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
 import Animated from 'react-native-reanimated';

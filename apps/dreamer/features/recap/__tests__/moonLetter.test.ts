@@ -1,6 +1,6 @@
 import { fullMoonMorningKey, nearestFullMoon } from '@/apps/dreamer/core/dream/fullMoon';
 import { countCycleDreams, getMoonLetterInvite, moonCycleAt, moonLetterTarget } from '@/apps/dreamer/features/recap/moonLetter';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import * as server from '@/supabase/functions/api/lib/fullMoon';
 
 const dream = (id: number, transcript = 'A river of glass'): DreamAnalysis => ({

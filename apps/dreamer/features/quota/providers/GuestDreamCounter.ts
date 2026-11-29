@@ -8,7 +8,7 @@ import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { GuestDreamLimitError } from '@/shared/network/errors';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { getSavedDreams } from '@/apps/dreamer/features/journal/storage';
 
 const LEGACY_COUNT_KEY = 'guest_total_dream_recording_count_v1';

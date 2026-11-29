@@ -11,7 +11,7 @@ import type {
   DreamApproximatePeriod,
   DreamStrongestFragment,
   RememberedDreamKind,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 
 type RememberedOption<T extends string> = {
   value: T;

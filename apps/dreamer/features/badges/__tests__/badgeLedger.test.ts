@@ -16,7 +16,7 @@ import {
   type BadgeEvent,
   type BadgeLedger,
 } from '@/apps/dreamer/features/badges/ledger';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const DAY = 24 * 60 * 60 * 1000;
 // Local noon keeps every fixture on its own local day whatever the test runner's zone.

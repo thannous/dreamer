@@ -8,7 +8,7 @@ import { getRandomImageForTheme } from '@/apps/dreamer/core/mock-data/assets';
 import { getMockCategorizationDelayMs } from '@/shared/platform/env';
 import { generateAnalysisResult, generateChatResponse } from '@/apps/dreamer/core/mock-data/generators';
 
-import type { ChatMessage, DreamTheme, DreamType } from '@/lib/types';
+import type { ChatMessage, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 
 import type {
   AnalysisJobCommandRequest,

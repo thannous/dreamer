@@ -1,4 +1,4 @@
-import type { RecordingInputModePreference } from '@/lib/types';
+import type { RecordingInputModePreference } from '@/apps/dreamer/core/types';
 
 export type VoiceFallbackReason =
   | 'permission_denied'

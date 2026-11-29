@@ -1,5 +1,6 @@
+import type { RitualId } from '@/lib/inspirationRituals';
 import type { AccountScope } from '@/shared/auth/accountScope';
-import type { RitualId } from './inspirationRituals';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 
 export type DreamChatCategory = 'symbols' | 'emotions' | 'growth' | 'general';
 
@@ -38,9 +39,13 @@ export interface ChatMessage {
  * Analysis status for tracking async operations and offline queue
  */
 export type AnalysisStatus = 'none' | 'pending' | 'done' | 'failed';
+
 export type ImageJobStatus = 'queued' | 'running';
+
 export type DreamSyncState = 'clean' | 'pending' | 'failed' | 'conflict';
+
 export type SyncMutationStatus = 'pending' | 'sending' | 'acked' | 'failed' | 'blocked';
+
 export type SyncMutationOperation = 'create' | 'update' | 'delete';
 
 /**
@@ -69,7 +74,9 @@ export interface DreamCategorization {
  * second dream-like model. Missing metadata means a normal captured dream.
  */
 export type DreamMemoryOrigin = 'captured' | 'remembered';
+
 export type DreamMemoryCreatedFrom = 'onboarding' | 'journal' | 'profile' | 'lucid_trainer';
+
 export type RememberedDreamKind =
   | 'old'
   | 'recurring'
@@ -77,6 +84,7 @@ export type RememberedDreamKind =
   | 'lucid'
   | 'meaningful'
   | 'person';
+
 export type DreamApproximatePeriod =
   | 'childhood'
   | 'teen_years'
@@ -84,6 +92,7 @@ export type DreamApproximatePeriod =
   | 'months_ago'
   | 'recent'
   | 'unknown';
+
 export type DreamStrongestFragment =
   | 'place'
   | 'person'
@@ -227,10 +236,6 @@ export interface RitualStepProgress {
   steps: Partial<Record<RitualId, Record<string, boolean>>>;
 }
 
-export type ThemePreference = 'dynamic' | 'light' | 'dark' | 'auto';
-
-export type ThemeMode = 'light' | 'dark';
-
 export type JournalLayoutPreference = 'cards' | 'compact';
 
 export type RecordingInputModePreference = 'text' | 'voice';
@@ -247,10 +252,6 @@ export type DreamListReadResult =
   | { status: 'loaded'; value: DreamAnalysis[] }
   | { status: 'absent' }
   | { status: 'error' };
-
-export type AppLanguage = 'en' | 'fr' | 'es' | 'de' | 'it' | 'pt';
-
-export type LanguagePreference = 'auto' | 'en' | 'fr' | 'es' | 'de' | 'it' | 'pt';
 
 export interface DreamMutationPayload {
   dream?: DreamAnalysis;
@@ -304,32 +305,6 @@ export interface QuotaUsage {
    * Authenticated free generic status is not a monthly illustration credit.
    */
   image?: QuotaMetric;
-}
-
-export type SubscriptionTier = 'guest' | 'free' | 'plus';
-
-export interface SubscriptionStatus {
-  tier: SubscriptionTier;
-  isActive: boolean;
-  expiryDate?: string | null;
-  productId?: string | null;
-  willRenew?: boolean;
-  /** Active receipts on the device store, used to confirm an account handover. */
-  deviceStoreReceipts?: string[];
-}
-
-export type PurchaseInterval = 'monthly' | 'annual';
-
-export interface PurchasePackage {
-  id: string;
-  interval: PurchaseInterval;
-  price: number; // Numeric price for calculations (e.g. discount)
-  priceFormatted: string;
-  currency: string;
-  title?: string;
-  description?: string;
-  /** Free-trial length in days when the store offers one to this user (null otherwise). */
-  freeTrialDays?: number | null;
 }
 
 /**
