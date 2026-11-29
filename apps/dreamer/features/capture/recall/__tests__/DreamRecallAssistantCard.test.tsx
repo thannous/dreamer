@@ -100,7 +100,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       textSecondary: '#57516f',

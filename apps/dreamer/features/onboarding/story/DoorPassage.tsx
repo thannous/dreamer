@@ -7,10 +7,10 @@ import Animated, {
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { EASE, EASING } from '@/components/motion/motion';
-import { DarkTheme } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { DarkTheme } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { StoryNight } from './StoryNight';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 
 const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');
 

@@ -18,9 +18,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 import { BottomSheet, getBottomSheetMaximumHeight, type BottomSheetProps } from './BottomSheet';
 import {

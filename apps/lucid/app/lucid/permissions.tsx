@@ -14,7 +14,7 @@ import {
 } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { buildLucidReminderPlan } from '@/apps/lucid/core/lib/reminders';
 import { closeLucidRoute } from '@/apps/lucid/core/lib/routes';
 import { reconcileLucidTrainerReminders } from '@/apps/lucid/core/services/notifications';

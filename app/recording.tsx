@@ -22,10 +22,10 @@ import { RecordingDraftHydrationNotice } from '@/apps/dreamer/features/capture/u
 import { RememberedDreamProfileChips } from '@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips';
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
-import { DESKTOP_BREAKPOINT } from '@/constants/layout';
+import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
 import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAuth } from '@/context/AuthContext';
@@ -35,7 +35,7 @@ import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useRecordingDraftPersistence } from '@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';

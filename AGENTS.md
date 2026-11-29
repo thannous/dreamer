@@ -142,7 +142,7 @@ runs require an owned isolated target and the correct Dreamer/Lucid/Meditation p
 
 ## Styling and Motion
 
-Uniwind is canonical. Edit shared colours in `constants/noctaliaPalette.ts`, derive
+Uniwind is canonical. Edit shared colours in `shared/design/noctaliaPalette.ts`, derive
 journal/design themes from it, and regenerate tokens with `npm run uniwind:types`
 after palette or `global.css` changes; do not hand-edit its generated colour block.
 `champagne` is a fill, never text: use `text-champagne-on`. Migrate a component fully

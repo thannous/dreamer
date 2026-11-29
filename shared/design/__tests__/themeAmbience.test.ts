@@ -2,7 +2,7 @@ import {
   getThemeModeForAmbience,
   isThemeAmbience,
   resolveThemeAmbience,
-} from '@/lib/themeAmbience';
+} from '@/shared/design/themeAmbience';
 
 function localDateAt(hour: number) {
   return new Date(2026, 7, 23, hour, 0, 0, 0);

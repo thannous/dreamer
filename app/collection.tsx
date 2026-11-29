@@ -23,12 +23,12 @@ import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getBadgeArtwork } from '@/apps/dreamer/features/badges/artwork';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAuth } from '@/context/AuthContext';
 import { useBadgeSyncStatus } from '@/apps/dreamer/features/badges/syncStatus';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useBadgeCollection } from '@/apps/dreamer/features/badges/useBadgeCollection';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';

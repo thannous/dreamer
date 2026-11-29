@@ -1,6 +1,6 @@
 import React from 'react';
 import { DreamerBackground } from '@/components/ui/DreamerBackground';
-import type { DreamerScene } from '@/constants/dreamerArtwork';
+import type { DreamerScene } from '@/shared/design/dreamerArtwork';
 
 /**
  * Compatibility entry point for a painted header in either theme.

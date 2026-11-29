@@ -3,8 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useMemo, type ComponentRef, type RefObject } from 'react';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 export type BlurTarget = RefObject<ComponentRef<typeof View> | null>;
 

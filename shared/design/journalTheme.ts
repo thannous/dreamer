@@ -1,6 +1,6 @@
 import { Platform, type ViewStyle } from 'react-native';
 import { createNoctaliaTheme } from './noctaliaPalette';
-import type { ThemeAmbience } from '@/lib/themeAmbience';
+import type { ThemeAmbience } from '@/shared/design/themeAmbience';
 
 /**
  * Journal-specific theme constants

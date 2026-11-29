@@ -2,11 +2,11 @@ import React, { useCallback, useMemo, type ErrorInfo, type ReactNode } from 'rea
 import { Linking, Platform, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewProps, type ViewStyle } from 'react-native';
 import { EnrichedMarkdownText } from 'react-native-enriched-markdown';
 import remend from 'remend';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { createMarkdownStyles } from '@/apps/dreamer/core/ui/markdownStyles';
 import { sanitizeMarkdown, isAllowedMarkdownUrl, shouldRenderMarkdown } from '@/apps/dreamer/core/ui/markdownSecurity';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 interface MarkdownTextProps extends Pick<ViewProps, 'testID' | 'accessibilityLiveRegion'> {
   children: string;

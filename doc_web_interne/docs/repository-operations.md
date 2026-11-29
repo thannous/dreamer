@@ -271,14 +271,14 @@ Choose one appropriate entry point; these are alternatives, not a sequence:
 ## Styling and Motion
 
 - Styling is **Uniwind** (Tailwind v4 bindings for React Native). Canonical colours live in
-  `constants/noctaliaPalette.ts`; `global.css` contains generated colour tokens. `metro.config.js` wraps
+  `shared/design/noctaliaPalette.ts`; `global.css` contains generated colour tokens. `metro.config.js` wraps
   the config with `withUniwindConfig` as the
   outermost wrapper. See `specs/uniwind-migration-guide.md` and `specs/adr-001-nativewind-vs-uniwind.md`.
 - Colour vocabulary: `ink` (grounds and surfaces), `ivory` (text), `champagne` (accent).
   **`champagne` is never a text colour** — accented copy uses `text-champagne-on`, which is
   WCAG AA on both grounds.
-- `constants/journalTheme.ts` / `constants/noctaliaDesign.ts` derive from the common palette.
-  Edit colour values there only via `constants/noctaliaPalette.ts`, then run
+- `shared/design/journalTheme.ts` / `shared/design/noctaliaDesign.ts` derive from the common palette.
+  Edit colour values there only via `shared/design/noctaliaPalette.ts`, then run
   `npm run uniwind:types` (includes CSS generation). Do not hand-edit the generated
   colour block in `global.css`; `npm run theme:check` and `npm run brand:check` verify parity.
 - Uniwind and `StyleSheet` coexist; migration is incremental. Migrate a component fully or not

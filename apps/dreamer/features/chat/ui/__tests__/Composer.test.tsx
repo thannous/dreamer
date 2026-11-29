@@ -116,7 +116,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 
-jest.mock('@/constants/noctaliaDesign', () => ({
+jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
     action: {
       disabled: '#333',
@@ -151,14 +151,14 @@ jest.mock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({
   useScrollPerf: () => false,
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: { backgroundCard: '#111' },
     mode: 'dark',
   }),
 }));
 
-jest.mock('@/hooks/usePrefersReducedMotion', () => ({
+jest.mock('@/shared/design/usePrefersReducedMotion', () => ({
   usePrefersReducedMotion: () => false,
 }));
 

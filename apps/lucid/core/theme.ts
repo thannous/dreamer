@@ -1,5 +1,5 @@
-import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import { TypeScale, type TypeScaleStep } from '@/constants/typeScale';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
+import { TypeScale, type TypeScaleStep } from '@/shared/design/typeScale';
 
 // Les quatre échelles non chromatiques. Sans elles, chaque écran a dû inventer
 // ses valeurs : le module comptait 13 tailles de texte, 15 rayons, 17 tailles
@@ -8,8 +8,8 @@ import { TypeScale, type TypeScaleStep } from '@/constants/typeScale';
 //
 // TOUTE VALEUR HORS ÉCHELLE EST UN BUG, PAS UNE INTENTION.
 //
-// Les paliers de texte sont ceux de constants/typeScale.ts (le miroir de global.css),
-// les rayons et les tailles d'icône ceux de constants/journalTheme.ts : Lucid emprunte
+// Les paliers de texte sont ceux de shared/design/typeScale.ts (le miroir de global.css),
+// les rayons et les tailles d'icône ceux de shared/design/journalTheme.ts : Lucid emprunte
 // à Noctalia ses barèmes et sa palette validés.
 
 const step = (name: TypeScaleStep) => [TypeScale[name].fontSize, TypeScale[name].lineHeight] as const;
@@ -54,4 +54,4 @@ export const LUCID_NIGHT_GROUND = night.background;
 
 // The palette and the radius scale live in constants/: the auth screens Lucid
 // shares with Dreamer read them, and shared code cannot import an app.
-export { getLucidPalette, LucidRadius } from '@/constants/lucidPalette';
+export { getLucidPalette, LucidRadius } from '@/shared/design/lucidPalette';

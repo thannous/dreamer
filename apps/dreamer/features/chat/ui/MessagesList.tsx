@@ -9,8 +9,8 @@
  * - Per-message animation context
  */
 
-import { Fonts } from '@/constants/theme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import {
   MessageContextProvider,
   useComposerHeightContext,
@@ -18,7 +18,7 @@ import {
   useMessageListContext,
   useNewMessageAnimationContext,
 } from '@/apps/dreamer/features/chat/ChatContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import {
   useFollowComposerResize,
   useKeyboardAwareMessageList,
@@ -53,7 +53,7 @@ import { FadeInStaggered } from './FadeInStaggered';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type LegendListComponent = React.ComponentType<any> | React.ReactElement | null;
 

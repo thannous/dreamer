@@ -3,10 +3,10 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAuth } from '@/context/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { attempt } from '@/lib/attempt';
 import { isLocalDevelopmentBackend } from '@/apps/dreamer/core/qa/devLocalBackend';
 import { startNewLocalGuest } from '@/apps/dreamer/core/qa/devLocalGuestReset';

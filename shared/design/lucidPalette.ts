@@ -1,5 +1,5 @@
-import { createNoctaliaTheme, getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import type { ThemeColors } from '@/constants/journalTheme';
+import { createNoctaliaTheme, getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
+import type { ThemeColors } from '@/shared/design/journalTheme';
 
 // Lucid's palette and radius scale. They sit with the shared design tokens because
 // the auth screens Lucid shares with Dreamer read them; Lucid code keeps importing

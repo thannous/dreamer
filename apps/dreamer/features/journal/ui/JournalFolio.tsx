@@ -4,9 +4,9 @@ import { Pressable, Text, View } from 'react-native';
 import { BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { useJournalPageTurns, type JournalPageTurns } from '@/apps/dreamer/features/journal/ui/pageTurns';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 
 /**

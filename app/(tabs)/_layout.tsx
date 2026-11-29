@@ -16,13 +16,13 @@ import {
   getBottomNavigationLayout,
   getBottomNavigationItemStyle,
   getTabBarHorizontalLayout,
-} from '@/constants/layout';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+} from '@/shared/design/layout';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { useStartupRoute } from '@/context/StartupRouteContext';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';

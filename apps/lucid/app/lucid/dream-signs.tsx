@@ -20,7 +20,7 @@ import {
 } from '@/apps/lucid/core/theme';
 import { useLucidObservations } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { reconcileLucidDreamSignDecisions } from '@/apps/lucid/core/lib/dreamSigns';
 import type { LucidDreamSignDecision } from '@/apps/lucid/core/lib/model';
 import { closeLucidRoute } from '@/apps/lucid/core/lib/routes';

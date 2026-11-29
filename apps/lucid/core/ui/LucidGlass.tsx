@@ -3,9 +3,9 @@ import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { TabBarGlass } from '@/components/navigation/TabBarGlass';
 import { LucidRadius } from '@/apps/lucid/core/theme';
-import { getNoctaliaPalette } from '@/constants/noctaliaPalette';
-import { useTheme } from '@/context/ThemeContext';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 
 /** Noctalia's floating glass, shared by Lucid's navigation and compact chrome. */
 export function LucidGlass({ children, style, radius = LucidRadius.xl, pointerEvents, testID }: {

@@ -45,7 +45,7 @@ jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   }),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     colors: {
       accent: '#6f62b5',
@@ -84,7 +84,7 @@ jest.doMock('@/apps/dreamer/features/journal/useJournalLayoutPreference', () => 
 
 jest.doMock('@/apps/dreamer/features/journal/ui/JournalCompactRow', () => ({ JournalCompactRow: () => null }));
 
-jest.doMock('@/constants/theme', () => ({
+jest.doMock('@/shared/design/theme', () => ({
   Fonts: {
     fraunces: { semiBold: 'Fraunces-SemiBold', medium: 'Fraunces-Medium' },
     outfit: {

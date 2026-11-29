@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { Appearance, Platform } from 'react-native';
 import { Uniwind } from 'uniwind';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useColorScheme } from '@/shared/design/use-color-scheme';
 import {
   AfterglowTheme,
   DarkTheme,
@@ -9,13 +9,13 @@ import {
   MorningTheme,
   Shadows,
   type ThemeColors,
-} from '@/constants/journalTheme';
+} from '@/shared/design/journalTheme';
 import { getThemePreference, saveThemePreference } from '@/shared/storage/preferences';
 import {
   getThemeModeForAmbience,
   resolveThemeAmbience,
   type ThemeAmbience,
-} from '@/lib/themeAmbience';
+} from '@/shared/design/themeAmbience';
 import type { ThemePreference, ThemeMode } from '@/lib/types';
 
 export type ThemeContextValue = {

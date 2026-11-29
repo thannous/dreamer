@@ -8,7 +8,7 @@ let mockSystemScheme: 'light' | 'dark' = 'light';
 let mockNativeOverride: 'light' | 'dark' | 'auto' = 'auto';
 
 jest.mock('react-native', () => ({
-  ...jest.requireActual('../../tests/react-native-stub'),
+  ...jest.requireActual('@/tests/react-native-stub'),
   Platform: { OS: 'ios' },
   Appearance: {
     getColorScheme: () => mockNativeOverride === 'auto' ? mockSystemScheme : mockNativeOverride,
@@ -26,7 +26,7 @@ jest.mock('uniwind', () => ({
   },
 }));
 
-jest.mock('../../hooks/use-color-scheme', () => ({
+jest.mock('../use-color-scheme', () => ({
   useColorScheme: () => mockNativeOverride === 'auto' ? mockSystemScheme : mockNativeOverride,
 }));
 

@@ -23,11 +23,11 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop 
 import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getLegalLink } from '@/constants/legalLinks';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { TypeScale } from '@/constants/typeScale';
-import { useTheme } from '@/context/ThemeContext';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { TypeScale } from '@/shared/design/typeScale';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { registerAiConsentPromptHandler, type AiConsentPromptHandler } from '@/apps/dreamer/core/lib/aiConsent';
 import { TID } from '@/lib/testIDs';

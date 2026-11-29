@@ -569,7 +569,7 @@ jest.doMock('@/context/OnboardingContext', () => ({
   }),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {
@@ -756,7 +756,7 @@ const AsyncStorage = require('@react-native-async-storage/async-storage');
 const { DreamPersistenceError } = require('@/apps/dreamer/features/journal/storage/storageRead');
 const { Alert } = require('react-native');
 const { default: frenchTranslations } = require('@/shared/i18n/locales/fr');
-const { getBottomNavigationLayout } = require('@/constants/layout');
+const { getBottomNavigationLayout } = require('@/shared/design/layout');
 const { RECORDING_DRAFT_AUTOSAVE_DELAY_MS } = require('@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence');
 
 const pendingDraftReads = new Set<(value: string) => void>();

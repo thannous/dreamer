@@ -1,4 +1,4 @@
-import { LucidRadius } from '@/constants/lucidPalette';
+import { LucidRadius } from '@/shared/design/lucidPalette';
 import { isLucidTrainer } from '@/lib/appVariant';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { router } from 'expo-router';
@@ -17,12 +17,12 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
 import { useHostDataReload } from '@/context/HostDataReloadContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { ThemeLayout } from '@/constants/journalTheme';
+import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
-import { Fonts } from '@/constants/theme';
+import { Fonts } from '@/shared/design/theme';
 import { IoniconGlyph } from '@/components/ui/IoniconGlyph';
 import { EmailVerificationPendingDialog, EmailVerificationSuccessDialog } from '@/components/auth/EmailVerificationDialog';
 import AppleSignInButton from '@/components/auth/AppleSignInButton';
@@ -53,7 +53,7 @@ import { isSupabaseConfigured } from '@/shared/network/supabase';
 import { isMockModeEnabled as isMockModeEnabledEnv } from '@/lib/env';
 import { AuthBottomSheet as StandardBottomSheet } from '@/components/auth/AuthBottomSheet';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 const isMockModeEnabled = isMockModeEnabledEnv();
 const VERIFICATION_POLL_INTERVAL_MS = 15000;

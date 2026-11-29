@@ -1,7 +1,7 @@
 // The app's text faces, cut down to the Latin ranges of its six languages, plus
 // Vietnamese letters, by scripts/subset-app-fonts.py (see assets/fonts/README.md). Text outside those
 // ranges, such as a dream typed in Cyrillic, falls back to the system font.
-// The keys are the family names global.css and constants/theme.ts refer to.
+// The keys are the family names global.css and shared/design/theme.ts refer to.
 export const APP_FONTS = {
   Outfit_400Regular: require('@/assets/fonts/Outfit_400Regular.ttf'),
   Outfit_500Medium: require('@/assets/fonts/Outfit_500Medium.ttf'),

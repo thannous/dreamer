@@ -6,11 +6,11 @@ import { FlatGlassCard } from '@/apps/dreamer/core/ui/GlassCard';
 import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { SymbolCard } from '@/apps/dreamer/features/symbols/ui/SymbolCard';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { DecoLines, ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
+import { DecoLines, ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useGuideReading } from '@/apps/dreamer/features/guides/useGuideReading';
 import { guideReadingStatus } from '@/apps/dreamer/features/guides/reading';
 import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy';
@@ -32,7 +32,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 function DreamGuideDetailScreen() {
   // This screen's own scroll, published to its header painting and title.

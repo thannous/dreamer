@@ -16,8 +16,8 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: (styles: any) => styles },
   View: ({ children }: any) => <div>{children}</div>,
 }));
-jest.mock('@/context/ThemeContext', () => ({
-  useTheme: () => ({ colors: require('@/constants/journalTheme').DarkTheme, mode: 'dark' }),
+jest.mock('@/shared/design/ThemeContext', () => ({
+  useTheme: () => ({ colors: require('@/shared/design/journalTheme').DarkTheme, mode: 'dark' }),
 }));
 jest.mock('@/apps/dreamer/features/chat/ChatContext', () => ({
   MessageContextProvider: ({ children, messageId, isNew }: any) => (

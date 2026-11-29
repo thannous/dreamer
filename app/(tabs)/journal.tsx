@@ -1,6 +1,6 @@
 import { markPerformance } from '@/lib/performanceTrace';
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
@@ -26,18 +26,18 @@ import { FilterBar } from '@/apps/dreamer/features/journal/ui/FilterBar';
 import { PressableScale } from '@/components/motion';
 import { SearchBar, searchBarLayout } from '@/apps/dreamer/core/ui/SearchBar';
 import { JOURNAL_LIST } from '@/apps/dreamer/core/lib/appConfig';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import {
   DESKTOP_BREAKPOINT,
   LAYOUT_MAX_WIDTH,
   getBottomNavigationLayout,
   getWindowClass,
-} from '@/constants/layout';
+} from '@/shared/design/layout';
 import { useDreams } from '@/apps/dreamer/features/journal/DreamsContext';
 import { AuthContext } from '@/context/AuthContext';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJournalLayoutPreference';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';

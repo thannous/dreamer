@@ -166,7 +166,7 @@ jest.doMock('@/apps/dreamer/features/settings/useNotificationSettingsController'
   }),
 }));
 
-jest.doMock('@/context/ThemeContext', () => ({
+jest.doMock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {

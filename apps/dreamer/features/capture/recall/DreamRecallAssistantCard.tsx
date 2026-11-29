@@ -4,7 +4,7 @@ import { AppState, Text, TextInput, View, type TextInputInstance } from 'react-n
 
 import { PressableScale } from '@/components/motion';
 import { MicButton } from '@/apps/dreamer/features/capture/ui/MicButton';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamRecallAssistant } from '@/apps/dreamer/features/capture/recall/useDreamRecallAssistant';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/shared/i18n/useTranslation';

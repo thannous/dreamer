@@ -44,8 +44,8 @@ jest.mock('@/components/ui/DateTimePicker', () => {
   };
 });
 
-jest.mock('@/context/ThemeContext', () => {
-  const { LightTheme } = require('@/constants/journalTheme');
+jest.mock('@/shared/design/ThemeContext', () => {
+  const { LightTheme } = require('@/shared/design/journalTheme');
   return {
     useTheme: () => ({ colors: LightTheme, mode: 'light' }),
   };

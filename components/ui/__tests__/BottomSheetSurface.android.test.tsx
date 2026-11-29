@@ -10,7 +10,7 @@ const mockHide = jest.fn(
       mockFinishHide = resolve;
     }),
 );
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ mode: 'dark', colors: { backgroundCard: '#0d0b1c', textPrimary: '#fff' } }),
 }));
 jest.mock('@expo/ui/jetpack-compose/modifiers', () => ({

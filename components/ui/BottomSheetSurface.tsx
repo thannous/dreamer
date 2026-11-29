@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomSheet as ExpoBottomSheet } from '@expo/ui';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type { BottomSheetSurfaceProps } from './BottomSheetSurface.types';
 
 export function BottomSheetSurface({

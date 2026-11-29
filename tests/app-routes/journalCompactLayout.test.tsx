@@ -3,8 +3,8 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getBottomNavigationLayout } from '@/constants/layout';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getBottomNavigationLayout } from '@/shared/design/layout';
 import { TID } from '@/lib/testIDs';
 import { searchBarLayout } from '@/apps/dreamer/core/ui/SearchBar';
 
@@ -206,8 +206,8 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
     retryPersistence: mockRetryPersistence,
   }),
 }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: { primary: '#fff' }, action: { primaryText: '#111' } }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: { primary: '#fff' }, action: { primaryText: '#111' } }) }));
 jest.mock('@/shared/i18n/useTranslation', () => {
   const t = (key: string) => key;
   return { useTranslation: () => ({ t }) };

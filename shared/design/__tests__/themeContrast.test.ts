@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { DarkTheme, LightTheme } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { DarkTheme, LightTheme } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 
 function srgbChannel(value: number): number {
   const channel = value / 255;

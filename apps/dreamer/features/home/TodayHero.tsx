@@ -5,10 +5,10 @@ import { Text, View, useWindowDimensions } from 'react-native';
 
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { TodayCard } from '@/apps/dreamer/features/home/TodayCard';
-import { getDreamerArtwork } from '@/constants/dreamerArtwork';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getDreamerArtwork } from '@/shared/design/dreamerArtwork';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';

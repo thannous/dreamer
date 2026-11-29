@@ -15,8 +15,8 @@ jest.mock('react-native', () => ({
   View: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('expo-speech-recognition', () => ({ ExpoSpeechRecognitionModule: {} }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
-jest.mock('@/constants/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ accent: {} }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
+jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ accent: {} }) }));
 jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: require('@/shared/i18n/i18n').getTranslator(mockLanguage) }),
 }));

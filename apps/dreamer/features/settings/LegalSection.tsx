@@ -13,14 +13,14 @@ import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getLegalLink, type LegalLinkKind } from '@/constants/legalLinks';
 import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { SettingsSection } from './SettingsSection';
 import { SettingsToggle } from './SettingsToggle';
 import { useAiConsentController } from '@/apps/dreamer/features/settings/useAiConsentController';
 import { useAnalyticsPreferenceController } from '@/apps/dreamer/features/settings/useAnalyticsPreferenceController';
 import { useStabilityReportsController } from '@/apps/dreamer/features/settings/useStabilityReportsController';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/lib/testIDs';
 import {

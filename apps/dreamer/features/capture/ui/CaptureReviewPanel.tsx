@@ -4,8 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { RecordingTextInput } from './RecordingTextInput';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { useTheme } from '@/context/ThemeContext';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 
 export function CaptureReviewPanel({ text, source, disabled, onChange, onExit }: {
   text: string; source: string; disabled: boolean; onChange: (text: string) => void; onExit: () => void;

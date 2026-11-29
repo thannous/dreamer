@@ -87,7 +87,7 @@ jest.mock('expo-image', () => ({
   },
 }));
 
-jest.mock('@/context/ThemeContext', () => ({
+jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({
     mode: 'dark',
     colors: {
@@ -116,7 +116,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/constants/theme', () => ({
+jest.mock('@/shared/design/theme', () => ({
   Fonts: {
     outfit: {
       regular: 'Outfit-Regular',

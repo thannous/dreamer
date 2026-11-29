@@ -1,6 +1,6 @@
 import type { ImageContentPosition } from 'expo-image';
 
-import { DREAMER_ARTWORK } from '@/constants/dreamerArtwork';
+import { DREAMER_ARTWORK } from '@/shared/design/dreamerArtwork';
 import type { SleepSoundId } from '@/shared/sleep-sounds/catalog';
 
 /** A warm point of light painted into the scene, which breathes or flickers in place. */

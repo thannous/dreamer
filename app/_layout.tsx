@@ -5,7 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from 'expo-router/react-navigation';
 import { useFonts } from 'expo-font';
-import { APP_FONTS } from '@/constants/appFonts';
+import { APP_FONTS } from '@/shared/design/appFonts';
 import { useLocales } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { Stack, router, useGlobalSearchParams, useNavigationContainerRef, usePathname, useRootNavigationState, type Href } from 'expo-router';
@@ -38,7 +38,7 @@ import { LanguageProvider } from '@/shared/i18n/LanguageContext';
 import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
 import { StartupRouteProvider } from '@/context/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
-import { ThemeProvider, useTheme } from '@/context/ThemeContext';
+import { ThemeProvider, useTheme } from '@/shared/design/ThemeContext';
 import { useAppState } from '@/hooks/useAppState';
 import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/hooks/useSplashFailsafe';

@@ -7,7 +7,7 @@
  *   ivory     -> everything written on it
  *   champagne -> the gold accent
  *
- * Color source of truth: constants/noctaliaPalette.ts. The color block below is
+ * Color source of truth: shared/design/noctaliaPalette.ts. The color block below is
  * generated with npm run theme:generate and verified by npm run theme:check.
  * journalTheme.ts and noctaliaDesign.ts derive from that same source.
  * Fonts, geometry and motion below remain hand-authored.
@@ -88,7 +88,7 @@
   --font-display-bold: 'Fraunces_700Bold';
 
   /* Type scale — spec §5.3. Shared with Meditation and mirrored by
-     constants/typeScale.ts; npm run brand:check fails on any drift.
+     shared/design/typeScale.ts; npm run brand:check fails on any drift.
      Use these classes (or TypeScale in StyleSheets), never a pixel size. */
   --text-hero: 40px;
   --text-hero--line-height: 46px;
@@ -140,7 +140,7 @@
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Generated from constants/noctaliaPalette.ts. Run npm run theme:generate. */
+/* Generated from shared/design/noctaliaPalette.ts. Run npm run theme:generate. */
 @layer theme {
   :root {
     @variant dark {

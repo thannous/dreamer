@@ -5,8 +5,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { EASING } from '@/components/motion/motion';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 /** A hand's pace on a title, and the bounds of the whole writing. */
 const PER_CHARACTER = 42;

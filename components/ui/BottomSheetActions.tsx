@@ -3,8 +3,8 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 export type BottomSheetActionState = 'enabled' | 'disabled' | 'loading';
 export type BottomSheetActionIcon = React.ComponentProps<typeof IconSymbol>['name'];

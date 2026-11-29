@@ -257,9 +257,9 @@ function checkBrandTokens({ root = ROOT, product = 'journal', ts } = {}) {
     const blocks = cssBlocks(read('global.css'));
     rejectUnmapped(blocks, { ...JOURNAL, ...DESIGN }, 'Journal/Lucid', true);
     compareType('Journal/Lucid', blocks.default,
-      typescriptReader(read('constants/typeScale.ts'), 'constants/typeScale.ts', ts));
-    const palette = typescriptReader(read('constants/noctaliaPalette.ts'), 'constants/noctaliaPalette.ts', ts);
-    const theme = typescriptReader(read('constants/journalTheme.ts'), 'constants/journalTheme.ts', ts, palette.factory);
+      typescriptReader(read('shared/design/typeScale.ts'), 'shared/design/typeScale.ts', ts));
+    const palette = typescriptReader(read('shared/design/noctaliaPalette.ts'), 'shared/design/noctaliaPalette.ts', ts);
+    const theme = typescriptReader(read('shared/design/journalTheme.ts'), 'shared/design/journalTheme.ts', ts, palette.factory);
     for (const [ambience, name] of Object.entries({ dark: 'DarkTheme', light: 'LightTheme', morning: 'MorningTheme', afterglow: 'AfterglowTheme' })) {
       const mode = ambience === 'dark' || ambience === 'afterglow' ? 'dark' : 'light';
       compare(`Journal/Lucid ${ambience}`, blocks[ambience], JOURNAL,

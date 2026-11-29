@@ -3,13 +3,13 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
 import type { DreamGuide, DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';
 import type { GuideReadingStatus } from '@/apps/dreamer/features/guides/reading';
 import { getDreamGuideContent, getDreamGuideIcon } from '@/apps/dreamer/features/guides/service';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 interface DreamGuideCardProps {
   guide: DreamGuide;

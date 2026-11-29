@@ -1,12 +1,12 @@
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { NightSkyBand } from '@/apps/dreamer/core/ui/NightSkyBand';
-import type { DreamerScene } from '@/constants/dreamerArtwork';
-import { DarkTheme, ThemeLayout } from '@/constants/journalTheme';
-import { DESKTOP_BREAKPOINT } from '@/constants/layout';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { Fonts } from '@/constants/theme';
-import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTheme } from '@/context/ThemeContext';
+import type { DreamerScene } from '@/shared/design/dreamerArtwork';
+import { DarkTheme, ThemeLayout } from '@/shared/design/journalTheme';
+import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { Fonts } from '@/shared/design/theme';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import React, { type ReactNode, memo, useState } from 'react';
 import {
@@ -22,7 +22,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import { useHeaderFadeStyle } from '@/components/ui/headerStretch';
-import { TypeScale } from '@/constants/typeScale';
+import { TypeScale } from '@/shared/design/typeScale';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];
 

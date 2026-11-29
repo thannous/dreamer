@@ -14,7 +14,7 @@ jest.mock('react-native/Libraries/Components/ScrollView/ScrollView', () => {
   return { __esModule: true, default: ScrollView };
 });
 jest.mock('expo-image', () => ({ Image: require('react-native').Image }));
-jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
 jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string, params?: { text?: string }) => (key === 'common.quoted' ? `« ${params?.text} »` : key),

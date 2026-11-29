@@ -7,9 +7,9 @@ const path = require('node:path');
 const ts = require('typescript');
 const { checkBrandTokens, normalizeColor } = require('./check-brand-tokens');
 const ROOT = path.resolve(__dirname, '..');
-const files = ['global.css', 'constants/journalTheme.ts', 'constants/noctaliaDesign.ts', 'constants/noctaliaPalette.ts',
+const files = ['global.css', 'shared/design/journalTheme.ts', 'shared/design/noctaliaDesign.ts', 'shared/design/noctaliaPalette.ts',
   'apps/meditation/global.css', 'apps/meditation/constants/theme.ts',
-  'constants/typeScale.ts', 'apps/meditation/constants/typography.ts'];
+  'shared/design/typeScale.ts', 'apps/meditation/constants/typography.ts'];
 
 const temporaryRoots = [];
 afterEach(() => {
@@ -83,13 +83,13 @@ test('CSS defaults in Meditation are checked against its light palette', () => {
 
 test('design surfaces are checked separately from the journal overlay', () => {
   const f = fixture();
-  f.change('constants/noctaliaPalette.ts', "'rgba(0, 0, 0, 0.64)'", "'rgba(0, 0, 0, 0.88)'");
+  f.change('shared/design/noctaliaPalette.ts', "'rgba(0, 0, 0, 0.64)'", "'rgba(0, 0, 0, 0.88)'");
   assert.match(f.check().errors.join('\n'), /Journal\/Lucid design dark --color-ink-overlay ↔ surface.overlay/);
 });
 
 test('unsupported TS expressions are rejected without being executed', () => {
   const f = fixture();
-  f.change('constants/noctaliaPalette.ts', "accent: dark ? '#EAD4B4' : '#7C4C2B',", "accent: (() => { throw new Error('executed'); })(),");
+  f.change('shared/design/noctaliaPalette.ts', "accent: dark ? '#EAD4B4' : '#7C4C2B',", "accent: (() => { throw new Error('executed'); })(),");
   assert.match(f.check().errors.join('\n'), /Unsupported TypeScript expression/);
 });
 
@@ -149,7 +149,7 @@ test('duplicate palette blocks still fail within the canonical scope', () => {
 
 test('native theme aliases cannot drift from the generated mode', () => {
   const f = fixture();
-  f.change('constants/journalTheme.ts', "createNoctaliaTheme('light', 'light')", "createNoctaliaTheme('dark', 'light')");
+  f.change('shared/design/journalTheme.ts', "createNoctaliaTheme('light', 'light')", "createNoctaliaTheme('dark', 'light')");
   assert.match(f.check().errors.join('\n'), /Journal\/Lucid light --color-ink/);
 });
 
@@ -164,7 +164,7 @@ test('the shared type scale fails on drift in either app, in CSS or TypeScript',
 
 test('the shared type scale also fails on a line height or overline tracking drift', () => {
   const f = fixture();
-  f.change('constants/typeScale.ts', 'h1: { fontSize: 28, lineHeight: 34 }', 'h1: { fontSize: 28, lineHeight: 32 }');
+  f.change('shared/design/typeScale.ts', 'h1: { fontSize: 28, lineHeight: 34 }', 'h1: { fontSize: 28, lineHeight: 32 }');
   f.change('global.css', '--text-overline--letter-spacing: 1.3px;', '--text-overline--letter-spacing: 1.2px;');
   const errors = f.check().errors.join('\n');
   assert.match(errors, /Journal\/Lucid type h1: TypeScript 28\/32 != 28\/34/);

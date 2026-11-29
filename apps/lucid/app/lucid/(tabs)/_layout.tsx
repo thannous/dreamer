@@ -9,7 +9,7 @@ import { HapticTab } from '@/components/haptic-tab';
 import { LucidGlass } from '@/apps/lucid/core/ui/LucidGlass';
 import { getLucidPalette, LucidIcon, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 

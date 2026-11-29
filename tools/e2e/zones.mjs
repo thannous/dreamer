@@ -287,15 +287,15 @@ export const ZONES = [
   {
     id: 'navigation', tags: ['zone-navigation'], product: 'dreamer', platform: 'web',
     sources: ['app/(tabs)/_layout.tsx', 'components/navigation/', 'apps/dreamer/core/navigation/',
-      'context/ContentWindowContext.tsx', 'constants/layout.ts'],
+      'shared/design/ContentWindowContext.tsx', 'shared/design/layout.ts'],
     tests: ['tools/e2e/tests/dreamer-desktop-shell.web.e2e.ts', 'tools/e2e/tests/dreamer-visual-overflow.web.e2e.ts'],
   },
   {
     id: 'apparence', tags: ['zone-apparence'], product: 'dreamer', platform: 'web',
     // The palette is the colour source of the CSS and of every contextual background.
     sources: ['components/ui/DreamerBackground.tsx', 'apps/dreamer/core/ui/NightSkyBand.tsx',
-      'components/inspiration/AtmosphericBackground.tsx', 'constants/dreamerArtwork.ts',
-      'constants/noctaliaPalette.ts', 'context/ThemeContext.tsx'],
+      'components/inspiration/AtmosphericBackground.tsx', 'shared/design/dreamerArtwork.ts',
+      'shared/design/noctaliaPalette.ts', 'shared/design/ThemeContext.tsx'],
     tests: ['tools/e2e/tests/dreamer-backgrounds.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts'],
   },
   {
@@ -304,7 +304,7 @@ export const ZONES = [
     product: 'lucid',
     platform: 'web',
     // What Lucid shares with Dreamer: shared/, its stores' key-value storage and its palette.
-    sources: ['apps/lucid/', 'shared/', 'services/keyValueStorage.ts', 'constants/lucidPalette.ts'],
+    sources: ['apps/lucid/', 'shared/', 'services/keyValueStorage.ts', 'shared/design/lucidPalette.ts'],
     tests: ['tools/e2e/tests/lucid.web.e2e.ts', 'tools/e2e/tests/lucid.ambience.web.e2e.ts', 'tools/e2e/tests/lucid.pr237.web.e2e.ts', 'tools/e2e/tests/lucid.sleep.web.e2e.ts'],
   },
   {

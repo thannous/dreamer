@@ -19,11 +19,11 @@ import { SubscriptionQALab } from '@/apps/dreamer/features/paywall/SubscriptionQ
 import { LegalSection } from '@/apps/dreamer/features/settings/LegalSection';
 import { SettingsSignOutAction } from '@/apps/dreamer/features/settings/SettingsSignOutAction';
 import { SettingsFieldGroup } from '@/apps/dreamer/features/settings/SettingsFieldGroup';
-import { ThemeLayout } from '@/constants/journalTheme';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useContentWindow } from '@/context/ContentWindowContext';
+import { ThemeLayout } from '@/shared/design/journalTheme';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getAppVersionString } from '@/lib/appVersion';

@@ -9,8 +9,8 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { DURATION, EASING } from '@/components/motion';
-import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useTheme } from '@/context/ThemeContext';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 
 type ToastProps = {
   message: string;
