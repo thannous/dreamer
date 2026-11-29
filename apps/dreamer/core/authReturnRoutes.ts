@@ -1,6 +1,6 @@
 import { normalizeAuthReturnDestination, type AuthReturnRouteShape } from '@/shared/auth/returnIntent';
 
-/** Where a sign-in may return besides a dream; registered by the root layout (app/_layout.tsx). */
+/** Where a sign-in may return besides a dream; registered by the root layout (apps/dreamer/core/ui/DreamerRootLayout.tsx). */
 export const DREAMER_AUTH_RETURN_PATHS: readonly string[] = ['/recording', '/weekly-recap', '/explore', '/journal'];
 
 /**

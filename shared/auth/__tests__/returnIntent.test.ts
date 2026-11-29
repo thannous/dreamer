@@ -14,7 +14,7 @@ describe('authentication return intent', () => {
     mockWrite.mockReset().mockResolvedValue(undefined);
     intent = require('../returnIntent');
     dreamer = require('@/apps/dreamer/core/authReturnRoutes');
-    // Dreamer's root registers these (app/_layout.tsx).
+    // Dreamer's root registers these (apps/dreamer/core/ui/DreamerRootLayout.tsx).
     intent.registerAuthReturnPaths(dreamer.DREAMER_AUTH_RETURN_PATHS, dreamer.DREAMER_AUTH_RETURN_SHAPE);
   });
 
