@@ -18,13 +18,12 @@ import {
   LucidSpace,
   LucidType,
 } from '@/apps/lucid/core/theme';
-import { useLucidObservations } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
+import { useLucidObservations, useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidDreamAtlas } from '@/apps/lucid/features/dream-atlas/useLucidDreamAtlas';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 import { resolveLucidDreamAtlasRehearsalSignId } from '@/apps/lucid/features/dream-atlas/model';
-import { extractLucidDreamSignCandidates, reconcileLucidDreamSignDecisions } from '@/apps/lucid/core/lib/dreamSigns';
+import { reconcileLucidDreamSignDecisions } from '@/apps/lucid/core/lib/dreamSigns';
 import { closeLucidRoute } from '@/apps/lucid/core/lib/routes';
 
 const COPY = {

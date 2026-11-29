@@ -18,8 +18,7 @@ import {
   LucidSpace,
   LucidType,
 } from '@/apps/lucid/core/theme';
-import { useLucidObservations } from '@/apps/lucid/core/context/LucidTrainerContext';
-import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
+import { useLucidObservations, useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { reconcileLucidDreamSignDecisions } from '@/apps/lucid/core/lib/dreamSigns';
 import type { LucidDreamSignDecision } from '@/apps/lucid/core/lib/model';
