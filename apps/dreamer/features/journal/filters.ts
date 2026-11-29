@@ -1,6 +1,6 @@
 import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
-import { normalizeDreamMemoryMetadata } from './dreamUtils';
-import type { DreamAnalysis, DreamTheme, DreamType } from './types';
+import { normalizeDreamMemoryMetadata } from '@/lib/dreamUtils';
+import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 
 export type JournalQuickFilter = 'all' | 'favorites' | 'to_deepen';
 export type JournalAnalysisStatusFilter = 'unanalyzed' | 'analyzed' | 'explored';

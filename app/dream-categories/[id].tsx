@@ -15,7 +15,7 @@ import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/hooks/useClearWebFocus';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useScrollIdle } from '@/hooks/useScrollIdle';
 import { useTranslation } from '@/hooks/useTranslation';

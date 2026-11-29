@@ -3,8 +3,8 @@ import { Image, Platform, Pressable, Text, View, type StyleProp, type ViewStyle 
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { SEAL_EMBLEMS } from '@/components/journal/story/sealMarks';
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { SEAL_EMBLEMS } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';

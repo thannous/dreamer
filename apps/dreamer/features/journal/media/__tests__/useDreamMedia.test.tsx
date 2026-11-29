@@ -12,7 +12,7 @@ jest.mock('@/services/dreamMediaService', () => ({
 }));
 jest.mock('expo-image', () => ({ Image: { getCachePathAsync: async () => null } }));
 const mockNetwork = { isConnected: true, isInternetReachable: true };
-jest.mock('../useNetworkOnline', () => ({ useNetworkOnline: () => mockNetwork.isInternetReachable ?? mockNetwork.isConnected ?? true }));
+jest.mock('@/hooks/useNetworkOnline', () => ({ useNetworkOnline: () => mockNetwork.isInternetReachable ?? mockNetwork.isConnected ?? true }));
 const resolve = jest.mocked(resolveDreamMedia);
 const pending = () => {
   let finish!: (value: any) => void;

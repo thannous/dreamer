@@ -30,7 +30,7 @@ jest.doMock('@/context/AuthContext', () => ({ AuthContext: React.createContext(n
 jest.doMock('@/services/dreamMediaService', () => ({
   resolveDreamMedia: async () => ({ imageUrl: '', thumbnailUrl: undefined }),
 }));
-jest.doMock('@/lib/dreamMediaDiskCache', () => ({
+jest.doMock('@/apps/dreamer/features/journal/media/diskCache', () => ({
   resolveWithDiskCache: async () => ({ imageUrl: '', thumbnailUrl: undefined }),
 }));
 jest.doMock('@/apps/dreamer/features/journal/remote/supabaseDreamService', () => ({
@@ -78,7 +78,7 @@ jest.doMock('@/hooks/useLocaleFormatting', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useJournalLayoutPreference', () => ({
+jest.doMock('@/apps/dreamer/features/journal/useJournalLayoutPreference', () => ({
   useJournalLayoutPreference: () => ({ loaded: true, preference: 'cards', setPreference: jest.fn() }),
 }));
 
@@ -104,7 +104,7 @@ jest.doMock('@/lib/accessibility', () => ({
   blurActiveElement: () => {},
 }));
 
-jest.doMock('@/lib/dreamFilters', () => ({
+jest.doMock('@/apps/dreamer/features/journal/filters', () => ({
   createNarrowingFilter: () => (dreams: any[]) => dreams,
   getUniqueThemes: jest.fn(() => ['mystical']),
   getUniqueDreamTypes: jest.fn(() => []),
@@ -400,7 +400,7 @@ jest.doMock('@/components/ui/icon-symbol', () => ({
 
 jest.doMock('@/components/journal/JournalFirstPage', () => ({ JournalFirstPage: () => <div data-testid="journal-first-page" /> }));
 // Sharing a card is covered with the screens that open it, not here.
-jest.doMock('@/components/journal/DreamShareComposer', () => ({ DreamShareComposer: () => null }));
+jest.doMock('@/apps/dreamer/features/journal/share/DreamShareComposer', () => ({ DreamShareComposer: () => null }));
 
 const { default: JournalListScreen } = require('@/app/(tabs)/journal');
 
@@ -522,7 +522,7 @@ describe('Journal advanced filter sheet', () => {
   });
 
   it('keeps recurrence combinable with a dream type and resets both in one action', () => {
-    const { getUniqueDreamTypes } = require('@/lib/dreamFilters');
+    const { getUniqueDreamTypes } = require('@/apps/dreamer/features/journal/filters');
     getUniqueDreamTypes.mockReturnValue(['Symbolic Dream', 'Recurring Dream']);
     render(<JournalListScreen />);
 

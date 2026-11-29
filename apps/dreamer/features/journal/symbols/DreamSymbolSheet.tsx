@@ -5,8 +5,8 @@ import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimat
 import Svg, { Path } from 'react-native-svg';
 
 import { BookStar, BookSubheading } from '@/components/journal/JournalBook';
-import { entrance, reducedDelay } from '@/components/journal/story/dreamStoryMotion';
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { entrance, reducedDelay } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -19,7 +19,7 @@ import { useSymbolContent } from '@/hooks/useSymbolContent';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 import { getDreamRouteParams } from '@/lib/dreamRoute';
-import { toJournalFilterParams } from '@/lib/journalFilterLink';
+import { toJournalFilterParams } from '@/apps/dreamer/features/journal/filterLink';
 import { logger } from '@/lib/logger';
 import {
   confirmPersonalSymbol, isNewPersonalSymbol, type LinkedSymbol, type SymbolAppearance, type SymbolIndex,

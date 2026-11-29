@@ -4,7 +4,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import type { JournalAnalysisStatusFilter } from '@/lib/dreamFilters';
+import type { JournalAnalysisStatusFilter } from '@/apps/dreamer/features/journal/filters';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
 import { TID } from '@/lib/testIDs';
 import type { DreamTheme, DreamType } from '@/lib/types';

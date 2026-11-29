@@ -8,7 +8,7 @@
  * pictured) is read from it again on every pass, so a history kept before the collection
  * existed counts. The other families start from their first recorded action.
  */
-import { isRememberedDream } from '@/lib/dreamFilters';
+import { isRememberedDream } from '@/apps/dreamer/features/journal/filters';
 import { getLocalDateKey } from '@/lib/dreamTrends';
 import { getDreamSyncState } from '@/lib/dreamUtils';
 import { differenceInCalendarDays } from '@/lib/engagementReminders';

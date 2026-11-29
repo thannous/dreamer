@@ -55,7 +55,7 @@ import { DreamPersistenceError } from '@/apps/dreamer/features/journal/storage/s
 import { resolveDreamTarget } from '@/lib/dreamIdentity';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
 import { markDreamNamed } from '@/lib/dreamNaming';
-import { markDreamStoryHandoff } from '@/lib/dreamStoryPrologue';
+import { markDreamStoryHandoff } from '@/apps/dreamer/features/journal/story/prologue';
 import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
 import { classifyError, GuestDreamLimitError } from '@/lib/errors';
 import { requestAiConsent } from '@/lib/aiConsent';
@@ -84,7 +84,7 @@ import {
   type VoiceFallbackReason,
 } from '@/apps/dreamer/features/capture/voiceMode';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
-import { buildJournalDetailHref } from '@/lib/journalSavedConfirmation';
+import { buildJournalDetailHref } from '@/apps/dreamer/features/journal/savedConfirmation';
 import { isTranscriptSaveable } from '@/apps/dreamer/features/capture/draft/progress';
 import {
   insertDictation,
@@ -129,9 +129,9 @@ import {
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { SealMark } from '@/components/journal/story/sealMarks';
+import type { SealMark } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { DreamCaptureSeal } from '@/apps/dreamer/features/capture/ui/DreamCaptureSeal';
-import { DREAM_STORY } from '@/components/journal/story/dreamStoryMotion';
+import { DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
 

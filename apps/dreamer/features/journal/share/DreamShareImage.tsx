@@ -1,17 +1,17 @@
 import type { ViewInstance } from 'react-native';
 import { isPoeticDreamQuote } from '@/lib/dreamQuote';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { DarkTheme } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
-import { getShareCardStory, type ShareCardOptions } from '@/lib/journal/shareCard';
+import { getShareCardStory, type ShareCardOptions } from '@/apps/dreamer/features/journal/share/shareCard';
 import type { DreamAnalysis } from '@/lib/types';
 import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { forwardRef, useEffect, useState } from 'react';
 import { Image as RNImage, StyleSheet, Text, View } from 'react-native';
 
-import { SEAL_EMBLEMS, SEAL_GOLD } from './story/sealEmblems';
+import { SEAL_EMBLEMS, SEAL_GOLD } from '../story/sealEmblems';
 
 interface DreamShareImageProps {
   dream: DreamAnalysis;

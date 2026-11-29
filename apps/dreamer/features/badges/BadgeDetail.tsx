@@ -15,7 +15,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { DURATION, EASING, PressableScale, ProgressFill, Reveal, SPRING } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';

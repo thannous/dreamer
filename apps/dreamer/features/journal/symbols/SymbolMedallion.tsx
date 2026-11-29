@@ -3,11 +3,11 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { getSymbolIllustration } from '@/constants/symbolIllustrations';
 import { useTheme } from '@/context/ThemeContext';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { getDreamImageVersion, getDreamThumbnailUri, withCacheBuster } from '@/lib/imageUtils';
 import type { LinkedSymbol } from '@/lib/symbolLinks';
 

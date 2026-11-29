@@ -96,7 +96,7 @@ test('a selected static skip is owed only in its own locale', () => {
 });
 
 test('journal filter and label dependencies select the journal journeys', () => {
-  for (const file of ['lib/dreamFilters.ts', 'lib/dreamLabels.ts', 'lib/dreamUtils.ts', 'lib/journalFilterLink.ts']) {
+  for (const file of ['apps/dreamer/features/journal/filters.ts', 'lib/dreamLabels.ts', 'lib/dreamUtils.ts', 'apps/dreamer/features/journal/filterLink.ts']) {
     assert.ok(zonesForFiles([file]).some(zone => zone.id === 'journal'), file);
     assert.equal(parcoursExclude([{ id: 'journal-filter', tags: [], file: 'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts' }], [file]).exclude['journal-filter'], undefined, file);
   }
@@ -317,7 +317,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'dreamer-reflection-context.web.e2e.ts'],
     ['apps/dreamer/features/guides/GuideReadingHost.tsx', 'dreamer-dream-guides.web.e2e.ts', 'fr-FR'],
     ['app/settings.tsx', 'dreamer-settings.web.e2e.ts', 'fr-FR'],
-    ['components/journal/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
+    ['apps/dreamer/features/journal/share/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
     ['components/journal/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
     ['lib/dreamPersonalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
     ['apps/dreamer/features/analysis/preview.ts', 'dreamer-analysis-preview.web.e2e.ts'],

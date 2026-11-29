@@ -118,12 +118,15 @@ export const ZONES = [
       'components/journal/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
-      'lib/dreamFilters.ts',
+      'apps/dreamer/features/journal/filters.ts',
       'lib/dreamLabels.ts',
       'lib/dreamUtils.ts',
-      'lib/journalFilterLink.ts',
+      'apps/dreamer/features/journal/filterLink.ts',
       'lib/dreamPersonalNotes.ts',
-      'lib/journal/',
+      // The dream page's story, share and symbol components (with the share card and its hook).
+      'apps/dreamer/features/journal/story/',
+      'apps/dreamer/features/journal/share/',
+      'apps/dreamer/features/journal/symbols/',
       'apps/dreamer/features/journal/useDreamJournal.ts',
       'apps/dreamer/features/journal/useDreamPersistence.ts',
       'apps/dreamer/features/journal/remote/useRemoteJournalList.ts',
@@ -269,7 +272,7 @@ export const ZONES = [
     id: 'tendances', tags: ['zone-tendances'], product: 'dreamer', platform: 'web',
     // Each Trends door opens the journal through its filter link.
     sources: ['app/(tabs)/statistics.tsx', 'components/trends/', 'lib/dreamTrends.ts', 'lib/trendsSymbols.ts',
-      'lib/dreamSky.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts', 'lib/journalFilterLink.ts'],
+      'lib/dreamSky.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts', 'apps/dreamer/features/journal/filterLink.ts'],
     tests: ['tools/e2e/tests/dreamer-trends-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },
   {

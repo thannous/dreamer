@@ -13,8 +13,8 @@ import { getDreamIdentityKey, matchesDreamTarget } from '@/lib/dreamIdentity';
 import { getDreamTextInputLimit, isDreamTextTooLong } from '@/lib/dreamTextLimit';
 import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/lib/performanceTrace';
 import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, subscribeInitialDreamCategorization } from '@/lib/initialDreamCategorization';
-import { useDreamCoverPlaceholder } from '@/hooks/useDreamCoverPlaceholder';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
 import { Toast } from '@/components/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
@@ -23,7 +23,7 @@ import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/compone
 import { CollapsibleStory } from '@/components/journal/CollapsibleStory';
 import { JournalCoverPlate } from '@/components/journal/JournalCoverPlate';
 import { JournalEditLink } from '@/components/journal/JournalEditLink';
-import { JournalSealShare } from '@/components/journal/JournalSealShare';
+import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';
 import { JournalFolio } from '@/components/journal/JournalFolio';
 import { JournalPageEdges } from '@/components/journal/JournalPageEdges';
 import {
@@ -33,20 +33,20 @@ import { JournalPaper } from '@/components/journal/JournalPaper';
 import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/components/journal/JournalRunningHead';
 import { StaleAnalysisBanner } from '@/components/journal/StaleAnalysisBanner';
 import { SavedDreamMoment, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/components/journal/SavedDreamMoment';
-import { CoverFlight } from '@/components/journal/story/CoverFlight';
-import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SEAL_NAME_LINES } from '@/components/journal/story/sealMarks';
-import { WrittenTitle } from '@/components/journal/story/WrittenTitle';
-import { DreamPaintedArtwork } from '@/components/journal/story/DreamPaintedArtwork';
-import { DreamPaintingWait } from '@/components/journal/story/DreamPaintingWait';
-import { PaintingCanvas } from '@/components/journal/story/PaintingCanvas';
-import { DREAM_STORY } from '@/components/journal/story/dreamStoryMotion';
+import { CoverFlight } from '@/apps/dreamer/features/journal/story/CoverFlight';
+import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SEAL_NAME_LINES } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { WrittenTitle } from '@/apps/dreamer/features/journal/story/WrittenTitle';
+import { DreamPaintedArtwork } from '@/apps/dreamer/features/journal/story/DreamPaintedArtwork';
+import { DreamPaintingWait } from '@/apps/dreamer/features/journal/story/DreamPaintingWait';
+import { PaintingCanvas } from '@/apps/dreamer/features/journal/story/PaintingCanvas';
+import { DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { useJournalSpread } from '@/components/journal/useJournalSpread';
-import { WaitingStars } from '@/components/journal/story/WaitingStars';
-import { markDreamStoryEpilogue } from '@/lib/dreamStoryEpilogue';
+import { WaitingStars } from '@/apps/dreamer/features/journal/story/WaitingStars';
+import { markDreamStoryEpilogue } from '@/apps/dreamer/features/journal/story/epilogue';
 import { markDreamNamed } from '@/lib/dreamNaming';
 import { DREAM_THEMES } from '@/lib/dreamThemes';
-import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryPageReady } from '@/lib/dreamStoryPrologue';
-import { DreamShareComposer } from '@/components/journal/DreamShareComposer';
+import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryPageReady } from '@/apps/dreamer/features/journal/story/prologue';
+import { DreamShareComposer } from '@/apps/dreamer/features/journal/share/DreamShareComposer';
 import { getImageJobFailure } from '@/lib/imageJobErrors';
 import { ImageRetry } from '@/components/journal/ImageRetry';
 import {
@@ -105,12 +105,12 @@ import {
   resolveJournalIllustrationSidecar,
   shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
-} from '@/lib/journalIllustrationPolicy';
+} from '@/apps/dreamer/features/journal/illustrationPolicy';
 import { resolveJournalDreamRecallOfferEligible } from '@/apps/dreamer/features/capture/recall/journalOffer';
 import {
   isJournalSavedConfirmationParam,
   shouldOfferSavedDreamAnalysis,
-} from '@/lib/journalSavedConfirmation';
+} from '@/apps/dreamer/features/journal/savedConfirmation';
 import { FreeAnalysesNudge, getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
 import {
   buildAnalysisPaywallHref, consumePurchasedAnalysisReturn, hasPendingPurchasedAnalysisReturn,

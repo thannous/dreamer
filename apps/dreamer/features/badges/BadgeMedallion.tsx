@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { BADGE_GLYPHS, getBadgeArtwork } from '@/apps/dreamer/features/badges/artwork';
 import type { BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';

@@ -60,7 +60,7 @@ jest.mock('expo-image-manipulator', () => ({
     return { uri: sized };
   },
 }));
-jest.mock('@/lib/dreamMediaDiskCache', () => ({
+jest.mock('@/apps/dreamer/features/journal/media/diskCache', () => ({
   resolveWithDiskCache: async (dream: { imageUrl: string }) => ({ imageStatus: 'ready', imageUrl: dream.imageUrl }),
 }));
 const mockUpdateSnapshot = jest.fn();

@@ -3,7 +3,7 @@ import { attempt } from '@/lib/attempt';
 import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
 import { resolveDreamRoute, getDreamRouteParams } from '@/lib/dreamRoute';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { ChatComposer, type ChatComposerHandle } from '@/apps/dreamer/features/chat/ui/ChatComposer';
 import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration360Panel';
 import { LoadingIndicator, MessagesList } from '@/apps/dreamer/features/chat/ui/MessagesList';

@@ -13,7 +13,7 @@ jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: ()
 jest.mock('@/context/AuthContext', () => ({ AuthContext: require('react').createContext(null) }));
 jest.mock('@/services/dreamMediaService', () => ({ resolveDreamMedia: async (dream: any) => ({ imageUrl: dream.imageUrl ?? '', thumbnailUrl: dream.thumbnailUrl }) }));
 const mockResolveWithDiskCache = jest.fn(async (dream: any, _userId?: string | null, _cacheOnly?: boolean) => ({ imageUrl: dream.imageUrl ?? '', thumbnailUrl: dream.thumbnailUrl }));
-jest.mock('@/lib/dreamMediaDiskCache', () => ({ resolveWithDiskCache: (dream: any, userId: string | null, cacheOnly: boolean) => mockResolveWithDiskCache(dream, userId, cacheOnly) }));
+jest.mock('@/apps/dreamer/features/journal/media/diskCache', () => ({ resolveWithDiskCache: (dream: any, userId: string | null, cacheOnly: boolean) => mockResolveWithDiskCache(dream, userId, cacheOnly) }));
 jest.mock('@/apps/dreamer/features/journal/remote/useRemoteJournalList', () => ({ useRemoteJournalList: () => ({ items: [], loading: false, error: false, complete: true, loadMore: jest.fn() }) }));
 jest.mock('@/components/journal/RemoteJournalList', () => ({ RemoteJournalList: ({ header, onOpenDream }: any) => <div data-testid="journal-remote-preview">{header}<button onClick={() => onOpenDream({ remoteId: 2501 })}>Open remote preview</button></div> }));
 
@@ -246,7 +246,7 @@ jest.mock('@/components/journal/DreamCard', () => ({
   ),
 }));
 let mockJournalLayout: 'cards' | 'compact' = 'cards';
-jest.mock('@/hooks/useJournalLayoutPreference', () => ({
+jest.mock('@/apps/dreamer/features/journal/useJournalLayoutPreference', () => ({
   useJournalLayoutPreference: () => ({ loaded: true, preference: mockJournalLayout, setPreference: jest.fn() }),
 }));
 jest.mock('@/components/journal/JournalCompactRow', () => ({
@@ -257,7 +257,7 @@ jest.mock('@/components/journal/JournalCompactRow', () => ({
     </>
   ),
 }));
-jest.mock('@/components/journal/DreamShareComposer', () => ({
+jest.mock('@/apps/dreamer/features/journal/share/DreamShareComposer', () => ({
   DreamShareComposer: ({ dream, visible, onClose }: any) => (
     <div data-testid="share-composer" data-dream={dream.title} data-visible={String(visible)}>
       <button onClick={onClose}>Close the share composer</button>

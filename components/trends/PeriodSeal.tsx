@@ -11,8 +11,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { SEAL_EMBLEMS, SEAL_GOLD, SealLegend } from '@/components/journal/story/sealMarks';
-import { sparklePath } from '@/components/journal/story/sparkle';
+import { SEAL_EMBLEMS, SEAL_GOLD, SealLegend } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
 import { EASE, EASING } from '@/components/motion/motion';
 import { DREAM_THEMES } from '@/lib/dreamThemes';

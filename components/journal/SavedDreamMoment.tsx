@@ -14,13 +14,13 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { TID } from '@/lib/testIDs';
 import { useLiveTestID } from './DecorativeCopy';
 
-import { DREAM_STORY, entrance, paintSettle, twinkle } from './story/dreamStoryMotion';
-import { GlintedWords } from './story/GlintedWords';
-import { PaintingCanvas } from './story/PaintingCanvas';
+import { DREAM_STORY, entrance, paintSettle, twinkle } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
+import { GlintedWords } from '@/apps/dreamer/features/journal/story/GlintedWords';
+import { PaintingCanvas } from '@/apps/dreamer/features/journal/story/PaintingCanvas';
 import {
   SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SealChoice, SealLegend, type SealMark,
-} from './story/sealMarks';
-import { sparklePath } from './story/sparkle';
+} from '@/apps/dreamer/features/journal/story/sealMarks';
+import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 
 const ASTRAL_ART = require('@/assets/images/onboarding-astral-background.webp');
 const MEDALLION = SEAL_MEASURES.medallion;
