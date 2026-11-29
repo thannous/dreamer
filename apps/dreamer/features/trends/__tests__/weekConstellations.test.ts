@@ -2,7 +2,7 @@ import type { LinkedSymbol, SymbolIndex } from '@/apps/dreamer/features/symbols/
 import type { DreamAnalysis, DreamTheme } from '@/lib/types';
 import {
   canStillForm, getFormedWeeks, getWeekNights, nameWeek, startOfWeek, starHeight,
-} from '@/lib/weekConstellations';
+} from '@/apps/dreamer/features/trends/weekConstellations';
 
 const at = (month: number, day: number, hour = 7) => new Date(2026, month - 1, day, hour).getTime();
 const dream = (id: number, extra: Partial<DreamAnalysis> = {}): DreamAnalysis => ({

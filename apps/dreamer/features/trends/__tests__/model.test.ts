@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { buildDreamTrends } from '../dreamTrends';
-import type { DreamAnalysis } from '../types';
+import { buildDreamTrends } from '../model';
+import type { DreamAnalysis } from '@/lib/types';
 
 // Thursday 29 October 2026, evening.
 const NOW = new Date(2026, 9, 29, 18, 0, 0).getTime();

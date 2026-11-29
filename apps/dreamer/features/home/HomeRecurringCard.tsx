@@ -13,7 +13,7 @@ import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { PERSONAL_READING_WINDOW_DAYS, type PersonalReading } from '@/apps/dreamer/features/home/personalReading';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/lib/testIDs';
-import { getPeriodSymbols } from '@/lib/trendsSymbols';
+import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
 import type { DreamAnalysis } from '@/lib/types';
 import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';
 

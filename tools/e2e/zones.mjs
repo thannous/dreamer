@@ -264,7 +264,7 @@ export const ZONES = [
   {
     id: 'accueil', tags: ['zone-accueil'], product: 'dreamer', platform: 'web',
     sources: ['app/(tabs)/index.tsx', 'apps/dreamer/features/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
-      'apps/dreamer/features/quota/monthEndAnalyses.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts',
+      'apps/dreamer/features/quota/monthEndAnalyses.ts', 'lib/fullMoon.ts', 'apps/dreamer/features/trends/weekConstellations.ts',
       // The release notes open over the first screen after an update.
       'components/releases/'],
     tests: ['tools/e2e/tests/dreamer-home-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts',
@@ -273,8 +273,8 @@ export const ZONES = [
   {
     id: 'tendances', tags: ['zone-tendances'], product: 'dreamer', platform: 'web',
     // Each Trends door opens the journal through its filter link.
-    sources: ['app/(tabs)/statistics.tsx', 'components/trends/', 'lib/dreamTrends.ts', 'lib/trendsSymbols.ts',
-      'lib/dreamSky.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts', 'apps/dreamer/features/journal/filterLink.ts'],
+    sources: ['app/(tabs)/statistics.tsx', 'apps/dreamer/features/trends/', 'lib/fullMoon.ts',
+      'apps/dreamer/features/journal/filterLink.ts'],
     tests: ['tools/e2e/tests/dreamer-trends-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },
   {

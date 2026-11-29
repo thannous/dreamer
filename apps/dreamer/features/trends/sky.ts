@@ -1,5 +1,5 @@
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
-import type { PeriodSymbol } from '@/lib/trendsSymbols';
+import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { isFullMoonDream } from '@/lib/fullMoon';
 import type { DreamAnalysis } from '@/lib/types';

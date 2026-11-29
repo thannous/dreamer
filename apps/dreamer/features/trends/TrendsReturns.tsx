@@ -7,8 +7,8 @@ import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolM
 import { PressableScale, ProgressFill } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getDreamTypeLabel, getEmotionFamilyLabel } from '@/lib/dreamLabels';
-import { MIN_DREAMS_FOR_TRENDS, type DreamTrends } from '@/lib/dreamTrends';
-import type { PeriodSymbol } from '@/lib/trendsSymbols';
+import { MIN_DREAMS_FOR_TRENDS, type DreamTrends } from '@/apps/dreamer/features/trends/model';
+import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
 import type { DreamType } from '@/lib/types';
 
 import { TrendsSectionHead } from './TrendsSectionHead';

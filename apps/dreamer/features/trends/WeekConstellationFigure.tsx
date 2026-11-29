@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
-import { starHeight, type WeekNights } from '@/lib/weekConstellations';
+import { starHeight, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 
 const INSET = 7;
 

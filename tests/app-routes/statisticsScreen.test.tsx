@@ -19,7 +19,7 @@ let mockUser: { id: string } | null = null;
 let mockQuota: { tier: string; usage?: unknown; loading: boolean; error: Error | null } = { tier: 'guest', loading: false, error: null };
 jest.mock('@/components/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // This DOM fixture models the web scroll view; jest-expo otherwise selects .native.
-jest.mock('@/components/trends/useTrendsReveal', () => jest.requireActual('@/components/trends/useTrendsReveal.ts'));
+jest.mock('@/apps/dreamer/features/trends/useTrendsReveal', () => jest.requireActual('@/apps/dreamer/features/trends/useTrendsReveal.ts'));
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: mockBottomInset, left: 0, right: 0 }),
@@ -156,20 +156,20 @@ jest.mock('@/components/motion', () => ({
   ),
 }));
 // The seal, the calendar and the rest have their own motion; here they only report what the page hands them.
-jest.mock('@/components/trends/PeriodSeal', () => ({
+jest.mock('@/apps/dreamer/features/trends/PeriodSeal', () => ({
   PERIOD_SEAL_SIZE: 312,
   PeriodSeal: (props: any) => {
     mockSealProps(props);
     return <div data-testid="seal" />;
   },
 }));
-jest.mock('@/components/trends/TrendsFigures', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsFigures', () => ({
   TrendsFigures: (props: any) => {
     mockFiguresProps(props);
     return <div data-testid="figures" />;
   },
 }));
-jest.mock('@/components/trends/TrendsPeriodSwitch', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsPeriodSwitch', () => ({
   TrendsPeriodSwitch: ({ onChange }: any) => (
     <div>
       {['7', '30', 'all'].map((period) => (
@@ -178,10 +178,10 @@ jest.mock('@/components/trends/TrendsPeriodSwitch', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/trends/TrendsNights', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsNights', () => ({
   TrendsNights: () => <div data-testid="trends.section.nights" />,
 }));
-jest.mock('@/components/trends/TrendsReturns', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsReturns', () => ({
   TrendsReturns: ({ onOpenUnanalyzed, onOpenType, plusHint }: any) => (
     <div data-testid="trends.section.returns">
       <button type="button" data-testid="returns.unanalyzed" onClick={onOpenUnanalyzed} />
@@ -190,7 +190,7 @@ jest.mock('@/components/trends/TrendsReturns', () => ({
     </div>
   ),
 }));
-jest.mock('@/components/trends/TrendsSky', () => ({
+jest.mock('@/apps/dreamer/features/trends/TrendsSky', () => ({
   TrendsSky: ({ sky, onOpenDream }: any) => (
     <div data-testid="trends.section.sky" data-stars={sky.stars.length}>
       <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
