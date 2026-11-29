@@ -93,7 +93,8 @@ const isUnverifiedEmailError = (error: unknown): error is AuthApiError => {
 type Props = {
   isCompact?: boolean;
   presentation?: 'card' | 'embedded';
-  returnTo?: AuthReturnDestination | null;
+  /** Where the host app returns after a sign-in from this card; null records no return. */
+  returnTo: AuthReturnDestination | null;
   showGoogleSignIn?: boolean;
   initialAccountSheetOpen?: boolean;
   initialMode?: 'signin' | 'signup';
@@ -103,7 +104,7 @@ type Props = {
 export const EmailAuthCard: React.FC<Props> = ({
   isCompact = false,
   presentation = 'card',
-  returnTo = '/settings',
+  returnTo,
   showGoogleSignIn = true,
   initialAccountSheetOpen = false,
   initialMode,
