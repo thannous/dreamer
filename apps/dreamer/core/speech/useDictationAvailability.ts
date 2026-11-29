@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { canDictate } from '@/lib/speechCapability';
-import { resolveDeviceSpeechCapability } from '@/services/nativeSpeechRecognition';
+import { canDictate } from '@/apps/dreamer/core/speech/capability';
+import { resolveDeviceSpeechCapability } from '@/apps/dreamer/core/speech/nativeRecognition';
 
 export function useDictationAvailability(locale: string, onUnavailable?: () => void): boolean {
   const [probe, setProbe] = useState<{ locale: string; supported: boolean } | null>(null);

@@ -11,8 +11,8 @@ import type {
   LanguagePreference,
   ThemePreference,
 } from '@/lib/types';
-import { OfflineModelCheckContext } from '@/context/OfflineModelCheckContext';
-import { ensureOfflineSttModel } from '@/services/nativeSpeechRecognition';
+import { OfflineModelCheckContext } from '@/apps/dreamer/core/speech/OfflineModelCheckContext';
+import { ensureOfflineSttModel } from '@/apps/dreamer/core/speech/nativeRecognition';
 
 export type SettingsPreferenceOption<T extends string> = {
   value: T;

@@ -15,7 +15,7 @@ import { EASE } from '@/components/motion/motion';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import { subscribeVoiceLevel } from '@/lib/voiceLevel';
+import { subscribeVoiceLevel } from '@/apps/dreamer/core/speech/voiceLevel';
 
 /** The halo's box where it shows: above the reply in Tell, in the text area's foot in Write. */
 const SIZES = {

@@ -2,12 +2,12 @@
 import React, { useContext } from 'react';
 import { act, render, screen } from '@testing-library/react';
 
-import { OfflineModelCheckContext } from '@/context/OfflineModelCheckContext';
+import { OfflineModelCheckContext } from '@/apps/dreamer/core/speech/OfflineModelCheckContext';
 import { OfflineModelPromptProvider } from '../OfflineModelPromptProvider';
 
 const mockProbes = new Map<string, () => Promise<void>>();
 let mockClose!: () => void;
-jest.mock('@/services/nativeSpeechRecognition', () => ({
+jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({
   ensureOfflineSttModel: (locale: string, show: () => Promise<void>) => new Promise<boolean>((resolve) => {
     mockProbes.set(locale, async () => {
       if (locale !== 'en-US') await show();

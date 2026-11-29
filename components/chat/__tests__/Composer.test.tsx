@@ -107,7 +107,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
 
-jest.mock('@/components/speech/LanguagePackMissingSheet', () => ({
+jest.mock('@/apps/dreamer/core/speech/ui/LanguagePackMissingSheet', () => ({
   LanguagePackMissingSheet: () => null,
 }));
 
@@ -162,7 +162,7 @@ jest.mock('@/hooks/usePrefersReducedMotion', () => ({
   usePrefersReducedMotion: () => false,
 }));
 
-jest.mock('@/hooks/useRecordingSession', () => {
+jest.mock('@/apps/dreamer/core/speech/useRecordingSession', () => {
   const React = require('react');
   return {
     useRecordingSession: ({ onLanguagePackMissing }: { onLanguagePackMissing: unknown }) => ({
@@ -189,11 +189,11 @@ jest.mock('@/hooks/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/services/nativeSpeechRecognition', () => ({
+jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({
   resolveDeviceSpeechCapability: (locale: string) => mockResolveDeviceSpeechCapability(locale),
 }));
 
-jest.mock('@/lib/speechRecognitionSettings', () => ({
+jest.mock('@/apps/dreamer/core/speech/recognitionSettings', () => ({
   openGoogleVoiceSettingsBestEffort: jest.fn(),
   openSpeechRecognitionLanguageSettings: jest.fn(),
 }));

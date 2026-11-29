@@ -6,17 +6,17 @@ import type {
   ExpoSpeechRecognitionNativeEvents,
 } from 'expo-speech-recognition/build/ExpoSpeechRecognitionModule.types';
 
-import { getNativeQaSpeechAudioSource } from '@/services/nativeQaSpeechAudio';
+import { getNativeQaSpeechAudioSource } from '@/apps/dreamer/core/speech/nativeQaAudio';
 
 import { APP_TRANSCRIPTION_LOCALES } from '@/lib/locale';
-import { waitForPermissionActivityToSettle } from '@/lib/recordingPermissions';
-import { publishVoiceLevel, VOICE_LEVEL_SILENT } from '@/lib/voiceLevel';
+import { waitForPermissionActivityToSettle } from '@/apps/dreamer/core/speech/permissionActivity';
+import { publishVoiceLevel, VOICE_LEVEL_SILENT } from '@/apps/dreamer/core/speech/voiceLevel';
 import {
   LOCALE_INTROSPECTION_MIN_API,
   resolveSpeechCapability,
   supportsHandsFreeSpeechRestart,
   type SpeechCapability,
-} from '@/lib/speechCapability';
+} from '@/apps/dreamer/core/speech/capability';
 
 type NativeSpeechOptions = {
   /** Cancels authorization/foreground startup when the recording route is left. */

@@ -37,7 +37,7 @@ import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnaly
 import { useQuickSettings } from '@/context/QuickSettingsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useRecordingDraftPersistence } from '@/hooks/useRecordingDraftPersistence';
-import { useRecordingSession } from '@/hooks/useRecordingSession';
+import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { blurActiveElement } from '@/lib/accessibility';
@@ -83,7 +83,7 @@ import {
   type VoiceCaptureFailure,
   type VoiceFallbackReason,
 } from '@/lib/recordingVoiceMode';
-import { useDictationAvailability } from '@/hooks/useDictationAvailability';
+import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
 import { buildJournalDetailHref } from '@/lib/journalSavedConfirmation';
 import { isTranscriptSaveable } from '@/lib/recordingDraftProgress';
 import {
@@ -103,7 +103,7 @@ import type {
   RememberedDreamKind,
 } from '@/lib/types';
 import { playSignature } from '@/services/signatureSounds';
-import { shouldRestartHandsFreeSpeech } from '@/services/nativeSpeechRecognition';
+import { shouldRestartHandsFreeSpeech } from '@/apps/dreamer/core/speech/nativeRecognition';
 import {
   getRecordingInputModePreference,
   getRecordingVoiceHintCompleted,

@@ -2,7 +2,7 @@ import * as Application from 'expo-application';
 import { Asset } from 'expo-asset';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { getNativeQaSpeechAudioSource } from '../nativeQaSpeechAudio';
+import { getNativeQaSpeechAudioSource } from '../nativeQaAudio';
 
 const mockAsset = { localUri: 'file:///synthetic-speech.wav', downloadAsync: jest.fn(async () => undefined) };
 jest.mock('expo-application', () => ({ applicationId: 'com.tanuki75.noctalia.qa' }));

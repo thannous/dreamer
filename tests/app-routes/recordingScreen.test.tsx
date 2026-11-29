@@ -602,7 +602,7 @@ jest.doMock('@/apps/dreamer/features/quota/useQuota', () => ({
   }),
 }));
 
-jest.doMock('@/hooks/useRecordingSession', () => ({
+jest.doMock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
   useRecordingSession: ({
     onDictationOff,
     onListeningStart,
@@ -725,8 +725,8 @@ jest.doMock('@/lib/aiConsent', () => ({
   requestAiConsent: jest.fn(async () => true),
 }));
 
-jest.doMock('@/services/nativeSpeechRecognition', () => {
-  const actual = jest.requireActual('@/services/nativeSpeechRecognition') as typeof import('@/services/nativeSpeechRecognition');
+jest.doMock('@/apps/dreamer/core/speech/nativeRecognition', () => {
+  const actual = jest.requireActual('@/apps/dreamer/core/speech/nativeRecognition') as typeof import('@/apps/dreamer/core/speech/nativeRecognition');
   return {
     resolveDeviceSpeechCapability: mockResolveDeviceSpeechCapability,
     shouldRestartHandsFreeSpeech: actual.shouldRestartHandsFreeSpeech,

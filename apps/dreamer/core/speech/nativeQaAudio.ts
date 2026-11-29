@@ -31,7 +31,7 @@ export async function getNativeQaSpeechAudioSource(): Promise<ExpoSpeechRecognit
   // This ternary folds to undefined when the flag is not inlined as 'true', so release
   // bundles carry no QA recording; the local QA build sets the flag and keeps it.
   const fixture: number | undefined = process.env.EXPO_PUBLIC_NATIVE_QA_AUDIO === 'true'
-    ? require('../assets/qa/dreamer-dictation-en.wav')
+    ? require('@/assets/qa/dreamer-dictation-en.wav')
     : undefined;
   if (fixture === undefined) return undefined;
   const asset = Asset.fromModule(fixture);

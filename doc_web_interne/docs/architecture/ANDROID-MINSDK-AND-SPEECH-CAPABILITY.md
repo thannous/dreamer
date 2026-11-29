@@ -44,9 +44,9 @@ ladder treats it as *unknown* and picks a recognizer that can reach the network
 
 ## The capability ladder
 
-Implemented as a pure function in [`lib/speechCapability.ts`](../../../lib/speechCapability.ts),
+Implemented as a pure function in [`apps/dreamer/core/speech/capability.ts`](../../../apps/dreamer/core/speech/capability.ts),
 resolved against the device in `resolveDeviceSpeechCapability()`
-([`services/nativeSpeechRecognition.ts`](../../../services/nativeSpeechRecognition.ts)).
+([`apps/dreamer/core/speech/nativeRecognition.ts`](../../../apps/dreamer/core/speech/nativeRecognition.ts)).
 
 | Tier | Condition | Behaviour |
 |---|---|---|
@@ -107,7 +107,7 @@ The `<queries>` element for `android.speech.RecognitionService` is required for
 ## Verification
 
 ```bash
-npm run test:file -- lib/__tests__/speechCapability.test.ts services/__tests__/nativeSpeechRecognition.test.ts components/chat/__tests__/Composer.test.tsx
+npm run test:file -- apps/dreamer/core/speech/__tests__/capability.test.ts apps/dreamer/core/speech/__tests__/nativeRecognition.test.ts components/chat/__tests__/Composer.test.tsx
 ```
 
 The first two suites pin the ladder at API 28, 29, 30, 31, 32, 33 and 34, cover

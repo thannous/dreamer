@@ -30,7 +30,7 @@ jest.mock('@/services/keyValueStorage', () => ({
   }),
 }));
 jest.mock('expo-haptics', () => ({}));
-jest.mock('@/services/nativeSpeechRecognition', () => ({ isSpeechRecognitionIdle: async () => true }));
+jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({ isSpeechRecognitionIdle: async () => true }));
 
 const settle = () => act(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));

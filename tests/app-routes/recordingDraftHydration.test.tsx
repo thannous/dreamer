@@ -84,7 +84,7 @@ jest.mock('@/hooks/useRecordingDraftPersistence', () => ({
       clearAfterSuccessfulSave: mockClear, lastPersistedValue: '' };
   },
 }));
-jest.mock('@/hooks/useRecordingSession', () => ({
+jest.mock('@/apps/dreamer/core/speech/useRecordingSession', () => ({
   useRecordingSession: ({ onPartialTranscript }: { onPartialTranscript: (value: string) => void }) => {
     mockPartial = onPartialTranscript;
     return { isRecording: false, isRecordingRef: mockRecordingRef,
@@ -124,7 +124,7 @@ jest.mock('@/lib/aiConsent', () => ({
 jest.mock('@/services/captureConversation', () => ({
   requestCaptureQuestion: jest.fn(async () => ({ question: 'De quoi te souviens-tu ?', done: false })),
 }));
-jest.mock('@/services/nativeSpeechRecognition', () => ({
+jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({
   resolveDeviceSpeechCapability: jest.fn(), shouldRestartHandsFreeSpeech: () => false,
 }));
 jest.mock('@/apps/dreamer/core/preferences', () => ({

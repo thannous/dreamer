@@ -1,4 +1,4 @@
-import { LanguagePackMissingSheet } from '@/components/speech/LanguagePackMissingSheet';
+import { LanguagePackMissingSheet } from '@/apps/dreamer/core/speech/ui/LanguagePackMissingSheet';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useComposerHeightContext, useKeyboardStateContext } from '@/context/ChatContext';
@@ -6,13 +6,13 @@ import { useScrollPerf } from '@/context/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useKeyboardUp } from '@/hooks/useChatList';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { useRecordingSession } from '@/hooks/useRecordingSession';
+import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useDictationAvailability } from '@/hooks/useDictationAvailability';
+import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
 import {
   openGoogleVoiceSettingsBestEffort,
   openSpeechRecognitionLanguageSettings,
-} from '@/lib/speechRecognitionSettings';
+} from '@/apps/dreamer/core/speech/recognitionSettings';
 import { BlurView } from 'expo-blur';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
