@@ -18,7 +18,7 @@ rewrites with the original URL as fallback.
 
 `getImageConfig('thumbnail')` supplies the card's cache policy, priority and
 transition. The [dream detail](../JournalDetailScreen.tsx) and
-[chat detail](<../../../../../app/dream-chat/[id].tsx>) use the full-image configuration. Cached
+[chat detail](../../chat/DreamChatScreen.tsx) use the full-image configuration. Cached
 images skip the network-load fade through `skipOnCacheHit`.
 
 Preserve the media service's ownership checks, signed-URL lifetime and cache
