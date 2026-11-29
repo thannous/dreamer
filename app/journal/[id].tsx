@@ -13,8 +13,8 @@ import { getDreamIdentityKey, matchesDreamTarget } from '@/lib/dreamIdentity';
 import { getDreamTextInputLimit, isDreamTextTooLong } from '@/lib/dreamTextLimit';
 import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/lib/performanceTrace';
 import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, subscribeInitialDreamCategorization } from '@/lib/initialDreamCategorization';
-import { useDreamCoverPlaceholder } from '@/hooks/useDreamCoverPlaceholder';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { keyboardCoversWindow } from '@/hooks/useKeyboardVisible';
 import { Toast } from '@/components/Toast';
 import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall/DreamRecallAssistantCard';
@@ -105,12 +105,12 @@ import {
   resolveJournalIllustrationSidecar,
   shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
-} from '@/lib/journalIllustrationPolicy';
+} from '@/apps/dreamer/features/journal/illustrationPolicy';
 import { resolveJournalDreamRecallOfferEligible } from '@/apps/dreamer/features/capture/recall/journalOffer';
 import {
   isJournalSavedConfirmationParam,
   shouldOfferSavedDreamAnalysis,
-} from '@/lib/journalSavedConfirmation';
+} from '@/apps/dreamer/features/journal/savedConfirmation';
 import { FreeAnalysesNudge, getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
 import {
   buildAnalysisPaywallHref, consumePurchasedAnalysisReturn, hasPendingPurchasedAnalysisReturn,

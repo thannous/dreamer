@@ -84,7 +84,7 @@ import {
   type VoiceFallbackReason,
 } from '@/apps/dreamer/features/capture/voiceMode';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
-import { buildJournalDetailHref } from '@/lib/journalSavedConfirmation';
+import { buildJournalDetailHref } from '@/apps/dreamer/features/journal/savedConfirmation';
 import { isTranscriptSaveable } from '@/apps/dreamer/features/capture/draft/progress';
 import {
   insertDictation,

@@ -9,7 +9,7 @@ import {
   resolveJournalIllustrationSidecar,
   shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
-} from '@/lib/journalIllustrationPolicy';
+} from '@/apps/dreamer/features/journal/illustrationPolicy';
 import en from '@/lib/i18n/en';
 import { TID } from '@/lib/testIDs';
 import type { UserTier } from '@/constants/limits';

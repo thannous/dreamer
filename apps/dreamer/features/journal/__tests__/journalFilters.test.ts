@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { applyFilters } from '../dreamFilters';
-import type { DreamAnalysis } from '../types';
+import { applyFilters } from '../filters';
+import type { DreamAnalysis } from '@/lib/types';
 
 function makeDream(partial: Partial<DreamAnalysis> & { id: number }): DreamAnalysis {
   return {

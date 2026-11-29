@@ -6,7 +6,7 @@ import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamIdentityKey } from '@/lib/dreamIdentity';
 import { getDreamThemeLabel } from '@/lib/dreamLabels';
@@ -20,7 +20,7 @@ import {
   getImageConfig,
   withCacheBuster,
 } from '@/lib/imageUtils';
-import { getCardPictureKey, rememberCardPicture } from '@/lib/journalCardPictures';
+import { getCardPictureKey, rememberCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
 import type { DreamAnalysis } from '@/lib/types';
 

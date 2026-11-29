@@ -3,7 +3,7 @@ import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readC
 import type { SyncMutationResult, SyncMutationResultStatus } from '@/apps/dreamer/features/journal/sync/contracts';
 import { normalizeDreamMemoryMetadata } from '@/lib/dreamUtils';
 import { ANALYSIS_TRANSCRIPT_HASH_KEY, isAnalysisTranscriptHash } from '@/apps/dreamer/features/analysis/freshness';
-import { toStoredImageReference } from '@/lib/journalImageReference';
+import { toStoredImageReference } from '@/apps/dreamer/features/journal/media/imageReference';
 import { parsePersonalNotes } from '@/lib/dreamPersonalNotes';
 import { toLegacyDreamTheme } from '@/lib/dreamThemes';
 

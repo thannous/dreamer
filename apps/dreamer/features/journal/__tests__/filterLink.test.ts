@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { parseJournalFilterParams, toJournalFilterParams } from '../journalFilterLink';
+import { parseJournalFilterParams, toJournalFilterParams } from '../filterLink';
 
 describe('journal filter links', () => {
   it('carries a theme, type, dates and analysis state into the journal as local days', () => {

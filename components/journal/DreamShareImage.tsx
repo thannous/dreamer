@@ -1,6 +1,6 @@
 import type { ViewInstance } from 'react-native';
 import { isPoeticDreamQuote } from '@/lib/dreamQuote';
-import { useDreamMedia } from '@/hooks/useDreamMedia';
+import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { DarkTheme } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';

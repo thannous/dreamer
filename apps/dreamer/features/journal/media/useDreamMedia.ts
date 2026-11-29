@@ -1,8 +1,8 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
-import { useNetworkOnline } from './useNetworkOnline';
+import { useNetworkOnline } from '@/hooks/useNetworkOnline';
 import { AuthContext } from '@/context/AuthContext';
 import type { DreamAnalysis } from '@/lib/types';
-import { resolveWithDiskCache } from '@/lib/dreamMediaDiskCache';
+import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
 import { getDirectDreamMediaUrl, type DreamMediaResult } from '@/services/dreamMediaService';
 
 /** Resolve only mounted media; never replace durable references in journal state. */

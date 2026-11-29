@@ -96,7 +96,7 @@ test('a selected static skip is owed only in its own locale', () => {
 });
 
 test('journal filter and label dependencies select the journal journeys', () => {
-  for (const file of ['lib/dreamFilters.ts', 'lib/dreamLabels.ts', 'lib/dreamUtils.ts', 'lib/journalFilterLink.ts']) {
+  for (const file of ['apps/dreamer/features/journal/filters.ts', 'lib/dreamLabels.ts', 'lib/dreamUtils.ts', 'apps/dreamer/features/journal/filterLink.ts']) {
     assert.ok(zonesForFiles([file]).some(zone => zone.id === 'journal'), file);
     assert.equal(parcoursExclude([{ id: 'journal-filter', tags: [], file: 'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts' }], [file]).exclude['journal-filter'], undefined, file);
   }

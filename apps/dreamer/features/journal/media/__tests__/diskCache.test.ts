@@ -15,7 +15,7 @@ jest.mock('@/lib/supabase', () => ({
   supabase: { storage: { from: () => ({ createSignedUrls: (paths: string[], ttl: number) => mockSign(paths, ttl) }) } },
 }));
 
-const { resolveWithDiskCache } = require('@/lib/dreamMediaDiskCache');
+const { resolveWithDiskCache } = require('@/apps/dreamer/features/journal/media/diskCache');
 const { resolveDreamMedia, setDreamMediaScope, invalidateDreamMedia } = require('@/services/dreamMediaService');
 
 const dreams = Array.from({ length: 20 }, (_, index) => ({
