@@ -118,6 +118,7 @@ export const ZONES = [
     platform: 'web',
     sources: [
       'app/journal/',
+      'apps/dreamer/features/journal/JournalDetailScreen.tsx',
       'app/(tabs)/journal.tsx',
       'apps/dreamer/features/journal/ui/',
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',

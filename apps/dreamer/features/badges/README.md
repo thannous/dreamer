@@ -24,7 +24,7 @@ week, silver within a month, gold within three, platinum within six, diamond wit
 | night-journal, moon-cycles | 5 | dreams and calendar months of the journal (by the dream's date, `dream.id`) | the journal, history included |
 | memory-keeper | 3 | dreams the journal's « memories » filter shows (`isRememberedDream`) | the journal, history included |
 | dream-reader, time-traveler | 5 | dreams given a personal note on a later local day than their own; the longest gap in days between a dream and such a note | the journal, kept once seen |
-| dream-weaver | 3 | saved stories completed by hand with at least 20 more words | edit save in `app/journal/[id].tsx` |
+| dream-weaver | 3 | saved stories completed by hand with at least 20 more words | edit save in `apps/dreamer/features/journal/JournalDetailScreen.tsx` |
 | symbol-explorer | 5 | dictionary entries read to their end | symbol screen |
 | night-scholar | 3 | guides explicitly marked completed by the reader; gold is all eight | guide screen |
 | night-echoes | 3 | dreams whose share sheet opened with their card (the app cannot know whether the share was sent), or whose web share or copy succeeded | share in the journal |
