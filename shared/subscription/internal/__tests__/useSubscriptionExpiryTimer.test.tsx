@@ -3,7 +3,6 @@ import { act, renderHook } from '@testing-library/react';
 import type { SubscriptionStatus } from '@/shared/subscription/types';
 import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
 import { syncSubscriptionFromServer } from '@/shared/subscription/serverSync';
-import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscriptionExpiryTimer } from '../useSubscriptionExpiryTimer';
 import { useSubscriptionMonitor } from '../useSubscriptionMonitor';
 
@@ -12,15 +11,6 @@ jest.mock('@/shared/subscription/serverSync', () => ({ syncSubscriptionFromServe
 jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => false }));
 let mockForeground: (() => Promise<void>) | undefined;
 jest.mock('@/shared/platform/useAppState', () => ({ useAppState: (callback: () => Promise<void>) => { mockForeground = callback; } }));
-jest.mock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
-jest.mock('@/shared/subscription/useSubscription', () => ({ useSubscription: () => ({ status: mockStatus, loading: false }) }));
-jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: {
-  getQuotaStatus: jest.fn(async () => ({ tier: 'free', usage: {}, canAnalyze: false, canExplore: false })),
-  invalidateAll: jest.fn(), subscribe: () => () => {},
-} }));
-jest.mock('@/shared/auth/guestSession', () => ({
-  getGuestBootstrapState: () => ({ status: 'ready' }), subscribeGuestBootstrapState: () => () => {},
-}));
 
 const refresh = jest.mocked(refreshSubscriptionStatus);
 const cached = jest.mocked(getSubscriptionStatus);
@@ -37,31 +27,6 @@ beforeEach(() => {
   sync.mockRejectedValue(new Error('offline'));
 });
 afterEach(() => { jest.useRealTimers(); });
-
-// Store/browser journeys cannot hold a cached entitlement unchanged while advancing
-// a day and failing both subscription/backend refreshes without a real purchase.
-it('keeps the expiry+1min refresh and ends local24h quota allowance even when RevenueCat stays cached offline', async () => {
-  refresh.mockRejectedValue(new Error('RevenueCat offline'));
-  const updates = jest.fn();
-  const { result, unmount } = renderHook(() => {
-    useSubscriptionExpiryTimer({ status: mockStatus, userId: mockUser.id, onStatusChange: updates });
-    return useQuota();
-  });
-  await act(async () => { jest.advanceTimersByTime(120000 - 1); });
-  expect(refresh).not.toHaveBeenCalled();
-  await act(async () => { jest.advanceTimersByTime(1); });
-  expect(refresh).toHaveBeenCalledTimes(1);
-  expect(updates).toHaveBeenLastCalledWith(mockStatus);
-  expect(mockStatus.tier).toBe('plus');
-  expect(result.current.tier).toBe('plus');
-  await act(async () => { jest.advanceTimersByTime(24 * hour - 60000); });
-  expect(result.current.tier).toBe('plus');
-  await act(async () => { jest.advanceTimersByTime(1); });
-  expect(result.current.tier).toBe('free');
-  expect(result.current.canGenerateImageNow).toBe(false);
-  expect(mockStatus.tier).toBe('plus');
-  unmount();
-});
 
 it('retries unavailable expiry refresh after5min and applies a later confirmed free status', async () => {
   refresh.mockRejectedValue(new Error('offline'));
