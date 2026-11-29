@@ -14,7 +14,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { RITUALS, type RitualId } from '@/lib/inspirationRituals';
-import { isSleepSoundsAvailable } from '@/lib/sleepSoundsFeature';
+import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';
 import { TID } from '@/lib/testIDs';
 import { getRitualPreference, saveRitualPreference } from '@/apps/dreamer/core/preferences';
 import { router, useFocusEffect } from 'expo-router';

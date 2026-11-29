@@ -90,7 +90,7 @@ jest.mock('@/components/navigation/DesktopShell', () => ({ DesktopShell: (props:
 jest.mock('@/apps/dreamer/features/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlightIndicator: () => <div data-testid="analysis-host" /> }));
 jest.mock('@/components/reminders/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
 jest.mock('@/components/reminders/NotificationDreamImportHost', () => ({ NotificationDreamImportHost: () => <div data-testid="dream-reply-host" /> }));
-jest.mock('@/components/widgets/HomeWidgetsHost', () => ({ HomeWidgetsHost: () => <div data-testid="widgets-host" /> }));
+jest.mock('@/apps/dreamer/features/widgets/HomeWidgetsHost', () => ({ HomeWidgetsHost: () => <div data-testid="widgets-host" /> }));
 jest.mock('@/apps/dreamer/core/notifications/dreamInbox', () => ({ captureDreamFromNotificationResponse: (...args: unknown[]) => mockCaptureDream(...args), clearDreamCaptureResponse: jest.fn() }));
 jest.mock('@/apps/dreamer/core/notifications/dreamTask', () => ({ registerDreamCaptureBackgroundTask: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider', () => ({ OfflineModelPromptProvider: ({ children }: React.PropsWithChildren) => <div data-testid="speech-host">{children}</div> }));

@@ -276,7 +276,7 @@ jest.mock('@/lib/analytics', () => ({
 jest.mock('@/apps/dreamer/features/home/personalReading', () => ({
   buildPersonalReading: () => null,
 }));
-jest.mock('@/lib/sleepSoundsFeature', () => ({
+jest.mock('@/apps/dreamer/features/sleep-sounds/feature', () => ({
   isSleepSoundsAvailable: () => mockSleepSoundsAvailable,
 }));
 jest.mock('@/lib/sleepSoundCopy', () => ({

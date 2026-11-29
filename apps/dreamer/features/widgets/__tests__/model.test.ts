@@ -1,5 +1,5 @@
-import { pickLastPaintedDream } from '../homeWidgets';
-import type { DreamAnalysis } from '../types';
+import { pickLastPaintedDream } from '../model';
+import type { DreamAnalysis } from '@/lib/types';
 
 // The home screen widget shows the newest painting: a newer dream still waiting for its
 // painting, or one whose painting failed, must not empty it.

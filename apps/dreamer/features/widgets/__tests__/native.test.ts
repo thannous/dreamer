@@ -39,11 +39,11 @@ jest.mock('@/widgets/SleepTimerActivity', () => {
   return { default: mockFactory };
 });
 
-type Service = typeof import('../noctaliaWidgets');
+type Service = typeof import('../native');
 const load = (): Service => {
   let service: Service | undefined;
   jest.isolateModules(() => {
-    service = require('../noctaliaWidgets');
+    service = require('../native');
   });
   return service!;
 };

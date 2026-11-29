@@ -1,4 +1,4 @@
-import { useHomeWidgets } from '@/hooks/useHomeWidgets';
+import { useHomeWidgets } from '@/apps/dreamer/features/widgets/useHomeWidgets';
 
 /**
  * Headless host for the iOS widgets. Mounted inside `DreamsProvider` so the last painted

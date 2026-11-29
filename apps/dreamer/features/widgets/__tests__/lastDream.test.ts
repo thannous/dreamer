@@ -65,7 +65,7 @@ jest.mock('@/apps/dreamer/features/journal/media/diskCache', () => ({
 }));
 const mockUpdateSnapshot = jest.fn();
 const mockUpdateTimeline = jest.fn();
-jest.mock('@/services/noctaliaWidgets', () => ({
+jest.mock('@/apps/dreamer/features/widgets/native', () => ({
   getNoctaliaWidgets: () => ({
     lastDream: { updateSnapshot: mockUpdateSnapshot, updateTimeline: mockUpdateTimeline },
     directory: 'file:///group',
@@ -73,11 +73,11 @@ jest.mock('@/services/noctaliaWidgets', () => ({
   appLink: (path: string, query?: Record<string, string>) => `noctalia://${path}${query && Object.keys(query).length ? `?${new URLSearchParams(query)}` : ''}`,
 }));
 
-type Service = typeof import('../lastDreamWidget');
+type Service = typeof import('../lastDream');
 const launch = (): Service => {
   let service: Service | undefined;
   jest.isolateModules(() => {
-    service = require('../lastDreamWidget');
+    service = require('../lastDream');
   });
   return service!;
 };

@@ -3,10 +3,10 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { matchesDreamTarget } from '@/lib/dreamIdentity';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
 import { getDreamRouteParams } from '@/lib/dreamRoute';
-import { lastDreamImageKey } from '@/lib/homeWidgets';
+import { lastDreamImageKey } from '@/apps/dreamer/features/widgets/model';
 import { createScopedLogger } from '@/lib/logger';
 import type { DreamAnalysis } from '@/lib/types';
-import { appLink, getNoctaliaWidgets } from '@/services/noctaliaWidgets';
+import { appLink, getNoctaliaWidgets } from '@/apps/dreamer/features/widgets/native';
 import type { LastDreamWidgetProps } from '@/widgets/LastDreamWidget';
 
 const log = createScopedLogger('[LastDreamWidget]');

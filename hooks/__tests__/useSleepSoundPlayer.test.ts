@@ -8,7 +8,7 @@ import {
 
 import type { SleepSoundConfig } from '@/lib/sleepSounds';
 import { useSleepSoundPlayer } from '@/hooks/useSleepSoundPlayer';
-import { endSleepTimer, showSleepTimer } from '@/services/noctaliaWidgets';
+import { endSleepTimer, showSleepTimer } from '@/apps/dreamer/features/widgets/native';
 import { ensureSleepSoundFile } from '@/services/sleepSoundFiles';
 
 let focusCleanup: (() => void) | undefined;
@@ -42,7 +42,7 @@ jest.mock('@/services/sleepSoundFiles', () => ({
   ensureSleepSoundFile: jest.fn(),
 }));
 
-jest.mock('@/services/noctaliaWidgets', () => ({
+jest.mock('@/apps/dreamer/features/widgets/native', () => ({
   endSleepTimer: jest.fn(),
   showSleepTimer: jest.fn(),
 }));

@@ -1,7 +1,7 @@
 import {
   isSleepSoundsAvailable,
   isSleepSoundsEnabled,
-} from '@/lib/sleepSoundsFeature';
+} from '@/apps/dreamer/features/sleep-sounds/feature';
 
 describe('sleep sounds feature flag', () => {
   const originalFlag = process.env.EXPO_PUBLIC_SLEEP_SOUNDS_ENABLED;

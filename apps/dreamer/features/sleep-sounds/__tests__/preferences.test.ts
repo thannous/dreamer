@@ -9,7 +9,7 @@ const mockStorage = {
 const PREFERENCES_KEY = 'noctalia_sleep_sound_preferences_v1';
 const DEFAULT_PREFERENCES = { soundId: 'rain', durationMinutes: 30 } as const;
 
-let preferencesModule: typeof import('@/services/sleepSoundPreferences');
+let preferencesModule: typeof import('@/apps/dreamer/features/sleep-sounds/preferences');
 
 describe('sleepSoundPreferences', () => {
   beforeEach(() => {
@@ -32,7 +32,7 @@ describe('sleepSoundPreferences', () => {
         removeItem: jest.fn(async () => undefined),
       },
     }));
-    preferencesModule = require('@/services/sleepSoundPreferences');
+    preferencesModule = require('@/apps/dreamer/features/sleep-sounds/preferences');
   });
 
   afterEach(() => {

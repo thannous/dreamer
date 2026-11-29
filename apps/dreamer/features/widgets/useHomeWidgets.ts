@@ -6,10 +6,10 @@ import { useAppState } from '@/hooks/useAppState';
 import { useTranslation } from '@/hooks/useTranslation';
 import { formatDreamDate, formatShortDate } from '@/lib/dateUtils';
 import { upcomingAnniversaries } from '@/apps/dreamer/features/home/anniversary';
-import { lastDreamImageKey, pickLastPaintedDream } from '@/lib/homeWidgets';
+import { lastDreamImageKey, pickLastPaintedDream } from '@/apps/dreamer/features/widgets/model';
 import { getLocalDateKey } from '@/lib/ritualProgressUtils';
-import { updateLastDreamWidget, type WidgetAnniversary } from '@/services/lastDreamWidget';
-import { endSleepTimer, getNoctaliaWidgets, updateCaptureWidget } from '@/services/noctaliaWidgets';
+import { updateLastDreamWidget, type WidgetAnniversary } from '@/apps/dreamer/features/widgets/lastDream';
+import { endSleepTimer, getNoctaliaWidgets, updateCaptureWidget } from '@/apps/dreamer/features/widgets/native';
 
 /** The anniversaries the widget lays ahead: a week, renewed each time the app comes back. */
 const ANNIVERSARY_DAYS_AHEAD = 7;
