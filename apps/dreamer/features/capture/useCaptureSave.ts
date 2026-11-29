@@ -2,13 +2,13 @@ import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { hasAiConsent } from '@/lib/aiConsent';
 import { trackDreamSaveMilestone } from '@/lib/analytics';
-import { captureHasAnswer } from '@/lib/captureEditableDraft';
+import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { AiConsentWithdrawnError } from '@/lib/errors';
 import { getInitialDreamCategorizationKey, trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
 import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
 import type { DreamAnalysis } from '@/lib/types';
 import { recordBadgeEvent } from '@/services/badgeLedgerStore';
-import { createCaptureSave, type CaptureToSave } from '@/services/captureSave';
+import { createCaptureSave, type CaptureToSave } from '@/apps/dreamer/features/capture/save';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
 
 type SaveOptions = {

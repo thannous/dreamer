@@ -39,7 +39,7 @@ test('a journal path keeps the journal parcours and leaves the others out', () =
 });
 
 test('capture save maps to sauvegarde and journal storage maps to both', () => {
-  assert.deepEqual(zonesForFiles(['services/captureSave.ts']).map(zone => zone.id), ['sauvegarde']);
+  assert.deepEqual(zonesForFiles(['apps/dreamer/features/capture/save.ts']).map(zone => zone.id), ['sauvegarde']);
   assert.deepEqual(zonesForFiles(['apps/dreamer/features/journal/remote/repository.ts']).map(zone => zone.id).sort(), ['journal', 'sauvegarde']);
 });
 
@@ -298,9 +298,9 @@ test('every web journey is reachable by a zone, or kept release-only with a reas
 
 test('changes in behavioral owners select their journeys without selecting unrelated billing', () => {
   const cases = [
-    ['hooks/useCaptureConversation.ts', 'dreamer-capture-chat.web.e2e.ts'],
-    ['hooks/useCaptureSave.ts', 'dreamer-capture-save.web.e2e.ts'],
-    ['hooks/useRecordingDraftScope.ts', 'dreamer-capture-save.web.e2e.ts'],
+    ['apps/dreamer/features/capture/conversation/useCaptureConversation.ts', 'dreamer-capture-chat.web.e2e.ts'],
+    ['apps/dreamer/features/capture/useCaptureSave.ts', 'dreamer-capture-save.web.e2e.ts'],
+    ['apps/dreamer/features/capture/draft/useRecordingDraftScope.ts', 'dreamer-capture-save.web.e2e.ts'],
     ['hooks/useDreamChatSend.ts', 'dreamer-reflection-context.web.e2e.ts'],
     ['services/dreamChatSend.ts', 'dreamer-chat-category.web.e2e.ts'],
     ['components/chat/MessagesList.tsx', 'dreamer-plus-channels.web.e2e.ts'],

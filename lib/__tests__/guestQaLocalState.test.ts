@@ -28,7 +28,7 @@ jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => 
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   resetGuestDreamRecordingCount: () => mockResetDreamQuota(),
 }));
-jest.mock('@/services/captureQuestionStore', () => ({
+jest.mock('@/apps/dreamer/features/capture/conversation/questionStore', () => ({
   forgetCaptureQuestion: (...args: unknown[]) => mockForgetCaptureQuestion(...args),
 }));
 jest.mock('@/apps/dreamer/features/capture/draftStorage', () => ({

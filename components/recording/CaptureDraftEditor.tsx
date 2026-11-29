@@ -6,7 +6,7 @@ import { Fonts } from '@/constants/theme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { serializeCaptureEditableDraft, type CaptureEditableDraft } from '@/lib/captureEditableDraft';
+import { serializeCaptureEditableDraft, type CaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
 
 export function CaptureDraftEditor({ draft, disabled, onChange, onClose }: {

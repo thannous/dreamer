@@ -3,7 +3,7 @@ import {
   isNeutralRecallQuestion,
   type DreamRecallQuestionKind,
 } from './dreamRecallAssistant';
-import { parseCaptureEditableDraft } from './captureEditableDraft';
+import { parseCaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 
 export const DREAM_RECALL_QUESTION_SEQUENCE = [
   'what_else',

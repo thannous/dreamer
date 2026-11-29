@@ -1,4 +1,4 @@
-import { createCaptureReviewPreparation } from '../captureReviewPreparation';
+import { createCaptureReviewPreparation } from '../reviewPreparation';
 
 const deferred = <T,>() => {
   let resolve!: (value: T) => void;

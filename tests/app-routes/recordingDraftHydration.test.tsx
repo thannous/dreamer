@@ -76,7 +76,7 @@ jest.mock('expo-router', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('@/hooks/useRecordingDraftPersistence', () => ({
+jest.mock('@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence', () => ({
   useRecordingDraftPersistence: ({ onRestore }: { onRestore: (value: string) => void }) => {
     mockRestore = onRestore;
     return { isHydrated: mockHydrated, hydrationStatus: mockHydrated ? 'ready' : 'loading',
@@ -121,7 +121,7 @@ jest.mock('@/lib/aiConsent', () => ({
   hasAiConsent: jest.fn(async () => true),
   requestAiConsent: jest.fn(async () => true),
 }));
-jest.mock('@/services/captureConversation', () => ({
+jest.mock('@/apps/dreamer/features/capture/conversation/api', () => ({
   requestCaptureQuestion: jest.fn(async () => ({ question: 'De quoi te souviens-tu ?', done: false })),
 }));
 jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({

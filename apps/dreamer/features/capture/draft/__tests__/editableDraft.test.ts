@@ -1,4 +1,4 @@
-import { captureHasAnswer, parseCaptureEditableDraft, serializeCaptureEditableDraft, updateCaptureDraftSection } from '../captureEditableDraft';
+import { captureHasAnswer, parseCaptureEditableDraft, serializeCaptureEditableDraft, updateCaptureDraftSection } from '../editableDraft';
 
 it('edits only the selected answer while preserving questions, other answers and exact original spacing', () => {
   const source = ' Une plage.\r\n\r\nQuestion : Quelle couleur ?\r\nRéponse : Noir.\r\n\r\nQuestion : Quel bruit ?\r\nRéponse : Des vagues.\nJe crois.';

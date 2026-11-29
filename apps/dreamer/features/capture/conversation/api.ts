@@ -3,7 +3,7 @@ import { getApiBaseUrl } from '@/lib/config';
 import { isMockModeEnabled } from '@/lib/env';
 import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
 import { getTranslator } from '@/lib/i18n';
-import { buildCaptureNarrative } from '@/lib/captureReviewDraft';
+import { buildCaptureNarrative } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 
 export async function formatCaptureNarrative(transcript: string, lang: string, signal?: AbortSignal): Promise<string> {
   // Mock mode simulates the weave deterministically: the narrator's words as one paragraph.

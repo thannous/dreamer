@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { requestCaptureQuestion } from '@/services/captureConversation';
-import { captureQuestionDraftId, forgetCaptureQuestion, readCaptureQuestion, saveCaptureQuestion } from '@/services/captureQuestionStore';
+import { requestCaptureQuestion } from '@/apps/dreamer/features/capture/conversation/api';
+import { captureQuestionDraftId, forgetCaptureQuestion, readCaptureQuestion, saveCaptureQuestion } from '@/apps/dreamer/features/capture/conversation/questionStore';
 import { getCaptureFallbackQuestion } from '@/lib/dreamRecallQuestions';
 import { hasAiConsent } from '@/lib/aiConsent';
 

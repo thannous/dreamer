@@ -1,6 +1,6 @@
-import { buildCaptureNarrative, type CaptureReview } from '@/lib/captureReviewDraft';
+import { buildCaptureNarrative, type CaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { createExternalStore } from '@/lib/externalStore';
-import { isTranscriptSaveable } from '@/lib/recordingDraftProgress';
+import { isTranscriptSaveable } from '@/apps/dreamer/features/capture/draft/progress';
 
 export type CaptureReviewPreparationState =
   | { status: 'idle' }

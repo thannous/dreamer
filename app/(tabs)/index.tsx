@@ -62,7 +62,7 @@ import {
 } from "@/apps/dreamer/core/preferences";
 import { getSavedTranscript } from "@/apps/dreamer/features/capture/draftStorage";
 import type { RecordingDraftScope } from "@/lib/types";
-import { useRecordingDraftScope } from "@/hooks/useRecordingDraftScope";
+import { useRecordingDraftScope } from "@/apps/dreamer/features/capture/draft/useRecordingDraftScope";
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
 

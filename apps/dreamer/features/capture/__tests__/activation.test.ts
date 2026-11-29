@@ -1,7 +1,7 @@
 import {
   getRecordingActivationPromptState,
   resolveRememberedCaptureSource,
-} from '@/lib/recordingActivation';
+} from '@/apps/dreamer/features/capture/activation';
 
 const baseInput = {
   recordingOnboardingLoaded: true,

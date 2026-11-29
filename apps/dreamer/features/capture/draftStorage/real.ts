@@ -162,10 +162,10 @@ async function writeRecordingDraft(key: string, transcript: string): Promise<voi
  */
 async function forgetGuestCaptureQuestion(): Promise<void> {
   try {
-    const { forgetCaptureQuestion } = await loadModule<typeof import('@/services/captureQuestionStore')>({
-      importModule: () => import('@/services/captureQuestionStore'),
+    const { forgetCaptureQuestion } = await loadModule<typeof import('@/apps/dreamer/features/capture/conversation/questionStore')>({
+      importModule: () => import('@/apps/dreamer/features/capture/conversation/questionStore'),
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('@/services/captureQuestionStore') as typeof import('@/services/captureQuestionStore'),
+      requireModule: () => require('@/apps/dreamer/features/capture/conversation/questionStore') as typeof import('@/apps/dreamer/features/capture/conversation/questionStore'),
     });
     await forgetCaptureQuestion('guest');
   } catch {
