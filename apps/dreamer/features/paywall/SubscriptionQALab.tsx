@@ -15,7 +15,7 @@ import { router } from 'expo-router';
 import { signInMock, signOut, updateUserTier } from '@/lib/auth';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { sortPackages } from '@/shared/subscription/packages';
-import { replayReleaseNotesForQa } from '@/lib/releaseNotesQaReplay';
+import { replayReleaseNotesForQa } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
 import { TID } from '@/lib/testIDs';
 import type { SubscriptionStatus } from '@/lib/types';
 import {

@@ -28,7 +28,7 @@ import { AiConsentModalHost } from '@/apps/dreamer/core/ui/AiConsentModal';
 import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider';
 import { WhatsNewModalHost } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { VercelAnalytics } from '@/apps/dreamer/core/web/VercelAnalytics';
-import { MockDataToggle } from '@/components/dev/MockDataToggle';
+import { MockDataToggle } from '@/apps/dreamer/core/qa/MockDataToggle';
 import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
 import { isMockModeEnabled } from '@/lib/env';
 import { VercelSpeedInsights } from '@/apps/dreamer/core/web/VercelSpeedInsights';

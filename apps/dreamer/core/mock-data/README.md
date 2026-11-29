@@ -61,7 +61,7 @@ Edit `predefinedDreams.ts` and add to the `PREDEFINED_DREAMS` array:
 In your mock service or tests:
 
 ```typescript
-import { generateRandomDream } from '@/mock-data/generators';
+import { generateRandomDream } from '@/apps/dreamer/core/mock-data/generators';
 
 const newDream = {
   id: Date.now().toString(),

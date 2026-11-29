@@ -8,16 +8,16 @@ import { Asset } from 'expo-asset';
 import type { DreamTheme } from '@/lib/types';
 
 const DREAM_ART = {
-  cat: require('@/mock-data/assets/dreams/cat.webp'),
-  doors: require('@/mock-data/assets/dreams/doors.webp'),
-  floating: require('@/mock-data/assets/dreams/floating.webp'),
-  'frozen-lake': require('@/mock-data/assets/dreams/frozen-lake.webp'),
-  'glass-teeth': require('@/mock-data/assets/dreams/glass-teeth.webp'),
-  harbour: require('@/mock-data/assets/dreams/harbour.webp'),
-  'no-driver': require('@/mock-data/assets/dreams/no-driver.webp'),
-  staircase: require('@/mock-data/assets/dreams/staircase.webp'),
-  station: require('@/mock-data/assets/dreams/station.webp'),
-  tide: require('@/mock-data/assets/dreams/tide.webp'),
+  cat: require('@/apps/dreamer/core/mock-data/assets/dreams/cat.webp'),
+  doors: require('@/apps/dreamer/core/mock-data/assets/dreams/doors.webp'),
+  floating: require('@/apps/dreamer/core/mock-data/assets/dreams/floating.webp'),
+  'frozen-lake': require('@/apps/dreamer/core/mock-data/assets/dreams/frozen-lake.webp'),
+  'glass-teeth': require('@/apps/dreamer/core/mock-data/assets/dreams/glass-teeth.webp'),
+  harbour: require('@/apps/dreamer/core/mock-data/assets/dreams/harbour.webp'),
+  'no-driver': require('@/apps/dreamer/core/mock-data/assets/dreams/no-driver.webp'),
+  staircase: require('@/apps/dreamer/core/mock-data/assets/dreams/staircase.webp'),
+  station: require('@/apps/dreamer/core/mock-data/assets/dreams/station.webp'),
+  tide: require('@/apps/dreamer/core/mock-data/assets/dreams/tide.webp'),
 } as const;
 
 export type MockDreamArt = keyof typeof DREAM_ART;

@@ -4,9 +4,9 @@ import { selfHarmSupportReply } from '@/supabase/functions/api/lib/selfHarmSuppo
  * Simulates API calls with realistic delays and data
  */
 
-import { getRandomImageForTheme } from '@/mock-data/assets';
+import { getRandomImageForTheme } from '@/apps/dreamer/core/mock-data/assets';
 import { getMockCategorizationDelayMs } from '@/lib/env';
-import { generateAnalysisResult, generateChatResponse } from '@/mock-data/generators';
+import { generateAnalysisResult, generateChatResponse } from '@/apps/dreamer/core/mock-data/generators';
 
 import type { ChatMessage, DreamTheme, DreamType } from '@/lib/types';
 

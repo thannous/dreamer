@@ -20,7 +20,7 @@ source assets, generated files, private QA and historical evidence;
 | Settings and account controls | [settings.tsx](../../app/settings.tsx) | `apps/dreamer/features/settings/QuickSettingsProvider.tsx`, `apps/dreamer/features/settings/QuickSettingsContext.tsx` |
 | Password recovery | [reset screen](../../components/auth/ResetPasswordScreen.tsx) | `lib/supabase.ts`, `lib/auth.web.ts`; [recovery rollout](password-recovery-rollout.md) |
 | Quotas and subscription | [useQuota.ts](../../apps/dreamer/features/quota/useQuota.ts) | `apps/dreamer/features/quota/`, `shared/subscription/useSubscription.ts`, `apps/dreamer/features/paywall/`; [billing QA](revenuecat-qa-workflow.md) |
-| Mock fixtures and service modes | [mock fixture guide](../../mock-data/README.md) | `apps/dreamer/features/journal/storage/mock.ts`, `shared/storage/mockDeviceStore.ts`, `mock-data/`, `scripts/expo-safe-runner.js`; use `start:mock` |
+| Mock fixtures and service modes | [mock fixture guide](../../apps/dreamer/core/mock-data/README.md) | `apps/dreamer/features/journal/storage/mock.ts`, `shared/storage/mockDeviceStore.ts`, `apps/dreamer/core/mock-data/`, `mock-data/mockDataset.ts`, `scripts/expo-safe-runner.js`; use `start:mock` |
 | Backend contracts and jobs | [architecture index](architecture/README.md) | `supabase/functions/`, `supabase/migrations/`; [backend E2E](e2e-backend-qualification.md) |
 | Theme and motion | [brand token contract](architecture/NOCTALIA-BRAND-TOKEN-CONTRACT.md) | `constants/noctaliaPalette.ts`, `components/motion/`; follow AGENTS styling and motion rules |
 | Marketing pages and symbols | [site source guide](../../docs-src/README.md) | `docs-src/`, `data/`, `scripts/lib/`; [site tooling package](../../apps/site/README.md). `docs/` is generated output. |

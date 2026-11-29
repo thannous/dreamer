@@ -218,11 +218,11 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
     && !mockMode && env.EXPO_PUBLIC_SUBSCRIPTION_QA_LAB !== 'true') {
     return sourceFile(SHIMS.qaLabsOff);
   }
-  if (relative === 'components/guest/GuestProdQALab.tsx'
+  if (relative === 'apps/dreamer/core/qa/GuestProdQALab.tsx'
     && (platform !== 'android' || !isEnvTrue(env.EXPO_PUBLIC_GUEST_QA_LAB))) {
     return sourceFile(SHIMS.qaLabsOff);
   }
-  if (relative === 'components/dev/GuestRecordingQaReset.tsx' && !context.dev) {
+  if (relative === 'apps/dreamer/core/qa/GuestRecordingQaReset.tsx' && !context.dev) {
     return sourceFile(SHIMS.qaLabsOff);
   }
   return null;

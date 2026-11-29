@@ -24,7 +24,7 @@ import {
   getGuestQaStatus,
   revokeGuestQaDevice,
   type GuestQaStatus,
-} from '@/services/guestQaService';
+} from '@/apps/dreamer/core/qa/guestQaService';
 import { TypeScale } from '@/constants/typeScale';
 
 const getErrorCode = (error: unknown): string | null => {
@@ -79,7 +79,7 @@ const formatExpiry = (value?: string): string => {
 
 // Loaded on demand. Outside the component: React Compiler does not compile a function
 // that holds an `import()`.
-const loadGuestQaLocalState = () => import('@/lib/guestQaLocalState');
+const loadGuestQaLocalState = () => import('@/apps/dreamer/core/qa/guestQaLocalState');
 
 export function GuestProdQALab() {
   const enabled = isGuestQaLabEnabled() && Platform.OS === 'android';
