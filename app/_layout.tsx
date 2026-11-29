@@ -80,6 +80,7 @@ import {
   savePendingRecordingNotification,
 } from '@/apps/dreamer/core/preferences';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
+import { clearUnsentDrafts } from '@/lib/chat/unsentDrafts';
 import { getLanguagePreference } from '@/shared/storage/preferences';
 import { setMockProfileHost } from '@/shared/auth/auth';
 import { quotaService } from '@/apps/dreamer/features/quota/service';
@@ -148,6 +149,16 @@ const loadRuntimeIdentity = () => import('@/apps/dreamer/core/lib/runtimeIdentit
  * device, so signing back in loses nothing. A leftover legacy blob is never read.
  */
 const clearUnscopedJournalCache = () => clearRemoteDreamStorage();
+
+/**
+ * `AuthProvider`'s `onAccountSwitch`: runs when the signed-in user id changes, sign-out
+ * included. Text typed in a dream conversation stays with the account that typed it, so the
+ * unsent drafts go first, synchronously, then the journal cleanup's promise is returned as is.
+ */
+const clearPreviousAccountState = () => {
+  clearUnsentDrafts();
+  return clearUnscopedJournalCache();
+};
 
 /** A confirmed change of plan changes what the journal may still analyse or illustrate. */
 const invalidateDreamQuotas = (user: User | null) => quotaService.invalidate(user);
@@ -1109,7 +1120,7 @@ function RootLayout() {
         {languageBootstrapped ? (
           <LanguageProvider initialPreference={initialLanguagePreference}>
             <ThemeProvider>
-              <AuthProvider onAccountSwitch={clearUnscopedJournalCache} getSignedInReturnHref={getPaywallReturnHref}>
+              <AuthProvider onAccountSwitch={clearPreviousAccountState} getSignedInReturnHref={getPaywallReturnHref}>
                 <OnboardingProvider>
                   <SubscriptionProvider onAccessConfirmed={invalidateDreamQuotas}>
                     <StartupRouteProvider routeCommitted={startupDestinationCommitted}>

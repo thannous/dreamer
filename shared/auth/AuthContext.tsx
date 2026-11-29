@@ -5,7 +5,6 @@ import { router, type Href } from 'expo-router';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { getAuthReturnSnapshot } from '@/shared/auth/returnIntent';
 import { getCurrentUser, onAuthChange } from '@/shared/auth/auth';
-import { clearUnsentDrafts } from '@/lib/chat/unsentDrafts';
 import { createCircuitBreaker } from '@/shared/network/circuitBreaker';
 import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination } from '@/shared/auth/navigationIntents';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
@@ -84,9 +83,10 @@ async function waitForSessionReady(): Promise<boolean> {
 
 type AuthProviderProps = React.PropsWithChildren<{
   /**
-   * What the host app does when the signed-in account changes, before the new user is
-   * published. Dreamer clears its legacy journal cache; Lucid passes nothing. Pass a
-   * stable function: a new one re-subscribes to auth changes.
+   * What the host app does when the signed-in account changes (sign-out included), before
+   * the new user is published. Dreamer clears its unsent chat drafts and legacy journal
+   * cache; Lucid passes nothing. Pass a stable function: a new one re-subscribes to auth
+   * changes.
    */
   onAccountSwitch?: () => Promise<void>;
   /**
@@ -257,10 +257,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, onAccountS
       }
       setDreamMediaScope(nextUser?.id ?? null);
       const nextUserId = nextUser?.id ?? null;
-      if (previousUserId !== nextUserId) {
-        // Text typed in a dream conversation stays with the account that typed it.
-        clearUnsentDrafts();
-      }
       if (onAccountSwitch && previousUserId !== nextUserId) {
         try {
           await onAccountSwitch();
