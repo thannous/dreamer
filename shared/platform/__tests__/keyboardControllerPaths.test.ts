@@ -24,7 +24,7 @@ describe('react-native-keyboard-controller deep requires', () => {
   });
 
   it.each([
-    ['app/_layout.tsx', 'src/animated', /export const KeyboardProvider\b/],
+    ['apps/dreamer/core/ui/DreamerRootLayout.tsx', 'src/animated', /export const KeyboardProvider\b/],
     ['apps/lucid/core/ui/LucidRootLayout.tsx', 'src/animated', /export const KeyboardProvider\b/],
     ['apps/dreamer/features/chat/ui/Composer.tsx', 'src/components/KeyboardStickyView', /export default KeyboardStickyView\b/],
     ['apps/dreamer/features/chat/useChatList.ts', 'src/bindings', /export const KeyboardEvents\b/],

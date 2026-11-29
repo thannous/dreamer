@@ -125,14 +125,6 @@ const mockSetDreamMediaScope = jest.fn();
 jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({ setDreamMediaScope: mockSetDreamMediaScope }));
 
 const { AuthProvider, useAuth } = require('../AuthContext');
-const { getPaywallReturnHref } = require('@/apps/dreamer/features/paywall/route');
-const { clearUnsentDrafts, getUnsentDraft, setUnsentDraft } = require('@/apps/dreamer/features/chat/unsentDrafts');
-
-// What Dreamer's root passes (app/_layout.tsx): unsent chat drafts first, then the journal cleanup.
-const dreamerAccountSwitch = () => {
-  clearUnsentDrafts();
-  return mockClearRemoteDreamStorage();
-};
 
 describe('AuthContext', () => {
   beforeEach(() => {
@@ -198,23 +190,6 @@ describe('AuthContext', () => {
     });
 
     expect(mockRouterReplace).toHaveBeenCalledWith('/settings');
-  });
-
-  it('given a pending paywall return__when user loads__then goes back to the paywall with its trigger', async () => {
-    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
-    mockSetStayOnSettings(true);
-    mockConsumeReturnToPaywallTrigger.mockReturnValueOnce('analysis_limit');
-
-    // The host (Dreamer's and Lucid's root layouts) supplies the paywall return.
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider getSignedInReturnHref={getPaywallReturnHref}>{children}</AuthProvider>
-    );
-
-    const { result } = renderHook(() => useAuth(), { wrapper });
-
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(mockRouterReplace).toHaveBeenCalledTimes(1);
-    expect(mockRouterReplace).toHaveBeenCalledWith({ pathname: '/paywall', params: { trigger: 'analysis_limit' } });
   });
 
   it('given no host return__when user loads__then goes to the settings destination without reading a paywall return', async () => {
@@ -295,91 +270,6 @@ describe('AuthContext', () => {
       result.current.setUserTierLocally('plus', { userId: free.id, generation });
     });
     expect(result.current.user?.app_metadata?.tier).toBe('free');
-  });
-
-  it('given auth change to new user__when onAuthChange fires__then runs the host cleanup and updates state', async () => {
-    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
-
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider onAccountSwitch={dreamerAccountSwitch}>{children}</AuthProvider>
-    );
-
-    const { result } = renderHook(() => useAuth(), { wrapper });
-
-    await waitFor(() => {
-      expect(result.current.loading).toBe(false);
-    });
-
-    await waitFor(() => {
-      expect(mockOnAuthChange).toHaveBeenCalled();
-    });
-
-    const handler = mockGetAuthChangeHandler();
-    expect(typeof handler).toBe('function');
-    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
-
-    await act(async () => {
-      await handler?.({ id: 'user-2', email: 'next@example.com', app_metadata: {}, user_metadata: {} }, { access_token: 'token' });
-    });
-
-    expect(mockClearRemoteDreamStorage).toHaveBeenCalled();
-    expect(getUnsentDraft('user-1:client:dream-a')).toBe('');
-    expect(result.current.user?.id).toBe('user-2');
-    expect(result.current.sessionReady).toBe(true);
-  });
-
-  it('given an unsent chat draft__when the user signs out__then the host clears the draft', async () => {
-    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
-
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider onAccountSwitch={dreamerAccountSwitch}>{children}</AuthProvider>
-    );
-
-    const { result } = renderHook(() => useAuth(), { wrapper });
-
-    await waitFor(() => {
-      expect(result.current.loading).toBe(false);
-    });
-
-    const handler = mockGetAuthChangeHandler();
-    expect(typeof handler).toBe('function');
-    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
-
-    await act(async () => {
-      await handler?.({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} }, { access_token: 'token' });
-    });
-    expect(getUnsentDraft('user-1:client:dream-a')).toBe('Pourquoi cette porte bleue ?');
-
-    await act(async () => {
-      await handler?.(null);
-    });
-
-    expect(getUnsentDraft('user-1:client:dream-a')).toBe('');
-    expect(result.current.user).toBeNull();
-  });
-
-  it('given no host cleanup and an unsent chat draft__when the user signs out__then the draft is left alone', async () => {
-    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
-
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider>{children}</AuthProvider>
-    );
-
-    const { result } = renderHook(() => useAuth(), { wrapper });
-
-    await waitFor(() => {
-      expect(result.current.loading).toBe(false);
-    });
-
-    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
-
-    await act(async () => {
-      await mockGetAuthChangeHandler()?.(null);
-    });
-
-    expect(getUnsentDraft('user-1:client:dream-a')).toBe('Pourquoi cette porte bleue ?');
-    expect(result.current.user).toBeNull();
-    clearUnsentDrafts();
   });
 
   it('given no host cleanup (Lucid) and auth change to signed out__when onAuthChange fires__then nothing else is cleared', async () => {

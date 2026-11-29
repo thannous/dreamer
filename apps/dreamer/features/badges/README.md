@@ -5,7 +5,7 @@ grow from bronze to diamond, four stop at gold, and the chapter Â« First steps Â
 the cards earned the first time a gesture is made. The catalogue (`catalog.ts`) holds
 the thresholds; `ledger.ts` decides what counts; the store
 (`ledgerStore.ts`) keeps it on the device, with an account backup via
-`ledgerSync.ts`; `app/collection.tsx` and the components of this folder show it.
+`ledgerSync.ts`; `apps/dreamer/features/badges/CollectionScreen.tsx` and the components of this folder show it.
 Card ids match Codex's artwork files (`assets/images/badges/<family-id>-v1.png`, see its
 `catalogue.json`), except `night-echoes` and `dream-questions`, which wear the paintings
 of the retired `favorite-echoes` and `night-thread`.
@@ -30,7 +30,7 @@ week, silver within a month, gold within three, platinum within six, diamond wit
 | night-echoes | 3 | dreams whose share sheet opened with their card (the app cannot know whether the share was sent), or whose web share or copy succeeded | share in the journal |
 | night-voice, dream-questions | once | a new dream saved after recognised speech (a Siri capture is speech), or after an answer to one of the assistant's questions; a restored draft alone is neither | save in `apps/dreamer/features/capture/CaptureScreen.tsx`, Siri import |
 | treasure-keeper, dream-painter | once | a dream marked as favourite; a personal image that stayed (`imageSource === 'user'`, synced clean) | the journal, kept once seen |
-| dream-seeker, observatory | once | a journal result opened under a search or any filter; Trends opened over at least one dream | `apps/dreamer/features/journal/JournalListScreen.tsx`, `app/(tabs)/statistics.tsx` |
+| dream-seeker, observatory | once | a journal result opened under a search or any filter; Trends opened over at least one dream | `apps/dreamer/features/journal/JournalListScreen.tsx`, `apps/dreamer/features/trends/TrendsScreen.tsx` |
 
 Readings, stories, shares, searches and Trends were never recorded before the
 collection: they count from the day it ships. A tier earned by actions is stamped with the action;

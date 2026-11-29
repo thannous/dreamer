@@ -14,7 +14,7 @@ Working agreement for porting Noctalia's screens from `StyleSheet` to Uniwind
 | Canonical colours | [`shared/design/noctaliaPalette.ts`](../shared/design/noctaliaPalette.ts) |
 | Generated CSS colours | [`global.css`](../global.css), `npm run theme:generate` / `npm run theme:check` |
 | Metro integration | [`metro.config.js`](../metro.config.js) — `withUniwindConfig` is outermost |
-| CSS entry import | first line of [`app/_layout.tsx`](../app/_layout.tsx) |
+| CSS entry import | first line of [`apps/dreamer/core/ui/DreamerRootLayout.tsx`](../apps/dreamer/core/ui/DreamerRootLayout.tsx) |
 | Theme sync | [`shared/design/ThemeContext.tsx`](../shared/design/ThemeContext.tsx) → `Uniwind.setTheme` |
 | Generated types | `uniwind-types.d.ts` (`npm run uniwind:types`) |
 | Jest stubs | `tests/uniwind-stub.tsx`, `tests/css-stub.js` |
