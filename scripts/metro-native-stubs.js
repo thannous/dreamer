@@ -178,7 +178,7 @@ function isMockModeBuild(env = process.env) {
 // modules, so its bundle holds none of Dreamer's code. scripts/check-monorepo-boundaries.js
 // reads the same list.
 //  - apps/dreamer/core/notifications/dreamTask.ts: Android's reminder-reply task. Only Dreamer
-//    registers it (app/_layout.tsx), so the system never runs it in Lucid.
+//    registers it (apps/dreamer/core/ui/DreamerRootLayout.tsx), so the system never runs it in Lucid.
 //  - apps/dreamer/core/supabaseReturnPaths.ts: Dreamer's web auth return paths. Lucid
 //    registers its own (apps/lucid/core/supabaseReturnPaths.ts).
 const DREAMER_ONLY_FILES = ['apps/dreamer/core/notifications/dreamTask.ts', 'apps/dreamer/core/supabaseReturnPaths.ts'];

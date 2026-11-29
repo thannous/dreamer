@@ -128,7 +128,7 @@ const { AuthProvider, useAuth } = require('../AuthContext');
 const { getPaywallReturnHref } = require('@/apps/dreamer/features/paywall/route');
 const { clearUnsentDrafts, getUnsentDraft, setUnsentDraft } = require('@/apps/dreamer/features/chat/unsentDrafts');
 
-// What Dreamer's root passes (app/_layout.tsx): unsent chat drafts first, then the journal cleanup.
+// What Dreamer's root passes (apps/dreamer/core/ui/DreamerRootLayout.tsx): unsent chat drafts first, then the journal cleanup.
 const dreamerAccountSwitch = () => {
   clearUnsentDrafts();
   return mockClearRemoteDreamStorage();
