@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { FullMoonSeal } from '@/components/ui/FullMoonSeal';
+import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';

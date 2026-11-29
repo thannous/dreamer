@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View, type ViewProps } from 'react-native';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';

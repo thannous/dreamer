@@ -2,7 +2,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useTranslation } from '@/hooks/useTranslation';
-import { MotiView } from '@/lib/moti';
+import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import {
   shouldAnimateMicButtonSurface,
   type MicButtonMotionStatus,

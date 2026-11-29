@@ -1,5 +1,5 @@
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { NightSkyBand } from '@/components/ui/NightSkyBand';
+import { NightSkyBand } from '@/apps/dreamer/core/ui/NightSkyBand';
 import type { DreamerScene } from '@/constants/dreamerArtwork';
 import { DarkTheme, ThemeLayout } from '@/constants/journalTheme';
 import { DESKTOP_BREAKPOINT } from '@/constants/layout';

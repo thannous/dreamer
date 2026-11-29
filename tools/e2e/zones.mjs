@@ -74,7 +74,7 @@ export const ZONES = [
       'apps/dreamer/core/speech/nativeRecognition.ts',
       'apps/dreamer/core/speech/permissionActivity.ts',
       // On the web every Alert.alert of the capture (refused microphone, restart) is a browser dialog.
-      'lib/browserAlert.ts',
+      'apps/dreamer/core/web/browserAlert.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-capture-chat.web.e2e.ts',
@@ -201,7 +201,7 @@ export const ZONES = [
     id: 'reflexion', tags: ['zone-reflexion'], product: 'dreamer', platform: 'web',
     sources: [
       'app/dream-chat/', 'app/dream-categories/', 'apps/dreamer/features/chat/',
-      'components/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
+      'apps/dreamer/core/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
       'lib/chat/',
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
       'apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'apps/dreamer/features/analysis/ImageGenerationDots.tsx',
@@ -265,7 +265,7 @@ export const ZONES = [
     sources: ['app/(tabs)/index.tsx', 'apps/dreamer/features/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
       'apps/dreamer/features/quota/monthEndAnalyses.ts', 'apps/dreamer/core/dream/fullMoon.ts', 'apps/dreamer/features/trends/weekConstellations.ts',
       // The release notes open over the first screen after an update.
-      'components/releases/'],
+      'apps/dreamer/core/ui/WhatsNewModal.tsx'],
     tests: ['tools/e2e/tests/dreamer-home-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts',
       'tools/e2e/tests/dreamer-whats-new.web.e2e.ts'],
   },
@@ -286,14 +286,14 @@ export const ZONES = [
   },
   {
     id: 'navigation', tags: ['zone-navigation'], product: 'dreamer', platform: 'web',
-    sources: ['app/(tabs)/_layout.tsx', 'components/navigation/', 'context/SideColumnTabBarContext.tsx',
+    sources: ['app/(tabs)/_layout.tsx', 'components/navigation/', 'apps/dreamer/core/navigation/',
       'context/ContentWindowContext.tsx', 'constants/layout.ts'],
     tests: ['tools/e2e/tests/dreamer-desktop-shell.web.e2e.ts', 'tools/e2e/tests/dreamer-visual-overflow.web.e2e.ts'],
   },
   {
     id: 'apparence', tags: ['zone-apparence'], product: 'dreamer', platform: 'web',
     // The palette is the colour source of the CSS and of every contextual background.
-    sources: ['components/ui/DreamerBackground.tsx', 'components/ui/NightSkyBand.tsx',
+    sources: ['components/ui/DreamerBackground.tsx', 'apps/dreamer/core/ui/NightSkyBand.tsx',
       'components/inspiration/AtmosphericBackground.tsx', 'constants/dreamerArtwork.ts',
       'constants/noctaliaPalette.ts', 'context/ThemeContext.tsx'],
     tests: ['tools/e2e/tests/dreamer-backgrounds.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts'],

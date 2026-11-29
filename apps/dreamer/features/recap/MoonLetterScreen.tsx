@@ -3,8 +3,8 @@ import React, { useCallback, useEffect, useEffectEvent, useMemo, useState } from
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
-import { FullMoonSeal } from '@/components/ui/FullMoonSeal';
+import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
+import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useAuth } from '@/context/AuthContext';

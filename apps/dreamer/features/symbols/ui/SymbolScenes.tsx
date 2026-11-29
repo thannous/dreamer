@@ -5,7 +5,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { EASE } from '@/components/motion/motion';
 import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTranslation } from '@/hooks/useTranslation';

@@ -1,7 +1,7 @@
 import type { TextStyle } from 'react-native';
 import type { MarkdownStyle } from 'react-native-enriched-markdown';
-import { Fonts } from './theme';
-import type { ThemeColors } from './journalTheme';
+import { Fonts } from '@/constants/theme';
+import type { ThemeColors } from '@/constants/journalTheme';
 
 export function createMarkdownStyles(colors: ThemeColors, style: TextStyle = {}, variant: 'body' | 'reading' = 'body'): MarkdownStyle {
   const fontSize = style.fontSize ?? 16;

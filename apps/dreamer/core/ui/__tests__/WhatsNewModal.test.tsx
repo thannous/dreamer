@@ -6,7 +6,7 @@ import {
   RELEASE_NOTES_VERSION,
   WhatsNewModal,
   WhatsNewModalHost,
-} from '@/components/releases/WhatsNewModal';
+} from '@/apps/dreamer/core/ui/WhatsNewModal';
 import de from '@/lib/i18n/de';
 import en from '@/lib/i18n/en';
 import es from '@/lib/i18n/es';

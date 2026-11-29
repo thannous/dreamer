@@ -168,7 +168,7 @@ jest.doMock('@/lib/appVersion', () => ({
   getAppVersionString: () => '3.0.1 (42)',
 }));
 
-jest.doMock('@/lib/moti', () => ({
+jest.doMock('@/apps/dreamer/core/ui/moti', () => ({
   MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   MotiText: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
 }));
@@ -177,15 +177,15 @@ jest.doMock('@/components/inspiration/AtmosphericBackground', () => ({
   AtmosphericBackground: () => <div data-testid="atmospheric-background" />,
 }));
 
-jest.doMock('@/components/inspiration/PageHeader', () => ({
+jest.doMock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeader: ({ titleKey }: { titleKey: string }) => <div>{titleKey}</div>,
 }));
 
-jest.doMock('@/components/NoctaliaScreenHeader', () => ({
+jest.doMock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({ titleKey, actions = [] }: any) => <div>{titleKey}{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} onClick={action.onPress} />)}</div>,
 }));
 
-jest.doMock('@/components/inspiration/GlassCard', () => ({
+jest.doMock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   StaticFlatGlassCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -223,11 +223,11 @@ jest.doMock('@/components/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/context/ScrollPerfContext', () => ({
+jest.doMock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({
   ScrollPerfProvider: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.doMock('@/hooks/useScrollIdle', () => ({
+jest.doMock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
   useScrollIdle: () => ({
     isScrolling: false,
     onScrollBeginDrag: jest.fn(),

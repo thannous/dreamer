@@ -28,7 +28,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: mockBottomInset, left: 0, right: 0 }),
 }));
 let mockInSideColumn = false;
-jest.mock('@/context/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
+jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 let mockPlatformOS: 'web' | 'ios' | 'android' = 'web';
 let mockSleepSoundsAvailable = false;
 let mockForeground: (() => void) | undefined;
@@ -133,7 +133,7 @@ jest.mock('@/components/motion', () => ({
   Reveal: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/inspiration/GlassCard', () => ({
+jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: ({
     accessibilityLabel,
     children,
@@ -173,10 +173,10 @@ jest.mock('@/apps/dreamer/features/home/TodayHero', () => ({
     </div>;
   },
 }));
-jest.mock('@/components/inspiration/PageHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/PageHeader', () => ({
   PageHeader: ({ titleKey }: { titleKey: string }) => <header>{titleKey}</header>,
 }));
-jest.mock('@/components/NoctaliaScreenHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({
     titleKey,
     actions = [],
@@ -216,10 +216,10 @@ jest.mock('@/components/ui/icon-symbol', () => ({
 jest.mock('@/components/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/context/ScrollPerfContext', () => ({
+jest.mock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({
   ScrollPerfProvider: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('@/hooks/useScrollIdle', () => ({
+jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
   useScrollIdle: () => ({
     isScrolling: false,
     onScrollBeginDrag: jest.fn(),

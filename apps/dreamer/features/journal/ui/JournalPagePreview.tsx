@@ -17,7 +17,7 @@ import { SavedDreamMoment } from '@/apps/dreamer/features/journal/ui/SavedDreamM
 import { SEAL_EMBLEMS, SEAL_NAME_LINES } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { PaintingAtRest } from '@/components/ui/PaintingTilt';
+import { PaintingAtRest } from '@/apps/dreamer/core/ui/PaintingTilt';
 import { SPREAD_GUTTER } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';

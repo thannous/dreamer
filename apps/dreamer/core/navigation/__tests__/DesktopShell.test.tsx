@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
-import { DesktopShell } from '@/components/navigation/DesktopShell';
+import { DesktopShell } from '@/apps/dreamer/core/navigation/DesktopShell';
 import { DarkTheme, LightTheme } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { getScreenInsets, useContentWindow } from '@/context/ContentWindowContext';
@@ -15,7 +15,7 @@ import {
   type SideColumn,
   type SideColumnTabBar as SideColumnTabBarState,
   type SideColumnTabBarOwner,
-} from '@/context/SideColumnTabBarContext';
+} from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The repository has no react-dom types: the two calls a render outside act needs.
@@ -45,8 +45,8 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 jest.mock('expo-router', () => ({ usePathname: () => mockPathname }));
-jest.mock('@/components/navigation/DesktopSidebar', () => ({ DesktopSidebar: () => null }));
-jest.mock('@/components/navigation/SideColumnTabBar', () => ({
+jest.mock('@/apps/dreamer/core/navigation/DesktopSidebar', () => ({ DesktopSidebar: () => null }));
+jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBar', () => ({
   SideColumnTabBar: ({ column, bar, windowHeight, bottomInset }: {
     column: SideColumn;
     bar: SideColumnTabBarState;

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { BookSectionMark } from './JournalBook';
-import { ReadMoreToggle } from '@/components/ui/ReadMoreToggle';
+import { ReadMoreToggle } from '@/apps/dreamer/core/ui/ReadMoreToggle';
 import { previewText } from '@/lib/textPreview';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/hooks/useTranslation';

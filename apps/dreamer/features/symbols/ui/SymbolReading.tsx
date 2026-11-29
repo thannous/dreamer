@@ -4,7 +4,7 @@ import { Text, View, type TextStyle } from 'react-native';
 import { PressableScale, Reveal } from '@/components/motion';
 import { TrendsSectionHead } from '@/apps/dreamer/features/trends/TrendsSectionHead';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import type { NoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { TypeScale } from '@/constants/typeScale';

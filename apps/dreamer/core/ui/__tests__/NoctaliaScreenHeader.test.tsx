@@ -4,10 +4,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import React from 'react';
 
-import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
+import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
-jest.mock('@/components/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
+jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 jest.mock('@/components/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null,
   DreamerBackground: () => null,

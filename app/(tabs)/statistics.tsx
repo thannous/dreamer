@@ -1,5 +1,5 @@
 import { useContentWindow } from '@/context/ContentWindowContext';
-import { useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
+import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/JournalCompletenessNotice';
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
@@ -14,7 +14,7 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
+import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';

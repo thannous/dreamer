@@ -4,8 +4,8 @@ import { EnrichedMarkdownText } from 'react-native-enriched-markdown';
 import remend from 'remend';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { createMarkdownStyles } from '@/constants/markdownStyles';
-import { sanitizeMarkdown, isAllowedMarkdownUrl, shouldRenderMarkdown } from '@/lib/markdownSecurity';
+import { createMarkdownStyles } from '@/apps/dreamer/core/ui/markdownStyles';
+import { sanitizeMarkdown, isAllowedMarkdownUrl, shouldRenderMarkdown } from '@/apps/dreamer/core/ui/markdownSecurity';
 import { TypeScale } from '@/constants/typeScale';
 
 interface MarkdownTextProps extends Pick<ViewProps, 'testID' | 'accessibilityLiveRegion'> {

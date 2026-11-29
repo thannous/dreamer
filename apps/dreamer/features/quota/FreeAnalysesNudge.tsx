@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React from 'react';
 
-import { NudgeRow } from '@/components/ui/NudgeRow';
+import { NudgeRow } from '@/apps/dreamer/core/ui/NudgeRow';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { PaywallTrigger } from '@/lib/analytics';

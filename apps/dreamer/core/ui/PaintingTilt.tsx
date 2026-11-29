@@ -9,8 +9,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { DURATION, EASING } from '@/components/motion/motion';
 import { useContentWindow } from '@/context/ContentWindowContext';
 
-import { useOnScreen } from './headerStretch';
-import { useHeaderScrollY } from './scrollDepth';
+import { useOnScreen } from '@/components/ui/headerStretch';
+import { useHeaderScrollY } from '@/components/ui/scrollDepth';
 
 /** How far the painting slides each way at full tilt, in points. */
 const SHIFT_X = 12;

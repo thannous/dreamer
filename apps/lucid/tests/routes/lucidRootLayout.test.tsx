@@ -60,9 +60,9 @@ jest.mock('@/components/StartupSplashScreen', () => ({ __esModule: true, default
 jest.mock('@/components/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlightIndicator: () => <div data-testid="analysis-host" /> }));
 jest.mock('@/components/reminders/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
-jest.mock('@/components/releases/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
-jest.mock('@/components/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
-jest.mock('@/components/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
+jest.mock('@/apps/dreamer/core/ui/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
+jest.mock('@/apps/dreamer/core/web/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
+jest.mock('@/apps/dreamer/core/web/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
 jest.mock('@/lib/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/lib/analytics', () => ({ trackProductEvent: jest.fn() }));
 jest.mock('@/lib/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));

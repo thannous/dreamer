@@ -3,7 +3,7 @@ import {
   sanitizeMarkdown,
   isAllowedMarkdownUrl,
   shouldRenderMarkdown,
-} from '@/lib/markdownSecurity';
+} from '@/apps/dreamer/core/ui/markdownSecurity';
 
 describe('markdown security policy', () => {
   it('retains formatting and safe links without rewriting code examples', () => {

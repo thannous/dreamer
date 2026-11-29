@@ -203,7 +203,7 @@ jest.doMock('@/components/haptic-tab', () => ({
   ),
 }));
 
-jest.doMock('@/components/navigation/DesktopSidebar', () => ({
+jest.doMock('@/apps/dreamer/core/navigation/DesktopSidebar', () => ({
   DesktopSidebar: () => <aside />,
 }));
 
@@ -245,14 +245,14 @@ jest.doMock('@/context/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'light' }),
 }));
 
-jest.doMock('@/context/AnalysisActivityContext', () => ({
+jest.doMock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   useAnalysisActivity: () => ({
     activeAnalysis: mockActiveAnalysis,
     lastAnalysisOutcome: null,
   }),
 }));
 
-jest.doMock('@/context/SideColumnTabBarContext', () => ({
+jest.doMock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({
   useSideColumnTabBar: (owner: string, bar: typeof mockSideColumnBar) => {
     if (owner === 'tabs') mockSideColumnBar = bar;
     return mockInSideColumn;
