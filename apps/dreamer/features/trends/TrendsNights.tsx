@@ -8,7 +8,7 @@ import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getDreamThemeLabel } from '@/lib/dreamLabels';
+import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import type { DreamTrends, DreamTrendsNight } from '@/apps/dreamer/features/trends/model';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import type { DreamAnalysis } from '@/lib/types';

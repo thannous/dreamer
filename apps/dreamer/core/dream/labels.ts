@@ -1,5 +1,5 @@
-import type { EmotionFamilyId } from './dreamEmotions';
-import type { DreamTheme, DreamType } from './types';
+import type { EmotionFamilyId } from './emotions';
+import type { DreamTheme, DreamType } from '@/lib/types';
 
 type Translator = (key: string, replacements?: { [k: string]: string | number }) => string;
 
@@ -35,7 +35,7 @@ const DREAM_THEME_LABEL_KEYS: Record<DreamTheme, string> = {
  * Labels for the 12 canonical emotion families.
  *
  * The MATCHING vocabulary — the ~975 fragments that turn free-text emotion names into a
- * family — is DATA and lives in `lib/dreamEmotions.ts`. Only these labels are UI copy, and
+ * family — is DATA and lives in `apps/dreamer/core/dream/emotions.ts`. Only these labels are UI copy, and
  * they are the only part of the feature that belongs in the i18n catalogues.
  *
  * `Record<EmotionFamilyId, string>` is exhaustive on purpose: adding a family without a key

@@ -23,7 +23,7 @@ import { QUOTAS } from '@/constants/limits';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { whileHeld } from '@/lib/attempt';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
-import { resolveDreamRoute } from '@/lib/dreamRoute';
+import { resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
 import { getSavedDreamReturnRoute, requestAnalysisReturnRoute, type AnalysisPaywallParams } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { useTheme } from '@/context/ThemeContext';
 import { useClearWebFocus } from '@/hooks/useClearWebFocus';

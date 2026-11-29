@@ -4,7 +4,7 @@ import {
   getFullMoonMoment,
   isFullMoonDream,
   nearestFullMoon,
-} from '@/lib/fullMoon';
+} from '@/apps/dreamer/core/dream/fullMoon';
 import { getLocalDateKey } from '@/lib/ritualProgressUtils';
 
 // Full moons as the US Naval Observatory publishes them (aa.usno.navy.mil, Moon phases API),

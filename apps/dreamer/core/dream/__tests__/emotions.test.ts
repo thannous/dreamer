@@ -8,8 +8,8 @@ import {
   MIN_DREAMS_FOR_EMOTION_PROFILE,
   normalizeEmotionText,
   type EmotionFamilyId,
-} from '../dreamEmotions';
-import type { DreamAnalysis } from '../types';
+} from '../emotions';
+import type { DreamAnalysis } from '@/lib/types';
 
 const buildDream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({
   id: 1,

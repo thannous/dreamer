@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import type { ImageSource } from 'expo-image';
 
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, withCacheBuster } from '@/lib/imageUtils';
+import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, recallCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
 import { isSquareDreamThumbnail } from '@/apps/dreamer/features/journal/media/imageReference';
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';

@@ -8,10 +8,10 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
-import { getDreamThemeLabel } from '@/lib/dreamLabels';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
-import { getDreamSyncState } from '@/lib/dreamUtils';
+import { getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
 import { isMockModeEnabled } from '@/lib/env';
 import {
   getDreamImageVersion,
@@ -19,7 +19,7 @@ import {
   getDreamThumbnailUri,
   getImageConfig,
   withCacheBuster,
-} from '@/lib/imageUtils';
+} from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, rememberCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
 import type { DreamAnalysis } from '@/lib/types';

@@ -1,4 +1,4 @@
-import type { DreamAnalysis } from './types';
+import type { DreamAnalysis } from '@/lib/types';
 
 export type DreamTarget = number | Pick<DreamAnalysis, 'id' | 'remoteId' | 'clientRequestId'>;
 

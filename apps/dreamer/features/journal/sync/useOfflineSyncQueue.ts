@@ -1,6 +1,6 @@
 /** React lifecycle adapter for the durable Journal synchronization engine. */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import type { DreamTarget } from '@/lib/dreamIdentity';
+import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { createJournalSyncEngine, matchesInitialJournalScope, type JournalSyncOptions } from './engine';
 import { getNetworkStateAsync } from 'expo-network';
 import { AppState } from 'react-native';
@@ -9,7 +9,7 @@ import { nextJournalRetryDelayMs } from './queueTransitions';
 import { logger } from '@/lib/logger';
 import { recordSyncReplayMetrics, reportSyncQueueMetrics } from './observability';
 import type { DreamMutation } from '@/lib/types';
-import type { DreamListUpdater } from '@/lib/dreamUtils';
+import type { DreamListUpdater } from '@/apps/dreamer/core/dream/utils';
 import { savePendingDreamMutations } from '@/apps/dreamer/features/journal/storage';
 import {
   createDreamInSupabase,

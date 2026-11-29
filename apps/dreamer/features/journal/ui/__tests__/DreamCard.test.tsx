@@ -3,7 +3,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { getDreamImageVersion, withCacheBuster } from '@/lib/imageUtils';
+import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import type { DreamAnalysis } from '@/lib/types';
 
 let mockMediaPending = false;

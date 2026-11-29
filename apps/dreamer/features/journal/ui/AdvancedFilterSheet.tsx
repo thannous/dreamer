@@ -5,7 +5,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { JournalAnalysisStatusFilter } from '@/apps/dreamer/features/journal/filters';
-import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
+import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { TID } from '@/lib/testIDs';
 import type { DreamTheme, DreamType } from '@/lib/types';
 import React, { useMemo } from 'react';

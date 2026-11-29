@@ -8,7 +8,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamThemeLabel } from '@/lib/dreamLabels';
+import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { PERSONAL_READING_WINDOW_DAYS, type PersonalReading } from '@/apps/dreamer/features/home/personalReading';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';

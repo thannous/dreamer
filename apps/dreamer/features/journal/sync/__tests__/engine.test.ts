@@ -1,4 +1,4 @@
-import { applyPendingMutations } from '@/lib/dreamUtils';
+import { applyPendingMutations } from '@/apps/dreamer/core/dream/utils';
 import type { SyncMutationResult } from '../contracts';
 import { DreamPersistenceError } from '@/apps/dreamer/features/journal/storage/storageRead';
 import type { DreamAnalysis, DreamMutation } from '@/lib/types';

@@ -8,7 +8,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { getDreamImageVersion, getDreamThumbnailUri, withCacheBuster } from '@/lib/imageUtils';
+import { getDreamImageVersion, getDreamThumbnailUri, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 
 /**

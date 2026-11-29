@@ -1,4 +1,4 @@
-import type { DreamAnalysis } from './types';
+import type { DreamAnalysis } from '@/lib/types';
 
 /** Only server-stamped poetic generations receive a Noctalia authorship label. */
 export const isPoeticDreamQuote = (dream: Pick<DreamAnalysis, 'promptVersion'>): boolean =>

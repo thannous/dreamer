@@ -1,4 +1,4 @@
-import type { DreamTarget } from '@/lib/dreamIdentity';
+import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { AnalysisActivityProvider } from '@/context/AnalysisActivityContext';
 import { HostDataReloadContext } from '@/context/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/journal/useDreamJournal';

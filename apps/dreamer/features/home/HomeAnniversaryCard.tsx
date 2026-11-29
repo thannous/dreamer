@@ -10,8 +10,8 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { useTranslation } from '@/hooks/useTranslation';
 import type { DreamAnalysis } from '@/lib/types';
 import type { DreamAnniversary } from '@/apps/dreamer/features/home/anniversary';
-import { getDreamRouteParams } from '@/lib/dreamRoute';
-import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/lib/imageUtils';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { TID } from '@/lib/testIDs';
 
 const FACE = 64;

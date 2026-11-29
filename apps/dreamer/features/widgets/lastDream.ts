@@ -1,8 +1,8 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { matchesDreamTarget } from '@/lib/dreamIdentity';
+import { matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
-import { getDreamRouteParams } from '@/lib/dreamRoute';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { lastDreamImageKey } from '@/apps/dreamer/features/widgets/model';
 import { createScopedLogger } from '@/lib/logger';
 import type { DreamAnalysis } from '@/lib/types';

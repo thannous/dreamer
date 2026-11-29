@@ -50,11 +50,11 @@ import {
 import {
   buildDraftDream as buildDraftDreamPure,
   buildRememberedDream,
-} from '@/lib/dreamUtils';
+} from '@/apps/dreamer/core/dream/utils';
 import { DreamPersistenceError } from '@/apps/dreamer/features/journal/storage/storageRead';
-import { resolveDreamTarget } from '@/lib/dreamIdentity';
-import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
-import { markDreamNamed } from '@/lib/dreamNaming';
+import { resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
+import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
+import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { markDreamStoryHandoff } from '@/apps/dreamer/features/journal/story/prologue';
 import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
 import { classifyError, GuestDreamLimitError } from '@/lib/errors';

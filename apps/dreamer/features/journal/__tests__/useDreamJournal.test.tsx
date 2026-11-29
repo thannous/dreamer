@@ -8,7 +8,7 @@ import type { GuestDreamMigrationOwner, DreamAnalysis, DreamListReadResult, Drea
 import { wasHttpRequestDispatched } from '@/lib/httpDispatch';
 import { AiConsentWithdrawnError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/lib/errors';
 import { getDreamAnalysisFreshness, hashDreamTranscript } from '@/apps/dreamer/features/analysis/freshness';
-import { markDreamNamed } from '@/lib/dreamNaming';
+import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { IncompleteJournalAckError } from '../remote/errors';
 
 type AnyFunction = (...args: any[]) => any;
@@ -206,7 +206,7 @@ jest.mock('@/apps/dreamer/features/capture/recall/storage', () => ({
 }));
 
 // Mock imageUtils
-jest.mock('@/lib/imageUtils', () => ({
+jest.mock('@/apps/dreamer/core/dream/images', () => ({
   getThumbnailUrl: mockGetThumbnailUrl,
 }));
 

@@ -1,4 +1,4 @@
-import { matchesDreamTarget, type DreamTarget } from '@/lib/dreamIdentity';
+import { matchesDreamTarget, type DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import type { DreamTheme } from '@/lib/types';
 
 /**

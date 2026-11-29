@@ -10,7 +10,7 @@
  */
 import { isRememberedDream } from '@/apps/dreamer/features/journal/filters';
 import { getLocalDateKey } from '@/apps/dreamer/features/trends/model';
-import { getDreamSyncState } from '@/lib/dreamUtils';
+import { getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
 import { differenceInCalendarDays } from '@/lib/engagementReminders';
 import type { DreamAnalysis } from '@/lib/types';
 

@@ -1,4 +1,4 @@
-import { keepsDreamName, markDreamNamed } from '@/lib/dreamNaming';
+import { keepsDreamName, markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryHandoff, markDreamStoryPageReady } from '../prologue';
 
 // Synchronization can give a signed-in dream its remote id while the capture seal plays.
