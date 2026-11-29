@@ -18,7 +18,7 @@ mise exec -- npm run start:mock -- --web
 
 Use the existing guest, new-user, existing-user and Plus personas exposed by the
 mock sign-in controls. The existing-user profile loads the catalogue from
-[apps/dreamer/core/mock-data/predefinedDreams.ts](apps/dreamer/core/mock-data/predefinedDreams.ts). Normal mock storage
+[apps/dreamer/core/mock-data/predefinedDreams.ts](../../apps/dreamer/core/mock-data/predefinedDreams.ts). Normal mock storage
 is in memory. To exercise persistence across reloads, start the dedicated profile:
 
 ```sh
@@ -35,13 +35,14 @@ To select the real runtime profile:
 mise exec -- npm run start:real
 ```
 
-This loads `.env.real` through the same runner. Credentials and backend readiness
-follow the [backend entry point](README_BACKEND.md).
+This loads your own `.env.real` through the same runner. That file is private: Git
+ignores it and the repository ships no copy. Credentials and backend readiness
+follow the [backend guide](../../supabase/README.md).
 
 The mock journeys exercise simulated authentication, analysis, notifications and
 purchase behavior. Native storage, real backend access and purchase transactions
-have their own qualification paths in the [repository task index](doc_web_interne/docs/README.md).
+have their own qualification paths in the [repository task index](README.md).
 
-For fixtures and generators, use [apps/dreamer/core/mock-data/README.md](apps/dreamer/core/mock-data/README.md).
-The runtime profile implementation lives in [scripts/expo-safe-runner.js](scripts/expo-safe-runner.js);
-[AGENTS.md](AGENTS.md) defines contribution and delivery rules.
+For fixtures and generators, use [apps/dreamer/core/mock-data/README.md](../../apps/dreamer/core/mock-data/README.md).
+The runtime profile implementation lives in [scripts/expo-safe-runner.js](../../scripts/expo-safe-runner.js);
+[AGENTS.md](../../AGENTS.md) defines contribution and delivery rules.

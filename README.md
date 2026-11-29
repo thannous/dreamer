@@ -9,6 +9,28 @@ Noctalia is an AI-powered dream journal app for capturing, interpreting, and exp
 For development, start with the [repository task index](doc_web_interne/docs/README.md)
 and the [command catalog](scripts/README.md).
 
+## Where things are
+
+[GLOSSARY.md](GLOSSARY.md) names the three apps (Dreamer, Lucid, Meditation);
+[repository layout](doc_web_interne/docs/repository-layout.md) gives the detail.
+
+| Folder | What it holds |
+| --- | --- |
+| `app/` | Dreamer's screens, one file per route (Expo Router). |
+| `apps/` | Each app's own code: `dreamer/`, `lucid/`, `meditation/` (a separate package), and `site/` (the website's build tools). |
+| `shared/` | Code that at least two apps use: sign-in, storage, network, design, translations. |
+| `supabase/` | The backend: server functions and database migrations ([guide](supabase/README.md)). |
+| `assets/` | App icons, images, fonts and sounds. |
+| `widgets/`, `app-intents/`, `plugins/` | Home screen widgets, Siri shortcuts, and the Expo config plugins that adjust the native projects. |
+| `docs-src/`, `data/` | The website's source pages, and the symbol and guide catalogs that the website and the app read. |
+| `scripts/` | Build, check, release and publishing commands ([guide](scripts/README.md)). |
+| `tools/` | The end-to-end test runner (`e2e/`), the local backend (`dev-local/`), the Expo agent CLI and patched copies of a few npm packages. |
+| `tests/` | Shared test setup and stubs, Dreamer's route tests (`app-routes/`) and tests that span several folders. |
+| `doc_web_interne/docs/` | Guides and runbooks; start with the [task index](doc_web_interne/docs/README.md). |
+| `specs/`, `marketing/` | Product specifications and decision records (ADRs); dated SEO and store-listing reports. |
+| `release/`, `fastlane/`, `patches/`, `public/` | Mobile version pins, iOS build lanes, fixes applied to npm packages, and files the web app serves as they are. |
+| `script/`, `e2e/`, `identity/` | Two setup shell scripts, the end-to-end test campaign overview, and the app identifiers (bundle ids, URL schemes) that tests check. |
+
 ## What It Does
 
 Noctalia helps people record dreams by voice or text, then turns those entries into structured dream insights:
