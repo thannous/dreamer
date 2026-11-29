@@ -10,7 +10,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamThemeLabel } from '@/lib/dreamLabels';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
-import { PERSONAL_READING_WINDOW_DAYS, type PersonalReading } from '@/lib/personalReading';
+import { PERSONAL_READING_WINDOW_DAYS, type PersonalReading } from '@/apps/dreamer/features/home/personalReading';
 import { getSymbolIndex } from '@/lib/symbolLinks';
 import { TID } from '@/lib/testIDs';
 import { getPeriodSymbols } from '@/lib/trendsSymbols';
