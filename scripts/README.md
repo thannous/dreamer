@@ -46,8 +46,9 @@ the engine names them by path, and the pre-push hook and `.gitattributes` name `
 - `check-monorepo-boundaries.js`: `boundaries:check`; engine, also with `--meditation`.
 - `check-brand-tokens.js`: `brand:check`; `check-lint-warnings.js`: `lint:warnings`; both engine (`lint`).
 - `generate-shared-route-types.cjs`: `typecheck:app`, `typecheck:tests`; engine.
-- `install-git-hooks.js`: `prepare`, so `npm ci` and `npm install` run it; also `script/setup_agent_session.sh`.
+- `install-git-hooks.js`: `prepare`, so `npm ci` and `npm install` run it; also `setup_agent_session.sh`.
 - `local-workspace.js`: `workspace`. `list-scripts.js`: `scripts:list`.
+- `setup_agent_session.sh`: no command; prepares a fresh clone or cloud container for `verify:pr` (pinned Node, root and e2e installs, browsers, `--meditation` for that app); `workspace -- prepare --setup` runs it.
 
 ### Publishing
 
@@ -123,7 +124,8 @@ Nothing else in the repository depends on them.
 
 Starting the apps locally.
 
-- `expo-safe-runner.js`: `start`, every `start:*` profile except `start:backend-e2e` and `start:branch-e2e`, `android`, `ios`, `web` and their Lucid variants; also `script/build_and_run.sh`, `tools/e2e/run.mjs` and `tools/dev-local/dev-local.mjs`.
+- `expo-safe-runner.js`: `start`, every `start:*` profile except `start:backend-e2e` and `start:branch-e2e`, `android`, `ios`, `web` and their Lucid variants; also `build_and_run.sh`, `tools/e2e/run.mjs` and `tools/dev-local/dev-local.mjs`.
+- `build_and_run.sh`: no command; the canonical desktop/runtime entry point (`--help` lists its modes), through `expo-safe-runner.js`.
 - `metro-native-stubs.js`: no command; `metro.config.js` loads it, with the shims in `metro-shims/`.
 - `ios-native-preflight.js`, `android-device-lock.js`, `android-tooling.js`: no command; helpers of the runner and the Android tools.
 
@@ -305,7 +307,7 @@ npm run workspace -- status --repo "$PWD" --task example-check
 npm run workspace -- release --repo "$PWD" --task example-check --owner-pid $$
 ```
 
-`prepare --setup` also runs `script/setup_agent_session.sh --meditation` in the
+`prepare --setup` also runs `scripts/setup_agent_session.sh --meditation` in the
 workspace (root dependencies, e2e tooling and browsers, Meditation) and declares
 those three `node_modules` folders regenerable, so the first `npm run verify:pr`
 there is not left `incomplete` and `release` can remove the workspace. The

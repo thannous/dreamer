@@ -3,7 +3,7 @@
 # diff there: the Node version pinned in .nvmrc, the root dependencies (which
 # install the pre-push hook), the e2e tooling and its browsers.
 #
-#   script/setup_agent_session.sh [--link] [--meditation]
+#   scripts/setup_agent_session.sh [--link] [--meditation]
 #
 #   --link        when the pinned Node is installed but is not the default
 #                 `node`, link node, npm and npx into ~/.local/bin so that
