@@ -11,7 +11,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
-import type { BadgeFamilyId, BadgeTierLevel } from '@/lib/badges/catalog';
+import type { BadgeFamilyId, BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 import {
   applyBadgeEvent,
   claimGuestLedger,
@@ -24,7 +24,7 @@ import {
   stampActionTiers,
   type BadgeEvent,
   type BadgeLedger,
-} from '@/lib/badges/ledger';
+} from '@/apps/dreamer/features/badges/ledger';
 import type { AccountScope } from '@/lib/accountScope';
 import type { DreamAnalysis } from '@/lib/types';
 import { getKeyValueStorage } from '@/services/keyValueStorage';

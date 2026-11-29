@@ -29,9 +29,9 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { buildFirstValueProperties } from '@/lib/activationAnalytics';
 import { trackProductEvent } from '@/lib/analytics';
 import { atlasPictureSources } from '@/lib/symbolAtlas';
-import { useBadgeReading } from '@/hooks/useBadgeReading';
+import { useBadgeReading } from '@/apps/dreamer/features/badges/useBadgeReading';
 import { TID } from '@/lib/testIDs';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import type { DreamSymbol, SymbolLanguage } from '@/lib/symbolTypes';
 import {
   getCategoryName,

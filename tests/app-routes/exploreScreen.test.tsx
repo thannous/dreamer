@@ -105,7 +105,7 @@ jest.mock('@/components/NoctaliaScreenHeader', () => ({
 }));
 
 // The collection's door has its own journey; here it only takes its place in the list.
-jest.mock('@/components/badges/CollectionEntry', () => ({
+jest.mock('@/apps/dreamer/features/badges/CollectionEntry', () => ({
   CollectionEntryCard: ({ testID }: { testID?: string }) => <button data-testid={testID} />,
 }));
 // The guest's account row needs auth and dreams providers this screen test does not mount.

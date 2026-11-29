@@ -1,8 +1,8 @@
 import { useDeferredValue, useMemo } from 'react';
 
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { buildBadgeCollection, progressFromJournal, readBadgeJournal, type BadgeCollection } from '@/lib/badges/ledger';
-import { useBadgeLedger } from '@/services/badgeLedgerStore';
+import { buildBadgeCollection, progressFromJournal, readBadgeJournal, type BadgeCollection } from '@/apps/dreamer/features/badges/ledger';
+import { useBadgeLedger } from '@/apps/dreamer/features/badges/ledgerStore';
 
 /**
  * The whole collection, with each family's progress read from the journal as it is now. For a

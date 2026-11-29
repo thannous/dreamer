@@ -7,11 +7,11 @@ import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg'
 
 import { sparklePath } from '@/components/journal/story/sparkle';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { BADGE_GLYPHS, getBadgeArtwork } from '@/constants/badgeArtwork';
-import type { BadgeFamilyId } from '@/lib/badges/catalog';
-import { useRemoteArt } from '@/lib/remoteArt';
+import { BADGE_GLYPHS, getBadgeArtwork } from '@/apps/dreamer/features/badges/artwork';
+import type { BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';
+import { useRemoteArt } from '@/apps/dreamer/features/badges/remoteArt';
 
-import { COLLECTION, getBadgeMaterial, type BadgeFinish } from './badgeMaterials';
+import { COLLECTION, getBadgeMaterial, type BadgeFinish } from './materials';
 
 /** The light's position across a card, -1 to 1 on each axis; still when absent. */
 export type BadgeLight = { x: SharedValue<number>; y: SharedValue<number> } | null;

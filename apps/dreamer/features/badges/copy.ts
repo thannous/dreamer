@@ -1,8 +1,8 @@
-import { BADGE_CARD_COUNT, isFirstCard, type BadgeAction, type BadgeFamily, type BadgeFamilyId, type BadgeTierLevel } from '@/lib/badges/catalog';
-import type { BadgeFamilyState } from '@/lib/badges/ledger';
+import { BADGE_CARD_COUNT, isFirstCard, type BadgeAction, type BadgeFamily, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
+import type { BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
 import type { TranslateFunction as Translate } from '@/lib/errors';
 
-import { finishOf, type BadgeFinish } from './badgeMaterials';
+import { finishOf, type BadgeFinish } from './materials';
 
 type FormatNumber = (value: number) => string;
 

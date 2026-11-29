@@ -1,6 +1,6 @@
 import type { IconSymbol } from '@/components/ui/icon-symbol';
-import type { BadgeFamilyId } from '@/lib/badges/catalog';
-import type { RemoteArtKey } from '@/lib/remoteArt';
+import type { BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';
+import type { RemoteArtKey } from '@/apps/dreamer/features/badges/remoteArt';
 
 type IconSymbolName = Parameters<typeof IconSymbol>[0]['name'];
 
@@ -11,7 +11,7 @@ type IconSymbolName = Parameters<typeof IconSymbol>[0]['name'];
  * told by the card around it.
  *
  * WebP exports of those sources, alpha kept, are made by `node scripts/export-badge-artwork.mjs`:
- * `full` for the card held in the hand, served from the CDN (see lib/remoteArt.ts), and
+ * `full` for the card held in the hand, served from the CDN (see remoteArt.ts), and
  * `small`, bundled, for the album grid and the tier row, and as the stand-in while the full
  * painting loads or when it cannot be reached.
  */

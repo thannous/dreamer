@@ -14,7 +14,7 @@ import { whileHeld } from '@/lib/attempt';
 import { getDreamImageCacheKey } from '@/lib/imageUtils';
 import type { ShareCardOptions } from '@/lib/journal/shareCard';
 import type { DreamAnalysis } from '@/lib/types';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 
 /** The dream's painting as the screen behind the composer already resolved it. */
 export type DreamShareMedia = {

@@ -20,7 +20,7 @@ import {
   removeImportedNotificationDreams,
   subscribeNotificationDreamInbox,
 } from '@/apps/dreamer/core/notifications/dreamInbox';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { registerDreamCaptureBackgroundTask } from '@/apps/dreamer/core/notifications/dreamTask';
 import { ensureDreamCaptureReplyAction } from '@/apps/dreamer/core/notifications';
 

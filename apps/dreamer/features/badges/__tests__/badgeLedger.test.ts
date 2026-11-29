@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { BADGE_CARD_COUNT, BADGE_FAMILIES, getBadgeFamily } from '@/lib/badges/catalog';
+import { BADGE_CARD_COUNT, BADGE_FAMILIES, getBadgeFamily } from '@/apps/dreamer/features/badges/catalog';
 import {
   applyBadgeEvent,
   buildBadgeCollection,
@@ -15,7 +15,7 @@ import {
   stampActionTiers,
   type BadgeEvent,
   type BadgeLedger,
-} from '@/lib/badges/ledger';
+} from '@/apps/dreamer/features/badges/ledger';
 import type { DreamAnalysis } from '@/lib/types';
 
 const DAY = 24 * 60 * 60 * 1000;

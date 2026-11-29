@@ -3,7 +3,7 @@ import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnaly
 import { attempt, whileHeld } from '@/lib/attempt';
 import { AnalysisPreviewCard } from '@/components/journal/AnalysisPreviewCard';
 import { DreamAnalysisContent, DreamQuote } from '@/components/journal/DreamAnalysisContent';
-import { countStoryWords } from '@/lib/badges/ledger';
+import { countStoryWords } from '@/apps/dreamer/features/badges/ledger';
 import { isPoeticDreamQuote } from '@/lib/dreamQuote';
 import { CaptureOriginal } from '@/apps/dreamer/features/capture/ui/CaptureOriginal';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
@@ -120,7 +120,7 @@ import { buildPaywallHref } from '@/lib/paywallRoute';
 import { sortWithSelectionFirst } from '@/lib/sorting';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
-import { recordBadgeEvent } from '@/services/badgeLedgerStore';
+import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
 import { playSignature } from '@/services/signatureSounds';
 import * as Haptics from 'expo-haptics';

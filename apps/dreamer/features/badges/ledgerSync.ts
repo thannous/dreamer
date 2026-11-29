@@ -5,7 +5,7 @@ import {
   parseBadgeLedger,
   settleBadgeLedger,
   type BadgeLedger,
-} from '@/lib/badges/ledger';
+} from '@/apps/dreamer/features/badges/ledger';
 import { withAbortTimeout } from '@/lib/networkPolicy';
 import { supabase } from '@/lib/supabase';
 
