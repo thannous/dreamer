@@ -50,7 +50,7 @@ import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/shared
 import { buildPaywallHref, getPaywallReturnHref } from '@/apps/dreamer/features/paywall/route';
 import { installBrowserAlert } from '@/apps/dreamer/core/web/browserAlert';
 import { isPasswordResetPath } from '@/shared/auth/routes';
-import { authReturnHref, completeAuthReturn, isAuthReturnObserved, type AuthReturnIntent } from '@/shared/auth/returnIntent';
+import { authReturnHref, completeAuthReturn, isAuthReturnObserved, registerAuthReturnPaths, type AuthReturnIntent } from '@/shared/auth/returnIntent';
 import { loadTranslations } from '@/shared/i18n/i18n';
 import { isSafeAppNotificationRoute } from '@/apps/dreamer/core/notifications/routes';
 import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/shared/i18n/language';
@@ -169,6 +169,9 @@ const invalidateDreamQuotas = (user: User | null) => quotaService.invalidate(use
 
 // Mock mode only: what a mock profile does to the journal and its quotas.
 setMockProfileHost(loadJournalMockProfile);
+// Where a sign-in may return besides a dream. Registered at module load, before any screen
+// or effect of this root can request or restore a return.
+registerAuthReturnPaths(['/recording', '/weekly-recap', '/explore', '/journal']);
 
 // Product analytics prunes and purges the dream-save cohort state; registered before any
 // analytics call, which all run from effects and handlers.
