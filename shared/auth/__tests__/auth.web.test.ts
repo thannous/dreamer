@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DREAMER_AUTH_REDIRECT_ADDRESSES } from '@/apps/dreamer/core/authRedirectAddresses';
+import { registerAuthRedirectAddresses } from '../authRedirectAddresses';
 
 const mockSignInWithOAuth = jest.fn();
 const mockExchangeCodeForSession = jest.fn();
@@ -145,6 +147,8 @@ describe('web auth helpers', () => {
     mockModeEnabled = false;
     mockPendingWebRecoveryTokenHash = null;
     mockPendingWebRecoveryPkce = false;
+    // The entry (index.ts) registers the app's addresses before anything can sign up.
+    registerAuthRedirectAddresses(DREAMER_AUTH_REDIRECT_ADDRESSES);
     mockSignInWithOAuth.mockResolvedValue({
       data: { url: OAUTH_AUTHORIZE_URL },
       error: null,

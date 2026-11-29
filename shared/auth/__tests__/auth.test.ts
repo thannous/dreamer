@@ -169,6 +169,10 @@ const loadAuth = async (options?: {
 
   jest.doMock('expo-apple-authentication', () => defaultAppleModule);
 
+  // The two registrations of the entry (index.ts), in its order: each registers only in its variant.
+  require('@/apps/dreamer/core/authRedirectAddresses');
+  require('@/apps/lucid/core/authRedirectAddresses');
+
   return require('../auth');
 };
 
