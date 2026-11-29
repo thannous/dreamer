@@ -11,7 +11,7 @@ import type {
   PracticalDreamGuide,
   SymbolDreamGuide,
   SymbolDreamGuideId,
-} from '@/lib/dreamGuideTypes';
+} from '@/apps/dreamer/features/guides/types';
 import type { DreamSymbol } from '@/lib/symbolTypes';
 import { getSymbolById } from '@/services/symbolDictionaryService';
 

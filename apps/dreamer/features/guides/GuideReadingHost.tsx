@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useAuth } from '@/context/AuthContext';
 import { toAccountScope } from '@/lib/accountScope';
-import type { GuideReadingScope } from '@/lib/guideReading';
+import type { GuideReadingScope } from '@/apps/dreamer/features/guides/reading';
 import { recordBadgeEvent, useBadgeLedger } from '@/services/badgeLedgerStore';
-import { activateGuideReadingScope, suspendGuideReadingScope, syncGuideReading, useGuideReadingSnapshot } from '@/services/guideReadingStore';
+import { activateGuideReadingScope, suspendGuideReadingScope, syncGuideReading, useGuideReadingSnapshot } from '@/apps/dreamer/features/guides/readingStore';
 
 /** Follows authentication even while no guide screen is mounted. */
 export function GuideReadingHost() {

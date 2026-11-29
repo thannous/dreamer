@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { activateGuideReadingScope, suspendGuideReadingScope, forgetGuideReading, flushGuideReadingForTests, guideReadingStorageKey, resetGuideReadingForTests, retryGuideReading, syncGuideReading, updateGuideReading } from '@/services/guideReadingStore';
-import { mergeGuideReading, type GuideReadingEntries } from '@/lib/guideReading';
+import { activateGuideReadingScope, suspendGuideReadingScope, forgetGuideReading, flushGuideReadingForTests, guideReadingStorageKey, resetGuideReadingForTests, retryGuideReading, syncGuideReading, updateGuideReading } from '@/apps/dreamer/features/guides/readingStore';
+import { mergeGuideReading, type GuideReadingEntries } from '@/apps/dreamer/features/guides/reading';
 
 const mockStore = new Map<string, string>();
 let mockReadFails = false;
@@ -9,7 +9,7 @@ let mockFailKey: string | null = null;
 const mockRemoteRead = jest.fn();
 const mockRemoteWrite = jest.fn();
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));
-jest.mock('@/services/guideReadingRemote', () => ({ readRemoteGuideReading: (...args: unknown[]) => (mockRemoteRead as (...args: unknown[]) => unknown)(...args), writeRemoteGuideReading: (...args: unknown[]) => (mockRemoteWrite as (...args: unknown[]) => unknown)(...args) }));
+jest.mock('@/apps/dreamer/features/guides/readingRemote', () => ({ readRemoteGuideReading: (...args: unknown[]) => (mockRemoteRead as (...args: unknown[]) => unknown)(...args), writeRemoteGuideReading: (...args: unknown[]) => (mockRemoteWrite as (...args: unknown[]) => unknown)(...args) }));
 jest.mock('@/services/keyValueStorage', () => ({ getKeyValueStorage: () => ({
   getItem: async (key: string) => { if (mockReadFails) throw Error('unreadable'); return mockStore.get(key) ?? null; },
   removeItem: async (key: string) => { mockStore.delete(key); },

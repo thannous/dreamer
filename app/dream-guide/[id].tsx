@@ -11,13 +11,13 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { ScrollPerfProvider } from '@/context/ScrollPerfContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useGuideReading } from '@/hooks/useGuideReading';
-import { guideReadingStatus } from '@/lib/guideReading';
-import { getGuideReadingCopy } from '@/lib/guideReadingCopy';
+import { useGuideReading } from '@/apps/dreamer/features/guides/useGuideReading';
+import { guideReadingStatus } from '@/apps/dreamer/features/guides/reading';
+import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy';
 import { useScrollIdle } from '@/hooks/useScrollIdle';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamGuideCopy } from '@/lib/dreamGuideCopy';
-import type { DreamGuideLanguage } from '@/lib/dreamGuideTypes';
+import { getDreamGuideCopy } from '@/apps/dreamer/features/guides/copy';
+import type { DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';
 import {
   getDreamGuideById,
   getDreamGuideContent,
@@ -26,8 +26,8 @@ import {
   getGeneralDreamGuides,
   getImportantDreamGuides,
   getPracticalDreamGuideContent,
-} from '@/services/dreamGuideService';
-import { retryGuideReading, updateGuideReading } from '@/services/guideReadingStore';
+} from '@/apps/dreamer/features/guides/service';
+import { retryGuideReading, updateGuideReading } from '@/apps/dreamer/features/guides/readingStore';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';

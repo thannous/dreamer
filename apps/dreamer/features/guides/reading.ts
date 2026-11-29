@@ -1,5 +1,5 @@
 import type { AccountScope } from '@/lib/accountScope';
-import type { DreamGuideId } from '@/lib/dreamGuideTypes';
+import type { DreamGuideId } from '@/apps/dreamer/features/guides/types';
 
 export const GUIDE_READING_IDS: readonly DreamGuideId[] = [
   'understand-dreams', 'remember-dreams', 'dream-journal', 'lucid-dreaming',

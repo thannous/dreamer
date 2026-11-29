@@ -21,7 +21,7 @@ import { DesktopShell } from '@/components/navigation/DesktopShell';
 import { AnalysisFlightIndicator } from '@/components/analysis/AnalysisFlightIndicator';
 import { EngagementRemindersHost } from '@/components/reminders/EngagementRemindersHost';
 import { BadgeLedgerHost } from '@/components/badges/BadgeLedgerHost';
-import { GuideReadingHost } from '@/components/guides/GuideReadingHost';
+import { GuideReadingHost } from '@/apps/dreamer/features/guides/GuideReadingHost';
 import { HomeWidgetsHost } from '@/components/widgets/HomeWidgetsHost';
 import { NotificationDreamImportHost } from '@/components/reminders/NotificationDreamImportHost';
 import { AiConsentModalHost } from '@/components/privacy/AiConsentModal';

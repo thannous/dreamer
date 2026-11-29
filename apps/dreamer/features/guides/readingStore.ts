@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { isMockModeEnabled } from '@/lib/env';
-import type { DreamGuideId } from '@/lib/dreamGuideTypes';
-import { GUIDE_READING_IDS, mergeGuideReading, parseGuideReading, type GuideReadingEntries, type GuideReadingScope } from '@/lib/guideReading';
+import type { DreamGuideId } from '@/apps/dreamer/features/guides/types';
+import { GUIDE_READING_IDS, mergeGuideReading, parseGuideReading, type GuideReadingEntries, type GuideReadingScope } from '@/apps/dreamer/features/guides/reading';
 import { getKeyValueStorage } from '@/services/keyValueStorage';
-import { readRemoteGuideReading, writeRemoteGuideReading } from '@/services/guideReadingRemote';
+import { readRemoteGuideReading, writeRemoteGuideReading } from '@/apps/dreamer/features/guides/readingRemote';
 
 export const guideReadingStorageKey = (scope: GuideReadingScope) => `noctalia_guide_reading_v1:${scope}`;
 type Snapshot = { scope: GuideReadingScope | null; ready: boolean; entries: GuideReadingEntries; saving: boolean; error: boolean };

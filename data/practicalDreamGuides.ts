@@ -1,4 +1,4 @@
-import type { PracticalDreamGuide } from '@/lib/dreamGuideTypes';
+import type { PracticalDreamGuide } from '@/apps/dreamer/features/guides/types';
 
 // Native, condensed versions of the general guides published in docs-src/content/blog.
 export const PRACTICAL_DREAM_GUIDES: readonly PracticalDreamGuide[] = [

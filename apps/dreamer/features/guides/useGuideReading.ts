@@ -2,8 +2,8 @@ import { useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import { toAccountScope } from '@/lib/accountScope';
-import type { GuideReadingScope } from '@/lib/guideReading';
-import { syncGuideReading, useGuideReadingSnapshot } from '@/services/guideReadingStore';
+import type { GuideReadingScope } from '@/apps/dreamer/features/guides/reading';
+import { syncGuideReading, useGuideReadingSnapshot } from '@/apps/dreamer/features/guides/readingStore';
 
 /** Screens observe the permanent host's account scope; they do not own authentication. */
 export function useGuideReading() {

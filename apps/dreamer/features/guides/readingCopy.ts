@@ -1,5 +1,5 @@
-import type { DreamGuideLanguage, PracticalDreamGuideId } from '@/lib/dreamGuideTypes';
-import type { GuideReadingStatus } from '@/lib/guideReading';
+import type { DreamGuideLanguage, PracticalDreamGuideId } from '@/apps/dreamer/features/guides/types';
+import type { GuideReadingStatus } from '@/apps/dreamer/features/guides/reading';
 
 type ReadingCopy = {
   status: Record<GuideReadingStatus, string>; progress: (count: number) => string;

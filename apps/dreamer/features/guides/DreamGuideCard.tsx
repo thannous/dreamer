@@ -6,9 +6,9 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import type { DreamGuide, DreamGuideLanguage } from '@/lib/dreamGuideTypes';
-import type { GuideReadingStatus } from '@/lib/guideReading';
-import { getDreamGuideContent, getDreamGuideIcon } from '@/services/dreamGuideService';
+import type { DreamGuide, DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';
+import type { GuideReadingStatus } from '@/apps/dreamer/features/guides/reading';
+import { getDreamGuideContent, getDreamGuideIcon } from '@/apps/dreamer/features/guides/service';
 import { TypeScale } from '@/constants/typeScale';
 
 interface DreamGuideCardProps {

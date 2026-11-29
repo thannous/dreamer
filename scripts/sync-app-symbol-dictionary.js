@@ -167,7 +167,7 @@ function buildSymbolAtlas(extended = buildExtendedMap()) {
 }
 
 /**
- * The symbol guides the app shows (services/dreamGuideService.ts): the site's featured
+ * The symbol guides the app shows (apps/dreamer/features/guides/service.ts): the site's featured
  * guides, in the same order, with only the fields the app reads.
  */
 function buildAppGuides() {
