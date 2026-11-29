@@ -14,7 +14,7 @@ import {
   seededRandom,
   type SceneLight,
   type SleepAmbienceScene as Scene,
-} from './sleepAmbienceScenes';
+} from './ambienceScenes';
 import { useContentWindow } from '@/context/ContentWindowContext';
 
 const WARM = '#F6DFB8';

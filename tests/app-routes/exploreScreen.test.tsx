@@ -142,7 +142,7 @@ jest.mock('@/hooks/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/lib/sleepSoundsFeature', () => ({
+jest.mock('@/apps/dreamer/features/sleep-sounds/feature', () => ({
   isSleepSoundsAvailable: () => mockSleepSoundsAvailable,
 }));
 

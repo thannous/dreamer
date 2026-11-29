@@ -22,7 +22,7 @@ import { AnalysisFlightIndicator } from '@/apps/dreamer/features/analysis/Analys
 import { EngagementRemindersHost } from '@/components/reminders/EngagementRemindersHost';
 import { BadgeLedgerHost } from '@/apps/dreamer/features/badges/BadgeLedgerHost';
 import { GuideReadingHost } from '@/apps/dreamer/features/guides/GuideReadingHost';
-import { HomeWidgetsHost } from '@/components/widgets/HomeWidgetsHost';
+import { HomeWidgetsHost } from '@/apps/dreamer/features/widgets/HomeWidgetsHost';
 import { NotificationDreamImportHost } from '@/components/reminders/NotificationDreamImportHost';
 import { AiConsentModalHost } from '@/components/privacy/AiConsentModal';
 import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider';

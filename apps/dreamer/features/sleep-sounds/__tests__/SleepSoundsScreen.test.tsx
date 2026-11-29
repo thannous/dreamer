@@ -4,10 +4,10 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { SleepSoundsScreen } from '@/components/sleep/SleepSoundsScreen';
+import { SleepSoundsScreen } from '@/apps/dreamer/features/sleep-sounds/SleepSoundsScreen';
 
-jest.mock('@/components/sleep/SleepAmbienceScene', () => ({ SleepAmbienceScene: () => null }));
-jest.mock('@/components/sleep/SleepTimerRing', () => ({ SleepTimerRing: () => null }));
+jest.mock('@/apps/dreamer/features/sleep-sounds/SleepAmbienceScene', () => ({ SleepAmbienceScene: () => null }));
+jest.mock('@/apps/dreamer/features/sleep-sounds/SleepTimerRing', () => ({ SleepTimerRing: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('@zoontek/react-native-navigation-bar', () => ({ NavigationBar: () => null }));
 
@@ -144,7 +144,7 @@ jest.mock('@/hooks/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/services/sleepSoundPreferences', () => ({
+jest.mock('@/apps/dreamer/features/sleep-sounds/preferences', () => ({
   getSleepSoundPreferences: () => mockGetPreferences(),
   saveSleepSoundPreferences: (...args: unknown[]) => mockSavePreferences(...args),
 }));

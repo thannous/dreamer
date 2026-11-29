@@ -45,7 +45,7 @@ import { pickDreamAnniversary } from "@/apps/dreamer/features/home/anniversary";
 import { isDreamAnalyzed, isDreamExplored } from "@/apps/dreamer/features/journal/usage";
 import { getMonthEndAnalyses } from "@/apps/dreamer/features/quota/monthEndAnalyses";
 import { getMoonLetterInvite } from "@/apps/dreamer/features/recap/moonLetter";
-import { isSleepSoundsAvailable } from "@/lib/sleepSoundsFeature";
+import { isSleepSoundsAvailable } from "@/apps/dreamer/features/sleep-sounds/feature";
 import {
   RITUALS,
   type RitualId,

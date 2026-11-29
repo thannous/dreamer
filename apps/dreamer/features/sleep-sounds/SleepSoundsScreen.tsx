@@ -24,7 +24,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { ThemeModeScope, useTheme } from '@/context/ThemeContext';
 import { useSleepSoundPlayer } from '@/hooks/useSleepSoundPlayer';
-import { sleepTimerPresenter } from '@/services/noctaliaWidgets';
+import { sleepTimerPresenter } from '@/apps/dreamer/features/widgets/native';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
 import {
@@ -38,10 +38,10 @@ import {
 import {
   getSleepSoundPreferences,
   saveSleepSoundPreferences,
-} from '@/services/sleepSoundPreferences';
+} from '@/apps/dreamer/features/sleep-sounds/preferences';
 
 import { SleepAmbienceScene } from './SleepAmbienceScene';
-import { SLEEP_AMBIENCE_SCENES } from './sleepAmbienceScenes';
+import { SLEEP_AMBIENCE_SCENES } from './ambienceScenes';
 import { SleepTimerRing } from './SleepTimerRing';
 import { TypeScale } from '@/constants/typeScale';
 
