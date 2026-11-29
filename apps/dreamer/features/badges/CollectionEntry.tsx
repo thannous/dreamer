@@ -4,15 +4,15 @@ import { Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useBadgeSummary } from '@/hooks/useBadgeSummary';
+import { useBadgeSummary } from '@/apps/dreamer/features/badges/useBadgeSummary';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
-import { BADGE_FAMILIES, getBadgeFamily } from '@/lib/badges/catalog';
+import { BADGE_FAMILIES, getBadgeFamily } from '@/apps/dreamer/features/badges/catalog';
 
 import { BADGE_CARD_RATIO, BadgeCardFrame } from './BadgeCard';
 import { BadgeMedallion } from './BadgeMedallion';
-import { badgeGuestEntryText, badgeHeldText, badgeNewCardsText } from './badgeCopy';
-import { COLLECTION, finishOf } from './badgeMaterials';
+import { badgeGuestEntryText, badgeHeldText, badgeNewCardsText } from './copy';
+import { COLLECTION, finishOf } from './materials';
 
 export const COLLECTION_ROUTE = '/collection' as const;
 

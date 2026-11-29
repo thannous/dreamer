@@ -1,6 +1,6 @@
 import { DarkTheme } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { BADGE_TIERS, isFirstCard, type BadgeFamily, type BadgeTier, type BadgeTierLevel } from '@/lib/badges/catalog';
+import { BADGE_TIERS, isFirstCard, type BadgeFamily, type BadgeTier, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 
 const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');
 

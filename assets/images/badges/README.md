@@ -33,4 +33,4 @@ collection montre 15 cartes : deux reprennent la peinture d’une famille retir�
 (`favorite-echoes` pour Échos de nuit, `night-thread` pour Fil des questions), et
 les cinq peintures marquées `"inApp": false` dans `catalogue.json` ne sont plus
 exportées. La correspondance carte/fichier et les habillages, du bronze au
-diamant, sont décrits dans [les règles de la collection](../../../lib/badges/README.md).
+diamant, sont décrits dans [les règles de la collection](../../../apps/dreamer/features/badges/README.md).

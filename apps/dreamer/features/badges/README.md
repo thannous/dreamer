@@ -4,8 +4,8 @@ Nine families earned tier by tier, and six cards earned once (43 cards): five fa
 grow from bronze to diamond, four stop at gold, and the chapter « First steps » holds
 the cards earned the first time a gesture is made. The catalogue (`catalog.ts`) holds
 the thresholds; `ledger.ts` decides what counts; the store
-(`services/badgeLedgerStore.ts`) keeps it on the device, with an account backup via
-`services/badgeLedgerSync.ts`; `app/collection.tsx` and `components/badges/` show it.
+(`ledgerStore.ts`) keeps it on the device, with an account backup via
+`ledgerSync.ts`; `app/collection.tsx` and the components of this folder show it.
 Card ids match Codex's artwork files (`assets/images/badges/<family-id>-v1.png`, see its
 `catalogue.json`), except `night-echoes` and `dream-questions`, which wear the paintings
 of the retired `favorite-echoes` and `night-thread`.

@@ -6,10 +6,10 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { sparklePath } from '@/components/journal/story/sparkle';
 import { PressableScale, ProgressFill } from '@/components/motion';
-import { BADGE_TIERS, getBadgeFamily, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/lib/badges/catalog';
+import { BADGE_TIERS, getBadgeFamily, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 
 import { BadgeMedallion, type BadgeLight } from './BadgeMedallion';
-import { COLLECTION, finishOf, getBadgeMaterial, type BadgeFinish } from './badgeMaterials';
+import { COLLECTION, finishOf, getBadgeMaterial, type BadgeFinish } from './materials';
 
 /** Width over height: the proportion of a playing card. */
 export const BADGE_CARD_RATIO = 0.7;

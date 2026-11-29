@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
-import { BADGE_FAMILIES, type BadgeFamilyId, type BadgeTierLevel } from '@/lib/badges/catalog';
-import { useBadgeLedger } from '@/services/badgeLedgerStore';
+import { BADGE_FAMILIES, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
+import { useBadgeLedger } from '@/apps/dreamer/features/badges/ledgerStore';
 
 /**
  * The cards held and those waiting to be turned over, from the ledger alone: cheap enough

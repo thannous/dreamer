@@ -19,14 +19,14 @@ import { sparklePath } from '@/components/journal/story/sparkle';
 import { DURATION, EASING, PressableScale, ProgressFill, Reveal, SPRING } from '@/components/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
-import { BADGE_TIERS, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/lib/badges/catalog';
-import { nextTierPercent, type BadgeFamilyState } from '@/lib/badges/ledger';
+import { BADGE_TIERS, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
+import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
 import type { TranslateFunction as Translate } from '@/lib/errors';
 
 import { BADGE_CARD_RATIO, BadgeCardBackFace, BadgeCardFrame, TierPips } from './BadgeCard';
 import { BadgeMedallion } from './BadgeMedallion';
-import { badgeActionLabel, badgeGoal, badgeName, badgeNewCardLabel, badgeProgressText, badgeRule, badgeTierName } from './badgeCopy';
-import { COLLECTION, finishOf, getBadgeMaterial, NIGHT_ACTION } from './badgeMaterials';
+import { badgeActionLabel, badgeGoal, badgeName, badgeNewCardLabel, badgeProgressText, badgeRule, badgeTierName } from './copy';
+import { COLLECTION, finishOf, getBadgeMaterial, NIGHT_ACTION } from './materials';
 
 type Props = {
   state: BadgeFamilyState;

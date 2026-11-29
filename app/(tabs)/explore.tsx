@@ -2,7 +2,7 @@ import type { ViewInstance } from 'react-native';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
 import { useQuickSettings } from '@/context/QuickSettingsContext';
-import { CollectionEntryCard } from '@/components/badges/CollectionEntry';
+import { CollectionEntryCard } from '@/apps/dreamer/features/badges/CollectionEntry';
 import { GuestAccountRow } from '@/components/guest/GuestAccountRow';
 import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
 import { RitualPickerSheet } from '@/components/ritual/RitualPickerSheet';

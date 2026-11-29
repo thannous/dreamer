@@ -5,9 +5,9 @@ import { AppState } from 'react-native';
 import { useAuth } from '@/context/AuthContext';
 import { whileHeld } from '@/lib/attempt';
 import { isMockModeEnabled } from '@/lib/env';
-import { getBadgeLedgerSnapshot, mergeRemoteBadgeLedger, useBadgeLedger } from '@/services/badgeLedgerStore';
-import { setBadgeSyncStatus } from '@/services/badgeSyncStatus';
-import { synchronizeBadgeLedger } from '@/services/badgeLedgerSync';
+import { getBadgeLedgerSnapshot, mergeRemoteBadgeLedger, useBadgeLedger } from '@/apps/dreamer/features/badges/ledgerStore';
+import { setBadgeSyncStatus } from '@/apps/dreamer/features/badges/syncStatus';
+import { synchronizeBadgeLedger } from '@/apps/dreamer/features/badges/ledgerSync';
 
 /** One account-bound worker; local changes, foreground and connectivity all retry safely. */
 export function BadgeSyncHost() {

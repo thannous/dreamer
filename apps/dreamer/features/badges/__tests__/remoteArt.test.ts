@@ -4,7 +4,7 @@
 import { act, renderHook } from '@testing-library/react';
 
 import APP_MEDIA from '@/assets/remote/app-media.json';
-import { prefetchRemoteArt, remoteArtUrl, useRemoteArt, type RemoteArtKey } from '@/lib/remoteArt';
+import { prefetchRemoteArt, remoteArtUrl, useRemoteArt, type RemoteArtKey } from '@/apps/dreamer/features/badges/remoteArt';
 
 const mockPrefetch = jest.fn<Promise<boolean>, [string[], string]>();
 jest.mock('expo-image', () => ({ Image: { prefetch: (urls: string[], cachePolicy: string) => mockPrefetch(urls, cachePolicy) } }));

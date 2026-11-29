@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from '@jest/globals';
 
-import { computeBadgeProgress, createEmptyBadgeLedger } from '@/lib/badges/ledger';
+import { computeBadgeProgress, createEmptyBadgeLedger } from '@/apps/dreamer/features/badges/ledger';
 import {
   activateBadgeScope,
   forgetBadgeLedger,
@@ -10,7 +10,7 @@ import {
   recordBadgeEvent,
   resetBadgeLedgerStoreForTests,
   settleBadges,
-} from '@/services/badgeLedgerStore';
+} from '@/apps/dreamer/features/badges/ledgerStore';
 import type { DreamAnalysis } from '@/lib/types';
 
 const mockStore = new Map<string, string>();
