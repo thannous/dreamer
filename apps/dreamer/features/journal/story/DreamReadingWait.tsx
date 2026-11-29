@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 import { WaitingStars } from './WaitingStars';
 

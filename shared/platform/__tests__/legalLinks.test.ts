@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { getLegalLink, type LegalLinkKind } from '@/constants/legalLinks';
+import { getLegalLink, type LegalLinkKind } from '@/shared/platform/legalLinks';
 
 const KINDS: LegalLinkKind[] = ['privacyPolicy', 'termsOfUse', 'accountDeletion'];
 

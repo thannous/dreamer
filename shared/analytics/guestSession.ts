@@ -7,7 +7,7 @@ import { getAccessToken } from '@/lib/auth';
 import { getApiBaseUrl } from '@/shared/network/config';
 import { getGuestHeaders } from '@/lib/guestSession';
 import { fetchJSON, HttpError, type HttpOptions } from '@/shared/network/http';
-import { createScopedLogger } from '@/lib/logger';
+import { createScopedLogger } from '@/shared/platform/logger';
 
 const log = createScopedLogger('[ProductAnalyticsSession]');
 const storageKey = () => Platform.OS === 'ios'

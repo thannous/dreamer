@@ -6,7 +6,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 /**
  * Share, set between the dream's seal and its reading. Without `onShare` it is only

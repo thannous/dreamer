@@ -10,7 +10,7 @@ import { Fonts } from '@/shared/design/theme';
 import { TypeScale } from '@/shared/design/typeScale';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { SymbolVariation } from '@/apps/dreamer/features/symbols/types';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { parseHtmlParagraphs } from '@/apps/dreamer/features/symbols/dictionary';
 
 export interface InterpretationChapter {

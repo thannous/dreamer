@@ -70,7 +70,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-const { TID } = require('@/lib/testIDs');
+const { TID } = require('@/shared/platform/testIDs');
 const { WeeklyRecapScreen } = require('@/apps/dreamer/features/recap/WeeklyRecapScreen');
 
 const analyzed = (overrides: Record<string, unknown>) => ({

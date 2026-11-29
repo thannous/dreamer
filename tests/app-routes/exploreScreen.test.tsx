@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockAccessibilityFocus = jest.fn();
 const mockAccessibilityAnnouncement = jest.fn();

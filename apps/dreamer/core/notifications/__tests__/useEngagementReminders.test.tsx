@@ -38,15 +38,15 @@ jest.mock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   useAnalysisActivity: () => ({ activeAnalysis: null, lastAnalysisOutcome: mockLastAnalysisOutcome }),
 }));
 
-jest.mock('@/hooks/useAppState', () => ({
+jest.mock('@/shared/platform/useAppState', () => ({
   useAppState: (onForeground?: () => void) => {
     mockForeground = onForeground;
   },
 }));
 
-jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: false }));
+jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: false }));
 
-jest.mock('@/lib/logger', () => ({
+jest.mock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({ warn: (...args: unknown[]) => mockLogWarn(...args) }),
 }));
 

@@ -35,7 +35,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { BADGE_CARD_COUNT, BADGE_CHAPTERS, BADGE_TIERS, type BadgeFamilyId } from '@/apps/dreamer/features/badges/catalog';
 import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
 import { prefetchRemoteArt, type RemoteArtKey } from '@/apps/dreamer/features/badges/remoteArt';
-import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { markBadgeFamilyRevealed, settleBadges } from '@/apps/dreamer/features/badges/ledgerStore';
 
 const GAP = 12;

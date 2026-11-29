@@ -3,7 +3,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   canOpenStoreReviewPage: () => false,
@@ -255,13 +255,13 @@ jest.doMock('@/shared/analytics/analytics', () => ({
   trackProductEvent: mockTrackProductEvent,
 }));
 
-jest.doMock('@/lib/logger', () => ({
+jest.doMock('@/shared/platform/logger', () => ({
   createScopedLogger: () => ({
     debug: jest.fn(),
   }),
 }));
 
-const { getLegalLink } = require('@/constants/legalLinks') as typeof import('@/constants/legalLinks');
+const { getLegalLink } = require('@/shared/platform/legalLinks') as typeof import('@/shared/platform/legalLinks');
 const { default: PaywallScreen } = require('@/app/paywall');
 
 const packages = [

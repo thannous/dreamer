@@ -7,7 +7,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import type { PaywallTrigger } from '@/shared/analytics/analytics';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { QuotaUsage, SubscriptionTier } from '@/lib/types';
 
 export type FreeAnalysesNudgeState = {

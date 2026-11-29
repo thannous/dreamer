@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { RecordingTextInput } from '@/apps/dreamer/features/capture/ui/RecordingTextInput';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 let mockWindowWidth = 390;
 let mockWindowHeight = 844;

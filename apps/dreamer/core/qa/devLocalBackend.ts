@@ -1,5 +1,5 @@
 import { getApiBaseUrl } from '@/shared/network/config';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 
 /**
  * A development build talking to the local development backend

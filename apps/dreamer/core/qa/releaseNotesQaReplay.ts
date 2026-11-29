@@ -1,4 +1,4 @@
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 
 const listeners = new Set<() => void>();
 

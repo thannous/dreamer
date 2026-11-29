@@ -7,7 +7,7 @@ import type { PendingRecordingIntent } from '@/lib/onboardingState';
 import type { DreamAnalysis } from '@/lib/types';
 import { PURCHASE_RETURN_TTL_MS, requestAnalysisReturnRoute } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 // Static hook fixtures need an actual context notification across a memo boundary.
 const mockMarkPerformance = jest.fn();
@@ -18,7 +18,7 @@ jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   recordStoreReviewAnalysisRead: jest.fn(async () => undefined),
   requestStoreReviewIfDue: jest.fn(async () => false),
 }));
-jest.mock('@/lib/performanceTrace', () => ({
+jest.mock('@/shared/platform/performanceTrace', () => ({
   markPerformance: (...args: unknown[]) => mockMarkPerformance(...args),
   performanceTraceId: () => 1,
   markPerformanceAfterFrames: () => () => undefined,
@@ -481,7 +481,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => false,
 }));
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getMockCategorizationDelayMs } from '../../lib/env.ts';
+import { getMockCategorizationDelayMs } from '../../shared/platform/env.ts';
 test('categorization QA delay activates only for the bounded opt-in persistent mock profile', () => {
   const keys = ['EXPO_PUBLIC_MOCK_MODE', 'EXPO_PUBLIC_MOCK_PERSISTENCE', 'EXPO_PUBLIC_MOCK_CATEGORIZATION_DELAY_MS'];
   const saved = keys.map(key => process.env[key]);

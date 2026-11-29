@@ -11,7 +11,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-jest.mock('@/lib/observe', () => ({ reportStabilityError: jest.fn() }));
+jest.mock('@/shared/platform/observe', () => ({ reportStabilityError: jest.fn() }));
 jest.mock('@/shared/design/ThemeContext', () => {
   const { DarkTheme, Shadows } = jest.requireActual('@/shared/design/journalTheme');
   return { useTheme: () => ({ colors: DarkTheme, mode: 'dark', shadows: Shadows.dark }) };

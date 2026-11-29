@@ -124,8 +124,8 @@ jest.mock('expo-localization', () => ({
   ],
 }));
 
-jest.mock('@/lib/env', () => ({
-  ...(jest.requireActual('@/lib/env') as Record<string, unknown>),
+jest.mock('@/shared/platform/env', () => ({
+  ...(jest.requireActual('@/shared/platform/env') as Record<string, unknown>),
   isMockModeEnabled: () => mockEnvState.mockMode,
   isAnalysisJobsEnabled: () => mockEnvState.analysisJobsEnabled,
 }));
@@ -243,7 +243,7 @@ jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
 }));
 
 // Mock logger
-jest.mock('@/lib/logger', () => {
+jest.mock('@/shared/platform/logger', () => {
   const scopedLogger = {
     debug: jest.fn(),
     warn: jest.fn(),

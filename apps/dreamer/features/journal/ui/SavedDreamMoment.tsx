@@ -11,7 +11,7 @@ import { EASE } from '@/components/motion/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { useLiveTestID } from './DecorativeCopy';
 
 import { DREAM_STORY, entrance, paintSettle, twinkle } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';

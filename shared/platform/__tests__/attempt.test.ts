@@ -1,4 +1,4 @@
-import { attempt, whileHeld } from '@/lib/attempt';
+import { attempt, whileHeld } from '@/shared/platform/attempt';
 
 describe('attempt', () => {
   it('returns what the task returns and runs finally last', async () => {

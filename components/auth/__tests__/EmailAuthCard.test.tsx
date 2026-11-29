@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Alert } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('@/components/auth/AuthBottomSheet', () => ({ AuthBottomSheet: require('@/components/ui/StandardBottomSheet').StandardBottomSheet }));
 
@@ -159,7 +159,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useOptionalDreamsActions: () => mockOptionalDreamsActions,
 }));
 
-jest.mock('@/context/HostDataReloadContext', () => ({
+jest.mock('@/shared/platform/HostDataReloadContext', () => ({
   useHostDataReload: () => mockOptionalDreamsActions?.reloadDreams ?? null,
 }));
 

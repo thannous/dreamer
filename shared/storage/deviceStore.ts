@@ -3,8 +3,8 @@ import * as FileSystemLegacy from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 
 import { storageKeys } from '@/shared/storage/schema';
-import { logger } from '@/lib/logger';
-import { createSerialLock } from '@/lib/serialLock';
+import { logger } from '@/shared/platform/logger';
+import { createSerialLock } from '@/shared/platform/serialLock';
 
 /**
  * The device key-value store both apps persist to: expo-sqlite/kv-store on native

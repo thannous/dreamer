@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getBottomNavigationLayout } from '@/shared/design/layout';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { searchBarLayout } from '@/apps/dreamer/core/ui/SearchBar';
 
 jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
@@ -219,7 +219,7 @@ jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => {
   return { useLocaleFormatting: () => ({ formatShortDate, formatDate }) };
 });
 jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => {} }));
-jest.mock('@/lib/accessibility', () => ({ blurActiveElement: () => {} }));
+jest.mock('@/shared/platform/accessibility', () => ({ blurActiveElement: () => {} }));
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: () => Promise.resolve() }));
 let mockThumbnailUri: string | null = null;
 const mockPreloadImage = jest.fn(async (_uri: string, _cacheKey?: string) => undefined);

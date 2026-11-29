@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { DreamShareSheet } from '@/apps/dreamer/features/journal/share/DreamShareSheet';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 
 jest.mock('react-native', () => {

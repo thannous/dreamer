@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native-legacy';
 import { RecordingConversation } from '../RecordingConversation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('react-native/Libraries/Components/Keyboard/Keyboard', () => ({
   __esModule: true,

@@ -18,7 +18,7 @@ import { useAuth } from '@/context/AuthContext';
 import { toAccountScope } from '@/lib/accountScope';
 import { projectLucidObservations, localLucidSignId, LUCID_LOCAL_SIGN_PREFIX, type LucidObservation } from '@/apps/lucid/core/lib/observations';
 import { trackProductEvent } from '@/shared/analytics/analytics';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import {
   activateExclusiveLucidProgram,
   applyLucidProgramProgress,

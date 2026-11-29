@@ -9,7 +9,7 @@ import { useComposerHeightContext, useKeyboardStateContext } from '@/apps/dreame
 import { useTheme } from '@/shared/design/ThemeContext';
 import { composerBottomOffset, useScrollToBottomButton } from '@/apps/dreamer/features/chat/useChatList';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { isChatDebugEnabled } from '@/lib/env';
+import { isChatDebugEnabled } from '@/shared/platform/env';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';

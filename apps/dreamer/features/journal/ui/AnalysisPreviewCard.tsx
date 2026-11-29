@@ -9,9 +9,9 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 import { formatQuotaResetDate, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import {
   analysisPreviewRefusal,
   fetchAnalysisPreview,

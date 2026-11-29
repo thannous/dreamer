@@ -167,7 +167,7 @@ jest.mock('@/lib/auth', () => ({
   updateUserTier: jest.fn(),
 }));
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   getExpoPublicEnvValue: jest.fn(),
   isMockModeEnabled: () => mockIsMockModeEnabled(),
 }));

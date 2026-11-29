@@ -16,7 +16,7 @@ function loadFacade(facade: string, mockMode: boolean, names: string[]) {
   const real: Record<string, jest.Mock> = Object.fromEntries(names.map((name) => [name, jest.fn()]));
   const named = (target: Record<string, jest.Mock>) =>
     new Proxy(target, { get: (object, name: string) => (object[name] ??= jest.fn()) });
-  jest.doMock('@/lib/env', () => ({ isMockModeEnabled: () => mockMode }));
+  jest.doMock('@/shared/platform/env', () => ({ isMockModeEnabled: () => mockMode }));
   jest.doMock(`${facade}/mock`, () => named(mock));
   jest.doMock(`${facade}/real`, () => named(real));
   return { facade: require(facade) as Record<string, (...args: unknown[]) => unknown>, mock, real };

@@ -1,8 +1,8 @@
 import { LucidRadius } from '@/shared/design/lucidPalette';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Alert, Platform } from 'react-native';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 import { ACCOUNT_SWITCH_REQUIRED, cancelAccountSwitch, confirmAccountSwitch, signInWithGoogle, signInWithGoogleWeb } from '@/lib/auth';
 import { askAccountSwitch } from '@/components/auth/accountSwitch';
 import { ThemeLayout } from '@/shared/design/journalTheme';
@@ -15,8 +15,8 @@ import {
   requestStayOnSettingsIntent,
   type AuthReturnDestination,
 } from '@/lib/navigationIntents';
-import { createScopedLogger } from '@/lib/logger';
-import { TID } from '@/lib/testIDs';
+import { createScopedLogger } from '@/shared/platform/logger';
+import { TID } from '@/shared/platform/testIDs';
 import { IoniconGlyph } from '@/components/ui/IoniconGlyph';
 import { TypeScale } from '@/shared/design/typeScale';
 

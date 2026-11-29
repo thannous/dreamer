@@ -5,7 +5,7 @@ import { selfHarmSupportReply } from '@/supabase/functions/api/lib/selfHarmSuppo
  */
 
 import { getRandomImageForTheme } from '@/apps/dreamer/core/mock-data/assets';
-import { getMockCategorizationDelayMs } from '@/lib/env';
+import { getMockCategorizationDelayMs } from '@/shared/platform/env';
 import { generateAnalysisResult, generateChatResponse } from '@/apps/dreamer/core/mock-data/generators';
 
 import type { ChatMessage, DreamTheme, DreamType } from '@/lib/types';

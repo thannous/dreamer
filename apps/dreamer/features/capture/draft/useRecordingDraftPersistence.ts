@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { createSerialLock } from '@/lib/serialLock';
+import { createSerialLock } from '@/shared/platform/serialLock';
 import type { RecordingDraftScope } from '@/lib/types';
 import { getRecordingDraft, saveTranscript } from '@/apps/dreamer/features/capture/draftStorage';
 

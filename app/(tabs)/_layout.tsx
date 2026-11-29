@@ -19,13 +19,13 @@ import {
 } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
-import { useStartupRoute } from '@/context/StartupRouteContext';
+import { useStartupRoute } from '@/shared/platform/StartupRouteContext';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];
 

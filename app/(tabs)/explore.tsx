@@ -15,7 +15,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { RITUALS, type RitualId } from '@/lib/inspirationRituals';
 import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { getRitualPreference, saveRitualPreference } from '@/apps/dreamer/core/preferences';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';

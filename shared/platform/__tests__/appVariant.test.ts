@@ -1,4 +1,4 @@
-import { resolveAppVariant } from '@/lib/appVariant';
+import { resolveAppVariant } from '@/shared/platform/appVariant';
 
 describe('resolveAppVariant', () => {
   it('resolves the default Noctalia application when both markers are absent', () => {

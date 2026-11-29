@@ -5,7 +5,7 @@ import { trackDreamSaveMilestone } from '@/shared/analytics/analytics';
 import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { AiConsentWithdrawnError } from '@/shared/network/errors';
 import { getInitialDreamCategorizationKey, trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
-import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
+import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
 import type { DreamAnalysis } from '@/lib/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { createCaptureSave, type CaptureToSave } from '@/apps/dreamer/features/capture/save';

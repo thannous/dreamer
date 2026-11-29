@@ -8,7 +8,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getDreamTextInputLimit } from '@/lib/dreamTextLimit';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 type Props = {
   text: string;

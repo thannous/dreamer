@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { useAuth } from '@/context/AuthContext';
-import { whileHeld } from '@/lib/attempt';
-import { isMockModeEnabled } from '@/lib/env';
+import { whileHeld } from '@/shared/platform/attempt';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { getBadgeLedgerSnapshot, mergeRemoteBadgeLedger, useBadgeLedger } from '@/apps/dreamer/features/badges/ledgerStore';
 import { setBadgeSyncStatus } from '@/apps/dreamer/features/badges/syncStatus';
 import { synchronizeBadgeLedger } from '@/apps/dreamer/features/badges/ledgerSync';

@@ -54,7 +54,7 @@ const mockStoreIdentity = {
   restorePurchases: jest.fn(async (..._args: unknown[]) => null),
 };
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   getExpoPublicEnvValue: (key: string) => mockGetPublicEnvValue(key),
 }));
 

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { StyleSheet, View } from 'react-native';
 
 import { RecordingFooter } from '../RecordingFooter';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 

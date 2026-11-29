@@ -13,7 +13,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { isSilentAccount } from '@/lib/silentAccount';
 import { buildPaywallHref } from '@/lib/paywallRoute';
-import { isMockDogfoodPersistenceEnabled } from '@/lib/env';
+import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';

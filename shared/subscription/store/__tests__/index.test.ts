@@ -53,12 +53,12 @@ const {
   };
 });
 
-jest.mock('@/lib/env', () => ({
+jest.mock('@/shared/platform/env', () => ({
   getExpoPublicEnvValue: (key: string) => mockGetPublicEnv(key),
   isMockModeEnabled: () => mockGetMockMode(),
 }));
 
-jest.mock('@/lib/appVariant', () => ({
+jest.mock('@/shared/platform/appVariant', () => ({
   get isLucidTrainer() {
     return mockGetLucidTrainer();
   },

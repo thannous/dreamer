@@ -10,9 +10,9 @@ import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSess
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { DREAM_RECALL_MAX_QUESTIONS } from '@/apps/dreamer/features/capture/recall/questions';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
-import { attempt, whileHeld } from '@/lib/attempt';
+import { attempt, whileHeld } from '@/shared/platform/attempt';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { combineTranscript } from '@/apps/dreamer/features/capture/recall/transcriptMerge';
 
 export type DreamRecallAssistantCardProps = {

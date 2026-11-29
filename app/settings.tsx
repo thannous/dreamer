@@ -26,8 +26,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getAppVersionString } from '@/lib/appVersion';
-import { getExpoPublicEnvValue, isMockModeEnabled } from '@/lib/env';
+import { getAppVersionString } from '@/shared/platform/appVersion';
+import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { canOpenStoreReviewPage, openStoreReviewPage } from '@/apps/dreamer/core/lib/storeReview';
 

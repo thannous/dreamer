@@ -13,7 +13,7 @@ import es from '@/shared/i18n/locales/es';
 import fr from '@/shared/i18n/locales/fr';
 import italian from '@/shared/i18n/locales/it';
 import pt from '@/shared/i18n/locales/pt';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const mockNavigate = jest.fn();
 type AnyFunction = (...args: any[]) => any;

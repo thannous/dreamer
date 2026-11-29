@@ -14,7 +14,7 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
 import { useTheme } from "@/shared/design/ThemeContext";
 import { useTranslation } from "@/shared/i18n/useTranslation";
-import { whileHeld } from "@/lib/attempt";
+import { whileHeld } from "@/shared/platform/attempt";
 import { RITUALS, type RitualId } from "@/lib/inspirationRituals";
 
 const ORDER: RitualId[] = ["starter", "memory", "lucid"];

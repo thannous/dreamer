@@ -1,6 +1,6 @@
 import type { LayoutChangeEvent, ViewInstance, ScrollViewInstance, TextInputInstance } from 'react-native';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
-import { attempt, whileHeld } from '@/lib/attempt';
+import { attempt, whileHeld } from '@/shared/platform/attempt';
 import { AnalysisPreviewCard } from '@/apps/dreamer/features/journal/ui/AnalysisPreviewCard';
 import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
 import { countStoryWords } from '@/apps/dreamer/features/badges/ledger';
@@ -11,7 +11,7 @@ import { getDreamRecallStorageId } from '@/apps/dreamer/features/capture/recall/
 import { getDreamRouteParams, resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { getDreamTextInputLimit, isDreamTextTooLong } from '@/lib/dreamTextLimit';
-import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/lib/performanceTrace';
+import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/shared/platform/performanceTrace';
 import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, subscribeInitialDreamCategorization } from '@/lib/initialDreamCategorization';
 import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
@@ -76,7 +76,7 @@ import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
-import { blurActiveElement } from '@/lib/accessibility';
+import { blurActiveElement } from '@/shared/platform/accessibility';
 import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
 import { trackProductEvent } from '@/shared/analytics/analytics';
 import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
@@ -95,7 +95,7 @@ import {
   type ReflectionQuotaHint,
 } from '@/apps/dreamer/features/journal/usage';
 import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/freshness';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType, QuotaError } from '@/shared/network/errors';
 import { getDreamImageCacheKey, getDreamImageVersion, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
@@ -118,7 +118,7 @@ import {
 } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { sortWithSelectionFirst } from '@/apps/dreamer/core/lib/sorting';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';

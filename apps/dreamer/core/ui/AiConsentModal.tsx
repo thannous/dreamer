@@ -22,7 +22,7 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop 
 
 import { EASE } from '@/components/motion/motion';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { getLegalLink } from '@/constants/legalLinks';
+import { getLegalLink } from '@/shared/platform/legalLinks';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { TypeScale } from '@/shared/design/typeScale';
@@ -30,7 +30,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { registerAiConsentPromptHandler, type AiConsentPromptHandler } from '@/apps/dreamer/core/lib/aiConsent';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 const webTitleFocusResetStyle: TextStyle | null = process.env.EXPO_OS === 'web'
   ? ({

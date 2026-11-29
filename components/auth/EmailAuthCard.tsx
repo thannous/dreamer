@@ -1,5 +1,5 @@
 import { LucidRadius } from '@/shared/design/lucidPalette';
-import { isLucidTrainer } from '@/lib/appVariant';
+import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { router } from 'expo-router';
 import { AuthApiError, isAuthApiError } from '@supabase/auth-js';
@@ -16,7 +16,7 @@ import {
 
 import { useAuth } from '@/context/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
-import { useHostDataReload } from '@/context/HostDataReloadContext';
+import { useHostDataReload } from '@/shared/platform/HostDataReloadContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -40,9 +40,9 @@ import {
   signOut,
   signUpWithEmailPassword,
 } from '@/lib/auth';
-import { attempt } from '@/lib/attempt';
+import { attempt } from '@/shared/platform/attempt';
 import { EMAIL_REGEX, PASSWORD_MIN_LENGTH } from '@/lib/authValidation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { MockProfile } from '@/lib/auth';
 import {
   clearStayOnSettingsIntent,
@@ -50,7 +50,7 @@ import {
   type AuthReturnDestination,
 } from '@/lib/navigationIntents';
 import { isSupabaseConfigured } from '@/shared/network/supabase';
-import { isMockModeEnabled as isMockModeEnabledEnv } from '@/lib/env';
+import { isMockModeEnabled as isMockModeEnabledEnv } from '@/shared/platform/env';
 import { AuthBottomSheet as StandardBottomSheet } from '@/components/auth/AuthBottomSheet';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TypeScale } from '@/shared/design/typeScale';

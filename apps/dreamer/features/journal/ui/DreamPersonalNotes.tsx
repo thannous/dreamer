@@ -8,7 +8,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { formatDreamDate } from '@/apps/dreamer/core/lib/dateUtils';
-import { whileHeld } from '@/lib/attempt';
+import { whileHeld } from '@/shared/platform/attempt';
 import { generateUUID } from '@/apps/dreamer/core/dream/utils';
 import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/apps/dreamer/core/dream/personalNotes';
 import type { DreamAnalysis, DreamPersonalNote } from '@/lib/types';

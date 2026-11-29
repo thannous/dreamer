@@ -5,7 +5,7 @@ import { BadgeSyncHost } from './BadgeSyncHost';
 import { useAuth } from '@/context/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { toAccountScope } from '@/lib/accountScope';
-import { scheduleIdleTask } from '@/lib/scheduleIdleTask';
+import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { activateBadgeScope, settleBadges, useBadgeLedger, type BadgeScope } from '@/apps/dreamer/features/badges/ledgerStore';
 
 /** Lets a burst of sync updates land before the journal is read again. */

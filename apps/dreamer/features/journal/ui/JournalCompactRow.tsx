@@ -12,7 +12,7 @@ import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import {
   getDreamImageVersion,
   getDreamThumbnailCacheKey,

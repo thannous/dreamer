@@ -60,7 +60,7 @@ jest.mock('expo-router', () => {
 });
 jest.mock('@/hooks/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => ({ intent: mockAuthReturn, ready: true }) }));
 jest.mock('@/lib/authReturnIntent', () => ({ ...jest.requireActual('@/lib/authReturnIntent'), completeAuthReturn: (...args: unknown[]) => mockCompleteAuthReturn(...args) }));
-jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: false }));
+jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: false }));
 jest.mock('@/context/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: false }) }));
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, persisting: mockOnboardingPersisting, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: mockOnboardingStatus, selectedPath: mockOnboardingPath, pendingRecordingIntent: mockPendingRecordingIntent } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
@@ -68,9 +68,9 @@ jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.
 jest.mock('@/shared/subscription/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/journal/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
 jest.mock('@/shared/subscription/useSubscriptionInitialize', () => ({ useSubscriptionInitialize: jest.fn() }));
-jest.mock('@/hooks/useAppState', () => ({ useAppState: (callback: () => void) => { mockForeground = callback; } }));
+jest.mock('@/shared/platform/useAppState', () => ({ useAppState: (callback: () => void) => { mockForeground = callback; } }));
 jest.mock('@/shared/design/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
-jest.mock('@/hooks/useSplashFailsafe', () => ({ useSplashFailsafe: () => false }));
+jest.mock('@/shared/platform/useSplashFailsafe', () => ({ useSplashFailsafe: () => false }));
 jest.mock('@/components/StartupSplashScreen', () => ({
   __esModule: true,
   default: ({ done, onDone }: { done?: boolean; onDone?: () => void }) => {
@@ -81,7 +81,7 @@ jest.mock('@/components/StartupSplashScreen', () => ({
 }));
 jest.mock('@/components/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/core/ui/ScreenErrorBoundary', () => ({ RouteScreenErrorFallback: () => null }));
-jest.mock('@/lib/observe', () => ({
+jest.mock('@/shared/platform/observe', () => ({
   applyStabilityReportsPreference: jest.fn(async () => undefined),
   markStartupInteractive: () => mockMarkStartupInteractive(),
   wrapObservedRoot: <P,>(Component: P) => Component,
@@ -103,7 +103,7 @@ jest.mock('@/apps/dreamer/core/ui/AiConsentModal', () => ({ AiConsentModalHost: 
 jest.mock('@/shared/i18n/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn(), getPaywallTrigger: jest.fn(() => 'settings') }));
 jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
-jest.mock('@/lib/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
+jest.mock('@/shared/platform/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
 jest.mock('@/lib/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
 jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn(), setMockProfileHost: jest.fn() }));
 jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: { invalidate: jest.fn() } }));

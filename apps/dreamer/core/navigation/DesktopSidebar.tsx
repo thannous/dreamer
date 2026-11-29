@@ -7,8 +7,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getAppVersionString } from '@/lib/appVersion';
-import { TID } from '@/lib/testIDs';
+import { getAppVersionString } from '@/shared/platform/appVersion';
+import { TID } from '@/shared/platform/testIDs';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];
 

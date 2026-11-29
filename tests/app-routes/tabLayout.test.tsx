@@ -237,7 +237,7 @@ jest.doMock('@/shared/design/theme', () => ({
   },
 }));
 
-jest.doMock('@/context/StartupRouteContext', () => ({
+jest.doMock('@/shared/platform/StartupRouteContext', () => ({
   useStartupRoute: () => ({ routeCommitted: mockRouteCommitted }),
 }));
 

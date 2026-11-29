@@ -6,7 +6,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { Fonts } from '@/shared/design/theme';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { RecordingInputModePreference } from '@/lib/types';
 
 interface RecordingInputModeSelectProps {

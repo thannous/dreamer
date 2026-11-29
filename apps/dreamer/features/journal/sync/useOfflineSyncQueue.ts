@@ -6,7 +6,7 @@ import { getNetworkStateAsync } from 'expo-network';
 import { AppState } from 'react-native';
 import { useAuth } from '@/context/AuthContext';
 import { nextJournalRetryDelayMs } from './queueTransitions';
-import { logger } from '@/lib/logger';
+import { logger } from '@/shared/platform/logger';
 import { recordSyncReplayMetrics, reportSyncQueueMetrics } from './observability';
 import type { DreamMutation } from '@/lib/types';
 import type { DreamListUpdater } from '@/apps/dreamer/core/dream/utils';

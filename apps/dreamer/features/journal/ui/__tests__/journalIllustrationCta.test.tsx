@@ -11,7 +11,7 @@ import {
   shouldShowCompletedJournalReading,
 } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import en from '@/shared/i18n/locales/en';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import type { UserTier } from '@/constants/limits';
 
 jest.mock('react-native', () => {

@@ -5,7 +5,7 @@ import React from 'react';
 
 import { SideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBar';
 import type { SideColumnTabBar as SideColumnTabBarState } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 let mockFontScale = 1;
 let mockActiveAnalysis: { dreamId: number } | null = null;

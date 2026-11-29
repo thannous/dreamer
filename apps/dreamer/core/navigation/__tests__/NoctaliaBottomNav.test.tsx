@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 
 import { NoctaliaBottomNav } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 
 let mockPlatformOS: 'android' | 'web' = 'web';
 let mockWindowWidth = 390;

@@ -222,7 +222,7 @@ describe('build-flag stubs', () => {
   const QA_SHIM = { type: 'sourceFile', filePath: SHIMS.qaLabsOff };
   const release = { dev: false };
 
-  it('leaves the mock services out unless EXPO_PUBLIC_MOCK_MODE is true, read like lib/env.ts', () => {
+  it('leaves the mock services out unless EXPO_PUBLIC_MOCK_MODE is true, read like shared/platform/env.ts', () => {
     for (const file of MOCK_ONLY_FILES) {
       expect(fs.existsSync(path.join(ROOT, file))).toBe(true);
       for (const platform of [...NATIVE, 'web']) {

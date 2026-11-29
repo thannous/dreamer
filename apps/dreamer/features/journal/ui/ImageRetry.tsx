@@ -4,7 +4,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getImageJobFailure } from '@/lib/imageJobErrors';
 import { ErrorType } from '@/shared/network/errors';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { IconSymbol } from '@/components/ui/icon-symbol';

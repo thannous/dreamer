@@ -14,7 +14,7 @@ import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import type { NavigationKey } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { TID } from '@/lib/testIDs';
+import { TID } from '@/shared/platform/testIDs';
 import { router, type Href } from 'expo-router';
 import React, { useMemo } from 'react';
 import {

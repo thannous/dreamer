@@ -8,7 +8,7 @@ import {
     useKeyboardStateContext,
     useMessageListContext,
 } from '@/apps/dreamer/features/chat/ChatContext';
-import { isChatDebugEnabled } from '@/lib/env';
+import { isChatDebugEnabled } from '@/shared/platform/env';
 import type { ChatMessage } from '@/lib/types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, NativeModules, Platform, type LayoutChangeEvent } from 'react-native';

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { isMockModeEnabled } from '@/lib/env';
+import { isMockModeEnabled } from '@/shared/platform/env';
 import type { DreamGuideId } from '@/apps/dreamer/features/guides/types';
 import { GUIDE_READING_IDS, mergeGuideReading, parseGuideReading, type GuideReadingEntries, type GuideReadingScope } from '@/apps/dreamer/features/guides/reading';
 import { getKeyValueStorage } from '@/services/keyValueStorage';
