@@ -1,1 +1,1 @@
-export { default } from '@/app/auth/reset-password';
+export { default } from '@/shared/auth/ui/ResetPasswordRoute';
