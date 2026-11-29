@@ -322,7 +322,7 @@ describe('EmailAuthCard', () => {
   });
 
   it('starts in signup mode and submits signup on Enter instead of signing in', async () => {
-    render(<EmailAuthCard initialMode="signup" />);
+    render(<EmailAuthCard returnTo="/settings" initialMode="signup" />);
     expect(screen.queryByTestId(TID.Button.AuthSignIn)).toBeNull();
     expect(screen.queryByTestId(TID.Button.AuthForgotPassword)).toBeNull();
     fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), { target: { value: 'new@example.com' } });
@@ -333,7 +333,7 @@ describe('EmailAuthCard', () => {
   });
 
   it('switches to sign in without discarding the typed email', async () => {
-    render(<EmailAuthCard initialMode="signup" />);
+    render(<EmailAuthCard returnTo="/settings" initialMode="signup" />);
     fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), { target: { value: 'known@example.com' } });
     await act(async () => { fireEvent.click(screen.getByTestId('auth.switchMode')); });
     expect(screen.getByTestId(TID.Button.AuthSignIn)).toBeTruthy();
@@ -342,7 +342,7 @@ describe('EmailAuthCard', () => {
   });
 
   it('opens the forgot-password panel pre-filled with the sign-in email and shows a neutral confirmation', async () => {
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), {
       target: { value: ' user@example.com ' },
@@ -375,7 +375,7 @@ describe('EmailAuthCard', () => {
   });
 
   it('shows the same neutral confirmation for an unknown address', async () => {
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.click(screen.getByTestId(TID.Button.AuthForgotPassword));
     fireEvent.change(screen.getByTestId(TID.Input.AuthForgotPasswordEmail), {
@@ -399,7 +399,7 @@ describe('EmailAuthCard', () => {
       })
     );
 
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.click(screen.getByTestId(TID.Button.AuthForgotPassword));
     expect((screen.getByTestId(TID.Button.AuthSendPasswordReset) as HTMLButtonElement).disabled).toBe(true);
@@ -431,7 +431,7 @@ describe('EmailAuthCard', () => {
   it('surfaces a generic translated error when the reset request fails', async () => {
     mockRequestPasswordReset.mockRejectedValue(new Error('rate limited'));
 
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.click(screen.getByTestId(TID.Button.AuthForgotPassword));
     fireEvent.change(screen.getByTestId(TID.Input.AuthForgotPasswordEmail), {
@@ -453,7 +453,7 @@ describe('EmailAuthCard', () => {
   });
 
   it('closes the forgot-password panel with cancel', () => {
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.click(screen.getByTestId(TID.Button.AuthForgotPassword));
     expect(screen.getByTestId(TID.Component.AuthForgotPasswordPanel)).toBeDefined();
@@ -474,7 +474,7 @@ describe('EmailAuthCard', () => {
       new AuthApiError('Email not confirmed', 400, 'email_not_confirmed')
     );
 
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), {
       target: { value: 'user@example.com' },
@@ -506,7 +506,7 @@ describe('EmailAuthCard', () => {
   });
 
   it('signs in with valid credentials and clears the password', async () => {
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), {
       target: { value: ' user@example.com ' },
@@ -562,7 +562,7 @@ describe('EmailAuthCard', () => {
   });
 
   it('starts verification flow on sign-up when email is unconfirmed', async () => {
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), {
       target: { value: 'user@example.com' },
@@ -587,7 +587,7 @@ describe('EmailAuthCard', () => {
   it('does not show unverified banner when sign-up returns confirmed email', async () => {
     mockSignUpWithEmailPassword.mockResolvedValue({ email_confirmed_at: '2024-01-01' });
 
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), {
       target: { value: 'user@example.com' },
@@ -606,7 +606,7 @@ describe('EmailAuthCard', () => {
   });
 
   it('shows validation errors for invalid email and short password', async () => {
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), {
       target: { value: 'invalid' },
@@ -622,13 +622,13 @@ describe('EmailAuthCard', () => {
   it('shows configuration hint when supabase is not configured', () => {
     mockSupabaseConfigured = false;
 
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     expect(screen.getByText('settings.account.hint.auth_unavailable')).toBeDefined();
   });
 
   it('hides Google sign-in and its divider when the companion credentials are unavailable', () => {
-    render(<EmailAuthCard showGoogleSignIn={false} />);
+    render(<EmailAuthCard returnTo="/settings" showGoogleSignIn={false} />);
 
     expect(screen.queryByTestId('google-sign-in')).toBeNull();
     expect(screen.queryByText('common.or')).toBeNull();
@@ -638,7 +638,7 @@ describe('EmailAuthCard', () => {
     const { Platform } = require('react-native') as { Platform: { OS: string } };
     Platform.OS = 'ios';
     try {
-      render(<EmailAuthCard />);
+      render(<EmailAuthCard returnTo="/settings" />);
       expect(screen.getByTestId('apple-sign-in')).toBeDefined();
     } finally {
       Platform.OS = 'web';
@@ -649,7 +649,7 @@ describe('EmailAuthCard', () => {
     const { Platform } = require('react-native') as { Platform: { OS: string } };
     Platform.OS = 'ios';
     try {
-      render(<EmailAuthCard showGoogleSignIn={false} />);
+      render(<EmailAuthCard returnTo="/settings" showGoogleSignIn={false} />);
       expect(screen.queryByTestId('apple-sign-in')).toBeNull();
     } finally {
       Platform.OS = 'web';
@@ -657,13 +657,13 @@ describe('EmailAuthCard', () => {
   });
 
   it('opens the account form immediately for a direct sign-in request', () => {
-    render(<EmailAuthCard presentation="embedded" initialAccountSheetOpen />);
+    render(<EmailAuthCard returnTo="/settings" presentation="embedded" initialAccountSheetOpen />);
     expect(screen.getByTestId('settings-account-sheet')).toBeTruthy();
     expect(screen.getByTestId('account-sheet-scroll')).toBeTruthy();
   });
 
   it('opens the account form in a full-height keyboard-scrollable sheet', () => {
-    render(<EmailAuthCard presentation="embedded" />);
+    render(<EmailAuthCard returnTo="/settings" presentation="embedded" />);
 
     fireEvent.click(screen.getByTestId('settings-account-open-signin'));
 
@@ -683,7 +683,7 @@ describe('EmailAuthCard', () => {
     it('resends a pending address change after relaunch', async () => {
       mockCurrentUser = { id: 'silent-1', is_anonymous: true, new_email: 'new@example.com' };
 
-      render(<EmailAuthCard />);
+      render(<EmailAuthCard returnTo="/settings" />);
       fireEvent.click(screen.getByTestId(TID.Button.AuthResendVerification));
 
       await waitFor(() => {
@@ -694,7 +694,7 @@ describe('EmailAuthCard', () => {
     it('keeps offering to create an account or sign in, and never to sign out', () => {
       mockCurrentUser = { id: 'silent-1', is_anonymous: true, email: '' };
 
-      render(<EmailAuthCard />);
+      render(<EmailAuthCard returnTo="/settings" />);
 
       expect(screen.getByText('settings.account.description_silent')).toBeTruthy();
       expect(screen.getByTestId(TID.Button.AuthSignUp)).toBeTruthy();
@@ -705,7 +705,7 @@ describe('EmailAuthCard', () => {
     it('says to sign in instead when the address already has an account', async () => {
       mockCurrentUser = { id: 'silent-1', is_anonymous: true, email: '' };
       mockSignUpWithEmailPassword.mockRejectedValueOnce(Object.assign(new Error('email exists'), { code: 'email_exists' }));
-      render(<EmailAuthCard />);
+      render(<EmailAuthCard returnTo="/settings" />);
       fireEvent.change(screen.getByTestId(TID.Input.AuthEmail), { target: { value: 'user@example.com' } });
       fireEvent.change(screen.getByTestId(TID.Input.AuthPassword), { target: { value: 'password' } });
       await waitFor(() => {
@@ -723,7 +723,7 @@ describe('EmailAuthCard', () => {
   it('renders signed-in state and allows sign-out', async () => {
     mockCurrentUser = { email: 'user@example.com' };
 
-    render(<EmailAuthCard />);
+    render(<EmailAuthCard returnTo="/settings" />);
 
     fireEvent.click(screen.getByTestId(TID.Button.AuthSignOut));
 

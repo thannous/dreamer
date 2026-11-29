@@ -124,7 +124,7 @@ export default function SettingsScreen() {
       className={Platform.OS === 'android' ? ACCOUNT_SLOT_ANDROID_CLASS : RN_SLOT_CLASS}
       testID="settings-account-rn-content"
     >
-      <EmailAuthCard isCompact={isCompactLayout} presentation="embedded" showSignOut={false} initialAccountSheetOpen={auth === 'signin'} />
+      <EmailAuthCard isCompact={isCompactLayout} presentation="embedded" returnTo="/settings" showSignOut={false} initialAccountSheetOpen={auth === 'signin'} />
       <GuestRecordingQaReset />
       <GuestProdQALab />
     </View>
@@ -159,7 +159,7 @@ export default function SettingsScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: ThemeLayout.spacing.lg, paddingBottom: bottomPadding }}>
           <View className="w-full max-w-[760px] self-center">
-            <EmailAuthCard key={auth} isCompact={isCompactLayout} presentation={directAccountForm ? 'card' : 'embedded'} initialMode={directAccountForm ? auth as 'signin' | 'signup' : undefined} />
+            <EmailAuthCard key={auth} isCompact={isCompactLayout} presentation={directAccountForm ? 'card' : 'embedded'} returnTo="/settings" initialMode={directAccountForm ? auth as 'signin' | 'signup' : undefined} />
             {directAccountForm ? null : <View className="mt-8">{quota}</View>}
           </View>
         </ScrollView>

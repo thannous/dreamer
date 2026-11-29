@@ -36,6 +36,7 @@ let mockPlatformOS = 'web';
 let capturedSettingsProps: any = null;
 let mockParams: { auth?: string; section?: string } = {};
 let mockInitialAccountSheetOpen = false;
+let mockReturnTo: unknown;
 
 jest.doMock('expo-router', () => ({
   router: { push: mockPush, back: mockBack, replace: mockReplace, canGoBack: () => mockCanGoBack },
@@ -243,7 +244,7 @@ jest.doMock('@/apps/dreamer/features/settings/SettingsSignOutAction', () => ({
 }));
 
 jest.doMock('@/components/auth/EmailAuthCard', () => ({
-  EmailAuthCard: ({ initialAccountSheetOpen, presentation }: any) => { mockInitialAccountSheetOpen = initialAccountSheetOpen; return <div data-testid="email-auth-card" data-presentation={presentation} />; },
+  EmailAuthCard: ({ initialAccountSheetOpen, presentation, returnTo }: any) => { mockInitialAccountSheetOpen = initialAccountSheetOpen; mockReturnTo = returnTo; return <div data-testid="email-auth-card" data-presentation={presentation} />; },
 }));
 
 jest.doMock('@/apps/dreamer/features/quota/QuotaStatusCard', () => ({
@@ -427,6 +428,14 @@ it('opens the account form for the drawer sign-in entry', () => {
   mockUseAuth.mockReturnValue({ user: null });
   render(<SettingsScreen />);
   expect(mockInitialAccountSheetOpen).toBe(true);
+});
+
+it.each([{}, { section: 'account', auth: 'signin' }])('returns a sign-in from settings to settings (%j)', (params: Record<string, string>) => {
+  mockParams = params;
+  mockReturnTo = undefined;
+  mockUseAuth.mockReturnValue({ user: null });
+  render(<SettingsScreen />);
+  expect(mockReturnTo).toBe('/settings');
 });
 
 it('includes subscription access in the account without general preferences', () => {
