@@ -9,7 +9,7 @@ the saved ChatGPT Pro login and the owned local backend. It requires that login
 and fails without actual model calls; no API-key fallback is configured. Use
 `npm run test:testerarmy:login` only if a saved login is missing. Native runs retain
 their separate identified Release/device requirements. See the
-[journey guide](../../e2e/README.md) and
+[complete campaign and focused commands](CAMPAIGN.md) and
 migration record (Git history).
 
 ## Locked versions
@@ -714,8 +714,8 @@ beginner WBTB restrictions, shared account-form validation, two morning captures
 persisted in Journal and their confirmed sign linked to both Atlas sources,
 and stabilization/SSILD pause and resume after reload. Browser locale is French
 for this suite. These mock-service browser journeys do not qualify native Lucid.
-The manual Lucid visual script [`tests/e2e/lucid-visual-journey.mjs`](../../tests/e2e/lucid-visual-journey.mjs)
-(repository root) remains: it
+The manual Lucid visual script [`manual/lucid-visual-journey.mjs`](manual/lucid-visual-journey.mjs)
+remains: it
 runs from a browser REPL, with no runner (see the
 Lucid visual corrections (Git history)).
 Native Lucid runs here (`lucid.mobile.e2e.ts`).

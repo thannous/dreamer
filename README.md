@@ -29,7 +29,7 @@ and the [command catalog](scripts/README.md).
 | `doc_web_interne/docs/` | Guides and runbooks; start with the [task index](doc_web_interne/docs/README.md). |
 | `specs/`, `marketing/` | Product specifications and decision records (ADRs); dated SEO and store-listing reports. |
 | `release/`, `fastlane/`, `patches/`, `public/` | Mobile version pins, iOS build lanes, fixes applied to npm packages, and files the web app serves as they are. |
-| `script/`, `e2e/`, `identity/` | Two setup shell scripts, the end-to-end test campaign overview, and the app identifiers (bundle ids, URL schemes) that tests check. |
+| `script/`, `identity/` | Two setup shell scripts, and the app identifiers (bundle ids, URL schemes) that tests check. |
 
 ## What It Does
 

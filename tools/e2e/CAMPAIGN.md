@@ -1,10 +1,8 @@
-# User journeys with TesterArmy
+# Complete campaign and focused commands
 
-All active E2E commands use TesterArmy: Dreamer, Lucid, Meditation, the marketing
-site, the disposable local backend and the optional persistent test branch.
-The former Playwright test runners and duplicated suites were retired on
-2026-10-21. Public Playwright browser APIs and matchers remain available through
-the TesterArmy web engine for geometry, clocks and exact assertions.
+The overview of the TesterArmy journeys: how to run the complete web campaign, the
+command for each scope, and what a pass does and does not prove. Versions, workers,
+authoring, native Release runs and evidence rules are in the [TesterArmy guide](README.md).
 
 ## Run the complete web campaign
 
@@ -20,16 +18,9 @@ mise exec -- npm run test:testerarmy:all
 
 The complete command builds the site, runs Dreamer with English/French/German
 and feature sheets enabled plus English with sheets disabled, verifies their
-coverage union, runs Lucid, Meditation and the site, executes the four Dreamer
-personas through the saved ChatGPT Pro login, and qualifies the real local backend.
-Act and assert both default to `gpt-6.2-sol`
-(`tools/e2e/persona-models.mjs`). `E2E_PERSONA_MODEL` overrides act.
-There is no API-key or paid-gateway fallback.
-
-Deterministic steps use exact locators without model calls. Persona goals use
-`agent.act()` for one user outcome, followed by exact assertions. Their replay
-cache and retries are off; qualification requires actual calls to the declared
-model. Missing login, failed assertions, missing evidence or changing source fail
+coverage union, runs Lucid, Meditation and the site, executes the personas of
+the three apps through the saved ChatGPT Pro login, and qualifies the real local
+backend. Missing login, failed assertions, missing evidence or changing source fail
 the campaign. Authentication stays outside Git.
 
 One compact `tools/e2e/.e2e/full/<campaign>/report.json` references each immutable
@@ -56,18 +47,16 @@ mise exec -- npm run test:e2e:web -- run --tag consent
 E2E_WORKERS=1 mise exec -- npm run test:testerarmy:meditation -- run --tag persistence
 ```
 
-The native device/build contract, pinned SDK versions and all individual commands
-are in the [TesterArmy guide](../tools/e2e/README.md) and
-[native matrix](../tools/e2e/NATIVE-MATRIX.md). Keep specialized security,
-concurrency, backend and native isolation controls that cover failures a UI
-journey cannot safely reproduce.
+The native device and build contract is in the [native matrix](NATIVE-MATRIX.md).
+Keep specialized security, concurrency, backend and native isolation controls that
+cover failures a UI journey cannot safely reproduce.
 
 ## Evidence boundaries
 
 Mock UI passes prove the exercised interface and its local state transitions.
 The owned backend separately proves real local persistence/Auth/RLS; it blocks
 external AI, OAuth, analytics and billing. See the
-[backend qualification](../doc_web_interne/docs/e2e-backend-qualification.md).
+[backend qualification](../../doc_web_interne/docs/e2e-backend-qualification.md).
 Each backend test keeps a trace.md, but backend bodies drive the raw Playwright
 page and Supabase clients, which the trace does not record; the evidence is the
 assertion result, the outcome screenshot and the logs. No HTTP token payload is
@@ -79,6 +68,3 @@ exists. No account is created to bypass that guard. Native Release runs require
 their own compiled candidate and device evidence and are not represented as web
 passes. Real microphone/OS permissions, background audio, Store purchase/restore,
 production services and deployment remain separate qualification boundaries.
-
-Migration equivalences and current coverage are recorded in the
-work package (Git history).
