@@ -3,10 +3,10 @@ import React from 'react';
 import { act, cleanup, fireEvent, render as renderTree, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import type { PendingRecordingIntent } from '@/lib/onboardingState';
+import type { PendingRecordingIntent } from '@/apps/dreamer/features/onboarding/state';
 import type { DreamAnalysis } from '@/lib/types';
 import { PURCHASE_RETURN_TTL_MS, requestAnalysisReturnRoute } from '@/apps/dreamer/features/paywall/analysisOffer';
-import { trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
+import { trackInitialDreamCategorization } from '@/apps/dreamer/features/capture/initialDreamCategorization';
 import { TID } from '@/shared/platform/testIDs';
 
 // Static hook fixtures need an actual context notification across a memo boundary.

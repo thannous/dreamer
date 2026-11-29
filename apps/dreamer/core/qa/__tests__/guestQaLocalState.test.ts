@@ -19,7 +19,7 @@ jest.mock('@/shared/auth/deviceFingerprint', () => ({
 jest.mock('@/shared/auth/guestSession', () => ({
   invalidateGuestSession: () => mockInvalidateGuestSession(),
 }));
-jest.mock('@/lib/onboardingState', () => ({
+jest.mock('@/apps/dreamer/features/onboarding/state', () => ({
   getDefaultOnboardingState: () => ({ status: 'not_started', schemaVersion: 1 }),
 }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({

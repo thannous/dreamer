@@ -29,7 +29,7 @@ import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/Offlin
 import { WhatsNewModalHost } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { VercelAnalytics } from '@/apps/dreamer/core/web/VercelAnalytics';
 import { MockDataToggle } from '@/apps/dreamer/core/qa/MockDataToggle';
-import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
+import { isMockDataToggleRequested } from '@/apps/dreamer/core/mock-data/mockDataset';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { VercelSpeedInsights } from '@/apps/dreamer/core/web/VercelSpeedInsights';
 import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
@@ -47,7 +47,7 @@ import { useSubscriptionInitialize } from '@/shared/subscription/useSubscription
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt } from '@/shared/platform/attempt';
 import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/shared/auth/navigationIntents';
-import { buildPaywallHref, getPaywallReturnHref } from '@/lib/paywallRoute';
+import { buildPaywallHref, getPaywallReturnHref } from '@/apps/dreamer/features/paywall/route';
 import { installBrowserAlert } from '@/apps/dreamer/core/web/browserAlert';
 import { isPasswordResetPath } from '@/shared/auth/routes';
 import { authReturnHref, completeAuthReturn, isAuthReturnObserved, type AuthReturnIntent } from '@/shared/auth/returnIntent';
@@ -64,10 +64,10 @@ import {
   resolveExplicitStartupDestination,
   resolveStartupDecision,
   type StartupDestinationDecision,
-} from '@/lib/onboardingState';
+} from '@/apps/dreamer/features/onboarding/state';
 import { markPerformance } from '@/shared/platform/performanceTrace';
 import { setProductAnalyticsCohort, setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
-import { dreamSaveCohort } from '@/lib/dreamSaveMilestone';
+import { dreamSaveCohort } from '@/apps/dreamer/core/lib/dreamSaveMilestone';
 import { setAppErrorClassifier } from '@/shared/network/errors';
 import { dreamerErrorClassifier } from '@/apps/dreamer/core/errorClassifier';
 import { scheduleAfterStartupPaint } from '@/shared/platform/startupPaint';
@@ -83,8 +83,8 @@ import {
   savePendingRecordingNotification,
 } from '@/apps/dreamer/core/preferences';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
-import { clearUnsentDrafts } from '@/lib/chat/unsentDrafts';
-import { setDreamMediaScope } from '@/services/dreamMediaService';
+import { clearUnsentDrafts } from '@/apps/dreamer/features/chat/unsentDrafts';
+import { setDreamMediaScope } from '@/apps/dreamer/features/journal/media/dreamMediaService';
 import { getLanguagePreference } from '@/shared/storage/preferences';
 import { setMockProfileHost } from '@/shared/auth/auth';
 import { quotaService } from '@/apps/dreamer/features/quota/service';

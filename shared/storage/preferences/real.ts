@@ -86,7 +86,7 @@ export async function saveFirstLaunchCompleted(completed: boolean): Promise<void
 /**
  * Low-level storage for the versioned onboarding state machine.
  *
- * Validation and migration intentionally live in lib/onboardingState so both
+ * Validation and migration intentionally live in apps/dreamer/features/onboarding/state so both
  * real and mock storage follow the exact same state rules.
  */
 export async function getOnboardingStateSnapshot(actorScope: string): Promise<string | null> {

@@ -1,4 +1,4 @@
-import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
+import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
 import Constants from 'expo-constants';
 import { supabase } from '@/shared/network/supabase';
 import { getGuestMediaOwner } from '@/shared/auth/guestSession';

@@ -10,9 +10,9 @@ import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLeng
 import { getDreamRecallStorageId } from '@/apps/dreamer/features/capture/recall/identity';
 import { getDreamRouteParams, resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
-import { getDreamTextInputLimit, isDreamTextTooLong } from '@/lib/dreamTextLimit';
+import { getDreamTextInputLimit, isDreamTextTooLong } from '@/apps/dreamer/features/capture/dreamTextLimit';
 import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/shared/platform/performanceTrace';
-import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, subscribeInitialDreamCategorization } from '@/lib/initialDreamCategorization';
+import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, subscribeInitialDreamCategorization } from '@/apps/dreamer/features/capture/initialDreamCategorization';
 import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
@@ -47,7 +47,7 @@ import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryPageReady } from '@/apps/dreamer/features/journal/story/prologue';
 import { DreamShareComposer } from '@/apps/dreamer/features/journal/share/DreamShareComposer';
-import { getImageJobFailure } from '@/lib/imageJobErrors';
+import { getImageJobFailure } from '@/apps/dreamer/features/analysis/imageJobErrors';
 import { ImageRetry } from '@/apps/dreamer/features/journal/ui/ImageRetry';
 import {
   AnalysisNoticeSheet,
@@ -117,7 +117,7 @@ import {
   buildAnalysisPaywallHref, consumePurchasedAnalysisReturn, hasPendingPurchasedAnalysisReturn,
   PURCHASE_RETURN_TTL_MS,
 } from '@/apps/dreamer/features/paywall/analysisOffer';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { sortWithSelectionFirst } from '@/apps/dreamer/core/lib/sorting';
 import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';

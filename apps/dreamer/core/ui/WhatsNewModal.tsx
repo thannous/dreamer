@@ -26,7 +26,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
-import { isOnboardingTerminal } from '@/lib/onboardingState';
+import { isOnboardingTerminal } from '@/apps/dreamer/features/onboarding/state';
 import { onReleaseNotesQaReplay } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
 import { TID } from '@/shared/platform/testIDs';
 import {

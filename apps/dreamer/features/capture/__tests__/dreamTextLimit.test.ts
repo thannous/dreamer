@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
-import { getDreamTextInputLimit, isDreamTextTooLong, shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
+import { getDreamTextInputLimit, isDreamTextTooLong, shouldShowDreamLengthCounter } from '@/apps/dreamer/features/capture/dreamTextLimit';
 
 describe('dream text limit', () => {
   it('matches the length the sync function accepts', () => {
     const migration = readFileSync(
-      join(__dirname, '../../supabase/migrations/20261021171000_limit_dream_sync_size_and_rate.sql'),
+      join(__dirname, '../../../../../supabase/migrations/20261021171000_limit_dream_sync_size_and_rate.sql'),
       'utf8'
     );
     expect(migration).toContain(`max_transcript_chars constant integer := ${DREAM_TRANSCRIPT_MAX_CHARS};`);

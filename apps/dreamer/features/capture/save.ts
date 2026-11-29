@@ -1,4 +1,4 @@
-import { isDreamTextTooLong } from '@/lib/dreamTextLimit';
+import { isDreamTextTooLong } from '@/apps/dreamer/features/capture/dreamTextLimit';
 import { createExternalStore } from '@/apps/dreamer/core/lib/externalStore';
 import { isTranscriptSaveable } from '@/apps/dreamer/features/capture/draft/progress';
 import type { DreamAnalysis } from '@/lib/types';

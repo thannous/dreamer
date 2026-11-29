@@ -13,7 +13,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
 import { router } from 'expo-router';
 import { signInMock, signOut, updateUserTier } from '@/shared/auth/auth';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { sortPackages } from '@/shared/subscription/packages';
 import { replayReleaseNotesForQa } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
 import { TID } from '@/shared/platform/testIDs';

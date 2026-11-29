@@ -29,7 +29,7 @@ jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => mockHarness.auth,
 }));
 
-jest.mock('@/lib/onboardingState', () => ({
+jest.mock('@/apps/dreamer/features/onboarding/state', () => ({
   getDefaultOnboardingState: () => mockHarness.defaultState(),
   claimGuestOnboardingState: (userId: string) => mockHarness.claim(userId),
   getOnboardingState: (scope: string) => mockHarness.getState(scope),

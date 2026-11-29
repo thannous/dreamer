@@ -1,5 +1,5 @@
 import { clearAccountCreatedOnDeviceForQa } from '@/shared/auth/deviceFingerprint';
-import { getDefaultOnboardingState } from '@/lib/onboardingState';
+import { getDefaultOnboardingState } from '@/apps/dreamer/features/onboarding/state';
 import { invalidateGuestSession } from '@/shared/auth/guestSession';
 import { resetGuestAnalysisQuotaForQa } from '@/apps/dreamer/features/quota/providers/GuestAnalysisCounter';
 import { resetGuestDreamRecordingCount } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';

@@ -16,7 +16,7 @@ export function loadJournalMockProfile(): MockProfileDependencies {
   const guestDreamCounter = require('@/apps/dreamer/features/quota/providers/GuestDreamCounter') as typeof import('@/apps/dreamer/features/quota/providers/GuestDreamCounter');
   const mockQuotaEvents = require('@/apps/dreamer/features/quota/providers/MockQuotaEventStore') as typeof import('@/apps/dreamer/features/quota/providers/MockQuotaEventStore');
   const quota = require('@/apps/dreamer/features/quota/service') as typeof import('@/apps/dreamer/features/quota/service');
-  const dataset = require('@/mock-data/mockDataset') as typeof import('@/mock-data/mockDataset');
+  const dataset = require('@/apps/dreamer/core/mock-data/mockDataset') as typeof import('@/apps/dreamer/core/mock-data/mockDataset');
   /* eslint-enable @typescript-eslint/no-require-imports */
 
   return {

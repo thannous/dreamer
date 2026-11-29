@@ -10,7 +10,7 @@ import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { attempt } from '@/shared/platform/attempt';
 import { TID } from '@/shared/platform/testIDs';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { router } from 'expo-router';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';

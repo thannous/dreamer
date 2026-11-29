@@ -5,7 +5,7 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, recallCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
 import { isSquareDreamThumbnail } from '@/apps/dreamer/features/journal/media/imageReference';
-import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
+import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
 import type { DreamAnalysis } from '@/lib/types';
 
 /**

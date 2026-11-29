@@ -43,7 +43,7 @@ import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { formatQuotaResetDate, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { buildDreamSky } from '@/apps/dreamer/features/trends/sky';
 import { MOON_LETTER_ROUTE } from '@/apps/dreamer/features/recap/moonLetter';

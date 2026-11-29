@@ -1,7 +1,7 @@
 # Journal image loading
 
 The current image contract lives in [apps/dreamer/core/dream/images.ts](apps/dreamer/core/dream/images.ts) and
-[services/dreamMediaService.ts](services/dreamMediaService.ts).
+[apps/dreamer/features/journal/media/dreamMediaService.ts](apps/dreamer/features/journal/media/dreamMediaService.ts).
 
 [DreamCard](apps/dreamer/features/journal/ui/DreamCard.tsx) resolves media through the media
 service, prefers a supplied thumbnail and derives a thumbnail URL when needed.

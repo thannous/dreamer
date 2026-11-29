@@ -1,4 +1,4 @@
-import { nextDreamSaveMilestone, DREAM_RETURN_WINDOW_MS } from '@/lib/dreamSaveMilestone';
+import { nextDreamSaveMilestone, DREAM_RETURN_WINDOW_MS } from '@/apps/dreamer/core/lib/dreamSaveMilestone';
 const first = Date.parse('2026-09-01T12:00:00Z');
 const state = { firstSavedAt: first, returned: false };
 describe('bounded first-dream return cohort', () => {

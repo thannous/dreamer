@@ -19,7 +19,7 @@ const transport: typeof fetch = (input, init) => {
   return realFetch(input, init);
 };
 jest.mock('@/shared/network/supabase', () => ({ isSupabaseConfigured: true, get supabase() { return holder.client; } }));
-jest.mock('@/services/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
+jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
 jest.mock('expo-image-manipulator', () => ({ SaveFormat: { WEBP: 'webp' } }));
 
 suite('TI528 real local Supabase qualification', () => {

@@ -56,7 +56,7 @@ import { resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { markDreamStoryHandoff } from '@/apps/dreamer/features/journal/story/prologue';
-import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
+import { shouldShowDreamLengthCounter } from '@/apps/dreamer/features/capture/dreamTextLimit';
 import { classifyError, GuestDreamLimitError } from '@/shared/network/errors';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CaptureSaveValidationError } from '@/apps/dreamer/features/capture/save';
@@ -65,14 +65,14 @@ import {
   getInitialDreamCategorizationKey,
   isInitialDreamCategorizationPending,
   subscribeInitialDreamCategorization,
-} from '@/lib/initialDreamCategorization';
+} from '@/apps/dreamer/features/capture/initialDreamCategorization';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 import { createScopedLogger } from '@/shared/platform/logger';
 import {
   parseRecordingRouteParams,
   resolveRecordingEntryIntent,
   type RecordingRouteParams,
-} from '@/lib/onboardingState';
+} from '@/apps/dreamer/features/onboarding/state';
 import {
   type RecordingCaptureIntent,
   resolveRememberedCaptureSource,

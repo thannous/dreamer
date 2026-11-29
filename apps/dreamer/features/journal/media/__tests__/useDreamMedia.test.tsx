@@ -2,12 +2,12 @@
 import React from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { AuthContext } from '@/shared/auth/AuthContext';
-import { resolveDreamMedia } from '@/services/dreamMediaService';
+import { resolveDreamMedia } from '@/apps/dreamer/features/journal/media/dreamMediaService';
 import { useDreamMedia } from '../useDreamMedia';
 import type { DreamAnalysis } from '@/lib/types';
 
 jest.mock('@/shared/auth/AuthContext', () => ({ AuthContext: require('react').createContext(null) }));
-jest.mock('@/services/dreamMediaService', () => ({
+jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({
   resolveDreamMedia: jest.fn(), getDirectDreamMediaUrl: () => undefined, getDreamMediaCacheKeys: () => ({}),
 }));
 jest.mock('expo-image', () => ({ Image: { getCachePathAsync: async () => null } }));
@@ -256,7 +256,7 @@ it('does not overflow a long guest expiry timer or hide unexpired media offline'
 jest.mock('@/shared/network/supabase', () => ({ supabase: { storage: { from: jest.fn() } } }));
 jest.mock('@/shared/auth/guestSession', () => ({ getGuestMediaOwner: jest.fn() }));
 it('reuses the warm process cache after unmount and an offline mount', async () => {
-  const { createDreamMediaResolver } = jest.requireActual('@/services/dreamMediaService');
+  const { createDreamMediaResolver } = jest.requireActual('@/apps/dreamer/features/journal/media/dreamMediaService');
   const sign = jest.fn(async (_bucket: string, paths: string[]) => ({
     data: paths.map(path => ({ path, signedUrl: `https://signed.test/${path}` })), error: null,
   }));
@@ -281,7 +281,7 @@ it('remounts a locally owned guest capability offline without signing', async ()
   const originalURL = Object.getOwnPropertyDescriptor(globalThis, 'URL');
   Object.defineProperty(globalThis, 'URL', { configurable: true, writable: true, value: require('node:url').URL });
   try {
-    const { createDreamMediaResolver } = jest.requireActual('@/services/dreamMediaService');
+    const { createDreamMediaResolver } = jest.requireActual('@/apps/dreamer/features/journal/media/dreamMediaService');
     const sign = jest.fn();
     const resolver = createDreamMediaResolver({ sign, storageOrigin: 'https://project.test', guestOwner: async () => 'guest_device' });
     resolve.mockImplementation(resolver.resolveDreamMedia);

@@ -29,7 +29,7 @@ import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getAppVersionString } from '@/shared/platform/appVersion';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { canOpenStoreReviewPage, openStoreReviewPage } from '@/apps/dreamer/core/lib/storeReview';
 
 /**

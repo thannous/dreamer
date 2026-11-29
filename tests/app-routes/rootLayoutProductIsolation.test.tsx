@@ -468,7 +468,7 @@ describe('root product composition (real root and DreamsProvider)', () => {
 
   // AuthProvider is mocked here, so this checks the account-switch host Dreamer hands it.
   it('clears unsent chat drafts, then the unscoped journal cache, when the account switches', async () => {
-    const { getUnsentDraft, setUnsentDraft } = require('@/lib/chat/unsentDrafts');
+    const { getUnsentDraft, setUnsentDraft } = require('@/apps/dreamer/features/chat/unsentDrafts');
     const { clearRemoteDreamStorage } = require('@/apps/dreamer/features/journal/storage');
     const journalCleared = Promise.resolve();
     let draftWhenJournalCleared: string | undefined;
@@ -486,14 +486,14 @@ describe('root product composition (real root and DreamsProvider)', () => {
   });
 
   it('hands AuthProvider the journal media scope as its user scope', async () => {
-    const { setDreamMediaScope } = require('@/services/dreamMediaService');
+    const { setDreamMediaScope } = require('@/apps/dreamer/features/journal/media/dreamMediaService');
     mockUser = null;
     await mountStartup();
     expect(mockAuthProviderProps.onUserScope).toBe(setDreamMediaScope);
   });
 
   it('registers the dream-save cohort with product analytics once, when the root module loads', () => {
-    const { dreamSaveCohort } = require('@/lib/dreamSaveMilestone');
+    const { dreamSaveCohort } = require('@/apps/dreamer/core/lib/dreamSaveMilestone');
     expect(cohortRegistrations).toEqual([[dreamSaveCohort]]);
     expect(dreamSaveCohort.storageKey).toBe('product-analytics-dream-save-cohort-v1');
   });

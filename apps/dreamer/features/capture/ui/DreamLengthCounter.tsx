@@ -7,7 +7,7 @@ import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { formatLocaleNumber } from '@/apps/dreamer/core/lib/dateUtils';
-import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
+import { shouldShowDreamLengthCounter } from '@/apps/dreamer/features/capture/dreamTextLimit';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 
 /** A dream's count against its maximum length, or null while the dream is far from it. */

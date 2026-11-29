@@ -20,7 +20,7 @@ import {
   type OnboardingPath,
   type OnboardingScope,
   type OnboardingState,
-} from '@/lib/onboardingState';
+} from '@/apps/dreamer/features/onboarding/state';
 import { markPerformance } from '@/shared/platform/performanceTrace';
 
 export type OnboardingContextValue = {
