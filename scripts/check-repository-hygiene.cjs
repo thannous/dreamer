@@ -10,6 +10,9 @@ const localRoots = [
   'apps/meditation/dist/', 'apps/meditation/web-build/', 'supabase/.temp/',
 ];
 const retiredDiagnostics = new Set(['response.json', 'sample.wav', 'sample.flac', 'sample.b64']);
+// AGENTS.md is the only instruction file. A tool that finds its own file reads
+// that one instead: Claude Code stops reading AGENTS.md once a CLAUDE.md exists.
+const otherInstructionFiles = new Set(['CLAUDE.md', 'GEMINI.md', '.cursorrules']);
 
 // Paths only: this guard never opens settings, credentials, captures or evidence.
 function ruleFor(file) {
@@ -17,6 +20,7 @@ function ruleFor(file) {
   if (name === 'settings.local.json' || name === 'CLAUDE.local.md' || name.endsWith('.local.json')
     || name === '.env' || /^\.env.*\.local$/.test(name)
     || ['.env.real', '.env.supabase', 'credentials.json'].includes(name)) return 'private-local-configuration';
+  if (otherInstructionFiles.has(name)) return 'second-instruction-file';
   if (localRoots.some(prefix => file.startsWith(prefix))
     || /(^|\/)(?:node_modules|\.auth|\.e2e|\.expo|\.cache|coverage)\//.test(file)) return 'local-or-generated-output';
   if (retiredDiagnostics.has(file) || /^[^/]+\.log$/.test(file) || /^\.tmp[-.]/.test(file)) return 'temporary-root-artifact';
@@ -74,6 +78,9 @@ function main(root = path.resolve(__dirname, '..')) {
         console.error('Repository hygiene refused these tracked paths:');
         for (const violation of refused) console.error(`  ${violation.path} [${violation.rule}]`);
         console.error('Keep local files on disk; remove them from the Git index. Put public assets and redacted durable QA in their source folders.');
+        if (refused.some(violation => violation.rule === 'second-instruction-file')) {
+          console.error('AGENTS.md is the only instruction file: put the instruction there instead of adding a tool-specific copy.');
+        }
       }
       if (missing.length) {
         console.error(`Repository hygiene found evidence files that ${EVIDENCE_REGISTRY} names but Git does not track:`);

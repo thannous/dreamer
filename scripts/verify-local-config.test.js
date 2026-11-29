@@ -168,9 +168,9 @@ describe('verify-local.config.mjs', () => {
     for (const name of ['site-publish-guard', 'test-supabase-guard']) {
       expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
     }
-    // Every PR still runs these three, whatever it changes.
+    // Every PR still runs these four, whatever it changes.
     const always = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr') && !check.when).map((check) => check.name);
-    expect(always).toEqual(['repository-hygiene', 'boundaries', 'migration-grants']);
+    expect(always).toEqual(['repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants']);
   }, 120000);
 
   it('flags any EAS workflow, eas.json or release guard edit as a delivery check change', () => {
@@ -192,6 +192,23 @@ describe('verify-local.config.mjs', () => {
        process.stdout.write(JSON.stringify(files.filter((file) => globs.some((glob) => globToRegExp(glob).test(file)))));`,
     ], { encoding: 'utf8' }));
     expect(matched).toEqual(files);
+  });
+
+  it('checks named paths and platform siblings on every PR/release', () => {
+    // A moved file or an export added to one sibling fails no compiler, unit test or journey start.
+    const contracts = config.checks.find((check) => check.name === 'source-contracts');
+    expect(contracts).toBeDefined();
+    expect(contracts.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
+    for (const key of ['when', 'targets', 'inputs', 'exclude']) expect(contracts[key]).toBeUndefined();
+    expect(contracts.command).toBe('npm run paths:check && npm run siblings:check && npm run test:source-contracts');
+    const scripts = scriptsOf('package.json');
+    expect(scripts['paths:check']).toBe('node scripts/check-named-paths.cjs');
+    expect(scripts['siblings:check']).toBe('node scripts/check-platform-siblings.cjs');
+    expect(scripts['test:source-contracts']).toBe('node --test scripts/check-named-paths.test.cjs scripts/check-platform-siblings.test.cjs');
+    for (const file of ['scripts/check-named-paths.cjs', 'scripts/check-named-paths.test.cjs',
+      'scripts/check-platform-siblings.cjs', 'scripts/check-platform-siblings.test.cjs']) {
+      expect(config.deliveryFiles).toContain(file);
+    }
   });
 
   it('enforces index hygiene on every PR/release and retains the complete warning scope', () => {
