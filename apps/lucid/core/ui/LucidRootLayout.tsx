@@ -16,7 +16,7 @@ import StartupSplashScreen, {
 } from '@/shared/ui/StartupSplashScreen';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
-import { AuthBottomSheetProvider } from '@/components/auth/AuthBottomSheet';
+import { AuthBottomSheetProvider } from '@/shared/auth/ui/AuthBottomSheet';
 import LucidAuthBottomSheet from '@/apps/lucid/core/ui/LucidAuthBottomSheet';
 import { LanguageProvider, useLanguage } from '@/shared/i18n/LanguageContext';
 import { LucidTrainerProvider } from '@/apps/lucid/core/context/LucidTrainerContext';

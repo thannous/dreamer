@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 
-import { EmailAuthCard, type EmailAuthCardMockReset } from '@/components/auth/EmailAuthCard';
+import { EmailAuthCard, type EmailAuthCardMockReset } from '@/shared/auth/ui/EmailAuthCard';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
 import { GuestRecordingQaReset } from '@/apps/dreamer/core/qa/GuestRecordingQaReset';
 import { GuestProdQALab } from '@/apps/dreamer/core/qa/GuestProdQALab';

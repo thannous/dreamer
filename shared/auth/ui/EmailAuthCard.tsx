@@ -20,14 +20,14 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { ThemeLayout } from '@/shared/design/journalTheme';
-import { getAuthDesignTokens } from '@/constants/authTheme';
+import { getAuthDesignTokens } from '@/shared/auth/ui/theme';
 import { Fonts } from '@/shared/design/theme';
 import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';
-import { EmailVerificationPendingDialog, EmailVerificationSuccessDialog } from '@/components/auth/EmailVerificationDialog';
-import AppleSignInButton from '@/components/auth/AppleSignInButton';
-import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
-import EmailVerificationBanner from '@/components/auth/EmailVerificationBanner';
-import { askAccountSwitch } from '@/components/auth/accountSwitch';
+import { EmailVerificationPendingDialog, EmailVerificationSuccessDialog } from '@/shared/auth/ui/EmailVerificationDialog';
+import AppleSignInButton from '@/shared/auth/ui/AppleSignInButton';
+import GoogleSignInButton from '@/shared/auth/ui/GoogleSignInButton';
+import EmailVerificationBanner from '@/shared/auth/ui/EmailVerificationBanner';
+import { askAccountSwitch } from '@/shared/auth/ui/accountSwitch';
 import { getPendingAccountEmail, isSilentAccount } from '@/shared/subscription/silentAccount';
 import { EyeIcon, EyeOffIcon } from '@/shared/ui/DreamIcons';
 import {
@@ -50,7 +50,7 @@ import {
 } from '@/shared/auth/navigationIntents';
 import { isSupabaseConfigured } from '@/shared/network/supabase';
 import { isMockModeEnabled as isMockModeEnabledEnv } from '@/shared/platform/env';
-import { AuthBottomSheet as StandardBottomSheet } from '@/components/auth/AuthBottomSheet';
+import { AuthBottomSheet as StandardBottomSheet } from '@/shared/auth/ui/AuthBottomSheet';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { TypeScale } from '@/shared/design/typeScale';
 

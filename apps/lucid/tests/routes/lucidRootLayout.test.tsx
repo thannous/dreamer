@@ -49,7 +49,7 @@ jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.Prop
 // A sign-in dialog drawn anywhere under Lucid's providers, to see which sheet the shared code gets.
 let mockSheetProbe = false;
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ LucidTrainerProvider: ({ children }: React.PropsWithChildren) => {
-  const { AuthBottomSheet } = require('@/components/auth/AuthBottomSheet');
+  const { AuthBottomSheet } = require('@/shared/auth/ui/AuthBottomSheet');
   return <>{children}{mockSheetProbe ? <AuthBottomSheet visible onClose={() => undefined} title="Sign in" actions={{ primaryLabel: 'Continue', onPrimary: () => undefined }} /> : null}</>;
 } }));
 jest.mock('@/apps/lucid/core/ui/LucidAuthBottomSheet', () => ({ __esModule: true, default: ({ title }: { title: string }) => <div data-testid="lucid-auth-sheet">{title}</div> }));

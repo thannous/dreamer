@@ -3,7 +3,7 @@ import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { AuthBottomSheet, AuthBottomSheetProvider, type AuthBottomSheetProps } from '@/components/auth/AuthBottomSheet';
+import { AuthBottomSheet, AuthBottomSheetProvider, type AuthBottomSheetProps } from '@/shared/auth/ui/AuthBottomSheet';
 
 jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ title }: { title: string }) => <div data-testid="standard-sheet">{title}</div>,

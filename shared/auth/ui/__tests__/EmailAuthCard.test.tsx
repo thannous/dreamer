@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { TID } from '@/shared/platform/testIDs';
 
-jest.mock('@/components/auth/AuthBottomSheet', () => ({ AuthBottomSheet: require('@/shared/ui/StandardBottomSheet').StandardBottomSheet }));
+jest.mock('@/shared/auth/ui/AuthBottomSheet', () => ({ AuthBottomSheet: require('@/shared/ui/StandardBottomSheet').StandardBottomSheet }));
 
 jest.mock('react-native', () => {
   const React = require('react');
@@ -180,17 +180,17 @@ jest.mock('@/shared/i18n/LanguageContext', () => ({
   }),
 }));
 
-jest.mock('@/components/auth/GoogleSignInButton', () => ({
+jest.mock('@/shared/auth/ui/GoogleSignInButton', () => ({
   __esModule: true,
   default: () => <div data-testid="google-sign-in" />,
 }));
 
-jest.mock('@/components/auth/AppleSignInButton', () => ({
+jest.mock('@/shared/auth/ui/AppleSignInButton', () => ({
   __esModule: true,
   default: () => <div data-testid="apple-sign-in" />,
 }));
 
-jest.mock('@/components/auth/EmailVerificationBanner', () => ({
+jest.mock('@/shared/auth/ui/EmailVerificationBanner', () => ({
   __esModule: true,
   default: () => <div data-testid="banner" />,
 }));
@@ -225,7 +225,7 @@ jest.mock('@/shared/network/supabase', () => ({
   },
 }));
 
-jest.mock('@/components/auth/EmailVerificationDialog', () => ({
+jest.mock('@/shared/auth/ui/EmailVerificationDialog', () => ({
   EmailVerificationPendingDialog: () => <div data-testid="email-verification-dialog" />,
   EmailVerificationSuccessDialog: () => <div data-testid="email-verification-dialog" />,
 }));

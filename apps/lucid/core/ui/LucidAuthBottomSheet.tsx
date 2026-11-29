@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { AccessibilityInfo, findNodeHandle, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { AuthBottomSheetProps } from '@/components/auth/AuthBottomSheet';
+import type { AuthBottomSheetProps } from '@/shared/auth/ui/AuthBottomSheet';
 import { LucidButton, LucidIconTile } from '@/apps/lucid/core/ui/LucidUI';
 import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { getLucidPalette, LucidSpace, LucidType } from '@/apps/lucid/core/theme';

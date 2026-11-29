@@ -8,7 +8,7 @@ import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { BottomSheetActions, BottomSheetPrimaryAction, BottomSheetSecondaryAction } from '@/shared/ui/BottomSheetActions';
 import { EmailVerificationIcon } from '@/components/icons/EmailVerificationIcon';
 import { ThemeLayout } from '@/shared/design/journalTheme';
-import { getAuthDesignTokens } from '@/constants/authTheme';
+import { getAuthDesignTokens } from '@/shared/auth/ui/theme';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';

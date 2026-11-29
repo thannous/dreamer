@@ -13,7 +13,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   router: { setParams: mockSetParams },
 }));
-jest.mock('@/components/auth/ResetPasswordScreen', () => ({
+jest.mock('@/shared/auth/ui/ResetPasswordScreen', () => ({
   __esModule: true,
   default: ({ nativeRecoveryLink, continueDestination, signInDestination }: {
     nativeRecoveryLink?: { state: string; tokenHash?: string };

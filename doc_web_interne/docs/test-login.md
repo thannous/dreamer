@@ -101,7 +101,7 @@ the two rules above (to confirm on the first real run).
 
 ## Login path and captcha
 
-- Password sign-in already exists in the app (`components/auth/EmailAuthCard.tsx`,
+- Password sign-in already exists in the app (`shared/auth/ui/EmailAuthCard.tsx`,
   `signInWithEmailPassword` in `shared/auth/auth.ts` and `shared/auth/auth.web.ts`), in every build,
   for real users. It is a product feature of the production project, not a test
   switch, so this PR does not and cannot make password login "test only". The test

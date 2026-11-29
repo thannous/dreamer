@@ -23,7 +23,7 @@ let mockWebRecoveryLinkState: 'none' | 'pending' | 'invalid' = 'none';
   Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
 })('__DEV__', false);
 
-jest.mock('react-native', () => jest.requireActual('../../../tests/react-native-stub'));
+jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'));
 
 jest.mock('expo-router', () => ({
   router: { replace: mockReplace },

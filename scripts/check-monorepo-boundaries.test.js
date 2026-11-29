@@ -71,6 +71,7 @@ test('pure primitives cannot depend on application providers', () => {
   expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import { ExampleContext } from '@/shared/example/ExampleContext'")).toEqual([expect.stringContaining('[domain-no-application]')]);
   expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import { useExample } from '../../../../shared/example/useExample'")).toEqual([expect.stringContaining('[domain-no-application]')]);
   expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import { ExampleCard } from '@/shared/ui/example/ExampleCard'")).toEqual([expect.stringContaining('[domain-no-application]')]);
+  expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import { ExampleCard } from '@/shared/example/ui/ExampleCard'")).toEqual([expect.stringContaining('[domain-no-application]')]);
   expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import { example } from '@/shared/example/example'")).toEqual([]);
 });
 test('own observations and neutral contracts remain permitted; comments are not imports', () => {

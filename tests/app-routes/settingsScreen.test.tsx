@@ -244,7 +244,7 @@ jest.doMock('@/apps/dreamer/features/settings/SettingsSignOutAction', () => ({
   SettingsSignOutAction: () => null,
 }));
 
-jest.doMock('@/components/auth/EmailAuthCard', () => ({
+jest.doMock('@/shared/auth/ui/EmailAuthCard', () => ({
   EmailAuthCard: ({ initialAccountSheetOpen, presentation, returnTo, mockReset }: any) => { mockInitialAccountSheetOpen = initialAccountSheetOpen; mockReturnTo = returnTo; mockMockReset = mockReset; return <div data-testid="email-auth-card" data-presentation={presentation} />; },
 }));
 

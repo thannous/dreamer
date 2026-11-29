@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { cleanup, render } from '@testing-library/react';
-import AuthCallbackScreen from '@/components/auth/AuthCallbackScreen';
+import AuthCallbackScreen from '@/shared/auth/ui/AuthCallbackScreen';
 import LucidCallback from '@/apps/lucid/app/auth/callback';
 import LucidSuccess from '@/apps/lucid/app/auth/callback/success';
 
