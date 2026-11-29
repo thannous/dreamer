@@ -4,7 +4,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJournalLayoutPreference';
 import { useTranslation } from '@/hooks/useTranslation';
 import { attempt } from '@/lib/attempt';
-import { updateLanguagePreference } from '@/lib/languagePreference';
+import { updateLanguagePreference } from '@/apps/dreamer/features/settings/languagePreference';
 import { TID } from '@/lib/testIDs';
 import type {
   JournalLayoutPreference,

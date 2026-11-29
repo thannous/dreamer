@@ -2,7 +2,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QuickSettingsProvider } from '../QuickSettingsProvider';
-import { useQuickSettings } from '@/context/QuickSettingsContext';
+import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 
 let mockPath = '/journal';
 let mockUser: any = null;

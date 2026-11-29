@@ -1,9 +1,9 @@
 import type { ViewInstance } from 'react-native';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
-import { useQuickSettings } from '@/context/QuickSettingsContext';
+import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { CollectionEntryCard } from '@/apps/dreamer/features/badges/CollectionEntry';
-import { GuestAccountRow } from '@/components/guest/GuestAccountRow';
+import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
 import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
 import { RitualPickerSheet } from '@/apps/dreamer/features/ritual/RitualPickerSheet';
 import { ScreenContainer } from '@/components/ScreenContainer';

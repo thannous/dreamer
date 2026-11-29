@@ -236,7 +236,7 @@ jest.mock('@/components/NoctaliaScreenHeader', () => ({
 }));
 jest.mock('@/components/inspiration/PageHeader', () => ({ PageHeaderContent: () => <header data-testid="journal-header">Journal</header> }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/components/guest/GuestAccountRow', () => ({ GuestAccountRow: () => <div data-testid="journal-guest-account" /> }));
+jest.mock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({ GuestAccountRow: () => <div data-testid="journal-guest-account" /> }));
 jest.mock('@/apps/dreamer/features/journal/ui/DreamCard', () => ({
   DreamCard: ({ testID, scrollState, dream, onPress, onShare }: any) => (
     <>

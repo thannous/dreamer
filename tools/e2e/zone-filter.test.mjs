@@ -381,7 +381,7 @@ test('a changed release-only journey file is not a parcours the PR gate owes', (
 
 test('the guest account row selects the journey that opens account creation from it', () => {
   const row = { id: 'row', tags: ['zone-connexion'], file: 'tools/e2e/tests/dreamer-journeys.web.e2e.ts' };
-  assert.equal(parcoursExclude([row], ['components/guest/GuestAccountRow.tsx']).exclude.row, undefined);
+  assert.equal(parcoursExclude([row], ['apps/dreamer/features/settings/GuestAccountRow.tsx']).exclude.row, undefined);
 });
 
 test('a French-only selected journey runs in French rather than becoming an English skipped pass', () => {

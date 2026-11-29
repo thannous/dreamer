@@ -235,7 +235,7 @@ jest.mock('@/hooks/useAppState', () => ({
     mockForeground = onForeground;
   },
 }));
-jest.mock('@/components/settings/useNotificationSettingsController', () => ({
+jest.mock('@/apps/dreamer/features/settings/useNotificationSettingsController', () => ({
   useNotificationSettingsController: () => ({
     unsupported: true,
     notificationsEnabled: false,

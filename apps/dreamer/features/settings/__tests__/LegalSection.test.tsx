@@ -3,7 +3,7 @@ import { Alert, Linking, Platform } from 'react-native';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { LegalSection } from '@/components/settings/LegalSection';
+import { LegalSection } from '@/apps/dreamer/features/settings/LegalSection';
 import {
   finalizeAccountDeletion,
   requestAccountDeletion,
@@ -53,7 +53,7 @@ jest.mock('@/apps/dreamer/features/journal/accountCleanup', () => ({
 
 let mockAnalyticsAvailable = true;
 const mockAnalyticsToggle = jest.fn(async () => {});
-jest.mock('@/components/settings/useAnalyticsPreferenceController', () => ({
+jest.mock('@/apps/dreamer/features/settings/useAnalyticsPreferenceController', () => ({
   useAnalyticsPreferenceController: () => ({
     title: 'analytics.privacy.title',
     description: 'analytics.privacy.description',
@@ -70,7 +70,7 @@ jest.mock('@/components/settings/useAnalyticsPreferenceController', () => ({
 }));
 
 // Stability reports exist only in a native build; lib/observe's own test covers them.
-jest.mock('@/components/settings/useStabilityReportsController', () => ({
+jest.mock('@/apps/dreamer/features/settings/useStabilityReportsController', () => ({
   useStabilityReportsController: () => ({ available: false }),
 }));
 
@@ -78,7 +78,7 @@ jest.mock('@/components/settings/useStabilityReportsController', () => ({
 let mockAiConsentEnabled = true;
 let mockAiConsentSaving = false;
 const mockAiConsentToggle = jest.fn(async (_next: boolean) => {});
-jest.mock('@/components/settings/useAiConsentController', () => ({
+jest.mock('@/apps/dreamer/features/settings/useAiConsentController', () => ({
   useAiConsentController: () => ({
     title: 'settings.ai.title',
     toggleLabel: 'settings.ai.toggle_label',

@@ -133,7 +133,7 @@ jest.doMock('@/components/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 
-jest.doMock('@/components/settings/useSettingsPreferences', () => ({
+jest.doMock('@/apps/dreamer/features/settings/useSettingsPreferences', () => ({
   useSettingsPreferences: () => ({
     theme: preference('theme', 'auto', selectTheme as never),
     language: preference('language', 'fr', selectLanguage as never),
@@ -141,7 +141,7 @@ jest.doMock('@/components/settings/useSettingsPreferences', () => ({
   }),
 }));
 
-jest.doMock('@/components/settings/useNotificationSettingsController', () => ({
+jest.doMock('@/apps/dreamer/features/settings/useNotificationSettingsController', () => ({
   getDateFromTime: () => new Date(2026, 6, 14, 7, 0),
   useNotificationSettingsController: () => ({
     settings: {

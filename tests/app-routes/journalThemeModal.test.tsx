@@ -200,7 +200,7 @@ jest.doMock('@/apps/dreamer/features/journal/ui/DreamCard', () => ({
   DreamCard: () => <div />,
 }));
 
-jest.doMock('@/components/guest/GuestAccountRow', () => ({
+jest.doMock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({
   GuestAccountRow: () => <div />,
 }));
 

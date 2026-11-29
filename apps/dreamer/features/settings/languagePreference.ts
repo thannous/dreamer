@@ -1,6 +1,6 @@
-import type { AppLanguage, LanguagePreference } from './types';
-import { resolveEffectiveLanguage } from './language';
-import { getTranscriptionLocale } from './locale';
+import type { AppLanguage, LanguagePreference } from '@/lib/types';
+import { resolveEffectiveLanguage } from '@/lib/language';
+import { getTranscriptionLocale } from '@/lib/locale';
 
 type UpdateLanguagePreferenceParams = {
   preference: LanguagePreference;
