@@ -1,7 +1,7 @@
 import { fetchJSONWithSession } from '@/lib/apiSession';
 import { getApiBaseUrl } from '@/lib/config';
 import { isMockModeEnabled } from '@/lib/env';
-import { moonCycleAt, MOON_LETTER_MIN_DREAMS } from '@/lib/moonLetter';
+import { moonCycleAt, MOON_LETTER_MIN_DREAMS } from '@/apps/dreamer/features/recap/moonLetter';
 import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
 
 export type MoonLetter = {

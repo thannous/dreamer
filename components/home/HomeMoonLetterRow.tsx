@@ -7,7 +7,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { MOON_LETTER_ROUTE, type MoonLetterInvite } from '@/lib/moonLetter';
+import { MOON_LETTER_ROUTE, type MoonLetterInvite } from '@/apps/dreamer/features/recap/moonLetter';
 import { TID } from '@/lib/testIDs';
 
 /** The morning after a full moon and the two days after: this cycle's letter waits to be opened. */

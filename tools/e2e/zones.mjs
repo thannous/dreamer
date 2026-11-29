@@ -251,9 +251,8 @@ export const ZONES = [
   },
   {
     id: 'lettre-recap', tags: ['zone-lettre-recap'], product: 'dreamer', platform: 'web',
-    sources: ['app/moon-letter.tsx', 'app/weekly-recap.tsx', 'components/moon/', 'components/recap/',
-      'components/home/HomeMoonLetterRow.tsx', 'components/home/HomeWeekNights.tsx', 'components/home/HomeRecurringCard.tsx',
-      'services/moonLetterService.ts', 'lib/moonLetter.ts', 'lib/weeklyRecap.ts'],
+    sources: ['app/moon-letter.tsx', 'app/weekly-recap.tsx', 'apps/dreamer/features/recap/',
+      'components/home/HomeMoonLetterRow.tsx', 'components/home/HomeWeekNights.tsx', 'components/home/HomeRecurringCard.tsx'],
     tests: ['tools/e2e/tests/dreamer-moon-letter.web.e2e.ts', 'tools/e2e/tests/dreamer-weekly-recap.web.e2e.ts',
       'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },

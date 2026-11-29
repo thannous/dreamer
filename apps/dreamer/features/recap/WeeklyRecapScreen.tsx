@@ -23,7 +23,7 @@ import { getDreamThemeLabel, getEmotionFamilyLabel } from '@/lib/dreamLabels';
 import { buildAnalysisPaywallHref } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { TID } from '@/lib/testIDs';
 import { requestStoreReviewIfDue } from '@/lib/storeReview';
-import { buildWeeklyRecap } from '@/lib/weeklyRecap';
+import { buildWeeklyRecap } from '@/apps/dreamer/features/recap/weeklyRecap';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
 import { TypeScale } from '@/constants/typeScale';

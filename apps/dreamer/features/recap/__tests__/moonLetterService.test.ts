@@ -1,4 +1,4 @@
-import { fetchMoonLetter } from '@/services/moonLetterService';
+import { fetchMoonLetter } from '@/apps/dreamer/features/recap/moonLetterService';
 
 const mockFetch = jest.fn();
 jest.mock('@/lib/apiSession', () => ({ fetchJSONWithSession: (...args: unknown[]) => mockFetch(...args) }));

@@ -46,7 +46,7 @@ import { getDreamRouteParams } from '@/lib/dreamRoute';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { formatQuotaResetDate, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { buildDreamSky } from '@/lib/dreamSky';
-import { MOON_LETTER_ROUTE } from '@/lib/moonLetter';
+import { MOON_LETTER_ROUTE } from '@/apps/dreamer/features/recap/moonLetter';
 import {
   buildDreamTrends,
   DEFAULT_DREAM_TRENDS_PERIOD,

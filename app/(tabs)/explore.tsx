@@ -6,7 +6,7 @@ import { CollectionEntryCard } from '@/apps/dreamer/features/badges/CollectionEn
 import { GuestAccountRow } from '@/components/guest/GuestAccountRow';
 import { PressableScale } from '@/components/motion';
 import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
-import { RitualPickerSheet } from '@/components/ritual/RitualPickerSheet';
+import { RitualPickerSheet } from '@/apps/dreamer/features/ritual/RitualPickerSheet';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/constants/layout';

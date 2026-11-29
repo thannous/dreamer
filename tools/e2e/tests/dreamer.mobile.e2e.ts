@@ -551,7 +551,7 @@ test('Dreamer release every destination opens in system dark mode', {
     if (route === 'moon-letter' && platform === 'ios') {
       // From the morning after a full moon the screen asks for the letter of the cycle under way,
       // which is written on request: an iPhone asks the AI consent first. Before that morning it
-      // shows the previous letter, which is only read (lib/moonLetter.ts, moonLetterTarget).
+      // shows the previous letter, which is only read (apps/dreamer/features/recap/moonLetter.ts, moonLetterTarget).
       const consent = screen.getByTestId('modal.aiConsent', { visible: true });
       const letter = screen.getByTestId(id, { visible: true });
       const loading = screen.getByTestId('text.moonLetter.loading', { visible: true });
