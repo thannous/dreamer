@@ -186,6 +186,8 @@ const MEDITATION = [
   'scripts/android-device-lock.js',
   'scripts/check-monorepo-boundaries*.js',
   'scripts/check-brand-tokens.js',
+  // Its guide and store texts: the checks below compile, lint and test code only.
+  '!**/*.md', '!**/*.mdx',
 ];
 
 // What `node scripts/mobile-release.js verify` reads: the pins of
@@ -330,6 +332,12 @@ const TESTERARMY = {
 // jest-changed runs them (isUnitTestPath in tools/e2e/zones.mjs).
 const UNIT_TESTS = ['!**/__tests__/', '!**/*.test.*', '!**/*.snap'];
 
+// A Markdown file under an app folder (a README, Meditation's AGENTS.md): no
+// bundle loads it (metro.config.js assetExts has no md), so it starts no web
+// journey (isDocumentPath in tools/e2e/zones.mjs). Last in a scope: a negation
+// takes back what the globs before it took.
+const APP_DOCUMENTS = ['!**/*.md', '!**/*.mdx'];
+
 // The verifier also uses this config from outside the checkout.
 export const SMOKE_STACK = Object.freeze([
   '.nvmrc', 'package.json', 'package-lock.json', 'patches/', 'app.json', 'app.config.ts', 'metro.config.js', 'babel.config.js',
@@ -337,7 +345,7 @@ export const SMOKE_STACK = Object.freeze([
   // The mock web app's fixtures and demo art that moved out of mock-data/ (their unit test stays out).
   'apps/dreamer/core/mock-data/assets/', 'apps/dreamer/core/mock-data/assets.ts', 'apps/dreamer/core/mock-data/generators.ts',
   'apps/dreamer/core/mock-data/predefinedDreams.ts', 'apps/dreamer/core/mock-data/showcaseDreams.ts',
-  'apps/dreamer/core/mock-data/worstCaseDreams.ts', 'apps/dreamer/core/mock-data/README.md',
+  'apps/dreamer/core/mock-data/worstCaseDreams.ts',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',
@@ -350,6 +358,7 @@ export const SMOKE_WHEN = [
   // A changed Dreamer journey: its smoke-tagged tests run only in this check.
   'tools/e2e/tests/dreamer*.web.e2e.ts',
   ...SMOKE_STACK,
+  ...APP_DOCUMENTS,
 ];
 
 // App paths plus the gate itself. A docs-only diff matches none of these, so
@@ -369,6 +378,7 @@ export const PARCOURS_WHEN = [
   // Every web journey of the three campaigns: a changed journey runs (pr-gate.mjs changedJourneyProduct).
   'tools/e2e/tests/dreamer*.web.e2e.ts', 'tools/e2e/tests/lucid.*web.e2e.ts', 'tools/e2e/tests/meditation.web.e2e.ts',
   'tools/e2e/tests/bugbash/', 'verify-local.config.mjs',
+  ...APP_DOCUMENTS,
 ];
 
 // What the two web gates read: everything but documents and the local

@@ -20,6 +20,7 @@ export const UNZONED: Readonly<Record<string, string>>;
 
 export function sourceMatches(source: string, file: string): boolean;
 export function zonesForFiles(files: readonly string[]): Zone[];
+export function isDocumentPath(file: string): boolean;
 export function isDreamerAppPath(file: string): boolean;
 export function isNativeJourney(file: string): boolean;
 export function isUnitTestPath(file: string): boolean;

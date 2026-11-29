@@ -320,3 +320,29 @@ test('browser readiness refuses a failed browser cleanup', async () => {
   browser.close = async () => { throw new Error('cleanup failed'); };
   assert.deepEqual(await probeWebBrowser('/unused', () => runtime), { ok: false, code: 'BROWSER_CLEANUP' });
 });
+
+test('a Markdown file under an app folder starts no journey and no Meditation check', async () => {
+  // No bundle loads it: before this, editing apps/meditation/AGENTS.md ran the Meditation
+  // checks and its seven web journeys.
+  const { matchesAny } = await import(new URL('../../scripts/verify-local.mjs', import.meta.url).href);
+  const config = await import(new URL('../../verify-local.config.mjs', import.meta.url).href);
+  const meditation = config.default.checks.find(check => check.name === 'meditation');
+  for (const file of ['apps/meditation/AGENTS.md', 'apps/meditation/store/privacy.md', 'apps/dreamer/features/badges/README.md',
+    'apps/dreamer/core/mock-data/README.md', 'apps/lucid/README.md', 'shared/ui/README.mdx']) {
+    assert.equal(decideParcours([file], { model: true }).launch, false, file);
+    assert.equal(decideSmoke([file]).launch, false, file);
+    assert.equal(matchesAny(file, config.PARCOURS_WHEN), false, file);
+    assert.equal(matchesAny(file, config.SMOKE_WHEN), false, file);
+    assert.equal(matchesAny(file, meditation.when), false, file);
+    assert.equal(matchesAny(file, meditation.inputs), false, file);
+  }
+  // Code beside those documents still starts everything it started.
+  assert.equal(matchesAny('apps/meditation/app/index.tsx', meditation.when), true);
+  assert.equal(matchesAny('apps/meditation/package.json', meditation.when), true);
+  assert.equal(matchesAny('apps/meditation/app/index.tsx', config.PARCOURS_WHEN), true);
+  assert.equal(matchesAny('apps/dreamer/features/badges/BadgeGrid.tsx', config.SMOKE_WHEN), true);
+  assert.equal(matchesAny('apps/dreamer/core/mock-data/generators.ts', config.SMOKE_WHEN), true);
+  // In a mixed diff the document adds no product to what the code selects.
+  assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx', 'apps/meditation/AGENTS.md'], { model: false }).products, ['lucid']);
+  assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx', 'apps/meditation/AGENTS.md'], { model: false }).products, ['meditation']);
+});
