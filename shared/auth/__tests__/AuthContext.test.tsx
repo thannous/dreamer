@@ -121,6 +121,7 @@ jest.mock('expo-router', () => ({
 }));
 
 const { AuthProvider, useAuth } = require('../AuthContext');
+const { getPaywallReturnHref } = require('@/lib/paywallRoute');
 const { getUnsentDraft, setUnsentDraft } = require('@/lib/chat/unsentDrafts');
 
 describe('AuthContext', () => {
@@ -131,6 +132,7 @@ describe('AuthContext', () => {
     mockSetAccountCreated(false);
     mockSetStayOnSettings(false);
     mockIsLucidTrainer = false;
+    mockConsumeReturnToPaywallTrigger.mockReturnValue(null);
   });
 
   it('given mock mode with user__when provider mounts__then exposes user and session ready', async () => {
@@ -190,7 +192,25 @@ describe('AuthContext', () => {
 
   it('given a pending paywall return__when user loads__then goes back to the paywall with its trigger', async () => {
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+    mockSetStayOnSettings(true);
     mockConsumeReturnToPaywallTrigger.mockReturnValueOnce('analysis_limit');
+
+    // The host (Dreamer's and Lucid's root layouts) supplies the paywall return.
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <AuthProvider getSignedInReturnHref={getPaywallReturnHref}>{children}</AuthProvider>
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(mockRouterReplace).toHaveBeenCalledTimes(1);
+    expect(mockRouterReplace).toHaveBeenCalledWith({ pathname: '/paywall', params: { trigger: 'analysis_limit' } });
+  });
+
+  it('given no host return__when user loads__then goes to the settings destination without reading a paywall return', async () => {
+    mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
+    mockSetStayOnSettings(true);
+    mockConsumeReturnToPaywallTrigger.mockReturnValue('analysis_limit');
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <AuthProvider>{children}</AuthProvider>
@@ -199,7 +219,9 @@ describe('AuthContext', () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
 
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(mockRouterReplace).toHaveBeenCalledWith({ pathname: '/paywall', params: { trigger: 'analysis_limit' } });
+    expect(mockConsumeReturnToPaywallTrigger).not.toHaveBeenCalled();
+    expect(mockRouterReplace).toHaveBeenCalledTimes(1);
+    expect(mockRouterReplace).toHaveBeenCalledWith('/settings');
   });
 
   it('given a Lucid auth intent__when user loads__then stays inside Lucid Trainer', async () => {
