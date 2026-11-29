@@ -10,9 +10,9 @@ import { LoadingIndicator, MessagesList } from '@/apps/dreamer/features/chat/ui/
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { PressableScale } from '@/shared/ui/motion';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
-import { dreamAuthReturnDestination } from '@/lib/authReturnIntent';
+import { dreamAuthReturnDestination } from '@/shared/auth/returnIntent';
 import { ChatProvider, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { useDreamsData, useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';

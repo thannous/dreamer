@@ -97,7 +97,7 @@ jest.doMock('expo-router', () => ({
   useFocusEffect: () => undefined,
   useLocalSearchParams: () => ({}),
 }));
-jest.doMock('@/lib/authReturnIntent', () => ({ getAuthReturnSnapshot: () => ({ intent: mockAuthReturn, ready: true }) }));
+jest.doMock('@/shared/auth/returnIntent', () => ({ getAuthReturnSnapshot: () => ({ intent: mockAuthReturn, ready: true }) }));
 
 jest.doMock('expo-asset', () => ({
   Asset: {

@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { useAuth } from '@/context/AuthContext';
-import { toAccountScope } from '@/lib/accountScope';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import type { GuideReadingScope } from '@/apps/dreamer/features/guides/reading';
 import { syncGuideReading, useGuideReadingSnapshot } from '@/apps/dreamer/features/guides/readingStore';
 

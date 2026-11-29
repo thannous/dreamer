@@ -6,7 +6,7 @@ import { fetchJSON } from '@/shared/network/http';
  * Buying Noctalia Plus without registering (App Review 5.1.1(v)).
  *
  * A guest pays on the store's anonymous customer. Once the store confirms, the app makes a
- * silent account (`lib/silentAccount.ts`) and signing it in moves the purchase onto it; the
+ * silent account (`shared/subscription/silentAccount.ts`) and signing it in moves the purchase onto it; the
  * server then grants Plus exactly as it does for any account. Lucid keeps its own flow.
  */
 export const isGuestPurchaseEnabled = !isLucidTrainer;

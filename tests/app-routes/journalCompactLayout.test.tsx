@@ -10,7 +10,7 @@ import { searchBarLayout } from '@/apps/dreamer/core/ui/SearchBar';
 
 jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
-jest.mock('@/context/AuthContext', () => ({ AuthContext: require('react').createContext(null) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ AuthContext: require('react').createContext(null) }));
 jest.mock('@/services/dreamMediaService', () => ({ resolveDreamMedia: async (dream: any) => ({ imageUrl: dream.imageUrl ?? '', thumbnailUrl: dream.thumbnailUrl }) }));
 const mockResolveWithDiskCache = jest.fn(async (dream: any, _userId?: string | null, _cacheOnly?: boolean) => ({ imageUrl: dream.imageUrl ?? '', thumbnailUrl: dream.thumbnailUrl }));
 jest.mock('@/apps/dreamer/features/journal/media/diskCache', () => ({ resolveWithDiskCache: (dream: any, userId: string | null, cacheOnly: boolean) => mockResolveWithDiskCache(dream, userId, cacheOnly) }));
@@ -1102,7 +1102,7 @@ describe('Journal on an iPhone Duo', () => {
 });
 
 it('keeps exhaustive retry available after remote previews have finished', () => {
-  const { AuthContext } = require('@/context/AuthContext');
+  const { AuthContext } = require('@/shared/auth/AuthContext');
   mockCompleteness = { status: 'incomplete' };
   mockRemotePreviewAllowed = true;
   mockDreams.length = 0;
@@ -1178,7 +1178,7 @@ it('opens the dream with its share asked for from a card share on the web', () =
 });
 
 it('carries stable identity from a cold remote preview into the detail route', async () => {
-  const { AuthContext } = require('@/context/AuthContext');
+  const { AuthContext } = require('@/shared/auth/AuthContext');
   mockRemotePreviewAllowed = true;
   mockLoadRemoteDream.mockResolvedValue({ ...guestDream, remoteId: 2501, clientRequestId: 'preview-request' });
   render(<AuthContext.Provider value={{ user: { id: 'owner-a' } }}><JournalScreen /></AuthContext.Provider>);

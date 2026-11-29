@@ -9,9 +9,9 @@ import { withUniwind } from 'uniwind';
 
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { QuickSettingsContext } from '@/apps/dreamer/features/settings/QuickSettingsContext';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
-import { isSilentAccount } from '@/lib/silentAccount';
+import { isSilentAccount } from '@/shared/subscription/silentAccount';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { useTheme } from '@/shared/design/ThemeContext';

@@ -264,7 +264,7 @@ let mockQuota: {
   error?: Error | null;
   usage?: { analysis: { used: number; limit: number | null; remaining: number | null } };
 } = { tier: 'guest', loading: false };
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({

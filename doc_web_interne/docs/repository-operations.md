@@ -80,7 +80,7 @@ the port). The private `dream-images` bucket is created at start. Data lives in 
   App Attest in its development environment for this team's builds (physical iPhone Debug
   builds), any Play Integrity token on Android, and Cloudflare's always-pass Turnstile test
   keys on the web. The iOS Simulator has no App Attest: a development build there sends
-  `localSimulator: true` without a proof (`lib/guestSession.ts`), and only this server answers
+  `localSimulator: true` without a proof (`shared/auth/guestSession.ts`), and only this server answers
   it with a Dreamer iOS guest token (`tools/dev-local/simulatorGuest.ts`). The hosted API still
   refuses an iOS session without App Attest, and a release build never sends the field. The server refuses to start unless its
   backend is an identified native stack on loopback and its public origin a private HTTP address.
@@ -93,7 +93,7 @@ the port). The private `dream-images` bucket is created at start. Data lives in 
   welcome reopens with a new guest session. Accounts and their data are kept. `check.mjs` proves
   it on the API.
 - The app keeps a separate guest session, App Attest key and refusal pause per plain-HTTP API
-  (`backendStorageKey` in `lib/guestSession.ts`), so switching between production and the local
+  (`backendStorageKey` in `shared/auth/guestSession.ts`), so switching between production and the local
   backend carries neither server's state to the other. Production key names are unchanged.
 - Development builds send the signed-in session token over plain HTTP to a private-network
   address as well as loopback (`shared/network/http.ts`), so a phone can use the local accounts; a release

@@ -1,7 +1,7 @@
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
 import Constants from 'expo-constants';
 import { supabase } from '@/shared/network/supabase';
-import { getGuestMediaOwner } from '@/lib/guestSession';
+import { getGuestMediaOwner } from '@/shared/auth/guestSession';
 
 const BUCKET = 'dream-images';
 const PREFIX = `supabase-storage://${BUCKET}/`;

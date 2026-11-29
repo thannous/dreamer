@@ -3,9 +3,9 @@ import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-import { getAccessToken } from '@/lib/auth';
+import { getAccessToken } from '@/shared/auth/auth';
 import { getApiBaseUrl } from '@/shared/network/config';
-import { getGuestHeaders } from '@/lib/guestSession';
+import { getGuestHeaders } from '@/shared/auth/guestSession';
 import { fetchJSON, HttpError, type HttpOptions } from '@/shared/network/http';
 import { createScopedLogger } from '@/shared/platform/logger';
 

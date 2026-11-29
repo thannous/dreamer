@@ -2,7 +2,7 @@
 import React from 'react';
 import { URL as NodeURL } from 'node:url';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { clearReturnToPaywallIntent, requestReturnToPaywallIntent } from '@/lib/navigationIntents';
+import { clearReturnToPaywallIntent, requestReturnToPaywallIntent } from '@/shared/auth/navigationIntents';
 
 let mockPlatform = 'ios';
 const mockReportRuntimeIdentity = jest.fn();
@@ -59,9 +59,9 @@ jest.mock('expo-router', () => {
   return { Stack, router: { replace: mockReplace, push: jest.fn() }, usePathname: () => mockPathname, useGlobalSearchParams: () => mockSearchParams, useNavigationContainerRef: () => mockNavigation, useRootNavigationState: () => ({ key: 'root' }) };
 });
 jest.mock('@/hooks/useAuthReturnIntent', () => ({ useAuthReturnIntent: () => ({ intent: mockAuthReturn, ready: true }) }));
-jest.mock('@/lib/authReturnIntent', () => ({ ...jest.requireActual('@/lib/authReturnIntent'), completeAuthReturn: (...args: unknown[]) => mockCompleteAuthReturn(...args) }));
+jest.mock('@/shared/auth/returnIntent', () => ({ ...jest.requireActual('@/shared/auth/returnIntent'), completeAuthReturn: (...args: unknown[]) => mockCompleteAuthReturn(...args) }));
 jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: false }));
-jest.mock('@/context/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: false }) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => mockChildren(props), useAuth: () => ({ user: mockUser, loading: false }) }));
 jest.mock('@/context/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, persisting: mockOnboardingPersisting, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: mockOnboardingStatus, selectedPath: mockOnboardingPath, pendingRecordingIntent: mockPendingRecordingIntent } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
@@ -104,13 +104,13 @@ jest.mock('@/shared/i18n/i18n', () => ({ loadTranslations: jest.fn().mockResolve
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn(), getPaywallTrigger: jest.fn(() => 'settings') }));
 jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
 jest.mock('@/shared/platform/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
-jest.mock('@/lib/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
-jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn(), setMockProfileHost: jest.fn() }));
+jest.mock('@/shared/auth/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
+jest.mock('@/shared/auth/auth', () => ({ initializeGoogleSignIn: jest.fn(), setMockProfileHost: jest.fn() }));
 jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: { invalidate: jest.fn() } }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter', () => ({ migrateExistingGuestQuota: () => mockMigration() }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({ migrateExistingGuestDreamRecording: () => mockDreamMigration() }));
 jest.mock('@/apps/dreamer/core/notifications', () => ({ configureNotificationHandler: jest.fn() }));
-// The other shared preferences stay real, as they were: lib/authReturnIntent is required for real above.
+// The other shared preferences stay real, as they were: shared/auth/returnIntent is required for real above.
 jest.mock('@/shared/storage/preferences', () => ({
   ...jest.requireActual('@/shared/storage/preferences'),
   getLanguagePreference: jest.fn().mockResolvedValue('en'),

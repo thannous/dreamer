@@ -44,7 +44,7 @@ const reactCompilerDebt = [
   'apps/lucid/core/ui/LucidJourneyMap.tsx',
   'apps/lucid/core/ui/LucidRootLayout.tsx',
   'apps/dreamer/features/trends/useCountUp.ts',
-  'context/AuthContext.tsx',
+  'shared/auth/AuthContext.tsx',
   'apps/lucid/core/context/LucidTrainerContext.tsx',
   'context/OnboardingContext.tsx',
   'apps/dreamer/features/capture/conversation/useCaptureConversation.ts',
@@ -189,7 +189,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['lib/auth.ts', 'apps/dreamer/features/journal/remote/supabaseDreamService.ts'],
+    files: ['shared/auth/auth.ts', 'apps/dreamer/features/journal/remote/supabaseDreamService.ts'],
     rules: {
       // These runtime bridges intentionally require optional native/mock modules
       // after environment detection so web, native, and Jest bundles stay loadable.

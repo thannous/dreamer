@@ -211,7 +211,7 @@ jest.doMock('@/shared/design/ThemeContext', () => ({
   }),
 }));
 
-jest.doMock('@/context/AuthContext', () => ({
+jest.doMock('@/shared/auth/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }));
 

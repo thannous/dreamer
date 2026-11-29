@@ -2,7 +2,7 @@ import { createClient, type User } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
-import { isPasswordResetPath } from '@/lib/authRoutes';
+import { isPasswordResetPath } from '@/shared/auth/routes';
 
 type WebRecoveryLinkState = 'none' | 'checking' | 'pending' | 'invalid';
 let webRecoveryTokenHash: string | null = null;

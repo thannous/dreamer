@@ -64,7 +64,7 @@ restent bloquantes pour un build production fiable, sauf waiver explicite.
   - Où récupérer : Cloudflare Dashboard → Turnstile → widget `dream.noctalia.app` (mode Managed, action `guest_session`).  
   - Où placer : secret Supabase Functions (plaintext).
 - [ ] `EXPO_PUBLIC_TURNSTILE_SITE_KEY` (invités web)  
-  - Pourquoi : clé publique du même widget, lue par `lib/turnstileWeb.ts` ; sa présence active le parcours invité sur le web (analyse IA sans compte).  
+  - Pourquoi : clé publique du même widget, lue par `shared/auth/turnstileWeb.ts` ; sa présence active le parcours invité sur le web (analyse IA sans compte).
   - Où placer : environnement du build web (`.env`/Cloudflare Pages) — valeur publique, jamais le secret.
 ## Google OAuth (auth)
 - [x] `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`  

@@ -7,11 +7,11 @@ let mockUser: { id: string } | null = null;
 let mockScope = 'guest';
 const mockFactory = jest.fn();
 let mockAuthListener: ((user: { id: string } | null) => void) | undefined;
-jest.mock('@/lib/auth', () => ({ onAuthChange: (listener: typeof mockAuthListener) => {
+jest.mock('@/shared/auth/auth', () => ({ onAuthChange: (listener: typeof mockAuthListener) => {
   mockAuthListener = listener;
   return () => { if (mockAuthListener === listener) mockAuthListener = undefined; };
 } }));
-jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({ useLucidTrainer: () => ({ userScope: mockScope }) }));
 jest.mock('@/shared/network/supabase', () => ({ getSupabasePublicConfiguration: () => null }));
 jest.mock('@/apps/lucid/features/journal-import/runtime', () => ({ createNativeLucidJournalImportRuntime: (...args: unknown[]) => mockFactory(...args) }));

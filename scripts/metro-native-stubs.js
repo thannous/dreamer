@@ -185,7 +185,7 @@ const DREAMER_ONLY_FILES = ['apps/dreamer/core/notifications/dreamTask.ts'];
 // flags. Matched on the resolved file, relative to the project root, so every
 // import specifier of the same file is covered.
 const MOCK_ONLY_FILES = [
-  'lib/mockAuth.ts',
+  'shared/auth/mockAuth.ts',
   'apps/dreamer/features/analysis/ai/mock.ts',
   'apps/dreamer/core/notifications/mock.ts',
   'shared/storage/mockDeviceStore.ts',
@@ -209,7 +209,7 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   if (env.NOCTALIA_APP_VARIANT === 'lucid' && DREAMER_ONLY_FILES.includes(relative)) return EMPTY;
   const mockMode = isMockModeBuild(env);
   // Each importer only reaches these behind `isMockMode` (storage, gemini,
-  // notification and quota services, lib/auth*.ts), and a namespace import of
+  // notification and quota services, shared/auth/auth*.ts), and a namespace import of
   // an empty module is an empty object, so loading the importer stays safe.
   if (!mockMode && MOCK_ONLY_FILES.includes(relative)) return EMPTY;
   // Settings renders the labs unconditionally and each one hides itself; the

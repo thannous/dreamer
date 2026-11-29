@@ -8,8 +8,8 @@ import React, {
   useState,
 } from 'react';
 
-import { useAuth } from '@/context/AuthContext';
-import { toAccountScope } from '@/lib/accountScope';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import {
   claimGuestOnboardingState,
   getDefaultOnboardingState,

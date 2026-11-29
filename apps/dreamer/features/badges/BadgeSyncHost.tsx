@@ -2,7 +2,7 @@ import { addNetworkStateListener } from 'expo-network';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { whileHeld } from '@/shared/platform/attempt';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { getBadgeLedgerSnapshot, mergeRemoteBadgeLedger, useBadgeLedger } from '@/apps/dreamer/features/badges/ledgerStore';

@@ -305,7 +305,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/chat/send.ts', 'dreamer-chat-category.web.e2e.ts'],
     ['apps/dreamer/features/chat/ui/MessagesList.tsx', 'dreamer-plus-channels.web.e2e.ts'],
     ['apps/dreamer/core/speech/nativeRecognition.ts', 'dreamer-system-speech.web.e2e.ts'],
-    ['lib/auth.web.ts', 'dreamer-forgot-password.web.e2e.ts'],
+    ['shared/auth/auth.web.ts', 'dreamer-forgot-password.web.e2e.ts'],
     ['shared/network/supabase.ts', 'dreamer-security-url.web.e2e.ts'],
     ['app/symbol-detail/[id].tsx', 'dreamer-symbol-links.web.e2e.ts'],
     ['app/moon-letter.tsx', 'dreamer-moon-letter.web.e2e.ts'],
@@ -345,7 +345,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
 
 test('release-sensitive Dreamer sources select the journeys that exercise them', () => {
   const cases = [
-    ['lib/appleAuth.ts', 'dreamer-forgot-password.web.e2e.ts'],
+    ['shared/auth/appleAuth.ts', 'dreamer-forgot-password.web.e2e.ts'],
     ['apps/dreamer/core/notifications/real.ts', 'dreamer-settings.web.e2e.ts'],
     ['apps/dreamer/core/notifications/reminderOptIn.ts', 'dreamer-settings.web.e2e.ts'],
     ['apps/dreamer/core/speech/permissionActivity.ts', 'dreamer-capture-chat.web.e2e.ts'],

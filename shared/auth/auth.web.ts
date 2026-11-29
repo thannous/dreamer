@@ -1,7 +1,7 @@
 import { createClient, type AuthChangeEvent, type Session, type User } from '@supabase/supabase-js';
 
 import * as mockAuth from './mockAuth';
-import { PASSWORD_RESET_ROUTE } from './authRoutes';
+import { PASSWORD_RESET_ROUTE } from './routes';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { createScopedLogger } from '@/shared/platform/logger';
 import {
@@ -14,7 +14,7 @@ import {
   updatePasswordFromPendingWebRecoveryPkce,
   webAuthCallbackPromise,
 } from '@/shared/network/supabase';
-import type { SubscriptionTier } from './types';
+import type { SubscriptionTier } from '@/lib/types';
 
 export type { MockProfile } from './mockAuth';
 
@@ -265,7 +265,7 @@ export function initializeGoogleSignIn() {
 
 /**
  * Web Google sign-in uses Supabase OAuth, not native client IDs.
- * Keep this export aligned with lib/auth.ts so web Lucid account can import it.
+ * Keep this export aligned with shared/auth/auth.ts so web Lucid account can import it.
  */
 export function isGoogleSignInAvailable(): boolean {
   return true;
@@ -601,7 +601,7 @@ export async function signInWithApple(): Promise<User> {
  */
 /** Clear mock dogfood persistence and sign out only for the explicit test reset. */
 /**
- * Native-only in lib/auth.ts. The web bundle resolves this file instead, so the
+ * Native-only in shared/auth/auth.ts. The web bundle resolves this file instead, so the
  * same names must exist here: a caller then gets an error it can show rather
  * than "is not a function".
  */

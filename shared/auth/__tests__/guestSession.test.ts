@@ -13,7 +13,7 @@ const loadGuestSessionModule = (
 ) => {
   jest.resetModules();
 
-  jest.doMock('@/lib/turnstileWeb', () => ({
+  jest.doMock('@/shared/auth/turnstileWeb', () => ({
     isWebGuestSessionAvailable: () => platform === 'web' && mockTurnstileSiteKey !== null,
     getTurnstileToken: () => mockGetTurnstileToken(),
   }));
@@ -35,11 +35,11 @@ const loadGuestSessionModule = (
   jest.doMock('@/shared/network/config', () => ({
     getApiBaseUrl: () => apiBaseUrl,
   }));
-  jest.doMock('@/lib/deviceFingerprint', () => ({
+  jest.doMock('@/shared/auth/deviceFingerprint', () => ({
     getDeviceFingerprint: jest.fn().mockResolvedValue('fingerprint'),
     getExistingDeviceFingerprint: jest.fn().mockResolvedValue('fingerprint'),
   }));
-  jest.doMock('@/lib/auth', () => ({
+  jest.doMock('@/shared/auth/auth', () => ({
     getAccessToken: jest.fn().mockResolvedValue(null),
   }));
   jest.doMock('@/shared/platform/env', () => ({
@@ -64,11 +64,11 @@ describe('guestSession bootstrap state', () => {
     jest.unmock('@expo/app-integrity');
     jest.unmock('@/shared/network/http');
     jest.unmock('@/shared/network/config');
-    jest.unmock('@/lib/deviceFingerprint');
-    jest.unmock('@/lib/auth');
+    jest.unmock('@/shared/auth/deviceFingerprint');
+    jest.unmock('@/shared/auth/auth');
     jest.unmock('@/shared/platform/env');
     jest.unmock('@/shared/platform/logger');
-    jest.unmock('@/lib/turnstileWeb');
+    jest.unmock('@/shared/auth/turnstileWeb');
     mockTurnstileSiteKey = null;
     mockGetTurnstileToken.mockReset();
   });
@@ -89,14 +89,14 @@ describe('guestSession bootstrap state', () => {
     secureStore.getItemAsync.mockResolvedValue(null);
     await expect(guestSession.getGuestMediaOwner()).resolves.toBe('guest_fingerprint');
     expect(require('@/shared/network/http').fetchJSON).not.toHaveBeenCalled();
-    expect(require('@/lib/deviceFingerprint').getDeviceFingerprint).not.toHaveBeenCalled();
+    expect(require('@/shared/auth/deviceFingerprint').getDeviceFingerprint).not.toHaveBeenCalled();
     secureStore.getItemAsync.mockRejectedValueOnce(new Error('unavailable'));
     await expect(guestSession.getGuestMediaOwner()).resolves.toBe('guest_fingerprint');
   });
 
   it('does not create a fingerprint or session when local media identity is absent', async () => {
     const guestSession = loadGuestSessionModule('android');
-    const device = require('@/lib/deviceFingerprint');
+    const device = require('@/shared/auth/deviceFingerprint');
     device.getExistingDeviceFingerprint.mockResolvedValue(null);
     await expect(guestSession.getGuestMediaOwner()).resolves.toBeNull();
     expect(device.getDeviceFingerprint).not.toHaveBeenCalled();

@@ -13,10 +13,10 @@ const mockForgetCaptureQuestion = jest.fn();
 const setSavedDreams = (value: { id: number }[]) =>
   mockGetSavedDreams.mockResolvedValue({ status: 'loaded', value: value as DreamAnalysis[] });
 
-jest.mock('@/lib/deviceFingerprint', () => ({
+jest.mock('@/shared/auth/deviceFingerprint', () => ({
   clearAccountCreatedOnDeviceForQa: () => mockClearAccountCreated(),
 }));
-jest.mock('@/lib/guestSession', () => ({
+jest.mock('@/shared/auth/guestSession', () => ({
   invalidateGuestSession: () => mockInvalidateGuestSession(),
 }));
 jest.mock('@/lib/onboardingState', () => ({

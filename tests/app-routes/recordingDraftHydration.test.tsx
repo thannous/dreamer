@@ -23,7 +23,7 @@ const mockAddDream = jest.fn(async (dream: object) => ({ ...dream, id: 42 }));
 const mockBack = jest.fn();
 const mockRecordingRef = { current: false };
 
-jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({ useQuota: () => ({ tier: 'guest', loading: false }) }));
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   getGuestRecordedDreamCount: jest.fn(async () => 0),

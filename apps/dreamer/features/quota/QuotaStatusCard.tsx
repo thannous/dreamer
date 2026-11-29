@@ -3,7 +3,7 @@ import { manageSubscription } from '@/shared/subscription/store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, Platform } from 'react-native';
 import { PressableScale, ProgressFill } from '@/shared/ui/motion';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';

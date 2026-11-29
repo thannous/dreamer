@@ -340,7 +340,7 @@ function auditCode(checks) {
     'Keep response bodies out of user-visible or generic logged Error.message values.'
   );
 
-  const guestSessionSource = exists('lib/guestSession.ts') ? readFile('lib/guestSession.ts') : '';
+  const guestSessionSource = exists('shared/auth/guestSession.ts') ? readFile('shared/auth/guestSession.ts') : '';
   add(
     checks,
     guestSessionSource.includes('@expo/app-integrity') &&
@@ -350,7 +350,7 @@ function auditCode(checks) {
       : 'warn',
     'auth',
     'Guest Android flow uses Play Integrity',
-    'Checked lib/guestSession.ts.',
+    'Checked shared/auth/guestSession.ts.',
     'Keep costly guest actions bound to backend-issued guest sessions and Play Integrity on Android.'
   );
 

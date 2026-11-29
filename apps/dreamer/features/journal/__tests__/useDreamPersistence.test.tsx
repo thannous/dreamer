@@ -36,7 +36,7 @@ const deferred = <T,>() => {
 const mockUser = ((factory: any) => factory())(() => ({ current: { id: 'user-123' } as { id: string } | null }));
 const mockSessionReady = ((factory: any) => factory())(() => ({ current: true }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockUser.current,
     sessionReady: mockSessionReady.current,
@@ -73,7 +73,7 @@ jest.mock('@/apps/dreamer/features/journal/storage', () => ({
 
 const mockGetAccessToken = typedJestFn<() => Promise<string | null>>();
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   getAccessToken: () => mockGetAccessToken(),
 }));
 

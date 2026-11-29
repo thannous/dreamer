@@ -14,8 +14,8 @@ import { AppState } from 'react-native';
 
 import { LucidTrainerContext } from '@/apps/lucid/core/context/contextObject';
 import { useLocalLucidVoiceAvailability } from '@/apps/lucid/features/morning-voice/useLocalLucidVoiceAvailability';
-import { useAuth } from '@/context/AuthContext';
-import { toAccountScope } from '@/lib/accountScope';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import { projectLucidObservations, localLucidSignId, LUCID_LOCAL_SIGN_PREFIX, type LucidObservation } from '@/apps/lucid/core/lib/observations';
 import { trackProductEvent } from '@/shared/analytics/analytics';
 import { isLucidTrainer } from '@/shared/platform/appVariant';

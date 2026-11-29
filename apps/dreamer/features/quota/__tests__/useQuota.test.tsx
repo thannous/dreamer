@@ -43,7 +43,7 @@ let mockSubscriptionLoading = false;
 let mockGuestBootstrapState: any = { status: 'ready', updatedAt: 0 };
 let mockGuestBootstrapListener: (() => void) | undefined;
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockUser,
   }),
@@ -80,7 +80,7 @@ jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockEnvState.mockModeEnabled,
 }));
 
-jest.mock('@/lib/guestSession', () => ({
+jest.mock('@/shared/auth/guestSession', () => ({
   getGuestBootstrapState: () => mockGuestBootstrapState,
   subscribeGuestBootstrapState: (listener: () => void) => {
     mockGuestBootstrapListener = listener;

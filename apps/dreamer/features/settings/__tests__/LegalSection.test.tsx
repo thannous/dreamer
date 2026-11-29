@@ -7,12 +7,12 @@ import { LegalSection } from '@/apps/dreamer/features/settings/LegalSection';
 import {
   finalizeAccountDeletion,
   requestAccountDeletion,
-} from '@/services/accountDeletionService';
+} from '@/shared/auth/accountDeletion';
 import { forgetJournalAccountData } from '@/apps/dreamer/features/journal/accountCleanup';
 
 let mockUser: { id: string } | null = { id: 'user-1' };
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 
@@ -42,7 +42,7 @@ jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 
-jest.mock('@/services/accountDeletionService', () => ({
+jest.mock('@/shared/auth/accountDeletion', () => ({
   requestAccountDeletion: jest.fn(),
   finalizeAccountDeletion: jest.fn(),
 }));

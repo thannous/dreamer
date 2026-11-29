@@ -14,8 +14,8 @@ import { mergeDreamSnapshot, retainCaptureSources } from './storage/snapshotMerg
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { useAuth } from '@/context/AuthContext';
-import { getAccessToken } from '@/lib/auth';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { getAccessToken } from '@/shared/auth/auth';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from './storage/storageRead';
 import { IncompleteJournalAckError } from './remote/errors';

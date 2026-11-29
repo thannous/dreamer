@@ -1,5 +1,5 @@
-import { useAuth } from '@/context/AuthContext';
-import { toAccountScope } from '@/lib/accountScope';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import type { RecordingDraftScope } from '@/lib/types';
 
 /** Whose capture draft this is: `null` while the signed-in account is still unknown. */

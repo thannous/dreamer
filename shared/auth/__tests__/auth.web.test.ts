@@ -251,7 +251,7 @@ describe('web auth helpers', () => {
   });
 
   it('posts the complete callback URL to a same-origin opener', () => {
-    const html = readFileSync(join(__dirname, '../../public/auth-callback.html'), 'utf8');
+    const html = readFileSync(join(__dirname, '../../../public/auth-callback.html'), 'utf8');
 
     expect(html).toContain('window.opener.postMessage(href, window.location.origin)');
     expect(html).toContain('var href = window.location.href;');

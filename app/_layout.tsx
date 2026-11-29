@@ -32,7 +32,7 @@ import { MockDataToggle } from '@/apps/dreamer/core/qa/MockDataToggle';
 import { isMockDataToggleRequested } from '@/mock-data/mockDataset';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { VercelSpeedInsights } from '@/apps/dreamer/core/web/VercelSpeedInsights';
-import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
 import { DreamsProvider } from '@/apps/dreamer/features/journal/DreamsContext';
 import { LanguageProvider } from '@/shared/i18n/LanguageContext';
 import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
@@ -46,11 +46,11 @@ import { useSubscriptionInitialize } from '@/shared/subscription/useSubscription
 // useSubscriptionMonitor est maintenant intégré dans useSubscription
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt } from '@/shared/platform/attempt';
-import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
+import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/shared/auth/navigationIntents';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { installBrowserAlert } from '@/apps/dreamer/core/web/browserAlert';
-import { isPasswordResetPath } from '@/lib/authRoutes';
-import { authReturnHref, completeAuthReturn, isAuthReturnObserved, type AuthReturnIntent } from '@/lib/authReturnIntent';
+import { isPasswordResetPath } from '@/shared/auth/routes';
+import { authReturnHref, completeAuthReturn, isAuthReturnObserved, type AuthReturnIntent } from '@/shared/auth/returnIntent';
 import { loadTranslations } from '@/shared/i18n/i18n';
 import { isSafeAppNotificationRoute } from '@/apps/dreamer/core/notifications/routes';
 import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/shared/i18n/language';
@@ -81,7 +81,7 @@ import {
 } from '@/apps/dreamer/core/preferences';
 import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage';
 import { getLanguagePreference } from '@/shared/storage/preferences';
-import { setMockProfileHost } from '@/lib/auth';
+import { setMockProfileHost } from '@/shared/auth/auth';
 import { quotaService } from '@/apps/dreamer/features/quota/service';
 import type { User } from '@supabase/supabase-js';
 import { loadJournalMockProfile } from '@/apps/dreamer/core/mockProfileHost';

@@ -5,8 +5,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 const mockRequest = jest.fn();
 const mockReplace = jest.fn();
 const mockAlert = jest.fn();
-jest.mock('@/lib/authReturnIntent', () => ({ requestAuthReturn: (destination: string) => mockRequest(destination) }));
-jest.mock('@/lib/navigationIntents', () => ({ clearReturnToPaywallIntent: jest.fn() }));
+jest.mock('@/shared/auth/returnIntent', () => ({ requestAuthReturn: (destination: string) => mockRequest(destination) }));
+jest.mock('@/shared/auth/navigationIntents', () => ({ clearReturnToPaywallIntent: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { replace: (...args: unknown[]) => mockReplace(...args) } }));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('react-native', () => ({
