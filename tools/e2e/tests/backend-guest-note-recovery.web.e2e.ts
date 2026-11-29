@@ -29,6 +29,7 @@ async function guestSnapshot(page: Page, story: string) {
 }
 
 test('a stale guest tab adds its dream without replacing an already readable journal entry', async ({ page, context, app }) => {
+  await restrictNetwork(context);
   const stories = ['A copper bridge above a quiet river.', 'A blue kite landed on the beach.'];
   await page.goto('/');
   await page.getByTestId('btn.onboarding.intro.next').click();
@@ -44,7 +45,10 @@ test('a stale guest tab adds its dream without replacing an already readable jou
       await tab.getByTestId('btn.saveDream').click();
       await expect.poll(async () => (await guestSnapshot(tab, stories[i])).dreams.length).toBe(1);
       await witness.goto(app.baseUrl!);
-      await journal(witness);
+      await expect(witness.getByTestId('input.dreamTranscript')).toBeVisible();
+      const journalTab = witness.getByTestId('tab.journal').filter({ visible: true });
+      if (!await journalTab.isVisible()) await witness.getByTestId('btn.recording.home').click();
+      await journalTab.click();
       for (const story of stories.slice(0, i + 1)) {
         await expect(witness.getByRole('button', { name: new RegExp(story.slice(0, -1)) })).toHaveCount(1);
       }
