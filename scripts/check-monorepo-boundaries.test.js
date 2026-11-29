@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { inspect, ROOT_TO_LUCID, chainsIntoDreamer } = require('./check-monorepo-boundaries');
+const { inspect, chainsIntoDreamer } = require('./check-monorepo-boundaries');
 
 const syntaxes = [
   "import { useDreams } from '@/apps/dreamer/features/journal/DreamsContext'",
@@ -26,13 +26,11 @@ test('Lucid domain files cannot depend on Lucid UI, hooks or context', () => {
   expect(inspect(model, "import { useLucidDreamAtlas } from './useLucidDreamAtlas'")).toEqual([expect.stringContaining('[domain-no-application]')]);
   expect(inspect(model, "import { readAtlas } from './storage'; import { LucidModel } from '../../core/lib/model'")).toEqual([]);
 });
-test('Dreamer code cannot import Lucid outside the listed exceptions', () => {
+test('Dreamer code cannot import Lucid, with no exception', () => {
   expect(inspect('components/journal/Example.tsx', "import x from '@/apps/lucid/core/lib/example'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
   expect(inspect('services/nested/example.ts', "import x from '../../apps/lucid/core/services/missing'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
-  for (const pair of ROOT_TO_LUCID) {
-    const [source, target] = pair.split(' -> ');
-    expect(inspect(source, `import x from '@/${target}'`)).toEqual([]);
-  }
+  // The former single exception: Lucid's root now provides its sheet to the shared one.
+  expect(inspect('components/auth/AuthBottomSheet.tsx', "import LucidAuthBottomSheet from '@/apps/lucid/core/ui/LucidAuthBottomSheet'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
   expect(inspect('apps/lucid/core/ui/Example.tsx', "import { useTheme } from '@/context/ThemeContext'")).toEqual([]);
 });
 test('Lucid cannot import Journal code still in the root folders', () => {

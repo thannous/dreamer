@@ -9,8 +9,8 @@ import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { getLucidPalette, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 
-// Lucid-only. Metro resolves this module to an empty one outside the Lucid build
-// (metro.config.js), so Dreamer does not bundle the Lucid design system.
+// Lucid-only: Lucid's root hands it to the shared sign-in dialogs (AuthBottomSheetProvider).
+// No Dreamer file imports it, so Dreamer does not bundle the Lucid design system.
 export default function LucidAuthBottomSheet({ visible, onClose, title, subtitle, headerIcon, children, actions, testID, titleTestID, style, snapPoints, bodyScrollEnabled = true, dismissBehavior }: AuthBottomSheetProps) {
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
