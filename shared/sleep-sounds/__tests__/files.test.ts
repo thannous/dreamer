@@ -4,8 +4,8 @@
  * The failure it guards is an offline listener losing a sound they already had.
  * Stalled downloads and captive-portal pages need a network no E2E run controls either.
  */
-import { SLEEP_SOUNDS, type SleepSoundId } from '@/lib/sleepSounds';
-import { ensureSleepSoundFile } from '@/services/sleepSoundFiles';
+import { SLEEP_SOUNDS, type SleepSoundId } from '@/shared/sleep-sounds/catalog';
+import { ensureSleepSoundFile } from '@/shared/sleep-sounds/files';
 
 const mockFiles = new Set<string>();
 const mockDownload = jest.fn();

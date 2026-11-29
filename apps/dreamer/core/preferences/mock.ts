@@ -5,7 +5,7 @@ import {
   isJournalLayoutPreference,
   scopedStorageKey,
   storageKeys,
-} from '@/services/storageSchema';
+} from '@/shared/storage/schema';
 import type {
   JournalLayoutPreference,
   NotificationSettings,

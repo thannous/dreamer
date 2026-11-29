@@ -6,10 +6,10 @@ import {
   useAudioPlayer,
 } from 'expo-audio';
 
-import type { SleepSoundConfig } from '@/lib/sleepSounds';
-import { useSleepSoundPlayer } from '@/hooks/useSleepSoundPlayer';
+import type { SleepSoundConfig } from '@/shared/sleep-sounds/catalog';
+import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
 import { endSleepTimer, showSleepTimer } from '@/apps/dreamer/features/widgets/native';
-import { ensureSleepSoundFile } from '@/services/sleepSoundFiles';
+import { ensureSleepSoundFile } from '@/shared/sleep-sounds/files';
 
 let focusCleanup: (() => void) | undefined;
 
@@ -38,7 +38,7 @@ jest.mock('expo-audio', () => ({
   useAudioPlayerStatus: jest.fn(() => mockStatus),
 }));
 
-jest.mock('@/services/sleepSoundFiles', () => ({
+jest.mock('@/shared/sleep-sounds/files', () => ({
   ensureSleepSoundFile: jest.fn(),
 }));
 

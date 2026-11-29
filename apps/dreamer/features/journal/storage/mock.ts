@@ -1,5 +1,5 @@
 /** Mock of the Journal's storage, with the predefined dreams of mock mode. */
-import { scopedStorageKey, storageKeys } from '@/services/storageSchema';
+import { scopedStorageKey, storageKeys } from '@/shared/storage/schema';
 import type {
   DreamAnalysis,
   DreamListReadResult,

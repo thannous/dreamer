@@ -1,7 +1,7 @@
 import { Directory, File, FileMode, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
-import type { SleepSoundConfig, SleepSoundId } from '@/lib/sleepSounds';
+import type { SleepSoundConfig, SleepSoundId } from '@/shared/sleep-sounds/catalog';
 
 const DIRECTORY_SEGMENT = 'sleep-sounds';
 /** A download that receives nothing for this long is cancelled and reported as failed. */

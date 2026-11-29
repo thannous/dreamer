@@ -1,4 +1,4 @@
-import type { SleepSoundId } from '@/lib/sleepSounds';
+import type { SleepSoundId } from '@/shared/sleep-sounds/catalog';
 
 type SupportedLanguage = 'en' | 'fr' | 'es' | 'de' | 'it' | 'pt';
 

@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-import type { SleepTimerPresenter } from '@/hooks/useSleepSoundPlayer';
+import type { SleepTimerPresenter } from '@/shared/sleep-sounds/useSleepSoundPlayer';
 import { isLucidTrainer } from '@/lib/appVariant';
 import { createScopedLogger } from '@/lib/logger';
 import type { DreamCaptureWidgetProps } from '@/widgets/DreamCaptureWidget';

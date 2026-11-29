@@ -101,7 +101,7 @@ export const ZONES = [
       'apps/dreamer/features/journal/storage/',
       'apps/dreamer/features/capture/draftStorage/',
       'apps/dreamer/core/preferences/',
-      'services/storageSchema.ts',
+      'shared/storage/schema.ts',
       'apps/dreamer/features/journal/remote/repository.ts',
       'apps/dreamer/features/journal/storage/recordStore.ts',
     ],
