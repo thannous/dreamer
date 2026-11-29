@@ -110,7 +110,7 @@ jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark' }),
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     loading: false,
     refreshUser: jest.fn(),
@@ -158,7 +158,7 @@ jest.mock('@/shared/subscription/useSubscription', () => ({
   }),
 }));
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   resendVerificationEmail: jest.fn(),
   signInMock: jest.fn(),
   signInWithEmailPassword: jest.fn(),
@@ -172,7 +172,7 @@ jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockIsMockModeEnabled(),
 }));
 
-jest.mock('@/lib/navigationIntents', () => ({
+jest.mock('@/shared/auth/navigationIntents', () => ({
   requestStayOnSettingsIntent: jest.fn(),
 }));
 

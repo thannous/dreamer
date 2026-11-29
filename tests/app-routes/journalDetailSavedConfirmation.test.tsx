@@ -361,7 +361,7 @@ jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 

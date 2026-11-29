@@ -36,7 +36,7 @@ jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'))
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'en-US' }] }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000001' }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: { id: mockAuthUserId } }),
 }));
 jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({

@@ -10,7 +10,7 @@ import {
   peekReturnToPaywallTrigger,
   requestReturnToPaywallIntent,
   requestStayOnSettingsIntent,
-} from '@/lib/navigationIntents';
+} from '@/shared/auth/navigationIntents';
 
 describe('navigation intents', () => {
   beforeEach(() => {

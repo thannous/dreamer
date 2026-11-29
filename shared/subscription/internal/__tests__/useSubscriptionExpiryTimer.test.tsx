@@ -12,13 +12,13 @@ jest.mock('@/shared/subscription/serverSync', () => ({ syncSubscriptionFromServe
 jest.mock('@/shared/platform/env', () => ({ isMockModeEnabled: () => false }));
 let mockForeground: (() => Promise<void>) | undefined;
 jest.mock('@/shared/platform/useAppState', () => ({ useAppState: (callback: () => Promise<void>) => { mockForeground = callback; } }));
-jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/shared/subscription/useSubscription', () => ({ useSubscription: () => ({ status: mockStatus, loading: false }) }));
 jest.mock('@/apps/dreamer/features/quota/service', () => ({ quotaService: {
   getQuotaStatus: jest.fn(async () => ({ tier: 'free', usage: {}, canAnalyze: false, canExplore: false })),
   invalidateAll: jest.fn(), subscribe: () => () => {},
 } }));
-jest.mock('@/lib/guestSession', () => ({
+jest.mock('@/shared/auth/guestSession', () => ({
   getGuestBootstrapState: () => ({ status: 'ready' }), subscribeGuestBootstrapState: () => () => {},
 }));
 

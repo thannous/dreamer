@@ -54,7 +54,7 @@ jest.mock('@/shared/design/ThemeContext', () => {
 jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: true }),
 }));
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({

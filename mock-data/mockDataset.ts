@@ -1,7 +1,7 @@
 /**
  * Dev-only selection of the mock journal dataset (break-ui harness).
  *
- * Kept free of fixtures and assets so `lib/mockAuth.ts` can read it without pulling
+ * Kept free of fixtures and assets so `shared/auth/mockAuth.ts` can read it without pulling
  * the worst-case journal into every bundle. Web keeps the choice in `?data=`, which
  * also shows the toggle (see isMockDataToggleRequested).
  */

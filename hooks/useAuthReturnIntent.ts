@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { isLucidTrainer } from '@/shared/platform/appVariant';
-import { AUTH_RETURN_TTL_MS, expireAuthReturn, getAuthReturnSnapshot, restoreAuthReturnIntent, subscribeAuthReturn } from '@/lib/authReturnIntent';
+import { AUTH_RETURN_TTL_MS, expireAuthReturn, getAuthReturnSnapshot, restoreAuthReturnIntent, subscribeAuthReturn } from '@/shared/auth/returnIntent';
 import { logger } from '@/shared/platform/logger';
 
 export function useAuthReturnIntent() {

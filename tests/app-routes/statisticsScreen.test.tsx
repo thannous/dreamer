@@ -251,7 +251,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreams: () => mockUseDreams(),
   useDreamsData: () => mockUseDreams(),
 }));
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({

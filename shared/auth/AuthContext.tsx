@@ -3,12 +3,12 @@ import type { User } from '@supabase/supabase-js';
 import { router } from 'expo-router';
 
 import { isMockModeEnabled } from '@/shared/platform/env';
-import { getAuthReturnSnapshot } from '@/lib/authReturnIntent';
-import { getCurrentUser, onAuthChange } from '@/lib/auth';
+import { getAuthReturnSnapshot } from '@/shared/auth/returnIntent';
+import { getCurrentUser, onAuthChange } from '@/shared/auth/auth';
 import { clearUnsentDrafts } from '@/lib/chat/unsentDrafts';
 import { createCircuitBreaker } from '@/shared/network/circuitBreaker';
 import { getPaywallTrigger } from '@/shared/analytics/analytics';
-import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination, peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
+import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination, peekReturnToPaywallTrigger } from '@/shared/auth/navigationIntents';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { SubscriptionTier } from '@/lib/types';

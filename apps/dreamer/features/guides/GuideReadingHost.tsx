@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
-import { useAuth } from '@/context/AuthContext';
-import { toAccountScope } from '@/lib/accountScope';
+import { useAuth } from '@/shared/auth/AuthContext';
+import { toAccountScope } from '@/shared/auth/accountScope';
 import type { GuideReadingScope } from '@/apps/dreamer/features/guides/reading';
 import { recordBadgeEvent, useBadgeLedger } from '@/apps/dreamer/features/badges/ledgerStore';
 import { activateGuideReadingScope, suspendGuideReadingScope, syncGuideReading, useGuideReadingSnapshot } from '@/apps/dreamer/features/guides/readingStore';

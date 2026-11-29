@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { useNetworkOnline } from '@/apps/dreamer/core/hooks/useNetworkOnline';
-import { AuthContext } from '@/context/AuthContext';
+import { AuthContext } from '@/shared/auth/AuthContext';
 import type { DreamAnalysis } from '@/lib/types';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
 import { getDirectDreamMediaUrl, type DreamMediaResult } from '@/services/dreamMediaService';

@@ -19,14 +19,14 @@ jest.mock('@/shared/network/config', () => ({
 
 // Mock auth to avoid supabase dependency
 const mockGetAccessToken = jest.fn();
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   getAccessToken: () => mockGetAccessToken(),
 }));
 
 const mockGetGuestHeaders = jest.fn();
 const mockInvalidateGuestSession = jest.fn();
 
-jest.mock('@/lib/guestSession', () => ({
+jest.mock('@/shared/auth/guestSession', () => ({
   getGuestHeaders: () => mockGetGuestHeaders(),
   invalidateGuestSession: () => mockInvalidateGuestSession(),
 }));

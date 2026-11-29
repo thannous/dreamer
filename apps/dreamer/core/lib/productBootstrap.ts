@@ -6,8 +6,8 @@ type Schedule = (callback: () => void) => { cancel: () => void };
 
 // Module loading is inside each action: selecting Lucid never loads guest services.
 const defaultDependencies: BootstrapDependencies = {
-  guestSession: () => import('@/lib/guestSession').then(({ initGuestSession }) => initGuestSession()),
-  googleSignIn: () => import('@/lib/auth').then(({ initializeGoogleSignIn }) => initializeGoogleSignIn()),
+  guestSession: () => import('@/shared/auth/guestSession').then(({ initGuestSession }) => initGuestSession()),
+  googleSignIn: () => import('@/shared/auth/auth').then(({ initializeGoogleSignIn }) => initializeGoogleSignIn()),
   guestAnalysisMigration: () => import('@/apps/dreamer/features/quota/providers/GuestAnalysisCounter').then(
     ({ migrateExistingGuestQuota }) => migrateExistingGuestQuota()
   ),

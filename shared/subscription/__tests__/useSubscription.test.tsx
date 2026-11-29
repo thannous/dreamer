@@ -56,9 +56,9 @@ jest.mock('@/shared/subscription/guestPurchase', () => ({
   takeGuestPurchaseOutcome: jest.fn(() => null),
   carryGuestOnboardingToNextAccount: jest.fn(),
 }));
-jest.mock('@/services/silentAccountMedia', () => ({ adoptSilentAccountGuestImages: jest.fn(async () => {}) }));
+jest.mock('@/shared/subscription/silentAccountMedia', () => ({ adoptSilentAccountGuestImages: jest.fn(async () => {}) }));
 const mockCreateSilentAccount = jest.fn(async (): Promise<unknown> => ({ id: 'silent-1', is_anonymous: true }));
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   createSilentAccount: () => mockCreateSilentAccount(),
 }));
 
@@ -98,7 +98,7 @@ jest.mock('../internal/useSubscriptionCustomerInfoListener', () => ({
   useSubscriptionCustomerInfoListener: (...args: unknown[]) => mockCustomerInfoListener(...args),
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockCurrentUser,
     sessionGeneration: mockGeneration,

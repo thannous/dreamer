@@ -80,7 +80,7 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => {
   };
 });
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   isGoogleSignInAvailable: () => false,
 }));
 

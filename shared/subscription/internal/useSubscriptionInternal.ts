@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { User } from '@supabase/supabase-js';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useAppState } from '@/shared/platform/useAppState';
-import { createSilentAccount } from '@/lib/auth';
+import { createSilentAccount } from '@/shared/auth/auth';
 import {
   carryGuestOnboardingToNextAccount,
   clearGuestPurchaseAttempt,
@@ -20,12 +20,12 @@ import {
   takeGuestPurchaseOutcome,
   type GuestPurchaseKind,
 } from '@/shared/subscription/guestPurchase';
-import { isSilentAccount } from '@/lib/silentAccount';
+import { isSilentAccount } from '@/shared/subscription/silentAccount';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import { isEntitlementExpired } from '@/shared/subscription/revenuecat';
 import { isUserCancelledError as isSharedUserCancelledError, type RevenueCatLikeError } from '@/shared/subscription/errors';
 import type { PurchasePackage, SubscriptionStatus } from '@/lib/types';
-import { adoptSilentAccountGuestImages } from '@/services/silentAccountMedia';
+import { adoptSilentAccountGuestImages } from '@/shared/subscription/silentAccountMedia';
 import {
   getGuestStoreCustomerId,
   initializeSubscription,

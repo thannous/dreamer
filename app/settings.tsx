@@ -22,7 +22,7 @@ import { SettingsFieldGroup } from '@/apps/dreamer/features/settings/SettingsFie
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useTranslation } from '@/shared/i18n/useTranslation';

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
-import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
+import { getDeviceFingerprint } from '@/shared/auth/deviceFingerprint';
 import { generateUUID } from '@/apps/dreamer/core/dream/utils';
 import { createDreamChatSend, type DreamChatSendRequest } from '@/apps/dreamer/features/chat/send';
 import { startOrContinueChat } from '@/apps/dreamer/features/analysis/ai';

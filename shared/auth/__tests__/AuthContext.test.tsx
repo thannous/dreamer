@@ -82,7 +82,7 @@ jest.mock('@/shared/platform/env', () => ({
   isMockModeEnabled: () => mockGetMockMode(),
 }));
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   getCurrentUser: mockGetCurrentUser,
   onAuthChange: mockOnAuthChange,
   wasAccountCreatedOnDevice: mockWasAccountCreatedOnDevice,
@@ -99,7 +99,7 @@ jest.mock('@/shared/platform/appVariant', () => ({
 }));
 
 const mockConsumeReturnToPaywallTrigger = jest.fn((): string | null => null);
-jest.mock('@/lib/navigationIntents', () => ({
+jest.mock('@/shared/auth/navigationIntents', () => ({
   consumeStayOnSettingsDestination: mockConsumeStayOnSettingsIntent,
   peekReturnToPaywallTrigger: () => mockConsumeReturnToPaywallTrigger(),
   clearStayOnSettingsIntent: jest.fn(),

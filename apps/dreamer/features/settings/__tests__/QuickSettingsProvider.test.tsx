@@ -36,7 +36,7 @@ jest.mock('react-native-drawer-layout', () => ({ Drawer: ({ open, renderDrawerCo
 jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => mockReduced }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 24, bottom: 24 }) }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser, loading: mockAuthLoading }) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({ user: mockUser, loading: mockAuthLoading }) }));
 jest.mock('@/shared/subscription/useSubscription', () => ({ useSubscription: () => ({ isActive: mockPlusActive, loading: mockSubscriptionLoading }) }));
 jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));
 jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: () => ({ text: {}, screen: {}, action: {} }) }));

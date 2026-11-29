@@ -2,8 +2,8 @@ import * as AppIntegrity from '@expo/app-integrity';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-import { getAccessToken } from '@/lib/auth';
-import { getGuestHeaders } from '@/lib/guestSession';
+import { getAccessToken } from '@/shared/auth/auth';
+import { getGuestHeaders } from '@/shared/auth/guestSession';
 import { fetchJSON } from '@/shared/network/http';
 import {
   canDeliverProductAnalytics,
@@ -17,11 +17,11 @@ jest.mock('@expo/app-integrity', () => ({
   requestIntegrityCheckAsync: jest.fn(),
 }));
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   getAccessToken: jest.fn(),
 }));
 
-jest.mock('@/lib/guestSession', () => ({
+jest.mock('@/shared/auth/guestSession', () => ({
   getGuestHeaders: jest.fn(),
 }));
 

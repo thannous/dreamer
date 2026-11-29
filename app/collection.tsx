@@ -24,7 +24,7 @@ import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getBadgeArtwork } from '@/apps/dreamer/features/badges/artwork';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useBadgeSyncStatus } from '@/apps/dreamer/features/badges/syncStatus';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';

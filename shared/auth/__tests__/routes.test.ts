@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { PASSWORD_RESET_ROUTE, isPasswordResetPath } from '../authRoutes';
+import { PASSWORD_RESET_ROUTE, isPasswordResetPath } from '../routes';
 
 describe('authRoutes', () => {
   it('recognises the password reset route with or without query, hash or trailing slash', () => {

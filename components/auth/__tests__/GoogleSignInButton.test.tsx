@@ -50,12 +50,12 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   signInWithGoogle: mockSignInWithGoogle,
   signInWithGoogleWeb: mockSignInWithGoogleWeb,
 }));
 
-jest.mock('@/lib/navigationIntents', () => ({
+jest.mock('@/shared/auth/navigationIntents', () => ({
   requestStayOnSettingsIntent: mockRequestStayOnSettingsIntent,
   clearStayOnSettingsIntent: mockClearStayOnSettingsIntent,
 }));

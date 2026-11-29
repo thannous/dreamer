@@ -7,7 +7,7 @@ import { LucidButton, LucidCard, LucidIconAction, LucidScreen } from '@/apps/luc
 import { getLucidPalette, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { isGoogleSignInAvailable } from '@/lib/auth';
+import { isGoogleSignInAvailable } from '@/shared/auth/auth';
 import { closeLucidRoute, LUCID_ONBOARDING_HREF } from '@/apps/lucid/core/lib/routes';
 
 const COPY = {

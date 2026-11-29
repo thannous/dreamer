@@ -50,7 +50,7 @@ const {
 } = require('../mockAuth');
 
 // Dreamer's host: what a profile does to the journal and its quotas (mocked above).
-setMockProfileHost(require('../../apps/dreamer/core/mockProfileHost').loadJournalMockProfile);
+setMockProfileHost(require('@/apps/dreamer/core/mockProfileHost').loadJournalMockProfile);
 
 
 describe('mockAuth', () => {
@@ -291,7 +291,7 @@ describe('mockAuth', () => {
     it('given no registered host when signing in and out then only the shared mock store is reset', async () => {
       jest.resetModules();
       const fresh = require('../mockAuth');
-      const freshStore = require('../../shared/storage/mockDeviceStore');
+      const freshStore = require('@/shared/storage/mockDeviceStore');
       freshStore.mockStorage.leftover = 'value';
       jest.clearAllMocks();
 

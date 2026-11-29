@@ -21,7 +21,7 @@ jest.mock('react-native', () => ({ AppState: {
 // Mock AuthContext
 const mockUser = ((factory: any) => factory())(() => ({ current: { id: 'user-123' } as { id: string } | null }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({
     user: mockUser.current,
   }),

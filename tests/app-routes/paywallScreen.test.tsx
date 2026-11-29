@@ -26,7 +26,7 @@ jest.mock('@/shared/subscription/guestPurchase', () => ({
 let mockGeneration = 1;
 const mockIsCurrentSession = (id: string | null, generation: number) =>
   (mockUser?.id ?? null) === id && mockGeneration === generation;
-jest.doMock('@/context/AuthContext', () => ({ useAuth: () => ({
+jest.doMock('@/shared/auth/AuthContext', () => ({ useAuth: () => ({
   user: mockUser, sessionGeneration: mockGeneration, isCurrentSession: mockIsCurrentSession,
 }) }));
 let mockDreams: { id: number; title: string; transcript: string; clientRequestId?: string }[] = [];
@@ -243,7 +243,7 @@ const mockRequestReturnToPaywallIntent = jest.fn();
 const mockClearReturnToPaywallIntent = jest.fn();
 const mockPeekReturnToPaywallRestore = jest.fn(() => false);
 const mockClearReturnToPaywallRestore = jest.fn();
-jest.doMock('@/lib/navigationIntents', () => ({
+jest.doMock('@/shared/auth/navigationIntents', () => ({
   requestReturnToPaywallIntent: mockRequestReturnToPaywallIntent,
   clearReturnToPaywallIntent: mockClearReturnToPaywallIntent,
   peekReturnToPaywallRestore: mockPeekReturnToPaywallRestore,

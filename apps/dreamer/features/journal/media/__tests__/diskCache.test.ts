@@ -10,7 +10,7 @@ process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://project.supabase.co';
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
 jest.mock('expo-image', () => ({ Image: { getCachePathAsync: (key: string) => mockCachePath(key) } }));
-jest.mock('@/lib/guestSession', () => ({ getGuestMediaOwner: async () => null }));
+jest.mock('@/shared/auth/guestSession', () => ({ getGuestMediaOwner: async () => null }));
 jest.mock('@/shared/network/supabase', () => ({
   supabase: { storage: { from: () => ({ createSignedUrls: (paths: string[], ttl: number) => mockSign(paths, ttl) }) } },
 }));

@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/shared/auth/AuthContext';
 import { useOptionalOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { attempt } from '@/shared/platform/attempt';

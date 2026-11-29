@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
 
 import { getApiBaseUrl } from '@/shared/network/config';
-import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
+import { getDeviceFingerprint } from '@/shared/auth/deviceFingerprint';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 
 // A null limit means the operator has no daily cap.

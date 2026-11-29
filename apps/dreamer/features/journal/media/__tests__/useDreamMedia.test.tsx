@@ -1,12 +1,12 @@
 /** @jest-environment jsdom */
 import React from 'react';
 import { act, renderHook } from '@testing-library/react';
-import { AuthContext } from '@/context/AuthContext';
+import { AuthContext } from '@/shared/auth/AuthContext';
 import { resolveDreamMedia } from '@/services/dreamMediaService';
 import { useDreamMedia } from '../useDreamMedia';
 import type { DreamAnalysis } from '@/lib/types';
 
-jest.mock('@/context/AuthContext', () => ({ AuthContext: require('react').createContext(null) }));
+jest.mock('@/shared/auth/AuthContext', () => ({ AuthContext: require('react').createContext(null) }));
 jest.mock('@/services/dreamMediaService', () => ({
   resolveDreamMedia: jest.fn(), getDirectDreamMediaUrl: () => undefined, getDreamMediaCacheKeys: () => ({}),
 }));
@@ -254,7 +254,7 @@ it('does not overflow a long guest expiry timer or hide unexpired media offline'
 });
 
 jest.mock('@/shared/network/supabase', () => ({ supabase: { storage: { from: jest.fn() } } }));
-jest.mock('@/lib/guestSession', () => ({ getGuestMediaOwner: jest.fn() }));
+jest.mock('@/shared/auth/guestSession', () => ({ getGuestMediaOwner: jest.fn() }));
 it('reuses the warm process cache after unmount and an offline mount', async () => {
   const { createDreamMediaResolver } = jest.requireActual('@/services/dreamMediaService');
   const sign = jest.fn(async (_bucket: string, paths: string[]) => ({

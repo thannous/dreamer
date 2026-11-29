@@ -2,9 +2,9 @@ import type { User } from '@supabase/supabase-js';
 
 import { QUOTAS, type UserTier } from '@/constants/limits';
 import { getApiBaseUrl } from '@/shared/network/config';
-import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
+import { getDeviceFingerprint } from '@/shared/auth/deviceFingerprint';
 import { GuestSessionError, GuestSessionErrorCode, isGuestSessionError } from '@/shared/network/errors';
-import { getGuestBootstrapState, getGuestHeaders, invalidateGuestSession } from '@/lib/guestSession';
+import { getGuestBootstrapState, getGuestHeaders, invalidateGuestSession } from '@/shared/auth/guestSession';
 import { fetchJSON } from '@/shared/network/http';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import type { QuotaStatus } from '@/lib/types';

@@ -35,7 +35,7 @@ import {
   getWindowClass,
 } from '@/shared/design/layout';
 import { useDreams } from '@/apps/dreamer/features/journal/DreamsContext';
-import { AuthContext } from '@/context/AuthContext';
+import { AuthContext } from '@/shared/auth/AuthContext';
 import { resolveWithDiskCache } from '@/apps/dreamer/features/journal/media/diskCache';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';

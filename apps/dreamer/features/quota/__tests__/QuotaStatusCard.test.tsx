@@ -79,7 +79,7 @@ jest.mock('@/shared/ui/motion', () => ({
   ProgressFill: () => <div data-testid="progress-fill" />,
 }));
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: null }),
 }));
 

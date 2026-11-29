@@ -132,7 +132,7 @@ jest.mock('@supabase/auth-js', () => {
   return { AuthApiError, isAuthApiError };
 });
 
-jest.mock('@/context/AuthContext', () => ({
+jest.mock('@/shared/auth/AuthContext', () => ({
   useAuth: () => ({ user: mockCurrentUser, loading: mockAuthLoading }),
 }));
 
@@ -215,7 +215,7 @@ jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <div data-testid="account-icon" />,
 }));
 
-jest.mock('@/lib/auth', () => ({
+jest.mock('@/shared/auth/auth', () => ({
   requestPasswordReset: mockRequestPasswordReset,
   signInMock: jest.fn(),
   signInWithEmailPassword: mockSignInWithEmailPassword,
@@ -225,7 +225,7 @@ jest.mock('@/lib/auth', () => ({
   resendVerificationEmail: mockResendVerificationEmail,
 }));
 
-jest.mock('@/lib/navigationIntents', () => ({
+jest.mock('@/shared/auth/navigationIntents', () => ({
   clearStayOnSettingsIntent: mockClearStayOnSettingsIntent,
   requestStayOnSettingsIntent: mockRequestStayOnSettingsIntent,
 }));
