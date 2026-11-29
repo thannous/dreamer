@@ -1,7 +1,7 @@
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
-import { isFullMoonDream } from '@/lib/fullMoon';
+import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** Beyond a year of nightly dreams, the oldest stars give way to the newest. */

@@ -1,7 +1,7 @@
 import { applyJournalAnalysisResult, getAnalysisFailureDisposition, type AnalysisSubmission } from '@/apps/dreamer/features/journal/analysis';
 import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
 import { mergeServerDreamWithLocalState } from '@/apps/dreamer/features/journal/sync/queueTransitions';
-import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { type DreamTarget, matchesDreamTarget, resolveDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 /**
  * useDreamJournal - Main hook for dream journal operations
  *
@@ -25,7 +25,7 @@ import {
   type AnalysisSource,
 } from '@/lib/analytics';
 import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
-import { keepsDreamName } from '@/lib/dreamNaming';
+import { keepsDreamName } from '@/apps/dreamer/core/dream/naming';
 import { DreamPersistenceError, requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { IncompleteJournalAckError } from '@/apps/dreamer/features/journal/remote/errors';
 import {
@@ -54,12 +54,12 @@ import {
   removeDream,
   setDreamSyncState,
   upsertDream,
-} from '@/lib/dreamUtils';
+} from '@/apps/dreamer/core/dream/utils';
 import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { collectKnownSymbols } from '@/apps/dreamer/features/symbols/links';
 import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/lib/errors';
 import { wasHttpRequestDispatched } from '@/lib/httpDispatch';
-import { getThumbnailUrl } from '@/lib/imageUtils';
+import { getThumbnailUrl } from '@/apps/dreamer/core/dream/images';
 import { getImageJobPollDelay } from '@/apps/dreamer/features/analysis/imageJobPolling';
 import { logger } from '@/lib/logger';
 import type {

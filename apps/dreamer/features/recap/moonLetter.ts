@@ -1,4 +1,4 @@
-import { fullMoonMorningKey, fullMoonsBetween } from '@/lib/fullMoon';
+import { fullMoonMorningKey, fullMoonsBetween } from '@/apps/dreamer/core/dream/fullMoon';
 import { getLocalDateKey } from '@/lib/ritualProgressUtils';
 import type { DreamAnalysis } from '@/lib/types';
 

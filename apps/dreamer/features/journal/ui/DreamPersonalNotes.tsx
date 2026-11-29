@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { BookSectionMark } from './JournalBook';
-import { ReadMoreToggle } from '@/components/ui/ReadMoreToggle';
+import { ReadMoreToggle } from '@/apps/dreamer/core/ui/ReadMoreToggle';
 import { previewText } from '@/lib/textPreview';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -9,8 +9,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { formatDreamDate } from '@/lib/dateUtils';
 import { whileHeld } from '@/lib/attempt';
-import { generateUUID } from '@/lib/dreamUtils';
-import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/lib/dreamPersonalNotes';
+import { generateUUID } from '@/apps/dreamer/core/dream/utils';
+import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/apps/dreamer/core/dream/personalNotes';
 import type { DreamAnalysis, DreamPersonalNote } from '@/lib/types';
 
 const EMPTY_NOTES: DreamPersonalNote[] = [];

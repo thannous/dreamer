@@ -1,11 +1,11 @@
 import type { ChatMessage, DreamAnalysis, DreamMemoryMetadata, DreamMutation, DreamTheme, DreamType } from '@/lib/types';
 import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readContracts';
 import type { SyncMutationResult, SyncMutationResultStatus } from '@/apps/dreamer/features/journal/sync/contracts';
-import { normalizeDreamMemoryMetadata } from '@/lib/dreamUtils';
+import { normalizeDreamMemoryMetadata } from '@/apps/dreamer/core/dream/utils';
 import { ANALYSIS_TRANSCRIPT_HASH_KEY, isAnalysisTranscriptHash } from '@/apps/dreamer/features/analysis/freshness';
 import { toStoredImageReference } from '@/apps/dreamer/features/journal/media/imageReference';
-import { parsePersonalNotes } from '@/lib/dreamPersonalNotes';
-import { toLegacyDreamTheme } from '@/lib/dreamThemes';
+import { parsePersonalNotes } from '@/apps/dreamer/core/dream/personalNotes';
+import { toLegacyDreamTheme } from '@/apps/dreamer/core/dream/themes';
 
 export type SupabaseDreamRow = {
   id: number;

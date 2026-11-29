@@ -5,9 +5,9 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, ViewSty
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HapticTab } from '@/components/haptic-tab';
-import { BOTTOM_NAV_HREFS } from '@/components/navigation/NoctaliaBottomNav';
+import { BOTTOM_NAV_HREFS } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
 import { ActiveTabPill, TabBarGlass, type BlurTarget } from '@/components/navigation/TabBarGlass';
-import { CAPTURE_GLOW, getActivePillFrame, getCaptureAction, getCaptureOverhang, getIconSlotSize, getTabBarFrame } from '@/components/navigation/tabBarMetrics';
+import { CAPTURE_GLOW, getActivePillFrame, getCaptureAction, getCaptureOverhang, getIconSlotSize, getTabBarFrame } from '@/apps/dreamer/core/navigation/tabBarMetrics';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import {
   BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER,
@@ -18,10 +18,10 @@ import {
   getTabBarHorizontalLayout,
 } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { useAnalysisActivity } from '@/context/AnalysisActivityContext';
+import { useAnalysisActivity } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { useStartupRoute } from '@/context/StartupRouteContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
-import { useSideColumnTabBar } from '@/context/SideColumnTabBarContext';
+import { useSideColumnTabBar } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useTranslation } from '@/hooks/useTranslation';

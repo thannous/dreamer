@@ -34,7 +34,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: mockLoaded }),
 }));
 
-jest.mock('@/context/AnalysisActivityContext', () => ({
+jest.mock('@/apps/dreamer/core/AnalysisActivityContext', () => ({
   useAnalysisActivity: () => ({ activeAnalysis: null, lastAnalysisOutcome: mockLastAnalysisOutcome }),
 }));
 

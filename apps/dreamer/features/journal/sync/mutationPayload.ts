@@ -1,4 +1,4 @@
-import { migrateLegacyDreamMutation } from '@/lib/dreamUtils';
+import { migrateLegacyDreamMutation } from '@/apps/dreamer/core/dream/utils';
 import type { DreamMutation } from '@/lib/types';
 
 export function parsePendingDreamMutationsPayload(

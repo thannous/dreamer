@@ -15,7 +15,7 @@ import { SEAL_EMBLEMS, SEAL_GOLD, SealLegend } from '@/apps/dreamer/features/jou
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
 import { EASE, EASING } from '@/components/motion/motion';
-import { DREAM_THEMES } from '@/lib/dreamThemes';
+import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import type { DreamTheme } from '@/lib/types';
 
 const ASTRAL_ART = require('@/assets/images/onboarding-astral-background.webp');

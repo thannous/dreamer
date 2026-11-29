@@ -65,7 +65,7 @@ describe('character-entities-lite (Markdown policy pass)', () => {
   });
 
   it('keeps the link policy at least as strict', () => {
-    const { sanitizeMarkdown } = require('@/lib/markdownSecurity') as typeof import('@/lib/markdownSecurity');
+    const { sanitizeMarkdown } = require('@/apps/dreamer/core/ui/markdownSecurity') as typeof import('@/apps/dreamer/core/ui/markdownSecurity');
     expect(sanitizeMarkdown('[Site](https://example.com?a=1&amp;b=2)')).toBe('[Site](https://example.com?a=1&amp;b=2)');
     expect(sanitizeMarkdown('[Bad](javascript&colon;alert(1))')).not.toContain('](');
     expect(sanitizeMarkdown('Un caf&eacute; et caf&#233;.')).toBe('Un caf&eacute; et caf&#233;.');

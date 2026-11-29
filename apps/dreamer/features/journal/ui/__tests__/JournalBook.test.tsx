@@ -24,7 +24,7 @@ jest.mock('react-native', () => {
   };
 });
 jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null }));
-jest.mock('@/components/ui/MarkdownText', () => ({
+jest.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({
   MarkdownText: ({ children }: { children: string }) => <div data-testid="markdown">{children}</div>,
 }));
 jest.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'light' }) }));

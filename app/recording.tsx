@@ -1,9 +1,9 @@
 import { markPerformance } from '@/lib/performanceTrace';
 import { RecordingDurationLabel } from '@/apps/dreamer/features/capture/ui/RecordingDurationLabel';
-import { BOTTOM_NAV_HREFS, NoctaliaBottomNav } from '@/components/navigation/NoctaliaBottomNav';
-import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
+import { BOTTOM_NAV_HREFS, NoctaliaBottomNav } from '@/apps/dreamer/core/navigation/NoctaliaBottomNav';
+import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { NightSkyBand } from '@/components/ui/NightSkyBand';
+import { NightSkyBand } from '@/apps/dreamer/core/ui/NightSkyBand';
 import { RecordingFooter } from '@/apps/dreamer/features/capture/ui/RecordingFooter';
 import { DictationOffSheet, MicPermissionRationaleSheet } from '@/apps/dreamer/features/capture/ui/RecordingSheets';
 import { RecordingInputModeSelect } from '@/apps/dreamer/features/capture/ui/RecordingInputModeSelect';
@@ -20,13 +20,13 @@ import { RecordingTextInput } from '@/apps/dreamer/features/capture/ui/Recording
 import { RecordingDraftProgress } from '@/apps/dreamer/features/capture/ui/RecordingDraftProgress';
 import { RecordingDraftHydrationNotice } from '@/apps/dreamer/features/capture/ui/RecordingDraftHydrationNotice';
 import { RememberedDreamProfileChips } from '@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips';
-import { Toast } from '@/components/Toast';
+import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { DESKTOP_BREAKPOINT } from '@/constants/layout';
 import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
-import { useSideColumnTabBar, useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
+import { useSideColumnTabBar, useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -50,11 +50,11 @@ import {
 import {
   buildDraftDream as buildDraftDreamPure,
   buildRememberedDream,
-} from '@/lib/dreamUtils';
+} from '@/apps/dreamer/core/dream/utils';
 import { DreamPersistenceError } from '@/apps/dreamer/features/journal/storage/storageRead';
-import { resolveDreamTarget } from '@/lib/dreamIdentity';
-import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
-import { markDreamNamed } from '@/lib/dreamNaming';
+import { resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
+import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
+import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { markDreamStoryHandoff } from '@/apps/dreamer/features/journal/story/prologue';
 import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
 import { classifyError, GuestDreamLimitError } from '@/lib/errors';

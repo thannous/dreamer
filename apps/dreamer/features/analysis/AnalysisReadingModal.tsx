@@ -1,5 +1,5 @@
 import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { ImageGenerationDots } from './ImageGenerationDots';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -14,7 +14,7 @@ import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useTranslation } from '@/hooks/useTranslation';
-import { isPoeticDreamQuote } from '@/lib/dreamQuote';
+import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
 import type { DreamAnalysis } from '@/lib/types';
 import { TypeScale } from '@/constants/typeScale';
 

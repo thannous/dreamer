@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { FullMoonSeal } from '@/components/ui/FullMoonSeal';
+import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamRouteParams } from '@/lib/dreamRoute';
-import { getFullMoonMoment } from '@/lib/fullMoon';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import { getFullMoonMoment } from '@/apps/dreamer/core/dream/fullMoon';
 import { getLocalDateKey } from '@/lib/ritualProgressUtils';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';

@@ -17,14 +17,14 @@ let mockInSideColumn = false;
 let mockPlatformOS: 'web' | 'ios' = 'web';
 let mockUser: { id: string } | null = null;
 let mockQuota: { tier: string; usage?: unknown; loading: boolean; error: Error | null } = { tier: 'guest', loading: false, error: null };
-jest.mock('@/components/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
+jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // This DOM fixture models the web scroll view; jest-expo otherwise selects .native.
 jest.mock('@/apps/dreamer/features/trends/useTrendsReveal', () => jest.requireActual('@/apps/dreamer/features/trends/useTrendsReveal.ts'));
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: mockBottomInset, left: 0, right: 0 }),
 }));
-jest.mock('@/context/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
+jest.mock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({ useTabBarInSideColumn: () => mockInSideColumn }));
 
 const NOW = new Date(2026, 7, 29, 18, 0, 0).getTime();
 const localDay = (year: number, monthIndex: number, day: number, hour = 9): number =>
@@ -198,7 +198,7 @@ jest.mock('@/apps/dreamer/features/trends/TrendsSky', () => ({
   ),
 }));
 jest.mock('@/apps/dreamer/features/journal/symbols/DreamSymbolSheet', () => ({ DreamSymbolSheet: () => null }));
-jest.mock('@/components/NoctaliaScreenHeader', () => ({
+jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({
     titleKey,
     actions = [],

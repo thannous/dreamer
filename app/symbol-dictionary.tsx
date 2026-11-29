@@ -11,7 +11,7 @@ import { SymbolArtwork } from "@/apps/dreamer/features/symbols/ui/SymbolArtwork"
 import { SymbolCard } from "@/apps/dreamer/features/symbols/ui/SymbolCard";
 import { SymbolLink } from "@/apps/dreamer/features/symbols/ui/SymbolLink";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { SearchBar } from "@/components/ui/SearchBar";
+import { SearchBar } from "@/apps/dreamer/core/ui/SearchBar";
 import { DarkTheme, ThemeLayout } from "@/constants/journalTheme";
 import { getNoctaliaDesignTokens } from "@/constants/noctaliaDesign";
 import { Fonts } from "@/constants/theme";

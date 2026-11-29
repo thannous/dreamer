@@ -29,7 +29,7 @@ import {
 } from '@/apps/dreamer/features/chat/useChatList';
 import { buildDisplayMessages } from '@/apps/dreamer/features/chat/streamingDisplay';
 import type { StreamingReply, StreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
-import { MotiView } from '@/lib/moti';
+import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import type { ChatMessage } from '@/lib/types';
 import { AnimatedLegendList } from '@legendapp/list/reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -50,7 +50,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FadeInStaggered } from './FadeInStaggered';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TypeScale } from '@/constants/typeScale';

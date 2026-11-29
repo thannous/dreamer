@@ -4,7 +4,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { isMockModeEnabled } from '@/lib/env';
 import { GuestDreamLimitError } from '@/lib/errors';

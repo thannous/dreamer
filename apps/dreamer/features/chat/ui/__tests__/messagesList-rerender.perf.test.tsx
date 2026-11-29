@@ -146,7 +146,7 @@ vi.mock('../ScrollToBottomButton', () => ({
   ScrollToBottomButton: () => null,
 }));
 
-vi.mock('@/components/ui/MarkdownText', () => ({
+vi.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({
   MarkdownText: ({ children }: { children: string }) => <>{children}</>,
 }));
 

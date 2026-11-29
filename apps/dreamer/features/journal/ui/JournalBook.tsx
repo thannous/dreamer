@@ -4,11 +4,11 @@ import { Platform, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
-import { MarkdownText } from '@/components/ui/MarkdownText';
+import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import { MAX_MARKDOWN_INPUT_LENGTH } from '@/lib/markdownSecurity';
+import { MAX_MARKDOWN_INPUT_LENGTH } from '@/apps/dreamer/core/ui/markdownSecurity';
 
 /**
  * The typography of a dream page set as a book: a measure the eye can follow, sections

@@ -16,7 +16,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { useAuth } from '@/context/AuthContext';
 import { getAccessToken } from '@/lib/auth';
-import { getDreamIdentityKey, matchesDreamTarget } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from './storage/storageRead';
 import { IncompleteJournalAckError } from './remote/errors';
 import type { JournalCursor } from './remote/readContracts';
@@ -35,7 +35,7 @@ import {
   sortDreams,
   setDreamSyncState,
   upsertDream,
-} from '@/lib/dreamUtils';
+} from '@/apps/dreamer/core/dream/utils';
 import {
   getServerDreamCheckpoint,
   saveServerDreamCheckpoint,

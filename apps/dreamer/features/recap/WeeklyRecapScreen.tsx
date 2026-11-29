@@ -1,4 +1,4 @@
-import { getDreamRouteParams } from '@/lib/dreamRoute';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import type { DreamAnalysis } from '@/lib/types';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,7 +19,7 @@ import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
-import { getDreamThemeLabel, getEmotionFamilyLabel } from '@/lib/dreamLabels';
+import { getDreamThemeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { buildAnalysisPaywallHref } from '@/apps/dreamer/features/paywall/analysisOffer';
 import { TID } from '@/lib/testIDs';
 import { requestStoreReviewIfDue } from '@/lib/storeReview';

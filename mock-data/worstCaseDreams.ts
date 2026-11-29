@@ -10,7 +10,7 @@
  */
 import type { ChatMessage, DreamAnalysis, DreamPersonalNote } from '@/lib/types';
 import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
-import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/lib/dreamPersonalNotes';
+import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/apps/dreamer/core/dream/personalNotes';
 
 import { getMockDreamImage, getMockDreamThumbnail } from './assets';
 import type { MockDataset } from './mockDataset';

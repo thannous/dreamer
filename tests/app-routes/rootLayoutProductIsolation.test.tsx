@@ -80,13 +80,13 @@ jest.mock('@/components/StartupSplashScreen', () => ({
   },
 }));
 jest.mock('@/components/ErrorBoundary', () => ({ ErrorBoundary: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/components/ScreenErrorBoundary', () => ({ RouteScreenErrorFallback: () => null }));
+jest.mock('@/apps/dreamer/core/ui/ScreenErrorBoundary', () => ({ RouteScreenErrorFallback: () => null }));
 jest.mock('@/lib/observe', () => ({
   applyStabilityReportsPreference: jest.fn(async () => undefined),
   markStartupInteractive: () => mockMarkStartupInteractive(),
   wrapObservedRoot: <P,>(Component: P) => Component,
 }));
-jest.mock('@/components/navigation/DesktopShell', () => ({ DesktopShell: (props: React.PropsWithChildren) => mockChildren(props) }));
+jest.mock('@/apps/dreamer/core/navigation/DesktopShell', () => ({ DesktopShell: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/analysis/AnalysisFlightIndicator', () => ({ AnalysisFlightIndicator: () => <div data-testid="analysis-host" /> }));
 jest.mock('@/components/reminders/EngagementRemindersHost', () => ({ EngagementRemindersHost: () => <div data-testid="reminders-host" /> }));
 jest.mock('@/components/reminders/NotificationDreamImportHost', () => ({ NotificationDreamImportHost: () => <div data-testid="dream-reply-host" /> }));
@@ -94,10 +94,10 @@ jest.mock('@/apps/dreamer/features/widgets/HomeWidgetsHost', () => ({ HomeWidget
 jest.mock('@/apps/dreamer/core/notifications/dreamInbox', () => ({ captureDreamFromNotificationResponse: (...args: unknown[]) => mockCaptureDream(...args), clearDreamCaptureResponse: jest.fn() }));
 jest.mock('@/apps/dreamer/core/notifications/dreamTask', () => ({ registerDreamCaptureBackgroundTask: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider', () => ({ OfflineModelPromptProvider: ({ children }: React.PropsWithChildren) => <div data-testid="speech-host">{children}</div> }));
-jest.mock('@/components/releases/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
+jest.mock('@/apps/dreamer/core/ui/WhatsNewModal', () => ({ WhatsNewModalHost: () => null }));
 jest.mock('@/apps/dreamer/features/settings/QuickSettingsProvider', () => ({ QuickSettingsProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/components/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
-jest.mock('@/components/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
+jest.mock('@/apps/dreamer/core/web/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
+jest.mock('@/apps/dreamer/core/web/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
 // The consent modal draws native SF Symbols; this suite checks which hosts start, not its look.
 jest.mock('@/components/privacy/AiConsentModal', () => ({ AiConsentModalHost: () => null }));
 jest.mock('@/lib/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { TID } from '@/lib/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
-jest.mock('@/components/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
+jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // The seal's legend asks whether its face has loaded; expo-font needs native assets the test runtime lacks.
 jest.mock('expo-font', () => ({ isLoaded: () => true }));
 // The capture conversation keeps its last question in AsyncStorage; the native module is absent here.
@@ -108,7 +108,7 @@ jest.mock('@/context/ThemeContext', () => ({
 }));
 jest.mock('@/hooks/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/usePrefersReducedMotion', () => ({ usePrefersReducedMotion: () => true }));
-jest.mock('@/lib/moti', () => ({ MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div> }));
+jest.mock('@/apps/dreamer/core/ui/moti', () => ({ MotiView: ({ children }: { children?: React.ReactNode }) => <div>{children}</div> }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false, isPerformanceTracingEnabled: () => false }));
 jest.mock('@/lib/analytics', () => ({
   trackProductEvent: jest.fn(async () => {}), getRecordingDurationBucket: () => 'none',
@@ -133,12 +133,12 @@ jest.mock('@/apps/dreamer/core/preferences', () => ({
   saveRecordingInputModePreference: jest.fn(async () => {}),
   saveRecordingVoiceHintCompleted: jest.fn(async () => {}),
 }));
-jest.mock('@/components/navigation/NoctaliaBottomNav', () => ({ NoctaliaBottomNav: () => null }));
+jest.mock('@/apps/dreamer/core/navigation/NoctaliaBottomNav', () => ({ NoctaliaBottomNav: () => null }));
 jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', () => ({ RememberedDreamProfileChips: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RecordingDraftProgress', () => ({ RecordingDraftProgress: () => null }));
-jest.mock('@/components/Toast', () => ({ Toast: () => null }));
+jest.mock('@/apps/dreamer/core/ui/Toast', () => ({ Toast: () => null }));
 jest.mock('@/components/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RecordingSheets', () => ({
   DictationOffSheet: () => null,

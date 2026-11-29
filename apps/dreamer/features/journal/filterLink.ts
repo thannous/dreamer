@@ -1,4 +1,4 @@
-import { DREAM_THEMES } from '@/lib/dreamThemes';
+import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import type { JournalAnalysisStatusFilter } from '@/apps/dreamer/features/journal/filters';
 import type { DreamTheme, DreamType } from '@/lib/types';
 

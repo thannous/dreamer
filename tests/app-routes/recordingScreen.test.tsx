@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 
 import type { DreamAnalysis } from '@/lib/types';
 import { encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { isInitialDreamCategorizationPending } from '@/lib/initialDreamCategorization';
 import { TID } from '@/lib/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
-jest.mock('@/components/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
+jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // The seal's legend asks whether its face has loaded; expo-font needs native assets the test runtime lacks.
 jest.mock('expo-font', () => ({ isLoaded: () => true }));
 // The capture conversation keeps its last question in AsyncStorage; the native module is absent here.
@@ -301,7 +301,7 @@ jest.doMock('expo-linear-gradient', () => ({
 }));
 
 
-jest.doMock('@/context/SideColumnTabBarContext', () => ({
+jest.doMock('@/apps/dreamer/core/navigation/SideColumnTabBarContext', () => ({
   useTabBarInSideColumn: () => mockInSideColumn,
   useSideColumnTabBar: (_owner: string, bar: typeof mockSideColumnBar) => {
     mockSideColumnBar = bar;
@@ -309,7 +309,7 @@ jest.doMock('@/context/SideColumnTabBarContext', () => ({
   },
 }));
 
-jest.doMock('@/components/navigation/NoctaliaBottomNav', () => ({
+jest.doMock('@/apps/dreamer/core/navigation/NoctaliaBottomNav', () => ({
   BOTTOM_NAV_HREFS: {
     home: '/(tabs)',
     journal: '/(tabs)/journal',
@@ -502,7 +502,7 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', ()
   RememberedDreamProfileChips: () => null,
 }));
 
-jest.doMock('@/components/Toast', () => ({
+jest.doMock('@/apps/dreamer/core/ui/Toast', () => ({
   Toast: ({ message, testID }: { message: string; testID?: string }) => (
     <div data-testid={testID}>{message}</div>
   ),
@@ -662,7 +662,7 @@ jest.doMock('@/lib/analytics', () => ({
   trackDreamSaveMilestone: mockTrackDreamSaveMilestone,
 }));
 
-jest.doMock('@/lib/dreamUtils', () => ({
+jest.doMock('@/apps/dreamer/core/dream/utils', () => ({
   buildDraftDream: (transcript: string) => buildDream(transcript, 1),
   buildRememberedDream: (transcript: string) => buildDream(transcript, 1),
 }));

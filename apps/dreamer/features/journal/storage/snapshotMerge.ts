@@ -1,4 +1,4 @@
-import { matchesDreamTarget as sameIdentity } from '@/lib/dreamIdentity';
+import { matchesDreamTarget as sameIdentity } from '@/apps/dreamer/core/dream/identity';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** Server failures win. A legacy server without the new column keeps a matching cached reason. */

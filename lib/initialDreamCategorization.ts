@@ -1,4 +1,4 @@
-import { getDreamIdentityKey, type DreamTarget } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey, type DreamTarget } from '@/apps/dreamer/core/dream/identity';
 
 /** A newly saved dream keeps this key when synchronization adds its remote id. */
 export function getInitialDreamCategorizationKey(dream: DreamTarget): string {

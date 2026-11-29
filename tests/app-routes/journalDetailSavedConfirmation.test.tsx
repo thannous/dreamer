@@ -61,7 +61,7 @@ jest.mock('@/lib/aiConsent', () => ({
   requestAiConsent: (...args: unknown[]) => mockRequestAiConsent(...args),
 }));
 
-jest.mock('@/components/ui/MarkdownText', () => ({ MarkdownText: ({ children }: { children: string }) => <span>{children}</span> }));
+jest.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({ MarkdownText: ({ children }: { children: string }) => <span>{children}</span> }));
 
 jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({ useDreamMedia: (dream: any) => mockMedia ?? ({ imageUrl: dream?.imageUrl ?? '', thumbnailUrl: dream?.thumbnailUrl, loading: false, error: false, retry: mockRetryMedia }) }));
 
@@ -218,7 +218,7 @@ jest.mock('@/apps/dreamer/features/analysis/AnalysisReadingModal', () => ({
   ),
 }));
 
-jest.mock('@/components/Toast', () => ({
+jest.mock('@/apps/dreamer/core/ui/Toast', () => ({
   Toast: ({ message, testID }: { message: string; testID?: string }) => (
     <div data-testid={testID}>{message}</div>
   ),
@@ -281,7 +281,7 @@ jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   useJournalPageTurnedTo: () => false,
 }));
 
-jest.mock('@/components/inspiration/GlassCard', () => ({
+jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
   FlatGlassCard: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
@@ -465,7 +465,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   }); },
 }));
 
-jest.mock('@/hooks/useScrollIdle', () => ({
+jest.mock('@/apps/dreamer/core/ui/useScrollIdle', () => ({
   useScrollIdle: () => ({
     isScrolling: false,
     onScrollBeginDrag: () => {},

@@ -1,4 +1,4 @@
-import { isPoeticDreamQuote } from '@/lib/dreamQuote';
+import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** The words a share card carries under its name: none, the dream as told, or the line it inspired. */

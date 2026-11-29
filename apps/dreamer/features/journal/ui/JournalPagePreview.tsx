@@ -17,7 +17,7 @@ import { SavedDreamMoment } from '@/apps/dreamer/features/journal/ui/SavedDreamM
 import { SEAL_EMBLEMS, SEAL_NAME_LINES } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { PaintingAtRest } from '@/components/ui/PaintingTilt';
+import { PaintingAtRest } from '@/apps/dreamer/core/ui/PaintingTilt';
 import { SPREAD_GUTTER } from '@/constants/layout';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
@@ -26,9 +26,9 @@ import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
+import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
-import { getDreamImageVersion, withCacheBuster } from '@/lib/imageUtils';
+import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { shouldShowCompletedJournalReading } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import type { DreamAnalysis } from '@/lib/types';
 

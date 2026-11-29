@@ -9,7 +9,7 @@ import {
   buildDreamMutationEntityKey,
   createDreamMutation,
   generateUUID,
-} from '@/lib/dreamUtils';
+} from '@/apps/dreamer/core/dream/utils';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type {
   DreamAnalysis,
