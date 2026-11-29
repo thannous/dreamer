@@ -12,6 +12,32 @@ describe('authentication return intent', () => {
     mockRead.mockReset().mockResolvedValue(null);
     mockWrite.mockReset().mockResolvedValue(undefined);
     intent = require('../returnIntent');
+    // Dreamer's root registers these (app/_layout.tsx).
+    intent.registerAuthReturnPaths(['/recording', '/weekly-recap', '/explore', '/journal']);
+  });
+
+  it.each(['/recording', '/weekly-recap', '/explore', '/journal', '/(tabs)/journal', '/journal/42?remoteId=7'])(
+    'accepts the registered or dream return %s', (value) => {
+      expect(intent.normalizeAuthReturnDestination(value)).toBe(value.replace('/(tabs)', ''));
+    });
+
+  it('rejects every destination, dreams included, when no app registered its paths', async () => {
+    jest.resetModules();
+    const unregistered: typeof import('../returnIntent') = require('../returnIntent');
+    for (const value of ['/recording', '/journal', '/journal/42']) {
+      expect(unregistered.normalizeAuthReturnDestination(value)).toBeNull();
+    }
+    mockRead.mockResolvedValue(JSON.stringify({ destination: '/journal/42', createdAt: Date.now() }));
+    await unregistered.restoreAuthReturnIntent();
+    expect(unregistered.getAuthReturnSnapshot().intent).toBeNull();
+    await expect(unregistered.requestAuthReturn('/journal/42')).rejects.toThrow('Invalid auth return destination');
+    expect(mockWrite).not.toHaveBeenCalled();
+  });
+
+  it('accepts only the registered paths besides dreams', () => {
+    intent.registerAuthReturnPaths(['/explore']);
+    expect(intent.normalizeAuthReturnDestination('/explore')).toBe('/explore');
+    expect(intent.normalizeAuthReturnDestination('/recording')).toBeNull();
   });
 
   it.each([

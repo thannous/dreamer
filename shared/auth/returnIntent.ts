@@ -7,17 +7,28 @@ export const AUTH_RETURN_TTL_MS = 10 * 60 * 1000;
 export type AuthReturnIntent = { destination: string; createdAt: number };
 
 const DREAM_PATH = /^\/(journal|dream-chat)\/[1-9]\d*$/;
-const SAFE_PATHS = new Set(['/recording', '/weekly-recap', '/explore', '/journal']);
 const IDENTITY_PARAMS = new Set(['remoteId', 'clientRequestId', 'category', 'mode', 'messageId']);
+// The host app's other return paths. Until an app registers them, no destination is accepted.
+let safePaths: ReadonlySet<string> | null = null;
+
+/**
+ * Registers the exact paths, besides a dream, that a sign-in may return to. The app calls
+ * it once at module load of its root, before anything can request or restore a return.
+ */
+export function registerAuthReturnPaths(paths: readonly string[]): void {
+  safePaths = new Set(paths);
+}
 
 /** Only app destinations, never auth callbacks, external URLs or action flags. */
 export function normalizeAuthReturnDestination(value: unknown): string | null {
+  const allowedPaths = safePaths;
+  if (!allowedPaths) return null;
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\s]/.test(value)) return null;
   try {
     const url = new URL(value, 'https://noctalia.invalid');
     if (url.origin !== 'https://noctalia.invalid' || url.hash) return null;
     const path = url.pathname.replace(/^\/\(tabs\)(?=\/)/, '');
-    if (!DREAM_PATH.test(path) && !SAFE_PATHS.has(path)) return null;
+    if (!DREAM_PATH.test(path) && !allowedPaths.has(path)) return null;
     if (DREAM_PATH.test(path) && !Number.isSafeInteger(Number(path.split('/').pop()))) return null;
     for (const [key, param] of url.searchParams) {
       if (!DREAM_PATH.test(path) || !IDENTITY_PARAMS.has(key) || url.searchParams.getAll(key).length !== 1) return null;
