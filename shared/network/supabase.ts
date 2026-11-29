@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { isPasswordResetPath } from '@/shared/auth/routes';
+import { isSupabaseReturnPath } from '@/shared/auth/supabaseReturnPaths';
 
 type WebRecoveryLinkState = 'none' | 'checking' | 'pending' | 'invalid';
 let webRecoveryTokenHash: string | null = null;
@@ -120,8 +121,8 @@ function quarantineWebAuthCallback(): void {
   const hasTokenHash = query.has('token_hash') || hash.has('token_hash');
   if (!hasBearerToken && !hasCode && !hasTokenHash) return;
   // Other product routes can use their own `code` parameter (for example
-  // Lucid's callback). Only configured Supabase return paths own a PKCE code.
-  const isSupabaseReturn = url.pathname === '/recording' || isPasswordResetPath(url.pathname);
+  // Lucid's callback). Only the app's registered return paths own a PKCE code.
+  const isSupabaseReturn = isSupabaseReturnPath(url.pathname);
 
   if (!hasBearerToken && !hasTokenHash && hasCode && isSupabaseReturn) {
     // exchangeCodeForSession enforces the browser's stored PKCE verifier, but
