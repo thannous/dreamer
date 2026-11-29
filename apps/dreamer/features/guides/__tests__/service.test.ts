@@ -1,7 +1,7 @@
 import {
   getDreamGuideSymbols,
   getImportantDreamGuides,
-} from '@/services/dreamGuideService';
+} from '@/apps/dreamer/features/guides/service';
 
 describe('dreamGuideService', () => {
 

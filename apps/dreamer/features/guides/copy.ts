@@ -1,4 +1,4 @@
-import type { DreamGuideLanguage, DreamGuideUiCopy } from '@/lib/dreamGuideTypes';
+import type { DreamGuideLanguage, DreamGuideUiCopy } from '@/apps/dreamer/features/guides/types';
 
 const DREAM_GUIDE_COPY: Record<DreamGuideLanguage, DreamGuideUiCopy> = {
   en: {

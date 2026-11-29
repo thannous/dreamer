@@ -9,10 +9,10 @@ jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: ()
 // These route tests cover content and navigation. Account ownership, storage and
 // explicit completion are exercised by the guide-progress E2E journeys/store tests;
 // loading AuthContext here would initialize unrelated native asset and auth services.
-jest.mock('@/hooks/useGuideReading', () => ({
+jest.mock('@/apps/dreamer/features/guides/useGuideReading', () => ({
   useGuideReading: () => ({ scope: 'guest', ready: true, entries: {}, saving: false, error: false }),
 }));
-jest.mock('@/services/guideReadingStore', () => ({
+jest.mock('@/apps/dreamer/features/guides/readingStore', () => ({
   updateGuideReading: jest.fn(),
   retryGuideReading: jest.fn(),
 }));

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { forgetGuideReading } from '@/services/guideReadingStore';
+import { forgetGuideReading } from '@/apps/dreamer/features/guides/readingStore';
 
 import { forgetBadgeLedger } from '@/services/badgeLedgerStore';
 import { forgetCaptureQuestion } from '@/apps/dreamer/features/capture/conversation/questionStore';
@@ -9,7 +9,7 @@ import { clearRemoteDreamStorage } from '@/apps/dreamer/features/journal/storage
 import { clearSavedTranscript } from '@/apps/dreamer/features/capture/draftStorage';
 import { forgetJournalAccountData } from '@/apps/dreamer/features/journal/accountCleanup';
 
-jest.mock('@/services/guideReadingStore', () => ({ forgetGuideReading: jest.fn() }));
+jest.mock('@/apps/dreamer/features/guides/readingStore', () => ({ forgetGuideReading: jest.fn() }));
 
 jest.mock('@/services/badgeLedgerStore', () => ({ forgetBadgeLedger: jest.fn() }));
 

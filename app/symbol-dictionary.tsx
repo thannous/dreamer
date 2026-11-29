@@ -19,7 +19,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useSymbolContent } from "@/hooks/useSymbolContent";
 import { useTranslation } from "@/hooks/useTranslation";
 import { trackProductEvent } from "@/lib/analytics";
-import { getDreamGuideCopy } from "@/lib/dreamGuideCopy";
+import { getDreamGuideCopy } from "@/apps/dreamer/features/guides/copy";
 import { HeaderFlatList, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
 import type {

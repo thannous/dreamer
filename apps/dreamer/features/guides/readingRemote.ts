@@ -1,7 +1,7 @@
 import { withAbortTimeout } from '@/lib/networkPolicy';
 import { supabase } from '@/lib/supabase';
-import { parseGuideReading, type GuideReadingEntries, type GuideReadingEntry } from '@/lib/guideReading';
-import type { DreamGuideId } from '@/lib/dreamGuideTypes';
+import { parseGuideReading, type GuideReadingEntries, type GuideReadingEntry } from '@/apps/dreamer/features/guides/reading';
+import type { DreamGuideId } from '@/apps/dreamer/features/guides/types';
 
 type Row = { guide_id: DreamGuideId; section: number; updated_at_ms: number; completed_at_ms: number | null };
 function fromRows(rows: Row[]): GuideReadingEntries {
