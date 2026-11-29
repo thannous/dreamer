@@ -4,13 +4,13 @@ import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } fr
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { DreamerArtworkWindow } from "@/components/ui/DreamerBackground";
+import { DreamerArtworkWindow } from "@/shared/ui/DreamerBackground";
 import { CategoryHeader } from "@/apps/dreamer/features/symbols/ui/CategoryHeader";
 import { LetterHeader } from "@/apps/dreamer/features/symbols/ui/LetterHeader";
 import { SymbolArtwork } from "@/apps/dreamer/features/symbols/ui/SymbolArtwork";
 import { SymbolCard } from "@/apps/dreamer/features/symbols/ui/SymbolCard";
 import { SymbolLink } from "@/apps/dreamer/features/symbols/ui/SymbolLink";
-import { IconSymbol } from "@/components/ui/icon-symbol";
+import { IconSymbol } from "@/shared/ui/icon-symbol";
 import { SearchBar } from "@/apps/dreamer/core/ui/SearchBar";
 import { DarkTheme, ThemeLayout } from "@/shared/design/journalTheme";
 import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
@@ -20,8 +20,8 @@ import { useSymbolContent } from "@/apps/dreamer/features/symbols/useSymbolConte
 import { useTranslation } from "@/shared/i18n/useTranslation";
 import { trackProductEvent } from "@/shared/analytics/analytics";
 import { getDreamGuideCopy } from "@/apps/dreamer/features/guides/copy";
-import { HeaderFlatList, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderFlatList, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import type {
   DreamSymbol,
   SymbolCategory,

@@ -37,19 +37,19 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({ children, testID }: { children?: React.ReactNode; testID?: string }) => (
     <button type="button" data-testid={testID}>{children}</button>
   ),
 }));
-jest.mock('@/components/motion/motion', () => ({ EASE: { out: 'ease-out' } }));
+jest.mock('@/shared/ui/motion/motion', () => ({ EASE: { out: 'ease-out' } }));
 jest.mock('@/apps/dreamer/features/journal/ui/JournalBook', () => ({
   BookStar: () => null,
   BookSubheading: ({ children }: { children?: React.ReactNode }) => <h2>{children}</h2>,
 }));
 jest.mock('@/apps/dreamer/features/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
-jest.mock('@/components/ui/StandardBottomSheet', () => ({
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ visible, headerContent, children }: {
     visible: boolean;
     headerContent?: React.ReactNode;

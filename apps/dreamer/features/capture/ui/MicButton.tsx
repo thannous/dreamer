@@ -11,7 +11,7 @@ import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View, type AccessibilityState } from 'react-native';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 export type MicButtonStatus = MicButtonMotionStatus;
 export type MicButtonInteraction = 'enabled' | 'disabled';

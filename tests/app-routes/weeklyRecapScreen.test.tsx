@@ -10,7 +10,7 @@ jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
   recordStoreReviewAnalysisRead: jest.fn(async () => undefined),
   requestStoreReviewIfDue: jest.fn(async () => false),
 }));
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -41,10 +41,10 @@ jest.mock('expo-router', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-icon={name} />,
 }));
 jest.mock('@/shared/design/ThemeContext', () => {

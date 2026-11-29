@@ -20,7 +20,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { TypeScale } from '@/shared/design/typeScale';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);

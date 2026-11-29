@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Text, View, type TextStyle } from 'react-native';
 
-import { PressableScale, Reveal } from '@/components/motion';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
 import { TrendsSectionHead } from '@/apps/dreamer/features/trends/TrendsSectionHead';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';

@@ -16,8 +16,8 @@ import Svg, { Circle, Defs, Path, Polyline, RadialGradient, Rect, Stop } from 'r
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
-import { PressableScale } from '@/components/motion';
-import { EASE } from '@/components/motion/motion';
+import { PressableScale } from '@/shared/ui/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 import type { DreamSky, SkyConstellation } from '@/apps/dreamer/features/trends/sky';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import type { DreamAnalysis } from '@/lib/types';

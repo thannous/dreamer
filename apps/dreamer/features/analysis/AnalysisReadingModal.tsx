@@ -7,8 +7,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';

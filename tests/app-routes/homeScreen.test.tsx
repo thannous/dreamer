@@ -114,7 +114,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     children,
@@ -156,7 +156,7 @@ jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
     ),
 }));
 
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
 jest.mock('@/apps/dreamer/features/home/TodayHero', () => ({
@@ -210,10 +210,10 @@ jest.mock('@/apps/dreamer/features/home/HomeRecurringCard', () => ({
 }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-icon={name} />,
 }));
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/apps/dreamer/core/ui/ScrollPerfContext', () => ({

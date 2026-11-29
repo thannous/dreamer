@@ -1,6 +1,6 @@
-import { ActiveTabPill, TabBarGlass } from '@/components/navigation/TabBarGlass';
+import { ActiveTabPill, TabBarGlass } from '@/shared/ui/TabBarGlass';
 import { CAPTURE_GLOW, getActivePillFrame, getCaptureAction, getCaptureOverhang, getIconSlotSize, getTabBarFrame } from '@/apps/dreamer/core/navigation/tabBarMetrics';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import {
   BOTTOM_NAVIGATION_MAX_FONT_SIZE_MULTIPLIER,
   DESKTOP_BREAKPOINT,

@@ -12,8 +12,9 @@ const pure = new Set(['apps/dreamer/core/lib/dateUtils.ts', 'shared/network/circ
 const LUCID = 'apps/lucid/';
 // Lucid domain files: core/lib/ and each feature's model.ts stay free of UI, hooks and context.
 const lucidPure = (file) => /^apps\/lucid\/core\/lib\//.test(file) || /^apps\/lucid\/features\/[^/]+\/model(?:\.[cm]?[jt]sx?)?$/.test(file);
-// Contexts and hooks keep counting as application code after a move from context/ or hooks/ to shared/.
-const sharedApplication = (target) => /^shared\/(?:[^/]+\/)+(?:use[A-Z-][^/]*|[A-Z][A-Za-z]*Context)(?:\.[cm]?[jt]sx?)?$/.test(target);
+// Components, contexts and hooks keep counting as application code after a move from components/,
+// context/ or hooks/ to shared/.
+const sharedApplication = (target) => /^shared\/ui\//.test(target) || /^shared\/(?:[^/]+\/)+(?:use[A-Z-][^/]*|[A-Z][A-Za-z]*Context)(?:\.[cm]?[jt]sx?)?$/.test(target);
 const lucidApplication = (target) => /^apps\/lucid\/(?:app|core\/(?:ui|hooks|context))\//.test(target) || /^apps\/lucid\/features\/[^/]+\/(?:use[A-Z]|[A-Z])/.test(target);
 // Dreamer code never reaches into Lucid. One exception: the shared auth sheet
 // renders Lucid's own sheet in the Lucid build (metro.config.js empties it elsewhere).

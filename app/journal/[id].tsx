@@ -58,7 +58,7 @@ import {
   ReplaceImageSheet,
   type AnalysisNotice,
 } from '@/apps/dreamer/features/journal/ui/JournalDetailSheets';
-import { DURATION, EASING, PressableScale, Reveal } from '@/components/motion';
+import { DURATION, EASING, PressableScale, Reveal } from '@/shared/ui/motion';
 import { SPREAD_GUTTER } from '@/shared/design/layout';
 import { DREAM_TITLE_MAX_CHARS, DREAM_TRANSCRIPT_MAX_CHARS, QUOTAS } from '@/constants/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -146,13 +146,13 @@ import Animated, {
   interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
-import { useOnScreen } from '@/components/ui/headerStretch';
-import { isRestingScroll, useFrameParallax, useHeaderScrollY } from '@/components/ui/scrollDepth';
+import { useOnScreen } from '@/shared/ui/headerStretch';
+import { isRestingScroll, useFrameParallax, useHeaderScrollY } from '@/shared/ui/scrollDepth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 const ReadingScrollView = Platform.OS === 'web' ? ScrollView : Animated.ScrollView;
 

@@ -323,7 +323,7 @@ jest.doMock('@/apps/dreamer/core/navigation/NoctaliaBottomNav', () => ({
   },
 }));
 
-jest.doMock('@/components/ui/DreamerBackground', () => ({
+jest.doMock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null, DreamerBackground: () => null,
 }));
 
@@ -508,7 +508,7 @@ jest.doMock('@/apps/dreamer/core/ui/Toast', () => ({
   ),
 }));
 
-jest.doMock('@/components/ui/StandardBottomSheet', () => ({
+jest.doMock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ visible, title, subtitle, actions, onClose, testID }: any) => visible ? <div data-testid={testID}>
     <span>{title}</span><span>{subtitle}</span>
     <button data-testid={actions.primaryTestID} disabled={actions.primaryDisabled || actions.primaryLoading} onClick={actions.onPrimary}>{actions.primaryLabel}</button>
@@ -518,7 +518,7 @@ jest.doMock('@/components/ui/StandardBottomSheet', () => ({
   </div> : null,
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon-${name}`} />,
 }));
 

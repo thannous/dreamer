@@ -1,6 +1,6 @@
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { attempt } from '@/shared/platform/attempt';
 import { createScopedLogger } from '@/shared/platform/logger';

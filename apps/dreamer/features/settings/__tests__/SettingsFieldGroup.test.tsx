@@ -129,7 +129,7 @@ function preference(
   };
 }
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => <span data-testid={`icon.${name}`} />,
 }));
 

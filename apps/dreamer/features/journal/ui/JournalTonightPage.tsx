@@ -8,8 +8,8 @@ import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPage
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
 import { JournalRunningHead, RUNNING_HEAD_GAP } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';

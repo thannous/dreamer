@@ -21,7 +21,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/ui/DateTimePicker', () => {
+jest.mock('@/shared/ui/DateTimePicker', () => {
   const React = require('react');
   const MockDateTimePicker = ({ value, minimumDate, maximumDate, onValueChange, testID }: any) =>
     React.createElement('input', {

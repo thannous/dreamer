@@ -12,7 +12,7 @@ import type { SymbolContentMap } from '@/apps/dreamer/features/symbols/content';
 // full interpretations from ./extendedContent.
 import symbolsDataJson from '@/data/app/dream-symbols.json';
 
-type IconSymbolName = Parameters<typeof import('@/components/ui/icon-symbol').IconSymbol>[0]['name'];
+type IconSymbolName = Parameters<typeof import('@/shared/ui/icon-symbol').IconSymbol>[0]['name'];
 
 const symbolsData = symbolsDataJson as {
   categories: Record<SymbolCategory, SymbolCategoryInfo>;

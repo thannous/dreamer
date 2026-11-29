@@ -17,7 +17,7 @@ import {
 } from '@/lib/navigationIntents';
 import { createScopedLogger } from '@/shared/platform/logger';
 import { TID } from '@/shared/platform/testIDs';
-import { IoniconGlyph } from '@/components/ui/IoniconGlyph';
+import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';
 import { TypeScale } from '@/shared/design/typeScale';
 
 const log = createScopedLogger('[GoogleSignInButton]');

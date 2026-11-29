@@ -1,5 +1,5 @@
 import React from 'react';
-import { DreamerBackground } from '@/components/ui/DreamerBackground';
+import { DreamerBackground } from '@/shared/ui/DreamerBackground';
 import type { DreamerScene } from '@/shared/design/dreamerArtwork';
 
 /**

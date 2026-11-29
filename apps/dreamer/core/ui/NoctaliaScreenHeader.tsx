@@ -1,4 +1,4 @@
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { NightSkyBand } from '@/apps/dreamer/core/ui/NightSkyBand';
 import type { DreamerScene } from '@/shared/design/dreamerArtwork';
 import { DarkTheme, ThemeLayout } from '@/shared/design/journalTheme';
@@ -21,7 +21,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
-import { useHeaderFadeStyle } from '@/components/ui/headerStretch';
+import { useHeaderFadeStyle } from '@/shared/ui/headerStretch';
 import { TypeScale } from '@/shared/design/typeScale';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];

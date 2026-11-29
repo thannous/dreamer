@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';

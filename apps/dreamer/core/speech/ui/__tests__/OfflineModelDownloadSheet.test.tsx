@@ -20,7 +20,7 @@ jest.mock('@/shared/design/noctaliaDesign', () => ({ getNoctaliaDesignTokens: ()
 jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({ t: require('@/shared/i18n/i18n').getTranslator(mockLanguage) }),
 }));
-jest.mock('@/components/ui/StandardBottomSheet', () => ({
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ subtitle }: { subtitle?: string }) => <p data-testid="subtitle">{subtitle}</p>,
 }));
 

@@ -8,7 +8,7 @@ import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeade
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
 jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
-jest.mock('@/components/ui/DreamerBackground', () => ({
+jest.mock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null,
   DreamerBackground: () => null,
 }));
@@ -73,13 +73,13 @@ jest.mock('react-native', () => {
 
 // The header's scroll fade is visual only; render it as a plain view here.
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: jest.requireMock('react-native').View } }));
-jest.mock('@/components/ui/headerStretch', () => ({ useHeaderFadeStyle: () => ({}) }));
+jest.mock('@/shared/ui/headerStretch', () => ({ useHeaderFadeStyle: () => ({}) }));
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 

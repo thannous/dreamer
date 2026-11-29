@@ -1,8 +1,8 @@
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
-import { PressableScale } from '@/components/motion/PressableScale';
-import { DURATION, EASE } from '@/components/motion/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
+import { PressableScale } from '@/shared/ui/motion/PressableScale';
+import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import type { OnboardingFeature } from '@/apps/dreamer/features/onboarding/OnboardingFeatureSheet';
 import { LoopConstellation, type LoopNode } from '@/apps/dreamer/features/onboarding/story/LoopConstellation';
 import { NightSky } from '@/apps/dreamer/features/onboarding/story/NightSky';

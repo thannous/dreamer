@@ -1,4 +1,4 @@
-import { PressableScale, Reveal } from '@/components/motion';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -7,7 +7,7 @@ import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 function MoonStarsIcon({ size = 64, color }: { size?: number; color: string }) {
   return (

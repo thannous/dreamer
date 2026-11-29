@@ -3,9 +3,9 @@ import React, { useMemo, useState } from 'react';
 import { Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { DreamShareImage } from '@/apps/dreamer/features/journal/share/DreamShareImage';
-import { PressableScale } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { PressableScale } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';

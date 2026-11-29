@@ -3,10 +3,10 @@ import { Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, 
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DURATION, EASE } from '@/components/motion/motion';
-import { PressableScale } from '@/components/motion/PressableScale';
-import { BottomSheetActions } from '@/components/ui/BottomSheetActions';
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { DURATION, EASE } from '@/shared/ui/motion/motion';
+import { PressableScale } from '@/shared/ui/motion/PressableScale';
+import { BottomSheetActions } from '@/shared/ui/BottomSheetActions';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';

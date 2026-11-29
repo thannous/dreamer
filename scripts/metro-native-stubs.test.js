@@ -69,7 +69,7 @@ describe('metro native stubs', () => {
     expect(resolveNativeStub('expo-symbols', 'android', {}, origin)).toEqual(EMPTY);
     expect(resolveNativeStub('expo-symbols', 'ios', {}, origin)).toBeNull();
     expect(resolveNativeStub('expo-symbols', 'web', {}, origin)).toBeNull();
-    expect(resolveNativeStub('expo-symbols', 'android', {}, { originModulePath: path.join(ROOT, 'components/ui/icon-symbol.tsx') })).toBeNull();
+    expect(resolveNativeStub('expo-symbols', 'android', {}, { originModulePath: path.join(ROOT, 'shared/ui/icon-symbol.tsx') })).toBeNull();
   });
 
   it('stubs RevenueCat\'s browser module next to the web SDK, with the same opt-out', () => {

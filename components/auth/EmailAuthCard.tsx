@@ -23,14 +23,14 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';
 import { Fonts } from '@/shared/design/theme';
-import { IoniconGlyph } from '@/components/ui/IoniconGlyph';
+import { IoniconGlyph } from '@/shared/ui/IoniconGlyph';
 import { EmailVerificationPendingDialog, EmailVerificationSuccessDialog } from '@/components/auth/EmailVerificationDialog';
 import AppleSignInButton from '@/components/auth/AppleSignInButton';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 import EmailVerificationBanner from '@/components/auth/EmailVerificationBanner';
 import { askAccountSwitch } from '@/components/auth/accountSwitch';
 import { getPendingAccountEmail, isSilentAccount } from '@/lib/silentAccount';
-import { EyeIcon, EyeOffIcon } from '@/components/icons/DreamIcons';
+import { EyeIcon, EyeOffIcon } from '@/shared/ui/DreamIcons';
 import {
   requestPasswordReset,
   resetMockTestState,
@@ -52,7 +52,7 @@ import {
 import { isSupabaseConfigured } from '@/shared/network/supabase';
 import { isMockModeEnabled as isMockModeEnabledEnv } from '@/shared/platform/env';
 import { AuthBottomSheet as StandardBottomSheet } from '@/components/auth/AuthBottomSheet';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { TypeScale } from '@/shared/design/typeScale';
 
 const isMockModeEnabled = isMockModeEnabledEnv();

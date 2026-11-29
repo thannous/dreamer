@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
-import { DURATION, EASE } from '@/components/motion/motion';
+import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { getLucidPalette } from '@/apps/lucid/core/theme';
 import { useTheme } from '@/shared/design/ThemeContext';

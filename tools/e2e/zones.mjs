@@ -286,15 +286,15 @@ export const ZONES = [
   },
   {
     id: 'navigation', tags: ['zone-navigation'], product: 'dreamer', platform: 'web',
-    sources: ['app/(tabs)/_layout.tsx', 'components/navigation/', 'apps/dreamer/core/navigation/',
+    sources: ['app/(tabs)/_layout.tsx', 'shared/ui/TabBarGlass.tsx', 'apps/dreamer/core/navigation/',
       'shared/design/ContentWindowContext.tsx', 'shared/design/layout.ts'],
     tests: ['tools/e2e/tests/dreamer-desktop-shell.web.e2e.ts', 'tools/e2e/tests/dreamer-visual-overflow.web.e2e.ts'],
   },
   {
     id: 'apparence', tags: ['zone-apparence'], product: 'dreamer', platform: 'web',
     // The palette is the colour source of the CSS and of every contextual background.
-    sources: ['components/ui/DreamerBackground.tsx', 'apps/dreamer/core/ui/NightSkyBand.tsx',
-      'components/inspiration/AtmosphericBackground.tsx', 'shared/design/dreamerArtwork.ts',
+    sources: ['shared/ui/DreamerBackground.tsx', 'apps/dreamer/core/ui/NightSkyBand.tsx',
+      'shared/ui/AtmosphericBackground.tsx', 'shared/design/dreamerArtwork.ts',
       'shared/design/noctaliaPalette.ts', 'shared/design/ThemeContext.tsx'],
     tests: ['tools/e2e/tests/dreamer-backgrounds.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts'],
   },

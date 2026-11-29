@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 
-import { EASE } from '@/components/motion/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 import { TID } from '@/shared/platform/testIDs';
 
 import { DREAM_STORY } from './dreamStoryMotion';

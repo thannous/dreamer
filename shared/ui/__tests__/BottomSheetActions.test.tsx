@@ -2,9 +2,9 @@ import React from 'react';
 import { render } from '@testing-library/react-native-legacy';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { BottomSheetPrimaryAction } from '@/components/ui/BottomSheetActions';
+import { BottomSheetPrimaryAction } from '@/shared/ui/BottomSheetActions';
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 

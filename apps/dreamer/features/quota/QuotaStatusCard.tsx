@@ -2,7 +2,7 @@ import { SubscriptionExpiryNotice } from '@/apps/dreamer/features/paywall/Subscr
 import { manageSubscription } from '@/shared/subscription/store';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';
-import { ProgressFill } from '@/components/motion';
+import { ProgressFill } from '@/shared/ui/motion';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';

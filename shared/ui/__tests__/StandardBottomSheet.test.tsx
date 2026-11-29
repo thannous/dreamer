@@ -3,7 +3,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import React from 'react';
 
-import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
+import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 
 let mockScrollProps: any;
 let mockFooterLayout: ((event: unknown) => void) | undefined;
@@ -11,7 +11,7 @@ let mockSheetStyle: any;
 let mockViewStyles: any[] = [];
 
 jest.mock('react-native', () => {
-  const stub = require('../../../tests/react-native-stub');
+  const stub = require('@/tests/react-native-stub');
   return {
     ...stub,
     ScrollView: (props: any) => {
@@ -27,20 +27,20 @@ jest.mock('react-native', () => {
   };
 });
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 16, bottom: 34, left: 0, right: 84 }) }));
-jest.mock('@/components/ui/BottomSheet', () => ({
-  getBottomSheetMaximumHeight: jest.requireActual('@/components/ui/BottomSheet').getBottomSheetMaximumHeight,
+jest.mock('@/shared/ui/BottomSheet', () => ({
+  getBottomSheetMaximumHeight: jest.requireActual('@/shared/ui/BottomSheet').getBottomSheetMaximumHeight,
   BottomSheet: ({ children, style }: any) => {
     mockSheetStyle = style;
     return <div>{children}</div>;
   },
 }));
-jest.mock('@/components/ui/BottomSheetActions', () => ({
+jest.mock('@/shared/ui/BottomSheetActions', () => ({
   BottomSheetActions: ({ children }: any) => <div>{children}</div>,
   BottomSheetLinkAction: () => null,
   BottomSheetPrimaryAction: () => null,
   BottomSheetSecondaryAction: () => null,
 }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/shared/design/ThemeContext', () => ({
   useTheme: () => ({ colors: {}, mode: 'dark', shadows: { xl: { boxShadow: 'xl' } } }),
 }));

@@ -2,7 +2,7 @@ import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { MicButton } from '@/apps/dreamer/features/capture/ui/MicButton';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamRecallAssistant } from '@/apps/dreamer/features/capture/recall/useDreamRecallAssistant';

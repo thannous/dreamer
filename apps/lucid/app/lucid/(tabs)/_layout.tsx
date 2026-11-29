@@ -4,8 +4,8 @@ import React, { useMemo, type ComponentProps } from 'react';
 import { Platform, StyleSheet, Text, useWindowDimensions, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ActiveTabPill } from '@/components/navigation/TabBarGlass';
-import { HapticTab } from '@/components/haptic-tab';
+import { ActiveTabPill } from '@/shared/ui/TabBarGlass';
+import { HapticTab } from '@/shared/ui/haptic-tab';
 import { LucidGlass } from '@/apps/lucid/core/ui/LucidGlass';
 import { getLucidPalette, LucidIcon, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';

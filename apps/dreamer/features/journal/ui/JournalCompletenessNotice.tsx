@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 
 export function JournalCompletenessNotice({ status, onRetry, trends = false }: {

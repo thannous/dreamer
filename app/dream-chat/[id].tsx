@@ -40,9 +40,9 @@ import { ChatMessage, DreamAnalysis, type DreamChatCategory, type ThemeMode } fr
 import { incrementLocalExplorationCount } from '@/apps/dreamer/features/quota/providers/GuestAnalysisCounter';
 import { markMockExploration } from '@/apps/dreamer/features/quota/providers/MockQuotaEventStore';
 import { quotaService } from '@/apps/dreamer/features/quota/service';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { FlatGlassCard } from '@/apps/dreamer/core/ui/GlassCard';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { DecoLines } from '@/shared/design/journalTheme';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import { Image } from 'expo-image';

@@ -4,8 +4,8 @@ import { isLucidTrainer } from '@/shared/platform/appVariant';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { BottomSheet } from '@/components/ui/BottomSheet';
-import { BottomSheetActions, BottomSheetPrimaryAction, BottomSheetSecondaryAction } from '@/components/ui/BottomSheetActions';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
+import { BottomSheetActions, BottomSheetPrimaryAction, BottomSheetSecondaryAction } from '@/shared/ui/BottomSheetActions';
 import { EmailVerificationIcon } from '@/components/icons/EmailVerificationIcon';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/constants/authTheme';

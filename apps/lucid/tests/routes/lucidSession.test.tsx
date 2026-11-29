@@ -120,7 +120,7 @@ jest.mock('react-native', () => {
   };
 });
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   DURATION: { fast: 200 },
   EASE: { out: 'ease-out' },
   PressableScale: ({

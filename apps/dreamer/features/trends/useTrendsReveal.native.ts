@@ -3,7 +3,7 @@ import { useWindowDimensions, type ViewInstance } from 'react-native';
 import { measure, useAnimatedReaction, useAnimatedRef, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useHeaderScrollY } from '@/components/ui/scrollDepth';
+import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
 
 /**
  * Native: measure section tops on the UI thread after layout, then compare the

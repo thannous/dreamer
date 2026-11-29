@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { EASE } from '@/components/motion/motion';
+import { EASE } from '@/shared/ui/motion/motion';
 
 import { isRestingScroll, useHeaderScrollY } from './scrollDepth';
 

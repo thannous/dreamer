@@ -7,7 +7,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LUCID_HERO_DARK_SHARE, LUCID_TAB_BAR_INSET, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
-import { PressableScale, Reveal } from '@/components/motion';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
 import {
   getLucidPalette,
   LucidIcon,

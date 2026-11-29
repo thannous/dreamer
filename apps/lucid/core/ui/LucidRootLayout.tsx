@@ -13,8 +13,8 @@ import { Linking, NativeModules, Platform, StatusBar } from 'react-native';
 import { NavigationBar } from '@zoontek/react-native-navigation-bar';
 import StartupSplashScreen, {
   STARTUP_SPLASH_MINIMUM_VISIBLE_MS,
-} from '@/components/StartupSplashScreen';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
+} from '@/shared/ui/StartupSplashScreen';
+import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { LanguageProvider, useLanguage } from '@/shared/i18n/LanguageContext';
 import { LucidTrainerProvider } from '@/apps/lucid/core/context/LucidTrainerContext';

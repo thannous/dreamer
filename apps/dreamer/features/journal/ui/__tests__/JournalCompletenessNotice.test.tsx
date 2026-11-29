@@ -3,7 +3,7 @@ import { fireEvent, render } from '@testing-library/react-native-legacy';
 import { JournalCompletenessNotice } from '../JournalCompletenessNotice';
 
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/motion', () => ({ PressableScale: require('react-native').Pressable }));
+jest.mock('@/shared/ui/motion', () => ({ PressableScale: require('react-native').Pressable }));
 
 it('offers a retry for incomplete content and describes trends scope', () => {
   const onRetry = jest.fn();

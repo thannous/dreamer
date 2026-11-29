@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { SymbolArtwork } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
 import { SymbolLink, type SymbolDetailSource } from '@/apps/dreamer/features/symbols/ui/SymbolLink';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';

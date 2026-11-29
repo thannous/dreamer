@@ -175,7 +175,7 @@ jest.doMock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 34, left: 0 }),
 }));
 
-jest.doMock('@/components/haptic-tab', () => ({
+jest.doMock('@/shared/ui/haptic-tab', () => ({
   HapticTab: ({
     children,
     testID,
@@ -207,7 +207,7 @@ jest.doMock('@/apps/dreamer/core/navigation/DesktopSidebar', () => ({
   DesktopSidebar: () => <aside />,
 }));
 
-jest.doMock('@/components/ui/icon-symbol', () => ({
+jest.doMock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span />,
 }));
 

@@ -14,8 +14,8 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSync
 import { Linking, LogBox, NativeModules, Platform, StatusBar } from 'react-native';
 import { NavigationBar } from '@zoontek/react-native-navigation-bar';
 
-import StartupSplashScreen from '@/components/StartupSplashScreen';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
+import StartupSplashScreen from '@/shared/ui/StartupSplashScreen';
+import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { RouteScreenErrorFallback } from '@/apps/dreamer/core/ui/ScreenErrorBoundary';
 import { DesktopShell } from '@/apps/dreamer/core/navigation/DesktopShell';
 import { AnalysisFlightIndicator } from '@/apps/dreamer/features/analysis/AnalysisFlightIndicator';

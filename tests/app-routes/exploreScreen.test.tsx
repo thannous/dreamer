@@ -111,15 +111,15 @@ jest.mock('@/apps/dreamer/features/badges/CollectionEntry', () => ({
 // The guest's account row needs auth and dreams providers this screen test does not mount.
 jest.mock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({ GuestAccountRow: () => null }));
 
-jest.mock('@/components/ScreenContainer', () => ({
+jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: any) => <div>{children}</div>,
 }));
 
-jest.mock('@/components/ui/DreamerBackground', () => ({
+jest.mock('@/shared/ui/DreamerBackground', () => ({
   DreamerArtworkWindow: () => null, DreamerBackground: () => null,
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => <span />,
 }));
 

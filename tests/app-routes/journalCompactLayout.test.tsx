@@ -8,7 +8,7 @@ import { getBottomNavigationLayout } from '@/shared/design/layout';
 import { TID } from '@/shared/platform/testIDs';
 import { searchBarLayout } from '@/apps/dreamer/core/ui/SearchBar';
 
-jest.mock('@/components/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
+jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => null, DreamerBackground: () => null }));
 
 jest.mock('@/context/AuthContext', () => ({ AuthContext: require('react').createContext(null) }));
 jest.mock('@/services/dreamMediaService', () => ({ resolveDreamMedia: async (dream: any) => ({ imageUrl: dream.imageUrl ?? '', thumbnailUrl: dream.thumbnailUrl }) }));
@@ -228,14 +228,14 @@ jest.mock('@/apps/dreamer/core/dream/images', () => ({
   getDreamThumbnailCacheKey: () => undefined,
   preloadImage: (uri: string, cacheKey?: string) => mockPreloadImage(uri, cacheKey),
 }));
-jest.mock('@/components/inspiration/AtmosphericBackground', () => ({ AtmosphericBackground: () => null }));
+jest.mock('@/shared/ui/AtmosphericBackground', () => ({ AtmosphericBackground: () => null }));
 // The header gets new inline actions on each render of the screen: its renders count the screen's.
 let mockHeaderRenders = 0;
 jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
   NoctaliaScreenHeader: ({ titleKey, actions = [], slot, inlineSlot }: any) => (mockHeaderRenders += 1) && <header data-testid="journal-shared-header"><span>Noctalia</span><span>{titleKey}</span>{actions.map((action: any) => <button key={action.testID} data-testid={action.testID} aria-label={action.accessibilityLabel} onClick={action.onPress} />)}{inlineSlot ?? slot}</header>,
 }));
 jest.mock('@/apps/dreamer/core/ui/PageHeader', () => ({ PageHeaderContent: () => <header data-testid="journal-header">Journal</header> }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({ GuestAccountRow: () => <div data-testid="journal-guest-account" /> }));
 jest.mock('@/apps/dreamer/features/journal/ui/DreamCard', () => ({
   DreamCard: ({ testID, scrollState, dream, onPress, onShare }: any) => (
@@ -266,7 +266,7 @@ jest.mock('@/apps/dreamer/features/journal/share/DreamShareComposer', () => ({
 }));
 jest.mock('@/apps/dreamer/features/journal/ui/JournalFirstPage', () => ({ JournalFirstPage: ({ onStartDream, onSettings }: any) => <div data-testid="journal-first-page"><button onClick={onStartDream}>Start first dream</button><button onClick={onSettings}>Settings</button></div> }));
 jest.mock('@/apps/dreamer/features/journal/ui/EmptyState', () => ({ EmptyState: () => <div data-testid="journal-empty" /> }));
-jest.mock('@/components/motion', () => ({ PressableScale: ({ children, onPress, testID }: any) => <button data-testid={testID} onClick={onPress}>{children}</button> }));
+jest.mock('@/shared/ui/motion', () => ({ PressableScale: ({ children, onPress, testID }: any) => <button data-testid={testID} onClick={onPress}>{children}</button> }));
 jest.mock('@/apps/dreamer/features/journal/ui/AdvancedFilterSheet', () => ({
   AdvancedFilterSheet: ({ visible, onClose }: any) => visible ? <button data-testid="advanced-filters" onClick={onClose}>Close</button> : null,
 }));

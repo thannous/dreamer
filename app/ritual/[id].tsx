@@ -10,11 +10,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import type { DreamerScene } from '@/shared/design/dreamerArtwork';
 import { GlassCard } from '@/apps/dreamer/core/ui/GlassCard';
-import { DURATION, EASE, ProgressFill, SPRING } from '@/components/motion';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { DURATION, EASE, ProgressFill, SPRING } from '@/shared/ui/motion';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -28,8 +28,8 @@ import {
 } from '@/lib/inspirationRituals';
 import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import { isSleepSoundsAvailable } from '@/apps/dreamer/features/sleep-sounds/feature';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import {
   getLocalDateKey,
 } from '@/apps/dreamer/core/lib/ritualProgress';

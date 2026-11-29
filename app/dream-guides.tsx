@@ -7,8 +7,8 @@ import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy'
 import { retryGuideReading } from '@/apps/dreamer/features/guides/readingStore';
 import { DreamGuideCard } from '@/apps/dreamer/features/guides/DreamGuideCard';
 import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
-import { DreamerArtworkWindow } from '@/components/ui/DreamerBackground';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -22,8 +22,8 @@ import { getGeneralDreamGuides, getImportantDreamGuides } from '@/apps/dreamer/f
 import { getAllSymbols } from '@/apps/dreamer/features/symbols/dictionary';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';
-import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
 import { TypeScale } from '@/shared/design/typeScale';
 
 function DreamGuidesScreen() {

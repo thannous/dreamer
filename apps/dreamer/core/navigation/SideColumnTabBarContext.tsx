@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import type { IconSymbol } from '@/components/ui/icon-symbol';
+import type { IconSymbol } from '@/shared/ui/icon-symbol';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];
 

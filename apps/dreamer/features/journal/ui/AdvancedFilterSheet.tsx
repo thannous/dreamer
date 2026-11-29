@@ -1,6 +1,6 @@
-import { PressableScale } from '@/components/motion';
-import { BottomSheet } from '@/components/ui/BottomSheet';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';

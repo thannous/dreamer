@@ -38,7 +38,7 @@ jest.mock('@/shared/design/noctaliaDesign', () => ({
   }),
 }));
 
-jest.mock('@/components/ui/icon-symbol', () => ({
+jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: () => null,
 }));
 

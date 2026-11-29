@@ -50,7 +50,7 @@ jest.mock('@legendapp/list/reanimated', () => {
 });
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/apps/dreamer/core/ui/moti', () => ({ MotiView: () => null }));
-jest.mock('@/components/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('../FadeInStaggered', () => ({ FadeInStaggered: ({ children }: any) => <>{children}</> }));
 jest.mock('../ScrollToBottomButton', () => ({ ScrollToBottomButton: () => null }));
 jest.mock('@/apps/dreamer/core/ui/MarkdownText', () => ({ MarkdownText: ({ children }: any) => <span>{children}</span> }));

@@ -16,7 +16,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { DURATION, EASING, PressableScale } from '@/components/motion';
+import { DURATION, EASING, PressableScale } from '@/shared/ui/motion';
 import {
   getLucidPalette,
   LucidIcon,

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AuthBottomSheetProps } from '@/components/auth/AuthBottomSheet';
 import { LucidButton, LucidIconTile } from '@/apps/lucid/core/ui/LucidUI';
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { getLucidPalette, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 

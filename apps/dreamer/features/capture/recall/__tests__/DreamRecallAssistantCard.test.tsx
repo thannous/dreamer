@@ -108,7 +108,7 @@ jest.mock('@/shared/design/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/components/motion', () => ({
+jest.mock('@/shared/ui/motion', () => ({
   PressableScale: ({
     accessibilityLabel,
     children,

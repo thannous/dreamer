@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { EASING } from '@/components/motion/motion';
+import { EASING } from '@/shared/ui/motion/motion';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 
 /** The illustration's flight from the seal's window to the plate, and its fade once the plate shows under it. */

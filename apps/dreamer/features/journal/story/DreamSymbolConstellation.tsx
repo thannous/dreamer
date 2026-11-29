@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
-import { PressableScale } from '@/components/motion';
-import { EASE } from '@/components/motion/motion';
-import { useOnScreen } from '@/components/ui/headerStretch';
+import { PressableScale } from '@/shared/ui/motion';
+import { EASE } from '@/shared/ui/motion/motion';
+import { useOnScreen } from '@/shared/ui/headerStretch';
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/shared/platform/testIDs';
 import { playSignature } from '@/apps/dreamer/core/signatureSounds';

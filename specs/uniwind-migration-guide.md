@@ -18,7 +18,7 @@ Working agreement for porting Noctalia's screens from `StyleSheet` to Uniwind
 | Theme sync | [`shared/design/ThemeContext.tsx`](../shared/design/ThemeContext.tsx) → `Uniwind.setTheme` |
 | Generated types | `uniwind-types.d.ts` (`npm run uniwind:types`) |
 | Jest stubs | `tests/uniwind-stub.tsx`, `tests/css-stub.js` |
-| Motion primitives | [`components/motion/`](../components/motion) |
+| Motion primitives | [`shared/ui/motion/`](../shared/ui/motion) |
 
 **Uniwind and StyleSheet coexist.** Nothing forces a big bang. Migrate a component
 completely or not at all — a component half in `className` and half in `StyleSheet` is
@@ -190,7 +190,7 @@ toggles) gets **no** animation. Tens of times a day (press, row selection) gets 
 (success, empty states, first run) is where delight is allowed. **Tabs never slide** —
 they are peers, and the user pays for that transition dozens of times a session.
 
-**The primitives.** Import from `@/components/motion`:
+**The primitives.** Import from `@/shared/ui/motion`:
 
 - `PressableScale` — the standard pressable. Answers on press-in, 120 ms, scale 0.97,
   44pt targets via `hitSlop`, opt-in `haptic`. Replaces bare `TouchableOpacity`.

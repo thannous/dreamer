@@ -1,5 +1,5 @@
 import React from 'react';
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
 
 export type RitualPickerSurfaceProps = {
   children: React.ReactNode;

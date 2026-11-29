@@ -28,7 +28,7 @@ jest.mock('expo-image', () => {
   const { View: MockView } = require('react-native');
   return { Image: (props: any) => <MockView testID="compact-image" {...props} /> };
 });
-jest.mock('@/components/ui/icon-symbol', () => {
+jest.mock('@/shared/ui/icon-symbol', () => {
   const { View: MockView } = require('react-native');
   return { IconSymbol: ({ name }: { name: string }) => <MockView testID={`icon-${name}`} /> };
 });

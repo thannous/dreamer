@@ -1,7 +1,7 @@
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { PressableScale } from '@/components/motion';
+import { PressableScale } from '@/shared/ui/motion';
 import { DreamStoryHalo } from '@/apps/dreamer/features/journal/story/DreamStoryHalo';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
@@ -24,7 +24,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { Dimensions, Platform, Pressable, Text, View, type TextStyle } from 'react-native';
 import { JournalCardSeal, SEAL_FADE_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalCardSeal';
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 
 const WEB_HYPHENATE = { hyphens: 'auto' } as unknown as TextStyle;
