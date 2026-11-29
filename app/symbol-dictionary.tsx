@@ -18,7 +18,7 @@ import { Fonts } from "@/constants/theme";
 import { useTheme } from "@/context/ThemeContext";
 import { useSymbolContent } from "@/apps/dreamer/features/symbols/useSymbolContent";
 import { useTranslation } from "@/hooks/useTranslation";
-import { trackProductEvent } from "@/lib/analytics";
+import { trackProductEvent } from "@/shared/analytics/analytics";
 import { getDreamGuideCopy } from "@/apps/dreamer/features/guides/copy";
 import { HeaderFlatList, useHeaderScroll } from '@/components/ui/headerStretch';
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';

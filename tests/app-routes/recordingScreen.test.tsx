@@ -654,7 +654,7 @@ jest.doMock('@/apps/dreamer/features/analysis/request', () => ({
   isResumableAnalysisRequest: () => false,
 }));
 
-jest.doMock('@/lib/analytics', () => ({
+jest.doMock('@/shared/analytics/analytics', () => ({
   getRecordingDurationBucket: () => 'none',
   getTranscriptLengthBucket: () => 'short',
   getTranscriptLengthBucketFromLength: () => 'short',
@@ -1767,7 +1767,7 @@ describe('Recording screen', () => {
   );
 
   it('explains the guest recording limit while preserving the unsaved text', async () => {
-    const { GuestDreamLimitError } = require('@/lib/errors');
+    const { GuestDreamLimitError } = require('@/shared/network/errors');
     mockCurrentUser = null;
     mockGetGuestRecordedDreamCount.mockResolvedValue(5);
     mockAddDream.mockRejectedValueOnce(new GuestDreamLimitError());

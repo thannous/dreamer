@@ -2,7 +2,7 @@ import { fetchMoonLetter } from '@/apps/dreamer/features/recap/moonLetterService
 
 const mockFetch = jest.fn();
 jest.mock('@/apps/dreamer/core/lib/apiSession', () => ({ fetchJSONWithSession: (...args: unknown[]) => mockFetch(...args) }));
-jest.mock('@/lib/config', () => ({ getApiBaseUrl: () => 'https://api.test/functions/v1/api' }));
+jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => 'https://api.test/functions/v1/api' }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));
 
 const letter = { fullMoonAt: '2026-10-26T04:11:49.432Z', lang: 'fr', opening: 'Une phrase.', body: 'La suite.', locked: false, dreamCount: 4 };

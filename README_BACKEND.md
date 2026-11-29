@@ -1,8 +1,8 @@
 # Backend entry point
 
-The application resolves its API URL in [lib/config.ts](lib/config.ts):
+The application resolves its API URL in [shared/network/config.ts](shared/network/config.ts):
 `EXPO_PUBLIC_API_URL`, then `app.json`'s `expo.extra.apiUrl`, then the local
-fallback. HTTP requests use [lib/http.ts](lib/http.ts).
+fallback. HTTP requests use [shared/network/http.ts](shared/network/http.ts).
 
 For the current server contract, follow the actual dispatcher and route modules
 in [supabase/functions/api/index.ts](supabase/functions/api/index.ts) and

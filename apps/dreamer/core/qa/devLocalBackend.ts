@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from '@/lib/config';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { isMockModeEnabled } from '@/lib/env';
 
 /**

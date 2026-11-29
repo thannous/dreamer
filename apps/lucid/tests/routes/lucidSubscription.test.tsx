@@ -155,7 +155,7 @@ jest.mock('@/shared/subscription/useSubscription', () => ({
   useSubscription: () => mockSubscription,
 }));
 
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 

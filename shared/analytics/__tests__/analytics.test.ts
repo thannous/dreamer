@@ -11,7 +11,7 @@ import {
   setAnalyticsProvider,
   trackProductEvent,
   type AnalyticsEventName,
-} from '@/lib/analytics';
+} from '@/shared/analytics/analytics';
 
 describe('analytics', () => {
   const originalMockMode = process.env.EXPO_PUBLIC_MOCK_MODE;

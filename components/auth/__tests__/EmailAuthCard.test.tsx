@@ -230,7 +230,7 @@ jest.mock('@/lib/navigationIntents', () => ({
   requestStayOnSettingsIntent: mockRequestStayOnSettingsIntent,
 }));
 
-jest.mock('@/lib/supabase', () => ({
+jest.mock('@/shared/network/supabase', () => ({
   get isSupabaseConfigured() {
     return mockSupabaseConfigured;
   },

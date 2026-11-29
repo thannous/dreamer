@@ -21,7 +21,7 @@ import {
   type LucidSyncMutation,
   type LucidTrainerState,
 } from '@/apps/lucid/core/lib/model';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/shared/network/supabase';
 import {
   getLucidTrainerState,
   loadLucidTrainerSyncQueue,

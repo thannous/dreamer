@@ -1,8 +1,8 @@
 import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
-import { getApiBaseUrl } from '@/lib/config';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { isMockModeEnabled } from '@/lib/env';
-import { HttpError } from '@/lib/http';
-import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
+import { HttpError } from '@/shared/network/http';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import { getMockDreamImage } from '@/apps/dreamer/core/mock-data/assets';
 
 export type AnalysisPreviewImage = {

@@ -48,7 +48,7 @@ import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream
 import { parseJournalFilterParams, type JournalFilterRouteParams } from '@/apps/dreamer/features/journal/filterLink';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri, preloadImage } from '@/apps/dreamer/core/dream/images';
-import { trackProductEvent } from '@/lib/analytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';

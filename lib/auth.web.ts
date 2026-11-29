@@ -13,7 +13,7 @@ import {
   supabase,
   updatePasswordFromPendingWebRecoveryPkce,
   webAuthCallbackPromise,
-} from './supabase';
+} from '@/shared/network/supabase';
 import type { SubscriptionTier } from './types';
 
 export type { MockProfile } from './mockAuth';

@@ -20,7 +20,7 @@ import {
 
 describe('classifyError', () => {
   it('translates guest session failures with keys the catalogs define', () => {
-    const catalog = readFileSync(join(__dirname, '../i18n/fr.ts'), 'utf8');
+    const catalog = readFileSync(join(__dirname, '../../../lib/i18n/fr.ts'), 'utf8');
     const translate = (key: string) => (catalog.includes(`'${key}':`) ? `fr:${key}` : key);
     const message = (code: GuestSessionErrorCode) =>
       classifyError(new GuestSessionError(code), translate).userMessage;
@@ -45,7 +45,7 @@ describe('classifyError', () => {
     const error = Object.assign(new Error('HTTP 403'), { status: 403,
       body: { code: 'SILENT_ACCOUNT_PLUS_REQUIRED', error: 'Noctalia Plus or a free account is required' } });
     for (const lang of ['en', 'fr', 'de', 'es', 'it', 'pt']) {
-      const catalog = readFileSync(join(__dirname, `../i18n/${lang}.ts`), 'utf8');
+      const catalog = readFileSync(join(__dirname, `../../../lib/i18n/${lang}.ts`), 'utf8');
       const translate = (key: string) => (catalog.includes(`'${key}':`) ? `${lang}:${key}` : key);
       expect(classifyError(error, translate)).toMatchObject({ type: ErrorType.CLIENT,
         userMessage: `${lang}:error.silent_account_plus_required`, canRetry: false });
@@ -184,7 +184,7 @@ describe('classifyError', () => {
   });
 
   it('names the same Plus daily ceiling as the server', () => {
-    const server = readFileSync(join(__dirname, '../../supabase/functions/api/lib/plusDailyLimits.ts'), 'utf8');
+    const server = readFileSync(join(__dirname, '../../../supabase/functions/api/lib/plusDailyLimits.ts'), 'utf8');
     expect(server).toContain(`PLUS_DAILY_LIMITS = { analysis: ${PLUS_DAILY_LIMIT}, image: ${PLUS_DAILY_LIMIT} }`);
   });
 
@@ -546,7 +546,7 @@ describe('provider availability messages', () => {
     }
   });
   it.each(['en', 'fr', 'de', 'es', 'it', 'pt'])('defines the complete unavailable message in %s', (lang: string) => {
-    const source = readFileSync(join(__dirname, '..', 'i18n', `${lang}.ts`), 'utf8');
+    const source = readFileSync(join(__dirname, '../../../lib/i18n', `${lang}.ts`), 'utf8');
     expect(source).toMatch(/'error.provider_unavailable': '[^']{20,}'/);
   });
 });

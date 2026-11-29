@@ -31,7 +31,7 @@ import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatti
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
+import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { claimGuestPurchaseOutcomeReport, peekGuestPurchaseOutcome } from '@/shared/subscription/guestPurchase';
 import { isSilentAccount } from '@/lib/silentAccount';
 import { markStoreReviewPaywallSeen } from '@/apps/dreamer/core/lib/storeReview';

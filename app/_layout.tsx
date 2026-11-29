@@ -44,7 +44,7 @@ import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/hooks/useSplashFailsafe';
 import { useSubscriptionInitialize } from '@/shared/subscription/useSubscriptionInitialize';
 // useSubscriptionMonitor est maintenant intégré dans useSubscription
-import { getPaywallTrigger, trackProductEvent } from '@/lib/analytics';
+import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
 import { attempt } from '@/lib/attempt';
 import { clearReturnToPaywallIntent, peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
 import { buildPaywallHref } from '@/lib/paywallRoute';
@@ -66,7 +66,7 @@ import {
   type StartupDestinationDecision,
 } from '@/lib/onboardingState';
 import { markPerformance } from '@/lib/performanceTrace';
-import { setProductAnalyticsLocale } from '@/lib/productAnalytics';
+import { setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
 import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
 import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';

@@ -292,7 +292,7 @@ function auditCode(checks) {
     'AsyncStorage is unencrypted. Keep tokens, secrets, dreams, transcripts, and PII in SecureStore, encrypted storage, or server-side storage.'
   );
 
-  const supabaseSource = exists('lib/supabase.ts') ? readFile('lib/supabase.ts') : '';
+  const supabaseSource = exists('shared/network/supabase.ts') ? readFile('shared/network/supabase.ts') : '';
   add(
     checks,
     supabaseSource.includes('expo-secure-store') &&
@@ -302,7 +302,7 @@ function auditCode(checks) {
       : 'fail',
     'storage',
     'Supabase native session persistence uses SecureStore',
-    'Checked lib/supabase.ts.',
+    'Checked shared/network/supabase.ts.',
     'Persist native Supabase sessions via expo-secure-store, not AsyncStorage.'
   );
 
@@ -317,7 +317,7 @@ function auditCode(checks) {
     'Handle SecureStore native value-size limits and cleanup stale chunks.'
   );
 
-  const httpSource = exists('lib/http.ts') ? readFile('lib/http.ts') : '';
+  const httpSource = exists('shared/network/http.ts') ? readFile('shared/network/http.ts') : '';
   add(
     checks,
     httpSource.includes('isSecureTransport') && httpSource.includes('Skipping Supabase auth headers for insecure URL')
@@ -325,7 +325,7 @@ function auditCode(checks) {
       : 'fail',
     'network',
     'Auth headers are not sent over non-local cleartext HTTP',
-    'Checked lib/http.ts transport guard.',
+    'Checked shared/network/http.ts transport guard.',
     'Guard Authorization/apikey attachment so cleartext non-local hosts never receive auth headers.'
   );
 

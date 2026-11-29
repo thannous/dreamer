@@ -21,7 +21,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useContentWindow, useSideGutters } from '@/context/ContentWindowContext';
 import { BADGE_TIERS, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 import { nextTierPercent, type BadgeFamilyState } from '@/apps/dreamer/features/badges/ledger';
-import type { TranslateFunction as Translate } from '@/lib/errors';
+import type { TranslateFunction as Translate } from '@/shared/network/errors';
 
 import { BADGE_CARD_RATIO, BadgeCardBackFace, BadgeCardFrame, TierPips } from './BadgeCard';
 import { BadgeMedallion } from './BadgeMedallion';

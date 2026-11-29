@@ -1,8 +1,8 @@
 import * as Crypto from 'expo-crypto';
 
-import { getApiBaseUrl } from '@/lib/config';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
-import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 
 // A null limit means the operator has no daily cap.
 export type GuestQaStatus = {

@@ -3,9 +3,9 @@ import {
   GuestSessionError,
   GuestSessionErrorCode,
   isGuestSessionError,
-} from '@/lib/errors';
+} from '@/shared/network/errors';
 import { getGuestHeaders, invalidateGuestSession } from '@/lib/guestSession';
-import { fetchJSON, type HttpOptions } from '@/lib/http';
+import { fetchJSON, type HttpOptions } from '@/shared/network/http';
 
 /**
  * Call an application API route as the current Supabase user, or with a

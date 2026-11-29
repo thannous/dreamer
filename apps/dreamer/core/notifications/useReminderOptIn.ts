@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { trackProductEvent } from '@/lib/analytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import { isLucidTrainer } from '@/lib/appVariant';
 import { createScopedLogger } from '@/lib/logger';
 import {

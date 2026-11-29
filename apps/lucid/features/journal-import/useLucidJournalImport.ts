@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { onAuthChange } from '@/lib/auth';
 import { toAccountScope } from '@/lib/accountScope';
-import { getSupabasePublicConfiguration } from '@/lib/supabase';
+import { getSupabasePublicConfiguration } from '@/shared/network/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import {

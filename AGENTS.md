@@ -95,8 +95,8 @@ A procedure, a skill or a historical result guides execution; it grants no autho
   [specification and sleep/wellbeing safeguards](specs/noctalia-lucid-trainer.md).
 - Meditation lives in `apps/meditation/`, with its own package/lockfile and local guide;
   run its commands there.
-- Backend code and migrations live in `supabase/`. App requests use `lib/http.ts`; URL
-  resolution lives in `lib/config.ts`.
+- Backend code and migrations live in `supabase/`. App requests use `shared/network/http.ts`; URL
+  resolution lives in `shared/network/config.ts`.
 - Site: edit `docs-src/` and canonical `data/` inputs, rebuild ignored `docs/`, and
   never commit generated site output.
 - Local task artifacts belong in the canonical ignored `outputs/` directory; nothing

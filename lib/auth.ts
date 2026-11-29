@@ -8,11 +8,11 @@ import {
 } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
-import { getSupabasePublicConfiguration, supabase } from './supabase';
+import { getSupabasePublicConfiguration, supabase } from '@/shared/network/supabase';
 import * as mockAuth from './mockAuth';
 import { getExpoPublicEnvValue, isMockModeEnabled } from './env';
 import { createScopedLogger } from './logger';
-import { NETWORK_REQUEST_POLICIES } from './networkPolicy';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import { isSilentAccount } from './silentAccount';
 import type { SubscriptionTier } from './types';
 import { isLucidTrainer } from './appVariant';
@@ -289,12 +289,12 @@ async function markFingerprintUpgraded(
       () => require('./deviceFingerprint') as typeof import('./deviceFingerprint')
     );
     const { getApiBaseUrl } = await loadModuleWithJestRequire(
-      () => import('./config'),
-      () => require('./config') as typeof import('./config')
+      () => import('@/shared/network/config'),
+      () => require('@/shared/network/config') as typeof import('@/shared/network/config')
     );
     const { fetchJSON } = await loadModuleWithJestRequire(
-      () => import('./http'),
-      () => require('./http') as typeof import('./http')
+      () => import('@/shared/network/http'),
+      () => require('@/shared/network/http') as typeof import('@/shared/network/http')
     );
     const fingerprint = await getDeviceFingerprint();
     const token = await waitForAccessToken();
@@ -503,7 +503,7 @@ export async function updatePassword(newPassword: string): Promise<User | null> 
 }
 
 /** Native recovery continues through its regular authenticated session. */
-export { webAuthCallbackPromise } from './supabase';
+export { webAuthCallbackPromise } from '@/shared/network/supabase';
 
 export function getWebRecoveryLinkState(): 'none' | 'checking' | 'pending' | 'invalid' {
   return 'none';
@@ -834,12 +834,12 @@ export async function requestAppleAuthorizationCode(): Promise<string | undefine
 
 async function storeAppleAuthorizationCode(authorizationCode: string): Promise<void> {
   const { getApiBaseUrl } = await loadModuleWithJestRequire(
-    () => import('./config'),
-    () => require('./config') as typeof import('./config')
+    () => import('@/shared/network/config'),
+    () => require('@/shared/network/config') as typeof import('@/shared/network/config')
   );
   const { fetchJSON } = await loadModuleWithJestRequire(
-    () => import('./http'),
-    () => require('./http') as typeof import('./http')
+    () => import('@/shared/network/http'),
+    () => require('@/shared/network/http') as typeof import('@/shared/network/http')
   );
   const token = await waitForAccessToken();
   if (!token) {

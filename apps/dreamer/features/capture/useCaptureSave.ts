@@ -1,9 +1,9 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { hasAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
-import { trackDreamSaveMilestone } from '@/lib/analytics';
+import { trackDreamSaveMilestone } from '@/shared/analytics/analytics';
 import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editableDraft';
-import { AiConsentWithdrawnError } from '@/lib/errors';
+import { AiConsentWithdrawnError } from '@/shared/network/errors';
 import { getInitialDreamCategorizationKey, trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
 import { markPerformance, performanceTraceId } from '@/lib/performanceTrace';
 import type { DreamAnalysis } from '@/lib/types';

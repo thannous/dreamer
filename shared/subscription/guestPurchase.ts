@@ -1,6 +1,6 @@
 import { isLucidTrainer } from '@/lib/appVariant';
 import { isMockModeEnabled } from '@/lib/env';
-import { fetchJSON } from '@/lib/http';
+import { fetchJSON } from '@/shared/network/http';
 
 /**
  * Buying Noctalia Plus without registering (App Review 5.1.1(v)).
@@ -36,7 +36,7 @@ const getStorage = (): Storage =>
   (require('@react-native-async-storage/async-storage') as { default: Storage }).default;
 const getPublicConfiguration = () =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  (require('@/lib/supabase') as typeof import('@/lib/supabase')).getSupabasePublicConfiguration();
+  (require('@/shared/network/supabase') as typeof import('@/shared/network/supabase')).getSupabasePublicConfiguration();
 
 const SETTINGS_TIMEOUT_MS = 8000;
 

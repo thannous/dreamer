@@ -3,7 +3,7 @@ import { AnalysisActivityProvider } from '@/apps/dreamer/core/AnalysisActivityCo
 import { HostDataReloadContext } from '@/context/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/journal/useDreamJournal';
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState } from '@/apps/dreamer/features/journal/useDreamPersistence';
-import type { AnalysisSource } from '@/lib/analytics';
+import type { AnalysisSource } from '@/shared/analytics/analytics';
 import type { DreamAnalysis, DreamCategorization } from '@/lib/types';
 import React, { createContext, useContext, useMemo } from 'react';
 

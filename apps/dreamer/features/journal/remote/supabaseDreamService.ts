@@ -10,7 +10,7 @@ import {
   createDreamMutation,
   generateUUID,
 } from '@/apps/dreamer/core/dream/utils';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/shared/network/supabase';
 import type {
   DreamAnalysis,
 } from '@/lib/types';

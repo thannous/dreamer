@@ -12,7 +12,7 @@ jest.mock('@/hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-jest.mock('@/lib/productAnalytics', () => ({
+jest.mock('@/shared/analytics/productAnalytics', () => ({
   getProductAnalyticsPreference: () => mockGetPreference(),
   isProductAnalyticsAvailable: () => mockIsAvailable(),
   setProductAnalyticsEnabled: (enabled: boolean) => mockSetEnabled(enabled),

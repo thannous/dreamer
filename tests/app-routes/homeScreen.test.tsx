@@ -270,7 +270,7 @@ jest.mock('@/context/AuthContext', () => ({
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
 }));
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 jest.mock('@/apps/dreamer/features/home/personalReading', () => ({

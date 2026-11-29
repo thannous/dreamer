@@ -18,7 +18,7 @@ const transport: typeof fetch = (input, init) => {
   if (failNextPage && String(input).includes('/rest/v1/dreams')) { failNextPage = false; return Promise.reject(new Error('TI528 injected transport failure')); }
   return realFetch(input, init);
 };
-jest.mock('@/lib/supabase', () => ({ isSupabaseConfigured: true, get supabase() { return holder.client; } }));
+jest.mock('@/shared/network/supabase', () => ({ isSupabaseConfigured: true, get supabase() { return holder.client; } }));
 jest.mock('@/services/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
 jest.mock('expo-image-manipulator', () => ({ SaveFormat: { WEBP: 'webp' } }));
 

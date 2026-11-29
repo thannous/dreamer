@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo, useCall
 import { useLocales } from 'expo-localization';
 import { getLanguagePreference, saveLanguagePreference } from '@/shared/storage/preferences';
 import { normalizeAppLanguage, resolveEffectiveLanguage } from '@/lib/language';
-import { setProductAnalyticsLocale } from '@/lib/productAnalytics';
+import { setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
 import type { AppLanguage, LanguagePreference } from '@/lib/types';
 
 const DEFAULT_LOCALE = {

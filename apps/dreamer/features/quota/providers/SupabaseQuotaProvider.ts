@@ -1,7 +1,7 @@
 import { QUOTAS, type UserTier } from '@/constants/limits';
 import { getDreamAnalysisState, getUserChatMessageCount } from '@/apps/dreamer/features/journal/usage';
 import { getMonthlyQuotaPeriod } from '@/apps/dreamer/features/quota/reset';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/shared/network/supabase';
 import type { QuotaStatus } from '@/lib/types';
 import { getCachedRemoteDreams } from '@/apps/dreamer/features/journal/storage';
 import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';

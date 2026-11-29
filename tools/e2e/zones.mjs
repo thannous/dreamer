@@ -181,7 +181,7 @@ export const ZONES = [
       'apps/dreamer/features/settings/',
       'context/AuthContext.tsx',
       'lib/auth',
-      'lib/supabase.ts',
+      'shared/network/supabase.ts',
       'services/accountDeletionService.ts',
       'apps/dreamer/features/journal/accountCleanup.ts',
       'lib/appleAuth.ts',

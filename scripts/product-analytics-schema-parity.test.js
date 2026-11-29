@@ -1,7 +1,7 @@
 'use strict';
 /* global __dirname, describe, expect, it */
 
-// The client privacy guard (lib/productAnalytics.ts) and the ingestion route
+// The client privacy guard (shared/analytics/productAnalytics.ts) and the ingestion route
 // (supabase/functions/api/routes/analytics.ts) each keep their own copy of the
 // per-event property schema, and neither can import the other: the client file
 // pulls in React Native/Expo modules, the route is Deno with `jsr:` imports.
@@ -248,7 +248,7 @@ function parsePropertySchemas(source, constName) {
 }
 
 const clientSource = stripComments(
-  fs.readFileSync(path.resolve(__dirname, '..', 'lib', 'productAnalytics.ts'), 'utf8')
+  fs.readFileSync(path.resolve(__dirname, '..', 'shared', 'analytics', 'productAnalytics.ts'), 'utf8')
 );
 const serverSource = stripComments(
   fs.readFileSync(

@@ -16,7 +16,7 @@ jest.mock('@/shared/storage/preferences', () => ({
   saveLanguagePreference: mockSaveLanguagePreference,
 }));
 
-jest.mock('@/lib/productAnalytics', () => ({
+jest.mock('@/shared/analytics/productAnalytics', () => ({
   setProductAnalyticsLocale: jest.fn(),
 }));
 

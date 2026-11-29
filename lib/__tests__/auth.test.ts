@@ -134,7 +134,7 @@ const loadAuth = async (options?: {
 
   jest.doMock('../appVariant', () => ({ isLucidTrainer: lucidTrainer }));
 
-  jest.doMock('../supabase', () => ({
+  jest.doMock('@/shared/network/supabase', () => ({
     supabase: mockSupabase,
     getSupabasePublicConfiguration: () => ({
       projectUrl: 'https://example.supabase.co', publicKey: 'public-key',
@@ -149,11 +149,11 @@ const loadAuth = async (options?: {
     getDeviceFingerprint: mockGetDeviceFingerprint,
   }));
 
-  jest.doMock('../config', () => ({
+  jest.doMock('@/shared/network/config', () => ({
     getApiBaseUrl: () => 'https://api.example.com',
   }));
 
-  jest.doMock('../http', () => ({
+  jest.doMock('@/shared/network/http', () => ({
     fetchJSON: mockFetchJSON,
   }));
 

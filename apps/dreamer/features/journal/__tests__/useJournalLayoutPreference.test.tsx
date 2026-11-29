@@ -15,7 +15,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 

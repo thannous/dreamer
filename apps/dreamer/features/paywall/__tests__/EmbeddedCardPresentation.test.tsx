@@ -181,7 +181,7 @@ jest.mock('@/apps/dreamer/features/quota/reset', () => ({
   formatQuotaResetDate: () => 'August 1, 2026',
 }));
 
-jest.mock('@/lib/supabase', () => ({ isSupabaseConfigured: true }));
+jest.mock('@/shared/network/supabase', () => ({ isSupabaseConfigured: true }));
 
 jest.mock('@/apps/dreamer/features/quota/providers/GuestDreamCounter', () => ({
   getLocalDreamRecordingCount: () => Promise.resolve(0),

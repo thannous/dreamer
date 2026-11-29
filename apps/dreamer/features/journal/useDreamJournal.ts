@@ -23,7 +23,7 @@ import {
   getDurationMsBucket,
   trackProductEvent,
   type AnalysisSource,
-} from '@/lib/analytics';
+} from '@/shared/analytics/analytics';
 import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { keepsDreamName } from '@/apps/dreamer/core/dream/naming';
 import { DreamPersistenceError, requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
@@ -57,8 +57,8 @@ import {
 } from '@/apps/dreamer/core/dream/utils';
 import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { collectKnownSymbols } from '@/apps/dreamer/features/symbols/links';
-import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/lib/errors';
-import { wasHttpRequestDispatched } from '@/lib/httpDispatch';
+import { AiConsentWithdrawnError, coerceQuotaError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/shared/network/errors';
+import { wasHttpRequestDispatched } from '@/shared/network/httpDispatch';
 import { getThumbnailUrl } from '@/apps/dreamer/core/dream/images';
 import { getImageJobPollDelay } from '@/apps/dreamer/features/analysis/imageJobPolling';
 import { logger } from '@/lib/logger';
