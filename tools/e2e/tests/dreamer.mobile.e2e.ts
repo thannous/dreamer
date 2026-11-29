@@ -402,6 +402,40 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   await expect(toggle).not.toBeChecked();
 });
 
+test('a guest can leave a personal note, return to its draft and save it', {
+  platforms: ['ios'], tags: ['native-note-draft'], timeout: 240_000,
+  skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned mock Release.' : false,
+}, async ({ app, screen, device, platform }) => {
+  const fixtures = { app, screen, device, platform };
+  await onboardToCapture(fixtures);
+  await screen.getByTestId('btn.recording.inputMode.text', { visible: true }).tap();
+  const story = 'A lantern was glowing on a small blue boat.';
+  await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
+  await dismissCaptureKeyboard(fixtures);
+  await billingTap(screen, 'btn.saveDream');
+  await declineAiConsent(screen, platform);
+  const transcript = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
+  await screen.scrollUntilVisible(transcript);
+  await expect(transcript).toContainText(story.slice(1));
+  await billingTap(screen, 'dream.note.add');
+  const note = screen.getByTestId('dream.note.input', { visible: true });
+  const draft = 'Au réveil, la lumière était dorée. 🌙';
+  await note.fill(draft);
+  const done = screen.getByTestId('dream.note.dismissKeyboard', { visible: true });
+  if (await done.count()) await done.tap();
+  await billingTap(screen, 'btn.navigateJournal', 'up');
+  const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
+  await expect(entry).toHaveCount(1);
+  await entry.tap();
+  await screen.scrollUntilVisible(note);
+  await expect(note).toHaveValue(draft);
+  await app.screenshot('personal-note-draft-restored');
+  await billingTap(screen, 'dream.note.save');
+  await expect(note).toHaveCount(0);
+  await expect(screen.getByText(draft, { exact: true, visible: true })).toBeVisible();
+  await app.screenshot('personal-note-saved');
+});
+
 test('Dreamer release guest reads its first dream and asks one question that survives a restart', {
   platforms: ['ios', 'android'], tags: ['native-core-loop'], timeout: 300_000,
   // The reading and the chat come from the mock services; any other build would call the real AI.

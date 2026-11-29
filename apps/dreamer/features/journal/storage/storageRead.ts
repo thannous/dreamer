@@ -1,5 +1,11 @@
 import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
 
+export class GuestDreamConflictError extends Error {
+  constructor(readonly current: DreamAnalysis[]) {
+    super('This dream changed in another tab');
+  }
+}
+
 export class DreamStorageReadError extends Error {
   constructor() {
     super('Dream storage could not be read');

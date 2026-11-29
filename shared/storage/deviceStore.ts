@@ -37,6 +37,7 @@ type AsyncStorageModule = {
 };
 
 type IndexedDBStorage = {
+  updateItem(key: string, update: (previous: string | null) => string): Promise<void>;
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
@@ -212,6 +213,26 @@ async function createIndexedDBStorage(): Promise<IndexedDBStorage> {
     });
 
   return {
+    async updateItem(key, update) {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(IDB_STORE_NAME);
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error ?? new Error('IndexedDB update aborted'));
+        const read = store.get(key);
+        read.onsuccess = () => {
+          try {
+            const previous: unknown = read.result;
+            if (previous !== undefined && typeof previous !== 'string') throw new Error('Invalid IndexedDB storage value');
+            store.put(update(previous ?? webStorage?.getItem(key) ?? null), key);
+          } catch (error) {
+            tx.abort();
+            reject(error);
+          }
+        };
+      });
+    },
+
     async getItem(key: string): Promise<string | null> {
       const result = await run<string | undefined>('readonly', (store) => store.get(key));
       if (result !== undefined && typeof result !== 'string') {
@@ -271,6 +292,14 @@ export const webStorage: StorageLike | null =
   Platform.OS === 'web' && typeof globalThis !== 'undefined' && 'localStorage' in globalThis
     ? ((globalThis as unknown as { localStorage?: StorageLike }).localStorage ?? null)
     : null;
+
+/** Read and commit together, including the first write to a legacy localStorage journal. */
+export async function updateWebItem(key: string, update: (previous: string | null) => string): Promise<void> {
+  const db = await getIndexedDBStorage(true);
+  if (db) return db.updateItem(key, update);
+  if (!webStorage || !globalThis.navigator?.locks) throw new Error('Atomic web storage unavailable');
+  await navigator.locks.request(key, () => webStorage.setItem(key, update(webStorage.getItem(key))));
+}
 
 export const loadModule = async <T>(loader: ModuleLoader<T>): Promise<T> => {
   try {

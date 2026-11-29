@@ -1,7 +1,8 @@
 import { router, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import React, { useEffect, useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { rememberWebRouteRetry } from '@/lib/onboardingState';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -119,7 +120,16 @@ export function RouteScreenErrorFallback({ error, retry }: ErrorBoundaryProps): 
   // A broken tab keeps this card until the person comes back to it and tries again.
   const goHome = pathname === '/' ? null : () => router.replace('/(tabs)');
 
-  return <ScreenErrorFallback error={error} resetError={() => void retry()} onGoHome={goHome} />;
+  const retryScreen = () => {
+    if (Platform.OS === 'web' && error.name === 'AsyncRequireError' && navigator.onLine) {
+      // React.lazy retains rejected imports until a fresh document loads the route.
+      try { rememberWebRouteRetry(); } catch { /* Restricted storage still allows a fresh document. */ }
+      window.location.reload();
+      return;
+    }
+    void retry();
+  };
+  return <ScreenErrorFallback error={error} resetError={retryScreen} onGoHome={goHome} />;
 }
 
 interface ScreenErrorBoundaryProps {

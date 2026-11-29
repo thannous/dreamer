@@ -17,7 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useAuth } from '@/shared/auth/AuthContext';
 import { getAccessToken } from '@/shared/auth/auth';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
-import { DreamPersistenceError } from './storage/storageRead';
+import { DreamPersistenceError, GuestDreamConflictError } from './storage/storageRead';
 import { IncompleteJournalAckError } from './remote/errors';
 import type { JournalCursor } from './remote/readContracts';
 import { logger } from '@/shared/platform/logger';
@@ -37,6 +37,7 @@ import {
   upsertDream,
 } from '@/apps/dreamer/core/dream/utils';
 import {
+  commitWebGuestDreams,
   getServerDreamCheckpoint,
   saveServerDreamCheckpoint,
   getDreamsMigrationSynced,
@@ -76,6 +77,7 @@ export type DreamPersistenceState =
     };
 
 type LocalDreamWriteOptions = {
+  base?: DreamAnalysis[];
   /** A new guest save is only shown after its journal write is durable. */
   publishAfterWrite?: boolean;
   /** Keep the capture draft, rather than an unsaved optimistic journal row. */
@@ -130,7 +132,7 @@ type WriteScopeState = {
   sequence: number;
   pendingCount: number;
   tail: Promise<void>;
-  failed: { sequence: number; dreams: DreamAnalysis[] } | null;
+  failed: { sequence: number; dreams: DreamAnalysis[]; base?: DreamAnalysis[] } | null;
   loadToken: number;
   queuedWrite?: {
     dreams: DreamAnalysis[];
@@ -376,6 +378,7 @@ export function useDreamPersistence({
         ? prepared : sortDreams(prepared);
       if (publishOptimistically) setDreamsForScope(scopeKey, normalized);
       if (
+        !options.base &&
         scope.pendingCount === 0 &&
         scope.durable &&
         areDreamListsEqual(scope.durable, normalized) &&
@@ -403,18 +406,33 @@ export function useDreamPersistence({
       const run = scope.tail.catch(() => undefined).then(async () => {
         if (scope.queuedWrite === job) scope.queuedWrite = undefined;
         try {
-          await job.writer(job.dreams);
-          scope.durable = job.dreams;
+          let committed = job.dreams;
+          if (scopeKey === 'local' && commitWebGuestDreams) {
+            committed = await commitWebGuestDreams(job.options.base ?? scope.durable ?? [], job.dreams);
+          } else {
+            await job.writer(job.dreams);
+          }
+          // A queued snapshot still reflects this tab's view before the external changes.
+          scope.durable = scope.sequence === job.sequence ? committed : job.dreams;
           if (scope.failed && scope.failed.sequence <= job.sequence) scope.failed = null;
           if (scope.sequence === job.sequence) {
-            if (job.options.publishAfterWrite) setDreamsForScope(scopeKey, job.dreams);
+            if (job.options.publishAfterWrite || committed !== job.dreams) setDreamsForScope(scopeKey, committed);
             setStateForScope(scopeKey, { status: 'ready', target });
           }
-        } catch {
+        } catch (error) {
+          if (error instanceof GuestDreamConflictError) {
+            scope.durable = error.current;
+            scope.failed = null;
+            if (scope.sequence === job.sequence) {
+              setDreamsForScope(scopeKey, error.current);
+              setStateForScope(scopeKey, { status: 'ready', target });
+            }
+            throw new DreamPersistenceError('write', target);
+          }
           if (job.options.discardFailedWrite) {
             if (scope.failed && scope.failed.sequence <= job.sequence) scope.failed = null;
           } else {
-            scope.failed = { sequence: job.sequence, dreams: job.dreams };
+            scope.failed = { sequence: job.sequence, dreams: job.dreams, base: job.options.base };
           }
           if (scope.sequence === job.sequence) {
             setStateForScope(scopeKey, { status: 'error', operation: 'write', target });
@@ -466,7 +484,7 @@ export function useDreamPersistence({
       if (!failed) return;
 
       try {
-        await enqueueWrite('local', 'device', failed.dreams, saveDreams, false);
+        await enqueueWrite('local', 'device', failed.dreams, saveDreams, false, { base: failed.base });
       } catch (error) {
         setStateForScope(ownerScopeKey, {
           status: 'error',
@@ -495,7 +513,7 @@ export function useDreamPersistence({
         for (;;) {
           await localScope.tail;
           if (localScope.failed) {
-            await enqueueWrite('local', 'device', localScope.failed.dreams, saveDreams, false);
+            await enqueueWrite('local', 'device', localScope.failed.dreams, saveDreams, false, { base: localScope.failed.base });
           }
           const sequenceBeforeRead = localScope.sequence;
           const latestResult = await getSavedDreams();
@@ -532,9 +550,10 @@ export function useDreamPersistence({
         });
 
         const sortedNextDreams = sortDreams(nextDreams);
-        await enqueueWrite('local', 'device', sortedNextDreams, saveDreams, false);
-        setDreamsForScope('local', sortedNextDreams);
-        return sortedNextDreams;
+        await enqueueWrite('local', 'device', sortedNextDreams, saveDreams, false, {
+          base: latestLocalDreams, publishAfterWrite: true,
+        });
+        return localScope.durable ?? sortedNextDreams;
       } catch (error) {
         setStateForScope(ownerScopeKey, {
           status: 'error',
@@ -546,7 +565,7 @@ export function useDreamPersistence({
           : new DreamPersistenceError('write', 'device');
       }
     },
-    [enqueueWrite, getWriteScope, setDreamsForScope, setStateForScope]
+    [enqueueWrite, getWriteScope, setStateForScope]
   );
 
   useEffect(() => {
@@ -612,6 +631,7 @@ export function useDreamPersistence({
     }
 
     const pending = pendingGuestAdditionRef.current;
+    const visibleBeforePending = dreamsRef.current;
     const outcome = pending ? await pending.settled : 'absent';
     if (outcome === 'unknown' || (pending && outcome === 'absent' && newDreams.some(
       (dream) => matchesDreamTarget(dream, pending.dream)
@@ -621,7 +641,9 @@ export function useDreamPersistence({
     const rebasedDreams = pending && outcome === 'saved' && !newDreams.some(
       (dream) => matchesDreamTarget(dream, pending.dream)
     ) ? upsertDream(newDreams, pending.dream) : newDreams;
-    await enqueueWrite('local', 'device', rebasedDreams, saveDreams, true, options);
+    const writeOptions = pending && outcome === 'saved' && commitWebGuestDreams
+      ? { ...options, base: upsertDream(visibleBeforePending, pending.dream) } : options;
+    await enqueueWrite('local', 'device', rebasedDreams, saveDreams, true, writeOptions);
   }, [enqueueWrite, getWriteScope]);
 
   /**
@@ -1345,7 +1367,7 @@ export function useDreamPersistence({
       ) {
         const localFailure = getWriteScope('local').failed;
         if (localFailure) {
-          await enqueueWrite('local', 'device', localFailure.dreams, saveDreams, false);
+          await enqueueWrite('local', 'device', localFailure.dreams, saveDreams, false, { base: localFailure.base });
         }
         await reloadDreams();
         return;
@@ -1357,7 +1379,7 @@ export function useDreamPersistence({
       }
 
       if (scopeKey === 'local') {
-        await enqueueWrite(scopeKey, 'device', failed.dreams, saveDreams, false);
+        await enqueueWrite(scopeKey, 'device', failed.dreams, saveDreams, false, { base: failed.base });
         return;
       }
 

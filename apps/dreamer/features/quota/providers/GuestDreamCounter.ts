@@ -3,6 +3,7 @@
  * share one durable record so an interrupted journal write can be reconciled.
  */
 
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
@@ -38,6 +39,10 @@ export function subscribeGuestDreamRecordingCount(listener: () => void): () => v
 }
 
 export async function withGuestDreamRecordingLock<T>(fn: () => Promise<T>): Promise<T> {
+  // Reserve the slot and write its dream under the same lock across browser tabs.
+  if (Platform.OS === 'web' && !isMockModeEnabled() && globalThis.navigator?.locks) {
+    return navigator.locks.request(RECORDING_STATE_KEY, fn);
+  }
   const run = recordingLock.then(fn, fn);
   recordingLock = run.then(
     () => undefined,

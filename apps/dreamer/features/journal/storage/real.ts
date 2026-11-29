@@ -6,9 +6,11 @@ import { QUOTAS } from '@/constants/limits';
 import { scopedStorageKey, storageKeys } from '@/shared/storage/schema';
 import { journalStorageKeys } from '@/apps/dreamer/features/journal/storage/storageSchema';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { areDreamsEqualForLocalState, normalizeDreamList, sortDreams } from '@/apps/dreamer/core/dream/utils';
 import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
+import { GuestDreamConflictError } from './storageRead';
 import { createJournalRecordStore } from '@/apps/dreamer/features/journal/storage/recordStore';
-import { getItem, isSQLiteBusyError, removeItem, setItem } from '@/shared/storage/deviceStore';
+import { getItem, isSQLiteBusyError, removeItem, setItem, updateWebItem } from '@/shared/storage/deviceStore';
 import { markPerformance, performanceTraceId } from '@/shared/platform/performanceTrace';
 import { logger } from '@/shared/platform/logger';
 import { reportSyncQueueClearedWithPending } from '@/apps/dreamer/features/journal/sync/observability';
@@ -206,6 +208,43 @@ export async function getSavedDreams(): Promise<DreamListReadResult> {
     }
     return { status: 'error' };
   }
+}
+
+/** Only apply changes made in this tab. Concurrent edits of the same entry must be retried. */
+export async function commitWebGuestDreams(base: DreamAnalysis[], next: DreamAnalysis[]): Promise<DreamAnalysis[]> {
+  const before = new Map(base.map(dream => [getDreamIdentityKey(dream), dream]));
+  const after = new Map(next.map(dream => [getDreamIdentityKey(dream), dream]));
+  const changes = [...new Set([...before.keys(), ...after.keys()])].filter(key => {
+    const old = before.get(key);
+    const value = after.get(key);
+    return !old || !value || !areDreamsEqualForLocalState(old, value);
+  });
+  const encoded = new Map(await Promise.all(changes.map(async key => {
+    const value = after.get(key);
+    return [key, value && await normalizeDreamForStorage(value)] as const;
+  })));
+  let committed: DreamAnalysis[] = [];
+  await updateWebItem(storageKeys.dreams, raw => {
+    const rows: unknown = JSON.parse(raw ?? '[]');
+    if (!Array.isArray(rows)) throw new Error('Invalid guest journal');
+    const current = normalizeDreamList(rows);
+    const latest = new Map(current.map(dream => [getDreamIdentityKey(dream), dream]));
+    for (const key of changes) {
+      const old = before.get(key);
+      const stored = latest.get(key);
+      const value = encoded.get(key);
+      if (!stored && !value) continue;
+      if (stored && value && areDreamsEqualForLocalState(stored, value)) continue;
+      if (old || stored) {
+        if (!old || !stored || !areDreamsEqualForLocalState(old, stored)) throw new GuestDreamConflictError(sortDreams(current));
+      }
+      if (value) latest.set(key, value);
+      else latest.delete(key);
+    }
+    committed = sortDreams([...latest.values()]);
+    return JSON.stringify(committed);
+  });
+  return committed;
 }
 
 export async function saveDreams(dreams: DreamAnalysis[]): Promise<void> {
