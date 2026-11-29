@@ -1,7 +1,8 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { hasAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
-import { trackDreamSaveMilestone } from '@/shared/analytics/analytics';
+import { trackProductAnalyticsCohort } from '@/shared/analytics/analytics';
+import { dreamSaveCohort } from '@/lib/dreamSaveMilestone';
 import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { AiConsentWithdrawnError } from '@/shared/network/errors';
 import { getInitialDreamCategorizationKey, trackInitialDreamCategorization } from '@/lib/initialDreamCategorization';
@@ -46,7 +47,7 @@ export function useCaptureSave() {
     // Only the durable journal acknowledgement may clear the recoverable draft.
     clearDraft();
     if (isNewDream) {
-      void trackDreamSaveMilestone(dreams.length === 0);
+      void trackProductAnalyticsCohort(dreamSaveCohort, dreams.length === 0);
       recordBadgeEvent({ type: 'dream_saved', dream: saved.dream, voiced: saved.capture.voiced,
         answered: captureHasAnswer(saved.capture.originalTranscript ?? saved.capture.transcript) });
     }

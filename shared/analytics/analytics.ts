@@ -1,6 +1,7 @@
 import { getExpoPublicEnvValue, isAnalyticsDebugEnabled, isMockModeEnabled } from '@/shared/platform/env';
 import { createScopedLogger } from '@/shared/platform/logger';
 import type { SubscriptionTier } from '@/lib/types';
+import type { ProductAnalyticsCohort } from '@/shared/analytics/productAnalytics';
 
 const log = createScopedLogger('[Analytics]');
 
@@ -395,13 +396,16 @@ export async function trackProductEvent<TName extends AnalyticsEventName>(
   }
 }
 
-/** Best-effort milestone delivery, subject to the same build and mock gates. */
-export async function trackDreamSaveMilestone(isFirstDream: boolean): Promise<void> {
+/** Best-effort cohort event delivery (Dreamer: the dream-save milestone), subject to the same build and mock gates. */
+export async function trackProductAnalyticsCohort<TInput>(
+  cohort: ProductAnalyticsCohort<TInput>,
+  input: TInput
+): Promise<void> {
   if (isAnalyticsDebugEnabled() || isMockModeEnabled() || getExpoPublicEnvValue('EXPO_PUBLIC_MOCK_MODE') === 'true' ||
     (process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS_ENABLED ?? '').toLowerCase() !== 'true') return;
   try {
     const analytics = await import('@/shared/analytics/productAnalytics');
-    await analytics.trackDreamSaveMilestone(isFirstDream);
+    await analytics.trackProductAnalyticsCohort(cohort, input);
   } catch {
     // Optional measurement cannot block capture or expose storage/network details.
   }

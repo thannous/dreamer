@@ -66,7 +66,8 @@ import {
   type StartupDestinationDecision,
 } from '@/lib/onboardingState';
 import { markPerformance } from '@/shared/platform/performanceTrace';
-import { setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
+import { setProductAnalyticsCohort, setProductAnalyticsLocale } from '@/shared/analytics/productAnalytics';
+import { dreamSaveCohort } from '@/lib/dreamSaveMilestone';
 import { scheduleAfterStartupPaint } from '@/shared/platform/startupPaint';
 import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
@@ -166,6 +167,10 @@ const invalidateDreamQuotas = (user: User | null) => quotaService.invalidate(use
 
 // Mock mode only: what a mock profile does to the journal and its quotas.
 setMockProfileHost(loadJournalMockProfile);
+
+// Product analytics prunes and purges the dream-save cohort state; registered before any
+// analytics call, which all run from effects and handlers.
+setProductAnalyticsCohort(dreamSaveCohort);
 
 function resolveAppStartupDecision(
   input: Parameters<typeof resolveStartupDecision>[0]
