@@ -23,7 +23,7 @@ const {
   openGoogleAppSettings,
   openGoogleVoiceSettingsBestEffort,
   openSpeechRecognitionLanguageSettings,
-} = require('../speechRecognitionSettings') as typeof import('../speechRecognitionSettings');
+} = require('../recognitionSettings') as typeof import('../recognitionSettings');
 
 describe('speechRecognitionSettings', () => {
   const startActivity = jest.fn();

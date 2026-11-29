@@ -37,7 +37,7 @@ jest.mock('@/lib/languagePreference', () => ({
   updateLanguagePreference: (params: unknown) => mockUpdateLanguagePreference(params),
 }));
 
-jest.mock('@/services/nativeSpeechRecognition', () => ({
+jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({
   ensureOfflineSttModel: (...args: unknown[]) => mockEnsureOfflineSttModel(...args),
 }));
 

@@ -9,7 +9,7 @@ import {
   resolveSpeechCapability,
   supportsHandsFreeSpeechRestart,
   type SpeechCapabilityInput,
-} from '@/lib/speechCapability';
+} from '@/apps/dreamer/core/speech/capability';
 
 const baseInput = (overrides: Partial<SpeechCapabilityInput> = {}): SpeechCapabilityInput => ({
   platform: 'android',

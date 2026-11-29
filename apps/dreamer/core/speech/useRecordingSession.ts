@@ -6,14 +6,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Linking, Platform } from 'react-native';
 
 import { createScopedLogger } from '@/lib/logger';
-import { waitForPermissionActivityToSettle } from '@/lib/recordingPermissions';
-import { holdMicrophone } from '@/services/microphoneHold';
+import { waitForPermissionActivityToSettle } from '@/apps/dreamer/core/speech/permissionActivity';
+import { holdMicrophone } from '@/apps/dreamer/core/speech/microphoneHold';
 import {
   getSpeechLocaleAvailability,
   isWebSpeechRecognitionAvailable,
   startNativeSpeechSession,
   type NativeSpeechSession,
-} from '@/services/nativeSpeechRecognition';
+} from '@/apps/dreamer/core/speech/nativeRecognition';
 
 const log = createScopedLogger('[useRecordingSession]');
 

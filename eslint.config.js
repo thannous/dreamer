@@ -66,7 +66,7 @@ const reactCompilerDebt = [
   'hooks/useNotificationDreamImport.ts',
   'apps/dreamer/features/quota/useQuota.ts',
   'hooks/useRecordingDraftPersistence.ts',
-  'hooks/useRecordingSession.ts',
+  'apps/dreamer/core/speech/useRecordingSession.ts',
   'hooks/useReminderOptIn.ts',
   'shared/subscription/internal/useSubscriptionInternal.ts',
   'hooks/useTranslation.ts',

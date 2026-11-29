@@ -10,7 +10,7 @@ import {
   resolveDeviceSpeechCapability,
   shouldRestartHandsFreeSpeech,
   startNativeSpeechSession,
-} from '../nativeSpeechRecognition';
+} from '../nativeRecognition';
 
 
 describe('shouldRestartHandsFreeSpeech', () => {
@@ -346,7 +346,7 @@ describe('native speech module integration', () => {
     // Regression: resolving a valid fixture alone is insufficient if start()
     // silently omits it and listens to the microphone instead. Native runs must
     // prove actual recognition; this check isolates that wiring failure.
-    const qaAudio = require('../nativeQaSpeechAudio');
+    const qaAudio = require('../nativeQaAudio');
     const source = { uri: 'file:///fixture.wav', audioChannels: 1, audioEncoding: 2, sampleRate: 16000 };
     jest.spyOn(qaAudio, 'getNativeQaSpeechAudioSource').mockResolvedValue(source);
     const { Platform } = require('react-native');

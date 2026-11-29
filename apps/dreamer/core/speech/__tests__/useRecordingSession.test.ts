@@ -9,8 +9,8 @@ import {
   ensureOfflineSttModel,
   getSpeechLocaleAvailability,
   startNativeSpeechSession,
-} from '../../services/nativeSpeechRecognition';
-import { isMicrophoneHeld } from '../../services/microphoneHold';
+} from '../nativeRecognition';
+import { isMicrophoneHeld } from '../microphoneHold';
 import { useRecordingSession, type RecordingSessionResult } from '../useRecordingSession';
 
 // Mock dependencies
@@ -34,7 +34,7 @@ jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn((cb) => cb()),
 }));
 
-jest.mock('../../services/nativeSpeechRecognition', () => ({
+jest.mock('../nativeRecognition', () => ({
   getSpeechLocaleAvailability: jest.fn().mockResolvedValue({
     isInstalled: true,
     installedLocales: [],

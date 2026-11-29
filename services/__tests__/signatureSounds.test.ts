@@ -27,7 +27,7 @@ jest.mock('@/services/keyValueStorage', () => ({
   }),
 }));
 let mockIdleAnswer: Promise<boolean> | null = null;
-jest.mock('@/services/nativeSpeechRecognition', () => ({
+jest.mock('@/apps/dreamer/core/speech/nativeRecognition', () => ({
   isSpeechRecognitionIdle: async () => (mockIdleAnswer ? mockIdleAnswer : mockIdle),
 }));
 
@@ -86,10 +86,10 @@ it('never touches the audio session under a live dictation or in the background'
 
 it('waits for a recording made without a dictation session, as Android falls back to', async () => {
   let sounds: Sounds | undefined;
-  let microphone: typeof import('../microphoneHold') | undefined;
+  let microphone: typeof import('@/apps/dreamer/core/speech/microphoneHold') | undefined;
   jest.isolateModules(() => {
     sounds = require('../signatureSounds');
-    microphone = require('../microphoneHold');
+    microphone = require('@/apps/dreamer/core/speech/microphoneHold');
   });
   const release = microphone!.holdMicrophone();
   sounds!.playSignature('painting');
@@ -130,10 +130,10 @@ it('lets a recording that starts while a cue waits keep the audio session', asyn
     answer = resolve;
   });
   let sounds: Sounds | undefined;
-  let microphone: typeof import('../microphoneHold') | undefined;
+  let microphone: typeof import('@/apps/dreamer/core/speech/microphoneHold') | undefined;
   jest.isolateModules(() => {
     sounds = require('../signatureSounds');
-    microphone = require('../microphoneHold');
+    microphone = require('@/apps/dreamer/core/speech/microphoneHold');
   });
   sounds!.playSignature('painting');
   // The cue now waits on the dictation's state, and the recording starts.

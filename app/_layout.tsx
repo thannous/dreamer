@@ -25,7 +25,7 @@ import { GuideReadingHost } from '@/components/guides/GuideReadingHost';
 import { HomeWidgetsHost } from '@/components/widgets/HomeWidgetsHost';
 import { NotificationDreamImportHost } from '@/components/reminders/NotificationDreamImportHost';
 import { AiConsentModalHost } from '@/components/privacy/AiConsentModal';
-import { OfflineModelPromptProvider } from '@/components/speech/OfflineModelPromptProvider';
+import { OfflineModelPromptProvider } from '@/apps/dreamer/core/speech/ui/OfflineModelPromptProvider';
 import { WhatsNewModalHost } from '@/components/releases/WhatsNewModal';
 import { VercelAnalytics } from '@/components/VercelAnalytics';
 import { MockDataToggle } from '@/components/dev/MockDataToggle';

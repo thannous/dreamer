@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-import { OfflineModelCheckContext } from '@/context/OfflineModelCheckContext';
-import { ensureOfflineSttModel } from '@/services/nativeSpeechRecognition';
+import { OfflineModelCheckContext } from '@/apps/dreamer/core/speech/OfflineModelCheckContext';
+import { ensureOfflineSttModel } from '@/apps/dreamer/core/speech/nativeRecognition';
 import { OfflineModelDownloadSheet } from './OfflineModelDownloadSheet';
 
 type DownloadPrompt = { selection: number; locale: string; visible: boolean; close: () => void };
