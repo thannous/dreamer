@@ -279,7 +279,7 @@ export const ZONES = [
   },
   {
     id: 'onboarding', tags: ['zone-onboarding'], product: 'dreamer', platform: 'web',
-    sources: ['app/onboarding.tsx', 'components/onboarding/', 'context/OnboardingContext.tsx', 'lib/onboardingState.ts'],
+    sources: ['app/onboarding.tsx', 'apps/dreamer/features/onboarding/', 'context/OnboardingContext.tsx', 'lib/onboardingState.ts'],
     // Settings replays the introduction and keeps a finished onboarding finished.
     tests: ['tools/e2e/tests/dreamer-onboarding-features.web.e2e.ts', 'tools/e2e/tests/dreamer-onboarding-features-stories.web.e2e.ts',
       'tools/e2e/tests/dreamer-onboarding-features-explorer.web.e2e.ts', 'tools/e2e/tests/dreamer-settings.web.e2e.ts',

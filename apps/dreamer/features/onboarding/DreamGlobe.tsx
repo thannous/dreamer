@@ -23,16 +23,16 @@ import { TypeScale } from '@/constants/typeScale';
 // Reuse the landing's artwork and Fibonacci sphere, with native image cards.
 const IMAGES = [
   // The capture and dialogue stories already bundle the 800w staircase; sharing it saves a copy.
-  require('../../docs-src/static/img/dreams/staircase-800w.webp'),
-  require('../../docs-src/static/img/dreams/harbour-480w.webp'),
-  require('../../docs-src/static/img/dreams/tide-480w.webp'),
-  require('../../docs-src/static/img/dreams/station-480w.webp'),
-  require('../../docs-src/static/img/dreams/doors-480w.webp'),
-  require('../../docs-src/static/img/dreams/cat-480w.webp'),
-  require('../../docs-src/static/img/dreams/floating-480w.webp'),
-  require('../../docs-src/static/img/dreams/frozen-lake-480w.webp'),
-  require('../../docs-src/static/img/dreams/glass-teeth-480w.webp'),
-  require('../../docs-src/static/img/dreams/no-driver-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/staircase-800w.webp'),
+  require('../../../../docs-src/static/img/dreams/harbour-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/tide-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/station-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/doors-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/cat-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/floating-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/frozen-lake-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/glass-teeth-480w.webp'),
+  require('../../../../docs-src/static/img/dreams/no-driver-480w.webp'),
 ];
 /** The dream told in Raconter (the staircase): it opens facing the reader, ringed in champagne. */
 const TOLD_DREAM = 0;

@@ -24,7 +24,7 @@ export const EXPLORE_BEATS = {
 type Association = 'start' | 'home';
 const ASSOCIATIONS: Association[] = ['start', 'home'];
 /** The blue door of "Cette nuit", in the 800 px painting so it stays sharp this large. */
-const STAIRCASE = require('../../docs-src/static/img/dreams/staircase-800w.webp');
+const STAIRCASE = require('../../../../docs-src/static/img/dreams/staircase-800w.webp');
 /** The example in order: the door and its question, then the two answers, one after the other. */
 const EXAMPLE_BEATS = { question: HEADLINE_SETTLE, choices: HEADLINE_SETTLE + 700, choiceStagger: 160 } as const;
 /** The copy room other examples hold for their two-line sentence, which this one sets itself (about 134 pt against 72). */
@@ -158,7 +158,7 @@ export function DialogueStory({ step, tokens, onAnswer, stageHeight }: {
       transform: reduced ? [] : [{ scale: step === 0 ? 1 : 0.9 }],
       transitionProperty: reduced ? ['opacity'] : ['transform'], transitionDuration: DURATION.fast, transitionTimingFunction: EASE.inOut,
     }]}>
-      <Image source={require('../../docs-src/static/img/starmap/door-160w.webp')} style={styles.door} contentFit="cover" />
+      <Image source={require('../../../../docs-src/static/img/starmap/door-160w.webp')} style={styles.door} contentFit="cover" />
     </Animated.View>
     {/* One line of the dialogue per slide, written in front of the reader:
         Noctalia types, then asks; you answer; Noctalia types again. */}
