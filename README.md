@@ -28,8 +28,8 @@ and the [command catalog](scripts/README.md).
 | `tests/` | Shared test setup and stubs, and tests that span several folders or both apps (`app-routes/` keeps the reset-password route test of Dreamer and Lucid). Dreamer's route tests are in `apps/dreamer/tests/routes/`. |
 | `doc_web_interne/docs/` | Guides and runbooks; start with the [task index](doc_web_interne/docs/README.md). |
 | `specs/`, `marketing/` | Product specifications and decision records (ADRs); dated SEO and store-listing reports. |
-| `release/`, `fastlane/`, `patches/`, `public/` | Mobile version pins, iOS build lanes, fixes applied to npm packages, and files the web app serves as they are. |
-| `script/`, `identity/` | Two setup shell scripts, and the app identifiers (bundle ids, URL schemes) that tests check. |
+| `release/`, `fastlane/`, `patches/`, `public/` | Mobile version pins and the app identity matrix (`release/identity/`: bundle ids, URL schemes, hosts) that tests check, iOS build lanes, fixes applied to npm packages, and files the web app serves as they are. |
+| `script/` | Two setup shell scripts. |
 
 ## What It Does
 
