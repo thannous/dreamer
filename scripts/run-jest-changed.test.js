@@ -43,6 +43,17 @@ describe('run-jest-changed', () => {
     }
   });
 
+  it('starts at verify:pr\'s merge base in its isolated copy only', () => {
+    const base = 'b'.repeat(40);
+    const copy = { VERIFY_LOCAL_MERGE_BASE: base, VERIFY_LOCAL_TREE: 'tree' };
+    const git = (tree) => jest.fn((args) => (args[0] === 'rev-parse' ? tree : `merge-base of ${args[2]}`));
+    expect(resolveChangedSince(copy, git('tree'))).toBe(`merge-base of ${base}`);
+    // A test's scratch repository, or a run by hand, keeps origin/master.
+    expect(resolveChangedSince(copy, git('other tree'))).toBe('merge-base of origin/master');
+    expect(resolveChangedSince({}, git('tree'))).toBe('merge-base of origin/master');
+    expect(resolveChangedSince({ ...copy, JEST_CHANGED_SINCE: 'HEAD' }, git('tree'))).toBe('HEAD');
+  });
+
   it('does not hide a missing master ref with a successful empty HEAD comparison', () => {
     expect(() => resolveChangedSince({}, () => { throw new Error('missing ref'); })).toThrow('missing ref');
   });
