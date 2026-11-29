@@ -16,6 +16,8 @@ import StartupSplashScreen, {
 } from '@/shared/ui/StartupSplashScreen';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { AuthProvider, useAuth } from '@/shared/auth/AuthContext';
+import { AuthBottomSheetProvider } from '@/components/auth/AuthBottomSheet';
+import LucidAuthBottomSheet from '@/apps/lucid/core/ui/LucidAuthBottomSheet';
 import { LanguageProvider, useLanguage } from '@/shared/i18n/LanguageContext';
 import { LucidTrainerProvider } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { StartupRouteProvider } from '@/shared/platform/StartupRouteContext';
@@ -289,6 +291,8 @@ function LucidRootContent() {
   }
 
   return (
+    // The shared sign-in dialogs draw Lucid's sheet; the provider renders nothing itself.
+    <AuthBottomSheetProvider value={LucidAuthBottomSheet}>
     <GestureHandlerRootView style={ROOT_VIEW_STYLE}>
       <ErrorBoundary>
         {languageBootstrapped ? (
@@ -320,5 +324,6 @@ function LucidRootContent() {
         />
       )}
     </GestureHandlerRootView>
+    </AuthBottomSheetProvider>
   );
 }
