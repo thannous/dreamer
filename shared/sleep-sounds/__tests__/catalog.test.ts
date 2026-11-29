@@ -1,7 +1,7 @@
 import {
   isSleepSoundId,
   isSleepTimerMinutes,
-} from '@/lib/sleepSounds';
+} from '@/shared/sleep-sounds/catalog';
 
 describe('sleepSounds', () => {
 

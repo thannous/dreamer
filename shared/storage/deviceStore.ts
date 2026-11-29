@@ -2,7 +2,7 @@ import * as FileSystem from 'expo-file-system';
 import * as FileSystemLegacy from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 
-import { storageKeys } from '@/services/storageSchema';
+import { storageKeys } from '@/shared/storage/schema';
 import { logger } from '@/lib/logger';
 import { createSerialLock } from '@/lib/serialLock';
 
@@ -11,7 +11,7 @@ import { createSerialLock } from '@/lib/serialLock';
  * (legacy AsyncStorage values and large file-backed keys are copied in lazily, key by
  * key), IndexedDB on the web (localStorage copied in the same way), memory as a last
  * resort. One module holds the handles and the one lock that serializes every key, so
- * there must only ever be one copy of it. Key names live in services/storageSchema.ts
+ * there must only ever be one copy of it. Key names live in shared/storage/schema.ts
  * and must never change: they are the users' data.
  */
 

@@ -4,7 +4,7 @@ import {
   DEFAULT_THEME_PREFERENCE,
   scopedStorageKey,
   storageKeys,
-} from '@/services/storageSchema';
+} from '@/shared/storage/schema';
 import type { LanguagePreference, ThemePreference } from '@/lib/types';
 import { isMockModeEnabled } from '@/lib/env';
 import { getMockItem, mockStorage, setMockItem } from '@/shared/storage/mockDeviceStore';

@@ -133,7 +133,7 @@ jest.mock('@/context/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/hooks/useSleepSoundPlayer', () => ({
+jest.mock('@/shared/sleep-sounds/useSleepSoundPlayer', () => ({
   useSleepSoundPlayer: () => mockPlayer,
 }));
 

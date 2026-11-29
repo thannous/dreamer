@@ -5,7 +5,7 @@ import {
   isJournalLayoutPreference,
   scopedStorageKey,
   storageKeys,
-} from '@/services/storageSchema';
+} from '@/shared/storage/schema';
 import { getItem, removeItem, setItem } from '@/shared/storage/deviceStore';
 import type {
   JournalLayoutPreference,

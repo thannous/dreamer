@@ -1,4 +1,4 @@
-import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
+import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 
 describe('getSleepSoundCopy', () => {
   it.each([

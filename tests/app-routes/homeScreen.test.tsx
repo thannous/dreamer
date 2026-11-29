@@ -279,7 +279,7 @@ jest.mock('@/apps/dreamer/features/home/personalReading', () => ({
 jest.mock('@/apps/dreamer/features/sleep-sounds/feature', () => ({
   isSleepSoundsAvailable: () => mockSleepSoundsAvailable,
 }));
-jest.mock('@/lib/sleepSoundCopy', () => ({
+jest.mock('@/shared/sleep-sounds/copy', () => ({
   getSleepSoundCopy: () => ({
     entryTitle: 'sleep.entryTitle',
     screenTitle: 'sleep.screenTitle',

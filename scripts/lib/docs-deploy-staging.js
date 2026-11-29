@@ -9,7 +9,7 @@ const { readMedia, verifyLocal: verifyMediaLocal, assertRemoteReceipt, cdnRedire
 
 const ALLOWED_ROOT_DIRECTORIES = new Set([
   '.well-known',
-  // Sleep sounds the app downloads on first play (lib/sleepSounds.ts).
+  // Sleep sounds the app downloads on first play (shared/sleep-sounds/catalog.ts).
   'audio',
   'auth',
   // Symbol interpretations the native app downloads per language

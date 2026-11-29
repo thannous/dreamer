@@ -10,8 +10,8 @@ import { Platform } from 'react-native';
 import {
   type SleepSoundConfig,
   type SleepTimerMinutes,
-} from '@/lib/sleepSounds';
-import { ensureSleepSoundFile } from '@/services/sleepSoundFiles';
+} from '@/shared/sleep-sounds/catalog';
+import { ensureSleepSoundFile } from '@/shared/sleep-sounds/files';
 
 const SLEEP_SOUND_VOLUME = 0.65;
 const TIMER_UPDATE_INTERVAL_MS = 500;

@@ -4,7 +4,7 @@ import {
   DEFAULT_THEME_PREFERENCE,
   scopedStorageKey,
   storageKeys,
-} from '@/services/storageSchema';
+} from '@/shared/storage/schema';
 import { getItem, setItem } from '@/shared/storage/deviceStore';
 import type { LanguagePreference, ThemePreference } from '@/lib/types';
 
