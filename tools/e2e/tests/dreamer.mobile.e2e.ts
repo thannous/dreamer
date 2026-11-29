@@ -14,7 +14,7 @@ async function declineAiConsent(screen: TestFixtures['screen'], platform: TestFi
     return;
   }
   await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toBeVisible();
-  await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
+  await tapWhenStill(screen.getByTestId('btn.aiConsent.decline', { visible: true }));
   // Native dismissal can outlive its accessibility node. Require stable absence
   // before tapping the capture controls behind the fading modal.
   await expect(screen.getByTestId('modal.aiConsent')).not.toBeVisible();
