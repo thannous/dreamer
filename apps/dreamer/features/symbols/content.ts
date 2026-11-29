@@ -1,5 +1,5 @@
-import type { SymbolContent, SymbolLanguage } from '@/lib/symbolTypes';
-import { readSymbolContentAsset } from '@/services/symbolContentAsset';
+import type { SymbolContent, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
+import { readSymbolContentAsset } from '@/apps/dreamer/features/symbols/contentAsset';
 
 export type SymbolContentMap = Record<string, SymbolContent>;
 

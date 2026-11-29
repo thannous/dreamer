@@ -46,7 +46,7 @@ import { blurActiveElement } from '@/lib/accessibility';
 import { createNarrowingFilter, getUniqueDreamTypes, getUniqueThemes, sortDreamsByDate, type JournalAnalysisStatusFilter, type JournalQuickFilter } from '@/apps/dreamer/features/journal/filters';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
 import { parseJournalFilterParams, type JournalFilterRouteParams } from '@/apps/dreamer/features/journal/filterLink';
-import { getSymbolIndex } from '@/lib/symbolLinks';
+import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri, preloadImage } from '@/lib/imageUtils';
 import { trackProductEvent } from '@/lib/analytics';
 import { TID } from '@/lib/testIDs';

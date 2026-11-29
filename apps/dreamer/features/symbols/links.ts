@@ -1,5 +1,5 @@
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
-import type { SymbolLanguage } from '@/lib/symbolTypes';
+import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import type { DreamAnalysis, DreamSymbolInsight } from '@/lib/types';
 
 /**
@@ -64,13 +64,13 @@ const normalizeName = (name: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-type DictionaryService = typeof import('@/services/symbolDictionaryService');
+type DictionaryService = typeof import('@/apps/dreamer/features/symbols/dictionary');
 let dictionary: DictionaryService | null = null;
 
 /** The dictionary is large: it loads with the first symbol to link, not with the app. */
 const getDictionary = (): DictionaryService =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  (dictionary ??= require('@/services/symbolDictionaryService') as DictionaryService);
+  (dictionary ??= require('@/apps/dreamer/features/symbols/dictionary') as DictionaryService);
 
 const getSymbolById = (id: string) => getDictionary().getSymbolById(id);
 

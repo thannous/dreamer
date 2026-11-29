@@ -1,6 +1,6 @@
-import type { SymbolLanguage } from '@/lib/symbolTypes';
-import { loadSymbolContent, peekSymbolContent } from '@/services/symbolContent';
-import { getAllSymbols, searchSymbols } from '@/services/symbolDictionaryService';
+import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
+import { loadSymbolContent, peekSymbolContent } from '@/apps/dreamer/features/symbols/content';
+import { getAllSymbols, searchSymbols } from '@/apps/dreamer/features/symbols/dictionary';
 
 const LANGUAGES: SymbolLanguage[] = ['en', 'fr', 'es', 'de', 'it', 'pt'];
 

@@ -5,11 +5,11 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { getSymbolIllustration } from '@/constants/symbolIllustrations';
+import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { getDreamImageVersion, getDreamThumbnailUri, withCacheBuster } from '@/lib/imageUtils';
-import type { LinkedSymbol } from '@/lib/symbolLinks';
+import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 
 /**
  * A symbol's face, round as a medallion. A dictionary symbol wears its plate from the

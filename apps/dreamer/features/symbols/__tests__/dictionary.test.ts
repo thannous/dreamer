@@ -1,4 +1,4 @@
-import { searchSymbols } from '@/services/symbolDictionaryService';
+import { searchSymbols } from '@/apps/dreamer/features/symbols/dictionary';
 
 describe('symbolDictionaryService', () => {
   it.each([

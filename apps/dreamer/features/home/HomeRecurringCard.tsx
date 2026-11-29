@@ -11,7 +11,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamThemeLabel } from '@/lib/dreamLabels';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { PERSONAL_READING_WINDOW_DAYS, type PersonalReading } from '@/apps/dreamer/features/home/personalReading';
-import { getSymbolIndex } from '@/lib/symbolLinks';
+import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/lib/testIDs';
 import { getPeriodSymbols } from '@/lib/trendsSymbols';
 import type { DreamAnalysis } from '@/lib/types';

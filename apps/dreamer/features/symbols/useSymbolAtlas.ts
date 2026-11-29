@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
-import type { SymbolAtlas, SymbolAtlasEntry } from '@/lib/symbolAtlas';
-import { loadSymbolAtlas, peekSymbolAtlas, subscribeSymbolAtlas } from '@/services/symbolAtlas';
+import type { SymbolAtlas, SymbolAtlasEntry } from '@/apps/dreamer/features/symbols/atlas';
+import { loadSymbolAtlas, peekSymbolAtlas, subscribeSymbolAtlas } from '@/apps/dreamer/features/symbols/atlasData';
 
 /** The atlas, or undefined until one is known; the first screen that asks fetches it. */
 export function useSymbolAtlas(): SymbolAtlas | undefined {

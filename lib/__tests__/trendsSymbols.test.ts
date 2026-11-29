@@ -1,4 +1,4 @@
-import { buildSymbolIndex } from '../symbolLinks';
+import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { getPeriodSymbols } from '../trendsSymbols';
 import type { DreamAnalysis, DreamSymbolInsight } from '../types';
 

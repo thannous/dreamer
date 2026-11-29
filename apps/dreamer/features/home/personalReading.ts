@@ -1,5 +1,5 @@
 import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
-import { symbolLinkKey } from '@/lib/symbolLinks';
+import { symbolLinkKey } from '@/apps/dreamer/features/symbols/links';
 import type { DreamAnalysis, DreamTheme } from '@/lib/types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

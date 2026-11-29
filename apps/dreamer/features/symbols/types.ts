@@ -21,7 +21,7 @@ export interface DreamSymbol {
 
 /**
  * A symbol's short reading in one language. One bundled asset per language
- * (data/app/symbol-content/), loaded by services/symbolContent.ts.
+ * (data/app/symbol-content/), loaded by ./content.ts.
  */
 export interface SymbolContent {
   shortDescription: string;

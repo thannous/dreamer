@@ -1,4 +1,4 @@
-import { getSymbolStatus, type LinkedSymbol, type SymbolIndex } from '@/lib/symbolLinks';
+import { getSymbolStatus, type LinkedSymbol, type SymbolIndex } from '@/apps/dreamer/features/symbols/links';
 
 type Translate = (key: string, replacements?: Record<string, string | number>) => string;
 

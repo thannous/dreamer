@@ -10,7 +10,7 @@ import {
   type AtlasLayer,
   type AtlasPicture,
   type SymbolAtlas,
-} from '@/lib/symbolAtlas';
+} from '@/apps/dreamer/features/symbols/atlas';
 
 /** How long a painting lives once it is there, then it settles. */
 export const LIVING_MS = 9000;

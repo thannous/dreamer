@@ -12,8 +12,8 @@ import type {
   SymbolDreamGuide,
   SymbolDreamGuideId,
 } from '@/apps/dreamer/features/guides/types';
-import type { DreamSymbol } from '@/lib/symbolTypes';
-import { getSymbolById } from '@/services/symbolDictionaryService';
+import type { DreamSymbol } from '@/apps/dreamer/features/symbols/types';
+import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
 type IconName = Parameters<typeof IconSymbol>[0]['name'];
 

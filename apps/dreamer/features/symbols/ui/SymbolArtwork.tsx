@@ -2,9 +2,9 @@ import { Image } from 'expo-image';
 import React, { useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { getSymbolIllustration } from '@/constants/symbolIllustrations';
-import { useSymbolAtlasEntry } from '@/hooks/useSymbolAtlas';
-import { atlasContentPosition, atlasPictureSources } from '@/lib/symbolAtlas';
+import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
+import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAtlas';
+import { atlasContentPosition, atlasPictureSources } from '@/apps/dreamer/features/symbols/atlas';
 
 /**
  * A symbol's painting filling a thumbnail or a poster. A symbol from the atlas shows its

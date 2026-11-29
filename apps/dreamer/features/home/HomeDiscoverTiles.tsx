@@ -10,18 +10,18 @@ import { PressableScale } from '@/components/motion';
 import { getDreamerArtwork } from '@/constants/dreamerArtwork';
 import { DarkTheme } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
-import { getSymbolIllustration } from '@/constants/symbolIllustrations';
+import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamGuideCopy } from '@/apps/dreamer/features/guides/copy';
 import type { DreamGuideLanguage } from '@/apps/dreamer/features/guides/types';
 import type { RitualId } from '@/lib/inspirationRituals';
 import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
-import type { SymbolLanguage } from '@/lib/symbolTypes';
+import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { useBadgeSummary } from '@/apps/dreamer/features/badges/useBadgeSummary';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { TID } from '@/lib/testIDs';
-import { getSymbolById } from '@/services/symbolDictionaryService';
+import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
 // Each tile's words sit on a night veil over its painting, whatever the theme.
 const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');

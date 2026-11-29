@@ -10,7 +10,7 @@ import { MarkdownText } from '@/components/ui/MarkdownText';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { isNewPersonalSymbol, type LinkedSymbol, type SymbolIndex } from '@/lib/symbolLinks';
+import { isNewPersonalSymbol, type LinkedSymbol, type SymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/lib/testIDs';
 import type { DreamSymbolInsight } from '@/lib/types';
 

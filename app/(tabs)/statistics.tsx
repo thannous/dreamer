@@ -56,7 +56,7 @@ import {
   type DreamTrendsPeriod,
 } from '@/lib/dreamTrends';
 import { toJournalFilterParams, type JournalFilterRequest } from '@/apps/dreamer/features/journal/filterLink';
-import { getSymbolIndex } from '@/lib/symbolLinks';
+import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { getPeriodSymbols } from '@/lib/trendsSymbols';
 import { TID } from '@/lib/testIDs';
