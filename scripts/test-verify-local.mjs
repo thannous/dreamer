@@ -546,13 +546,16 @@ describe('verify:pr', () => {
 });
 
 // A stacked PR: child on parent on origin/main, with a perBase check that logs
-// the base it got from the engine and the diff it computes from it.
-const AFFECTED = `echo "affected $VERIFY_LOCAL_MERGE_BASE $(git diff --name-only "$VERIFY_LOCAL_MERGE_BASE" HEAD | tr '\n' ,)" >> "$RUN_LOG"`;
+// the base it got from the engine and the diff it computes from it, and fails
+// when FAIL_AFFECTED is set. With `gate`, a specialised perBase check whose
+// readiness probe logs the range it was handed.
+const AFFECTED = `echo "affected $VERIFY_LOCAL_MERGE_BASE $(git diff --name-only "$VERIFY_LOCAL_MERGE_BASE" HEAD | tr '\n' ,)" >> "$RUN_LOG" && test -z "$FAIL_AFFECTED"`;
+const GATE = `{ name: 'gate', command: 'echo gate >> "$RUN_LOG"', perBase: true, specialised: true, requires: { command: 'echo "probe $VERIFY_LOCAL_SHA $VERIFY_LOCAL_MERGE_BASE" >> "$RUN_LOG"', installHere: true } },\n`;
 
-function stackedRepository({ parallel = false } = {}) {
+function stackedRepository({ parallel = false, gate = false } = {}) {
   const repo = makeRepository();
   const flags = parallel ? ', parallel: true' : '';
-  repo.commit('perBase check', { 'verify-local.config.mjs': CONFIG.replace('  checks: [\n', () => `  stackedBase: true,\n  checks: [\n    { name: 'affected', command: ${JSON.stringify(AFFECTED)}, perBase: true${flags} },\n`) });
+  repo.commit('perBase check', { 'verify-local.config.mjs': CONFIG.replace('  checks: [\n', () => `  stackedBase: true,\n  checks: [\n    { name: 'affected', command: ${JSON.stringify(AFFECTED)}, perBase: true${flags} },\n${gate ? `    ${GATE}` : ''}`) });
   repo.git(['push', '--quiet', 'origin', 'main']);
   repo.git(['checkout', '--quiet', '-b', 'parent']);
   const parent = repo.commit('parent', { 'src/p.js': 'export const p = 1;\n' });
@@ -661,6 +664,67 @@ describe('verify:pr --base (a stacked PR verified ahead of time)', () => {
       assert.equal((await verify('pr', ['--rev', s.child, '--force'], options)).status, 0);
       assert.equal(s.repo.runs()[0], `affected ${s.main()} src/h.js,src/p.js,`, `parallel: ${parallel}`);
     }
+  });
+
+  // Review finding: a narrower --base pass must not make an older proof usable again.
+  test('a --base pass never closes a check a default run left open; a default pass does', async () => {
+    const s = stackedRepository();
+    const quiet = { ...s.repo.options, log: () => {} };
+    const failing = { ...s.repo.options, env: { ...s.repo.env, FAIL_AFFECTED: '1' } };
+    const pushToMain = () => prePush('origin', `refs/heads/child ${s.child} refs/heads/main ${'0'.repeat(40)}\n`, { ...quiet, error: () => {} });
+    const openNames = () => openChecks(readRunLog(path.dirname(s.proofs), s.child)).map((item) => item.check);
+    // The reviewer's sequence: a passed default proof, a failed default rerun, a passed --base run.
+    assert.equal((await verify('pr', ['--rev', s.child], s.repo.options)).status, 0);
+    assert.equal((await verify('pr', ['--rev', s.child, '--force'], failing)).status, 1);
+    assert.equal((await verify('pr', ['--base', s.parent, '--rev', s.child], s.repo.options)).status, 0);
+    // (a) the check stays open: the old passed proof is not accepted again.
+    assert.deepEqual(openNames(), ['affected']);
+    assert.equal((await proofBlock(['--rev', s.child], quiet)).status, 1);
+    const pushed = await pushToMain();
+    assert.equal(pushed.status, 1);
+    assert.ok(pushed.problems.some((problem) => /check still open \(affected/.test(problem)), pushed.problems.join('\n'));
+    const lines = [];
+    await status(['--rev', s.child], { ...quiet, log: (line) => lines.push(line) });
+    assert.match(lines.join('\n'), /open on this commit: affected/);
+    // (d) main gets the parent's tree (merge commit, same child): the --base
+    // pass has the default run's fingerprint, but an open check is never reused.
+    s.publish(s.repo.git(['commit-tree', s.tree(s.parent), '-p', s.main(), '-p', s.parent, '-m', 'merge parent']));
+    s.repo.clearRuns();
+    assert.equal((await verify('pr', ['--rev', s.child], s.repo.options)).status, 0);
+    assert.deepEqual(s.repo.runs(), [`affected ${s.parent} src/h.js,`], 'the open check reruns; the others are reused');
+    // A default pass closes it.
+    assert.deepEqual(openNames(), []);
+    assert.equal((await proofBlock(['--rev', s.child], quiet)).status, 0);
+    assert.equal((await pushToMain()).status, 0);
+  });
+
+  test('a --base failure opens the check: a later --base pass leaves it open, a default pass closes it', async () => {
+    const s = stackedRepository();
+    const failing = { ...s.repo.options, env: { ...s.repo.env, FAIL_AFFECTED: '1' } };
+    const openNames = () => openChecks(readRunLog(path.dirname(s.proofs), s.child)).map((item) => item.check);
+    assert.equal((await verify('pr', ['--base', s.parent, '--rev', s.child], failing)).status, 1);
+    assert.deepEqual(openNames(), ['affected'], 'a stacked failure opens it');
+    // (c) a --base pass on the same base runs it again but does not close it.
+    s.repo.clearRuns();
+    assert.equal((await verify('pr', ['--base', s.parent, '--rev', s.child], s.repo.options)).status, 0);
+    assert.equal(s.repo.runs()[0], `affected ${s.parent} src/h.js,`, 'open: not reused, run');
+    assert.deepEqual(openNames(), ['affected']);
+    // (b) a default pass closes it.
+    assert.equal((await verify('pr', ['--rev', s.child], s.repo.options)).status, 0);
+    assert.deepEqual(openNames(), []);
+  });
+
+  // Review finding: the readiness probe judges the same range as the check.
+  test('a requires probe gets the verified commit and the merge base, whatever the checkout\'s HEAD', async () => {
+    const s = stackedRepository({ gate: true });
+    // The main checkout sits elsewhere, and the caller's variables are not passed on.
+    s.repo.git(['checkout', '--quiet', 'main']);
+    const options = { ...s.repo.options, env: { ...s.repo.env, VERIFY_LOCAL_SHA: 'f'.repeat(40), VERIFY_LOCAL_MERGE_BASE: 'e'.repeat(40) } };
+    assert.equal((await verify('pr', ['--base', s.parent, '--rev', s.child], options)).status, 0, s.repo.lines.join('\n'));
+    assert.ok(s.repo.runs().includes(`probe ${s.child} ${s.parent}`), s.repo.runs().join('\n'));
+    s.repo.clearRuns();
+    assert.equal((await verify('pr', ['--rev', s.child, '--force'], options)).status, 0);
+    assert.ok(s.repo.runs().includes(`probe ${s.child} ${s.main()}`), s.repo.runs().join('\n'));
   });
 
   test('without --base, a default run reuses a perBase pass across merge bases with the same tree', async () => {

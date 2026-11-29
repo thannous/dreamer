@@ -38,7 +38,8 @@
 // <tree>.pr-stacked.<sha>.json beside the proofs (never <tree>.json, nor an
 // attempt file), which status, proof-block, the hook, --post-status and the
 // deploy guard never read. Its passes only feed the pool of passed
-// fingerprints: once the parent is merged and origin/<main> has the parent's
+// fingerprints (its failures still open a check on the commit, its passes
+// never close one): once the parent is merged and origin/<main> has the parent's
 // tree, the default run of the commit (or of its rebase, same tree) finds
 // every fingerprint passed, reuses them, and writes the proof. If the base
 // tree differs, the perBase fingerprints differ and those checks run.
@@ -66,6 +67,11 @@
 // delivered commit, not a diff (releaseAlways is implied). In `when`, `inputs`
 // and `exclude`, a glob starting with `!` takes files back; the last glob that
 // matches a file decides, as in .gitignore.
+//
+// A `requires` probe runs in the main checkout with VERIFY_LOCAL_KIND,
+// VERIFY_LOCAL_SHA (the verified commit) and VERIFY_LOCAL_MERGE_BASE (when
+// known) set, so a probe that depends on the diff can judge the verified
+// range rather than the checkout's HEAD.
 //
 // --plan prints what the run would do with each check (run, reused, out of
 // scope, cannot run here) and a time from the past runs of the clone, then
@@ -454,7 +460,9 @@ function realResult(check) {
  * The open checks of a commit: those whose latest real result in its run
  * log did not pass (failed, killed or unavailable), each with that run. A
  * reused pass, a skip or an out-of-scope check never closes one; only a run
- * that really reruns it and passes. An unreadable line may have held a
+ * that really reruns it and passes. A pass of a pr --base run (`stacked`)
+ * never closes one either: its diff may leave out what failed, so only a
+ * default run's pass does; its failures still open one. An unreadable line may have held a
  * failure of any check, so it opens every known check (each entry lists the
  * config's checks in `known`; <known> adds the caller's), each until its own
  * real pass. With no known check at all, it stays open as `run-log`.
@@ -474,9 +482,10 @@ export function openChecks(log, known = [], engine = ENGINE_FILE_SHA256) {
       continue;
     }
     for (const check of entry.checks) {
-      // Only a pass logged by <engine> (the pinned one) closes a check; a
-      // result of any engine that did not pass still opens it.
-      if (!realResult(check) || (check.result === 'passed' && entry.engine !== engine)) continue;
+      // Only a pass logged by <engine> (the pinned one) by a default run
+      // closes a check; a result of any engine or run that did not pass
+      // still opens it.
+      if (!realResult(check) || (check.result === 'passed' && (entry.engine !== engine || entry.stacked))) continue;
       last.set(check.name, { check: check.name, result: check.result, kind: entry.kind, finishedAt: entry.finishedAt });
     }
   }
@@ -1885,10 +1894,13 @@ async function runVerify(kind, argv = [], {
   // --external stands in for a specialised check that cannot run here, and
   // only with evidence for this exact head commit. Anything else writes no proof.
   const selected = selectChecks(config, kind, targets);
-  // The probe runs in the main checkout, before any isolated copy exists.
+  // The probe runs in the main checkout, before any isolated copy exists. It
+  // gets the verified commit and the merge base, so a probe that depends on
+  // the diff judges the same range as the check (not the checkout's HEAD).
   const probes = new Map();
+  const probeEnv = { ...env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha };
   const probe = (check) => {
-    if (!probes.has(check.name)) probes.set(check.name, quiet(check.requires.command, { cwd: root, env, shell }));
+    if (!probes.has(check.name)) probes.set(check.name, quiet(check.requires.command, { cwd: root, env: probeEnv, shell }));
     return probes.get(check.name);
   };
   for (const [name, evidence] of Object.entries(options.external)) {

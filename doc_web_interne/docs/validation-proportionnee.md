@@ -182,7 +182,11 @@ diff et les contrôles qui choisissent leur travail dans le diff (`lint`,
 `test:changed`, parcours web, fumée) partent alors du parent, et non de
 `origin/master`. Ce passage n'est jamais la preuve du commit : il n'écrit qu'un
 fichier `<arbre>.pr-stacked.<sha>.json`, que le hook, `status`, `proof-block`,
-`verify:pr:status` et les gardes de publication ignorent. Une fois le parent
+`verify:pr:status` et les gardes de publication ignorent. Un échec de ce passage
+laisse le contrôle ouvert sur le commit, mais une réussite ne referme jamais un
+contrôle ouvert : seul un `verify:pr` par défaut le referme. La sonde de
+disponibilité des parcours juge le même intervalle que le contrôle (le commit
+vérifié depuis son merge-base), pas le HEAD du checkout. Une fois le parent
 fusionné (squash ou commit de fusion) et la PR rebasée, `git fetch origin master`
 puis `npm run verify:pr` écrit la vraie preuve en réutilisant chaque contrôle
 (« 0 run, N reused ») : un contrôle lié au diff retient l'arbre du merge-base,

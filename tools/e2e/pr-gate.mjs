@@ -86,12 +86,27 @@ export function diffBase(root, env = process.env, git = spawnSync) {
   return tree.status === 0 && tree.stdout.trim() === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
 }
 
-export function changedFiles(root, git = spawnSync, since = diffBase(root, process.env, git)) {
-  const base = git('git', ['merge-base', since, 'HEAD'], { cwd: root, encoding: 'utf8' });
+/**
+ * The range a readiness probe judges. verify:pr runs it in the main checkout,
+ * whose HEAD need not be the verified commit, and hands it that commit
+ * (VERIFY_LOCAL_SHA) and its merge base (VERIFY_LOCAL_MERGE_BASE, a stacked
+ * parent's with `verify:pr --base`): the probe then judges the check's own
+ * range. Both must be commits of this repository (a test's scratch repository
+ * has neither); otherwise HEAD against diffBase(), as before.
+ */
+export function probeRange(root, env = process.env, git = spawnSync) {
+  const commit = (rev) => /^[0-9a-f]{40,64}$/.test(rev ?? '')
+    && git('git', ['cat-file', '-e', `${rev}^{commit}`], { cwd: root, encoding: 'utf8' }).status === 0;
+  if (commit(env.VERIFY_LOCAL_SHA) && commit(env.VERIFY_LOCAL_MERGE_BASE)) return { since: env.VERIFY_LOCAL_MERGE_BASE, rev: env.VERIFY_LOCAL_SHA };
+  return { since: diffBase(root, env, git), rev: 'HEAD' };
+}
+
+export function changedFiles(root, git = spawnSync, since = diffBase(root, process.env, git), rev = 'HEAD') {
+  const base = git('git', ['merge-base', since, rev], { cwd: root, encoding: 'utf8' });
   if (base.status !== 0) {
     return { error: `merge-base ${since} introuvable. Lancer git fetch origin master avant verify:pr.` };
   }
-  const diff = git('git', ['diff', '--name-only', '-z', '--no-renames', base.stdout.trim(), 'HEAD'], { cwd: root, encoding: 'utf8' });
+  const diff = git('git', ['diff', '--name-only', '-z', '--no-renames', base.stdout.trim(), rev], { cwd: root, encoding: 'utf8' });
   if (diff.status !== 0) return { error: (diff.stderr || 'git diff a echoue').trim() };
   return { files: diff.stdout.split('\0').filter(Boolean) };
 }
@@ -232,8 +247,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       process.exitCode = 2;
     } else {
       const root = repoRoot();
-      const since = diffBase(root);
-      const diff = changedFiles(root, spawnSync, since);
+      // A probe judges the verified range; a gate run, the checkout it runs in.
+      const { since, rev } = mode === 'probe' ? probeRange(root) : { since: diffBase(root), rev: 'HEAD' };
+      const diff = changedFiles(root, spawnSync, since, rev);
       if (diff.error) {
         console.error(diff.error);
         process.exitCode = 1;
