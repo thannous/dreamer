@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Page } from 'playwright/test';
 import { createParityTest, expect, expectCaptureDraftSaved, expectIllustrationOnPlate, leaveOnboarding } from '../web-parity-fixtures';
 
-const artwork = path.resolve(process.cwd(), '../../e2e/fixtures/home-dream.png');
+const artwork = path.resolve(process.cwd(), 'fixtures/home-dream.png');
 const dreamTitle = 'L’éléphant au sommet de la grande roue';
 const story = 'An elephant lands on top of a Ferris wheel among turquoise and coral clouds.';
 
