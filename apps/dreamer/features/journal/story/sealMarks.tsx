@@ -5,7 +5,7 @@ import Animated, { type CSSStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { EASE } from '@/components/motion/motion';
-import { DREAM_THEMES } from '@/lib/dreamThemes';
+import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import type { DreamTheme } from '@/lib/types';
 
 import { DREAM_EASE, DREAM_STORY } from './dreamStoryMotion';

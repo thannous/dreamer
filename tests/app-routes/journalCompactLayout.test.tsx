@@ -223,7 +223,7 @@ jest.mock('@/lib/accessibility', () => ({ blurActiveElement: () => {} }));
 jest.mock('@/lib/analytics', () => ({ trackProductEvent: () => Promise.resolve() }));
 let mockThumbnailUri: string | null = null;
 const mockPreloadImage = jest.fn(async (_uri: string, _cacheKey?: string) => undefined);
-jest.mock('@/lib/imageUtils', () => ({
+jest.mock('@/apps/dreamer/core/dream/images', () => ({
   getDreamThumbnailUri: () => mockThumbnailUri,
   getDreamThumbnailCacheKey: () => undefined,
   preloadImage: (uri: string, cacheKey?: string) => mockPreloadImage(uri, cacheKey),

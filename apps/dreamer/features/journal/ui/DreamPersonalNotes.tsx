@@ -9,8 +9,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { formatDreamDate } from '@/lib/dateUtils';
 import { whileHeld } from '@/lib/attempt';
-import { generateUUID } from '@/lib/dreamUtils';
-import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/lib/dreamPersonalNotes';
+import { generateUUID } from '@/apps/dreamer/core/dream/utils';
+import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/apps/dreamer/core/dream/personalNotes';
 import type { DreamAnalysis, DreamPersonalNote } from '@/lib/types';
 
 const EMPTY_NOTES: DreamPersonalNote[] = [];

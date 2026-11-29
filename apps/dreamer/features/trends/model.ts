@@ -1,9 +1,9 @@
 import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
-import { DREAM_THEMES } from '@/lib/dreamThemes';
-import { compareDreamFacets } from '@/lib/dreamFacets';
-import { matchEmotionFamily, type EmotionFamilyId } from '@/lib/dreamEmotions';
+import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
+import { compareDreamFacets } from '@/apps/dreamer/core/dream/facets';
+import { matchEmotionFamily, type EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
-import { startOfDay } from '@/lib/streakUtils';
+import { startOfDay } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 
 /** The span the whole Tendances screen reads: the last 7 nights, the last 30, or the whole journal. */

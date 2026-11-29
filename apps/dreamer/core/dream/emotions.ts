@@ -20,13 +20,13 @@
  * (d) The lexicon is DATA, not UI copy, and must never move into `lib/i18n/*`. Only the
  *     family LABELS the user reads are UI copy; they live in the catalogues behind
  *     `stats.emotion.family.<id>` and are resolved by `getEmotionFamilyLabel`
- *     (lib/dreamLabels.ts).
+ *     (apps/dreamer/core/dream/labels.ts).
  *
  * (e) THERE IS DELIBERATELY NO LEADING-ARTICLE STRIPPING. See the comment on
  *     `normalizeEmotionText` — it is load-bearing, not an omission.
  */
 
-import { compareDreamFacets } from '@/lib/dreamFacets';
+import { compareDreamFacets } from '@/apps/dreamer/core/dream/facets';
 import type { AppLanguage, DreamAnalysis } from '@/lib/types';
 
 export type EmotionFamilyId =

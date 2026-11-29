@@ -9,9 +9,9 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { useDreamShareComposite } from '@/apps/dreamer/features/journal/share/useDreamShareComposite';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { whileHeld } from '@/lib/attempt';
-import { getDreamImageCacheKey } from '@/lib/imageUtils';
+import { getDreamImageCacheKey } from '@/apps/dreamer/core/dream/images';
 import type { ShareCardOptions } from '@/apps/dreamer/features/journal/share/shareCard';
 import type { DreamAnalysis } from '@/lib/types';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';

@@ -1,5 +1,5 @@
 import { hasAiConsent } from '@/lib/aiConsent';
-import { DREAM_THEMES } from '@/lib/dreamThemes';
+import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import { createStreamingTextPublisher } from '@/apps/dreamer/features/chat/streamingTextPublisher';
 // Backend proxy integration for RN app. Configure base URL via EXPO_PUBLIC_API_URL
 // or app.json extra.apiUrl. Endpoints expected:

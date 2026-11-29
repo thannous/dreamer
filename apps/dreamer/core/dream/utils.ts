@@ -1,11 +1,11 @@
-import { parsePersonalNotes } from './dreamPersonalNotes';
-import { type DreamTarget, matchesDreamTarget, resolveDreamTarget } from './dreamIdentity';
+import { parsePersonalNotes } from './personalNotes';
+import { type DreamTarget, matchesDreamTarget, resolveDreamTarget } from './identity';
 /**
  * Pure utility functions for dream data manipulation
  * Extracted from useDreamJournal for reusability and testability
  */
 
-import { getThumbnailUrl } from '@/lib/imageUtils';
+import { getThumbnailUrl } from '@/apps/dreamer/core/dream/images';
 import type {
   ChatMessage,
   DreamApproximatePeriod,

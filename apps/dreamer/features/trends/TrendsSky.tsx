@@ -19,7 +19,7 @@ import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolM
 import { PressableScale } from '@/components/motion';
 import { EASE } from '@/components/motion/motion';
 import type { DreamSky, SkyConstellation } from '@/apps/dreamer/features/trends/sky';
-import { isFullMoonDream } from '@/lib/fullMoon';
+import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import type { DreamAnalysis } from '@/lib/types';
 
 import { TrendsSectionHead } from './TrendsSectionHead';

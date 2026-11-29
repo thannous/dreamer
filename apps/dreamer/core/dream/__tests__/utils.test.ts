@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import type { DreamAnalysis, DreamMutation } from '../types';
+import type { DreamAnalysis, DreamMutation } from '@/lib/types';
 import {
   sortDreams,
   generateMutationId,
@@ -21,10 +21,10 @@ import {
   createDreamUpdateIntent,
   hasDreamUpdateIntentConflict,
   mergeAuthoritativeDreamIdentity,
-} from '../dreamUtils';
+} from '../utils';
 
 // Mock imageUtils
-jest.mock('../imageUtils', () => ({
+jest.mock('../images', () => ({
   getThumbnailUrl: jest.fn((url: string) => url ? `${url}?thumb` : undefined),
 }));
 

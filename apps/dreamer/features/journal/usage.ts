@@ -1,5 +1,5 @@
-import { getDreamRouteParams, type DreamRouteParams } from '@/lib/dreamRoute';
-import type { DreamTarget } from '@/lib/dreamIdentity';
+import { getDreamRouteParams, type DreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,

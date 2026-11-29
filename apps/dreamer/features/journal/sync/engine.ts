@@ -1,10 +1,10 @@
 /** Durable Journal replay engine. No React, native storage or network imports. */
 import { normalizeMutation, isRetryableMutation, applyAckedMutation, applyFailedMutation, recoverIncompleteAck } from './queueTransitions';
-import { type DreamTarget, matchesDreamTarget, getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { type DreamTarget, matchesDreamTarget, getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { DreamPersistenceError } from '../storage/storageRead';
 import type { DreamAnalysis, DreamMutation } from '@/lib/types';
 import type { SyncMutationResult } from './contracts';
-import { type DreamListUpdater, generateMutationId, getMutationDreamTarget, getMutationRemoteId, upsertDream, generateUUID } from '@/lib/dreamUtils';
+import { type DreamListUpdater, generateMutationId, getMutationDreamTarget, getMutationRemoteId, upsertDream, generateUUID } from '@/apps/dreamer/core/dream/utils';
 import type { recordSyncReplayMetrics as recordMetrics, reportSyncQueueMetrics as reportMetrics } from './observability';
 
 export type JournalSyncOptions = {

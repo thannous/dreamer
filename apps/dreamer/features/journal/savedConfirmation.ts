@@ -1,4 +1,4 @@
-import { getDreamRouteParams } from '@/lib/dreamRoute';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import type { DreamAnalysis } from '@/lib/types';
 import type { Href } from 'expo-router';
 

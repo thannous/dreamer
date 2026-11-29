@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { calculateStreaks, isWithinDays, startOfDay } from '../streakUtils';
+import { calculateStreaks, isWithinDays, startOfDay } from '../streaks';
 
 describe('streakUtils', () => {
   describe('startOfDay', () => {

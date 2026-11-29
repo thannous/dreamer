@@ -119,10 +119,10 @@ export const ZONES = [
       'apps/dreamer/features/capture/ui/DreamCaptureSeal.tsx',
       'apps/dreamer/features/capture/recall/DreamRecallAssistantCard.tsx',
       'apps/dreamer/features/journal/filters.ts',
-      'lib/dreamLabels.ts',
-      'lib/dreamUtils.ts',
+      'apps/dreamer/core/dream/labels.ts',
+      'apps/dreamer/core/dream/utils.ts',
       'apps/dreamer/features/journal/filterLink.ts',
-      'lib/dreamPersonalNotes.ts',
+      'apps/dreamer/core/dream/personalNotes.ts',
       // The dream page's story, share and symbol components (with the share card and its hook).
       'apps/dreamer/features/journal/story/',
       'apps/dreamer/features/journal/share/',
@@ -263,7 +263,7 @@ export const ZONES = [
   {
     id: 'accueil', tags: ['zone-accueil'], product: 'dreamer', platform: 'web',
     sources: ['app/(tabs)/index.tsx', 'apps/dreamer/features/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
-      'apps/dreamer/features/quota/monthEndAnalyses.ts', 'lib/fullMoon.ts', 'apps/dreamer/features/trends/weekConstellations.ts',
+      'apps/dreamer/features/quota/monthEndAnalyses.ts', 'apps/dreamer/core/dream/fullMoon.ts', 'apps/dreamer/features/trends/weekConstellations.ts',
       // The release notes open over the first screen after an update.
       'components/releases/'],
     tests: ['tools/e2e/tests/dreamer-home-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts',
@@ -272,7 +272,7 @@ export const ZONES = [
   {
     id: 'tendances', tags: ['zone-tendances'], product: 'dreamer', platform: 'web',
     // Each Trends door opens the journal through its filter link.
-    sources: ['app/(tabs)/statistics.tsx', 'apps/dreamer/features/trends/', 'lib/fullMoon.ts',
+    sources: ['app/(tabs)/statistics.tsx', 'apps/dreamer/features/trends/', 'apps/dreamer/core/dream/fullMoon.ts',
       'apps/dreamer/features/journal/filterLink.ts'],
     tests: ['tools/e2e/tests/dreamer-trends-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },

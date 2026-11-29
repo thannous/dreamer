@@ -4,12 +4,12 @@ import { attempt, whileHeld } from '@/lib/attempt';
 import { AnalysisPreviewCard } from '@/apps/dreamer/features/journal/ui/AnalysisPreviewCard';
 import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
 import { countStoryWords } from '@/apps/dreamer/features/badges/ledger';
-import { isPoeticDreamQuote } from '@/lib/dreamQuote';
+import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
 import { CaptureOriginal } from '@/apps/dreamer/features/capture/ui/CaptureOriginal';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { getDreamRecallStorageId } from '@/apps/dreamer/features/capture/recall/identity';
-import { getDreamRouteParams, resolveDreamRoute } from '@/lib/dreamRoute';
-import { getDreamIdentityKey, matchesDreamTarget } from '@/lib/dreamIdentity';
+import { getDreamRouteParams, resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
+import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { getDreamTextInputLimit, isDreamTextTooLong } from '@/lib/dreamTextLimit';
 import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/lib/performanceTrace';
 import { getInitialDreamCategorizationKey, isInitialDreamCategorizationPending, subscribeInitialDreamCategorization } from '@/lib/initialDreamCategorization';
@@ -43,8 +43,8 @@ import { DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMot
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { WaitingStars } from '@/apps/dreamer/features/journal/story/WaitingStars';
 import { markDreamStoryEpilogue } from '@/apps/dreamer/features/journal/story/epilogue';
-import { markDreamNamed } from '@/lib/dreamNaming';
-import { DREAM_THEMES } from '@/lib/dreamThemes';
+import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
+import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import { getDreamStoryHandoffName, hasDreamStoryHandoff, markDreamStoryPageReady } from '@/apps/dreamer/features/journal/story/prologue';
 import { DreamShareComposer } from '@/apps/dreamer/features/journal/share/DreamShareComposer';
 import { getImageJobFailure } from '@/lib/imageJobErrors';
@@ -84,8 +84,8 @@ import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
 } from '@/apps/dreamer/features/analysis/request';
-import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
-import { deriveDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/lib/dreamUtils';
+import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
+import { deriveDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/apps/dreamer/core/dream/utils';
 import {
   buildReflectionResumeHref,
   getDreamAnalysisState,
@@ -96,9 +96,9 @@ import {
 } from '@/apps/dreamer/features/journal/usage';
 import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/freshness';
 import { isMockModeEnabled } from '@/lib/env';
-import { isFullMoonDream } from '@/lib/fullMoon';
+import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType, QuotaError } from '@/lib/errors';
-import { getDreamImageCacheKey, getDreamImageVersion, getImageConfig, withCacheBuster } from '@/lib/imageUtils';
+import { getDreamImageCacheKey, getDreamImageVersion, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,
   resolveJournalIllustrationCta,

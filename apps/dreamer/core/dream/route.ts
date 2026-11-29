@@ -1,5 +1,5 @@
-import type { DreamAnalysis } from './types';
-import { resolveDreamTarget, type DreamTarget } from './dreamIdentity';
+import type { DreamAnalysis } from '@/lib/types';
+import { resolveDreamTarget, type DreamTarget } from './identity';
 
 export type DreamRouteParams = { id: string; remoteId?: string; clientRequestId?: string };
 type IncomingDreamRouteParams = {

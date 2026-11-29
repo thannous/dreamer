@@ -96,7 +96,7 @@ test('a selected static skip is owed only in its own locale', () => {
 });
 
 test('journal filter and label dependencies select the journal journeys', () => {
-  for (const file of ['apps/dreamer/features/journal/filters.ts', 'lib/dreamLabels.ts', 'lib/dreamUtils.ts', 'apps/dreamer/features/journal/filterLink.ts']) {
+  for (const file of ['apps/dreamer/features/journal/filters.ts', 'apps/dreamer/core/dream/labels.ts', 'apps/dreamer/core/dream/utils.ts', 'apps/dreamer/features/journal/filterLink.ts']) {
     assert.ok(zonesForFiles([file]).some(zone => zone.id === 'journal'), file);
     assert.equal(parcoursExclude([{ id: 'journal-filter', tags: [], file: 'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts' }], [file]).exclude['journal-filter'], undefined, file);
   }
@@ -319,7 +319,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['app/settings.tsx', 'dreamer-settings.web.e2e.ts', 'fr-FR'],
     ['apps/dreamer/features/journal/share/DreamShareSheet.tsx', 'dreamer-web-share.web.e2e.ts'],
     ['apps/dreamer/features/journal/ui/DreamPersonalNotes.tsx', 'dreamer-personal-notes.web.e2e.ts'],
-    ['lib/dreamPersonalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
+    ['apps/dreamer/core/dream/personalNotes.ts', 'dreamer-personal-notes.web.e2e.ts'],
     ['apps/dreamer/features/analysis/preview.ts', 'dreamer-analysis-preview.web.e2e.ts'],
     ['app/(tabs)/journal.tsx', 'dreamer-native-large-text-polish.web.e2e.ts', 'fr-FR'],
     ['lib/browserAlert.ts', 'dreamer-web-dialogs.web.e2e.ts'],
@@ -361,7 +361,7 @@ test('release-sensitive Dreamer sources select the journeys that exercise them',
 });
 
 test('a unit test or snapshot next to app code selects no zone and is not app code', () => {
-  for (const file of ['shared/subscription/__tests__/useSubscription.test.tsx', 'lib/__tests__/dreamUtils.test.ts',
+  for (const file of ['shared/subscription/__tests__/useSubscription.test.tsx', 'apps/dreamer/core/dream/__tests__/utils.test.ts',
     'apps/dreamer/features/journal/ui/__tests__/__snapshots__/DreamCard.test.tsx.snap', 'apps/meditation/app/__tests__/index.test.tsx']) {
     assert.deepEqual(zonesForFiles([file]), [], file);
     assert.equal(isDreamerAppPath(file), false, file);

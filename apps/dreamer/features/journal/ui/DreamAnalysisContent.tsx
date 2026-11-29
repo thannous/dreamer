@@ -3,7 +3,7 @@ import { Text, View, type ViewProps } from 'react-native';
 import { MarkdownText } from '@/components/ui/MarkdownText';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { isPoeticDreamQuote } from '@/lib/dreamQuote';
+import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
 import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from '@/lib/performanceTrace';
 import { getSymbolIndex, isNewPersonalSymbol, readingSymbols } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/lib/testIDs';

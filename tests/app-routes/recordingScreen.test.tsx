@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 
 import type { DreamAnalysis } from '@/lib/types';
 import { encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { isInitialDreamCategorizationPending } from '@/lib/initialDreamCategorization';
 import { TID } from '@/lib/testIDs';
 
@@ -662,7 +662,7 @@ jest.doMock('@/lib/analytics', () => ({
   trackDreamSaveMilestone: mockTrackDreamSaveMilestone,
 }));
 
-jest.doMock('@/lib/dreamUtils', () => ({
+jest.doMock('@/apps/dreamer/core/dream/utils', () => ({
   buildDraftDream: (transcript: string) => buildDream(transcript, 1),
   buildRememberedDream: (transcript: string) => buildDream(transcript, 1),
 }));

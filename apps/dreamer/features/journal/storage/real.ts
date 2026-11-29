@@ -4,7 +4,7 @@ import * as FileSystemLegacy from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 import { QUOTAS } from '@/constants/limits';
 import { scopedStorageKey, storageKeys } from '@/services/storageSchema';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
 import { createJournalRecordStore } from '@/apps/dreamer/features/journal/storage/recordStore';
 import { getItem, isSQLiteBusyError, removeItem, setItem } from '@/shared/storage/deviceStore';

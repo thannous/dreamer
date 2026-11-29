@@ -1,4 +1,4 @@
-import { matchesDreamTarget, type DreamTarget } from '@/lib/dreamIdentity';
+import { matchesDreamTarget, type DreamTarget } from '@/apps/dreamer/core/dream/identity';
 
 // A saved dream is named once, on its arrival in the journal: the seal (or, without it, the
 // page) writes the name its pre-analysis gave it or, when none came in time, its first words.

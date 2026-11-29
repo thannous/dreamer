@@ -14,7 +14,7 @@
  * that unit tests can pin down.
  */
 
-import { calculateStreaks } from './streakUtils';
+import { calculateStreaks } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis } from './types';
 
 /** Local hour at which the "your streak ends tonight" reminder fires. */

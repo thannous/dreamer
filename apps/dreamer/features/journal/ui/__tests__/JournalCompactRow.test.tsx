@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native-le
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { JournalCompactRow } from '@/apps/dreamer/features/journal/ui/JournalCompactRow';
-import { getDreamThumbnailUri } from '@/lib/imageUtils';
+import { getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
 import type { DreamAnalysis } from '@/lib/types';
 

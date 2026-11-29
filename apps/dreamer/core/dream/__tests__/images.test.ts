@@ -7,7 +7,7 @@ import {
   getThumbnailUrl,
   THUMBNAIL_SIZE,
   withCacheBuster,
-} from '../imageUtils';
+} from '../images';
 
 describe('imageUtils', () => {
   describe('THUMBNAIL_SIZE', () => {

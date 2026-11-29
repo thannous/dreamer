@@ -1,4 +1,4 @@
-import type { DreamPersonalNote } from './types';
+import type { DreamPersonalNote } from '@/lib/types';
 
 export const PERSONAL_NOTE_MAX_LENGTH = 4000;
 export const PERSONAL_NOTES_MAX_COUNT = 50;

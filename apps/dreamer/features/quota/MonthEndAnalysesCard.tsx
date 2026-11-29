@@ -7,7 +7,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamRouteParams } from '@/lib/dreamRoute';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import type { MonthEndAnalyses } from '@/apps/dreamer/features/quota/monthEndAnalyses';
 import { formatQuotaLastDay, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/lib/testIDs';

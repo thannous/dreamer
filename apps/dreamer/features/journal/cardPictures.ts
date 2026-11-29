@@ -1,5 +1,5 @@
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
-import { getDreamImageVersion } from '@/lib/imageUtils';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { getDreamImageVersion } from '@/apps/dreamer/core/dream/images';
 import type { DreamAnalysis } from '@/lib/types';
 
 type CardPicture = { uri: string; cacheKey?: string };

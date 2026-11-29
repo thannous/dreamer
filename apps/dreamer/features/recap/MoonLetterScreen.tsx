@@ -15,7 +15,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { requestAiConsent } from '@/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/lib/contact';
 import { isMockModeEnabled } from '@/lib/env';
-import { nearestFullMoon } from '@/lib/fullMoon';
+import { nearestFullMoon } from '@/apps/dreamer/core/dream/fullMoon';
 import { moonLetterTarget } from '@/apps/dreamer/features/recap/moonLetter';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';

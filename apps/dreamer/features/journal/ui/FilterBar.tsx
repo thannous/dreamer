@@ -2,7 +2,7 @@ import { PressableScale } from '@/components/motion';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamThemeLabel } from '@/lib/dreamLabels';
+import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import type { DreamTheme, DreamType } from '@/lib/types';
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';

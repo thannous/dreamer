@@ -1,5 +1,5 @@
 import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
-import { getDreamIdentityKey } from '@/lib/dreamIdentity';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { PressableScale } from '@/components/motion';
 import { DreamStoryHalo } from '@/apps/dreamer/features/journal/story/DreamStoryHalo';
@@ -7,14 +7,14 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamThemeLabel, getDreamTypeLabel } from '@/lib/dreamLabels';
+import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { formatLocaleDate } from '@/lib/dateUtils';
 import { getFormattingLocale } from '@/lib/locale';
-import { areDreamMemoryMetadataEqual, getDreamSyncState } from '@/lib/dreamUtils';
+import { areDreamMemoryMetadataEqual, getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
 import { getShownDreamType, isRememberedDream, isRecurringDream } from '@/apps/dreamer/features/journal/filters';
 import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { isMockModeEnabled } from '@/lib/env';
-import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, getImageConfig, withCacheBuster } from '@/lib/imageUtils';
+import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, rememberCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
 import { isSquareDreamThumbnail } from '@/apps/dreamer/features/journal/media/imageReference';
 import { DreamAnalysis } from '@/lib/types';
@@ -25,7 +25,7 @@ import { Dimensions, Platform, Pressable, Text, View, type TextStyle } from 'rea
 import { JournalCardSeal, SEAL_FADE_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalCardSeal';
 import { FullMoonSeal } from '@/components/ui/FullMoonSeal';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { isFullMoonDream } from '@/lib/fullMoon';
+import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 
 const WEB_HYPHENATE = { hyphens: 'auto' } as unknown as TextStyle;
 /**

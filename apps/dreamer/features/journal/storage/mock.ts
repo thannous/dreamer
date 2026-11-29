@@ -7,7 +7,7 @@ import type {
   GuestDreamMigrationOwner,
   PendingImageJob,
 } from '@/lib/types';
-import { migrateLegacyDreamMutation } from '@/lib/dreamUtils';
+import { migrateLegacyDreamMutation } from '@/apps/dreamer/core/dream/utils';
 import { parsePendingDreamMutationsPayload } from '@/apps/dreamer/features/journal/sync/mutationPayload';
 import { reportSyncQueueClearedWithPending } from '@/apps/dreamer/features/journal/sync/observability';
 import { getPredefinedDreamsWithTimestamps } from '@/mock-data/predefinedDreams';

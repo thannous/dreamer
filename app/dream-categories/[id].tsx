@@ -19,10 +19,10 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useScrollIdle } from '@/hooks/useScrollIdle';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getDreamRouteParams, resolveDreamRoute } from '@/lib/dreamRoute';
+import { getDreamRouteParams, resolveDreamRoute } from '@/apps/dreamer/core/dream/route';
 import { isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
-import { getDreamImageVersion, withCacheBuster } from '@/lib/imageUtils';
+import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { TID } from '@/lib/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch';

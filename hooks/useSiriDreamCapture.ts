@@ -1,6 +1,6 @@
 import * as AppIntents from 'expo-app-intents';
 
-import { generateUUID } from '@/lib/dreamUtils';
+import { generateUUID } from '@/apps/dreamer/core/dream/utils';
 import { createScopedLogger } from '@/lib/logger';
 import { NOTE_DREAM_INTENT, parseSiriDreamInvocation } from '@/lib/siriDreamCapture';
 import { keepDictatedDream } from '@/apps/dreamer/core/notifications/dreamInbox';

@@ -111,7 +111,7 @@ jest.doMock('@/apps/dreamer/features/journal/filters', () => ({
   sortDreamsByDate: (dreams: any[]) => dreams,
 }));
 
-jest.doMock('@/lib/dreamLabels', () => ({
+jest.doMock('@/apps/dreamer/core/dream/labels', () => ({
   getDreamThemeLabel: () => 'Mystique',
   getDreamTypeLabel: (dreamType: string) => dreamType,
 }));
@@ -120,7 +120,7 @@ jest.doMock('@/apps/dreamer/features/journal/usage', () => ({
   isDreamAnalyzed: () => false,
 }));
 
-jest.doMock('@/lib/imageUtils', () => ({
+jest.doMock('@/apps/dreamer/core/dream/images', () => ({
   getDreamThumbnailUri: () => null,
   preloadImage: () => Promise.resolve(),
 }));
