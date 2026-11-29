@@ -58,6 +58,7 @@ export const ZONES = [
     platform: 'web',
     sources: [
       'app/recording.tsx',
+      'apps/dreamer/features/capture/CaptureScreen.tsx',
       'app/(tabs)/add-dream.tsx',
       'apps/dreamer/features/capture/ui/',
       'apps/dreamer/core/speech/ui/',
