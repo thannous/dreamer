@@ -25,7 +25,7 @@ and the [command catalog](scripts/README.md).
 | `docs-src/`, `data/` | The website's source pages, and the symbol and guide catalogs that the website and the app read. |
 | `scripts/` | Build, check, release and publishing commands ([index by domain](scripts/README.md#script-files-by-domain)). |
 | `tools/` | The end-to-end test runner (`e2e/`), the local backend (`dev-local/`), the Expo agent CLI and patched copies of a few npm packages. |
-| `tests/` | Shared test setup and stubs, Dreamer's route tests (`app-routes/`) and tests that span several folders. |
+| `tests/` | Shared test setup and stubs, and tests that span several folders or both apps (`app-routes/` keeps the reset-password route test of Dreamer and Lucid). Dreamer's route tests are in `apps/dreamer/tests/routes/`. |
 | `doc_web_interne/docs/` | Guides and runbooks; start with the [task index](doc_web_interne/docs/README.md). |
 | `specs/`, `marketing/` | Product specifications and decision records (ADRs); dated SEO and store-listing reports. |
 | `release/`, `fastlane/`, `patches/`, `public/` | Mobile version pins, iOS build lanes, fixes applied to npm packages, and files the web app serves as they are. |
