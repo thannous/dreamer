@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 
 import { NoctaliaScreenHeader } from '@/components/NoctaliaScreenHeader';
-import { TodayCard } from '@/components/home/TodayCard';
+import { TodayCard } from '@/apps/dreamer/features/home/TodayCard';
 import { getDreamerArtwork } from '@/constants/dreamerArtwork';
 import { ThemeLayout } from '@/constants/journalTheme';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
@@ -14,7 +14,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamImageVersion, withCacheBuster } from '@/lib/imageUtils';
 import { getFormattingLocale } from '@/lib/locale';
 import { TID } from '@/lib/testIDs';
-import type { TodayState } from '@/lib/todayState';
+import type { TodayState } from '@/apps/dreamer/features/home/todayState';
 import type { DreamAnalysis } from '@/lib/types';
 import { useHeaderStretchStyle, usePaintingArrival, usePaintingDepthStyle } from '@/components/ui/headerStretch';
 import { PaintingTilt } from '@/components/ui/PaintingTilt';

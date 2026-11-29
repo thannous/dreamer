@@ -6,7 +6,7 @@ import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { TID } from '@/lib/testIDs';
-import type { TodayState } from '@/lib/todayState';
+import type { TodayState } from '@/apps/dreamer/features/home/todayState';
 
 type Props = {
   state: TodayState | null;

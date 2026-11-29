@@ -9,19 +9,19 @@ import {
   View,
 } from "react-native";
 import { ScreenContainer } from "@/components/ScreenContainer";
-import { HomeAnniversaryCard } from "@/components/home/HomeAnniversaryCard";
-import { HomeDiscoverTiles } from "@/components/home/HomeDiscoverTiles";
-import { HomeFullMoonRow } from "@/components/home/HomeFullMoonRow";
-import { HomeMoonLetterRow } from "@/components/home/HomeMoonLetterRow";
-import { HomeRecurringCard } from "@/components/home/HomeRecurringCard";
-import { HomeWeekConstellation } from "@/components/home/HomeWeekConstellation";
-import { HomeWeekNights } from "@/components/home/HomeWeekNights";
-import { TodayHero } from "@/components/home/TodayHero";
+import { HomeAnniversaryCard } from "@/apps/dreamer/features/home/HomeAnniversaryCard";
+import { HomeDiscoverTiles } from "@/apps/dreamer/features/home/HomeDiscoverTiles";
+import { HomeFullMoonRow } from "@/apps/dreamer/features/home/HomeFullMoonRow";
+import { HomeMoonLetterRow } from "@/apps/dreamer/features/home/HomeMoonLetterRow";
+import { HomeRecurringCard } from "@/apps/dreamer/features/home/HomeRecurringCard";
+import { HomeWeekConstellation } from "@/apps/dreamer/features/home/HomeWeekConstellation";
+import { HomeWeekNights } from "@/apps/dreamer/features/home/HomeWeekNights";
+import { TodayHero } from "@/apps/dreamer/features/home/TodayHero";
 import { FreeAnalysesNudge, getFreeAnalysesNudge } from "@/apps/dreamer/features/quota/FreeAnalysesNudge";
 import { MonthEndAnalysesCard } from "@/apps/dreamer/features/quota/MonthEndAnalysesCard";
 import { useNotificationSettingsController } from "@/components/settings/useNotificationSettingsController";
-import { pickDreamRediscovery } from '@/lib/dreamRediscovery';
-import { buildPersonalReading } from "@/lib/personalReading";
+import { pickDreamRediscovery } from '@/apps/dreamer/features/home/rediscovery';
+import { buildPersonalReading } from "@/apps/dreamer/features/home/personalReading";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { ThemeLayout } from "@/constants/journalTheme";
 import {
@@ -41,7 +41,7 @@ import { useClearWebFocus } from "@/hooks/useClearWebFocus";
 import { useScrollIdle } from "@/hooks/useScrollIdle";
 import { useTranslation } from "@/hooks/useTranslation";
 import { trackProductEvent } from "@/lib/analytics";
-import { pickDreamAnniversary } from "@/lib/dreamAnniversary";
+import { pickDreamAnniversary } from "@/apps/dreamer/features/home/anniversary";
 import { isDreamAnalyzed, isDreamExplored } from "@/apps/dreamer/features/journal/usage";
 import { getMonthEndAnalyses } from "@/apps/dreamer/features/quota/monthEndAnalyses";
 import { getMoonLetterInvite } from "@/apps/dreamer/features/recap/moonLetter";
@@ -54,7 +54,7 @@ import {
   getLocalDateKey,
   shouldResetDailyProgress,
 } from "@/lib/ritualProgressUtils";
-import { resolveTodayState, type TodayState } from "@/lib/todayState";
+import { resolveTodayState, type TodayState } from "@/apps/dreamer/features/home/todayState";
 import {
   getRitualPreference,
   getRitualStepProgress,

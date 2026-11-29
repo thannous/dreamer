@@ -9,7 +9,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useDreamMedia } from '@/hooks/useDreamMedia';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { DreamAnalysis } from '@/lib/types';
-import type { DreamAnniversary } from '@/lib/dreamAnniversary';
+import type { DreamAnniversary } from '@/apps/dreamer/features/home/anniversary';
 import { getDreamRouteParams } from '@/lib/dreamRoute';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/lib/imageUtils';
 import { TID } from '@/lib/testIDs';

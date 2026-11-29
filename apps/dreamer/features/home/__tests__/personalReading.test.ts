@@ -1,5 +1,5 @@
 import { buildPersonalReading } from '../personalReading';
-import type { DreamAnalysis } from '../types';
+import type { DreamAnalysis } from '@/lib/types';
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = Date.UTC(2026, 7, 19, 12);

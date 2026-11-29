@@ -7,8 +7,8 @@ import { AnalysisPreviewCard } from '../AnalysisPreviewCard';
 const mockFetchPreview = jest.fn();
 const mockConsent = jest.fn();
 let mockLang = 'fr';
-jest.mock('@/services/analysisPreviewService', () => ({
-  ...jest.requireActual('@/services/analysisPreviewService'),
+jest.mock('@/apps/dreamer/features/analysis/preview', () => ({
+  ...jest.requireActual('@/apps/dreamer/features/analysis/preview'),
   fetchAnalysisPreview: (...args: unknown[]) => mockFetchPreview(...args),
 }));
 jest.mock('@/lib/aiConsent', () => ({ requestAiConsent: () => mockConsent() }));

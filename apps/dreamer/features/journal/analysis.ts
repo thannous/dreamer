@@ -1,4 +1,4 @@
-import { stampDreamAnalysisTranscript } from '@/lib/dreamAnalysisFreshness';
+import { stampDreamAnalysisTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import type { DreamAnalysis } from '@/lib/types';
 import type { AnalysisResult } from '@/apps/dreamer/features/analysis/ai/real';
 

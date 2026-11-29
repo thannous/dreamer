@@ -17,7 +17,7 @@ import {
   fetchAnalysisPreview,
   type AnalysisPreview,
   type AnalysisPreviewResult,
-} from '@/services/analysisPreviewService';
+} from '@/apps/dreamer/features/analysis/preview';
 import { BookSectionMark, BookSubheading, useBookBody } from './JournalBook';
 
 /** The band is the middle third of a 9:16 painting. */

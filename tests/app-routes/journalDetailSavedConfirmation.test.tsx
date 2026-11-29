@@ -212,7 +212,7 @@ jest.mock('expo-asset', () => ({ Asset: {
   fromModule: (source: unknown) => ({ uri: typeof source === 'string' ? source : 'file:///bundled-test-artwork.webp' }),
 } }));
 
-jest.mock('@/components/analysis/AnalysisReadingModal', () => ({
+jest.mock('@/apps/dreamer/features/analysis/AnalysisReadingModal', () => ({
   AnalysisReadingModal: ({ onClose }: { onClose: () => void }) => (
     <div data-testid="analysis.reading.modal"><button onClick={onClose}>Close reading</button></div>
   ),

@@ -1,7 +1,7 @@
 import {
   getAnalysisJobPollDelay,
   MAX_ANALYSIS_JOB_POLL_ATTEMPTS,
-} from '../analysisJobPolling';
+} from '../jobPolling';
 
 describe('analysis job polling', () => {
   it('backs off and caps the polling delay', () => {

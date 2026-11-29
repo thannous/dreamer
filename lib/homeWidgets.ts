@@ -1,4 +1,4 @@
-import { fnv1a32Hex } from '@/lib/dreamAnalysisFreshness';
+import { fnv1a32Hex } from '@/apps/dreamer/features/analysis/freshness';
 import type { DreamAnalysis } from '@/lib/types';
 
 /** The newest dream with a painting, the one the home screen widget shows. */

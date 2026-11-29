@@ -159,13 +159,13 @@ jest.mock('@/components/inspiration/GlassCard', () => ({
 jest.mock('@/components/inspiration/AtmosphericBackground', () => ({
   AtmosphericBackground: () => null,
 }));
-jest.mock('@/components/home/TodayHero', () => ({
+jest.mock('@/apps/dreamer/features/home/TodayHero', () => ({
   TodayHero: ({ state, onPressCta, onOpenSettings }: {
     state: unknown;
     onPressCta: () => void;
     onOpenSettings: () => void;
   }) => {
-    const { TodayCard } = require('@/components/home/TodayCard');
+    const { TodayCard } = require('@/apps/dreamer/features/home/TodayCard');
     const { TID } = require('@/lib/testIDs');
     return <div>
       <button data-testid={TID.Button.HeaderHomeSettings} aria-label="nav.settings" onClick={onOpenSettings} />
@@ -202,10 +202,10 @@ jest.mock('@/components/NoctaliaScreenHeader', () => ({
     </header>
   ),
 }));
-jest.mock('@/components/home/HomeWeekNights', () => ({
+jest.mock('@/apps/dreamer/features/home/HomeWeekNights', () => ({
   HomeWeekNights: () => null,
 }));
-jest.mock('@/components/home/HomeRecurringCard', () => ({
+jest.mock('@/apps/dreamer/features/home/HomeRecurringCard', () => ({
   HomeRecurringCard: () => null,
 }));
 jest.mock('expo-image', () => ({ Image: () => null }));
@@ -273,7 +273,7 @@ jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
 jest.mock('@/lib/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
-jest.mock('@/lib/personalReading', () => ({
+jest.mock('@/apps/dreamer/features/home/personalReading', () => ({
   buildPersonalReading: () => null,
 }));
 jest.mock('@/lib/sleepSoundsFeature', () => ({

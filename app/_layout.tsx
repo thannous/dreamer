@@ -18,7 +18,7 @@ import StartupSplashScreen from '@/components/StartupSplashScreen';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { RouteScreenErrorFallback } from '@/components/ScreenErrorBoundary';
 import { DesktopShell } from '@/components/navigation/DesktopShell';
-import { AnalysisFlightIndicator } from '@/components/analysis/AnalysisFlightIndicator';
+import { AnalysisFlightIndicator } from '@/apps/dreamer/features/analysis/AnalysisFlightIndicator';
 import { EngagementRemindersHost } from '@/components/reminders/EngagementRemindersHost';
 import { BadgeLedgerHost } from '@/apps/dreamer/features/badges/BadgeLedgerHost';
 import { GuideReadingHost } from '@/apps/dreamer/features/guides/GuideReadingHost';

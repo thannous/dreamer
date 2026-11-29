@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { PENDING_ANALYSIS_RECOVERY_DELAY_MS } from '@/lib/analysisRequest';
+import { PENDING_ANALYSIS_RECOVERY_DELAY_MS } from '@/apps/dreamer/features/analysis/request';
 import {
   buildReflectionResumeHref,
   getAnalyzedDreamCount,

@@ -135,7 +135,7 @@ export const ZONES = [
       'apps/dreamer/features/journal/media/mediaUpload.ts',
       'apps/dreamer/features/journal/remote/mutationTransport.ts',
       'apps/dreamer/features/journal/media/nativeImageAdapter.ts',
-      'services/analysisPreviewService.ts',
+      'apps/dreamer/features/analysis/preview.ts',
     ],
     tests: [
       'tools/e2e/tests/dreamer-journal-filters.web.e2e.ts',
@@ -200,7 +200,7 @@ export const ZONES = [
       'components/ui/MarkdownText.tsx', 'apps/dreamer/core/speech/useDictationAvailability.ts',
       'lib/chat/',
       // The reading modal opens only from the reflection screen (app/dream-categories/[id].tsx).
-      'components/analysis/AnalysisReadingModal.tsx', 'components/analysis/ImageGenerationDots.tsx',
+      'apps/dreamer/features/analysis/AnalysisReadingModal.tsx', 'apps/dreamer/features/analysis/ImageGenerationDots.tsx',
       // The model client and the analysis it writes.
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',
@@ -252,15 +252,14 @@ export const ZONES = [
   {
     id: 'lettre-recap', tags: ['zone-lettre-recap'], product: 'dreamer', platform: 'web',
     sources: ['app/moon-letter.tsx', 'app/weekly-recap.tsx', 'apps/dreamer/features/recap/',
-      'components/home/HomeMoonLetterRow.tsx', 'components/home/HomeWeekNights.tsx', 'components/home/HomeRecurringCard.tsx'],
+      'apps/dreamer/features/home/HomeMoonLetterRow.tsx', 'apps/dreamer/features/home/HomeWeekNights.tsx', 'apps/dreamer/features/home/HomeRecurringCard.tsx'],
     tests: ['tools/e2e/tests/dreamer-moon-letter.web.e2e.ts', 'tools/e2e/tests/dreamer-weekly-recap.web.e2e.ts',
       'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
   },
   {
     id: 'accueil', tags: ['zone-accueil'], product: 'dreamer', platform: 'web',
-    sources: ['app/(tabs)/index.tsx', 'components/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
-      'lib/todayState.ts', 'lib/dreamRediscovery.ts', 'lib/dreamAnniversary.ts', 'apps/dreamer/features/quota/monthEndAnalyses.ts',
-      'lib/personalReading.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts',
+    sources: ['app/(tabs)/index.tsx', 'apps/dreamer/features/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
+      'apps/dreamer/features/quota/monthEndAnalyses.ts', 'lib/fullMoon.ts', 'lib/weekConstellations.ts',
       // The release notes open over the first screen after an update.
       'components/releases/'],
     tests: ['tools/e2e/tests/dreamer-home-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts',
