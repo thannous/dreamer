@@ -4,9 +4,9 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 import { getAccessToken } from '@/lib/auth';
-import { getApiBaseUrl } from '@/lib/config';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { getGuestHeaders } from '@/lib/guestSession';
-import { fetchJSON, HttpError, type HttpOptions } from '@/lib/http';
+import { fetchJSON, HttpError, type HttpOptions } from '@/shared/network/http';
 import { createScopedLogger } from '@/lib/logger';
 
 const log = createScopedLogger('[ProductAnalyticsSession]');

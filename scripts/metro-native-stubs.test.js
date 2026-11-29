@@ -151,7 +151,7 @@ describe('metro native stubs', () => {
     }
     expect(resolveNativeStub('@supabase/realtime-js', 'web', {}, supabase)).toBeNull();
     expect(resolveNativeStub('iceberg-js', 'web', {}, storage)).toBeNull();
-    expect(resolveNativeStub('@supabase/realtime-js', 'ios', {}, { originModulePath: path.join(ROOT, 'lib/supabase.ts') })).toBeNull();
+    expect(resolveNativeStub('@supabase/realtime-js', 'ios', {}, { originModulePath: path.join(ROOT, 'shared/network/supabase.ts') })).toBeNull();
   });
 
   it('shims culori for Uniwind\'s native runtime and character-entities for micromark', () => {

@@ -4,7 +4,7 @@
 // .auth/<tier>.json (gitignored, mode 0600). Everything goes through
 // runGuarded. The state is what the web app's Supabase client reads: the
 // session JSON under localStorage key sb-<ref>-auth-token (supabase-js default
-// storage key; lib/supabase.ts sets no custom key or storage on web), for the
+// storage key; shared/network/supabase.ts sets no custom key or storage on web), for the
 // origin of the TesterArmy branch target. It never prints a token or password.
 import fs from 'node:fs';
 import path from 'node:path';

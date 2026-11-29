@@ -1,5 +1,5 @@
-import { withAbortTimeout } from '@/lib/networkPolicy';
-import { supabase } from '@/lib/supabase';
+import { withAbortTimeout } from '@/shared/network/networkPolicy';
+import { supabase } from '@/shared/network/supabase';
 import { parseGuideReading, type GuideReadingEntries, type GuideReadingEntry } from '@/apps/dreamer/features/guides/reading';
 import type { DreamGuideId } from '@/apps/dreamer/features/guides/types';
 

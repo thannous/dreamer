@@ -15,7 +15,7 @@ import { getLucidPalette, LucidIcon, LucidSpace, LucidType } from '@/apps/lucid/
 import { useAuth } from '@/context/AuthContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/context/ThemeContext';
-import { trackProductEvent } from '@/lib/analytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import { buildNoctaliaHandoffLinks, type NoctaliaScoreBand } from '@/apps/lucid/core/lib/deepLinks';
 import type { LucidExperiment, LucidExperimentResult, LucidTechnique } from '@/apps/lucid/core/lib/model';
 import { closeLucidRoute } from '@/apps/lucid/core/lib/routes';

@@ -1,10 +1,10 @@
-import { HttpError } from '@/lib/http';
+import { HttpError } from '@/shared/network/http';
 import { analysisPreviewRefusal, fetchAnalysisPreview } from '@/apps/dreamer/features/analysis/preview';
 
 const mockFetch = jest.fn();
 let mockMode = false;
 jest.mock('@/apps/dreamer/core/lib/apiSession', () => ({ fetchJSONWithSession: (...args: unknown[]) => mockFetch(...args) }));
-jest.mock('@/lib/config', () => ({ getApiBaseUrl: () => 'https://api.test/functions/v1/api' }));
+jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => 'https://api.test/functions/v1/api' }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => mockMode }));
 jest.mock('@/apps/dreamer/core/mock-data/assets', () => ({ getMockDreamImage: () => 'http://localhost/frozen-lake.webp' }));
 

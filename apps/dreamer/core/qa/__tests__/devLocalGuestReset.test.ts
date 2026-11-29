@@ -6,9 +6,9 @@ let mockMockMode = false;
 let mockPendingDreams = 0;
 const mockFetchJSON = jest.fn(async (..._args: unknown[]) => { calls.push('server reset'); return { reset: true }; });
 
-jest.mock('@/lib/config', () => ({ getApiBaseUrl: () => mockApiBaseUrl }));
+jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => mockApiBaseUrl }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => mockMockMode }));
-jest.mock('@/lib/http', () => ({ fetchJSON: (...args: unknown[]) => mockFetchJSON(...args) }));
+jest.mock('@/shared/network/http', () => ({ fetchJSON: (...args: unknown[]) => mockFetchJSON(...args) }));
 jest.mock('@/lib/guestSession', () => ({
   getGuestHeaders: async () => {
     calls.push('guest session');

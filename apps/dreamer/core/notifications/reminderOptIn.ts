@@ -1,4 +1,4 @@
-import type { ReminderTimeBucket } from '@/lib/analytics';
+import type { ReminderTimeBucket } from '@/shared/analytics/analytics';
 import type { NotificationSettings } from '@/lib/types';
 
 /** Wake-up presets offered by the in-app reminder opt-in card. */

@@ -29,10 +29,10 @@ const loadGuestSessionModule = (
     prepareIntegrityTokenProviderAsync: jest.fn(),
     requestIntegrityCheckAsync: jest.fn(),
   }));
-  jest.doMock('@/lib/http', () => ({
+  jest.doMock('@/shared/network/http', () => ({
     fetchJSON: jest.fn(),
   }));
-  jest.doMock('@/lib/config', () => ({
+  jest.doMock('@/shared/network/config', () => ({
     getApiBaseUrl: () => apiBaseUrl,
   }));
   jest.doMock('@/lib/deviceFingerprint', () => ({
@@ -62,8 +62,8 @@ describe('guestSession bootstrap state', () => {
     jest.clearAllMocks();
     jest.unmock('react-native');
     jest.unmock('@expo/app-integrity');
-    jest.unmock('@/lib/http');
-    jest.unmock('@/lib/config');
+    jest.unmock('@/shared/network/http');
+    jest.unmock('@/shared/network/config');
     jest.unmock('@/lib/deviceFingerprint');
     jest.unmock('@/lib/auth');
     jest.unmock('@/lib/env');
@@ -88,7 +88,7 @@ describe('guestSession bootstrap state', () => {
     const secureStore = require('expo-secure-store');
     secureStore.getItemAsync.mockResolvedValue(null);
     await expect(guestSession.getGuestMediaOwner()).resolves.toBe('guest_fingerprint');
-    expect(require('@/lib/http').fetchJSON).not.toHaveBeenCalled();
+    expect(require('@/shared/network/http').fetchJSON).not.toHaveBeenCalled();
     expect(require('@/lib/deviceFingerprint').getDeviceFingerprint).not.toHaveBeenCalled();
     secureStore.getItemAsync.mockRejectedValueOnce(new Error('unavailable'));
     await expect(guestSession.getGuestMediaOwner()).resolves.toBe('guest_fingerprint');
@@ -100,7 +100,7 @@ describe('guestSession bootstrap state', () => {
     device.getExistingDeviceFingerprint.mockResolvedValue(null);
     await expect(guestSession.getGuestMediaOwner()).resolves.toBeNull();
     expect(device.getDeviceFingerprint).not.toHaveBeenCalled();
-    expect(require('@/lib/http').fetchJSON).not.toHaveBeenCalled();
+    expect(require('@/shared/network/http').fetchJSON).not.toHaveBeenCalled();
   });
 
   it('uses the locally stored QA ownership only for the current fingerprint', async () => {
@@ -112,7 +112,7 @@ describe('guestSession bootstrap state', () => {
     await expect(guestSession.getGuestMediaOwner()).resolves.toBe(`guest_${quotaSubject}`);
     secureStore.getItemAsync.mockResolvedValue(JSON.stringify({ ...record, fingerprint: 'other' }));
     await expect(guestSession.getGuestMediaOwner()).resolves.toBe('guest_fingerprint');
-    expect(require('@/lib/http').fetchJSON).not.toHaveBeenCalled();
+    expect(require('@/shared/network/http').fetchJSON).not.toHaveBeenCalled();
   });
 
   it('starts ready on supported iOS and prepares App Attest', async () => {
@@ -136,7 +136,7 @@ describe('guestSession bootstrap state', () => {
     mockTurnstileSiteKey = 'site-key';
     mockGetTurnstileToken.mockResolvedValue('turnstile-token');
     const guestSession = loadGuestSessionModule('web');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     fetchJSON.mockResolvedValue({
       token: 'web-guest-token',
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
@@ -163,7 +163,7 @@ describe('guestSession bootstrap state', () => {
     mockTurnstileSiteKey = 'site-key';
     mockGetTurnstileToken.mockResolvedValue(null);
     const guestSession = loadGuestSessionModule('web');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
 
     await expect(guestSession.getGuestHeaders({ requireSession: true })).rejects.toMatchObject({
       code: 'guest_session_unavailable',
@@ -182,7 +182,7 @@ describe('guestSession bootstrap state', () => {
     crypto.digestStringAsync.mockResolvedValue('bound-request-hash');
     const appIntegrity = require('@expo/app-integrity') as { requestIntegrityCheckAsync: jest.Mock };
     appIntegrity.requestIntegrityCheckAsync.mockResolvedValue('play-integrity-token');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     fetchJSON.mockResolvedValue({
       token: 'android-guest-token',
       expiresAt: new Date(now + 3_600_000).toISOString(),
@@ -216,7 +216,7 @@ describe('guestSession bootstrap state', () => {
     it('asks the local development backend for a Simulator guest session without a proof', async () => {
       globals.__DEV__ = true;
       const guestSession = loadGuestSessionModule('ios', { appAttestSupported: false, apiBaseUrl: LOCAL_API });
-      const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+      const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
       require('expo-secure-store').getItemAsync.mockResolvedValue(null);
       fetchJSON.mockResolvedValueOnce({
         token: 'simulator-guest-token',
@@ -244,7 +244,7 @@ describe('guestSession bootstrap state', () => {
     ])('stays without a guest session in %s', async (_case: string, dev: boolean, apiBaseUrl: string) => {
       globals.__DEV__ = dev;
       const guestSession = loadGuestSessionModule('ios', { appAttestSupported: false, apiBaseUrl });
-      const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+      const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
       require('expo-secure-store').getItemAsync.mockResolvedValue(null);
 
       await expect(guestSession.initGuestSession()).resolves.toBe(false);
@@ -256,7 +256,7 @@ describe('guestSession bootstrap state', () => {
 
   it('attests an iOS key before requesting a guest session', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const secureStore = require('expo-secure-store');
     const preAttestToken = JSON.stringify({
       fingerprint: 'fingerprint',
@@ -317,7 +317,7 @@ describe('guestSession bootstrap state', () => {
 
   it('uses an assertion for a previously attested iOS key', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const secureStore = require('expo-secure-store');
     secureStore.getItemAsync.mockImplementation(async (key: string) =>
       key === 'guest-app-attest-key-v1' ? 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' : null
@@ -347,7 +347,7 @@ describe('guestSession bootstrap state', () => {
 
   it('retries an unavailable Apple attestation with the same key and challenge', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const integrity = require('@expo/app-integrity');
     const secureStore = require('expo-secure-store');
     const values = new Map<string, string>();
@@ -399,7 +399,7 @@ describe('guestSession bootstrap state', () => {
     };
     const first = loadGuestSessionModule('ios');
     configureStore();
-    const firstHttp = require('@/lib/http');
+    const firstHttp = require('@/shared/network/http');
     const firstIntegrity = require('@expo/app-integrity');
     firstHttp.fetchJSON.mockResolvedValueOnce({
       challengeId: 'signed-challenge', challenge: 'stable-client-data', kind: 'attestation',
@@ -416,7 +416,7 @@ describe('guestSession bootstrap state', () => {
 
     const restored = loadGuestSessionModule('ios');
     configureStore();
-    const restoredHttp = require('@/lib/http');
+    const restoredHttp = require('@/shared/network/http');
     const restoredIntegrity = require('@expo/app-integrity');
     restoredHttp.fetchJSON.mockResolvedValueOnce({
       token: 'attested-token', expiresAt: new Date(Date.now() + 60_000).toISOString(),
@@ -435,7 +435,7 @@ describe('guestSession bootstrap state', () => {
 
   it('replays the same attestation object after an ambiguous session POST failure', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const integrity = require('@expo/app-integrity');
     const secureStore = require('expo-secure-store');
     const values = new Map<string, string>();
@@ -470,7 +470,7 @@ describe('guestSession bootstrap state', () => {
 
   it('rotates an attestation key after the server definitively rejects its proof', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const secureStore = require('expo-secure-store');
     fetchJSON.mockResolvedValueOnce({
       challengeId: 'signed-challenge', challenge: 'client-data', kind: 'attestation',
@@ -489,7 +489,7 @@ describe('guestSession bootstrap state', () => {
     let now = Date.now();
     jest.spyOn(Date, 'now').mockImplementation(() => now);
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const integrity = require('@expo/app-integrity');
     const secureStore = require('expo-secure-store');
     const values = new Map<string, string>();
@@ -540,7 +540,7 @@ describe('guestSession bootstrap state', () => {
 
   it('keeps asserting with an attested key while new attestations are paused', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const secureStore = require('expo-secure-store');
     const values = new Map<string, string>([
       ['guest-app-attest-key-v1', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='],
@@ -561,7 +561,7 @@ describe('guestSession bootstrap state', () => {
 
   it('starts over once with a new key when the stored key was lost by a reinstall or restore', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const integrity = require('@expo/app-integrity');
     const secureStore = require('expo-secure-store');
     const values = new Map<string, string>([['guest-app-attest-key-v1', 'restored-key']]);
@@ -598,7 +598,7 @@ describe('guestSession bootstrap state', () => {
 
   it('starts over only once per bootstrap after an invalid key', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const integrity = require('@expo/app-integrity');
     const invalidKey = () => Object.assign(
       new Error('Invalid key provided'), { code: 'ERR_APP_INTEGRITY_INVALID_KEY' }
@@ -618,7 +618,7 @@ describe('guestSession bootstrap state', () => {
 
   it('discards the key after a non-retryable Apple attestation error', async () => {
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const integrity = require('@expo/app-integrity');
     const secureStore = require('expo-secure-store');
     fetchJSON.mockResolvedValueOnce({
@@ -643,7 +643,7 @@ describe('guestSession bootstrap state', () => {
     let now = Date.now();
     jest.spyOn(Date, 'now').mockImplementation(() => now);
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const integrity = require('@expo/app-integrity');
     const secureStore = require('expo-secure-store');
     const values = new Map<string, string>();
@@ -690,7 +690,7 @@ describe('guestSession bootstrap state', () => {
     let now = Date.now();
     jest.spyOn(Date, 'now').mockImplementation(() => now);
     const guestSession = loadGuestSessionModule('ios');
-    const { fetchJSON } = require('@/lib/http') as { fetchJSON: jest.Mock };
+    const { fetchJSON } = require('@/shared/network/http') as { fetchJSON: jest.Mock };
     const integrity = require('@expo/app-integrity');
     const secureStore = require('expo-secure-store');
     fetchJSON.mockResolvedValueOnce({

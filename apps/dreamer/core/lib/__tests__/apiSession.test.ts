@@ -14,7 +14,7 @@ jest.mock('@/lib/guestSession', () => ({
   invalidateGuestSession: () => mockInvalidateGuestSession(),
 }));
 
-jest.mock('@/lib/http', () => ({
+jest.mock('@/shared/network/http', () => ({
   fetchJSON: (url: string, options: unknown) => mockFetchJSON(url, options),
 }));
 

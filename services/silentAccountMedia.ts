@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { getAccessToken } from '@/lib/auth';
-import { getApiBaseUrl } from '@/lib/config';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { backendStorageKey, getGuestHeaders } from '@/lib/guestSession';
-import { fetchJSON } from '@/lib/http';
-import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
+import { fetchJSON } from '@/shared/network/http';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 
 const inFlight = new Map<string, Promise<void>>();
 

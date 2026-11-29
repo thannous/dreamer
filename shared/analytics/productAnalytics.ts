@@ -5,23 +5,23 @@ import { getLocales } from 'expo-localization';
 import * as Network from 'expo-network';
 import { AppState, Platform } from 'react-native';
 
-import type { AnalyticsEventMap, AnalyticsEventName, AnalyticsProvider } from '@/lib/analytics';
+import type { AnalyticsEventMap, AnalyticsEventName, AnalyticsProvider } from '@/shared/analytics/analytics';
 import { nextDreamSaveMilestone, DREAM_RETURN_WINDOW_MS } from '@/lib/dreamSaveMilestone';
 import { isLucidTrainer } from '@/lib/appVariant';
-import { getApiBaseUrl } from '@/lib/config';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { createScopedLogger } from '@/lib/logger';
 import {
   canDeliverProductAnalytics,
   fetchProductAnalyticsJSON,
   resetProductAnalyticsGuestSessionForTesting,
-} from '@/lib/productAnalyticsGuestSession';
+} from '@/shared/analytics/guestSession';
 import {
   PRODUCT_ANALYTICS_QUEUE_TTL_MS,
   pruneProductAnalyticsQueue,
   selectProductAnalyticsBatch,
   type ProductAnalyticsEnvelope,
   type ProductAnalyticsPrimitive,
-} from '@/lib/productAnalyticsQueue';
+} from '@/shared/analytics/queue';
 
 const log = createScopedLogger('[ProductAnalytics]');
 

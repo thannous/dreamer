@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
 
-import { HttpError } from '@/lib/http';
+import { HttpError } from '@/shared/network/http';
 import { AnalysisPreviewCard } from '../AnalysisPreviewCard';
 
 const mockFetchPreview = jest.fn();

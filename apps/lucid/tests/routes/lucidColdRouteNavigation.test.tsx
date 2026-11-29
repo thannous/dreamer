@@ -136,7 +136,7 @@ jest.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: null }),
 }));
 
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: jest.fn(),
 }));
 

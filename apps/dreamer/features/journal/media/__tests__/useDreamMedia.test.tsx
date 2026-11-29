@@ -253,7 +253,7 @@ it('does not overflow a long guest expiry timer or hide unexpired media offline'
   } finally { jest.useRealTimers(); }
 });
 
-jest.mock('@/lib/supabase', () => ({ supabase: { storage: { from: jest.fn() } } }));
+jest.mock('@/shared/network/supabase', () => ({ supabase: { storage: { from: jest.fn() } } }));
 jest.mock('@/lib/guestSession', () => ({ getGuestMediaOwner: jest.fn() }));
 it('reuses the warm process cache after unmount and an offline mount', async () => {
   const { createDreamMediaResolver } = jest.requireActual('@/services/dreamMediaService');

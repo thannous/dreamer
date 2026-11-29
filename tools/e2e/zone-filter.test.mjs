@@ -306,7 +306,7 @@ test('changes in behavioral owners select their journeys without selecting unrel
     ['apps/dreamer/features/chat/ui/MessagesList.tsx', 'dreamer-plus-channels.web.e2e.ts'],
     ['apps/dreamer/core/speech/nativeRecognition.ts', 'dreamer-system-speech.web.e2e.ts'],
     ['lib/auth.web.ts', 'dreamer-forgot-password.web.e2e.ts'],
-    ['lib/supabase.ts', 'dreamer-security-url.web.e2e.ts'],
+    ['shared/network/supabase.ts', 'dreamer-security-url.web.e2e.ts'],
     ['app/symbol-detail/[id].tsx', 'dreamer-symbol-links.web.e2e.ts'],
     ['app/moon-letter.tsx', 'dreamer-moon-letter.web.e2e.ts'],
     ['apps/dreamer/features/recap/moonLetter.ts', 'dreamer-moon-letter.web.e2e.ts'],

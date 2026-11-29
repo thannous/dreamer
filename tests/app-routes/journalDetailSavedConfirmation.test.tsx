@@ -486,7 +486,7 @@ jest.mock('@/lib/env', () => ({
 }));
 
 const mockTrackProductEvent = jest.fn();
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 

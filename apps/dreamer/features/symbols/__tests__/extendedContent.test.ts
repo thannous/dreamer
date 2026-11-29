@@ -30,7 +30,7 @@ jest.mock('expo-file-system', () => {
   return { Directory: MockDirectory, File: MockFile, Paths: { document: { uri: 'doc' } } };
 });
 
-jest.mock('@/lib/http', () => ({ fetchJSON: (...args: unknown[]) => mockFetchJSON(...args) }));
+jest.mock('@/shared/network/http', () => ({ fetchJSON: (...args: unknown[]) => mockFetchJSON(...args) }));
 
 const WATER = { water: { fullInterpretation: '<p>Deep water.</p>', variations: [] } };
 const CACHE_URI = 'doc/symbol-content/en.json';

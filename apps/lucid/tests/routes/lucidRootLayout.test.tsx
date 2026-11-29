@@ -64,8 +64,8 @@ jest.mock('@/apps/dreamer/core/ui/WhatsNewModal', () => ({ WhatsNewModalHost: ()
 jest.mock('@/apps/dreamer/core/web/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
 jest.mock('@/apps/dreamer/core/web/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
 jest.mock('@/lib/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('@/lib/analytics', () => ({ trackProductEvent: jest.fn() }));
-jest.mock('@/lib/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
+jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn() }));
+jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));
 jest.mock('@/lib/performanceTrace', () => ({ markPerformance: (...args: unknown[]) => mockMark(...args) }));
 jest.mock('@/lib/guestSession', () => ({ initGuestSession: () => mockGuestSession() }));
 jest.mock('@/lib/auth', () => ({ initializeGoogleSignIn: jest.fn() }));

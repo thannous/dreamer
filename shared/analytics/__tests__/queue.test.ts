@@ -6,7 +6,7 @@ import {
   pruneProductAnalyticsQueue,
   selectProductAnalyticsBatch,
   type ProductAnalyticsEnvelope,
-} from '@/lib/productAnalyticsQueue';
+} from '@/shared/analytics/queue';
 
 function event(index: number, occurredAt = Date.now()): ProductAnalyticsEnvelope {
   return {

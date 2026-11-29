@@ -1,4 +1,4 @@
-import { classifyError, ErrorType } from '../errors';
+import { classifyError, ErrorType } from '@/shared/network/errors';
 
 it.each(['FREE_IMAGE_ANALYSIS_REQUIRED', 'FREE_IMAGE_ANALYSIS_CLAIM_PENDING', 'HD_IMAGE_PLUS_REQUIRED'])(
   'classifies %s as a rights issue rather than a transient client error', code => {

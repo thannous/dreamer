@@ -6,14 +6,14 @@ import { isMockModeEnabled } from '@/lib/env';
 import { getAuthReturnSnapshot } from '@/lib/authReturnIntent';
 import { getCurrentUser, onAuthChange } from '@/lib/auth';
 import { clearUnsentDrafts } from '@/lib/chat/unsentDrafts';
-import { createCircuitBreaker } from '@/lib/circuitBreaker';
-import { getPaywallTrigger } from '@/lib/analytics';
+import { createCircuitBreaker } from '@/shared/network/circuitBreaker';
+import { getPaywallTrigger } from '@/shared/analytics/analytics';
 import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination, peekReturnToPaywallTrigger } from '@/lib/navigationIntents';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
 import type { SubscriptionTier } from '@/lib/types';
 import { isLucidTrainer } from '@/lib/appVariant';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/shared/network/supabase';
 import { setDreamMediaScope } from '@/services/dreamMediaService';
 
 export type AuthContextValue = {

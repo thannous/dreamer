@@ -304,11 +304,11 @@ export function configureAnalyticsProvider() {
   if ((process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS_ENABLED ?? '').toLowerCase() === 'true') {
     provider = {
       track: async (eventName, properties) => {
-        const { createProductAnalyticsProvider } = await import('@/lib/productAnalytics');
+        const { createProductAnalyticsProvider } = await import('@/shared/analytics/productAnalytics');
         await createProductAnalyticsProvider().track(eventName, properties);
       },
     };
-    void import('@/lib/productAnalytics').then(({ initializeProductAnalytics }) =>
+    void import('@/shared/analytics/productAnalytics').then(({ initializeProductAnalytics }) =>
       initializeProductAnalytics()
     );
   }
@@ -400,7 +400,7 @@ export async function trackDreamSaveMilestone(isFirstDream: boolean): Promise<vo
   if (isAnalyticsDebugEnabled() || isMockModeEnabled() || getExpoPublicEnvValue('EXPO_PUBLIC_MOCK_MODE') === 'true' ||
     (process.env.EXPO_PUBLIC_PRODUCT_ANALYTICS_ENABLED ?? '').toLowerCase() !== 'true') return;
   try {
-    const analytics = await import('@/lib/productAnalytics');
+    const analytics = await import('@/shared/analytics/productAnalytics');
     await analytics.trackDreamSaveMilestone(isFirstDream);
   } catch {
     // Optional measurement cannot block capture or expose storage/network details.

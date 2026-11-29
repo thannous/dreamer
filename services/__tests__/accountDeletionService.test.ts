@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { fetchJSON } from '@/lib/http';
+import { fetchJSON } from '@/shared/network/http';
 import { requestAppleAuthorizationCode, signOut } from '@/lib/auth';
 import {
   finalizeAccountDeletion,
   requestAccountDeletion,
 } from '@/services/accountDeletionService';
 
-jest.mock('@/lib/config', () => ({
+jest.mock('@/shared/network/config', () => ({
   getApiBaseUrl: () => 'https://example.functions.supabase.co/api',
 }));
 
-jest.mock('@/lib/http', () => ({
+jest.mock('@/shared/network/http', () => ({
   fetchJSON: jest.fn(),
 }));
 

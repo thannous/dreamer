@@ -4,11 +4,11 @@ const { mockFetchJSON } = ((factory: any) => factory())(() => ({
   mockFetchJSON: jest.fn(),
 }));
 
-jest.mock('@/lib/config', () => ({
+jest.mock('@/shared/network/config', () => ({
   getApiBaseUrl: () => 'https://api.dreamer.test',
 }));
 
-jest.mock('@/lib/http', () => ({
+jest.mock('@/shared/network/http', () => ({
   fetchJSON: mockFetchJSON,
 }));
 

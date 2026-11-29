@@ -14,8 +14,8 @@ import {
   setProductAnalyticsLocale,
   setProductAnalyticsEnabled,
   trackDreamSaveMilestone,
-} from '@/lib/productAnalytics';
-import { canDeliverProductAnalytics, fetchProductAnalyticsJSON } from '@/lib/productAnalyticsGuestSession';
+} from '@/shared/analytics/productAnalytics';
+import { canDeliverProductAnalytics, fetchProductAnalyticsJSON } from '@/shared/analytics/guestSession';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -31,13 +31,13 @@ jest.mock('expo-network', () => ({
   addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 
-jest.mock('@/lib/productAnalyticsGuestSession', () => ({
+jest.mock('@/shared/analytics/guestSession', () => ({
   fetchProductAnalyticsJSON: jest.fn(),
   resetProductAnalyticsGuestSessionForTesting: jest.fn(async () => undefined),
   canDeliverProductAnalytics: jest.fn(async () => true),
 }));
 
-jest.mock('@/lib/config', () => ({
+jest.mock('@/shared/network/config', () => ({
   getApiBaseUrl: () => 'https://example.test/api',
 }));
 

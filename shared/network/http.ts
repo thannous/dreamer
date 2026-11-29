@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 
-import { getAccessToken } from './auth';
+import { getAccessToken } from '@/lib/auth';
 import { classifyError, ErrorType } from './errors';
 import { markHttpRequestDispatched } from './httpDispatch';
 export { wasHttpRequestDispatched } from './httpDispatch';

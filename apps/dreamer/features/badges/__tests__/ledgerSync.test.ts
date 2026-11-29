@@ -1,7 +1,7 @@
 import { applyBadgeEvent, computeBadgeProgress, createEmptyBadgeLedger, settleBadgeLedger, type BadgeLedger } from '@/apps/dreamer/features/badges/ledger';
 import { synchronizeBadgeLedger, type BadgeLedgerTransport, type RemoteBadgeLedger } from '@/apps/dreamer/features/badges/ledgerSync';
 
-jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('@/shared/network/supabase', () => ({ supabase: {} }));
 
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 function server() {

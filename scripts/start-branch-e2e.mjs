@@ -54,7 +54,7 @@ export function branchAppEnv(target, env, base = process.env) {
     EXPO_PUBLIC_SUPABASE_URL: target.url,
     EXPO_PUBLIC_SUPABASE_ANON_KEY: env.E2E_SUPABASE_ANON_KEY,
     EXPO_PUBLIC_API_URL: `https://${target.ref}.functions.supabase.co/api`,
-    // lib/http.ts would otherwise fall back to the production legacy JWT in
+    // shared/network/http.ts would otherwise fall back to the production legacy JWT in
     // app.json (expo.extra.supabaseFunctionJwt). A legacy anon JWT has already
     // been checked by the guard to name this branch; a publishable key is used
     // as is (function calls may then answer 401, but never reach production

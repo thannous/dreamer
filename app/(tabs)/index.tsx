@@ -40,7 +40,7 @@ import { useQuota } from "@/apps/dreamer/features/quota/useQuota";
 import { useClearWebFocus } from "@/apps/dreamer/core/hooks/useClearWebFocus";
 import { useScrollIdle } from "@/apps/dreamer/core/ui/useScrollIdle";
 import { useTranslation } from "@/hooks/useTranslation";
-import { trackProductEvent } from "@/lib/analytics";
+import { trackProductEvent } from "@/shared/analytics/analytics";
 import { pickDreamAnniversary } from "@/apps/dreamer/features/home/anniversary";
 import { isDreamAnalyzed, isDreamExplored } from "@/apps/dreamer/features/journal/usage";
 import { getMonthEndAnalyses } from "@/apps/dreamer/features/quota/monthEndAnalyses";

@@ -3,15 +3,15 @@ import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-import { fetchJSON } from '@/lib/http';
-import { getApiBaseUrl } from '@/lib/config';
+import { fetchJSON } from '@/shared/network/http';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { getDeviceFingerprint, getExistingDeviceFingerprint } from '@/lib/deviceFingerprint';
 import { getAccessToken } from '@/lib/auth';
-import { GuestSessionError, GuestSessionErrorCode } from '@/lib/errors';
+import { GuestSessionError, GuestSessionErrorCode } from '@/shared/network/errors';
 import { getExpoPublicEnvValue } from '@/lib/env';
 import { getTurnstileToken, isWebGuestSessionAvailable } from '@/lib/turnstileWeb';
 import { logger } from '@/lib/logger';
-import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 
 type GuestSessionResponse = {
   token: string;

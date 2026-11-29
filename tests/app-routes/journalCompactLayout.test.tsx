@@ -220,7 +220,7 @@ jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => {
 });
 jest.mock('@/apps/dreamer/core/hooks/useClearWebFocus', () => ({ useClearWebFocus: () => {} }));
 jest.mock('@/lib/accessibility', () => ({ blurActiveElement: () => {} }));
-jest.mock('@/lib/analytics', () => ({ trackProductEvent: () => Promise.resolve() }));
+jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: () => Promise.resolve() }));
 let mockThumbnailUri: string | null = null;
 const mockPreloadImage = jest.fn(async (_uri: string, _cacheKey?: string) => undefined);
 jest.mock('@/apps/dreamer/core/dream/images', () => ({

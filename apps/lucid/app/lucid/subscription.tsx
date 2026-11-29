@@ -16,7 +16,7 @@ import { getLucidPalette, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidT
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
-import { trackProductEvent } from '@/lib/analytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import {
   calculateAnnualDiscount,
   calculateMonthlyEquivalent,

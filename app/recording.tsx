@@ -46,7 +46,7 @@ import {
   getRecordingDurationBucket,
   getTranscriptLengthBucket,
   trackProductEvent,
-} from '@/lib/analytics';
+} from '@/shared/analytics/analytics';
 import {
   buildDraftDream as buildDraftDreamPure,
   buildRememberedDream,
@@ -57,7 +57,7 @@ import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream
 import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { markDreamStoryHandoff } from '@/apps/dreamer/features/journal/story/prologue';
 import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
-import { classifyError, GuestDreamLimitError } from '@/lib/errors';
+import { classifyError, GuestDreamLimitError } from '@/shared/network/errors';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CaptureSaveValidationError } from '@/apps/dreamer/features/capture/save';
 import { isPreparingReview } from '@/apps/dreamer/features/capture/reviewPreparation';

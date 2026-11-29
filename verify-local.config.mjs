@@ -274,7 +274,7 @@ const DB_CONTRACTS = [
 // scripts/verify-local-config.test.js runs the tests with every file they read
 // recorded and checks them against this list.
 const DB = [
-  'supabase/', 'scripts/', 'constants/limits.ts', 'lib/productAnalytics.ts',
+  'supabase/', 'scripts/', 'constants/limits.ts', 'shared/analytics/productAnalytics.ts',
   'docs-src/config/', 'docs-src/locales/', 'jest.config*.js', 'babel.config.js', 'tsconfig.json',
   'package.json', 'package-lock.json', '.npmrc',
 ];

@@ -250,7 +250,7 @@ jest.doMock('@/lib/navigationIntents', () => ({
   clearReturnToPaywallRestore: mockClearReturnToPaywallRestore,
 }));
 
-jest.doMock('@/lib/analytics', () => ({
+jest.doMock('@/shared/analytics/analytics', () => ({
   getPaywallTrigger: (trigger?: string) => trigger ?? 'unknown',
   trackProductEvent: mockTrackProductEvent,
 }));

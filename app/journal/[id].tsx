@@ -78,7 +78,7 @@ import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact';
 import { blurActiveElement } from '@/lib/accessibility';
 import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
-import { trackProductEvent } from '@/lib/analytics';
+import { trackProductEvent } from '@/shared/analytics/analytics';
 import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
 import {
   isRecoverablePendingAnalysis,
@@ -97,7 +97,7 @@ import {
 import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/freshness';
 import { isMockModeEnabled } from '@/lib/env';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
-import { AiConsentWithdrawnError, classifyError, ErrorType, QuotaError } from '@/lib/errors';
+import { AiConsentWithdrawnError, classifyError, ErrorType, QuotaError } from '@/shared/network/errors';
 import { getDreamImageCacheKey, getDreamImageVersion, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,

@@ -8,7 +8,7 @@ let mockColumns = '';
 let mockCalls = 0;
 let mockUser: string | null = 'a';
 let mockSwitchDuringPage = false;
-jest.mock('@/lib/supabase', () => ({
+jest.mock('@/shared/network/supabase', () => ({
   isSupabaseConfigured: true,
   supabase: {
     auth: { getSession: async () => ({ data: { session: mockUser ? { user: { id: mockUser } } : null } }) },

@@ -11,11 +11,11 @@ import { createStreamingTextPublisher } from '@/apps/dreamer/features/chat/strea
 import { fetch as streamingFetch } from 'expo/fetch';
 import Constants from 'expo-constants';
 
-import { getApiBaseUrl } from '@/lib/config';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { fetchJSONWithSession, getSessionAuthHeaders } from '@/apps/dreamer/core/lib/apiSession';
-import { HttpError, type HttpOptions } from '@/lib/http';
-import { AiConsentWithdrawnError } from '@/lib/errors';
-import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
+import { HttpError, type HttpOptions } from '@/shared/network/http';
+import { AiConsentWithdrawnError } from '@/shared/network/errors';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import type {
   ChatMessage,
   DreamCategorization,

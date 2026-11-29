@@ -3,7 +3,7 @@ import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
 
 jest.mock('@/apps/dreamer/core/lib/apiSession', () => ({ fetchJSONWithSession: jest.fn() }));
 let mockBaseUrl = 'https://api.example.test';
-jest.mock('@/lib/config', () => ({ getApiBaseUrl: () => mockBaseUrl }));
+jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => mockBaseUrl }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));
 const fetch = jest.mocked(fetchJSONWithSession);
 

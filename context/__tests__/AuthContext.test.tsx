@@ -88,7 +88,7 @@ jest.mock('@/lib/auth', () => ({
   wasAccountCreatedOnDevice: mockWasAccountCreatedOnDevice,
 }));
 
-jest.mock('@/lib/circuitBreaker', () => ({
+jest.mock('@/shared/network/circuitBreaker', () => ({
   createCircuitBreaker: mockCreateCircuitBreaker,
 }));
 
@@ -105,7 +105,7 @@ jest.mock('@/lib/navigationIntents', () => ({
   clearStayOnSettingsIntent: jest.fn(),
 }));
 
-jest.mock('@/lib/supabase', () => ({
+jest.mock('@/shared/network/supabase', () => ({
   supabase: {
     auth: {
       getSession: mockGetSession,

@@ -4,7 +4,7 @@ import React from 'react';
 import { NudgeRow } from '@/apps/dreamer/core/ui/NudgeRow';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
-import type { PaywallTrigger } from '@/lib/analytics';
+import type { PaywallTrigger } from '@/shared/analytics/analytics';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/lib/testIDs';

@@ -9,7 +9,7 @@ import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal
 import { useAppState } from '@/hooks/useAppState';
 import { useTranslation } from '@/hooks/useTranslation';
 import { buildDraftDream } from '@/apps/dreamer/core/dream/utils';
-import { GuestDreamLimitError } from '@/lib/errors';
+import { GuestDreamLimitError } from '@/shared/network/errors';
 import { canImportNotificationDream, notificationDreamScope } from '@/apps/dreamer/core/notifications/dreamCapture';
 import { createScopedLogger } from '@/lib/logger';
 import { isSiriDreamCapture } from '@/apps/dreamer/core/notifications/siriDreamCapture';

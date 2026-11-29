@@ -50,7 +50,7 @@ environment whose setup script starts one directory above the clone runs
 - Local Android Release: Java 17 and Android SDK are required. The runner checks Java before build preparation; see [tooling prerequisites](../../scripts/README.md#local-android-prerequisites).
 
 Backend URL resolution uses `EXPO_PUBLIC_API_URL`, then `app.json` `expo.extra.apiUrl`; see
-`lib/config.ts`. Use `lib/http.ts` for network requests and its timeout/auth conventions.
+`shared/network/config.ts`. Use `shared/network/http.ts` for network requests and its timeout/auth conventions.
 
 ### Local development backend
 
@@ -96,7 +96,7 @@ the port). The private `dream-images` bucket is created at start. Data lives in 
   (`backendStorageKey` in `lib/guestSession.ts`), so switching between production and the local
   backend carries neither server's state to the other. Production key names are unchanged.
 - Development builds send the signed-in session token over plain HTTP to a private-network
-  address as well as loopback (`lib/http.ts`), so a phone can use the local accounts; a release
+  address as well as loopback (`shared/network/http.ts`), so a phone can use the local accounts; a release
   build keeps cleartext tokens to loopback only.
 - Store sync (`subscription/refresh`, `subscription/sync`) reports the stored entitlement without
   calling RevenueCat, so the Plus account stays Plus.

@@ -1,4 +1,4 @@
-import type { PaywallTrigger } from '@/lib/analytics';
+import type { PaywallTrigger } from '@/shared/analytics/analytics';
 
 /**
  * The words that change with the path that opened the offer. The comparison table

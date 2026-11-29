@@ -1,6 +1,6 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
-import { fetchJSON } from '@/lib/http';
+import { fetchJSON } from '@/shared/network/http';
 import type { ExtendedSymbolContent, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 
 export type ExtendedSymbolContentMap = Record<string, ExtendedSymbolContent>;

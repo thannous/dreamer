@@ -1,7 +1,7 @@
 import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
-import { getApiBaseUrl } from '@/lib/config';
+import { getApiBaseUrl } from '@/shared/network/config';
 import { isMockModeEnabled } from '@/lib/env';
-import { NETWORK_REQUEST_POLICIES } from '@/lib/networkPolicy';
+import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import { getTranslator } from '@/lib/i18n';
 import { buildCaptureNarrative } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 

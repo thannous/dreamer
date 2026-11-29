@@ -129,7 +129,7 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
   ),
 }));
 
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 

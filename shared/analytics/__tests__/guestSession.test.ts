@@ -4,13 +4,13 @@ import { Platform } from 'react-native';
 
 import { getAccessToken } from '@/lib/auth';
 import { getGuestHeaders } from '@/lib/guestSession';
-import { fetchJSON } from '@/lib/http';
+import { fetchJSON } from '@/shared/network/http';
 import {
   canDeliverProductAnalytics,
   fetchProductAnalyticsJSON,
   getProductAnalyticsAuthHeaders,
   resetProductAnalyticsGuestSessionForTesting,
-} from '@/lib/productAnalyticsGuestSession';
+} from '@/shared/analytics/guestSession';
 
 jest.mock('@expo/app-integrity', () => ({
   prepareIntegrityTokenProviderAsync: jest.fn(),
@@ -25,7 +25,7 @@ jest.mock('@/lib/guestSession', () => ({
   getGuestHeaders: jest.fn(),
 }));
 
-jest.mock('@/lib/http', () => ({
+jest.mock('@/shared/network/http', () => ({
   fetchJSON: jest.fn(),
   HttpError: class HttpError extends Error {
     status: number;
@@ -36,7 +36,7 @@ jest.mock('@/lib/http', () => ({
   },
 }));
 
-jest.mock('@/lib/config', () => ({
+jest.mock('@/shared/network/config', () => ({
   getApiBaseUrl: () => 'https://example.test/api',
 }));
 

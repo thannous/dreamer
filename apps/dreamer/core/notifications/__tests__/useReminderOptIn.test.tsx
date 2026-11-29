@@ -28,7 +28,7 @@ jest.mock('react-native', () => ({
 jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => ({ dreams: mockDreams, loaded: mockLoaded }),
 }));
-jest.mock('@/lib/analytics', () => ({
+jest.mock('@/shared/analytics/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 jest.mock('@/lib/appVariant', () => ({ isLucidTrainer: false }));

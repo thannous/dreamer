@@ -5,8 +5,8 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { GuestDreamMigrationOwner, DreamAnalysis, DreamListReadResult, DreamMutation, PendingImageJob, QuotaStatus } from '@/lib/types';
-import { wasHttpRequestDispatched } from '@/lib/httpDispatch';
-import { AiConsentWithdrawnError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/lib/errors';
+import { wasHttpRequestDispatched } from '@/shared/network/httpDispatch';
+import { AiConsentWithdrawnError, GuestDreamLimitError, QuotaError, QuotaErrorCode } from '@/shared/network/errors';
 import { getDreamAnalysisFreshness, hashDreamTranscript } from '@/apps/dreamer/features/analysis/freshness';
 import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { IncompleteJournalAckError } from '../remote/errors';
@@ -256,7 +256,7 @@ jest.mock('@/lib/logger', () => {
   };
 });
 
-jest.mock('@/lib/productAnalytics', () => ({
+jest.mock('@/shared/analytics/productAnalytics', () => ({
   setProductAnalyticsLocale: jest.fn(),
 }));
 
@@ -866,7 +866,7 @@ describe('useDreamJournal', () => {
     });
 
     it('allows five cumulative guest recordings, then protects the sixth without writing it', async () => {
-      const { GuestDreamLimitError } = require('@/lib/errors');
+      const { GuestDreamLimitError } = require('@/shared/network/errors');
       const { result } = await renderLoadedDreamJournal();
       for (let id = 1; id <= 5; id += 1) {
         await act(async () => { await result.current.addDream(buildDream({ id })); });
@@ -882,7 +882,7 @@ describe('useDreamJournal', () => {
     });
 
     it('does not restore a guest recording after deletion and permits retry of an existing identity', async () => {
-      const { GuestDreamLimitError } = require('@/lib/errors');
+      const { GuestDreamLimitError } = require('@/shared/network/errors');
       const { result } = await renderLoadedDreamJournal();
       for (let id = 1; id <= 5; id += 1) {
         await act(async () => { await result.current.addDream(buildDream({ id })); });
@@ -899,7 +899,7 @@ describe('useDreamJournal', () => {
     });
 
     it('seeds a legacy guest undercount before deleting the fifth saved dream', async () => {
-      const { GuestDreamLimitError } = require('@/lib/errors');
+      const { GuestDreamLimitError } = require('@/shared/network/errors');
       mockGuestDreamCounterState.count = 4;
       setSavedDreams([1, 2, 3, 4, 5].map((id) => buildDream({ id })));
       const { result } = await renderLoadedDreamJournal();
@@ -914,7 +914,7 @@ describe('useDreamJournal', () => {
     });
 
     it('keeps prior dreams readable when an older guest has already exceeded the new limit', async () => {
-      const { GuestDreamLimitError } = require('@/lib/errors');
+      const { GuestDreamLimitError } = require('@/shared/network/errors');
       mockGuestDreamCounterState.count = 9;
       setSavedDreams([buildDream({ id: 1 })]);
       const { result } = await renderLoadedDreamJournal();
@@ -3411,7 +3411,7 @@ describe('useDreamJournal', () => {
       const transport = jest.fn().mockRejectedValue(new TypeError('Reply lost'));
       global.fetch = transport;
       const submit = async () => {
-        const { fetchJSON } = require('@/lib/http') as typeof import('@/lib/http');
+        const { fetchJSON } = require('@/shared/network/http') as typeof import('@/shared/network/http');
         let checks = 0;
         return fetchJSON('https://example.test/analysis-jobs', {
           method: 'POST', body: { analysisRequestId: 'stable-key' }, retries: 1, retryDelay: 0,
@@ -3570,7 +3570,7 @@ describe('useDreamJournal', () => {
         .mockRejectedValueOnce(new TypeError('Reply lost'))
         .mockResolvedValueOnce({ ok: false, status: 404, statusText: 'Not Found', headers: { get: () => 'application/json' }, text: async () => '{"code":"NOT_FOUND","message":"Requested function was not found"}' }) as any;
       mockSubmitDreamAnalysisJob.mockImplementationOnce(async (request: any) => {
-        const { fetchJSON } = require('@/lib/http') as typeof import('@/lib/http');
+        const { fetchJSON } = require('@/shared/network/http') as typeof import('@/shared/network/http');
         return fetchJSON('https://example.test/analysis-jobs', { method: 'POST', body: request, retries: 1, retryDelay: 0 });
       });
       try {

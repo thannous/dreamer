@@ -5,7 +5,7 @@ import {
   getProductAnalyticsPreference,
   isProductAnalyticsAvailable,
   setProductAnalyticsEnabled,
-} from '@/lib/productAnalytics';
+} from '@/shared/analytics/productAnalytics';
 import { attempt } from '@/lib/attempt';
 
 export function useAnalyticsPreferenceController() {
