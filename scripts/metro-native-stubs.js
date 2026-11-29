@@ -186,7 +186,7 @@ const DREAMER_ONLY_FILES = ['services/notificationDreamTask.ts'];
 // import specifier of the same file is covered.
 const MOCK_ONLY_FILES = [
   'lib/mockAuth.ts',
-  'services/mocks/geminiServiceMock.ts',
+  'apps/dreamer/features/analysis/ai/mock.ts',
   'services/mocks/notificationServiceMock.ts',
   'shared/storage/mockDeviceStore.ts',
   'shared/storage/preferences/mock.ts',

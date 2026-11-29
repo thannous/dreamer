@@ -20,9 +20,9 @@ import type {
   ImageJobCommandRequest,
   ImageJobCommandResponse,
   ImageJobStatusResponse,
-} from '../geminiServiceReal';
+} from './real';
 
-export type { AnalysisResult, CategorizeDreamResult } from '../geminiServiceReal';
+export type { AnalysisResult, CategorizeDreamResult } from './real';
 
 const mockImageJobs = new Map<
   string,

@@ -3,7 +3,7 @@ import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext'
 import { getDeviceFingerprint } from '@/lib/deviceFingerprint';
 import { generateUUID } from '@/lib/dreamUtils';
 import { createDreamChatSend, type DreamChatSendRequest } from '@/services/dreamChatSend';
-import { startOrContinueChat } from '@/services/geminiService';
+import { startOrContinueChat } from '@/apps/dreamer/features/analysis/ai';
 import { createDreamInSupabase } from '@/apps/dreamer/features/journal/remote/supabaseDreamService';
 
 /** React lifetime and production ports; the transaction itself has no UI dependency. */

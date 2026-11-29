@@ -19,10 +19,10 @@ These specs are based on confirmed repo evidence in:
 - `apps/dreamer/features/journal/useDreamJournal.ts`
 - `apps/dreamer/features/journal/useDreamPersistence.ts`
 - `apps/dreamer/features/journal/sync/useOfflineSyncQueue.ts`
-- `services/geminiServiceReal.ts`
+- `apps/dreamer/features/analysis/ai/real.ts`
 - `shared/subscription/serverSync.ts`
-- `services/quota/RemoteGuestQuotaProvider.ts`
-- `services/quota/SupabaseQuotaProvider.ts`
+- `apps/dreamer/features/quota/providers/RemoteGuestQuotaProvider.ts`
+- `apps/dreamer/features/quota/providers/SupabaseQuotaProvider.ts`
 - `supabase/functions/api/*`
 - `supabase/functions/revenuecat-webhook/index.ts`
 - `supabase/migrations/*`

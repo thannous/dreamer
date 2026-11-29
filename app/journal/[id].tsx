@@ -121,7 +121,7 @@ import { sortWithSelectionFirst } from '@/lib/sorting';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
 import { recordBadgeEvent } from '@/services/badgeLedgerStore';
-import { categorizeDream } from '@/services/geminiService';
+import { categorizeDream } from '@/apps/dreamer/features/analysis/ai';
 import { playSignature } from '@/services/signatureSounds';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';

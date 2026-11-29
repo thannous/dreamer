@@ -490,7 +490,7 @@ jest.mock('@/lib/analytics', () => ({
   trackProductEvent: (...args: unknown[]) => mockTrackProductEvent(...args),
 }));
 
-jest.mock('@/services/geminiService', () => ({
+jest.mock('@/apps/dreamer/features/analysis/ai', () => ({
   categorizeDream: (...args: unknown[]) => mockCategorizeDream(...args),
 }));
 

@@ -116,7 +116,7 @@ jest.mock('@/lib/analytics', () => ({
   getTranscriptLengthBucket: () => 'short',
 }));
 jest.mock('@/lib/logger', () => ({ createScopedLogger: () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() }) }));
-jest.mock('@/services/geminiService', () => ({ categorizeDream: jest.fn(async () => ({})) }));
+jest.mock('@/apps/dreamer/features/analysis/ai', () => ({ categorizeDream: jest.fn(async () => ({})) }));
 jest.mock('@/lib/aiConsent', () => ({
   hasAiConsent: jest.fn(async () => true),
   requestAiConsent: jest.fn(async () => true),
