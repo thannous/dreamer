@@ -28,7 +28,7 @@ week, silver within a month, gold within three, platinum within six, diamond wit
 | symbol-explorer | 5 | dictionary entries read to their end | symbol screen |
 | night-scholar | 3 | guides explicitly marked completed by the reader; gold is all eight | guide screen |
 | night-echoes | 3 | dreams whose share sheet opened with their card (the app cannot know whether the share was sent), or whose web share or copy succeeded | share in the journal |
-| night-voice, dream-questions | once | a new dream saved after recognised speech (a Siri capture is speech), or after an answer to one of the assistant's questions; a restored draft alone is neither | save in `app/recording.tsx`, Siri import |
+| night-voice, dream-questions | once | a new dream saved after recognised speech (a Siri capture is speech), or after an answer to one of the assistant's questions; a restored draft alone is neither | save in `apps/dreamer/features/capture/CaptureScreen.tsx`, Siri import |
 | treasure-keeper, dream-painter | once | a dream marked as favourite; a personal image that stayed (`imageSource === 'user'`, synced clean) | the journal, kept once seen |
 | dream-seeker, observatory | once | a journal result opened under a search or any filter; Trends opened over at least one dream | `app/(tabs)/journal.tsx`, `app/(tabs)/statistics.tsx` |
 
