@@ -16,6 +16,7 @@ to delete personal data, generated work or old reports.
 | Backend | `supabase/functions/` (including shared subscription rules under `api/lib/`), tracked migrations and database contract; [architecture index](architecture/README.md). |
 | Site | Editable `docs-src/`, canonical `data/` catalogs and generator code in `scripts/`; [source guide](../../docs-src/README.md). |
 | Tests/tooling | `tests/`, colocated `__tests__/`, `tools/e2e/`, root scripts and app-local tests; use their existing package commands. |
+| Release metadata | `release/mobile-versions.json`, the version pins that `app.config.ts` and `scripts/mobile-release.js` read, and `release/identity/`, the app identity matrix (bundle ids, URL schemes, hosts per app and environment) that the tests in `tests/identity/` check the app configuration against. |
 
 Product assets under `assets/`, app-local assets and `docs-src/static/` are source
 inputs when the app/configuration or site generator consumes them. A PNG, audio

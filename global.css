@@ -55,7 +55,6 @@
 @source not './e2e';
 @source not './fastlane';
 @source not './release';
-@source not './identity';
 @source not './patches';
 @source not './outputs';
 @source not './screenshots';
