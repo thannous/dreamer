@@ -1,6 +1,6 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useDreamsActions, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
-import { hasAiConsent } from '@/lib/aiConsent';
+import { hasAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { trackDreamSaveMilestone } from '@/lib/analytics';
 import { captureHasAnswer } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { AiConsentWithdrawnError } from '@/lib/errors';

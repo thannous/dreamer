@@ -2,7 +2,7 @@ import {
   buildFirstValueProperties,
   getAnalyticsOnboardingPath,
   getHoursSinceOnboardingBucket,
-} from '@/lib/activationAnalytics';
+} from '@/apps/dreamer/core/lib/activationAnalytics';
 import { getDefaultOnboardingState } from '@/lib/onboardingState';
 
 describe('activationAnalytics', () => {

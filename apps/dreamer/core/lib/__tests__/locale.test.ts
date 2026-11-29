@@ -3,7 +3,7 @@ import {
   getFormattingLocale,
   getTranscriptionLocale,
 } from '../locale';
-import { SUPPORTED_APP_LANGUAGES } from '../language';
+import { SUPPORTED_APP_LANGUAGES } from '@/lib/language';
 
 describe('locale mappings', () => {
   it.each([

@@ -67,7 +67,7 @@ test('shared code imports no app', () => {
   expect(inspect('shared/storage/example.ts', "import { example } from '@/lib/example'")).toEqual([]);
 });
 test('pure primitives cannot depend on application providers', () => {
-  expect(inspect('lib/dateUtils.ts', "import x from '././../context/ThemeContext'")).toEqual([expect.stringContaining('[domain-no-application]')]);
+  expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import x from '././../../../../context/ThemeContext'")).toEqual([expect.stringContaining('[domain-no-application]')]);
 });
 test('own observations and neutral contracts remain permitted; comments are not imports', () => {
   expect(inspect('apps/lucid/core/lib/example.ts', "import type { LucidObservation } from './observations'; import type { Language } from '@/lib/types'; // import x from '@/apps/dreamer/features/journal/DreamsContext'" )).toEqual([]);

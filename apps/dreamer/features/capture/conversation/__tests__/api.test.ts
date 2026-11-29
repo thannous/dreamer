@@ -1,7 +1,7 @@
 import { requestCaptureQuestion, formatCaptureNarrative } from '../api';
-import { fetchJSONWithSession } from '@/lib/apiSession';
+import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
 
-jest.mock('@/lib/apiSession', () => ({ fetchJSONWithSession: jest.fn() }));
+jest.mock('@/apps/dreamer/core/lib/apiSession', () => ({ fetchJSONWithSession: jest.fn() }));
 let mockBaseUrl = 'https://api.example.test';
 jest.mock('@/lib/config', () => ({ getApiBaseUrl: () => mockBaseUrl }));
 jest.mock('@/lib/env', () => ({ isMockModeEnabled: () => false }));

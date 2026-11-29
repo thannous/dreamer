@@ -9,7 +9,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getFullMoonMoment } from '@/apps/dreamer/core/dream/fullMoon';
-import { getLocalDateKey } from '@/lib/ritualProgressUtils';
+import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 

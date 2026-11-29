@@ -9,7 +9,7 @@ import { DreamSymbolConstellation } from '@/apps/dreamer/features/journal/story/
 // nor later when the dreamer comes back to it.
 
 const mockPlaySignature = jest.fn();
-jest.mock('@/services/signatureSounds', () => ({ playSignature: (sound: string) => mockPlaySignature(sound) }));
+jest.mock('@/apps/dreamer/core/signatureSounds', () => ({ playSignature: (sound: string) => mockPlaySignature(sound) }));
 let mockOnScreen = true;
 jest.mock('@/components/ui/headerStretch', () => ({ useOnScreen: () => mockOnScreen }));
 jest.mock('@/apps/dreamer/features/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));

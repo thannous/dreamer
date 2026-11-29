@@ -29,7 +29,7 @@ import { TypeScale } from '@/constants/typeScale';
 import { useTheme } from '@/context/ThemeContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useTranslation } from '@/hooks/useTranslation';
-import { registerAiConsentPromptHandler, type AiConsentPromptHandler } from '@/lib/aiConsent';
+import { registerAiConsentPromptHandler, type AiConsentPromptHandler } from '@/apps/dreamer/core/lib/aiConsent';
 import { TID } from '@/lib/testIDs';
 
 const webTitleFocusResetStyle: TextStyle | null = process.env.EXPO_OS === 'web'

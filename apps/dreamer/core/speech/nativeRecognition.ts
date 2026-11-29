@@ -8,7 +8,7 @@ import type {
 
 import { getNativeQaSpeechAudioSource } from '@/apps/dreamer/core/speech/nativeQaAudio';
 
-import { APP_TRANSCRIPTION_LOCALES } from '@/lib/locale';
+import { APP_TRANSCRIPTION_LOCALES } from '@/apps/dreamer/core/lib/locale';
 import { waitForPermissionActivityToSettle } from '@/apps/dreamer/core/speech/permissionActivity';
 import { publishVoiceLevel, VOICE_LEVEL_SILENT } from '@/apps/dreamer/core/speech/voiceLevel';
 import {

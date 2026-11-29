@@ -19,7 +19,7 @@ import type { RitualId } from '@/lib/inspirationRituals';
 import { getSleepSoundCopy } from '@/lib/sleepSoundCopy';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { useBadgeSummary } from '@/apps/dreamer/features/badges/useBadgeSummary';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { TID } from '@/lib/testIDs';
 import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 

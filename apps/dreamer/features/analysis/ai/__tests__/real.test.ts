@@ -4,7 +4,7 @@ import { TextEncoder, TextDecoder } from 'node:util';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 
 const mockHasAiConsent = jest.fn(async () => true);
-jest.mock('@/lib/aiConsent', () => ({
+jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: () => mockHasAiConsent(),
 }));
 

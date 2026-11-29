@@ -7,7 +7,7 @@ const ts = require(require.resolve('typescript', { paths: [process.argv.includes
 
 // Journal code still in the root folders; what has moved is covered by the apps/dreamer/ prefix.
 const journal = /^(hooks\/useDream|services\/(?:dream|analysis)|lib\/(?:analysisRequest|analysisJobPolling))(?:.*)$/;
-const pure = new Set(['lib/dateUtils.ts', 'lib/circuitBreaker.ts', 'lib/authValidation.ts']);
+const pure = new Set(['apps/dreamer/core/lib/dateUtils.ts', 'lib/circuitBreaker.ts', 'lib/authValidation.ts']);
 // Lucid Trainer is its own app under apps/lucid/ (routes, core and features).
 const LUCID = 'apps/lucid/';
 // Lucid domain files: core/lib/ and each feature's model.ts stay free of UI, hooks and context.

@@ -1,5 +1,5 @@
-import { SUPPORTED_APP_LANGUAGES } from './language';
-import type { AppLanguage } from './types';
+import { SUPPORTED_APP_LANGUAGES } from '@/lib/language';
+import type { AppLanguage } from '@/lib/types';
 
 /** BCP 47 tag used for each language the app ships. */
 const APP_LANGUAGE_TAGS: Record<AppLanguage, string> = {

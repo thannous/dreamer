@@ -24,7 +24,7 @@ import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useDreamCoverPlaceholder } from '@/apps/dreamer/features/journal/media/useDreamCoverPlaceholder';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';

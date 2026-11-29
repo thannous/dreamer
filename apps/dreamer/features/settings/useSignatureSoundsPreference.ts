@@ -5,7 +5,7 @@ import {
   peekSignatureSoundsEnabled,
   setSignatureSoundsEnabled,
   subscribeSignatureSounds,
-} from '@/services/signatureSounds';
+} from '@/apps/dreamer/core/signatureSounds';
 
 const shown = () => peekSignatureSoundsEnabled() ?? true;
 

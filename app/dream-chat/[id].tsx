@@ -22,7 +22,7 @@ import { useDreamChatSend } from '@/apps/dreamer/features/chat/useDreamChatSend'
 import { useChatCategoryPrompt } from '@/apps/dreamer/features/chat/useChatCategoryPrompt';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/hooks/useTranslation';
-import { requestAiConsent } from '@/lib/aiConsent';
+import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { restoreUnsentChatText } from '@/apps/dreamer/features/chat/unsentText';
 import { createStreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
 import { QUOTAS } from '@/constants/limits';
@@ -33,7 +33,7 @@ import { AiConsentWithdrawnError, classifyError, coerceQuotaError, QuotaError, Q
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
 import { HttpError } from '@/lib/http';
 import { getImageConfig } from '@/apps/dreamer/core/dream/images';
-import { getTranscriptionLocale } from '@/lib/locale';
+import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 import { buildPaywallHref } from '@/lib/paywallRoute';
 import { TID } from '@/lib/testIDs';
 import { ChatMessage, DreamAnalysis, type DreamChatCategory, type ThemeMode } from '@/lib/types';

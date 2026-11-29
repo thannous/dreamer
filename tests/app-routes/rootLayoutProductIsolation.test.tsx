@@ -33,7 +33,7 @@ const mockNavigation = { isReady: () => true, addListener: () => () => undefined
 const mockChildren = ({ children }: React.PropsWithChildren) => <>{children}</>;
 
 jest.mock('@/global.css', () => ({}));
-jest.mock('@/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
+jest.mock('@/apps/dreamer/core/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
 jest.mock('react-native', () => ({
   ...jest.requireActual('../react-native-stub'),
   StatusBar: () => null,
@@ -99,7 +99,7 @@ jest.mock('@/apps/dreamer/features/settings/QuickSettingsProvider', () => ({ Qui
 jest.mock('@/apps/dreamer/core/web/VercelAnalytics', () => ({ VercelAnalytics: () => null }));
 jest.mock('@/apps/dreamer/core/web/VercelSpeedInsights', () => ({ VercelSpeedInsights: () => null }));
 // The consent modal draws native SF Symbols; this suite checks which hosts start, not its look.
-jest.mock('@/components/privacy/AiConsentModal', () => ({ AiConsentModalHost: () => null }));
+jest.mock('@/apps/dreamer/core/ui/AiConsentModal', () => ({ AiConsentModalHost: () => null }));
 jest.mock('@/lib/i18n', () => ({ loadTranslations: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/lib/analytics', () => ({ trackProductEvent: jest.fn(), getPaywallTrigger: jest.fn(() => 'settings') }));
 jest.mock('@/lib/productAnalytics', () => ({ setProductAnalyticsLocale: jest.fn() }));

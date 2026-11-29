@@ -1,4 +1,4 @@
-import { fetchJSONWithSession } from '@/lib/apiSession';
+import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
 import { getApiBaseUrl } from '@/lib/config';
 import { isMockModeEnabled } from '@/lib/env';
 import { HttpError } from '@/lib/http';

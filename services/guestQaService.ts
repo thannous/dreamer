@@ -28,7 +28,7 @@ export type GuestQaEnrollment = {
 };
 
 const command = async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
-  const { fetchJSONWithSession } = await import('@/lib/apiSession');
+  const { fetchJSONWithSession } = await import('@/apps/dreamer/core/lib/apiSession');
   return fetchJSONWithSession<T>(`${getApiBaseUrl()}${path}`, {
     method: 'POST',
     body,

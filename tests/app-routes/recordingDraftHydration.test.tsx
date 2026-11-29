@@ -117,7 +117,7 @@ jest.mock('@/lib/analytics', () => ({
 }));
 jest.mock('@/lib/logger', () => ({ createScopedLogger: () => ({ debug: jest.fn(), error: jest.fn(), warn: jest.fn() }) }));
 jest.mock('@/apps/dreamer/features/analysis/ai', () => ({ categorizeDream: jest.fn(async () => ({})) }));
-jest.mock('@/lib/aiConsent', () => ({
+jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: jest.fn(async () => true),
   requestAiConsent: jest.fn(async () => true),
 }));

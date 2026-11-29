@@ -6,9 +6,9 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useTheme } from '@/context/ThemeContext';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/hooks/useTranslation';
-import { requestAiConsent } from '@/lib/aiConsent';
+import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { attempt } from '@/lib/attempt';
 import { formatQuotaResetDate, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/lib/testIDs';

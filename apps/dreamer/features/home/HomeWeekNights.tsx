@@ -10,8 +10,8 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
-import { getFormattingLocale } from '@/lib/locale';
-import { getLocalDateKey } from '@/lib/ritualProgressUtils';
+import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
+import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 import { TID } from '@/lib/testIDs';
 import type { DreamAnalysis } from '@/lib/types';
 import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';

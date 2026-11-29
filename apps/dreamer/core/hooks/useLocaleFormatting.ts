@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 
 import { useLanguage } from '@/context/LanguageContext';
-import { getFormattingLocale } from '@/lib/locale';
+import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import {
   formatDreamDate as baseFormatDreamDate,
   formatDreamTime as baseFormatDreamTime,
@@ -11,7 +11,7 @@ import {
   formatLocaleTime,
   formatShortDate as baseFormatShortDate,
   getCurrentMoonCycleTimestamp as baseGetCurrentMoonCycleTimestamp,
-} from '@/lib/dateUtils';
+} from '@/apps/dreamer/core/lib/dateUtils';
 
 export function useLocaleFormatting() {
   const { language } = useLanguage();

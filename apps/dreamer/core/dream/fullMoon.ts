@@ -1,4 +1,4 @@
-import { getLocalDateKey } from '@/lib/ritualProgressUtils';
+import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
 
 /**
  * The full moons, computed rather than listed: Meeus, Astronomical Algorithms, chapter 49,

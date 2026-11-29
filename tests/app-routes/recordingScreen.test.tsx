@@ -646,7 +646,7 @@ jest.doMock('@/lib/auth', () => ({
   signOut: jest.fn(),
 }));
 
-jest.doMock('@/lib/activationAnalytics', () => ({
+jest.doMock('@/apps/dreamer/core/lib/activationAnalytics', () => ({
   buildFirstValueProperties: () => ({}),
 }));
 
@@ -672,7 +672,7 @@ jest.doMock('@/lib/env', () => ({
   isMockModeEnabled: () => false,
 }));
 
-jest.doMock('@/lib/locale', () => ({
+jest.doMock('@/apps/dreamer/core/lib/locale', () => ({
   getTranscriptionLocale: () => 'fr-FR',
   getFormattingLocale: () => 'fr-FR',
 }));
@@ -720,7 +720,7 @@ jest.doMock('@/apps/dreamer/features/analysis/ai', () => ({
   categorizeDream: mockCategorizeDream,
 }));
 
-jest.doMock('@/lib/aiConsent', () => ({
+jest.doMock('@/apps/dreamer/core/lib/aiConsent', () => ({
   hasAiConsent: (...args: unknown[]) => mockHasAiConsent(...args),
   requestAiConsent: jest.fn(async () => true),
 }));

@@ -9,7 +9,7 @@ import { useDreamRecallAssistant } from '@/apps/dreamer/features/capture/recall/
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/hooks/useTranslation';
 import { DREAM_RECALL_MAX_QUESTIONS } from '@/apps/dreamer/features/capture/recall/questions';
-import { getTranscriptionLocale } from '@/lib/locale';
+import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 import { attempt, whileHeld } from '@/lib/attempt';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
 import { TID } from '@/lib/testIDs';

@@ -14,7 +14,7 @@ import { StandardBottomSheet } from '@/components/ui/StandardBottomSheet';
 import { getNoctaliaDesignTokens } from '@/constants/noctaliaDesign';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useLocaleFormatting } from '@/hooks/useLocaleFormatting';
+import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';

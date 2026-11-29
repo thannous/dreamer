@@ -9,7 +9,7 @@ import {
   resolveStreakRiskPlan,
 } from '@/lib/engagementReminders';
 import { attempt } from '@/lib/attempt';
-import { getFormattingLocale } from '@/lib/locale';
+import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import type { NotificationSettings } from '@/lib/types';
 import {
   hasNotificationPermissions,

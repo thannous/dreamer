@@ -14,7 +14,7 @@ const mockLocale = {
   textDirection: 'ltr',
 };
 
-jest.mock('../../context/LanguageContext', () => ({
+jest.mock('@/context/LanguageContext', () => ({
   useLanguage: () => ({
     locale: mockLocale,
     language: 'en',
@@ -23,8 +23,8 @@ jest.mock('../../context/LanguageContext', () => ({
 }));
 
 // Mock dateUtils
-jest.mock('../../lib/dateUtils', () => {
-  const actualDateUtils = jest.requireActual('../../lib/dateUtils') as typeof import('../../lib/dateUtils');
+jest.mock('@/apps/dreamer/core/lib/dateUtils', () => {
+  const actualDateUtils = jest.requireActual('@/apps/dreamer/core/lib/dateUtils') as typeof import('@/apps/dreamer/core/lib/dateUtils');
 
   return {
     formatDreamDate: jest.fn((timestamp: number, locale: string) => `formatted-date-${timestamp}-${locale}`),

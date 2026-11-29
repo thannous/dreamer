@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { APP_TRANSCRIPTION_LOCALES } from '@/lib/locale';
+import { APP_TRANSCRIPTION_LOCALES } from '@/apps/dreamer/core/lib/locale';
 import {
   canDictate,
   isFullyOffline,

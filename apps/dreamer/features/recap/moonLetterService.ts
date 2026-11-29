@@ -1,4 +1,4 @@
-import { fetchJSONWithSession } from '@/lib/apiSession';
+import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
 import { getApiBaseUrl } from '@/lib/config';
 import { isMockModeEnabled } from '@/lib/env';
 import { moonCycleAt, MOON_LETTER_MIN_DREAMS } from '@/apps/dreamer/features/recap/moonLetter';

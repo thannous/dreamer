@@ -1,4 +1,4 @@
-import { formatLocaleDate } from '@/lib/dateUtils';
+import { formatLocaleDate } from '@/apps/dreamer/core/lib/dateUtils';
 
 export interface QuotaPeriod {
   periodStart: Date;

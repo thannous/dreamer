@@ -7,7 +7,7 @@ import {
   openStoreReviewPage,
   recordStoreReviewAnalysisRead,
   requestStoreReviewIfDue,
-} from '@/lib/storeReview';
+} from '@/apps/dreamer/core/lib/storeReview';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),

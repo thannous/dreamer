@@ -14,7 +14,7 @@ import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { ScrollPerfProvider } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useClearWebFocus } from '@/hooks/useClearWebFocus';
+import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useScrollIdle } from '@/apps/dreamer/core/ui/useScrollIdle';

@@ -32,7 +32,7 @@ import { HeaderScrollView, useHeaderScroll } from '@/components/ui/headerStretch
 import { withHeaderScroll } from '@/components/ui/HeaderScrollScope';
 import {
   getLocalDateKey,
-} from '@/lib/ritualProgressUtils';
+} from '@/apps/dreamer/core/lib/ritualProgress';
 import {
   getRitualStepProgress,
   saveRitualPreference,
