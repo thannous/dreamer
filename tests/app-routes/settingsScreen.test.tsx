@@ -1,7 +1,7 @@
 /* @jest-environment jsdom */
 
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('@/apps/dreamer/core/lib/storeReview', () => ({
@@ -37,6 +37,7 @@ let capturedSettingsProps: any = null;
 let mockParams: { auth?: string; section?: string } = {};
 let mockInitialAccountSheetOpen = false;
 let mockReturnTo: unknown;
+let mockMockReset: { reloadGuest: () => Promise<unknown>; destination: string } | undefined;
 
 jest.doMock('expo-router', () => ({
   router: { push: mockPush, back: mockBack, replace: mockReplace, canGoBack: () => mockCanGoBack },
@@ -244,7 +245,7 @@ jest.doMock('@/apps/dreamer/features/settings/SettingsSignOutAction', () => ({
 }));
 
 jest.doMock('@/components/auth/EmailAuthCard', () => ({
-  EmailAuthCard: ({ initialAccountSheetOpen, presentation, returnTo }: any) => { mockInitialAccountSheetOpen = initialAccountSheetOpen; mockReturnTo = returnTo; return <div data-testid="email-auth-card" data-presentation={presentation} />; },
+  EmailAuthCard: ({ initialAccountSheetOpen, presentation, returnTo, mockReset }: any) => { mockInitialAccountSheetOpen = initialAccountSheetOpen; mockReturnTo = returnTo; mockMockReset = mockReset; return <div data-testid="email-auth-card" data-presentation={presentation} />; },
 }));
 
 jest.doMock('@/apps/dreamer/features/quota/QuotaStatusCard', () => ({
@@ -436,6 +437,16 @@ it.each([{}, { section: 'account', auth: 'signin' }])('returns a sign-in from se
   mockUseAuth.mockReturnValue({ user: null });
   render(<SettingsScreen />);
   expect(mockReturnTo).toBe('/settings');
+});
+
+it.each([{}, { section: 'account', auth: 'signin' }])("resets the mock account into Dreamer's guest onboarding (%j)", async (params: Record<string, string>) => {
+  mockParams = params;
+  mockUseAuth.mockReturnValue({ user: null });
+  render(<SettingsScreen />);
+  expect(mockMockReset?.destination).toBe('/onboarding');
+  mockReloadOnboarding.mockClear();
+  await act(async () => { await mockMockReset?.reloadGuest(); });
+  expect(mockReloadOnboarding).toHaveBeenCalledTimes(1);
 });
 
 it('includes subscription access in the account without general preferences', () => {
