@@ -8,7 +8,7 @@ import { router, usePathname } from 'expo-router';
 import { withUniwind } from 'uniwind';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { QuickSettingsContext } from '@/context/QuickSettingsContext';
+import { QuickSettingsContext } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { isSilentAccount } from '@/lib/silentAccount';

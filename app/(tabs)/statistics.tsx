@@ -1,6 +1,6 @@
 import { useContentWindow } from '@/context/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/context/SideColumnTabBarContext';
-import { useQuickSettings } from '@/context/QuickSettingsContext';
+import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/JournalCompletenessNotice';
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { router } from 'expo-router';
@@ -19,7 +19,7 @@ import { ScreenContainer } from '@/components/ScreenContainer';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { PressableScale } from '@/components/motion';
 import { getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalysesNudge';
-import { GuestAccountRow } from '@/components/guest/GuestAccountRow';
+import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
 import { PeriodSeal, PERIOD_SEAL_SIZE } from '@/apps/dreamer/features/trends/PeriodSeal';
 import { TrendsConstellations } from '@/apps/dreamer/features/trends/TrendsConstellations';
 import { TrendsFigures } from '@/apps/dreamer/features/trends/TrendsFigures';

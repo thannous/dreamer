@@ -178,8 +178,7 @@ export const ZONES = [
       'components/auth/',
       // The journal's prompt to sign in and open a requested dream.
       'apps/dreamer/features/journal/ui/SignInToOpenDream.tsx',
-      'components/guest/GuestAccountRow.tsx',
-      'components/settings/',
+      'apps/dreamer/features/settings/',
       'context/AuthContext.tsx',
       'lib/auth',
       'lib/supabase.ts',
@@ -221,7 +220,7 @@ export const ZONES = [
   {
     id: 'consentement-quota', tags: ['zone-consentement-quota'], product: 'dreamer', platform: 'web',
     sources: [
-      'apps/dreamer/features/quota/', 'components/privacy/', 'components/settings/useAiConsentController.ts',
+      'apps/dreamer/features/quota/', 'components/privacy/', 'apps/dreamer/features/settings/useAiConsentController.ts',
       'lib/aiConsent', 'constants/limits.ts',
       'apps/dreamer/features/analysis/ai/index.ts', 'apps/dreamer/features/analysis/ai/real.ts',
       'apps/dreamer/features/journal/analysis.ts',

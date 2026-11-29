@@ -33,7 +33,7 @@ jest.mock('@/hooks/useTranslation', () => ({
   }),
 }));
 
-jest.mock('@/lib/languagePreference', () => ({
+jest.mock('@/apps/dreamer/features/settings/languagePreference', () => ({
   updateLanguagePreference: (params: unknown) => mockUpdateLanguagePreference(params),
 }));
 

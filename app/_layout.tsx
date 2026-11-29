@@ -68,7 +68,7 @@ import {
 import { markPerformance } from '@/lib/performanceTrace';
 import { setProductAnalyticsLocale } from '@/lib/productAnalytics';
 import { scheduleAfterStartupPaint } from '@/lib/startupPaint';
-import { QuickSettingsProvider } from '@/components/settings/QuickSettingsProvider';
+import { QuickSettingsProvider } from '@/apps/dreamer/features/settings/QuickSettingsProvider';
 import type { LanguagePreference } from '@/lib/types';
 import { scheduleProductBootstrap } from '@/lib/productBootstrap';
 import { captureDreamFromNotificationResponse, clearDreamCaptureResponse } from '@/apps/dreamer/core/notifications/dreamInbox';

@@ -34,7 +34,7 @@ import { useOnboarding } from '@/context/OnboardingContext';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
-import { useQuickSettings } from '@/context/QuickSettingsContext';
+import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useRecordingDraftPersistence } from '@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';

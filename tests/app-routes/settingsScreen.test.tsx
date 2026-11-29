@@ -238,7 +238,7 @@ jest.doMock('@/hooks/useScrollIdle', () => ({
 }));
 
 // This route fixture isolates leaf components; real sign-out is covered by web E2E.
-jest.doMock('@/components/settings/SettingsSignOutAction', () => ({
+jest.doMock('@/apps/dreamer/features/settings/SettingsSignOutAction', () => ({
   SettingsSignOutAction: () => null,
 }));
 
@@ -256,11 +256,11 @@ jest.doMock('@/apps/dreamer/features/paywall/SubscriptionQALab', () => ({
   SubscriptionQALab: () => null,
 }));
 
-jest.doMock('@/components/settings/LegalSection', () => ({
+jest.doMock('@/apps/dreamer/features/settings/LegalSection', () => ({
   LegalSection: () => <div data-testid="legal-section" />,
 }));
 
-jest.doMock('@/components/settings/SettingsFieldGroup', () => ({
+jest.doMock('@/apps/dreamer/features/settings/SettingsFieldGroup', () => ({
   SettingsFieldGroup: function MockSettingsFieldGroup(props: any) {
     capturedSettingsProps = props;
     return (
