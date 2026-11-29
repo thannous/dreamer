@@ -71,7 +71,7 @@ jest.mock('@/hooks/useTranslation', () => ({
 }));
 
 const { TID } = require('@/lib/testIDs');
-const { WeeklyRecapScreen } = require('@/components/recap/WeeklyRecapScreen');
+const { WeeklyRecapScreen } = require('@/apps/dreamer/features/recap/WeeklyRecapScreen');
 
 const analyzed = (overrides: Record<string, unknown>) => ({
   id: NOW - DAY,

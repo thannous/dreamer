@@ -15,7 +15,7 @@ import { getSymbolIndex } from '@/lib/symbolLinks';
 import { TID } from '@/lib/testIDs';
 import { getPeriodSymbols } from '@/lib/trendsSymbols';
 import type { DreamAnalysis } from '@/lib/types';
-import { WEEKLY_RECAP_ROUTE } from '@/lib/weeklyRecap';
+import { WEEKLY_RECAP_ROUTE } from '@/apps/dreamer/features/recap/weeklyRecap';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MEDALLION = 64;
