@@ -94,6 +94,10 @@ et l'exclusion manuelle des modules natifs.
 
 - Tant que les étapes 2 à 5 ne sont pas finies, la racine mélange encore code partagé et code de
   Dreamer ; l'inventaire se recalcule à partir du graphe d'imports avant chaque étape.
+  Les dossiers racine `components/`, `constants/`, `context/`, `hooks/`, `lib/`, `mock-data/` et
+  `services/` sont désormais vides : les listes de contrôle (lint, Jest, zones e2e, frontières,
+  audit de sécurité, `global.css`) ne les nomment plus, et le contrôle d'hygiène du dépôt
+  (`scripts/check-repository-hygiene.cjs`) refuse un nouveau fichier suivi sous l'un d'eux.
 - La seule exception à la règle « la racine n'importe pas Lucid » reste la feuille
   d'authentification (`scripts/check-monorepo-boundaries.js`).
 - `global.css` n'exclut plus tout `./apps` de la détection des classes Uniwind : depuis le

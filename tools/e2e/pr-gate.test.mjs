@@ -19,13 +19,13 @@ test('a Dreamer recording change runs parcours and smoke on web', () => {
 });
 
 test('an unmapped component runs smoke only', () => {
-  const files = ['components/ui/Toast.tsx'];
+  const files = ['apps/dreamer/core/ui/Toast.tsx'];
   assert.equal(decideParcours(files, { model: false }).launch, false);
   assert.equal(decideSmoke(files).launch, true);
 });
 
 test('with the decision model, any Dreamer app diff lets it judge the Dreamer and Lucid parcours', () => {
-  assert.deepEqual(decideParcours(['components/ui/Toast.tsx'], { model: true }).products, ['dreamer', 'lucid']);
+  assert.deepEqual(decideParcours(['apps/dreamer/core/ui/Toast.tsx'], { model: true }).products, ['dreamer', 'lucid']);
   assert.deepEqual(decideParcours(['app/journal/[id].tsx'], { model: true }).products, ['dreamer', 'lucid']);
   // Lucid-only and Meditation paths keep their own zone; docs and native journeys still launch nothing.
   assert.deepEqual(decideParcours(['apps/lucid/app/lucid/index.tsx'], { model: true }).products, ['lucid']);
@@ -36,9 +36,9 @@ test('with the decision model, any Dreamer app diff lets it judge the Dreamer an
   const saved = process.env.OPENAI_API_KEY;
   try {
     process.env.OPENAI_API_KEY = 'test-key';
-    assert.equal(decideParcours(['components/ui/Toast.tsx']).launch, true);
+    assert.equal(decideParcours(['apps/dreamer/core/ui/Toast.tsx']).launch, true);
     process.env.OPENAI_API_KEY = '  ';
-    assert.equal(decideParcours(['components/ui/Toast.tsx']).launch, false);
+    assert.equal(decideParcours(['apps/dreamer/core/ui/Toast.tsx']).launch, false);
   } finally {
     if (saved === undefined) delete process.env.OPENAI_API_KEY;
     else process.env.OPENAI_API_KEY = saved;
@@ -86,8 +86,8 @@ test('an empty English selection advances to the changed French journey', () => 
 
 test('a model-judged diff without the runner fails like a touched zone', () => {
   const missing = { ok: false, reason: 'PARCOURS NON JOUE: Chromium absent' };
-  assert.equal(runGate('parcours', '/tmp', ['components/ui/Toast.tsx'], missing, { model: false }), 0);
-  assert.equal(runGate('parcours', '/tmp', ['components/ui/Toast.tsx'], missing, { model: true }), 1);
+  assert.equal(runGate('parcours', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing, { model: false }), 0);
+  assert.equal(runGate('parcours', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing, { model: true }), 1);
 });
 
 test('a native-only diff skips instead of failing', () => {
@@ -121,7 +121,7 @@ test('a missing runner fails only when a web zone would actually run', () => {
   assert.equal(runGate('parcours', '/tmp', ['tools/e2e/tests/dreamer.mobile.e2e.ts'], missing), 0);
   assert.equal(runGate('smoke', '/tmp', ['doc_web_interne/docs/README.md'], missing), 0);
   assert.equal(runGate('parcours', '/tmp', ['app/recording.tsx'], missing), 1);
-  assert.equal(runGate('smoke', '/tmp', ['components/ui/Toast.tsx'], missing), 1);
+  assert.equal(runGate('smoke', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing), 1);
 });
 
 test('a change to a shared journey step runs the journeys that import it', async () => {
@@ -261,7 +261,7 @@ test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a
 test('model selection retains Dreamer language passes and the Lucid campaign', () => {
   const calls = [];
   const execute = (_root, product, args, environment) => { calls.push({ product, args, environment }); return 0; };
-  assert.equal(runGate('parcours', '/unused', ['components/ui/Toast.tsx'], { ok: true }, { model: true }, execute), 0);
+  assert.equal(runGate('parcours', '/unused', ['apps/dreamer/core/ui/Toast.tsx'], { ok: true }, { model: true }, execute), 0);
   assert.deepEqual(calls.map(call => call.product), ['dreamer', 'dreamer', 'dreamer', 'dreamer', 'lucid']);
   assert.deepEqual(calls.slice(0, 4).map(call => call.environment.E2E_WEB_LOCALE), ['en-US', 'fr-FR', 'de-DE', 'en-US']);
   for (const call of calls) {

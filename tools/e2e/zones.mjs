@@ -40,9 +40,7 @@ export function sentToDecisionModel(file) {
 }
 
 /** Dreamer surfaces that should run the smoke tag, even with no named zone. */
-export const DREAMER_APP_ROOTS = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/', 'apps/dreamer/',
-];
+export const DREAMER_APP_ROOTS = ['app/', 'shared/', 'apps/dreamer/'];
 
 /**
  * @typedef {'dreamer'|'lucid'|'meditation'} Product

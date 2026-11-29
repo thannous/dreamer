@@ -59,8 +59,8 @@ test('every shared/storage source selects sauvegarde, except the key-value store
 });
 
 test('an unmapped Dreamer component is app code and not a named zone', () => {
-  assert.equal(isDreamerAppPath('components/ui/Toast.tsx'), true);
-  assert.deepEqual(zonesForFiles(['components/ui/Toast.tsx']), []);
+  assert.equal(isDreamerAppPath('apps/dreamer/core/ui/Toast.tsx'), true);
+  assert.deepEqual(zonesForFiles(['apps/dreamer/core/ui/Toast.tsx']), []);
 });
 
 test('Lucid and Meditation stay out of the Dreamer smoke set', () => {
@@ -211,7 +211,7 @@ test('internal docs and Markdown stay out of the model\'s diff; app code and loc
   assert.equal(sentToDecisionModel('doc_web_interne/docs/security/audit.example.json'), false);
   assert.equal(sentToDecisionModel('specs/a.md'), false);
   assert.equal(sentToDecisionModel('package-lock.json'), true);
-  assert.equal(sentToDecisionModel('components/ui/Toast.tsx'), true);
+  assert.equal(sentToDecisionModel('apps/dreamer/core/ui/Toast.tsx'), true);
 });
 
 test('the zone filter keeps the zones when the model is off or cannot answer', async () => {

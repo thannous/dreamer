@@ -122,7 +122,7 @@ is the executable source of truth.
 
 `verify:pr` also runs two local web gates when the diff touches the app, with no
 GitHub Actions minutes and, by default, no model call. `parcours-touches` maps changed paths
-(`app/`, `components/`, `services/`, and the other roots in `tools/e2e/zones.mjs`)
+(`app/`, `shared/`, `apps/dreamer/` and the other roots in `tools/e2e/zones.mjs`)
 to e2e tags and test files, then runs `e2e run --changed-since origin/master`.
 Every Dreamer, Lucid and Meditation web journey belongs to a zone or is listed
 in `UNZONED` with its reason; `zone-filter.test.mjs` refuses one that is neither.
