@@ -1,7 +1,6 @@
 const translations: Record<string, string> = {
     "home.rediscovery.title": "Einen Traum wiederentdecken",
     "notes.title": "Meine Gedanken",
-    "notes.description": "Ein datierter Ort für das, was dieser Traum heute für dich bedeutet. Deine ursprüngliche Erzählung bleibt erhalten.",
     "notes.add": "Persönliche Notiz hinzufügen",
     "notes.input": "Persönliche Notiz",
     "notes.prompt": "Was bedeutet dieser Traum heute für dich?",
@@ -473,7 +472,6 @@ const translations: Record<string, string> = {
     'journal.detail.metadata.retry': 'Titel und Kategorie neu erstellen',
     'journal.detail.metadata.loading': 'Titel und Kategorie werden erstellt…',
     'journal.detail.metadata.error': 'Die Erstellung ist fehlgeschlagen. Dein Bericht ist gespeichert; du kannst es erneut versuchen.',
-    'journal.detail.theme_placeholder': 'Thema hinzufügen',
     'dream.type.lucid': 'Klartraum',
     'dream.type.recurring': 'Wiederkehrender Traum',
     'dream.type.nightmare': 'Albtraum',

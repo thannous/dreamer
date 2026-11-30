@@ -1,7 +1,6 @@
 const translations: Record<string, string> = {
     "home.rediscovery.title": "Redescobrir um sonho",
     "notes.title": "Minhas reflexões",
-    "notes.description": "Um espaço datado para o que este sonho significa para você hoje. Seu relato original permanece intacto.",
     "notes.add": "Adicionar uma nota pessoal",
     "notes.input": "Nota pessoal",
     "notes.prompt": "O que este sonho evoca para você hoje?",
@@ -470,7 +469,6 @@ const translations: Record<string, string> = {
     'journal.detail.title_placeholder': 'Adicione um título a este sonho',
     'journal.detail.dream_type_label': 'Tipo de sonho:',
     'journal.detail.theme_label': 'Tema:',
-    'journal.detail.theme_placeholder': 'Adicionar um tema',
     'journal.detail.metadata.retry': 'Gerar título e categoria novamente',
     'journal.detail.metadata.loading': 'Gerando título e categoria…',
     'journal.detail.metadata.error': 'A geração não foi concluída. Seu relato está salvo; você pode tentar novamente.',

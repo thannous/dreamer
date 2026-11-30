@@ -69,7 +69,7 @@ const mockToggleFavorite = jest.fn();
 const mockAnalyzeDream = jest.fn();
 const mockDeleteDream = jest.fn();
 const mockSetParams = jest.fn();
-let mockSearchParams: { id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string } = { id: '42', saved: '1' };
+let mockSearchParams: { id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string } = { id: '42', saved: '1' };
 const mockCategorizeDream = jest.fn();
 const mockApplyDreamCategorization = jest.fn(async (_dream: unknown, _result: unknown) => undefined);
 let mockDreams: DreamAnalysis[] = [];
@@ -162,7 +162,13 @@ jest.mock('react-native', () => {
       select: (values: Record<string, any>) => values?.web ?? values?.default,
     },
     Pressable: createElement('button'),
-    ScrollView: createElement('div'),
+    ScrollView: React.forwardRef(function MockScrollView(
+      { children, ...props }: Record<string, any>,
+      ref: React.ForwardedRef<unknown>,
+    ) {
+      React.useImperativeHandle(ref, () => ({ scrollTo: jest.fn() }), []);
+      return React.createElement('div', toDomProps(props), children);
+    }),
     Share: { share: jest.fn() },
     StyleSheet: {
       absoluteFill: {},
@@ -1454,7 +1460,7 @@ describe('journal detail saved confirmation route', () => {
     mockDreams = [buildDream({ theme: undefined })];
     render(<JournalDetailScreen />);
     expect(screen.getByTestId(TID.Component.MetadataCard).textContent).not.toContain('Symbolic Dream');
-    expect(screen.queryByRole('button', { name: 'journal.detail.theme_placeholder' })).toBeNull();
+    expect(screen.queryByTestId('chip.theme.calm')).toBeNull();
     fireEvent.click(screen.getByTestId(TID.Button.EditDream));
     expect(screen.getByTestId('chip.theme.calm')).toBeTruthy();
   });
@@ -1519,14 +1525,33 @@ describe('journal detail saved confirmation route', () => {
     expect(mockUpdateDream).toHaveBeenCalledWith(expect.objectContaining({ transcript: 'r'.repeat(24000) }));
   });
 
-  it('sets the edit link beside delete and takes it away while editing', async () => {
+  it('keeps edit and delete together in reading mode and shows cancel and save while editing', async () => {
     render(<JournalDetailScreen />);
     const edit = screen.getByTestId(TID.Button.EditDream);
     expect(edit.parentElement).toBe(screen.getByTestId(TID.Button.DreamDelete).parentElement);
 
     await act(async () => { fireEvent.click(edit); });
     expect(screen.queryByTestId(TID.Button.EditDream)).toBeNull();
+    expect(screen.queryByTestId(TID.Button.DreamDelete)).toBeNull();
+    fireEvent.click(screen.getByTestId(TID.Button.CancelDreamEdit));
     expect(screen.getByTestId(TID.Button.DreamDelete)).toBeTruthy();
+  });
+
+  it('opens the editor once after a dream selected for editing finishes loading', () => {
+    mockSearchParams = { id: '42', edit: '1' };
+    mockDreams = [];
+    const view = render(<JournalDetailScreen />);
+    mockDreams = [buildDream()];
+    view.rerender(<JournalDetailScreen />);
+
+    const title = screen.getByTestId(TID.Input.DreamTitle);
+    expect(screen.getByTestId(TID.Component.MetadataCard).contains(title)).toBe(true);
+    const story = screen.getByTestId(TID.Input.DreamTranscript);
+    expect(screen.getByTestId(TID.Component.TranscriptCard).contains(story)).toBe(true);
+    fireEvent.click(screen.getByTestId(TID.Button.CancelDreamEdit));
+    expect(mockSetParams).toHaveBeenCalledWith({ edit: undefined });
+    expect(screen.queryByTestId(TID.Input.DreamTitle)).toBeNull();
+    expect(mockUpdateDream).not.toHaveBeenCalled();
   });
 
   it('makes unknown analysis access explicit before the click', () => {

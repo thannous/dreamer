@@ -110,12 +110,22 @@ phoneTest('a search typed in a scrolled journal keeps its field until the user s
   await expect(field).not.toBeFocused();
 });
 
-test('free user edits a story, cancels deletion, then deletes only that dream', { tags: ['zone-journal'] }, async ({ screen, browser }) => {
+test('free user edits a story, cancels deletion, then deletes only that dream', { tags: ['zone-journal'] }, async ({ app, screen, browser }) => {
   await selectProfile(screen, browser, 'existing');
   await journal(screen);
-  await openDream(screen, 'The Infinite Library');
+  await search(screen, 'The Infinite Library');
+  const library = screen.getByTestId(/^dream\.item\./).filter({ hasText: 'The Infinite Library' });
+  await library.getByRole('button', 'Edit this dream').tap();
+  const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
+  const title = detail.getByTestId('component.metadataCard').getByTestId('input.dreamTitle');
+  const story = detail.getByTestId('component.transcriptCard').getByTestId('input.dreamTranscript');
+  await expect(title).toHaveValue('The Infinite Library');
+  await story.fill('E2E draft to discard.');
+  await app.screenshot('dream-inline-editor');
+  await screen.getByTestId('btn.cancelDreamEdit').tap();
+  await expect(detail.getByTestId('component.transcriptCard')).not.toContainText('E2E draft to discard.');
   await screen.getByTestId('btn.editDream').tap();
-  await screen.getByTestId('input.dreamTranscript').fill('E2E revised story: the library has a blue door.');
+  await story.fill('E2E revised story: the library has a blue door.');
   await screen.getByTestId('btn.saveDreamEdit').tap();
   await expect(screen.getByTestId('component.transcriptCard')).toContainText('E2E revised story');
   await screen.getByTestId('btn.dream.delete').tap();

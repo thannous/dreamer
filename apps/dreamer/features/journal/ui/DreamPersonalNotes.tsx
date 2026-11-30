@@ -7,6 +7,7 @@ import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { NoteDraftsContext } from '../NoteDraftsContext';
 import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { formatDreamDate } from '@/apps/dreamer/core/lib/dateUtils';
@@ -105,8 +106,7 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
     }
   }, [draft, draftTooLong, editing, notes, write]);
   return <View testID="dream.personal-notes" className="mx-2 my-6 border-t border-line pt-5">
-    <BookSectionMark label={t('notes.title')} />
-    <Text className="mb-4 mt-2 font-sans text-[14px] leading-5 text-ivory-muted">{t('notes.description')}</Text>
+    <BookSectionMark label={t('notes.title')} className="mb-2" />
     {notes.map(note => <View key={note.id} testID={`dream.note.${note.id}`} className="mb-4 border-l border-line pl-4">
       <Text className="mb-2 font-sans text-[12px] text-ivory-muted">{formatDreamDate(note.createdAt, currentLang)}
         {note.updatedAt > note.createdAt ? ` · ${t('notes.updated', { date: formatDreamDate(note.updatedAt, currentLang) })}` : ''}</Text>
@@ -146,8 +146,11 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
         <Pressable accessibilityRole="button" testID="dream.note.save" disabled={locked || draftTooLong || !draft.trim()} onPress={save} className="min-h-[44px] justify-center"><Text className="text-champagne-on">{t(saving ? 'notes.saving' : 'notes.save')}</Text></Pressable>
         <Pressable accessibilityRole="button" testID="dream.note.cancel" disabled={saving} onPress={close} className="min-h-[44px] justify-center"><Text className="text-ivory">{t('common.cancel')}</Text></Pressable>
       </View>
-    </View> : notes.length < PERSONAL_NOTES_MAX_COUNT ? <Pressable accessibilityRole="button" testID="dream.note.add" disabled={locked} onPress={() => { setEditing('new'); setDraft(''); setError(false); setDeleting(null); }} className="min-h-[44px] justify-center">
-      <Text className="font-sans text-[15px] text-champagne-on">{t('notes.add')}</Text>
+    </View> : notes.length < PERSONAL_NOTES_MAX_COUNT ? <Pressable accessibilityRole="button" testID="dream.note.add" disabled={locked} onPress={() => { setEditing('new'); setDraft(''); setError(false); setDeleting(null); }} className="min-h-[44px] flex-row items-center justify-between gap-3">
+      <Text className="shrink font-sans text-[15px] text-champagne-on">{t('notes.add')}</Text>
+      <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <IconSymbol name="chevron.right" size={14} color={colors.accentText} />
+      </View>
     </Pressable> : <Text className="text-ivory-muted">{t('notes.limit')}</Text>}
     {error ? <Text accessibilityRole="alert" className="mt-3 text-danger-on">{t('notes.error')}</Text> : null}
   </View>;

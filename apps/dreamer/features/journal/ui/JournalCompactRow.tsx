@@ -30,6 +30,7 @@ interface JournalCompactRowProps {
   /** The month heading above the first dream of each month; omitted in a grid. */
   sectionLabel?: string | null;
   onPress: (dream: DreamAnalysis) => void;
+  onEdit?: (dream: DreamAnalysis) => void;
   onToggleFavorite?: (dream: DreamAnalysis) => void;
   testID?: string;
 }
@@ -66,6 +67,7 @@ export const JournalCompactRow = memo(function JournalCompactRow({
   dateLabel,
   sectionLabel,
   onPress,
+  onEdit,
   onToggleFavorite,
   testID,
 }: JournalCompactRowProps) {
@@ -244,6 +246,17 @@ export const JournalCompactRow = memo(function JournalCompactRow({
           </View>
         </PressableScale>
 
+        {onEdit ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('journal.detail.edit_page_accessibility')}
+            onPress={() => onEdit(dream)}
+            testID={testID && `journal.edit.${testID}`}
+            className="h-11 w-11 items-center justify-center"
+          >
+            <IconSymbol name="pencil" size={20} color={noctalia.text.secondary} />
+          </Pressable>
+        ) : null}
         {onToggleFavorite ? (
           <Pressable
             accessibilityRole="button"

@@ -379,7 +379,7 @@ function ArrivalLater({ play, ready, children }: { play: boolean; ready: boolean
 
 export function JournalDetailScreen() {
   const route = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[];
-    recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; share?: string }>();
+    recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; share?: string; edit?: string }>();
   // Arriving from the capture seal, the page has its own ceremony: it does not also fall shut.
   const [arrivedFromSeal] = useState(() => isJournalSavedConfirmationParam(route.saved));
   const { user } = useAuth();
@@ -390,7 +390,7 @@ export function JournalDetailScreen() {
   // scroll on arrival, opens on its saved moment, or shows a reading under way, none of which its
   // likeness draws; nor on the web, where a wheel would scroll the page hidden beneath it.
   const [opensOnLikeness] = useState(() => Platform.OS !== 'web' && !arrivedFromSeal && !route.recall
-    && !route.autoAnalyze && !route.analyzeAfterPurchase && !route.share && dream?.analysisStatus !== 'pending'
+    && !route.autoAnalyze && !route.analyzeAfterPurchase && !route.share && route.edit !== '1' && dream?.analysisStatus !== 'pending'
     && !shouldOfferSavedDreamAnalysis({
       savedParam: route.saved,
       recallRequested: false,
@@ -421,7 +421,7 @@ export function JournalDetailScreen() {
       ...getDreamRouteParams(target),
       remoteId: target.remoteId != null ? String(target.remoteId) : undefined,
       clientRequestId: target.clientRequestId || undefined,
-      saved: undefined, recall: undefined, autoAnalyze: undefined, share: undefined,
+      saved: undefined, recall: undefined, autoAnalyze: undefined, share: undefined, edit: undefined,
       analyzeAfterPurchase: undefined, analysisOwnerId: undefined,
     });
   }, []);
@@ -442,7 +442,7 @@ export function JournalDetailScreen() {
 const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, onDeletingChange }: {
   dream?: DreamAnalysis; folio?: number; onDeletingChange?: (deleting: boolean) => void;
 }) {
-  const { id, remoteId, clientRequestId, saved: savedParam, recall: recallParam, autoAnalyze: autoAnalyzeParam, analyzeAfterPurchase, analysisOwnerId, share: shareParam } = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string }>();
+  const { id, remoteId, clientRequestId, saved: savedParam, recall: recallParam, autoAnalyze: autoAnalyzeParam, analyzeAfterPurchase, analysisOwnerId, share: shareParam, edit: editParam } = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string }>();
   const recallRequested = isJournalSavedConfirmationParam(recallParam);
   const { state: onboardingState, transition: transitionOnboarding } = useOnboarding();
   const [savedConfirmationVisible, setSavedConfirmationVisible] = useState(
@@ -450,7 +450,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   );
   const [isSavedArrival] = useState(
     () =>
-      analyzeAfterPurchase !== '1' && shouldOfferSavedDreamAnalysis({
+      editParam !== '1' && analyzeAfterPurchase !== '1' && shouldOfferSavedDreamAnalysis({
         savedParam,
         recallRequested,
         pendingPhase: onboardingState.pendingRecordingIntent?.phase,
@@ -831,7 +831,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   });
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
   const leftPageScrollRef = useRef<ScrollViewInstance | null>(null);
-  const editorScrollRef = useRef<ScrollViewInstance | null>(null);
+  const editingStoryInputRef = useRef<TextInputInstance | null>(null);
   const recallInputRef = useRef<TextInputInstance | null>(null);
   const revealRecallInput = useCallback(() => {
     const input = recallInputRef.current;
@@ -849,9 +849,12 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     recallInputRef.current = input;
     revealRecallInput();
   }, [revealRecallInput]);
-  const editingStoryRef = useRef(false);
-  const markStoryFocused = () => { editingStoryRef.current = true; };
-  const markStoryBlurred = () => { editingStoryRef.current = false; };
+  const revealStoryInput = useCallback(() => {
+    const input = editingStoryInputRef.current;
+    if (Platform.OS !== 'web' && input?.isFocused()) {
+      scrollViewRef.current?.scrollResponderScrollNativeHandleToKeyboard(input, 24, true);
+    }
+  }, []);
   const [lastAnalysisNotice, setLastAnalysisNotice] = useState<AnalysisNotice | null>(null);
   const previousDreamRef = useRef(dream);
 
@@ -886,14 +889,17 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
     const showSub = Keyboard.addListener(showEvent, (event) => setIsKeyboardVisible(keyboardCoversWindow(event.endCoordinates)));
     const hideSub = Keyboard.addListener(hideEvent, () => setIsKeyboardVisible(false));
-    const shownSub = Keyboard.addListener('keyboardDidShow', revealRecallInput);
+    const shownSub = Keyboard.addListener('keyboardDidShow', () => {
+      revealRecallInput();
+      revealStoryInput();
+    });
 
     return () => {
       showSub.remove();
       hideSub.remove();
       shownSub.remove();
     };
-  }, [revealRecallInput]);
+  }, [revealRecallInput, revealStoryInput]);
 
 
   const analysisState = useMemo(() => getDreamAnalysisState(dream), [dream]);
@@ -1243,12 +1249,27 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     editStartTranscriptRef.current = dream ? dream.transcript : null;
     setHeldTitle(null);
     setIsEditing(true);
+    keptPlaceRef.current = null;
+    scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    leftPageScrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [dream, isAnalysisLocked]);
+
+  const openedEditorFromRoute = useRef(false);
+  useEffect(() => {
+    if (editParam !== '1' || !dream || openedEditorFromRoute.current) return;
+    openedEditorFromRoute.current = true;
+    startEditing();
+  }, [dream, editParam, startEditing]);
+
+  const finishEditing = useCallback(() => {
+    setIsEditing(false);
+    if (editParam === '1') router.setParams({ edit: undefined });
+  }, [editParam]);
 
   const cancelEditing = useCallback(() => {
     Keyboard.dismiss();
-    setIsEditing(false);
-  }, []);
+    finishEditing();
+  }, [finishEditing]);
 
   const handleSave = useCallback(async () => {
     if (!dream) return;
@@ -1260,7 +1281,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     Keyboard.dismiss();
     if (normalizedTitle === dream.title && normalizedTheme === dream.theme
       && normalizedDreamType === dream.dreamType && normalizedTranscript === dream.transcript) {
-      setIsEditing(false);
+      finishEditing();
       return;
     }
     // A dream stored before the limit may keep its length; a dream not yet synced has none stored.
@@ -1299,14 +1320,14 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       },
     });
     if (!saved) return;
-    setIsEditing(false);
+    finishEditing();
     // Saved: a story the dreamer completed by hand counts once it gained enough words.
     const start = editStartTranscriptRef.current;
     if (start !== null) {
       const addedWords = countStoryWords(normalizedTranscript) - countStoryWords(start);
       if (addedWords > 0) recordBadgeEvent({ type: 'narrative_enriched', dream: updatedDream, addedWords });
     }
-  }, [dream, editableTitle, editableTheme, editableDreamType, editableTranscript, formatNumber, t, updateDream]);
+  }, [dream, editableTitle, editableTheme, editableDreamType, editableTranscript, finishEditing, formatNumber, t, updateDream]);
 
   const handlePickImage = useCallback(async () => {
     if (!dream || isAnalysisLocked) return;
@@ -1356,7 +1377,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       };
 
       await updateDream(updatedDream);
-      setIsEditing(false);
     }, {
       catch: (error) => {
         // A raw exception message is technical and often English: show a plain one.
@@ -1932,10 +1952,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     android: 'height',
     default: undefined,
   });
-  const shouldHideHeroMedia = isKeyboardVisible && (isEditing);
   const coverImageFailed = Boolean((failedCoverUri && failedCoverUri === displayImageUrl) || (!displayImageUrl && media.error));
   const hasIllustratedCover = (artworkAtArrival === true || plateRevealed) && Boolean(dream?.imageUrl?.trim())
-    && !shouldHideHeroMedia && !coverImageFailed;
+    && !isEditing && !coverImageFailed;
   // Only the plate's picture drifts; without a plate its frame is never mounted.
   const { frame: coverFrame, onLayout: onCoverLayout, style: coverDrift } = useFrameParallax(hasIllustratedCover ? coverTravel : 0);
   useEffect(() => {
@@ -1943,7 +1962,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       readingRevealScrolledRef.current = false;
       return;
     }
-    if (readingStory !== 'revealed' || readingRevealScrolledRef.current || interpretationTop === null) return;
+    if (isEditing || readingStory !== 'revealed' || readingRevealScrolledRef.current || interpretationTop === null) return;
     // The dock resizes as the reading lands, which re-runs this effect and cancels the
     // pending frame: only the frame that actually runs marks the reveal as handled.
     const frame = requestAnimationFrame(() => {
@@ -1963,7 +1982,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [actionDockHeight, interpretationTop, readingContentTop, readingScrollOffset, readingStory, reducedMotion, viewportHeight]);
+  }, [actionDockHeight, interpretationTop, isEditing, readingContentTop, readingScrollOffset, readingStory, reducedMotion, viewportHeight]);
   const pageReady = coverIntroHeight !== null && (!hasIllustratedCover || coverShown);
   useEffect(() => {
     if (pageReady) pageLaidOut();
@@ -2000,8 +2019,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     const timer = setTimeout(() => setArtworkLanded(true), DREAM_STORY.paintSettle);
     return () => clearTimeout(timer);
   }, [artworkLanding]);
-  const floatingTranscriptBottom = Platform.OS === 'ios' ? 32 : 24;
-  const showSavedMoment = opensOnSavedMoment && !hasIllustratedCover && !shouldHideHeroMedia;
+  const showSavedMoment = opensOnSavedMoment && !hasIllustratedCover && !isEditing;
 
   // The arrival seals the dream: once the page has come in, the seal chooses among the four
   // signs and is struck with the dream's, then the name is written, unless the capture seal
@@ -2082,7 +2100,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // Right after a capture the dock stays, as it holds the way back to the journal.
   const previewHoldsStep = analysisPreviewDreamId != null && previewHoldsOffer;
   const previewHidesDock = previewHoldsStep && !isSavedArrival;
-  const sealVisible = !shouldHideHeroMedia && (opensOnSavedMoment || readingBegun);
+  const sealVisible = !isEditing && (opensOnSavedMoment || readingBegun);
   // On a page opened again, the seal bears the dream's type and theme as its reading left them.
   const sealTheme = dream?.theme;
   const sealDreamType = dream?.dreamType;
@@ -2223,13 +2241,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     >
       <BookSectionMark key={`story-heading-${windowSize.fontScale}`} label={t('journal.original_transcript')}
         testID={TID.Text.DreamDetailDreamZone} scale={compactTextScale} className="mb-5" />
-      {isEditing && hasUncategorizedDraft && initialCategorizationPending ? (
-        <Text testID="text.dreamMetadata.pending" accessibilityLiveRegion="polite" className="mb-4 font-sans text-[13px] text-ivory-muted">
-          {t('journal.detail.metadata.loading')}
-        </Text>
-      ) : null}
       {isEditing ? (
         <TextInput
+          ref={editingStoryInputRef}
           testID={TID.Input.DreamTranscript}
           className="min-h-[140px] rounded-md border border-line bg-ink-active p-3 font-sans text-[15px] leading-[22px] text-ivory"
           multiline
@@ -2237,8 +2251,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           value={editableTranscript}
           onChangeText={setEditableTranscript}
           maxLength={getDreamTextInputLimit(editableTranscript.length, dream.transcript.length)}
-          onFocus={markStoryFocused}
-          onBlur={markStoryBlurred}
+          onFocus={revealStoryInput}
           placeholder={t('recording.placeholder.accessibility')}
           accessibilityLabel={t('recording.placeholder.accessibility')}
           placeholderTextColor={noctalia.text.secondary}
@@ -2271,46 +2284,28 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     );
   };
 
-  const renderMetadataCard = (variant: 'inline' | 'floating' = 'inline') => {
-    const compactMetadata = variant === 'inline' && !isEditing;
-    // The main content card and its inner accent cards share one surface colour so the
-    // padding around them doesn't read as a darker band on Android.
-    const borderClassName = variant === 'floating'
-      ? 'border border-line'
-      : 'border-0 border-line-strong';
-
-    return (
-      <View
-        testID={TID.Component.MetadataCard}
-        style={compactMetadata ? undefined : variant === 'floating' ? shadows.xl : shadows.md}
-        className={[
-          // On arrival the story follows the title closely; the chips wait below it.
-          compactMetadata ? `mx-2 ${opensOnSavedMoment || sealVisible ? 'mb-1' : 'mb-7'}` : 'mb-6 rounded-t-xl rounded-b-lg px-5 pt-5 bg-ink-raised',
-          compactMetadata ? '' : borderClassName,
-          compactMetadata ? '' : 'pb-5',
-          variant === 'floating' ? 'rounded-[20px]' : '',
-        ].join(' ')}
-      >
-      <>
-          {isEditing ? (
-            <TextInput
-              testID={TID.Input.DreamTitle}
-              nativeID={TID.Input.DreamTitle}
-              className="mb-3 border-b border-line pb-1 font-serif-bold text-[24px] leading-8 text-ivory"
-              selectTextOnFocus
-              value={editableTitle}
-              onChangeText={setEditableTitle}
-              maxLength={Math.max(DREAM_TITLE_MAX_CHARS, dream.title.length)}
-              placeholder={t('journal.detail.title_placeholder')}
-              accessibilityLabel={t('journal.detail.title_placeholder')}
-              placeholderTextColor={noctalia.text.secondary}
-              selectionColor={noctalia.accent.base}
-            />
-          ) : (
-            // Above its seal, the name keeps the same lines whatever its length, so the seal
-            // lies at the same place on every page.
-            <View style={compactMetadata && sealVisible && !hasIllustratedCover && !spreadOpen
-              ? { minHeight: SEAL_NAME_LINES * 32 * titleTextScale + 8 } : undefined}>
+  const renderMetadataCard = () => (
+    <View testID={TID.Component.MetadataCard}
+      className={`mx-2 ${isEditing || (!opensOnSavedMoment && !sealVisible) ? 'mb-7' : 'mb-1'}`}>
+      {isEditing ? (
+        <TextInput
+          testID={TID.Input.DreamTitle}
+          nativeID={TID.Input.DreamTitle}
+          className="mb-3 border-b border-line pb-1 font-serif-bold text-[24px] leading-8 text-ivory"
+          selectTextOnFocus
+          value={editableTitle}
+          onChangeText={setEditableTitle}
+          maxLength={Math.max(DREAM_TITLE_MAX_CHARS, dream.title.length)}
+          placeholder={t('journal.detail.title_placeholder')}
+          accessibilityLabel={t('journal.detail.title_placeholder')}
+          placeholderTextColor={noctalia.text.secondary}
+          selectionColor={noctalia.accent.base}
+        />
+      ) : (
+        // Above its seal, the name keeps the same lines whatever its length, so the seal
+        // lies at the same place on every page.
+        <View style={sealVisible && !hasIllustratedCover && !spreadOpen
+          ? { minHeight: SEAL_NAME_LINES * 32 * titleTextScale + 8 } : undefined}>
           {namingOn && !windowHandedOver ? (
             <View className="mb-2">
               <WrittenTitle key={`dream-heading-${windowSize.fontScale}`}
@@ -2324,101 +2319,59 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               {heldTitle ?? (dream.title || t('journal.detail.untitled_dream'))}
             </Text>
           )}
-            </View>
-          )}
-          {/* The date, unless the seal's rim carries it. */}
-          {compactMetadata && sealVisible ? null : (
-            <View className={`${opensOnSavedMoment ? 'mb-2' : 'mb-5'} flex-row items-center justify-between gap-3`}>
-              <Text key={`dream-date-${windowSize.fontScale}`} allowFontScaling={false} style={{ fontSize: 13 * compactTextScale, lineHeight: 20 * compactTextScale }} className="shrink font-serif-italic text-[13px] leading-5 text-ivory-muted">
-                {formatDreamDate(dream.id)} · {formatDreamTime(dream.id)}
-              </Text>
-            </View>
-          )}
-          {!isEditing && hasUncategorizedDraft && initialCategorizationPending ? (
-            <Text testID="text.dreamMetadata.pending" accessibilityLiveRegion="polite" className="mb-4 font-sans text-[13px] text-ivory-muted">
-              {t('journal.detail.metadata.loading')}
-            </Text>
-          ) : null}
-          {/* Asked of the page being edited, with its name and details: the page as read stays as it opens. */}
-          {isEditing && needsMetadataRecovery ? (
-            <View className="mb-2 gap-1">
-              <Pressable onPress={recoverMetadata} disabled={isRecoveringMetadata}
-                accessibilityRole="button" accessibilityState={{ disabled: isRecoveringMetadata, busy: isRecoveringMetadata }}
-                className="min-h-[44px] justify-center self-start"
-                testID="dream-metadata-retry">
-                <View className="flex-row items-center gap-1.5 rounded-full border border-line px-3 py-1.5">
-                  {isRecoveringMetadata
-                    ? <ActivityIndicator size="small" color={noctalia.accent.text} />
-                    : <IconSymbol name="arrow.clockwise" size={14} color={noctalia.accent.text} />}
-                  <Text className="shrink font-sans-medium text-[13px] text-champagne-on">
-                    {t(isRecoveringMetadata ? 'journal.detail.metadata.loading' : 'journal.detail.metadata.retry')}
-                  </Text>
-                </View>
-              </Pressable>
-              {metadataRecoveryFailed ? <Text accessibilityRole="alert" className="font-sans text-[13px] text-ivory-muted">
-                {t('journal.detail.metadata.error')}
-              </Text> : null}
-            </View>
-          ) : null}
-      </>
-
-      {compactMetadata ? (
-        opensOnSavedMoment || detailsOnSeal ? null : renderMetadataChips()
-      ) : <>
-      {(isEditing || (dream.dreamType && (analysisState.isAnalyzed || dream.dreamType !== 'Symbolic Dream'))) && (
-        <View className={`mt-2 flex-row gap-2 ${isEditing ? 'items-start' : 'items-center'}`}
-        >
-          <IconSymbol name="moon.stars.fill" size={18} color={noctalia.text.primary} style={{ marginTop: isEditing ? 4 : 0 }} />
-          <Text className={`font-sans-medium text-[14px] text-ivory opacity-70 ${isEditing ? 'mt-1' : ''}`}>{t('journal.detail.dream_type_label')}</Text>
-          {isEditing ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0">
-              <View className="flex-row gap-2 py-0.5">
-                {sortedDreamTypes.map((type) => {
-                  const label = getDreamTypeLabel(type as DreamType, t) ?? type;
-                  const selected = editableDreamType === type;
-                  return (
-                    <Pressable
-                      key={type}
-                      testID={`chip.type.${type}`}
-                      onPress={() => setEditableDreamType(type)}
-                      className={`rounded-[20px] border px-3 py-1.5 ${
-                        selected ? 'border-champagne-soft bg-champagne' : 'border-line'
-                      }`}
-                    >
-                      <Text
-                        className={`text-[12px] capitalize ${
-                          selected ? 'font-sans-bold text-on-champagne' : 'font-sans-medium text-ivory'
-                        }`}
-                      >
-                        {label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </ScrollView>
-          ) : (
-            <Text className="flex-1 font-sans-bold text-[14px] capitalize text-ivory">
-              {dreamTypeLabel || dream.dreamType}
-            </Text>
-          )}
         </View>
       )}
+      {/* The date, unless the seal's rim carries it. */}
+      {!isEditing && sealVisible ? null : (
+        <View className={`${opensOnSavedMoment ? 'mb-2' : 'mb-5'} flex-row items-center justify-between gap-3`}>
+          <Text key={`dream-date-${windowSize.fontScale}`} allowFontScaling={false} style={{ fontSize: 13 * compactTextScale, lineHeight: 20 * compactTextScale }} className="shrink font-serif-italic text-[13px] leading-5 text-ivory-muted">
+            {formatDreamDate(dream.id)} · {formatDreamTime(dream.id)}
+          </Text>
+        </View>
+      )}
+      {hasUncategorizedDraft && initialCategorizationPending ? (
+        <Text testID="text.dreamMetadata.pending" accessibilityLiveRegion="polite" className="mb-4 font-sans text-[13px] text-ivory-muted">
+          {t('journal.detail.metadata.loading')}
+        </Text>
+      ) : null}
+      {/* Asked of the page being edited, with its name and details: the page as read stays as it opens. */}
+      {isEditing && needsMetadataRecovery ? (
+        <View className="mb-2 gap-1">
+          <Pressable onPress={recoverMetadata} disabled={isRecoveringMetadata}
+            accessibilityRole="button" accessibilityState={{ disabled: isRecoveringMetadata, busy: isRecoveringMetadata }}
+            className="min-h-[44px] justify-center self-start"
+            testID="dream-metadata-retry">
+            <View className="flex-row items-center gap-1.5 rounded-full border border-line px-3 py-1.5">
+              {isRecoveringMetadata
+                ? <ActivityIndicator size="small" color={noctalia.accent.text} />
+                : <IconSymbol name="arrow.clockwise" size={14} color={noctalia.accent.text} />}
+              <Text className="shrink font-sans-medium text-[13px] text-champagne-on">
+                {t(isRecoveringMetadata ? 'journal.detail.metadata.loading' : 'journal.detail.metadata.retry')}
+              </Text>
+            </View>
+          </Pressable>
+          {metadataRecoveryFailed ? <Text accessibilityRole="alert" className="font-sans text-[13px] text-ivory-muted">
+            {t('journal.detail.metadata.error')}
+          </Text> : null}
+        </View>
+      ) : null}
 
-      <View className={`mt-2 flex-row gap-2 ${isEditing ? 'items-start' : 'items-center'}`}>
-        <IconSymbol name="paintpalette" size={18} color={noctalia.text.primary} style={{ marginTop: isEditing ? 4 : 0 }} />
-        <Text className={`font-sans-medium text-[14px] text-ivory opacity-70 ${isEditing ? 'mt-1' : ''}`}>{t('journal.detail.theme_label')}</Text>
-        {isEditing ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0">
+      {isEditing ? <>
+        <View className="mt-2 flex-row items-start gap-2">
+          <IconSymbol name="moon.stars.fill" size={18} color={noctalia.text.primary} style={{ marginTop: 4 }} />
+          <Text className="mt-1 shrink font-sans-medium text-[14px] text-ivory-muted">{t('journal.detail.dream_type_label')}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="min-w-0 flex-1" keyboardShouldPersistTaps="handled">
             <View className="flex-row gap-2 py-0.5">
-              {sortedDreamThemes.map((theme) => {
-                const label = getDreamThemeLabel(theme as DreamTheme, t) ?? theme;
-                const selected = editableTheme === theme;
+              {sortedDreamTypes.map((type) => {
+                const label = getDreamTypeLabel(type as DreamType, t) ?? type;
+                const selected = editableDreamType === type;
                 return (
                   <Pressable
-                    key={theme}
-                    testID={`chip.theme.${theme}`}
-                    onPress={() => setEditableTheme(theme)}
+                    key={type}
+                    testID={`chip.type.${type}`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => setEditableDreamType(type)}
                     className={`rounded-[20px] border px-3 py-1.5 ${
                       selected ? 'border-champagne-soft bg-champagne' : 'border-line'
                     }`}
@@ -2435,22 +2388,84 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               })}
             </View>
           </ScrollView>
-        ) : (
-          dreamThemeLabel ? (
-            <Text className="flex-1 font-sans-bold text-[14px] text-ivory">{dreamThemeLabel}</Text>
-          ) : (
-            <Pressable onPress={startEditing} disabled={isAnalysisLocked}
-              accessibilityRole="button" className="min-h-[44px] flex-1 justify-center">
-              <Text className={`font-sans-medium text-[14px] text-champagne-on underline`}>{t('journal.detail.theme_placeholder')}</Text>
-            </Pressable>
-          )
-        )}
-      </View>
-      </>}
+        </View>
 
+        <View className="mt-2 flex-row items-start gap-2">
+          <IconSymbol name="paintpalette" size={18} color={noctalia.text.primary} style={{ marginTop: 4 }} />
+          <Text className="mt-1 shrink font-sans-medium text-[14px] text-ivory-muted">{t('journal.detail.theme_label')}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="min-w-0 flex-1" keyboardShouldPersistTaps="handled">
+          <View className="flex-row gap-2 py-0.5">
+            {sortedDreamThemes.map((theme) => {
+              const label = getDreamThemeLabel(theme as DreamTheme, t) ?? theme;
+              const selected = editableTheme === theme;
+              return (
+                <Pressable
+                  key={theme}
+                  testID={`chip.theme.${theme}`}
+                  onPress={() => setEditableTheme(theme)}
+                  className={`rounded-[20px] border px-3 py-1.5 ${
+                    selected ? 'border-champagne-soft bg-champagne' : 'border-line'
+                  }`}
+                >
+                  <Text
+                    className={`text-[12px] capitalize ${
+                      selected ? 'font-sans-bold text-on-champagne' : 'font-sans-medium text-ivory'
+                    }`}
+                  >
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          </ScrollView>
+        </View>
+      </> : !opensOnSavedMoment && !detailsOnSeal ? renderMetadataChips() : null}
     </View>
   );
-  };
+
+  const renderEditActions = () => (
+    <View className="mx-2">
+      {dream.imageUrl ? (
+        <View className="mb-3 w-full items-center border-transparent bg-transparent">
+          {dream.imageSource !== 'ai' ? (
+            <PressableScale
+              onPress={handlePickImage}
+              disabled={isPickingImage || isAnalysisLocked}
+              className={`flex-row items-center gap-2 rounded-[10px] border border-line bg-ink-raised px-3.5 py-2.5 ${
+                (isPickingImage || isAnalysisLocked) ? 'opacity-70' : ''
+              }`}
+            >
+              {isPickingImage ? (
+                <ActivityIndicator color={noctalia.text.primary} />
+              ) : (
+                <IconSymbol name="photo" size={18} color={noctalia.text.primary} />
+              )}
+              <Text className="font-sans-bold text-[14px] text-ivory">
+                {isPickingImage
+                  ? t('journal.detail.image.adding_from_library')
+                  : t('journal.detail.image.replace_user_button')}
+              </Text>
+            </PressableScale>
+          ) : (
+            <Text className="rounded-[10px] bg-ink-raised px-3.5 py-2.5 text-center font-sans-medium text-[13px] leading-[18px] text-ivory-muted">
+              {t('journal.detail.image.ai_locked_note')}
+            </Text>
+          )}
+        </View>
+      ) : null}
+      <View className="mt-3 flex-row flex-wrap justify-end gap-3">
+        <Pressable onPress={cancelEditing} testID={TID.Button.CancelDreamEdit} accessibilityRole="button"
+          disabled={isPickingImage} className="min-h-[44px] justify-center px-3">
+          <Text className="font-sans-medium text-ivory">{t('common.cancel')}</Text>
+        </Pressable>
+        <Pressable onPress={handleSave} testID={TID.Button.SaveDreamEdit} accessibilityRole="button"
+          disabled={isAnalysisLocked || isPickingImage} className="min-h-[44px] justify-center rounded-md bg-champagne px-4">
+          <Text className="font-sans-bold text-on-champagne">{t('journal.detail.save_edit')}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
 
   const renderSyncStatusCard = () => {
     if (!dream || dreamSyncState === 'clean') {
@@ -2956,7 +2971,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   ) : null;
 
   const renderIllustrationSection = () => {
-    if (shouldHideHeroMedia || !shouldShowIllustrationSection) {
+    if (!shouldShowIllustrationSection) {
       return null;
     }
     // The seal paints the illustration in its window, then lets it out to the plate.
@@ -3156,7 +3171,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         setCoverIntroHeight(previous => previous === layout.height ? previous : layout.height);
       }}>
       {/* After the seal, the name and date are already in place: they do not enter again. */}
-      {!isEditing ? <ArrivalReveal play={opensOnSavedMoment && !windowHandedOver} index={0}>{renderMetadataCard()}</ArrivalReveal> : null}
+      <ArrivalReveal play={!isEditing && opensOnSavedMoment && !windowHandedOver} index={0}>{renderMetadataCard()}</ArrivalReveal>
       {/* On two facing pages the reading's last line stands under the name, as an epigraph. */}
       {spreadOpen && !isEditing && readingBegun && !isAnalysisPending && !readingAwaited ? (
         <DreamQuote dream={dream} align="start" className="mx-2 mt-4 mb-6" />
@@ -3179,7 +3194,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             <View style={{ height: RUNNING_HEAD_HEIGHT, marginBottom: RUNNING_HEAD_GAP }} />
             <View className="px-4" style={{ paddingRight: SPREAD_GUTTER }}>
               {heading}
-              {renderIllustrationSection()}
+              {!isEditing ? renderIllustrationSection() : null}
             </View>
           </View>
         )}
@@ -3211,10 +3226,12 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         <JournalSpreadLeaf side="right" spread={spread} edges={!isEditing}>
         <ReadingScrollView
           ref={scrollViewRef}
+          testID={isEditing ? TID.Component.DreamEditor : undefined}
           onContentSizeChange={revealRecallInput}
           className="flex-1"
           onLayout={({ nativeEvent: { layout } }) => {
             // Android reports a layout to float precision: a size within half a point is the same size.
+            revealStoryInput();
             setCoverViewport(previous => (
               Math.abs(previous.width - layout.width) < 0.5 && Math.abs(previous.height - layout.height) < 0.5
                 ? previous : { width: layout.width, height: layout.height }));
@@ -3222,7 +3239,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
           contentContainerStyle={{
             paddingTop: hasIllustratedCover && !spreadOpen ? 0 : navigationHeight - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP,
-            paddingBottom: ((isEditing) ? 220 : (previewHidesDock ? 0 : actionDockHeight) + 32) + insets.bottom,
+            paddingBottom: (isEditing || previewHidesDock ? 32 : actionDockHeight + 32) + insets.bottom,
           }}
           scrollEventThrottle={16}
           onScroll={Platform.OS === 'web' ? (event) => {
@@ -3246,7 +3263,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           // head and the name, the second under the plate: the index must name it, or the
           // native side keeps an anchor it can no longer find and drifts on every update.
           // Two facing pages set the plate beside the reading, which it never moves.
-          maintainVisibleContentPosition={holdsReading && !spreadOpen
+          maintainVisibleContentPosition={!isEditing && holdsReading && !spreadOpen
             ? { minIndexForVisible: hasIllustratedCover ? 1 : 2 } : undefined}
           keyboardShouldPersistTaps="handled"
         >
@@ -3289,7 +3306,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
                 onOpenPlus={(prepared) => router.push(buildAnalysisPaywallHref(dream, user.id, { prepared }))}
                 onOfferChange={setPreviewHoldsOffer} onReadingChange={setPreviewShowsReading} />
             ) : null}
-            {readingBegun ? (
+            {!isEditing && readingBegun ? (
               <OpenUp appear={readingInFlight}
                 onLayout={({ nativeEvent }) => { readingZoneTopRef.current = nativeEvent.layout.y; }}>
                 <DreamAnalysisContent dream={dream}
@@ -3301,7 +3318,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
                   reveal={readingStory === 'revealed'} />
               </OpenUp>
             ) : null}
-            {showCompletedReading && !readingInFlight && lastFreeAnalysesNudge ? (
+            {!isEditing && showCompletedReading && !readingInFlight && lastFreeAnalysesNudge ? (
               <FreeAnalysesNudge nudge={lastFreeAnalysesNudge} className="mx-2 mb-6" />
             ) : null}
             {!isEditing && dreamMemoryItems.length > 0 && (
@@ -3321,7 +3338,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             )}
 
             {/* Native navigation supplies the transition; frequent detail visits show sections immediately. */}
-            {recallRequested ? (
+            {!isEditing && recallRequested ? (
               <DreamRecallAssistantCard
                 dreamId={getDreamRecallStorageId(dream, user?.id ?? null)}
                 originalTranscript={dream.transcript}
@@ -3334,15 +3351,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             ) : null}
             <View>{renderSyncStatusCard()}</View>
 
-            {!isEditing && (
-              <ArrivalReveal play={opensOnSavedMoment && !windowHandedOver} index={1} className="mt-2 mb-5">
-                <View>
-                  <View className="px-2 pb-4">
-                    {renderTranscriptBody()}
-                  </View>
-                </View>
-              </ArrivalReveal>
-            )}
+            <ArrivalReveal play={!isEditing && opensOnSavedMoment && !windowHandedOver} index={1} className="mt-2 mb-5">
+              <View className="px-2 pb-4">{renderTranscriptBody()}</View>
+            </ArrivalReveal>
             {opensOnSavedMoment && !isEditing && !detailsOnSeal ? (
               <ArrivalLater play={!windowHandedOver} ready={!namingOn}>
                 <View className="mx-2 mb-7">{renderMetadataChips()}</View>
@@ -3353,8 +3364,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
             {/* A guest reads on into what an account keeps and adds. */}
             {showCompletedReading && !readingInFlight ? renderFirstValueBackupCard() : null}
-            {!hasIllustratedCover && !spreadOpen ? renderIllustrationSection() : null}
-            {!recallRequested ? (
+            {!isEditing && !hasIllustratedCover && !spreadOpen ? renderIllustrationSection() : null}
+            {!isEditing && !recallRequested ? (
               <ArrivalReveal play={opensOnSavedMoment && !windowHandedOver} index={2}>
                 <DreamRecallAssistantCard dreamId={getDreamRecallStorageId(dream, user?.id ?? null)}
                   originalTranscript={dream.transcript}
@@ -3366,7 +3377,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
             ) : null}
 
 
-            <View>
+            {isEditing ? renderEditActions() : <View>
               {/* The page ends as a book's last page does: an ornament, then what can be done with it. */}
               <BookOrnament className="mt-3 mb-4" />
               <View accessibilityRole="toolbar" accessibilityLabel={t('journal.detail.zone.actions')}
@@ -3419,12 +3430,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               </View>
 
               <View className="flex-row items-center justify-center self-center">
-              {isEditing ? null : (
-                <>
-                  <JournalEditLink onEdit={startEditing} disabled={isAnalysisLocked} />
-                  <View accessible={false} className="h-5 w-px bg-line" />
-                </>
-              )}
+              <JournalEditLink onEdit={startEditing} disabled={isAnalysisLocked} />
+              <View accessible={false} className="h-5 w-px bg-line" />
               <PressableScale
                 onPress={onDelete}
                 disabled={isAnalysisLocked}
@@ -3456,9 +3463,15 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
                 </PressableScale>
               ) : null}
               <JournalFolio folio={folio} className="mt-8" turns="dream" />
-            </View>
+            </View>}
             </View>
         </ReadingScrollView>
+        {Platform.OS === 'ios' && isEditing && isKeyboardVisible ? (
+          <Pressable onPress={Keyboard.dismiss} testID="btn.journal.dismissKeyboard"
+            accessibilityRole="button" className="min-h-11 items-end justify-center bg-ink px-7">
+            <Text className="font-sans-medium text-[15px] text-champagne-on">{t('common.done')}</Text>
+          </Pressable>
+        ) : null}
         {/* On a single page the way back and the painting's flight pass under the page's next step. */}
         {spreadOpen ? null : <JournalReturnTab top={insets.top + 6} onPress={handleBackPress} />}
         {spreadOpen ? null : coverFlightView}
@@ -3488,73 +3501,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         {/* On two facing pages the painting flies across the binding, from the seal to the left-hand page. */}
         {spreadOpen ? coverFlightView : null}
 
-        {isEditing && (
-          <View pointerEvents="auto" testID={TID.Component.DreamEditor} className="absolute inset-0 bg-ink-overlay"
-            style={{ paddingTop: insets.top }}>
-            {Platform.OS === 'ios' && isKeyboardVisible ? (
-              <Pressable
-                onPress={Keyboard.dismiss}
-                testID="btn.journal.dismissKeyboard"
-                accessibilityRole="button"
-                accessibilityLabel={t('common.done')}
-                className="min-h-11 items-end justify-center self-end px-7"
-              >
-                <Text className="font-sans-medium text-[15px] text-champagne-on">{t('common.done')}</Text>
-              </Pressable>
-            ) : null}
-            <ScrollView ref={editorScrollRef} className="flex-1" keyboardShouldPersistTaps="handled"
-              // On two facing pages the dream is written in on its right-hand page, clear of the fold.
-              contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingLeft: spread ? spread.spine + SPREAD_GUTTER : 16,
-                paddingRight: 16, paddingTop: 12, paddingBottom: floatingTranscriptBottom }}
-              onLayout={() => {
-                // The keyboard shrinks the sheet: keep the story being written in view.
-                if (editingStoryRef.current) editorScrollRef.current?.scrollToEnd({ animated: true });
-              }}>
-              {dream.imageUrl ? (
-                <View className="mb-3 w-full items-center border-transparent bg-transparent">
-                  {dream.imageSource !== 'ai' ? (
-                    <PressableScale
-                      onPress={handlePickImage}
-                      disabled={isPickingImage || isAnalysisLocked}
-                      className={`flex-row items-center gap-2 rounded-[10px] border border-line bg-ink-raised px-3.5 py-2.5 ${
-                        (isPickingImage || isAnalysisLocked) ? 'opacity-70' : ''
-                      }`}
-                    >
-                      {isPickingImage ? (
-                        <ActivityIndicator color={noctalia.text.primary} />
-                      ) : (
-                        <IconSymbol name="photo" size={18} color={noctalia.text.primary} />
-                      )}
-                      <Text className="font-sans-bold text-[14px] text-ivory">
-                        {isPickingImage
-                          ? t('journal.detail.image.adding_from_library')
-                          : t('journal.detail.image.replace_user_button')}
-                      </Text>
-                    </PressableScale>
-                  ) : (
-                    <Text className="rounded-[10px] bg-ink-raised px-3.5 py-2.5 text-center font-sans-medium text-[13px] leading-[18px] text-ivory-muted">
-                      {t('journal.detail.image.ai_locked_note')}
-                    </Text>
-                  )}
-                </View>
-              ) : null}
-              {renderMetadataCard('floating')}
-              <View className="rounded-lg border border-line bg-ink-raised px-4 pt-5 pb-3" style={shadows.xl}>
-                {renderTranscriptBody()}
-                <View className="mt-3 flex-row flex-wrap justify-end gap-3">
-                  <Pressable onPress={cancelEditing} testID={TID.Button.CancelDreamEdit} accessibilityRole="button"
-                    className="min-h-[44px] justify-center px-3">
-                    <Text className="font-sans-medium text-ivory">{t('common.cancel')}</Text>
-                  </Pressable>
-                  <Pressable onPress={handleSave} testID={TID.Button.SaveDreamEdit} accessibilityRole="button"
-                    disabled={isAnalysisLocked} className="min-h-[44px] justify-center rounded-md bg-champagne px-4">
-                    <Text className="font-sans-bold text-on-champagne">{t('journal.detail.save_edit')}</Text>
-                  </Pressable>
-                </View>
-              </View>
-            </ScrollView>
-          </View>
-        )}
         <AnalysisNoticeSheet
           visible={Boolean(analysisNotice)}
           onClose={handleDismissAnalysisNotice}
