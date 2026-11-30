@@ -84,7 +84,7 @@ import {
   type VoiceFallbackReason,
 } from '@/apps/dreamer/features/capture/voiceMode';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
-import { buildJournalDetailHref } from '@/apps/dreamer/features/journal/savedConfirmation';
+import { buildJournalDetailHref, type JournalDetailNavigationOptions } from '@/apps/dreamer/features/journal/savedConfirmation';
 import { isTranscriptSaveable } from '@/apps/dreamer/features/capture/draft/progress';
 import {
   insertDictation,
@@ -598,7 +598,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 
   const navigateToSavedDream = useCallback((
     dream: DreamAnalysis,
-    options?: { saved?: boolean; recall?: boolean; autoAnalyze?: boolean }
+    options?: JournalDetailNavigationOptions
   ) => {
     router.replace(buildJournalDetailHref(dream, options));
   }, []);
@@ -611,10 +611,13 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   // The journal only asks whether to read a dream now when it can be read now. A guest's
   // first reading is not asked for: it is the demonstration, read and illustrated at once.
   const { tier: quotaTier, loading: quotaLoading, error: quotaError, quotaStatus, usage: quotaUsage } = useQuota();
-  const readingOffered = getSavedAnalysisAction({
+  const savedAnalysisAction = getSavedAnalysisAction({
     tier: quotaTier, loading: quotaLoading, error: quotaError, status: quotaStatus,
-  }) === 'analyze';
-  const firstGuestReading = readingOffered && !user && quotaTier === 'guest' && (quotaUsage?.analysis?.used ?? 0) === 0;
+  });
+  const readingOffered = savedAnalysisAction === 'analyze';
+  const firstGuestReading = !user && quotaTier === 'guest' && dreams.length === 0
+    && (savedAnalysisAction === 'checking' || savedAnalysisAction === 'check'
+      || (readingOffered && quotaUsage?.analysis?.used === 0));
   /** The dream being sealed until its page takes over, null otherwise. */
   const [sealing, setSealing] = useState<{
     /** Its pre-analysis's key, as the save registered it. */
@@ -1149,15 +1152,19 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
         });
       }
       // Written or told, a saved dream enters the story the same way: the seal, then its saved moment.
-      // Its page reads it at once only when the reader said so in the journal.
+      // The detail checks first-guest eligibility even if it was unknown at save time.
+      const readAtOnce = isNewDream && !completeWithHelp && firstGuestReading;
       const openSavedDream = (read: boolean) => {
         markPerformance('journal.saved_navigation_started', { trace: saveTrace });
-        navigateToSavedDream(savedDream, { saved: true, recall: completeWithHelp, autoAnalyze: read });
+        navigateToSavedDream(savedDream, {
+          saved: true,
+          recall: completeWithHelp,
+          autoAnalyze: readAtOnce ? 'firstGuest' : read,
+        });
       };
       // One success haptic and the seal's sound at the causal moment; the seal then marks its
       // star's birth and arrival.
       playSignature('seal');
-      const readAtOnce = isNewDream && !completeWithHelp && firstGuestReading;
       if (reducedMotion) {
         // The local name is already usable. Reduced motion must not restart a
         // naming wait on the destination after skipping the capture ceremony.

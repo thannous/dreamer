@@ -577,16 +577,38 @@ describe('journal detail saved confirmation route', () => {
       image: { used: 0, limit: 2, remaining: 2 },
     };
     mockQuotaStatus = { canAnalyze: false, guestBootstrapStatus: 'degraded' };
-    mockSearchParams = { id: '42', saved: '1', autoAnalyze: '1' };
+    mockQuotaLoading = true;
+    mockSearchParams = { id: '42', saved: '1', autoAnalyze: 'firstGuest' };
     const view = render(<JournalDetailScreen />);
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
 
+    mockQuotaLoading = false;
     mockQuotaStatus = { canAnalyze: true, guestBootstrapStatus: 'ready' };
     view.rerender(<JournalDetailScreen />);
     await waitFor(() => expect(mockAnalyzeDream).toHaveBeenCalledTimes(1));
     expect(mockAnalyzeDream).toHaveBeenCalledWith(mockDreams[0], mockDreams[0].transcript, {
       replaceExistingImage: true, lang: 'fr', analyticsSource: 'journal_detail',
     });
+  });
+
+  it('keeps reading manual when the recovered quota has already counted a guest analysis', async () => {
+    mockUser = null;
+    mockTier = 'guest';
+    mockQuotaLoading = true;
+    mockSearchParams = { id: '42', saved: '1', autoAnalyze: 'firstGuest' };
+    const view = render(<JournalDetailScreen />);
+
+    mockQuotaLoading = false;
+    mockQuotaUsage = {
+      analysis: { used: 1, limit: 2, remaining: 1 },
+      image: { used: 0, limit: 2, remaining: 2 },
+    };
+    await act(async () => { view.rerender(<JournalDetailScreen />); });
+    expect(mockSetParams).toHaveBeenCalledWith({ autoAnalyze: undefined });
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+
+    await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)); });
+    expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
   });
 
   it.each([

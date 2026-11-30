@@ -445,6 +445,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 }) {
   const { id, remoteId, clientRequestId, saved: savedParam, recall: recallParam, autoAnalyze: autoAnalyzeParam, analyzeAfterPurchase, analysisOwnerId, share: shareParam, edit: editParam } = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string }>();
   const recallRequested = isJournalSavedConfirmationParam(recallParam);
+  const firstGuestAutoAnalysis = autoAnalyzeParam === 'firstGuest';
+  const hasAutoAnalysisIntent = autoAnalyzeParam === '1' || firstGuestAutoAnalysis;
   const { state: onboardingState, transition: transitionOnboarding } = useOnboarding();
   const [savedConfirmationVisible, setSavedConfirmationVisible] = useState(
     () => isJournalSavedConfirmationParam(savedParam)
@@ -1814,7 +1816,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   );
 
   useEffect(() => {
-    if (autoAnalyzeParam !== '1' || autoAnalysisHandledRef.current) return;
+    if (!hasAutoAnalysisIntent || autoAnalysisHandledRef.current) return;
     if (autoAnalysisExpiresAtRef.current === null) {
       autoAnalysisExpiresAtRef.current = Date.now() + GUEST_DEMO_QUOTA_WAIT_MS;
     }
@@ -1832,7 +1834,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       router.setParams({ autoAnalyze: undefined });
     }, remaining);
     return () => clearTimeout(timeout);
-  }, [autoAnalyzeParam]);
+  }, [hasAutoAnalysisIntent]);
 
   useEffect(() => {
     if (analyzeAfterPurchase !== '1' || purchaseAnalysisHandledRef.current) return;
@@ -1857,7 +1859,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     if (!dream || analysisPressInFlightRef.current) return;
     // The explicit tap owns the action if quota recovery happens concurrently.
     autoAnalysisHandledRef.current = true;
-    if (autoAnalyzeParam === '1') router.setParams({ autoAnalyze: undefined });
+    if (hasAutoAnalysisIntent) router.setParams({ autoAnalyze: undefined });
     await whileHeld(analysisPressInFlightRef, async () => {
       if (user && savedAnalysisAction === 'upgrade' && !canResumeAnalysis) {
         router.push(buildAnalysisPaywallHref(dream, user.id));
@@ -1880,14 +1882,14 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
       await runAnalyze(shouldReplaceExistingImage('first'), true);
     });
-  }, [autoAnalyzeParam, canResumeAnalysis, dream, ensureAnalyzeAllowed, guestNeedsAccount, hasExistingImage, runAnalyze, savedAnalysisAction, user]);
+  }, [canResumeAnalysis, dream, ensureAnalyzeAllowed, guestNeedsAccount, hasAutoAnalysisIntent, hasExistingImage, runAnalyze, savedAnalysisAction, user]);
 
-  // Asked in the journal as the seal was struck, the reader chose to read the dream now: the
-  // page takes the step the seal offers, as if pressed, once the allowance confirms it.
+  // Start the saved dream's reading once its allowance is confirmed.
   useEffect(() => {
-    if (autoAnalyzeParam !== '1' || autoAnalysisHandledRef.current || !dream) return;
+    if (!hasAutoAnalysisIntent || autoAnalysisHandledRef.current || !dream) return;
     if (!isSavedArrival || recallRequested
-      || dream.isAnalyzed || dream.analysisStatus !== 'none' || dream.analysisRequestId) {
+      || dream.isAnalyzed || dream.analysisStatus !== 'none' || dream.analysisRequestId
+      || (firstGuestAutoAnalysis && (user || tier !== 'guest'))) {
       autoAnalysisHandledRef.current = true;
       router.setParams({ autoAnalyze: undefined });
       return;
@@ -1895,6 +1897,15 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     // An unavailable credit can be a stale quota response during the first
     // guest bootstrap. Wait for a confirmed eligible response or the timeout.
     if (quotaLoading || savedAnalysisAction !== 'analyze') return;
+    if (firstGuestAutoAnalysis) {
+      const analysesUsed = usage?.analysis?.used;
+      if (analysesUsed === undefined) return;
+      if (analysesUsed !== 0) {
+        autoAnalysisHandledRef.current = true;
+        router.setParams({ autoAnalyze: undefined });
+        return;
+      }
+    }
     const timer = setTimeout(() => {
       if (autoAnalysisHandledRef.current) return;
       // A guest's reading comes with its illustration while one is still offered.
@@ -1907,8 +1918,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       void handleAnalyze();
     }, 0);
     return () => clearTimeout(timer);
-  }, [autoAnalyzeParam, dream, guestImageAvailable, handleAnalyze, isSavedArrival, quotaLoading, recallRequested,
-    runAnalyze, savedAnalysisAction, user]);
+  }, [dream, firstGuestAutoAnalysis, guestImageAvailable, handleAnalyze, hasAutoAnalysisIntent, isSavedArrival, quotaLoading,
+    recallRequested, runAnalyze, savedAnalysisAction, tier, usage?.analysis?.used, user]);
 
   const handleReplaceImage = useCallback(() => {
     void runAnalyze(shouldReplaceExistingImage('replace'));

@@ -37,9 +37,15 @@ export function shouldOfferSavedDreamAnalysis(input: {
   return dreamId != null && dreamId === String(input.pendingSavedDreamId).trim();
 }
 
+export type JournalDetailNavigationOptions = {
+  saved?: boolean;
+  recall?: boolean;
+  autoAnalyze?: boolean | 'firstGuest';
+};
+
 export function buildJournalDetailHref(
   dreamId: string | number | DreamAnalysis,
-  options?: { saved?: boolean; recall?: boolean; autoAnalyze?: boolean }
+  options?: JournalDetailNavigationOptions
 ): Href {
   const params: Record<string, string> = typeof dreamId === 'object'
     ? { ...getDreamRouteParams(dreamId) }
@@ -48,7 +54,7 @@ export function buildJournalDetailHref(
     params[JOURNAL_SAVED_CONFIRMATION_PARAM] = JOURNAL_SAVED_CONFIRMATION_VALUE;
   }
   if (options?.recall) params.recall = '1';
-  if (options?.autoAnalyze) params.autoAnalyze = '1';
+  if (options?.autoAnalyze) params.autoAnalyze = options.autoAnalyze === true ? '1' : options.autoAnalyze;
 
   return {
     pathname: '/journal/[id]',
