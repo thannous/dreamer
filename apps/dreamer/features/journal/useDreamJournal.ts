@@ -1910,7 +1910,7 @@ export const useDreamJournal = () => {
         analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
 
         if (isMockMode) {
-          await markMockAnalysis({ id: dreamId });
+          await markMockAnalysis({ id: dreamId }, tier === 'guest' && !dream.isAnalyzed);
         }
 
         quotaService.invalidate(user);

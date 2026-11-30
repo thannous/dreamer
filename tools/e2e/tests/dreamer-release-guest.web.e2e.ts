@@ -84,7 +84,10 @@ test('guest reads and sees its first dream illustrated unasked, then is offered 
   await expect(screen.getByTestId('component.dreamDetail.savedMoment.painting')).toHaveCount(0);
   await expect(screen.getByTestId('component.dreamDetail.savedMoment.artwork')).toHaveCount(0);
   await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
+  await expect(screen.getByTestId('component.dreamDetail.actionDock')).toHaveCount(0);
   await app.screenshot('guest-second-dream-unread');
+  await screen.getByTestId('btn.navigateJournal', { visible: true }).tap();
+  await expect(screen.getByTestId('screen.journal', { visible: true })).toBeVisible();
 });
 
 // App Review (2026-10-19): each card leads with the amount billed, and a guest reads the renewal

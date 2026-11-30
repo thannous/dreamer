@@ -8,6 +8,7 @@ const stories = [
   'I walked through a garden at night, and a lamp stayed lit at the end of the path.',
   'A night train crossed a forest of lanterns while I looked for my ticket.',
   'An hourglass counted down under the sea and nobody else could see it.',
+  'I crossed a quiet wooden bridge as the first snow fell into the river.',
 ];
 
 async function startAsNewGuest(page: Page) {
@@ -23,10 +24,10 @@ async function answerConsent(page: Page) {
 }
 
 /**
- * Saves a dream through the capture seal. Returns whether the seal asked to read it;
- * `read` answers that question. A dream read at once opens without the question.
+ * Saves a dream through the capture seal and defers the reading when offered.
+ * Returns whether the seal asked. An automatic reading opens without the question.
  */
-async function saveDream(page: Page, story: string, { read = false } = {}) {
+async function saveDream(page: Page, story: string) {
   await page.getByTestId('input.dreamTranscript').fill(story);
   await page.getByTestId('btn.saveDream').click();
   const card = page.getByTestId('component.transcriptCard').filter({ visible: true });
@@ -38,7 +39,7 @@ async function saveDream(page: Page, story: string, { read = false } = {}) {
     await answerConsent(page);
     if (await readNow.count()) {
       asked = true;
-      await page.getByTestId(read ? 'btn.dreamCaptureSeal.readNow' : 'btn.dreamCaptureSeal.readLater')
+      await page.getByTestId('btn.dreamCaptureSeal.readLater')
         .filter({ visible: true }).click({ timeout: 2_000 }).catch(() => undefined);
     }
     return card.count();
@@ -74,7 +75,34 @@ async function guestReady(page: Page, guestApi: GuestApi) {
   await expect.poll(() => guestApi.count('guest/session') && guestApi.count('quota/status'), { timeout: 30_000 }).toBeGreaterThan(0);
 }
 
-test('a guest gets its first dream read at once, its second on request, then an account for more', {
+async function expectCompletedImages(guestApi: GuestApi, count: number) {
+  await expect.poll(async () => {
+    const jobs = await Promise.all(guestApi.calls.filter(call => call.route === 'image-jobs/status' && call.status === 200)
+      .map(call => call.body as Promise<{ jobId?: string; status?: string; resultPayload?: { imageUrl?: string } } | null>));
+    return new Set(jobs.filter(job => job?.status === 'succeeded' && job.resultPayload?.imageUrl).map(job => job?.jobId)).size;
+  }, { timeout: 30_000 }).toBe(count);
+}
+
+async function expectMonthlyUsage(guestApi: GuestApi, used: number) {
+  await expect.poll(async () => {
+    const quota = guestApi.calls.filter(call => call.route === 'quota/status' && call.status === 200).at(-1);
+    const status = await quota?.body as {
+      guestFirstDreamBonusAvailable?: boolean;
+      usage?: { analysis?: { used?: number; limit?: number }; image?: { used?: number; limit?: number } };
+    } | null;
+    return {
+      firstDreamBonusAvailable: status?.guestFirstDreamBonusAvailable,
+      analysis: status?.usage?.analysis,
+      image: status?.usage?.image,
+    };
+  }, { timeout: 30_000 }).toMatchObject({
+    firstDreamBonusAvailable: false,
+    analysis: { used, limit: 2 },
+    image: { used, limit: 2 },
+  });
+}
+
+test('a guest gets a first dream bonus, then two monthly readings and illustrations', {
   tags: ['guest'], timeout: 300_000,
 }, async ({ page, guestApi }) => {
   await guestReady(page, guestApi);
@@ -82,25 +110,31 @@ test('a guest gets its first dream read at once, its second on request, then an 
   expect((await saveDream(page, stories[0])).asked).toBe(false);
   await expectReading(page);
   expect(guestApi.count('analyzeDream')).toBe(1);
+  await expectCompletedImages(guestApi, 1);
+  await expectMonthlyUsage(guestApi, 0);
+
+  for (const [index, story] of stories.slice(1, 3).entries()) {
+    await newDream(page);
+    expect((await saveDream(page, story)).asked).toBe(true);
+    const savedMoment = page.getByTestId('component.dreamDetail.savedMoment').filter({ visible: true });
+    const analyze = savedMoment.getByTestId('btn.dream.primaryCta');
+    await expect(analyze).toBeEnabled();
+    expect(guestApi.count('analyzeDream')).toBe(index + 1);
+    expect(guestApi.count('image-jobs', 202)).toBe(index + 1);
+    await analyze.click();
+    await expectReading(page);
+    expect(guestApi.count('analyzeDream')).toBe(index + 2);
+    await expectCompletedImages(guestApi, index + 2);
+    await expectMonthlyUsage(guestApi, index + 1);
+  }
 
   await newDream(page);
-  expect((await saveDream(page, stories[1], { read: true })).asked).toBe(true);
-  await expectReading(page);
-  expect(guestApi.count('analyzeDream')).toBe(2);
-
-  // The server's quota now says both free analyses are used, and the app asks for no third:
-  // the dream is kept and an account is offered.
-  await expect.poll(async () => {
-    const quota = guestApi.calls.filter(call => call.route === 'quota/status' && call.status === 200).at(-1);
-    const usage = (await quota?.body as { usage?: { analysis?: { used?: number; limit?: number } } } | null)?.usage?.analysis;
-    return usage && `${usage.used}/${usage.limit}`;
-  }, { timeout: 30_000 }).toBe('2/2');
-  await newDream(page);
-  await saveDream(page, stories[2]);
+  expect((await saveDream(page, stories[3])).asked).toBe(false);
   await expect(page.getByText('Your included analyses are used up. A free account unlocks new analyses.', { exact: true })
     .filter({ visible: true })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('btn.dream.primaryCta').filter({ visible: true })).toContainText('Create account');
-  expect(guestApi.calls.filter(call => call.route === 'analyzeDream')).toHaveLength(2);
+  expect(guestApi.calls.filter(call => call.route === 'analyzeDream')).toHaveLength(3);
+  expect(guestApi.calls.filter(call => call.route === 'image-jobs')).toHaveLength(3);
 });
 
 test('« Nouvel invité » waits for an empty guest journal, then the device reads its first dream at once again', {

@@ -24,6 +24,7 @@ import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
 import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
+import { getGuestRecordedDreamCount } from '@/apps/dreamer/features/quota/providers/GuestDreamCounter';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
@@ -617,7 +618,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const readingOffered = savedAnalysisAction === 'analyze';
   const firstGuestReading = !user && quotaTier === 'guest' && dreams.length === 0
     && (savedAnalysisAction === 'checking' || savedAnalysisAction === 'check'
-      || (readingOffered && quotaUsage?.analysis?.used === 0));
+      || (readingOffered && (quotaStatus?.guestFirstDreamBonusAvailable ?? (quotaUsage?.analysis?.used === 0))));
   /** The dream being sealed until its page takes over, null otherwise. */
   const [sealing, setSealing] = useState<{
     /** Its pre-analysis's key, as the save registered it. */
@@ -1101,6 +1102,9 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     // The save operation itself refuses a second save while one is pending or done.
     if (!isHydrated || isReviewPreparationPending() || captureReviewRef.current?.pendingAnswer?.trim()) return;
     await attempt(async () => {
+      // The recording count survives deletion and monthly analysis renewal.
+      const firstGuestRecording = firstGuestReading
+        && await getGuestRecordedDreamCount(0).then(count => count === 0, () => false);
       const saved = await saveCapture({
         prepare: async () => {
           if (isRecordingRef.current || dictationIntentRef.current === 'listening') {
@@ -1153,7 +1157,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       }
       // Written or told, a saved dream enters the story the same way: the seal, then its saved moment.
       // The detail checks first-guest eligibility even if it was unknown at save time.
-      const readAtOnce = isNewDream && !completeWithHelp && firstGuestReading;
+      const readAtOnce = isNewDream && !completeWithHelp && firstGuestRecording;
       const openSavedDream = (read: boolean) => {
         markPerformance('journal.saved_navigation_started', { trace: saveTrace });
         navigateToSavedDream(savedDream, {

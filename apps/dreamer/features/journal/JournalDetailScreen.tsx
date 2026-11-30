@@ -918,11 +918,13 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     }
     return canGenerateImageNow;
   }, [canGenerateImageNow, quotaLoading, usage?.image]);
+  const firstDreamBonusImage = Boolean(quotaStatus?.guestFirstDreamBonusImageRequestId
+    && quotaStatus.guestFirstDreamBonusImageRequestId === dream?.analysisRequestId && !dream?.imageUrl);
   const illustrationAccess = useMemo(
     () =>
       resolveJournalIllustrationAccess({
         tier,
-        canGenerateImageNow: tier === 'guest' ? guestImageAvailable : canGenerateImageNow,
+        canGenerateImageNow: tier === 'guest' ? guestImageAvailable || firstDreamBonusImage : canGenerateImageNow,
         isAnalyzed: analysisState.isAnalyzed,
         imageUrl: dream?.imageUrl,
         analysisRequestId: dream?.analysisRequestId,
@@ -932,6 +934,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
       canGenerateImageNow,
       dream?.analysisRequestId,
       dream?.imageUrl,
+      firstDreamBonusImage,
       guestImageAvailable,
       tier,
     ]
@@ -1880,9 +1883,15 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         return;
       }
 
-      await runAnalyze(shouldReplaceExistingImage('first'), true);
+      const includeGuestImage = tier === 'guest' && (
+        firstDreamBonusImage || quotaStatus?.guestFirstDreamBonusAvailable === true
+        || (!canResumeAnalysis && guestImageAvailable)
+      );
+      await runAnalyze(includeGuestImage, true);
     });
-  }, [canResumeAnalysis, dream, ensureAnalyzeAllowed, guestNeedsAccount, hasAutoAnalysisIntent, hasExistingImage, runAnalyze, savedAnalysisAction, user]);
+  }, [canResumeAnalysis, dream, ensureAnalyzeAllowed, firstDreamBonusImage, guestImageAvailable, guestNeedsAccount,
+    hasAutoAnalysisIntent, hasExistingImage, quotaStatus?.guestFirstDreamBonusAvailable,
+    runAnalyze, savedAnalysisAction, tier, user]);
 
   // Start the saved dream's reading once its allowance is confirmed.
   useEffect(() => {
@@ -1900,7 +1909,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     if (firstGuestAutoAnalysis) {
       const analysesUsed = usage?.analysis?.used;
       if (analysesUsed === undefined) return;
-      if (analysesUsed !== 0) {
+      if (!(quotaStatus?.guestFirstDreamBonusAvailable ?? (analysesUsed === 0))) {
         autoAnalysisHandledRef.current = true;
         router.setParams({ autoAnalyze: undefined });
         return;
@@ -1908,18 +1917,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     }
     const timer = setTimeout(() => {
       if (autoAnalysisHandledRef.current) return;
-      // A guest's reading comes with its illustration while one is still offered.
-      if (!user && guestImageAvailable) {
-        autoAnalysisHandledRef.current = true;
-        router.setParams({ autoAnalyze: undefined });
-        void runAnalyze(true);
-        return;
-      }
       void handleAnalyze();
     }, 0);
     return () => clearTimeout(timer);
-  }, [dream, firstGuestAutoAnalysis, guestImageAvailable, handleAnalyze, hasAutoAnalysisIntent, isSavedArrival, quotaLoading,
-    recallRequested, runAnalyze, savedAnalysisAction, tier, usage?.analysis?.used, user]);
+  }, [dream, firstGuestAutoAnalysis, handleAnalyze, hasAutoAnalysisIntent, isSavedArrival, quotaLoading,
+    quotaStatus?.guestFirstDreamBonusAvailable, recallRequested, savedAnalysisAction, tier, usage?.analysis?.used, user]);
 
   const handleReplaceImage = useCallback(() => {
     void runAnalyze(shouldReplaceExistingImage('replace'));
@@ -2628,6 +2630,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // After a capture the struck seal offers the dream's reading itself, then shows it read.
   const sealReads = sealVisible && isSavedArrival && !isStalePrimaryAction && Boolean(detailActionCard)
     && (visiblePrimaryAction === 'analyze' || readingInFlight);
+  const hideGuestSavedAnalysisDock = tier === 'guest' && sealReads && savedAnalysisAction === 'analyze'
+    && !readingInFlight && !previewHoldsStep;
   // Whatever page it is on, the seal says while the dream is being read; the dock need not.
   const sealShowsReading = sealVisible && readingInFlight;
   // Once read, the seal offers the dream's illustration, which it then paints in its own window,
@@ -3251,7 +3255,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
           contentContainerStyle={{
             paddingTop: hasIllustratedCover && !spreadOpen ? 0 : navigationHeight - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP,
-            paddingBottom: (isEditing || previewHidesDock ? 32 : actionDockHeight + 32) + insets.bottom,
+            paddingBottom: (isEditing || previewHidesDock || hideGuestSavedAnalysisDock ? 32 : actionDockHeight + 32) + insets.bottom,
           }}
           scrollEventThrottle={16}
           onScroll={Platform.OS === 'web' ? (event) => {
@@ -3497,7 +3501,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         ) : null}
         {/* The page's next step, at the foot of the reading's page. */}
         {!isEditing && !isInteractingWithNote && !isKeyboardVisible && (spreadOpen || !hasIllustratedCover || readingActionVisible)
-          && !(sealShowsReading && !isSavedArrival) && !previewHidesDock ? (
+          && !(sealShowsReading && !isSavedArrival) && !previewHidesDock && !hideGuestSavedAnalysisDock ? (
           <View testID="component.dreamDetail.actionDock"
             className={`absolute bottom-0 left-0 right-0 bg-ink px-6 pt-3 ${isSavedArrival ? '' : 'border-t border-line'}`}
             style={{ paddingBottom: Math.max(insets.bottom, 12), paddingLeft: spreadOpen ? SPREAD_GUTTER : undefined }}

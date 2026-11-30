@@ -74,6 +74,7 @@ Deno.test('guest quota claim forwards the stable request id to the receipt RPC',
         p_analysis_request_id: '3f73ab45-9a14-4db9-94a3-d24724457d9e',
         p_limit: 1,
         p_transcript_sha256: 'a'.repeat(64),
+        p_first_dream_bonus: true,
       },
     },
   ]);

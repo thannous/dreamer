@@ -1018,7 +1018,7 @@ const translations: Record<string, string> = {
     'subscription.paywall.variant.analysis_limit.chip': 'Included analyses used',
     'subscription.paywall.variant.analysis_limit.title': 'Your next dreams, read as you wake',
     'subscription.paywall.variant.analysis_limit.subtitle': 'Your included analyses come back on {date}. With Plus, every dream can be analyzed and illustrated right away.',
-    'subscription.paywall.variant.analysis_limit.subtitle_guest': "Without an account, your included analyses don’t come back. A free account gives you {analyses} a month, and Plus makes them unlimited.",
+    'subscription.paywall.variant.analysis_limit.subtitle_guest': "Your two included analyses renew every month. A free account gives you {analyses} a month, and Plus makes them unlimited.",
     'subscription.paywall.variant.analysis_limit.cta': 'Get Plus',
     'subscription.paywall.variant.analysis_cta.chip': 'Analysis requested',
     'subscription.paywall.variant.analysis_cta.title': 'Unlock a deeper analysis of this dream',

@@ -397,11 +397,16 @@ export function SavedDreamMoment({
         <Animated.View key={action.label} style={labelMotion as StyleProp<ViewStyle>}
           className={`flex-row items-center justify-center gap-2 px-2 py-2.5 ${action.disabled ? 'opacity-60' : ''}`}>
           {action.icon ? <IconSymbol name={action.icon} size={18} color={accent} /> : null}
-          <GlintedWords testID={tid(TID.Text.DreamDetailActionTitle)} accessibilityLiveRegion="polite"
-            light={noctalia.atmosphere.sheen} glow={`${accent}${dark ? '73' : '00'}`}
-            className="text-center font-display-medium text-[21px] leading-[28px] text-champagne-on">
-            {action.label}
-          </GlintedWords>
+          <View className="shrink">
+            <GlintedWords testID={tid(TID.Text.DreamDetailActionTitle)} accessibilityLiveRegion="polite"
+              light={noctalia.atmosphere.sheen} glow={`${accent}${dark ? '73' : '00'}`}
+              className="text-center font-display-medium text-[21px] leading-[28px] text-champagne-on">
+              {action.label}
+            </GlintedWords>
+            {takeStep ? (
+              <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-px" style={{ backgroundColor: accent }} />
+            ) : null}
+          </View>
           {takeStep ? <IconSymbol name="chevron.right" size={18} color={accent} /> : null}
         </Animated.View>
       ) : action?.emphasis ? (

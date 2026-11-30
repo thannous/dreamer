@@ -46,6 +46,9 @@ type GuestQuotaRpc = {
   effective_image_limit?: unknown;
   risk_score?: unknown;
   risk_level?: unknown;
+  quota_resets_at?: unknown;
+  first_dream_bonus_available?: unknown;
+  first_dream_bonus_request_id?: unknown;
 };
 
 export function buildGuestQuotaStatus(
@@ -73,6 +76,15 @@ export function buildGuestQuotaStatus(
 
   return {
     tier: 'guest',
+    ...(typeof quotaData?.quota_resets_at === 'string'
+      ? { guestQuotaResetsAt: quotaData.quota_resets_at }
+      : {}),
+    ...(typeof quotaData?.first_dream_bonus_available === 'boolean'
+      ? { guestFirstDreamBonusAvailable: quotaData.first_dream_bonus_available }
+      : {}),
+    ...(imageLimit > 0 && typeof quotaData?.first_dream_bonus_request_id === 'string'
+      ? { guestFirstDreamBonusImageRequestId: quotaData.first_dream_bonus_request_id }
+      : {}),
     usage: {
       analysis: metric(analysisUsed, analysisLimit),
       exploration: metric(explorationUsed, null),

@@ -49,6 +49,7 @@ describe('check-db-contract guest image quota behavior', () => {
               allowed: true,
               new_count: 1,
               is_upgraded: false,
+              claimed_at: '2027-01-02T03:04:05Z',
             },
           },
         ],
@@ -68,6 +69,10 @@ describe('check-db-contract guest image quota behavior', () => {
     expect(client.calls[2]).toMatchObject({
       sql: 'select public.increment_guest_quota($1::text, $2::text, $3::integer) as result',
       params: [expect.any(String), 'image', 1],
+    });
+    expect(client.calls[4]).toMatchObject({
+      sql: 'select public.release_guest_quota_claim($1::text, $2::text, $3::timestamptz) as result',
+      params: [expect.any(String), 'image', '2027-01-02T03:04:05Z'],
     });
     expect(client.calls.at(-1)).toMatchObject({ sql: 'ROLLBACK' });
   });

@@ -59,6 +59,7 @@ export async function claimGuestAnalysisQuota({
     p_analysis_request_id: analysisRequestId,
     p_limit: limit,
     p_transcript_sha256: transcriptSha256,
+    p_first_dream_bonus: true,
   });
 
   if (error) {

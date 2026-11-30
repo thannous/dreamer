@@ -2316,6 +2316,22 @@ describe('Recording screen', () => {
     expect(screen.queryByTestId('btn.dreamCaptureSeal.readNow')).toBeNull();
   });
 
+  it('asks before reading when a guest has fresh credits but deleted a previous dream', async () => {
+    mockCurrentUser = null;
+    mockGetGuestRecordedDreamCount.mockResolvedValue(1);
+    mockQuotaState = { tier: 'guest', loading: false, error: null, usage: { analysis: { used: 0, limit: 2, remaining: 2 } } };
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    fireEvent.change(screen.getByTestId(TID.Input.DreamTranscript), {
+      target: { value: 'A new capture after deleting an earlier dream' },
+    });
+    fireEvent.click(getCaptureSaveAction());
+    await answerTheJournal('later');
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/journal/[id]', params: { id: '42', saved: '1' },
+    }));
+  });
+
   it('does not request a first guest reading for a later dream while allowance loads', async () => {
     mockCurrentUser = null;
     mockDreams = [buildDream('The previously saved first guest dream', 41)];

@@ -326,6 +326,10 @@ export interface QuotaStatus {
   reasons?: string[]; // Reasons why an action is blocked
   riskScore?: number;
   riskLevel?: 'low' | 'elevated' | 'high';
+  /** Next monthly renewal supplied by the guest quota server. */
+  guestQuotaResetsAt?: string;
+  guestFirstDreamBonusAvailable?: boolean;
+  guestFirstDreamBonusImageRequestId?: string;
   guestBootstrapStatus?: 'ready' | 'degraded' | 'disabled';
   guestBootstrapReasonCode?:
     | 'guest_session_unavailable'

@@ -392,10 +392,13 @@ async function runGuestQuotaImageSupportBehaviorCheck(client) {
       throw new Error('get_guest_quota_status().image_count must increment after an image claim');
     }
 
+    if (typeof incrementResult.claimed_at !== 'string' || !Number.isFinite(Date.parse(incrementResult.claimed_at))) {
+      throw new Error('increment_guest_quota().claimed_at must be the reservation timestamp');
+    }
     const releaseResult = await queryFunctionJsonResult(
       client,
-      'select public.release_guest_quota_claim($1::text, $2::text) as result',
-      [fingerprint, 'image']
+      'select public.release_guest_quota_claim($1::text, $2::text, $3::timestamptz) as result',
+      [fingerprint, 'image', incrementResult.claimed_at]
     );
 
     if (requireBoolean(releaseResult.released, 'release_guest_quota_claim().released') !== true) {

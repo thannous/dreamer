@@ -4,7 +4,7 @@ import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } f
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import type { Route } from 'playwright/test';
-import { test as base, repoRoot, backendOrigin, restrictNetwork } from './backend-fixtures';
+import { admin, test as base, repoRoot, backendOrigin, restrictNetwork } from './backend-fixtures';
 
 export { expect, journal, admin } from './backend-fixtures';
 
@@ -16,7 +16,7 @@ export type GuestApi = {
 };
 
 // The routes a guest journey reads; every other answer still reaches the page.
-const GUEST_ROUTE = /\/functions\/v1\/api\/(guest\/session|quota\/status|analyzeDream|dev-local\/guest-reset)$/;
+const GUEST_ROUTE = /\/functions\/v1\/api\/(guest\/session|quota\/status|analyzeDream|image-jobs(?:\/status)?|dev-local\/guest-reset)$/;
 // Cloudflare's widget script, answered here: the always-pass test site key in the backend
 // profile then hands the app a token offline, and tools/dev-local/api-server.ts accepts any
 // non-empty token (the hosted API verifies it with Cloudflare).
@@ -49,6 +49,11 @@ export const test = base.extend<{ guestApi: GuestApi }>({
   guestApi: async ({ page, context }, provide) => {
     if (!process.env.E2E_BACKEND_STATUS_FILE) throw new Error('Use npm run test:e2e:backend for the guest API');
     await restrictNetwork(context);
+    const bucket = await admin.storage.getBucket('dream-images');
+    if (bucket.error) {
+      const created = await admin.storage.createBucket('dream-images', { public: false });
+      if (created.error && (await admin.storage.getBucket('dream-images')).error) throw created.error;
+    }
     const port = await availableLoopbackPort();
     const origin = `http://127.0.0.1:${port}`;
     const output = resolve(repoRoot, 'tools/e2e', process.env.E2E_OUTPUT ?? '.e2e/backend-web');
@@ -69,7 +74,16 @@ export const test = base.extend<{ guestApi: GuestApi }>({
         // the server's own fetch guard then refuses every destination but this machine.
         return spawn('deno', ['run', '--no-config', '--cached-only', '--allow-net=127.0.0.1,deno.land:443', '--allow-env',
           `--allow-read=${repoRoot},${dir}`, 'tools/dev-local/api-server.ts'], {
-          cwd: repoRoot, env: { ...process.env, DEV_LOCAL_MANIFEST: manifest }, stdio: ['ignore', log, log],
+          cwd: repoRoot,
+          env: {
+            ...process.env,
+            DEV_LOCAL_MANIFEST: manifest,
+            // Exercise the first gift and both monthly credits without waiting for
+            // the production burst window to pass. The quota routes stay active.
+            AI_ANALYZE_DREAM_MAX_PER_WINDOW_GUEST: '3',
+            AI_IMAGE_MAX_PER_WINDOW_GUEST: '3',
+          },
+          stdio: ['ignore', log, log],
         });
       } finally { closeSync(log); }
     })();
@@ -85,7 +99,7 @@ export const test = base.extend<{ guestApi: GuestApi }>({
       if (!match || response.request().method() !== 'POST') return;
       // The server's quota answers are kept: a journey reads what the server said, not only that it answered.
       calls.push({ route: match[1], status: response.status(),
-        ...(match[1] === 'quota/status' ? { body: response.json().catch(() => null) } : {}) });
+        ...(['quota/status', 'image-jobs/status'].includes(match[1]) ? { body: response.json().catch(() => null) } : {}) });
     });
     const pattern = /\/functions\/v1\/[^?]*(?:\?.*)?$/;
     let unrouting = false;

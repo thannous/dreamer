@@ -13,6 +13,7 @@ type MockQuotaState = {
   analyzedDreamIds: number[];
   exploredDreamIds: number[];
   imagedDreamIds: number[];
+  guestBonusDreamId?: number;
 };
 
 const STORAGE_KEY = 'mock_quota_events_v1';
@@ -40,6 +41,7 @@ const safeParseState = (raw: string | null): MockQuotaState => {
       analyzedDreamIds: Array.isArray(parsed.analyzedDreamIds) ? parsed.analyzedDreamIds : [],
       exploredDreamIds: Array.isArray(parsed.exploredDreamIds) ? parsed.exploredDreamIds : [],
       imagedDreamIds: Array.isArray(parsed.imagedDreamIds) ? parsed.imagedDreamIds : [],
+      guestBonusDreamId: typeof parsed.guestBonusDreamId === 'number' ? parsed.guestBonusDreamId : undefined,
     };
   } catch {
     return DEFAULT_STATE;
@@ -69,6 +71,7 @@ async function syncWithDreams(state: MockQuotaState): Promise<MockQuotaState> {
   const imageFromDreams = countAiGeneratedImages(dreams);
 
   const next: MockQuotaState = {
+    ...state,
     analysisCount: Math.max(state.analysisCount, analysisFromDreams),
     explorationCount: Math.max(state.explorationCount, explorationFromDreams),
     imageCount: Math.max(state.imageCount, imageFromDreams),
@@ -176,10 +179,10 @@ async function migrateFromDreamsIfNeeded(): Promise<void> {
   }
 }
 
-export async function getMockAnalysisCount(): Promise<number> {
+export async function getMockAnalysisCount(guest = false): Promise<number> {
   await migrateFromDreamsIfNeeded();
   const state = await loadState();
-  return state.analysisCount;
+  return guest && state.guestBonusDreamId !== undefined ? state.analysisCount - 1 : state.analysisCount;
 }
 
 export async function getMockExplorationCount(): Promise<number> {
@@ -188,10 +191,11 @@ export async function getMockExplorationCount(): Promise<number> {
   return state.explorationCount;
 }
 
-export async function getMockImageCount(): Promise<number> {
+export async function getMockImageCount(guest = false): Promise<number> {
   await migrateFromDreamsIfNeeded();
   const state = await loadState();
-  return state.imageCount;
+  const usedBonus = guest && state.guestBonusDreamId !== undefined && state.imagedDreamIds.includes(state.guestBonusDreamId);
+  return usedBonus ? state.imageCount - 1 : state.imageCount;
 }
 
 export async function isDreamAnalyzedMock(dreamId?: number): Promise<boolean> {
@@ -208,19 +212,21 @@ export async function isDreamExploredMock(dreamId?: number): Promise<boolean> {
   return state.exploredDreamIds.includes(dreamId);
 }
 
-export async function markMockAnalysis(dream?: Pick<DreamAnalysis, 'id'>): Promise<number> {
+export async function markMockAnalysis(dream?: Pick<DreamAnalysis, 'id'>, guest = false): Promise<number> {
   await migrateFromDreamsIfNeeded();
   const state = await loadState();
   const dreamId = dream?.id;
 
-  if (dreamId && state.analyzedDreamIds.includes(dreamId)) {
-    return state.analysisCount;
-  }
+  const alreadyCounted = dreamId !== undefined && state.analyzedDreamIds.includes(dreamId);
+  const firstGuestDream = guest && dreamId !== undefined && state.guestBonusDreamId === undefined
+    && state.analysisCount === (alreadyCounted ? 1 : 0);
+  if (alreadyCounted && !firstGuestDream) return state.analysisCount;
 
   const updated: MockQuotaState = {
     ...state,
-    analysisCount: state.analysisCount + 1,
-    analyzedDreamIds: dreamId
+    ...(firstGuestDream ? { guestBonusDreamId: dreamId } : {}),
+    analysisCount: state.analysisCount + (alreadyCounted ? 0 : 1),
+    analyzedDreamIds: dreamId && !alreadyCounted
       ? [...state.analyzedDreamIds, dreamId]
       : state.analyzedDreamIds,
   };
