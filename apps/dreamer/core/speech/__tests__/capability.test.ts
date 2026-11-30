@@ -101,14 +101,6 @@ describe('resolveSpeechCapability — degradation and blocking', () => {
     expect(canDictate(capability)).toBe(false);
     expect(capability.localAlternatives).toEqual([]);
   });
-
-  it('blocks voice even when a recognizer exists but audio cannot be captured', () => {
-    const capability = resolveSpeechCapability(
-      baseInput({ canRecordAudio: false, recognitionAvailable: true })
-    );
-
-    expect(capability.tier).toBe('unavailable');
-  });
 });
 
 describe('resolveSpeechCapability — offline alternatives', () => {

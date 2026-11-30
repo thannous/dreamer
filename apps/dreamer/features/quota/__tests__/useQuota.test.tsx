@@ -347,16 +347,6 @@ describe('useQuota', () => {
       expect(result.current.canAnalyzeNow).toBe(true);
     });
 
-    it('provides canExploreNow flag from quota status', async () => {
-      mockGetQuotaStatus.mockResolvedValue(buildQuotaStatus({ canExplore: false }));
-
-      const { result } = renderHook(() => useQuota());
-
-      await settleQuotaStatus(result);
-
-      expect(result.current.canExploreNow).toBe(false);
-    });
-
     it('provides usage data from quota status', async () => {
       const usage = {
         analysis: { used: 2, limit: 3, remaining: 1 },

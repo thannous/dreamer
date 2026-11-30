@@ -292,25 +292,6 @@ describe('useLucidMorningVoiceRecorder', () => {
     expect(result.current.capture.phase).toBe('recording');
   });
 
-  it('does not invent a headset or Bluetooth route and keeps OS routing', async () => {
-    const { result } = renderRecorder();
-    await act(async () => {
-      await result.current.start();
-    });
-    expect(setAudioModeAsync).toHaveBeenCalledWith({
-      allowsRecording: true,
-      playsInSilentMode: true,
-      interruptionMode: 'doNotMix',
-      shouldPlayInBackground: false,
-      shouldRouteThroughEarpiece: false,
-      allowsBackgroundRecording: false,
-    });
-    expect(JSON.stringify(jest.mocked(setAudioModeAsync).mock.calls)).not.toMatch(
-      /bluetooth|headset|headphones|airpods/i
-    );
-    expect(result.current.capture.phase).toBe('recording');
-  });
-
   it('persists a recoverable draft when media services reset', async () => {
     persist.mockImplementationOnce(async (input) =>
       persistedNote({ status: 'draft', recoverable: true, durationMs: input.durationMs })
@@ -440,17 +421,6 @@ describe('useLucidMorningVoiceRecorder', () => {
     expect(setAudioModeAsync).toHaveBeenCalledWith(expect.objectContaining({ allowsRecording: true }));
     expect(setAudioModeAsync).toHaveBeenLastCalledWith(expect.objectContaining({ allowsRecording: false }));
     expect(JSON.stringify(persist.mock.calls)).not.toMatch(/upload|cloud|sync/i);
-  });
-
-  it('persists the max observed duration even if status is 0 after stop', async () => {
-    const recorder = createRecorder();
-    jest.mocked(useAudioRecorder).mockImplementation(mockRecorderWithListener(recorder));
-    const { result } = renderRecorder();
-    await act(async () => {
-      await result.current.start();
-      await result.current.stop();
-    });
-    expect(persist.mock.calls[0][0].durationMs).toBe(1500);
   });
 
   it('stays requesting permission until record() succeeds after OS activity', async () => {

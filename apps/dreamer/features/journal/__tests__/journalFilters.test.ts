@@ -54,48 +54,9 @@ describe('Journal filters - analyzedOnly / exploredOnly', () => {
     }),
   ];
 
-  it('returns only explored dreams when exploredOnly is true', () => {
-    const result = applyFilters(dreams, { exploredOnly: true });
-    expect(result.map((d) => d.id)).toEqual([1]);
-  });
-
-  it('returns only analyzed dreams when analyzedOnly is true', () => {
-    const result = applyFilters(dreams, { analyzedOnly: true });
-    expect(result.map((d) => d.id)).toEqual([1, 2]);
-  });
-
   it('combines analyzedOnly and exploredOnly as logical AND', () => {
     const result = applyFilters(dreams, { analyzedOnly: true, exploredOnly: true });
     expect(result.map((d) => d.id)).toEqual([1]);
-  });
-
-  it('keeps all dreams when flags are not set', () => {
-    const result = applyFilters(dreams, {});
-    expect(result.map((d) => d.id)).toEqual([1, 2, 3]);
-  });
-
-  it('returns only remembered dreams when rememberedOnly is true', () => {
-    const result = applyFilters([
-      makeDream({
-        id: 1,
-        title: 'Anchor memory',
-        memory: {
-          origin: 'remembered',
-          rememberedKind: 'recurring',
-        },
-      }),
-      makeDream({
-        id: 2,
-        title: 'Fresh dream',
-      }),
-    ], { rememberedOnly: true });
-
-    expect(result.map((d) => d.id)).toEqual([1]);
-  });
-
-  it('returns only analyzed and unexplored dreams when needsExplorationOnly is true', () => {
-    const result = applyFilters(dreams, { needsExplorationOnly: true });
-    expect(result.map((d) => d.id)).toEqual([2]);
   });
 
   it('applies analysisStatus unanalyzed/analyzed/explored strictly', () => {

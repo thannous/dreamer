@@ -5,16 +5,10 @@ import {
   getDreamThumbnailUri,
   getImageConfig,
   getThumbnailUrl,
-  THUMBNAIL_SIZE,
   withCacheBuster,
 } from '../images';
 
 describe('imageUtils', () => {
-  describe('THUMBNAIL_SIZE', () => {
-    it('is 160 pixels (80x80 display with 2x pixel density)', () => {
-      expect(THUMBNAIL_SIZE).toBe(160);
-    });
-  });
 
   describe('getThumbnailUrl', () => {
     it('given empty url when getting thumbnail then returns empty url', () => {

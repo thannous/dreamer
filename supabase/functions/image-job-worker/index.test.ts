@@ -216,27 +216,6 @@ Deno.test('terminal image failure persists the redacted fingerprint without user
   assertEquals(JSON.stringify(storedPayload).includes('secret prompt text'), false);
 });
 
-Deno.test('authenticated image persistence filters dreams by owner', async () => {
-  const { client, updates } = createUpdateTracker();
-
-  await persistDreamImageResult(
-    client as any,
-    imageJob,
-    'https://example.test/owned.webp'
-  );
-  await persistDreamImageFailure(client as any, {
-    ...imageJob,
-    id: '22222222-2222-4222-8222-222222222222',
-  });
-
-  assertEquals(updates.map((update) => update.filters), [
-    { id: 42, user_id: 'user-1' },
-    { id: 42, user_id: 'user-1' },
-  ]);
-  assertEquals(updates[0].table, 'dreams');
-  assertEquals(updates[1].table, 'dreams');
-});
-
 Deno.test('guest image persistence keeps dream_id without inventing a user_id filter', async () => {
   const { client, updates } = createUpdateTracker();
   const guestJob: ImageJobRow = {

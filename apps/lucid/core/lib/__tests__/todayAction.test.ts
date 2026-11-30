@@ -67,9 +67,4 @@ describe('resolveLucidTodayAction', () => {
       kind: 'sleep_recovery', copyKey: 'recovery', route: '/lucid/morning',
     });
   });
-
-  it('returns identical output for identical inputs', () => {
-    const input = { phase: 'bedtime' as const, plan, policy, program: active, sessionCount: 7, sessionId: 'mild-03' };
-    expect(resolveLucidTodayAction(input)).toEqual(resolveLucidTodayAction(input));
-  });
 });

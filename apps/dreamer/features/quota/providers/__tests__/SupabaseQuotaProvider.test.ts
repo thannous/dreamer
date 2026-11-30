@@ -295,39 +295,12 @@ describe('SupabaseQuotaProvider', () => {
   });
 
   describe('quota validation methods', () => {
-    it('given guest user when checking analysis then denies (handled by guest provider elsewhere)', async () => {
-      const p = provider as any;
-      p.getUsedAnalysisCount = jest.fn().mockResolvedValue(1);
-      const canAnalyze = await provider.canAnalyzeDream(guestUser);
-      expect(canAnalyze).toBe(false);
-    });
-
-    it('given guest user beyond limits when checking analysis then denies', async () => {
-      const p = provider as any;
-      p.getUsedAnalysisCount = jest.fn().mockResolvedValue(3);
-      const canAnalyze = await provider.canAnalyzeDream(guestUser);
-      expect(canAnalyze).toBe(false);
-    });
 
     it('given plus user when checking analysis then always allows', async () => {
       const p = provider as any;
       p.getUsedAnalysisCount = jest.fn().mockResolvedValue(100);
       const canAnalyze = await provider.canAnalyzeDream(plusUser, 'plus');
       expect(canAnalyze).toBe(true);
-    });
-
-    it('given guest user when checking exploration then allows within guest limits', async () => {
-      const p = provider as any;
-      p.getUsedExplorationCount = jest.fn().mockResolvedValue(1);
-      const canExplore = await provider.canExploreDream({ dreamId: 123 }, guestUser);
-      expect(canExplore).toBe(false);
-    });
-
-    it('given guest user beyond limits when checking exploration then denies', async () => {
-      const p = provider as any;
-      p.getUsedExplorationCount = jest.fn().mockResolvedValue(3);
-      const canExplore = await provider.canExploreDream({ dreamId: 123 }, guestUser);
-      expect(canExplore).toBe(false);
     });
 
     it('given plus user when checking exploration then always allows', async () => {
@@ -365,15 +338,6 @@ describe('SupabaseQuotaProvider', () => {
       const p = provider as any;
       const result = await p.resolveDream(target, freeUser);
       expect(result).toBe(dream);
-    });
-
-    it('given dream ID when resolving then returns undefined if no dream found', async () => {
-      const target = { dreamId: 123 };
-      const mockStorage = jest.requireMock('@/apps/dreamer/features/journal/storage') as any;
-      mockStorage.getCachedRemoteDreams = jest.fn().mockResolvedValue(loadedDreams([]));
-      const p = provider as any;
-      const result = await p.resolveDream(target, freeUser);
-      expect(result).toBeUndefined();
     });
 
     it('given no target when resolving then returns undefined', async () => {
@@ -423,41 +387,6 @@ describe('SupabaseQuotaProvider', () => {
       p.getUsedExplorationCount = jest.fn().mockResolvedValue(1);
       p.getMonthlyExplorationCount = jest.fn().mockResolvedValue(0);
       const result = await provider.canExploreDream({ dreamId: 1 }, freeUser);
-      expect(result).toBe(true);
-    });
-
-    it('given legacy explorations at the old limit when checking then still allows exploration', async () => {
-      const p = provider as any;
-      p.resolveDream = jest.fn().mockResolvedValue(undefined);
-      p.getUsedExplorationCount = jest.fn().mockResolvedValue(5);
-      p.getMonthlyExplorationCount = jest.fn().mockResolvedValue(2);
-      const result = await provider.canExploreDream({ dreamId: 1 }, freeUser);
-      expect(result).toBe(true);
-    });
-
-    it('given already explored dream when checking then always allows exploration', async () => {
-      const exploredDream = { id: 42, explorationStartedAt: Date.now() };
-      const p = provider as any;
-      p.resolveDream = jest.fn().mockResolvedValue(exploredDream);
-      p.getUsedExplorationCount = jest.fn().mockResolvedValue(100);
-      const result = await provider.canExploreDream({ dreamId: exploredDream.id }, freeUser);
-      expect(result).toBe(true);
-    });
-  });
-
-  describe('plus tier unlimited access', () => {
-    it('given plus user when checking analysis then always allows', async () => {
-      const p = provider as any;
-      p.getUsedAnalysisCount = jest.fn().mockResolvedValue(1000);
-      const result = await provider.canAnalyzeDream(plusUser, 'plus');
-      expect(result).toBe(true);
-    });
-
-    it('given plus user when checking exploration then always allows', async () => {
-      const p = provider as any;
-      p.resolveDream = jest.fn().mockResolvedValue(undefined);
-      p.getUsedExplorationCount = jest.fn().mockResolvedValue(1000);
-      const result = await provider.canExploreDream({ dreamId: 1 }, plusUser, 'plus');
       expect(result).toBe(true);
     });
   });

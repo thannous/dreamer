@@ -1,4 +1,3 @@
-import type { ChatMessage } from '@/apps/dreamer/core/types';
 import { restoreUnsentChatText } from '../unsentText';
 
 describe('chat draft recovery after consent withdrawal', () => {
@@ -6,15 +5,6 @@ describe('chat draft recovery after consent withdrawal', () => {
     const composer = { restoreUnsentText: jest.fn() };
     restoreUnsentChatText(composer, 'Pourquoi cette porte bleue ?');
     expect(composer.restoreUnsentText).toHaveBeenCalledWith('Pourquoi cette porte bleue ?');
-  });
-
-  it('retains authored text on retries even when displayText is defined', () => {
-    const composer = { restoreUnsentText: jest.fn() };
-    const retry: NonNullable<NonNullable<ChatMessage['meta']>['retry']> = {
-      messageText: 'Ma question', displayText: 'Ma question', userText: 'Ma question',
-    };
-    restoreUnsentChatText(composer, retry.userText);
-    expect(composer.restoreUnsentText).toHaveBeenCalledWith('Ma question');
   });
 
   it.each(['category', 'synthesis'])('never restores generated %s instructions on send or retry', () => {

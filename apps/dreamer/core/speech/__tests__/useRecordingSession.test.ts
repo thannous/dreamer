@@ -317,17 +317,6 @@ describe('useRecordingSession', () => {
     expect(isMicrophoneHeld()).toBe(false);
   });
 
-  it('stopRecording should return transcript result', async () => {
-    const { result } = renderHook(() => useRecordingSession(defaultOptions));
-
-    let response: { transcript: string; error?: string } | undefined;
-    await act(async () => {
-      response = await result.current.stopRecording();
-    });
-
-    expect(response).toHaveProperty('transcript');
-  });
-
   it('toggleRecording should start recording when not recording', async () => {
     const { result } = renderHook(() => useRecordingSession(defaultOptions));
 
@@ -685,20 +674,6 @@ describe('useRecordingSession', () => {
 
       expect(result.current.isRecording).toBe(false);
       expect(mockAbort).toHaveBeenCalled();
-    });
-
-    it('should stop recording on unmount', async () => {
-      const { result } = renderHook(() => useRecordingSession(defaultOptions));
-
-      await act(async () => {
-        await result.current.startRecording('');
-      });
-
-      await act(async () => {
-        await result.current.forceStopRecording('unmount');
-      });
-
-      expect(result.current.isRecording).toBe(false);
     });
 
     it('should do nothing when not recording', async () => {

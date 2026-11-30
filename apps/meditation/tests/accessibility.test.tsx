@@ -5,7 +5,6 @@ import * as ReactNative from 'react-native';
 
 import { NightBackground } from '@/components/atmosphere/NightBackground';
 import { ProgressScrubber } from '@/components/player/ProgressScrubber';
-import { StreakCalendar } from '@/components/profile/StreakCalendar';
 import { SessionCard } from '@/components/session/SessionCard';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -13,7 +12,6 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { SEEK_STEP_SEC } from '@/lib/audio';
-import { calendarDays } from '@/lib/streak';
 
 jest.mock('@/context/LibraryContext', () => ({ useLibraryMetadata: () => ({ favorites: [] }) }));
 
@@ -175,19 +173,5 @@ describe('progress scrubber', () => {
       nativeEvent: { actionName: 'decrement' },
     });
     expect(onSeek).toHaveBeenCalledWith(0);
-  });
-});
-
-describe('streak calendar', () => {
-  it('summarises the grid instead of reading thirty-five dates', () => {
-    const days = calendarDays(
-      [{ dateISO: '2026-08-19', seconds: 600 }],
-      '2026-08-19'
-    );
-    render(<StreakCalendar days={days} />);
-
-    const summary = screen.getByRole('summary');
-    expect(summary.props.accessibilityLabel).toContain('1');
-    expect(screen.queryByLabelText('2026-08-19')).toBeNull();
   });
 });

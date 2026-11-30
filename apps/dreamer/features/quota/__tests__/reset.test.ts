@@ -2,7 +2,7 @@
  * BDD-style tests for quotaReset utility functions
  * Tests monthly quota period calculation and reset logic
  */
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 import { formatQuotaLastDay, formatQuotaResetDate, getMonthlyQuotaPeriod, shouldResetQuota } from '../reset';
 
 describe('quotaReset', () => {
@@ -149,13 +149,14 @@ describe('quotaReset', () => {
       expect(result).toBe(false);
     });
 
-    it('given no date parameter when checking should reset then uses current date', () => {
-      const lastResetAt = '2023-11-15T10:30:00Z';
-      // No date provided, should use new Date()
-
-      const result = shouldResetQuota(lastResetAt);
-
-      expect(typeof result).toBe('boolean');
+    it('given no date parameter when checking should reset then compares with the current month', () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-10-15T12:00:00Z'));
+      try {
+        expect(shouldResetQuota('2026-09-30T23:59:59Z')).toBe(true);
+        expect(shouldResetQuota('2026-10-01T00:00:00Z')).toBe(false);
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     it('given edge case with timezones when checking should reset then handles UTC correctly', () => {

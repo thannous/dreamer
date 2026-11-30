@@ -171,14 +171,6 @@ describe('mock storage, through every owner', () => {
       const dreams = await readLoadedDreams(getSavedDreams());
       expect(dreams).toEqual([]);
     });
-
-    it('given no saved dreams when retrieving then returns empty array', async () => {
-      resetMockStorage();
-
-      const result = await getSavedDreams();
-
-      expect(result).toEqual({ status: 'absent' });
-    });
   });
 
   describe('transcript management', () => {

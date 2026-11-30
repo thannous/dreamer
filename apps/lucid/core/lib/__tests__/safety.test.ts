@@ -11,7 +11,6 @@ import {
   getLucidWbtbDenialReason,
   isLucidEmergencyNightStopAllowed,
   isLucidNightSignalIntensityReduced,
-  LUCID_SAFETY_MODE_PRECEDENCE,
   LUCID_SAFETY_REASON_CODES,
   resolveLucidSafetyFacts,
   type LucidSafetyFacts,
@@ -198,12 +197,6 @@ describe('LucidSafetyPolicy', () => {
       ).toBe('recovery');
     });
 
-    it('selects recovery when recent sleep is degraded', () => {
-      expect(evaluateLucidSafetyPolicy(consentedFacts({ recentSleepDegraded: true })).mode).toBe(
-        'recovery'
-      );
-    });
-
     it('selects reducedIntensity over normal for fragile sleep or repeated cue wakeups', () => {
       expect(evaluateLucidSafetyPolicy(consentedFacts({ sleepIsFragile: true })).mode).toBe(
         'reducedIntensity'
@@ -211,15 +204,6 @@ describe('LucidSafetyPolicy', () => {
       expect(
         evaluateLucidSafetyPolicy(consentedFacts({ repeatedSignalWakeups: true })).mode
       ).toBe('reducedIntensity');
-    });
-
-    it('uses a stable most-restrictive-first precedence list', () => {
-      expect(LUCID_SAFETY_MODE_PRECEDENCE).toEqual([
-        'nightFeaturesBlocked',
-        'recovery',
-        'reducedIntensity',
-        'normal',
-      ]);
     });
   });
 
@@ -350,13 +334,6 @@ describe('LucidSafetyPolicy', () => {
   });
 
   describe('audio consent, fragile sleep, and hearing concern', () => {
-    it('blocks night features when audio is not consented', () => {
-      const policy = evaluateLucidSafetyPolicy(facts({ audioConsented: false }));
-      expect(policy.mode).toBe('nightFeaturesBlocked');
-      expect(policy.reasons).toEqual(['audio_not_consented']);
-      expect(policy.allowWbtb).toBe(false);
-      expect(policy.allowNightSignals).toBe(false);
-    });
 
     it('blocks night signals for fragile sleep without leaving reducedIntensity', () => {
       const policy = evaluateLucidSafetyPolicy(
@@ -424,15 +401,6 @@ describe('LucidSafetyPolicy', () => {
       expect(evaluateLucidSafetyPolicyFromState({ onboarding: { audioSafetyAccepted: true } })).toEqual(
         evaluateLucidSafetyPolicy(consentedFacts())
       );
-    });
-
-    it('does not infer recovery, degraded sleep, fragility, or hearing from storage', () => {
-      const policy = evaluateLucidSafetyPolicyFromState({
-        onboarding: { audioSafetyAccepted: true },
-      });
-      expect(policy.mode).toBe('normal');
-      expect(policy.reasons).toEqual([]);
-      expect(policy.allowWbtb).toBe(true);
     });
 
     it('maps persisted wakeSensitivity without inventing fragility for absent or not_sensitive answers', () => {

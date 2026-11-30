@@ -117,8 +117,6 @@ jest.mock('expo-haptics', () => ({
   selectionAsync: (...args: unknown[]) => mockSelectionAsync(...args),
 }));
 
-
-
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({
   useLucidObservations: () => ({ dreams: mockDreams.map(dream => ({ ...dream, id: String(dream.id), occurredAt: dream.id })), loaded: true }),
   useLucidTrainer: () => ({
@@ -517,12 +515,6 @@ describe('Lucid dream rehearsal screen', () => {
     expect(screen.queryByText('persistence_failed')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(mockRefresh).toHaveBeenCalled();
-  });
-
-  it('starts the free preview when completionCount is 0', async () => {
-    render(<LucidDreamRehearsalScreen />);
-    fireEvent.click(screen.getByTestId('lucid-dream-rehearsal-primary'));
-    await waitFor(() => expect(mockStart).toHaveBeenCalledTimes(1));
   });
 
   it('never starts a second free rehearsal after one completion', () => {

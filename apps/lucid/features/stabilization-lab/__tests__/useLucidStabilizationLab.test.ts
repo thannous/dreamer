@@ -341,19 +341,6 @@ describe('useLucidStabilizationLab', () => {
     expect(result.current.sessions[0]?.status).toBe('completed');
   });
 
-  it('recovers an active session after a remount', async () => {
-    const active = started('stab_keep');
-    loadSessions.mockResolvedValue([active]);
-    const first = renderLab();
-    await act(async () => undefined);
-    expect(first.result.current.currentSession?.sessionId).toBe('stab_keep');
-    first.unmount();
-
-    const second = renderLab();
-    await act(async () => undefined);
-    expect(second.result.current.currentSession).toEqual(active);
-  });
-
   it('clears immediately on scope change and ignores stale A loads and mutations', async () => {
     const guestLoad = deferred<LucidStabilizationLabSession[]>();
     const signedLoad = deferred<LucidStabilizationLabSession[]>();

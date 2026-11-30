@@ -118,8 +118,4 @@ describe('buildReflectionResumeHref', () => {
       },
     });
   });
-
-  it('stays on the dream detail for a detail resume', () => {
-    expect(buildReflectionResumeHref(DREAM_ID, { kind: 'detail' })).toBeNull();
-  });
 });

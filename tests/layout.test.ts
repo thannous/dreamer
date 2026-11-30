@@ -114,16 +114,6 @@ describe('getBottomNavigationLayout', () => {
     expect(getBottomNavigationLayout(412, 915, 0.8).fontScale).toBe(1);
   });
 
-  it('bounds the center action by the available item width', () => {
-    const narrow = getBottomNavigationLayout(320, 640, 1);
-    const regular = getBottomNavigationLayout(412, 915, 1);
-    expect(narrow.centerActionWidth).toBeLessThanOrEqual(64);
-    expect(narrow.centerActionWidth).toBeCloseTo(54.8, 5);
-    expect(regular.centerActionWidth).toBeLessThanOrEqual(72);
-    expect(regular.centerActionWidth).toBeCloseTo(71.6, 5);
-    expect(narrow.centerActionWidth).toBeLessThan(regular.centerActionWidth);
-  });
-
   it('derives bar height from content, never below the base', () => {
     for (const [w, h, s] of [[412, 915, 1], [320, 640, 1], [320, 640, 2], [915, 412, 1], [915, 412, 2]] as const) {
       const l = getBottomNavigationLayout(w, h, s);

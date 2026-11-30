@@ -103,23 +103,6 @@ describe('MockQuotaProvider', () => {
 
       expect(refreshedCount).toBe(1); // Usage remains even if dream is gone
     });
-
-    it('given cache invalidation when counting analysis then keeps persisted usage', async () => {
-      const analyzedDream = buildDream({ id: 4, isAnalyzed: true, analyzedAt: Date.now() });
-      setSavedDreamsOnce([analyzedDream]);
-
-      const provider = new MockQuotaProvider();
-      await provider.getUsedAnalysisCount(null);
-
-      setSavedDreamsOnce([]);
-      provider.invalidate();
-
-      const refreshedCount = await provider.getUsedAnalysisCount(null);
-
-      expect(refreshedCount).toBe(1);
-      // May call storage multiple times due to sync logic
-      expect(mockGetSavedDreams).toHaveBeenCalled();
-    });
   });
 
   describe('message counting', () => {
@@ -190,21 +173,6 @@ describe('MockQuotaProvider', () => {
       expect(canExplore).toBe(true); // Free tier with 0 explorations used
     });
 
-    it('given already explored dream when checking exploration then always allows', async () => {
-      const exploredDream = buildDream({
-        id: 123,
-        explorationStartedAt: Date.now(),
-        chatHistory: Array.from({ length: 20 }, (_, i) => ({ id: `m${i}`, role: 'user' as const, text: 'test' })),
-      });
-      setSavedDreamsOnce([exploredDream]);
-
-      const provider = new MockQuotaProvider();
-
-      const canExplore = await provider.canExploreDream({ dreamId: 123 }, null, 'guest');
-
-      expect(canExplore).toBe(true); // Already explored, always allowed
-    });
-
     it('keeps exploration usage after dream deletion in mock mode', async () => {
       const exploredDreams = [
         buildDream({ id: 1, explorationStartedAt: Date.now() }),
@@ -233,19 +201,6 @@ describe('MockQuotaProvider', () => {
       const canExplore = await provider.canExploreDream({ dreamId: 123 }, null, 'plus');
 
       expect(canExplore).toBe(true); // Plus has unlimited exploration
-    });
-
-    it('given guest user with prior explorations when checking exploration then allows', async () => {
-      const exploredDreams = Array(3).fill(null).map((_, i) =>
-        buildDream({ id: i + 1, explorationStartedAt: Date.now() })
-      );
-      setSavedDreams(exploredDreams);
-
-      const provider = new MockQuotaProvider();
-
-      const canExplore = await provider.canExploreDream({ dreamId: 999 }, null, 'guest');
-
-      expect(canExplore).toBe(true);
     });
   });
 

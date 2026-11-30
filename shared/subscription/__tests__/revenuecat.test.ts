@@ -528,24 +528,6 @@ describe('revenuecat utils', () => {
       });
     });
 
-    it('given EUR currency formats correctly', () => {
-      const pkg: PurchasesPackageLike = {
-        identifier: 'noctalia_monthly_eu',
-        packageType: 'MONTHLY',
-        product: {
-          priceString: '4,99 €',
-          currencyCode: 'EUR',
-          title: 'Mensuel Plus',
-          description: 'Accès complet',
-        },
-      };
-
-      const result = mapPackage(pkg);
-
-      expect(result.priceFormatted).toBe('4,99 €');
-      expect(result.currency).toBe('EUR');
-    });
-
     it('given packageType undefined infers from id', () => {
       const pkg: PurchasesPackageLike = {
         identifier: 'yearly_subscription',

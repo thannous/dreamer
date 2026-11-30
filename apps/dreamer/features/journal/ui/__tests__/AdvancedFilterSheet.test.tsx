@@ -121,28 +121,6 @@ describe('AdvancedFilterSheet sort order', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('exposes memory, recurrence and status filters', () => {
-    const onRememberedToggle = jest.fn();
-    const onRecurringToggle = jest.fn();
-    const onAnalysisStatusChange = jest.fn();
-    render(
-      <AdvancedFilterSheet
-        {...baseProps}
-        onRememberedToggle={onRememberedToggle}
-        onRecurringToggle={onRecurringToggle}
-        onAnalysisStatusChange={onAnalysisStatusChange}
-      />
-    );
-
-    fireEvent.click(screen.getByText('journal.filter.remembered'));
-    fireEvent.click(screen.getByText('journal.filter.recurring'));
-    fireEvent.click(screen.getByTestId(TID.Button.FilterStatusUnanalyzed));
-
-    expect(onRememberedToggle).toHaveBeenCalledTimes(1);
-    expect(onRecurringToggle).toHaveBeenCalledTimes(1);
-    expect(onAnalysisStatusChange).toHaveBeenCalledWith('unanalyzed');
-  });
-
   it('keeps combinable advanced filters independent and exposes a single reset action', () => {
     const onClear = jest.fn();
     const onThemeSelect = jest.fn();

@@ -354,23 +354,6 @@ describe('EmailAuthCard', () => {
     expect(mockAlert).not.toHaveBeenCalled();
   });
 
-  it('shows the same neutral confirmation for an unknown address', async () => {
-    render(<EmailAuthCard returnTo="/settings" />);
-
-    fireEvent.click(screen.getByTestId(TID.Button.AuthForgotPassword));
-    fireEvent.change(screen.getByTestId(TID.Input.AuthForgotPasswordEmail), {
-      target: { value: 'nobody@example.com' },
-    });
-    fireEvent.click(screen.getByTestId(TID.Button.AuthSendPasswordReset));
-
-    await waitFor(() => {
-      expect(mockRequestPasswordReset).toHaveBeenCalledWith('nobody@example.com');
-    });
-    await waitFor(() => {
-      expect(screen.getByText('auth.forgot_password.sent')).toBeDefined();
-    });
-  });
-
   it('keeps the send button disabled until the reset email is valid and while sending', async () => {
     let resolveRequest: () => void = () => {};
     mockRequestPasswordReset.mockImplementation(
@@ -399,6 +382,8 @@ describe('EmailAuthCard', () => {
       expect((screen.getByTestId(TID.Button.AuthSendPasswordReset) as HTMLButtonElement).disabled).toBe(true);
     });
     expect(mockRequestPasswordReset).toHaveBeenCalledTimes(1);
+    // The address typed in the reset field, not the sign-in one (empty here).
+    expect(mockRequestPasswordReset).toHaveBeenCalledWith('user@example.com');
 
     await act(async () => {
       resolveRequest();

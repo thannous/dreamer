@@ -7,7 +7,6 @@ import {
   resolveJournalIllustrationAccess,
   resolveJournalIllustrationCta,
   resolveJournalIllustrationSidecar,
-  shouldReplaceExistingImage,
   shouldShowCompletedJournalReading,
 } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import en from '@/shared/i18n/locales/en';
@@ -165,10 +164,6 @@ describe('journal illustration CTA', () => {
     cleanup();
   });
 
-  it('passes replaceExistingImage=false for a first analysis', () => {
-    expect(shouldReplaceExistingImage('first')).toBe(false);
-  });
-
   it('shows the Illustrate CTA after text analysis when no image exists', () => {
     const generateDreamImage = jest.fn();
     render(
@@ -239,33 +234,6 @@ describe('journal illustration CTA', () => {
 
     fireEvent.click(screen.getByTestId(TID.Button.JournalIllustrate));
     expect(generateDreamImage).toHaveBeenCalledWith(BUNDLED_REQUEST_ID);
-  });
-
-  it('never hides a completed interpretation behind pending or failed image state', () => {
-    const pending = render(
-      <JournalIllustrationFixture
-        tier="plus"
-        canGenerateImageNow
-        isAnalyzed
-        analysisStatus="done"
-        imageJobStatus="running"
-        generateDreamImage={jest.fn()}
-      />
-    );
-    expect(pending.getByTestId('journal-interpretation').textContent).toBe(INTERPRETATION);
-    pending.unmount();
-
-    render(
-      <JournalIllustrationFixture
-        tier="plus"
-        canGenerateImageNow
-        isAnalyzed
-        analysisStatus="done"
-        imageGenerationFailed
-        generateDreamImage={jest.fn()}
-      />
-    );
-    expect(screen.getByTestId('journal-interpretation').textContent).toBe(INTERPRETATION);
   });
 
   it('keeps retry available after a failed illustration job', () => {

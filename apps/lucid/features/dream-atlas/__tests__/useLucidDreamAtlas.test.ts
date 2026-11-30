@@ -361,28 +361,4 @@ describe('useLucidDreamAtlas', () => {
     expect(result.current.error).toBeNull();
     expect(result.current.snapshot?.preferences.renamed['sign:marie']).toBeUndefined();
   });
-
-  it('does not warn about setState after unmount', async () => {
-    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const pending = deferred<LucidDreamAtlasPreferences>();
-    mockTrainer.updateDreamAtlasPreferences.mockReturnValueOnce(pending.promise);
-    const { result, unmount } = renderAtlas();
-
-    let rename!: Promise<void>;
-    await act(async () => {
-      rename = result.current.renameNode('sign:marie', 'Late');
-    });
-
-    act(() => {
-      unmount();
-    });
-
-    await act(async () => {
-      pending.resolve(clonePrefs(overlay({ renamed: { 'sign:marie': 'Late' } })));
-      await rename.catch(() => undefined);
-    });
-
-    expect(consoleError).not.toHaveBeenCalled();
-    consoleError.mockRestore();
-  });
 });

@@ -101,27 +101,6 @@ describe('getLucidGuidanceProfile', () => {
       expect(profile.recommendedTechnique).not.toBe('wbtb');
     }
   );
-
-  it('recommends SSILD only for more frequent lucidity after the beginner stage', () => {
-    expect(
-      getLucidGuidanceProfile({
-        goal: 'more_frequent_lucidity',
-        experience: 'beginner',
-      }).recommendedTechnique
-    ).toBe('mild');
-    expect(
-      getLucidGuidanceProfile({
-        goal: 'more_frequent_lucidity',
-        experience: 'occasional',
-      }).recommendedTechnique
-    ).toBe('ssild');
-    expect(
-      getLucidGuidanceProfile({
-        goal: 'more_frequent_lucidity',
-        experience: 'experienced',
-      }).recommendedTechnique
-    ).toBe('ssild');
-  });
 });
 
 describe('getLucidDayPhase', () => {

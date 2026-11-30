@@ -57,11 +57,11 @@ describe('getRecordingActivationPromptState', () => {
     });
   });
 
+  // The prompt is still pending here (not dismissed): only the intent keeps it away.
   it('keeps capture focused after the user starts a remembered dream', () => {
     expect(
       getRecordingActivationPromptState({
         ...baseInput,
-        rememberedDreamPromptDismissed: true,
         captureIntent: 'remembered',
       })
     ).toEqual({
