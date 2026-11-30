@@ -5,7 +5,7 @@
 // list below prevents an edit from silently dropping that local coverage.
 
 const { execFileSync, spawnSync } = require('node:child_process');
-const { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } = require('node:fs');
+const { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -168,9 +168,9 @@ describe('verify-local.config.mjs', () => {
     for (const name of ['site-publish-guard', 'test-supabase-guard']) {
       expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
     }
-    // Every PR still runs these, whatever it changes: the Node check first, then the four.
+    // Every PR still runs these, whatever it changes: the Node check first, then the five.
     const always = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr') && !check.when).map((check) => check.name);
-    expect(always).toEqual(['node-runtime', 'repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants']);
+    expect(always).toEqual(['node-runtime', 'repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants', 'test-collection']);
   }, 120000);
 
   it('flags any EAS workflow, eas.json or release guard edit as a delivery check change', () => {
@@ -627,4 +627,273 @@ describe('verify-local.config.mjs', () => {
       expect({ runner, omitted }).toEqual({ runner, omitted: [] });
     }
   });
+});
+
+// ---- Every test file runs somewhere (AGENTS.md, Tests): a file no runner
+// collects stays green while its code drifts red. The guard reads the check
+// commands as the engine runs them (through npm scripts, `cd` and runner
+// scripts) and asks Jest and vitest what those invocations collect.
+
+// Deliberately collected by no check. Each entry needs its reason; the guard
+// fails on an entry that no longer exists or that a check now collects.
+const UNCOLLECTED = {
+  'apps/dreamer/features/chat/ui/__tests__/messagesList-rerender.perf.test.tsx':
+    'vitest only (Jest leaves out *.perf.test.*) and outside the tests/perf folder time-budgets runs: it times nothing and has failed to resolve Expo since the 58.1 update',
+  // The launchers of the TI559 reflection evaluations (credentials, Deno permissions, output paths),
+  // run by the reflection:*:check scripts of package.json, which no check runs.
+  'scripts/run-chat20-optimized.test.cjs': 'found by the guard, not yet wired',
+  'scripts/run-reflection-evaluation.test.cjs': 'found by the guard, not yet wired',
+  'scripts/run-ti559-completion.test.cjs': 'found by the guard, not yet wired',
+};
+
+const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
+// Named like a test here: *.test.*, *.spec.*, *.e2e.*, __tests__/, Deno's *_test.*, scripts' test-*.
+const TEST_NAME = /(?:^|\/)__tests__\/|\.(?:test|spec|e2e)\.[cm]?[jt]sx?$|_test\.[cm]?[jt]sx?$|(?:^|\/)test-[^/]*$/;
+const NODE_TEST = /(?:\bfrom\s*|\brequire\(\s*)['"]node:test['"]/;
+const DENO_TEST = /\bDeno\.test\s*\(/;
+// A test file registers cases; a tool named test-*.mjs or a fixture importing `after` does not.
+const REGISTERS = /(?:^|[^.\w$])(?:describe|suite|it|test)(?:\.\w+)*\s*\(|\bDeno\.test\s*\(/m;
+// Deno's default test file names, for a folder `deno test` is given.
+const DENO_TEST_NAME = /(?:^|\/)(?:[^/]*[._])?test\.(?:ts|tsx|mts|js|mjs|jsx)$/;
+const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+)['"]/g;
+// A file that hands files to Node's test runner: it spawns Node with an argument list opening on --test.
+const SPAWNS_NODE_TEST = /\[\s*['"]--test['"]/;
+const PATH_LITERAL = /['"`]((?:\.{0,2}\/)?[\w@.-][\w@./-]*\.[cm]?[jt]sx?)['"`]/g;
+// Node options that take the next word as their value.
+const NODE_VALUE_OPTIONS = new Set(['-r', '--require', '--import', '--loader', '--experimental-loader', '--env-file', '--test-reporter', '--test-reporter-destination', '--test-name-pattern', '--test-concurrency']);
+
+const toRelative = (file) => path.relative(ROOT, file).split(path.sep).join('/');
+const isFile = (file) => statSync(file, { throwIfNoEntry: false })?.isFile() ?? false;
+const isDirectory = (file) => statSync(file, { throwIfNoEntry: false })?.isDirectory() ?? false;
+const shellQuote = (word) => `'${word.replaceAll("'", "'\"'\"'")}'`;
+
+/** The tracked files and the untracked ones git does not ignore: a test is caught before its commit. */
+function workingFiles() {
+  return execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
+    .split('\0').filter((file) => file && isFile(path.join(ROOT, file)));
+}
+
+/** The simple commands of a shell line, as word lists (quotes joined, operators and groups dropped). */
+function shellCommands(line) {
+  const commands = [[]];
+  let word = null;
+  let quote = null;
+  const end = () => { if (word !== null) commands.at(-1).push(word); word = null; };
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (quote) {
+      if (char === quote) quote = null; else word += char;
+    } else if (char === "'" || char === '"') {
+      quote = char;
+      word ??= '';
+    } else if (/\s/.test(char)) {
+      end();
+    } else if (';|&'.includes(char)) {
+      end();
+      commands.push([]);
+      if (line[index + 1] === char) index += 1;
+    } else {
+      word = (word ?? '') + char;
+    }
+  }
+  end();
+  return commands.map((words) => words.filter((entry) => !['{', '}', '(', ')'].includes(entry))).filter((words) => words.length);
+}
+
+/** What one check command hands to each test runner, following npm scripts and `cd`. */
+function runnerInvocations(command, cwd, found = { node: new Set(), deno: [], jest: [], vitest: [], scripts: new Set() }, depth = 0) {
+  if (depth > 8) throw new Error(`npm scripts nest too deeply under: ${command}`);
+  for (let words of shellCommands(command)) {
+    while (words.length && /^[A-Za-z_]\w*=/.test(words[0])) words = words.slice(1);
+    if (words[0] === 'npx') words = words.slice(1);
+    const [program, ...args] = words;
+    if (program === 'cd') {
+      cwd = path.resolve(cwd, args[0] ?? ROOT);
+    } else if (program === 'npm') {
+      let name = null;
+      let prefix = cwd;
+      let extra = [];
+      const [action, ...rest] = args;
+      if (action === 'test' || action === 't') name = 'test';
+      else if (action !== 'run' && action !== 'run-script') continue;
+      for (let index = 0; index < rest.length; index += 1) {
+        if (rest[index] === '--') { extra = rest.slice(index + 1); break; }
+        if (rest[index] === '--prefix') prefix = path.resolve(cwd, rest[++index]);
+        else if (!rest[index].startsWith('-') && name === null) name = rest[index];
+      }
+      const scripts = JSON.parse(readFileSync(path.join(prefix, 'package.json'), 'utf8')).scripts ?? {};
+      // A missing script fails 'names only npm scripts that exist in the package each command runs in'.
+      if (Object.hasOwn(scripts, name)) runnerInvocations([scripts[name], ...extra.map(shellQuote)].join(' '), prefix, found, depth + 1);
+    } else if (program === 'node') {
+      let index = 0;
+      let test = false;
+      for (; index < args.length && args[index].startsWith('-'); index += 1) {
+        if (args[index] === '--test') test = true;
+        if (NODE_VALUE_OPTIONS.has(args[index])) index += 1;
+      }
+      if (test) {
+        for (const file of args.slice(index)) if (isFile(path.resolve(cwd, file))) found.node.add(toRelative(path.resolve(cwd, file)));
+      } else if (args[index] && isFile(path.resolve(cwd, args[index]))) {
+        found.scripts.add(toRelative(path.resolve(cwd, args[index])));
+        // A wrapper such as scripts/verify-cache.mjs runs the command after `--`.
+        const wrapped = args.indexOf('--', index);
+        if (wrapped >= 0) runnerInvocations(args.slice(wrapped + 1).map(shellQuote).join(' '), cwd, found, depth + 1);
+      }
+    } else if (program === 'deno' && args[0] === 'test') {
+      const targets = args.slice(1).filter((word) => !word.startsWith('-'));
+      found.deno.push(...(targets.length ? targets : ['.']).map((target) => path.resolve(cwd, target)));
+    } else if (program === 'jest') {
+      found.jest.push({ cwd, args });
+    } else if (program === 'vitest') {
+      found.vitest.push({ cwd, args: args[0] === 'run' ? args.slice(1) : args });
+    }
+  }
+  return found;
+}
+
+/** The runner's own answer: the files a Jest or vitest invocation collects. */
+function listedBy(tool, { cwd, args }) {
+  const local = (bin) => [path.join(cwd, 'node_modules', bin), path.join(ROOT, 'node_modules', bin)].find(isFile);
+  const [bin, list] = tool === 'jest'
+    ? [local('jest/bin/jest.js'), [...args, '--listTests', '--json']]
+    : [local('vitest/vitest.mjs'), ['list', '--filesOnly', '--json', ...args]];
+  const run = spawnSync(process.execPath, [bin, ...list], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 });
+  if (run.status !== 0) throw new Error(`${tool} ${list.join(' ')} (in ${toRelative(cwd) || '.'}) failed:\n${run.stdout}${run.stderr}`);
+  const listed = JSON.parse(run.stdout.slice(run.stdout.indexOf('[')));
+  return listed.map((entry) => toRelative(typeof entry === 'string' ? entry : entry.file));
+}
+
+/** The journeys tools/e2e/e2e*.config.ts select, as globs relative to tools/e2e. */
+function journeyGlobs() {
+  const dir = path.join(ROOT, 'tools/e2e');
+  const globs = [];
+  for (const name of readdirSync(dir).filter((entry) => /^e2e(?:\.[\w-]+)?\.config\.ts$/.test(entry))) {
+    const source = readFileSync(path.join(dir, name), 'utf8');
+    // `${expression}`: the quoted values it picks between, or the values of the
+    // array the config checks that variable against (products.includes(product)).
+    const expand = (expression) => {
+      const quoted = [...expression.matchAll(/'([^']*)'/g)].map(([, value]) => value);
+      if (quoted.length) return `{${quoted.join(',')}}`;
+      const list = source.match(new RegExp(`(\\w+)\\.includes\\(${expression.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)`));
+      const values = list && source.match(new RegExp(`const ${list[1]} = \\[([^\\]]*)\\]`));
+      return values ? `{${[...values[1].matchAll(/'([^']*)'/g)].map(([, value]) => value).join(',')}}` : '*';
+    };
+    for (const [, literal] of source.matchAll(/'(tests\/[^']*\.e2e\.ts)'/g)) globs.push(literal);
+    for (const [, literal] of source.matchAll(/`(tests\/[^`]*\.e2e\.ts)`/g)) globs.push(literal.replace(/\$\{([^}]*)\}/g, (_, expression) => expand(expression)));
+  }
+  return globs;
+}
+
+/** Every test file (file → source), what collects each (file → how), and the kinds of collection seen. */
+function testCollection(checks) {
+  const files = workingFiles();
+  const sources = new Map();
+  const read = (file) => {
+    if (!sources.has(file)) sources.set(file, readFileSync(path.join(ROOT, file), 'utf8'));
+    return sources.get(file);
+  };
+  const tests = new Map();
+  for (const file of files.filter((entry) => SOURCE_FILE.test(entry))) {
+    const source = read(file);
+    if ((TEST_NAME.test(file) || NODE_TEST.test(source) || DENO_TEST.test(source)) && REGISTERS.test(source)) tests.set(file, source);
+  }
+  const collected = new Map();
+  const kinds = new Set();
+  const take = (file, kind) => {
+    kinds.add(kind);
+    if (!collected.has(file)) collected.set(file, kind);
+  };
+  const found = { node: new Set(), deno: [], jest: [], vitest: [], scripts: new Set() };
+  for (const check of checks) runnerInvocations(check.command, ROOT, found);
+  for (const file of found.node) take(file, 'node --test');
+  for (const target of found.deno) {
+    const relative = toRelative(target);
+    const taken = isDirectory(target) ? files.filter((file) => (!relative || file.startsWith(`${relative}/`)) && DENO_TEST_NAME.test(file)) : [relative];
+    for (const file of taken) take(file, 'deno test');
+  }
+  const asked = new Set();
+  for (const [tool, invocations] of [['jest', found.jest], ['vitest', found.vitest]]) {
+    for (const invocation of invocations) {
+      const { cwd, args } = invocation;
+      if (tool === 'jest' && args.includes('--runTestsByPath')) {
+        for (const file of args) if (isFile(path.resolve(cwd, file))) take(toRelative(path.resolve(cwd, file)), 'jest --runTestsByPath');
+        continue;
+      }
+      const key = JSON.stringify([tool, cwd, args]);
+      if (asked.has(key)) continue;
+      asked.add(key);
+      for (const file of listedBy(tool, invocation)) take(file, tool);
+    }
+  }
+  // A file that spawns `node --test` runs the test files it names; a file Node runs
+  // as a test runs the test files it imports.
+  const runByNode = new Set([...found.node, ...found.scripts]);
+  const queue = [...collected.keys(), ...found.scripts];
+  const seen = new Set();
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file) || !SOURCE_FILE.test(file) || !isFile(path.join(ROOT, file))) continue;
+    seen.add(file);
+    const source = read(file);
+    const reached = [];
+    if (SPAWNS_NODE_TEST.test(source)) {
+      for (const [, literal] of source.matchAll(PATH_LITERAL)) {
+        for (const base of [ROOT, path.dirname(path.join(ROOT, file))]) reached.push(toRelative(path.resolve(base, literal)));
+      }
+    }
+    if (runByNode.has(file)) {
+      for (const [, specifier] of source.matchAll(RELATIVE_IMPORT)) {
+        const base = path.resolve(path.dirname(path.join(ROOT, file)), specifier);
+        const target = [base, ...['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts'].map((extension) => base + extension)].find(isFile);
+        if (target) reached.push(toRelative(target));
+      }
+    }
+    for (const target of reached.filter((entry) => isFile(path.join(ROOT, entry)))) {
+      runByNode.add(target);
+      if (tests.has(target)) take(target, `run by ${file}`);
+      queue.push(target);
+    }
+  }
+  const globs = journeyGlobs();
+  for (const file of tests.keys()) {
+    if (file.startsWith('tools/e2e/') && globs.some((glob) => path.matchesGlob(file.slice('tools/e2e/'.length), glob))) take(file, 'e2e config');
+  }
+  return { tests, collected, kinds, globs };
+}
+
+/** Where a test file of this kind gets collected. */
+function whereToWire(file, source) {
+  if (/\.e2e\.[cm]?[jt]sx?$/.test(file)) return 'name it in the `tests` of a tools/e2e/e2e*.config.ts, or match a pattern there';
+  if (DENO_TEST.test(source)) return 'move it under a folder that a `deno test` of edge-functions names (EDGE_CHECKS in verify-local.config.mjs)';
+  if (NODE_TEST.test(source)) return 'add it to a `node --test` command of a check in verify-local.config.mjs (or of the package.json script that check runs), or import it from a test file one collects';
+  if (/\.perf\.test\./.test(file)) return 'move it under tests/perf, which the time-budgets check runs with vitest';
+  if (file.startsWith('apps/meditation/')) return 'move it under apps/meditation/tests, which apps/meditation/jest.config.js collects';
+  return 'move it under a root of a root Jest project whose testMatch takes it (jest.config.node.js, jest.config.journal.js, jest.config.expo.js)';
+}
+
+describe('test collection', () => {
+  it('collects every test file in a check, save the listed exceptions', () => {
+    // The test-collection check runs this test by name on every PR: a test file
+    // added anywhere, or a command that stops naming one, fails here.
+    const name = expect.getState().currentTestName;
+    const check = checkNamed('test-collection');
+    expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '${name}'`);
+    expect({ when: check.when, inputs: check.inputs }).toEqual({ when: undefined, inputs: undefined });
+
+    const { tests, collected, kinds, globs } = testCollection(config.checks);
+    // Each runner is in reach: an empty answer would let every file through or none.
+    for (const kind of ['node --test', 'deno test', 'jest', 'jest --runTestsByPath', 'vitest', 'e2e config']) {
+      expect({ kind, collects: kinds.has(kind) }).toEqual({ kind, collects: true });
+    }
+    expect(globs.length).toBeGreaterThan(5);
+    const orphans = [...tests.keys()].filter((file) => !collected.has(file) && !Object.hasOwn(UNCOLLECTED, file))
+      .map((file) => `${file} is collected by no check: ${whereToWire(file, tests.get(file))}, or list it in UNCOLLECTED (scripts/verify-local-config.test.js) with its reason`);
+    expect(orphans).toEqual([]);
+    const stale = Object.keys(UNCOLLECTED).flatMap((file) => {
+      if (!tests.has(file)) return [`${file} is in UNCOLLECTED but is no test file of the working tree: remove the entry`];
+      if (collected.has(file)) return [`${file} is in UNCOLLECTED but ${collected.get(file)} collects it: remove the entry`];
+      return [];
+    });
+    expect(stale).toEqual([]);
+  }, 120000);
 });
