@@ -38,7 +38,9 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
     if (editing) drafts?.set(draftKey, { editing, text });
   };
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  // A save started before the page was left still owns this draft.
+  const [pendingAtMount] = useState(() => drafts?.get(draftKey)?.saving);
+  const [saving, setSaving] = useState(Boolean(pendingAtMount));
   const [error, setError] = useState(false);
   const busy = useRef(false);
   const notes = dream.personalNotes ?? EMPTY_NOTES;
@@ -54,17 +56,38 @@ export function DreamPersonalNotes({ dream, disabled = false, onInteractionChang
     drafts?.delete(draftKey);
     setEditing(null); setDraft(''); setError(false); setInputFocused(false);
   }, [draftKey, drafts]);
+  useEffect(() => {
+    if (!pendingAtMount) return;
+    let mounted = true;
+    void pendingAtMount.then((saved) => {
+      if (!mounted) return;
+      setSaving(false);
+      if (saved) close(); else setError(true);
+    });
+    return () => { mounted = false; };
+  }, [close, pendingAtMount]);
   const write = useCallback(async (next: DreamPersonalNote[]) => {
-    if (locked || busy.current) return;
+    if (locked || busy.current || drafts?.get(draftKey)?.saving) return;
     const submittedDraft = drafts?.get(draftKey);
+    let settle: (saved: boolean) => void = () => undefined;
+    const inFlight = submittedDraft
+      ? { ...submittedDraft, saving: new Promise<boolean>((resolve) => { settle = resolve; }) }
+      : undefined;
+    if (inFlight) drafts?.set(draftKey, inFlight);
+    let saved = false;
     setSaving(true); setError(false);
     await whileHeld(busy, async () => {
       await updateDream({ ...dream, personalNotes: next, clientUpdatedAt: Date.now() });
-      if (drafts?.get(draftKey) === submittedDraft) close();
+      saved = true;
+      if (drafts?.get(draftKey) === inFlight) close();
       setDeleting(null);
     }, {
-      catch: () => { setError(true); },
-      finally: () => { setSaving(false); },
+      catch: () => {
+        // The draft stays for a retry, no longer marked as saving.
+        if (inFlight && submittedDraft && drafts?.get(draftKey) === inFlight) drafts.set(draftKey, submittedDraft);
+        setError(true);
+      },
+      finally: () => { setSaving(false); settle(saved); },
     });
   }, [close, draftKey, drafts, dream, locked, updateDream]);
   const save = useCallback(() => {
