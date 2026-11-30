@@ -111,7 +111,7 @@ const AnimatedDreamList = Platform.OS === 'web'
   : Animated.createAnimatedComponent(FlashList<DreamAnalysis>);
 
 export function JournalListScreen() {
-  const { dreams, completeness, remotePreviewAllowed, loadRemoteDreamForPreview, persistenceState, refreshState, reloadDreams, retryPersistence, toggleFavorite } = useDreams();
+  const { dreams, completeness, localFirstPage, remotePreviewAllowed, loadRemoteDreamForPreview, persistenceState, refreshState, reloadDreams, retryPersistence, toggleFavorite } = useDreams();
   const { colors, mode } = useTheme();
   const openQuickSettings = useQuickSettings();
   const { t, currentLang } = useTranslation();
@@ -454,7 +454,9 @@ export function JournalListScreen() {
   const paginationScope = JSON.stringify([mediaUserId, deferredSearchQuery, selectedTheme, selectedDreamType,
     dateRange.start, dateRange.end, quickFilter, showRememberedOnly, showRecurringOnly, analysisStatus,
     symbolThread?.linkKey ?? null, sortOrder]);
-  const { visibleItems, hasMore, loadMore } = useJournalListPagination(filteredDreams, paginationScope);
+  const displayPage = !mediaUserId && dreams.length === 0 && previewFiltersSupported && !selectedSymbol && !searchQuery.trim()
+    && !deferredSearchQuery.trim() ? localFirstPage : null;
+  const { visibleItems, hasMore, loadMore } = useJournalListPagination(displayPage?.dreams ?? filteredDreams, paginationScope);
   useLayoutEffect(() => {
     listItemsRef.current = visibleItems;
   }, [visibleItems]);
@@ -584,7 +586,16 @@ export function JournalListScreen() {
     setAnalysisStatus(status);
   }, []);
 
-  const handleDreamPress = useCallback((dream: DreamAnalysis) => {
+  // A tab can lose focus and regain it while storage is still hydrating.
+  const focusVisit = useRef(0);
+  useFocusEffect(useCallback(() => () => { focusVisit.current += 1; }, []));
+  const canActOnFirstPage = useCallback(async () => {
+    const visit = focusVisit.current;
+    return Boolean(await displayPage?.ready()) && previewMounted.current && visit === focusVisit.current;
+  }, [displayPage]);
+
+  const handleDreamPress = useCallback(async (dream: DreamAnalysis) => {
+    if (displayPage && !await canActOnFirstPage()) return;
     markPerformance('journal.interaction');
     if (isNavigatingRef.current) {
       return;
@@ -592,13 +603,14 @@ export function JournalListScreen() {
     isNavigatingRef.current = true;
     router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) });
     if (badgeNarrowedRef.current) recordBadgeEvent({ type: 'journal_result_opened', now: Date.now() });
-  }, []);
+  }, [displayPage, canActOnFirstPage]);
 
   // On a phone, sharing from a card lets the dreamer choose what the shared card shows, over
   // the journal they stay in. The web, with no reliable share sheet, opens the dream, whose
   // share falls back to copying.
   const [shareTarget, setShareTarget] = useState<{ dream: DreamAnalysis; open: boolean } | null>(null);
-  const handleDreamShare = useCallback((dream: DreamAnalysis) => {
+  const handleDreamShare = useCallback(async (dream: DreamAnalysis) => {
+    if (displayPage && !await canActOnFirstPage()) return;
     if (Platform.OS !== 'web') {
       setShareTarget({ dream, open: true });
       return;
@@ -606,7 +618,7 @@ export function JournalListScreen() {
     if (isNavigatingRef.current) return;
     isNavigatingRef.current = true;
     router.push({ pathname: '/journal/[id]', params: { ...getDreamRouteParams(dream), share: '1' } });
-  }, []);
+  }, [displayPage, canActOnFirstPage]);
   const closeDreamShare = useCallback(() => setShareTarget((current) => current && { ...current, open: false }), []);
   // Once its sheet has slid away, the composer lets go of the dream.
   useEffect(() => {
@@ -619,10 +631,11 @@ export function JournalListScreen() {
   const sharedDream = shareTarget ? dreams.find((dream) => matchesDreamTarget(dream, shareTarget.dream)) ?? null : null;
   if (shareTarget && !sharedDream) setShareTarget(null);
 
-  const handleDreamFavorite = useCallback((dream: DreamAnalysis) => {
+  const handleDreamFavorite = useCallback(async (dream: DreamAnalysis) => {
+    if (displayPage && !await canActOnFirstPage()) return;
     setFavoriteError(null);
     void toggleFavorite(dream).catch(() => setFavoriteError(t('journal.detail.favorite.error')));
-  }, [toggleFavorite, t]);
+  }, [displayPage, canActOnFirstPage, toggleFavorite, t]);
 
   // Track viewable items and prefetch thumbnails once scrolling is idle.
   const filteredDreamsRef = useRef(filteredDreams);

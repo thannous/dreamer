@@ -159,8 +159,8 @@ async function readLegacyDreamRecords(key: string): Promise<DreamAnalysis[] | nu
   return normalizeDreamsForStorage(parsed);
 }
 
-async function readNativeDreamRecords(key: string): Promise<DreamAnalysis[] | null> {
-  const values = await nativeJournalRecords.read(key, () => readLegacyDreamRecords(key));
+async function readNativeDreamRecords(key: string, firstPage?: { size: number; publish: (dreams: DreamAnalysis[]) => void }): Promise<DreamAnalysis[] | null> {
+  const values = await nativeJournalRecords.read(key, () => readLegacyDreamRecords(key), firstPage);
   values?.forEach(value => normalizedRecordCache.set(value, value));
   return values;
 }
@@ -186,10 +186,10 @@ export async function saveServerDreamCheckpoint(dreams: DreamAnalysis[], userSco
   else await nativeJournalRecords.write(key, dreams, async () => null);
 }
 
-export async function getSavedDreams(): Promise<DreamListReadResult> {
+export async function getSavedDreams(firstPage?: { size: number; publish: (dreams: DreamAnalysis[]) => void }): Promise<DreamListReadResult> {
   try {
     if (Platform.OS !== 'web') {
-      const value = await readNativeDreamRecords(storageKeys.dreams);
+      const value = await readNativeDreamRecords(storageKeys.dreams, firstPage);
       return value === null ? { status: 'absent' } : { status: 'loaded', value: [...value].sort((a, b) => b.id - a.id) };
     }
     const savedDreams = await getItem(storageKeys.dreams, { strict: true });
