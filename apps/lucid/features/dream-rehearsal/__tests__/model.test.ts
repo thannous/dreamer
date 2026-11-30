@@ -384,24 +384,37 @@ describe('Lucid dream rehearsal session', () => {
   });
 
   it('never mentions premium or invents dream content', () => {
-    const source = [
-      start,
-      recognizeThenIntend,
-      getLucidDreamRehearsalTextAlternativeIds,
-      getLucidDreamRehearsalCausalFeedback,
-    ]
-      .map((value) => String(value))
-      .join('\n');
-    expect(source).not.toMatch(/premium|plus|paywall/i);
-    const empty = selectLucidDreamRehearsalScene(
-      [{ id: Number(DREAM_ID), title: '', transcript: '' }],
-      confirmedSigns,
-      DREAM_ID,
-      SIGN_ID
-    );
-    expect(empty.status).toBe('ready');
-    if (empty.status !== 'ready') throw new Error('Expected a ready scene');
-    expect(empty.scene.title).toBe('');
-    expect(empty.scene.excerpt).toBe('');
+    const completed = completeLucidDreamRehearsalSession(recognizeThenIntend(), NOW + 3);
+    // Neither the stored session nor its projection carries an entitlement or dream text field.
+    expect(Object.keys(completed).sort()).toEqual([
+      'category',
+      'completedAt',
+      'dreamId',
+      'intentionConfirmedAt',
+      'presentation',
+      'recognizedAt',
+      'sessionId',
+      'signId',
+      'signLabel',
+      'sourceProgram',
+      'startedAt',
+      'status',
+      'step',
+      'updatedAt',
+      'version',
+    ]);
+    expect(Object.keys(projectLucidDreamRehearsalCompletion(completed) ?? {}).sort()).toEqual([
+      'completedAt',
+      'dreamId',
+      'sessionId',
+      'signId',
+      'sourceProgram',
+      'version',
+    ]);
+    const shownIds = [
+      ...getLucidDreamRehearsalCausalFeedback(completed),
+      ...getLucidDreamRehearsalTextAlternativeIds(),
+    ];
+    expect(shownIds.filter((id) => /premium|plus|paywall/i.test(id))).toEqual([]);
   });
 });

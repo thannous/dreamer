@@ -10,7 +10,11 @@ import {
   type LucidSsildSensoryLabSession,
 } from '@/apps/lucid/features/ssild-lab/model';
 
-jest.mock('@/apps/lucid/core/ui/LucidGuideOrb', () => ({ LucidGuideOrb: ({ testID = 'lucid-guide-orb' }: { testID?: string }) => <div data-testid={testID} /> }));
+jest.mock('@/apps/lucid/core/ui/LucidGuideOrb', () => ({
+  LucidGuideOrb: ({ testID = 'lucid-guide-orb', reduceMotion }: { testID?: string; reduceMotion?: boolean }) => (
+    <div data-reduce-motion={String(reduceMotion === true)} data-testid={testID} />
+  ),
+}));
 
 const NOW = 1_700_000_000_000;
 const mockBack = jest.fn();
@@ -126,8 +130,12 @@ jest.mock('expo-router', () => ({
 jest.mock('@expo/vector-icons/Ionicons', () => ({ __esModule: true, default: () => null }));
 jest.mock('react-native', () => {
   const actual = jest.requireActual('@/tests/react-native-stub');
+  const { createElement } = jest.requireActual('react');
   return {
     ...actual,
+    // Forwards the live region so screen-reader announcements are observable.
+    Text: ({ accessibilityLiveRegion, children, testID }: any) =>
+      createElement('span', { 'aria-live': accessibilityLiveRegion, 'data-testid': testID }, children),
     Platform: { ...actual.Platform, OS: 'ios' },
     useWindowDimensions: () => mockWindow,
     AppState: {
@@ -454,10 +462,15 @@ describe('Lucid SSILD sensory lab screen', () => {
   });
 
   it('keeps Reduce Motion content and order without continuous motion', () => {
-    mockReduceMotion = true;
     syncLab(running());
-    const { container } = render(<LucidSsildSensoryLabScreen />);
-    expect(container.innerHTML).not.toMatch(/Animated|Reanimated/);
+    render(<LucidSsildSensoryLabScreen />);
+    const animatedStep = screen.getByTestId('lucid-ssild-lab-step').textContent;
+    cleanup();
+
+    mockReduceMotion = true;
+    render(<LucidSsildSensoryLabScreen />);
+    expect(screen.getByTestId('lucid-ssild-lab-step').textContent).toBe(animatedStep);
+    expect(screen.getByTestId('lucid-guide-orb').getAttribute('data-reduce-motion')).toBe('true');
     expect(screen.getByTestId('lucid-ssild-lab-object-state').textContent).toBe('S’apaiser');
     expect(screen.getByText('Ne cherchez à produire aucune expérience.')).not.toBeNull();
   });
@@ -505,25 +518,47 @@ describe('Lucid SSILD sensory lab screen', () => {
     expect(mockComplete).not.toHaveBeenCalled();
   });
 
-  it('stacks compactly at 320 px and high fontScale while keeping live-region a11y', () => {
+  it.each([
+    [320, 1],
+    [390, 1.3],
+  ])('stacks compactly at %s px and fontScale %s while keeping live-region a11y', (width, fontScale) => {
     syncLab(running());
-    mockWindow.width = 320;
-    mockWindow.fontScale = 1.3;
+    mockWindow.width = width;
+    mockWindow.fontScale = fontScale;
     render(<LucidSsildSensoryLabScreen />);
     expect(screen.getByTestId('lucid-ssild-lab-step-compact')).not.toBeNull();
-    expect(screen.getByTestId('lucid-ssild-lab-live').getAttribute('aria-live') || 'polite').toBeTruthy();
+    expect(screen.queryByTestId('lucid-ssild-lab-step')).toBeNull();
+    expect(screen.getByTestId('lucid-ssild-lab-live').getAttribute('aria-live')).toBe('polite');
     expect(screen.getByRole('progressbar', { name: /Sens 1 sur / })).not.toBeNull();
   });
 
-  it('keeps the same behavior in EN/ES/DE/IT and never shows a paywall', () => {
+  it('keeps the regular step layout at 390 px and fontScale 1', () => {
+    syncLab(running());
+    render(<LucidSsildSensoryLabScreen />);
+    expect(screen.getByTestId('lucid-ssild-lab-step')).not.toBeNull();
+    expect(screen.queryByTestId('lucid-ssild-lab-step-compact')).toBeNull();
+  });
+
+  it('keeps the same behavior in EN/ES/DE/IT and never shows a paywall', async () => {
+    const labels = new Set<string>(['Commencer la pratique']);
     for (const locale of ['en', 'es', 'de', 'it'] as const) {
       cleanup();
+      mockStartNew.mockClear();
       mockLocale = locale;
       syncLab(null);
       render(<LucidSsildSensoryLabScreen />);
-      expect(screen.getByTestId('lucid-ssild-lab-primary')).not.toBeNull();
+      const primary = screen.getByTestId('lucid-ssild-lab-primary');
+      expect(labels.has(primary.textContent ?? '')).toBe(false);
+      labels.add(primary.textContent ?? '');
       expect(screen.queryByText(/premium/i)).toBeNull();
       expect(screen.queryByText(/paywall/i)).toBeNull();
+      fireEvent.click(primary);
+      await waitFor(() => expect(mockStartNew).toHaveBeenCalledTimes(1));
+      expect(mockStartNew.mock.calls[0][0]).toMatchObject({
+        technique: 'ssild',
+        mode: 'full',
+        totalDurationSeconds: 300,
+      });
     }
   });
 

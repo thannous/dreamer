@@ -397,36 +397,20 @@ describe('Lucid morning voice-note local storage', () => {
     const { storage } = memoryKv();
     const files = memoryFiles();
     files.copy = jest.fn(async () => {
-      throw new Error('ENOSPC: no space left');
+      throw new Error(`ENOSPC: no space left while copying ${SOURCE} "I dreamed of a lighthouse"`);
     });
-    await expect(
-      persistLucidMorningVoiceNoteFromRecorder({
-        userScope: 'guest',
-        sourceUri: SOURCE,
-        mimeType: 'audio/mp4',
-        extension: '.m4a',
-        durationMs: 0,
-        noteId: 'mvn_recording_full01',
-        now: NOW,
-        storage,
-        files,
-      })
-    ).rejects.toMatchObject({ reason: 'storage_full' });
-    try {
-      await persistLucidMorningVoiceNoteFromRecorder({
-        userScope: 'guest',
-        sourceUri: SOURCE,
-        mimeType: 'audio/mp4',
-        extension: '.m4a',
-        durationMs: 0,
-        noteId: 'mvn_recording_full02',
-        now: NOW,
-        storage,
-        files,
-      });
-    } catch (error) {
-      expect(String(error)).not.toMatch(/I dreamed|transcript|http/i);
-    }
+    const failure = await persistLucidMorningVoiceNoteFromRecorder({
+      userScope: 'guest',
+      sourceUri: SOURCE,
+      mimeType: 'audio/mp4',
+      extension: '.m4a',
+      durationMs: 0,
+      noteId: 'mvn_recording_full01',
+      now: NOW,
+      storage,
+      files,
+    }).catch((error: unknown) => error);
+    expect(failure).toMatchObject({ reason: 'storage_full', message: 'Local storage is full' });
   });
 
   it('rejects a zero-duration ready promotion and mismatched media', async () => {

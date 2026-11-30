@@ -68,9 +68,20 @@ it('falls back to the official website and leaves an unavailable link retryable'
   open.mockResolvedValue(undefined);
 });
 
-it.each(['en', 'fr', 'es', 'de', 'it'] as const)('renders independent discovery copy in %s', async (locale) => {
-  render(<LucidJournalDiscovery locale={locale} />);
-  await waitFor(() => expect(screen.getAllByRole('button')).toHaveLength(2));
+it('renders independent discovery copy in en, fr, es, de and it', async () => {
+  const renderedByLocale: string[][] = [];
+  for (const locale of ['en', 'fr', 'es', 'de', 'it'] as const) {
+    const { container, unmount } = render(<LucidJournalDiscovery locale={locale} />);
+    await waitFor(() => expect(screen.getAllByRole('button')).toHaveLength(2));
+    // Title, body, open and hide, in display order.
+    renderedByLocale.push(Array.from(container.firstElementChild!.children, (node) => node.textContent ?? ''));
+    unmount();
+  }
+  for (let field = 0; field < 4; field += 1) {
+    const values = renderedByLocale.map((texts) => texts[field]);
+    expect(values.every(Boolean)).toBe(true);
+    expect(new Set(values).size).toBe(5);
+  }
 });
 
 it('uses the website alone on web and succeeds when the native app is absent', async () => {

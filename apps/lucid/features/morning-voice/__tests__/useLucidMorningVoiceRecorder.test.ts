@@ -228,7 +228,7 @@ describe('useLucidMorningVoiceRecorder', () => {
     expect(setAudioModeAsync).toHaveBeenLastCalledWith(expect.objectContaining({ allowsRecording: false }));
   });
 
-  it('persists a recoverable draft on background or inactive', async () => {
+  it.each(['background', 'inactive'])('persists a recoverable draft on %s', async (appState) => {
     persist.mockImplementationOnce(async (input) =>
       persistedNote({ status: 'draft', recoverable: true, durationMs: input.durationMs })
     );
@@ -237,7 +237,7 @@ describe('useLucidMorningVoiceRecorder', () => {
       await result.current.start();
     });
     await act(async () => {
-      appStateListeners.forEach((listener) => listener('background'));
+      appStateListeners.forEach((listener) => listener(appState));
       await Promise.resolve();
     });
     expect(persist).toHaveBeenCalledWith(expect.objectContaining({ status: 'draft' }));
@@ -350,7 +350,7 @@ describe('useLucidMorningVoiceRecorder', () => {
       await expect(result.current.stop()).rejects.toMatchObject({ reason: 'invalid_uri' });
     });
     expect(result.current.errorReason).toBe('invalid_uri');
-    expect(['stopping', 'error']).toContain(result.current.capture.phase);
+    expect(result.current.capture.phase).toBe('error');
   });
 
   it('classifies ENOSPC from persist as storage_full and keeps the URI for retry', async () => {
