@@ -411,7 +411,11 @@ describe('release planning against real Git histories', () => {
     expect(() => assertNoEnvOverlap(profile, remote)).not.toThrow();
     expect(() => assertNoEnvOverlap({ ...profile, EXPO_PUBLIC_MOCK_MODE: 'true' }, remote)).toThrow('Different in eas.json production env and in the EAS production environment: EXPO_PUBLIC_MOCK_MODE.');
     expect(() => assertNoEnvOverlap({ ...profile, UPLOAD_SECRET: 'x' }, remote)).toThrow('Cannot compare UPLOAD_SECRET');
-    try { assertNoEnvOverlap({ EXPO_PUBLIC_API_URL: 'https://other' }, remote); } catch (error) { expect(error.message).not.toContain('https://'); }
+    let urlMismatch;
+    try { assertNoEnvOverlap({ EXPO_PUBLIC_API_URL: 'https://other' }, remote); } catch (error) { urlMismatch = error; }
+    expect(urlMismatch?.message).toMatch(/^Different in eas\.json production env and in the EAS production environment: EXPO_PUBLIC_API_URL\./);
+    // The refusal names the key, never either value: a URL may carry a token.
+    expect(urlMismatch.message).not.toContain('https://');
     expect(() => assertNoEnvOverlap(profile, remoteEnv('\nEnvironment: production\n'))).toThrow('Could not read');
   });
   it('refuses an update over a build it cannot reach or whose native fingerprint changed', () => {

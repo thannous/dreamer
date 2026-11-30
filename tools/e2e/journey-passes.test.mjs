@@ -183,7 +183,7 @@ test('no web journey of the gate imports another journey, keeps state in its fil
   }
 });
 
-test('the runner refuses either switch outside the mock web products, before it creates any output', () => {
+test('the runner refuses either switch outside the mock web products, before it creates any output', t => {
   const runner = join(here, 'run.mjs');
   // `list` keeps a missing refusal harmless: it starts no engine.
   for (const [product, env, refusal] of [
@@ -199,9 +199,30 @@ test('the runner refuses either switch outside the mock web products, before it 
     assert.notEqual(result.status, 0, JSON.stringify(env));
     assert.match(result.stderr, refusal);
   }
-  // The config applies the switch to those products only, whatever the environment says.
-  const config = readFileSync(join(here, 'e2e.config.ts'), 'utf8');
-  assert.match(config, /fullyParallel = process\.env\.E2E_FULLY_PARALLEL === '1' && !native && !personas && \['dreamer', 'lucid', 'meditation'\]\.includes\(product\)/);
+  // The config applies the switch to those products only, whatever the environment says:
+  // the SDK loads it through a wrapper that records the fullyParallel it resolved.
+  const probe = mkdtempSync(join(tmpdir(), 'fully-parallel-'));
+  t.after(() => rmSync(probe, { recursive: true, force: true }));
+  writeFileSync(join(probe, 'e2e.config.ts'), `import { writeFileSync } from 'node:fs';
+import config from ${JSON.stringify(join(here, 'e2e.config.ts'))};
+writeFileSync(process.env.FULLY_PARALLEL_PROBE, JSON.stringify(config.fullyParallel));
+export default config;
+`);
+  const resolved = (env) => {
+    const out = join(probe, 'resolved.json');
+    rmSync(out, { force: true });
+    // The listing itself refuses the wrapper (its project root holds no app log): only the load counts.
+    spawnSync(process.execPath, ['--import', './preload-web-matchers.mjs', 'node_modules/e2e/dist/cli/bin.js', 'list', '--config', join(probe, 'e2e.config.ts'), '--reporter', 'json'], {
+      cwd: here, encoding: 'utf8',
+      env: { ...process.env, E2E_FULLY_PARALLEL: undefined, E2E_PERSONAS: '0', E2E_PLATFORM: 'web', E2E_BUGBASH: '0', E2E_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1', CI: '1', FULLY_PARALLEL_PROBE: out, ...env },
+    });
+    return JSON.parse(readFileSync(out, 'utf8'));
+  };
+  for (const product of ['dreamer', 'lucid', 'meditation']) assert.equal(resolved({ E2E_PRODUCT: product, E2E_FULLY_PARALLEL: '1' }), true, product);
+  assert.equal(resolved({ E2E_PRODUCT: 'dreamer' }), false, 'without the switch');
+  assert.equal(resolved({ E2E_PRODUCT: 'site', E2E_FULLY_PARALLEL: '1' }), false, 'site');
+  assert.equal(resolved({ E2E_PRODUCT: 'dreamer', E2E_FULLY_PARALLEL: '1', E2E_PERSONAS: '1' }), false, 'personas');
+  assert.equal(resolved({ E2E_PRODUCT: 'dreamer', E2E_FULLY_PARALLEL: '1', E2E_PLATFORM: 'android', E2E_DEVICE: 'emulator-5554' }), false, 'native');
 });
 
 // The mock app reads its profile from the checkout (scripts/expo-safe-runner.js falls back to

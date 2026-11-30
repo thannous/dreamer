@@ -76,12 +76,13 @@ test('pure primitives cannot depend on application providers', () => {
 test('own observations and neutral contracts remain permitted; comments are not imports', () => {
   expect(inspect('apps/lucid/core/lib/example.ts', "import type { LucidObservation } from './observations'; import type { Language } from '@/lib/types'; // import x from '@/apps/dreamer/features/journal/DreamsContext'" )).toEqual([]);
 });
-test('the device lock stays a root runner dependency, not a Meditation script', () => {
+// The root runner taking the lock is exercised in expo-safe-runner.test.js ("reserves a
+// physical Expo Android run") and android-device-lock.test.js ("wraps Meditation on the same lock").
+test('no Meditation package script calls the root device lock directly', () => {
   const root = path.resolve(__dirname, '..');
   // Meditation's only use was its Maestro scripts, retired on 2026-10-14.
-  expect(fs.readFileSync(path.join(root, 'apps/meditation/package.json'), 'utf8')).not.toContain('scripts/android-device-lock.js');
-  expect(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).toContain('scripts/expo-safe-runner.js');
-  expect(fs.readFileSync(path.join(root, 'scripts/expo-safe-runner.js'), 'utf8')).toContain("require('./android-device-lock')");
+  const { scripts } = JSON.parse(fs.readFileSync(path.join(root, 'apps/meditation/package.json'), 'utf8'));
+  expect(Object.entries(scripts).filter(([, command]) => /android-device-lock/.test(command))).toEqual([]);
 });
 
 test('package aliases still match the resolver contract', () => {

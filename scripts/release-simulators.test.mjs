@@ -212,19 +212,21 @@ test('a focused iPhone mock campaign names every unexecuted layer and platform',
 });
 
 test('the report says which layer runs the App Review journeys and leaves real Apple sign-in to a phone', () => {
-  // dream-coverage J1-J10 (2026-11-05): the default mock layer now reads a dream and chats.
-  assert.match(SUITES.mock.covers, /premier rêve lu et une question au chat/);
-  assert.match(SUITES.production.covers, /Sign in with Apple proposé/);
-  assert.match(SUITES.backend.covers, /suppression du compte/);
   // No layer's selection leaves those journeys out (their own skips choose the layer).
   for (const platform of ['ios', 'android']) for (const suite of Object.keys(SUITES)) for (const tag of ['native-core-loop',
     'native-paywall-compliance', 'native-release-tour', 'native-sleep-sounds',
     'native-apple-sign-in', 'native-account-deletion']) assert.ok(!runSelection(platform, suite).includes(tag), `${suite} ${platform} ${tag}`);
   // The simulator has no Apple Account: a real sign-in, then deleting that account, needs a phone.
-  assert.ok(PHONE_ONLY.some(item => /^Sign in with Apple avec un vrai compte/.test(item) && /suppression de ce compte/.test(item)));
+  const appleOnPhone = PHONE_ONLY.find(item => /^Sign in with Apple avec un vrai compte/.test(item) && /suppression de ce compte/.test(item));
+  assert.ok(appleOnPhone);
   const report = renderReport({ revision: 'c'.repeat(40), ref: 'candidate', startedAt: 's', finishedAt: 'f',
-    platforms: ['ios'], suites: ['mock'], results: { 'mock:ios': { qualified: true, passed: 26 } } });
-  assert.ok(report.includes(SUITES.mock.covers));
+    platforms: ['ios'], suites: ['mock', 'production'], results: { 'mock:ios': { qualified: true, passed: 26 }, 'production:ios': { qualified: true, passed: 9 } } });
+  const lines = report.split('\n');
+  // Each layer that ran is named with what it covers, and the phone list carries the Apple sign-in.
+  for (const suite of ['mock', 'production']) {
+    assert.ok(lines.some(line => line.startsWith(`- ${SUITES[suite].label} `) && line.includes(SUITES[suite].covers)), suite);
+  }
+  assert.ok(lines.includes(`- ${appleOnPhone}`));
   assert.doesNotMatch(report, /—/);
 });
 

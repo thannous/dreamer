@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { decisionVerdict } from './decision-verdict.mjs';
 import { PERSONA_ACT_MODEL, PERSONA_ASSERT_MODEL, personaModels, personaEnvironment } from './persona-models.mjs';
 import { qualifyingSdkEnvironment } from './qualification.mjs';
 // The test ID check joins this file, which verify:pr already runs whenever app code
 // changes, instead of a new check or package.json script.
 import './test-ids.test.mjs';
-import { DECISION_KEY_ENV, DECISION_MODEL, RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, widenWithDecision, zonesForFiles } from './zones.mjs';
+import { RELEVANCE_CHANGED_TEST, RELEVANCE_UNSCORED, RELEVANCE_ZONE, SHARED_JOURNEY_STEPS, UNTOUCHED, UNZONED, ZONES, decisionEnabled, filterIsActive, isDreamerAppPath, isNativeJourney, parcoursExclude, selectionOwesNothing, sentToDecisionModel, widenWithDecision, zonesForFiles } from './zones.mjs';
 
 const billing = { id: 'billing', tags: ['zone-paiement', 'historical-parity'], file: 'tools/e2e/tests/dreamer-billing.web.e2e.ts' };
 const billingSmoke = { id: 'billing-smoke', tags: ['smoke', 'zone-paiement'], file: 'tools/e2e/tests/dreamer-billing.web.e2e.ts' };
@@ -134,13 +135,18 @@ test('journal filter and label dependencies select the journal journeys', () => 
   }
 });
 
-test('the zone filter stays inactive unless --changed-since supplied changes', () => {
+test('the zone filter stays inactive unless --changed-since supplied changes', async () => {
   assert.equal(filterIsActive(undefined), false);
   assert.equal(filterIsActive({}), false);
   assert.equal(filterIsActive({ changes: {} }), false);
   assert.equal(filterIsActive({ changes: { files: ['app/recording.tsx'] } }), true);
-  const source = readFileSync(new URL('./zone-filter.ts', import.meta.url), 'utf8');
-  assert.match(source, /if \(!filterIsActive\(context\)\) return \{ exclude: \{\} \}/);
+  // Without changed files the filter keeps every test, before it reads a repository or asks a model.
+  const { parcoursTouches } = await import('./zone-filter.ts');
+  const candidates = [{ id: 'home', file: 'tests/dreamer-home-editorial.web.e2e.ts', titlePath: ['home'], tags: ['historical-parity'] }];
+  const context = { projectRoot: '/nonexistent/noctalia/tools/e2e', signal: new AbortController().signal, log() {}, redact: text => text };
+  for (const changes of [undefined, {}, { base: 'base', root: '/nonexistent/noctalia' }]) {
+    assert.deepEqual(await parcoursTouches.filter(candidates, { ...context, changes }), { exclude: {} }, JSON.stringify(changes));
+  }
 });
 
 test('full campaigns leave change-based selection off', async () => {
@@ -149,8 +155,15 @@ test('full campaigns leave change-based selection off', async () => {
     const check = config.checks.find(entry => entry.name === name);
     assert.equal(check.command.includes('--changed-since'), false, name);
   }
-  const gate = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
-  assert.match(gate, /args\[index\] === '--changed-since'/);
+  // That flag is the runner's change-based selection: it checks the ref, then the engine judges the change set.
+  const runner = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const env = { ...process.env, OPENAI_API_KEY: undefined, E2E_FULLY_PARALLEL: undefined, E2E_JOURNEY_REUSE: undefined, E2E_PERSONAS: undefined, CI: '1' };
+  const refused = spawnSync(process.execPath, [runner, 'dreamer', 'web', 'list', '--changed-since', 'HEAD;true'], { encoding: 'utf8', env });
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /Invalid changed-since ref\./);
+  const listed = spawnSync(process.execPath, [runner, 'dreamer', 'web', 'list', '--changed-since', 'HEAD'], { encoding: 'utf8', env });
+  assert.equal(listed.status, 0, listed.stderr);
+  assert.match(`${listed.stdout}${listed.stderr}`, /changed since [0-9a-f]{7,}/);
 });
 
 test('SDK collection keeps unfiltered journeys and refuses a focused test in the PR environment', t => {
@@ -214,14 +227,42 @@ test('kept parcours carry a relevance so the likeliest run first, and a left-out
   for (const score of Object.values(scored.relevance)) assert.ok(score >= 0 && score <= 1);
 });
 
-test('the decision model is off without an OpenAI key and is OpenAI\'s decision model', () => {
-  assert.equal(DECISION_KEY_ENV, 'OPENAI_API_KEY');
+test('the decision model is off without an OpenAI key and is OpenAI\'s decision model', async t => {
   assert.equal(decisionEnabled({}), false);
   assert.equal(decisionEnabled({ OPENAI_API_KEY: ' ' }), false);
   assert.equal(decisionEnabled({ OPENAI_API_KEY: 'sk-test' }), true);
-  assert.equal(DECISION_MODEL, 'gpt-6-luna');
-  const source = readFileSync(new URL('./decision-verdict.mjs', import.meta.url), 'utf8');
-  assert.match(source, /openai\.decisionModel\(DECISION_MODEL\)/);
+  // With that key, the real filter's request: OpenAI's Decisions API, the key, the pinned model.
+  // Offline: fetch is stubbed and refuses, as a network failure would.
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'decision-model-')));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], { cwd: root, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  mkdirSync(join(root, 'tests'));
+  mkdirSync(join(root, 'app'));
+  writeFileSync(join(root, 'tests/home.web.e2e.ts'), "test('home', async () => {});\n");
+  writeFileSync(join(root, 'app/index.tsx'), 'export const v = 1;\n');
+  git('add', '.');
+  git('commit', '-q', '-m', 'base');
+  const base = git('rev-parse', 'HEAD');
+  writeFileSync(join(root, 'app/index.tsx'), 'export const v = 2;\n');
+  git('commit', '-qam', 'change');
+  const asked = [{ id: 'home', file: 'tests/home.web.e2e.ts', titlePath: ['home'], tags: [] }];
+  const context = { projectRoot: root, changes: { base, root, files: ['app/index.tsx'] }, signal: new AbortController().signal, log() {}, redact: text => text };
+  const requests = [];
+  const saved = { fetch: globalThis.fetch, key: process.env.OPENAI_API_KEY };
+  globalThis.fetch = async (url, init) => {
+    requests.push([String(url), new Headers(init?.headers).get('authorization'), JSON.parse(init.body).model]);
+    throw new Error('offline');
+  };
+  process.env.OPENAI_API_KEY = 'sk-test';
+  try {
+    await assert.rejects(decisionVerdict(asked, context), /offline/);
+  } finally {
+    globalThis.fetch = saved.fetch;
+    if (saved.key === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = saved.key;
+  }
+  assert.deepEqual(requests, [['https://api.openai.com/v1/decisions', 'Bearer sk-test', 'gpt-6-luna']]);
 });
 
 test('internal docs and Markdown stay out of the model\'s diff; app code and lockfiles, which keep every parcours, stay in', () => {
@@ -260,31 +301,36 @@ test('the zone filter keeps the zones when the model is off or cannot answer', a
   }
 });
 
-test('persona actions and judgments default to the qualified Sol model', () => {
-  assert.equal(PERSONA_ACT_MODEL, 'gpt-6.2-sol');
-  assert.equal(PERSONA_ASSERT_MODEL, 'gpt-6.2-sol');
-  const source = readFileSync(new URL('./dreamer-personas.ts', import.meta.url), 'utf8');
-  assert.match(source, /const judge =/);
-  assert.match(source, /PERSONA_ACT_MODEL/);
-  assert.match(source, /PERSONA_ASSERT_MODEL/);
+test('persona actions and judgments default to the qualified Sol model', async () => {
+  const { createDreamerPersonaAgents } = await import('./dreamer-personas.ts');
+  const { createCompanionPersonaAgents } = await import('./companion-personas.ts');
+  // The agents the config builds with no model override, called as e2e.config.ts calls them.
+  for (const agents of [createDreamerPersonaAgents(), createCompanionPersonaAgents('lucid'), createCompanionPersonaAgents('meditation')]) {
+    for (const [name, agent] of Object.entries(agents)) {
+      assert.deepEqual([agent.model.provider, agent.model.modelId, agent.judge.modelId], ['chatgpt.responses', 'gpt-6.2-sol', 'gpt-6.2-sol'], name);
+    }
+  }
+  // The models run.mjs hands the config by default are the same, and a separate judge reaches the judgments only.
+  assert.deepEqual(personaModels({}), { personaModel: 'gpt-6.2-sol', personaJudgeModel: 'gpt-6.2-sol' });
+  const judged = Object.values(createDreamerPersonaAgents('act-model', 'judge-model'))[0];
+  assert.deepEqual([judged.model.modelId, judged.judge.modelId], ['act-model', 'judge-model']);
 });
 
 test('seven smoke journeys carry the smoke tag and a zone tag', () => {
-  const files = {
-    'tests/dreamer-journeys.web.e2e.ts': ['zone-capture', 'zone-sauvegarde'],
-    'tests/dreamer-capture-save.web.e2e.ts': ['zone-sauvegarde'],
-    'tests/dreamer-journal-filters.web.e2e.ts': ['zone-journal'],
-    'tests/dreamer-billing.web.e2e.ts': ['zone-paiement'],
-    'tests/dreamer-forgot-password.web.e2e.ts': ['zone-connexion'],
-  };
-  let smokeTags = 0;
-  for (const [file, zones] of Object.entries(files)) {
-    const source = readFileSync(new URL(file, import.meta.url), 'utf8');
-    assert.match(source, /'smoke'/);
-    for (const zone of zones) assert.match(source, new RegExp(`'${zone}'`));
-    smokeTags += source.split("'smoke'").length - 1;
-  }
-  assert.equal(smokeTags, 7);
+  // The engine's resolved tags (collectedWebTests below): which tests carry smoke, and their zones.
+  const zoneTags = new Set(ZONES.flatMap(zone => zone.tags));
+  const smoke = collectedWebTests('dreamer').filter(pair => pair.tags.includes('smoke'))
+    .map(pair => [pair.file, pair.title, pair.tags.filter(tag => zoneTags.has(tag))])
+    .sort((a, b) => `${a[0]} ${a[1]}`.localeCompare(`${b[0]} ${b[1]}`));
+  assert.deepEqual(smoke, [
+    ['tests/dreamer-billing.web.e2e.ts', 'mock monthly purchase unlocks Plus through the paywall', ['zone-paiement']],
+    ['tests/dreamer-capture-save.web.e2e.ts', 'capture keeps its draft after a storage failure, then saves it once across reload', ['zone-sauvegarde']],
+    ['tests/dreamer-forgot-password.web.e2e.ts', 'a forgotten password asks for a valid email, then confirms the link without saying whether the account exists', ['zone-connexion']],
+    ['tests/dreamer-journal-filters.web.e2e.ts', 'the bar keeps the favorite dreams or those left to deepen, and a second tap shows every dream again', ['zone-journal']],
+    ['tests/dreamer-journeys.web.e2e.ts', 'free user saves a dream and finds the exact story in the journal', ['zone-sauvegarde']],
+    ['tests/dreamer-journeys.web.e2e.ts', 'guest can start a first dream from onboarding', ['zone-capture']],
+    ['tests/dreamer-journeys.web.e2e.ts', 'guest keeps the same draft when switching capture modes', ['zone-capture']],
+  ]);
 });
 
 // The engine's own collection, with no browser and no app: each test with its resolved

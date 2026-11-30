@@ -40,9 +40,11 @@ const allowed = { allowedRefs: [TEST_REF] };
 const refused = (fn, pattern) => assert.throws(fn, (error) => error instanceof TestTargetRefused && pattern.test(error.message));
 
 test('pins the production ref as forbidden', () => {
-  assert.deepEqual([...FORBIDDEN_PROJECT_REFS], [PROD]);
-  const appJson = fs.readFileSync(new URL('../app.json', import.meta.url), 'utf8');
-  assert.ok(appJson.includes(`${PROD}.supabase.co`), 'app.json still names the production project');
+  // The production project is the one the published app talks to.
+  const { supabaseUrl } = JSON.parse(fs.readFileSync(new URL('../app.json', import.meta.url), 'utf8')).expo.extra;
+  const productionRef = new URL(supabaseUrl).hostname.split('.')[0];
+  assert.ok(FORBIDDEN_PROJECT_REFS.includes(productionRef), `${productionRef} (app.json) is not forbidden`);
+  refused(() => _assertWithListsForTests(env({ E2E_SUPABASE_URL: supabaseUrl, E2E_SUPABASE_PROJECT_REF: productionRef }), allowed), /production/);
 });
 
 test('allows an allowlisted test project', () => {
@@ -140,10 +142,18 @@ test('static: seed/auth scripts import runGuarded, read no raw E2E_SUPABASE_URL,
   }
 });
 
-test('the committed allowlist is empty today, so every project is refused', () => {
-  assert.deepEqual(loadAllowedRefs(), []);
-  refused(() => assertTestSupabaseTarget(env()), /no test Supabase project is allowlisted/);
-  assert.equal(TARGETS_FILE, path.join(path.dirname(fileURLToPath(new URL('./test-supabase-guard.mjs', import.meta.url))), 'test-supabase-targets.json'));
+test('the committed allowlist holds only test refs, and a project outside it is refused', () => {
+  const committed = JSON.parse(fs.readFileSync(TARGETS_FILE, 'utf8')).allowedProjectRefs;
+  // loadAllowedRefs validates on read: it returns the committed list only when every entry is a
+  // 20-character lowercase ref that is not the production project.
+  assert.deepEqual(loadAllowedRefs(), committed);
+  for (const ref of committed) {
+    assert.match(ref, /^[a-z]{20}$/);
+    assert.ok(!FORBIDDEN_PROJECT_REFS.includes(ref), `${ref} is the production project`);
+  }
+  // Fail closed: with no allowlisted project every target is refused, and TEST_REF is never committed.
+  refused(() => _assertWithListsForTests(env(), { allowedRefs: [] }), /no test Supabase project is allowlisted/);
+  refused(() => assertTestSupabaseTarget(env()), /no test Supabase project is allowlisted|is not an allowlisted test Supabase project/);
 });
 
 test('refuses URLs that are not exactly https://<ref>.supabase.co', () => {

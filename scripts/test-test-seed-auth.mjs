@@ -6,7 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { _runGuardedWithListsForTests, TestTargetRefused } from './test-supabase-guard.mjs';
 import { IMAGE_BUCKET, TIER_STATE, aiActorHash, keyHeaders, main as seedMain, makeSeedAction, readSeedSecrets } from './test-seed-users.mjs';
-import { BRANCH_WEB_ORIGIN, BRANCH_WEB_PORT, main as authMain, makeAuthAction, readAuthSecrets, storageKey } from './test-auth-setup.mjs';
+import { BRANCH_WEB_ORIGIN, main as authMain, makeAuthAction, readAuthSecrets, storageKey, storageStateFor } from './test-auth-setup.mjs';
+import { webPort } from '../tools/e2e/web-ports.mjs';
 import { BRANCH_GUARD_MARKER, DROPPED_NODE_VARS, PASSTHROUGH_EXPO_PUBLIC, RUNNER, branchAppEnv, branchCommand, main as startMain, parseBranchArgs } from './start-branch-e2e.mjs';
 
 const PROD = 'usuyppgsmmowzizhaoqj';
@@ -258,9 +259,9 @@ test('auth setup fails clearly on bad credentials and prints no password', async
 });
 
 test('the saved origin matches the TesterArmy branch target and .auth/ is gitignored', () => {
-  const ports = fs.readFileSync(new URL('../tools/e2e/web-ports.mjs', import.meta.url), 'utf8');
-  assert.match(ports, /branch: BRANCH_WEB_PORT/);
-  assert.equal(BRANCH_WEB_PORT, 8087);
+  // tools/e2e/e2e.config.ts serves every web target at http://127.0.0.1:<webPort(product)>.
+  const served = `http://127.0.0.1:${webPort('branch', {})}`;
+  assert.deepEqual(storageStateFor(REF, { access_token: 'x' }).origins.map(({ origin }) => origin), [served]);
   assert.match(fs.readFileSync(new URL('../.gitignore', import.meta.url), 'utf8'), /^\.auth\/$/m);
 });
 
