@@ -4,6 +4,7 @@ import { AccessibilityInfo, findNodeHandle, Platform, Pressable, ScrollView, Tex
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   interpolate,
+  ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -116,7 +117,8 @@ export function BadgeDetail({ state, guest = false, t, formatNumber, formatDate,
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     }
     if (reduced) {
-      flip.set(withTiming(1, { duration: DURATION.fast }));
+      // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
+      flip.set(withTiming(1, { duration: DURATION.fast, easing: EASING.out, reduceMotion: ReduceMotion.Never }));
       return;
     }
     flip.set(withTiming(1, { duration: FLIP_MS, easing: EASING.inOut }));

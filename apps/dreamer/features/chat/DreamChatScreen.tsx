@@ -1,4 +1,4 @@
-import type { ViewInstance } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 import { attempt } from '@/shared/platform/attempt';
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { resolveDreamRoute, getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
@@ -9,7 +9,7 @@ import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration
 import { LoadingIndicator, MessagesList } from '@/apps/dreamer/features/chat/ui/MessagesList';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
-import { PressableScale } from '@/shared/ui/motion';
+import { DURATION, EASE, EASING, PressableScale, Reveal } from '@/shared/ui/motion';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/apps/dreamer/core/authReturnRoutes';
@@ -47,7 +47,6 @@ import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { FlatGlassCard } from '@/apps/dreamer/core/ui/GlassCard';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { DecoLines } from '@/shared/design/journalTheme';
-import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNetworkState } from 'expo-network';
@@ -64,7 +63,7 @@ import {
   View,
 } from 'react-native';
 import { Pressable as GesturePressable } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withTiming, type CSSStyle } from 'react-native-reanimated';
 import { TypeScale } from '@/shared/design/typeScale';
 
 type CategoryType = DreamChatCategory;
@@ -1039,33 +1038,38 @@ function DreamChatContent() {
               const isActiveQuickCategory = activeSendCategory === cat.id;
               const isQuickDisabled = isInteractionLocked || !hasQuotaCheckClearance || isQuotaGateBlocked || messageLimitReached;
               return (
-                <MotiView
-                  key={cat.id}
-                  from={{ opacity: 0, translateY: 12 }}
-                  animate={{ opacity: isActiveQuickCategory ? 1 : isQuickDisabled ? 0.5 : 1, translateY: 0 }}
-                  transition={{ type: 'timing', duration: 500, delay: 200 + index * 80 }}
-                >
-                  <FlatGlassCard
-                    onPress={isQuickDisabled ? undefined : () => handleQuickCategory(cat.id)}
-                    style={styles.quickCategoryGlass}
-                    testID={`quick-category-${cat.id}`}
-                    animationDelay={0}
-                    accessibilityRole="button"
-                    accessibilityLabel={t(cat.labelKey)}
+                <Reveal key={cat.id} index={index}>
+                  {/* The dim lives on an inner view: Reveal's keyframes hold the outer opacity. */}
+                  <Animated.View
+                    style={{
+                      opacity: isQuickDisabled && !isActiveQuickCategory ? 0.5 : 1,
+                      transitionProperty: 'opacity',
+                      transitionDuration: DURATION.fast,
+                      transitionTimingFunction: EASE.out,
+                    } as CSSStyle<ViewStyle>}
                   >
-                    <View style={[styles.quickCategoryAccent, { backgroundColor: catColor }]} />
-                    <View style={styles.quickCategoryInner}>
-                      {isActiveQuickCategory ? (
-                        <ActivityIndicator size="small" color={noctalia.text.primary} />
-                      ) : (
-                        <IconSymbol name={cat.icon} size={16} color={noctalia.text.primary} />
-                      )}
-                      <Text style={[styles.quickCategoryText, { color: noctalia.text.primary }]}>
-                        {t(cat.labelKey)}
-                      </Text>
-                    </View>
-                  </FlatGlassCard>
-                </MotiView>
+                    <FlatGlassCard
+                      onPress={isQuickDisabled ? undefined : () => handleQuickCategory(cat.id)}
+                      style={styles.quickCategoryGlass}
+                      testID={`quick-category-${cat.id}`}
+                      animateOnMount={false}
+                      accessibilityRole="button"
+                      accessibilityLabel={t(cat.labelKey)}
+                    >
+                      <View style={[styles.quickCategoryAccent, { backgroundColor: catColor }]} />
+                      <View style={styles.quickCategoryInner}>
+                        {isActiveQuickCategory ? (
+                          <ActivityIndicator size="small" color={noctalia.text.primary} />
+                        ) : (
+                          <IconSymbol name={cat.icon} size={16} color={noctalia.text.primary} />
+                        )}
+                        <Text style={[styles.quickCategoryText, { color: noctalia.text.primary }]}>
+                          {t(cat.labelKey)}
+                        </Text>
+                      </View>
+                    </FlatGlassCard>
+                  </Animated.View>
+                </Reveal>
               );
             })}
           </View>
@@ -1182,8 +1186,8 @@ function ComposerFooter({
     // Hide when keyboard is visible OR when not visible
     const hidden = isKeyboardVisible.get() || !visible;
     return {
-      opacity: withTiming(hidden ? 0 : 1, { duration: 150 }),
-      transform: [{ translateY: withTiming(hidden ? 8 : 0, { duration: 150 }) }],
+      opacity: withTiming(hidden ? 0 : 1, { duration: 150, easing: EASING.out }),
+      transform: [{ translateY: withTiming(hidden ? 8 : 0, { duration: 150, easing: EASING.out }) }],
     };
   }, [isKeyboardVisible, visible]);
 

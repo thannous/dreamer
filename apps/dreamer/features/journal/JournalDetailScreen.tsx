@@ -144,7 +144,7 @@ import {
   View,
 } from 'react-native';
 import Animated, {
-  interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
+  interpolate, ReduceMotion, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { PaintingTilt } from '@/apps/dreamer/core/ui/PaintingTilt';
@@ -345,7 +345,8 @@ function JournalReturnTab({ top, onPress }: { top: number; onPress: () => void }
     else if (way > 0 && y - turnedAt.get() >= RETURN_CONCEAL) next = 0;
     if (next === wanted.get()) return;
     wanted.set(next);
-    shown.set(withTiming(next, { duration: DURATION.fast, easing: EASING.out }));
+    // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
+    shown.set(withTiming(next, { duration: DURATION.fast, easing: EASING.out, reduceMotion: ReduceMotion.Never }));
     scheduleOnRN(setReachable, next === 1);
   });
 

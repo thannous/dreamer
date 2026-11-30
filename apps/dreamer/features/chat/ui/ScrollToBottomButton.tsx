@@ -10,6 +10,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { composerBottomOffset, useScrollToBottomButton } from '@/apps/dreamer/features/chat/useChatList';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isChatDebugEnabled } from '@/shared/platform/env';
+import { DURATION, EASING } from '@/shared/ui/motion';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
@@ -40,7 +41,7 @@ export function ScrollToBottomButton() {
   const visibility = useSharedValue(shouldShowButton ? 1 : 0);
 
   useEffect(() => {
-    visibility.value = withTiming(shouldShowButton ? 1 : 0, { duration: 180 });
+    visibility.value = withTiming(shouldShowButton ? 1 : 0, { duration: DURATION.fast, easing: EASING.out });
     if (debugChat) {
       console.debug('[ScrollToBottomButton] visibility updated', { shouldShowButton, ts: Date.now() });
     }

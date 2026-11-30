@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Text, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
+  ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -61,7 +62,13 @@ export const Toast: React.FC<ToastProps> = ({
   // Reduced motion keeps the fade — the message still announces itself — but nothing
   // travels across the screen.
   const translateY = useSharedValue(reduced ? 0 : TRAVEL);
-  const handleHide = useCallback(() => onHide?.(), [onHide]);
+  // The latest `onHide`, read when the toast leaves. A caller's inline callback must not
+  // restart the entrance or re-arm the timer on every render of its screen.
+  const onHideRef = useRef(onHide);
+  useEffect(() => {
+    onHideRef.current = onHide;
+  });
+  const handleHide = useCallback(() => onHideRef.current?.(), []);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.get(),
@@ -69,7 +76,8 @@ export const Toast: React.FC<ToastProps> = ({
   }));
 
   useEffect(() => {
-    opacity.set(withTiming(1, { duration: DURATION.fast, easing: EASING.out }));
+    // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
+    opacity.set(withTiming(1, { duration: DURATION.fast, easing: EASING.out, reduceMotion: ReduceMotion.Never }));
     if (!reduced) {
       translateY.set(withTiming(0, { duration: DURATION.fast, easing: EASING.out }));
     }
@@ -81,7 +89,7 @@ export const Toast: React.FC<ToastProps> = ({
       // The fade owns the completion callback, so `onHide` fires exactly once whether or
       // not motion is reduced.
       opacity.set(
-        withTiming(0, { duration: EXIT_DURATION, easing: EASING.out }, (finished) => {
+        withTiming(0, { duration: EXIT_DURATION, easing: EASING.out, reduceMotion: ReduceMotion.Never }, (finished) => {
           'worklet';
           if (finished) {
             scheduleOnRN(handleHide);

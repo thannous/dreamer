@@ -1,9 +1,10 @@
 import { BlurView } from 'expo-blur';
 import React, { type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, type PressableProps, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, type PressableProps, type ViewStyle } from 'react-native';
 
 import { GlassCardTokens } from '@/shared/design/theme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { DURATION, EASING, PressableScale } from '@/shared/ui/motion';
 import { useScrollPerf } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
@@ -120,12 +121,11 @@ function GlassCardFrame({
   );
 
   const shouldAnimateOnMount = animateOnMount && !reduceEffects;
-  const motionFrom = shouldAnimateOnMount ? { opacity: 0, translateY: 20 } : { opacity: 1, translateY: 0 };
-  const motionTransition = !shouldAnimateOnMount
-    ? { type: 'timing' as const, duration: 0 }
-    : reduceEffects
-    ? { type: 'timing' as const, duration: 0 }
-    : { type: 'timing' as const, duration: 650, delay: animationDelay };
+  // The same entrance as `Reveal`: 12 px, 400 ms, ease-out.
+  const motionFrom = shouldAnimateOnMount ? { opacity: 0, translateY: 12 } : { opacity: 1, translateY: 0 };
+  const motionTransition = shouldAnimateOnMount
+    ? { type: 'timing' as const, duration: DURATION.normal, easing: EASING.out, delay: animationDelay }
+    : { type: 'timing' as const, duration: 0 };
 
   const animatedContent = (
     <MotiView
@@ -140,23 +140,18 @@ function GlassCardFrame({
     </MotiView>
   );
 
-  // If onPress provided, wrap in Pressable
+  // If onPress provided, wrap in PressableScale
   if (onPress) {
     return (
-      <Pressable
+      <PressableScale
         onPress={onPress}
         testID={testID}
         accessibilityRole={accessibilityRole}
         accessibilityLabel={accessibilityLabel}
-        style={({ pressed }) => [
-          {
-            transform: [{ scale: pressed ? 0.98 : 1 }],
-            opacity: pressed ? 0.9 : 1,
-          },
-        ]}
+        hitSlop={0}
       >
         {animatedContent}
-      </Pressable>
+      </PressableScale>
     );
   }
 
