@@ -4,11 +4,12 @@
 // must exist and retain the former CircleCI validation portfolio. The frozen
 // list below prevents an edit from silently dropping that local coverage.
 
-const { execFileSync, spawnSync } = require('node:child_process');
-const { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } = require('node:fs');
+const { execFile, execFileSync, spawnSync } = require('node:child_process');
+const { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
+const { fileURLToPath, pathToFileURL } = require('node:url');
+const { promisify } = require('node:util');
 
 const ROOT = path.resolve(__dirname, '..');
 const ENGINE = pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href;
@@ -138,7 +139,7 @@ describe('verify-local.config.mjs', () => {
       return candidates.find((candidate) => existsSync(path.join(ROOT, candidate)) && statSync(path.join(ROOT, candidate)).isFile()) ?? null;
     };
     const files = tracked();
-    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts'];
+    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts', 'reflection-launchers'];
     for (const name of scopedChecks) {
       const check = checkNamed(name);
       // The files it names one by one (a whole-folder glob is read as text, not imported).
@@ -168,9 +169,9 @@ describe('verify-local.config.mjs', () => {
     for (const name of ['site-publish-guard', 'test-supabase-guard', 'installed-package-contracts']) {
       expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
     }
-    // Every PR still runs these, whatever it changes: the Node check first, then the four.
+    // Every PR still runs these, whatever it changes: the Node check first, then the five.
     const always = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr') && !check.when).map((check) => check.name);
-    expect(always).toEqual(['node-runtime', 'repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants']);
+    expect(always).toEqual(['node-runtime', 'repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants', 'test-collection']);
   }, 120000);
 
   it('flags any EAS workflow, eas.json or release guard edit as a delivery check change', () => {
@@ -468,6 +469,56 @@ describe('verify-local.config.mjs', () => {
     }
   }, 180000);
 
+  it('scopes reflection-launchers to every file its tests read and every module Deno runs for them', () => {
+    // A test there runs a Deno entry: a `deno` first on PATH records each call,
+    // and `deno info` gives the local modules of each entry run.
+    const check = checkNamed('reflection-launchers');
+    const realDeno = execFileSync('sh', ['-c', 'command -v deno'], { encoding: 'utf8' }).trim();
+    const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-launcher-reads-'));
+    try {
+      writeFileSync(path.join(dir, 'recorder.cjs'), READ_RECORDER);
+      // Deno honours NODE_OPTIONS: it gets the caller's, without the recorder.
+      writeFileSync(path.join(dir, 'deno'), [
+        '#!/bin/sh', `printf '%s\\0' "$@" > "$SCOPE_READS_DIR/$$.deno"`,
+        'if [ -n "$SCOPE_NODE_OPTIONS_SET" ]; then export NODE_OPTIONS="$SCOPE_NODE_OPTIONS"; else unset NODE_OPTIONS; fi',
+        `exec ${shellQuote(realDeno)} "$@"`, '',
+      ].join('\n'), { mode: 0o755 });
+      const run = spawnSync(check.command, {
+        cwd: ROOT, shell: true, encoding: 'utf8', maxBuffer: 64 << 20,
+        env: {
+          ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`,
+          SCOPE_NODE_OPTIONS: process.env.NODE_OPTIONS ?? '', SCOPE_NODE_OPTIONS_SET: process.env.NODE_OPTIONS === undefined ? '' : '1',
+          NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(path.join(dir, 'recorder.cjs'))}`, SCOPE_READS_ROOT: ROOT, SCOPE_READS_DIR: dir,
+        },
+      });
+      expect({ status: run.status, output: run.status === 0 ? '' : `${run.stdout}${run.stderr}` }).toEqual({ status: 0, output: '' });
+      const files = new Set(tracked());
+      const reads = new Set(readdirSync(dir).filter((name) => name.endsWith('.reads'))
+        .flatMap((name) => readFileSync(path.join(dir, name), 'utf8').split('\n')).filter((file) => files.has(file)));
+      const calls = readdirSync(dir).filter((name) => name.endsWith('.deno'))
+        .map((name) => readFileSync(path.join(dir, name), 'utf8').split('\0').slice(0, -1));
+      const entries = new Set(calls.filter((args) => args[0] === 'run').map((args) => args.slice(1).find((arg) => !arg.startsWith('-'))));
+      expect(entries.size).toBeGreaterThan(0);
+      for (const args of calls) {
+        for (const arg of args.filter((entry) => entry.startsWith('--allow-read='))) {
+          for (const file of arg.slice('--allow-read='.length).split(',')) if (files.has(file)) reads.add(file);
+        }
+      }
+      for (const entry of entries) {
+        const graph = JSON.parse(execFileSync(realDeno, ['info', '--no-lock', '--json', entry], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }));
+        for (const { specifier } of graph.modules) {
+          if (!specifier.startsWith('file:')) continue;
+          const file = toRelative(fileURLToPath(specifier));
+          if (files.has(file) && !file.split('/').includes('node_modules')) reads.add(file);
+        }
+      }
+      // The inputs: a pass is reused only while none of these changed (and `when` takes them all).
+      expect(outside(check.inputs, [...reads])).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60000);
+
   it('runs benchmark contracts for a change to any benchmark manifest alone', () => {
     // These manifests can change the canonical command or browser version
     // without touching CI YAML. A browser journey cannot detect a skipped guard.
@@ -636,4 +687,472 @@ describe('verify-local.config.mjs', () => {
       expect({ runner, omitted }).toEqual({ runner, omitted: [] });
     }
   });
+});
+
+// ---- Every test file runs somewhere (AGENTS.md, Tests): a file no runner
+// collects stays green while its code drifts red. The guard reads the check
+// commands as the engine runs them (through npm scripts, `cd` and runner
+// scripts) and asks Jest, vitest and the e2e CLI what those invocations collect.
+
+// Deliberately collected by no check. Each entry needs its reason; the guard
+// fails on an entry that no longer exists or that a check now collects.
+const UNCOLLECTED = {};
+
+// Journeys that no verification check runs, by design, per campaign: the
+// journeys (globs under tools/e2e), the command that runs them (null: none in the
+// repository) and why. `listed`: run.mjs command lines, as that command starts
+// them, that the guard asks the e2e CLI about, to check that they select every
+// journey the entry accepts; left out where the config refuses to load without a
+// live stack, a test project or an owner's approval. The guard fails on an entry
+// that accepts no journey, or whose command is no npm script nor file.
+const UNCHECKED_JOURNEYS = {
+  'Dreamer native Release suites': {
+    journeys: ['tests/dreamer.mobile.e2e.ts', 'tests/dreamer.{billing,categorization,collection,reset-links}.mobile.e2e.ts'],
+    runBy: 'npm run release:simulators',
+    // Its mock and production suites (run.mjs sets E2E_NATIVE_MOCK_MODE from the Release receipt).
+    listed: ['ios', 'android'].flatMap((platform) => [
+      `E2E_NATIVE_MOCK_MODE=true node tools/e2e/run.mjs dreamer ${platform} run --exclude-tag contextual-backgrounds`,
+      `E2E_NATIVE_MOCK_MODE=false node tools/e2e/run.mjs dreamer ${platform} run`,
+    ]),
+    reason: 'Release builds installed on leased simulators and emulators, run before a mobile Store submission (AGENTS.md): no check builds a native app',
+  },
+  'Dreamer native recovery journeys': {
+    journeys: ['tests/dreamer-{essential-capture,voice,sync-account,recovery}.mobile.e2e.ts'],
+    runBy: 'npm run release:simulators -- --suites backend',
+    reason: 'the local-backend suite of the simulator campaign, on a QA Release build and its own local stack; e2e.config.ts loads them only beside that stack',
+  },
+  'Dreamer native personas': {
+    journeys: ['tests/dreamer-personas.mobile.e2e.ts'],
+    runBy: 'npm run release:simulators -- --personas',
+    listed: ['E2E_NATIVE_MOCK_MODE=true E2E_PERSONAS=1 node tools/e2e/run.mjs dreamer ios run --tag personas'],
+    reason: 'model-driven personas on the saved model login (npm run test:testerarmy:login), on simulator Release builds',
+  },
+  'Dreamer native visual captures': {
+    journeys: ['tests/dreamer.{backgrounds,scroll}.mobile.e2e.ts'],
+    runBy: 'npm run test:testerarmy:mobile -- dreamer ios --tag contextual-backgrounds',
+    listed: [
+      'E2E_NATIVE_MOCK_MODE=true node tools/e2e/run.mjs dreamer ios run --tag contextual-backgrounds',
+      'E2E_SCROLL_DOGFOOD=synthetic200 node tools/e2e/run.mjs dreamer ios run --tag framerate',
+    ],
+    reason: 'the light and dark background matrices and the 200-dream scroll dogfood, reviewed on their own by hand on a mock Release (doc_web_interne/docs/tests-simulateurs.md): the simulator campaign leaves them out',
+  },
+  'Lucid and Meditation native': {
+    journeys: ['tests/{lucid,meditation}.mobile.e2e.ts', 'tests/{lucid,meditation}-personas.mobile.e2e.ts'],
+    runBy: 'npm run test:testerarmy:mobile -- lucid ios',
+    listed: ['lucid', 'meditation'].flatMap((product) => ['0', '1'].map((personas) => `E2E_PERSONAS=${personas} node tools/e2e/run.mjs mobile ${product} ios`)),
+    reason: 'by hand on an owned simulator or emulator with the app installed (meditation, android and E2E_PERSONAS=1 alike): the simulator campaign builds Dreamer only',
+  },
+  'Personas on the web': {
+    journeys: ['tests/*-personas.web.e2e.ts'],
+    runBy: 'npm run test:testerarmy:all',
+    listed: ['dreamer', 'lucid', 'meditation'].map((product) => `E2E_PERSONAS=1 node tools/e2e/run.mjs ${product} web run --tag personas`),
+    reason: 'model-driven personas on the saved model login (npm run test:testerarmy:login), in the full campaign: no proof spends model calls',
+  },
+  'Branch journeys': {
+    journeys: ['tests/branch.web.e2e.ts'],
+    runBy: 'npm run test:e2e:branch',
+    reason: 'signs in the persistent accounts of the shared test Supabase project (doc_web_interne/docs/test-login.md); e2e.config.ts loads it only with that project\'s credentials',
+  },
+  'Bug bash explore': {
+    journeys: ['tests/bugbash.setup.e2e.ts'],
+    runBy: 'npm run test:bugbash:prerelease',
+    reason: 'the setup of the model-driven explore (e2e.bugbash.config.ts) run before an app release; the repro tests under tests/bugbash run in bugbash-repros',
+  },
+  'Owner iPhone Apple sandbox': {
+    journeys: ['tests/dreamer.iphone-sandbox.e2e.ts'],
+    runBy: 'node tools/e2e/run-iphone-sandbox-local.mjs',
+    reason: 'Apple sandbox purchases on the owner\'s iPhone, with the owner\'s approval (doc_web_interne/docs/revenuecat-qa-workflow.md)',
+  },
+  'Owner iPhone dogfood': {
+    journeys: ['tests/dreamer.iphone-dogfood.e2e.ts'],
+    runBy: null,
+    reason: 'no repository command runs it: the e2e CLI with e2e.iphone-dogfood.config.ts, by hand, on the owner\'s approved iPhone with the candidate loaded',
+  },
+  'Native performance': {
+    journeys: ['tests/dreamer.{main-pages-performance,native-performance}.e2e.ts'],
+    runBy: null,
+    reason: 'no repository command runs it: the e2e CLI with e2e.native-performance.config.ts, by hand, on an owner-approved phone with an installed Release',
+  },
+};
+
+/** Whether a command names an npm script of the root package or a file it runs with node. */
+function commandExists(command) {
+  const words = shellCommands(command)[0].filter((word) => !/^[A-Za-z_]\w*=/.test(word));
+  if (words[0] === 'npm' && words[1] === 'run') return Object.hasOwn(scriptsOf('package.json'), words[2]);
+  return words[0] === 'node' && isFile(path.join(ROOT, words[1]));
+}
+
+const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
+// Named like a test here: *.test.*, *.spec.*, *.e2e.*, __tests__/, Deno's *_test.*, scripts' test-*.
+const TEST_NAME = /(?:^|\/)__tests__\/|\.(?:test|spec|e2e)\.[cm]?[jt]sx?$|_test\.[cm]?[jt]sx?$|(?:^|\/)test-[^/]*$/;
+const NODE_TEST = /(?:\bfrom\s*|\brequire\(\s*)['"]node:test['"]/;
+const DENO_TEST = /\bDeno\.test\s*\(/;
+// A test file registers cases; a tool named test-*.mjs or a fixture importing `after` does not.
+const REGISTERS = /(?:^|[^.\w$])(?:describe|suite|it|test)(?:\.\w+)*\s*\(|\bDeno\.test\s*\(/m;
+// Deno's default test file names, for a folder `deno test` is given.
+const DENO_TEST_NAME = /(?:^|\/)(?:[^/]*[._])?test\.(?:ts|tsx|mts|js|mjs|jsx)$/;
+const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+)['"]/g;
+// A file that hands files to Node's test runner: it spawns Node with an argument list opening on --test.
+const SPAWNS_NODE_TEST = /\[\s*['"]--test['"]/;
+// Such a file that finds its test files by pattern answers --list with the ones it hands over.
+const LISTS_ITS_FILES = /['"]--list['"]/;
+const PATH_LITERAL = /['"`]((?:\.{0,2}\/)?[\w@.-][\w@./-]*\.[cm]?[jt]sx?)['"`]/g;
+// Node options that take the next word as their value.
+const NODE_VALUE_OPTIONS = new Set(['-r', '--require', '--import', '--loader', '--experimental-loader', '--env-file', '--test-reporter', '--test-reporter-destination', '--test-name-pattern', '--test-concurrency']);
+
+const toRelative = (file) => path.relative(ROOT, file).split(path.sep).join('/');
+const isFile = (file) => statSync(file, { throwIfNoEntry: false })?.isFile() ?? false;
+const isDirectory = (file) => statSync(file, { throwIfNoEntry: false })?.isDirectory() ?? false;
+const shellQuote = (word) => `'${word.replaceAll("'", "'\"'\"'")}'`;
+
+/** The tracked files and the untracked ones git does not ignore: a test is caught before its commit. */
+function workingFiles() {
+  return execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
+    .split('\0').filter((file) => file && isFile(path.join(ROOT, file)));
+}
+
+/** The simple commands of a shell line, as word lists (quotes joined, operators and groups dropped). */
+function shellCommands(line) {
+  const commands = [[]];
+  let word = null;
+  let quote = null;
+  const end = () => { if (word !== null) commands.at(-1).push(word); word = null; };
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (quote) {
+      if (char === quote) quote = null; else word += char;
+    } else if (char === "'" || char === '"') {
+      quote = char;
+      word ??= '';
+    } else if (/\s/.test(char)) {
+      end();
+    } else if (';|&'.includes(char)) {
+      end();
+      commands.push([]);
+      if (line[index + 1] === char) index += 1;
+    } else {
+      word = (word ?? '') + char;
+    }
+  }
+  end();
+  return commands.map((words) => words.filter((entry) => !['{', '}', '(', ')'].includes(entry))).filter((words) => words.length);
+}
+
+const E2E_DIR = path.join(ROOT, 'tools/e2e');
+const E2E_RUNNER = 'tools/e2e/run.mjs';
+const STARTS_E2E_RUNNER = /['"`]tools\/e2e\/run\.mjs['"`]/;
+// run.mjs options that narrow what a run selects, and its other options that take a value.
+const E2E_SELECTIONS = new Set(['--grep', '--grep-invert', '--tag', '--exclude-tag', '--tag-mode']);
+const E2E_VALUED = new Set(['--changed-since', '--max-failures', '--max-duration', '--repeat-each', '--shard', '--release-receipt']);
+
+/** The e2e run `node tools/e2e/run.mjs <parameters>` starts, read as run.mjs reads them; null when it runs no test. */
+function e2eRun(parameters, env) {
+  const words = [...parameters];
+  if (['mobile', 'inspect', 'mcp'].includes(words[0]) && words.shift() !== 'mobile') return null;
+  const [product = 'dreamer', platform = 'web', command = 'run', ...rest] = words;
+  if (command !== 'run') return null;
+  // A shard or a repeat runs part or more of the same selection: left out.
+  const args = [];
+  for (let index = 0; index < rest.length; index += 1) {
+    if (E2E_SELECTIONS.has(rest[index])) args.push(rest[index], rest[index + 1]);
+    if (E2E_SELECTIONS.has(rest[index]) || E2E_VALUED.has(rest[index])) index += 1;
+  }
+  const native = env.E2E_BUILD_PROFILE === 'local-backend' ? { E2E_NATIVE_JOURNEYS: '1' } : {};
+  return { config: 'e2e.config.ts', env: { ...env, ...native, E2E_PRODUCT: product, E2E_PLATFORM: platform }, args };
+}
+
+/** The products the PR gate can launch for some change, each in its contexts, by the gate's own decisions. */
+function gateRuns(mode, env) {
+  if (mode !== 'parcours' && mode !== 'smoke') return [];
+  const gate = pathToFileURL(path.join(E2E_DIR, 'pr-gate.mjs')).href;
+  const launched = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
+    `import { decideParcours, decideSmoke, gateContexts } from ${JSON.stringify(gate)};
+     import { execFileSync } from 'node:child_process';
+     const [mode, root] = process.argv.slice(1);
+     const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }).trim().split('\\n');
+     const decision = mode === 'smoke' ? decideSmoke(files) : decideParcours(files, { model: true });
+     process.stdout.write(JSON.stringify((decision.products ?? []).flatMap((product) => gateContexts(mode, product).map(({ args, environment }) => ({ product, args, environment })))));`,
+    mode, ROOT], { encoding: 'utf8', maxBuffer: 64 << 20 }));
+  return launched.map(({ product, args, environment }) => e2eRun([product, 'web', 'run', ...args], { ...env, ...environment }));
+}
+
+// Scripts that start tools/e2e/run.mjs themselves, and the runs each starts for
+// its arguments. The guard fails on a script a check runs that starts run.mjs
+// and is missing here.
+const E2E_LAUNCHERS = {
+  // Its own tag selections are left out: its parcours and smoke runs share the
+  // journeys of a product between them.
+  'tools/e2e/pr-gate.mjs': (args, env) => gateRuns(args[0], env),
+  // One backend run on the local stack the script starts, with a mailbox for --mail.
+  'scripts/run-backend-e2e.cjs': (args, env) => [{
+    ...e2eRun(['backend', 'web', 'run', ...args.filter((arg) => arg !== '--mail')], env), mail: args.includes('--mail'),
+  }],
+};
+
+const execFileAsync = promisify(execFile);
+
+/** The journeys (repository paths) each e2e run selects to run, by the e2e CLI's own listing, as run.mjs collects a run. */
+async function e2eSelections(runs) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-e2e-list-'));
+  // The backend config loads only beside the status of the local stack
+  // run-backend-e2e.cjs starts, which names its mailbox under --mail; a listing
+  // starts and reaches nothing.
+  const status = (mail) => {
+    const file = path.join(dir, mail ? 'status-mail.json' : 'status.json');
+    writeFileSync(file, JSON.stringify({
+      API_URL: 'http://127.0.0.1:20001/', DB_URL: 'postgresql://127.0.0.1:20002/postgres', ANON_KEY: 'listing', SERVICE_ROLE_KEY: 'listing',
+      LOCAL_E2E_STACK: { id: '0'.repeat(64), runtime: 'native' }, ...(mail ? { MAILPIT_URL: 'http://127.0.0.1:20003/' } : {}),
+    }));
+    return file;
+  };
+  const base = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('E2E_') && name !== 'NODE_OPTIONS'));
+  const list = async ([key, { config, env, args, mail }]) => {
+    const web = env.E2E_PLATFORM === 'web';
+    const listing = await execFileAsync(process.execPath, [
+      ...(web ? ['--import', './preload-web-matchers.mjs'] : []), 'node_modules/e2e/dist/cli/bin.js', 'list', '--config', config, ...args,
+      // A run that selects nothing is an answer here, not a failure.
+      '--pass-with-no-tests', '--reporter', 'json',
+    ], {
+      cwd: E2E_DIR, encoding: 'utf8', maxBuffer: 64 << 20,
+      env: {
+        ...base, E2E_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1',
+        // As `run.mjs list`: a stand-in device names the native target.
+        ...(web ? {} : { E2E_DEVICE: env.E2E_PLATFORM === 'android' ? 'emulator-0000' : 'iPhone Simulator' }),
+        ...(env.E2E_PRODUCT === 'backend' ? { E2E_BACKEND_STATUS_FILE: status(mail), E2E_BACKEND_PROFILE: 'listing' } : {}),
+        ...env,
+      },
+    }).catch((error) => { throw new Error(`e2e list --config ${config} ${args.join(' ')} with ${JSON.stringify(env)} failed:\n${error.stdout}${error.stderr}`); });
+    const pairs = JSON.parse(listing.stdout).pairs ?? [];
+    return [key, new Set(pairs.filter((pair) => pair.disposition === 'run').map((pair) => toRelative(path.resolve(E2E_DIR, pair.file))))];
+  };
+  try {
+    const pending = [...new Map(runs.map((run) => [JSON.stringify(run), run]))];
+    const listed = [];
+    // A few at a time: each loads the config and every journey it selects (0.3 to 0.7 s).
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (pending.length) listed.push(await list(pending.shift()));
+    }));
+    return new Map(listed);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** What one check command hands to each test runner, following npm scripts and `cd`. */
+function runnerInvocations(command, cwd, found = { node: new Set(), deno: [], jest: [], vitest: [], scripts: new Set(), e2e: [], launches: [] }, depth = 0, env = {}) {
+  if (depth > 8) throw new Error(`npm scripts nest too deeply under: ${command}`);
+  for (let words of shellCommands(command)) {
+    // Assignments reach the command and what it runs: an e2e run's selection reads them.
+    const assigned = { ...env };
+    for (; words.length && /^[A-Za-z_]\w*=/.test(words[0]); words = words.slice(1)) {
+      assigned[words[0].slice(0, words[0].indexOf('='))] = words[0].slice(words[0].indexOf('=') + 1);
+    }
+    if (words[0] === 'npx') words = words.slice(1);
+    const [program, ...args] = words;
+    if (program === 'cd') {
+      cwd = path.resolve(cwd, args[0] ?? ROOT);
+    } else if (program === 'npm') {
+      let name = null;
+      let prefix = cwd;
+      let extra = [];
+      const [action, ...rest] = args;
+      if (action === 'test' || action === 't') name = 'test';
+      else if (action !== 'run' && action !== 'run-script') continue;
+      for (let index = 0; index < rest.length; index += 1) {
+        if (rest[index] === '--') { extra = rest.slice(index + 1); break; }
+        if (rest[index] === '--prefix') prefix = path.resolve(cwd, rest[++index]);
+        else if (!rest[index].startsWith('-') && name === null) name = rest[index];
+      }
+      const scripts = JSON.parse(readFileSync(path.join(prefix, 'package.json'), 'utf8')).scripts ?? {};
+      // A missing script fails 'names only npm scripts that exist in the package each command runs in'.
+      if (Object.hasOwn(scripts, name)) runnerInvocations([scripts[name], ...extra.map(shellQuote)].join(' '), prefix, found, depth + 1, assigned);
+    } else if (program === 'node') {
+      let index = 0;
+      let test = false;
+      for (; index < args.length && args[index].startsWith('-'); index += 1) {
+        if (args[index] === '--test') test = true;
+        if (NODE_VALUE_OPTIONS.has(args[index])) index += 1;
+      }
+      if (test) {
+        for (const file of args.slice(index)) if (isFile(path.resolve(cwd, file))) found.node.add(toRelative(path.resolve(cwd, file)));
+      } else if (args[index] && isFile(path.resolve(cwd, args[index]))) {
+        const script = toRelative(path.resolve(cwd, args[index]));
+        found.scripts.add(script);
+        const parameters = args.slice(index + 1);
+        // `run.mjs all web` is the full campaign, which starts run.mjs itself.
+        if (script === E2E_RUNNER && parameters[0] === 'all') found.launches.push({ script: 'tools/e2e/full-campaign.mjs', args: parameters.slice(1), env: assigned });
+        else if (script === E2E_RUNNER) found.e2e.push(e2eRun(parameters, assigned));
+        else found.launches.push({ script, args: parameters, env: assigned });
+        // A wrapper such as scripts/verify-cache.mjs runs the command after `--`.
+        const wrapped = args.indexOf('--', index);
+        if (wrapped >= 0) runnerInvocations(args.slice(wrapped + 1).map(shellQuote).join(' '), cwd, found, depth + 1, assigned);
+      }
+    } else if (program === 'deno' && args[0] === 'test') {
+      const targets = args.slice(1).filter((word) => !word.startsWith('-'));
+      found.deno.push(...(targets.length ? targets : ['.']).map((target) => path.resolve(cwd, target)));
+    } else if (program === 'jest') {
+      found.jest.push({ cwd, args });
+    } else if (program === 'vitest') {
+      found.vitest.push({ cwd, args: args[0] === 'run' ? args.slice(1) : args });
+    }
+  }
+  return found;
+}
+
+/** The runner's own answer: the files a Jest or vitest invocation collects. */
+function listedBy(tool, { cwd, args }) {
+  const local = (bin) => [path.join(cwd, 'node_modules', bin), path.join(ROOT, 'node_modules', bin)].find(isFile);
+  const [bin, list] = tool === 'jest'
+    ? [local('jest/bin/jest.js'), [...args, '--listTests', '--json']]
+    : [local('vitest/vitest.mjs'), ['list', '--filesOnly', '--json', ...args]];
+  const run = spawnSync(process.execPath, [bin, ...list], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 });
+  if (run.status !== 0) throw new Error(`${tool} ${list.join(' ')} (in ${toRelative(cwd) || '.'}) failed:\n${run.stdout}${run.stderr}`);
+  const listed = JSON.parse(run.stdout.slice(run.stdout.indexOf('[')));
+  return listed.map((entry) => toRelative(typeof entry === 'string' ? entry : entry.file));
+}
+
+/** Every test file (file → source), what collects each (file → how), and the kinds of collection seen. */
+async function testCollection(checks) {
+  const files = workingFiles();
+  const sources = new Map();
+  const read = (file) => {
+    if (!sources.has(file)) sources.set(file, readFileSync(path.join(ROOT, file), 'utf8'));
+    return sources.get(file);
+  };
+  const tests = new Map();
+  for (const file of files.filter((entry) => SOURCE_FILE.test(entry))) {
+    const source = read(file);
+    if ((TEST_NAME.test(file) || NODE_TEST.test(source) || DENO_TEST.test(source)) && REGISTERS.test(source)) tests.set(file, source);
+  }
+  const collected = new Map();
+  const kinds = new Set();
+  const take = (file, kind, how = kind) => {
+    kinds.add(kind);
+    if (!collected.has(file)) collected.set(file, how);
+  };
+  const found = { node: new Set(), deno: [], jest: [], vitest: [], scripts: new Set(), e2e: [], launches: [] };
+  for (const check of checks) runnerInvocations(check.command, ROOT, found);
+  for (const file of found.node) take(file, 'node --test');
+  for (const target of found.deno) {
+    const relative = toRelative(target);
+    const taken = isDirectory(target) ? files.filter((file) => (!relative || file.startsWith(`${relative}/`)) && DENO_TEST_NAME.test(file)) : [relative];
+    for (const file of taken) take(file, 'deno test');
+  }
+  const asked = new Set();
+  for (const [tool, invocations] of [['jest', found.jest], ['vitest', found.vitest]]) {
+    for (const invocation of invocations) {
+      const { cwd, args } = invocation;
+      if (tool === 'jest' && args.includes('--runTestsByPath')) {
+        for (const file of args) if (isFile(path.resolve(cwd, file))) take(toRelative(path.resolve(cwd, file)), 'jest --runTestsByPath');
+        continue;
+      }
+      const key = JSON.stringify([tool, cwd, args]);
+      if (asked.has(key)) continue;
+      asked.add(key);
+      for (const file of listedBy(tool, invocation)) take(file, tool);
+    }
+  }
+  // A file that spawns `node --test` runs the test files it names; a file Node runs
+  // as a test runs the test files it imports.
+  const runByNode = new Set([...found.node, ...found.scripts]);
+  const queue = [...collected.keys(), ...found.scripts];
+  const seen = new Set();
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file) || !SOURCE_FILE.test(file) || !isFile(path.join(ROOT, file))) continue;
+    seen.add(file);
+    const source = read(file);
+    const reached = [];
+    if (SPAWNS_NODE_TEST.test(source)) {
+      for (const [, literal] of source.matchAll(PATH_LITERAL)) {
+        for (const base of [ROOT, path.dirname(path.join(ROOT, file))]) reached.push(toRelative(path.resolve(base, literal)));
+      }
+      if (LISTS_ITS_FILES.test(source)) reached.push(...JSON.parse(execFileSync(process.execPath, [file, '--list'], { cwd: ROOT, encoding: 'utf8' })));
+    }
+    if (runByNode.has(file)) {
+      for (const [, specifier] of source.matchAll(RELATIVE_IMPORT)) {
+        const base = path.resolve(path.dirname(path.join(ROOT, file)), specifier);
+        const target = [base, ...['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts'].map((extension) => base + extension)].find(isFile);
+        if (target) reached.push(toRelative(target));
+      }
+    }
+    for (const target of reached.filter((entry) => isFile(path.join(ROOT, entry)))) {
+      runByNode.add(target);
+      if (tests.has(target)) take(target, `run by ${file}`);
+      queue.push(target);
+    }
+  }
+  // A journey runs when a check starts an e2e run, itself or through a launcher, whose listing selects it.
+  const runs = found.e2e.filter(Boolean);
+  for (const { script, args, env } of found.launches) {
+    if (Object.hasOwn(E2E_LAUNCHERS, script)) runs.push(...E2E_LAUNCHERS[script](args, env).filter(Boolean));
+    else if (isFile(path.join(ROOT, script)) && STARTS_E2E_RUNNER.test(read(script))) {
+      throw new Error(`a check runs ${script}, which starts ${E2E_RUNNER}: add the runs it starts to E2E_LAUNCHERS (scripts/verify-local-config.test.js)`);
+    }
+  }
+  const selections = await e2eSelections(runs);
+  for (const run of runs) {
+    for (const file of selections.get(JSON.stringify(run))) take(file, 'e2e list', `the e2e ${run.env.E2E_PRODUCT} ${run.env.E2E_PLATFORM} run`);
+  }
+  return { tests, collected, kinds };
+}
+
+/** Where a test file of this kind gets collected. */
+function whereToWire(file, source) {
+  if (/\.e2e\.[cm]?[jt]sx?$/.test(file)) return 'select it in the `tests` of tools/e2e/e2e.config.ts for a product and platform a check runs (`node tools/e2e/run.mjs <product> <platform>`), or list its campaign in UNCHECKED_JOURNEYS';
+  if (DENO_TEST.test(source)) return 'move it under a folder that a `deno test` of edge-functions names (EDGE_CHECKS in verify-local.config.mjs)';
+  if (NODE_TEST.test(source)) return 'add it to a `node --test` command of a check in verify-local.config.mjs (or of the package.json script that check runs), or import it from a test file one collects';
+  if (/\.perf\.test\./.test(file)) return 'move it under tests/perf, which the time-budgets check runs with vitest';
+  if (file.startsWith('apps/meditation/')) return 'move it under apps/meditation/tests, which apps/meditation/jest.config.js collects';
+  return 'move it under a root of a root Jest project whose testMatch takes it (jest.config.node.js, jest.config.journal.js, jest.config.expo.js)';
+}
+
+describe('test collection', () => {
+  it('collects every test file in a check, save the listed exceptions', async () => {
+    // The test-collection check runs this test by name on every PR: a test file
+    // added anywhere, or a command that stops naming one, fails here.
+    const name = expect.getState().currentTestName;
+    const check = checkNamed('test-collection');
+    expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '${name}'`);
+    expect({ when: check.when, inputs: check.inputs }).toEqual({ when: undefined, inputs: undefined });
+
+    const { tests, collected, kinds } = await testCollection(config.checks);
+    // Each runner is in reach: an empty answer would let every file through or none.
+    for (const kind of ['node --test', 'deno test', 'jest', 'jest --runTestsByPath', 'vitest', 'e2e list']) {
+      expect({ kind, collects: kinds.has(kind) }).toEqual({ kind, collects: true });
+    }
+    // The journeys no check runs that a campaign of UNCHECKED_JOURNEYS accepts.
+    const campaigns = Object.entries(UNCHECKED_JOURNEYS);
+    const accepted = new Map([...tests.keys()].filter((file) => file.startsWith('tools/e2e/') && !collected.has(file)).flatMap((file) => {
+      const campaign = campaigns.find(([, { journeys }]) => journeys.some((glob) => path.matchesGlob(file.slice('tools/e2e/'.length), glob)));
+      return campaign ? [[file, campaign[0]]] : [];
+    }));
+    const orphans = [...tests.keys()].filter((file) => !collected.has(file) && !accepted.has(file) && !Object.hasOwn(UNCOLLECTED, file))
+      .map((file) => `${file} is collected by no check: ${whereToWire(file, tests.get(file))}, or list it in UNCOLLECTED (scripts/verify-local-config.test.js) with its reason`);
+    expect(orphans).toEqual([]);
+    const stale = Object.keys(UNCOLLECTED).flatMap((file) => {
+      if (!tests.has(file)) return [`${file} is in UNCOLLECTED but is no test file of the working tree: remove the entry`];
+      if (collected.has(file)) return [`${file} is in UNCOLLECTED but ${collected.get(file)} collects it: remove the entry`];
+      return [];
+    });
+    const runsOf = (listed) => listed.flatMap((command) => runnerInvocations(command, ROOT).e2e.filter(Boolean));
+    const selections = await e2eSelections(campaigns.flatMap(([, { listed = [] }]) => runsOf(listed)));
+    for (const [campaign, { runBy, listed }] of campaigns) {
+      const mine = [...accepted].filter(([, owner]) => owner === campaign).map(([file]) => file);
+      if (!mine.length) stale.push(`${campaign} in UNCHECKED_JOURNEYS accepts no journey that no check runs: remove the entry`);
+      if (runBy !== null && !commandExists(runBy)) stale.push(`${campaign} in UNCHECKED_JOURNEYS names \`${runBy}\`, which is no npm script of package.json nor a file`);
+      const selected = new Set(runsOf(listed ?? []).flatMap((run) => [...selections.get(JSON.stringify(run))]));
+      for (const file of listed ? mine.filter((entry) => !selected.has(entry)) : []) stale.push(`${file} is accepted by ${campaign} in UNCHECKED_JOURNEYS, whose listed runs do not select it`);
+    }
+    expect(stale).toEqual([]);
+  }, 120000);
+
+  it('counts a journey only for an e2e run the given checks start', async () => {
+    // A journey file on disk is no proof: dropping the check that runs a campaign orphans its journeys.
+    const journeys = async (checks) => [...(await testCollection(checks)).collected.keys()].filter((file) => file.startsWith('tools/e2e/tests/'));
+    expect(await journeys([])).toEqual([]);
+    const site = await journeys([checkNamed('testerarmy-site')]);
+    expect(site.length).toBeGreaterThan(0);
+    expect(site.filter((file) => !path.matchesGlob(file, 'tools/e2e/tests/site*.web.e2e.ts'))).toEqual([]);
+  }, 60000);
 });

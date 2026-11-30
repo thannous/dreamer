@@ -13,17 +13,25 @@ const engineTests = readdirSync(new URL('.', import.meta.url))
   .sort()
   .map((name) => `scripts/${name}`);
 if (!engineTests.length) throw new Error('[verify-tests] no scripts/test-verify-local-*.mjs to run');
+const common = [...engineTests, 'scripts/test-platform-contracts.mjs'];
+// These commands are prerequisites of the native suite, never conditions on
+// a common case. A Linux verifier must qualify the actual cleanup as before.
+const native = ['scripts/test-verify-local-native.mjs', 'scripts/test-test-auth-permissions-native.mjs'];
 const run = files => {
   const result = spawnSync(process.execPath, ['--test', ...files], { cwd, stdio: 'inherit' });
   return result.error || result.signal ? 1 : result.status ?? 1;
 };
-let status = run([...engineTests, 'scripts/test-platform-contracts.mjs']);
-if (!status && process.platform === 'linux') {
-  // These commands are prerequisites of the native suite, never conditions on
-  // a common case. A Linux verifier must qualify the actual cleanup as before.
-  console.log('[verify-tests] additional Linux native process/lock qualification');
-  status = run(['scripts/test-verify-local-native.mjs', 'scripts/test-test-auth-permissions-native.mjs']);
-} else if (!status) {
-  console.log('[verify-tests] common contracts passed; Linux native qualification is a separate run on Linux');
+if (process.argv.includes('--list')) {
+  // What this runner hands to node --test, on Linux for the native part: the
+  // test-collection guard asks, as these files are found by pattern.
+  console.log(JSON.stringify([...common, ...native]));
+} else {
+  let status = run(common);
+  if (!status && process.platform === 'linux') {
+    console.log('[verify-tests] additional Linux native process/lock qualification');
+    status = run(native);
+  } else if (!status) {
+    console.log('[verify-tests] common contracts passed; Linux native qualification is a separate run on Linux');
+  }
+  process.exitCode = status;
 }
-process.exitCode = status;

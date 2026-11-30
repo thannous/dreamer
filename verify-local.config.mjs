@@ -31,7 +31,7 @@
 //
 // A check without `when` runs on every PR unless a run with identical inputs
 // already passed in this clone; only node-runtime, repository-hygiene, boundaries,
-// source-contracts and migration-grants are in that case. A release reuses nothing. A `when` check runs only
+// source-contracts, migration-grants and test-collection are in that case. A release reuses nothing. A `when` check runs only
 // when the commit changes those paths since origin/master; on the published
 // master commit nothing changed, so a
 // surface a release always needs carries releaseAlways, and the release-only
@@ -176,6 +176,8 @@ const SITE = [
 // The test that keeps SITE covering the site's require graph, and what it reads.
 const SITE_SCOPE_TEST = 'scopes the site check to every script the site build and check load';
 const SITE_SCOPE_TEST_READS = ['scripts/verify-local-config.test.js', 'verify-local.config.mjs', 'scripts/verify-local.mjs', 'jest.config.js'];
+// The guard that every test file is collected by a check (test-collection).
+const TEST_COLLECTION_TEST = 'test collection collects every test file in a check, save the listed exceptions';
 
 // apps/meditation and the shared files it builds and runs with.
 const MEDITATION = [
@@ -688,6 +690,37 @@ export default {
       command: 'npm run migrations:grants && npm run test:migration-grants',
       parallel: true,
       inputs: ['supabase/migrations/**', 'scripts/check-migration-grants.cjs', 'scripts/check-migration-grants.test.cjs', 'package.json'],
+    },
+    // The launchers of the reflection evaluations (credentials, Deno permissions, output
+    // paths). Only the reflection:*:check scripts of package.json ran their tests, and no
+    // check runs those: found by the test-collection guard below. 1 s. The chat20
+    // test also runs its Deno entry on the baseline that entry reads (the other
+    // tests mock the spawn): the entry's import folders, so a new import there stays
+    // in scope. scripts/verify-local-config.test.js records what the check loads.
+    {
+      name: 'reflection-launchers',
+      command: 'node --test scripts/run-chat20-optimized.test.cjs scripts/run-reflection-evaluation.test.cjs scripts/run-ti559-completion.test.cjs',
+      parallel: true,
+      ...scoped([
+        'scripts/run-chat20-optimized.test.cjs', 'scripts/run-reflection-evaluation.test.cjs', 'scripts/run-ti559-completion.test.cjs',
+        'scripts/run-chat20-optimized.cjs', 'scripts/run-reflection-evaluation.cjs', 'scripts/run-ti559-completion.cjs', 'scripts/run-ti559-compact.cjs',
+        'supabase/functions/api/evaluation/ti559/', 'supabase/functions/api/lib/', 'supabase/functions/api/services/',
+        // Deno resolves the entry's imports with this file.
+        'supabase/functions/deno.json',
+        'doc_web_interne/docs/qa/ti559-chat20-2026-09-09/results.json',
+      ]),
+    },
+    // Every test file runs in a check (AGENTS.md, Tests): the guard reads these
+    // commands and asks Jest, vitest and the e2e CLI what they collect. Five files
+    // no runner collected were found by hand, one drifted red unseen. Whole-tree
+    // inputs on purpose: a test file added anywhere, or a command that stops
+    // naming one, must fail the PR that does it, not the next release. The e2e
+    // listings need the TesterArmy install.
+    {
+      name: 'test-collection',
+      command: `npm run test:file -- scripts/verify-local-config.test.js -t '${TEST_COLLECTION_TEST}'`,
+      parallel: true,
+      requires: TESTERARMY,
     },
     // Route declarations are atomically replaced by generate-shared-route-types.
     // tsc keeps its incremental build info in the copy, and a PR run passes it
