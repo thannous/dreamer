@@ -115,7 +115,7 @@ const LINT_SCRIPTS = [
   'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'apps/dreamer/core/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
-  'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs',
+  'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/web-ports.mjs',
 ];
 
 // What jest-changed can select tests from: a module or a snapshot under a
@@ -256,9 +256,10 @@ const EAS_WORKFLOW_READS = [
 // What ci-contracts reads: the one CircleCI job (the opt-in install benchmark)
 // and its test, the root package.json (the benchmark's canonical command), the
 // e2e install manifests and tools, and the switches that keep a push from
-// publishing (Vercel Git deployments off, its ignored-build step, .github/).
+// publishing (Vercel Git deployments off, its ignored-build step, .github/),
+// and .nvmrc, the Node the benchmark job must install.
 const CI_CONTRACT_READS = [
-  '.circleci/', 'package.json',
+  '.circleci/', 'package.json', '.nvmrc',
   'vercel.json', 'scripts/vercel-ignore-build.mjs', 'scripts/deploy-switches.test.mjs', '.github/',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json',
   'tools/e2e/benchmark-setup.mjs', 'tools/e2e/benchmark-setup.test.mjs',
