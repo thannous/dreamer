@@ -7,8 +7,8 @@ import type { Locator, Screen } from 'e2e';
 import { expect } from 'e2e';
 import { journeyTest } from '../traced-parity-test';
 import { dreamCards, searchField, selectProfile } from '../web-journeys';
-// Tall enough for the desktop grid to draw all eight dreams.
-const test = journeyTest({ viewport: { width: 1280, height: 1600 }, tags: ['zone-journal'] });
+// Tall enough for all four rows of illustrated cards at this width.
+const test = journeyTest({ viewport: { width: 1280, height: 4800 }, tags: ['zone-journal'] });
 
 const TITLES = [
   'The Infinite Library', // analyzed, favorite
@@ -62,9 +62,18 @@ async function chooseInSheet(screen: Screen, choose: (filters: Locator) => Promi
   await expect(sheet(screen)).toBeHidden();
 }
 
-test('the bar keeps the favorite dreams or those left to deepen, and a second tap shows every dream again', { tags: ['smoke'] }, async ({ screen, browser }) => {
+test('the bar keeps the favorite dreams or those left to deepen, and a second tap shows every dream again', { tags: ['smoke'] }, async ({ app, screen, browser }) => {
   await openJournal(screen, browser);
   await expectEveryDream(screen, browser);
+  await expect.poll(() => browser.evaluate(() => {
+    const [first, second, third] = Array.from(document.querySelectorAll('[data-testid^="dream.item."]'))
+      .slice(0, 3)
+      .map((card) => card.getBoundingClientRect());
+    return Boolean(first && second && third && second.left > first.left
+      && Math.abs(second.top - first.top) < 2 && third.top > first.top
+      && Math.abs(third.left - first.left) < 2);
+  })).toBe(true);
+  await app.screenshot('journal-two-columns');
   const favorites = journal(screen).getByTestId('btn.filterFavorites');
   await expectPressed(favorites, false);
   await favorites.tap();

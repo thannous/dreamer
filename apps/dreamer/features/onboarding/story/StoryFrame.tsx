@@ -1,8 +1,9 @@
-import React, { type ReactNode } from 'react';
+import React, { useMemo, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
+import { StorySwap } from './StorySwap';
 import { WordReveal } from './StoryText';
 import { TypeScale } from '@/shared/design/typeScale';
 
@@ -19,12 +20,14 @@ export function StoryFrame({ height, tokens, subtitle, subtitleDelay, sceneKey, 
   height: number; tokens: NoctaliaDesignTokens; subtitle: string; subtitleDelay: number;
   sceneKey: string | number; children: ReactNode;
 }) {
+  // Kept with its own delay while it leaves: the next scene's must not replay it.
+  const line = useMemo(() => ({ text: subtitle, delay: subtitleDelay }), [subtitle, subtitleDelay]);
   return <View style={{ height }}>
     <View style={[styles.scene, { paddingBottom: SUBTITLE_SPACE }]}>{children}</View>
-    <View key={sceneKey} style={styles.subtitle}>
-      <WordReveal text={subtitle} delay={subtitleDelay} stagger={SUBTITLE_STAGGER}
-        style={[styles.subtitleText, { color: tokens.illustration.text, textShadowColor: tokens.illustration.scrim }]} />
-    </View>
+    {/* The sentence that was there fades as the scene changes; the next one waits for its scene. */}
+    <StorySwap swapKey={sceneKey} value={line} style={styles.subtitle} anchor="bottom" leave={{ translateY: -6 }}
+      render={(sentence) => !sentence.text ? null : <WordReveal text={sentence.text} delay={sentence.delay} stagger={SUBTITLE_STAGGER}
+        style={[styles.subtitleText, { color: tokens.illustration.text, textShadowColor: tokens.illustration.scrim }]} />} />
   </View>;
 }
 

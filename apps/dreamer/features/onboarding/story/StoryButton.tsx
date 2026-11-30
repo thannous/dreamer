@@ -46,8 +46,9 @@ export function StoryButton({ label, onPress, disabled, testID, tokens }: {
       <LinearGradient pointerEvents="none" colors={[`${light}66`, `${light}00`]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
       {!disabled && !reduced ? <Animated.View pointerEvents="none" accessible={false} style={[styles.shimmer, {
         animationName: {
-          from: { transform: [{ translateX: '-120%' }, { skewX: '-20deg' }] },
-          to: { transform: [{ translateX: '420%' }, { skewX: '-20deg' }] },
+          // From the moon's side, top right, like every pass of light in the story.
+          from: { transform: [{ translateX: '420%' }, { skewX: '20deg' }] },
+          to: { transform: [{ translateX: '-120%' }, { skewX: '20deg' }] },
         },
         animationDuration: SHIMMER,
         animationDelay: DURATION.normal,

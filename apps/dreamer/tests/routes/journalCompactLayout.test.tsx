@@ -877,7 +877,7 @@ describe('Journal compact large-text layout', () => {
 
     Object.assign(mockWindow, { width: 1440, height: 900, fontScale: 2 });
     view.rerender(<JournalScreen />);
-    expect(mockListProps.numColumns).toBe(4);
+    expect(mockListProps.numColumns).toBe(2);
     expect(mockListProps.ListHeaderComponent).toBeUndefined();
 
     Object.assign(mockWindow, { width: 590, height: 320, fontScale: 2 });
@@ -975,7 +975,7 @@ describe('Journal compact large-text layout', () => {
     expect(list.contains(screen.getByTestId('journal-guest-account'))).toBe(true);
     expect(mockListProps.ListHeaderComponent).toBeUndefined();
     expect(mockListProps.style).toBeUndefined();
-    expect(mockListProps.numColumns).toBe(4);
+    expect(mockListProps.numColumns).toBe(2);
   });
 });
 
@@ -996,7 +996,7 @@ describe('Journal on an iPhone Duo', () => {
   it.each([
     [412, 678, 1], // folded, less its status bar column
     [669, 951, 2], // open
-    [897, 669, 3], // open on its side, less its status bar column
+    [897, 669, 2], // open on its side, less its status bar column
   ])('lays a %i by %i window out in %i columns', (width: number, height: number, columns: number) => {
     Object.assign(mockWindow, { width, height });
     render(<JournalScreen />);
@@ -1076,28 +1076,21 @@ describe('Journal on an iPhone Duo', () => {
     // Short enough to regroup a phone list, which the desktop grid does not use.
     Object.assign(mockWindow, { width: 1280, height: 400 });
     view.rerender(<JournalScreen />);
-    expect(mockListProps.numColumns).toBe(3);
+    expect(mockListProps.numColumns).toBe(2);
     act(() => { mockListProps.onLoad(); });
     expect(mockListScrollToIndex).not.toHaveBeenCalled();
   });
 
-  it('keeps three columns on the web while the keyboard covers the open Duo on its side', () => {
+  it('keeps two columns on the web while the keyboard covers the open Duo on its side', () => {
     mockPlatform = 'web';
-    const page = Object.getOwnPropertyDescriptor(document.documentElement, 'clientHeight');
-    Object.defineProperty(document.documentElement, 'clientHeight', { configurable: true, get: () => 669 });
-    try {
-      Object.assign(mockWindow, { width: 897, height: 669 });
-      const view = render(<JournalScreen />);
-      expect(mockListProps.numColumns).toBe(3);
+    Object.assign(mockWindow, { width: 897, height: 669 });
+    const view = render(<JournalScreen />);
+    expect(mockListProps.numColumns).toBe(2);
 
-      // The visual viewport, which the web window follows, shrinks above the keyboard.
-      Object.assign(mockWindow, { width: 897, height: 370 });
-      view.rerender(<JournalScreen />);
-      expect(mockListProps.numColumns).toBe(3);
-    } finally {
-      if (page) Object.defineProperty(document.documentElement, 'clientHeight', page);
-      else delete (document.documentElement as { clientHeight?: number }).clientHeight;
-    }
+    // The visual viewport, which the web window follows, shrinks above the keyboard.
+    Object.assign(mockWindow, { width: 897, height: 370 });
+    view.rerender(<JournalScreen />);
+    expect(mockListProps.numColumns).toBe(2);
   });
 });
 

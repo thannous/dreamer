@@ -206,7 +206,8 @@ if (process.env.E2E_PERSONAS === '1') {
       await expect(limit).toContainText('Tes 10 échanges offerts sont utilisés');
       await expect(limit).toContainText('Avec un compte et Noctalia Plus, cette conversation continue.');
       await expect(limit).not.toContainText('sécurité');
-      await expect(input).not.toHaveAttribute('placeholder', /échanges|limite/i);
+      // The card takes the input's place: nothing left to type that could not be sent.
+      await expect(input).toHaveCount(0);
       await expect(screen.getByTestId('btn.chat.limitUpgrade')).toHaveText('Créer un compte');
       await agent.assert('The chat says once that the offered exchanges for this dream are used and invites the guest to create an account; no other text on screen repeats that.');
       await app.screenshot('guest-chat-limit');

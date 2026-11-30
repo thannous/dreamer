@@ -27,7 +27,8 @@ test('journal search and settings remain reachable and preserve the query across
     await page.setViewportSize({ width, height: 844 });
     await expect(query).toHaveValue('The Infinite Library');
     const header = page.getByTestId('journal-search-controls');
-    await expect(header.getByText('Noctalia', { exact: true })).toBeVisible();
+    // Product change (owner, 2026-11-30): the journal's header carries its title alone, without the wordmark.
+    await expect(header.getByText('Noctalia', { exact: true })).toHaveCount(0);
     await expect(header.getByText('Journal', { exact: true })).toBeVisible();
     for (const control of [search, settings]) {
       await expect(control).toBeInViewport();

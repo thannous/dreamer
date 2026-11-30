@@ -9,7 +9,7 @@ import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeade
 import { RitualPickerSheet } from '@/apps/dreamer/features/ritual/RitualPickerSheet';
 import { ScreenContainer } from '@/shared/ui/ScreenContainer';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
-import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/shared/design/layout';
+import { DESKTOP_BREAKPOINT, getBottomNavigationLayout, getTabletTabLayout } from '@/shared/design/layout';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -78,6 +78,7 @@ function ExploreScreen() {
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { width, height, fontScale } = useContentWindow();
+  const tabletLayout = getTabletTabLayout(width, height, fontScale);
   const insets = useSafeAreaInsets();
   const [selectedRitualId, setSelectedRitualId] = useState<RitualId>('starter');
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -169,7 +170,7 @@ function ExploreScreen() {
         screenFocused.current = false;
         restoreFocusPending.current = false;
       };
-    }, []),
+    }, [setSelectedRitualId]),
   );
 
   const ritual = RITUALS.find((entry) => entry.id === selectedRitualId) ?? RITUALS[0];
@@ -177,8 +178,8 @@ function ExploreScreen() {
     <NoctaliaScreenHeader
       scene="path"
       titleKey="explore.title"
+      // Compact on every main tab: the first section starts at the same height as the journal's.
       variant="tab"
-      immersive
       actions={[
         {
           icon: 'gear',
@@ -205,7 +206,7 @@ function ExploreScreen() {
         showsVerticalScrollIndicator={false}
       >
         {header}
-        <ScreenContainer key="resources">
+        <ScreenContainer key="resources" maxWidth={tabletLayout.maxWidth} desktopPaddingHorizontal={tabletLayout.gutter(16)}>
           <View className="gap-5 px-4 pt-3">
             <CollectionEntryCard testID="btn.explore.collection" />
             {/* A guest's cards stay on this device until an account keeps them. */}

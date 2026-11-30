@@ -25,7 +25,11 @@ async function finishProfileWelcome(page: Page) {
   const skip = page.getByTestId('btn.onboarding.skip');
   const recording = page.getByTestId('screen.recording');
   await expect.poll(async () => await skip.isVisible() || await recording.isVisible()).toBe(true);
-  if (await skip.isVisible()) await skip.click();
+  if (await skip.isVisible()) {
+    await skip.click();
+    // Skipping the introduction opens the journal; this journey starts from capture.
+    await page.getByTestId('tab.addDream').filter({ visible: true }).click();
+  }
   await expect(recording).toBeVisible();
 }
 

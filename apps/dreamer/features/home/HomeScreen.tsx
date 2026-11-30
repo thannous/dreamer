@@ -27,6 +27,7 @@ import { ThemeLayout } from "@/shared/design/journalTheme";
 import {
   DESKTOP_BREAKPOINT,
   getBottomNavigationLayout,
+  getTabletTabLayout,
 } from "@/shared/design/layout";
 import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
 import { useContentWindow } from "@/shared/design/ContentWindowContext";
@@ -151,6 +152,7 @@ export function HomeScreen() {
 
   const isDesktopLayout = Platform.OS === "web" && width >= DESKTOP_BREAKPOINT;
   const navigationLayout = getBottomNavigationLayout(width, height, fontScale);
+  const tabletLayout = getTabletTabLayout(width, height, fontScale);
   const scrollHeader = !isDesktopLayout && navigationLayout.compact && navigationLayout.largeText;
   const tabBarInSideColumn = useTabBarInSideColumn();
   // In the iPhone Duo's side column the navigation leaves the bottom free but for the safe area.
@@ -343,6 +345,40 @@ export function HomeScreen() {
     return () => clearInterval(timer);
   }, [refreshTodayForOpenScreen]);
 
+  // What the nights said, then what to do next: one column on a phone, facing columns on a tablet on its side.
+  const todayReading = (
+    <>
+      {dreamsLoaded ? <HomeFullMoonRow dreams={dreams} now={now} /> : null}
+      {moonLetterInvite ? <HomeMoonLetterRow invite={moonLetterInvite} /> : null}
+      {anniversary ? <HomeAnniversaryCard anniversary={anniversary} /> : rediscovery ? <HomeAnniversaryCard anniversary={{ dream: rediscovery, span: 'rediscovery' }} /> : null}
+      {personalReading ? <>
+        <HomeWeekNights dreams={dreams} now={now} />
+        <HomeWeekConstellation dreams={dreams} now={now} />
+      </> : null}
+    </>
+  );
+  const todayNext = (
+    <>
+      {personalReading ? <HomeRecurringCard dreams={dreams} reading={personalReading} now={now} /> : null}
+      {monthEndAnalyses ? <MonthEndAnalysesCard offer={monthEndAnalyses} now={now} />
+        : freeAnalysesNudge ? <FreeAnalysesNudge nudge={freeAnalysesNudge} /> : null}
+      {!notificationSettings.unsupported ? <Pressable
+        onPress={() => router.push('/settings')}
+        accessibilityRole="button" accessibilityLabel={nextReminderText ?? t('home.today.add_reminder')}
+        testID="btn.home.reminder"
+        className="min-h-[60px] flex-row items-center gap-3 border-t border-line py-4 active:opacity-70">
+        <View className="w-10 items-center"><IconSymbol name="bell" size={23} color={noctalia.accent.text} /></View>
+        <Text className="min-w-0 flex-1 font-sans text-body leading-[22px] text-ivory-muted">
+          {nextReminderText ?? t('home.today.add_reminder')}
+        </Text>
+        <IconSymbol name="chevron.right" size={18} color={noctalia.text.tertiary} />
+      </Pressable> : null}
+      <View className="pb-6 pt-8">
+        <HomeDiscoverTiles now={now} selectedRitualId={selectedRitualId}
+          sleepSoundsAvailable={sleepSoundsAvailable} />
+      </View>
+    </>
+  );
   return (
     <ScrollPerfProvider activity={scrollPerf.activity}>
       <View testID="screen.home" className="flex-1 bg-ink">
@@ -358,36 +394,21 @@ export function HomeScreen() {
           onMomentumScrollBegin={scrollPerf.onMomentumScrollBegin}
           onMomentumScrollEnd={scrollPerf.onMomentumScrollEnd}
         >
-          <ScreenContainer maxWidth={760} desktopPaddingHorizontal={0} className={isDesktopLayout ? 'px-8' : undefined}>
+          <ScreenContainer maxWidth={tabletLayout.maxWidth ?? 760} desktopPaddingHorizontal={0} className={isDesktopLayout ? 'px-8' : undefined}>
             <TodayHero state={todayState} dream={featuredDream} now={now}
               onPressCta={handleTodayCta} onOpenSettings={openQuickSettings} />
-            <View className="px-6">
-              {dreamsLoaded ? <HomeFullMoonRow dreams={dreams} now={now} /> : null}
-              {moonLetterInvite ? <HomeMoonLetterRow invite={moonLetterInvite} /> : null}
-              {anniversary ? <HomeAnniversaryCard anniversary={anniversary} /> : rediscovery ? <HomeAnniversaryCard anniversary={{ dream: rediscovery, span: 'rediscovery' }} /> : null}
-              {personalReading ? <>
-                <HomeWeekNights dreams={dreams} now={now} />
-                <HomeWeekConstellation dreams={dreams} now={now} />
-                <HomeRecurringCard dreams={dreams} reading={personalReading} now={now} />
-              </> : null}
-              {monthEndAnalyses ? <MonthEndAnalysesCard offer={monthEndAnalyses} now={now} />
-                : freeAnalysesNudge ? <FreeAnalysesNudge nudge={freeAnalysesNudge} /> : null}
-              {!notificationSettings.unsupported ? <Pressable
-                onPress={() => router.push('/settings')}
-                accessibilityRole="button" accessibilityLabel={nextReminderText ?? t('home.today.add_reminder')}
-                testID="btn.home.reminder"
-                className="min-h-[60px] flex-row items-center gap-3 border-t border-line py-4 active:opacity-70">
-                <View className="w-10 items-center"><IconSymbol name="bell" size={23} color={noctalia.accent.text} /></View>
-                <Text className="min-w-0 flex-1 font-sans text-body leading-[22px] text-ivory-muted">
-                  {nextReminderText ?? t('home.today.add_reminder')}
-                </Text>
-                <IconSymbol name="chevron.right" size={18} color={noctalia.text.tertiary} />
-              </Pressable> : null}
-              <View className="pb-6 pt-8">
-                <HomeDiscoverTiles now={now} selectedRitualId={selectedRitualId}
-                  sleepSoundsAvailable={sleepSoundsAvailable} />
+            {tabletLayout.twoColumns ? (
+              // On a tablet on its side, the nights read beside what comes back and what to do next.
+              <View className="flex-row items-start gap-10 px-6">
+                <View className="min-w-0 flex-1">{todayReading}</View>
+                <View className="min-w-0 flex-1">{todayNext}</View>
               </View>
-            </View>
+            ) : (
+              <View className="px-6">
+                {todayReading}
+                {todayNext}
+              </View>
+            )}
           </ScreenContainer>
         </HeaderScrollView>
 
