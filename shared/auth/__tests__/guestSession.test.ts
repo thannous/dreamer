@@ -115,7 +115,7 @@ describe('guestSession bootstrap state', () => {
     expect(require('@/shared/network/http').fetchJSON).not.toHaveBeenCalled();
   });
 
-  it('starts ready on supported iOS and prepares App Attest', async () => {
+  it('starts ready on supported iOS and stays ready once initialised', async () => {
     const guestSession = loadGuestSessionModule('ios');
 
     expect(guestSession.getGuestBootstrapState().status).toBe('ready');
