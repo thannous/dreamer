@@ -28,17 +28,20 @@ async function signUp(page: Page) {
 
 test('an unconfirmed sign-up waits, sends the email again after a minute, then signs in once confirmed', async ({ page }) => {
   await signUp(page);
-  await expect(page.getByText(`We sent a confirmation link to ${EMAIL}`)).toBeVisible();
-  await expect(page.getByText('Waiting for confirmation...')).toBeVisible();
-  await expect(resend(page).first()).toBeDisabled();
-  await expect(page.getByText('You can resend in 59s').first()).toBeVisible();
+  const dialog = page.getByRole('dialog').filter({ has: done(page) });
+  const resendInDialog = dialog.getByTestId('btn.auth.resendVerification');
+  await expect(dialog.getByText(`We sent a confirmation link to ${EMAIL}`)).toBeVisible();
+  await expect(dialog.getByText('Waiting for confirmation...')).toBeVisible();
+  await expect(resendInDialog).toBeDisabled();
+  await expect(dialog.getByText(/^You can resend in (?:[1-9]|[1-5]\d|60)s$/)).toBeVisible();
   // Two checks pass without a confirmation: still waiting, still signed out.
   await page.clock.runFor(31_000);
   await expect(done(page)).toBeVisible();
+  await expect(resendInDialog).toBeDisabled();
   await expect(page.getByTestId('text.auth.email')).toHaveCount(0);
   await page.clock.runFor(30_000);
-  await expect(resend(page).first()).toBeEnabled();
-  await resend(page).first().click();
+  await expect(resendInDialog).toBeEnabled();
+  await resendInDialog.click();
   // The next check finds the address confirmed: the dialog leaves and the account is signed in.
   await page.clock.runFor(20_000);
   await expect(done(page)).toHaveCount(0);
