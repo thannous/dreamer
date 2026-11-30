@@ -11,10 +11,6 @@ const {
   VERCEL_ORG_ID,
   VERCEL_PROJECT_ID,
   buildEnv,
-  buildVercelBuildArgs,
-  buildVercelDeployArgs,
-  buildVercelLinkArgs,
-  buildVercelPullArgs,
   checkPinnedCli,
   collectSecrets,
   handledSignals,
@@ -723,24 +719,50 @@ describe('web-deploy: guarded, clean copy, pinned project, prebuilt upload', () 
     expect(fs.existsSync(path.join(target, 'secret'))).toBe(true);
   });
 
-  it('names the project in every authenticated command, never --token, and never goes through npx', () => {
-    for (const args of [buildVercelLinkArgs(), buildVercelPullArgs(), buildVercelDeployArgs(HEAD)]) {
-      expect(args).toEqual(expect.arrayContaining(PROJECT));
-      expect(args).not.toContain('--token');
+  it('names the project in every authenticated command, never --token, and never goes through npx', async () => {
+    // A full run with the real CLI resolution on a fake install: every step
+    // runs node on the package's own entry file, never npx or a .bin shim.
+    const { sha } = fakeInstall(repo);
+    const entry = fs.realpathSync(path.join(repo, 'node_modules', 'vercel', 'dist', 'vc.js'));
+    const setup = deps(async () => accepted(), { checkCli: (dir: string) => checkPinnedCli(dir, { expectedSha256: sha }) });
+    await main(['prod'], setup.deps);
+    expect(setup.calls.map((call) => call.args.slice(0, 3))).toEqual(
+      ['link', 'pull', 'build', 'deploy'].map((step) => [process.execPath, entry, step])
+    );
+    for (const call of setup.calls) {
+      expect(call.args).not.toContain('--token');
+      expect(call.args.join(' ')).not.toContain(TOKEN);
     }
     // build resolves the project from the checked local link only.
-    expect(buildVercelBuildArgs()).toEqual(['build', '--prod']);
-    const source = fs.readFileSync(path.join(__dirname, 'web-deploy.js'), 'utf8');
-    expect(source).not.toMatch(/['"]npx['"]|npx --yes/);
+    for (const call of setup.calls.filter((call) => call.args[2] !== 'build')) expect(call.args.join(' ')).toContain(PROJECT.join(' '));
     expect(VERCEL_PROJECT_ID).toBe('prj_ehKoWHHtWwekaivfEmqCCHRbjogu');
     expect(VERCEL_ORG_ID).toBe('team_2wbw33JALkqNG73AvmOQO17L');
   });
 
   it('only accepts the prod target and has no override', () => {
-    expect(() => parseTarget(['preview'])).toThrow('Expected deployment target: prod.');
-    const source = fs.readFileSync(path.join(__dirname, 'web-deploy.js'), 'utf8');
-    expect(source).toContain("await import('./check-site-publish-proof.mjs')");
-    expect(source).not.toMatch(/OVERRIDE|--force|--override|'--token'/);
+    for (const argv of [['preview'], ['--force'], ['--override', 'prod'], []]) {
+      expect(() => parseTarget(argv)).toThrow('Expected deployment target: prod.');
+    }
+    // The default guard, run in a child node (Jest cannot load its ES module)
+    // with the proof module swapped for a refusing fake that reports what it
+    // was asked: override flags and variables still meet the guard of the
+    // app release proof, and nothing runs.
+    const fakeProof = 'export function assertSitePublishProof(options) { throw new Error("REFUSED " + JSON.stringify(options)); }';
+    const probe = `
+      require('node:module').registerHooks({ resolve(specifier, context, next) {
+        if (!specifier.endsWith('/check-site-publish-proof.mjs')) return next(specifier, context);
+        return { url: 'data:text/javascript,' + encodeURIComponent(${JSON.stringify(fakeProof)}), shortCircuit: true };
+      } });
+      const ran = [];
+      require(${JSON.stringify(path.join(__dirname, 'web-deploy.js'))}).main(['prod', '--force', '--override'], {
+        sweep: () => [], checkCli: () => ({ command: 'node', args: [] }), runCommand: (...call) => ran.push(call), log: () => {},
+      }).then(() => console.log(JSON.stringify({ ran })), (error) => console.log(JSON.stringify({ error: error.message, ran })));
+    `;
+    const overrides = { NOCTALIA_PUBLISH_OVERRIDE: '1', SITE_PUBLISH_OVERRIDE: '1', VERCEL_FORCE: '1', FORCE: '1' };
+    const result = JSON.parse(execFileSync(process.execPath, ['-e', probe], { encoding: 'utf8', env: { PATH: process.env.PATH, ...overrides } }));
+    expect(result.ran).toEqual([]);
+    expect(result.error).toMatch(/^REFUSED /);
+    expect(JSON.parse(result.error.slice('REFUSED '.length))).toMatchObject({ root: path.join(__dirname, '..'), targets: ['app'] });
   });
 
   it('the CLI is the exact devDependency vercel@65.2.0, locked in package-lock.json', () => {
@@ -874,19 +896,14 @@ describe('web-deploy: guarded, clean copy, pinned project, prebuilt upload', () 
     expect(hashPackageFiles(pkgDir)).toBe(sha);
   });
 
-  it('the real install of this checkout passes checkPinnedCli with the committed hash, and the CLI stays off the native binary', () => {
-    const rootDir = path.join(__dirname, '..');
-    expect(vercelEnv({}, 'linux')).toEqual({ VERCEL_CLI_USE_NATIVE_BINARY: '0' });
-    if (!fs.existsSync(path.join(rootDir, 'node_modules', 'vercel'))) return;
+  it('the real install of this checkout passes checkPinnedCli with the committed hash, also behind linked node_modules', () => {
     // verify:pr runs in a scratch worktree whose node_modules is a dir of
-    // links to the main checkout's packages: a linked package is refused, by
-    // design.
-    if (['node_modules', 'node_modules/vercel'].some((entry) => fs.lstatSync(path.join(rootDir, entry)).isSymbolicLink())) {
-      expect(() => checkPinnedCli(rootDir)).toThrow('symlinked package or npm link');
-      return;
-    }
-    const cli = checkPinnedCli(rootDir);
-    expect(cli).toEqual({ command: process.execPath, args: [fs.realpathSync(path.join(rootDir, 'node_modules', 'vercel', 'dist', 'vc.js'))] });
+    // links to the packages of the checkout it started from (same lockfile):
+    // a linked package is refused by design (see the npm link test above), so
+    // the check runs on the install the links resolve to. A missing install fails.
+    const pkgDir = fs.realpathSync(path.join(__dirname, '..', 'node_modules', 'vercel'));
+    const installRoot = path.dirname(path.dirname(pkgDir));
+    expect(checkPinnedCli(installRoot)).toEqual({ command: process.execPath, args: [path.join(pkgDir, 'dist', 'vc.js')] });
   });
 
   it('a CLI check refusal runs nothing (no guard, no copy) but stale copies are swept first', async () => {
