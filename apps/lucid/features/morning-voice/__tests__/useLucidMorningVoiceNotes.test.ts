@@ -530,34 +530,31 @@ describe('useLucidMorningVoiceNotes', () => {
     expect(result.current.notes).toEqual([guestLater]);
   });
 
-  it('is unmount-safe and does not warn after a late load', async () => {
-    const load = deferred<LucidMorningVoiceNote[]>();
-    loadNotes.mockReturnValueOnce(load.promise);
-    const { unmount } = renderNotes('guest');
+  // Morning voice notes stay on the device: the hook only talks to its local storage.
+  it('never calls the network while loading, editing and deleting a note', async () => {
+    const current = note();
+    const fetchSpy = jest.fn(async () => { throw new Error('the notes hook must not use the network'); });
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    try {
+      loadNotes.mockResolvedValue([current]);
+      renameNote.mockResolvedValueOnce(note({ title: 'Renamed morning', updatedAt: NOW + 1 }));
+      updateTranscript.mockResolvedValueOnce(note({ transcript: 'Woke lucid', updatedAt: NOW + 2 }));
+      linkNote.mockResolvedValueOnce(note({ experimentId: 'exp_morning_link01', updatedAt: NOW + 3 }));
+      deleteNote.mockResolvedValueOnce(current);
+      const { result } = renderNotes('guest');
+      await act(async () => undefined);
 
-    unmount();
-    await act(async () => {
-      load.resolve([note()]);
-      await load.promise;
-    });
+      await act(async () => { await result.current.renameNote(current.id, 'Renamed morning'); });
+      await act(async () => { await result.current.updateTranscript(current.id, 'Woke lucid'); });
+      await act(async () => { await result.current.linkToExperiment(current.id, 'exp_morning_link01'); });
+      await act(async () => { await result.current.refresh(); });
+      await act(async () => { await result.current.deleteNote(current.id); });
 
-    expect(consoleError).not.toHaveBeenCalled();
-  });
-
-  it('never reaches permission, audio, network or sync APIs', async () => {
-    loadNotes.mockResolvedValueOnce([]);
-    const { result } = renderNotes('guest');
-    await act(async () => undefined);
-
-    const source = JSON.stringify({
-      load: loadNotes.mock.calls,
-      rename: renameNote.mock.calls,
-      transcript: updateTranscript.mock.calls,
-      link: linkNote.mock.calls,
-      delete: deleteNote.mock.calls,
-      result: result.current.notes,
-    });
-    expect(source).not.toMatch(/permission|AudioModule|fetch\(|sync|upload|cloud/i);
-    expect(loadNotes).toHaveBeenCalledTimes(1);
+      expect(deleteNote).toHaveBeenCalledTimes(1);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

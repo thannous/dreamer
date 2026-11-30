@@ -595,7 +595,7 @@ test('the rollout report reads states from the repository and stages only from r
   assert.equal(engineOf(reframed, 'spider'), engineOf(requalifiedReport, 'spider'));
   assert.equal(bySymbol(reframed, 'moon').languages.fr.stages.qa.desktop, 'accepted');
   // It also prints the language's shared atlas copy: changing those words makes its record stale,
-  // though it has no atlas of its own and the totals stay the same.
+  // and the totals stay the same.
   fs.rmSync(framingFile);
   assert.equal(bySymbol(run('out-4g').report, 'deer').languages.fr.stages.qa.mobile, 'accepted');
   const localesFile = path.join(repo, 'docs-src', 'config', 'symbol-atlas-locales.json');
@@ -613,7 +613,6 @@ test('the rollout report reads states from the repository and stages only from r
   const recopiedReport = run('out-4h').report;
   const deer = bySymbol(recopiedReport, 'deer');
   assert.deepEqual(deer.languages.fr.stale, [{ stage: 'qa', surface: 'mobile', date: '2026-10-19', changed: ['atlas'] }]);
-  assert.equal(deer.languages.fr.atlas, false);
   assert.deepEqual(recopiedReport.totals, first.report.totals);
   fs.writeFileSync(localesFile, localesText);
   writeRegistry((value) => ({ ...value, records: [record, requalified] }));

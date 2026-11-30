@@ -117,6 +117,13 @@ npm run workspace -- prepare --task <name> --ref origin/master --regenerable nod
   Playwright test runners are retired. Before an app release run
   `npm run test:bugbash:prerelease`; before a mobile Store submission run
   `npm run release:simulators`, with `--suites all` if the build config or server changed.
+- **Tests.** A test must go red when the behaviour in its name breaks: break the code once
+  and watch it fail before committing it. No test that only restates a constant or a value
+  its own mock returns, none on source text when the behaviour can be exercised; no snapshot. One behaviour per test,
+  named for what it asserts; wait for an observable state, never a fixed sleep. Before adding
+  a test, search for one with the same input and expected value and extend it; a shared mock
+  lives in one module, not copied per file. A new test file is collected by a check in
+  `verify-local.config.mjs`, or it is not added.
 - **Retries and drift.** Record the stage, the error and what changed before retrying
   a failed build, submission or deployment; compare SQL, migration history and schema
   before a drift repair.

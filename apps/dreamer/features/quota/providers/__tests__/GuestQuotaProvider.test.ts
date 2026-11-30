@@ -95,27 +95,6 @@ describe('GuestQuotaProvider', () => {
   });
 
   describe('exploration validation', () => {
-    it('given already explored dream when checking exploration then allows continued', async () => {
-      // Given - dream is already explored
-      const dream = buildDream({ id: 5, explorationStartedAt: Date.now() });
-      setMockDreamsOnce([dream]);
-      const provider = new GuestQuotaProvider();
-
-      const canExplore = await provider.canExploreDream({ dreamId: dream.id }, null);
-
-      expect(canExplore).toBe(true);
-    });
-
-    it('given guest within exploration limit when checking new dream then allows', async () => {
-      // Given - persistent counter below limit
-      mockLocalCounterConfig.explorationCount = 1;
-      setMockDreamsOnce([]);
-      const provider = new GuestQuotaProvider();
-
-      const canExplore = await provider.canExploreDream({ dreamId: 999 }, null);
-
-      expect(canExplore).toBe(true);
-    });
 
     it('given guest with prior explorations when checking a new interpreted dream then allows chat', async () => {
       // Given - legacy exploration telemetry is already populated

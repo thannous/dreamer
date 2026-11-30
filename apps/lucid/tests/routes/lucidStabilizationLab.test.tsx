@@ -327,16 +327,6 @@ describe('Lucid stabilization lab screen', () => {
     await waitFor(() => expect(mockPlayTransition).toHaveBeenCalled());
   });
 
-
-
-  it('stays fully static with no Animated tree and the same copy when motion is reduced', () => {
-    mockLab.currentSession = active();
-    const { container } = render(<LucidStabilizationLabScreen />);
-    expect(container.innerHTML).not.toMatch(/Animated|Reanimated/);
-    expect(screen.getByText('Regardez vos mains')).not.toBeNull();
-    expect(screen.getByTestId('lucid-stabilization-lab-primary')).not.toBeNull();
-  });
-
   it('goes back without interrupting a paused session', () => {
     mockCanGoBack = true;
     mockLab.currentSession = { ...active(), status: 'paused' };

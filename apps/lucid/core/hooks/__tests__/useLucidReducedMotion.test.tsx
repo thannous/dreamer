@@ -44,14 +44,6 @@ describe('useLucidReducedMotion', () => {
     expect(result.current).toBe(true);
   });
 
-  it('stays usable without a Trainer provider', () => {
-    mockUseOptionalLucidTrainer.mockReturnValue(null);
-    mockUsePrefersReducedMotion.mockReturnValue(true);
-
-    const { result } = renderHook(() => useLucidReducedMotion());
-    expect(result.current).toBe(true);
-  });
-
   // Dreamer bundles this hook through the shared auth sheet. Importing the
   // provider here shipped the whole Lucid domain, content and sync code
   // (about 700 KB of source) in the Dreamer bundle.

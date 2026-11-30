@@ -134,6 +134,7 @@ describe('social public proof guard', () => {
       .toThrow('URL publique présente sans statut PUBLIÉ');
   });
 
+  // The CLI's default mode, without --require-published: a scheduled row may not carry a public URL either.
   it('rejects a future URL without closure mode too', () => {
     const future = register().replace('À vérifier', '[URL](https://www.tiktok.com/future)');
     expect(() => validatePublicProof(future))

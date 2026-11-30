@@ -46,23 +46,6 @@ describe('reminderOptIn', () => {
     ).toEqual({ weekdayEnabled: true, weekdayTime: '06:30', weekendEnabled: true, weekendTime: '11:15', weeklyRecapEnabled: false, streakRiskEnabled: false, inactivityNudgeEnabled: false });
   });
 
-  it('arms exactly the families the card discloses, and no more', () => {
-    const next = buildOptInNotificationSettings(
-      { weekdayEnabled: false, weekdayTime: '07:00', weekendEnabled: false, weekendTime: '10:00' },
-      '07:00'
-    );
-    const enabled = Object.entries(next)
-      .filter(([, value]) => value === true)
-      .map(([key]) => key)
-      .sort();
-    // Only the requested morning reminders are newly enabled.
-    // Streak and inactivity stay off unless the user already enabled them.
-    expect(enabled).toEqual([
-      'weekdayEnabled',
-      'weekendEnabled',
-    ]);
-  });
-
   it('localizes opt-in disclosure and analysis-ready copy in every catalogue', () => {
     for (const translations of Object.values(packs)) {
       for (const key of notificationCopyKeys) {

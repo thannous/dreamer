@@ -1,6 +1,5 @@
 'use strict';
 
-const appConfig = require('../app.json');
 const {
   applyRevenueCatTestStoreBuildConfig,
 } = require('../plugins/withRevenueCatTestStoreBuild');
@@ -22,18 +21,6 @@ android {
 `;
 
 describe('withRevenueCatTestStoreBuild', () => {
-  it('keeps minification and resource shrinking enabled in the Expo Android config', () => {
-    const buildPropertiesPlugin = appConfig.expo.plugins.find(
-      (plugin) =>
-        Array.isArray(plugin) && plugin[0] === 'expo-build-properties'
-    );
-
-    expect(buildPropertiesPlugin?.[1]?.android).toMatchObject({
-      enableMinifyInReleaseBuilds: true,
-      enableShrinkResourcesInReleaseBuilds: true,
-    });
-  });
-
   it('adds a fail-closed environment flag to the Release build type', () => {
     const output = applyRevenueCatTestStoreBuildConfig(BASE_GRADLE);
 

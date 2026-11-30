@@ -1,4 +1,5 @@
-// Common contracts: every platform case below runs on every host.
+// Common contracts: every platform case below runs on every host. A case that
+// takes no platform is declared once.
 // Native process-group/flock qualification is in test-verify-local-native.mjs.
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
@@ -44,27 +45,28 @@ for (const platform of ['linux', 'darwin', 'win32']) {
       });
     }
   }
+}
 
-  for (const failure of ['missing', 'malformed', 'supervisor']) {
-    test(`${platform}: ${failure} parallel receipt fails closed`, () => {
-      const tmp = mkdtempSync(path.join(os.tmpdir(), 'parallel-contract-'));
-      try {
-        const results = runParallel([{ name: 'a', command: 'unused' }, { name: 'b', command: 'unused' }], {
-          cwd: tmp, tmp, shell: '/shell', env: {}, fixedEnv: {}, log: () => {},
-          execute: () => {
-            const file = path.join(tmp, readdirSync(tmp).find(name => !name.endsWith('.cjs')));
-            writeFileSync(`${file}.0.json`, JSON.stringify({ status: 0, durationMs: 4, killed: null }));
-            if (failure !== 'missing') writeFileSync(`${file}.1.json`, failure === 'malformed' ? '{' : JSON.stringify({ status: 0, durationMs: 6, killed: null }));
-            return { status: 137, killed: 'SIGKILL', durationMs: 10 };
-          },
-        });
-        assert.deepEqual(results[0], { status: 0, durationMs: 4, killed: null });
-        assert.notEqual(results[1].status, 0);
-        assert.equal(results[1].killed, 'SIGKILL');
-        assert.equal(Boolean(results[1].missing), failure !== 'supervisor');
-      } finally { rmSync(tmp, { recursive: true, force: true }); }
-    });
-  }
+// runParallel takes no platform: one case per failure.
+for (const failure of ['missing', 'malformed', 'supervisor']) {
+  test(`${failure} parallel receipt fails closed`, () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), 'parallel-contract-'));
+    try {
+      const results = runParallel([{ name: 'a', command: 'unused' }, { name: 'b', command: 'unused' }], {
+        cwd: tmp, tmp, shell: '/shell', env: {}, fixedEnv: {}, log: () => {},
+        execute: () => {
+          const file = path.join(tmp, readdirSync(tmp).find(name => !name.endsWith('.cjs')));
+          writeFileSync(`${file}.0.json`, JSON.stringify({ status: 0, durationMs: 4, killed: null }));
+          if (failure !== 'missing') writeFileSync(`${file}.1.json`, failure === 'malformed' ? '{' : JSON.stringify({ status: 0, durationMs: 6, killed: null }));
+          return { status: 137, killed: 'SIGKILL', durationMs: 10 };
+        },
+      });
+      assert.deepEqual(results[0], { status: 0, durationMs: 4, killed: null });
+      assert.notEqual(results[1].status, 0);
+      assert.equal(results[1].killed, 'SIGKILL');
+      assert.equal(Boolean(results[1].missing), failure !== 'supervisor');
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+  });
 }
 
 // Execute the real supervisor source against process/timer/pipe adapters.
@@ -104,26 +106,25 @@ function supervisor({ lock = '/locks/heavy', stubborn = false } = {}) {
   return { proc, lifeline, events, children, timers, tick: () => timers.shift()?.() };
 }
 
-for (const platform of ['linux', 'darwin']) {
-  for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT', 'end', 'error', 'child-exit']) {
-    test(`${platform}: supervisor ${event} keeps lock through teardown and removes orphan copy`, () => {
-      const s = supervisor({ stubborn: true });
-      assert.equal(s.children.length, 1, 'step waits for lock acquisition');
-      s.children[0].stdout.emit('data', 'locked\n');
-      assert.equal(s.children.length, 2);
-      if (event === 'child-exit') s.children[1].emit('exit', 7);
-      else if (event === 'end' || event === 'error') s.lifeline.emit(event);
-      else { s.proc.emit(event); s.lifeline.emit('end'); }
-      const forwarded = ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT'].includes(event);
-      assert.ok(s.events.some(e => e[0] === 'kill' && e[1] === -42 && e[2] === (event === 'SIGINT' ? 'SIGINT' : 'SIGTERM')));
-      assert.ok(!s.events.some(e => e[0] === 'kill' && e[1] === -41), 'lock still held during grace');
-      while (s.timers.length) s.tick();
-      const groupKill = s.events.findIndex(e => e[0] === 'kill' && e[1] === -42 && e[2] === 'SIGKILL');
-      const holderKill = s.events.findIndex(e => e[0] === 'kill' && e[1] === -41 && e[2] === 'SIGKILL');
-      assert.ok(groupKill >= 0 && holderKill > groupKill, 'group stopped before releasing lock');
-      assert.equal(s.events.some(e => e[0] === 'remove'), event !== 'child-exit');
-      assert.deepEqual(s.events.at(-1), ['exit', event === 'child-exit' ? 7 : 137]);
-      if (forwarded) assert.equal(s.events.filter(e => e[0] === 'kill' && e[1] === -42 && ['SIGTERM', 'SIGINT'].includes(e[2])).length, 1, 'orphan notification does not send a duplicate signal');
-    });
-  }
+// The supervisor source takes no platform either: one case per event.
+for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT', 'end', 'error', 'child-exit']) {
+  test(`supervisor ${event} keeps lock through teardown and removes orphan copy`, () => {
+    const s = supervisor({ stubborn: true });
+    assert.equal(s.children.length, 1, 'step waits for lock acquisition');
+    s.children[0].stdout.emit('data', 'locked\n');
+    assert.equal(s.children.length, 2);
+    if (event === 'child-exit') s.children[1].emit('exit', 7);
+    else if (event === 'end' || event === 'error') s.lifeline.emit(event);
+    else { s.proc.emit(event); s.lifeline.emit('end'); }
+    const forwarded = ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT'].includes(event);
+    assert.ok(s.events.some(e => e[0] === 'kill' && e[1] === -42 && e[2] === (event === 'SIGINT' ? 'SIGINT' : 'SIGTERM')));
+    assert.ok(!s.events.some(e => e[0] === 'kill' && e[1] === -41), 'lock still held during grace');
+    while (s.timers.length) s.tick();
+    const groupKill = s.events.findIndex(e => e[0] === 'kill' && e[1] === -42 && e[2] === 'SIGKILL');
+    const holderKill = s.events.findIndex(e => e[0] === 'kill' && e[1] === -41 && e[2] === 'SIGKILL');
+    assert.ok(groupKill >= 0 && holderKill > groupKill, 'group stopped before releasing lock');
+    assert.equal(s.events.some(e => e[0] === 'remove'), event !== 'child-exit');
+    assert.deepEqual(s.events.at(-1), ['exit', event === 'child-exit' ? 7 : 137]);
+    if (forwarded) assert.equal(s.events.filter(e => e[0] === 'kill' && e[1] === -42 && ['SIGTERM', 'SIGINT'].includes(e[2])).length, 1, 'orphan notification does not send a duplicate signal');
+  });
 }

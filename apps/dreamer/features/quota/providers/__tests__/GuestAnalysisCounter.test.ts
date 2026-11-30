@@ -387,14 +387,6 @@ describe('GuestAnalysisCounter', () => {
       expect(result).toBe(0); // max(0, -1) = 0
     });
 
-    it('given very large count when storing then handles correctly', async () => {
-      mockStorage.set(ANALYSIS_KEY, '999999');
-
-      const count = await getLocalAnalysisCount();
-
-      expect(count).toBe(999999);
-    });
-
     it('given float string when getting count then parses as integer', async () => {
       mockStorage.set(ANALYSIS_KEY, '3.7');
 

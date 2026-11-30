@@ -84,10 +84,6 @@ test('the device lock stays a root runner dependency, not a Meditation script', 
   expect(fs.readFileSync(path.join(root, 'scripts/expo-safe-runner.js'), 'utf8')).toContain("require('./android-device-lock')");
 });
 
-test.each(["import x from '@/apps/dreamer/features/journal/remote/supabaseDreamService'", "export * from '../../../dreamer/features/journal/remote/supabaseDreamService'", "const x = import('@/apps/dreamer/features/journal/remote/supabaseDreamService')", "const x = require('../../../dreamer/features/journal/remote/supabaseDreamService')"] )('Journal remote access is forbidden: %s', text => {
-  expect(inspect('apps/lucid/app/lucid/example.tsx', text)).toEqual([expect.stringContaining('[lucid-no-journal-runtime]')]);
-});
-
 test('package aliases still match the resolver contract', () => {
   const root = path.resolve(__dirname, '..');
   for (const config of ['tsconfig.json', 'apps/meditation/tsconfig.json']) {

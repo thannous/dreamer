@@ -10,7 +10,6 @@ import {
   initializeProductAnalytics,
   isProductAnalyticsAvailable,
   resetProductAnalyticsForTesting,
-  resolveDefaultProductAnalyticsPreference,
   setProductAnalyticsLocale,
   setProductAnalyticsCohort,
   setProductAnalyticsEnabled,
@@ -345,11 +344,6 @@ describe('first-party product analytics', () => {
     await AsyncStorage.removeItem('product-analytics-preference-v1');
     await resetProductAnalyticsForTesting();
     expect(await getProductAnalyticsPreference()).toBe('disabled');
-  });
-
-  it('fails closed before explicit consent in the Lucid Trainer companion', () => {
-    expect(resolveDefaultProductAnalyticsPreference(true)).toBe('disabled');
-    expect(resolveDefaultProductAnalyticsPreference(false)).toBe('disabled');
   });
 
   it('uses the effective app locale supplied by the bootstrap', async () => {

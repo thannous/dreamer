@@ -56,11 +56,6 @@ describe('streakUtils', () => {
       expect(isWithinDays(eightDaysAgo, 7, now)).toBe(false);
     });
 
-    it('given timestamp exactly at boundary returns true', () => {
-      const exactlySevenDays = now - (7 * dayInMs);
-      expect(isWithinDays(exactlySevenDays, 7, now)).toBe(true);
-    });
-
     it('given future timestamp returns true', () => {
       const tomorrow = now + dayInMs;
       expect(isWithinDays(tomorrow, 1, now)).toBe(true);

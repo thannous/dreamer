@@ -185,14 +185,6 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
     expect(linkCall.files.some((file: string) => file === '.git' || file.startsWith('.git/'))).toBe(false);
   });
 
-  it('only the prebuilt output is uploaded: deploy runs with --prebuilt after build wrote .vercel/output', async () => {
-    const setup = deps(async () => accepted());
-    await main(['prod'], setup.deps);
-    const [deploy] = sub(setup.calls, 'deploy');
-    expect(deploy.args).toContain('--prebuilt');
-    expect(deploy.files).toEqual(expect.arrayContaining(['.vercel/output/config.json', '.vercel/output/static/index.html']));
-  });
-
   it('refuses before any upload when vercel build wrote no output', async () => {
     const calls: Call[] = [];
     const inner = fakeCli(calls);

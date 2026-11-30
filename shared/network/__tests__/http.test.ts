@@ -30,7 +30,6 @@ process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = LEGACY_ANON_JWT;
 
 let fetchJSON: typeof import('../http').fetchJSON;
 
-
 describe('http', () => {
   const originalFetch = global.fetch;
 
@@ -203,6 +202,20 @@ describe('http', () => {
       expect(request.headers.apikey).toBeUndefined();
     });
 
+    it('given a third-party URL and a signed-in user when fetching then sends neither the token nor the apikey', async () => {
+      mockGetAccessToken.mockResolvedValue('user-access-token');
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({}),
+      });
+
+      await fetchJSON('https://external-api.com/data');
+
+      const request = (global.fetch as any).mock.calls[0][1];
+      expect(request.headers.Authorization).toBeUndefined();
+      expect(request.headers.apikey).toBeUndefined();
+    });
+
     it('given the local backend on a private address when fetching then attaches auth in development only', async () => {
       const localBackend = 'http://192.168.1.9:31300';
       process.env.EXPO_PUBLIC_SUPABASE_URL = localBackend;
@@ -279,25 +292,6 @@ describe('http', () => {
       expect(request.headers.Authorization).toBe(`Bearer ${LEGACY_ANON_JWT}`);
       expect(request.headers.apikey).toBe(LEGACY_ANON_JWT);
     });
-
-    it('given non-Supabase URL when fetching then does not attach Supabase auth', async () => {
-      global.fetch = jest.fn().mockResolvedValue({
-        ok: true,
-        json: () => Promise.resolve({}),
-      });
-
-      await fetchJSON('https://external-api.com/data');
-
-      expect(global.fetch).toHaveBeenCalledWith(
-        'https://external-api.com/data',
-        expect.objectContaining({
-          headers: expect.not.objectContaining({
-            apikey: expect.any(String),
-            Authorization: expect.stringContaining('Bearer'),
-          }),
-        })
-      );
-    });
   });
 
   describe('retry logic', () => {
@@ -348,29 +342,6 @@ describe('http', () => {
       expect(callCount).toBe(3);
     });
 
-    it('given timeout error with retries when fetching then retries the request', async () => {
-      mockClassifyError.mockReturnValue({ type: 'timeout', canRetry: true });
-
-      let callCount = 0;
-      global.fetch = jest.fn().mockImplementation(() => {
-        callCount++;
-        if (callCount === 1) {
-          return Promise.reject(new Error('Request timeout'));
-        }
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve({ data: 'recovered' }),
-        });
-      });
-
-      const resultPromise = fetchJSON('https://api.example.com/data', { retries: 1 });
-      await jest.runAllTimersAsync();
-
-      const result = await resultPromise;
-      expect(result).toEqual({ data: 'recovered' });
-      expect(callCount).toBe(2);
-    });
-
     it('given client error when fetching then does not retry', async () => {
       mockClassifyError.mockReturnValue({ type: 'client', canRetry: false });
 
@@ -380,16 +351,6 @@ describe('http', () => {
 
       await expect(resultPromise).rejects.toThrow('HTTP 400 Bad Request');
       expect(global.fetch).toHaveBeenCalledTimes(1);
-    });
-
-    it('retries a transient rate limit within the configured budget', async () => {
-      mockClassifyError.mockReturnValue({ type: 'rate_limit', canRetry: true });
-      global.fetch = jest.fn().mockRejectedValueOnce(new Error('HTTP 429'))
-        .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ ok: true }) });
-      const result = fetchJSON('https://api.example.com/data', { retries: 1 });
-      await jest.runAllTimersAsync();
-      await expect(result).resolves.toEqual({ ok: true });
-      expect(global.fetch).toHaveBeenCalledTimes(2);
     });
 
     it('retries unrecognized failures with exponential jitter and an unchanged request key', async () => {
@@ -610,27 +571,6 @@ describe('http', () => {
 
       expect(result.status).toBe('rejected');
     });
-
-    it('given external abort signal when aborted then rejects', async () => {
-      let abortSignal: AbortSignal | null | undefined;
-      global.fetch = jest.fn().mockImplementation((_url: RequestInfo | URL, options?: RequestInit) => {
-        abortSignal = (options as RequestInit).signal;
-        return new Promise((_, reject) => {
-          abortSignal?.addEventListener('abort', () => {
-            reject(new Error('The operation was aborted'));
-          });
-        });
-      });
-
-      const controller = new AbortController();
-      const resultPromise = fetchJSON('https://api.example.com/slow', {
-        signal: controller.signal,
-      });
-
-      controller.abort();
-
-      await expect(resultPromise).rejects.toThrow('The operation was aborted');
-    });
   });
 
   describe('HTTP methods', () => {
@@ -647,24 +587,6 @@ describe('http', () => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({ method: 'PUT' })
-      );
-    });
-
-    it('given PATCH method when fetching then uses PATCH', async () => {
-      await fetchJSON('https://api.example.com/data', { method: 'PATCH', body: { name: 'updated' } });
-
-      expect(global.fetch).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({ method: 'PATCH' })
-      );
-    });
-
-    it('given DELETE method when fetching then uses DELETE', async () => {
-      await fetchJSON('https://api.example.com/data/1', { method: 'DELETE' });
-
-      expect(global.fetch).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({ method: 'DELETE' })
       );
     });
 

@@ -205,6 +205,20 @@ const MOBILE_VERSIONS = [
   'apps/meditation/eas.json',
 ];
 
+// What the atlas tooling tests load: the tools and every local module they import (the config
+// test walks those imports), and the catalogue and atlas configuration they copy from the checkout.
+const ATLAS_TOOLS = [
+  'scripts/test-atlas-tools.mjs', 'scripts/atlas-pack.mjs', 'scripts/atlas-handoff.mjs', 'scripts/atlas-qualification-receipt.mjs',
+  'scripts/atlas-review-gallery.mjs', 'scripts/symbol-rollout-report.mjs', 'scripts/atlas-pack.example.json', 'scripts/atlas-review-pages.example.json',
+  // Reached through the imports of the files above.
+  'scripts/lib/atlas-pack-contract.mjs', 'scripts/lib/atlas-paths.mjs', 'scripts/lib/symbol-locales.js', 'apps/site/dependencies.js',
+  'tools/e2e/qualification.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/persona-contract.mjs', 'tools/e2e/web-ports.mjs',
+  'scripts/test-auth-setup.mjs', 'scripts/test-supabase-guard.mjs', 'scripts/test-seed-users.mjs', 'scripts/test-supabase-targets.json',
+  'tools/e2e/package.json', 'apps/site/package.json', 'apps/site/package-lock.json',
+  // Read as data.
+  'data/', 'docs-src/',
+];
+
 // Deno runtime sources; the Edge tests also read supabase/migrations.
 const EDGE = ['supabase/functions/', 'supabase/migrations/', 'mise.toml', 'tools/dev-local/'];
 // What edge-functions reads beyond EDGE: the target guard tools/dev-local
@@ -268,6 +282,8 @@ const DB_CONTRACTS = [
   '&& npm run test:analysis-admission:db',
   '&& node scripts/verify-guest-qa-passports.mjs',
   '&& node --test scripts/ai-daily-budget-migration.test.cjs scripts/dream-sync-limits-migration.test.cjs scripts/ios-app-attest-migration.test.cjs scripts/apple-token-privacy-migration.test.cjs',
+  // The product-scoped RPC guards and the journal import grants of the TI560 migrations.
+  '&& node --test scripts/ti560/sql-guards.test.cjs scripts/ti560/import-contract.test.cjs',
 ].join(' ');
 
 // What db-contracts reads: the migrations, the database contract manifest and
@@ -711,6 +727,24 @@ export default {
         'scripts/test-auth-setup.mjs', 'scripts/test-supabase-guard.mjs', 'scripts/test-seed-users.mjs', 'tools/e2e/persona-contract.mjs', 'scripts/ios-native-preflight.js', 'scripts/lib/local-workspace.js',
       ]),
     },
+    // The atlas tooling of the site (pack, handoff, receipt, gallery, rollout report). Its tests copy
+    // the live catalogue and atlas configuration into scratch repositories, so a content change that
+    // breaks an expectation fails here, in the PR that makes it: unrun, one had drifted red. 13 s.
+    {
+      name: 'atlas-tools',
+      command: 'node --test scripts/test-atlas-tools.mjs',
+      parallel: true,
+      ...scoped(ATLAS_TOOLS),
+    },
+    // The refusals of the iPhone sandbox purchase campaign (foreign target, abandoned attempt, stale
+    // receipt): no runner collected them. A check of its own, not a line of the package's guards
+    // script: a package.json script edit changes the Expo runtime fingerprint. 0.1 s.
+    {
+      name: 'iphone-sandbox-guards',
+      command: 'node --test tools/e2e/iphone-sandbox-guards.test.mjs',
+      parallel: true,
+      ...scoped(['tools/e2e/iphone-sandbox-guards.ts', 'tools/e2e/iphone-sandbox-guards.test.mjs']),
+    },
     // A bad version pin fails before push rather than at publication (offline, 0.1 s).
     { name: 'mobile-versions', command: 'node scripts/mobile-release.js verify --app all', parallel: true, inputs: MOBILE_VERSIONS, when: MOBILE_VERSIONS },
 
@@ -733,6 +767,18 @@ export default {
       when: JEST,
       command: 'npm run test:changed -- --watchman=false',
       env: { JEST_CHANGED_SINCE: '' },
+    },
+    // The two time budgets (the journal's combined filters, Lucid's dream atlas), in a PR that
+    // changes app code: what they time imports across Dreamer's journal and dream modules and
+    // Lucid's library, so the scope is the app folders, not a list. A release runs them too (the
+    // engine asks every PR check of a release): about 2 s. Serial: measured beside the parallel
+    // step, a budget would be the machine's.
+    // The third vitest file, messagesList-rerender.perf.test.tsx, is left out: it times nothing
+    // and has failed to resolve Expo's build since the 58.1 update.
+    {
+      name: 'time-budgets',
+      command: 'npx vitest run --config vitest.config.mts tests/perf',
+      when: ['apps/dreamer/', 'apps/lucid/', 'shared/', ...UNIT_TESTS, 'tests/perf/', 'vitest.config.mts', 'vitest.setup.ts', 'tests/*-stub.ts', 'tests/*-stub.tsx', 'package.json', 'package-lock.json', ...APP_DOCUMENTS],
     },
     // dependency-security: its probes give a child process 2 s.
     {

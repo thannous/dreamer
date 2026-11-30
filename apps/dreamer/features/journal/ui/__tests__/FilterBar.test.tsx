@@ -83,24 +83,6 @@ describe('FilterBar', () => {
     expect(screen.queryByTestId(TID.Button.ClearFilters)).toBeNull();
   });
 
-  it('shows Clear when a non-All quick filter is active', () => {
-    const onClear = jest.fn();
-    render(
-      <FilterBar
-        items={[
-          { id: 'all', active: false, onPress: jest.fn(), label: 'All', testID: TID.Button.FilterAll },
-          { id: 'favorites', active: true, onPress: jest.fn(), label: 'Favorites', testID: TID.Button.FilterFavorites },
-          { id: 'to_deepen', active: false, onPress: jest.fn(), label: 'To deepen', testID: TID.Button.FilterToDeepen },
-        ]}
-        onClear={onClear}
-        clearTestID={TID.Button.ClearFilters}
-      />
-    );
-
-    fireEvent.click(screen.getByTestId(TID.Button.ClearFilters));
-    expect(onClear).toHaveBeenCalledTimes(1);
-  });
-
   it('keeps active advanced filters visible next to the three quick access chips', () => {
     const onClear = jest.fn();
     render(

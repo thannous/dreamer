@@ -1077,23 +1077,24 @@ describe('useSubscription', () => {
     });
 
     it('refreshes status when entitlement is expired', async () => {
-      const { getSubscriptionStatus, initializeSubscription } = require('@/shared/subscription/store');
-      jest.mocked(getSubscriptionStatus).mockResolvedValueOnce({
-        tier: 'plus',
-        isActive: true,
-        expiryDate: '2020-01-01T00:00:00Z',
-      } as any);
-      jest.mocked(initializeSubscription).mockResolvedValueOnce({ tier: 'free', isActive: false } as any);
-      mockIsEntitlementExpired.mockReturnValueOnce(true);
+      const { initializeSubscription } = require('@/shared/subscription/store');
+      const expired = { tier: 'plus', isActive: true, expiryDate: '2020-01-01T00:00:00Z' };
+      // The store first answers with a Plus status whose term is over, then with the refreshed one.
+      jest.mocked(initializeSubscription)
+        .mockResolvedValueOnce(expired as any)
+        .mockResolvedValue({ tier: 'free', isActive: false } as any);
+      mockIsEntitlementExpired.mockImplementation((date: unknown) => date === expired.expiryDate);
+      // The account is Plus on the server, so the store's dated status reaches the hook.
+      mockCurrentUser = { id: 'user-1', app_metadata: { subscription_version: 1, tier: 'plus' }, user_metadata: {} };
 
       const { result } = renderSubscriptionHook();
 
-      await act(async () => {});
-      await act(async () => {});
-
-      expect(initializeSubscription).toHaveBeenCalled();
       await waitFor(() => {
-        expect(result.current.status?.tier).toBe('free');
+        expect(initializeSubscription).toHaveBeenCalledTimes(2);
+      });
+      expect(mockIsEntitlementExpired).toHaveBeenCalledWith(expired.expiryDate);
+      await waitFor(() => {
+        expect(result.current.status).toEqual({ tier: 'free', isActive: false });
       });
     });
   });

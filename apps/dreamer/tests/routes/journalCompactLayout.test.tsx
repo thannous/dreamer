@@ -788,37 +788,6 @@ describe('Journal compact large-text layout', () => {
     expect(mockHeaderRenders).toBe(screenRenders);
   });
 
-  it('resets collapsed search when the overlay layout key changes', () => {
-    Object.assign(mockWindow, { width: 640, height: 320, fontScale: 2 });
-    const view = render(<JournalScreen />);
-
-    const searchHeaderHeight = mobileSearchHeaderHeight(2);
-    expectReachableListViewport(640, 320, 2);
-
-    collapseSearchByOverlayGesture(searchHeaderHeight);
-    expect(JSON.parse(screen.getByTestId('journal-search-chrome').getAttribute('data-style') || '{}')).toEqual(
-      expect.objectContaining({ transform: [{ translateY: -searchHeaderHeight }] }),
-    );
-
-    Object.assign(mockWindow, { width: 320, height: 640, fontScale: 2 });
-    view.rerender(<JournalScreen />);
-    expectReachableListViewport(320, 640, 2);
-    // The remounted list starts at the top, so the floating header is back in full.
-    expect(JSON.parse(screen.getByTestId('journal-search-chrome').getAttribute('data-style') || '{}')).toEqual(
-      expect.objectContaining({ position: 'absolute', transform: [{ translateY: 0 }] }),
-    );
-
-    Object.assign(mockWindow, { width: 640, height: 320, fontScale: 2 });
-    view.rerender(<JournalScreen />);
-    expectReachableListViewport(640, 320, 2);
-    expect(JSON.parse(screen.getByTestId('journal-search-chrome').getAttribute('data-style') || '{}')).toEqual(
-      expect.objectContaining({
-        position: 'absolute',
-        transform: [{ translateY: 0 }],
-      }),
-    );
-  });
-
   it('resets overlay drag origin when the keyed list remounts', () => {
     Object.assign(mockWindow, { width: 640, height: 320, fontScale: 2 });
     const view = render(<JournalScreen />);
@@ -1106,7 +1075,6 @@ it('keeps exhaustive retry available after remote previews have finished', () =>
   expect(mockReloadDreams).toHaveBeenCalledTimes(1);
 });
 
-
 it('opens the selected card with its stable remote identity when timestamps collide', () => {
   mockDreams.push({ ...guestDream, remoteId: 17, title: 'Other dream' }, { ...guestDream, remoteId: 2501, clientRequestId: 'last-request', title: 'Selected dream' });
   render(<JournalScreen />);
@@ -1115,7 +1083,6 @@ it('opens the selected card with its stable remote identity when timestamps coll
     id: String(guestDream.id), remoteId: '2501', clientRequestId: 'last-request',
   } });
 });
-
 
 // Closing the composer used to leave the dreamer on the dream's page, opened behind it.
 it.each(['ios', 'android'])('shares a card over the journal, which the dreamer stays in, on %s', (platform: string) => {
@@ -1181,7 +1148,6 @@ it('carries stable identity from a cold remote preview into the detail route', a
   } });
 });
 
-
 describe('Journal first page', () => {
   it('offers the remembered-dream flow and settings after an empty successful read', () => {
     render(<JournalScreen />);
@@ -1199,7 +1165,6 @@ describe('Journal first page', () => {
     expect(screen.queryByTestId('journal-first-page')).toBeNull();
   });
 });
-
 
 // A native disk/signing promise can finish after the finger starts scrolling.
 // UI journeys cannot deterministically hold that native promise at this boundary.

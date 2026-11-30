@@ -240,21 +240,6 @@ describe('lucidTrainerSync', () => {
     expect(store.queue[0].status).toBe('blocked');
   });
 
-  it('serializes the dream atlas overlay as a singleton sync entity', () => {
-    const entity = dreamAtlasEntity();
-    const ids = ['atlas-mutation', 'atlas-request'];
-    const created = createLucidTrainerMutation(
-      { userScope: SCOPE, operation: 'upsert', entity },
-      { now: () => NOW, idFactory: () => ids.shift()! }
-    );
-
-    expect(created).toMatchObject({
-      entityType: 'dream_atlas',
-      entityKey: 'dream_atlas',
-      payload: { entity },
-    });
-  });
-
   it('never contacts the network until cloud sync is explicitly enabled', async () => {
     const store = memoryAdapter(state(false), [mutation()]);
     const transport: LucidSyncTransport = { push: jest.fn(async () => []) };

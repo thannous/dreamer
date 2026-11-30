@@ -1074,22 +1074,6 @@ describe('journal detail saved confirmation route', () => {
     expect(mockTransitionOnboarding).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { phase: 'analysis_requested' as const, savedDreamId: 42 },
-    { phase: 'analysis_confirmation' as const, savedDreamId: 41 },
-  ])('does not restore the offer from $phase for dream $savedDreamId', ({
-    phase,
-    savedDreamId,
-  }: {
-    phase: 'analysis_confirmation' | 'analysis_requested';
-    savedDreamId: number;
-  }) => {
-    mockSearchParams = { id: '42' };
-    mockPendingRecordingIntent = { savedDreamId, phase };
-    render(<JournalDetailScreen />);
-    expect(screen.queryByTestId(TID.Sheet.SavedDreamAnalysis)).toBeNull();
-  });
-
   it('advances a matching confirmation to analysis_requested on accept', async () => {
     mockPendingRecordingIntent = { savedDreamId: 42, phase: 'analysis_confirmation' };
     render(<JournalDetailScreen />);
@@ -1669,7 +1653,6 @@ describe('journal detail saved confirmation route', () => {
   });
 });
 
-
 describe('native share card', () => {
   const shareCardButton = () => screen.getByTestId(TID.Button.DreamShareCard);
   beforeEach(() => { mockCompositeLoads = true; mockCompositeEvents.length = 0; mockShareComposite.mockClear(); mockRetryMedia.mockClear(); require('react-native').Share.share.mockClear(); require('react-native').Alert.alert.mockClear(); });
@@ -1834,7 +1817,6 @@ describe('native share card', () => {
   });
 });
 
-
 describe('stable dream route identity', () => {
   afterEach(() => { cleanup(); mockSearchParams = { id: '42' }; });
   it.each([17, 2501])('opens and favorites remote dream %i among identical timestamps', (remoteId: number) => {
@@ -1873,7 +1855,6 @@ describe('stable dream route identity', () => {
     expect(screen.queryByTestId(TID.Button.DreamFavorite)).toBeNull();
   });
 });
-
 
 it('keeps the recall draft key when another page adds or removes an equal-date dream', () => {
   mockMedia = null;

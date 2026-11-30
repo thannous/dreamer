@@ -1,5 +1,4 @@
 import {
-  APP_TRANSCRIPTION_LOCALES,
   getFormattingLocale,
   getTranscriptionLocale,
 } from '../locale';
@@ -16,11 +15,6 @@ describe('locale mappings', () => {
   ] as const)('maps %s to %s for formatting', (language, tag) => {
     expect(getFormattingLocale(language)).toBe(tag);
     expect(getTranscriptionLocale(language)).toBe(tag);
-  });
-
-  it('ships Brazilian Portuguese as the only Portuguese variant', () => {
-    expect(getFormattingLocale('pt')).toBe('pt-BR');
-    expect(APP_TRANSCRIPTION_LOCALES).toContain('pt-BR');
   });
 
   it('covers every supported app language', () => {

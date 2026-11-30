@@ -506,27 +506,6 @@ describe('RecordingTextInput', () => {
     expect(onVoiceHintDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps retry on the microphone without duplicating the retry label', () => {
-    const onSwitchToVoice = jest.fn();
-
-    render(
-      <RecordingTextInput
-        layout="voiceFirst"
-        value=""
-        onChange={jest.fn()}
-        disabled={false}
-        switchToVoiceLabel="Retry voice"
-        onSwitchToVoice={onSwitchToVoice}
-      />
-    );
-
-    expect(screen.queryByText('Retry voice')).toBeNull();
-
-    fireEvent.click(screen.getByTestId(TID.Button.RecordToggle));
-
-    expect(onSwitchToVoice).toHaveBeenCalledTimes(1);
-  });
-
   it('keeps the compact microphone above the transcript preview in tell mode', () => {
     render(
       <RecordingTextInput

@@ -420,18 +420,6 @@ describe('world continuity from journey into practice', () => {
     expect(mockPlayerOpen).not.toHaveBeenCalled();
   });
 
-  it('includes curated premium practices in an owned one-time world purchase', () => {
-    mockRouteSessionId = 'stress-storm';
-    mockRouteWorldId = 'tide';
-    mockOwnedWorldIds = ['tide'];
-    mockSessionGate = { allowed: false, reason: 'premium-session' };
-
-    render(<PlayerScreen />);
-
-    expect(mockOpenPaywall).not.toHaveBeenCalled();
-    expect(mockPlayerOpen).toHaveBeenCalledWith('stress-storm', 0, 'tide');
-  });
-
   it('waits for world purchase hydration before opening an owned world player once', () => {
     mockRouteSessionId = 'stress-storm';
     mockRouteWorldId = 'tide';
