@@ -14,6 +14,7 @@ import {
     SubscriptionError,
     SubscriptionErrorCode,
 } from '../errors';
+import { getTranslator, loadTranslations } from '../../i18n/i18n';
 
 describe('classifyError', () => {
   it('translates guest session failures with keys the catalogs define', () => {
@@ -435,9 +436,16 @@ describe('provider availability messages', () => {
         userMessage: 'The analysis service is temporarily unavailable. Try again in a few moments.' }));
     }
   });
-  it.each(['en', 'fr', 'de', 'es', 'it', 'pt'])('defines the complete unavailable message in %s', (lang: string) => {
-    const source = readFileSync(join(__dirname, '../../i18n/locales', `${lang}.ts`), 'utf8');
-    expect(source).toMatch(/'error.provider_unavailable': '[^']{20,}'/);
+  it.each(['en', 'fr', 'de', 'es', 'it', 'pt'])('defines the complete unavailable message in %s', async (lang: string) => {
+    const [english, pack] = await Promise.all([loadTranslations('en'), loadTranslations(lang)]);
+    const error = Object.assign(new Error('job failed'), { code: 'ANALYSIS_PROVIDER_UNAVAILABLE' });
+
+    const { userMessage } = classifyError(error, getTranslator(lang));
+
+    expect(userMessage).toBe(pack['error.provider_unavailable']);
+    // A whole sentence, and in the locale's own words rather than the English fallback.
+    expect(userMessage).toMatch(/^\S.{19,}[.!?]$/);
+    if (lang !== 'en') expect(userMessage).not.toBe(english['error.provider_unavailable']);
   });
 });
 
