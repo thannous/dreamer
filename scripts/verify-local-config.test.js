@@ -168,9 +168,9 @@ describe('verify-local.config.mjs', () => {
     for (const name of ['site-publish-guard', 'test-supabase-guard']) {
       expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
     }
-    // Every PR still runs these four, whatever it changes.
+    // Every PR still runs these, whatever it changes: the Node check first, then the four.
     const always = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr') && !check.when).map((check) => check.name);
-    expect(always).toEqual(['repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants']);
+    expect(always).toEqual(['node-runtime', 'repository-hygiene', 'boundaries', 'source-contracts', 'migration-grants']);
   }, 120000);
 
   it('flags any EAS workflow, eas.json or release guard edit as a delivery check change', () => {
@@ -552,8 +552,10 @@ describe('verify-local.config.mjs', () => {
   it('runs the independent checks in one parallel step, and the writers, Jest and the browsers serially after it', () => {
     const pr = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr'));
     const parallel = pr.filter((check) => check.parallel).map((check) => check.name);
-    // The engine overlaps consecutive parallel checks only: one step, from the first check on.
-    expect(pr.slice(0, parallel.length).map((check) => check.name)).toEqual(parallel);
+    // The Node check runs first and alone: under another Node nothing else starts.
+    expect({ name: pr[0].name, parallel: Boolean(pr[0].parallel), when: pr[0].when }).toEqual({ name: 'node-runtime', parallel: false, when: undefined });
+    // The engine overlaps consecutive parallel checks only: one step, right after it.
+    expect(pr.slice(1, 1 + parallel.length).map((check) => check.name)).toEqual(parallel);
     expect(parallel).toEqual(expect.arrayContaining(['verify-local-engine', 'site-publish-guard', 'typecheck-app', 'lint-scripts', 'db-contracts', 'verify-config']));
     // docs:build rewrites data/site-manifest.json, which lint-scripts reads, and docs/;
     // root and Meditation Jest keep their deadlines; the browser gates come last.

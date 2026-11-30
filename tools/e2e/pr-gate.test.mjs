@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GATE_MAX_FAILURES, changedFiles, decideParcours, decideSmoke, diffBase, probeRange, runGate, probeWebBrowser } from './pr-gate.mjs';
+import { GATE_MAX_FAILURES, changedFiles, decideParcours, decideSmoke, diffBase, gateBudget, gateContexts, gateLanes, idleCores, probeRange, runGate, probeWebBrowser } from './pr-gate.mjs';
+import { REUSE_ENV } from './journey-passes.mjs';
 import { SDK_PINS } from './qualification.mjs';
 import { SMOKE_STACK, UNZONED, parcoursExclude, selectionOwesNothing } from './zones.mjs';
+
+// A fixed budget: the tests do not sample the machine's idle cores.
+const gate = (mode, root, files, ready, options = {}, execute) => runGate(mode, root, files, ready, { budget: 8, ...options }, execute);
 
 test('docs-only and non-app diffs skip both gates', () => {
   const files = ['doc_web_interne/docs/README.md', 'AGENTS.md', 'specs/noctalia-lucid-trainer.md'];
@@ -67,7 +71,7 @@ test('a parcours proof made without the key is not reused once the key turns the
   }
 });
 
-test('an empty English selection advances to the changed French journey', () => {
+test('an empty English selection does not fail the gate, and the changed French journey still runs', async () => {
   const file = 'tools/e2e/tests/dreamer-symbol-dictionary.web.e2e.ts';
   const pair = { id: 'fr-dictionary', tags: ['locale-fr-FR'], file: 'tests/dreamer-symbol-dictionary.web.e2e.ts' };
   const visited = [];
@@ -76,18 +80,17 @@ test('an empty English selection advances to the changed French journey', () => 
     const disposition = env.E2E_WEB_LOCALE === 'fr-FR' ? 'run' : 'skip';
     return disposition === 'run' || selectionOwesNothing([{ ...pair, disposition }], [file], env.E2E_WEB_LOCALE) ? 0 : 1;
   };
-  assert.equal(runGate('parcours', '/tmp', [file], { ok: true }, { model: false }, execute), 0);
-  assert.ok(visited.indexOf('en-US') < visited.indexOf('fr-FR'));
+  assert.equal(await gate('parcours', '/tmp', [file], { ok: true }, { model: false }, execute), 0);
   assert.ok(visited.includes('fr-FR'));
   const stillSkipped = (_root, _product, _args, env) =>
     selectionOwesNothing([{ ...pair, disposition: 'skip' }], [file], env.E2E_WEB_LOCALE) ? 0 : 1;
-  assert.equal(runGate('parcours', '/tmp', [file], { ok: true }, { model: false }, stillSkipped), 1);
+  assert.equal(await gate('parcours', '/tmp', [file], { ok: true }, { model: false }, stillSkipped), 1);
 });
 
-test('a model-judged diff without the runner fails like a touched zone', () => {
+test('a model-judged diff without the runner fails like a touched zone', async () => {
   const missing = { ok: false, reason: 'PARCOURS NON JOUE: Chromium absent' };
-  assert.equal(runGate('parcours', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing, { model: false }), 0);
-  assert.equal(runGate('parcours', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing, { model: true }), 1);
+  assert.equal(await gate('parcours', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing, { model: false }), 0);
+  assert.equal(await gate('parcours', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing, { model: true }), 1);
 });
 
 test('a native-only diff skips instead of failing', () => {
@@ -115,13 +118,13 @@ test('Lucid and Meditation do not start the Dreamer smoke set', () => {
   assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx']).products, ['meditation']);
 });
 
-test('a missing runner fails only when a web zone would actually run', () => {
+test('a missing runner fails only when a web zone would actually run', async () => {
   const missing = { ok: false, reason: 'PARCOURS NON JOUE: Chromium absent' };
-  assert.equal(runGate('parcours', '/tmp', ['AGENTS.md'], missing), 0);
-  assert.equal(runGate('parcours', '/tmp', ['tools/e2e/tests/dreamer.mobile.e2e.ts'], missing), 0);
-  assert.equal(runGate('smoke', '/tmp', ['doc_web_interne/docs/README.md'], missing), 0);
-  assert.equal(runGate('parcours', '/tmp', ['app/recording.tsx'], missing), 1);
-  assert.equal(runGate('smoke', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing), 1);
+  assert.equal(await gate('parcours', '/tmp', ['AGENTS.md'], missing), 0);
+  assert.equal(await gate('parcours', '/tmp', ['tools/e2e/tests/dreamer.mobile.e2e.ts'], missing), 0);
+  assert.equal(await gate('smoke', '/tmp', ['doc_web_interne/docs/README.md'], missing), 0);
+  assert.equal(await gate('parcours', '/tmp', ['app/recording.tsx'], missing), 1);
+  assert.equal(await gate('smoke', '/tmp', ['apps/dreamer/core/ui/Toast.tsx'], missing), 1);
 });
 
 test('a change to a shared journey step runs the journeys that import it', async () => {
@@ -235,10 +238,10 @@ test('a changed smoke journey runs in the smoke check, which verify:pr reaches',
   assert.equal(matchesAny('tools/e2e/tests/meditation.web.e2e.ts', SMOKE_WHEN), false);
 });
 
-test('parcours launch each real language/feature context with the diff filter, no model and no personas', () => {
+test('parcours launch each real language/feature context with the diff filter, no model and no personas', async () => {
   const calls = [];
   const execute = (_root, product, args, environment) => { calls.push({ product, args, environment }); return 0; };
-  assert.equal(runGate('parcours', '/unused', ['app/moon-letter.tsx'], { ok: true }, { model: false }, execute), 0);
+  assert.equal(await gate('parcours', '/unused', ['app/moon-letter.tsx'], { ok: true }, { model: false }, execute), 0);
   assert.deepEqual(calls.map(call => call.environment.E2E_WEB_LOCALE), ['en-US', 'fr-FR', 'de-DE', 'en-US']);
   for (const call of calls) {
     assert.equal(call.environment.E2E_PERSONAS, '0');
@@ -247,21 +250,107 @@ test('parcours launch each real language/feature context with the diff filter, n
     assert.equal(call.args[call.args.indexOf('--max-failures') + 1], GATE_MAX_FAILURES);
   }
   assert.equal(calls[3].environment.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED, 'false');
-  assert.equal(runGate('parcours', '/unused', ['apps/dreamer/features/quota/useQuota.ts'], { ok: true }, { model: false }, () => 3), 3);
+  assert.equal(await gate('parcours', '/unused', ['apps/dreamer/features/quota/useQuota.ts'], { ok: true }, { model: false }, () => 3), 3);
 });
 
-test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a systemic break early', () => {
+test('a red run stops none of the others, and the first red one in the listed order gives the status', async () => {
+  // A shared path selects Dreamer's four contexts and Lucid's one.
+  const started = [];
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  const name = (product, environment) => `${product} ${environment.E2E_WEB_LOCALE} ${environment.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED} x${environment.E2E_WORKERS}`;
+  const execute = async (_root, product, _args, environment) => {
+    started.push(name(product, environment));
+    if (environment.E2E_WEB_LOCALE === 'en-US' && environment.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') await held;
+    return environment.E2E_WEB_LOCALE === 'fr-FR' && product === 'dreamer' ? 4 : product === 'lucid' ? 5 : 0;
+  };
+  const running = gate('parcours', '/unused', ['shared/subscription/plans.ts'], { ok: true }, { model: false, budget: 12 }, execute);
+  await new Promise(resolve => setImmediate(resolve));
+  // The English pass is still running on its lane; the second lane went through every other
+  // run, past the red French one, on the last quarter of the workers.
+  assert.deepEqual(started, ['dreamer en-US true x9', 'dreamer fr-FR true x3', 'dreamer de-DE true x3', 'dreamer en-US false x3', 'lucid fr-FR false x3']);
+  release();
+  assert.equal(await running, 4);
+});
+
+test('the gate\'s runs share a worker budget that follows the machine\'s idle cores', async () => {
+  // The Mac mini: 12 when it has room, then one worker per idle core, the former 8 once it is loaded.
+  assert.deepEqual([18, 12, 11, 10, 9, 8, 5, 0].map(idle => gateBudget(idle, 18, {})), [12, 12, 11, 10, 9, 8, 8, 8]);
+  // A smaller machine never goes under what a single run had (half its cores), nor over its cores less two.
+  assert.deepEqual([10, 6, 0].map(idle => gateBudget(idle, 10, {})), [8, 6, 5]);
+  assert.deepEqual([8, 5, 0].map(idle => gateBudget(idle, 8, {})), [6, 5, 4]);
+  assert.deepEqual([4, 0].map(idle => gateBudget(idle, 4, {})), [2, 2]);
+  assert.equal(gateBudget(64, 64, {}), 12);
+  // The caller's own count is the budget, held to what the runner accepts.
+  assert.equal(gateBudget(18, 18, { E2E_WORKERS: '2' }), 2);
+  for (const refused of ['0', '', 'abc', '100', '1.5']) assert.throws(() => gateBudget(18, 18, { E2E_WORKERS: refused }), /E2E_WORKERS takes 1-99/, refused);
+  // One worker: the runs follow one another on a single lane.
+  assert.deepEqual(gateLanes(['en', 'fr', 'de'], 1), [[{ run: 'en', workers: 1 }, { run: 'fr', workers: 1 }, { run: 'de', workers: 1 }]]);
+  // Idle cores: what each core left unused between two readings, whatever the load average says.
+  const readings = [
+    [{ times: { user: 100, nice: 0, sys: 0, idle: 100, irq: 0 } }, { times: { user: 0, nice: 0, sys: 0, idle: 50, irq: 0 } }],
+    [{ times: { user: 175, nice: 0, sys: 0, idle: 125, irq: 0 } }, { times: { user: 0, nice: 0, sys: 0, idle: 150, irq: 0 } }],
+  ];
+  assert.equal(await idleCores(1, () => readings.shift(), async () => {}), 1.25);
+  // A counter that did not move is a core that gave nothing.
+  const still = [{ times: { user: 1, nice: 0, sys: 0, idle: 1, irq: 0 } }];
+  assert.equal(await idleCores(1, () => still, async () => {}), 0);
+  // One run takes it all; several split it, the first run on three quarters.
+  assert.deepEqual(gateLanes(['smoke'], 12), [[{ run: 'smoke', workers: 12 }]]);
+  assert.deepEqual(gateLanes(['en', 'fr', 'de'], 12), [[{ run: 'en', workers: 9 }], [{ run: 'fr', workers: 3 }, { run: 'de', workers: 3 }]]);
+  assert.deepEqual(gateLanes(['en', 'fr'], 8).map(lane => lane[0].workers), [6, 2]);
+  assert.deepEqual(gateLanes(['lucid', 'meditation'], 2).map(lane => lane[0].workers), [1, 1]);
+  assert.deepEqual(gateLanes([], 12), []);
+});
+
+test('a run that cannot start is red and stops none of the others', async () => {
+  const seen = [];
+  const execute = async (_root, product, _args, environment) => {
+    seen.push(`${product} ${environment.E2E_WEB_LOCALE}`);
+    if (environment.E2E_WEB_LOCALE === 'de-DE') throw new Error('spawn failed');
+    return 0;
+  };
+  assert.equal(await gate('parcours', '/unused', ['shared/subscription/plans.ts'], { ok: true }, { model: false }, execute), 1);
+  assert.equal(seen.length, 5);
+});
+
+test('a stopped gate lets its runs in flight end and starts none of the queued ones', async () => {
+  const started = [];
+  let stopped = false;
+  const execute = async (_root, product, _args, environment) => {
+    started.push(`${product} ${environment.E2E_WEB_LOCALE}`);
+    // The signal arrives while the English and French runs are in flight.
+    if (environment.E2E_WEB_LOCALE === 'fr-FR') stopped = true;
+    return stopped ? 130 : 0;
+  };
+  const status = await gate('parcours', '/unused', ['shared/subscription/plans.ts'], { ok: true }, { model: false, cancelled: () => stopped }, execute);
+  assert.deepEqual(started, ['dreamer en-US', 'dreamer fr-FR']);
+  assert.equal(status, 130);
+});
+
+test('the gate plays a file\'s journeys side by side, and only the parcours leave out what already passed', () => {
+  for (const { environment } of [...gateContexts('parcours', 'dreamer'), ...gateContexts('parcours', 'lucid'), ...gateContexts('parcours', 'meditation')]) {
+    assert.equal(environment.E2E_FULLY_PARALLEL, '1');
+    assert.equal(environment[REUSE_ENV], '1');
+  }
+  const [smoke] = gateContexts('smoke', 'dreamer');
+  assert.equal(smoke.environment.E2E_FULLY_PARALLEL, '1');
+  // The smoke run has no --changed-since: its filter is inactive and it replays every time.
+  assert.equal(smoke.environment[REUSE_ENV], undefined);
+});
+
+test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a systemic break early', async () => {
   const calls = [];
   const execute = (_root, product, args) => { calls.push({ product, args }); return 1; };
-  assert.equal(runGate('smoke', '/unused', ['app/recording.tsx'], { ok: true }, {}, execute), 1);
+  assert.equal(await gate('smoke', '/unused', ['app/recording.tsx'], { ok: true }, {}, execute), 1);
   assert.deepEqual(calls, [{ product: 'dreamer', args: ['--tag', 'smoke', '--exclude-tag', 'bugbash', '--max-failures', GATE_MAX_FAILURES] }]);
   assert.ok(Number(GATE_MAX_FAILURES) >= 1);
 });
 
-test('model selection retains Dreamer language passes and the Lucid campaign', () => {
+test('model selection retains Dreamer language passes and the Lucid campaign', async () => {
   const calls = [];
   const execute = (_root, product, args, environment) => { calls.push({ product, args, environment }); return 0; };
-  assert.equal(runGate('parcours', '/unused', ['apps/dreamer/core/ui/Toast.tsx'], { ok: true }, { model: true }, execute), 0);
+  assert.equal(await gate('parcours', '/unused', ['apps/dreamer/core/ui/Toast.tsx'], { ok: true }, { model: true }, execute), 0);
   assert.deepEqual(calls.map(call => call.product), ['dreamer', 'dreamer', 'dreamer', 'dreamer', 'lucid']);
   assert.deepEqual(calls.slice(0, 4).map(call => call.environment.E2E_WEB_LOCALE), ['en-US', 'fr-FR', 'de-DE', 'en-US']);
   for (const call of calls) {
@@ -345,7 +434,7 @@ test('a Markdown file under an app folder starts no journey and no Meditation ch
   assert.deepEqual(decideParcours(['apps/meditation/app/index.tsx', 'apps/meditation/AGENTS.md'], { model: false }).products, ['meditation']);
 });
 
-test('the diff starts at verify:pr\'s merge base in its isolated copy, at origin/master anywhere else', () => {
+test('the diff starts at verify:pr\'s merge base in its isolated copy, at origin/master anywhere else', async () => {
   const base = 'a'.repeat(40);
   const calls = [];
   const git = (tree) => (_command, args) => {
@@ -365,7 +454,7 @@ test('the diff starts at verify:pr\'s merge base in its isolated copy, at origin
   assert.deepEqual(changedFiles('/copy', git('tree'), base), { files: ['app/index.tsx'] });
   assert.deepEqual(calls[0], ['merge-base', base, 'HEAD']);
   const runs = [];
-  runGate('parcours', '/copy', ['app/moon-letter.tsx'], { ok: true }, { model: false, since: base }, (_root, _product, args) => { runs.push(args); return 0; });
+  await gate('parcours', '/copy', ['app/moon-letter.tsx'], { ok: true }, { model: false, since: base }, (_root, _product, args) => { runs.push(args); return 0; });
   assert.ok(runs.length > 0 && runs.every(args => args[args.indexOf('--changed-since') + 1] === base));
 });
 

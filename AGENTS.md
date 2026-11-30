@@ -64,7 +64,7 @@ npm run lint
 npm run typecheck:app && npm run typecheck:tests
 npm run test:changed                            # or: npm run test:file -- <path>
 npm run start:mock -- --web                     # the mock web app
-npm run verify:pr                               # the proof a push needs
+npm run verify:pr                               # the proof a push needs (under the Node of .nvmrc)
 npm run verify:pr:status                        # after the push, where gh is signed in
 npm run workspace -- prepare --task <name> --ref origin/master --regenerable node_modules
 ```

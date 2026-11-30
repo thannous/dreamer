@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { delimiter, join, resolve, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectInstalledSdk, digest, trackedDiffSha256, sourceSnapshot, compareSnapshots, verifyReport, aggregateReports, writeOnce, preserveStatus, qualifyingSdkEnvironment, directoryFiles, hashFiles, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { inspectInstalledSdk, digest, trackedDiffSha256, sourceSnapshot, compareSnapshots, verifyReport, verifiedPasses, aggregateReports, writeOnce, preserveStatus, qualifyingSdkEnvironment, directoryFiles, hashFiles, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 import { normalizeAvdName, appInputs, nativeInputs, binaryInputs, releaseMetadata, verifyLocalBackendBinaryConfig, validateReleaseReceipt, verifyInstalledRelease, runWithInstallDiagnostics, validateBuildCommand, archiveReleaseBinary, agentSession, simulatorIdentity } from './native-release.mjs';
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { personaContracts } from './persona-contract.mjs';
@@ -16,6 +16,7 @@ import { personaModels, personaEnvironment } from './persona-models.mjs';
 import { selectionOwesNothing } from './zones.mjs';
 import { acquireSimlock, needsSimlock } from './simlock-native.mjs';
 import { webPort } from './web-ports.mjs';
+import { REUSE_BEFORE_ENV, REUSE_ENV, REUSED, journeyContext, journeyInputs, passStore, recordPasses } from './journey-passes.mjs';
 
 const cwd = fileURLToPath(new URL('.', import.meta.url));
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -100,6 +101,20 @@ if (nativeJourneys) env.E2E_NATIVE_JOURNEYS = '1';
 if (product === 'branch') env.E2E_WORKERS = '1';
 else if (platform === 'web' && env.E2E_WORKERS === undefined)
   env.E2E_WORKERS = String(!['', '0', 'false'].includes(env.CI ?? '') ? 1 : Math.min(8, Math.max(1, Math.floor(availableParallelism() / 2))));
+// The PR gate's two switches, for the mock web products only. E2E_FULLY_PARALLEL runs a
+// file's journeys side by side: each attempt has its own browser context and storage, and
+// no journey file keeps state, a hook or a serial group for another (journey-passes.test.mjs).
+// E2E_JOURNEY_REUSE leaves out the journeys that already passed on the same inputs
+// (journey-passes.mjs); the cut-off is fixed here so the collection and the run agree.
+const mockWebProduct = platform === 'web' && ['dreamer', 'lucid', 'meditation'].includes(product) && env.E2E_PERSONAS !== '1';
+for (const name of ['E2E_FULLY_PARALLEL', REUSE_ENV]) {
+  if (env[name] !== undefined && !['0', '1'].includes(env[name])) throw new Error(`${name} takes 0 or 1.`);
+  if (env[name] === '1' && !mockWebProduct) throw new Error(`${name} applies to the mock web products only.`);
+}
+const journeyReuse = env[REUSE_ENV] === '1' && command === 'run' && args.includes('--changed-since');
+delete env[REUSE_BEFORE_ENV];
+if (journeyReuse) env[REUSE_BEFORE_ENV] = String(Date.now());
+else delete env[REUSE_ENV];
 function cliEnvironment() {
   if (platform !== 'web') return env;
   return {
@@ -169,7 +184,7 @@ function changedFilesSince(ref) {
 }
 function webInputIdentity() {
   const sourceFiles = ['e2e.config.ts', 'e2e.bugbash.config.ts', 'dreamer-personas.ts', 'companion-personas.ts', 'persona-contract.mjs', 'lucid-web-fixtures.ts', 'lucid-native-fixtures.ts', 'native-links.ts', 'persona-models.mjs', 'zone-filter.ts', 'zones.mjs', 'decision-verdict.mjs', 'pr-gate.mjs', 'web-engine.ts', 'web-parity-fixtures.ts', 'web-fixtures.ts', 'backend-fixtures.ts', 'branch-target.ts', 'full-campaign.mjs', 'campaign-contexts.mjs', '../../.nvmrc', '../../verify-local.config.mjs', 'preload-web-matchers.mjs', 'run.mjs', 'journeys.ts', 'package.json', 'package-lock.json', 'tsconfig.json',
-    'traced-parity-test.ts', 'web-journeys.ts', 'web-ports.mjs', 'app-media-fixtures.ts', 'backend-recovery-fixtures.ts', 'managed-app.ts', 'qualification.mjs',
+    'traced-parity-test.ts', 'web-journeys.ts', 'web-ports.mjs', 'journey-passes.mjs', 'app-media-fixtures.ts', 'backend-recovery-fixtures.ts', 'managed-app.ts', 'qualification.mjs',
     ...readdirSync(join(cwd, 'tests')).filter(name => name.endsWith('.web.e2e.ts')).map(name => `tests/${name}`),
   ].sort();
   return Object.fromEntries(sourceFiles.map(path => [path, createHash('sha256').update(readFileSync(join(cwd, path))).digest('hex')]));
@@ -182,6 +197,8 @@ let fd;
 let identity;
 let primary = 0;
 let sourceBefore;
+let journeyInputsBefore = null;
+let qualifiedPasses = null;
 let release;
 let requestedSignal;
 let installedReady = false;
@@ -410,10 +427,15 @@ async function runSdk() {
   }
   const collection = JSON.parse(read(process.execPath, [...webNodeArgs, cli, 'list', ...collectionArgs, '--reporter', 'json'], { cwd, env: qualifyingSdkEnvironment(cliEnvironment()) }));
   const runnable = (collection.pairs ?? []).filter(pair => pair.disposition === 'run' || pair.disposition === 'skip');
+  const reused = (collection.pairs ?? []).filter(pair => pair.disposition === 'filtered' && pair.reason?.startsWith(REUSED)).length;
+  if (reused) console.log(`${reused} parcours ${REUSED} (${context().locale}${product === 'dreamer' ? `, feuilles ${context().featureSheets ? 'actives' : 'inactives'}` : ''}): non rejoues.`);
   // Static skips from another locale do not block this context. A selected
-  // journey skipped in its own locale still runs and fails NO_PASS.
-  if (!runnable.length || (passWithNoTests && changedSince
-    && selectionOwesNothing(runnable, changedFilesSince(changedSince), platform === 'web' ? context().locale : undefined))) {
+  // journey skipped in its own locale still runs and fails NO_PASS, unless this
+  // context's journeys already passed on the same inputs: the run that proved
+  // them had the same skips beside its passes, and nothing is left to run.
+  const nothingToRun = !runnable.some(pair => pair.disposition === 'run');
+  if (!runnable.length || (passWithNoTests && changedSince && ((reused > 0 && nothingToRun)
+    || selectionOwesNothing(runnable, changedFilesSince(changedSince), platform === 'web' ? context().locale : undefined)))) {
     if (passWithNoTests) {
       emptySelection = true;
       console.log('Aucun test selectionne: le moteur n\'est pas lance.');
@@ -438,6 +460,7 @@ async function runSdk() {
       startedAt, output, context: context(), origin: expectedOrigin, video: args.includes('--video'), trace: true, collection: { ...collection, pairs: runnable }, repeatCount,
       ...(env.E2E_PERSONAS === '1' ? personaModels(env) : {}) });
     writeOnce(join(output, 'qualification.json'), proof);
+    qualifiedPasses = proof.passed;
     // The SDK's own warning stays in sdk.log. A superset still qualifies; only the console says so.
     for (const filter of proof.filters.filter(entry => entry.outcome))
       console.error(`Filter ${filter.name} ${filter.outcome}: it left nothing out, so every candidate ran.`);
@@ -446,6 +469,7 @@ async function runSdk() {
 }
 try {
   sourceBefore = sourceSnapshot(root, product);
+  if (journeyReuse) journeyInputsBefore = journeyInputs(root, env);
   if (needsSimlock({ platform, command, env })) {
     if (!releaseFile || !existsSync(resolve(releaseFile)))
       throw new Error('An existing E2E_RELEASE_RECEIPT is required before reserving a Simlock device.');
@@ -547,7 +571,7 @@ try {
     revision: read('git', ['rev-parse', 'HEAD']), workingTree: read('git', ['status', '--porcelain']),
     trackedDiffSha256: diffSha256,
     command: ['node', 'tools/e2e/run.mjs', product, platform, command, ...args, ...(releaseFile ? ['--release-receipt', resolve(releaseFile)] : []), ...(installRelease ? ['--install-release'] : [])],
-    rerunEnvironment: platform === 'web' ? { E2E_WEB_LOCALE: context().locale, EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: String(context().featureSheets), E2E_WEB_PORT: new URL(expectedOrigin).port, E2E_WORKERS: env.E2E_WORKERS, E2E_KEEP_METRO_CACHE: env.E2E_KEEP_METRO_CACHE === '1' ? '1' : null,
+    rerunEnvironment: platform === 'web' ? { E2E_WEB_LOCALE: context().locale, EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: String(context().featureSheets), E2E_WEB_PORT: new URL(expectedOrigin).port, E2E_WORKERS: env.E2E_WORKERS, E2E_FULLY_PARALLEL: env.E2E_FULLY_PARALLEL === '1' ? '1' : null, E2E_KEEP_METRO_CACHE: env.E2E_KEEP_METRO_CACHE === '1' ? '1' : null,
       ...(env.E2E_PERSONAS === '1' ? personaEnvironment(env) : {}) } : { ...(simlock
         ? { E2E_SIMLOCK_BIN: env.E2E_SIMLOCK_BIN, E2E_SIMLOCK_MODEL: env.E2E_SIMLOCK_MODEL ?? null,
           E2E_SIMLOCK_OS: env.E2E_SIMLOCK_OS ?? null, E2E_SIMLOCK_TIMEOUT_SECONDS: env.E2E_SIMLOCK_TIMEOUT_SECONDS ?? null,
@@ -640,6 +664,23 @@ try {
   const stability = sourceBefore && end ? compareSnapshots(sourceBefore, end) : null;
   if (stability && (!stability.sourceStable || !stability.outputsStable)) secondary.push('SOURCE_OR_OUTPUT_CHANGED');
   if (end) attempt('SOURCE_END_PERSISTENCE', () => writeOnce(join(output, 'source-end.json'), end));
+  // The journeys this run proved, for a later gate run on the same inputs: those the
+  // qualification accepted, or for a red run its green journeys held to the same rules. A
+  // run whose report the qualification refused records none. A cache: its failure changes
+  // no verdict. Only when the sources did not move under the run.
+  if (journeyReuse && sdkLaunched && stability?.sourceStable && stability.outputsStable) {
+    try {
+      const after = journeyInputs(root, env);
+      const report = JSON.parse(readFileSync(join(output, 'report.json'), 'utf8'));
+      const passes = sdkExit === 0 ? qualifiedPasses : verifiedPasses(report, { target: `${product}-${platform}`, platform,
+        revision: sourceBefore.revision, startedAt, output, origin: expectedOrigin, trace: true });
+      if (journeyInputsBefore && after?.common === journeyInputsBefore.common) {
+        recordPasses(passStore(read('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'])), {
+          inputs: after, context: journeyContext(env), revision: sourceBefore.revision, run: report.run.id, passes,
+        });
+      }
+    } catch { /* No report, one the qualification refuses, or an unwritable store: nothing is recorded. */ }
+  }
   if (platform !== 'web' && sdkLaunched) {
     resourceCleanup = attempt('NATIVE_CLEANUP_UNPROVEN', () => verifyNativeCleanup(JSON.parse(readFileSync(join(output, 'report.json'), 'utf8')), {
       target: `${product}-${platform}`, platform, revision: sourceBefore.revision, startedAt,

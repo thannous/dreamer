@@ -207,6 +207,42 @@ function filterDecisions(run) {
 }
 // A web fixture prepares the browser before the first app.open(); no UI step may precede it.
 const WEB_SETUP_BEFORE_OPEN = ['browser.route', 'browser.setViewport', 'browser.emulateMedia', 'browser.addInitScript'];
+// One result's identity in its run, then what makes a selected, executed result a journey proof:
+// verifyReport asks both of every result, verifiedPasses of the passed ones of a red run.
+function verifyResultIdentity(result, options) {
+  if (typeof result.testId !== 'string' || !result.testId || result.targetId !== options.target
+    || result.platform !== options.platform || !Number.isSafeInteger(result.repeat) || result.repeat < 0
+    || typeof result.selected !== 'boolean' || !Array.isArray(result.attempts)
+    || typeof result.agent !== 'string' || (options.personaModel !== undefined
+      ? result.file !== `tests/${personaIdentity(options.target, options.platform)}-personas.${options.platform === 'web' ? 'web' : 'mobile'}.e2e.ts` || !personaContracts[personaIdentity(options.target, options.platform)]?.agents.includes(result.agent)
+        || !result.tags?.includes(`persona-${result.agent}`)
+      : result.agent !== (options.agent ?? 'default'))) fail('RESULT_IDENTITY');
+}
+function verifyJourneyProof(result, options, artifacts) {
+  // e2e 0.23 test.fail turns an expected failure into `passed`; it never counts as a journey proof.
+  if (result.expectedFailure !== undefined || result.attempts.some(attempt => attempt?.expectedFailure !== undefined)) fail('EXPECTED_FAILURE_NOT_PROOF');
+  if (result.status !== 'passed' || result.attempts.length !== 1) fail('RESULT_FAILED');
+  const attempt = result.attempts[0];
+  if (attempt.status !== 'passed' || attempt.index !== 0 || attempt.cleanup !== 'complete'
+    || !Array.isArray(attempt.secondaryErrors) || attempt.secondaryErrors.length
+    || !Array.isArray(attempt.steps)
+    || (options.platform !== 'web' ? attempt.steps[0]?.api !== 'app.open'
+      : !attempt.steps.some(step => step.api === 'app.open') || attempt.steps.slice(0, attempt.steps.findIndex(step => step.api === 'app.open')).some(step => !WEB_SETUP_BEFORE_OPEN.includes(step.api)))
+    || attempt.steps.some(step => step.status !== 'passed')
+    || !Array.isArray(attempt.artifacts)) fail('LIFECYCLE_INCOMPLETE');
+  if (options.personaModel !== undefined) {
+    const goals = attempt.steps.filter(step => step.api === 'agent.act');
+    if (!goals.length || goals.some(step => step.model?.provider !== PERSONA_PROVIDER || step.model?.model !== options.personaModel
+      || !Number.isSafeInteger(step.model?.calls) || step.model.calls < 1 || step.model.calls > 12
+      || step.cache?.mode === 'self-finalized')) fail('PERSONA_MODEL_UNPROVEN');
+    const judgments = attempt.steps.filter(step => ['agent.assert', 'agent.waitFor', 'agent.extract'].includes(step.api));
+    if (judgments.some(step => !options.personaJudgeModel || step.model?.provider !== PERSONA_PROVIDER || step.model?.model !== options.personaJudgeModel
+      || !Number.isSafeInteger(step.model?.calls) || step.model.calls < 1)) fail('PERSONA_JUDGE_UNPROVEN');
+  }
+  if (options.video && !attempt.artifacts.some(a => a.kind === 'video')) fail('MEDIA_VIDEO_MISSING');
+  for (const artifact of attempt.artifacts) artifacts.push(artifactBytes(options.output, artifact));
+  if (options.trace) artifacts.push(tracePage(options.output, result));
+}
 export function verifyReport(document, options) {
   const run = verifyProvenance(document, options);
   const passed = [], skipped = [], excluded = [], artifacts = [], seen = new Set();
@@ -224,42 +260,14 @@ export function verifyReport(document, options) {
     }
   }
   for (const result of run.results) {
-    if (typeof result.testId !== 'string' || !result.testId || result.targetId !== options.target
-      || result.platform !== options.platform || !Number.isSafeInteger(result.repeat) || result.repeat < 0
-      || typeof result.selected !== 'boolean' || !Array.isArray(result.attempts)
-      || typeof result.agent !== 'string' || (options.personaModel !== undefined
-        ? result.file !== `tests/${personaIdentity(options.target, options.platform)}-personas.${options.platform === 'web' ? 'web' : 'mobile'}.e2e.ts` || !personaContracts[personaIdentity(options.target, options.platform)]?.agents.includes(result.agent)
-          || !result.tags?.includes(`persona-${result.agent}`)
-        : result.agent !== (options.agent ?? 'default'))) fail('RESULT_IDENTITY');
+    verifyResultIdentity(result, options);
     const row = { targetId: result.targetId, testId: result.testId, repeat: result.repeat, agent: result.agent };
     const key = JSON.stringify(row);
     if (seen.has(key)) fail('DUPLICATE_RESULT');
     seen.add(key);
     if (!result.selected) { excluded.push(row); continue; }
     if (result.status === 'skipped' && result.attempts.length === 0) { skipped.push(row); continue; }
-    // e2e 0.23 test.fail turns an expected failure into `passed`; it never counts as a journey proof.
-    if (result.expectedFailure !== undefined || result.attempts.some(attempt => attempt?.expectedFailure !== undefined)) fail('EXPECTED_FAILURE_NOT_PROOF');
-    if (result.status !== 'passed' || result.attempts.length !== 1) fail('RESULT_FAILED');
-    const attempt = result.attempts[0];
-    if (attempt.status !== 'passed' || attempt.index !== 0 || attempt.cleanup !== 'complete'
-      || !Array.isArray(attempt.secondaryErrors) || attempt.secondaryErrors.length
-      || !Array.isArray(attempt.steps)
-      || (options.platform !== 'web' ? attempt.steps[0]?.api !== 'app.open'
-        : !attempt.steps.some(step => step.api === 'app.open') || attempt.steps.slice(0, attempt.steps.findIndex(step => step.api === 'app.open')).some(step => !WEB_SETUP_BEFORE_OPEN.includes(step.api)))
-      || attempt.steps.some(step => step.status !== 'passed')
-      || !Array.isArray(attempt.artifacts)) fail('LIFECYCLE_INCOMPLETE');
-    if (options.personaModel !== undefined) {
-      const goals = attempt.steps.filter(step => step.api === 'agent.act');
-      if (!goals.length || goals.some(step => step.model?.provider !== PERSONA_PROVIDER || step.model?.model !== options.personaModel
-        || !Number.isSafeInteger(step.model?.calls) || step.model.calls < 1 || step.model.calls > 12
-        || step.cache?.mode === 'self-finalized')) fail('PERSONA_MODEL_UNPROVEN');
-      const judgments = attempt.steps.filter(step => ['agent.assert', 'agent.waitFor', 'agent.extract'].includes(step.api));
-      if (judgments.some(step => !options.personaJudgeModel || step.model?.provider !== PERSONA_PROVIDER || step.model?.model !== options.personaJudgeModel
-        || !Number.isSafeInteger(step.model?.calls) || step.model.calls < 1)) fail('PERSONA_JUDGE_UNPROVEN');
-    }
-    if (options.video && !attempt.artifacts.some(a => a.kind === 'video')) fail('MEDIA_VIDEO_MISSING');
-    for (const artifact of attempt.artifacts) artifacts.push(artifactBytes(options.output, artifact));
-    if (options.trace) artifacts.push(tracePage(options.output, result));
+    verifyJourneyProof(result, options, artifacts);
     passed.push(row);
   }
   if (!passed.length) fail('NO_PASS');
@@ -271,6 +279,27 @@ export function verifyReport(document, options) {
     startedAt: run.startedAt, finishedAt: run.finishedAt, revision: options.revision,
     runner: run.runner.version, engine: run.targets[0].engine.version, passed, skipped, excluded, artifacts,
     ...filterDecisions(run) };
+}
+/**
+ * The journeys a red run still proves: its own report (verifyProvenance, without the run
+ * having to pass) with every result's identity, then each passed result held to what
+ * verifyReport asks of one. A result that fails that is left out; a report that fails its
+ * provenance or an identity proves none.
+ */
+export function verifiedPasses(document, options) {
+  const run = verifyProvenance(document, options, false);
+  const passed = [], seen = new Set();
+  for (const result of run.results) {
+    verifyResultIdentity(result, options);
+    const row = { targetId: result.targetId, testId: result.testId, repeat: result.repeat, agent: result.agent };
+    const key = JSON.stringify(row);
+    if (seen.has(key)) fail('DUPLICATE_RESULT');
+    seen.add(key);
+    if (!result.selected || result.status !== 'passed' || result.repeat !== 0) continue;
+    try { verifyJourneyProof(result, options, []); } catch { continue; }
+    passed.push(row);
+  }
+  return passed;
 }
 export function aggregateReports(proofs, required) {
   const key = row => JSON.stringify([row.targetId, row.testId, row.agent]);

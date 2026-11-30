@@ -162,6 +162,38 @@ limité aux tests unitaires sous les dossiers de l'application ne lance aucun
 parcours web, et un commit documentaire qui suit réutilise les parcours déjà
 passés sur la même base.
 
+Le premier contrôle, `node-runtime`, vérifie que `verify:pr` tourne sous la
+version de Node de `.nvmrc` : sinon il échoue dès que la copie isolée est prête
+et aucun autre contrôle ne tourne. Relancer la même commande sous la bonne version
+(`mise exec -- npm run verify:pr`). Les parcours web refusent toute autre version,
+et chaque résultat est lié à la version qui l'a produit : avant ce contrôle, une
+preuve lancée sous une autre version faisait tout le reste puis sortait
+`incomplete`, et la relance ne réutilisait rien.
+
+Les parcours web sont le poste le plus long. La porte (`tools/e2e/pr-gate.mjs`)
+les joue ainsi :
+
+- les passages d'un même contrôle se chevauchent : le passage Dreamer en anglais,
+  qui porte la plupart des parcours, tourne à côté des autres (français, allemand,
+  feuilles désactivées, Lucid, Meditation), qui se suivent ; chacun a son Metro
+  sur un port libre ;
+- les parcours d'un même fichier tournent côte à côte, chacun dans son contexte
+  de navigateur ;
+- le nombre total de workers suit les cœurs libres de la machine au lancement :
+  du nombre d'avant (la moitié des cœurs, 8 au plus) à 12, un par cœur libre. Un parcours privé de processeur
+  échoue sur les séquences minutées de l'application, d'où ce plafond ;
+- un passage rouge n'arrête plus les suivants : une seule relance nomme tous les
+  parcours rouges ;
+- un parcours déjà réussi sur les mêmes entrées n'est pas rejoué. Ses entrées
+  sont tous les fichiers suivis du commit, sauf les documents, le backend local
+  de développement et les autres fichiers de parcours, plus son produit, sa
+  langue et l'état des feuilles. Après un parcours rouge corrigé dans son
+  fichier, ou un rouge intermittent, la relance ne joue que ce parcours ; une
+  correction dans l'application rejoue tous les parcours sélectionnés. La
+  console donne le compte (« N parcours déjà réussi sur les mêmes entrées »).
+  Seul un parcours que la qualification du lanceur a accepté est retenu.
+  `verify:release` ne réutilise et n'enregistre aucun parcours.
+
 La preuve est liée à l'arbre vérifié et écrite dans
 `$(git rev-parse --git-common-dir)/verify-proofs/`. Un contrôle déjà réussi sur
 les mêmes entrées est réutilisé : une correction documentaire ne rejoue ni les

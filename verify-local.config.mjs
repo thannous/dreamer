@@ -30,7 +30,7 @@
 //                           cover both targets.
 //
 // A check without `when` runs on every PR unless a run with identical inputs
-// already passed in this clone; only repository-hygiene, boundaries,
+// already passed in this clone; only node-runtime, repository-hygiene, boundaries,
 // source-contracts and migration-grants are in that case. A release reuses nothing. A `when` check runs only
 // when the commit changes those paths since origin/master; on the published
 // master commit nothing changed, so a
@@ -349,6 +349,7 @@ export const SMOKE_STACK = Object.freeze([
   'apps/dreamer/core/mock-data/mockDataset.ts',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
+  'tools/e2e/journey-passes.mjs',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',
 ]);
 
@@ -372,6 +373,7 @@ export const PARCOURS_WHEN = [
   'tools/e2e/test-ids.test.mjs',
   'tools/e2e/decision-verdict.mjs', 'tools/e2e/decision-verdict.d.mts', 'tools/e2e/decision-verdict.test.mjs',
   'tools/e2e/pr-gate.mjs', 'tools/e2e/pr-gate.test.mjs', 'tools/e2e/e2e.config.ts', 'tools/e2e/e2e.bugbash.config.ts',
+  'tools/e2e/journey-passes.mjs', 'tools/e2e/journey-passes.d.mts', 'tools/e2e/journey-passes.test.mjs',
   'tools/e2e/run.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/persona-models.d.mts',
   'tools/e2e/bugbash-prerelease.mjs', 'tools/e2e/bugbash-prerelease.test.mjs', 'tools/e2e/web-parity-fixtures.ts',
   // Shared steps of web journeys (SHARED_JOURNEY_STEPS in zones.mjs): a change runs their importers.
@@ -458,6 +460,9 @@ export default {
     'scripts/check-migration-grants.test.cjs',
     'scripts/lint-warnings-baseline.json',
     'scripts/install-git-hooks.js',
+    // The Node every check runs under.
+    'scripts/check-node-runtime.mjs',
+    'scripts/check-node-runtime.test.mjs',
     'scripts/run-jest-changed.js',
     // What a verify:pr run carries over from the previous one (tsc build info).
     'scripts/verify-cache.mjs',
@@ -522,6 +527,9 @@ export default {
     'tools/e2e/zones.mjs',
     'tools/e2e/zone-filter.ts',
     'tools/e2e/pr-gate.mjs',
+    // Which journeys a gate run leaves out because they already passed on the same inputs.
+    'tools/e2e/journey-passes.mjs',
+    'tools/e2e/journey-passes.test.mjs',
     'tools/e2e/persona-models.mjs',
     'tools/e2e/bugbash-prerelease.mjs',
     // The suites ci-contracts runs.
@@ -530,6 +538,16 @@ export default {
   ],
   checks: [
     // ---- verify:pr, reused by verify:release when the inputs are identical.
+    // First and alone: under another Node than .nvmrc pins, it fails as soon as
+    // the isolated copy is ready and no other check runs. The journeys refuse another Node anyway, and
+    // results are tied to the Node that produced them: a run that learnt it at
+    // its last check had done the others for nothing, the rerun reusing none.
+    // Under the pinned Node its pass is reused (it reads .nvmrc and its script).
+    {
+      name: 'node-runtime',
+      command: 'node scripts/check-node-runtime.mjs && node --test scripts/check-node-runtime.test.mjs',
+      inputs: ['.nvmrc', 'scripts/check-node-runtime.mjs', 'scripts/check-node-runtime.test.mjs'],
+    },
     // The checks up to mobile-versions write no file another one reads (their
     // scratch repositories and caches are their own), so they run as one
     // parallel step: one supervised step and machine lock, each check with its
@@ -766,7 +784,15 @@ export default {
       inputs: [...SITE, ...SITE_SCOPE_TEST_READS],
       when: SITE,
     },
-    // The two browser gates, serial and last (each starts its own Metro).
+    // The two browser gates, serial and last. Each run starts its own Metro on a
+    // free port; a gate overlaps its own runs within a worker budget that follows
+    // the machine's load (gateBudget and gateLanes in tools/e2e/pr-gate.mjs), and
+    // plays a file's journeys side by side. The parcours leave out the journeys
+    // that already passed on the same inputs (tools/e2e/journey-passes.mjs): a
+    // rerun after a red journey plays the red one and what its fix changed.
+    // Measured on a 37-file onboarding diff (116 journeys), Mac mini under a load
+    // of 12 to 30: parcours 241 to 273 s before, 106 to 140 s after; 10 s when
+    // every journey is reused, 22 s after a fix in one journey file.
     // Web only, no Actions. No model unless OPENAI_API_KEY is set: the
     // decision model then judges the parcours the zones leave out (zones.mjs).
     // A diff with no web zone exits 0, or with the key, no Dreamer app path.
@@ -776,7 +802,7 @@ export default {
     // checks from verify:pr. On a published master the diff is empty.
     {
       name: 'parcours-touches',
-      command: 'node --test tools/e2e/zone-filter.test.mjs tools/e2e/decision-verdict.test.mjs tools/e2e/pr-gate.test.mjs tools/e2e/bugbash-prerelease.test.mjs && npm run test:e2e:parcours',
+      command: 'node --test tools/e2e/zone-filter.test.mjs tools/e2e/decision-verdict.test.mjs tools/e2e/pr-gate.test.mjs tools/e2e/journey-passes.test.mjs tools/e2e/bugbash-prerelease.test.mjs && npm run test:e2e:parcours',
       // Part of the proof's fingerprint: a pass without the key is not reused once
       // the key turns the model on, or back. Records on/off, never the key
       // (DECISION_KEY_ENV and decisionEnabled in tools/e2e/zones.mjs).

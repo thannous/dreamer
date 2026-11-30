@@ -38,6 +38,28 @@ One long file therefore sets a campaign's length, so long journeys are split int
 files of a few minutes at most: the site's `tests/site*.web.e2e.ts` (shared code in
 `site-fixtures.ts`), Dreamer's `dreamer-onboarding-features*.web.e2e.ts`, the
 release-only `dreamer-release-*.web.e2e.ts` and Lucid's `lucid.*web.e2e.ts`.
+
+The PR gate (`pr-gate.mjs`) goes further, for the mock web products only:
+
+- `E2E_FULLY_PARALLEL=1` runs a file's journeys side by side, on separate
+  workers. It holds because no gate journey keeps state in its file, a
+  `beforeAll`/`afterAll` hook or a serial group (`journey-passes.test.mjs`
+  refuses one that does).
+- The gate overlaps its runs in two lanes, the English Dreamer pass beside the
+  other passes, and gives them a shared worker budget from the machine's idle
+  cores when it starts: from what one run had (half the cores, at most eight) to
+  12, one per idle core (`gateBudget`, `gateLanes`). A journey costs about
+  three quarters of a core; starved of CPU it fails on the app's timed sequences,
+  so more workers than the machine has room for makes the gate red, not faster.
+- Every run goes to its end: one gate run names every red journey.
+- `E2E_JOURNEY_REUSE=1` (parcours only, inside `verify:pr`'s isolated copy) leaves
+  out a journey that already passed on the same inputs: every tracked file except
+  documents, `tools/dev-local/` and the other journey files, plus its product,
+  language and feature-sheet context (`journey-passes.mjs`). The passes are kept in
+  `<git-common-dir>/verify-cache/e2e-journey-passes/` for fourteen days, and only
+  for journeys the qualification accepted (`verifyReport`, or `verifiedPasses` for
+  the green journeys of a red run). A run by hand, `verify:release` and the smoke
+  run reuse and record nothing.
 The backend's `backend-*.web.e2e.ts` files run side by side as well: each test
 creates its own accounts on the run's own stack, AI admission limits count per
 account (the shared backlog cap of 200 is far above the few jobs the files queue)

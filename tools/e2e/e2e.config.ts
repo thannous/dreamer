@@ -62,6 +62,8 @@ if (requestedWorkers !== undefined && (native || !/^[1-9]\d?$/.test(requestedWor
   throw new Error('E2E_WORKERS takes 1-99 web workers; native runs use one device.');
 const workers = branch ? 1 : Number(requestedWorkers ?? 1);
 if (personas && workers !== 1) throw new Error('Bound the persona pilot with E2E_WORKERS=1.');
+// The PR gate runs a file's journeys side by side (run.mjs validates the switch).
+const fullyParallel = process.env.E2E_FULLY_PARALLEL === '1' && !native && !personas && ['dreamer', 'lucid', 'meditation'].includes(product);
 const appRoot = product === 'meditation' ? `${root}apps/meditation` : root;
 const managedCommand = !native && product !== 'site'
   ? managedAppCommand(appRoot, branch ? 'start:branch-e2e' : backend ? 'start:backend-e2e' : product === 'meditation' ? 'web' : product === 'lucid' ? 'start:lucid:mock' : 'start:mock') : null;
@@ -139,7 +141,7 @@ export default {
     },
   }],
   // app.open/restart use config.timeout, capped by the remaining test budget.
-  workers, retries: 0, timeout: personas ? 240_000 : (backend || product === 'meditation') && !native ? 180_000 : 120_000, assertionTimeout: 30_000,
+  workers, fullyParallel, retries: 0, timeout: personas ? 240_000 : (backend || product === 'meditation') && !native ? 180_000 : 120_000, assertionTimeout: 30_000,
   launchTimeout: 180_000, output,
   // Every engine writes a trace page per test (results/<test>/trace.md); each pass keeps one as evidence.
   reporters: ['list', 'markdown', 'junit'], trace: 'on', cache: 'off',
