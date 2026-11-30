@@ -2280,9 +2280,39 @@ describe('Recording screen', () => {
     fireEvent.change(screen.getByTestId(TID.Input.DreamTranscript), { target: { value: 'A first dream of a guest' } });
     fireEvent.click(getCaptureSaveAction());
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({
-      pathname: '/journal/[id]', params: { id: '42', saved: '1', autoAnalyze: '1' },
+      pathname: '/journal/[id]', params: { id: '42', saved: '1', autoAnalyze: 'firstGuest' },
     }));
     expect(screen.queryByTestId('btn.dreamCaptureSeal.readNow')).toBeNull();
+  });
+
+  it('preserves the first guest reading when the dream is saved before quota is ready', async () => {
+    mockCurrentUser = null;
+    mockQuotaState = { tier: 'guest', loading: true, error: null, usage: { analysis: { used: 0, limit: 2, remaining: 0 } } };
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    fireEvent.change(screen.getByTestId(TID.Input.DreamTranscript), {
+      target: { value: 'A guest saves a dream while the allowance is loading' },
+    });
+    fireEvent.click(getCaptureSaveAction());
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/journal/[id]', params: { id: '42', saved: '1', autoAnalyze: 'firstGuest' },
+    }));
+    expect(screen.queryByTestId('btn.dreamCaptureSeal.readNow')).toBeNull();
+  });
+
+  it('does not request a first guest reading for a later dream while allowance loads', async () => {
+    mockCurrentUser = null;
+    mockDreams = [buildDream('The previously saved first guest dream', 41)];
+    mockQuotaState = { tier: 'guest', loading: true, error: null, usage: { analysis: { used: 0, limit: 2, remaining: 0 } } };
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    fireEvent.change(screen.getByTestId(TID.Input.DreamTranscript), {
+      target: { value: 'Another dream after the first was saved without reading' },
+    });
+    fireEvent.click(getCaptureSaveAction());
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/journal/[id]', params: { id: '42', saved: '1' },
+    }));
   });
 
   it('restores an exhausted saved capture straight to the offer only once', async () => {
