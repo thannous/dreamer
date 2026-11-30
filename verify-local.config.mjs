@@ -686,7 +686,10 @@ export default {
     },
     // The launchers of the reflection evaluations (credentials, Deno permissions, output
     // paths). Only the reflection:*:check scripts of package.json ran their tests, and no
-    // check runs those: found by the test-collection guard below. 1 s.
+    // check runs those: found by the test-collection guard below. 1 s. The chat20
+    // test also runs its Deno entry on the baseline that entry reads (the other
+    // tests mock the spawn): the entry's import folders, so a new import there stays
+    // in scope. scripts/verify-local-config.test.js records what the check loads.
     {
       name: 'reflection-launchers',
       command: 'node --test scripts/run-chat20-optimized.test.cjs scripts/run-reflection-evaluation.test.cjs scripts/run-ti559-completion.test.cjs',
@@ -694,6 +697,10 @@ export default {
       ...scoped([
         'scripts/run-chat20-optimized.test.cjs', 'scripts/run-reflection-evaluation.test.cjs', 'scripts/run-ti559-completion.test.cjs',
         'scripts/run-chat20-optimized.cjs', 'scripts/run-reflection-evaluation.cjs', 'scripts/run-ti559-completion.cjs', 'scripts/run-ti559-compact.cjs',
+        'supabase/functions/api/evaluation/ti559/', 'supabase/functions/api/lib/', 'supabase/functions/api/services/',
+        // Deno resolves the entry's imports with this file.
+        'supabase/functions/deno.json',
+        'doc_web_interne/docs/qa/ti559-chat20-2026-09-09/results.json',
       ]),
     },
     // Every test file runs in a check (AGENTS.md, Tests): the guard reads these

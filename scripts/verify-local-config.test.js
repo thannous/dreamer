@@ -8,7 +8,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
+const { fileURLToPath, pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..');
 const ENGINE = pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href;
@@ -467,6 +467,56 @@ describe('verify-local.config.mjs', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 180000);
+
+  it('scopes reflection-launchers to every file its tests read and every module Deno runs for them', () => {
+    // A test there runs a Deno entry: a `deno` first on PATH records each call,
+    // and `deno info` gives the local modules of each entry run.
+    const check = checkNamed('reflection-launchers');
+    const realDeno = execFileSync('sh', ['-c', 'command -v deno'], { encoding: 'utf8' }).trim();
+    const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-launcher-reads-'));
+    try {
+      writeFileSync(path.join(dir, 'recorder.cjs'), READ_RECORDER);
+      // Deno honours NODE_OPTIONS: it gets the caller's, without the recorder.
+      writeFileSync(path.join(dir, 'deno'), [
+        '#!/bin/sh', `printf '%s\\0' "$@" > "$SCOPE_READS_DIR/$$.deno"`,
+        'if [ -n "$SCOPE_NODE_OPTIONS_SET" ]; then export NODE_OPTIONS="$SCOPE_NODE_OPTIONS"; else unset NODE_OPTIONS; fi',
+        `exec ${shellQuote(realDeno)} "$@"`, '',
+      ].join('\n'), { mode: 0o755 });
+      const run = spawnSync(check.command, {
+        cwd: ROOT, shell: true, encoding: 'utf8', maxBuffer: 64 << 20,
+        env: {
+          ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`,
+          SCOPE_NODE_OPTIONS: process.env.NODE_OPTIONS ?? '', SCOPE_NODE_OPTIONS_SET: process.env.NODE_OPTIONS === undefined ? '' : '1',
+          NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(path.join(dir, 'recorder.cjs'))}`, SCOPE_READS_ROOT: ROOT, SCOPE_READS_DIR: dir,
+        },
+      });
+      expect({ status: run.status, output: run.status === 0 ? '' : `${run.stdout}${run.stderr}` }).toEqual({ status: 0, output: '' });
+      const files = new Set(tracked());
+      const reads = new Set(readdirSync(dir).filter((name) => name.endsWith('.reads'))
+        .flatMap((name) => readFileSync(path.join(dir, name), 'utf8').split('\n')).filter((file) => files.has(file)));
+      const calls = readdirSync(dir).filter((name) => name.endsWith('.deno'))
+        .map((name) => readFileSync(path.join(dir, name), 'utf8').split('\0').slice(0, -1));
+      const entries = new Set(calls.filter((args) => args[0] === 'run').map((args) => args.slice(1).find((arg) => !arg.startsWith('-'))));
+      expect(entries.size).toBeGreaterThan(0);
+      for (const args of calls) {
+        for (const arg of args.filter((entry) => entry.startsWith('--allow-read='))) {
+          for (const file of arg.slice('--allow-read='.length).split(',')) if (files.has(file)) reads.add(file);
+        }
+      }
+      for (const entry of entries) {
+        const graph = JSON.parse(execFileSync(realDeno, ['info', '--no-lock', '--json', entry], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 }));
+        for (const { specifier } of graph.modules) {
+          if (!specifier.startsWith('file:')) continue;
+          const file = toRelative(fileURLToPath(specifier));
+          if (files.has(file) && !file.split('/').includes('node_modules')) reads.add(file);
+        }
+      }
+      // The inputs: a pass is reused only while none of these changed (and `when` takes them all).
+      expect(outside(check.inputs, [...reads])).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60000);
 
   it('runs benchmark contracts for a change to any benchmark manifest alone', () => {
     // These manifests can change the canonical command or browser version
