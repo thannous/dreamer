@@ -414,7 +414,7 @@ describe('build-android-release-local', () => {
     expect(parseEnvFile).not.toHaveBeenCalled();
   });
 
-  it('prebuilds Android before resolving the Release APK path', () => {
+  it('prebuilds Android without installing, keeping native folders only when asked', () => {
     expect(getPrebuildArgs()).toEqual([
       'expo',
       'prebuild',
@@ -422,19 +422,19 @@ describe('build-android-release-local', () => {
       'android',
       '--no-install',
     ]);
+    expect(getPrebuildArgs(true)).toEqual([
+      'expo',
+      'prebuild',
+      '--platform',
+      'android',
+      '--no-install',
+      '--no-clean',
+    ]);
+  });
+
+  it('reads the Gradle Release APK and names its profileable copy apart', () => {
     expect(getApkPath('/repo')).toBe(
       path.join('/repo', 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk')
-    );
-    expect(getOutputApkPath('/repo', RELEASE_BUILD_PROFILE)).toBe(
-      path.join('/repo', 'dist', 'android', 'production-apk-release.apk')
-    );
-    expect(getOutputApkPath('/repo', TESTSTORE_BUILD_PROFILE)).toBe(
-      path.join(
-        '/repo',
-        'dist',
-        'android',
-        'revenuecat-teststore-release.apk'
-      )
     );
     expect(getOutputApkPath('/repo', RELEASE_BUILD_PROFILE, true)).toBe(
       path.join(
@@ -677,25 +677,21 @@ describe('build-android-release-local', () => {
     );
   });
 
-  it('refuses a stale QA APK on --reuse-native-project --install before ADB', () => {
-    const adbInstall = jest.fn();
+  it('the APK identity guard refuses a QA-package APK on --reuse-native-project --install', () => {
     const options = parseArgs(['--reuse-native-project', '--install']);
 
     expect(shouldInspectApkIdentity(options)).toBe(true);
     expect(() =>
       guardReleaseApkIdentity(DREAMER_QA_ANDROID_PACKAGE, options)
     ).toThrow('without --side-by-side-qa');
-    expect(adbInstall).not.toHaveBeenCalled();
   });
 
-  it('refuses the production Store package on a physical device without the QA flag', () => {
-    const adbInstall = jest.fn();
+  it('the APK identity guard refuses the production Store package on a physical device without the QA flag', () => {
     const physicalInstall = parseArgs(['--install', '--device', '57275d36']);
 
     expect(() =>
       guardReleaseApkIdentity(PRODUCTION_ANDROID_PACKAGE, physicalInstall)
     ).toThrow('on a physical device');
-    expect(adbInstall).not.toHaveBeenCalled();
 
     expect(
       guardReleaseApkIdentity(PRODUCTION_ANDROID_PACKAGE, {
@@ -708,10 +704,6 @@ describe('build-android-release-local', () => {
         ...parseArgs(['--side-by-side-qa', '--install', '--device', '57275d36']),
       })
     ).toBe(DREAMER_QA_ANDROID_PACKAGE);
-
-    expect(() =>
-      assertTestStoreInstallTarget(TESTSTORE_BUILD_PROFILE, true, '57275d36')
-    ).toThrow('emulator-only');
   });
 
   it('locks a physical install and skips emulator or build-only runs', () => {

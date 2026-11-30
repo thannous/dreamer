@@ -398,12 +398,17 @@ describe('analysis_ready obsolescence', () => {
       }
     );
 
-    expect(result.toCancel).not.toEqual(expect.arrayContaining(['ready-42', 'ready-91']));
+    expect(result.toCancel).not.toContain('ready-42');
+    expect(result.toCancel).not.toContain('ready-91');
     expect(result.toCancel).not.toContain('lucid-night');
+  });
+
+  it('signs the journal with the ids of the dreams whose analysis is ready', () => {
     expect(analysisReadyJournalSignature([
+      { id: 91, isAnalyzed: true },
       { id: 42, analysisStatus: 'done' },
-      { id: 91, analysisStatus: 'pending' },
-    ])).toBe('42');
+      { id: 7, analysisStatus: 'pending' },
+    ])).toBe('42,91');
   });
 });
 

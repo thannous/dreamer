@@ -1,5 +1,5 @@
 import React, { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +22,7 @@ import { StoryFrame, SUBTITLE_SPACE, SUBTITLE_STAGGER } from './story/StoryFrame
 import { StoryNight } from './story/StoryNight';
 import { STORY_EXIT, StorySwap } from './story/StorySwap';
 import { lingerHold, readingHold, wordRevealDuration } from './story/StoryText';
+import { useScreenReaderEnabled } from './story/useScreenReaderEnabled';
 import { TypeScale } from '@/shared/design/typeScale';
 
 export type OnboardingFeature = 'capture' | 'connect' | 'explore';
@@ -127,18 +128,6 @@ const SKIP_GUARD = 400;
  * where the reader has something to touch.
  */
 const AUTO_TURN_PAGES: Record<OnboardingFeature, readonly number[]> = { capture: [0, 1, 2], connect: [0, 1, 2], explore: [0, 1, 2] };
-
-/** Whether a screen reader is running: it reads at its own pace, so nothing turns by itself. */
-function useScreenReaderEnabled() {
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isScreenReaderEnabled().then((on) => { if (live) setEnabled(on); }).catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener('screenReaderChanged', setEnabled);
-    return () => { live = false; subscription.remove(); };
-  }, []);
-  return enabled;
-}
 
 /**
  * The page-turning footer: one button, always in the same place. It arrives once

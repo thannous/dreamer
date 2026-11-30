@@ -30,7 +30,8 @@ describe('global theme ambience', () => {
   });
 
   it('accepts only the four supported ambience identifiers', () => {
-    expect(isThemeAmbience('afterglow')).toBe(true);
-    expect(isThemeAmbience('system')).toBe(false);
+    const candidates = ['morning', 'light', 'afterglow', 'dark', 'system', 'auto', 'Morning', ' dark', '', undefined, null];
+
+    expect(candidates.filter(isThemeAmbience)).toEqual(['morning', 'light', 'afterglow', 'dark']);
   });
 });

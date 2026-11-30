@@ -8,8 +8,6 @@ import {
   getDreamRecallQuestion,
 } from '../questions';
 
-const ORIGINAL = 'I flew over a quiet city with a blue door.';
-
 const QUESTIONS: Record<string, string> = {
   'dream_recall.question.what_else': 'What else do you remember?',
   'dream_recall.question.where': 'Where did this take place?',
@@ -70,15 +68,13 @@ describe('getDreamRecallQuestion', () => {
     }
   });
 
-  it('never uses the original dream text', () => {
+  it('translates the fixed key without replacement values and returns only kind and text', () => {
     const t = translator();
     const question = getDreamRecallQuestion(0, t);
 
-    expect(t).toHaveBeenCalledTimes(1);
-    expect(t.mock.calls[0]?.[0]).toBe('dream_recall.question.what_else');
-    expect(JSON.stringify(t.mock.calls)).not.toContain(ORIGINAL);
-    expect(question.text).not.toContain(ORIGINAL);
-    expect(Object.keys(question)).toEqual(['kind', 'text']);
+    // No replacement values: nothing from the dream can be interpolated.
+    expect(t.mock.calls).toEqual([['dream_recall.question.what_else']]);
+    expect(question).toStrictEqual({ kind: 'what_else', text: 'What else do you remember?' });
   });
 });
 

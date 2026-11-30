@@ -400,7 +400,7 @@ describe('supabaseDreamService', () => {
     expect(dream.promptVersion).toBe('analysis-2026-08-19.1');
   });
 
-  it('createDreamInSupabase preserves unknown analysis_details and the transcript hash', async () => {
+  it('createDreamInSupabase drops unknown analysis_details keys and lets the dream transcript hash win over a stale one', async () => {
     const analysisDetails = {
       symbols: [{ name: 'Water', meaning: 'Flow' }],
       promptVersion: 'analysis-2026-08-19.1',

@@ -31,7 +31,7 @@
 //
 // A check without `when` runs on every PR unless a run with identical inputs
 // already passed in this clone; only node-runtime, repository-hygiene, boundaries,
-// source-contracts and migration-grants are in that case. A release reuses nothing. A `when` check runs only
+// source-contracts, migration-grants and test-collection are in that case. A release reuses nothing. A `when` check runs only
 // when the commit changes those paths since origin/master; on the published
 // master commit nothing changed, so a
 // surface a release always needs carries releaseAlways, and the release-only
@@ -115,7 +115,7 @@ const LINT_SCRIPTS = [
   'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'apps/dreamer/core/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
-  'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs',
+  'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/web-ports.mjs',
 ];
 
 // What jest-changed can select tests from: a module or a snapshot under a
@@ -176,6 +176,8 @@ const SITE = [
 // The test that keeps SITE covering the site's require graph, and what it reads.
 const SITE_SCOPE_TEST = 'scopes the site check to every script the site build and check load';
 const SITE_SCOPE_TEST_READS = ['scripts/verify-local-config.test.js', 'verify-local.config.mjs', 'scripts/verify-local.mjs', 'jest.config.js'];
+// The guard that every test file is collected by a check (test-collection).
+const TEST_COLLECTION_TEST = 'test collection collects every test file in a check, save the listed exceptions';
 
 // apps/meditation and the shared files it builds and runs with.
 const MEDITATION = [
@@ -256,9 +258,10 @@ const EAS_WORKFLOW_READS = [
 // What ci-contracts reads: the one CircleCI job (the opt-in install benchmark)
 // and its test, the root package.json (the benchmark's canonical command), the
 // e2e install manifests and tools, and the switches that keep a push from
-// publishing (Vercel Git deployments off, its ignored-build step, .github/).
+// publishing (Vercel Git deployments off, its ignored-build step, .github/),
+// and .nvmrc, the Node the benchmark job must install.
 const CI_CONTRACT_READS = [
-  '.circleci/', 'package.json',
+  '.circleci/', 'package.json', '.nvmrc',
   'vercel.json', 'scripts/vercel-ignore-build.mjs', 'scripts/deploy-switches.test.mjs', '.github/',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json',
   'tools/e2e/benchmark-setup.mjs', 'tools/e2e/benchmark-setup.test.mjs',
@@ -391,6 +394,7 @@ export const PARCOURS_WHEN = [
   'tools/e2e/pr-gate.mjs', 'tools/e2e/pr-gate.test.mjs', 'tools/e2e/e2e.config.ts', 'tools/e2e/e2e.bugbash.config.ts',
   'tools/e2e/journey-passes.mjs', 'tools/e2e/journey-passes.d.mts', 'tools/e2e/journey-passes.test.mjs',
   'tools/e2e/run.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/persona-models.d.mts',
+  'tools/e2e/dreamer-personas.ts', 'tools/e2e/companion-personas.ts',
   'tools/e2e/bugbash-prerelease.mjs', 'tools/e2e/bugbash-prerelease.test.mjs', 'tools/e2e/web-parity-fixtures.ts',
   // Shared steps of web journeys (SHARED_JOURNEY_STEPS in zones.mjs): a change runs their importers.
   'tools/e2e/web-journeys.ts', 'tools/e2e/traced-parity-test.ts', 'tools/e2e/onboarding-fixtures.ts',
@@ -500,6 +504,11 @@ export default {
     'scripts/dependency-security.test.mjs',
     'scripts/dependency-security-scope.test.mjs',
     'scripts/pre-push-hook.test.js',
+    // The engine's own tests: the engine names its former single file, now
+    // split by theme, beside their shared fixture and the runner that picks them.
+    'scripts/test-verify-local*.mjs',
+    'scripts/test-support/verify-fixture.mjs',
+    'scripts/run-verify-tests.mjs',
     // The EAS workflows and their config: any edit needs the owner's review
     // (the release gate only catches honest mistakes).
     '.eas/workflows/**',
@@ -682,6 +691,37 @@ export default {
       parallel: true,
       inputs: ['supabase/migrations/**', 'scripts/check-migration-grants.cjs', 'scripts/check-migration-grants.test.cjs', 'package.json'],
     },
+    // The launchers of the reflection evaluations (credentials, Deno permissions, output
+    // paths). Only the reflection:*:check scripts of package.json ran their tests, and no
+    // check runs those: found by the test-collection guard below. 1 s. The chat20
+    // test also runs its Deno entry on the baseline that entry reads (the other
+    // tests mock the spawn): the entry's import folders, so a new import there stays
+    // in scope. scripts/verify-local-config.test.js records what the check loads.
+    {
+      name: 'reflection-launchers',
+      command: 'node --test scripts/run-chat20-optimized.test.cjs scripts/run-reflection-evaluation.test.cjs scripts/run-ti559-completion.test.cjs',
+      parallel: true,
+      ...scoped([
+        'scripts/run-chat20-optimized.test.cjs', 'scripts/run-reflection-evaluation.test.cjs', 'scripts/run-ti559-completion.test.cjs',
+        'scripts/run-chat20-optimized.cjs', 'scripts/run-reflection-evaluation.cjs', 'scripts/run-ti559-completion.cjs', 'scripts/run-ti559-compact.cjs',
+        'supabase/functions/api/evaluation/ti559/', 'supabase/functions/api/lib/', 'supabase/functions/api/services/',
+        // Deno resolves the entry's imports with this file.
+        'supabase/functions/deno.json',
+        'doc_web_interne/docs/qa/ti559-chat20-2026-09-09/results.json',
+      ]),
+    },
+    // Every test file runs in a check (AGENTS.md, Tests): the guard reads these
+    // commands and asks Jest, vitest and the e2e CLI what they collect. Five files
+    // no runner collected were found by hand, one drifted red unseen. Whole-tree
+    // inputs on purpose: a test file added anywhere, or a command that stops
+    // naming one, must fail the PR that does it, not the next release. The e2e
+    // listings need the TesterArmy install.
+    {
+      name: 'test-collection',
+      command: `npm run test:file -- scripts/verify-local-config.test.js -t '${TEST_COLLECTION_TEST}'`,
+      parallel: true,
+      requires: TESTERARMY,
+    },
     // Route declarations are atomically replaced by generate-shared-route-types.
     // tsc keeps its incremental build info in the copy, and a PR run passes it
     // on to the next one (scripts/verify-cache.mjs): 32 s cold, 7 s from the
@@ -745,6 +785,34 @@ export default {
       parallel: true,
       ...scoped(['tools/e2e/iphone-sandbox-guards.ts', 'tools/e2e/iphone-sandbox-guards.test.mjs']),
     },
+    // The tests that assert on the installed packages themselves: the Metro stubs against the
+    // sources they target, Atlas against its expo-server, and the resolved config of every
+    // plugin. A dependency update relates no Jest test to the lockfile, so jest-changed never
+    // picked them: the enriched-markdown editor stub went dead on a 1.2.0 update and only a
+    // release would have failed. The lockfile is in every fingerprint; patch-package rewrites
+    // what is installed without it, hence patches/. About 2 s.
+    {
+      name: 'installed-package-contracts',
+      command: 'npm run test:file -- scripts/metro-native-stubs.test.js scripts/expo-atlas-compat.test.js scripts/without-dev-launcher-local-network.test.js scripts/lucid-capabilities-introspection.test.js',
+      parallel: true,
+      ...scoped([
+        'scripts/metro-native-stubs.test.js',
+        'scripts/expo-atlas-compat.test.js',
+        'scripts/without-dev-launcher-local-network.test.js',
+        'scripts/lucid-capabilities-introspection.test.js',
+        'package.json',
+        'package-lock.json',
+        'patches/**',
+        'scripts/metro-native-stubs.js',
+        'scripts/metro-shims/**',
+        // What the two config tests resolve: the app config and every plugin it lists.
+        'app.json',
+        'app.config.ts',
+        'eas.json',
+        'plugins/**',
+        'release/mobile-versions.json',
+      ], JEST_SETTINGS),
+    },
     // A bad version pin fails before push rather than at publication (offline, 0.1 s).
     { name: 'mobile-versions', command: 'node scripts/mobile-release.js verify --app all', parallel: true, inputs: MOBILE_VERSIONS, when: MOBILE_VERSIONS },
 
@@ -773,8 +841,6 @@ export default {
     // Lucid's library, so the scope is the app folders, not a list. A release runs them too (the
     // engine asks every PR check of a release): about 2 s. Serial: measured beside the parallel
     // step, a budget would be the machine's.
-    // The third vitest file, messagesList-rerender.perf.test.tsx, is left out: it times nothing
-    // and has failed to resolve Expo's build since the 58.1 update.
     {
       name: 'time-budgets',
       command: 'npx vitest run --config vitest.config.mts tests/perf',

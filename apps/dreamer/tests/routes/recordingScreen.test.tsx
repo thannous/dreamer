@@ -703,13 +703,6 @@ jest.doMock('@/apps/dreamer/features/capture/activation', () => ({
   resolveRememberedCaptureSource: () => 'journal',
 }));
 
-jest.doMock('@/apps/dreamer/features/capture/draft/progress', () => ({
-  isTranscriptSaveable: (transcript: string) => transcript.trim().length > 0,
-  getRecordingDraftProgress: (transcript: string) => ({
-    state: transcript.trim() ? 'ready' : 'empty',
-  }),
-}));
-
 jest.doMock('@/apps/dreamer/features/capture/recall/transcriptMerge', () => ({
   combineTranscript: ({ addition, base }: { addition: string; base: string }) => ({
     text: [base, addition].filter(Boolean).join(' '),
@@ -864,22 +857,32 @@ describe('Recording screen', () => {
     expect(screen.getByTestId(TID.Input.DreamTranscript)).toBeTruthy();
   });
 
-  it.each([1, 1.5, 2])('keeps scrolling above the measured footer and navigation at scale %s', async (fontScale: number) => {
+  // Larger text makes Save's footer and the navigation taller: on an 844 dp window the scroll
+  // view stops above both, at the height each one measures at that scale.
+  it.each([
+    [1, 96, 760, 180],
+    [1.5, 132, 744, 232],
+    [2, 168, 728, 284],
+  ])('keeps scrolling above the measured footer and navigation at scale %s', async (
+    fontScale: number,
+    footerHeight: number,
+    navTop: number,
+    expectedMargin: number,
+  ) => {
     mockPlatformOS = 'android';
     mockFontScale = fontScale;
     render(<RecordingScreen />);
     await awaitEditorReady();
 
     act(() => {
-      mockFooterLayout?.({ nativeEvent: { layout: { height: 96 } } });
-      mockBottomNavLayout?.({ nativeEvent: { layout: { y: 500 } } });
+      mockFooterLayout?.({ nativeEvent: { layout: { height: footerHeight } } });
+      mockBottomNavLayout?.({ nativeEvent: { layout: { y: navTop } } });
     });
 
     const styles = JSON.parse(screen.getByTestId(TID.Screen.Recording).getAttribute('data-native-style') ?? '[]');
     const style = Object.assign({}, ...styles.filter(Boolean));
-    expect(style.marginBottom).toBe(440);
-    expect(getCaptureSaveAction()).toBeTruthy();
-    expect(screen.getByTestId('recording-bottom-nav')).toBeTruthy();
+    expect(style.marginBottom).toBe(expectedMargin);
+    expect(screen.getByTestId(TID.Screen.Recording).contains(getCaptureSaveAction())).toBe(false);
   });
 
   // Below a top inset the editor's top also clears the status bar's veil: 28 points, not 12.
@@ -1501,13 +1504,26 @@ describe('Recording screen', () => {
     await tap('recording-voice-control');
     expect(mockStartRecording).toHaveBeenCalledTimes(1);
     act(() => mockOnPartialTranscript?.('Une plage'));
-    mockStopRecording.mockImplementationOnce(async () => {
-      mockIsRecordingRef.current = false;
-      return { transcript: 'Une plage noire.' };
-    });
+    let finishStopping!: (value: { transcript: string }) => void;
+    mockStopRecording.mockImplementationOnce(() => new Promise(done => {
+      finishStopping = (value) => {
+        mockIsRecordingRef.current = false;
+        done(value);
+      };
+    }));
     fireEvent.click(getCaptureSaveAction());
-    fireEvent.click(screen.queryByTestId('conversation-finish') ?? getCaptureSaveAction());
+    expect(mockStopRecording).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('capture-review-text')).toBeNull();
+
+    // While the microphone stops, a second validation is refused.
+    const finish = screen.queryByTestId('conversation-finish') ?? getCaptureSaveAction();
+    expect((finish as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(finish);
+    await act(async () => finishStopping({ transcript: 'Une plage noire.' }));
+
     await screen.findByTestId('capture-review-text');
+    expect(mockStopRecording).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByTestId('capture-review-text')).toHaveLength(1);
     expect(mockFormatCaptureNarrative).not.toHaveBeenCalled();
     expect((screen.getByTestId('capture-review-text') as HTMLTextAreaElement).value).toBe('Une plage noire.');
     expect(mockAddDream).not.toHaveBeenCalled();
@@ -2331,12 +2347,17 @@ describe('Recording screen', () => {
     }));
   });
 
-  it('restores an exhausted saved capture straight to the offer only once', async () => {
+  // With no reading left, the saved dream's page shows the offer: the capture opens that page as
+  // it is (no reading asked, no arrival of a dream just saved) and only once.
+  it('resumes an exhausted saved capture on its plain journal page only once', async () => {
     mockQuotaState.usage.analysis = { used: 3, limit: 3, remaining: 0 };
     mockPendingRecordingIntent = { entryId: 'pending-entry', savedDreamId: 42, phase: 'analysis_confirmation' };
     mockDreams = [buildDream('already saved pending dream')];
     const view = render(<RecordingScreen />);
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/journal/[id]' })));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/journal/[id]',
+      params: { id: '42' },
+    }));
     view.rerender(<RecordingScreen />);
     expect(mockReplace).toHaveBeenCalledTimes(1);
     expect(mockAddDream).not.toHaveBeenCalled();

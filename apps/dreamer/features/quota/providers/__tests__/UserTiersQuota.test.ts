@@ -82,32 +82,27 @@ describe('Quota rules by user tier (MockQuotaProvider)', () => {
     mockQuotaEventStore.imagedDreamIds = [];
   });
 
-  it('Guest: 2 analyses, 2 explorations, 10 messages per dream', async () => {
-    // Set up quota state: 2 analyses used
-    mockQuotaEventStore.analysisCount = 2;
-
-    const dreams: DreamAnalysis[] = [
-      buildDream({ id: 1, isAnalyzed: true, analyzedAt: Date.now() }),
-      buildDream({ id: 2, isAnalyzed: true, analyzedAt: Date.now() }),
+  it('Guest: 2 analyses, exploration included, 10 messages per dream', async () => {
+    const userMessages = (count: number) =>
+      Array.from({ length: count }, (_, i) => ({ id: `m${i}`, role: 'user' as const, text: 'test' }));
+    setSavedDreams([
+      buildDream({ id: 1, chatHistory: userMessages(9) }),
+      buildDream({ id: 2, chatHistory: userMessages(10) }),
       buildDream({ id: 3 }),
-    ];
-    setSavedDreamsOnce(dreams);
-
-    // Set up mock state to reflect 2 analyses already done
-    mockQuotaEventStore.analysisCount = 2;
-    mockQuotaEventStore.analyzedDreamIds = [1, 2];
-
+    ]);
     const provider = new MockQuotaProvider();
+
+    mockQuotaEventStore.analysisCount = 1;
+    await expect(provider.canAnalyzeDream(null, 'guest')).resolves.toBe(true);
+    mockQuotaEventStore.analysisCount = 2;
     await expect(provider.canAnalyzeDream(null, 'guest')).resolves.toBe(false);
 
-    // Exploration: allow for already explored dream
-    mockQuotaEventStore.exploredDreamIds = [10];
-    const explored = buildDream({ id: 10, explorationStartedAt: Date.now() });
-    setSavedDreamsOnce([explored, ...dreams]);
-    mockQuotaEventStore.exploredDreamIds = [10];
-    await expect(provider.canExploreDream({ dreamId: explored.id }, null, 'guest')).resolves.toBe(true);
+    // Exploration comes with an interpretation: no count stops it, even on a dream not explored yet.
+    mockQuotaEventStore.explorationCount = 5;
+    await expect(provider.canExploreDream({ dreamId: 3 }, null, 'guest')).resolves.toBe(true);
 
-    // (Messages per dream covered in MockQuotaProvider.test.ts)
+    await expect(provider.canSendChatMessage({ dreamId: 1 }, null, 'guest')).resolves.toBe(true);
+    await expect(provider.canSendChatMessage({ dreamId: 2 }, null, 'guest')).resolves.toBe(false);
   });
 
   it('Free: 3 interpretations per month with exploration included', async () => {

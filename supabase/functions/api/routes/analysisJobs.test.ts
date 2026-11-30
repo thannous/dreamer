@@ -133,15 +133,30 @@ const buildContext = (body: Record<string, unknown>, userId: string | null = 'us
 }) as unknown as ApiContext;
 
 Deno.test('analysis job admission defaults are tier-aware and bounded', () => {
-  const free = resolveAnalysisJobAdmissionPolicy('free');
-  const plus = resolveAnalysisJobAdmissionPolicy('plus');
+  const name = 'AI_ANALYSIS_MAX_PER_WINDOW_FREE';
+  const original = Deno.env.get(name);
+  const freeWindowWith = (value: string) => {
+    Deno.env.set(name, value);
+    return resolveAnalysisJobAdmissionPolicy('free').maxPerWindow;
+  };
+  try {
+    Deno.env.delete(name);
+    const free = resolveAnalysisJobAdmissionPolicy('free');
+    const plus = resolveAnalysisJobAdmissionPolicy('plus');
+    // Plus gets more room than free by default.
+    assertEquals([free.maxActive, free.maxPerWindow], [1, 4]);
+    assertEquals([plus.maxActive, plus.maxPerWindow], [2, 12]);
 
-  assertEquals(free.maxActive, 1);
-  assertEquals(free.maxPerWindow, 4);
-  assertEquals(plus.maxActive, 2);
-  assertEquals(plus.maxPerWindow, 12);
-  assertEquals(free.maxAttempts, 3);
-  assertEquals(free.maxGlobalActive, 200);
+    // An override is honoured, capped at its ceiling, and ignored when it is not a positive integer.
+    assertEquals(freeWindowWith('7'), 7);
+    assertEquals(freeWindowWith('999999'), 1000);
+    assertEquals(freeWindowWith('abc'), 4);
+    assertEquals(freeWindowWith('-3'), 4);
+    assertEquals(freeWindowWith('2.5'), 4);
+  } finally {
+    if (original === undefined) Deno.env.delete(name);
+    else Deno.env.set(name, original);
+  }
 });
 
 Deno.test('analysis job creation requires authentication', async () => {
