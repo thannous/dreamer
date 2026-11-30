@@ -44,6 +44,20 @@ jest.mock('@legendapp/list/reanimated', () => ({
     ))}</div>;
   },
 }));
+// The list learns that a reply is streaming through an animated reaction; the shared stub's
+// reaction never runs, so the streaming flag above would never reach the rows. Deliver it once
+// on mount, as Reanimated does: the values this harness holds never change afterwards.
+jest.mock('react-native-reanimated', () => {
+  const { useEffect } = require('react');
+  return {
+    ...(jest.requireActual('react-native-reanimated') as object),
+    __esModule: true,
+    useAnimatedReaction: (prepare: () => unknown, react: (current: unknown, previous: unknown) => void) => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- fires once, like a reaction to a value that never changes
+      useEffect(() => { react(prepare(), null); }, []);
+    },
+  };
+});
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/apps/dreamer/core/ui/moti', () => ({ MotiView: () => null }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));

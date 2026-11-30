@@ -141,7 +141,7 @@ describe('SupabaseQuotaProvider', () => {
       expect(count).toBe(0);
     });
 
-    it('given Supabase error when counting explorations then returns tier limit', async () => {
+    it('given Supabase error when counting explorations then returns 0', async () => {
       const user = { id: 'test-user' } as any;
       const mockSupabase = jest.requireMock('@/shared/network/supabase') as any;
       const mockBuilder = {
@@ -285,7 +285,7 @@ describe('SupabaseQuotaProvider', () => {
       expect(mockStorage.getCachedRemoteDreams).toHaveBeenCalled();
     });
 
-    it('given non-existent dream ID when resolving then returns null', async () => {
+    it('given non-existent dream ID when resolving then returns undefined', async () => {
       const dreamId = 999;
       const mockStorage = jest.requireMock('@/apps/dreamer/features/journal/storage') as any;
       mockStorage.getCachedRemoteDreams = jest.fn().mockResolvedValue(loadedDreams([{ id: 123 }]));
@@ -510,8 +510,11 @@ describe('SupabaseQuotaProvider', () => {
       const status = await provider.getQuotaStatus(freeUser, 'free', { dreamId: 1 });
       expect(status.canAnalyze).toBe(false);
       expect(status.canExplore).toBe(false);
-      expect(status.reasons).toBeDefined();
-      expect(status.reasons!.length).toBeGreaterThan(0);
+      // One upgrade reason per exhausted free quota, analysis first.
+      expect(status.reasons).toEqual([
+        expect.stringContaining('free monthly analysis limit'),
+        expect.stringContaining('free monthly exploration limit'),
+      ]);
     });
   });
 

@@ -65,7 +65,12 @@ describe('breathGuidance', () => {
       language: 'fr-FR',
     }));
 
+    // speakBreathPhase already stopped the queue once: only the cleanup call may count here.
+    jest.mocked(Speech.stop).mockClear();
+    jest.mocked(Speech.speak).mockClear();
+
     await stopBreathVoice();
-    expect(Speech.stop).toHaveBeenCalled();
+    expect(Speech.stop).toHaveBeenCalledTimes(1);
+    expect(Speech.speak).not.toHaveBeenCalled();
   });
 });

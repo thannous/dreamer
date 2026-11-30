@@ -406,9 +406,15 @@ describe('Lucid morning voice notes screen', () => {
       sourceUri: note().uri,
     };
     render(<LucidMorningVoiceScreen />);
-    expect(screen.getByTestId('lucid-morning-voice-status').textContent).toMatch(/brouillon récupérable/i);
-    expect(screen.getAllByText(/brouillon récupérable/i).length).toBeGreaterThan(0);
-    expect(screen.queryByTestId('lucid-morning-voice-speak')).toBeNull();
+    expect(screen.getByTestId('lucid-morning-voice-status').textContent).toBe(
+      'Interrompu. Un brouillon récupérable a été conservé.'
+    );
+    expect(screen.getByTestId('lucid-morning-voice-error').textContent).toBe(
+      'L’enregistrement a été interrompu. Un brouillon récupérable a été conservé.'
+    );
+    for (const control of ['speak', 'pause', 'resume', 'stop', 'retry-save', 'reset']) {
+      expect(screen.queryByTestId(`lucid-morning-voice-${control}`)).toBeNull();
+    }
   });
 
   it('surfaces out-of-storage without inventing completion and offers a local retry', () => {

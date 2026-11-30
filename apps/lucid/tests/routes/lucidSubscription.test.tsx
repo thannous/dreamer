@@ -231,7 +231,7 @@ describe('Lucid Trainer subscription', () => {
     expect(mockPurchase).not.toHaveBeenCalled();
   });
 
-  it('renders explicit loading, error and unavailable states', () => {
+  it('renders an explicit loading state without the empty-catalog message', () => {
     mockSubscription = createSubscription({
       loading: true,
       packages: [],

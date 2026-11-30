@@ -39,7 +39,7 @@ The proof required before every push, and the checks it runs. Change these with 
 the engine names them by path, and the pre-push hook and `.gitattributes` name `verify-local.mjs`.
 
 - `verify-local.mjs`: `verify:pr`, `verify:pr:status`, `verify:release`, `verify:release:site`; the `.githooks/pre-push` hook runs `verify-local.mjs hook`.
-- `run-verify-tests.mjs`: `test:verify-local`, the engine's own tests; engine.
+- `run-verify-tests.mjs`: `test:verify-local`, the engine's own tests (the common `test-verify-local-*.mjs`, one file per theme run side by side, with their fixture in `test-support/verify-fixture.mjs`; `test-verify-local-native.mjs` is the Linux suite); engine.
 - `run-jest-changed.js`: `test:changed`; engine (`jest-changed`). `verify-cache.mjs`: engine only (cached type checks).
 - `check-repository-hygiene.cjs`: `repository:hygiene`; engine.
 - `check-named-paths.cjs`: `paths:check`; `check-platform-siblings.cjs`: `siblings:check`; both engine.

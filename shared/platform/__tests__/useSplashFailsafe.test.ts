@@ -46,11 +46,11 @@ describe('useSplashFailsafe', () => {
   });
 
   it('clears the deadline on unmount', () => {
-    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
     const { unmount } = renderHook(() => useSplashFailsafe(true));
+    expect(jest.getTimerCount()).toBe(1);
 
     unmount();
 
-    expect(clearTimeoutSpy).toHaveBeenCalled();
+    expect(jest.getTimerCount()).toBe(0);
   });
 });

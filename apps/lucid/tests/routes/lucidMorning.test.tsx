@@ -11,6 +11,11 @@ const mockCanGoBack = jest.fn().mockReturnValue(false);
 const mockPush = jest.fn();
 const mockGetVoiceNote = jest.fn();
 const mockLinkVoiceNote = jest.fn();
+const mockMicrophone = {
+  getRecordingPermissionsAsync: jest.fn(),
+  requestRecordingPermissionsAsync: jest.fn(),
+  useAudioRecorder: jest.fn(),
+};
 
 let mockVoiceNoteId: string | string[] | undefined;
 
@@ -89,6 +94,15 @@ jest.mock('expo-router', () => ({
     push: (...args: unknown[]) => mockPush(...args),
   },
   useLocalSearchParams: () => ({ voiceNoteId: mockVoiceNoteId }),
+}));
+
+jest.mock('expo-audio', () => ({
+  AudioModule: {
+    getRecordingPermissionsAsync: (...args: unknown[]) => mockMicrophone.getRecordingPermissionsAsync(...args),
+    requestRecordingPermissionsAsync: (...args: unknown[]) =>
+      mockMicrophone.requestRecordingPermissionsAsync(...args),
+  },
+  useAudioRecorder: (...args: unknown[]) => mockMicrophone.useAudioRecorder(...args),
 }));
 
 jest.mock('@/apps/lucid/features/morning-voice/storage', () => ({
@@ -246,17 +260,23 @@ describe('Lucid morning review form', () => {
   });
 
   it('does not request the microphone on mount, write, or nothing for now', async () => {
+    const expectNoMicrophone = () => {
+      expect(mockPush).not.toHaveBeenCalled();
+      expect(mockMicrophone.getRecordingPermissionsAsync).not.toHaveBeenCalled();
+      expect(mockMicrophone.requestRecordingPermissionsAsync).not.toHaveBeenCalled();
+      expect(mockMicrophone.useAudioRecorder).not.toHaveBeenCalled();
+    };
     render(<LucidMorningScreen />);
 
     expect(screen.getByTestId('lucid-morning')).toBeTruthy();
-    expect(mockPush).not.toHaveBeenCalled();
+    expectNoMicrophone();
 
     fireEvent.click(screen.getByTestId('lucid-morning-write'));
-    expect(mockPush).not.toHaveBeenCalled();
+    expectNoMicrophone();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     fireEvent.click(screen.getByTestId('lucid-morning-nothing'));
-    expect(mockPush).not.toHaveBeenCalled();
+    expectNoMicrophone();
   });
 
   it('requires non-empty trimmed write text and a cue before save', async () => {

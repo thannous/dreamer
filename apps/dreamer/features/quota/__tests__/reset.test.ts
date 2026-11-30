@@ -44,17 +44,15 @@ describe('quotaReset', () => {
     });
 
     it('given no date parameter when getting monthly period then uses current date', () => {
-      // No date provided, should use new Date()
+      jest.useFakeTimers({ now: new Date('2026-10-21T12:00:00Z') });
+      try {
+        const result = getMonthlyQuotaPeriod();
 
-      const result = getMonthlyQuotaPeriod();
-
-      expect(result.periodStart).toBeInstanceOf(Date);
-      expect(result.periodEnd).toBeInstanceOf(Date);
-      expect(result.periodStart.getUTCDate()).toBe(1);
-      expect(result.periodStart.getUTCHours()).toBe(0);
-      expect(result.periodStart.getUTCMinutes()).toBe(0);
-      expect(result.periodStart.getUTCSeconds()).toBe(0);
-      expect(result.periodStart.getUTCMilliseconds()).toBe(0);
+        expect(result.periodStart).toEqual(new Date('2026-10-01T00:00:00Z'));
+        expect(result.periodEnd).toEqual(new Date('2026-11-01T00:00:00Z'));
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     it('given date with timezone offset when getting monthly period then uses UTC dates', () => {

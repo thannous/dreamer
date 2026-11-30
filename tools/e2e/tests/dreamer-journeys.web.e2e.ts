@@ -1,6 +1,9 @@
 // Historical UI journeys on the SDK surface: trace.md numbers each tap and expect.
+import { surfaceOf } from '@e2e-dev/web';
 import { expect } from 'e2e';
+import type { Page } from 'playwright/test';
 import { journeyTest } from '../traced-parity-test';
+import { webEngine } from '../web-engine';
 import { answerSeal, dreamCards, journal, openDream, openHome, openSettings, search, searchField, selectProfile, startGuest } from '../web-journeys';
 const test = journeyTest();
 const phoneTest = journeyTest({ viewport: { width: 390, height: 844 } });
@@ -79,10 +82,27 @@ phoneTest('a search typed in a scrolled journal keeps its field until the user s
   // e2e has no locator.evaluate: read the shown list's scroll offset in the page.
   const scrolled = () => browser.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid="list.dreams"]')]
     .find(list => list.getClientRects().length > 0)?.scrollTop ?? null);
-  // Past the list's dismissal window and the web scroller's end of scroll.
-  const settle = () => browser.evaluate(() => new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)));
-  await browser.mouse.move(195, 640);
-  await browser.mouse.wheel(0, 400);
+  // The list's timers run on the page clock: the web scroller ends a scroll 100 ms after its
+  // last event, and a scroll counts as the user's for 150 ms after their wheel (performance.now).
+  // Installed here, it runs them all whenever moved on, a round trip between steps.
+  const clock = (surfaceOf(webEngine)!.page() as unknown as Page).clock;
+  await clock.install();
+  const settle = async () => { for (let ran = 0; ran < 1_000; ran += 250) await clock.runFor(250); };
+  // A wheel has reached the list once the page has seen it.
+  await browser.evaluate(() => {
+    const page = window as unknown as { __wheels: number };
+    page.__wheels = 0;
+    window.addEventListener('wheel', () => { page.__wheels += 1; }, { capture: true, passive: true });
+    return null;
+  });
+  const wheel = async (deltaX: number, deltaY: number) => {
+    const seen = () => browser.evaluate(() => (window as unknown as { __wheels: number }).__wheels);
+    const before = await seen();
+    await browser.mouse.move(195, 640);
+    await browser.mouse.wheel(deltaX, deltaY);
+    await expect.poll(seen).toBeGreaterThan(before);
+  };
+  await wheel(0, 400);
   await expect.poll(scrolled).toBeGreaterThan(0);
   // A reader types once the scroll has come to rest; a field focused mid-scroll is put away.
   await settle();
@@ -93,19 +113,17 @@ phoneTest('a search typed in a scrolled journal keeps its field until the user s
   await expect(field).toBeFocused();
   await expect(screen.getByTestId(/^dream\.item\./)).toHaveCount(1);
   await expect(screen.getByTestId(/^dream\.item\./)).toContainText('The Infinite Library');
-  // A gesture that does not move the list (a sideways wheel) leaves the field: wait past
-  // the list's dismissal window and the web scroller's end of scroll, then check.
+  // A gesture that does not move the list (a sideways wheel) leaves the field: once the page
+  // has seen it and every timer it could start has run, check.
   const resting = await scrolled();
-  await browser.mouse.move(195, 640);
-  await browser.mouse.wheel(120, 0);
+  await wheel(120, 0);
   await settle();
   expect(await scrolled()).toBe(resting);
   await expect(field).toBeFocused();
   // The user scrolling the whole journal puts the keyboard away, as a drag does natively.
   await field.fill('');
   await expect.poll(scrolled).toBe(0);
-  await browser.mouse.move(195, 640);
-  await browser.mouse.wheel(0, 400);
+  await wheel(0, 400);
   await expect.poll(scrolled).toBeGreaterThan(0);
   await expect(field).not.toBeFocused();
 });

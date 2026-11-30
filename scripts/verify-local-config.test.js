@@ -138,7 +138,7 @@ describe('verify-local.config.mjs', () => {
       return candidates.find((candidate) => existsSync(path.join(ROOT, candidate)) && statSync(path.join(ROOT, candidate)).isFile()) ?? null;
     };
     const files = tracked();
-    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards'];
+    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts'];
     for (const name of scopedChecks) {
       const check = checkNamed(name);
       // The files it names one by one (a whole-folder glob is read as text, not imported).
@@ -165,7 +165,7 @@ describe('verify-local.config.mjs', () => {
       const notInputs = new Set(outside(check.inputs, files));
       expect({ name, missing: outside(check.when, files.filter((file) => !notInputs.has(file))) }).toEqual({ name, missing: [] });
     }
-    for (const name of ['site-publish-guard', 'test-supabase-guard']) {
+    for (const name of ['site-publish-guard', 'test-supabase-guard', 'installed-package-contracts']) {
       expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
     }
     // Every PR still runs these, whatever it changes: the Node check first, then the four.
@@ -491,6 +491,15 @@ describe('verify-local.config.mjs', () => {
     const check = checkNamed('verify-config');
     expect(check.command).toBe('npm run test:file -- scripts/verify-local-config.test.js');
     expect(outside(check.when, ['verify-local.config.mjs', 'scripts/verify-local.mjs', '.gitattributes'])).toEqual([]);
+  });
+
+  it('runs the tests that read installed packages for a lockfile, manifest or patch change alone', () => {
+    // Jest relates none of them to the lockfile: jest-changed never ran them for a dependency update.
+    const check = checkNamed('installed-package-contracts');
+    const patch = 'patches/some-package+1.0.0.patch';
+    expect(outside(check.when, ['package-lock.json', 'package.json', patch])).toEqual([]);
+    // patch-package changes the installed files without touching the lockfile in every fingerprint.
+    expect(outside(check.inputs, [patch])).toEqual([]);
   });
 
   it('checks each independent security graph when only its manifest or lockfile changes', () => {

@@ -162,110 +162,63 @@ const settingsOnboardingKeys = [
   'analytics.privacy.error',
 ] as const;
 
+type Language = (typeof languages)[number];
+
+// Copy a locale legitimately writes as English does: cognates and a bare placeholder.
+const SAME_AS_ENGLISH: Partial<Record<Language, readonly string[]>> = {
+  fr: ['recording.status.duration', 'recording.preference.label'],
+  es: ['recording.status.duration'],
+  de: ['recording.status.duration', 'recording.remembered_profile.optional_badge'],
+  it: ['recording.status.duration', 'onboarding.privacy.link', 'onboarding.privacy.title'],
+  pt: ['recording.status.duration'],
+};
+
+/**
+ * Key parity (i18nKeyParity.test.ts) proves every key exists in all six packs. This names the
+ * `lang:key` pairs a locale does not actually translate: an empty value, or the English text
+ * left in place. It reads the packs, since the translator falls back to English and would hide both.
+ */
+async function untranslatedCopy(keys: readonly string[]): Promise<string[]> {
+  const packs = await Promise.all(languages.map((lang) => loadTranslations(lang)));
+  const english = packs[languages.indexOf('en')];
+  const gaps: string[] = [];
+  for (const key of keys) {
+    languages.forEach((lang, index) => {
+      const value = packs[index][key];
+      const leftInEnglish = lang !== 'en' && value === english[key] && !SAME_AS_ENGLISH[lang]?.includes(key);
+      if (!value?.trim() || leftInEnglish) gaps.push(`${lang}:${key}`);
+    });
+  }
+  return gaps;
+}
+
 describe('Recording i18n - bottom sheets', () => {
   it('has translations for analyze-prompt sheet in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of analyzePromptSheetKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(analyzePromptSheetKeys)).toEqual([]);
   });
 
   it('has translations for analysis-limit upsell sheet in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of analysisLimitSheetKeys) {
-        const value = t(key, { limit: 2 });
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(analysisLimitSheetKeys)).toEqual([]);
   });
 
   it('has translations for recording status and fallback copy in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of recordingStatusKeys) {
-        const value = t(key, { duration: '0:05' });
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(recordingStatusKeys)).toEqual([]);
   });
 
   it('has translations for recording mode switch copy in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of recordingModeKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(recordingModeKeys)).toEqual([]);
   });
 
   it('has translations for the remembered dream label in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of rememberedDreamLabelKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(rememberedDreamLabelKeys)).toEqual([]);
   });
 
   it('has translations for microphone controls in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of recordingMicKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(recordingMicKeys)).toEqual([]);
   });
 
   it('has translations for recording preference controls in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of recordingPreferenceKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(recordingPreferenceKeys)).toEqual([]);
   });
 
   it('uses verbal Write/Tell labels instead of a hidden capture menu', async () => {
@@ -289,18 +242,7 @@ describe('Recording i18n - bottom sheets', () => {
   });
 
   it('has translations for the microphone rationale in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of micRationaleKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(micRationaleKeys)).toEqual([]);
   });
 
   // App Review 5.1.1(iv): the button that precedes the system request must not ask for the permission itself.
@@ -314,33 +256,11 @@ describe('Recording i18n - bottom sheets', () => {
   });
 
   it('has translations for the recording onboarding tour in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of onboardingTourKeys) {
-        const value = t(key, { current: 1, total: 3 });
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(onboardingTourKeys)).toEqual([]);
   });
 
   it('has translations for first-run onboarding paths in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of firstRunOnboardingKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(firstRunOnboardingKeys)).toEqual([]);
   });
 
   it('states the finite guest recording cap in every language', async () => {
@@ -355,32 +275,10 @@ describe('Recording i18n - bottom sheets', () => {
   });
 
   it('has translations for remembered dream onboarding in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of rememberedDreamPromptKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(rememberedDreamPromptKeys)).toEqual([]);
   });
 
   it('has translations for replaying recording onboarding from settings', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of settingsOnboardingKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    expect(await untranslatedCopy(settingsOnboardingKeys)).toEqual([]);
   });
 });

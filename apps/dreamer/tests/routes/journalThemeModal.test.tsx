@@ -455,7 +455,9 @@ describe('Journal advanced filter sheet', () => {
 
     fireEvent.click(screen.getByTestId('btn.filterMore'));
 
-    expect(screen.getAllByTestId('icon-checkmark').length).toBeGreaterThan(0);
+    const checkmarks = screen.getAllByTestId('icon-checkmark');
+    expect(checkmarks).toHaveLength(1);
+    expect(screen.getByText('Mystique').closest('button')?.contains(checkmarks[0])).toBe(true);
   });
 
   it('[E] Given a theme is selected When selecting it again Then it clears the selection', () => {

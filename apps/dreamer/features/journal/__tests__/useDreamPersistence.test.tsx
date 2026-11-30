@@ -767,7 +767,8 @@ describe('useDreamPersistence', () => {
       const mutations: DreamMutation[] = [
         legacyMutation({ id: 'mut-1', type: 'create', dream, createdAt: Date.now() }),
       ];
-      mockGetPendingMutations.mockResolvedValue(mutations);
+      mockGetPendingMutations.mockImplementation(async (scope?: string | null) =>
+        scope === 'user:user-123' ? mutations : []);
       mockFetchFromSupabase.mockResolvedValue([]);
 
       const { result } = renderHook(() =>
@@ -777,7 +778,9 @@ describe('useDreamPersistence', () => {
       await flushEffects();
       expect(result.current.loaded).toBe(true);
 
-      expect(result.current.pendingMutations).toHaveLength(1);
+      expect(result.current.pendingMutations).toEqual(mutations);
+      expect(result.current.pendingMutationsScope).toBe('user:user-123');
+      expect(result.current.pendingMutationsLoaded).toBe(true);
     });
 
     it('applies pending mutations to remote dreams', async () => {
@@ -801,8 +804,12 @@ describe('useDreamPersistence', () => {
     });
 
     it('falls back to cached dreams on fetch error', async () => {
-      const cachedDreams = [buildDream({ id: 1, remoteId: 101 })];
-      mockGetCachedRemoteDreams.mockResolvedValue({ status: 'loaded', value: cachedDreams });
+      const cachedDreams = [buildDream({ id: 1, remoteId: 101, title: 'Cached for this account' })];
+      // Only this account's cache holds the dream: a read under any other
+      // scope would show an empty journal.
+      mockGetCachedRemoteDreams.mockImplementation(async (scope?: string | null) => (
+        scope === 'user:user-123' ? { status: 'loaded', value: cachedDreams } : { status: 'absent' }
+      ));
       mockFetchFromSupabase.mockRejectedValue(new Error('Network error'));
 
       const { result } = renderHook(() =>
@@ -812,7 +819,8 @@ describe('useDreamPersistence', () => {
       await flushEffects();
       expect(result.current.loaded).toBe(true);
 
-      expect(result.current.dreams).toHaveLength(1);
+      expect(result.current.dreams).toEqual(cachedDreams);
+      expect(result.current.refreshState.status).toBe('error');
     });
 
     it('keeps absence unproven when the remote fetch fails without a loaded cache', async () => {
@@ -840,12 +848,15 @@ describe('useDreamPersistence', () => {
       await flushEffects();
       expect(result.current.loaded).toBe(true);
 
-      const newDreams = [buildDream({ id: 1 })];
+      const newDreams = [buildDream({ id: 1, title: 'Saved to the account cache' })];
       await act(async () => {
         await result.current.persistRemoteDreams(newDreams);
       });
 
-      expect(mockSaveCachedRemoteDreams).toHaveBeenCalled();
+      expect(mockSaveCachedRemoteDreams).toHaveBeenLastCalledWith(
+        [expect.objectContaining({ id: 1, title: 'Saved to the account cache' })],
+        'user:user-123'
+      );
     });
 
     it('normalizes and sorts a remote edit once before publishing and saving the same snapshot', async () => {
@@ -1682,8 +1693,15 @@ describe('useDreamPersistence', () => {
 
       await flushEffects();
       expect(result.current.loaded).toBe(true);
+      expect(result.current.dreamsRef.current).toBe(result.current.dreams);
+      expect(result.current.dreams.map(dream => dream.id)).toEqual([1]);
 
-      expect(result.current.dreamsRef.current).toHaveLength(1);
+      await act(async () => {
+        await result.current.persistLocalDreams([buildDream({ id: 2 }), ...result.current.dreams]);
+      });
+
+      expect(result.current.dreamsRef.current).toBe(result.current.dreams);
+      expect(result.current.dreams.map(dream => dream.id)).toEqual([2, 1]);
     });
   });
 

@@ -153,14 +153,13 @@ describe('mock storage, through every owner', () => {
 
   describe('dream storage', () => {
     it('given saved dreams when retrieving dreams then returns sorted dreams', async () => {
-      const testDreams = [buildDream({ id: 2 }), buildDream({ id: 1 })];
+      const testDreams = [buildDream({ id: 1 }), buildDream({ id: 3 }), buildDream({ id: 2 })];
       await saveDreams(testDreams);
 
       const dreams = await readLoadedDreams(getSavedDreams());
 
-      expect(dreams).toHaveLength(2);
-      // Dreams are sorted by the service, verify both are present
-      expect(dreams.map(d => d.id)).toEqual(expect.arrayContaining([1, 2]));
+      // Newest first: the journal lists dreams by descending id.
+      expect(dreams.map(d => d.id)).toEqual([3, 2, 1]);
     });
 
     it('given empty dreams array when saving then stores empty array', async () => {

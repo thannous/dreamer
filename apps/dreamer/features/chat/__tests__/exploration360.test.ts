@@ -2,7 +2,6 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   canUseExploration360Synthesis,
-  EXPLORATION_360_AXES,
   getExploration360Progress,
   getExploration360SynthesisStatus,
   getNextExploration360Axis,
@@ -23,12 +22,22 @@ const buildDream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({
 });
 
 describe('exploration360', () => {
-  it('exposes the three guided exploration axes in product order', () => {
-    expect(EXPLORATION_360_AXES.map((axis) => axis.id)).toEqual([
+  it('guides the dreamer through symbols, then emotions, then growth', () => {
+    const exploredDream = (...categories: ('symbols' | 'emotions')[]) => buildDream({
+      chatHistory: categories.flatMap((category) => [
+        { id: `u-${category}`, role: 'user' as const, text: category, meta: { category } },
+        { id: `m-${category}`, role: 'model' as const, text: `${category} reply` },
+      ]),
+    });
+
+    expect(getExploration360Progress(buildDream()).axes.map((axis) => axis.id)).toEqual([
       'symbols',
       'emotions',
       'growth',
     ]);
+    expect(getNextExploration360Axis(exploredDream())?.id).toBe('symbols');
+    expect(getNextExploration360Axis(exploredDream('symbols'))?.id).toBe('emotions');
+    expect(getNextExploration360Axis(exploredDream('symbols', 'emotions'))?.id).toBe('growth');
   });
 
   it('returns empty progress for a dream without category replies', () => {
