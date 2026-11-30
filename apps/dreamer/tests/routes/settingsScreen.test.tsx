@@ -412,6 +412,7 @@ describe('Settings screen', () => {
     });
     screen.getByTestId('settings-plus-card').click();
     expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/paywall', params: { trigger: 'settings' } });
   });
 });
 
