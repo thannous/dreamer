@@ -335,12 +335,15 @@ describe('immersive breathing trainer', () => {
       status: 'paused',
       remainingSec: 150,
     });
+    // Mounting with the voice off already stopped it: count only what the pause does.
+    mockStopBreathVoice.mockClear();
     view.rerender(<BreatheExercise />);
     expect(mockStopBreathVoice).toHaveBeenCalled();
 
-    const stopsAfterPause = mockStopBreathVoice.mock.calls.length;
+    // While paused no phase effect holds a cleanup, so only the unmount can stop it here.
+    mockStopBreathVoice.mockClear();
     view.unmount();
-    expect(mockStopBreathVoice.mock.calls.length).toBeGreaterThan(stopsAfterPause);
+    expect(mockStopBreathVoice).toHaveBeenCalledTimes(1);
   });
 
   it('maps resume after a pause without looking like a fresh start', () => {
@@ -389,23 +392,34 @@ describe('immersive breathing trainer', () => {
     expect(mockStart).not.toHaveBeenCalled();
   });
 
-  it('keeps essential type scale at 160% and 200% instead of clamping it', () => {
-    const dimensions = jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({
-      width: 390,
-      height: 844,
-      scale: 3,
-      fontScale: 1.6,
-    });
+  it.each([1.6, 2])(
+    'keeps essential type scale at %sx instead of clamping it',
+    (fontScale) => {
+      const dimensions = jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({
+        width: 390,
+        height: 844,
+        scale: 3,
+        fontScale,
+      });
+      // React Native leaves text unclamped when the multiplier is unset or 0.
+      const expectScalesTo = (multiplier: number | undefined) => {
+        if (multiplier === undefined || multiplier === 0) return;
+        expect(multiplier).toBeGreaterThanOrEqual(fontScale);
+      };
 
-    try {
-      render(<BreatheExercise />);
-      const phase = screen.getByTestId(TID.Text.BreathePhase);
-      expect(phase.props.maxFontSizeMultiplier ?? 2).toBeGreaterThanOrEqual(2);
-      expect(screen.getByTestId(TID.Button.BreatheStart)).toBeTruthy();
-    } finally {
-      dimensions.mockRestore();
+      try {
+        render(<BreatheExercise />);
+        const phase = screen.getByTestId(TID.Text.BreathePhase);
+        expect(phase).toHaveTextContent('Ready');
+        expectScalesTo(phase.props.maxFontSizeMultiplier);
+
+        expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Begin');
+        expectScalesTo(screen.getByText('Begin').props.maxFontSizeMultiplier);
+      } finally {
+        dimensions.mockRestore();
+      }
     }
-  });
+  );
 
   it('pauses a playing session before the trainer takes over the soundscape', () => {
     mockPlayerStatus = 'playing';

@@ -1,7 +1,14 @@
 import { render, screen } from '@testing-library/react-native-legacy';
 import React from 'react';
 
-import { reflowTabLabel, TabLabel, tabLabelMaxWidth } from '@/app/(drawer)/(tabs)/_layout';
+import {
+  DrawerButton,
+  reflowTabLabel,
+  TabLabel,
+  tabLabelMaxWidth,
+} from '@/app/(drawer)/(tabs)/_layout';
+import { StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   accessibleMiniPlayerHeight,
   accessibleTabBarHeight,
@@ -22,6 +29,10 @@ jest.mock('@/components/player/MiniPlayer', () => ({
 
 jest.mock('@/context/PlayerContext', () => ({
   usePlayer: () => ({ session: null }),
+}));
+
+jest.mock('@/hooks/useChromeTheme', () => ({
+  useChromeTheme: () => ({ mode: 'dark', colors: jest.requireActual('@/constants/theme').NightTheme }),
 }));
 
 jest.mock('@/context/LanguageContext', () => ({
@@ -100,7 +111,19 @@ describe('accessible tab bar reflow', () => {
     expect(accessibleMiniPlayerHeight(57, fontScale)).toBe(expectedHeight);
   });
 
-  it('keeps tab titles clear of the 48dp drawer button', () => {
-    expect(DrawerButtonClearance).toBeGreaterThanOrEqual(48);
+  it('reserves at least the drawer button width beside the tab titles', () => {
+    render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 320, height: 640 },
+          insets: { top: 0, right: 0, bottom: 0, left: 0 },
+        }}>
+        <DrawerButton />
+      </SafeAreaProvider>
+    );
+
+    const button = StyleSheet.flatten(screen.getByTestId('btn.drawer.open').props.style);
+    expect(button.width).toBeGreaterThanOrEqual(48);
+    expect(DrawerButtonClearance).toBeGreaterThanOrEqual(button.width);
   });
 });
