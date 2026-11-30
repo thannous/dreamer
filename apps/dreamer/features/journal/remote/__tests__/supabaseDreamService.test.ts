@@ -40,11 +40,15 @@ jest.mock('@supabase/supabase-js', () => ({
 
 jest.mock('expo-image-manipulator', () => ({
   SaveFormat: { WEBP: 'webp' },
-  manipulateAsync: jest.fn(async () => ({
-    base64: 'dGVzdA==',
-    width: 100,
-    height: 100,
-  })),
+  ImageManipulator: { manipulate: () => ({
+    resize() {}, release() {}, renderAsync: async () => ({
+      saveAsync: async () => ({ uri: 'file:///cache/test.webp' }), release() {},
+    }),
+  }) },
+}));
+
+jest.mock('expo-file-system', () => ({
+  File: class { async bytes() { return Uint8Array.of(116, 101, 115, 116); } delete() {} },
 }));
 
 describe('supabaseDreamService', () => {

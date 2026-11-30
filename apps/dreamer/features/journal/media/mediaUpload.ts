@@ -18,11 +18,7 @@ type JournalMediaUploadDependencies = {
   getClient: () => SupabaseClient;
   isConfigured: () => boolean;
   invalidateDreamMedia: (reference: string) => void;
-  readImageFileBase64: (uri: string) => Promise<string>;
-  convertToWebpBase64: (
-    params: { base64?: string; uri?: string; contentType?: string },
-    options?: WebpOptions
-  ) => Promise<{ base64: string; contentType: string }>;
+  prepareImage: (uri: string, options: WebpOptions) => Promise<{ bytes: Uint8Array; contentType: string }>;
 };
 
 const isDataUriImage = (value?: string | null): value is string =>
@@ -30,52 +26,6 @@ const isDataUriImage = (value?: string | null): value is string =>
 
 const isFileUri = (value?: string | null): value is string =>
   Boolean(value && value.startsWith('file://'));
-
-const extractBase64Payload = (value: string): { base64: string; contentType: string } | null => {
-  const match = /^data:([^;]+);base64,(.+)$/i.exec(value);
-  if (!match) return null;
-  return { contentType: match[1], base64: match[2] };
-};
-
-const guessContentTypeFromPath = (path: string): string => {
-  if (path.endsWith('.png')) return 'image/png';
-  if (path.endsWith('.webp')) return 'image/webp';
-  if (path.endsWith('.gif')) return 'image/gif';
-  return 'image/jpeg';
-};
-
-const decodeBase64ToUint8Array = (base64: string): Uint8Array => {
-  if (typeof globalThis.atob === 'function') {
-    const binary = globalThis.atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return bytes;
-  }
-
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  const sanitized = base64.replace(/[^A-Za-z0-9+/=]/g, '');
-  const padding = sanitized.endsWith('==') ? 2 : sanitized.endsWith('=') ? 1 : 0;
-  const length = Math.floor((sanitized.length * 3) / 4) - padding;
-  const bytes = new Uint8Array(length);
-
-  let byteIndex = 0;
-  for (let i = 0; i < sanitized.length; i += 4) {
-    const enc1 = Math.max(0, chars.indexOf(sanitized[i]));
-    const enc2 = Math.max(0, chars.indexOf(sanitized[i + 1]));
-    const enc3 = sanitized[i + 2] === '=' ? 0 : Math.max(0, chars.indexOf(sanitized[i + 2]));
-    const enc4 = sanitized[i + 3] === '=' ? 0 : Math.max(0, chars.indexOf(sanitized[i + 3]));
-
-    const chunk = (enc1 << 18) | (enc2 << 12) | ((enc3 & 63) << 6) | (enc4 & 63);
-
-    if (byteIndex < length) bytes[byteIndex++] = (chunk >> 16) & 0xff;
-    if (byteIndex < length) bytes[byteIndex++] = (chunk >> 8) & 0xff;
-    if (byteIndex < length) bytes[byteIndex++] = chunk & 0xff;
-  }
-
-  return bytes;
-};
 
 /** Storage could not take the image; the local copy is intact and the upload can be tried again. */
 export class DreamImageUploadError extends Error {
@@ -94,7 +44,7 @@ export type EnsureRemoteImageOptions = {
 };
 
 export function createJournalMediaUploadService({
-  getClient, isConfigured, invalidateDreamMedia, readImageFileBase64, convertToWebpBase64,
+  getClient, isConfigured, invalidateDreamMedia, prepareImage,
 }: JournalMediaUploadDependencies) {
   const MAX_UPLOAD_DIMENSION = 1600;
   const THUMBNAIL_SQUARE_SIZE = 320;
@@ -146,7 +96,7 @@ export function createJournalMediaUploadService({
   };
 
   const uploadImageToBucket = async (
-    base64: string,
+    data: Uint8Array,
     contentType: string,
     userId: string,
     preferredPath?: string,
@@ -160,7 +110,6 @@ export function createJournalMediaUploadService({
       remoteId,
       variant,
     });
-    const data = decodeBase64ToUint8Array(base64);
 
     let uploaded: Awaited<ReturnType<ReturnType<ReturnType<typeof getClient>['storage']['from']>['upload']>>;
     try {
@@ -215,88 +164,19 @@ export function createJournalMediaUploadService({
     });
 
     try {
+      const uploadVariant = async (source: string, variant: 'image' | 'thumbnail', previous: string | null) => {
+        const image = await prepareImage(source, variant === 'image'
+          ? { maxDimension: MAX_UPLOAD_DIMENSION }
+          : { squareSize: THUMBNAIL_SQUARE_SIZE, compress: THUMBNAIL_COMPRESS });
+        return uploadImageToBucket(image.bytes, image.contentType, ownerId, previous ?? undefined, dream.remoteId, variant);
+      };
       if (imageUrl && (isDataUriImage(imageUrl) || isFileUri(imageUrl))) {
-        let contentType = 'image/jpeg';
-        let base64: string | null = null;
-
-        if (isDataUriImage(imageUrl)) {
-          const extracted = extractBase64Payload(imageUrl);
-          base64 = extracted?.base64 ?? null;
-          contentType = extracted?.contentType ?? contentType;
-        } else if (isFileUri(imageUrl)) {
-          base64 = await readImageFileBase64(imageUrl);
-          contentType = guessContentTypeFromPath(imageUrl);
-        }
-
-        if (base64) {
-          // Captured before imageUrl becomes the uploaded reference: the
-          // thumbnail below is cut from the same local file.
-          const localImageUri = isFileUri(imageUrl) ? imageUrl : undefined;
-          const webp = await convertToWebpBase64(
-            { base64, uri: localImageUri, contentType },
-            { maxDimension: MAX_UPLOAD_DIMENSION }
-          );
-          const remoteUrl = await uploadImageToBucket(
-            webp.base64,
-            webp.contentType,
-            ownerId,
-            previousRemoteImageUrl ?? undefined,
-            dream.remoteId
-          );
-          imageUrl = remoteUrl;
-          const thumb = await convertToWebpBase64(
-            { base64, uri: localImageUri, contentType },
-            { squareSize: THUMBNAIL_SQUARE_SIZE, compress: THUMBNAIL_COMPRESS }
-          );
-          const remoteThumbUrl = await uploadImageToBucket(
-            thumb.base64,
-            thumb.contentType,
-            ownerId,
-            previousRemoteThumbnailUrl ?? undefined,
-            dream.remoteId,
-            'thumbnail'
-          );
-          thumbnailUrl = remoteThumbUrl || thumbnailUrl || remoteUrl;
-          if (!thumbnailUrl || !isStoredDreamImageValue(thumbnailUrl)) {
-            thumbnailUrl = remoteUrl;
-          }
-        }
+        const source = imageUrl;
+        imageUrl = await uploadVariant(source, 'image', previousRemoteImageUrl);
+        thumbnailUrl = await uploadVariant(source, 'thumbnail', previousRemoteThumbnailUrl);
       } else if (thumbnailUrl && (isDataUriImage(thumbnailUrl) || isFileUri(thumbnailUrl))) {
-        let contentType = guessContentTypeFromPath(thumbnailUrl);
-        let base64: string | null = null;
-
-        if (isDataUriImage(thumbnailUrl)) {
-          const extracted = extractBase64Payload(thumbnailUrl);
-          base64 = extracted?.base64 ?? null;
-          contentType = extracted?.contentType ?? contentType;
-        } else if (isFileUri(thumbnailUrl)) {
-          base64 = await readImageFileBase64(thumbnailUrl);
-        }
-
-        if (base64) {
-          if (__DEV__) {
-            console.log('[supabaseDreamService] uploading thumbnail as webp', {
-              contentType,
-              base64Length: base64.length,
-            });
-          }
-          const webp = await convertToWebpBase64(
-            { base64, uri: isFileUri(thumbnailUrl) ? thumbnailUrl : undefined, contentType },
-            { squareSize: THUMBNAIL_SQUARE_SIZE, compress: THUMBNAIL_COMPRESS }
-          );
-          const remoteUrl = await uploadImageToBucket(
-            webp.base64,
-            webp.contentType,
-            ownerId,
-            previousRemoteThumbnailUrl ?? undefined,
-            dream.remoteId,
-            'thumbnail'
-          );
-          thumbnailUrl = remoteUrl;
-          if (!imageUrl || !isStoredDreamImageValue(imageUrl)) {
-            imageUrl = remoteUrl;
-          }
-        }
+        thumbnailUrl = await uploadVariant(thumbnailUrl, 'thumbnail', previousRemoteThumbnailUrl);
+        if (!isStoredDreamImageValue(imageUrl)) imageUrl = thumbnailUrl;
       }
 
       if (previousRemoteImageUrl && imageUrl && previousRemoteImageUrl !== imageUrl) {

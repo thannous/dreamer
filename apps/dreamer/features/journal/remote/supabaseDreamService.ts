@@ -2,7 +2,7 @@ import { createJournalRepository } from './repository';
 import { createJournalMutationTransport, type JournalMutationSyncOptions } from './mutationTransport';
 import { IncompleteJournalAckError, type CodedError } from '@/apps/dreamer/features/journal/remote/errors';
 import { createJournalMediaUploadService } from '../media/mediaUpload';
-import { readImageFileBase64, convertToWebpBase64 } from '../media/nativeImageAdapter';
+import { prepareImage } from '../media/nativeImageAdapter';
 import { invalidateDreamMedia } from '@/apps/dreamer/features/journal/media/dreamMediaService';
 
 import {
@@ -19,8 +19,7 @@ const { ensureRemoteImage } = createJournalMediaUploadService({
   getClient: () => supabase,
   isConfigured: () => isSupabaseConfigured,
   invalidateDreamMedia,
-  readImageFileBase64,
-  convertToWebpBase64,
+  prepareImage,
 });
 
 type ConflictError = CodedError & { remoteDream?: DreamAnalysis };

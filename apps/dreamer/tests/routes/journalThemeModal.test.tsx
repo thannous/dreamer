@@ -12,12 +12,16 @@ afterEach(() => {
   cleanup();
   mockWindowWidth = 390;
   mockHasDreams = true;
+  mockPreview = false;
+  mockRouteParams = {};
   mockPersistenceState = { status: 'ready', target: 'device' };
   mockRetryPersistence.mockClear();
 });
 
 let mockWindowWidth = 390;
 let mockHasDreams = true;
+let mockPreview = false;
+let mockRouteParams: Record<string, string> = {};
 let mockPersistenceState: { status: 'ready' | 'loading'; target: 'device' } | { status: 'error'; operation: 'read'; target: 'device' } = {
   status: 'ready',
   target: 'device',
@@ -40,6 +44,7 @@ jest.doMock('@/apps/dreamer/features/journal/remote/supabaseDreamService', () =>
 jest.doMock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreams: () => ({
     dreams: mockHasDreams ? [{ id: 1700000000000, title: 'Dream', transcript: 'A dream', dreamType: 'Symbolic Dream', chatHistory: [], isAnalyzed: false }] : [],
+    localFirstPage: mockPreview ? { dreams: [{ id: 24, title: 'Preview entry' }], ready: async () => true } : null,
     persistenceState: mockPersistenceState,
     retryPersistence: mockRetryPersistence,
   }),
@@ -212,18 +217,18 @@ jest.doMock('@shopify/flash-list', () => ({
   }: {
     ListHeaderComponent?: React.ReactNode;
     ListEmptyComponent?: React.ComponentType;
-    data?: unknown[];
-  }) => <>{ListHeaderComponent}{data?.length === 0 && ListEmptyComponent ? <ListEmptyComponent /> : null}</>,
+    data?: { title: string }[];
+  }) => <>{ListHeaderComponent}{data?.map(row => <span key={row.title}>{row.title}</span>)}{data?.length === 0 && ListEmptyComponent ? <ListEmptyComponent /> : null}</>,
 }));
 
 const mockPush = jest.fn();
 
 jest.doMock('expo-router', () => ({
-  router: { push: mockPush },
+  router: { push: mockPush, setParams: jest.fn() },
   useFocusEffect: () => {},
   useNavigation: () => ({ setOptions: jest.fn() }),
   usePathname: () => '/journal',
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockRouteParams,
 }));
 
 jest.doMock('react-native', () => {
@@ -405,6 +410,17 @@ jest.doMock('@/apps/dreamer/features/journal/share/DreamShareComposer', () => ({
 const { default: JournalListScreen } = require('@/app/(tabs)/journal');
 
 describe('Journal advanced filter sheet', () => {
+  it('shows the guest preview only until a symbol link requests a filtered journal', () => {
+    mockHasDreams = false;
+    mockPreview = true;
+    mockPersistenceState = { status: 'loading', target: 'device' };
+    const view = render(<JournalListScreen />);
+    expect(screen.getByText('Preview entry')).toBeTruthy();
+    mockRouteParams = { filter: 'test-symbol', symbol: 'd:water' };
+    view.rerender(<JournalListScreen />);
+    expect(screen.queryByText('Preview entry')).toBeNull();
+  });
+
   it('waits for a successful read before presenting a first-use empty journal', () => {
     mockHasDreams = false;
     mockPersistenceState = { status: 'loading', target: 'device' };
