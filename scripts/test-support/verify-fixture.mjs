@@ -107,13 +107,10 @@ export function makeRepository() {
   const runLog = path.join(base, 'run.log');
   const from = templateRepository();
   cpSync(from, base, { recursive: true });
-  // The clone's remote is the template's origin: point it at this copy's own.
-  const gitConfig = path.join(base, 'work', '.git', 'config');
-  const templateOrigin = path.join(from, 'origin.git');
-  const text = readFileSync(gitConfig, 'utf8');
-  if (!text.includes(templateOrigin)) throw new Error(`${gitConfig} does not name ${templateOrigin}`);
-  writeFileSync(gitConfig, text.split(templateOrigin).join(origin));
   const { work, env, git, write } = repositoryAt(base);
+  // The clone's remote is the template's origin: point it at this copy's own.
+  // Through git, which escapes a backslash or a quote of the path in its config.
+  git(['remote', 'set-url', 'origin', origin]);
   const commit = (message, files) => {
     for (const [file, content] of Object.entries(files)) write(file, content);
     git(['add', '-A']);
