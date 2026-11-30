@@ -53,9 +53,21 @@ if (process.env.E2E_KEEP_METRO_CACHE !== undefined && !['0', '1'].includes(proce
   throw new Error('E2E_KEEP_METRO_CACHE takes 0 or 1.');
 const keepMetroCache = process.env.E2E_KEEP_METRO_CACHE !== '0' && product !== 'meditation';
 // A phone serial only with the marker run.mjs sets for a Simlock fleet lease (owner decision 2026-11-06).
-const fleetPhone = platform === 'android' && process.env.E2E_SIMLOCK_PHYSICAL_GRANT === '1' && Boolean(process.env.E2E_SIMLOCK_LEASE_ID);
+const fleetLease = process.env.E2E_SIMLOCK_LEASE_ID;
+const fleetStateDir = process.env.AGENT_DEVICE_STATE_DIR;
+const fleetPhone = platform === 'android' && process.env.E2E_SIMLOCK_PHYSICAL_GRANT === '1'
+  && Boolean(fleetLease && fleetStateDir);
 if (native && (!device || (platform === 'android' && !fleetPhone && !/^emulator-\d+$/.test(device))))
   throw new Error('Name an explicit emulator/simulator with E2E_DEVICE; a phone comes only from a Simlock fleet lease.');
+// TesterArmy treats an arbitrary device string as a model name. Pass the leased
+// phone's serial as a deviceId so the engine selects it by identity.
+const nativeDevice = fleetPhone && fleetLease && fleetStateDir && device ? {
+  name: 'Simlock fleet phone',
+  acquire: async () => ({ id: fleetLease, deviceId: device, client: { stateDir: fleetStateDir } }),
+  release: async () => {
+    // run.mjs already owns the lease and releases it after recording cleanup.
+  },
+} : device;
 // run.mjs resolves the web worker count and records it; a native target drives its one device.
 const requestedWorkers = process.env.E2E_WORKERS;
 if (requestedWorkers !== undefined && (native || !/^[1-9]\d?$/.test(requestedWorkers)))
@@ -94,7 +106,7 @@ export default {
   targets: [{
     name: `${product}-${platform}`,
     engine: native
-      ? mobile({ platform: platform as 'android' | 'ios', device, videoTouches: false,
+      ? mobile({ platform: platform as 'android' | 'ios', device: nativeDevice, videoTouches: false,
         // run.mjs names one agent-device session per device; iOS sheets and fades outlast the
         // default 500 ms the engine gives a control that came with the last action.
         session: process.env.E2E_AGENT_SESSION, transition: platform === 'ios' ? 800 : undefined })
