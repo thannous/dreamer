@@ -683,7 +683,8 @@ describe('useRecordingSession', () => {
         await result.current.forceStopRecording('blur');
       });
 
-      // Should not throw and state should remain false
+      // An idle hook leaves the audio session alone: no reset of the recording mode.
+      expect(setAudioModeAsync).not.toHaveBeenCalled();
       expect(result.current.isRecording).toBe(false);
     });
   });
@@ -725,12 +726,24 @@ describe('useRecordingSession', () => {
   });
 
   describe('setupAppStateListener', () => {
-    it('should return cleanup function', () => {
+    it('cleanup removes the app state subscription and stops an active recording', async () => {
+      const remove = jest.fn();
+      jest.mocked(AppState.addEventListener).mockReturnValue({ remove } as never);
       const { result } = renderHook(() => useRecordingSession(defaultOptions));
+      await act(async () => {
+        await result.current.startRecording('');
+      });
+      let cleanup: (() => void) | undefined;
+      act(() => {
+        cleanup = result.current.setupAppStateListener();
+      });
 
-      const cleanup = result.current.setupAppStateListener();
+      await act(async () => {
+        cleanup?.();
+      });
 
-      expect(typeof cleanup).toBe('function');
+      expect(remove).toHaveBeenCalledTimes(1);
+      expect(result.current.isRecording).toBe(false);
     });
 
     it('should stop recording when app goes to background', async () => {

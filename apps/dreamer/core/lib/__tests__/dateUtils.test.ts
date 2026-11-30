@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import { formatDreamDate, formatDreamTime, formatShortDate, getCurrentMoonCycleTimestamp } from '../dateUtils';
 
@@ -30,8 +30,10 @@ describe('dateUtils', () => {
     });
 
     it('given timestamp with French locale when formatting then returns 24h format', () => {
-      const result = formatDreamTime(testTimestamp, 'fr-FR');
-      expect(result).toMatch(/10:30|10 h 30/);
+      const afternoon = new Date('2024-03-15T14:45:00').getTime();
+      const result = formatDreamTime(afternoon, 'fr-FR');
+      expect(result).toMatch(/^14\s?[:h]\s?45$/);
+      expect(result).not.toMatch(/PM/i);
     });
 
     it('given afternoon timestamp when formatting then shows PM', () => {
@@ -54,16 +56,20 @@ describe('dateUtils', () => {
   });
 
   describe('getCurrentMoonCycleTimestamp', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
     it('given default locale when getting moon cycle then returns formatted string', () => {
       const result = getCurrentMoonCycleTimestamp();
       expect(result).toContain('Cycle of the Moon:');
     });
 
     it('given English locale when getting moon cycle then includes date parts', () => {
+      jest.useFakeTimers({ now: new Date(2024, 2, 15, 22, 5) });
       const result = getCurrentMoonCycleTimestamp('en-US');
-      expect(result).toContain('Cycle of the Moon:');
-      // Should contain month, day, year, and time
-      expect(result).toMatch(/\d{4}/); // year
+      // Month, day, year and time of the current moment.
+      expect(result).toMatch(/^Cycle of the Moon: March 15, 2024 at 10:05\sPM$/);
     });
   });
 });

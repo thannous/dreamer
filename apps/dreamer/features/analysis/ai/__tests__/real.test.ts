@@ -614,9 +614,11 @@ describe('geminiServiceReal', () => {
   });
 
   describe('resetChat', () => {
-    it('is a no-op function (stateless backend)', () => {
-      // Should not throw and should return undefined
-      expect(resetChat()).toBeUndefined();
+    it('sends no request, since the chat backend keeps no session state', () => {
+      resetChat();
+
+      expect(global.fetch).not.toHaveBeenCalled();
+      expect(mockStreamingFetch).not.toHaveBeenCalled();
     });
   });
 

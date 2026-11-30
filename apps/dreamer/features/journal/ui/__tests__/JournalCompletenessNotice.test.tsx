@@ -12,10 +12,13 @@ it('offers a retry for incomplete content and describes trends scope', () => {
   fireEvent.press(getByRole('button'));
   expect(onRetry).toHaveBeenCalledTimes(1);
 });
-it('shows loading without a retry and hides when exhaustive', () => {
-  const { getByText, queryByRole, queryByText, rerender } = render(<JournalCompletenessNotice status="loading" onRetry={jest.fn()} />);
+it('shows loading without a retry', () => {
+  const { getByText, queryByRole } = render(<JournalCompletenessNotice status="loading" onRetry={jest.fn()} />);
   expect(getByText('journal.completeness.loading')).toBeTruthy();
   expect(queryByRole('button')).toBeNull();
+});
+it('renders nothing once the journal is exhaustive', () => {
+  const { toJSON, rerender } = render(<JournalCompletenessNotice status="loading" onRetry={jest.fn()} />);
   rerender(<JournalCompletenessNotice status="complete" onRetry={jest.fn()} />);
-  expect(queryByText('journal.completeness.loading')).toBeNull();
+  expect(toJSON()).toBeNull();
 });

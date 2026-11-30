@@ -233,9 +233,9 @@ describe('useRecordingDraftPersistence', () => {
     expect(mockSaveTranscript).toHaveBeenCalledWith(voiced);
   });
 
-  it('does not clear a draft when addDream never succeeds', async () => {
+  it('keeps the draft through background and unmount flushes when no journal save is confirmed', async () => {
     const onRestore = jest.fn();
-    const { result } = renderHook(() =>
+    const { result, unmount } = renderHook(() =>
       useRecordingDraftPersistence({ scope: 'guest', transcript: '', onRestore })
     );
     await flushPromises();
@@ -248,8 +248,19 @@ describe('useRecordingDraftPersistence', () => {
     });
     await flushPromises();
 
-    expect(mockSaveTranscript).toHaveBeenCalledWith('keep me after a failed save');
-    expect(mockSaveTranscript).not.toHaveBeenCalledWith('');
+    // The journal save fails, so clearAfterSuccessfulSave is never called; the
+    // user leaves the app, then the screen.
+    act(() => {
+      appStateListener?.('background');
+    });
+    await flushPromises();
+    act(() => {
+      unmount();
+    });
+    await flushPromises();
+
+    expect(mockSaveTranscript.mock.calls).toEqual([['keep me after a failed save']]);
+    expect(result.current.lastPersistedValue).toBe('keep me after a failed save');
   });
 
   it('clears the draft exactly once after a successful save and ignores stale writes', async () => {

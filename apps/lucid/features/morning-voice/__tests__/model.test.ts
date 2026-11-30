@@ -190,12 +190,9 @@ describe('Lucid morning voice-note domain', () => {
     expect(() =>
       transitionLucidMorningVoiceCapture(createIdleLucidMorningVoiceCaptureState(), 'pause')
     ).toThrow(LucidMorningVoiceNoteError);
-    try {
-      transitionLucidMorningVoiceCapture(createIdleLucidMorningVoiceCaptureState(), 'resume');
-    } catch (error) {
-      expect(error).toBeInstanceOf(LucidMorningVoiceNoteError);
-      expect((error as LucidMorningVoiceNoteError).reason).toBe('invalid_transition');
-    }
+    expect(() =>
+      transitionLucidMorningVoiceCapture(createIdleLucidMorningVoiceCaptureState(), 'resume')
+    ).toThrow(expect.objectContaining({ reason: 'invalid_transition' }));
     expect(canLucidMorningVoiceCapture('persist_ready', 'recording')).toBe(false);
     expect(() =>
       transitionLucidMorningVoiceCapture(createIdleLucidMorningVoiceCaptureState(), 'create', {

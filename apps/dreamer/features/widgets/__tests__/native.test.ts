@@ -98,7 +98,7 @@ describe('noctaliaWidgets', () => {
     expect(leftover.end).toHaveBeenCalledWith('immediate');
   });
 
-  it('hands the dream identity to the app link, as the journal reads it', () => {
+  it('passes the dream identity to expo-linking as query parameters', () => {
     mockRequireOptionalNativeModule.mockReturnValue({});
     const service = load();
 

@@ -197,6 +197,11 @@ describe('Lucid Trainer settings', () => {
   it('keeps the unsold Plus plan and the Apple Health prototype out of resources', () => {
     render(<LucidSettingsScreen />);
     fireEvent.click(screen.getByTestId('lucid-settings-resources'));
+    for (const label of ['Permissions', 'Science and limits', 'Privacy', 'Data management', 'About']) {
+      expect(screen.getByRole('button', { name: label })).not.toBeNull();
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    expect(mockPush).toHaveBeenCalledWith('/lucid/help');
     expect(screen.queryByRole('button', { name: 'Apple Health sleep import' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Subscription' })).toBeNull();
   });

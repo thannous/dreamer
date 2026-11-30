@@ -702,13 +702,21 @@ describe('Paywall screen', () => {
   });
 
   it('does not open on an error left in the shared provider by a refresh made elsewhere', () => {
+    const subscription = mockUseSubscription();
     const clearStaleError = jest.fn();
-    mockUseSubscription.mockReturnValue({
-      ...mockUseSubscription(), error: new Error('subscription.error.refresh_unavailable'), clearError: clearStaleError,
+    // The provider keeps its error until it is cleared, as the shared subscription state does.
+    mockUseSubscription.mockImplementation(() => {
+      const [error, setError] = React.useState<Error | null>(new Error('subscription.error.refresh_unavailable'));
+      const clearError = React.useCallback(() => {
+        clearStaleError();
+        setError(null);
+      }, []);
+      return { ...subscription, error, clearError };
     });
     render(<PaywallScreen />);
 
     expect(clearStaleError).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId(TID.BottomSheet.PaywallError)).toBeNull();
   });
 
   // The keyless web build falls back to the simulated store, which completes a purchase without payment.
@@ -838,8 +846,9 @@ describe('Paywall screen', () => {
 
   it('clears the return-to-paywall intent when the paywall is closed on purpose', () => {
     render(<PaywallScreen />);
+    expect(mockClearReturnToPaywallIntent).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId(TID.Button.PaywallClose));
-    expect(mockClearReturnToPaywallIntent).toHaveBeenCalled();
+    expect(mockClearReturnToPaywallIntent).toHaveBeenCalledTimes(1);
   });
 
   it('shows the free-trial CTA and footnote when the selected plan has a trial', async () => {

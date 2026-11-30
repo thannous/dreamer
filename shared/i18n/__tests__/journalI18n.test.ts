@@ -84,80 +84,34 @@ const detailActionKeys = [
   'journal.detail.stale.dismiss',
 ] as const;
 
+// Reads each language pack itself: the translator would answer a key missing from one
+// language with the English text.
+async function untranslatedKeys(keys: readonly string[]): Promise<string[]> {
+  const packs = await Promise.all(languages.map(async (lang) => [lang, await loadTranslations(lang)] as const));
+  return packs.flatMap(([lang, pack]) =>
+    keys.filter((key) => typeof pack[key] !== 'string' || pack[key].trim() === '').map((key) => `${lang}: ${key}`)
+  );
+}
+
 describe('Journal i18n - badges & filter accessibility', () => {
   it('has translations for badge labels in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of badgeKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    await expect(untranslatedKeys(badgeKeys)).resolves.toEqual([]);
   });
 
   it('has translations for journal empty states in all supported languages', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of emptyStateKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    await expect(untranslatedKeys(emptyStateKeys)).resolves.toEqual([]);
   });
 
   it('has translations for journal filter labels and accessibility copy', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of filterAccessibilityKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    await expect(untranslatedKeys(filterAccessibilityKeys)).resolves.toEqual([]);
   });
 
   it('has translations for advanced filter sheet copy', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of advancedFilterSheetKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    await expect(untranslatedKeys(advancedFilterSheetKeys)).resolves.toEqual([]);
   });
 
   it('has translations for dream detail action-card copy', async () => {
-    await Promise.all(languages.map((lang) => loadTranslations(lang)));
-
-    for (const lang of languages) {
-      const t = getTranslator(lang);
-
-      for (const key of detailActionKeys) {
-        const value = t(key);
-        expect(value).not.toBe(key);
-        expect(typeof value).toBe('string');
-        expect(value.length).toBeGreaterThan(0);
-      }
-    }
+    await expect(untranslatedKeys(detailActionKeys)).resolves.toEqual([]);
   });
 });
 

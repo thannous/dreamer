@@ -277,38 +277,28 @@ describe('world purchase handoff', () => {
     expect(screen.getByLabelText(copy.soundOn)).toBeTruthy();
   });
 
-  it('keeps dawn preview copy on dawn and tide copy on tide', () => {
-    mockWorldId = 'dawn';
-    const dawn = worldPurchaseCopy('dawn');
-    const { unmount } = render(<WorldPurchaseScreen />);
-
-    expect(screen.getByText(dawn.world)).toBeTruthy();
-    expect(screen.queryByText(dawn.foreignWorld)).toBeNull();
-    expect(screen.getByLabelText(dawn.soundOn)).toBeTruthy();
-    expect(screen.getByText(mockEn['world.purchase.preview.summary'])).toBeTruthy();
-    // Dawn is a free world: the one-time purchase wording belongs to paid worlds only.
-    expect(screen.queryByText(dawn.notPlusDetail)).toBeNull();
-    expect(dawn.soundOn).toContain(dawn.world);
-    expect(dawn.soundOn).not.toContain(dawn.foreignWorld);
-    expect(dawn.notPlusDetail).toContain(dawn.world);
-    expect(dawn.notPlusDetail).not.toContain(dawn.foreignWorld);
-    expect(screen.queryByText(/Listen to the tide|ocean ambience|underwater night|Through the storm/i)).toBeNull();
-    expect(mockUseWorldSoundscape).toHaveBeenCalledWith('dawn', false);
-    unmount();
-
-    mockWorldId = 'tide';
-    const tide = worldPurchaseCopy('tide');
+  it.each([
+    { worldId: 'dawn' as const, otherId: 'tide' as const, paid: false },
+    { worldId: 'tide' as const, otherId: 'dawn' as const, paid: true },
+  ])('keeps $worldId preview copy on $worldId', ({ worldId, otherId, paid }) => {
+    mockWorldId = worldId;
+    const copy = worldPurchaseCopy(worldId);
     render(<WorldPurchaseScreen />);
 
-    expect(screen.getByText(tide.world)).toBeTruthy();
-    expect(screen.queryByText(tide.foreignWorld)).toBeNull();
-    expect(screen.getByLabelText(tide.soundOn)).toBeTruthy();
-    expect(screen.getByText(tide.notPlusDetail)).toBeTruthy();
-    expect(tide.soundOn).toContain(tide.world);
-    expect(tide.soundOn).not.toContain(tide.foreignWorld);
-    expect(tide.notPlusDetail).toContain(tide.world);
-    expect(tide.notPlusDetail).not.toContain(tide.foreignWorld);
-    expect(mockUseWorldSoundscape).toHaveBeenCalledWith('tide', false);
+    expect(screen.getByText(copy.world)).toBeTruthy();
+    expect(screen.queryByText(copy.foreignWorld)).toBeNull();
+    expect(screen.getByText(mockEn[`world.${worldId}.purchaseDescription`])).toBeTruthy();
+    expect(screen.queryByText(mockEn[`world.${otherId}.purchaseDescription`])).toBeNull();
+    expect(screen.getByLabelText(copy.soundOn)).toBeTruthy();
+    expect(screen.queryByLabelText(worldPurchaseCopy(otherId).soundOn)).toBeNull();
+    expect(screen.getByText(mockEn['world.purchase.preview.summary'])).toBeTruthy();
+    // The one-time purchase wording belongs to paid worlds only (dawn is free).
+    if (paid) {
+      expect(screen.getByText(copy.notPlusDetail)).toBeTruthy();
+    } else {
+      expect(screen.queryByText(copy.notPlusDetail)).toBeNull();
+    }
+    expect(mockUseWorldSoundscape).toHaveBeenCalledWith(worldId, false);
   });
 
   it.each(SHIPPED_LANGUAGES)(

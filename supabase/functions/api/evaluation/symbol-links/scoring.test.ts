@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assertAlmostEquals, assertEquals, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { buildBaselineAnalysisPrompt } from './baseline-prompt.ts';
 import { SYMBOL_LINK_CASES, type SymbolLinkCase, validateCases } from './cases.ts';
 import {
@@ -136,7 +136,13 @@ Deno.test('variant metrics separate recall, omission, false links and pairs miss
 });
 
 Deno.test('cost uses the Haiku 5.5 list prices', () => {
-  assertEquals(costUsd({ inputTokens: 1_000_000, outputTokens: 1_000_000, cacheReadTokens: 0, cacheWriteTokens: 0 }), 0.6);
+  // Distinct volumes per token kind, so a wrong or swapped rate changes the total:
+  // 1M input at $0.10, 2M output at $0.50, 3M cache reads at $0.01, 4M 5-minute cache writes at $0.125.
+  assertAlmostEquals(
+    costUsd({ inputTokens: 1_000_000, outputTokens: 2_000_000, cacheReadTokens: 3_000_000, cacheWriteTokens: 4_000_000 }),
+    0.1 + 1 + 0.03 + 0.5,
+    1e-9,
+  );
 });
 
 Deno.test('the corpus is valid; a stateful pattern or a repeated id is refused', () => {

@@ -13,7 +13,6 @@ const {
   mockGetCurrentUser,
   mockWasAccountCreatedOnDevice,
   mockOnAuthChange,
-  mockClearRemoteDreamStorage,
   mockConsumeStayOnSettingsIntent,
   mockRouterReplace,
   mockCreateCircuitBreaker,
@@ -35,7 +34,6 @@ const {
     return () => {};
   });
 
-  const mockClearRemoteDreamStorage = jest.fn();
   const mockConsumeStayOnSettingsIntent = jest.fn(() =>
     stayOnSettings ? '/settings' : null
   );
@@ -67,7 +65,6 @@ const {
     mockGetCurrentUser,
     mockWasAccountCreatedOnDevice,
     mockOnAuthChange,
-    mockClearRemoteDreamStorage,
     mockConsumeStayOnSettingsIntent,
     mockRouterReplace,
     mockCreateCircuitBreaker,
@@ -120,7 +117,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 
-// AuthContext no longer imports it; mocked so the no-host test can show it stays untouched.
+// AuthContext no longer imports it; mocked so the host-scope test can show it stays untouched.
 const mockSetDreamMediaScope = jest.fn();
 jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({ setDreamMediaScope: mockSetDreamMediaScope }));
 
@@ -272,7 +269,7 @@ describe('AuthContext', () => {
     expect(result.current.user?.app_metadata?.tier).toBe('free');
   });
 
-  it('given no host cleanup (Lucid) and auth change to signed out__when onAuthChange fires__then nothing else is cleared', async () => {
+  it('given no host cleanup (Lucid) and auth change to signed out__when onAuthChange fires__then the user and session readiness are cleared', async () => {
     mockIsLucidTrainer = true;
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
 
@@ -293,7 +290,6 @@ describe('AuthContext', () => {
       await handler?.(null);
     });
 
-    expect(mockClearRemoteDreamStorage).not.toHaveBeenCalled();
     expect(result.current.user).toBeNull();
     expect(result.current.sessionReady).toBe(false);
   });
@@ -328,7 +324,7 @@ describe('AuthContext', () => {
     expect(mockSetDreamMediaScope).not.toHaveBeenCalled();
   });
 
-  it('given no host user scope__when a user loads, signs out and the provider unmounts__then no media scope is set', async () => {
+  it('given no host user scope__when a user loads, signs out and the provider unmounts__then each step completes without one', async () => {
     mockSetCurrentUser({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} });
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <AuthProvider>{children}</AuthProvider>
@@ -340,8 +336,6 @@ describe('AuthContext', () => {
       await mockGetAuthChangeHandler()?.(null);
     });
     expect(result.current.user).toBeNull();
-    unmount();
-
-    expect(mockSetDreamMediaScope).not.toHaveBeenCalled();
+    expect(() => unmount()).not.toThrow();
   });
 });

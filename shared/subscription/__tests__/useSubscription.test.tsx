@@ -1101,14 +1101,17 @@ describe('useSubscription', () => {
 
   describe('error handling and formatting', () => {
     it('given unknown error when formatting then returns generic error message', async () => {
+      const { purchaseSubscriptionPackage } = require('@/shared/subscription/store');
+      // Not an Error, so it carries no message the hook could recognise or pass through.
+      jest.mocked(purchaseSubscriptionPackage).mockRejectedValueOnce({ code: 'UNEXPECTED_STORE_FAILURE' });
+
       const { result } = renderSubscriptionHook();
 
       await act(async () => {
-        // Test basic error handling by triggering a purchase error
         await result.current.purchase('mock_monthly').catch(() => {});
       });
 
-      // Basic error handling test - just ensure no unhandled errors
+      expect(result.current.error?.message).toBe('subscription.error.unknown');
       expect(result.current.processing).toBe(false);
     });
   });

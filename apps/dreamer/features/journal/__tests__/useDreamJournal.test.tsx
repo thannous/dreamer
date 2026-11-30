@@ -464,14 +464,19 @@ describe('useDreamJournal', () => {
 
     it('falls back to cached dreams when remote fetch fails', async () => {
       setMockUser({ id: 'user-1' });
-      const cachedDreams = [buildDream({ id: 1 })];
+      const cachedDreams = [buildDream({ id: 1, title: 'Cached before the outage' })];
       mockFetchDreamsFromSupabase.mockRejectedValue(new Error('Network error'));
-      setCachedRemoteDreams(cachedDreams);
+      mockGetCachedRemoteDreams.mockImplementation(async (scope?: string | null) =>
+        loadedDreams(scope === 'user:user-1' ? cachedDreams : []));
 
       const { result } = await renderLoadedDreamJournal();
 
-      expect(result.current.dreams).toHaveLength(1);
-      expect(mockGetCachedRemoteDreams).toHaveBeenCalled();
+      await waitFor(() => {
+        expect(result.current.refreshState).toEqual({ status: 'error' });
+      }, FAST_WAIT_OPTIONS);
+      expect(result.current.dreams).toEqual([
+        expect.objectContaining({ id: 1, title: 'Cached before the outage' }),
+      ]);
     });
 
     it('applies pending mutations on top of remote dreams', async () => {
@@ -2367,15 +2372,27 @@ describe('useDreamJournal', () => {
           status: 'running',
           requestedAt: Date.now(),
         },
+        // Reconciled after the foreign job in the same pass: its status request
+        // shows that the pass has already handled the foreign job.
+        {
+          dreamId: 7,
+          remoteDreamId: 707,
+          jobId: 'job-on-screen',
+          clientRequestId: 'image-request-7',
+          status: 'running',
+          requestedAt: Date.now(),
+        },
       ]);
 
       await renderLoadedDreamJournal();
-      await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 50));
-      });
+      await waitFor(() => {
+        expect(mockGetImageGenerationJobStatus).toHaveBeenCalledWith('job-on-screen');
+      }, FAST_WAIT_OPTIONS);
 
-      expect(mockGetImageGenerationJobStatus).not.toHaveBeenCalled();
-      expect(mockSavePendingImageJobs).not.toHaveBeenCalledWith([]);
+      expect(mockGetImageGenerationJobStatus).not.toHaveBeenCalledWith('job-of-another-account');
+      for (const [savedJobs] of mockSavePendingImageJobs.mock.calls) {
+        expect(savedJobs).toContainEqual(expect.objectContaining({ jobId: 'job-of-another-account' }));
+      }
     });
 
     it('forgets an image job whose dream has been missing for more than a day', async () => {

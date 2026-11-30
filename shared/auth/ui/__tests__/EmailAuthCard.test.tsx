@@ -27,7 +27,8 @@ jest.mock('react-native', () => {
       disabled?: boolean;
       testID?: string;
     }) => (
-      <button data-testid={testID} disabled={disabled} onClick={onPress}>
+      // type="button": like React Native Web's Pressable, a press never submits the enclosing form.
+      <button type="button" data-testid={testID} disabled={disabled} onClick={onPress}>
         {typeof children === 'function' ? children({ pressed: false }) : children}
       </button>
     ),
@@ -219,7 +220,9 @@ jest.mock('@/shared/network/supabase', () => ({
 }));
 
 jest.mock('@/shared/auth/ui/EmailVerificationDialog', () => ({
-  EmailVerificationPendingDialog: () => <div data-testid="email-verification-dialog" />,
+  EmailVerificationPendingDialog: ({ email, visible }: { email: string; visible: boolean }) => (
+    visible ? <div data-testid="email-verification-dialog" data-email={email} /> : null
+  ),
   EmailVerificationSuccessDialog: () => <div data-testid="email-verification-dialog" />,
 }));
 
@@ -542,10 +545,10 @@ describe('EmailAuthCard', () => {
     fireEvent.click(screen.getByTestId(TID.Button.AuthSignUp));
 
     await waitFor(() => {
-      expect(mockSignUpWithEmailPassword).toHaveBeenCalledWith('user@example.com', 'password', 'en');
+      expect(screen.getByTestId('email-verification-dialog').getAttribute('data-email')).toBe('user@example.com');
     });
-
-    expect(mockRequestStayOnSettingsIntent).toHaveBeenCalled();
+    expect(mockSignUpWithEmailPassword).toHaveBeenCalledWith('user@example.com', 'password', 'en');
+    expect(screen.getByText('settings.account.banner.unverified.title')).toBeDefined();
   });
 
   it('does not show unverified banner when sign-up returns confirmed email', async () => {
@@ -562,11 +565,13 @@ describe('EmailAuthCard', () => {
 
     fireEvent.click(screen.getByTestId(TID.Button.AuthSignUp));
 
+    // The cleared password shows the sign-up result has been applied.
     await waitFor(() => {
-      expect(mockSignUpWithEmailPassword).toHaveBeenCalled();
+      expect((screen.getByTestId(TID.Input.AuthPassword) as HTMLInputElement).value).toBe('');
     });
-
+    expect(mockSignUpWithEmailPassword).toHaveBeenCalledWith('user@example.com', 'password', 'en');
     expect(screen.queryByText('settings.account.banner.unverified.title')).toBeNull();
+    expect(screen.queryByTestId('email-verification-dialog')).toBeNull();
   });
 
   it('shows validation errors for invalid email and short password', async () => {
