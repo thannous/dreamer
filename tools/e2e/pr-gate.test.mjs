@@ -314,6 +314,20 @@ test('a run that cannot start is red and stops none of the others', async () => 
   assert.equal(seen.length, 5);
 });
 
+test('a stopped gate lets its runs in flight end and starts none of the queued ones', async () => {
+  const started = [];
+  let stopped = false;
+  const execute = async (_root, product, _args, environment) => {
+    started.push(`${product} ${environment.E2E_WEB_LOCALE}`);
+    // The signal arrives while the English and French runs are in flight.
+    if (environment.E2E_WEB_LOCALE === 'fr-FR') stopped = true;
+    return stopped ? 130 : 0;
+  };
+  const status = await gate('parcours', '/unused', ['shared/subscription/plans.ts'], { ok: true }, { model: false, cancelled: () => stopped }, execute);
+  assert.deepEqual(started, ['dreamer en-US', 'dreamer fr-FR']);
+  assert.equal(status, 130);
+});
+
 test('the gate plays a file\'s journeys side by side, and only the parcours leave out what already passed', () => {
   for (const { environment } of [...gateContexts('parcours', 'dreamer'), ...gateContexts('parcours', 'lucid'), ...gateContexts('parcours', 'meditation')]) {
     assert.equal(environment.E2E_FULLY_PARALLEL, '1');

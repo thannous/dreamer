@@ -203,3 +203,17 @@ test('the runner refuses either switch outside the mock web products, before it 
   const config = readFileSync(join(here, 'e2e.config.ts'), 'utf8');
   assert.match(config, /fullyParallel = process\.env\.E2E_FULLY_PARALLEL === '1' && !native && !personas && \['dreamer', 'lucid', 'meditation'\]\.includes\(product\)/);
 });
+
+// The mock app reads its profile from the checkout (scripts/expo-safe-runner.js falls back to
+// the primary checkout only for a profile the worktree lacks). Tracked, the profiles of the
+// gate's products are in the isolated copy and in every journey's inputs.
+test('the runtime profiles of the gate\'s mock products are tracked files, hence inputs of every journey', () => {
+  const root = join(here, '../..');
+  const tracked = execFileSync('git', ['ls-files', '--', '.env.mock', '.env.lucid.mock'], { cwd: root, encoding: 'utf8' }).trim().split('\n').sort();
+  assert.deepEqual(tracked, ['.env.lucid.mock', '.env.mock']);
+  const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
+  assert.match(scripts['start:mock'], /--profile \.env\.mock /);
+  assert.match(scripts['start:lucid:mock'], /--profile \.env\.lucid\.mock /);
+  const meditation = JSON.parse(readFileSync(join(root, 'apps/meditation/package.json'), 'utf8')).scripts.web;
+  assert.doesNotMatch(meditation, /--profile|\.env/);
+});
