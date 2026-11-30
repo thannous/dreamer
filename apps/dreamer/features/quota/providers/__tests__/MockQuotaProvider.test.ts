@@ -181,15 +181,13 @@ describe('MockQuotaProvider', () => {
       setSavedDreamsOnce(exploredDreams);
 
       const provider = new MockQuotaProvider();
-      await provider.getUsedExplorationCount(null);
+      await expect(provider.getUsedExplorationCount(null)).resolves.toBe(2);
 
       // Simulate dream deletion after usage was recorded
       setSavedDreamsOnce([]);
       provider.invalidate();
 
-      const canExplore = await provider.canExploreDream({ dreamId: 999 }, null, 'guest');
-
-      expect(canExplore).toBe(true); // Exploration is included with interpreted dreams
+      await expect(provider.getUsedExplorationCount(null)).resolves.toBe(2); // Usage remains even if the dreams are gone
     });
 
     it('given plus user when checking exploration then always allows', async () => {

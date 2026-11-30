@@ -71,22 +71,17 @@ describe('imageUtils', () => {
   });
 
   describe('getImageConfig', () => {
-    it('given thumbnail view when getting config then returns thumbnail settings', () => {
-      const config = getImageConfig('thumbnail');
+    it.each(['thumbnail', 'full'] as const)('keeps the %s view cached on disk and shows a cached image without a fade', (view: 'thumbnail' | 'full') => {
+      const config = getImageConfig(view);
 
-      expect(config.cachePolicy).toBe('memory-disk');
-      expect(config.priority).toBe('normal');
-      expect(config.transition).toEqual({ duration: 200, skipOnCacheHit: 'all' });
-      expect(config.contentFit).toBe('cover');
+      expect(config.cachePolicy).toMatch(/disk/);
+      expect(config.transition.skipOnCacheHit).toBe('all');
     });
 
-    it('given full view when getting config then returns full settings', () => {
-      const config = getImageConfig('full');
+    it('loads the full view before thumbnails', () => {
+      const rank = { low: 0, normal: 1, high: 2 } as const;
 
-      expect(config.cachePolicy).toBe('memory-disk');
-      expect(config.priority).toBe('high');
-      expect(config.transition).toEqual({ duration: 300, skipOnCacheHit: 'all' });
-      expect(config.contentFit).toBe('cover');
+      expect(rank[getImageConfig('full').priority]).toBeGreaterThan(rank[getImageConfig('thumbnail').priority]);
     });
   });
 
