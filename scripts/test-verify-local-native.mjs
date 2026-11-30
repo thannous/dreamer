@@ -216,17 +216,13 @@ test('a step that ignores TERM is killed after the grace period', async () => {
       for (let i = 0; i < 200 && !existsSync(pidFile); i += 1) await new Promise((resolve) => setTimeout(resolve, 50));
       assert.ok(existsSync(pidFile), 'the step started');
       const pid = Number(readFileSync(pidFile, 'utf8'));
-      // Running, and not a zombie (kill(pid, 0) alone succeeds on one).
-      const running = () => {
-        const state = spawnSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' });
-        return state.status === 0 && !state.stdout.trim().startsWith('Z');
-      };
+      const killedAt = Date.now();
       run.kill('SIGKILL');
-      // Half-way through the grace the step, which ignores TERM, still runs: it was not
-      // killed outright. A slow machine only delays the kill, so this cannot flake.
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      assert.ok(running(), 'the step was killed before its grace period ended');
       assert.ok(await gone(pid), 'the step that ignores TERM was killed');
+      // The supervisor kills no sooner than the grace after the engine's death, itself no
+      // sooner than this kill: a loaded machine only lengthens the wait, never shortens it.
+      const waited = Date.now() - killedAt;
+      assert.ok(waited >= 1000, `the step was killed ${waited} ms after the engine, before its grace period ended`);
     } finally {
       run.kill('SIGKILL');
       if (existsSync(pidFile)) try { process.kill(Number(readFileSync(pidFile, 'utf8')), 'SIGKILL'); } catch {}
