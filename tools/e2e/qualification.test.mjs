@@ -11,6 +11,12 @@ import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
 import { SDK_PINS, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
+test('the device driver matches the version required by the TesterArmy mobile engine', () => {
+  const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
+  assert.equal(SDK_PINS['agent-device'], lock.packages['node_modules/@e2e-dev/mobile'].dependencies['agent-device']);
+  assert.equal(SDK_PINS['agent-device'], lock.packages['node_modules/agent-device'].version);
+});
+
 const sha = value => createHash('sha256').update(value).digest('hex');
 const before = { revision: 'a'.repeat(40), files: { 'app/recording.tsx': sha('source') }, outputs: {} };
 function report() {
