@@ -2,6 +2,7 @@ import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
 import { RemoteJournalList } from '../RemoteJournalList';
 import { useRemoteJournalList } from '@/apps/dreamer/features/journal/remote/useRemoteJournalList';
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
   const React = require('react');
   const { View } = require('react-native');
@@ -30,6 +31,12 @@ it('shows detail failure and permits opening the same row again', async () => {
   await waitFor(() => expect(screen.getByText('journal.preview.open_failed')).toBeTruthy());
   fireEvent.press(screen.getByText('Night'));
   await waitFor(() => expect(open).toHaveBeenCalledTimes(2));
+});
+it('loads the selected preview before opening it for editing', async () => {
+  const open = jest.fn().mockResolvedValue(undefined);
+  const screen = render(<RemoteJournalList userId="a" searchQuery="forest" onOpenDream={open} />);
+  fireEvent.press(screen.getByRole('button', { name: 'journal.detail.edit_page_accessibility' }));
+  await waitFor(() => expect(open).toHaveBeenCalledWith(expect.objectContaining({ remoteId: 1 }), true));
 });
 it('allows only one pending detail read', async () => {
   let resolve!: () => void;

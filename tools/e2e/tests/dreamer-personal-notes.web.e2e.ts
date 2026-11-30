@@ -67,7 +67,8 @@ test(`personal notes survive reload, edits and deletion with reachable actions a
     await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
     await declineAiReading(screen);
     const notes = screen.getByTestId('dream.personal-notes');
-    await screen.getByTestId('dream.note.add').tap();
+    await expect(notes).not.toContainText('A dated space');
+    await notes.getByRole('button', 'Add a personal note').tap();
     await screen.getByTestId('dream.note.input').fill('Today this bridge reminds me of a fresh start.');
     await expectReachableEditor(browser, true);
     await screen.getByTestId('dream.note.save').tap();

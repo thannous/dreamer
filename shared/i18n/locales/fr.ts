@@ -1,7 +1,6 @@
 const translations: Record<string, string> = {
     "home.rediscovery.title": "Redécouvrir un rêve",
     "notes.title": "Mes réflexions",
-    "notes.description": "Un espace daté pour ce que ce rêve évoque aujourd’hui. Ton récit original reste intact.",
     "notes.add": "Ajouter une note personnelle",
     "notes.input": "Note personnelle",
     "notes.prompt": "Que t’évoque ce rêve aujourd’hui ?",
@@ -474,7 +473,6 @@ const translations: Record<string, string> = {
     'journal.detail.metadata.retry': 'Régénérer le titre et la catégorie',
     'journal.detail.metadata.loading': 'Génération du titre et de la catégorie…',
     'journal.detail.metadata.error': 'La génération n’a pas abouti. Ton récit est conservé ; tu peux réessayer.',
-    'journal.detail.theme_placeholder': 'Ajouter un thème',
     'dream.type.lucid': 'Rêve lucide',
     'dream.type.recurring': 'Rêve récurrent',
     'dream.type.nightmare': 'Cauchemar',

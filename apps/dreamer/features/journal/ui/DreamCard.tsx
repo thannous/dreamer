@@ -42,6 +42,7 @@ export type DreamCardVariant = 'standard' | 'featured';
 interface DreamCardProps {
   dream: DreamAnalysis;
   onPress: (dream: DreamAnalysis) => void;
+  onEdit?: (dream: DreamAnalysis) => void;
   /** Opens the dream's share sheet; an icon at the card's top right. */
   onShare?: (dream: DreamAnalysis) => void;
   /** Adds or removes the dream from favourites; the heart beside the share icon. */
@@ -65,7 +66,7 @@ const SEAL_FADE_STYLE = { height: SEAL_FADE_HEIGHT, width: '100%' } as const;
 // A sine-like ease into the reading backing below: no step where a bright painting ends.
 const SCRIM_FADE_LOCATIONS = [0, 0.14, 0.3, 0.5, 0.7, 0.88, 1] as const;
 const SCRIM_FADE_STRENGTH = [0, 0.13, 0.3, 0.52, 0.75, 0.92, 1] as const;
-// The heart and share icons at the card's top right, each a 44 pt touch target.
+// The actions at the card's top right each have a 44 pt touch target.
 const CARD_ACTION_STYLE = { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' } as const;
 // The date on the icons' line: a pill of the same height and veil as their discs.
 const CARD_DATE_STYLE = { minHeight: 44, borderRadius: 22, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1, minWidth: 0 } as const;
@@ -91,6 +92,7 @@ const BADGE_TEXT_CLASS = {
 export const DreamCard = memo(function DreamCard({
   dream,
   onPress,
+  onEdit,
   onShare,
   onToggleFavorite,
   testID,
@@ -457,6 +459,13 @@ export const DreamCard = memo(function DreamCard({
       ) : isFavorite ? (
         <View style={actionStyle}><IconSymbol name="heart.fill" size={22} color={noctalia.accent.text} /></View>
       ) : null}
+      {onEdit ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('journal.detail.edit_page_accessibility')}
+          onPress={(event) => { event.stopPropagation(); onEdit(dream); }}
+          testID={testID && `journal.edit.${testID}`} style={actionStyle}>
+          <IconSymbol name="pencil" size={20} color={labelIconColor} />
+        </Pressable>
+      ) : null}
       {onShare ? (
         <Pressable accessibilityRole="button" accessibilityLabel={t('journal.detail.share.button_default')}
           hitSlop={4} onPress={(event) => { event.stopPropagation(); onShare(dream); }} testID={testID && `journal.share.${testID}`} style={actionStyle}>
@@ -558,6 +567,7 @@ export const DreamCard = memo(function DreamCard({
 }, (prev, next) => {
   if (prev === next) return true;
   if (prev.onPress !== next.onPress) return false;
+  if (prev.onEdit !== next.onEdit) return false;
   if (prev.onShare !== next.onShare) return false;
   if (prev.onToggleFavorite !== next.onToggleFavorite) return false;
   if (prev.testID !== next.testID) return false;

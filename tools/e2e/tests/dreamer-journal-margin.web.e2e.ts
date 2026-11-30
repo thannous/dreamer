@@ -85,7 +85,7 @@ for (const theme of ['light', 'dark'] as const) {
       };
       return { width: coverRect.width, height: coverRect.height, text: relative(`journal.text.${cardId}`),
         date: relative(`journal.date.${cardId}`),
-        actions: [relative(`journal.favorite.${cardId}`), relative(`journal.share.${cardId}`)] };
+        actions: [relative(`journal.favorite.${cardId}`), relative(`journal.edit.${cardId}`), relative(`journal.share.${cardId}`)] };
     }, id);
     // The painting spans the list, and the dream's text sits at its foot, inside it.
     expect(layout.width).toBeGreaterThanOrEqual(390 - 32 - 1);
@@ -100,7 +100,7 @@ for (const theme of ['light', 'dark'] as const) {
     // icons' line, so the veil holds at most two lines of title and three of the dream.
     expect(lines[0]).toBeLessThanOrEqual(2);
     expect(lines[1]).toBeLessThanOrEqual(3);
-    // The heart and share icons sit over the painting's top right.
+    // The three actions sit over the painting's top right.
     for (const action of layout.actions) {
       expect(action.width).toBeGreaterThanOrEqual(44);
       expect(action.top).toBeLessThan(60);

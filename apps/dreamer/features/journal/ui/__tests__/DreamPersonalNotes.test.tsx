@@ -24,6 +24,7 @@ jest.mock('react-native', () => {
     View: createNativeElement('View'),
   };
 });
+jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('../JournalBook', () => ({ BookSectionMark: () => null }));
 jest.mock('@/apps/dreamer/core/ui/ReadMoreToggle', () => ({ ReadMoreToggle: () => null }));
 jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({

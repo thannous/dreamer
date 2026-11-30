@@ -429,13 +429,16 @@ export function JournalListScreen() {
   useLayoutEffect(() => {
     previewScopeRef.current = { userId: mediaUserId, eligible: previewEligible };
   }, [mediaUserId, previewEligible]);
-  const openRemoteDream = useCallback(async (item: DreamListItem) => {
+  const openRemoteDream = useCallback(async (item: DreamListItem, edit?: boolean) => {
     const userId = mediaUserId;
     if (!userId || !item.remoteId || !previewScopeRef.current.eligible) return;
     const full = await loadRemoteDreamForPreview(item.remoteId);
     if (!previewMounted.current || previewScopeRef.current.userId !== userId) return;
     void reloadDreams();
-    router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(full) });
+    router.push({ pathname: '/journal/[id]', params: {
+      ...getDreamRouteParams(full),
+      ...(edit ? { edit: '1' } : {}),
+    } });
     // This list only shows under a search.
     if (badgeNarrowedRef.current) recordBadgeEvent({ type: 'journal_result_opened', now: Date.now() });
   }, [mediaUserId, loadRemoteDreamForPreview, reloadDreams]);
@@ -585,16 +588,22 @@ export function JournalListScreen() {
     return Boolean(await displayPage?.ready()) && previewMounted.current && visit === focusVisit.current;
   }, [displayPage]);
 
-  const handleDreamPress = useCallback(async (dream: DreamAnalysis) => {
+  const openDream = useCallback(async (dream: DreamAnalysis, edit = false) => {
     if (displayPage && !await canActOnFirstPage()) return;
     markPerformance('journal.interaction');
     if (isNavigatingRef.current) {
       return;
     }
     isNavigatingRef.current = true;
-    router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) });
+    router.push({ pathname: '/journal/[id]', params: {
+      ...getDreamRouteParams(dream),
+      ...(edit ? { edit: '1' } : {}),
+    } });
     if (badgeNarrowedRef.current) recordBadgeEvent({ type: 'journal_result_opened', now: Date.now() });
   }, [displayPage, canActOnFirstPage]);
+
+  const handleDreamPress = useCallback((dream: DreamAnalysis) => openDream(dream), [openDream]);
+  const handleDreamEdit = useCallback((dream: DreamAnalysis) => openDream(dream, true), [openDream]);
 
   // On a phone, sharing from a card lets the dreamer choose what the shared card shows, over
   // the journal they stay in. The web, with no reliable share sheet, opens the dream, whose
@@ -814,6 +823,7 @@ export function JournalListScreen() {
         <JournalCompactRow
           dream={item}
           onPress={handleDreamPress}
+          onEdit={handleDreamEdit}
           onToggleFavorite={handleDreamFavorite}
           testID={TID.List.DreamItem(item.id)}
           dateLabel={dateStr}
@@ -827,6 +837,7 @@ export function JournalListScreen() {
         <DreamCard
           dream={item}
           onPress={handleDreamPress}
+          onEdit={handleDreamEdit}
           onShare={handleDreamShare}
           onToggleFavorite={handleDreamFavorite}
           testID={TID.List.DreamItem(item.id)}
@@ -837,7 +848,7 @@ export function JournalListScreen() {
         />
       </View>
     );
-  }, [clearStoryGlow, compactMonthLabel, formatDreamListDate, handleDreamFavorite, handleDreamPress, handleDreamShare,
+  }, [clearStoryGlow, compactMonthLabel, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare,
     isCompactLayout, storyGlowKey, visibleItems]);
 
   const renderDreamItemTablet = useCallback(({ item }: ListRenderItemInfo<DreamAnalysis>) => {
@@ -851,6 +862,7 @@ export function JournalListScreen() {
           <JournalCompactRow
             dream={item}
             onPress={handleDreamPress}
+            onEdit={handleDreamEdit}
             onToggleFavorite={handleDreamFavorite}
             testID={TID.List.DreamItem(item.id)}
             dateLabel={dateStr}
@@ -864,6 +876,7 @@ export function JournalListScreen() {
         <DreamCard
           dream={item}
           onPress={handleDreamPress}
+          onEdit={handleDreamEdit}
           onShare={handleDreamShare}
           onToggleFavorite={handleDreamFavorite}
           testID={TID.List.DreamItem(item.id)}
@@ -874,7 +887,7 @@ export function JournalListScreen() {
         />
       </View>
     );
-  }, [clearStoryGlow, formatDreamListDate, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout, storyGlowKey]);
+  }, [clearStoryGlow, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout, storyGlowKey]);
 
   const renderDreamItemDesktop = useCallback(({ item, index }: ListRenderItemInfo<DreamAnalysis>) => {
     // Recycling can briefly retain an index after a filter shrinks the data array.
@@ -885,6 +898,7 @@ export function JournalListScreen() {
           <JournalCompactRow
             dream={item}
             onPress={handleDreamPress}
+            onEdit={handleDreamEdit}
             onToggleFavorite={handleDreamFavorite}
             testID={TID.List.DreamItem(item.id)}
             dateLabel={formatDreamListDate(item.id)}
@@ -897,6 +911,7 @@ export function JournalListScreen() {
         <DreamCard
           dream={item}
           onPress={handleDreamPress}
+          onEdit={handleDreamEdit}
           onShare={handleDreamShare}
           onToggleFavorite={handleDreamFavorite}
           testID={TID.List.DreamItem(item.id)}
@@ -907,7 +922,7 @@ export function JournalListScreen() {
         />
       </View>
     );
-  }, [clearStoryGlow, formatDreamListDate, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout, storyGlowKey]);
+  }, [clearStoryGlow, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout, storyGlowKey]);
 
   const hasNonDefaultSort = sortOrder !== 'newest';
   // A search or a filter narrows the list; a sort only orders it. Blank search words narrow nothing.
