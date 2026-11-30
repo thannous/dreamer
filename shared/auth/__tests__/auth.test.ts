@@ -1020,13 +1020,27 @@ describe('auth helpers', () => {
   });
 
   it('exposes auth change subscription in real mode', async () => {
+    const unsubscribeSupabase = jest.fn();
+    mockSupabaseAuth.onAuthStateChange.mockReturnValueOnce({
+      data: { subscription: { unsubscribe: unsubscribeSupabase } },
+    });
     const auth = await loadAuth();
     const callback = jest.fn();
 
     const unsubscribe = auth.onAuthChange(callback);
+    const listener = mockSupabaseAuth.onAuthStateChange.mock.calls[0][0] as (
+      event: string,
+      session: unknown
+    ) => void;
+    const session = { access_token: 'access-token', user: { id: 'user-1' } };
+    listener('SIGNED_IN', session);
+    listener('SIGNED_OUT', null);
 
-    expect(mockSupabaseAuth.onAuthStateChange).toHaveBeenCalled();
-    expect(unsubscribe).toEqual(expect.any(Function));
+    expect(callback).toHaveBeenNthCalledWith(1, session.user, session);
+    expect(callback).toHaveBeenNthCalledWith(2, null, null);
+    expect(unsubscribeSupabase).not.toHaveBeenCalled();
+    unsubscribe();
+    expect(unsubscribeSupabase).toHaveBeenCalledTimes(1);
   });
 
   it('blocks tier updates outside mock mode', async () => {

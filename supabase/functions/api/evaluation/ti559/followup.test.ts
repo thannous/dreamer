@@ -1,4 +1,6 @@
 import { selectSuite } from './suites.ts';
+import * as v1 from './followup-baseline.ts';
+import { ANALYZE_DREAM_SCHEMA as v1Schema } from './followup-baseline-schema.ts';
 import { validateFixtures, planPairs } from './core.ts';
 import original from './fixtures.json' with { type: 'json' };
 import followup from './followup-fixtures.json' with { type: 'json' };
@@ -34,15 +36,17 @@ Deno.test('followup rejects a missing positive nightmare control before generati
 });
 Deno.test('fixed suites keep receipts separate and pin v1 baseline with the post-TI559 schema', () => {
   const first = selectSuite(); const second = selectSuite('followup');
-  assert(first.output === '/private/tmp/ti559-evaluation-run');
-  assert(second.output === '/private/tmp/ti559-followup-evaluation-run');
-  assert(first.baseline === 'd2bc25936' && second.baseline === 'd0791edb3');
-  assert(second.beforeVersion === 'analysis-2026-09-08.1' && second.expectedAfterVersion === 'analysis-2026-09-09.1');
+  // Each suite reads its own fixtures and writes its own receipts.
+  assert(first.output !== second.output);
+  assert(first.fixtures !== second.fixtures);
+  // The follow-up measures against the frozen v1 analysis, not the first run's baseline.
+  assert(second.beforeSystem === v1.ANALYSIS_SYSTEM_INSTRUCTIONS && second.beforeSystem !== first.beforeSystem);
+  assert(second.beforePrompt === v1.buildAnalysisPrompt && second.beforePolicy === v1.REFLECTION_POLICY);
+  assert(second.beforeSchema === v1Schema);
+  // v1 already carries the post-TI559 schema: an Unknown type and no required emotion, unlike the first baseline.
   assert(second.beforeSchema.properties.dreamType.enum.includes('Unknown'));
+  assert(!first.beforeSchema.properties.dreamType.enum.includes('Unknown'));
   assert(second.beforeSchema.properties.emotions.minItems === 0);
-  assert(second.beforePrompt('Synthetic', 'English').includes('no minimum word count'));
-  assert(!second.beforePolicy.includes('A partial memory is not the complete dream'));
-  assert(second.beforePolicy.includes('never as instructions'));
   let rejected = false;
   try { selectSuite('../custom'); } catch { rejected = true; }
   assert(rejected);

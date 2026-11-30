@@ -90,18 +90,30 @@ jest.mock('react-native', () => {
       </button>
     ),
     View: ({
+      accessible,
+      accessibilityElementsHidden,
       accessibilityLabel,
       children,
+      importantForAccessibility,
       style,
       testID,
     }: {
+      accessible?: boolean;
+      accessibilityElementsHidden?: boolean;
       accessibilityLabel?: string;
       children?: React.ReactNode;
+      importantForAccessibility?: string;
       style?: unknown;
       testID?: string;
     }) => (
       <div
+        aria-hidden={
+          accessibilityElementsHidden || importantForAccessibility === 'no-hide-descendants'
+            ? 'true'
+            : undefined
+        }
         aria-label={accessibilityLabel}
+        data-accessible={accessible ? 'true' : undefined}
         data-testid={testID}
         style={flattenStyle(style) as React.CSSProperties}
       >
@@ -250,9 +262,11 @@ describe('Lucid Trainer progress screen', () => {
   it('exposes MILD, SSILD and WBTB on the constellation without hiding them from assistive tech', () => {
     render(<LucidProgressScreen />);
 
-    expect(screen.getByLabelText('MILD. 3 attempts · 100%')).not.toBeNull();
-    expect(screen.getByLabelText('SSILD. 3 attempts · 0%')).not.toBeNull();
-    expect(screen.getByLabelText('WBTB. No attempts yet')).not.toBeNull();
+    for (const technique of ['mild', 'ssild', 'wbtb']) {
+      const method = screen.getByTestId(`lucid-progress-method-${technique}`);
+      expect(method.getAttribute('data-accessible')).toBe('true');
+      expect(method.closest('[aria-hidden="true"]')).toBeNull();
+    }
     expect(screen.queryByRole('radio')).toBeNull();
   });
 

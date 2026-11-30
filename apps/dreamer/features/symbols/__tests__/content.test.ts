@@ -16,7 +16,18 @@ describe('symbol content assets', () => {
   });
 
   it('reads each language once, even when asked twice at the same time', async () => {
-    const [first, second] = await Promise.all([loadSymbolContent('it'), loadSymbolContent('it')]);
+    // A fresh module: the languages loaded above are already in memory and would never be read.
+    let fresh!: typeof import('@/apps/dreamer/features/symbols/content');
+    let asset!: typeof import('@/apps/dreamer/features/symbols/contentAsset');
+    jest.isolateModules(() => {
+      asset = require('@/apps/dreamer/features/symbols/contentAsset');
+      fresh = require('@/apps/dreamer/features/symbols/content');
+    });
+    const read = jest.spyOn(asset, 'readSymbolContentAsset');
+
+    const [first, second] = await Promise.all([fresh.loadSymbolContent('it'), fresh.loadSymbolContent('it')]);
+
+    expect(read).toHaveBeenCalledTimes(1);
     expect(first).toBe(second);
   });
 

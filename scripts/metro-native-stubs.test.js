@@ -202,17 +202,21 @@ describe('metro native stubs', () => {
     }
   });
 
+  // The specifiers come from the installed index, so a package update that
+  // rewrites its imports (1.2.0 dropped `.js` from the editor's) fails here.
   it('stubs the unused enriched-markdown editor on native only', () => {
     const origin = from('react-native-enriched-markdown/lib/module/index.js');
-    expect(fs.existsSync(path.join(NM, 'react-native-enriched-markdown/lib/module/EnrichedMarkdownTextInput.js'))).toBe(true);
-    expect(fs.readFileSync(origin.originModulePath, 'utf8')).toMatch(/from ['"]\.\/EnrichedMarkdownTextInput(?:\.js)?['"]/);
-    for (const moduleName of ['./EnrichedMarkdownTextInput', './EnrichedMarkdownTextInput.js']) {
-      for (const platform of NATIVE) {
-        expect(resolveNativeStub(moduleName, platform, {}, origin)).toEqual(EMPTY);
-      }
-      expect(resolveNativeStub(moduleName, 'web', {}, origin)).toBeNull();
+    const index = fs.readFileSync(origin.originModulePath, 'utf8');
+    const reexportedFrom = (name) => index.match(new RegExp(`export\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*['"]([^'"]+)['"]`))?.[1];
+    const editor = reexportedFrom('EnrichedMarkdownTextInput');
+    const renderer = reexportedFrom('EnrichedMarkdownText');
+    if (!editor) throw new Error('react-native-enriched-markdown\'s index no longer re-exports EnrichedMarkdownTextInput: the editor stub is dead, remove or retarget it.');
+    expect(renderer).toBeDefined();
+    for (const platform of NATIVE) {
+      expect([platform, resolveNativeStub(editor, platform, {}, origin)]).toEqual([platform, EMPTY]);
+      expect([platform, resolveNativeStub(renderer, platform, {}, origin)]).toEqual([platform, null]);
     }
-    expect(resolveNativeStub('./native/EnrichedMarkdownText.js', 'ios', {}, origin)).toBeNull();
+    expect(resolveNativeStub(editor, 'web', {}, origin)).toBeNull();
   });
 
   it('stubs dev-only tooling in release bundles and keeps it in development', () => {

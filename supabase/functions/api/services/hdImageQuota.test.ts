@@ -5,16 +5,19 @@ import { serializeImageJobError } from './imageJobs.ts';
 Deno.test('HD quota refuses anonymous, exhausted and unavailable reservations before generation', async () => {
   let calls = 0;
   const client = { rpc: async () => { calls++; return { data: { allowed: false, code: 'HD_IMAGE_QUOTA_EXCEEDED' }, error: null }; } };
-  await assertRejects(() => reserveHdImageCredit(client, null, 'job'));
+
+  const anonymous = await assertRejects(() => reserveHdImageCredit(client, null, 'job'));
+  assertEquals(serializeImageJobError(anonymous).errorCode, 'HD_IMAGE_PLUS_REQUIRED');
   assertEquals(calls, 0);
-  try { await reserveHdImageCredit(client, 'owner', 'job'); } catch (error) {
-    assertEquals(serializeImageJobError(error).errorCode, 'HD_IMAGE_QUOTA_EXCEEDED');
-    assertEquals(serializeImageJobError(error).retryable, false);
-  }
-  try { await reserveHdImageCredit({ rpc: async () => ({ data: null, error: {} }) }, 'owner', 'job'); } catch (error) {
-    assertEquals(serializeImageJobError(error).errorCode, 'HD_IMAGE_QUOTA_UNAVAILABLE');
-    assertEquals(serializeImageJobError(error).retryable, true);
-  }
+
+  const exhausted = await assertRejects(() => reserveHdImageCredit(client, 'owner', 'job'));
+  assertEquals(serializeImageJobError(exhausted).errorCode, 'HD_IMAGE_QUOTA_EXCEEDED');
+  assertEquals(serializeImageJobError(exhausted).retryable, false);
+
+  const unavailable = await assertRejects(() =>
+    reserveHdImageCredit({ rpc: async () => ({ data: null, error: {} }) }, 'owner', 'job'));
+  assertEquals(serializeImageJobError(unavailable).errorCode, 'HD_IMAGE_QUOTA_UNAVAILABLE');
+  assertEquals(serializeImageJobError(unavailable).retryable, true);
 });
 
 Deno.test('HD reservation reuses the durable job identity on retry', async () => {

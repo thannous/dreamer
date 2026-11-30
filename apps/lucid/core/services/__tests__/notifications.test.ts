@@ -372,9 +372,13 @@ describe('lucidTrainerNotifications', () => {
     expect(web.adapter.getPermissions).not.toHaveBeenCalled();
   });
 
-  it('rejects duplicate IDs, invalid times and malformed routes', async () => {
+  it.each([
+    ['a duplicate ID', { time: '12:00' }],
+    ['an invalid time', { id: 'reality-evening', time: '25:00' }],
+    ['a malformed route', { id: 'reality-evening', time: '12:00', url: '/recording' }],
+  ])('rejects duplicate IDs, invalid times and malformed routes: %s', async (_label, override) => {
     const invalid = plan();
-    invalid.reminders.push({ ...invalid.reminders[0], time: '25:00' });
+    invalid.reminders.push({ ...invalid.reminders[0], ...override } as LucidReminderPlan['reminders'][number]);
 
     await expect(
       reconcileLucidTrainerReminders(invalid, { adapter: adapterFactory({}).adapter })

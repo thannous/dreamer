@@ -36,6 +36,20 @@ const COMMERCIAL_KEYS = [
   'paywall.legal',
 ] as const;
 
+/** The free monthly allowance (three sessions), as each language spells it out. */
+const FREE_QUOTA_WORD: Record<AppLanguage, string> = {
+  en: 'three',
+  fr: 'trois',
+  es: 'tres',
+  de: 'drei',
+  it: 'tre',
+  pt: 'três',
+};
+
+function wholeWord(word: string): RegExp {
+  return new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, 'iu');
+}
+
 describe('paywall copy completeness', () => {
   it.each(SHIPPED_LANGUAGES)('%s covers every paywall reason without a raw key', (language) => {
     const catalogue = CATALOGUES[language];
@@ -57,15 +71,13 @@ describe('paywall copy completeness', () => {
     const plus = translate(language, 'paywall.reason.premium-session');
     const quota = translate(language, 'paywall.reason.monthly-quota');
     const fallback = translate(language, 'paywall.reason.fallback');
+    const quotaCount = wholeWord(FREE_QUOTA_WORD[language]);
 
-    expect(plus).not.toBe(quota);
-    expect(plus.toLowerCase()).not.toContain('three');
-    expect(plus.toLowerCase()).not.toContain('trois');
-    expect(plus.toLowerCase()).not.toContain('drei');
-    expect(plus.toLowerCase()).not.toContain('tre');
-    expect(plus.toLowerCase()).not.toContain('tres');
-    expect(plus.toLowerCase()).not.toContain('três');
-    expect(quota.toLowerCase()).toMatch(/3|three|trois|drei|tre|tres|três/);
+    // The quota reason states the monthly allowance; the Plus reason names Plus and no count.
+    expect(quota).toMatch(quotaCount);
+    expect(plus).toContain('Noctalia Plus');
+    expect(plus).not.toMatch(quotaCount);
+    expect(plus).not.toMatch(/\d/);
     expect(fallback).not.toBe(plus);
     expect(fallback).not.toBe(quota);
   });

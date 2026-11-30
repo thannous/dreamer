@@ -40,9 +40,13 @@ jest.mock('react-native', () => {
       style,
       ...rest
     } = props;
+    const flatten = (value: any): Record<string, any> => (Array.isArray(value)
+      ? Object.assign({}, ...value.filter(Boolean).map(flatten))
+      : value ?? {});
     return {
       ...rest,
       ...(testID ? { 'data-testid': testID } : {}),
+      ...(contentContainerStyle ? { 'data-content-container-style': JSON.stringify(flatten(contentContainerStyle)) } : {}),
       ...(onPress ? { onClick: onPress } : {}),
       ...(accessibilityRole ? { role: accessibilityRole } : {}),
       ...(accessibilityLabel ? { 'aria-label': accessibilityLabel } : {}),
@@ -243,16 +247,20 @@ describe('Dream categories screen', () => {
     });
   });
 
-  it('keeps the painting edge to edge where the reading column is capped, as on an open Duo', () => {
+  it.each([390, 951])('keeps the painting edge to edge where the reading column is capped, as on an open Duo (%i dp)', (windowWidth: number) => {
     mockUseLocalSearchParams.mockReturnValue({ id: '123' });
     mockUseDreams.mockReturnValue({ dreams: [{ id: 123, title: 'A dream', chatHistory: [] }] });
+    mockWindowWidth = windowWidth;
     try {
       render(<DreamCategoriesScreen />);
-      expect(mockArtworkProps.style?.marginHorizontal).toBe(-32);
-
-      mockWindowWidth = 951;
-      render(<DreamCategoriesScreen />);
-      expect(mockArtworkProps.style?.marginHorizontal).toBe(-(32 + (951 - 640) / 2));
+      // The reading column is centred and capped; its text starts after the column's own padding.
+      const column = JSON.parse(screen.getByTestId('screen.dreamCategories')
+        .querySelector('[data-content-container-style]')
+        ?.getAttribute('data-content-container-style') ?? '{}') as { maxWidth: number; paddingHorizontal: number };
+      const columnWidth = Math.min(windowWidth, column.maxWidth);
+      const textStart = (windowWidth - columnWidth) / 2 + column.paddingHorizontal;
+      // Pulled back by that much on each side, the painting meets both edges of the window.
+      expect(mockArtworkProps.style?.marginHorizontal).toBe(-textStart);
     } finally {
       mockWindowWidth = 390;
     }

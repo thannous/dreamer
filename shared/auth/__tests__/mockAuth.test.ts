@@ -163,13 +163,18 @@ describe('mockAuth', () => {
   });
 
   describe('onAuthChange', () => {
-    it('given callback when registering auth change then returns unsubscribe function', () => {
-      const callback = jest.fn();
+    it('given callback when registering auth change then returns an unsubscribe function for that callback only', async () => {
+      const unsubscribed = jest.fn();
+      const stillSubscribed = jest.fn();
+      const unsubscribe = onAuthChange(unsubscribed);
+      onAuthChange(stillSubscribed);
 
-      const unsubscribe = onAuthChange(callback);
+      unsubscribe();
+      const user = await signInWithProfile('new');
 
-      expect(typeof unsubscribe).toBe('function');
-      expect(callback).not.toHaveBeenCalled(); // No immediate call
+      expect(unsubscribed).not.toHaveBeenCalled();
+      expect(stillSubscribed).toHaveBeenCalledTimes(1);
+      expect(stillSubscribed).toHaveBeenCalledWith(user, null);
     });
 
     it('given registered callback when unsubscribing then stops receiving auth changes', async () => {

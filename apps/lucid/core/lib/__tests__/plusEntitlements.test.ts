@@ -1,7 +1,5 @@
 import {
   LUCID_PLUS_CURRENT_BENEFIT_IDS,
-  LUCID_PLUS_FEATURE_IDS,
-  LUCID_PLUS_FEATURE_MATRIX,
   LUCID_PLUS_PAYWALL_FREE_FEATURE_IDS,
   canStartLucidDreamRehearsal,
   getLucidPlusFeatureAccess,
@@ -23,34 +21,36 @@ describe('Lucid Plus entitlement matrix', () => {
   });
 
   it('never gates the atlas, its grouping, sources or deletion', () => {
-    expect(LUCID_PLUS_FEATURE_MATRIX.dream_atlas).toBe('always_free');
-    expect(LUCID_PLUS_FEATURE_MATRIX.dream_atlas_grouping).toBe('always_free');
-    expect(LUCID_PLUS_FEATURE_MATRIX.dream_atlas_sources).toBe('always_free');
-    expect(LUCID_PLUS_FEATURE_MATRIX.dream_atlas_delete).toBe('always_free');
+    for (const id of ['dream_atlas', 'dream_atlas_grouping', 'dream_atlas_sources', 'dream_atlas_delete'] as const) {
+      expect(isLucidPlusFeatureAlwaysFree(id)).toBe(true);
+      // The paywall must never sell an atlas capability as a Plus benefit.
+      expect(LUCID_PLUS_CURRENT_BENEFIT_IDS).not.toContain(id);
+    }
   });
 
   it('gates only additional immersive rehearsal among Lucid scene work', () => {
-    expect(LUCID_PLUS_FEATURE_MATRIX.first_immersive_rehearsal).toBe('always_free');
-    expect(LUCID_PLUS_FEATURE_MATRIX.additional_immersive_rehearsal).toBe('plus_only');
+    expect(getLucidPlusFeatureAccess('first_immersive_rehearsal')).toBe('always_free');
+    expect(LUCID_PLUS_PAYWALL_FREE_FEATURE_IDS).toContain('first_immersive_rehearsal');
+    expect(LUCID_PLUS_CURRENT_BENEFIT_IDS).not.toContain('first_immersive_rehearsal');
+
+    expect(getLucidPlusFeatureAccess('additional_immersive_rehearsal')).toBe('plus_only');
+    expect(LUCID_PLUS_CURRENT_BENEFIT_IDS).toContain('additional_immersive_rehearsal');
+    expect(LUCID_PLUS_PAYWALL_FREE_FEATURE_IDS).not.toContain('additional_immersive_rehearsal');
   });
 
-  it('lists the same current Plus benefits for every locale via shared IDs', () => {
-    expect([...LUCID_PLUS_CURRENT_BENEFIT_IDS]).toEqual([
-      'additional_immersive_rehearsal',
-      'expanded_trends_comparisons',
-      'premium_interpretation',
-      'shared_account_entitlement',
-    ]);
-    expect(LUCID_PLUS_PAYWALL_FREE_FEATURE_IDS).toContain('first_immersive_rehearsal');
-    expect(LUCID_PLUS_PAYWALL_FREE_FEATURE_IDS).not.toContain('additional_immersive_rehearsal');
-    const labels = listLucidPlusPaywallItems(LUCID_PLUS_CURRENT_BENEFIT_IDS, {
+  it('lists paywall items in the requested ID order with their own labels', () => {
+    const labels = {
       additional_immersive_rehearsal: 'More rehearsals',
       expanded_trends_comparisons: 'Trends',
       premium_interpretation: 'Interpretation',
       shared_account_entitlement: 'Shared',
-    });
-    expect(labels.map((item) => item.id)).toEqual([...LUCID_PLUS_CURRENT_BENEFIT_IDS]);
-    expect(LUCID_PLUS_FEATURE_IDS).toHaveLength(21);
+    };
+    expect(
+      listLucidPlusPaywallItems(['premium_interpretation', 'additional_immersive_rehearsal'] as const, labels)
+    ).toEqual([
+      { id: 'premium_interpretation', label: 'Interpretation' },
+      { id: 'additional_immersive_rehearsal', label: 'More rehearsals' },
+    ]);
   });
 });
 

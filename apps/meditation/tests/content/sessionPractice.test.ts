@@ -21,10 +21,17 @@ describe('session method metadata', () => {
   });
 
   it('keeps the method vocabulary small and typed', () => {
-    expect([...SESSION_METHODS]).toEqual(['breath', 'body', 'attention', 'presence', 'reflection']);
+    const usedMethods = new Set(SESSIONS.map((session) => getSessionPractice(session.id).method));
 
-    for (const session of SESSIONS) {
-      expect(SESSION_METHODS).toContain(getSessionPractice(session.id).method);
+    for (const method of usedMethods) {
+      expect(SESSION_METHODS).toContain(method);
+    }
+    // No method the catalogue does not use, and none without its own copy in every language.
+    expect([...SESSION_METHODS].sort()).toEqual([...usedMethods].sort());
+    for (const language of LANGUAGES) {
+      for (const key of METHOD_KEYS) {
+        expect(translate(language, key)).not.toBe(key);
+      }
     }
   });
 

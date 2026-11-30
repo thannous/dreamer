@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Alert } from 'react-native';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import type { LucidDreamSignCategory } from '@/apps/lucid/core/lib/dreamSigns';
 
@@ -489,12 +489,25 @@ describe('Lucid dream atlas screen', () => {
   });
 
   it('confirms merge and delete without premium gating', async () => {
+    const alert = jest.mocked(Alert.alert).mockImplementation(() => undefined);
+    const confirm = (title: string) => {
+      const call = alert.mock.calls.at(-1);
+      expect(call?.[0]).toBe(title);
+      expect(call?.[2]?.some((button) => button.style === 'cancel')).toBe(true);
+      act(() => call?.[2]?.find((button) => button.style !== 'cancel')?.onPress?.());
+    };
     render(<LucidDreamAtlasScreen />);
+
     fireEvent.click(screen.getByRole('button', { name: 'Marie' }));
+    expect(mockMerge).not.toHaveBeenCalled();
+    confirm('Fusionner ces signes ?');
     await waitFor(() => expect(mockMerge).toHaveBeenCalledWith('sign:miroir', 'sign:marie'));
+
     fireEvent.click(screen.getByTestId('lucid-dream-atlas-node-sign:miroir'));
     fireEvent.click(screen.getByRole('button', { name: 'Retirer de l’atlas' }));
-    await waitFor(() => expect(mockDelete).toHaveBeenCalled());
+    expect(mockDelete).not.toHaveBeenCalled();
+    confirm('Retirer ce signe ?');
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith('sign:miroir'));
     expect(screen.queryByText(/premium/i)).toBeNull();
   });
 
