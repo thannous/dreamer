@@ -60,6 +60,8 @@ const HINT_REBOUND_FALL = 220;
 const HINT_LIFT_SPREAD = 0.06;
 /** A leaf of two facing pages stands on edge half way through its turn, then lies down on the other side. */
 const ON_EDGE = 0.5;
+/** How far a page falling back must still stand off for a new drag to catch it there. */
+const CAUGHT_FROM = 0.02;
 /**
  * Lifted as little as on its arrival, the page still covers the one beneath it whole (it
  * comes towards the reader), so the pages either side need not be drawn with it: they are
@@ -526,11 +528,13 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       if (phase.get() !== IDLE || held.get() !== 0) return;
       // The hand takes the page from its arrival.
       hintWaits.set(false);
-      if (fallingBack.get()) {
-        // Caught on its way back: it stays in the hand, where it is, turning the same way.
+      // Caught on its way back, while it still stands off the page: it stays in the hand,
+      // where it is, turning the same way. Nearly flat again, the hand chooses its way anew.
+      const lifted = turnedOver.get() ? 1 - progress.get() : progress.get();
+      if (fallingBack.get() && lifted > CAUGHT_FROM) {
         cancelAnimation(progress);
         fallingBack.set(false);
-        caughtAt.set(turnedOver.get() ? 1 - progress.get() : progress.get());
+        caughtAt.set(lifted);
         return;
       }
       if (!turnedOver.get()) direction.set(0);
@@ -621,7 +625,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
         // and lands flat without going past it. One that only lifted a little against the
         // edge (no page that way) returns from rest.
         const speed = (turnedTo === FORWARD ? -event.velocityX : event.velocityX) / (width * 0.8);
-        fallingBack.set(true);
+        fallingBack.set(available);
         progress.set(withSpring(0, {
           duration: 320,
           dampingRatio: 0.85,
