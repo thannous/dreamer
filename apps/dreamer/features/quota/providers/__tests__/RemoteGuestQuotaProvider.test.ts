@@ -295,6 +295,51 @@ describe('RemoteGuestQuotaProvider', () => {
     );
   });
 
+  it('renews an expired guest session before reusing cached quota', async () => {
+    const fallback = createFallback(0);
+    mockGetGuestHeaders
+      .mockResolvedValueOnce({ 'x-guest-token': 'stale-token' })
+      .mockResolvedValueOnce({ 'x-guest-token': 'fresh-token' });
+    mockFetchJSON
+      .mockResolvedValueOnce({
+        tier: 'guest',
+        usage: buildUsage(1, 1),
+        canAnalyze: true,
+        canExplore: true,
+        canGenerateImage: true,
+      })
+      .mockResolvedValueOnce({
+        tier: 'guest',
+        usage: buildUsage(0),
+        canAnalyze: true,
+        canExplore: true,
+        canGenerateImage: true,
+      });
+
+    const { RemoteGuestQuotaProvider } = require('../RemoteGuestQuotaProvider');
+    const provider = new RemoteGuestQuotaProvider(fallback as any);
+    expect((await provider.getQuotaStatus(null, 'guest')).usage.analysis.used).toBe(1);
+
+    mockGetGuestBootstrapState.mockReturnValue({
+      status: 'degraded',
+      reasonCode: 'guest_session_expired',
+      updatedAt: Date.now(),
+    });
+    const status = await provider.getQuotaStatus(null, 'guest');
+
+    expect(mockGetGuestHeaders).toHaveBeenNthCalledWith(2, { requireSession: true });
+    expect(mockFetchJSON).toHaveBeenLastCalledWith(
+      'https://example.com/quota/status',
+      expect.objectContaining({ headers: { 'x-guest-token': 'fresh-token' } })
+    );
+    expect(status.guestBootstrapReasonCode).toBeUndefined();
+    expect(status).toMatchObject({
+      canAnalyze: true,
+      canGenerateImage: true,
+      usage: { analysis: { used: 0 }, image: { used: 0 } },
+    });
+  });
+
   it('fails closed when guest bootstrap is already degraded', async () => {
     const fallback = createFallback(1);
     mockGetGuestBootstrapState.mockReturnValue({

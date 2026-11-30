@@ -211,13 +211,15 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
     const dreamId = this.resolveDreamId(target);
     const cacheKey = dreamId ? `dream-${dreamId}` : 'global';
     const degradedReason = this.getBootstrapReasonCode();
-    if (degradedReason) {
+    const sessionExpired = degradedReason === GuestSessionErrorCode.EXPIRED;
+    if (degradedReason && !sessionExpired) {
       const fallbackStatus = await this.fallback.getQuotaStatus(null, tier, target);
       const degraded = this.buildDegradedStatus(fallbackStatus, degradedReason);
       return degraded;
     }
 
-    const cached = this.cache.get(cacheKey);
+    // An expired session must renew before quota can authorize another request.
+    const cached = sessionExpired ? undefined : this.cache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.value;
     }
