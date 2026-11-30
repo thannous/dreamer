@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { handleMoonLetter, moonLetterInstruction, parseMoonLetter } from './moonLetter.ts';
+import { handleMoonLetter, parseMoonLetter } from './moonLetter.ts';
 import { isProductRouteAllowed } from '../lib/productAuthorization.ts';
 import type { ApiContext } from '../types.ts';
 
@@ -220,13 +220,28 @@ Deno.test('a request naming the current full moon only reads, so it never writes
   assertEquals(calls.generate, 1);
 });
 
-Deno.test('the instruction keeps the letter grounded, informal and free of long dashes', () => {
-  const instruction = moonLetterInstruction('fr');
-  assertStringIncludes(instruction, 'French');
-  assertStringIncludes(instruction, 'never vous');
-  assertStringIncludes(instruction, 'never say the moon causes or influences dreams');
-  assertStringIncludes(instruction, 'no em dash');
-  assertEquals(parseMoonLetter(JSON.stringify({ opening: 'Une phrase.', body: 'La suite.' })), { opening: 'Une phrase.', body: 'La suite.' });
+Deno.test('the letter is asked for in the dreamer\'s language', async () => {
+  for (const [lang, language] of [['fr', 'French'], ['de', 'German']]) {
+    const { ctx, deps } = setup();
+    const systems: string[] = [];
+    const response = await handleMoonLetter(ctx({ lang }), {
+      ...deps,
+      requestJson: (({ system }: { system: string }) => {
+        systems.push(system);
+        return Promise.resolve({ text: letterText, usage: null });
+      }) as never,
+    });
+    assertEquals(response.status, 200);
+    assertEquals(systems.length, 1);
+    assertStringIncludes(systems[0], `letter in ${language}:`);
+  }
+});
+
+Deno.test('long dashes become commas in the body as in the opening', () => {
+  assertEquals(
+    parseMoonLetter(JSON.stringify({ opening: 'Une rivière — calme.', body: 'Elle revient – plus lente.\n\nEt toi ?' })),
+    { opening: 'Une rivière, calme.', body: 'Elle revient, plus lente.\n\nEt toi ?' },
+  );
 });
 
 Deno.test('missing Anthropic key releases the letter lease and never invokes another provider', async () => {
