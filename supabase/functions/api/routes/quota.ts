@@ -1,4 +1,4 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 import { corsHeaders, GUEST_LIMITS } from '../lib/constants.ts';
 import { requireGuestSession } from '../lib/guards.ts';
 import { adoptGuestImages, type GuestImageStorage } from '../lib/guestImageAdoption.ts';

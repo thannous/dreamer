@@ -34,10 +34,9 @@ class MeasurementStoreCacheTest {
   @Before fun setup() {
     context = RuntimeEnvironment.getApplication()
     DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(context)
-    mockkObject(Parser.Companion)
-    parser = mockk()
-    every { Parser.shared } returns parser
-    every { parser.parseMarkdown(any(), any()) } answers {
+    parser = Parser.shared
+    mockkObject(parser)
+    every { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) } answers {
       MarkdownASTNode(NodeType.Document, children = listOf(
         MarkdownASTNode(NodeType.Paragraph, children = listOf(MarkdownASTNode(NodeType.Text, firstArg())))
       ))
@@ -71,13 +70,22 @@ class MeasurementStoreCacheTest {
   }
 
   private fun measure(p: JavaOnlyMap, width: Float = 300f, height: Float = 10000f) =
-    MeasurementStore.getMeasureById(context, viewId, width, height, YogaMeasureMode.AT_MOST, p, true)
+    MeasurementStore.getMeasureById(
+      context = context,
+      id = viewId,
+      width = width,
+      widthMode = YogaMeasureMode.EXACTLY,
+      height = height,
+      heightMode = YogaMeasureMode.AT_MOST,
+      props = p,
+      splitTableSegments = true,
+    )
 
   @Test fun repeatedStaticTextUsesTheMeasuredSize() {
     val first = measure(props())
     assertTrue(YogaMeasureOutput.getHeight(first) > 0)
     assertEquals(first, measure(props()))
-    verify(exactly = 1) { parser.parseMarkdown(any(), any()) }
+    verify(exactly = 1) { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test fun widthTextAndStyleChangesAreMeasuredAgain() {
@@ -85,7 +93,7 @@ class MeasurementStoreCacheTest {
     measure(props(), width = 200f)
     measure(props("A changed dream."), width = 200f)
     measure(props("A changed dream.", 24.0), width = 200f)
-    verify(exactly = 4) { parser.parseMarkdown(any(), any()) }
+    verify(exactly = 4) { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test fun dynamicGeometryInvalidationAndDisposalDoNotKeepStaleSizes() {
@@ -95,7 +103,7 @@ class MeasurementStoreCacheTest {
     measure(p)
     MeasurementStore.release(viewId)
     measure(p)
-    verify(exactly = 3) { parser.parseMarkdown(any(), any()) }
+    verify(exactly = 3) { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test fun changingBreakStrategyInvalidatesButAnIdenticalStrategyDoesNot() {
@@ -104,10 +112,10 @@ class MeasurementStoreCacheTest {
     measure(p)
     MeasurementStore.updateBreakStrategy(viewId, "simple")
     measure(p)
-    verify(exactly = 1) { parser.parseMarkdown(any(), any()) }
+    verify(exactly = 1) { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) }
     MeasurementStore.updateBreakStrategy(viewId, "balanced")
     measure(p)
-    verify(exactly = 2) { parser.parseMarkdown(any(), any()) }
+    verify(exactly = 2) { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test fun maximumHeightIsAppliedAfterReadingTheCache() {
@@ -115,7 +123,7 @@ class MeasurementStoreCacheTest {
     val full = measure(p)
     val limited = measure(p, height = 10f)
     assertTrue(YogaMeasureOutput.getHeight(limited) < YogaMeasureOutput.getHeight(full))
-    verify(exactly = 1) { parser.parseMarkdown(any(), any()) }
+    verify(exactly = 1) { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) }
   }
   @Test fun fontScaleChangesInvalidateStaticMeasurements() {
     val p = props()
@@ -124,7 +132,7 @@ class MeasurementStoreCacheTest {
     configuration.fontScale = 1.5f
     context = context.createConfigurationContext(configuration)
     measure(p)
-    verify(exactly = 2) { parser.parseMarkdown(any(), any()) }
+    verify(exactly = 2) { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) }
   }
 
   @Test fun fontScalingLimitChangesInvalidateStaticMeasurements() {
@@ -132,7 +140,7 @@ class MeasurementStoreCacheTest {
     measure(p)
     p.putDouble("maxFontSizeMultiplier", 1.3)
     measure(p)
-    verify(exactly = 2) { parser.parseMarkdown(any(), any()) }
+    verify(exactly = 2) { parser.parseMarkdown(any(), any(), any(), any(), any(), any(), any()) }
   }
 
 }

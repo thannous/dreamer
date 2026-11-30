@@ -1,5 +1,5 @@
 /** Local disposable-stack qualification. Provider responses are synthetic, not Gemini evidence. */
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 import { assertEquals, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { handleChat } from '../../routes/chat.ts';
 const OUTPUT='/private/tmp/ti559-http-db-run-8';

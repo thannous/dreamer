@@ -1,4 +1,4 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 import { buildSupabaseUserAuthHeaders, hasApplicationClientClaim, resolveSupabaseUserBearer } from './lib/authHeader.ts';
 import { corsHeaders } from './lib/constants.ts';
 import { errorResponse } from './lib/http.ts';

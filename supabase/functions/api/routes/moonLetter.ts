@@ -1,4 +1,4 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 import { requireUser } from '../lib/guards.ts';
 import { jsonResponse } from '../lib/http.ts';
 import { aiLanguageName, isAiLanguage } from '../lib/aiLanguage.ts';

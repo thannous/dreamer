@@ -1,8 +1,7 @@
 diff --git a/node_modules/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/MeasurementStore.kt b/node_modules/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/MeasurementStore.kt
-index d6f8772..89aa39c 100644
 --- a/node_modules/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/MeasurementStore.kt
 +++ b/node_modules/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/MeasurementStore.kt
-@@ -180,7 +180,9 @@ object MeasurementStore {
+@@ -269,7 +269,9 @@
      viewId: Int,
      strategy: String,
    ) {
@@ -13,27 +12,28 @@ index d6f8772..89aa39c 100644
    }
  
    fun clearBreakStrategy(viewId: Int) {
-@@ -222,7 +224,7 @@ object MeasurementStore {
+@@ -309,7 +311,7 @@
  
      val fontScale = checkAndUpdateFontScale(context, allowFontScaling, maxFontSizeMultiplier)
  
 -    // Split measurement always goes through the full measure path (no spannable caching)
 +    // Split measurement caches final dimensions, not mutable rendered spans.
      if (splitTableSegments) {
-       return measureAndCacheSplit(context, id, width, props, allowFontScaling, fontScale, maxFontSizeMultiplier)
+       return measureAndCacheSplit(context, id, width, props, allowFontScaling, fontScale, maxFontSizeMultiplier, blockSlotIds)
      }
-@@ -395,10 +397,10 @@ object MeasurementStore {
-       }
-     val propsHash = computePropsHashForMarkdown(markdown, props, allowFontScaling, fontScale, maxFontSizeMultiplier)
+@@ -535,12 +537,11 @@
+         ) + density.hashCode()
+       ) + blockSlotIds.hashCode()
  
 -    // Streaming shortcut: reuse cached size when the filtered content and
 -    // width are unchanged. When the filter output changes (e.g. a table
 -    // becomes complete), the hash differs and we fall through to full measure.
--    if (isStreaming && id != null) {
-+    // Reuse dimensions for static text too. The hash covers filtered content,
-+    // styles, flags and font scaling; width changes require a new layout.
++    // Reuse dimensions for static text too when content, styles and width match.
 +    // Dynamic image geometry and view disposal explicitly invalidate this entry.
-+    if (id != null) {
+     // Slot children need their frames recorded on every measure, so they never
+     // take it.
+-    if (isStreaming && id != null && blockSlotIds.isEmpty()) {
++    if (id != null && blockSlotIds.isEmpty()) {
        val cached = data[id]
        if (cached != null && cached.cachedWidth == width && cached.markdownHash == propsHash) {
          return cached.cachedSize
