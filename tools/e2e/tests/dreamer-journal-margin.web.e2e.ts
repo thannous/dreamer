@@ -203,7 +203,7 @@ for (const theme of ['light', 'dark'] as const) {
       // the resulting geometry rather than acting on the outgoing DOM node.
       await expect.poll(async () => noImage.evaluate((node) => {
         const rect = node.getBoundingClientRect();
-        const columns = innerWidth >= 1440 ? 4 : innerWidth >= 768 ? 2 : 1;
+        const columns = innerWidth >= 600 ? 2 : 1;
         return node.isConnected && rect.width > 0 && rect.x >= 0
           && rect.right <= innerWidth && rect.width <= innerWidth / columns;
       }).catch(() => false)).toBe(true);
