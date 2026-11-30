@@ -56,7 +56,7 @@ En lecture seule : `npx eas-cli@25.1.1 env:list --environment production`. Doive
 - `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=359653779023-d3ddevr4qepqa13uqlv1ckd0th6k79gf.apps.googleusercontent.com` (le même que l'`iosUrlScheme` d'app.json) ;
 - `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
 
-La build s'arrête désormais dès `eas-build-pre-install` s'il en manque une. **Vérifié le 2026-11-06** sur l'environnement EAS `production` ; la ligne iOS de [PRODUCTION_CONSTANTS.md](../PRODUCTION_CONSTANTS.md) est cochée.
+La build s'arrête désormais dès `eas-build-pre-install` s'il en manque une. **Vérifié le 2026-11-06** sur l'environnement EAS `production` ; la ligne iOS de [l’inventaire de préparation à la production](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/doc_web_interne/docs/PRODUCTION_CONSTANTS.md) est cochée.
 
 ### App Store Connect (O1, O2)
 

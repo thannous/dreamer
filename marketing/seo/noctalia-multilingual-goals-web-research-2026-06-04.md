@@ -1,6 +1,6 @@
 # Noctalia multilingual SEO goals - web research consolidation - 2026-06-04
 
-Source GSC: `marketing/seo/search-console/2026-03-05_to_2026-06-02/`
+Source GSC: [historical Search Console snapshots](https://github.com/thannous/dreamer/tree/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/search-console) (`2026-03-05_to_2026-06-02`)
 
 Agents launched: EN, FR, DE, ES, IT web research agents.
 

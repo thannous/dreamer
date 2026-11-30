@@ -4,7 +4,7 @@
 - **Version cible** : 3.1.0. Production **live = versionCode 54** depuis le 9 août 2026 23:47. Candidat **57** créé le 18 août 2026, pas encore envoyé pour examen.
 - **Locale** : pt-BR
 - **Statut** : brouillon de travail. Le hotfix 54 n’est plus un prérequis : il est déjà public. Aucune publication, activation Brésil ni mutation Play n'est effectuée à partir de ce document. Toute mutation dans Play Console exige une autorisation explicite.
-- **Sources** : `marketing/aso/google-play-fr-2026-08-09.json` (fiche FR canonique), `doc_web_interne/docs/noctalia-3.1.0-google-play-patch-notes.md`, `docs-src/content/pages/legal.privacy/fr.md`, `docs-src/content/pages/legal.terms/fr.md`, `doc_web_interne/docs/product-analytics-privacy-assessment.md`, `constants/subscription.ts`.
+- **Sources** : `marketing/aso/google-play-fr-2026-08-09.json` (fiche FR canonique), [notes Play 3.1.0](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/doc_web_interne/docs/noctalia-3.1.0-google-play-patch-notes.md), `docs-src/content/pages/legal.privacy/fr.md`, `docs-src/content/pages/legal.terms/fr.md`, `doc_web_interne/docs/product-analytics-privacy-assessment.md`, `constants/subscription.ts`.
 
 ## Positionnement (rappel, aligné sur la fiche FR)
 

@@ -8,9 +8,8 @@ qui existe, pas ce qui est souhaité. Chaque valeur citée est relevée dans un 
 **Documents frères :** [`LUCID_TRAINER_ARCHITECTURE.md`](../doc_web_interne/docs/LUCID_TRAINER_ARCHITECTURE.md)
 (architecture, en anglais), [`LUCID_TRAINER_RELEASE.md`](../doc_web_interne/docs/LUCID_TRAINER_RELEASE.md)
 (runbook de release), [`LUCID_TRAINER_SHARED_IDENTITY_ADR.md`](../doc_web_interne/docs/LUCID_TRAINER_SHARED_IDENTITY_ADR.md)
-(ADR sur l'identité Supabase partagée), [`LUCID_TRAINER_HANDOFF.md`](../doc_web_interne/docs/LUCID_TRAINER_HANDOFF.md)
-(rapport de passation). Le présent document est la vue produit + technique en français ; les quatre autres
-restent la référence opérationnelle.
+(ADR sur l'identité Supabase partagée). Le présent document rassemble les contrats produit et techniques.
+Pour qualifier un nouveau candidat, suivre le runbook de release.
 
 ---
 
@@ -770,5 +769,5 @@ passation.
 | [`doc_web_interne/docs/LUCID_TRAINER_ARCHITECTURE.md`](../doc_web_interne/docs/LUCID_TRAINER_ARCHITECTURE.md) | carte d'exécution, propriété des données, variantes de build |
 | [`doc_web_interne/docs/LUCID_TRAINER_RELEASE.md`](../doc_web_interne/docs/LUCID_TRAINER_RELEASE.md) | runbook : portes locales, matrice appareil, chemins EAS, rollback |
 | [`doc_web_interne/docs/LUCID_TRAINER_SHARED_IDENTITY_ADR.md`](../doc_web_interne/docs/LUCID_TRAINER_SHARED_IDENTITY_ADR.md) | ADR : un projet Supabase Auth, domaines produit isolés |
-| [`doc_web_interne/docs/LUCID_TRAINER_HANDOFF.md`](../doc_web_interne/docs/LUCID_TRAINER_HANDOFF.md) | passation : état, correctifs, gates externes, ordre de reprise |
+| [Rapport de passation du 17 août 2026](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/doc_web_interne/docs/LUCID_TRAINER_HANDOFF.md) | état et résultats historiques du candidat de cette date |
 | [`specs/noctalia-meditation.md`](noctalia-meditation.md) | spec de l'autre application compagnon (monorepo, Uniwind) |

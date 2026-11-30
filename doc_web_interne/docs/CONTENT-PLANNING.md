@@ -263,7 +263,7 @@ Publication et reinspection live/Search Console 2026-07-15:
 - Sitemap live: 1165 URLs, HTTP 200, `application/xml`; `version.txt` renvoie `20260715-100211`. Le sitemap a ete resoumis a Search Console avec une reponse 204.
 - Inspection initiale des cinq nouvelles URLs: FR/EN/ES/DE `URL is unknown to Google`; IT `Discovered - currently not indexed`. Aucune demande manuelle le jour de publication; reinspecter apres 24-48 h, les 16-17 juillet.
 - Validations passees: `docs:build`, `docs:check`, `docs:check-crosslinks` et `docs:release-check`, avec 0 lien casse et 0 avertissement de profondeur.
-- Rapport: `marketing/seo/search-console/2026-07-15-july-url-inspection.md`.
+- Rapport: [2026-07-15-july-url-inspection.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/search-console/2026-07-15-july-url-inspection.md).
 
 Reinspection live et Search Console 2026-07-16:
 
