@@ -8,12 +8,11 @@ import { Screen } from '@/components/atmosphere/Screen';
 import { OnboardingScrim } from '@/constants/theme';
 import { DurationLunarDial } from '@/components/onboarding/DurationLunarDial';
 import { StepDots } from '@/components/onboarding/StepDots';
-import { BackLink, Button, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Chip, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { useOnboarding } from '@/context/OnboardingContext';
-import type { TranslationKey } from '@/lib/i18n';
 import { TID } from '@/lib/testIDs';
-import type { DailyIntention } from '@/lib/types';
+import { DAILY_INTENTIONS, type DailyIntention } from '@/lib/types';
 
 const DEFAULT_INTENTION: DailyIntention = 10;
 
@@ -63,18 +62,24 @@ export default function IntentionStep() {
             showsVerticalScrollIndicator={false}>
             <View className="gap-3 px-gutter" style={styles.copyBlock}>
               <Text variant="h1">{t('onboarding.intention.title')}</Text>
-              <Rule className="self-start" />
-              <Text variant="bodySm">{t('onboarding.intention.subtitle')}</Text>
             </View>
 
             <DurationLunarDial
               value={selected}
               valueLabel={t('onboarding.intention.minutes', { count: selected })}
-              description={t(`onboarding.intention.hint.${selected}` as TranslationKey)}
-              previousLabel={t('onboarding.intention.previous')}
-              nextLabel={t('onboarding.intention.next')}
-              onChange={(value) => void update({ dailyIntentionMin: value })}
             />
+
+            <View className="flex-row flex-wrap justify-center gap-2 px-gutter py-3">
+              {DAILY_INTENTIONS.map((minutes) => (
+                <Chip
+                  key={minutes}
+                  testID={`option.onboarding.intention.${minutes}`}
+                  label={t('onboarding.intention.minutes', { count: minutes })}
+                  selected={selected === minutes}
+                  onPress={() => void update({ dailyIntentionMin: minutes })}
+                />
+              ))}
+            </View>
 
             {largeText ? footer : null}
           </ScrollView>

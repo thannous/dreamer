@@ -192,14 +192,13 @@ export default function BreatheExercise() {
   // Several locales intentionally use the same terse word for the instruction
   // and its cue. Repeating it under itself adds noise, so only show the cue
   // when the translation contributes something new.
-  const worldRitual = t(`world.${world.id}.ritual` as TranslationKey);
   // Breath holds can make some people dizzy: say so before the first cycle.
   // The regular layout uses the cue slot; the compact one hides that slot, so
   // it shows the same line above the controls instead.
   const hasHold = pattern.phases.some((phase) => phase.type === 'hold');
   const holdCaution = hasHold ? t('breathe.caution') : null;
   const phaseCue = !started
-    ? (holdCaution ?? worldRitual)
+    ? (holdCaution ?? null)
     : translatedCue === phaseLabel
       ? null
       : translatedCue;

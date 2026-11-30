@@ -1,8 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import { Text } from '@/components/ui';
-
 type Props = {
   label: string;
   current: number;
@@ -29,14 +27,10 @@ export function TrainerProgress({
   return (
     <View
       className="w-full gap-2"
+      accessible
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: safeTotal, now: ready ? 0 : now }}
       accessibilityLabel={label}>
-      <View className="flex-row items-center justify-between">
-        <Text variant="overline">
-          {label}
-        </Text>
-      </View>
       <View className="h-px w-full overflow-hidden rounded-full bg-hairline">
         <View className="h-full rounded-full bg-champagne" style={{ width: `${progress * 100}%` }} />
       </View>

@@ -112,7 +112,7 @@ export function MiniPlayer() {
             className={`h-10 w-10 ${largeText ? 'mt-1' : ''}`}
           />
           <View className="min-w-0 flex-1 gap-1">
-            <Text variant="caption" tone="accent" testID="mini.state">{stateLabel}</Text>
+            {loading ? <Text variant="caption" tone="accent" testID="mini.state">{stateLabel}</Text> : null}
             <Text variant="bodySm" tone="default" testID="mini.session-title">
               {sessionTitle}
             </Text>

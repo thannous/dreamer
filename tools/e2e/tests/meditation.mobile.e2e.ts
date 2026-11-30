@@ -67,9 +67,8 @@ test('Meditation release keeps playback across background and records one sessio
     await screen.getByTestId('tab.profile', { visible: true }).tap();
     const streak = screen.getByTestId('text.profile.streak', { visible: true });
     await screen.scrollUntilVisible(streak);
-    await expect(streak.getByText('1', { exact: true }).first()).toBeVisible();
+    await expect(streak).toHaveText(/· 1$/);
     const history = screen.getByTestId('btn.history.open', { visible: true });
-    // History now sits below the statistics, with Saved sessions and Settings.
     await screen.scrollUntilVisible(history);
     await history.tap();
     await expect(screen.getByTestId(/^history\.entry\./, { visible: true })).toHaveCount(1);

@@ -144,7 +144,7 @@ describe('TI-391 access, sound and settings copy', () => {
 
     const row = screen.getByTestId('layout.motion');
     expect(row.props.accessibilityRole).toBe('text');
-    expect(row.props.accessibilityLabel).toBe('Reduce animations. Follows your device setting');
+    expect(row.props.accessibilityLabel).toBe('Reduce animations. System');
   });
 
   it('names an owned Plus session as active instead of still locked', () => {

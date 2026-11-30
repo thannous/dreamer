@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
 import { SettingsGroup, SettingsRow } from '@/components/settings/SettingsRow';
-import { BackLink, Rule, Text } from '@/components/ui';
+import { BackLink, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { TID } from '@/lib/testIDs';
@@ -26,7 +26,7 @@ export default function SettingsScreen() {
   const version = Constants.expoConfig?.version ?? '—';
 
   return (
-    <WorldPage edges={['top']}>
+    <WorldPage scrimStrength={1.25} edges={['top']}>
       <BackLink label={t('common.back')} className="px-gutter pt-2" />
 
       <ScrollView
@@ -36,7 +36,6 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}>
         <View className="gap-3 px-gutter">
           <Text variant="h1">{t('settings.title')}</Text>
-          <Rule className="self-start" />
         </View>
 
         <SettingsGroup title={t('settings.group.practice')}>
@@ -80,7 +79,6 @@ export default function SettingsScreen() {
             testID="settings.motion"
             label={t('settings.motion')}
             value={t('settings.motion.system')}
-            stacked
           />
           <SettingsRow
             testID={TID.Button.SettingsLanguage}

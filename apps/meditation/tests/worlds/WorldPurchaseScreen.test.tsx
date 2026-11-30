@@ -226,24 +226,18 @@ describe('world purchase handoff', () => {
     expect(screen.getByTestId(TID.Button.WorldPurchaseBack)).toBeTruthy();
     expect(screen.getByText(copy.world)).toBeTruthy();
     expect(screen.queryByText(copy.foreignWorld)).toBeNull();
-    expect(screen.getByText(copy.soundHint)).toBeTruthy();
-    expect(screen.getByText(copy.benefit1)).toBeTruthy();
-    expect(screen.getByText(copy.benefit2)).toBeTruthy();
-    expect(screen.getByText(copy.benefit3)).toBeTruthy();
-    expect(screen.getByText(copy.benefit4)).toBeTruthy();
-    expect(screen.getByText(copy.benefit5)).toBeTruthy();
-    expect(screen.getByText(mockEn['world.purchase.notPlus'])).toBeTruthy();
+    expect(screen.getByText(mockEn['world.purchase.preview.summary'])).toBeTruthy();
+    expect(screen.queryByText(copy.benefit1)).toBeNull();
     expect(screen.getByText(copy.notPlusDetail)).toBeTruthy();
     expect(copy.notPlusDetail).toContain(copy.world);
     expect(copy.notPlusDetail).not.toContain(copy.foreignWorld);
     expect(screen.getByText(mockEn['world.purchase.oneTime'])).toBeTruthy();
     expect(screen.getByTestId(TID.Button.WorldPurchaseBuy)).toHaveTextContent(/Get · 0,99/);
-    expect(screen.getByTestId('btn.worldPurchase.sound')).toHaveTextContent(copy.soundOn);
+    expect(screen.getByTestId('btn.worldPurchase.sound')).toHaveTextContent(mockEn['world.purchase.preview.listen']);
     expect(mockUseWorldSoundscape).toHaveBeenCalledWith('tide', false);
     const backingIds = [
       'world.purchase.chrome-backing',
       'world.purchase.intro-backing',
-      'world.purchase.benefits-backing',
       'world.purchase.offer-backing',
       'world.purchase.actions-backing',
     ];
@@ -260,7 +254,7 @@ describe('world purchase handoff', () => {
     const soundButton = () => screen.getByTestId('btn.worldPurchase.sound');
 
     expect(mockUseWorldSoundscape).toHaveBeenCalledWith('tide', false);
-    expect(soundButton()).toHaveTextContent(copy.soundOn);
+    expect(soundButton()).toHaveTextContent(mockEn['world.purchase.preview.listen']);
     expect(soundButton().props.accessibilityState).toMatchObject({ selected: false });
     expect(screen.getByLabelText(copy.soundOn)).toBeTruthy();
 
@@ -278,7 +272,7 @@ describe('world purchase handoff', () => {
     expect(mockToggleSound).toHaveBeenCalledTimes(1);
 
     rerender(<WorldPurchaseScreen />);
-    expect(soundButton()).toHaveTextContent(copy.soundOn);
+    expect(soundButton()).toHaveTextContent(mockEn['world.purchase.preview.listen']);
     expect(soundButton().props.accessibilityState).toMatchObject({ selected: false });
     expect(screen.getByLabelText(copy.soundOn)).toBeTruthy();
   });
@@ -290,8 +284,8 @@ describe('world purchase handoff', () => {
 
     expect(screen.getByText(dawn.world)).toBeTruthy();
     expect(screen.queryByText(dawn.foreignWorld)).toBeNull();
-    expect(screen.getByText(dawn.soundOn)).toBeTruthy();
-    expect(screen.getByText(dawn.soundHint)).toBeTruthy();
+    expect(screen.getByLabelText(dawn.soundOn)).toBeTruthy();
+    expect(screen.getByText(mockEn['world.purchase.preview.summary'])).toBeTruthy();
     // Dawn is a free world: the one-time purchase wording belongs to paid worlds only.
     expect(screen.queryByText(dawn.notPlusDetail)).toBeNull();
     expect(dawn.soundOn).toContain(dawn.world);
@@ -308,7 +302,7 @@ describe('world purchase handoff', () => {
 
     expect(screen.getByText(tide.world)).toBeTruthy();
     expect(screen.queryByText(tide.foreignWorld)).toBeNull();
-    expect(screen.getByText(tide.soundOn)).toBeTruthy();
+    expect(screen.getByLabelText(tide.soundOn)).toBeTruthy();
     expect(screen.getByText(tide.notPlusDetail)).toBeTruthy();
     expect(tide.soundOn).toContain(tide.world);
     expect(tide.soundOn).not.toContain(tide.foreignWorld);

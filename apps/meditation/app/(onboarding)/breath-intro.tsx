@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { Screen } from '@/components/atmosphere/Screen';
 import { InteractiveBreathHalo } from '@/components/onboarding/InteractiveBreathHalo';
-import { Button, IconSymbol, Rule, Text } from '@/components/ui';
+import { Button, IconSymbol, Text } from '@/components/ui';
 import { NightTheme } from '@/constants/theme';
 import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
@@ -13,18 +13,15 @@ export default function BreathIntroStep() {
   const router = useRouter();
   const { t } = useTranslation();
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [completed, setCompleted] = useState(false);
 
   return (
     <Screen variant="immersive">
       <View testID={TID.Screen.OnboardingBreathIntro} className="flex-1 px-gutter pb-4 pt-7">
-        <View className="gap-3">
-          <Text variant="overline">{t('welcome.tagline')}</Text>
-          <Text variant="display">{t('onboarding.breathIntro.title')}</Text>
-          <Rule className="self-start" />
-        </View>
+        <Text variant="display">{t('onboarding.breathIntro.title')}</Text>
 
         <View className="flex-1 items-center justify-around py-2">
-          <InteractiveBreathHalo soundEnabled={soundEnabled} />
+          <InteractiveBreathHalo soundEnabled={soundEnabled} onCompletedChange={setCompleted} />
 
           <Pressable
             testID={TID.Button.BreathIntroSound}
@@ -54,16 +51,12 @@ export default function BreathIntroStep() {
           </Pressable>
         </View>
 
-        <View className="gap-5">
-          {/* The screen's own instruction; the welcome sentence was already
-              read on the previous screen. */}
-          <Text variant="quote">{t('onboarding.breathIntro.subtitle')}</Text>
-          <Button
-            testID={TID.Button.OnboardingContinue}
-            label={t('common.continue')}
-            onPress={() => router.push('/goals')}
-          />
-        </View>
+        <Button
+          testID={TID.Button.OnboardingContinue}
+          label={t(completed ? 'common.continue' : 'common.skip')}
+          variant={completed ? 'primary' : 'ghost'}
+          onPress={() => router.push('/goals')}
+        />
       </View>
     </Screen>
   );

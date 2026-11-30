@@ -143,17 +143,14 @@ describe('paywall commercial structure', () => {
       await renderPaywall();
 
       expect(screen.getByText('Essayer 7 jours gratuitement')).toBeTruthy();
-      expect(screen.getByText('7 jours offerts, puis 39,99 €')).toBeTruthy();
+      expect(screen.getByTestId('paywall.plan.price')).toHaveTextContent('39,99 €');
+      expect(screen.queryByText('7 jours offerts, puis 39,99 €')).toBeNull();
       expect(
         screen.getByText(
           'Essai gratuit de 7 jours, puis 39,99 € par an. Renouvellement automatique jusqu’à résiliation.'
         )
       ).toBeTruthy();
-      expect(
-        screen.getByText(
-          'Renouvellement automatique. Annulez à tout moment dans Google Play ou l’App Store.'
-        )
-      ).toBeTruthy();
+      expect(screen.queryByTestId('paywall.plan.renewal')).toBeNull();
       expect(screen.getByText('Pas maintenant')).toBeTruthy();
       expect(screen.getByTestId(TID.Button.PaywallRestore)).toBeTruthy();
       expect(screen.getByText('Conditions d’utilisation')).toBeTruthy();

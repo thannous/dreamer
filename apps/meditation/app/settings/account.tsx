@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { BackLink, Button, Card, Chip, Rule, Text, TextField } from '@/components/ui';
+import { BackLink, Button, Card, Chip, Text, TextField } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { usePlayerCommands } from '@/context/PlayerContext';
@@ -70,13 +70,11 @@ export default function AccountScreen() {
         showsVerticalScrollIndicator={false}>
         <View className="gap-3">
           <Text variant="h1">{t('account.title')}</Text>
-          <Rule className="self-start" />
           <Text variant="bodySm">{t('account.subtitle')}</Text>
         </View>
 
-        <Card>
-          <Text variant="overline">{t('account.photo')}</Text>
-          <View className="mt-4 flex-row items-center gap-4">
+        <Card className="gap-4">
+          <View className="flex-row items-center gap-4">
             <View className="h-16 w-16 overflow-hidden rounded-full border border-hairline bg-ink-panel">
               {profile.avatarUri ? (
                 <Image source={{ uri: profile.avatarUri }} style={{ flex: 1 }} contentFit="cover" />
@@ -93,18 +91,18 @@ export default function AccountScreen() {
               ) : null}
             </View>
           </View>
+          <TextField
+            label={t('account.name')}
+            value={name}
+            onChangeText={setName}
+            onBlur={() => setProfile({ displayName: name.trim() })}
+            placeholder={t('account.name.placeholder')}
+            autoCapitalize="words"
+          />
         </Card>
 
-        <TextField
-          label={t('account.name')}
-          value={name}
-          onChangeText={setName}
-          onBlur={() => setProfile({ displayName: name.trim() })}
-          placeholder={t('account.name.placeholder')}
-          autoCapitalize="words"
-        />
-
         <View className="gap-3">
+          <Text variant="h2">{t('account.preferences')}</Text>
           <Text variant="overline">{t('account.goals')}</Text>
           <View className="flex-row flex-wrap gap-2">
             {PRACTICE_GOALS.map((goal) => (
@@ -123,10 +121,7 @@ export default function AccountScreen() {
               />
             ))}
           </View>
-        </View>
-
-        <View className="gap-3">
-          <Text variant="overline">{t('onboarding.intention.title')}</Text>
+          <Text variant="overline" className="mt-2">{t('onboarding.intention.title')}</Text>
           <View className="flex-row flex-wrap gap-2">
             {DAILY_INTENTIONS.map((minutes) => (
               <Chip

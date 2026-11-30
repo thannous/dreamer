@@ -11,7 +11,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Text } from '@/components/ui';
+import { IconSymbol, Text } from '@/components/ui';
+import { NightTheme } from '@/constants/theme';
 import {
   Breath,
   BreathScale,
@@ -42,11 +43,12 @@ const styles = StyleSheet.create({
  */
 type Props = {
   soundEnabled?: boolean;
+  onCompletedChange?: (completed: boolean) => void;
 };
 
 type DemoPhase = 'idle' | 'inhale' | 'exhale' | 'complete';
 
-export function InteractiveBreathHalo({ soundEnabled = true }: Props) {
+export function InteractiveBreathHalo({ soundEnabled = true, onCompletedChange }: Props) {
   const { t } = useTranslation();
   const { progress, isStill, holdAtExhale, playOneCycle, resumeAmbient } = useBreath();
   const isFocused = useIsFocused();
@@ -72,6 +74,7 @@ export function InteractiveBreathHalo({ soundEnabled = true }: Props) {
     stopCue();
     setEngaged(false);
     setPhase('idle');
+    onCompletedChange?.(false);
     if (engagedTimerRef.current) {
       clearTimeout(engagedTimerRef.current);
       engagedTimerRef.current = null;
@@ -82,7 +85,7 @@ export function InteractiveBreathHalo({ soundEnabled = true }: Props) {
     }
     cancelAnimation(pressed);
     pressed.set(0);
-  }, [pressed, stopCue]);
+  }, [onCompletedChange, pressed, stopCue]);
 
   useEffect(() => {
     if (!isFocused) return;
@@ -181,6 +184,7 @@ export function InteractiveBreathHalo({ soundEnabled = true }: Props) {
     engagedTimerRef.current = setTimeout(() => {
       setEngaged(false);
       setPhase('complete');
+      onCompletedChange?.(true);
       engagedTimerRef.current = null;
     }, Breath.cycleMs);
   };
@@ -192,55 +196,48 @@ export function InteractiveBreathHalo({ soundEnabled = true }: Props) {
       <Animated.View pointerEvents="none" style={[styles.fill, haloStyle]}>
         <Image accessible={false} source={HALO_ASSET} contentFit="contain" style={styles.image} />
       </Animated.View>
-      <AnimatedPressable
-        testID={TID.Button.BreathIntroHalo}
-        accessibilityRole="button"
-        accessibilityLabel={t(
-          engaged
-            ? phase === 'exhale'
-              ? 'trainer.cue.exhale'
-              : 'trainer.cue.inhale'
-            : phase === 'complete'
-              ? 'onboarding.breathIntro.completionTitle'
+      {phase === 'complete' ? (
+        <View
+          accessible
+          accessibilityRole="text"
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={t('onboarding.breathIntro.completionTitle')}>
+          <IconSymbol name="checkmark" color={NightTheme.accentText} size={32} />
+        </View>
+      ) : (
+        <AnimatedPressable
+          testID={TID.Button.BreathIntroHalo}
+          accessibilityRole="button"
+          accessibilityLabel={t(
+            engaged
+              ? phase === 'exhale'
+                ? 'trainer.cue.exhale'
+                : 'trainer.cue.inhale'
               : 'onboarding.breathIntro.action'
-        )}
-        accessibilityHint={t('onboarding.breathIntro.subtitle')}
-        accessibilityState={{ selected: engaged, disabled: engaged }}
-        disabled={engaged}
-        onPress={activate}
-        onPressIn={() =>
-          pressed.set(withTiming(1, { duration: Duration.instant, easing: Curve.standard }))
-        }
-        onPressOut={() =>
-          pressed.set(withTiming(0, { duration: Duration.fast, easing: Curve.standard }))
-        }
-        hitSlop={12}
-        style={[styles.fill, contentStyle]}
-        className="items-center justify-center">
-        {engaged ? (
-          <Text variant="h1" tone="accent" className="text-center">
-            {t(phase === 'exhale' ? 'trainer.cue.exhale' : 'trainer.cue.inhale')}
-          </Text>
-        ) : phase === 'complete' ? (
-          <View className="items-center justify-center gap-2 px-8">
+          )}
+          accessibilityState={{ selected: engaged, disabled: engaged }}
+          disabled={engaged}
+          onPress={activate}
+          onPressIn={() =>
+            pressed.set(withTiming(1, { duration: Duration.instant, easing: Curve.standard }))
+          }
+          onPressOut={() =>
+            pressed.set(withTiming(0, { duration: Duration.fast, easing: Curve.standard }))
+          }
+          hitSlop={12}
+          style={[styles.fill, contentStyle]}
+          className="items-center justify-center">
+          {engaged ? (
             <Text variant="h1" tone="accent" className="text-center">
-              {t('onboarding.breathIntro.completionTitle')}
+              {t(phase === 'exhale' ? 'trainer.cue.exhale' : 'trainer.cue.inhale')}
             </Text>
-            <Text variant="bodySm" className="text-center">
-              {t('onboarding.breathIntro.completionSubtitle')}
-            </Text>
-          </View>
-        ) : (
-          <View className="items-center justify-center gap-2 px-8">
-            <Text variant="h1" tone="accent" className="text-center">
-              {t('onboarding.breathIntro.prompt')}
-            </Text>
-            <Text variant="bodySm" className="text-center">
+          ) : (
+            <Text variant="body" className="px-8 text-center">
               {t('onboarding.breathIntro.action')}
             </Text>
-          </View>
-        )}
-      </AnimatedPressable>
+          )}
+        </AnimatedPressable>
+      )}
     </View>
   );
 }

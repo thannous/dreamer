@@ -113,6 +113,11 @@ test('Meditation finds a session, persists its favourite after restart and persi
   await app.open();
   await meditationJourney(app, screen);
   await screen.getByTestId('tab.search', { visible: true }).tap();
+  const duration = screen.getByTestId('btn.search.duration', { visible: true });
+  await duration.tap();
+  await screen.getByRole('button', 'Under 10 min', { exact: true, visible: true }).tap();
+  await expect(duration).toHaveText(/Under 10 min/);
+  await expect(screen.getByText('The body settling', { exact: true })).toHaveCount(0);
   await screen.getByTestId('option.session.sleep-descent', { visible: true }).tap();
   const favorite = screen.getByTestId('btn.session.favorite', { visible: true });
   await favorite.tap();
@@ -163,6 +168,16 @@ test('Meditation resumes audio after restart, completes it and records history a
   await screen.getByTestId('btn.session.play', { visible: true }).tap();
   const position = screen.getByTestId('text.player.position', { visible: true });
   await expect(position).not.toHaveText('0:00');
+  const timer = screen.getByTestId('btn.player.timer', { visible: true });
+  const timerOptions = screen.getByTestId('player.timer.options');
+  await expect(timerOptions).toHaveCount(0);
+  await timer.tap();
+  await screen.getByRole('button', 'In 5 min', { exact: true, visible: true }).tap();
+  await expect(timer).toHaveText(/5 min/);
+  await expect(timerOptions).toHaveCount(0);
+  await timer.tap();
+  await screen.getByRole('button', 'End of session', { exact: true, visible: true }).tap();
+  await expect(timer).toHaveText(/End of session/);
   await screen.getByTestId('btn.player.toggle', { visible: true }).tap();
   await expect(screen.getByRole('button', 'Play', { exact: true, visible: true })).toBeVisible();
   const elapsed = () => position.textContent().then(text => {
@@ -185,7 +200,7 @@ test('Meditation resumes audio after restart, completes it and records history a
   for (let restart = 0; restart < 2; restart++) {
     await app.restart();
     await screen.getByTestId('tab.profile', { visible: true }).tap();
-    await expect(screen.getByTestId('text.profile.streak', { visible: true }).getByText('1', { exact: true })).toHaveCount(1);
+    await expect(screen.getByTestId('text.profile.streak', { visible: true })).toHaveText(/· 1$/);
     await screen.getByTestId('btn.history.open', { visible: true }).tap();
     await expect(screen.getByTestId(/^history\.entry\./, { visible: true })).toHaveCount(1);
     await expect(screen.getByTestId('history.entry.0')).toContainText('Bringing the breath down');

@@ -64,7 +64,6 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
           </View>
         </View>
         <Text variant="bodySm" testID="journey.complete" className="mt-12">
-          {completedCount === chapters.length ? t('journey.complete') + '. ' : ''}
           {t('journey.practised', { count: completedCount, total: chapters.length })}
         </Text>
       </View>
@@ -103,13 +102,12 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
                     <Artwork accessible={false} source={world.artwork.journey} contentFit="cover"
                       contentPosition={{ top: '70%' }} className="absolute right-0 top-2 h-20 w-20 rounded-full border border-hairline" />
                   ) : null}
-                  <Text variant="bodySm">{position}</Text>
-                  <Text variant="bodySm" className={isFeatured ? 'pr-20' : undefined}>{stage}</Text>
                   <View className="flex-row items-center gap-2">
                     <Text variant="chapter" className={`min-w-0 flex-1 ${isFeatured ? 'pr-20' : ''}`}>{title}</Text>
                     {isFeatured ? null : <IconSymbol name="chevron.right" size={24} color={colors.textSecondary} />}
                   </View>
-                  {isFeatured ? <Text variant="bodySm">{meta}</Text> : null}
+                  <Text variant="bodySm">{meta}</Text>
+                  {done || resumable ? (
                   <View className="mt-1 flex-row items-center gap-2">
                     {done ? (
                       <View className="h-5 w-5 items-center justify-center rounded-full bg-champagne">
@@ -118,6 +116,7 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
                     ) : null}
                     <Text variant="bodySm" tone="default">{status}</Text>
                   </View>
+                  ) : null}
                 </Pressable>
                 {isFeatured ? (
                   <Button className="mt-5" size="md" luminous

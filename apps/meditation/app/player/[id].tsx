@@ -1,12 +1,11 @@
-import { useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useRef } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
 import { PlayerControls } from '@/components/player/PlayerControls';
 import { ProgressScrubber } from '@/components/player/ProgressScrubber';
-import { PracticeProgress } from '@/components/journey/PracticeProgress';
-import { BackLink, Chip, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Chip, Rule, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { Atmosphere, Themes } from '@/constants/theme';
@@ -20,7 +19,6 @@ import { useWorld } from '@/context/WorldContext';
 import { useWorldPurchases } from '@/context/WorldPurchaseContext';
 import { FADE_TIMERS, formatTime } from '@/lib/audio';
 import type { TranslationKey } from '@/lib/i18n';
-import { toMinutes } from '@/lib/library';
 import { isSessionIncludedInOwnedWorld } from '@/lib/worldJourneys';
 
 export default function PlayerScreen() {
@@ -29,6 +27,8 @@ export default function PlayerScreen() {
     worldId?: string;
   }>();
   const { t } = useTranslation();
+  const router = useRouter();
+  const [timerExpanded, setTimerExpanded] = useState(false);
   const { loaded, progress } = useLibrary();
   const { gateForSession, gateForTimer, openPaywall } = useSubscription();
   const state = usePlayerState();
@@ -96,7 +96,8 @@ export default function PlayerScreen() {
             className="px-gutter pt-2"
           />
           <View className="flex-1 items-center justify-center px-gutter">
-            <Text variant="h3">{t('search.empty.title')}</Text>
+            <Text variant="h3">{t('notFound.title')}</Text>
+            <Button label={t('complete.home')} onPress={() => router.replace('/')} />
           </View>
         </View>
       </WorldScene>
@@ -131,6 +132,10 @@ export default function PlayerScreen() {
             <Text variant="bodySm" className="text-center">
               {t('player.unavailable.subtitle')}
             </Text>
+            <Button
+              label={t('library.persistence.retry')}
+              onPress={() => player.open(session.id, progress[session.id]?.positionSec ?? 0, world.id)}
+            />
           </View>
         </View>
       </WorldScene>
@@ -165,14 +170,7 @@ export default function PlayerScreen() {
             <ScrollView
               contentContainerClassName="gap-5 px-gutter pb-4"
               showsVerticalScrollIndicator={false}>
-              <PracticeProgress world={world} stage="practice" labels={false} />
-              <View className="gap-1">
-                <Text variant="h2">{t(`session.${session.id}.title` as TranslationKey)}</Text>
-                <Text variant="bodySm">
-                  {t('common.minutes', { count: toMinutes(session.durationSec) })} ·{' '}
-                  {t(`category.${session.categorySlug}.name` as TranslationKey)}
-                </Text>
-              </View>
+              <Text variant="h2">{t(`session.${session.id}.title` as TranslationKey)}</Text>
 
               <PlayerPosition />
 
@@ -185,7 +183,7 @@ export default function PlayerScreen() {
                 primaryIconColor={worldColors.textOnAccent}
               />
 
-              <View className="flex-row pt-2">
+              <View className="flex-row flex-wrap gap-x-2 gap-y-3 pt-2">
                 <Chip
                   testID={TID.Button.PlayerSound}
                   accessibilityRole="switch"
@@ -200,36 +198,41 @@ export default function PlayerScreen() {
                   selected={false}
                   onPress={player.toggleSound}
                 />
+                <Chip
+                  testID="btn.player.timer"
+                  label={`${t('player.timer.label')} · ${player.fadeMinutes === null
+                    ? t('player.timer.none')
+                    : t('common.minutes', { count: player.fadeMinutes })}`}
+                  accessibilityState={{ expanded: timerExpanded }}
+                  onPress={() => setTimerExpanded((expanded) => !expanded)}
+                />
               </View>
 
-              {/* Five timers do not fit one line in French: they wrap rather than
-                  scroll sideways, where the last ones sat cut off at the edge.
-                  12 pt between rows keeps the chips' 6 pt slops apart. */}
-              <Text variant="overline" testID="player.timer.title">
-                {t('player.timer.title')}
-              </Text>
-              <View className="-mt-2 flex-row flex-wrap gap-x-2 gap-y-3">
-                <Chip
-                  label={t('player.timer.none')}
-                  selected={player.fadeMinutes === null}
-                  onPress={() => player.setFadeTimer(null)}
-                />
-                {FADE_TIMERS.map((minutes) => (
+              {timerExpanded ? (
+                <View className="flex-row flex-wrap gap-x-2 gap-y-3" testID="player.timer.options">
                   <Chip
-                    key={minutes}
-                    label={t('player.timer.minutes', { count: minutes })}
-                    selected={player.fadeMinutes === minutes}
+                    label={t('player.timer.none')}
+                    selected={player.fadeMinutes === null}
                     onPress={() => {
-                      const gate = gateForTimer(minutes);
-                      if (!gate.allowed) {
-                        openPaywall(gate.reason);
-                        return;
-                      }
-                      player.setFadeTimer(minutes);
+                      player.setFadeTimer(null);
+                      setTimerExpanded(false);
                     }}
                   />
-                ))}
-              </View>
+                  {FADE_TIMERS.map((minutes) => (
+                    <Chip
+                      key={minutes}
+                      label={t('player.timer.minutes', { count: minutes })}
+                      selected={player.fadeMinutes === minutes}
+                      onPress={() => {
+                        setTimerExpanded(false);
+                        const gate = gateForTimer(minutes);
+                        if (gate.allowed) player.setFadeTimer(minutes);
+                        else openPaywall(gate.reason);
+                      }}
+                    />
+                  ))}
+                </View>
+              ) : null}
 
               <PlayerTimerRemaining />
             </ScrollView>

@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Beat } from '@/components/atmosphere/Beat';
 import { GrainOverlay } from '@/components/atmosphere/GrainOverlay';
 import { NightStatusBar } from '@/components/atmosphere/NightStatusBar';
-import { Button, Rule, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { Duration } from '@/constants/motion';
 import { OnboardingScrim } from '@/constants/theme';
 import { useTranslation } from '@/context/LanguageContext';
@@ -66,18 +66,15 @@ export default function WelcomeScreen() {
               <Beat rank={1}>
                 <Text variant="display">{t('welcome.title')}</Text>
               </Beat>
-              <Beat rank={2}>
-                <Rule className="self-start" />
-              </Beat>
             </View>
 
             <View className="gap-6 pb-3">
-              <Beat rank={3}>
-                <Text variant="quote">{t('welcome.subtitle')}</Text>
+              <Beat rank={2}>
+                <Text variant="body">{t('welcome.subtitle')}</Text>
               </Beat>
 
               {/* Both buttons arrive together: the commitment is one beat, not two. */}
-              <Beat rank={4} className="gap-3">
+              <Beat rank={3} className="gap-3">
                 <Button
                   testID={TID.Button.WelcomeStart}
                   label={t('welcome.cta')}

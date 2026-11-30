@@ -11,7 +11,7 @@ import {
   type ExperienceJourneyItem,
 } from '@/components/onboarding/ExperienceJourney';
 import { StepDots } from '@/components/onboarding/StepDots';
-import { BackLink, Button, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
 import { useOnboarding } from '@/context/OnboardingContext';
@@ -73,8 +73,6 @@ export default function ExperienceStep() {
             showsVerticalScrollIndicator={false}>
             <View className="gap-3 px-gutter">
               <Text variant="h1">{t('onboarding.experience.title')}</Text>
-              <Rule className="self-start" />
-              <Text variant="bodySm">{t('onboarding.experience.subtitle')}</Text>
             </View>
 
             <View style={styles.journeyOffset}>

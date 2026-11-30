@@ -7,19 +7,15 @@ import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScopedTheme } from 'uniwind';
 
-import { Button, Card, Text } from '@/components/ui';
-import { PracticeProgress } from '@/components/journey/PracticeProgress';
+import { Button, Text } from '@/components/ui';
 import { PaperTheme } from '@/constants/theme';
 import { resolveAccessibleWorld } from '@/constants/worlds';
 import { SESSION_BY_ID } from '@/content/sessions';
-import { useLibrary } from '@/context/LibraryContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useWorld } from '@/context/WorldContext';
 import { useWorldPurchases } from '@/context/WorldPurchaseContext';
 import { TID } from '@/lib/testIDs';
-import type { TranslationKey } from '@/lib/i18n';
 import { toMinutes } from '@/lib/library';
-import { isSessionInWorldJourney, journeyStateForWorld } from '@/lib/worldJourneys';
 
 /** The Noctalia journal app, if it is installed; its store page otherwise. */
 const NOCTALIA_DEEP_LINK = 'noctalia://recording';
@@ -49,39 +45,12 @@ export default function SessionCompleteScreen() {
 
   const session = id ? SESSION_BY_ID[id] : undefined;
 
-  const { progress } = useLibrary();
-  const journeyState = journeyStateForWorld(world.id, progress);
-  const sessionBelongsToJourney = session
-    ? isSessionInWorldJourney(world.id, session.id)
-    : false;
-
   const openNoctalia = () => {
     // The sibling app may not be installed: opening its scheme then fails and
     // the site opens instead. Probing with canOpenURL would need the scheme
     // declared in the app manifest, and always answers no without it.
     Linking.openURL(NOCTALIA_DEEP_LINK).catch(() => Linking.openURL(NOCTALIA_STORE).catch(() => {}));
   };
-
-  const record: { key: string; label: string; value: string }[] = session
-    ? [
-        { key: 'world', label: t('complete.record.world'), value: t(world.nameKey) },
-        {
-          key: 'duration',
-          label: t('complete.record.duration'),
-          value: t('home.journey.minutes', { count: toMinutes(session.durationSec) }),
-        },
-        {
-          key: 'session',
-          label: t('complete.record.session'),
-          value: t(`session.${session.id}.title` as TranslationKey),
-        },
-        {
-          key: 'category',
-          label: t('complete.record.category'),
-          value: t(`category.${session.categorySlug}.name` as TranslationKey),
-        },
-      ]
-    : [];
 
   return (
     <ScopedTheme theme="light">
@@ -93,7 +62,6 @@ export default function SessionCompleteScreen() {
             contentContainerClassName="flex-grow justify-between px-gutter pb-4 pt-4"
             showsVerticalScrollIndicator={false}>
             <View className="gap-4">
-              <PracticeProgress world={{ ...world, appearance: 'light' }} stage="settle" />
               {/* The night the listener leaves, as a band that dissolves into
                   paper. No copy ever sits on it: its contrast depends on the world. */}
               <View
@@ -117,51 +85,21 @@ export default function SessionCompleteScreen() {
               <Text variant="saga" accessibilityRole="header" maxFontSizeMultiplier={1.4}>
                 {t('complete.title')}
               </Text>
-              <Text variant="quote" testID="complete.rest">
-                {t('complete.rest')}
-              </Text>
-              {record.length > 0 ? (
-                <View className="mt-2 flex-row flex-wrap border-t border-hairline" testID="complete.record">
-                  {record.map((item) => (
-                    <View key={item.key} className="w-1/2 gap-1 border-b border-hairline py-3 pr-3">
-                      <Text variant="overline">{item.label}</Text>
-                      <Text variant="bodySm" tone="default">
-                        {item.value}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-              {session && sessionBelongsToJourney ? (
-                <Text variant="bodySm">
-                  {t(`world.${world.id}.progress.${journeyState.stageId}` as TranslationKey)}
+              {session ? (
+                <Text variant="body" testID="complete.record">
+                  {t('common.minutes', { count: toMinutes(session.durationSec) })} · {t(world.nameKey)}
                 </Text>
               ) : null}
-              <Text variant="caption" tone="muted" testID="complete.saved">
-                {t('complete.saved')}
-              </Text>
             </View>
-
-            <View className="gap-4 pb-4 pt-6">
-              {session?.categorySlug === 'dream-prep' ? (
-                <Card featured>
-                  <Text variant="h3">{t('complete.dream.title')}</Text>
-                  <Button
-                    label={t('complete.dream.cta')}
-                    variant="secondary"
-                    className="mt-4"
-                    onPress={openNoctalia}
-                  />
-                </Card>
-              ) : null}
-
+            <View className="gap-3">
               <Button
                 testID="btn.complete.home"
                 label={t('complete.home')}
-                // Back to the home already under this screen, not a second copy
-                // stacked on it that the iOS back swipe would then reveal.
                 onPress={() => router.dismissTo('/(drawer)/(tabs)')}
               />
+              {session?.categorySlug === 'dream-prep' ? (
+                <Button label={t('complete.dream.title')} variant="ghost" onPress={openNoctalia} />
+              ) : null}
             </View>
           </ScrollView>
         </SafeAreaView>

@@ -7,7 +7,6 @@ import { NightTheme, Themes } from '@/constants/theme';
 import type { MeditationWorld, WorldId } from '@/constants/worlds';
 import { useTranslation } from '@/context/LanguageContext';
 import type { WorldAccess, WorldPurchaseResourceStatus } from '@/context/WorldPurchaseContext';
-import type { TranslationKey } from '@/lib/i18n';
 
 /** Each name is a 48 pt row of its own, so wrapped rows never share a target;
  * the slop only widens the short names sideways. */
@@ -72,8 +71,6 @@ function WorldIndexEntry({
 }) {
   const { t } = useTranslation();
   const name = t(world.nameKey);
-  const role = t(`world.${world.id}.role` as TranslationKey);
-  const ritual = t(`world.${world.id}.ritual` as TranslationKey);
   const purchasable = world.access === 'purchase';
   const owned = purchasable && isWorldOwned(world.id);
   const access = worldAccess?.(world.id) ?? (owned ? 'owned' : purchasable ? 'not-owned' : 'free');
@@ -86,11 +83,7 @@ function WorldIndexEntry({
     ? `${t('world.purchase.oneTime')}. ${priceLabel}`
     : offerLabel;
   const ownedLabel = t('world.purchase.owned');
-  const accessibilityHint = locked
-    ? `${role}. ${ritual} ${commercialHint}.`
-    : owned
-      ? `${role}. ${ritual} ${ownedLabel}.`
-      : `${role}. ${ritual}`;
+  const accessibilityHint = locked ? commercialHint : owned ? ownedLabel : undefined;
   const highlighted = selected || previewed;
 
   const handlePress = (_event: GestureResponderEvent) => {
@@ -108,25 +101,21 @@ function WorldIndexEntry({
       hitSlop={HIT_SLOP}
       pressRetentionOffset={PRESS_RETENTION}
       onPress={handlePress}
-      className="min-h-12 flex-row items-center gap-1.5"
+      className="min-h-12 w-[48%] flex-row items-center gap-1.5"
       testID={testID}>
-      {selected && !locked ? (
-        <View
-          testID={`home.world-switcher.current.${world.id}`}
-          className="h-1.5 w-1.5 rounded-full bg-champagne"
-        />
-      ) : null}
-      {/* Full ivory, not the muted tone: the names sit on the bright centre of
-          the artwork, where muted text fell under 3:1. The selected name keeps
-          its dot, weight and underline. */}
       <Text
         variant={highlighted ? 'label' : 'bodySm'}
         tone="default"
-        className={highlighted ? 'underline' : ''}
+        className="min-w-0 flex-1"
         style={appearance === 'dark' ? ARTWORK_TEXT_HALO : undefined}
         testID={testID ? `${testID}.name` : undefined}>
         {name}
       </Text>
+      {selected && !locked ? (
+        <View testID={`home.world-switcher.current.${world.id}`}>
+          <IconSymbol name="checkmark" size={15} color={Themes[appearance].accentText} />
+        </View>
+      ) : null}
       {locked ? (
         <View
           className="flex-row items-center gap-1"
@@ -170,7 +159,7 @@ export function WorldJourneyPicker({
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
       importantForAccessibility="no"
-      className="flex-row flex-wrap gap-x-4"
+      className="flex-row flex-wrap justify-between"
       testID={testID}>
       {worlds.map((world) => (
         <WorldIndexEntry

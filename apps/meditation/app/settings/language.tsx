@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
 import { SelectableCard } from '@/components/onboarding/SelectableCard';
-import { BackLink, Rule, Text } from '@/components/ui';
+import { BackLink, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
 import type { TranslationKey } from '@/lib/i18n';
@@ -26,11 +26,9 @@ export default function LanguageScreen() {
         showsVerticalScrollIndicator={false}>
         <View className="gap-3">
           <Text variant="h1">{t('language.title')}</Text>
-          <Rule className="self-start" />
-          <Text variant="bodySm">{t('language.subtitle')}</Text>
         </View>
 
-        <View className="gap-3">
+        <View className="gap-2">
           {SHIPPED_LANGUAGES.map((code) => (
             <SelectableCard
               key={code}

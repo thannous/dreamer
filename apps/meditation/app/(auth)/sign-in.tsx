@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { Button, Rule, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 
 /**
@@ -20,8 +20,6 @@ export default function SignInScreen() {
       <View className="flex-1 justify-between px-gutter pb-4 pt-12">
         <View className="gap-3">
           <Text variant="h1">{t('auth.title')}</Text>
-          <Rule className="self-start" />
-          <Text variant="bodySm">{t('auth.subtitle')}</Text>
         </View>
 
         <View className="gap-3 pb-6">

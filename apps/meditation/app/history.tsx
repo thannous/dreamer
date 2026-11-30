@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 
-import { BackLink, Button, Card, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Card, Chip, Text } from '@/components/ui';
 import { WorldPage } from '@/components/worlds/WorldPage';
 import { isBreathingPatternId } from '@/content/breathing';
 import { SESSION_BY_ID } from '@/content/sessions';
@@ -15,6 +15,7 @@ import { resumableSession } from '@/lib/library';
 export default function HistoryScreen() {
   const router = useRouter();
   const { language, t } = useTranslation();
+  const [showCountingRule, setShowCountingRule] = useState(false);
   const { practiceLog, progress } = useLibrary();
   const resume = useMemo(() => resumableSession(progress), [progress]);
   const entries = useMemo(() => practiceLog.map((entry, index) => ({ ...entry, index }))
@@ -30,13 +31,11 @@ export default function HistoryScreen() {
         contentContainerClassName="gap-4 px-gutter pb-8 pt-4"
         ListHeaderComponent={
           <View className="gap-3 pb-3">
-            <Text variant="h1">{t('history.title')}</Text>
-            <Rule className="self-start" />
-            <Text variant="bodySm">{t('history.subtitle')}</Text>
-            <Text variant="caption" tone="muted" testID="history.counted"
+            <Text variant="h1" accessibilityRole="header"
               accessibilityLabel={`${entries.length === 1
-                ? t('session.completed.one') : t('session.completed', { count: entries.length })}. ${t('history.counted')}`}>
-              {t('history.counted')}
+                ? t('session.completed.one')
+                : t('session.completed', { count: entries.length })}. ${t('history.title')}`}>
+              {t('history.title')}
             </Text>
             {resume ? (
               <Button variant="secondary" testID="btn.history.resume"
@@ -45,6 +44,16 @@ export default function HistoryScreen() {
             ) : null}
           </View>
         }
+        ListFooterComponent={(
+          <View className="gap-2">
+            <Chip className="self-start" label={t('history.how')}
+              accessibilityState={{ expanded: showCountingRule }}
+              onPress={() => setShowCountingRule((shown) => !shown)} />
+            {showCountingRule ? (
+              <Text variant="bodySm" testID="history.counted">{t('history.counted')}</Text>
+            ) : null}
+          </View>
+        )}
         ListEmptyComponent={<Card testID="history.empty"><Text variant="bodySm">{t('history.empty')}</Text></Card>}
         renderItem={({ item }) => {
           const session = item.sessionId ? SESSION_BY_ID[item.sessionId] : undefined;
@@ -66,11 +75,9 @@ export default function HistoryScreen() {
               accessibilityState={{ disabled: !session && !pattern }} disabled={!session && !pattern}
               onPress={open} testID={`history.entry.${item.index}`} className="min-h-12 active:opacity-70">
               <Card>
-                <View className="gap-2">
-                  <Text variant="caption" tone="accent">{date}</Text>
+                <View className="gap-1">
                   <Text variant="h3">{title}</Text>
-                  <Text variant="bodySm">{duration}</Text>
-                  {session || pattern ? <Text variant="caption" tone="accent">{t('history.open')}</Text> : null}
+                  <Text variant="bodySm">{date} · {duration}</Text>
                 </View>
               </Card>
             </Pressable>

@@ -15,7 +15,6 @@ import { useWorldSoundscape } from '@/hooks/useWorldSoundscape';
 import type { TranslationKey } from '@/lib/i18n';
 import { TID } from '@/lib/testIDs';
 
-const WORLD_BENEFITS = [1, 2, 3, 4, 5] as const;
 
 export default function WorldPurchaseScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -67,7 +66,7 @@ export default function WorldPurchaseScreen() {
   const ctaLabel = useMemo(
     () =>
       owned
-        ? t('world.purchase.continue')
+        ? t('world.purchase.choose')
         : ownershipUnknown
           ? t(
               ownershipStatus === 'loading'
@@ -163,19 +162,21 @@ export default function WorldPurchaseScreen() {
       appearance={world.appearance}
       testID="world.purchase.actions-backing"
       className={compact || largeText ? 'mt-6 items-stretch gap-3' : 'mt-8 items-stretch gap-2'}>
-      <Text variant="bodySm" tone="accent" className="text-center">
-        {owned
-          ? t('world.purchase.owned')
-          : ownershipUnknown
-            ? t(
-                ownershipStatus === 'loading'
-                  ? 'world.purchase.access.checking'
-                  : 'world.purchase.access.unavailable'
-              )
-            : offersStatus === 'error' && !offer
-              ? t('world.purchase.offer.unavailable')
-              : t('world.purchase.oneTime')}
-      </Text>
+      {access !== 'free' ? (
+        <Text variant="bodySm" tone="accent" className="text-center">
+          {owned
+            ? t('world.purchase.owned')
+            : ownershipUnknown
+              ? t(
+                  ownershipStatus === 'loading'
+                    ? 'world.purchase.access.checking'
+                    : 'world.purchase.access.unavailable'
+                )
+              : offersStatus === 'error' && !offer
+                ? t('world.purchase.offer.unavailable')
+                : t('world.purchase.oneTime')}
+        </Text>
+      ) : null}
 
       <Button
         label={ctaLabel}
@@ -260,7 +261,7 @@ export default function WorldPurchaseScreen() {
             <Text variant="caption" tone="accent">
               {previewPlaying
                 ? t('world.purchase.preview.soundOff', worldCopy)
-                : t('world.purchase.preview.soundOn', worldCopy)}
+                : t('world.purchase.preview.listen')}
             </Text>
           </Pressable>
         </WorldPurchaseReadableBlock>
@@ -273,29 +274,13 @@ export default function WorldPurchaseScreen() {
             appearance={world.appearance}
             testID="world.purchase.intro-backing"
             className="gap-2">
-            <Text variant="overline">{t('world.purchase.preview.eyebrow')}</Text>
             <Text variant={largeText ? 'h1' : 'hero'}>{t(world.nameKey)}</Text>
             <Text variant="bodySm" tone="muted">
               {t(`world.${worldId}.purchaseDescription` as TranslationKey)}
             </Text>
-            <Text variant="caption" tone="muted">
-              {t('world.purchase.preview.soundHint', worldCopy)}
+            <Text variant="caption" tone="muted" testID="world.purchase.benefits-backing">
+              {t('world.purchase.preview.summary')}
             </Text>
-          </WorldPurchaseReadableBlock>
-
-          <WorldPurchaseReadableBlock
-            appearance={world.appearance}
-            testID="world.purchase.benefits-backing"
-            className="gap-3">
-            <Text variant="overline">{t('world.purchase.benefits.title')}</Text>
-            {WORLD_BENEFITS.map((index) => (
-              <View key={index} className="flex-row items-start gap-3">
-                <View className="mt-[9px] h-[3px] w-3 rounded-full bg-champagne" />
-                <Text variant="bodySm" className="flex-1">
-                  {t(`world.purchase.benefit.${index}` as TranslationKey, worldCopy)}
-                </Text>
-              </View>
-            ))}
           </WorldPurchaseReadableBlock>
 
           {world.access === 'purchase' ? (
@@ -303,9 +288,6 @@ export default function WorldPurchaseScreen() {
               appearance={world.appearance}
               testID="world.purchase.offer-backing"
               className="gap-2">
-              <Text variant="bodySm" tone="accent">
-                {t('world.purchase.notPlus')}
-              </Text>
               <Text variant="caption" tone="muted">
                 {t('world.purchase.notPlus.detail', worldCopy)}
               </Text>

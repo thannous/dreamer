@@ -2,8 +2,8 @@ import React from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { SettingsGroup, SettingsRow } from '@/components/settings/SettingsRow';
-import { BackLink, Card, Rule, Text } from '@/components/ui';
+import { SettingsRow } from '@/components/settings/SettingsRow';
+import { BackLink, Card, Text } from '@/components/ui';
 import { getLegalLink } from '@/constants/legalLinks';
 import { useTranslation } from '@/context/LanguageContext';
 
@@ -21,19 +21,9 @@ export default function LegalScreen() {
         showsVerticalScrollIndicator={false}>
         <View className="gap-3 px-gutter">
           <Text variant="h1">{t('legal.title')}</Text>
-          <Rule className="self-start" />
         </View>
 
-        <View className="px-gutter">
-          <Card featured>
-            <Text variant="h3">{t('legal.data.title')}</Text>
-            <Text variant="bodySm" className="mt-2">
-              {t('legal.data.body')}
-            </Text>
-          </Card>
-        </View>
-
-        <SettingsGroup title={t('legal.title')}>
+        <Card className="mx-gutter">
           <SettingsRow
             label={t('legal.privacy')}
             onPress={() => open(getLegalLink('privacyPolicy', language))}
@@ -42,7 +32,8 @@ export default function LegalScreen() {
             label={t('legal.terms')}
             onPress={() => open(getLegalLink('termsOfUse', language))}
           />
-        </SettingsGroup>
+        </Card>
+        <Text variant="bodySm" className="px-gutter">{t('account.subtitle')}</Text>
       </ScrollView>
     </WorldPage>
   );

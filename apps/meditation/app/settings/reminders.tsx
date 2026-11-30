@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
 import { SelectableCard } from '@/components/onboarding/SelectableCard';
-import { BackLink, Chip, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Chip, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { useSettings } from '@/context/SettingsContext';
 import { formatHour, nextOccurrence, toggleDay, WEEKDAYS, type Weekday } from '@/lib/reminders';
@@ -64,18 +64,23 @@ export default function RemindersScreen() {
         showsVerticalScrollIndicator={false}>
         <View className="gap-3">
           <Text variant="h1">{t('reminders.title')}</Text>
-          <Rule className="self-start" />
           <Text variant="bodySm">{t('reminders.subtitle')}</Text>
         </View>
 
         <SelectableCard
           label={t('reminders.enable')}
-          hint={formatHour(reminders.hour, reminders.minute)}
+          hint={reminders.enabled ? formatHour(reminders.hour, reminders.minute) : undefined}
           selected={reminders.enabled}
           onPress={() => enable(!reminders.enabled)}
         />
 
-        {denied ? <Text variant="bodySm">{t('reminders.denied')}</Text> : null}
+        {denied ? (
+          <View className="gap-2">
+            <Text variant="bodySm">{t('reminders.denied')}</Text>
+            <Button variant="secondary" label={t('reminders.settings')}
+              onPress={() => void Linking.openSettings().catch(() => {})} />
+          </View>
+        ) : null}
 
         {reminders.enabled ? (
           <>
@@ -95,7 +100,7 @@ export default function RemindersScreen() {
 
             <View className="gap-3">
               <Text variant="overline">{t('reminders.days')}</Text>
-              <View className="flex-row gap-2">
+              <View className="flex-row flex-wrap gap-2">
                 {WEEKDAYS.map((day: Weekday, index) => (
                   <Chip
                     key={day}

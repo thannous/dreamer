@@ -326,8 +326,7 @@ describe('immersive home journey', () => {
     const resume = await screen.findByRole('button', { name: /Continue the journey/i });
     expect(resume).toHaveTextContent(/^Resume$/);
     expect(resume).not.toHaveTextContent(/Continue the journey/i);
-    expect(screen.getByTestId('home.journey.reason')).toHaveTextContent('Where you left off');
-    expect(screen.getByTestId('home.journey.reason')).not.toHaveTextContent(/Recommended because/);
+    expect(screen.queryByTestId('home.journey.reason')).toBeNull();
     expect(screen.queryByTestId('world.path.progress')).toBeTruthy();
     fireEvent.press(resume);
 
@@ -397,7 +396,7 @@ describe('immersive home journey', () => {
     const worldName = hero.getByTestId('home.world.name');
     expect(worldName.props.numberOfLines).toBe(1);
     expect(worldName.props.adjustsFontSizeToFit).toBe(true);
-    expect(hero.getByText('Enter the night').props.numberOfLines).toBeUndefined();
+    expect(hero.queryByText('Enter the night')).toBeNull();
     expect(hero.getByText('Before sleep').props.numberOfLines).toBeUndefined();
     expect(screen.getByTestId('home.world-switcher.tide.locked')).toBeTruthy();
     expect(screen.queryByTestId('home.world-switcher.tide.owned')).toBeNull();
@@ -457,7 +456,7 @@ describe('immersive home journey', () => {
     expect(active.queryByTestId(ACTIVE_JOURNEY_CTA_TEST_ID)).toBeNull();
     const hero = within(screen.getByTestId('home.world.hero'));
     expect(active.queryByText('Enter the night')).toBeNull();
-    expect(hero.getByText('Enter the night')).toBeTruthy();
+    expect(hero.queryByText('Enter the night')).toBeNull();
     expect(hero.getByText('Before sleep')).toBeTruthy();
     expect(cta).toHaveTextContent(/^Begin$/);
     expect(accessibilityLabel).toMatch(/^Begin the journey\./);
@@ -694,7 +693,7 @@ describe('immersive home journey', () => {
     expect(mockPush).toHaveBeenCalledWith('/breathe');
   });
 
-  it('explains opposing goal-driven recommendations without exposing a raw goal label', async () => {
+  it('changes the recommendation with the chosen goal without adding an explanation', async () => {
     await AsyncStorage.setItem(
       StorageKey.onboarding,
       JSON.stringify({
@@ -707,10 +706,8 @@ describe('immersive home journey', () => {
 
     const first = renderHome();
     await screen.findByTestId(TID.Screen.Home);
-    expect(screen.getByTestId('home.journey.reason')).toHaveTextContent(
-      /Recommended because you chose Sleep better/
-    );
-    expect(screen.getByTestId('home.journey.reason')).not.toHaveTextContent(/^Sleep better$/);
+    expect(screen.queryByTestId('home.journey.reason')).toBeNull();
+    const sleepTitle = screen.getByTestId('home.journey.ritual-title').props.children;
     expect(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID)).toHaveTextContent(/^Begin$/);
     first.unmount();
 
@@ -725,9 +722,8 @@ describe('immersive home journey', () => {
     );
     renderHome();
     await screen.findByTestId(TID.Screen.Home);
-    expect(screen.getByTestId('home.journey.reason')).toHaveTextContent(
-      /Recommended because you chose Calm anxiety/
-    );
+    expect(screen.queryByTestId('home.journey.reason')).toBeNull();
+    expect(screen.getByTestId('home.journey.ritual-title')).not.toHaveTextContent(sleepTitle);
   });
 
   it('recommends a 5-minute catalogue practice when the world path is too long', async () => {
@@ -743,9 +739,8 @@ describe('immersive home journey', () => {
 
     renderHome();
     await screen.findByTestId(TID.Screen.Home);
-    expect(screen.getByTestId('home.journey.reason')).toHaveTextContent(
-      /Recommended because you chose Sleep better and have 5 minutes/
-    );
+    expect(screen.queryByTestId('home.journey.reason')).toBeNull();
+    expect(screen.getByTestId('home.journey.ritual-title')).toHaveTextContent('Falling asleep in five');
     expect(screen.getByTestId('home.journey.ritual-overline')).toHaveTextContent(
       'Recommended for you'
     );

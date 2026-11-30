@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
 import { WorldPage } from '@/components/worlds/WorldPage';
 import { SessionCard } from '@/components/session/SessionCard';
-import { BackLink, Button, Card, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Card, Text } from '@/components/ui';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { useTranslation } from '@/context/LanguageContext';
 import { useLibraryMetadata } from '@/context/LibraryContext';
@@ -36,7 +36,6 @@ export default function FavoritesScreen() {
         showsVerticalScrollIndicator={false}>
         <View className="gap-3">
           <Text variant="h1">{t('favorites.title')}</Text>
-          <Rule className="self-start" />
         </View>
 
         {sessions.length === 0 ? (
@@ -45,9 +44,6 @@ export default function FavoritesScreen() {
               <EmptyIllustration name="saved" />
               <Text variant="h3" className="text-center">
                 {t('favorites.empty.title')}
-              </Text>
-              <Text variant="bodySm" className="text-center">
-                {t('favorites.empty.subtitle')}
               </Text>
               <Button
                 label={t('favorites.empty.cta')}
@@ -62,6 +58,7 @@ export default function FavoritesScreen() {
             <SessionCard
               key={session.id}
               session={session}
+              listContext="saved"
               appearance={world.appearance}
               testID={`favorites.session.${session.id}`}
             />

@@ -4,10 +4,10 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
 import { DailyReturnCard } from '@/components/profile/DailyReturnCard';
-import { StatTile } from '@/components/profile/StatTile';
+import { WeeklyJourney } from '@/components/journey/WeeklyJourney';
 import { StreakCalendar } from '@/components/profile/StreakCalendar';
 import { SettingsRow } from '@/components/settings/SettingsRow';
-import { ArtworkGlassPanel, Button, Rule, Text } from '@/components/ui';
+import { ArtworkGlassPanel, Button, Chip, Rule, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { Atmosphere, Themes } from '@/constants/theme';
 import { SESSION_BY_ID } from '@/content/sessions';
@@ -39,6 +39,7 @@ export default function ProfileTab() {
 
   // Read once per mount: `new Date()` in a render body is a moving dependency,
   // and the streak must not shift under the user while they read it.
+  const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [today] = useState(() => toLocalDay(new Date()));
 
   const streak = useMemo(() => computeStreak(practiceLog, today), [practiceLog, today]);
@@ -81,91 +82,6 @@ export default function ProfileTab() {
           <Rule className="self-start" />
         </View>
 
-        {empty ? (
-          <ArtworkGlassPanel
-            appearance={world.appearance}
-            contentStyle={styles.emptyState}
-            testID="profile.empty-glass">
-            <EmptyIllustration
-              name="practice"
-              lineColor={worldColors.accentText}
-              dustColor={Atmosphere[world.appearance].star}
-            />
-            <Text variant="h3" className="text-center">
-              {t('profile.empty.title')}
-            </Text>
-            <Text variant="bodySm" className="text-center">
-              {t('profile.empty.subtitle')}
-            </Text>
-            {/* The one thing to do on an empty page, so the one filled button. */}
-            <Button
-              label={t('profile.empty.cta')}
-              className="mt-4"
-              onPress={() => router.push('/search')}
-            />
-          </ArtworkGlassPanel>
-        ) : (
-          <>
-            <DailyReturnCard
-              offer={offer}
-              practisedToday={streak.practisedToday}
-              locked={lockedOffer}
-              compact={compact}
-              appearance={world.appearance}
-              onPress={openOffer}
-            />
-
-            <View className={`flex-row ${compact ? 'gap-2' : 'gap-3'}`}>
-              <StatTile
-                value={week.practisedDays}
-                label={t('profile.week.days')}
-                featured
-                compact={compact}
-                appearance={world.appearance}
-              />
-              <StatTile
-                value={week.minutes}
-                label={t('profile.week.minutes')}
-                compact={compact}
-                appearance={world.appearance}
-              />
-            </View>
-
-            <View className={`flex-row ${compact ? 'gap-2' : 'gap-3'}`}>
-              <StatTile
-                testID={TID.Text.ProfileStreak}
-                value={streak.current}
-                label={t('profile.streak.current')}
-                compact={compact}
-                appearance={world.appearance}
-              />
-              <StatTile
-                value={stats.totalMinutes}
-                label={t('profile.stats.minutes')}
-                compact={compact}
-                appearance={world.appearance}
-              />
-            </View>
-
-            {streak.longest > streak.current ? (
-              <Text variant="caption" testID="profile.streak.history">
-                {t('profile.streak.history', { count: streak.longest })}
-              </Text>
-            ) : null}
-
-            <View className="gap-3">
-              <Text variant="h2">{t('profile.calendar.title')}</Text>
-              <Rule className="self-start" />
-              <ArtworkGlassPanel
-                appearance={world.appearance}
-                contentStyle={styles.panelContent}
-                testID="profile.calendar-glass">
-                <StreakCalendar days={days} />
-              </ArtworkGlassPanel>
-            </View>
-          </>
-        )}
-
         {/* Three places to go, so three rows with a chevron — the same row as
             in Settings. As outlined buttons of equal weight they competed with
             the page's own action, and History opened the page before there
@@ -195,6 +111,65 @@ export default function ProfileTab() {
             onPress={() => router.push('/settings')}
           />
         </ArtworkGlassPanel>
+
+        {empty ? (
+          <ArtworkGlassPanel
+            appearance={world.appearance}
+            contentStyle={styles.emptyState}
+            testID="profile.empty-glass">
+            <EmptyIllustration
+              name="practice"
+              lineColor={worldColors.accentText}
+              dustColor={Atmosphere[world.appearance].star}
+            />
+            <Text variant="h3" className="text-center">
+              {t('profile.empty.title')}
+            </Text>
+            {/* The one thing to do on an empty page, so the one filled button. */}
+            <Button
+              label={t('profile.empty.cta')}
+              className="mt-4"
+              onPress={() => router.push('/search')}
+            />
+          </ArtworkGlassPanel>
+        ) : (
+          <>
+            <DailyReturnCard
+              offer={offer}
+              practisedToday={streak.practisedToday}
+              locked={lockedOffer}
+              compact={compact}
+              appearance={world.appearance}
+              onPress={openOffer}
+            />
+
+            <ArtworkGlassPanel appearance={world.appearance} contentStyle={styles.panelContent}
+              testID="profile.calendar-glass">
+              <WeeklyJourney practiceLog={practiceLog} today={today} />
+              <View className="mt-4 flex-row flex-wrap items-baseline gap-x-4 gap-y-2">
+                <Text variant="bodySm">
+                  {t('common.minutes', { count: week.minutes })}
+                </Text>
+                <Text variant="bodySm" testID={TID.Text.ProfileStreak}>
+                  {t('profile.streak.current')} · {streak.current}
+                </Text>
+              </View>
+              <Chip className="mt-3 self-start" label={t('profile.calendar.title')}
+                accessibilityState={{ expanded: calendarExpanded }}
+                onPress={() => setCalendarExpanded((expanded) => !expanded)} />
+              {calendarExpanded ? (
+                <View className="mt-3 gap-3">
+                  <StreakCalendar days={days} />
+                  <Text variant="bodySm">
+                    {t('profile.stats.minutes')} · {stats.totalMinutes}
+                  </Text>
+                  <Text variant="bodySm">{t('profile.streak.history', { count: streak.longest })}</Text>
+                </View>
+              ) : null}
+            </ArtworkGlassPanel>
+          </>
+        )}
+
       </ScrollView>
     </WorldScene>
   );

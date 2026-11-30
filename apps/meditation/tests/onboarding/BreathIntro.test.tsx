@@ -69,7 +69,8 @@ describe('breath introduction', () => {
 
     const halo = screen.getByTestId(TID.Button.BreathIntroHalo);
     expect(halo.props.accessibilityState).toEqual({ selected: false, disabled: false });
-    expect(screen.getByText('One breath')).toBeTruthy();
+    expect(screen.getByText('Skip')).toBeTruthy();
+    expect(screen.queryByText(/Touch the halo/)).toBeNull();
     expect(screen.getByText('Touch to begin')).toBeTruthy();
 
     fireEvent.press(halo);
@@ -103,12 +104,12 @@ describe('breath introduction', () => {
     expect(screen.getByText('Breathe out')).toBeTruthy();
 
     act(() => jest.advanceTimersByTime(5_500));
-    expect(screen.getByText('Well done')).toBeTruthy();
-    expect(screen.getByText('You can now take the journey further.')).toBeTruthy();
-    expect(screen.getByTestId(TID.Button.BreathIntroHalo).props.accessibilityState).toEqual({
-      selected: false,
-      disabled: false,
-    });
+    expect(screen.getByLabelText('Well done')).toBeTruthy();
+    expect(screen.queryByText('Touch to begin')).toBeNull();
+    expect(screen.queryByText('You can now take the journey further.')).toBeNull();
+    expect(screen.queryByTestId(TID.Button.BreathIntroHalo)).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    expect(mockPush).toHaveBeenCalledWith('/goals');
 
     jest.useRealTimers();
   });

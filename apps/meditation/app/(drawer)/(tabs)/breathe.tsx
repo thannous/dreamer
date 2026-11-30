@@ -11,7 +11,6 @@ import { useTabBarInset } from '@/hooks/useTabBarInset';
 import { TID } from '@/lib/testIDs';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { usePressMotion } from '@/hooks/usePressMotion';
-import { cycleDurationMs } from '@/lib/breathing';
 import type { TranslationKey } from '@/lib/i18n';
 import { useCompactLayout } from '@/hooks/useCompactLayout';
 import { useWorld } from '@/context/WorldContext';
@@ -22,12 +21,10 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 function PatternCard({
   pattern,
   compact,
-  signatureLabel,
   appearance,
 }: {
   pattern: BreathingPattern;
   compact: boolean;
-  signatureLabel?: string;
   appearance: ThemeMode;
 }) {
   const router = useRouter();
@@ -35,10 +32,6 @@ function PatternCard({
   const { gateForPattern, openPaywall } = useSubscription();
   const { style, handlePressIn, handlePressOut } = usePressMotion({ surface: 'card' });
   const gate = gateForPattern(pattern.id);
-
-  // The rhythm, written out: "4 · 7 · 8" says more than any description.
-  const rhythm = pattern.phases.map((phase) => phase.seconds).join(' · ');
-  const cycleSec = Math.round(cycleDurationMs(pattern) / 1000);
 
   return (
     <AnimatedPressable
@@ -59,14 +52,10 @@ function PatternCard({
         appearance={appearance}
         contentStyle={compact ? styles.compactPatternContent : styles.patternContent}
         testID={`breathe.option-glass.${pattern.id}`}>
-        <Text variant="overline">
-          {signatureLabel ? `${signatureLabel} · ` : ''}
-          {rhythm}
-          {gate.allowed ? '' : ` · ${t('common.plus')}`}
-        </Text>
         <Text variant="h2">{t(`breathe.pattern.${pattern.id}.name` as TranslationKey)}</Text>
         <Text variant="bodySm">
-          {t(`breathe.pattern.${pattern.id}.hint` as TranslationKey)} · {cycleSec}s
+          {t(`breathe.pattern.${pattern.id}.hint` as TranslationKey)}
+          {gate.allowed ? '' : ` · ${t('common.plus')}`}
         </Text>
       </ArtworkGlassPanel>
     </AnimatedPressable>
@@ -75,13 +64,13 @@ function PatternCard({
 
 const styles = StyleSheet.create({
   compactPatternContent: {
-    minHeight: 112,
+    minHeight: 84,
     justifyContent: 'center',
     gap: 4,
     padding: 16,
   },
   patternContent: {
-    minHeight: 128,
+    minHeight: 96,
     justifyContent: 'center',
     gap: 4,
     padding: 20,
@@ -93,7 +82,6 @@ export default function BreatheTab() {
   const { t } = useTranslation();
   const compact = useCompactLayout();
   const { world } = useWorld();
-  const role = t(`world.${world.id}.role` as TranslationKey);
   const signaturePatternId = world.personality.breathingPatternId;
   const patterns = [
     ...BREATHING_PATTERNS.filter((pattern) => pattern.id === signaturePatternId),
@@ -113,10 +101,6 @@ export default function BreatheTab() {
         <View className="gap-3">
           <Text variant={compact ? 'h2' : 'h1'}>{t('breathe.title')}</Text>
           <Rule className="self-start" />
-          <Text variant="overline">{role}</Text>
-          <Text variant="bodySm">
-            {t(`world.${world.id}.ritual` as TranslationKey)}
-          </Text>
         </View>
 
         <View className={compact ? 'gap-3' : 'gap-4'} testID="breathe.pattern-list">
@@ -126,11 +110,6 @@ export default function BreatheTab() {
               pattern={pattern}
               compact={compact}
               appearance={world.appearance}
-              signatureLabel={
-                pattern.id === signaturePatternId
-                  ? t(world.nameKey)
-                  : undefined
-              }
             />
           ))}
         </View>

@@ -5,7 +5,7 @@ import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { Screen } from '@/components/atmosphere/Screen';
 import { GoalSanctuaryCard } from '@/components/onboarding/GoalSanctuaryCard';
 import { StepDots } from '@/components/onboarding/StepDots';
-import { BackLink, Button, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
 import { useOnboarding } from '@/context/OnboardingContext';
@@ -24,21 +24,12 @@ const GOAL_ARTWORK = {
   'dream-prep': require('@/assets/onboarding/goals/dreams-v1.webp'),
 } satisfies Record<PracticeGoal, number>;
 
-const GOAL_HEIGHT = {
-  sleep: 226,
-  stress: 191,
-  focus: 227,
-  anxiety: 213,
-  gratitude: 201,
-  'dream-prep': 242,
-} satisfies Record<PracticeGoal, number>;
-
 export default function GoalsStep() {
   const router = useRouter();
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
-  const { fontScale } = useWindowDimensions();
-  const cardHeightScale = Math.max(1, Math.min(fontScale, 1.6));
+  const { height, fontScale } = useWindowDimensions();
+  const cardHeight = Math.max(96, Math.min(height * 0.16, 132)) * Math.max(1, fontScale);
 
   // Functional form: two quick taps must both land, not race each other.
   const toggle = (goal: PracticeGoal) =>
@@ -52,7 +43,7 @@ export default function GoalsStep() {
     <GoalSanctuaryCard
       key={goal}
       artwork={GOAL_ARTWORK[goal]}
-      height={GOAL_HEIGHT[goal] * cardHeightScale}
+      height={cardHeight}
       label={t(`onboarding.goals.${goal}` as TranslationKey)}
       selected={state.goals.includes(goal)}
       testID={goal === 'sleep' ? TID.Option.GoalSleep : undefined}
@@ -78,13 +69,12 @@ export default function GoalsStep() {
           showsVerticalScrollIndicator={false}>
           <View className="gap-3">
             <Text variant="h1">{t('onboarding.goals.title')}</Text>
-            <Rule className="self-start" />
             <Text variant="bodySm">{t('onboarding.goals.subtitle')}</Text>
           </View>
 
           <View className="flex-row items-start gap-2">
             <View className="flex-1 gap-2">{LEFT_GOALS.map(renderGoal)}</View>
-            <View className="flex-1 gap-2 pt-1">{RIGHT_GOALS.map(renderGoal)}</View>
+            <View className="flex-1 gap-2">{RIGHT_GOALS.map(renderGoal)}</View>
           </View>
         </ScrollView>
 
