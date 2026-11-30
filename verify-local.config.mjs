@@ -750,6 +750,34 @@ export default {
       parallel: true,
       ...scoped(['tools/e2e/iphone-sandbox-guards.ts', 'tools/e2e/iphone-sandbox-guards.test.mjs']),
     },
+    // The tests that assert on the installed packages themselves: the Metro stubs against the
+    // sources they target, Atlas against its expo-server, and the resolved config of every
+    // plugin. A dependency update relates no Jest test to the lockfile, so jest-changed never
+    // picked them: the enriched-markdown editor stub went dead on a 1.2.0 update and only a
+    // release would have failed. The lockfile is in every fingerprint; patch-package rewrites
+    // what is installed without it, hence patches/. About 2 s.
+    {
+      name: 'installed-package-contracts',
+      command: 'npm run test:file -- scripts/metro-native-stubs.test.js scripts/expo-atlas-compat.test.js scripts/without-dev-launcher-local-network.test.js scripts/lucid-capabilities-introspection.test.js',
+      parallel: true,
+      ...scoped([
+        'scripts/metro-native-stubs.test.js',
+        'scripts/expo-atlas-compat.test.js',
+        'scripts/without-dev-launcher-local-network.test.js',
+        'scripts/lucid-capabilities-introspection.test.js',
+        'package.json',
+        'package-lock.json',
+        'patches/**',
+        'scripts/metro-native-stubs.js',
+        'scripts/metro-shims/**',
+        // What the two config tests resolve: the app config and every plugin it lists.
+        'app.json',
+        'app.config.ts',
+        'eas.json',
+        'plugins/**',
+        'release/mobile-versions.json',
+      ], JEST_SETTINGS),
+    },
     // A bad version pin fails before push rather than at publication (offline, 0.1 s).
     { name: 'mobile-versions', command: 'node scripts/mobile-release.js verify --app all', parallel: true, inputs: MOBILE_VERSIONS, when: MOBILE_VERSIONS },
 
@@ -778,8 +806,6 @@ export default {
     // Lucid's library, so the scope is the app folders, not a list. A release runs them too (the
     // engine asks every PR check of a release): about 2 s. Serial: measured beside the parallel
     // step, a budget would be the machine's.
-    // The third vitest file, messagesList-rerender.perf.test.tsx, is left out: it times nothing
-    // and has failed to resolve Expo's build since the 58.1 update.
     {
       name: 'time-budgets',
       command: 'npx vitest run --config vitest.config.mts tests/perf',

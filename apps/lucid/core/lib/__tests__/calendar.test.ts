@@ -40,16 +40,39 @@ describe('Lucid program calendar', () => {
     ]);
   });
 
-  it('rejects invalid date keys and bounds', () => {
-    expect(
-      buildLucidProgramCalendar({
-        startDateKey: '2026-02-30',
-        todayDateKey: '2026-03-01',
-        sessionCount: 7,
-        weeklyTarget: 3,
-        completedSessionCount: 0,
-      })
-    ).toEqual([]);
+  const validInput = {
+    startDateKey: '2026-03-01',
+    todayDateKey: '2026-03-01',
+    sessionCount: 7,
+    weeklyTarget: 3,
+    completedSessionCount: 0,
+  };
+
+  it('accepts the inclusive bounds 1 and 365 sessions, 1 and 7 per week', () => {
+    for (const bounds of [
+      { sessionCount: 1, weeklyTarget: 1 },
+      { sessionCount: 365, weeklyTarget: 7 },
+    ]) {
+      expect(buildLucidProgramCalendar({ ...validInput, ...bounds })).toHaveLength(bounds.sessionCount);
+    }
+  });
+
+  it.each([
+    ['an impossible start date', { startDateKey: '2026-02-30' }],
+    ['an impossible today date', { todayDateKey: '2026-13-01' }],
+    ['zero sessions', { sessionCount: 0 }],
+    ['366 sessions', { sessionCount: 366 }],
+    ['a fractional session count', { sessionCount: 7.5 }],
+    ['a weekly target of 0', { weeklyTarget: 0 }],
+    ['a weekly target of 8', { weeklyTarget: 8 }],
+    ['a fractional weekly target', { weeklyTarget: 2.5 }],
+    ['a negative completed count', { completedSessionCount: -1 }],
+    ['a fractional completed count', { completedSessionCount: 1.5 }],
+  ])('rejects invalid date keys and bounds: %s', (_label, override) => {
+    expect(buildLucidProgramCalendar({ ...validInput, ...override })).toEqual([]);
+  });
+
+  it('formats a local timestamp as its local date key', () => {
     expect(getLucidLocalDateKey(new Date(2026, 7, 13).getTime())).toBe('2026-08-13');
   });
 });

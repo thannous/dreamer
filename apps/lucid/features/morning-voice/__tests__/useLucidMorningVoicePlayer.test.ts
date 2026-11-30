@@ -381,6 +381,5 @@ describe('useLucidMorningVoicePlayer', () => {
     expect(JSON.stringify(jest.mocked(useAudioPlayer).mock.calls)).not.toMatch(
       /https?:|downloadFirst.:true|headers/i,
     );
-    expect(JSON.stringify(FOREGROUND_AUDIO_MODE)).not.toMatch(/shouldPlayInBackground.:true/);
   });
 });

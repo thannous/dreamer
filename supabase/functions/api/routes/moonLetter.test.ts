@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { handleMoonLetter, moonLetterInstruction, parseMoonLetter } from './moonLetter.ts';
+import { handleMoonLetter, parseMoonLetter } from './moonLetter.ts';
 import { isProductRouteAllowed } from '../lib/productAuthorization.ts';
 import type { ApiContext } from '../types.ts';
 
@@ -220,13 +220,37 @@ Deno.test('a request naming the current full moon only reads, so it never writes
   assertEquals(calls.generate, 1);
 });
 
-Deno.test('the instruction keeps the letter grounded, informal and free of long dashes', () => {
-  const instruction = moonLetterInstruction('fr');
-  assertStringIncludes(instruction, 'French');
-  assertStringIncludes(instruction, 'never vous');
-  assertStringIncludes(instruction, 'never say the moon causes or influences dreams');
-  assertStringIncludes(instruction, 'no em dash');
-  assertEquals(parseMoonLetter(JSON.stringify({ opening: 'Une phrase.', body: 'La suite.' })), { opening: 'Une phrase.', body: 'La suite.' });
+/** The system instruction a letter request for `lang` sends to the model. */
+const sentInstruction = async (lang: string): Promise<string> => {
+  const { ctx, deps } = setup();
+  const systems: string[] = [];
+  const response = await handleMoonLetter(ctx({ lang }), {
+    ...deps,
+    requestJson: (({ system }: { system: string }) => {
+      systems.push(system);
+      return Promise.resolve({ text: letterText, usage: null });
+    }) as never,
+  });
+  assertEquals(response.status, 200);
+  assertEquals(systems.length, 1);
+  return systems[0];
+};
+
+Deno.test('the letter is asked for in the dreamer\'s language', async () => {
+  assertStringIncludes(await sentInstruction('fr'), 'letter in French:');
+  assertStringIncludes(await sentInstruction('de'), 'letter in German:');
+});
+
+// A product safeguard no test can observe in the model's answer: its wording in the request is the contract.
+Deno.test('the instruction forbids saying that the moon causes or influences dreams', async () => {
+  assertStringIncludes(await sentInstruction('en'), 'never say the moon causes or influences dreams');
+});
+
+Deno.test('long dashes become commas in the body as in the opening', () => {
+  assertEquals(
+    parseMoonLetter(JSON.stringify({ opening: 'Une rivière — calme.', body: 'Elle revient – plus lente.\n\nEt toi ?' })),
+    { opening: 'Une rivière, calme.', body: 'Elle revient, plus lente.\n\nEt toi ?' },
+  );
 });
 
 Deno.test('missing Anthropic key releases the letter lease and never invokes another provider', async () => {

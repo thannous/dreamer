@@ -1,7 +1,6 @@
 import {
   JOURNAL_AUTOMATIC_RETRIES,
   JOURNAL_RETRY_BASE_MS,
-  JOURNAL_RETRY_MAX_MS,
   applyAckedMutation,
   applyFailedMutation,
   nextJournalRetryDelayMs,
@@ -231,10 +230,11 @@ describe('automatic retry of failed journal changes', () => {
   });
 
   it('waits fifteen seconds after a first failure, twice as long after each next one, a quarter of an hour at most', () => {
-    expect(nextJournalRetryDelayMs([failed(1, NOW)], NOW)).toBe(JOURNAL_RETRY_BASE_MS);
-    expect(nextJournalRetryDelayMs([failed(2, NOW)], NOW)).toBe(2 * JOURNAL_RETRY_BASE_MS);
-    expect(nextJournalRetryDelayMs([failed(4, NOW)], NOW)).toBe(8 * JOURNAL_RETRY_BASE_MS);
-    expect(nextJournalRetryDelayMs([failed(JOURNAL_AUTOMATIC_RETRIES, NOW)], NOW)).toBe(JOURNAL_RETRY_MAX_MS);
+    expect(nextJournalRetryDelayMs([failed(1, NOW)], NOW)).toBe(15_000);
+    expect(nextJournalRetryDelayMs([failed(2, NOW)], NOW)).toBe(30_000);
+    expect(nextJournalRetryDelayMs([failed(4, NOW)], NOW)).toBe(120_000);
+    // 15 s doubled six times would be 16 min: the wait stops at 15 min.
+    expect(nextJournalRetryDelayMs([failed(7, NOW)], NOW)).toBe(900_000);
   });
 
   it('counts the wait from the last attempt and follows the change that is due first', () => {

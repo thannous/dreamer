@@ -708,11 +708,24 @@ describe('journal detail saved confirmation route', () => {
     expect(primaryCta()).toBe(loadingCta);
   });
 
-  it('does not start a second categorization for a saved guest dream', () => {
+  it('does not start a second categorization for a saved guest dream', async () => {
     mockUser = null;
     mockTier = 'guest';
-    mockDreams = [buildDream({ hasPerson: undefined, hasAnimal: undefined })];
+    const transcript = 'A blue door above the sea.';
+    mockDreams = [buildDream({ transcript, title: transcript, theme: undefined, hasPerson: undefined, hasAnimal: undefined })];
+    let finish!: () => void;
+    const pendingResult = new Promise<void>((resolve) => { finish = resolve; });
+    const initial = trackInitialDreamCategorization('client:persisted-original-42', () => pendingResult);
     render(<JournalDetailScreen />);
+
+    // The capture's categorization is still running: editing the page offers no second one.
+    fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    expect(screen.queryByTestId('dream-metadata-retry')).toBeNull();
+    expect(mockCategorizeDream).not.toHaveBeenCalled();
+
+    // Once it has ended without naming the dream, recovery is offered, and only on request.
+    await act(async () => { finish(); await initial; });
+    expect(screen.getByTestId('dream-metadata-retry')).toBeTruthy();
     expect(mockCategorizeDream).not.toHaveBeenCalled();
   });
 
@@ -855,12 +868,19 @@ describe('journal detail saved confirmation route', () => {
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
   });
 
-  it('offers Plus when permission is denied and the remaining metric is negative', () => {
+  it('offers Plus when permission is denied and the remaining metric is negative', async () => {
     mockQuotaStatus = { canAnalyze: false };
     mockCanAnalyzeNow = false;
     mockQuotaUsage = { analysis: { used: 4, limit: 3, remaining: -1 } };
     render(<JournalDetailScreen />);
-    expect(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)).toBeTruthy();
+    const cta = screen.getByTestId(TID.Button.DreamDetailPrimaryCta);
+    expect(cta.textContent).toContain('journal.detail.analyze_with_plus');
+    await act(async () => { fireEvent.click(cta); });
+    expect(require('expo-router').router.push).toHaveBeenCalledWith({
+      pathname: '/paywall',
+      params: expect.objectContaining({ trigger: 'analysis_cta', dreamId: '42' }),
+    });
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
   });
 
   it('offers analysis to Plus even while an old free quota is still cached', async () => {

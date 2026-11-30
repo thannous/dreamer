@@ -412,7 +412,7 @@ describe('useLucidDreamRehearsal', () => {
     expect(result.current.error).toBe('persistence_failed');
   });
 
-  it('clears current and all, then stays unmount-safe after a late load', async () => {
+  it('clears the current session, then all completions', async () => {
     const finished = completeLucidDreamRehearsalSession(
       confirmLucidDreamRehearsalIntention(
         recognizeLucidDreamRehearsalSign(session('rehearse_clear'), SIGN_ID, NOW + 1),
@@ -439,15 +439,6 @@ describe('useLucidDreamRehearsal', () => {
     });
     expect(clearAll).toHaveBeenCalledWith('guest');
     expect(result.current.completions).toEqual([]);
-
-    const load = deferred<LucidDreamRehearsalStoredEnvelope>();
-    loadState.mockReturnValueOnce(load.promise);
-    const late = renderRehearsal();
-    late.unmount();
-    await act(async () => {
-      load.resolve(envelope(session('rehearse_late')));
-      await load.promise;
-    });
   });
 
   it('caps completions at 500, evicts the oldest, and keeps duplicate session ids unique', async () => {

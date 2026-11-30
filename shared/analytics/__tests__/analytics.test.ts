@@ -32,7 +32,7 @@ describe('analytics', () => {
     jest.restoreAllMocks();
   });
 
-  it('tracks the first Android audit events through the configured provider', async () => {
+  it('forwards each product event with its properties unchanged to the configured provider', async () => {
     process.env.EXPO_PUBLIC_MOCK_MODE = 'false';
     const events: { name: AnalyticsEventName; properties: unknown }[] = [];
     setAnalyticsProvider({
@@ -84,15 +84,39 @@ describe('analytics', () => {
       choice: 'memory',
     });
 
-    expect(events.map((event) => event.name)).toEqual([
-      'recording_started',
-      'recording_saved',
-      'recording_activation_insight_shown',
-      'analysis_started',
-      'analysis_completed',
-      'paywall_viewed',
-      'empty_journal_remembered_cta_clicked',
-      'onboarding_choice_selected',
+    expect(events).toEqual([
+      {
+        name: 'recording_started',
+        properties: { input_mode: 'voice', language: 'fr', speech_available: true, offline_model_state: 'unknown' },
+      },
+      {
+        name: 'recording_saved',
+        properties: { input_mode: 'voice', capture_context: 'fresh', duration_bucket: '16_60s', transcript_length_bucket: '101_500' },
+      },
+      {
+        name: 'recording_activation_insight_shown',
+        properties: { surface: 'draft', capture_context: 'fresh', transcript_length_bucket: '0_100', language: 'fr' },
+      },
+      {
+        name: 'analysis_started',
+        properties: { source: 'recording_flow', tier: 'free', guest_status: 'signed_in' },
+      },
+      {
+        name: 'analysis_completed',
+        properties: { duration_ms_bucket: '5_15s', generated_image: true, tier: 'free' },
+      },
+      {
+        name: 'paywall_viewed',
+        properties: { trigger: 'analysis_limit', tier: 'free', usage_count: 3, offering_id: 'plus_monthly' },
+      },
+      {
+        name: 'empty_journal_remembered_cta_clicked',
+        properties: { source: 'journal_empty_state' },
+      },
+      {
+        name: 'onboarding_choice_selected',
+        properties: { surface: 'app_onboarding', step: 'path', choice: 'memory' },
+      },
     ]);
   });
 
