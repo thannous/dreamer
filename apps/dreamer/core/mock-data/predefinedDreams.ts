@@ -5,7 +5,7 @@
  * done, explored, failed, image failed, pending, sync pending, sync conflict, none.
  */
 
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 import { getMockDreamImage, getMockDreamThumbnail } from './assets';
 import { getShowcaseDreams } from './showcaseDreams';

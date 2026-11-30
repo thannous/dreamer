@@ -3,9 +3,9 @@ import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { AnalysisActivityProvider } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { HostDataReloadContext } from '@/shared/platform/HostDataReloadContext';
 import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/journal/useDreamJournal';
-import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState } from '@/apps/dreamer/features/journal/useDreamPersistence';
+import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState, LocalJournalFirstPage } from '@/apps/dreamer/features/journal/useDreamPersistence';
 import type { AnalysisSource } from '@/shared/analytics/analytics';
-import type { DreamAnalysis, DreamCategorization } from '@/lib/types';
+import type { DreamAnalysis, DreamCategorization } from '@/apps/dreamer/core/types';
 import React, { createContext, useContext, useMemo, useState } from 'react';
 
 // Data context - changes when dreams array changes
@@ -18,6 +18,7 @@ export type DreamsStatusContextValue = {
   persistenceState: DreamPersistenceState;
   refreshState: DreamRefreshState;
   completeness: JournalCompletenessState;
+  localFirstPage?: LocalJournalFirstPage | null;
   remotePreviewAllowed: boolean;
 };
 
@@ -90,9 +91,10 @@ export const DreamsProvider: React.FC<React.PropsWithChildren> = ({ children }) 
       persistenceState: journal.persistenceState,
       refreshState: journal.refreshState,
       completeness: journal.completeness,
+      localFirstPage: journal.localFirstPage,
       remotePreviewAllowed: journal.remotePreviewAllowed,
     }),
-    [journal.persistenceState, journal.refreshState, journal.completeness, journal.remotePreviewAllowed]
+    [journal.persistenceState, journal.refreshState, journal.completeness, journal.localFirstPage, journal.remotePreviewAllowed]
   );
 
   const analysisActivityValue = useMemo(

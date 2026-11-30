@@ -5,7 +5,7 @@ import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { getShareCardStory, type ShareCardOptions } from '@/apps/dreamer/features/journal/share/shareCard';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { forwardRef, useEffect, useState } from 'react';

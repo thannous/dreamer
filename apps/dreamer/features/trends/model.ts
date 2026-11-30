@@ -4,7 +4,7 @@ import { compareDreamFacets } from '@/apps/dreamer/core/dream/facets';
 import { matchEmotionFamily, type EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { startOfDay } from '@/apps/dreamer/core/dream/streaks';
-import type { DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
+import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 
 /** The span the whole Tendances screen reads: the last 7 nights, the last 30, or the whole journal. */
 export type DreamTrendsPeriod = '7' | '30' | 'all';

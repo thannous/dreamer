@@ -2,7 +2,7 @@ import { router, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import React, { useEffect, useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { rememberWebRouteRetry } from '@/lib/onboardingState';
+import { rememberWebRouteRetry } from '@/apps/dreamer/features/onboarding/state';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';

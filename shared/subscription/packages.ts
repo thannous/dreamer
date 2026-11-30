@@ -1,4 +1,4 @@
-import type { PurchasePackage } from '@/lib/types';
+import type { PurchasePackage } from '@/shared/subscription/types';
 
 export function sortPackages(packages: PurchasePackage[]): PurchasePackage[] {
   return [...packages].sort((a, b) => {

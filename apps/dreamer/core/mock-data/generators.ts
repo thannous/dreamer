@@ -2,7 +2,8 @@
  * Generators for random mock data
  */
 
-import type { AppLanguage, DreamAnalysis, DreamTheme, DreamType } from '@/lib/types';
+import type { AppLanguage } from '@/shared/i18n/types';
+import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 import { getRandomImageForTheme, getThumbnailUrl } from './assets';
 
 const DREAM_TITLES = [

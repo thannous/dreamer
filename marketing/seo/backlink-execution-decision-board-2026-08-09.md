@@ -315,7 +315,7 @@ unverified.
 
 > J'autorise l'envoi unique à `hi@dreamwellbewell.com` du message factuel D5
 > préparé dans
-> `marketing/seo/editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md`,
+> [editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md),
 > après le stop gate immédiat, sans demande de lien, classement, remplacement
 > de DreamKit, paiement ni relance automatique.
 
@@ -671,7 +671,7 @@ No external action occurred, no public-results row changes, and Atlas Workspace
 and ILTY remain passive-monitor-only. Continue allocating effort to accountable
 sleep, dream and journaling publishers with direct comparable-domain precedent.
 The detailed evidence is in
-`marketing/seo/backlink-measurement-check-2026-08-14-0409.md`.
+[backlink-measurement-check-2026-08-14-0409.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-14-0409.md).
 
 ## Wave 71 decision — 2026-08-14
 
@@ -730,7 +730,7 @@ collaborations.
 
 The register remains at 312 routes: 3 P0, 77 P1, 231 P2 and 1 P3. No external
 action, public-results row or backlink/metric claim occurred. Detailed evidence
-is in `marketing/seo/editorial-discovery-wave-72-2026-08-14.md`.
+is in [editorial-discovery-wave-72-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-72-2026-08-14.md).
 
 ## Wave 73 decision — 2026-08-14
 
@@ -751,7 +751,7 @@ anchor. Keep the public-results log unchanged.
 
 The prospect register now contains 314 routes: 3 P0, 76 P1, 234 P2 and 1 P3.
 No external action or backlink/metric claim occurred. Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-73-2026-08-14.md`.
+[editorial-discovery-wave-73-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-73-2026-08-14.md).
 
 ## Wave 74 decision — 2026-08-14
 
@@ -768,7 +768,7 @@ Keep D15 Service95 and D12 Woman & Home as the next minimal authorization pair;
 wave 74 adds no route that should displace them. Neither route is authorized or
 sent. The register now contains 317 routes: 3 P0, 76 P1, 237 P2 and 1 P3. No
 external action, public-results row or backlink/metric claim occurred. Detailed
-evidence is in `marketing/seo/editorial-discovery-wave-74-2026-08-14.md`.
+evidence is in [editorial-discovery-wave-74-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-74-2026-08-14.md).
 
 ## Wave 75 decision — 2026-08-14
 
@@ -793,7 +793,7 @@ required independent direct-product citation precedent.
 
 The register now contains 319 routes: 3 P0, 76 P1, 239 P2 and 1 P3. No external
 action, public-results row or backlink/metric claim occurred. Detailed evidence
-is in `marketing/seo/editorial-discovery-wave-75-2026-08-14.md`.
+is in [editorial-discovery-wave-75-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-75-2026-08-14.md).
 
 ## Wave 76 decision — 2026-08-14
 
@@ -815,7 +815,7 @@ Keep D15 Service95 and D12 Woman & Home as the next minimal authorization pair.
 Neither is authorized or sent. The register now contains 323 routes: 3 P0, 77
 P1, 242 P2 and 1 P3. No external action, public-results row or backlink/metric
 claim occurred. Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-76-2026-08-14.md`.
+[editorial-discovery-wave-76-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-76-2026-08-14.md).
 
 ## Wave 77 decision — 2026-08-14
 
@@ -844,7 +844,7 @@ Keep D15 Service95 and D12 Woman & Home as the next minimal authorization pair.
 Neither is authorized or sent. The register now contains 327 routes: 3 P0, 78
 P1, 245 P2 and 1 P3. No external action, public-results row or backlink/metric
 claim occurred. Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-77-2026-08-14.md`.
+[editorial-discovery-wave-77-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-77-2026-08-14.md).
 
 ## Wave 78 decision — 2026-08-14
 
@@ -874,7 +874,7 @@ Keep D15 Service95 and D12 Woman & Home as the next minimal authorization pair.
 Neither is authorized or sent. The register now contains 329 routes: 3 P0, 80
 P1, 245 P2 and 1 P3. No external action, public-results row or backlink/metric
 claim occurred. Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-78-2026-08-14.md`.
+[editorial-discovery-wave-78-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-78-2026-08-14.md).
 
 ## Wave 79 decision — 2026-08-14
 
@@ -907,7 +907,7 @@ Keep D15 Service95 and D12 Woman & Home as the next separate authorization
 choices. Neither is authorized or sent. The register now contains 333 routes:
 3 P0, 82 P1, 247 P2 and 1 P3. No external action or public-results row occurred.
 Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-79-2026-08-14.md`.
+[editorial-discovery-wave-79-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-79-2026-08-14.md).
 
 ## Wave 80 decision — 2026-08-14
 
@@ -933,7 +933,7 @@ Keep D15 Service95 and D12 Woman & Home as the next separate authorization
 choices. Neither is authorized or sent. The register now contains 334 routes:
 3 P0, 83 P1, 247 P2 and 1 P3. No external action or public-results row occurred.
 Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-80-2026-08-14.md`.
+[editorial-discovery-wave-80-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-80-2026-08-14.md).
 
 ## Wave 81 decision — 2026-08-14
 
@@ -960,7 +960,7 @@ Keep D15 Service95 and D12 Woman & Home as the next separate authorization
 choices. Neither is authorized or sent. The register now contains 335 routes:
 3 P0, 84 P1, 247 P2 and 1 P3. No external action or public-results row occurred.
 Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-81-2026-08-14.md`.
+[editorial-discovery-wave-81-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-81-2026-08-14.md).
 
 ## Wave 82 decision — 2026-08-14
 
@@ -984,7 +984,7 @@ Keep D15 Service95 and D12 Woman & Home as the next separate authorization
 choices. Neither is authorized or sent. The register now contains 339 routes:
 3 P0, 85 P1, 250 P2 and 1 P3. No external action or public-results row occurred.
 Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-82-2026-08-14.md`.
+[editorial-discovery-wave-82-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-82-2026-08-14.md).
 
 ## Wave 83 decision — 2026-08-14
 
@@ -1011,7 +1011,7 @@ D17 is the strongest next thematic authorization choice. D15 Service95 and D12
 Woman & Home remain separate prepared choices; authorization for one never
 authorizes another. The register now contains 343 routes: 3 P0, 85 P1, 254 P2
 and 1 P3. No external action or public-results row occurred. Detailed evidence
-is in `marketing/seo/editorial-discovery-wave-83-2026-08-14.md`.
+is in [editorial-discovery-wave-83-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-83-2026-08-14.md).
 
 ## Wave 84 decision — 2026-08-14
 
@@ -1038,7 +1038,7 @@ separate choices, and none is authorized or sent. The register now contains 346
 routes: 3 P0, 86 P1, 256 P2 and 1 P3. The passive Atlas/ILTY mailbox stop-check
 remains unresolved at the official OVH login screen; no credential or mailbox
 action was used. No external action or public-results row occurred. Detailed
-evidence is in `marketing/seo/editorial-discovery-wave-84-2026-08-14.md`.
+evidence is in [editorial-discovery-wave-84-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-84-2026-08-14.md).
 
 ## Wave 85 decision — 2026-08-14
 
@@ -1061,4 +1061,4 @@ infer a fresh DR measurement from that failure.
 
 The register now contains 350 routes: 3 P0, 86 P1, 260 P2 and 1 P3. No external
 action or public-results row occurred. Detailed evidence is in
-`marketing/seo/editorial-discovery-wave-85-2026-08-14.md`.
+[editorial-discovery-wave-85-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-85-2026-08-14.md).

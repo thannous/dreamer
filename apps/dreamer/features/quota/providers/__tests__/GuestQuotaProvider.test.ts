@@ -1,4 +1,4 @@
-import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
+import type { DreamAnalysis, DreamListReadResult } from '@/apps/dreamer/core/types';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { GuestQuotaProvider } from '../GuestQuotaProvider';
 

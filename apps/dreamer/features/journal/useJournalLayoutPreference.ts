@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
 import { trackProductEvent } from '@/shared/analytics/analytics';
-import type { JournalLayoutPreference } from '@/lib/types';
+import type { JournalLayoutPreference } from '@/apps/dreamer/core/types';
 import { getJournalLayoutPreference, saveJournalLayoutPreference } from '@/apps/dreamer/core/preferences';
 
 // The quick-settings drawer opens over the journal without blurring it, so a choice made

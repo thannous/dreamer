@@ -17,7 +17,7 @@ jest.mock('expo-audio', () => ({
   setAudioModeAsync: (mode: unknown) => mockSetAudioMode(mode),
   createAudioPlayer: () => mockPlayer,
 }));
-jest.mock('@/services/keyValueStorage', () => ({
+jest.mock('@/shared/storage/keyValueStorage', () => ({
   getKeyValueStorage: () => ({
     getItem: async (key: string) => mockStore.get(key) ?? null,
     setItem: async (key: string, value: string) => {

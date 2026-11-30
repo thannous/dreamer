@@ -14,13 +14,154 @@ connects these commands to implementation paths and current runbooks.
 | Site | `docs:build`, `docs:check`, `docs:release-check`, `docs:deploy:*` | `docs:build` regenerates ignored local output. The Pages Git integration still rebuilds that output on `master` until dashboard production auto-deploy is turned off. `docs:deploy:*` publishes externally and needs an explicit production decision. See Publishing to production in `AGENTS.md`. |
 | Content | `content:*`, `validate-seo`, `generate-sitemap` | Manifest commands without `:check` and sitemap generation write generated files. |
 | SEO | `seo:gsc:export`, `seo:backlinks:check` | GSC export writes a dated external-data report; backlink check fetches the tracked public referring pages but never rewrites the CSV. |
-| Web E2E | `test:e2e:web`, `test:e2e:web:report` | TesterArmy and its pinned Chromium; simulated services. See [the E2E guide](../e2e/README.md). |
+| Web E2E | `test:e2e:web`, `test:e2e:web:report` | TesterArmy and its pinned Chromium; simulated services. See [the E2E guide](../tools/e2e/CAMPAIGN.md). |
 | Backend E2E | `test:e2e:backend`, `start:backend-e2e` | Disposable local backend on the native Supabase runtime (no Docker) and browser artifacts; `test:e2e:backend -- --qualify-ti528` adds the six TI528 integration cases to the nine backend scenarios. Linux amd64/arm64 with glibc 2.35+ or macOS 14+ on Apple silicon (`node scripts/check-native-supabase-runtime.cjs`). See [backend qualification](../doc_web_interne/docs/e2e-backend-qualification.md). |
 | TesterArmy E2E | `test:testerarmy*`, `test:e2e:parcours`, `test:e2e:smoke`, `test:bugbash:prerelease`, `test:bugbash:repros`, `agent-device:*` | TesterArmy on web or an owned native QA device. Native runs need an identified Release build (`build`) and take the device lock; without `E2E_DEVICE`, a `run` leases a disposable simulator or emulator through Simlock. `test:e2e:parcours` and `test:e2e:smoke` are the local PR gates (no model, except the optional decision model of `test:e2e:parcours` when `OPENAI_API_KEY` is set). `test:bugbash:prerelease` is the mock-mode explore before an app release; `test:bugbash:repros` is the release check. See [the TesterArmy guide](../tools/e2e/README.md). Maestro and its `test:e2e:*` Android commands were retired on 2026-10-14. |
 | Mobile release | `release:*` | `prepare` writes manifests; `versions:sync` writes local mirrors; `build` starts a remote EAS build and requires explicit authorization; `simulators` builds and tests the candidate on the Mac mini's iOS Simulator and Android emulator, without EAS or a Store ([simulator tests](../doc_web_interne/docs/tests-simulateurs.md)). See [the release guide](../doc_web_interne/docs/MOBILE_VERSIONING.md). |
 | Android release | `android:gates:*`, `android:release:local`, `build:apk:*` | May require ADB, a physical device, EAS credentials, or local build tooling. `android:gates:strict` requires a qualified TesterArmy run of the `production-apk` candidate under `tools/e2e/.e2e/dreamer-android/` (same commit as the release and its build, clean tree, intact manifest, candidate APK in `QA_ANDROID_RELEASE_APK`, stable and clean source snapshots). The real voice check is an optional manual test (owner decision 2026-10-17). |
 | Subscriptions | `subscription:qa:*` | Some commands update local QA evidence; see the RevenueCat runbook before use. |
 | Backend/security | `db:contract:*`, `security:audit:*` | Database checks require an explicit local or remote connection. |
+
+## Script files by domain
+
+`scripts/` stays one flat folder of about 300 files: delivery checks, `package.json`
+and the guides name scripts by path, so moving them is costly. This index starts
+from the file instead of the npm command (`scripts:list` starts from the command).
+It lists entry scripts only: the helpers they load, `scripts/lib/` and the tests
+(`*.test.*`) are left out. Each line gives the npm command that runs the script
+(`site:` marks a command of `apps/site/package.json`, run with `--prefix apps/site`)
+and who else runs it. "Engine" means the checks of `verify-local.config.mjs`, run by
+`verify:pr` and `verify:release`.
+
+### Delivery and repository checks
+
+The proof required before every push, and the checks it runs. Change these with care:
+the engine names them by path, and the pre-push hook and `.gitattributes` name `verify-local.mjs`.
+
+- `verify-local.mjs`: `verify:pr`, `verify:pr:status`, `verify:release`, `verify:release:site`; the `.githooks/pre-push` hook runs `verify-local.mjs hook`.
+- `run-verify-tests.mjs`: `test:verify-local`, the engine's own tests; engine.
+- `run-jest-changed.js`: `test:changed`; engine (`jest-changed`). `verify-cache.mjs`: engine only (cached type checks).
+- `check-repository-hygiene.cjs`: `repository:hygiene`; engine.
+- `check-named-paths.cjs`: `paths:check`; `check-platform-siblings.cjs`: `siblings:check`; both engine.
+- `check-monorepo-boundaries.js`: `boundaries:check`; engine, also with `--meditation`.
+- `check-brand-tokens.js`: `brand:check`; `check-lint-warnings.js`: `lint:warnings`; both engine (`lint`).
+- `generate-shared-route-types.cjs`: `typecheck:app`, `typecheck:tests`; engine.
+- `install-git-hooks.js`: `prepare`, so `npm ci` and `npm install` run it; also `setup_agent_session.sh`.
+- `local-workspace.js`: `workspace`. `list-scripts.js`: `scripts:list`.
+- `setup_agent_session.sh`: no command; prepares a fresh clone or cloud container for `verify:pr` (pinned Node, root and e2e installs, browsers, `--meditation` for that app); `workspace -- prepare --setup` runs it.
+
+### Publishing
+
+Production publication of the web app and the site. Read "Publishing to production" in
+`AGENTS.md` first: `web:deploy:prod` and `docs:deploy:prod` refuse to run without a passed release proof.
+
+- `web-deploy.js`: `web:deploy:prod` (Vercel). `docs-deploy.js`: `docs:deploy:preview`, `docs:deploy:prod` (Cloudflare Pages).
+- `check-site-publish-proof.mjs`: no command; `web-deploy.js`, `docs-deploy.js` and `mobile-release.js` call it.
+- `vercel-ignore-build.mjs`: no command; Vercel runs it (`ignoreCommand` in `vercel.json`).
+- `docs-release-check.js`: `docs:release-check`. `check-pages-build-impact.js`: `docs:build-impact`.
+
+### Site and SEO
+
+The noctalia.app site is generated from `docs-src/` and `data/` into the ignored `docs/`.
+About twenty more `generate-*` and `check-*` files are steps of `docs-build.js` and
+`docs-check.js`; `SITE_SCRIPTS` in `verify-local.config.mjs` lists them.
+
+- `docs-build.js`: `docs:build`, `site:build`; engine (`site`). `docs-check.js`: `docs:check`, `site:check`; engine (`site`).
+- `docs-dev.js`: `docs:dev`, `site:dev`. `serve-docs.js`: `serve:docs`. `build-experience.js`: `docs:build:experience`, `site:build:experience`.
+- `site-media.js`: `docs:media`. `generate-sitemap-v2.js`: `generate-sitemap`. `validate-i18n-seo.js`: `validate-seo`.
+- `build-content-manifest.js`, `build-site-manifest.js`, `audit-content-parity.js`: the `content:*` commands.
+- `audit-blog-i18n-parity.js`: `docs:audit-blog-i18n`. `check-blog-crosslinking-plan.js`: `docs:check-crosslinks`.
+- `sync-app-symbol-dictionary.js`: `symbols:dictionary:sync` (writes `data/app/`, which the app bundles). `sync-symbol-illustrations.js`: `symbols:illustrations:sync`.
+- `atlas-pack.mjs`, `atlas-handoff.mjs`, `atlas-qualification-receipt.mjs`, `atlas-review-gallery.mjs`, `symbol-rollout-report.mjs`, `test-atlas-tools.mjs`: the `site:atlas:*` and `site:symbols:rollout` commands, described below.
+- `export-search-console.js`: `seo:gsc:export`. `check-backlink-results.js`: `seo:backlinks:check`.
+
+### Mobile release and stores
+
+Versions, builds and store checks for Dreamer and Lucid. Remote builds and submissions need
+their own authorization ([release guide](../doc_web_interne/docs/MOBILE_VERSIONING.md)).
+
+- `mobile-release.js`: the `release:*` commands except `release:simulators`; EAS runs it before each build through the `eas-build-pre-install` npm hook; engine (`mobile-versions`).
+- `release-simulators.mjs`: `release:simulators` (Mac mini simulator campaign).
+- `build-android-release-local.js`: `android:release:local`, `android:iterate:local`; also `tools/e2e/run.mjs`. `build-android-apk.js`: `build:apk:mock`, `build:apk:prod`.
+- `check-android-release-gates.js`: `android:gates`, `android:gates:prebuild`, `android:gates:strict`.
+- `check-android-release-ref.js`: no command; the two `.eas/workflows/` files run it.
+- `check-android-adb-device.js`: `android:device*`. `measure-android-performance.js`: `android:perf:measure`.
+- `ios-local-ota.js`: `ios:local:check`, `ios:local:build`, `ios:local:launch`, `ios:ota:serve`.
+- `check-lucid-trainer-gates.js`: `lucid:gates`. `check-mobile-security.js`: `security:audit:mobile`, `security:audit:mobile:strict`.
+- `build-google-play-aso-snapshot.js`, `check-google-play-aso.js`, `export-google-play-listing.js`, `export-google-play-vitals.js`: the `aso:google-play:*` commands.
+- `sync-mobile-build-versions.js`, `sync-android-native-version.js`: no command; `expo-safe-runner.js`, `mobile-release.js` and the Android build call them.
+
+### Backend and database
+
+The Supabase backend: database contracts, the disposable local backend, the persistent
+test branch and the AI evaluations.
+
+- `check-db-contract.js`: `db:contract:check`, `db:contract:check:local`. `check-migration-grants.cjs`: `migrations:grants`; engine.
+- `verify-analysis-authorization.mjs`, `verify-analysis-admission.mjs`: `test:analysis-authorization:db`, `test:analysis-admission:db`; engine (`db-contracts`). `verify-guest-qa-passports.mjs`: engine only.
+- `run-backend-e2e.cjs`: `test:e2e:backend`; engine (`e2e-backend`, release). `start-backend-e2e.cjs`: `start:backend-e2e`. `check-native-supabase-runtime.cjs`: engine (host probe of `e2e-backend`).
+- Test branch: `test-supabase-guard.mjs` (`test:env:check`), `test-seed-users.mjs` (`test:seed-users`), `test-auth-setup.mjs` (`test:auth-setup`), `start-branch-e2e.mjs` (`start:branch-e2e`); the engine runs their guard tests.
+- `query-noctalia-supabase-logs.js`: `supabase:health:logs`. `product-funnel-report.js`: `analytics:baseline`.
+- `run-reflection-evaluation.cjs`: the `reflection:eval:*`, `reflection:chat:run` and `reflection:chat:optimization:run` commands.
+
+### Subscription QA
+
+Evidence that purchases work before an Android release. See the
+[RevenueCat runbook](../doc_web_interne/docs/revenuecat-qa-workflow.md) before use.
+
+- `subscription-qa-report.js`: `subscription:qa:report`, `subscription:qa:full-gate`. `verify-subscription-qa-local.js`: `subscription:qa:verify-local`.
+- `run-subscription-release-smoke.js`: `subscription:qa:release-smoke`, `subscription:qa:release-gate`. `update-subscription-qa-evidence.js`: `subscription:qa:evidence`.
+- The eight `update-*-state.js` files: one `subscription:qa:*` or `android:*` command each; `check-android-release-gates.js` loads three of them.
+- `check-play-install-source.js`, `check-play-qa-device.js`, `wait-for-play-qa-device.js`, `extract-revenuecat-app-user-id.js`: `android:play-install-source`, `android:play-qa-device`, `android:play-qa-device:wait`, `subscription:qa:device-app-user-id`.
+
+### Social
+
+Checks for the community-management records under `doc_web_interne/docs/noctalia-social/`.
+Nothing else in the repository depends on them.
+
+- The ten `check-social-*.js` files: one `social:*` command each (`check-social-public-proof.js` has two); `social:health` runs eight of them.
+
+### Development runtime
+
+Starting the apps locally.
+
+- `expo-safe-runner.js`: `start`, every `start:*` profile except `start:backend-e2e` and `start:branch-e2e`, `android`, `ios`, `web` and their Lucid variants; also `build_and_run.sh`, `tools/e2e/run.mjs` and `tools/dev-local/dev-local.mjs`.
+- `build_and_run.sh`: no command; the canonical desktop/runtime entry point (`--help` lists its modes), through `expo-safe-runner.js`.
+- `metro-native-stubs.js`: no command; `metro.config.js` loads it, with the shims in `metro-shims/`.
+- `ios-native-preflight.js`, `android-device-lock.js`, `android-tooling.js`: no command; helpers of the runner and the Android tools.
+
+### Assets
+
+- `generate-theme-css.mjs`: `theme:generate`, `theme:check`.
+- `export-badge-artwork.mjs` and `subset-app-fonts.py`: no command; run by hand (see "No invoker found").
+
+### Plugin tests
+
+The twelve `with-*.test.js`, `withDisableNotificationsBootActions.test.js` and
+`without-*.test.js` files test the Expo config plugins in `../plugins/`. Jest's node
+project runs them (`npm test`, `test:changed` and the engine).
+
+### Historical ticket tools
+
+Kept for tickets that are closed; read the ticket's guide before running one.
+
+- `ti528/`: `db:qualify:prepare`, `db:qualify:local`; `test:e2e:backend -- --qualify-ti528` runs its cases.
+- `ti560/`: no command; run by hand as its guides in `doc_web_interne/docs/architecture/` (file names containing `TI560`) describe.
+- `run-ti559-compact.cjs`, `run-ti559-completion.cjs`: `reflection:compact:run`, `reflection:completion:run`.
+- `run-chat20-optimized.cjs`, `run-chat20-signed.cjs`: `reflection:chat:20:preview`, `reflection:chat:20:run`, `reflection:chat:signed:run`.
+- `archive/`: one-time migrations and retired tools, with no command: `seo-one-shots/` and `site-tools/`, each with its README.
+
+### No invoker found
+
+Top-level files that no npm command, engine check, hook, EAS workflow, Vercel setting,
+script or tool runs (checked on 2026-11-29). On the same day the unused ones were
+removed when their target no longer existed, or archived in `archive/site-tools/`.
+
+Kept as manual tools or as the record of how files were made:
+
+- `export-badge-artwork.mjs`: cited by `apps/dreamer/features/badges/artwork.ts` and `assets/images/badges/README.md`.
+- `subset-app-fonts.py`: cited by `shared/design/appFonts.ts` and `assets/fonts/README.md`.
+- `generate-sleep-sounds.sh`: no reference; its header records how the sleep loops were made.
+- `atlas-review-pages.example.json`: an example input of `site:atlas:gallery`, cited above.
 
 ## Atlas pages: asset packs, handoffs, qualification receipts and review galleries
 
@@ -166,7 +307,7 @@ npm run workspace -- status --repo "$PWD" --task example-check
 npm run workspace -- release --repo "$PWD" --task example-check --owner-pid $$
 ```
 
-`prepare --setup` also runs `script/setup_agent_session.sh --meditation` in the
+`prepare --setup` also runs `scripts/setup_agent_session.sh --meditation` in the
 workspace (root dependencies, e2e tooling and browsers, Meditation) and declares
 those three `node_modules` folders regenerable, so the first `npm run verify:pr`
 there is not left `incomplete` and `release` can remove the workspace. The

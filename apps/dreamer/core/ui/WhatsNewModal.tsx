@@ -18,15 +18,16 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { PressableScale } from '@/shared/ui/motion/PressableScale';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
-import { useOnboarding } from '@/context/OnboardingContext';
+import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
-import { isOnboardingTerminal } from '@/lib/onboardingState';
+import { isOnboardingTerminal } from '@/apps/dreamer/features/onboarding/state';
 import { onReleaseNotesQaReplay } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
 import { TID } from '@/shared/platform/testIDs';
 import {
@@ -274,16 +275,14 @@ export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProp
               ))}
             </View>
 
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               onPress={onPrimary}
-              style={({ pressed }) => [
+              style={[
                 styles.primaryButton,
                 {
                   backgroundColor: noctalia.action.primary,
                   borderColor: noctalia.action.primaryBorder,
-                  opacity: pressed ? 0.86 : 1,
-                  transform: [{ scale: pressed ? 0.99 : 1 }],
                 },
               ]}
               testID={TID.Button.WhatsNewPrimary}
@@ -292,7 +291,7 @@ export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProp
                 {t('release_notes.primary')}
               </Text>
               <IconSymbol name="arrow.right" size={19} color={noctalia.action.primaryText} />
-            </Pressable>
+            </PressableScale>
 
             <Pressable
               accessibilityRole="button"

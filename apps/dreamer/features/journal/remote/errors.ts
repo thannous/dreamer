@@ -1,5 +1,5 @@
 import type { PostgrestError } from '@supabase/supabase-js';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 export const formatError = (error: PostgrestError | null, defaultMessage: string): CodedError => {
   const message = error?.message?.trim() ? error.message : defaultMessage;

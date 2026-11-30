@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Page } from 'playwright/test';
 import { createParityTest, expect, expectIllustrationOnPlate, leaveOnboarding } from '../web-parity-fixtures';
 
-const artwork = path.resolve(process.cwd(), '../../e2e/fixtures/home-dream.png');
+const artwork = path.resolve(process.cwd(), 'fixtures/home-dream.png');
 
 async function enter(page: Page, profile: 'plus' | 'new') {
   await page.goto('/');

@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { AppState, Platform, type AppStateStatus } from 'react-native';
-import type { RecordingDraftReadResult, RecordingDraftScope } from '@/lib/types';
+import type { RecordingDraftReadResult, RecordingDraftScope } from '@/apps/dreamer/core/types';
 
 import {
   RECORDING_DRAFT_AUTOSAVE_DELAY_MS,

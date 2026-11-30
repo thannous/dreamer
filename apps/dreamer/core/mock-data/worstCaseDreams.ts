@@ -8,14 +8,14 @@
  * Every value is either something a real dreamer writes or the limit the backend
  * accepts (transcript 20,000 chars, AI title 500, notes 4,000 × 50, Plus chat 100).
  */
-import type { ChatMessage, DreamAnalysis, DreamPersonalNote } from '@/lib/types';
-import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/constants/limits';
+import type { ChatMessage, DreamAnalysis, DreamPersonalNote } from '@/apps/dreamer/core/types';
+import { DREAM_TRANSCRIPT_MAX_CHARS } from '@/apps/dreamer/features/quota/limits';
 import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/apps/dreamer/core/dream/personalNotes';
 
 import { getMockDreamImage, getMockDreamThumbnail } from './assets';
-import type { MockDataset } from '@/mock-data/mockDataset';
+import type { MockDataset } from '@/apps/dreamer/core/mock-data/mockDataset';
 
-export { getMockDataset } from '@/mock-data/mockDataset';
+export { getMockDataset } from '@/apps/dreamer/core/mock-data/mockDataset';
 
 /** A worst-case dream may pin its age, to hit today, midnight and multi-year spreads. */
 export type MockFixtureDream = Omit<DreamAnalysis, 'id'> & { mockDaysAgo?: number };

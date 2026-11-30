@@ -10,7 +10,7 @@ import {
   resolveStreakRiskPlan,
   STREAK_RISK_HOUR,
 } from '@/apps/dreamer/core/notifications/engagementReminders';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** Local-time helper so every expectation is expressed in the device timezone. */
 const at = (year: number, month: number, day: number, hour = 9, minute = 0): number =>

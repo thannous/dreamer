@@ -4,7 +4,7 @@ With the project's Android directory already prepared and dependencies installed
 
 ```sh
 cd android
-./gradlew -p "$PWD" --init-script ../tests/android/markdown-cache/init.gradle :react-native-enriched-markdown:testReleaseUnitTest --tests '*MeasurementStoreCacheTest'
+./gradlew -p "$PWD" --init-script ../tests/android/markdown-cache/init.gradle :react-native-enriched-markdown:testDebugUnitTest --tests '*MeasurementStoreCacheTest'
 ```
 
 The Gradle init script adds host-test dependencies and test sources for this invocation only; it does not modify the library's build configuration or the app APK. Robolectric executes the actual Kotlin measurement/cache and Android text layout. Only md4c JNI parsing is replaced with a paragraph AST, because Android shared libraries cannot execute in the host JVM.

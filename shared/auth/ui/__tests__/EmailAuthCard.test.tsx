@@ -141,13 +141,6 @@ let mockOptionalDreamsActions: { reloadDreams: typeof mockReloadDreams } | null 
   reloadDreams: mockReloadDreams,
 };
 
-jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
-  useDreamsActions: () => {
-    throw new Error('useDreamsActions must be used within DreamsProvider');
-  },
-  useOptionalDreamsActions: () => mockOptionalDreamsActions,
-}));
-
 jest.mock('@/shared/platform/HostDataReloadContext', () => ({
   useHostDataReload: () => mockOptionalDreamsActions?.reloadDreams ?? null,
 }));

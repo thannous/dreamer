@@ -20,6 +20,7 @@ import Animated, { type CSSStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 
+import { PressableScale } from '@/shared/ui/motion/PressableScale';
 import { EASE } from '@/shared/ui/motion/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getLegalLink } from '@/shared/platform/legalLinks';
@@ -484,16 +485,14 @@ export function AiConsentModal({ visible, onAccept, onDecline }: AiConsentModalP
             </Pressable>
           </ScrollView>
 
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             onPress={onAccept}
-            style={({ pressed }) => [
+            style={[
               styles.primaryButton,
               {
                 backgroundColor: noctalia.action.primary,
                 borderColor: noctalia.action.primaryBorder,
-                opacity: pressed ? 0.86 : 1,
-                transform: [{ scale: pressed ? 0.99 : 1 }],
               },
             ]}
             testID={TID.Button.AiConsentAccept}
@@ -501,7 +500,7 @@ export function AiConsentModal({ visible, onAccept, onDecline }: AiConsentModalP
             <Text style={[styles.primaryButtonText, { color: noctalia.action.primaryText }]}>
               {t('ai_consent.accept')}
             </Text>
-          </Pressable>
+          </PressableScale>
 
           <Pressable
             accessibilityRole="button"

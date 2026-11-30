@@ -1,6 +1,6 @@
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import type { LinkedSymbol, SymbolIndex } from '@/apps/dreamer/features/symbols/links';
-import type { DreamAnalysis, DreamTheme } from '@/lib/types';
+import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
 
 /** Nights with a dream, Monday to Sunday, that make a week form its constellation. */
 export const CONSTELLATION_NIGHTS = 5;

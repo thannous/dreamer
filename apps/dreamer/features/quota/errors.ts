@@ -1,6 +1,6 @@
 // Dreamer's quota errors: the included interpretations and exploration limits of its plans.
-import { QUOTAS } from '@/constants/limits';
-import type { SubscriptionTier } from '@/lib/types';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 import { extractApiErrorInfo, getHttpErrorDetails } from '@/shared/network/errors';
 
 /**

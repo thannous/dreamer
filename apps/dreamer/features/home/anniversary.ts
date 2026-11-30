@@ -1,5 +1,5 @@
 import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** A dream noted on this very date, a month or a year ago: shown that day only. */
 export type DreamAnniversary = { dream: DreamAnalysis; span: 'month' | 'year' };

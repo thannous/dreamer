@@ -1,4 +1,4 @@
-import type { ChatMessage, DreamChatCategory } from '@/lib/types';
+import type { ChatMessage, DreamChatCategory } from '@/apps/dreamer/core/types';
 
 const LEGACY_CATEGORY_PROMPTS: Record<
   Exclude<DreamChatCategory, 'general'>,

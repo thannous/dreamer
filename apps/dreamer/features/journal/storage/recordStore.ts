@@ -85,7 +85,9 @@ export function createJournalRecordStore<T extends object>({ database, keyOf, en
     return info;
   };
   return {
-    read: (scope: string, legacy: () => Promise<T[] | null>): Promise<T[] | null> => serial(async () => {
+    read: (scope: string, legacy: () => Promise<T[] | null>, firstPage?: {
+      size: number; publish: (values: T[]) => void;
+    }): Promise<T[] | null> => serial(async () => {
       const db = await open();
       let result: T[] | null = null;
       let revision = 0;
@@ -98,13 +100,45 @@ export function createJournalRecordStore<T extends object>({ database, keyOf, en
           result = cached.values;
           return;
         }
-        const rows = await tx.getAllAsync<Row>('SELECT identity, position, value FROM journal_records WHERE scope=? ORDER BY position', scope);
-        if (rows.length !== info.record_count) throw new Error('Incomplete journal records');
-        result = rows.map(row => {
+        const decode = (row: Row) => {
           const value = JSON.parse(row.value) as T;
           if (!validate(value) || keyOf(value) !== row.identity) throw new Error('Corrupt journal record');
           return value;
-        });
+        };
+        if (firstPage && info.record_count > firstPage.size) {
+          // Only the guest journal requests a preview. The scoped index also supports
+          // existing journals whose physical positions differ from timestamp order.
+          const scopeLiteral = "'" + scope.replaceAll("'", "''") + "'";
+          const order = "CASE WHEN json_valid(value) THEN json_extract(value, '$.id') END DESC, position";
+          await tx.execAsync(`CREATE INDEX IF NOT EXISTS journal_records_guest_newest
+            ON journal_records(scope, ${order}) WHERE scope=${scopeLiteral}`);
+          const page = await tx.getAllAsync<Row>(`SELECT identity, position, value FROM journal_records
+            WHERE scope=? ORDER BY ${order} LIMIT ?`, scope, firstPage.size);
+          const decoded = new Map(page.map(row => [row.identity, decode(row)]));
+          firstPage.publish([...decoded.values()]);
+          // Keep each native transfer and JS decode bounded while the list renders.
+          // Use the same SQLite snapshot even if another connection changes the journal.
+          const values: T[] = [];
+          let position = -1;
+          while (values.length < info.record_count) {
+            const batch = await tx.getAllAsync<Row>(`SELECT identity, position, value FROM journal_records
+              WHERE scope=? AND position>? ORDER BY position LIMIT ?`, scope, position, batchSize);
+            if (!batch.length) throw new Error('Incomplete journal records');
+            for (const row of batch) {
+              if (row.position !== values.length) throw new Error('Invalid journal positions');
+              values.push(decoded.get(row.identity) ?? decode(row));
+              position = row.position;
+            }
+          }
+          const [count] = await tx.getAllAsync<{ total: number }>(
+            'SELECT COUNT(*) AS total FROM journal_records WHERE scope=?', scope);
+          if (count.total !== info.record_count) throw new Error('Incomplete journal records');
+          result = values;
+          return;
+        }
+        const rows = await tx.getAllAsync<Row>('SELECT identity, position, value FROM journal_records WHERE scope=? ORDER BY position', scope);
+        if (rows.length !== info.record_count) throw new Error('Incomplete journal records');
+        result = rows.map(decode);
         check(result);
       });
       if (result !== null) remember(scope, revision, result);

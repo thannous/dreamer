@@ -27,21 +27,20 @@ test('Lucid domain files cannot depend on Lucid UI, hooks or context', () => {
   expect(inspect(model, "import { readAtlas } from './storage'; import { LucidModel } from '../../core/lib/model'")).toEqual([]);
 });
 test('Dreamer code cannot import Lucid, with no exception', () => {
-  expect(inspect('components/journal/Example.tsx', "import x from '@/apps/lucid/core/lib/example'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
-  expect(inspect('services/nested/example.ts', "import x from '../../apps/lucid/core/services/missing'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
-  // The former single exception: Lucid's root now provides its sheet to the shared one.
+  expect(inspect('apps/dreamer/features/journal/Example.tsx', "import x from '@/apps/lucid/core/lib/example'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
+  expect(inspect('app/nested/example.ts', "import x from '../../apps/lucid/core/services/missing'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
+  // The former single exception: Lucid's root now provides its sheet to the shared one,
+  // which lives in shared code and imports no app.
   // A fictional module name: scripts/verify-local-config.test.js reads this file's quoted
   // specifiers as imports, and a real Lucid file here would join the lint-scripts graph.
-  expect(inspect('components/auth/AuthBottomSheet.tsx', "import ExampleSheet from '@/apps/lucid/core/ui/ExampleSheet'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
-  expect(inspect('apps/lucid/core/ui/Example.tsx', "import { useTheme } from '@/context/ThemeContext'")).toEqual([]);
+  expect(inspect('shared/auth/ui/AuthBottomSheet.tsx', "import ExampleSheet from '@/apps/lucid/core/ui/ExampleSheet'")).toEqual([expect.stringContaining('[shared-no-app]')]);
+  expect(inspect('apps/lucid/core/ui/Example.tsx', "import { useTheme } from '@/shared/design/ThemeContext'")).toEqual([]);
 });
-test('Lucid cannot import Journal code still in the root folders', () => {
-  for (const target of ['@/services/dreamExample', '@/hooks/useDreamExample', '@/services/analysisExample', '@/lib/analysisRequest']) {
+test('Lucid imports nothing from Dreamer, and may import shared code', () => {
+  for (const target of ['@/apps/dreamer/features/journal/dreamExample', '@/apps/dreamer/features/journal/useDreamExample', '@/apps/dreamer/features/analysis/analysisExample']) {
     expect(inspect('apps/lucid/app/lucid/example.tsx', `import x from '${target}'`)).toEqual([expect.stringContaining('[lucid-no-journal-runtime]')]);
   }
-  expect(inspect('apps/lucid/app/lucid/example.tsx', "import x from '@/services/keyValueExample'")).toEqual([]);
-});
-test('Lucid imports nothing from Dreamer', () => {
+  expect(inspect('apps/lucid/app/lucid/example.tsx', "import x from '@/shared/storage/keyValueExample'")).toEqual([]);
   expect(inspect('apps/lucid/core/lib/example.ts', "import x from '@/apps/dreamer/features/journal/example'")).toEqual([expect.stringContaining('[lucid-no-journal-runtime]')]);
   expect(inspect('apps/dreamer/core/example.ts', "import x from '@/apps/lucid/core/lib/example'")).toEqual([expect.stringContaining('[dreamer-no-lucid-runtime]')]);
 });
@@ -67,7 +66,7 @@ test('shared code imports no app', () => {
   expect(inspect('shared/storage/example.ts', "import { example } from '@/lib/example'")).toEqual([]);
 });
 test('pure primitives cannot depend on application providers', () => {
-  expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import x from '././../../../../context/ThemeContext'")).toEqual([expect.stringContaining('[domain-no-application]')]);
+  expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import x from '././../../../../app/example'")).toEqual([expect.stringContaining('[domain-no-application]')]);
   expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import { ExampleContext } from '@/shared/example/ExampleContext'")).toEqual([expect.stringContaining('[domain-no-application]')]);
   expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import { useExample } from '../../../../shared/example/useExample'")).toEqual([expect.stringContaining('[domain-no-application]')]);
   expect(inspect('apps/dreamer/core/lib/dateUtils.ts', "import { ExampleCard } from '@/shared/ui/example/ExampleCard'")).toEqual([expect.stringContaining('[domain-no-application]')]);

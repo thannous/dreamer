@@ -1,7 +1,7 @@
 import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
 import { Platform } from 'react-native';
 import type { ProductOAuthStorage, ProductOAuthTokens } from './productOAuthSession';
-import { getKeyValueStorage, isNativeKeyValueStorage, type KeyValueStorage } from '@/services/keyValueStorage';
+import { getKeyValueStorage, isNativeKeyValueStorage, type KeyValueStorage } from '@/shared/storage/keyValueStorage';
 import { isLucidTrainerEncryptedValue, protectLucidTrainerStoredValue, revealLucidTrainerStoredValue } from '@/apps/lucid/core/services/secureStorage';
 
 const locks = new Map<string, Promise<unknown>>();

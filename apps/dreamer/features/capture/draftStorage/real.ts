@@ -12,7 +12,7 @@ import {
   withKvRetry,
 } from '@/shared/storage/deviceStore';
 import { createSerialLock } from '@/shared/platform/serialLock';
-import type { RecordingDraftReadResult, RecordingDraftScope } from '@/lib/types';
+import type { RecordingDraftReadResult, RecordingDraftScope } from '@/apps/dreamer/core/types';
 
 export async function getSavedTranscript(scope: RecordingDraftScope): Promise<string> {
   // A badge read must not adopt a guest draft before Capture's final flush.

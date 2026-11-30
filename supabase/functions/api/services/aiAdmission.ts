@@ -1,4 +1,4 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 import { jsonResponse } from '../lib/http.ts';
 import { claimGuestQaPaidCall } from '../lib/guestQa.ts';
 import { sha256Hex } from '../lib/sha256.ts';

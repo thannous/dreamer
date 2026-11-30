@@ -6,7 +6,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { BottomSheetActions, BottomSheetPrimaryAction, BottomSheetSecondaryAction } from '@/shared/ui/BottomSheetActions';
-import { EmailVerificationIcon } from '@/components/icons/EmailVerificationIcon';
+import { EmailVerificationIcon } from '@/shared/auth/ui/EmailVerificationIcon';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getAuthDesignTokens } from '@/shared/auth/ui/theme';
 import { Fonts } from '@/shared/design/theme';

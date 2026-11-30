@@ -23,14 +23,14 @@ import { RememberedDreamProfileChips } from '@/apps/dreamer/features/capture/ui/
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
-import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
+import { DREAM_TRANSCRIPT_MAX_CHARS, GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useSideColumnTabBar, useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
-import { useOnboarding } from '@/context/OnboardingContext';
+import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
@@ -56,7 +56,7 @@ import { resolveDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { markDreamNamed } from '@/apps/dreamer/core/dream/naming';
 import { markDreamStoryHandoff } from '@/apps/dreamer/features/journal/story/prologue';
-import { shouldShowDreamLengthCounter } from '@/lib/dreamTextLimit';
+import { shouldShowDreamLengthCounter } from '@/apps/dreamer/features/capture/dreamTextLimit';
 import { classifyError, GuestDreamLimitError } from '@/shared/network/errors';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { CaptureSaveValidationError } from '@/apps/dreamer/features/capture/save';
@@ -65,14 +65,14 @@ import {
   getInitialDreamCategorizationKey,
   isInitialDreamCategorizationPending,
   subscribeInitialDreamCategorization,
-} from '@/lib/initialDreamCategorization';
+} from '@/apps/dreamer/features/capture/initialDreamCategorization';
 import { getTranscriptionLocale } from '@/apps/dreamer/core/lib/locale';
 import { createScopedLogger } from '@/shared/platform/logger';
 import {
   parseRecordingRouteParams,
   resolveRecordingEntryIntent,
   type RecordingRouteParams,
-} from '@/lib/onboardingState';
+} from '@/apps/dreamer/features/onboarding/state';
 import {
   type RecordingCaptureIntent,
   resolveRememberedCaptureSource,
@@ -101,7 +101,7 @@ import type {
   RecordingDraftScope,
   RecordingInputModePreference,
   RememberedDreamKind,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 import { playSignature } from '@/apps/dreamer/core/signatureSounds';
 import { shouldRestartHandsFreeSpeech } from '@/apps/dreamer/core/speech/nativeRecognition';
 import {

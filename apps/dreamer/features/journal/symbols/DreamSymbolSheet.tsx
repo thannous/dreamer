@@ -26,7 +26,7 @@ import {
 } from '@/apps/dreamer/features/symbols/links';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { TID } from '@/shared/platform/testIDs';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
 import { SymbolMedallion } from './SymbolMedallion';

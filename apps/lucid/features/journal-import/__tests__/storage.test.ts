@@ -1,8 +1,8 @@
 import { createLucidJournalImportStorage, claimLucidJournalImportGuestCopies } from '../storage';
 import { journalCopyIdentity, type JournalImportSnapshot } from '@/apps/lucid/features/journal-import/model';
-import { getKeyValueStorage } from '@/services/keyValueStorage';
+import { getKeyValueStorage } from '@/shared/storage/keyValueStorage';
 
-jest.mock('@/services/keyValueStorage', () => ({ getKeyValueStorage: jest.fn(), isNativeKeyValueStorage: () => true }));
+jest.mock('@/shared/storage/keyValueStorage', () => ({ getKeyValueStorage: jest.fn(), isNativeKeyValueStorage: () => true }));
 jest.mock('@/apps/lucid/core/services/secureStorage', () => ({
   isLucidTrainerEncryptedValue: (value: string) => value.startsWith('encrypted:'),
   protectLucidTrainerStoredValue: async (key: string, value: string) => {

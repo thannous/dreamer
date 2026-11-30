@@ -1,4 +1,5 @@
-import type { LanguagePreference, ThemePreference } from '@/lib/types';
+import type { LanguagePreference } from '@/shared/i18n/types';
+import type { ThemePreference } from '@/shared/design/types';
 
 /**
  * Device storage keys both apps use. A key only one app reads or writes is declared by its

@@ -1,4 +1,4 @@
-import type { ChatMessage } from '@/lib/types';
+import type { ChatMessage } from '@/apps/dreamer/core/types';
 import { restoreUnsentChatText } from '../unsentText';
 
 describe('chat draft recovery after consent withdrawal', () => {

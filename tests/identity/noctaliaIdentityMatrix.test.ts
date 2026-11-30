@@ -7,12 +7,12 @@ import {
   assertValidNoctaliaIdentityMatrix,
   getNoctaliaIdentity,
   validateNoctaliaIdentityMatrix,
-} from '@/identity';
+} from '@/release/identity';
 import type {
   AppProduct,
   IdentityEnvironment,
   NoctaliaIdentity,
-} from '@/identity';
+} from '@/release/identity';
 
 const EXPECTED_ROWS: readonly {
   product: AppProduct;

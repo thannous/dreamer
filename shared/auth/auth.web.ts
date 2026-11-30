@@ -1,5 +1,6 @@
 import { createClient, type AuthChangeEvent, type Session, type User } from '@supabase/supabase-js';
 
+import { getAuthRedirectAddresses } from './authRedirectAddresses';
 import * as mockAuth from './mockAuth';
 import { PASSWORD_RESET_ROUTE } from './routes';
 import { isMockModeEnabled } from '@/shared/platform/env';
@@ -14,14 +15,12 @@ import {
   updatePasswordFromPendingWebRecoveryPkce,
   webAuthCallbackPromise,
 } from '@/shared/network/supabase';
-import type { SubscriptionTier } from '@/lib/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 
 export type { MockProfile } from './mockAuth';
 
 const isMockMode = isMockModeEnabled();
 const log = createScopedLogger('[Auth]');
-const EMAIL_REDIRECT_WEB = 'https://dream.noctalia.app/recording';
-const WEB_REDIRECT_FALLBACK = 'https://dream.noctalia.app';
 
 async function ensureSessionPersistence(session: Session | null): Promise<void> {
   if (!session?.access_token || !session?.refresh_token) return;
@@ -75,13 +74,14 @@ const OAUTH_POPUP_TIMEOUT_MS = 120_000;
 const OAUTH_POPUP_CLOSED_POLL_MS = 250;
 
 function getWebRedirectTo(): string {
+  const { webFallbackOrigin } = getAuthRedirectAddresses();
   try {
     const location = (
       globalThis as typeof globalThis & { location?: { origin?: string } }
     ).location;
-    return location?.origin ?? WEB_REDIRECT_FALLBACK;
+    return location?.origin ?? webFallbackOrigin;
   } catch {
-    return WEB_REDIRECT_FALLBACK;
+    return webFallbackOrigin;
   }
 }
 
@@ -359,7 +359,7 @@ export async function signUpWithEmailPassword(email: string, password: string, u
   }
 
   const signUpOptions = {
-    emailRedirectTo: EMAIL_REDIRECT_WEB,
+    emailRedirectTo: getAuthRedirectAddresses().webEmailConfirmation,
     data: userLang ? { lang: userLang } : undefined,
   };
   const request = {
@@ -399,14 +399,14 @@ export async function resendVerificationEmail(email: string, _purpose: 'signup' 
     type: 'signup',
     email,
     options: {
-      emailRedirectTo: EMAIL_REDIRECT_WEB,
+      emailRedirectTo: getAuthRedirectAddresses().webEmailConfirmation,
     },
   });
   if (error) throw error;
 }
 
 // The recovery link lands on the reset-password screen of the current web origin
-// (localhost while developing, dream.noctalia.app in production).
+// (localhost while developing, the app's registered origin when the page has none).
 export function getPasswordResetRedirect(): string {
   return `${getWebRedirectTo()}${PASSWORD_RESET_ROUTE}`;
 }

@@ -52,6 +52,7 @@ import { isSupabaseConfigured } from '@/shared/network/supabase';
 import { isMockModeEnabled as isMockModeEnabledEnv } from '@/shared/platform/env';
 import { AuthBottomSheet as StandardBottomSheet } from '@/shared/auth/ui/AuthBottomSheet';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { PRESS_SCALE } from '@/shared/ui/motion/motion';
 import { TypeScale } from '@/shared/design/typeScale';
 
 const isMockModeEnabled = isMockModeEnabledEnv();
@@ -1416,7 +1417,7 @@ const styles = StyleSheet.create({
   },
   summaryActionPressed: {
     opacity: 0.86,
-    transform: [{ scale: 0.99 }],
+    transform: [{ scale: PRESS_SCALE }],
   },
   summaryPrimaryLabel: {
     fontFamily: Fonts.outfit.bold,

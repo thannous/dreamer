@@ -1,4 +1,4 @@
-import type { DreamAnalysis, DreamListReadResult } from '@/lib/types';
+import type { DreamAnalysis, DreamListReadResult } from '@/apps/dreamer/core/types';
 
 export class GuestDreamConflictError extends Error {
   constructor(readonly current: DreamAnalysis[]) {

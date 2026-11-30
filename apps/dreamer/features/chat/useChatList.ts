@@ -9,7 +9,7 @@ import {
     useMessageListContext,
 } from '@/apps/dreamer/features/chat/ChatContext';
 import { isChatDebugEnabled } from '@/shared/platform/env';
-import type { ChatMessage } from '@/lib/types';
+import type { ChatMessage } from '@/apps/dreamer/core/types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, NativeModules, Platform, type LayoutChangeEvent } from 'react-native';
 import {

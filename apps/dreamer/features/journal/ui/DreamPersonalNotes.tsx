@@ -13,7 +13,7 @@ import { formatDreamDate } from '@/apps/dreamer/core/lib/dateUtils';
 import { whileHeld } from '@/shared/platform/attempt';
 import { generateUUID } from '@/apps/dreamer/core/dream/utils';
 import { PERSONAL_NOTE_MAX_LENGTH, PERSONAL_NOTES_MAX_COUNT } from '@/apps/dreamer/core/dream/personalNotes';
-import type { DreamAnalysis, DreamPersonalNote } from '@/lib/types';
+import type { DreamAnalysis, DreamPersonalNote } from '@/apps/dreamer/core/types';
 
 const EMPTY_NOTES: DreamPersonalNote[] = [];
 

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import React from 'react';
 
 import { NudgeRow } from '@/apps/dreamer/core/ui/NudgeRow';
-import { QUOTAS } from '@/constants/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';

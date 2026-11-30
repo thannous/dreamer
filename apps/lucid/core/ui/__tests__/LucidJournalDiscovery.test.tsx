@@ -8,7 +8,7 @@ import { openJournalDiscovery, isJournalDiscoveryVisible, JOURNAL_APP_URL, JOURN
 const memory = new Map<string, string>();
 const mockGet = jest.fn(async (key: string) => memory.get(key) ?? null);
 const mockSet = jest.fn(async (key: string, value: string) => { memory.set(key, value); });
-jest.mock('@/services/keyValueStorage', () => ({ getKeyValueStorage: () => ({ getItem: mockGet, setItem: mockSet }) }));
+jest.mock('@/shared/storage/keyValueStorage', () => ({ getKeyValueStorage: () => ({ getItem: mockGet, setItem: mockSet }) }));
 jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {}, mode: 'dark' }) }));
 jest.mock('@/apps/lucid/core/theme', () => ({ ...jest.requireActual('@/apps/lucid/core/theme'), getLucidPalette: () => ({}) }));
 jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({

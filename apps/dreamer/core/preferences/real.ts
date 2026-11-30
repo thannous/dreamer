@@ -12,7 +12,7 @@ import type {
   NotificationSettings,
   RecordingInputModePreference,
   RitualStepProgress,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 
 export async function getNotificationSettings(): Promise<NotificationSettings> {
   try {

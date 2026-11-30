@@ -6,11 +6,9 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { attempt } from '@/shared/platform/attempt';
 import { updateLanguagePreference } from '@/apps/dreamer/features/settings/languagePreference';
 import { TID } from '@/shared/platform/testIDs';
-import type {
-  JournalLayoutPreference,
-  LanguagePreference,
-  ThemePreference,
-} from '@/lib/types';
+import type { JournalLayoutPreference } from '@/apps/dreamer/core/types';
+import type { LanguagePreference } from '@/shared/i18n/types';
+import type { ThemePreference } from '@/shared/design/types';
 import { OfflineModelCheckContext } from '@/apps/dreamer/core/speech/OfflineModelCheckContext';
 import { ensureOfflineSttModel } from '@/apps/dreamer/core/speech/nativeRecognition';
 

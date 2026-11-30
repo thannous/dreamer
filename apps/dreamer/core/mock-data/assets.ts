@@ -5,7 +5,7 @@
  */
 import { Asset } from 'expo-asset';
 
-import type { DreamTheme } from '@/lib/types';
+import type { DreamTheme } from '@/apps/dreamer/core/types';
 
 const DREAM_ART = {
   cat: require('@/apps/dreamer/core/mock-data/assets/dreams/cat.webp'),

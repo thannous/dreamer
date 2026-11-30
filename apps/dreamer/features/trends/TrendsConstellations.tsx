@@ -44,7 +44,7 @@ export function TrendsConstellations({ weeks, goal, ink, dust, t, formatNumber, 
             const dates = datesOf(week);
             const nights = t('trends.constellations.nights', { count: formatNumber(week.count) });
             return (
-              <PressableScale onPress={() => onOpenWeek(week)} haptic="light" accessibilityRole="button"
+              <PressableScale onPress={() => onOpenWeek(week)} accessibilityRole="button"
                 accessibilityLabel={t('trends.constellations.open', { name, dates, nights })}
                 testID={`trends.constellations.week.${week.start}`} style={{ width: TILE_WIDTH }} className="gap-2">
                 <View className="items-center justify-center overflow-hidden rounded-[18px] border border-line bg-ink-card"

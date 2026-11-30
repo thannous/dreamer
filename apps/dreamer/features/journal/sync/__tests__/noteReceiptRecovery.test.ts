@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 import { createJournalMutationTransport } from '@/apps/dreamer/features/journal/remote/mutationTransport';
 import { createJournalSyncEngine, type JournalSyncOptions } from '../engine';
 

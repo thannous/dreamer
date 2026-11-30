@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 
 import { useAppState } from '@/shared/platform/useAppState';
-import type { SubscriptionStatus } from '@/lib/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 import { getSubscriptionStatus, refreshSubscriptionStatus } from '@/shared/subscription/store';
 
 type OnStatusChange = (status: SubscriptionStatus) => void;

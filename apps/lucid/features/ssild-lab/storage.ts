@@ -4,7 +4,7 @@ import {
   parseLucidSsildSensoryLabSession,
   type LucidSsildSensoryLabSession,
 } from '@/apps/lucid/features/ssild-lab/model';
-import { getKeyValueStorage, type KeyValueStorage } from '@/services/keyValueStorage';
+import { getKeyValueStorage, type KeyValueStorage } from '@/shared/storage/keyValueStorage';
 import {
   createLucidPracticeStore,
   hasPracticeEnvelopeKeys,

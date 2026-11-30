@@ -38,6 +38,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TypeScale } from '@/shared/design/typeScale';
+import { EASING } from '@/shared/ui/motion';
 
 // Try to import KeyboardStickyView if the native module exists.
 // Guard with NativeModules so Expo Go (no native module) doesn't throw during require.
@@ -303,18 +304,11 @@ function Root({
     textInputRef,
   ]);
 
-  // Animated style for subtle appearance
-  const animatedContainerStyle = useAnimatedStyle(() => {
-    return {
-      opacity: withTiming(1, { duration: 200 }),
-    };
-  });
-
   // Lift the composer above the keyboard on Android (KeyboardStickyView handles iOS)
   const animatedWrapperStyle = useAnimatedStyle(() => {
     const offset = Platform.OS === 'android' ? keyboardHeight.get() : 0;
     return {
-      transform: [{ translateY: withTiming(-offset, { duration: 160 }) }],
+      transform: [{ translateY: withTiming(-offset, { duration: 160, easing: EASING.out }) }],
     };
   }, [keyboardHeight]);
 
@@ -325,7 +319,6 @@ function Root({
       style={[
         styles.container,
         { backgroundColor: 'transparent' },
-        animatedContainerStyle,
       ]}
       onLayout={handleLayout}
       pointerEvents="box-none"
@@ -472,13 +465,14 @@ function MicButton() {
 
   return (
     <Pressable
-      style={[
+      style={({ pressed }) => [
         styles.iconButton,
         {
           backgroundColor: isRecording ? noctalia.action.primary : noctalia.surface.soft,
           borderColor: isRecording ? noctalia.action.primaryBorder : noctalia.surface.border,
         },
         (isLoading || isDisabled) && styles.buttonDisabled,
+        pressed && styles.buttonPressed,
       ]}
       onPress={toggleRecording}
       disabled={isLoading || isDisabled}
@@ -503,13 +497,14 @@ function SendButton() {
 
   return (
     <Pressable
-      style={[
+      style={({ pressed }) => [
         styles.iconButton,
         {
           backgroundColor: noctalia.action.primary,
           borderColor: noctalia.action.primaryBorder,
         },
         !canSend && styles.buttonDisabled,
+        pressed && styles.buttonPressed,
       ]}
       onPress={handleSend}
       disabled={!canSend}
@@ -575,6 +570,10 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     opacity: 0.4,
+  },
+  // Not an animated component: opacity alone, since a scale with no transition would jump.
+  buttonPressed: {
+    opacity: 0.7,
   },
   footerContainer: {
     marginTop: 8,

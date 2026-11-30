@@ -11,7 +11,7 @@ Ce workflow centralise la fiche française, le brief des captures Android et les
 - Les URI Cloud Storage, tokens, identifiants d’edit et métriques réelles restent dans des fichiers `*.local.json` ignorés par Git.
 - Une absence de donnée, une réponse refusée ou un volume masqué par Google n’est jamais interprété comme zéro.
 - Toute publication dans Play Console exige une autorisation explicite séparée.
-- État binaire courant : `noctalia-3.1.0-google-play-patch-notes.md` (Production live **54**, candidat **57** pas encore envoyé pour examen).
+- Pour connaître le binaire distribué, relever le nom de version, le `versionCode` et l’état du déploiement dans **Play Console → Production**. Consulter la [checklist Android](android-release-checklist.md) pour qualifier le candidat.
 
 ```mermaid
 flowchart LR

@@ -12,9 +12,10 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
+import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isPoeticDreamQuote } from '@/apps/dreamer/core/dream/quote';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { TypeScale } from '@/shared/design/typeScale';
 
 export type AnalysisReadingModalProps = {
@@ -74,6 +75,7 @@ export function AnalysisReadingModal({ dream, imageUri, imageCacheKey, imageLoad
   const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const tokens = getNoctaliaDesignTokens(colors, mode);
   const quote = dream.shareableQuote?.trim();
   const backgroundColor = tokens.surface.raised;
@@ -84,7 +86,7 @@ export function AnalysisReadingModal({ dream, imageUri, imageCacheKey, imageLoad
   ];
 
   return (
-    <Modal visible animationType="none" presentationStyle="fullScreen" onRequestClose={onClose}
+    <Modal visible animationType={prefersReducedMotion ? 'none' : 'fade'} presentationStyle="fullScreen" onRequestClose={onClose}
       onShow={() => { if (dream.analysisRequestId) markPerformance('analysis.text_displayed', { trace: performanceTraceId(dream.analysisRequestId) }); }}>
       <View style={[styles.screen, { backgroundColor }]} accessibilityViewIsModal testID="analysis.reading.modal">
         {mode === 'dark' ? <LinearGradient colors={[tokens.screen.gradient[1], backgroundColor]} style={styles.glow} pointerEvents="none" /> : null}

@@ -1,5 +1,5 @@
 import type { ReminderTimeBucket } from '@/shared/analytics/analytics';
-import type { NotificationSettings } from '@/lib/types';
+import type { NotificationSettings } from '@/apps/dreamer/core/types';
 
 /** Wake-up presets offered by the in-app reminder opt-in card. */
 export const REMINDER_OPT_IN_PRESETS = ['06:30', '07:00', '07:30', '08:00'] as const;

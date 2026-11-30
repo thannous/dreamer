@@ -5,7 +5,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import React from 'react';
 
-import type { QuotaStatus, SubscriptionStatus } from '@/lib/types';
+import type { QuotaStatus } from '@/apps/dreamer/core/types';
+import type { SubscriptionStatus } from '@/shared/subscription/types';
 import { TID } from '@/shared/platform/testIDs';
 
 const flattenStyle = (style: unknown) =>
@@ -76,6 +77,20 @@ jest.mock('react-native', () => {
 });
 
 jest.mock('@/shared/ui/motion', () => ({
+  // The card's buttons are PressableScale: the same stand-in as the Pressable above.
+  PressableScale: ({
+    children,
+    onPress,
+    testID,
+  }: {
+    children?: React.ReactNode;
+    onPress?: () => void;
+    testID?: string;
+  }) => (
+    <button data-testid={testID} onClick={onPress}>
+      {children}
+    </button>
+  ),
   ProgressFill: () => <div data-testid="progress-fill" />,
 }));
 

@@ -5,7 +5,7 @@ import { webLocale } from '../web-engine';
 import { test } from '../traced-parity-test';
 const options = { tags: ['historical-parity', 'locale-en-US'], skip: webLocale !== 'en-US' ? 'Requires the real en-US browser context; run E2E_WEB_LOCALE=en-US' : false, timeout: 180_000 };
 type Fixtures = { app: App; screen: Screen; browser: Browser };
-const artwork = '../../e2e/fixtures/home-dream.png';
+const artwork = 'fixtures/home-dream.png';
 const dreamTitle = 'L’éléphant au sommet de la grande roue';
 const story = 'An elephant lands on top of a Ferris wheel among turquoise and coral clouds.';
 

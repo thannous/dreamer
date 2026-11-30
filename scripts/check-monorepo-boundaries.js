@@ -5,8 +5,6 @@ const root = path.resolve(__dirname, '..');
 // Meditation CI installs only its own lockfile. Never require root dependencies there.
 const ts = require(require.resolve('typescript', { paths: [process.argv.includes('--meditation') ? path.join(root, 'apps/meditation') : root] }));
 
-// Journal code still in the root folders; what has moved is covered by the apps/dreamer/ prefix.
-const journal = /^(hooks\/useDream|services\/(?:dream|analysis)|lib\/(?:analysisRequest|analysisJobPolling))(?:.*)$/;
 const pure = new Set(['apps/dreamer/core/lib/dateUtils.ts', 'shared/network/circuitBreaker.ts', 'shared/auth/validation.ts']);
 // Lucid Trainer is its own app under apps/lucid/ (routes, core and features).
 const LUCID = 'apps/lucid/';
@@ -17,7 +15,7 @@ const lucidPure = (file) => /^apps\/lucid\/core\/lib\//.test(file) || /^apps\/lu
 const sharedApplication = (target) => /^shared\/(?:[^/]+\/)?ui\//.test(target) || /^shared\/(?:[^/]+\/)+(?:use[A-Z-][^/]*|[A-Z][A-Za-z]*Context)(?:\.[cm]?[jt]sx?)?$/.test(target);
 const lucidApplication = (target) => /^apps\/lucid\/(?:app|core\/(?:ui|hooks|context))\//.test(target) || /^apps\/lucid\/features\/[^/]+\/(?:use[A-Z]|[A-Z])/.test(target);
 // Dreamer and shared code never reach into Lucid; Lucid hands them what they need.
-const ROOT_APPLICATION = /^(?:app|apps\/dreamer|components|constants|context|hooks|lib|services|shared)\//;
+const ROOT_APPLICATION = /^(?:app|apps\/dreamer|shared)\//;
 
 function targetOf(source, specifier) {
   const base = source.startsWith('apps/meditation/') ? 'apps/meditation/' : '';
@@ -87,8 +85,8 @@ function inspect(source, text) {
     if (!target) return;
     let rule;
     if (source.startsWith('apps/meditation/') && !target.startsWith('apps/meditation/')) rule = 'meditation-owned-runtime';
-    if (source.startsWith(LUCID) && (journal.test(target) || target.startsWith('apps/dreamer/'))) rule = 'lucid-no-journal-runtime';
-    if ((pure.has(source) || lucidPure(source)) && (/^(app|context|hooks|components)\//.test(target) || sharedApplication(target) || lucidApplication(target))) rule = 'domain-no-application';
+    if (source.startsWith(LUCID) && target.startsWith('apps/dreamer/')) rule = 'lucid-no-journal-runtime';
+    if ((pure.has(source) || lucidPure(source)) && (/^app\//.test(target) || sharedApplication(target) || lucidApplication(target))) rule = 'domain-no-application';
     if (ROOT_APPLICATION.test(source) && target.startsWith(LUCID)) rule = 'dreamer-no-lucid-runtime';
     // ADR-003: shared code imports no app; an app hands it what it needs.
     if (source.startsWith('shared/') && target.startsWith('apps/')) rule = 'shared-no-app';
@@ -114,7 +112,7 @@ function files(directory) {
 }
 
 function run() {
-  const surfaces = process.argv.includes('--meditation') ? ['apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'] : ['apps/lucid', 'apps/dreamer', 'app', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'shared', 'apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'];
+  const surfaces = process.argv.includes('--meditation') ? ['apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'] : ['apps/lucid', 'apps/dreamer', 'app', 'shared', 'apps/meditation/app', 'apps/meditation/components', 'apps/meditation/context', 'apps/meditation/hooks', 'apps/meditation/lib', 'apps/meditation/services'];
   const sources = surfaces.flatMap(item => { const full = path.join(root, item); return fs.existsSync(full) && fs.statSync(full).isFile() ? [full] : files(full); });
   const errors = sources.flatMap(full => inspect(path.relative(root, full).split(path.sep).join('/'), fs.readFileSync(full, 'utf8')));
   if (!process.argv.includes('--meditation')) {

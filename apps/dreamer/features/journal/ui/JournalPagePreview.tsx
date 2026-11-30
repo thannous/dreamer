@@ -30,7 +30,7 @@ import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream
 import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
 import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { shouldShowCompletedJournalReading } from '@/apps/dreamer/features/journal/illustrationPolicy';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /**
  * Another dream's page as it lies in the journal, drawn so it can be turned to: the top of

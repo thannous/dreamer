@@ -1,5 +1,5 @@
 import type { LinkedSymbol, SymbolIndex } from '@/apps/dreamer/features/symbols/links';
-import type { DreamAnalysis, DreamTheme } from '@/lib/types';
+import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
 import {
   canStillForm, getFormedWeeks, getWeekNights, nameWeek, startOfWeek, starHeight,
 } from '@/apps/dreamer/features/trends/weekConstellations';

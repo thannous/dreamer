@@ -9,7 +9,7 @@ import {
   normalizeEmotionText,
   type EmotionFamilyId,
 } from '../emotions';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const buildDream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({
   id: 1,

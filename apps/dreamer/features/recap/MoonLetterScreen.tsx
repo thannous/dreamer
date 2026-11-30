@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useEffectEvent, useMemo, useState } from
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Reveal } from '@/shared/ui/motion';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -17,7 +18,7 @@ import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact'
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { nearestFullMoon } from '@/apps/dreamer/core/dream/fullMoon';
 import { moonLetterTarget } from '@/apps/dreamer/features/recap/moonLetter';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { TID } from '@/shared/platform/testIDs';
 import { fetchMoonLetter, type MoonLetterResult } from '@/apps/dreamer/features/recap/moonLetterService';
@@ -97,6 +98,8 @@ export function MoonLetterScreen() {
   const letter = result?.letter ?? null;
   const fullMoonAt = result?.fullMoonAt ?? asked;
   const paragraphs = letter?.body ? letter.body.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean) : [];
+  // The footer and the report link close the letter together, after its last block.
+  const closingIndex = (letter?.locked ? 1 : paragraphs.length) + 1;
 
   // Back from the paywall with Plus, the letter opens whole.
   const locked = Boolean(letter?.locked);
@@ -154,9 +157,11 @@ export function MoonLetterScreen() {
             : state.kind === 'error' ? message(t('moon_letter.error'), { label: t('moon_letter.retry'), onPress: retry, testID: TID.Button.MoonLetterRetry })
             : letter ? (
               <View className="gap-5" testID={TID.Component.MoonLetter}>
-                <Text className="font-serif text-[22px] leading-[32px] text-ivory" testID={TID.Text.MoonLetterOpening}>{letter.opening}</Text>
+                <Reveal index={0}>
+                  <Text className="font-serif text-[22px] leading-[32px] text-ivory" testID={TID.Text.MoonLetterOpening}>{letter.opening}</Text>
+                </Reveal>
                 {letter.locked ? (
-                  <View className="gap-4 border-t border-line pt-5">
+                  <Reveal index={1} className="gap-4 border-t border-line pt-5">
                     <Text className="font-sans text-body leading-[24px] text-ivory-muted">{t('moon_letter.locked.body')}</Text>
                     <Pressable onPress={() => router.push(buildPaywallHref('direct'))} accessibilityRole="button"
                       testID={TID.Button.MoonLetterPlus}
@@ -164,19 +169,25 @@ export function MoonLetterScreen() {
                       <IconSymbol name="sparkles" size={18} color={noctalia.action.primaryText} />
                       <Text className="font-sans-bold text-body text-on-champagne">{t('moon_letter.locked.cta')}</Text>
                     </Pressable>
-                  </View>
+                  </Reveal>
                 ) : paragraphs.map((paragraph, index) => (
-                  <Text key={index} className="font-serif text-body leading-[27px] text-ivory">{paragraph}</Text>
+                  <Reveal key={index} index={index + 1}>
+                    <Text className="font-serif text-body leading-[27px] text-ivory">{paragraph}</Text>
+                  </Reveal>
                 ))}
-                <Text className="font-sans text-caption text-ivory-muted">
-                  {t('moon_letter.footer', { count: letter.dreamCount })}
-                </Text>
-                <Pressable onPress={report} accessibilityRole="link" testID={TID.Button.MoonLetterReport}
-                  hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}
-                  className="min-h-[44px] flex-row items-center gap-1.5 self-start active:opacity-70">
-                  <IconSymbol name="flag" size={15} color={noctalia.text.tertiary} />
-                  <Text className="font-sans text-[13px] text-ivory-muted">{t('journal.detail.report.button')}</Text>
-                </Pressable>
+                <Reveal index={closingIndex}>
+                  <Text className="font-sans text-caption text-ivory-muted">
+                    {t('moon_letter.footer', { count: letter.dreamCount })}
+                  </Text>
+                </Reveal>
+                <Reveal index={closingIndex}>
+                  <Pressable onPress={report} accessibilityRole="link" testID={TID.Button.MoonLetterReport}
+                    hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}
+                    className="min-h-[44px] flex-row items-center gap-1.5 self-start active:opacity-70">
+                    <IconSymbol name="flag" size={15} color={noctalia.text.tertiary} />
+                    <Text className="font-sans text-[13px] text-ivory-muted">{t('journal.detail.report.button')}</Text>
+                  </Pressable>
+                </Reveal>
               </View>
             ) : result?.reason === 'too_few_dreams' ? message(
               t('moon_letter.too_few', {

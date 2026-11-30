@@ -8,7 +8,7 @@
  */
 import { Image } from 'react-native';
 
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { getMockDreamArt } from './assets';
 
 type ShowcaseDream = Omit<DreamAnalysis, 'id' | 'imageUrl' | 'thumbnailUrl'> & { art: number };

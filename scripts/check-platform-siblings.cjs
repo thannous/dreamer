@@ -10,7 +10,7 @@ const path = require('node:path');
 const ts = require('typescript');
 
 // Where the Dreamer and Lucid apps keep code Metro resolves per platform.
-const ROOTS = ['app/', 'apps/dreamer/', 'apps/lucid/', 'shared/', 'components/', 'context/', 'hooks/', 'lib/', 'services/', 'constants/'];
+const ROOTS = ['app/', 'apps/dreamer/', 'apps/lucid/', 'shared/'];
 const SIBLING = /^(.*?)(?:\.(web|ios|android|native))?\.(ts|tsx)$/;
 
 // Exports one sibling has and another lacks, accepted as they are. Each entry

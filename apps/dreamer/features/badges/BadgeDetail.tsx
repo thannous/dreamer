@@ -3,7 +3,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, findNodeHandle, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  cancelAnimation,
   interpolate,
+  ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -45,6 +47,8 @@ const TILT_Y = 14;
 const TILT_X = 11;
 /** The finger travel, in points, that leans it all the way. */
 const TILT_TRAVEL = 140;
+/** The fastest flick the card carries back, in tilt ranges a second: beyond it, it would swing past its lean. */
+const TILT_FLICK = 8;
 const FLIP_MS = 720;
 const BURST = 10;
 
@@ -81,6 +85,9 @@ export function BadgeDetail({ state, guest = false, t, formatNumber, formatDate,
   const flip = useSharedValue(faceDown ? 0 : 1);
   const lightX = useSharedValue(reduced ? -0.2 : -1);
   const lightY = useSharedValue(0);
+  // Where the light was when the hand took the card.
+  const heldX = useSharedValue(0);
+  const heldY = useSharedValue(0);
   const burst = useSharedValue(0);
 
   // On arrival the light runs once across the metal, then rests where a hand would hold it.
@@ -116,7 +123,8 @@ export function BadgeDetail({ state, guest = false, t, formatNumber, formatDate,
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     }
     if (reduced) {
-      flip.set(withTiming(1, { duration: DURATION.fast }));
+      // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
+      flip.set(withTiming(1, { duration: DURATION.fast, easing: EASING.out, reduceMotion: ReduceMotion.Never }));
       return;
     }
     flip.set(withTiming(1, { duration: FLIP_MS, easing: EASING.inOut }));
@@ -131,11 +139,26 @@ export function BadgeDetail({ state, guest = false, t, formatNumber, formatDate,
     // A sideways hand leans the card; one moving up or down scrolls the page instead.
     .activeOffsetX([-6, 6])
     .failOffsetY([-14, 14])
-    .onUpdate((event) => {
-      lightX.set(clamp(event.translationX / TILT_TRAVEL));
-      lightY.set(clamp(event.translationY / TILT_TRAVEL));
+    .onStart(() => {
+      // Taken where it is, even mid-sweep: the card never jumps to meet the hand.
+      cancelAnimation(lightX);
+      cancelAnimation(lightY);
+      heldX.set(lightX.get());
+      heldY.set(lightY.get());
     })
-    .onFinalize(() => {
+    .onUpdate((event) => {
+      lightX.set(clamp(heldX.get() + event.translationX / TILT_TRAVEL));
+      lightY.set(clamp(heldY.get() + event.translationY / TILT_TRAVEL));
+    })
+    .onEnd((event) => {
+      // Let go, the card swings back with the hand's speed.
+      const flick = (velocity: number) => Math.max(-TILT_FLICK, Math.min(TILT_FLICK, velocity / TILT_TRAVEL));
+      lightX.set(withSpring(0.25, { ...SPRING.snapBack, velocity: flick(event.velocityX) }));
+      lightY.set(withSpring(0, { ...SPRING.snapBack, velocity: flick(event.velocityY) }));
+    })
+    .onFinalize((_event, success) => {
+      // A drag that was cancelled (the page scrolled instead) still lets the card settle.
+      if (success) return;
       lightX.set(withSpring(0.25, SPRING.snapBack));
       lightY.set(withSpring(0, SPRING.snapBack));
     });

@@ -17,7 +17,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AppState } from 'react-native';
 
 import { useAuth } from '@/shared/auth/AuthContext';
-import { GUEST_DREAM_RECORDING_LIMIT } from '@/constants/limits';
+import { GUEST_DREAM_RECORDING_LIMIT } from '@/apps/dreamer/features/quota/limits';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import {
   getDurationMsBucket,
@@ -68,7 +68,7 @@ import type {
   DreamCategorization,
   DreamMutation,
   PendingImageJob,
-} from '@/lib/types';
+} from '@/apps/dreamer/core/types';
 import {
   analyzeDream as analyzeDreamText,
   getDreamAnalysisJobStatus,
@@ -197,6 +197,7 @@ export const useDreamJournal = () => {
     persistenceState,
     refreshState,
     completeness,
+    localFirstPage,
     remotePreviewAllowed,
     remoteSnapshot,
     reloadDreams,
@@ -2003,6 +2004,7 @@ export const useDreamJournal = () => {
     persistenceState,
     refreshState,
     completeness,
+    localFirstPage,
     remotePreviewAllowed,
     activeAnalysis,
     lastAnalysisOutcome,

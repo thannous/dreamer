@@ -9,7 +9,9 @@
 //   npm run verify:pr       before every push: the former pre-push `verify:fast`, split
 //                           into checks, plus the surfaces the PR changed.
 //                           App diffs also run the local web smoke journeys and
-//                           the named parcours (`--changed-since origin/master`).
+//                           the named parcours (`--changed-since` the merge base
+//                           with origin/master, or with `--base <parent>` for a
+//                           stacked PR verified ahead of time: never its proof).
 //                           No GitHub Actions minutes, and no model call unless
 //                           OPENAI_API_KEY is set. A docs-only diff skips both.
 //                           A touched zone without the pinned Node, the e2e
@@ -110,7 +112,7 @@ const LINT = ['**', ...not(DOCS), ...not(SITE_ONLY), ...not(AGENT_META), '!supab
 const LINT_SCRIPTS = [
   'scripts/', 'eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'jest.config.js',
   'app.config.ts', 'app.json', 'eas.json', 'apps/meditation/app.json', 'apps/meditation/app/index.tsx', 'apps/site/dependencies.js',
-  'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'lib/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
+  'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'apps/dreamer/core/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs',
@@ -121,7 +123,7 @@ const LINT_SCRIPTS = [
 // its haste map), and the Jest and Babel settings and the packages, whose
 // breakage fails the run before any test. The same test checks the roots and
 // extensions against jest.config.js.
-const JEST_ROOTS = ['app', 'apps/dreamer', 'apps/lucid', 'components', 'constants', 'context', 'hooks', 'lib', 'services', 'shared', 'tests', 'scripts'];
+const JEST_ROOTS = ['app', 'apps/dreamer', 'apps/lucid', 'shared', 'tests', 'scripts'];
 const JEST_EXTENSIONS = ['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx', 'json', 'node', 'snap'];
 const JEST = [
   ...JEST_ROOTS.flatMap((root) => JEST_EXTENSIONS.map((extension) => `${root}/**/*.${extension}`)),
@@ -163,7 +165,7 @@ const SITE = [
   // docs:check scans the archived one-shot SEO scripts.
   'scripts/archive/seo-one-shots/',
   // The plan facts the pages state, and the site's own dependency manifest.
-  'constants/limits.ts',
+  'apps/dreamer/features/quota/limits.ts',
   'apps/site/dependencies.js',
   'apps/site/package.json',
   'package.json',
@@ -204,7 +206,7 @@ const MOBILE_VERSIONS = [
 ];
 
 // Deno runtime sources; the Edge tests also read supabase/migrations.
-const EDGE = ['supabase/functions/', 'supabase/migrations/', 'deno.lock', 'mise.toml', 'tools/dev-local/'];
+const EDGE = ['supabase/functions/', 'supabase/migrations/', 'mise.toml', 'tools/dev-local/'];
 // What edge-functions reads beyond EDGE: the target guard tools/dev-local
 // imports, and the pinned Deno version.
 const EDGE_READS = [...EDGE, 'scripts/lib/backend-e2e-local.cjs'];
@@ -265,7 +267,7 @@ const DB_CONTRACTS = [
   '&& npm run test:analysis-authorization:db',
   '&& npm run test:analysis-admission:db',
   '&& node scripts/verify-guest-qa-passports.mjs',
-  '&& node --test scripts/ai-daily-budget-migration.test.cjs scripts/dream-sync-limits-migration.test.cjs',
+  '&& node --test scripts/ai-daily-budget-migration.test.cjs scripts/dream-sync-limits-migration.test.cjs scripts/ios-app-attest-migration.test.cjs scripts/apple-token-privacy-migration.test.cjs',
 ].join(' ');
 
 // What db-contracts reads: the migrations, the database contract manifest and
@@ -276,7 +278,7 @@ const DB_CONTRACTS = [
 // scripts/verify-local-config.test.js runs the tests with every file they read
 // recorded and checks them against this list.
 const DB = [
-  'supabase/', 'scripts/', 'constants/limits.ts', 'shared/analytics/productAnalytics.ts',
+  'supabase/', 'scripts/', 'apps/dreamer/features/quota/limits.ts', 'shared/analytics/productAnalytics.ts',
   'docs-src/config/', 'docs-src/locales/', 'jest.config*.js', 'babel.config.js', 'tsconfig.json',
   'package.json', 'package-lock.json', '.npmrc',
 ];
@@ -339,11 +341,12 @@ const APP_DOCUMENTS = ['!**/*.md', '!**/*.mdx'];
 // The verifier also uses this config from outside the checkout.
 export const SMOKE_STACK = Object.freeze([
   '.nvmrc', 'package.json', 'package-lock.json', 'patches/', 'app.json', 'app.config.ts', 'metro.config.js', 'babel.config.js',
-  '.env.mock', 'scripts/expo-safe-runner.js', 'global.css', 'mock-data/',
-  // The mock web app's fixtures and demo art that moved out of mock-data/ (their unit test stays out).
+  '.env.mock', 'scripts/expo-safe-runner.js', 'global.css',
+  // The mock web app's dataset switch, fixtures and demo art, moved out of mock-data/ (their unit test stays out).
   'apps/dreamer/core/mock-data/assets/', 'apps/dreamer/core/mock-data/assets.ts', 'apps/dreamer/core/mock-data/generators.ts',
   'apps/dreamer/core/mock-data/predefinedDreams.ts', 'apps/dreamer/core/mock-data/showcaseDreams.ts',
   'apps/dreamer/core/mock-data/worstCaseDreams.ts',
+  'apps/dreamer/core/mock-data/mockDataset.ts',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',
@@ -352,7 +355,7 @@ export const SMOKE_STACK = Object.freeze([
 // Dreamer paths that run the tagged smoke journeys. Lucid, Meditation and docs
 // stay out: Lucid and Meditation have their own parcours zones.
 export const SMOKE_WHEN = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/', 'apps/dreamer/', ...UNIT_TESTS,
+  'app/', 'shared/', 'apps/dreamer/', ...UNIT_TESTS,
   // A changed Dreamer journey: its smoke-tagged tests run only in this check.
   'tools/e2e/tests/dreamer*.web.e2e.ts',
   ...SMOKE_STACK,
@@ -363,7 +366,7 @@ export const SMOKE_WHEN = [
 // verify:pr skips the check. The command still no-ops when the diff has no
 // named zone (see tools/e2e/pr-gate.mjs).
 export const PARCOURS_WHEN = [
-  'app/', 'components/', 'context/', 'hooks/', 'lib/', 'constants/', 'services/', 'shared/', 'apps/dreamer/', 'apps/lucid/', 'apps/meditation/',
+  'app/', 'shared/', 'apps/dreamer/', 'apps/lucid/', 'apps/meditation/',
   ...UNIT_TESTS,
   'tools/e2e/zones.mjs', 'tools/e2e/zones.d.mts', 'tools/e2e/zone-filter.ts', 'tools/e2e/zone-filter.test.mjs',
   'tools/e2e/test-ids.test.mjs',
@@ -382,7 +385,8 @@ export const PARCOURS_WHEN = [
 // What the two web gates read: everything but documents and the local
 // development backend, which no web journey starts. They pick their journeys
 // from the diff against the merge base, hence perBase: a docs-only follow-up
-// commit on the same base reuses their pass.
+// commit on a base with the same tree (the same base, or the squash of a stack
+// parent verified with `verify:pr --base`) reuses their pass.
 const E2E_GATE_READS = ['**', ...not(DOCS), '!tools/dev-local/'];
 
 // The full campaign and release gate share these four complete coverage contexts.
@@ -408,7 +412,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  'fc0ec5dd46ffb937ef2ef100b98d80bd790bcf228c55a86c612a5d2c4da7a0a1';
+  '38b575992bff3d40c957620a9e948a77a11395dc777d30a4528752bd089e58f0';
 
 export default {
   mainBranch: 'master',
@@ -429,6 +433,12 @@ export default {
   // VERIFY_LOCAL_KEEP_FAILED=1; a check never inherits it (the engine tests,
   // which expect their scratch copies removed, would fail).
   stripEnv: ['VERIFY_LOCAL_KEEP_FAILED'],
+  // `verify:pr -- --base <parent>` (a stacked PR verified ahead of time) is
+  // sound here: every perBase check (lint, jest-changed, parcours-touches,
+  // smoke-journeys) takes its diff from the engine's VERIFY_LOCAL_MERGE_BASE
+  // (tools/e2e/pr-gate.mjs, scripts/check-lint-warnings.js,
+  // scripts/run-jest-changed.js). A new perBase check must do the same.
+  stackedBase: true,
   // The scripts these checks run: changing them changes what a proof proves,
   // so proof-block flags them for the owner's review like this file.
   deliveryFiles: [
@@ -650,7 +660,7 @@ export default {
     // the merge base and the files importing them (scripts/check-lint-warnings.js
     // --changed); a change to the ESLint config, the packages or the baseline,
     // and every release, lint every file. On PR #570: 190 files of 1,580. The
-    // files linted come from the diff: reused only against the same merge base.
+    // files linted come from the diff: reused only against a merge base with the same tree.
     { name: 'lint', command: 'npm run brand:check && npm run lint:warnings -- --changed', perBase: true, parallel: true, inputs: LINT, when: LINT },
     // All of scripts/ with no warning allowed, for a PR that changes scripts/
     // or what they import (LINT_SCRIPTS): 21 to 29 s.
@@ -690,8 +700,9 @@ export default {
     // jest-changed: its own workers fill the machine, and a test under Jest's
     // 5 s timeout would flake beside the step above.
     // Root Jest tests related to the files changed since the merge-base with
-    // origin/master (scripts/run-jest-changed.js). Whole tree: tests read files.
-    // Picks its tests from the diff: reused only against the same merge base.
+    // origin/master, or the engine's VERIFY_LOCAL_MERGE_BASE
+    // (scripts/run-jest-changed.js). Whole tree: tests read files.
+    // Picks its tests from the diff: reused only against a merge base with the same tree.
     // JEST_CHANGED_SINCE would override that base (HEAD selects no test), so
     // the check never inherits it. Workers come from jest.config.js: on PR
     // #570's 1,314 related tests, 95 s in band against 42 s on 4 workers. A PR

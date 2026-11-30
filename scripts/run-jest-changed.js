@@ -16,13 +16,27 @@ function git(args) {
   return result.stdout.trim();
 }
 
+// The base of the diff: in verify:pr's isolated copy (HEAD has the verified
+// tree, VERIFY_LOCAL_TREE), the merge base the engine scoped the run with
+// (VERIFY_LOCAL_MERGE_BASE, a stacked parent's with `verify:pr --base`), so
+// the tests selected match the engine's fingerprint; elsewhere origin/master.
+function diffBase(env, gitImpl) {
+  const base = env.VERIFY_LOCAL_MERGE_BASE;
+  if (!base || !/^[0-9a-f]{40,64}$/.test(base) || !env.VERIFY_LOCAL_TREE) return 'origin/master';
+  let tree = null;
+  try {
+    tree = gitImpl(['rev-parse', 'HEAD^{tree}']);
+  } catch {}
+  return tree === env.VERIFY_LOCAL_TREE ? base : 'origin/master';
+}
+
 function resolveChangedSince(env = process.env, gitImpl = git) {
   const configuredBase = env.JEST_CHANGED_SINCE?.trim();
   if (configuredBase) return configuredBase;
   // Match .circleci/config.yml for feature branches, including stacked PRs, and
   // the base verify:pr reports. Never silently fall back to HEAD on a clean,
   // already committed branch.
-  return gitImpl(['merge-base', 'HEAD', 'origin/master']);
+  return gitImpl(['merge-base', 'HEAD', diffBase(env, gitImpl)]);
 }
 
 function buildJestArgs(argv = [], env = process.env, gitImpl = git) {

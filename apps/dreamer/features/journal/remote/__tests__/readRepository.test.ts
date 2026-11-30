@@ -34,7 +34,7 @@ jest.mock('@/shared/network/supabase', () => ({
     },
   },
 }));
-jest.mock('@/services/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
+jest.mock('@/apps/dreamer/features/journal/media/dreamMediaService', () => ({ invalidateDreamMedia: jest.fn() }));
 
 const row = (id: number, user = 'a') => ({ id, user_id: user, created_at: '2020-01-01T00:00:00Z', transcript: 't', title: 'dream' });
 const collect = async (cursor?: Parameters<typeof iterateDreamPages>[1]) => {

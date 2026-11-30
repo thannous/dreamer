@@ -8,7 +8,7 @@ import { getCurrentUser, onAuthChange } from '@/shared/auth/auth';
 import { createCircuitBreaker } from '@/shared/network/circuitBreaker';
 import { clearStayOnSettingsIntent, consumeStayOnSettingsDestination } from '@/shared/auth/navigationIntents';
 import { normalizeSubscriptionTier } from '@/shared/subscription/tier';
-import type { SubscriptionTier } from '@/lib/types';
+import type { SubscriptionTier } from '@/shared/subscription/types';
 import { isLucidTrainer } from '@/shared/platform/appVariant';
 import { supabase } from '@/shared/network/supabase';
 

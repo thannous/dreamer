@@ -4,7 +4,7 @@
 import { act, renderHook, waitFor as testingWaitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import type { QuotaStatus } from '@/lib/types';
+import type { QuotaStatus } from '@/apps/dreamer/core/types';
 import { AppState, type AppStateStatus } from 'react-native';
 
 const waitFor = <T,>(callback: () => T | Promise<T>) =>

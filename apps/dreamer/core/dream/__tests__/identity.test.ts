@@ -1,6 +1,6 @@
 import { matchesDreamTarget, resolveDreamTarget } from '../identity';
 import { applyPendingMutations, removeDream, upsertDream } from '../utils';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 const first = { id: 100, remoteId: 1, clientRequestId: 'first', title: 'first' } as DreamAnalysis;
 const second = { id: 100, remoteId: 2, clientRequestId: 'second', title: 'second' } as DreamAnalysis;
 it('resolves strong identities and refuses ambiguous legacy timestamps', () => {

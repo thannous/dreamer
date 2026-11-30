@@ -1,4 +1,3 @@
-import type { DreamAnalysis } from '@/lib/types';
 import {
   extractLucidDreamSignCandidates,
   getActiveLucidDreamSigns,
@@ -8,9 +7,18 @@ import {
   type LucidDreamSignCandidate,
 } from '@/apps/lucid/core/lib/dreamSigns';
 
+// The fields of a journal dream that Lucid reads, with the analysis details it ignores.
+type DreamFixture = {
+  id: number;
+  title: string;
+  transcript: string;
+  symbols?: { name: string; meaning: string }[];
+  emotions?: { name: string; insight: string }[];
+};
+
 function makeDream(
-  partial: Pick<DreamAnalysis, 'id'> & Partial<Pick<DreamAnalysis, 'title' | 'transcript' | 'symbols' | 'emotions'>>
-): Pick<DreamAnalysis, 'id' | 'title' | 'transcript' | 'symbols' | 'emotions'> {
+  partial: Pick<DreamFixture, 'id'> & Partial<Pick<DreamFixture, 'title' | 'transcript' | 'symbols' | 'emotions'>>
+): DreamFixture {
   return {
     id: partial.id,
     title: partial.title ?? '',

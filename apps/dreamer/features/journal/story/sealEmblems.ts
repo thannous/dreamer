@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
-import type { DreamTheme } from '@/lib/types';
+import type { DreamTheme } from '@/apps/dreamer/core/types';
 
 /*
  * What a dream's seal is struck with, without the seal's motion: the Journal's cards show

@@ -5,7 +5,12 @@ import { act, renderHook, waitFor as testingWaitFor } from '@testing-library/rea
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { JournalCursor, JournalPage } from '../remote/readContracts';
-import type { GuestDreamMigrationOwner, DreamAnalysis, DreamListReadResult, DreamMutation } from '@/lib/types';
+import type {
+  GuestDreamMigrationOwner,
+  DreamAnalysis,
+  DreamListReadResult,
+  DreamMutation,
+} from '@/apps/dreamer/core/types';
 import { useDreamPersistence } from '../useDreamPersistence';
 import * as dreamUtils from '@/apps/dreamer/core/dream/utils';
 import { IncompleteJournalAckError } from '../remote/errors';
@@ -44,7 +49,7 @@ jest.mock('@/shared/auth/AuthContext', () => ({
 }));
 
 // Mock storage service
-const mockGetSavedDreams = typedJestFn<() => Promise<DreamListReadResult>>();
+const mockGetSavedDreams = typedJestFn<typeof import('../storage/real').getSavedDreams>();
 const mockSaveDreams = typedJestFn<(dreams: DreamAnalysis[]) => Promise<void>>();
 const mockGetCachedRemoteDreams = typedJestFn<(scope?: string | null) => Promise<DreamListReadResult>>();
 const mockSaveCachedRemoteDreams = typedJestFn<(dreams: DreamAnalysis[], scope?: string | null) => Promise<void>>();
@@ -58,7 +63,7 @@ const mockSetGuestDreamMigrationOwner = typedJestFn<(ownerUserId: GuestDreamMigr
 jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   getServerDreamCheckpoint: async () => [],
   saveServerDreamCheckpoint: async () => undefined,
-  getSavedDreams: () => mockGetSavedDreams(),
+  getSavedDreams: (...args: Parameters<typeof mockGetSavedDreams>) => mockGetSavedDreams(...args),
   saveDreams: (dreams: DreamAnalysis[]) => mockSaveDreams(dreams),
   getCachedRemoteDreams: (scope?: string | null) => mockGetCachedRemoteDreams(scope),
   saveCachedRemoteDreams: (dreams: DreamAnalysis[], scope?: string | null) => mockSaveCachedRemoteDreams(dreams, scope),
@@ -140,6 +145,27 @@ describe('useDreamPersistence', () => {
     mockFetchPage.mockImplementation(async () => ({ items: await mockFetchFromSupabase(), complete: true, nextCursor: null }));
     mockCreateInSupabase.mockResolvedValue(undefined);
     mockGetAccessToken.mockResolvedValue('access-token');
+  });
+
+  it.each(['loaded', 'error'] as const)('keeps a guest first page view-only until the full read is %s', async (status: 'loaded' | 'error') => {
+    mockUser.current = null;
+    const read = deferred<DreamListReadResult>();
+    const row = buildDream({ id: 50 });
+    mockGetSavedDreams.mockImplementationOnce(async firstPage => {
+      await Promise.resolve();
+      firstPage?.publish([row]);
+      return read.promise;
+    });
+    const { result } = renderHook(() => useDreamPersistence({ canUseRemoteSync: false }));
+    await waitFor(() => expect(result.current.localFirstPage?.dreams[0].id).toBe(50));
+    const ready = result.current.localFirstPage!.ready();
+    expect(result.current.dreamsRef.current).toEqual([]);
+    expect(result.current.loaded).toBe(false);
+    await act(async () => { read.resolve(status === 'loaded' ? { status, value: [row, buildDream({ id: 1 })] } : { status }); });
+    expect(await ready).toBe(status === 'loaded');
+    expect(result.current.localFirstPage).toBeNull();
+    expect(result.current.dreams.length).toBe(status === 'loaded' ? 2 : 0);
+    expect(mockSaveDreams).not.toHaveBeenCalled();
   });
 
   it('keeps guest capture originals in the account cache before cleaning migrated guest dreams', async () => {

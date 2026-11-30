@@ -4,7 +4,7 @@ import { router, type Href } from 'expo-router';
 
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
-import { useAuthReturnIntent } from '@/hooks/useAuthReturnIntent';
+import { useAuthReturnIntent } from '@/shared/auth/useAuthReturnIntent';
 
 type AuthCallbackScreenProps = {
   /** Where the app goes once the callback has landed. */

@@ -23,7 +23,7 @@ import { getDreamRouteParams, resolveDreamRoute } from '@/apps/dreamer/core/drea
 import { isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 import { canUseExploration360Synthesis, getExploration360SynthesisStatus } from '@/apps/dreamer/features/chat/exploration360';
 import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { TID } from '@/shared/platform/testIDs';
 import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
 import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';

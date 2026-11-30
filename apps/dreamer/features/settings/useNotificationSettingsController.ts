@@ -10,7 +10,7 @@ import {
 } from '@/apps/dreamer/core/notifications/engagementReminders';
 import { attempt } from '@/shared/platform/attempt';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
-import type { NotificationSettings } from '@/lib/types';
+import type { NotificationSettings } from '@/apps/dreamer/core/types';
 import {
   hasNotificationPermissions,
   requestNotificationPermissions,

@@ -10,7 +10,7 @@ import {
 import { getExpoPublicEnvValue } from '@/shared/platform/env';
 import { createScopedLogger } from '@/shared/platform/logger';
 
-import type { PurchasePackage, SubscriptionStatus } from '@/lib/types';
+import type { PurchasePackage, SubscriptionStatus } from '@/shared/subscription/types';
 
 const log = createScopedLogger('[RevenueCat]');
 

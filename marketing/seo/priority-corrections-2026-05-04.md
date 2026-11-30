@@ -1,6 +1,6 @@
 # Noctalia SEO priority corrections
 
-Source export: `marketing/seo/search-console/2026-02-03_to_2026-05-02/`
+Source export: [historical Search Console snapshots](https://github.com/thannous/dreamer/tree/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/search-console) (`2026-02-03_to_2026-05-02`)
 Period: 2026-02-03 to 2026-05-02
 Generated: 2026-05-04
 

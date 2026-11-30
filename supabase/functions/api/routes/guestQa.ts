@@ -1,4 +1,4 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 
 import { isValidUuid } from '../lib/aiRequestPolicy.ts';
 import { jsonResponse } from '../lib/http.ts';

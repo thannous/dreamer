@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import type { AppLanguage } from '@/lib/types';
+import type { AppLanguage } from '@/shared/i18n/types';
 
 import en from './locales/en';
 

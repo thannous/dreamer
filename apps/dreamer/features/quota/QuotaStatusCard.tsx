@@ -1,8 +1,8 @@
 import { SubscriptionExpiryNotice } from '@/apps/dreamer/features/paywall/SubscriptionExpiryNotice';
 import { manageSubscription } from '@/shared/subscription/store';
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ActivityIndicator, Platform } from 'react-native';
-import { ProgressFill } from '@/shared/ui/motion';
+import { View, Text, StyleSheet, ActivityIndicator, Platform } from 'react-native';
+import { PressableScale, ProgressFill } from '@/shared/ui/motion';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -10,12 +10,12 @@ import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { attempt } from '@/shared/platform/attempt';
 import { TID } from '@/shared/platform/testIDs';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { router } from 'expo-router';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
-import { QUOTAS } from '@/constants/limits';
+import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { createScopedLogger } from '@/shared/platform/logger';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { TypeScale } from '@/shared/design/typeScale';
@@ -209,16 +209,16 @@ export const QuotaStatusCard: React.FC<Props> = ({
       <SubscriptionExpiryNotice status={subscriptionStatus} loading={subscriptionPending} />
 
       {!subscriptionPending && !subscriptionKnown ? (
-        <Pressable accessibilityRole="button" onPress={() => void handleRefreshSubscription()}
+        <PressableScale accessibilityRole="button" onPress={() => void handleRefreshSubscription()}
           style={[styles.errorBanner, { backgroundColor: noctalia.status.danger.background, borderColor: noctalia.status.danger.border }]}>
           <Text style={[styles.errorText, { color: noctalia.status.danger.text }]}>
             {t('settings.quota.subscription_unavailable')}
           </Text>
-        </Pressable>
+        </PressableScale>
       ) : null}
 
       {error && (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           onPress={refetch}
           style={[
@@ -232,7 +232,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
           <Text style={[styles.errorText, { color: noctalia.status.danger.text }]}>
             {t('settings.quota.error')}
           </Text>
-        </Pressable>
+        </PressableScale>
       )}
 
       {isGuest && (
@@ -295,7 +295,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
         </Text>
       ) : null}
       {canManageSubscription && (
-        <Pressable
+        <PressableScale
           style={[styles.manageButton, { borderColor: noctalia.surface.borderStrong }]}
           accessibilityRole="button"
           accessibilityState={{ disabled: managing, busy: managing }}
@@ -310,7 +310,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
               {t('settings.quota.manage_subscription')}
             </Text>
           )}
-        </Pressable>
+        </PressableScale>
       )}
 
       {!subscriptionPending && subscriptionKnown && tier === 'free' && freeResetMessage && (
@@ -322,7 +322,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
       )}
 
       {showCta && (
-        <Pressable
+        <PressableScale
           style={[
             styles.ctaButton,
             {
@@ -334,7 +334,7 @@ export const QuotaStatusCard: React.FC<Props> = ({
           onPress={handleUpgrade}
         >
           <Text style={[styles.ctaText, { color: noctalia.action.primaryText }]}>{ctaLabel}</Text>
-        </Pressable>
+        </PressableScale>
       )}
     </View>
   );

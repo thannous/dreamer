@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { JournalTraversalError, type DreamListItem, type JournalPage, type JournalReadOptions } from '@/apps/dreamer/features/journal/remote/readContracts';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { formatError } from '@/apps/dreamer/features/journal/remote/errors';
 import { mapRowToDream, mapRowToDreamListItem, type SupabaseDreamRow } from './dreamMapper';
 

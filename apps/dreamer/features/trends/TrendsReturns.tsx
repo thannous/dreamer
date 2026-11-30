@@ -9,7 +9,7 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { getDreamTypeLabel, getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { MIN_DREAMS_FOR_TRENDS, type DreamTrends } from '@/apps/dreamer/features/trends/model';
 import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
-import type { DreamType } from '@/lib/types';
+import type { DreamType } from '@/apps/dreamer/core/types';
 
 import { TrendsSectionHead } from './TrendsSectionHead';
 
@@ -53,7 +53,7 @@ export function TrendsReturns({ trends, symbols, lit, ink, t, formatNumber, onOp
     <View className="gap-5" testID="trends.section.returns" accessible={false} accessibilityRole="none">
       <TrendsSectionHead title={t('trends.section.returns')} subtitle={basis}>
         {unanalyzed > 0 ? (
-          <PressableScale testID="trends.returns.toAnalyze" onPress={onOpenUnanalyzed} haptic="light"
+          <PressableScale testID="trends.returns.toAnalyze" onPress={onOpenUnanalyzed}
             accessibilityRole="button"
             accessibilityLabel={t(unanalyzed === 1 ? 'trends.returns.to_analyze_label_one' : 'trends.returns.to_analyze_label', {
               count: formatNumber(unanalyzed),
@@ -67,7 +67,7 @@ export function TrendsReturns({ trends, symbols, lit, ink, t, formatNumber, onOp
         ) : null}
       </TrendsSectionHead>
       {plusHint ? (
-        <PressableScale testID="trends.returns.plusHint" onPress={plusHint.onPress} haptic="light"
+        <PressableScale testID="trends.returns.plusHint" onPress={plusHint.onPress}
           accessibilityRole="button" accessibilityLabel={`${plusHint.text} ${plusHint.cta}`}
           className="min-h-[60px] flex-row items-center gap-3 border-y border-line py-3">
           <View className="h-10 w-10 items-center justify-center rounded-full border border-champagne-soft">
@@ -105,7 +105,7 @@ export function TrendsReturns({ trends, symbols, lit, ink, t, formatNumber, onOp
                 const kind = symbol.kind === 'personal' ? t('journal.symbols.kind.personal') : null;
                 return (
                   <PressableScale key={symbol.linkKey} testID={`trends.returns.symbol.${symbol.linkKey.replace(':', '.')}`}
-                    onPress={() => onOpenSymbol(symbol.linkKey)} haptic="light" accessibilityRole="button"
+                    onPress={() => onOpenSymbol(symbol.linkKey)} accessibilityRole="button"
                     accessibilityLabel={[symbol.name, kind, share].filter(Boolean).join(', ')}
                     accessibilityHint={t('journal.symbols.open_hint')}
                     className="min-h-[56px] flex-row items-center gap-3">
@@ -166,7 +166,7 @@ export function TrendsReturns({ trends, symbols, lit, ink, t, formatNumber, onOp
                   const label = getDreamTypeLabel(facet.value, t) ?? facet.value;
                   return (
                     <PressableScale key={facet.value} testID={`trends.returns.type.${typeSlug(facet.value)}`}
-                      onPress={() => onOpenType(facet.value)} haptic="light" accessibilityRole="button"
+                      onPress={() => onOpenType(facet.value)} accessibilityRole="button"
                       accessibilityLabel={t('trends.returns.type_label', { type: `${label}, ${formatNumber(facet.count)}` })}
                       className="min-h-[44px] flex-row items-center gap-2 rounded-full border border-line px-4">
                       <Text className="text-body-sm font-sans-medium text-ivory">{label}</Text>

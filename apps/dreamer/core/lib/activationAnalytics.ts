@@ -1,4 +1,4 @@
-import type { OnboardingState } from '@/lib/onboardingState';
+import type { OnboardingState } from '@/apps/dreamer/features/onboarding/state';
 
 export type FirstValueKind = 'analysis_result' | 'recording_insight' | 'symbol_detail';
 export type AnalyticsOnboardingPath =

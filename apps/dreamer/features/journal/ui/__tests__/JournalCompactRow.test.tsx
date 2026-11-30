@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 
 import { JournalCompactRow } from '@/apps/dreamer/features/journal/ui/JournalCompactRow';
 import { getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
-import { thumbnailFailures } from '@/lib/thumbnailFailureCache';
-import type { DreamAnalysis } from '@/lib/types';
+import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 // Like the real hook in thumbnail mode: the original resolves only once a row asks for it.
 const mockLoadOriginal = jest.fn();

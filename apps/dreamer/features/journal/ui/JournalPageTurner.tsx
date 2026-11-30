@@ -3,8 +3,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing, Extrapolation, interpolate, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence,
-  withSpring, withTiming, type SharedValue,
+  cancelAnimation, Easing, Extrapolation, interpolate, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue,
+  withSequence, withSpring, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
@@ -20,7 +20,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** Turning to a later page lifts this one over the binding; an earlier page comes back over it. */
 const FORWARD = -1;
@@ -60,6 +60,8 @@ const HINT_REBOUND_FALL = 220;
 const HINT_LIFT_SPREAD = 0.06;
 /** A leaf of two facing pages stands on edge half way through its turn, then lies down on the other side. */
 const ON_EDGE = 0.5;
+/** How far a page falling back must still stand off for a new drag to catch it there. */
+const CAUGHT_FROM = 0.02;
 /**
  * Lifted as little as on its arrival, the page still covers the one beneath it whole (it
  * comes towards the reader), so the pages either side need not be drawn with it: they are
@@ -283,6 +285,9 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   const phase = useSharedValue(IDLE);
   // The turn let go before the page that way was drawn, waiting for it (0: none).
   const held = useSharedValue(0);
+  // A page falling back after a short drag, and how far it had turned when a new drag caught it.
+  const fallingBack = useSharedValue(false);
+  const caughtAt = useSharedValue(0);
   const heldTimer = useSharedValue<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     const timer = heldTimer.get();
@@ -519,16 +524,26 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       if (!reduced) scheduleOnRN(drawLikenesses);
     })
     .onStart(() => {
+      caughtAt.set(0);
       if (phase.get() !== IDLE || held.get() !== 0) return;
       // The hand takes the page from its arrival.
       hintWaits.set(false);
+      // Caught on its way back, while it still stands off the page: it stays in the hand,
+      // where it is, turning the same way. Nearly flat again, the hand chooses its way anew.
+      const lifted = turnedOver.get() ? 1 - progress.get() : progress.get();
+      if (fallingBack.get() && lifted > CAUGHT_FROM) {
+        cancelAnimation(progress);
+        fallingBack.set(false);
+        caughtAt.set(lifted);
+        return;
+      }
       if (!turnedOver.get()) direction.set(0);
     })
     .onUpdate((event) => {
       if (phase.get() !== IDLE || held.get() !== 0) return;
       // On tonight's page only a turn back moves anything: the last dream's page comes down again.
       if (turnedOver.get()) {
-        if (!reduced) progress.set(Math.max(0, 1 - Math.max(0, event.translationX) / (width * 0.8)));
+        if (!reduced) progress.set(Math.max(0, 1 - caughtAt.get() - Math.max(0, event.translationX) / (width * 0.8)));
         return;
       }
       // The way the page turns is the way the hand first moves: activation may report no travel yet.
@@ -539,7 +554,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       if (reduced) return;
       const turnedTo = direction.get();
       const available = turnedTo === FORWARD ? hasNewer : hasOlder;
-      const amount = Math.max(0, (turnedTo === FORWARD ? -event.translationX : event.translationX) / (width * 0.8));
+      const amount = Math.max(0, caughtAt.get() + (turnedTo === FORWARD ? -event.translationX : event.translationX) / (width * 0.8));
       // Until the page that way is drawn, this one lifts only as far as it still covers it,
       // and an earlier one does not come over yet. A leaf of two facing pages covers nothing
       // beneath once lifted: it waits for that page.
@@ -553,7 +568,16 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
       if (turnedOver.get()) {
         const back = event.velocityX > 700 || (reduced ? event.translationX > width * COMMIT : 1 - progress.get() > COMMIT);
         if (!back) {
-          progress.set(withSpring(1, { duration: 320, dampingRatio: 0.85 }));
+          fallingBack.set(true);
+          progress.set(withSpring(1, {
+            duration: 320,
+            dampingRatio: 0.85,
+            // A page already on its way back up keeps the hand's speed, and stops where it lay.
+            velocity: progress.get() < 1 ? Math.max(0, -event.velocityX / (width * 0.8)) : 0,
+            overshootClamping: true,
+          }, () => {
+            fallingBack.set(false);
+          }));
           return;
         }
         const down = () => {
@@ -581,7 +605,7 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
         return;
       }
       // How far the hand took the page, which may have lifted less while its neighbour was not drawn.
-      const amount = Math.max(0, (turnedTo === FORWARD ? -event.translationX : event.translationX) / (width * 0.8));
+      const amount = Math.max(0, caughtAt.get() + (turnedTo === FORWARD ? -event.translationX : event.translationX) / (width * 0.8));
       const turns = available && (amount > COMMIT || flick);
       // A page whose neighbour is not drawn yet waits for it rather than turn onto nothing.
       if (turns && !drawn) {
@@ -597,12 +621,23 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
           scheduleOnRN(finishTurn, turnedTo);
         }));
       } else {
-        progress.set(withSpring(0, { duration: 320, dampingRatio: 0.85 }, (done) => {
+        // A page that followed the hand and was already coming down keeps the hand's speed,
+        // and lands flat without going past it. One that only lifted a little against the
+        // edge (no page that way) returns from rest.
+        const speed = (turnedTo === FORWARD ? -event.velocityX : event.velocityX) / (width * 0.8);
+        fallingBack.set(available);
+        progress.set(withSpring(0, {
+          duration: 320,
+          dampingRatio: 0.85,
+          velocity: available && progress.get() > 0 ? Math.min(0, speed) : 0,
+          overshootClamping: true,
+        }, (done) => {
+          fallingBack.set(false);
           if (done) direction.set(0);
         }));
       }
-    }), [covering, direction, drawLikenesses, finishTurn, hasLaterDream, hasNewer, hasOlder, held, hintWaits, holdAtMost,
-    leaveTonight, likenessesDrawn, locked, phase, progress, reduced, spreadOpen, turnAtOnce, turnedOver, width]);
+    }), [caughtAt, covering, direction, drawLikenesses, fallingBack, finishTurn, hasLaterDream, hasNewer, hasOlder, held, hintWaits,
+    holdAtMost, leaveTonight, likenessesDrawn, locked, phase, progress, reduced, spreadOpen, turnAtOnce, turnedOver, width]);
 
   // The page turning over: it lifts from the binding, darkening as it stands on edge. Once
   // turned forward it is set back flat, unseen, and the page turned to fades in there.

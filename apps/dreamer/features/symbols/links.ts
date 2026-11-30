@@ -1,6 +1,6 @@
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
-import type { DreamAnalysis, DreamSymbolInsight } from '@/lib/types';
+import type { DreamAnalysis, DreamSymbolInsight } from '@/apps/dreamer/core/types';
 
 /**
  * The threads between a dreamer's dreams: each symbol of a reading, followed through

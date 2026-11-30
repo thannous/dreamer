@@ -1,4 +1,4 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 
 import { PREVIEW_OBJECT_PREFIX } from '../lib/analysisPreview.ts';
 import {

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 import { EmailAuthCard, type EmailAuthCardMockReset } from '@/shared/auth/ui/EmailAuthCard';
-import { useOptionalOnboarding } from '@/context/OnboardingContext';
+import { useOptionalOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
 import { GuestRecordingQaReset } from '@/apps/dreamer/core/qa/GuestRecordingQaReset';
 import { GuestProdQALab } from '@/apps/dreamer/core/qa/GuestProdQALab';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
@@ -29,7 +29,7 @@ import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getAppVersionString } from '@/shared/platform/appVersion';
 import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env';
-import { buildPaywallHref } from '@/lib/paywallRoute';
+import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { canOpenStoreReviewPage, openStoreReviewPage } from '@/apps/dreamer/core/lib/storeReview';
 
 /**

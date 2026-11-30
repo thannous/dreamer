@@ -42,7 +42,7 @@ The manual page totals therefore move from four to six verified indexable follow
 
 ## Search Console link inventory — 2026-08-03
 
-The authenticated `sc-domain:noctalia.app` Links report currently exposes 149 external links from eight source domains to four Noctalia pages. The complete dated reconciliation is stored in `marketing/seo/search-console/2026-08-03-external-links-baseline.md`.
+The authenticated `sc-domain:noctalia.app` Links report currently exposes 149 external links from eight source domains to four Noctalia pages. The complete dated reconciliation is stored in [2026-08-03-external-links-baseline.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/search-console/2026-08-03-external-links-baseline.md).
 
 The total is highly concentrated: 89 `google.com` source pages are only the base Google Play listing and localized `hl=` variants, 39 come from the nofollow Good AI Tools listing and 14 come from SaaSHub. Chrome-Stats contributes three rows; AppBrain, Crunchbase, Dreammeaniings and Tham Hiem Mekong contribute one each. The eight-domain GSC inventory and Ahrefs' current 360-domain project-card value measure different discovery corpora and must not be substituted for one another.
 
@@ -54,13 +54,13 @@ The authenticated project `9361004` dashboard was re-read without opening the de
 
 ## Editorial discovery and pending-state check — 2026-08-03
 
-The third rendered discovery pass is recorded in `marketing/seo/editorial-discovery-wave-3-2026-08-03.md`. Seven new domains were added as exclusions or evidence-blocked prospects rather than padded into the outreach queue. TinkeringProd was the only new page with a strong topical article and direct followed competitor-domain links, but its author, legal operator and non-Russian location could not be established; no message was sent. Craftnote failed the editorial-quality gate, while Empath, Talkamore and Inner Journal did not link competing product domains. MakeUseOf's relevant 2021 article routes app references through affiliate Google Play links. Direct Wirecutter access was blocked by Chrome's site-safety policy and was not retried through another browser or raw request.
+The third rendered discovery pass is recorded in [editorial-discovery-wave-3-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-3-2026-08-03.md). Seven new domains were added as exclusions or evidence-blocked prospects rather than padded into the outreach queue. TinkeringProd was the only new page with a strong topical article and direct followed competitor-domain links, but its author, legal operator and non-Russian location could not be established; no message was sent. Craftnote failed the editorial-quality gate, while Empath, Talkamore and Inner Journal did not link competing product domains. MakeUseOf's relevant 2021 article routes app references through affiliate Google Play links. Direct Wirecutter access was blocked by Chrome's site-safety policy and was not retried through another browser or raw request.
 
 The pending-publication check found no indexed Noctalia result for AI Tools Inc, AllThingsAI or Uneed. Good AI Tools remains unchanged and `nofollow` after the factual correction. An exact `contact@noctalia.app` inbox search found no reply, bounce or acknowledgement from the six 2026-08-03 recipients. The 10:18 Chrome recheck of Uneed still shows an index, follow launch page with a 157-day countdown and no visible `noctalia.app` anchor; its 2027-01-08 scheduled launch remains queued, not live. Make Tech Easier remains the strongest qualified unsubmitted route: the current page still exposes its unpaid General Enquiries form, the earlier prefill did not persist, and the current Chrome session shows both the cookie-consent dialog and an empty Turnstile response. A user must clear those two gates before submission.
 
-The fourth rendered discovery pass is recorded in `marketing/seo/editorial-discovery-wave-4-2026-08-03.md`. Murkaverse, Plume and mic.so publish current product-owned comparisons but give named competitors no outbound domain citations, so all three fail the authority-value gate before contact. MobileAppDaily publishes a current named-author guide and an India address, but almost every app link points to a mobile store and its product route explicitly sells advertising, custom rank and promotional reviews. It was rejected under the no-spend boundary without emailing the public editor address or using the form.
+The fourth rendered discovery pass is recorded in [editorial-discovery-wave-4-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-4-2026-08-03.md). Murkaverse, Plume and mic.so publish current product-owned comparisons but give named competitors no outbound domain citations, so all three fail the authority-value gate before contact. MobileAppDaily publishes a current named-author guide and an India address, but almost every app link points to a mobile store and its product route explicitly sells advertising, custom rank and promotional reviews. It was rejected under the no-spend boundary without emailing the public editor address or using the form.
 
-The fifth rendered discovery pass is recorded in `marketing/seo/editorial-discovery-wave-5-2026-08-03.md`. Journal Lock and Rojlekho publish current product-owned guides but do not cite competing developer domains. Blink's OpenClaw voice-journaling use case mentions Day One and Dayora without linking either product and exposes no named-author editorial route. All three fail the domain-citation gate before contact; no message, form, account or product data was used.
+The fifth rendered discovery pass is recorded in [editorial-discovery-wave-5-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-5-2026-08-03.md). Journal Lock and Rojlekho publish current product-owned guides but do not cite competing developer domains. Blink's OpenClaw voice-journaling use case mentions Day One and Dayora without linking either product and exposes no named-author editorial route. All three fail the domain-citation gate before contact; no message, form, account or product data was used.
 
 ## First follow-up preparation — 2026-08-05
 
@@ -140,7 +140,7 @@ Atlas Workspace supplied another current, methodology-led comparison route. Its 
 
 Two further current product-owned comparisons were qualified in the user-designated Chrome session without contact. Claire Calls exposes a strong direct-link pattern and names founder Shawn Beck, but its Terms identify only “Claire AI Technologies” and Illinois law without an exact legal entity or accountable address; a focused company-and-founder search supplied no independent identity or location evidence. Its contact form also requires Turnstile, so it was rejected before any challenge or data submission. Reflection.app exposes direct followed “Visit Website” links to competitor domains and its legal page identifies Journal Better Inc. at a Wilmington, Delaware address. It is nevertheless paused: founder Dave Radparvar is the same founder presented as Dave Rad in Holstee's comparison, and the Holstee thread opened on 2026-07-31 remains unresolved. No second message was sent through the sister company's public mailbox. This preserves person-level deduplication without discarding a qualified future domain-citation opportunity.
 
-The sixth rendered discovery pass is recorded in `marketing/seo/editorial-discovery-wave-6-2026-08-03.md`. ILTY passed the strongest current gate combination: a self-canonical `index, follow` comparison, a declared 30+ day seven-app test, six direct competitor-domain links without `nofollow`, named Colorado founders, an official general-inquiries route and Apple's independent seller identification as SUUR Limited Liability Company. An exact Zimbra Sent-folder search returned no prior ILTY message, so one short factual note is scheduled for 17:00 CEST, or 09:00 in Colorado. Seauton, Habit and Pensio were rejected because their named competitors receive no domain citations. AI Journal App exposes useful direct links but was rejected because its unnamed operator and two inconsistent public contact addresses fail the accountability gate.
+The sixth rendered discovery pass is recorded in [editorial-discovery-wave-6-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-6-2026-08-03.md). ILTY passed the strongest current gate combination: a self-canonical `index, follow` comparison, a declared 30+ day seven-app test, six direct competitor-domain links without `nofollow`, named Colorado founders, an official general-inquiries route and Apple's independent seller identification as SUUR Limited Liability Company. An exact Zimbra Sent-folder search returned no prior ILTY message, so one short factual note is scheduled for 17:00 CEST, or 09:00 in Colorado. Seauton, Habit and Pensio were rejected because their named competitors receive no domain citations. AI Journal App exposes useful direct links but was rejected because its unnamed operator and two inconsistent public contact addresses fail the accountability gate.
 
 DreamStream and Inner Dispatch were rejected without contact under the tightened operator-location gate. DreamStream names a research lead and chooses Delaware law in its Terms, but publishes no accountable legal entity, address or usable editorial route. Inner Dispatch exposes no verifiable operator, Privacy, Terms, address or editorial route. Non-Russian ownership and operations therefore remain unresolved for both sites; no message or data was submitted.
 
@@ -168,7 +168,7 @@ The next editorial discovery pass kept relevance and publisher policy ahead of h
 
 The professional mailbox is now available in the user-designated Chrome session. Zimbra visibly identified `DEFAULT <contact@noctalia.app>`. Eight qualified messages were confirmed sent on 2026-08-03: AllThingsAI, Digital Trends, Gratitude Genie, Android Police, Goals & Progress, Penzu, Atlas Workspace and KapanLagi. Six deduplicated messages remain scheduled but not sent: Android Headlines at 14:00, Sleep.com at 15:30, The Verge at 15:45, ILTY at 17:00, Engadget at 17:45 and 9to5Google at 19:30 CEST. All six are deliberately excluded from sent counts, and none receives a follow-up date until its clock-marked draft moves into Sent. Targeted inbox and spam searches found no new reply, automatic response, rejection or delivery failure for the campaign routes. KapanLagi has exact Sent-folder proof at 05:27 CEST; repeated inbox and mailer-daemon searches at 05:33 CEST returned no result, and no public link change has been claimed. Every confirmed or scheduled message remains outreach awaiting review rather than a backlink claim.
 
-The fifteenth rendered discovery pass is recorded in `marketing/seo/editorial-discovery-wave-15-2026-08-03.md`. Sleepopolis passed the topical, operator and official-press-route gates: its 2023 dream-app article names Molly Nodurft, the current Contact page identifies Sleepopolis/Pillar4 Media in Charlotte, North Carolina, and the current Press page publishes `contact@sleepopolis.com`. Exact Zimbra searches found no prior send or inbound reply, and one factual Android update suggestion was sent from `contact@noctalia.app` at 08:39 CEST; the exact Sent search returned one result with the subject. This remains transmission-only outreach, not delivery, acceptance, publication, a backlink or a DR gain. Sandman remains a qualified hold because its founder review contains direct product-domain citations and MUJO LLC evidence but no current editorial or press route. Mirror, Night Omen, Kelly Bulkeley and Dreams & Stars were excluded before outreach under the documented domain-citation, operator-route or renderability gates.
+The fifteenth rendered discovery pass is recorded in [editorial-discovery-wave-15-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-15-2026-08-03.md). Sleepopolis passed the topical, operator and official-press-route gates: its 2023 dream-app article names Molly Nodurft, the current Contact page identifies Sleepopolis/Pillar4 Media in Charlotte, North Carolina, and the current Press page publishes `contact@sleepopolis.com`. Exact Zimbra searches found no prior send or inbound reply, and one factual Android update suggestion was sent from `contact@noctalia.app` at 08:39 CEST; the exact Sent search returned one result with the subject. This remains transmission-only outreach, not delivery, acceptance, publication, a backlink or a DR gain. Sandman remains a qualified hold because its founder review contains direct product-domain citations and MUJO LLC evidence but no current editorial or press route. Mirror, Night Omen, Kelly Bulkeley and Dreams & Stars were excluded before outreach under the documented domain-citation, operator-route or renderability gates.
 
 ### Public editorial assets recheck — 2026-08-03 08:50 CEST
 
@@ -186,15 +186,15 @@ After commit `8c9951535` reached `origin/master`, a read-only edge check returne
 
 The eighth rendered discovery pass added one live citation and one source-reclamation route. Google's exact result surfaced Mental Momentum's 2026 research page; rendered Chrome confirms a self-canonical `index, follow` page with one Noctalia source link marked `nofollow`. Current Terms identify Mental Momentum Inc. in Virginia, so the accountable non-Russian gate passes, but the citation is discovery/entity evidence only and required no outreach. KapanLagi's June 29 article cites Noctalia twice and prints the exact water-dream URL in its references without creating any Noctalia anchor. Official KapanLagi pages establish named editorial staff, a Jakarta office, the KLY/EMTEK operator and `redaksi.kapanlagi@kly.id`. After exact Sent-folder deduplication, one short source-attribution request was sent at 05:27 CEST. The article remains an unlinked mention unless and until a live clickable source is independently verified.
 
-The ninth discovery pass found a historical APKPure result, but current direct checks return `HTTP 410` for both the legacy and current profile paths and expose no `noctalia.app` link. APKPure's official developer agreement identifies ELECYBER INTERNATIONAL PTE. LTD. in Singapore, so the non-Russian operator gate passes; the profile itself is retired and has no recoverable link. It is recorded as an unverified historical entity surface and a P2 retired-profile exclusion, with no account, submission or outreach. Evidence is in `marketing/seo/editorial-discovery-wave-9-2026-08-03.md`.
+The ninth discovery pass found a historical APKPure result, but current direct checks return `HTTP 410` for both the legacy and current profile paths and expose no `noctalia.app` link. APKPure's official developer agreement identifies ELECYBER INTERNATIONAL PTE. LTD. in Singapore, so the non-Russian operator gate passes; the profile itself is retired and has no recoverable link. It is recorded as an unverified historical entity surface and a P2 retired-profile exclusion, with no account, submission or outreach. Evidence is in [editorial-discovery-wave-9-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-9-2026-08-03.md).
 
-The tenth discovery pass expands the KapanLagi reclamation target. In addition to the June 29 article already contacted, six current KapanLagi water-dream pages return `HTTP 200`, repeat the exact `https://noctalia.app/en/blog/water-dreams-meaning` reference and expose zero Noctalia anchors: wallet falling into water, ocean water, murky water, a flooded bathroom, collecting rainwater and drowning in the sea. This is one accountable Indonesian editorial route, not seven separate sends. The existing message remains the only send; the six URLs are queued for the conditional 2026-08-08 follow-up if no reply or live link appears. No backlink or DR gain is claimed until a clickable public result is verified. Evidence is in `marketing/seo/editorial-discovery-wave-10-2026-08-03.md`.
+The tenth discovery pass expands the KapanLagi reclamation target. In addition to the June 29 article already contacted, six current KapanLagi water-dream pages return `HTTP 200`, repeat the exact `https://noctalia.app/en/blog/water-dreams-meaning` reference and expose zero Noctalia anchors: wallet falling into water, ocean water, murky water, a flooded bathroom, collecting rainwater and drowning in the sea. This is one accountable Indonesian editorial route, not seven separate sends. The existing message remains the only send; the six URLs are queued for the conditional 2026-08-08 follow-up if no reply or live link appears. No backlink or DR gain is claimed until a clickable public result is verified. Evidence is in [editorial-discovery-wave-10-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-10-2026-08-03.md).
 
 A live Chrome recheck at 09:02 CEST reopened the same six exact KapanLagi URLs. Each remained at its requested article URL with the expected title, while a rendered-DOM query again found zero `noctalia.app` anchors. No public link change was observed; the consolidated route and its 2026-08-08 conditional follow-up remain unchanged, and no registry or DR claim was added.
 
-The eleventh discovery pass found no new safe send. Dreams Journal has an active, relevant blog and a public partnership mailbox, but its About, Terms and Privacy pages identify only the brand and no accountable legal entity, address or jurisdiction. Dream Network Journal publishes a submission policy and a named revival team, but its own About page describes a tentative archive with no current editor and no fixed next issue. The university-hosted International Journal of Dream Research is a peer-reviewed research venue, not a commercial app-placement route. These are recorded as two P2 holds and one non-prospect; no email, attachment, account, CAPTCHA or product data was used. Evidence is in `marketing/seo/editorial-discovery-wave-11-2026-08-03.md`.
+The eleventh discovery pass found no new safe send. Dreams Journal has an active, relevant blog and a public partnership mailbox, but its About, Terms and Privacy pages identify only the brand and no accountable legal entity, address or jurisdiction. Dream Network Journal publishes a submission policy and a named revival team, but its own About page describes a tentative archive with no current editor and no fixed next issue. The university-hosted International Journal of Dream Research is a peer-reviewed research venue, not a commercial app-placement route. These are recorded as two P2 holds and one non-prospect; no email, attachment, account, CAPTCHA or product data was used. Evidence is in [editorial-discovery-wave-11-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-11-2026-08-03.md).
 
-The three data-led additions passed a stricter journalist gate in Chrome. The exact Pixel Journal coverage, current role, official contact route, accountable United States operator and five recent articles were reviewed for 9to5Google's Abner Li, The Verge's Victoria Song and Engadget's Igor Bonifacic. Each pitch is under 150 words and discloses that Noctalia compiled the 11-app dataset and appears in it; the findings are framed as a small, dated review of advertised features rather than market share, product quality or clinical evidence. TechCrunch remained excluded because its official contact policy refuses pitches and guest posts, Zapier remained a documented editorial mismatch, and already-contacted publishers received no duplicate. Evidence and exact copy are in `marketing/seo/editorial-discovery-wave-7-2026-08-03.md`.
+The three data-led additions passed a stricter journalist gate in Chrome. The exact Pixel Journal coverage, current role, official contact route, accountable United States operator and five recent articles were reviewed for 9to5Google's Abner Li, The Verge's Victoria Song and Engadget's Igor Bonifacic. Each pitch is under 150 words and discloses that Noctalia compiled the 11-app dataset and appears in it; the findings are framed as a small, dated review of advertised features rather than market share, product quality or clinical evidence. TechCrunch remained excluded because its official contact policy refuses pitches and guest posts, Zapier remained a documented editorial mismatch, and already-contacted publishers received no duplicate. Evidence and exact copy are in [editorial-discovery-wave-7-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-7-2026-08-03.md).
 
 Dribbble is a legitimate Canadian/US platform, but direct shot rendering and outbound-link treatment could not be verified in the current audit, while paid visibility starts at 48 USD per year; it is deferred rather than used as a duplicate portfolio stack. Chrome Web Store was rejected because it requires an extension, developer registration and a fee. GitHub Pages was rejected as a self-created duplicate of the existing production site and public repository. Gumroad was rejected because no separate digital product or membership is being sold there; an empty commerce profile would not be an editorial citation.
 
@@ -204,39 +204,39 @@ Tracking files:
 
 - `marketing/seo/backlink-results-2026-07-31.csv`: nineteen manually audited surfaces, including six indexable followed pages (one explicitly low-trust), seven indexable nofollow pages (one explicitly low-trust), two nonindexable profiles, one lost historical listing and three search-visible store-derived or entity-profile surfaces whose link treatment remains unverified;
 - `marketing/seo/backlink-measurements-2026.csv`: dated authority and visibility snapshots, with evidence scope kept explicit;
-- `marketing/seo/search-console/2026-08-03-external-links-baseline.md`: authenticated GSC inventory of 149 external links, eight source domains and four target pages, reconciled to manual link quality;
+- [2026-08-03-external-links-baseline.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/search-console/2026-08-03-external-links-baseline.md): authenticated GSC inventory of 149 external links, eight source domains and four target pages, reconciled to manual link quality;
 - `marketing/seo/backlink-prospects-2026-07-31.csv`: 201 researched opportunities: 3 P0 corrections/reclamations, 64 P1 prospects, 133 P2 prospects or exclusions and 1 P3 launch route;
-- `marketing/seo/editorial-discovery-wave-3-2026-08-03.md`: rendered trust, domain-link and pending-publication decisions for the third editorial discovery pass.
-- `marketing/seo/editorial-discovery-wave-4-2026-08-03.md`: four current comparison decisions plus the no-credit Ahrefs project-dashboard refresh.
-- `marketing/seo/editorial-discovery-wave-5-2026-08-03.md`: three current product-owned guide decisions, all rejected at the direct competitor-domain citation gate.
-- `marketing/seo/editorial-discovery-wave-6-2026-08-03.md`: five current product-owned comparison decisions, including one qualified and scheduled ILTY route plus four evidence-backed exclusions.
-- `marketing/seo/editorial-discovery-wave-7-2026-08-03.md`: three journalist-qualified, data-led and scheduled pitches plus evidence-backed policy or deduplication exclusions.
-- `marketing/seo/editorial-discovery-wave-8-2026-08-03.md`: one live nofollow research citation plus one qualified and sent KapanLagi source-reclamation route.
-- `marketing/seo/editorial-discovery-wave-9-2026-08-03.md`: one historical APKPure profile verified as HTTP 410 and excluded without contact.
-- `marketing/seo/editorial-discovery-wave-10-2026-08-03.md`: six additional KapanLagi unlinked source mentions consolidated into the existing single follow-up route.
-- `marketing/seo/editorial-discovery-wave-11-2026-08-03.md`: Dreams Journal and Dream Network Journal holds plus the IJoDR research-venue exclusion; no outreach sent.
-- `marketing/seo/editorial-discovery-wave-15-2026-08-03.md`: Sleepopolis qualification and sent transmission, Sandman hold, and four fresh search-result exclusions.
-- `marketing/seo/editorial-discovery-wave-16-2026-08-03.md`: current Android-media triage; TechloMedia and All That SaaS excluded for store-only/nofollow patterns, and three routes held for missing rendered evidence.
-- `marketing/seo/editorial-discovery-wave-17-2026-08-03.md`: Oneironauts' existing thread was closed after a rendered citation/operator recheck, and Zamnesia was added as a P2 exclusion; no new outreach was sent.
-- `marketing/seo/editorial-discovery-wave-19-2026-08-03.md`: Best Journaling Apps was held for missing accountable operator/contact evidence and Dreamlusive was held as product support only; no new outreach was sent.
-- `marketing/seo/editorial-discovery-wave-20-2026-08-03.md`: post-send read-only checks of twenty existing editorial routes found nineteen HTTP 200 pages without a static `noctalia.app` string and one HTTP 403; no publication or backlink was claimed.
-- `marketing/seo/editorial-discovery-wave-21-2026-08-03.md`: Xataka Android/Webedia España qualification and the Spanish factual draft; the message was transmitted at 00:46 CEST on 2026-08-04 after the user's explicit send instruction, with transmission proof in `marketing/seo/editorial-send-evidence-wave-23-2026-08-04.md`.
-- `marketing/seo/editorial-discovery-wave-22-2026-08-03.md`: Andro4all/Difoosion qualification and the Spanish factual draft; the message was transmitted at 00:46 CEST on 2026-08-04 after the user's explicit send instruction, with transmission proof in `marketing/seo/editorial-send-evidence-wave-23-2026-08-04.md`.
+- [editorial-discovery-wave-3-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-3-2026-08-03.md): rendered trust, domain-link and pending-publication decisions for the third editorial discovery pass.
+- [editorial-discovery-wave-4-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-4-2026-08-03.md): four current comparison decisions plus the no-credit Ahrefs project-dashboard refresh.
+- [editorial-discovery-wave-5-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-5-2026-08-03.md): three current product-owned guide decisions, all rejected at the direct competitor-domain citation gate.
+- [editorial-discovery-wave-6-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-6-2026-08-03.md): five current product-owned comparison decisions, including one qualified and scheduled ILTY route plus four evidence-backed exclusions.
+- [editorial-discovery-wave-7-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-7-2026-08-03.md): three journalist-qualified, data-led and scheduled pitches plus evidence-backed policy or deduplication exclusions.
+- [editorial-discovery-wave-8-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-8-2026-08-03.md): one live nofollow research citation plus one qualified and sent KapanLagi source-reclamation route.
+- [editorial-discovery-wave-9-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-9-2026-08-03.md): one historical APKPure profile verified as HTTP 410 and excluded without contact.
+- [editorial-discovery-wave-10-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-10-2026-08-03.md): six additional KapanLagi unlinked source mentions consolidated into the existing single follow-up route.
+- [editorial-discovery-wave-11-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-11-2026-08-03.md): Dreams Journal and Dream Network Journal holds plus the IJoDR research-venue exclusion; no outreach sent.
+- [editorial-discovery-wave-15-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-15-2026-08-03.md): Sleepopolis qualification and sent transmission, Sandman hold, and four fresh search-result exclusions.
+- [editorial-discovery-wave-16-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-16-2026-08-03.md): current Android-media triage; TechloMedia and All That SaaS excluded for store-only/nofollow patterns, and three routes held for missing rendered evidence.
+- [editorial-discovery-wave-17-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-17-2026-08-03.md): Oneironauts' existing thread was closed after a rendered citation/operator recheck, and Zamnesia was added as a P2 exclusion; no new outreach was sent.
+- [editorial-discovery-wave-19-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-19-2026-08-03.md): Best Journaling Apps was held for missing accountable operator/contact evidence and Dreamlusive was held as product support only; no new outreach was sent.
+- [editorial-discovery-wave-20-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-20-2026-08-03.md): post-send read-only checks of twenty existing editorial routes found nineteen HTTP 200 pages without a static `noctalia.app` string and one HTTP 403; no publication or backlink was claimed.
+- [editorial-discovery-wave-21-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-21-2026-08-03.md): Xataka Android/Webedia España qualification and the Spanish factual draft; the message was transmitted at 00:46 CEST on 2026-08-04 after the user's explicit send instruction, with transmission proof in `marketing/seo/editorial-send-evidence-wave-23-2026-08-04.md`.
+- [editorial-discovery-wave-22-2026-08-03.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-22-2026-08-03.md): Andro4all/Difoosion qualification and the Spanish factual draft; the message was transmitted at 00:46 CEST on 2026-08-04 after the user's explicit send instruction, with transmission proof in `marketing/seo/editorial-send-evidence-wave-23-2026-08-04.md`.
 - `marketing/seo/editorial-send-evidence-wave-23-2026-08-04.md`: fresh Zimbra duplicate searches, exact Xataka Android and Andro4all send subjects, Sent-folder timestamps and the transmission-only boundary; first follow-ups are gated to 2026-08-09.
-- `marketing/seo/backlink-measurement-check-2026-08-04-1650.md`: live HTTP recheck of both target routes; Xataka remains 200 with zero Noctalia URLs, while the Andro4all URL redirects to La Razón with zero Noctalia URLs; no backlink or DR gain was observed.
-- `marketing/seo/editorial-discovery-wave-23-2026-08-04.md`: deduplicated the current search results against the 164-row register; no new safe non-Russian editorial route passed the operator, contact and link-value gates.
-- `marketing/seo/editorial-discovery-wave-24-2026-08-04.md`: qualified the English AndroidOut developer route only as a Russian-network-gated hold, rejected AppAdvice for its iOS-only mismatch, held AppsApk for APK-mirror risk and excluded AppDirectory as a web-app/operator mismatch; no submission or message was sent.
-- `marketing/seo/editorial-discovery-wave-25-2026-08-04.md`: qualified AITrendTool as a P1 independent AI-directory route and transmitted the factual email at 18:48 CEST after a fresh duplicate search; AllThingsAI remains waiting and AI Tool Lab remains held because submissions are paused.
-- `marketing/seo/editorial-discovery-wave-26-2026-08-04.md`: Italian search triage rejected XANTARMOB as a stale affiliate list with no working contact route and BusinessMakerApp as a currently unavailable template-like route; Oniri was excluded as a product-owned competitor surface. No Russian site, email, account, form, product data or payment was used.
-- `marketing/seo/editorial-discovery-wave-27-2026-08-04.md`: rechecked the current Italian AndroidAyuda article but closed the route after the existing Google Group bounce, and transmitted the Everyeye P1 Italian editorial message at 18:49 CEST after a fresh duplicate search.
-- `marketing/seo/editorial-discovery-wave-28-2026-08-09.md`: rejected La Razón's store-only nofollow pattern and Androidsis' missing product-domain citations after both passed the accountable Spanish operator gate.
-- `marketing/seo/editorial-discovery-wave-29-2026-08-09.md`: rejected four product-comparison routes whose current pages use nofollow competitor links or no external competitor-domain citations.
-- `marketing/seo/editorial-discovery-wave-30-2026-08-09.md`: rejected four additional weak routes for store-only links, noindex/nofollow, missing competitor citations or incomplete operator disclosure.
-- `marketing/seo/editorial-discovery-wave-31-2026-08-09.md`: rejected Limen at the competitor-citation gate and three directories for reciprocal, paid, nofollow or opaque-operator link models; no account or submission was used.
+- [backlink-measurement-check-2026-08-04-1650.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-04-1650.md): live HTTP recheck of both target routes; Xataka remains 200 with zero Noctalia URLs, while the Andro4all URL redirects to La Razón with zero Noctalia URLs; no backlink or DR gain was observed.
+- [editorial-discovery-wave-23-2026-08-04.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-23-2026-08-04.md): deduplicated the current search results against the 164-row register; no new safe non-Russian editorial route passed the operator, contact and link-value gates.
+- [editorial-discovery-wave-24-2026-08-04.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-24-2026-08-04.md): qualified the English AndroidOut developer route only as a Russian-network-gated hold, rejected AppAdvice for its iOS-only mismatch, held AppsApk for APK-mirror risk and excluded AppDirectory as a web-app/operator mismatch; no submission or message was sent.
+- [editorial-discovery-wave-25-2026-08-04.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-25-2026-08-04.md): qualified AITrendTool as a P1 independent AI-directory route and transmitted the factual email at 18:48 CEST after a fresh duplicate search; AllThingsAI remains waiting and AI Tool Lab remains held because submissions are paused.
+- [editorial-discovery-wave-26-2026-08-04.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-26-2026-08-04.md): Italian search triage rejected XANTARMOB as a stale affiliate list with no working contact route and BusinessMakerApp as a currently unavailable template-like route; Oniri was excluded as a product-owned competitor surface. No Russian site, email, account, form, product data or payment was used.
+- [editorial-discovery-wave-27-2026-08-04.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-27-2026-08-04.md): rechecked the current Italian AndroidAyuda article but closed the route after the existing Google Group bounce, and transmitted the Everyeye P1 Italian editorial message at 18:49 CEST after a fresh duplicate search.
+- [editorial-discovery-wave-28-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-28-2026-08-09.md): rejected La Razón's store-only nofollow pattern and Androidsis' missing product-domain citations after both passed the accountable Spanish operator gate.
+- [editorial-discovery-wave-29-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-29-2026-08-09.md): rejected four product-comparison routes whose current pages use nofollow competitor links or no external competitor-domain citations.
+- [editorial-discovery-wave-30-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-30-2026-08-09.md): rejected four additional weak routes for store-only links, noindex/nofollow, missing competitor citations or incomplete operator disclosure.
+- [editorial-discovery-wave-31-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-31-2026-08-09.md): rejected Limen at the competitor-citation gate and three directories for reciprocal, paid, nofollow or opaque-operator link models; no account or submission was used.
 - `marketing/seo/editorial-send-evidence-wave-28-2026-08-04.md`: records the exact AITrendTool and Everyeye recipients, subjects, duplicate-search stop gate, Zimbra transmission proof and transmission-only boundary; both first follow-ups are gated to 2026-08-09.
 - `marketing/seo/backlink-public-asset-deployment-check-2026-08-04.md`: the initial source/edge reconciliation found localized pages still serving 10 July; a 18:19 CEST recheck then confirmed three consecutive current 4 August samples on both the custom domain and `noctalia.pages.dev`, with CI and Vercel success. No manual production deployment or backlink claim was made.
-- `marketing/seo/backlink-measurement-check-2026-08-04-1721.md`: the fresh read-only 19-row verifier returned the unchanged 6-followed, 4-nofollow, 2-missing-link, 3-non-indexable, 3-HTTP-403 and 1-HTTP-410 summary; no new public referring page or DR movement was claimed.
-- `marketing/seo/backlink-measurement-check-2026-08-04-1822.md`: a second same-day read-only verifier run returned the unchanged 19-row summary and the same four changed/unreachable surfaces; no new public referring page or DR movement was claimed.
+- [backlink-measurement-check-2026-08-04-1721.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-04-1721.md): the fresh read-only 19-row verifier returned the unchanged 6-followed, 4-nofollow, 2-missing-link, 3-non-indexable, 3-HTTP-403 and 1-HTTP-410 summary; no new public referring page or DR movement was claimed.
+- [backlink-measurement-check-2026-08-04-1822.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-04-1822.md): a second same-day read-only verifier run returned the unchanged 19-row summary and the same four changed/unreachable surfaces; no new public referring page or DR movement was claimed.
 - `marketing/seo/backlink-public-citation-check-2026-08-04-1726.md`: Cloudflare deployment `ced6d2ac` completed and both the custom domain and preview now render the indexable press-kit citation block and CSV; this is a published linkable asset, not an external backlink or DR gain.
 - `marketing/seo/backlink-outreach-wave-1-2026-07-31.md`: 39 numbered recipient-specific editorial messages or form dossiers plus replacement route 4R, with current contact routes and a two-follow-up stop policy; routes 32–34 live in the professional-mailbox wave and route 39 is Sleepopolis.
 - `marketing/seo/backlink-outreach-wave-2-professional-mailbox-2026-08-03.md`: the exact sent copy, current trust evidence and follow-up dates for Digital Trends, Gratitude Genie and Android Police from `contact@noctalia.app`.
@@ -598,7 +598,7 @@ Cloudflare Pages deployment `2b4192db-4e95-4d35-bc05-4bc651bbad77` completed all
 
 The read-only 19-row verifier remains unchanged at 6 followed, 4 nofollow, 2 missing-link, 3 non-indexable, 3 HTTP 403 and 1 HTTP 410 result. PeerPush is still HTTP 200, indexable, self-canonical and followed; no tracked followed link was newly lost. Exact-match public searches found no new independently verifiable Noctalia referring page, and the current multilingual comparison results were already represented in the 170-row prospect register.
 
-An authenticated Gmail search after 2026-08-09 found no new campaign reply or delivery failure. The Chrome Zimbra session still opens at the login screen, so Inbox and Spam cannot clear Zimbra-routed follow-ups; its login tab was left open for user handoff. No message, account edit, screenshot upload, publication, payment or license grant was performed. Full evidence is recorded in `marketing/seo/backlink-measurement-check-2026-08-09-1512.md`.
+An authenticated Gmail search after 2026-08-09 found no new campaign reply or delivery failure. The Chrome Zimbra session still opens at the login screen, so Inbox and Spam cannot clear Zimbra-routed follow-ups; its login tab was left open for user handoff. No message, account edit, screenshot upload, publication, payment or license grant was performed. Full evidence is recorded in [backlink-measurement-check-2026-08-09-1512.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-09-1512.md).
 
 ### Media-source platform qualification — 2026-08-09
 
@@ -610,11 +610,11 @@ The truthful founder bio, eligible expertise lanes, exclusion rules, response te
 
 The authenticated `sc-domain:noctalia.app` Links report now shows 148 external links from the same eight source domains to the same four Noctalia pages, versus 149 on 2026-08-03. The only aggregate change is SaaSHub from 14 to 13 source pages; all other domain counts are unchanged. The current 13-row drill-down targets the deep comparison page. Separately, the public verifier still sees the indexable followed `https://www.saashub.com/noctalia-app-alternatives` page targeting the homepage, so the one-row decrease does not identify or prove the loss of that audited citation. The prior baseline did not preserve its full 14-row URL list, which prevents an honest identification of the removed row.
 
-Internal links rose from 32,291 to 33,803, but that metric does not measure external authority. This read-only refresh creates no new domain, backlink, message, account, publication or DR claim. Full evidence is recorded in `marketing/seo/search-console/2026-08-09-external-links-refresh.md`.
+Internal links rose from 32,291 to 33,803, but that metric does not measure external authority. This read-only refresh creates no new domain, backlink, message, account, publication or DR claim. Full evidence is recorded in [2026-08-09-external-links-refresh.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/search-console/2026-08-09-external-links-refresh.md).
 
 ### Editorial discovery wave 28 — 2026-08-09
 
-The migrated La Razón diary-app roundup and Androidsis' current lucid-dream app guide both pass the accountable Spanish non-Russian operator gate, but fail the domain-citation value gate. La Razón routes all ten app calls to action to Google Play with `nofollow`; Androidsis mentions many products while exposing no clickable external product-domain citation. Neither publisher was contacted, and the old Andro4all outreach was not transferred to La Razón. Full evidence is recorded in `marketing/seo/editorial-discovery-wave-28-2026-08-09.md`; the central prospect register now contains 175 routes.
+The migrated La Razón diary-app roundup and Androidsis' current lucid-dream app guide both pass the accountable Spanish non-Russian operator gate, but fail the domain-citation value gate. La Razón routes all ten app calls to action to Google Play with `nofollow`; Androidsis mentions many products while exposing no clickable external product-domain citation. Neither publisher was contacted, and the old Andro4all outreach was not transferred to La Razón. Full evidence is recorded in [editorial-discovery-wave-28-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-28-2026-08-09.md); the central prospect register now contains 175 routes.
 
 ### PeerPush screenshot enrichment — 2026-08-09 15:55 CEST
 
@@ -626,7 +626,7 @@ No name, tagline, description, taxonomy, pricing, MRR, discount or social field 
 
 The authenticated Ahrefs Noctalia project overview now shows DR 0, 401 referring domains (+147 over 30 days), 4.6K organic traffic (+3.1K) and 932 organic keywords (+280). Compared with the last 2026-08-03 21:50 CEST snapshot, that is 34 more raw referring domains, roughly 0.3K more organic traffic and 34 more organic keywords, but no DR increase. The direct Ahrefs API returned no data because the account has zero remaining API units; the authenticated project card is the current evidence.
 
-The 401-domain figure is an Ahrefs index count, not a verified followed-domain count and not attribution to the backlink sprint. The 15:12 public verifier remains at 6 followed, 4 nofollow, 2 missing-link, 3 non-indexable, 3 HTTP 403 and 1 HTTP 410. The PeerPush screenshot update occurred only minutes before the Ahrefs read and cannot have caused it. Full evidence and the deployment boundary are recorded in `marketing/seo/backlink-measurement-check-2026-08-09-1558.md`.
+The 401-domain figure is an Ahrefs index count, not a verified followed-domain count and not attribution to the backlink sprint. The 15:12 public verifier remains at 6 followed, 4 nofollow, 2 missing-link, 3 non-indexable, 3 HTTP 403 and 1 HTTP 410. The PeerPush screenshot update occurred only minutes before the Ahrefs read and cannot have caused it. Full evidence and the deployment boundary are recorded in [backlink-measurement-check-2026-08-09-1558.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-09-1558.md).
 
 ### Media-source platform qualification wave 2 — 2026-08-09
 
@@ -636,7 +636,7 @@ A sampled public expert profile returned HTTP 200 and linked the expert's websit
 
 ### Editorial discovery wave 29 — 2026-08-09
 
-Four fresh comparison pages were rejected before contact. Taro's Tarot is operated by a disclosed Delaware company and links eight reviewed product domains, but every one of those anchors is `nofollow`. TodoAndroid identifies AB Internet Networks 2008 S.L. in Spain, yet its relevant Android dream-journal article links no named product domain. Nuju and The Success Diary are product-owned AI-journaling comparisons whose competitor names remain plain text while external links serve only their own products or social profiles. No message, form, account, product data or payment was used. Full evidence is recorded in `marketing/seo/editorial-discovery-wave-29-2026-08-09.md`.
+Four fresh comparison pages were rejected before contact. Taro's Tarot is operated by a disclosed Delaware company and links eight reviewed product domains, but every one of those anchors is `nofollow`. TodoAndroid identifies AB Internet Networks 2008 S.L. in Spain, yet its relevant Android dream-journal article links no named product domain. Nuju and The Success Diary are product-owned AI-journaling comparisons whose competitor names remain plain text while external links serve only their own products or social profiles. No message, form, account, product data or payment was used. Full evidence is recorded in [editorial-discovery-wave-29-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-29-2026-08-09.md).
 
 ### Earned-media and launch-platform qualification wave — 2026-08-09
 
@@ -682,7 +682,7 @@ under the conservative non-Russian gate. AppsHunter is iOS-only and declares
 that name competing apps without linking their developer domains; their public
 operator disclosures are also incomplete. No message, form, account, product
 data or payment was used. Full evidence is recorded in
-`marketing/seo/editorial-discovery-wave-30-2026-08-09.md`; the central prospect
+[editorial-discovery-wave-30-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-30-2026-08-09.md); the central prospect
 register now contains 188 routes.
 
 ### DOI deposit package completion — 2026-08-09
@@ -735,7 +735,7 @@ or concrete jurisdiction. SubmitStartup.io offers nofollow only for free, sells
 the dofollow upgrade and does not identify its operator; its six-URL public tool
 sitemap also does not substantiate the homepage's `500+` listing claim. No
 email, form, account, badge, product data or payment was used. Full evidence is
-recorded in `marketing/seo/editorial-discovery-wave-31-2026-08-09.md`; the
+recorded in [editorial-discovery-wave-31-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-31-2026-08-09.md); the
 central prospect register now contains 192 routes.
 
 ### Editorial discovery wave 32 — 2026-08-09
@@ -748,7 +748,7 @@ LLC and its comparison is directly relevant, but all named competing products
 remain plain text and the page's only external anchors lead to Daylogue's own
 social profiles. Neither page demonstrates a followed competitor-domain citation
 path, so no email, form, account, product data or payment was used. Full evidence
-is recorded in `marketing/seo/editorial-discovery-wave-32-2026-08-09.md`; the
+is recorded in [editorial-discovery-wave-32-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-32-2026-08-09.md); the
 central prospect register now contains 194 routes.
 
 ### Unlinked brand mention reclamation — 2026-08-09
@@ -785,7 +785,7 @@ external editorial source citations. Both pass the accountable non-Russian
 operator gate and fail the followed-citation gate. No email, form, account,
 comment, product data or payment was used. The central register now contains
 197 routes: 3 P0, 63 P1, 130 P2 and 1 P3. Full evidence is recorded in
-`marketing/seo/editorial-discovery-wave-33-2026-08-09.md`.
+[editorial-discovery-wave-33-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-33-2026-08-09.md).
 
 ### Execution decision consolidation — 2026-08-09
 
@@ -883,7 +883,7 @@ material that conflicts with Noctalia's non-medical and non-predictive position.
 No email, form, account, comment, product data or payment was used. The central
 register now contains 200 routes: 3 P0, 63 P1, 133 P2 and 1 P3. Full evidence is
 recorded in
-`marketing/seo/editorial-discovery-wave-34-2026-08-09.md`.
+[editorial-discovery-wave-34-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-34-2026-08-09.md).
 
 ### Third competitor-alternative destination — 2026-08-09
 
@@ -954,7 +954,7 @@ Delaware law, and Google Play independently identifies DreamWell, a Public
 Benefit Corporation at a Claymont, Delaware address. No Russian operator signal
 was found. One short factual correction and optional future-test message is
 prepared but unsent in
-`marketing/seo/editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md`.
+[editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md).
 The central register now contains 201 routes: 3 P0, 64 P1, 133 P2 and 1 P3.
 Adding a qualified route creates no backlink or DR movement.
 
@@ -969,7 +969,7 @@ operator and jurisdiction. Neither route clears both the domain-citation and
 non-Russian operator gates. No email, form, account, product data or payment was
 used. The central register now contains 204 routes: 3 P0, 64 P1, 136 P2 and 1
 P3. Full evidence is recorded in
-`marketing/seo/editorial-discovery-wave-36-2026-08-10.md`.
+[editorial-discovery-wave-36-2026-08-10.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-36-2026-08-10.md).
 
 ### D3A post-send monitor — 2026-08-10 00:52 CEST
 
@@ -1042,7 +1042,7 @@ law, not Russia, but identify no accountable company, person or address, while
 its linked Google Play package and App Store ID both return not-found pages.
 No route clears both the trust and link-pattern gates. The central register now
 contains 211 routes: 3 P0, 64 P1, 143 P2 and 1 P3. Full evidence is in
-marketing/seo/editorial-discovery-wave-38-2026-08-10.md.
+[editorial-discovery-wave-38-2026-08-10.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-38-2026-08-10.md).
 
 ### Editorial discovery wave 39 — 2026-08-10
 
@@ -1064,7 +1064,7 @@ making unsupported high-stakes claims; Appfigures exposes only a transient
 similar-app snippet that resolves to an unrelated product; the surfaced Hugging
 Face page is a 404; and Appelse sends all inspected app calls to mobile stores
 while leaving operator identity and jurisdiction unclear. Full evidence is in
-`marketing/seo/editorial-discovery-wave-39-2026-08-10.md`.
+[editorial-discovery-wave-39-2026-08-10.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-39-2026-08-10.md).
 
 The central register now contains 216 routes: 3 P0, 63 P1, 149 P2 and 1 P3.
 No live-result row was added because this wave produced no public Noctalia
@@ -1082,7 +1082,7 @@ The public 19-row verifier remains unchanged at 6 followed, 4 nofollow, 2
 missing-link, 3 non-indexable, 3 HTTP 403 and 1 HTTP 410. The Ahrefs movement is
 therefore recorded as a third-party index change, not attributed to the D3A
 emails, the latest deployment or any specific link. Detailed evidence is in
-`marketing/seo/backlink-measurement-check-2026-08-10-0233.md`.
+[backlink-measurement-check-2026-08-10-0233.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-10-0233.md).
 
 ### D3A post-send monitor — 2026-08-10 02:37 CEST
 
@@ -1272,7 +1272,7 @@ The broader WIRED result was a hardware roundup and was not promoted. The
 central register now contains 239 routes: 3 P0, 66 P1, 169 P2 and 1 P3. No
 Russian-operated site, message, form, account, attachment, payment or
 publication was used. Full evidence is in
-`marketing/seo/editorial-discovery-wave-46-2026-08-10.md`.
+[editorial-discovery-wave-46-2026-08-10.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-46-2026-08-10.md).
 
 ### Editorial discovery wave 47 — 2026-08-10
 
@@ -1286,7 +1286,7 @@ The route is therefore closed at P2 before operator/contact enrichment. The
 central register now contains 240 routes: 3 P0, 66 P1, 170 P2 and 1 P3. No
 Russian-operated site, alternate query, paywall bypass, message, form, account,
 attachment, payment or publication was used. Full evidence is in
-`marketing/seo/editorial-discovery-wave-47-2026-08-10.md`.
+[editorial-discovery-wave-47-2026-08-10.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-47-2026-08-10.md).
 
 ### SaaSHub public outcome check — 2026-08-10 22:30 CEST
 
@@ -1300,7 +1300,7 @@ alternatives page remains self-canonical, indexable and retains its followed
 official-site CTA. This preserves the existing SaaSHub referring domain but is
 not a newly acquired backlink or DR gain. No second request, reciprocal badge,
 login, payment or promotion was used. Evidence is in
-`marketing/seo/backlink-measurement-check-2026-08-10-2230.md`.
+[backlink-measurement-check-2026-08-10-2230.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-10-2230.md).
 
 ### AI Tools Inc pending-publication check — 2026-08-10 22:51 CEST
 
@@ -1311,7 +1311,7 @@ Nostalgia` result with no Noctalia detail URL or anchor. There is therefore no
 public page on which canonical, robots or link treatment can be verified, and
 no live-result row is added. This is a pending day-10 state, not a rejection.
 Do not resubmit or pay; next public check is 2026-08-30. Evidence is in
-`marketing/seo/backlink-measurement-check-2026-08-10-2251.md`.
+[backlink-measurement-check-2026-08-10-2251.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-10-2251.md).
 
 ### Clean public baseline — 2026-08-13 00:49 CEST
 
@@ -1327,7 +1327,7 @@ The reconciled baseline is therefore 6 followed, 5 nofollow and 3 non-indexable
 pages; no new backlink or DR gain is claimed. Dealroom remains closed and no
 message, submission, account action, payment or publication was performed.
 Evidence is in
-`marketing/seo/backlink-measurement-check-2026-08-13-0049.md`.
+[backlink-measurement-check-2026-08-13-0049.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-13-0049.md).
 
 ### D2/D5 public stop-gate refresh — 2026-08-13
 
@@ -1399,7 +1399,7 @@ profiles or Apple/Google storefronts rather than competing developer domains.
 All seven routes are P2 rejections. No contact, message, form, account,
 attachment, payment or publication was used, and no backlink or DR movement is
 claimed. Evidence is in
-`marketing/seo/editorial-discovery-wave-48-2026-08-13.md`.
+[editorial-discovery-wave-48-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-48-2026-08-13.md).
 
 ### Editorial discovery wave 49 — 2026-08-13
 
@@ -1418,7 +1418,7 @@ either current comparison. The Zimbra session has expired to its login screen,
 so the mailbox half is indeterminate and no credential was entered. Both routes
 remain `followup_1_sent_waiting`; no second automatic follow-up is allowed.
 Wave 49 evidence is in
-`marketing/seo/editorial-discovery-wave-49-2026-08-13.md`. The register now
+[editorial-discovery-wave-49-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-49-2026-08-13.md). The register now
 contains 249 routes: 3 P0, 66 P1, 179 P2 and 1 P3.
 
 ### Editorial discovery wave 50 — 2026-08-13
@@ -1439,7 +1439,7 @@ incoming reply, bounce, opt-out or warning is visible. Both remain
 `followup_1_sent_waiting`, and no second automatic follow-up is allowed. This is
 mailbox observation only, not delivery, acceptance, publication, backlink or DR
 proof. Wave 50 evidence is in
-`marketing/seo/editorial-discovery-wave-50-2026-08-13.md`. The register now
+[editorial-discovery-wave-50-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-50-2026-08-13.md). The register now
 contains 251 routes: 3 P0, 66 P1, 181 P2 and 1 P3.
 
 ### Editorial discovery wave 51 — 2026-08-13
@@ -1464,7 +1464,7 @@ The Chrome mailbox session reached the Roundcube login screen, so no fresh
 Atlas Workspace or ILTY reply/bounce/opt-out claim is possible. No credential
 was entered. Their last verified state remains `followup_1_sent_waiting` and no
 second automatic follow-up is allowed. Wave 51 evidence is in
-`marketing/seo/editorial-discovery-wave-51-2026-08-13.md`. The register now
+[editorial-discovery-wave-51-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-51-2026-08-13.md). The register now
 contains 254 routes: 3 P0, 66 P1, 184 P2 and 1 P3.
 
 ### Backlink outcome monitor wave 52 — 2026-08-13
@@ -1498,7 +1498,7 @@ tested About, Contact and Privacy routes return 404 and no operator is
 accountable.
 
 All three are P2 rejections. No contact or account action occurred. Evidence is
-in `marketing/seo/editorial-discovery-wave-53-2026-08-13.md`. The register now
+in [editorial-discovery-wave-53-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-53-2026-08-13.md). The register now
 contains 257 routes: 3 P0, 66 P1, 187 P2 and 1 P3.
 
 ### Editorial discovery and passive outcome check wave 54 — 2026-08-13
@@ -1521,7 +1521,7 @@ governing jurisdiction. All three are P2.
 
 The connected Ahrefs API returned zero remaining units before providing fresh
 backlink statistics or DR. No metric value or movement is inferred. Evidence is
-in `marketing/seo/editorial-discovery-wave-54-2026-08-13.md`. The register now
+in [editorial-discovery-wave-54-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-54-2026-08-13.md). The register now
 contains 260 routes: 3 P0, 66 P1, 190 P2 and 1 P3.
 
 ### Editorial discovery and public outcome check wave 55 — 2026-08-13
@@ -1543,7 +1543,7 @@ Noctalia's boundaries. Lucid Dream Society is P2 because the exact route is now
 operator remains unverified.
 
 Evidence is in
-`marketing/seo/editorial-discovery-wave-55-2026-08-13.md`. The register now
+[editorial-discovery-wave-55-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-55-2026-08-13.md). The register now
 contains 263 routes: 3 P0, 67 P1, 192 P2 and 1 P3. No message, form, account,
 membership, attachment, payment or publication action occurred.
 
@@ -1561,7 +1561,7 @@ but its hostname currently fails valid TLS, its indexed material is stale and
 its invitation is limited to research news and publications.
 
 All four are P2 rejections. Evidence is in
-`marketing/seo/editorial-discovery-wave-56-2026-08-13.md`. The register now
+[editorial-discovery-wave-56-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-56-2026-08-13.md). The register now
 contains 267 routes: 3 P0, 67 P1, 196 P2 and 1 P3. No external action occurred
 and no new backlink, deep link, traffic result or Ahrefs DR movement is proved.
 
@@ -1579,7 +1579,7 @@ Personal Development Apps is P2: its current named-author journaling comparison
 links only internal reviews, while its institutional pages identify no legal
 entity, address or jurisdiction and its named staff could not be independently
 verified. Evidence is in
-`marketing/seo/editorial-discovery-wave-57-2026-08-13.md`. The register now
+[editorial-discovery-wave-57-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-57-2026-08-13.md). The register now
 contains 270 routes: 3 P0, 69 P1, 197 P2 and 1 P3. No external action or new
 backlink outcome occurred.
 
@@ -1601,7 +1601,7 @@ not currently reproducible on a stable public surface: a fresh strict fetch
 returned HTTP 521 with `noindex, nofollow` and no canonical.
 
 Evidence is in
-`marketing/seo/editorial-discovery-wave-58-2026-08-13.md`. The register now
+[editorial-discovery-wave-58-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-58-2026-08-13.md). The register now
 contains 273 routes: 3 P0, 70 P1, 199 P2 and 1 P3. No external action or new
 backlink outcome occurred.
 
@@ -1621,7 +1621,7 @@ Freud Museum Vienna is P2 because its indexable 2024 Elsewhere presentation
 page and archive contain no direct `elsewhere.to` anchor.
 
 Evidence is in
-`marketing/seo/editorial-discovery-wave-59-2026-08-13.md`. The register now
+[editorial-discovery-wave-59-2026-08-13.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-59-2026-08-13.md). The register now
 contains 276 routes: 3 P0, 71 P1, 201 P2 and 1 P3. No external action or new
 backlink outcome occurred.
 
@@ -1642,7 +1642,7 @@ product-domain anchor despite the quarterly's active 2026 submission program
 and accountable US publication details.
 
 Evidence is in
-`marketing/seo/editorial-discovery-wave-60-2026-08-14.md`. The register now
+[editorial-discovery-wave-60-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-60-2026-08-14.md). The register now
 contains 279 routes: 3 P0, 72 P1, 203 P2 and 1 P3. No external action or new
 backlink outcome occurred.
 
@@ -1664,7 +1664,7 @@ no compatible editorial suggestion route despite active dream-science
 coverage.
 
 Evidence is in
-`marketing/seo/editorial-discovery-wave-61-2026-08-14.md`. The register now
+[editorial-discovery-wave-61-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-61-2026-08-14.md). The register now
 contains 282 routes: 3 P0, 73 P1, 205 P2 and 1 P3. No external action or new
 backlink outcome occurred.
 
@@ -1685,7 +1685,7 @@ citation. Both routes remain `followup_1_sent_waiting`; no second follow-up is
 authorized or scheduled.
 
 Evidence is in
-`marketing/seo/editorial-discovery-wave-62-2026-08-14.md`. The register now
+[editorial-discovery-wave-62-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-62-2026-08-14.md). The register now
 contains 285 routes: 3 P0, 73 P1, 208 P2 and 1 P3. No external action or new
 backlink outcome occurred.
 
@@ -1700,7 +1700,7 @@ direct product link, operator and compatible editorial route.
 
 Wake TF Up / Dream Revolution and Forbes were deduplicated against existing
 publisher routes. Evidence is in
-`marketing/seo/editorial-discovery-wave-63-2026-08-14.md`. The register now
+[editorial-discovery-wave-63-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-63-2026-08-14.md). The register now
 contains 287 routes: 3 P0, 73 P1, 210 P2 and 1 P3. No external action or new
 backlink outcome occurred.
 
@@ -1719,7 +1719,7 @@ manuscript and request no coverage, ranking, anchor, `dofollow`, placement or
 link. They remain unsent pending exact authorization and separate immediate
 stop gates.
 
-Evidence is in `marketing/seo/editorial-discovery-wave-64-2026-08-14.md` and
+Evidence is in [editorial-discovery-wave-64-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-64-2026-08-14.md) and
 `marketing/seo/backlink-authorization-pack-d11-2026-08-14.md`. The register now
 contains 288 routes: 3 P0, 73 P1, 211 P2 and 1 P3. No external action or new
 backlink outcome occurred.
@@ -1740,7 +1740,7 @@ A passive real-Chrome mailbox check could not inspect Atlas Workspace or ILTY:
 OVH displayed its login page, so the result is indeterminate rather than a
 verified no-op. No second follow-up is authorized. Fresh exact-brand searches
 found no new independent Noctalia citation. Evidence is in
-`marketing/seo/editorial-discovery-wave-65-2026-08-14.md` and
+[editorial-discovery-wave-65-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-65-2026-08-14.md) and
 `marketing/seo/backlink-authorization-pack-d12-2026-08-14.md`. The register now
 contains 289 routes: 3 P0, 74 P1, 211 P2 and 1 P3. No external action or new
 backlink outcome occurred.
@@ -1761,7 +1761,7 @@ Healthline, Prevention and Good Housekeeping are P2. Healthline's published
 reader route is for corrections rather than outside-product ideas. Prevention's
 current Calm precedent uses an affiliate redirect, and Good Housekeeping's
 app-guide links are `nofollow` affiliate redirects to store pages. Evidence is
-in `marketing/seo/editorial-discovery-wave-66-2026-08-14.md` and
+in [editorial-discovery-wave-66-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-66-2026-08-14.md) and
 `marketing/seo/backlink-authorization-pack-d13-2026-08-14.md`. The register now
 contains 293 routes: 3 P0, 75 P1, 214 P2 and 1 P3. No external action or new
 backlink outcome occurred.
@@ -1777,7 +1777,7 @@ to its minority stake in the publisher. The route is therefore excluded under
 the campaign's absolute Russian-operator rule. Sleep Advisor is identifiable,
 current and contactable, but its healthy-sleep app guide exposes no direct
 comparable app-domain links. It fails the citation-precedent gate. Evidence is
-in `marketing/seo/editorial-discovery-wave-67-2026-08-14.md`. The register now
+in [editorial-discovery-wave-67-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-67-2026-08-14.md). The register now
 contains 295 routes: 3 P0, 75 P1, 216 P2 and 1 P3. No email, form, account,
 attachment, payment, publication, backlink or Ahrefs result occurred.
 
@@ -1795,7 +1795,7 @@ app index. The live page explicitly says app developers provide the detailed
 rundowns, so the route is reclassified P2 and closed to follow-up under the
 independent-editorial objective. The original transparent developer-walkthrough
 email remains the only proved transmission. Evidence is in
-`marketing/seo/editorial-discovery-wave-68-2026-08-14.md`. The register now
+[editorial-discovery-wave-68-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-68-2026-08-14.md). The register now
 contains 299 routes: 3 P0, 74 P1, 221 P2 and 1 P3. No email, reply, form,
 account, attachment, payment, collaboration, publication, backlink, traffic or
 Ahrefs result occurred.
@@ -1819,7 +1819,7 @@ and failed trusted TLS verification. Fresh checks of three representative
 KapanLagi pages confirm their source lists still print Noctalia's deep URL as
 plain text but expose no clickable `href`; the known cluster remains an unlinked
 mention rather than a backlink result. Evidence is in
-`marketing/seo/editorial-discovery-wave-69-2026-08-14.md` and
+[editorial-discovery-wave-69-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-69-2026-08-14.md) and
 `marketing/seo/backlink-authorization-pack-d14-2026-08-14.md`. The register now
 contains 304 routes: 3 P0, 75 P1, 225 P2 and 1 P3. No email, reply, form,
 account, attachment, payment, publication, backlink, traffic or Ahrefs result
@@ -1858,7 +1858,7 @@ LaunchLlama and Tham Hiem Mekong sources, respectively a product listing, a
 directory ecosystem and a low-trust unrelated source. None is a newly acquired
 independent thematic editorial domain. The `+151` raw index change is therefore
 not attributed to outreach, and no public-results row is added. Full evidence
-is in `marketing/seo/backlink-measurement-check-2026-08-14-0409.md`.
+is in [backlink-measurement-check-2026-08-14-0409.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/backlink-measurement-check-2026-08-14-0409.md).
 
 ### Editorial discovery wave 71 and D15–D16 pack — 2026-08-14
 
@@ -1875,7 +1875,7 @@ Poosh, Glamour, World Sleep Day, Psychology Today, Dream and Meaning and
 BetterSleep are P2 for commercial-only routing, founder-sourced `nofollow`
 coverage, participant-supplied content, an unlinked affiliated mention,
 brand-safety mismatch and product-owned competitor content respectively.
-Evidence is in `marketing/seo/editorial-discovery-wave-71-2026-08-14.md` and
+Evidence is in [editorial-discovery-wave-71-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-71-2026-08-14.md) and
 `marketing/seo/backlink-authorization-pack-d15-d16-2026-08-14.md`. The register
 now contains 312 routes: 3 P0, 77 P1, 231 P2 and 1 P3. No email, form, account,
 attachment, payment, publication, backlink, traffic result or Ahrefs DR
@@ -1912,7 +1912,7 @@ Slumber link is `nofollow`. Technical Ustad remains a P2 rejection because its
 dream-app guide is store-heavy, its only direct product-domain reference is an
 incidental Day One pricing link, and no legal operator or jurisdiction is
 published; its contact page also refuses collaborations. Evidence is in
-`marketing/seo/editorial-discovery-wave-72-2026-08-14.md`. The register remains
+[editorial-discovery-wave-72-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-72-2026-08-14.md). The register remains
 at 312 routes: 3 P0, 77 P1, 231 P2 and 1 P3. No external action or
 backlink/metric result occurred.
 
@@ -1934,7 +1934,7 @@ brand boundary. Tripsitter has no direct app-domain precedent and a
 psychedelic/dangerous-substance context. Foreword Reviews currently returns 403
 with `noindex,nofollow`, while its Elsewhere mention is supplied by the
 interview subject. Evidence is in
-`marketing/seo/editorial-discovery-wave-73-2026-08-14.md`. The register now
+[editorial-discovery-wave-73-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-73-2026-08-14.md). The register now
 contains 314 routes: 3 P0, 76 P1, 234 P2 and 1 P3. No external action or
 backlink/metric result occurred.
 
@@ -1951,7 +1951,7 @@ links no comparable product domain.
 None displaces the prepared D15 Service95 and D12 Woman & Home authorization
 pair. The register now contains 317 routes: 3 P0, 76 P1, 237 P2 and 1 P3.
 No external action or backlink/metric result occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-74-2026-08-14.md`.
+[editorial-discovery-wave-74-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-74-2026-08-14.md).
 
 ### Editorial discovery wave 75 — 2026-08-14
 
@@ -1971,7 +1971,7 @@ Elsewhere, but explicitly identifies it as a partner and creative collaborator
 whose team manages the database, so the link is affiliated rather than
 independent editorial precedent. The register now contains 319 routes: 3 P0,
 76 P1, 239 P2 and 1 P3. No external action or backlink/metric result occurred.
-Evidence is in `marketing/seo/editorial-discovery-wave-75-2026-08-14.md`.
+Evidence is in [editorial-discovery-wave-75-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-75-2026-08-14.md).
 
 ### Editorial discovery wave 76 — 2026-08-14
 
@@ -1989,7 +1989,7 @@ sponsored redirects. Macworld uses a nofollow affiliate redirect on an
 anonymous 2016 page. Coach's 2018 product links are sponsored, nofollow or store
 links. The register now contains 323 routes: 3 P0, 77 P1, 242 P2 and 1 P3. No
 external action or backlink/metric result occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-76-2026-08-14.md`.
+[editorial-discovery-wave-76-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-76-2026-08-14.md).
 
 ### Editorial discovery wave 77 — 2026-08-14
 
@@ -2015,7 +2015,7 @@ verifiable legal identity or jurisdiction. App Store Tracker uses only
 `apps.apple.com` product actions and identifies its builders and jurisdiction
 too imprecisely. The register now contains 327 routes: 3 P0, 78 P1, 245 P2 and
 1 P3. No external action or backlink/metric result occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-77-2026-08-14.md`.
+[editorial-discovery-wave-77-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-77-2026-08-14.md).
 
 ### Editorial discovery wave 78 — 2026-08-14
 
@@ -2044,7 +2044,7 @@ measure was taken.
 Neither new P1 displaces D15 Service95 or D12 Woman & Home. The register now
 contains 329 routes: 3 P0, 80 P1, 245 P2 and 1 P3. No external action or
 backlink/metric result occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-78-2026-08-14.md`.
+[editorial-discovery-wave-78-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-78-2026-08-14.md).
 
 ### Editorial discovery wave 79 — 2026-08-14
 
@@ -2077,7 +2077,7 @@ at P2 because its Oniri deep links are works-cited sources on ecommerce content,
 with no named legal operator or editorial route. The register now contains 333
 routes: 3 P0, 82 P1, 247 P2 and 1 P3. No form, email, account, payment,
 publication, new quality backlink, referral session or causal DR gain occurred.
-Evidence is in `marketing/seo/editorial-discovery-wave-79-2026-08-14.md`.
+Evidence is in [editorial-discovery-wave-79-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-79-2026-08-14.md).
 
 ### Editorial discovery wave 80 — 2026-08-14
 
@@ -2102,7 +2102,7 @@ Keep the route behind D15 Service95 and D12 Woman & Home.
 The register now contains 334 routes: 3 P0, 83 P1, 247 P2 and 1 P3. No email,
 form, account, payment, publication, public-results row, quality backlink or
 metric claim occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-80-2026-08-14.md`.
+[editorial-discovery-wave-80-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-80-2026-08-14.md).
 
 ### Editorial discovery wave 81 — 2026-08-14
 
@@ -2128,7 +2128,7 @@ updated instead of treating contact availability as editorial fit.
 The register now contains 335 routes: 3 P0, 84 P1, 247 P2 and 1 P3. No email,
 form, account, payment, publication, public-results row, quality backlink or
 metric claim occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-81-2026-08-14.md`.
+[editorial-discovery-wave-81-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-81-2026-08-14.md).
 
 ### Editorial discovery wave 82 — 2026-08-14
 
@@ -2153,7 +2153,7 @@ The fresh public verifier remains 6 followed, 5 reconciled nofollow and 3
 non-indexable citations. The register now contains 339 routes: 3 P0, 85 P1,
 250 P2 and 1 P3. No email, form, account, payment, publication, public-results
 row, quality backlink or metric claim occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-82-2026-08-14.md`.
+[editorial-discovery-wave-82-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-82-2026-08-14.md).
 
 ### Editorial discovery wave 83 — 2026-08-14
 
@@ -2181,7 +2181,7 @@ The register now contains 343 routes: 3 P0, 85 P1, 254 P2 and 1 P3. D17 is the
 strongest next thematic authorization choice; D15 and D12 remain separate
 prepared choices. No email, form, account, payment, publication, public-results
 row, quality backlink or metric claim occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-83-2026-08-14.md`.
+[editorial-discovery-wave-83-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-83-2026-08-14.md).
 
 ### Editorial discovery wave 84 — 2026-08-14
 
@@ -2211,7 +2211,7 @@ form, account, credential, payment, publication, public-results row, quality
 backlink or metric claim occurred. The passive Atlas/ILTY mailbox stop-check
 could not be completed because the official OVH webmail was at its login screen;
 no credential was entered and no mailbox action occurred. Evidence is in
-`marketing/seo/editorial-discovery-wave-84-2026-08-14.md`.
+[editorial-discovery-wave-84-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-84-2026-08-14.md).
 
 ### Editorial discovery wave 85 — 2026-08-14
 
@@ -2235,4 +2235,4 @@ The register now contains 350 routes: 3 P0, 86 P1, 260 P2 and 1 P3. D17 remains
 the strongest next thematic authorization choice; D15 and D12 remain separate.
 None is authorized or sent. No external action or public-results row occurred.
 Evidence is in
-`marketing/seo/editorial-discovery-wave-85-2026-08-14.md`.
+[editorial-discovery-wave-85-2026-08-14.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-85-2026-08-14.md).

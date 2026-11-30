@@ -14,9 +14,8 @@ import { getExpoPublicEnvValue, isMockModeEnabled } from '@/shared/platform/env'
 import { createScopedLogger } from '@/shared/platform/logger';
 import { NETWORK_REQUEST_POLICIES } from '@/shared/network/networkPolicy';
 import { isSilentAccount } from '../subscription/silentAccount';
-import type { SubscriptionTier } from '@/lib/types';
-import { isLucidTrainer } from '@/shared/platform/appVariant';
-import { PASSWORD_RESET_ROUTE } from './routes';
+import type { SubscriptionTier } from '@/shared/subscription/types';
+import { getAuthRedirectAddresses } from './authRedirectAddresses';
 
 export type { MockProfile } from './mockAuth';
 
@@ -25,7 +24,6 @@ const log = createScopedLogger('[Auth]');
 type GoogleSignInModule = typeof import('@react-native-google-signin/google-signin');
 const ACCESS_TOKEN_WAIT_RETRIES = 2;
 const ACCESS_TOKEN_WAIT_DELAY_MS = 150;
-const WEB_REDIRECT_FALLBACK = 'https://dream.noctalia.app';
 const GOOGLE_SIGN_IN_DEVELOPER_ERROR_CODE = 'DEVELOPER_ERROR';
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -53,14 +51,15 @@ let googleSignInConfigurePromise: Promise<void> | null = null;
 let googleSignInConfigured = false;
 
 function getWebRedirectTo(): string {
+  const { webFallbackOrigin } = getAuthRedirectAddresses();
   try {
     const location = (
       globalThis as typeof globalThis & { location?: { origin?: string } }
     ).location;
-    if (!location?.origin) return WEB_REDIRECT_FALLBACK;
+    if (!location?.origin) return webFallbackOrigin;
     return location.origin;
   } catch {
-    return WEB_REDIRECT_FALLBACK;
+    return webFallbackOrigin;
   }
 }
 
@@ -452,22 +451,16 @@ export async function signInWithEmailPassword(email: string, password: string) {
 
 // Use an https redirect so the same confirmation link works on desktop (web) and on mobile
 // (via Universal Links / Android App Links), avoiding OS prompts like "xdg-open" on Linux.
+// The app registers the address (getAuthRedirectAddresses throws if none was registered).
 export function getNativeEmailRedirect(): string {
-  return isLucidTrainer
-    ? 'https://lucid.noctalia.app/lucid/account'
-    : 'https://dream.noctalia.app/recording';
+  return getAuthRedirectAddresses().nativeEmailConfirmation;
 }
 
 // Both web and native builds have a reset-password route. Its token hash is
 // redeemed by an isolated client, leaving any existing account untouched.
 export function getPasswordResetRedirect(): string {
-  if (isLucidTrainer) {
-    return `https://lucid.noctalia.app${PASSWORD_RESET_ROUTE}`;
-  }
-  if (Platform.OS === 'web') {
-    return `${getWebRedirectTo()}${PASSWORD_RESET_ROUTE}`;
-  }
-  return `${WEB_REDIRECT_FALLBACK}${PASSWORD_RESET_ROUTE}`;
+  const { nativePasswordReset } = getAuthRedirectAddresses();
+  return nativePasswordReset(Platform.OS === 'web' ? getWebRedirectTo() : null);
 }
 
 /**

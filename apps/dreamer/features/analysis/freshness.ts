@@ -1,4 +1,4 @@
-import type { DreamAnalysis } from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 export const DREAM_ANALYSIS_TRANSCRIPT_HASH_VERSION = 'v1';
 export const ANALYSIS_TRANSCRIPT_HASH_KEY = 'analysisTranscriptHash';

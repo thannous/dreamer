@@ -1,3 +1,4 @@
+import { JOURNAL_PAGE_SIZE } from './useJournalListPagination';
 import { markPerformance } from '@/shared/platform/performanceTrace';
 import { mergeDreamSnapshot, retainCaptureSources } from './storage/snapshotMerge';
 /**
@@ -22,7 +23,7 @@ import { IncompleteJournalAckError } from './remote/errors';
 import type { JournalCursor } from './remote/readContracts';
 import { logger } from '@/shared/platform/logger';
 import { reportSyncQueueMetrics } from './sync/observability';
-import type { DreamAnalysis, DreamListReadResult, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamListReadResult, DreamMutation } from '@/apps/dreamer/core/types';
 import {
   applyPendingMutations,
   areDreamsEqualForLocalState,
@@ -95,7 +96,14 @@ type PendingGuestAddition = {
   outcome: PendingGuestAdditionOutcome | null;
 };
 
+export type LocalJournalFirstPage = {
+  dreams: DreamAnalysis[];
+  // Actions wait until the same read has hydrated the complete, writable journal.
+  ready: () => Promise<boolean>;
+};
+
 export type UseDreamPersistenceResult = {
+  localFirstPage: LocalJournalFirstPage | null;
   /** Current list of dreams */
   dreams: DreamAnalysis[];
   /** Whether initial load has completed */
@@ -262,10 +270,12 @@ export function useDreamPersistence({
   const pendingGuestAdditionRef = useRef<PendingGuestAddition | null>(null);
   const [publishedScopeKey, setPublishedScopeKey] = useState(activeScopeKey);
   const [completeness, setCompleteness] = useState<JournalCompletenessState>({ status: 'loading' });
+  const [localFirstPage, setLocalFirstPage] = useState<LocalJournalFirstPage | null>(null);
   const [remotePreviewAllowed, setRemotePreviewAllowed] = useState(false);
   const [loadInputs, setLoadInputs] = useState({ activeScopeKey, authSessionReady });
   if (loadInputs.activeScopeKey !== activeScopeKey || loadInputs.authSessionReady !== authSessionReady) {
     setLoadInputs({ activeScopeKey, authSessionReady });
+    setLocalFirstPage(null);
     setRemotePreviewAllowed(false);
     setCompleteness({ status: 'loading' });
   }
@@ -1029,12 +1039,25 @@ export function useDreamPersistence({
     let pendingMutations: DreamMutation[] = [];
     // Publish from the storage response. Scope/load tokens were captured before
     // these reads so intervening edits and account changes keep their authority.
+    const publishFirstPage = (page: DreamAnalysis[]) => {
+      if (!isCurrent() || scope.hydrated || mustPreserveWriteAuthority()) return;
+      setLocalFirstPage({
+        dreams: normalizeDreamList(page),
+        ready: async () => {
+          await finished;
+          return isCurrent() && scope.hydrated && !mustPreserveWriteAuthority();
+        },
+      });
+      markPerformance('journal.local_first_page', { count: page.length });
+    };
     const initialRead = canUseRemoteSync
       ? Promise.allSettled([getPendingDreamMutations(userScope), getCachedRemoteDreams(userScope)])
         .then(results => ({ kind: 'remote', results } as const))
-      : Promise.allSettled([getSavedDreams()])
+      : Promise.allSettled([!scope.hydrated && !userId
+          ? getSavedDreams({ size: JOURNAL_PAGE_SIZE, publish: publishFirstPage })
+          : getSavedDreams()])
         .then(([result]) => ({ kind: 'local', result } as const));
-    return initialRead.then(async read => {
+    const finished = initialRead.then(async read => {
       try {
         if (!isCurrent()) return { pendingMutations };
         // A failed write belongs to its account even after visiting another
@@ -1317,10 +1340,12 @@ export function useDreamPersistence({
         return { pendingMutations };
       } finally {
         if (isCurrent()) {
+          setLocalFirstPage(null);
           setLoaded(true);
         }
       }
     });
+    return finished;
   }, [
     authSessionReady,
     canUseRemoteSync,
@@ -1427,6 +1452,7 @@ export function useDreamPersistence({
     (!canUseRemoteSync || pendingMutationsScope === userScope);
 
   return {
+    localFirstPage: snapshotMatchesActiveScope && !canUseRemoteSync && !userId && !loaded ? localFirstPage : null,
     dreams: snapshotMatchesActiveScope ? dreams : [],
     loaded: snapshotMatchesActiveScope ? loaded : false,
     pendingMutations: mutationSnapshotMatchesActiveScope ? pendingMutations : [],

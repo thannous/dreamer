@@ -1,9 +1,22 @@
+import type { AuthReturnRouteShape } from '../returnIntent';
+
 const mockRead = jest.fn();
 const mockWrite = jest.fn();
 jest.mock('@/shared/storage/preferences', () => ({
   getPendingAuthReturn: () => mockRead(),
   savePendingAuthReturn: (value: string) => mockWrite(value),
 }));
+
+// An app's return table, as registerAuthReturnPaths takes it: the paths besides a dream and
+// an AuthReturnRouteShape (route groups, dream screens and their identity params). The values
+// are those of Dreamer's table today; Dreamer's own table (apps/dreamer/core/authReturnRoutes.ts)
+// runs through this normalizer in apps/dreamer/core/__tests__/authReturnRoutes.test.ts.
+const APP_RETURN_PATHS: readonly string[] = ['/recording', '/weekly-recap', '/explore', '/journal'];
+const APP_RETURN_SHAPE = {
+  groups: ['(tabs)'],
+  detailScreens: ['journal', 'dream-chat'],
+  detailParams: { remoteId: 'id', clientRequestId: 'token', category: 'token', mode: 'token', messageId: 'token' },
+} as const satisfies AuthReturnRouteShape;
 
 describe('authentication return intent', () => {
   let intent: typeof import('../returnIntent');
@@ -12,6 +25,67 @@ describe('authentication return intent', () => {
     mockRead.mockReset().mockResolvedValue(null);
     mockWrite.mockReset().mockResolvedValue(undefined);
     intent = require('../returnIntent');
+    intent.registerAuthReturnPaths(APP_RETURN_PATHS, APP_RETURN_SHAPE);
+  });
+
+  it.each([
+    // Trailing slashes and extra or missing segments.
+    '/recording/', '/journal/', '/journal/42/', '/journal/42/extra', '/dream-chat', '/dream-chat/',
+    // Screen names that almost match, in case or by prefix, or percent-encoded.
+    '/journals/42', '/xjournal/42', '/journal-x/42', '/Journal/42', '/dream-chats/42', '/%6Aournal/42',
+    // Ids that almost match.
+    '/journal/042', '/journal/-1', '/journal/4e2', '/journal/42.0', '/journal/%34%32', '/journal/abc',
+    // Groups that almost match.
+    '/(tabs)', '/(tabs)/', '/(tabs)journal', '/(tab)/journal', '/(TABS)/journal', '/(tabs)/(tabs)/journal',
+    '/(tabs)/settings', '/%28tabs%29/journal',
+    // A query outside a dream, or a key or value outside the identity params.
+    '/journal?remoteId=1', '/(tabs)/journal?remoteId=1', '/explore?mode=free',
+    '/journal/42?remoteid=7', '/journal/42?remoteId=07', '/journal/42?remoteId=abc', '/journal/42?saved=1',
+    '/journal/42?constructor=x', '/journal/42?__proto__=x', '/journal/42?toString=x', '/journal/42?hasOwnProperty=x',
+    '/journal/42?mode=', '/journal/42?mode=a%20b', '/journal/42?mode=a%2Fb', `/journal/42?mode=${'a'.repeat(129)}`,
+    // Other apps' routes.
+    '/lucid/account', '/lucid/(tabs)/settings', '/settings',
+  ])('rejects the look-alike %s', (value) => {
+    expect(intent.normalizeAuthReturnDestination(value)).toBeNull();
+  });
+
+  it('accepts a 128-character token and a safe-integer remote id at the limit', () => {
+    const token = 'a'.repeat(128);
+    expect(intent.normalizeAuthReturnDestination(`/journal/42?mode=${token}`)).toBe(`/journal/42?mode=${token}`);
+    expect(intent.normalizeAuthReturnDestination('/journal/42?remoteId=9007199254740991')).toBe('/journal/42?remoteId=9007199254740991');
+    expect(intent.normalizeAuthReturnDestination('/journal/42?remoteId=9007199254740992')).toBeNull();
+  });
+
+  it('accepts no dream, group or query when an app registers only paths', () => {
+    intent.registerAuthReturnPaths(['/journal']);
+    expect(intent.normalizeAuthReturnDestination('/journal')).toBe('/journal');
+    for (const value of ['/journal/42', '/dream-chat/42', '/(tabs)/journal', '/journal/42?remoteId=7']) {
+      expect(intent.normalizeAuthReturnDestination(value)).toBeNull();
+    }
+  });
+
+  it.each(['/recording', '/weekly-recap', '/explore', '/journal', '/(tabs)/journal', '/journal/42?remoteId=7'])(
+    'accepts the registered or dream return %s', (value) => {
+      expect(intent.normalizeAuthReturnDestination(value)).toBe(value.replace('/(tabs)', ''));
+    });
+
+  it('rejects every destination, dreams included, when no app registered its paths', async () => {
+    jest.resetModules();
+    const unregistered: typeof import('../returnIntent') = require('../returnIntent');
+    for (const value of ['/recording', '/journal', '/journal/42']) {
+      expect(unregistered.normalizeAuthReturnDestination(value)).toBeNull();
+    }
+    mockRead.mockResolvedValue(JSON.stringify({ destination: '/journal/42', createdAt: Date.now() }));
+    await unregistered.restoreAuthReturnIntent();
+    expect(unregistered.getAuthReturnSnapshot().intent).toBeNull();
+    await expect(unregistered.requestAuthReturn('/journal/42')).rejects.toThrow('Invalid auth return destination');
+    expect(mockWrite).not.toHaveBeenCalled();
+  });
+
+  it('accepts only the registered paths besides dreams', () => {
+    intent.registerAuthReturnPaths(['/explore']);
+    expect(intent.normalizeAuthReturnDestination('/explore')).toBe('/explore');
+    expect(intent.normalizeAuthReturnDestination('/recording')).toBeNull();
   });
 
   it.each([
@@ -21,13 +95,6 @@ describe('authentication return intent', () => {
     '/journal/42?clientRequestId=a%2Fb', '/journal/42?remoteId=7&redirect=https://evil.example',
   ])('rejects unsafe or ambiguous return %s', (value) => {
     expect(intent.normalizeAuthReturnDestination(value)).toBeNull();
-  });
-
-  it('retains stable dream identity and chat position while excluding side effects', () => {
-    expect(intent.dreamAuthReturnDestination('dream-chat', {
-      id: '1700000000000', remoteId: '42', clientRequestId: 'request-1', mode: 'free', messageId: 'message-3', saved: '1',
-    })).toBe('/dream-chat/1700000000000?remoteId=42&clientRequestId=request-1&mode=free&messageId=message-3');
-    expect(intent.dreamAuthReturnDestination('journal', { id: ['42', '43'] })).toBeNull();
   });
 
   it('restores a bounded intent across process recreation', async () => {

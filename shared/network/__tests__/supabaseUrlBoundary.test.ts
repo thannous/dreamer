@@ -20,9 +20,18 @@ function storeExistingSession() {
   }));
 }
 
+// The entry registers the app's return paths before the client loads (index.ts). Both apps
+// register these two (tests/auth/supabaseReturnPaths.test.ts checks their lists).
+function registerAppReturnPaths() {
+  const { registerSupabaseReturnPaths } = require('@/shared/auth/supabaseReturnPaths') as typeof import('@/shared/auth/supabaseReturnPaths');
+  const { PASSWORD_RESET_ROUTE } = require('@/shared/auth/routes') as typeof import('@/shared/auth/routes');
+  registerSupabaseReturnPaths(['/recording', PASSWORD_RESET_ROUTE]);
+}
+
 describe('real Supabase web URL boundary', () => {
   beforeEach(() => {
     jest.resetModules();
+    registerAppReturnPaths();
     localStorage.clear();
     history.replaceState(null, '', '/recording');
     process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://example.supabase.co';
@@ -174,6 +183,7 @@ describe('real Supabase web URL boundary', () => {
     expect(redirect.pathname).toBe('/auth/reset-password');
 
     jest.resetModules();
+    registerAppReturnPaths();
     redirect.searchParams.set('code', 'recovery-code');
     history.replaceState(null, '', `${redirect.pathname}${redirect.search}`);
     const fetchMock = jest.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => ({
@@ -446,6 +456,7 @@ describe('real Supabase web URL boundary', () => {
 
     // The first email is opened after the second sign-in was requested.
     jest.resetModules();
+    registerAppReturnPaths();
     history.replaceState(null, '', `/recording?code=first-code&sb_flow_id=${firstFlow}`);
     fetchMock.mockClear();
     const { supabase, webAuthCallbackPromise } = require('../supabase') as typeof import('../supabase');

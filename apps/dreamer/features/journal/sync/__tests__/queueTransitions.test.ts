@@ -7,7 +7,7 @@ import {
   nextJournalRetryDelayMs,
   normalizeMutation,
 } from '../queueTransitions';
-import type { DreamAnalysis, DreamMutation } from '@/lib/types';
+import type { DreamAnalysis, DreamMutation } from '@/apps/dreamer/core/types';
 
 const CREATED_AT = 1_735_689_600_000;
 

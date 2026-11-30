@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
-import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { TID } from '@/shared/platform/testIDs';
 import { TypeScale } from '@/shared/design/typeScale';
+import { EASING } from '@/shared/ui/motion';
 
 /**
  * AnimatedDot - Single pulsing dot with staggered timing
@@ -63,8 +64,9 @@ export function LoadingIndicator({ text, visible = true, focused = true }: { tex
   // Keep visibility work on transform/opacity and skip layout animation altogether.
   const animatedVisibilityStyle = useAnimatedStyle(() => {
     return {
-      opacity: withTiming(visible ? 1 : 0, { duration: 150 }),
-      transform: [{ translateY: reducedMotion ? 0 : withTiming(visible ? 0 : 8, { duration: 150 }) }],
+      // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
+      opacity: withTiming(visible ? 1 : 0, { duration: 150, easing: EASING.out, reduceMotion: ReduceMotion.Never }),
+      transform: [{ translateY: reducedMotion ? 0 : withTiming(visible ? 0 : 8, { duration: 150, easing: EASING.out }) }],
     };
   }, [visible, reducedMotion]);
 

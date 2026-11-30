@@ -1,7 +1,7 @@
 import { buildDreamSky, MAX_SKY_STARS } from '../sky';
 import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { getPeriodSymbols } from '../symbols';
-import type { DreamAnalysis, DreamSymbolInsight } from '@/lib/types';
+import type { DreamAnalysis, DreamSymbolInsight } from '@/apps/dreamer/core/types';
 
 // A constellation must join only the dreams the sky shows, in the order they came: a line
 // drawn to a dream outside the period would point at a star that is not there.

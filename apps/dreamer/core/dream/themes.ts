@@ -1,4 +1,4 @@
-import type { DreamTheme } from '@/lib/types';
+import type { DreamTheme } from '@/apps/dreamer/core/types';
 
 /**
  * A dream's visual atmosphere, as its pre-analysis chooses it: how strange, light or dark

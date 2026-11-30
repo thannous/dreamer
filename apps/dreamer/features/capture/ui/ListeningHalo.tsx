@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 
-import { EASE } from '@/shared/ui/motion/motion';
+import { DURATION, EASE, EASING } from '@/shared/ui/motion/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -66,8 +66,8 @@ export function ListeningHalo({ label, size = 'regular', testID, style }: Props)
 
   return (
     <Animated.View
-      entering={FadeIn.duration(280)}
-      exiting={FadeOut.duration(200)}
+      entering={FadeIn.duration(DURATION.fast).easing(EASING.out)}
+      exiting={FadeOut.duration(DURATION.fast).easing(EASING.out)}
       style={[styles.field, { width: box.width, height: box.height }, style]}
     >
       <Animated.View

@@ -2,8 +2,8 @@ import { createJournalRepository } from './repository';
 import { createJournalMutationTransport, type JournalMutationSyncOptions } from './mutationTransport';
 import { IncompleteJournalAckError, type CodedError } from '@/apps/dreamer/features/journal/remote/errors';
 import { createJournalMediaUploadService } from '../media/mediaUpload';
-import { readImageFileBase64, convertToWebpBase64 } from '../media/nativeImageAdapter';
-import { invalidateDreamMedia } from '@/services/dreamMediaService';
+import { prepareImage } from '../media/nativeImageAdapter';
+import { invalidateDreamMedia } from '@/apps/dreamer/features/journal/media/dreamMediaService';
 
 import {
   buildDreamMutationEntityKey,
@@ -11,9 +11,7 @@ import {
   generateUUID,
 } from '@/apps/dreamer/core/dream/utils';
 import { isSupabaseConfigured, supabase } from '@/shared/network/supabase';
-import type {
-  DreamAnalysis,
-} from '@/lib/types';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 export type { SyncMutationResult, SyncMutationResultStatus } from '@/apps/dreamer/features/journal/sync/contracts';
 
@@ -21,8 +19,7 @@ const { ensureRemoteImage } = createJournalMediaUploadService({
   getClient: () => supabase,
   isConfigured: () => isSupabaseConfigured,
   invalidateDreamMedia,
-  readImageFileBase64,
-  convertToWebpBase64,
+  prepareImage,
 });
 
 type ConflictError = CodedError & { remoteDream?: DreamAnalysis };

@@ -1,5 +1,5 @@
 import type { EmotionFamilyId } from './emotions';
-import type { DreamTheme, DreamType } from '@/lib/types';
+import type { DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 
 type Translator = (key: string, replacements?: { [k: string]: string | number }) => string;
 
