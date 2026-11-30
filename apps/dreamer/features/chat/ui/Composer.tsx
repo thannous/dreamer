@@ -104,6 +104,8 @@ interface ComposerRootProps {
   testID?: string;
   micTestID?: string;
   sendTestID?: string;
+  /** On a wide window the composer lines up with the conversation's reading column. */
+  contentMaxWidth?: number;
   children: React.ReactNode;
 }
 
@@ -118,6 +120,7 @@ function Root({
   testID,
   micTestID,
   sendTestID,
+  contentMaxWidth,
   children,
 }: ComposerRootProps) {
   const { t } = useTranslation();
@@ -319,6 +322,7 @@ function Root({
       style={[
         styles.container,
         { backgroundColor: 'transparent' },
+        contentMaxWidth ? { width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' } : null,
       ]}
       onLayout={handleLayout}
       pointerEvents="box-none"
@@ -366,12 +370,14 @@ function Header({ children }: { children?: React.ReactNode }) {
   return <View style={styles.headerContainer} pointerEvents="box-none">{children}</View>;
 }
 
-function Footer({ children }: { children?: React.ReactNode }) {
+function Footer({ children, last = false }: { children?: React.ReactNode; last?: boolean }) {
   const isKeyboardUp = useKeyboardUp();
   if (!children) return null;
-  // The footer steps aside while typing and keeps no room above the field.
+  // The footer steps aside while typing and keeps no room above the field. Without a field
+  // under it (`last`), it is the composer's foot and keeps no room below either.
   return (
-    <View style={[styles.footerContainer, isKeyboardUp && styles.footerContainerCollapsed]} pointerEvents="box-none">
+    <View style={[styles.footerContainer, last && styles.footerContainerLast, isKeyboardUp && styles.footerContainerCollapsed]}
+      pointerEvents="box-none">
       {children}
     </View>
   );
@@ -579,6 +585,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
     alignItems: 'center',
+  },
+  footerContainerLast: {
+    marginBottom: 0,
   },
   footerContainerCollapsed: {
     height: 0,

@@ -188,6 +188,12 @@ export function JournalListScreen() {
       ? measuredHeaderHeight
       : insets.top + ThemeLayout.spacing.sm + searchBarLayout(fontScale).minHeight + ThemeLayout.spacing.sm;
   const overlayNavClearance = isDesktopLayout || isKeyboardVisible ? 0 : navigationClearance;
+  // A tablet on its side shows a row of cards under the journal's header: each card stands
+  // within most of the height left between the status bar and the tab bar, so the row's
+  // names and first lines show before any scroll. Upright, the paintings keep their format.
+  const tabletCardMaxHeight = listColumns > 1 && width > height
+    ? Math.round((height - insets.top - navigationClearance) * 0.62)
+    : undefined;
   // A column change remounts the list, which opens on the same dream; the keyboard keeps
   // its columns and offset.
   // A layout change does the same: rows and cards have nothing in common to recycle.
@@ -877,10 +883,12 @@ export function JournalListScreen() {
           variant="standard"
           glow={storyGlowKey === getDreamIdentityKey(item)}
           onGlowDone={clearStoryGlow}
+          maxHeight={tabletCardMaxHeight}
         />
       </View>
     );
-  }, [clearStoryGlow, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout, storyGlowKey]);
+  }, [clearStoryGlow, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout,
+    storyGlowKey, tabletCardMaxHeight]);
 
   const renderDreamItemDesktop = useCallback(({ item, index }: ListRenderItemInfo<DreamAnalysis>) => {
     // Recycling can briefly retain an index after a filter shrinks the data array.

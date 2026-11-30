@@ -198,3 +198,26 @@ export const getRecordingComposerLayout = (
     inputMaxHeight,
   };
 };
+
+/** The tab header's side padding on anything wider than the narrowest phones. */
+const TAB_HEADER_GUTTER = 24;
+
+/**
+ * A native tablet gives a tab its whole width; Today and Trends set their sections side by
+ * side once the window is expanded (a tablet on its side), unless very large text needs
+ * each section's whole width. `gutter` lines a screen's sections up with the tab header's
+ * title (24 pt from the edge), given the screen's own inner padding. The web keeps its own
+ * reading column and desktop layouts.
+ */
+export function getTabletTabLayout(width: number, height: number, fontScale: number): {
+  maxWidth: number | undefined;
+  twoColumns: boolean;
+  gutter: (innerPadding: number) => number | undefined;
+} {
+  if (Platform.OS === 'web') return { maxWidth: undefined, twoColumns: false, gutter: () => undefined };
+  return {
+    maxWidth: width,
+    twoColumns: getWindowClass(width, height) === 'expanded' && fontScale < 1.5,
+    gutter: (innerPadding) => Math.max(0, TAB_HEADER_GUTTER - innerPadding),
+  };
+}

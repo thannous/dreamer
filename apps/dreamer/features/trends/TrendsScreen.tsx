@@ -31,7 +31,7 @@ import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
 import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
 import { useTrendsReveal } from '@/apps/dreamer/features/trends/useTrendsReveal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
-import { DESKTOP_BREAKPOINT, getBottomNavigationLayout } from '@/shared/design/layout';
+import { DESKTOP_BREAKPOINT, getBottomNavigationLayout, getTabletTabLayout } from '@/shared/design/layout';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAuth } from '@/shared/auth/AuthContext';
@@ -152,6 +152,7 @@ export function TrendsScreen() {
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const isDesktopLayout = Platform.OS === 'web' && width >= DESKTOP_BREAKPOINT;
   const navigationLayout = getBottomNavigationLayout(width, height, fontScale);
+  const tabletLayout = getTabletTabLayout(width, height, fontScale);
   const scrollHeader = !isDesktopLayout && navigationLayout.compact && navigationLayout.largeText;
   const tabBarInSideColumn = useTabBarInSideColumn();
   // In the iPhone Duo's side column the navigation leaves the bottom free but for the safe area.
@@ -421,7 +422,7 @@ export function TrendsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {header}
-        <ScreenContainer key="resources">
+        <ScreenContainer key="resources" maxWidth={tabletLayout.maxWidth} desktopPaddingHorizontal={tabletLayout.gutter(20)}>
           <JournalCompletenessNotice status={completeness?.status} trends onRetry={() => { void reloadDreams(); }} />
           {trends.empty ? (
             <View className="items-center gap-5 px-6 pb-5 pt-10" testID="trends.empty">
@@ -442,14 +443,31 @@ export function TrendsScreen() {
           ) : (
             <View className="gap-8 px-5 pb-5 pt-2">
               {periodSection}
-              <View className="gap-8" pointerEvents={catchingUp ? 'none' : 'auto'}>
-                {sealSection}
-                {nightsSection}
-                {returnsSection}
-                {skySection}
-                {constellationsSection}
-                {moonLettersSection}
-              </View>
+              {tabletLayout.twoColumns ? (
+                // On a tablet on its side the period's seal faces its nights, and each
+                // reading faces the next instead of trailing down one long column.
+                <View className="flex-row items-start gap-10" pointerEvents={catchingUp ? 'none' : 'auto'}>
+                  <View className="min-w-0 flex-1 gap-8">
+                    {sealSection}
+                    {returnsSection}
+                    {constellationsSection}
+                  </View>
+                  <View className="min-w-0 flex-1 gap-8">
+                    {nightsSection}
+                    {skySection}
+                    {moonLettersSection}
+                  </View>
+                </View>
+              ) : (
+                <View className="gap-8" pointerEvents={catchingUp ? 'none' : 'auto'}>
+                  {sealSection}
+                  {nightsSection}
+                  {returnsSection}
+                  {skySection}
+                  {constellationsSection}
+                  {moonLettersSection}
+                </View>
+              )}
               {compact ? <View testID="trends.layout.compact" /> : null}
             </View>
           )}

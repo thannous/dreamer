@@ -26,6 +26,7 @@ import { JournalCardSeal, SEAL_FADE_HEIGHT } from '@/apps/dreamer/features/journ
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
+import { userTextDirectionStyle } from '@/apps/dreamer/core/dream/textDirection';
 
 const WEB_HYPHENATE = { hyphens: 'auto' } as unknown as TextStyle;
 /**
@@ -56,6 +57,12 @@ interface DreamCardProps {
   glow?: boolean;
   /** Called once the glow has played on this card. */
   onGlowDone?: () => void;
+  /**
+   * The tallest the card may stand, in points. A row of cards on a tablet lying on its side
+   * passes the height left between the status bar and the tab bar, so a card's name and
+   * first lines show without scrolling.
+   */
+  maxHeight?: number;
 }
 
 
@@ -100,6 +107,7 @@ export const DreamCard = memo(function DreamCard({
   variant = 'standard',
   glow = false,
   onGlowDone,
+  maxHeight,
 }: DreamCardProps) {
   const { colors, mode } = useTheme();
   const { fontScale, width: windowWidth, height: windowHeight } = useContentWindow();
@@ -190,7 +198,7 @@ export const DreamCard = memo(function DreamCard({
   // keyboard. A native window keeps its height under the keyboard, and on the iPhone Duo,
   // whose two displays make "the screen" ambiguous, it is the display the dream is on.
   const coverMaxHeight = Platform.OS === 'web' ? Dimensions.get('screen').height : windowHeight;
-  const coverMinHeight = Math.min(coverWidth * 16 / 9, Math.round(coverMaxHeight * 0.8));
+  const coverMinHeight = Math.min(coverWidth * 16 / 9, Math.round(coverMaxHeight * 0.8), maxHeight ?? Infinity);
   // The scrim's own colour at rising strength, so the painting eases into the backing.
   const scrimFade = useMemo(() => {
     const base = Number(/([\d.]+)\)$/.exec(noctalia.illustration.scrim)?.[1] ?? 1);
@@ -355,11 +363,12 @@ export const DreamCard = memo(function DreamCard({
         key={`title-${fontScale}`}
         allowFontScaling={false}
         {...(hyphenateTitle ? { lang: currentLang ?? 'en' } : null)}
-        style={[{ fontSize: (variant === 'featured' ? 26 : 24) * titleTextScale, lineHeight: (variant === 'featured' ? 32 : 30) * titleTextScale }, hyphenateTitle ? WEB_HYPHENATE : null]}
+        style={[{ fontSize: (variant === 'featured' ? 26 : 24) * titleTextScale, lineHeight: (variant === 'featured' ? 32 : 30) * titleTextScale }, hyphenateTitle ? WEB_HYPHENATE : null, userTextDirectionStyle(dream.title)]}
         className={`font-display text-illustration-text ${variant === 'featured' ? 'text-[26px] leading-[32px]' : 'text-[24px] leading-[30px]'}`}
         numberOfLines={2}
       >
-        {dream.title}
+        {/* A dream saved without a name still has a heading the card can be found by. */}
+        {dream.title.trim() || t('journal.detail.untitled_dream')}
       </Text>
       {/* The arrow's column is kept even when the dream fits, so the text never rewraps once measured. */}
       <View className="flex-row items-end gap-1">
@@ -383,7 +392,7 @@ export const DreamCard = memo(function DreamCard({
         key={`preview-${fontScale}`}
         testID={testID && `journal.preview.${testID}`}
         allowFontScaling={false}
-        style={[{ fontSize: 15 * compactTextScale, lineHeight: 22 * compactTextScale }]}
+        style={[{ fontSize: 15 * compactTextScale, lineHeight: 22 * compactTextScale }, userTextDirectionStyle(dream.transcript)]}
         className="font-sans text-[15px] leading-[22px] text-illustration-text"
         // At least three lines of the dream, with or without an illustration; all of it once unfolded.
         numberOfLines={expanded ? undefined : 3}

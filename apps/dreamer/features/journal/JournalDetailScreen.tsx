@@ -153,6 +153,7 @@ import { isRestingScroll, useFrameParallax, useHeaderScrollY } from '@/shared/ui
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { userTextDirectionStyle } from '@/apps/dreamer/core/dream/textDirection';
 
 const ReadingScrollView = Platform.OS === 'web' ? ScrollView : Animated.ScrollView;
 
@@ -2315,7 +2316,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
                 className="font-display-semibold text-[26px] leading-8 text-ivory" />
             </View>
           ) : (
-            <Text key={`dream-heading-${windowSize.fontScale}`} allowFontScaling={false} style={{ fontSize: 26 * titleTextScale, lineHeight: 32 * titleTextScale }} accessibilityRole="header" className="mb-2 font-display-semibold text-[26px] leading-8 text-ivory">
+            <Text key={`dream-heading-${windowSize.fontScale}`} allowFontScaling={false} style={[{ fontSize: 26 * titleTextScale, lineHeight: 32 * titleTextScale }, userTextDirectionStyle(heldTitle ?? dream.title)]} accessibilityRole="header" className="mb-2 font-display-semibold text-[26px] leading-8 text-ivory">
               {heldTitle ?? (dream.title || t('journal.detail.untitled_dream'))}
             </Text>
           )}
@@ -3475,6 +3476,14 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         {/* On a single page the way back and the painting's flight pass under the page's next step. */}
         {spreadOpen ? null : <JournalReturnTab top={insets.top + 6} onPress={handleBackPress} />}
         {spreadOpen ? null : coverFlightView}
+        {/* On two facing pages the reading scrolls up to the screen's edge: the paper veils
+            the status bar so its icons never sit on the text. */}
+        {spreadOpen && insets.top > 0 ? (
+          <LinearGradient pointerEvents="none"
+            colors={[noctalia.screen.background, noctalia.screen.background, `${noctalia.screen.background}00`]}
+            locations={[0, 0.6, 1]}
+            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 20 }} />
+        ) : null}
         {/* The page's next step, at the foot of the reading's page. */}
         {!isEditing && !isInteractingWithNote && !isKeyboardVisible && (spreadOpen || !hasIllustratedCover || readingActionVisible)
           && !(sealShowsReading && !isSavedArrival) && !previewHidesDock ? (

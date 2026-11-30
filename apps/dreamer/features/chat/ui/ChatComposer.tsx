@@ -7,6 +7,8 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } f
 export type ChatComposerHandle = {
   clearSentText: (sentText: string) => void;
   restoreUnsentText: (text: string) => void;
+  /** Puts a prepared question in the field, in place of what was there, ready to send or edit. */
+  prepareText: (text: string) => void;
 };
 
 type ChatComposerProps = {
@@ -19,10 +21,15 @@ type ChatComposerProps = {
   transcriptionLocale: string;
   footer: React.ReactNode;
   header: React.ReactNode;
+  /** The offered exchanges are used up: the card in the footer takes the field's place. */
+  hideInput?: boolean;
+  /** On a wide window, the width of the conversation's reading column. */
+  contentMaxWidth?: number;
 };
 
 export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(function ChatComposer(
-  { draftKey, onSendText, placeholder, isLoading, isDisabled, transcriptionLocale, footer, header },
+  { draftKey, onSendText, placeholder, isLoading, isDisabled, transcriptionLocale, footer, header, hideInput = false,
+    contentMaxWidth },
   ref
 ) {
   const [draft, setDraft] = useState(() => (draftKey ? getUnsentDraft(draftKey) : ''));
@@ -39,6 +46,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
 
   useImperativeHandle(ref, () => ({
     restoreUnsentText: (text) => setDraft((current) => current || text),
+    prepareText: (text) => setDraft(text),
     clearSentText: (sentText) => {
       setDraft((current) => computeNextInputAfterSend(current, sentText));
     },
@@ -56,14 +64,18 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       testID={TID.Chat.Input}
       micTestID={TID.Chat.Mic}
       sendTestID={TID.Chat.Send}
+      contentMaxWidth={contentMaxWidth}
     >
-      <Composer.Footer>{footer}</Composer.Footer>
-      <Composer.Header>{header}</Composer.Header>
-      <Composer.Body>
-        <Composer.Input />
-        <Composer.MicButton />
-        <Composer.SendButton />
-      </Composer.Body>
+      <Composer.Footer last={hideInput}>{footer}</Composer.Footer>
+      {/* With the field gone there is no reply to wait for: the card rests on the screen's foot. */}
+      {hideInput ? null : <Composer.Header>{header}</Composer.Header>}
+      {hideInput ? null : (
+        <Composer.Body>
+          <Composer.Input />
+          <Composer.MicButton />
+          <Composer.SendButton />
+        </Composer.Body>
+      )}
     </Composer.Root>
   );
 });

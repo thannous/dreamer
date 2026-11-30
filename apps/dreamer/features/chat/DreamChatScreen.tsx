@@ -7,6 +7,12 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { ChatComposer, type ChatComposerHandle } from '@/apps/dreamer/features/chat/ui/ChatComposer';
 import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration360Panel';
 import { LoadingIndicator, MessagesList } from '@/apps/dreamer/features/chat/ui/MessagesList';
+import { ChatTopBar } from '@/apps/dreamer/features/chat/ui/ChatTopBar';
+import { ChatDreamPage } from '@/apps/dreamer/features/chat/ui/ChatDreamPage';
+import { ReplyChoices } from '@/apps/dreamer/features/chat/ui/ReplyChoices';
+import { extractReplyChoices } from '@/apps/dreamer/features/chat/replyChoices';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
+import { TABLET_BREAKPOINT, getWindowClass } from '@/shared/design/layout';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { DURATION, EASE, EASING, PressableScale, Reveal } from '@/shared/ui/motion';
@@ -63,6 +69,7 @@ import {
   View,
 } from 'react-native';
 import { Pressable as GesturePressable } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, withTiming, type CSSStyle } from 'react-native-reanimated';
 import { TypeScale } from '@/shared/design/typeScale';
 
@@ -94,6 +101,10 @@ const QUICK_CATEGORIES = [
 ];
 
 const QUOTA_CHECK_TIMEOUT_MS = 12000; // Fail gracefully if quota check hangs
+/** The conversation's reading column on a wide window: about seventy characters a line. */
+const READING_COLUMN_WIDTH = 720;
+/** On two facing pages, the share of the width the dream's page takes, on the left. */
+const DREAM_PAGE_SHARE = 0.36;
 
 // Sent turns and replies are built by the send operation; the screen adds its own notes.
 const createChatMessage = (role: 'user' | 'model', text: string, meta?: ChatMessage['meta']): ChatMessage => ({
@@ -821,6 +832,20 @@ function DreamChatContent() {
   };
 
   const media = useDreamMedia(dream);
+  const { width: windowWidth, height: windowHeight } = useContentWindow();
+  const safeTop = useSafeAreaInsets().top;
+  // A tablet or the open Duo on its side: the dream on the left page, the conversation on the right.
+  const spreadOpen = getWindowClass(windowWidth, windowHeight) === 'expanded';
+  const conversationWidth = spreadOpen ? windowWidth * (1 - DREAM_PAGE_SHARE) : windowWidth;
+  // Two facing pages are read at arm's length even when the conversation's page is narrow (the open Duo).
+  const readingWidth = spreadOpen || conversationWidth >= TABLET_BREAKPOINT
+    ? Math.min(READING_COLUMN_WIDTH, conversationWidth - 48)
+    : undefined;
+  const [paintingHeight, setPaintingHeight] = useState(0);
+  const lastMessage = messages[messages.length - 1];
+  const replyChoices = useMemo(() => (lastMessage?.role === 'model' && !lastMessage.meta?.isError
+    ? extractReplyChoices(lastMessage.text)
+    : []), [lastMessage]);
   const dreamImageUri = media.imageUrl;
 
   const handleBackPress = useCallback(() => {
@@ -942,7 +967,12 @@ function DreamChatContent() {
       {/* Without its own image the dream shows the bundled painting, which sets its own
           height (short in a short window, like a phone or an open Duo on its side); the
           title then sits just under it instead of at the bottom of a fixed frame. */}
-      <View style={dream?.imageUrl ? styles.imageContainer : styles.artworkContainer}>
+      {spreadOpen ? <View style={styles.spreadHeadSpace} /> : (
+      <View style={dream?.imageUrl ? styles.imageContainer : styles.artworkContainer}
+        onLayout={(event) => {
+          const next = Math.round(event.nativeEvent.layout.height);
+          setPaintingHeight((previous) => previous === next ? previous : next);
+        }}>
         {dream?.imageUrl ? (
           <Image
             source={dreamImageUri ? { uri: dreamImageUri } : null}
@@ -970,6 +1000,8 @@ function DreamChatContent() {
           ) : null}
         </LinearGradient>
       </View>
+      )}
+      <View style={readingWidth ? { width: '100%', maxWidth: readingWidth, alignSelf: 'center' } : undefined}>
       {/* Decorative rule between header and content */}
       <View style={styles.decoRuleContainer}>
         <View style={[DecoLines.rule, { backgroundColor: noctalia.accent.base }]} />
@@ -1075,6 +1107,7 @@ function DreamChatContent() {
           </View>
         </View>
       )}
+      </View>
     </>
   );
 
@@ -1104,43 +1137,76 @@ function DreamChatContent() {
     <LoadingIndicator text={t('dream_chat.thinking')} visible={showThinkingIndicator} focused={isFocused} />
   );
 
+  // The conversation: the messages in their reading column, the reply's choices, then the composer.
+  // At the limit the card under the field takes its place: nothing to type that could not be sent.
+  const conversation = (
+    <>
+      <MessagesList
+        messages={messages}
+        streamingReply={streamingReply}
+        isLoading={showThinkingIndicator}
+        loadingText={t('dream_chat.thinking')}
+        ListHeaderComponent={headerComponent}
+        ListFooterComponent={replyChoices.length > 0 && !messageLimitReached && !isInteractionLocked ? (
+          <ReplyChoices
+            choices={replyChoices}
+            maxWidth={readingWidth}
+            disabled={!hasQuotaCheckClearance}
+            onChoose={(choice) => { void sendMessage(choice, undefined, { userText: choice }); }}
+          />
+        ) : undefined}
+        readingWidth={readingWidth}
+        style={[styles.messagesContainer, { backgroundColor: noctalia.screen.background }]}
+        contentContainerStyle={styles.messagesContent}
+        onRetryMessage={handleRetryMessage}
+        retryA11yLabel={t('analysis.retry')}
+        onScrollStateChange={scrollActivity.set}
+      />
+
+      <ChatComposer
+        ref={composerRef}
+        draftKey={draftKey}
+        onSendText={(text) => { void sendMessage(text, undefined, { userText: text }); }}
+        placeholder={composerPlaceholder}
+        isLoading={isInteractionLocked}
+        isDisabled={messageLimitReached}
+        hideInput={messageLimitReached}
+        contentMaxWidth={readingWidth}
+        transcriptionLocale={transcriptionLocale}
+        footer={composerFooter}
+        header={composerHeader}
+      />
+    </>
+  );
+
   return (
     <ChatProvider isStreaming={isInteractionLocked}>
       <ScrollPerfProvider activity={scrollActivity}>
         <LinearGradient colors={gradientColors} style={styles.gradient}>
-          <PressableScale
-            onPress={handleBackPress}
-            style={[styles.floatingBackButton, shadows.lg, backButtonSurface]}
-            accessibilityRole="button"
-            accessibilityLabel={t('journal.back_button')}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <IconSymbol name="chevron.left" size={22} color={noctalia.accent.text} />
-          </PressableScale>
-
-          <MessagesList
-            messages={messages}
-            streamingReply={streamingReply}
-            isLoading={showThinkingIndicator}
-            loadingText={t('dream_chat.thinking')}
-            ListHeaderComponent={headerComponent}
-            style={[styles.messagesContainer, { backgroundColor: noctalia.screen.background }]}
-            contentContainerStyle={styles.messagesContent}
-            onRetryMessage={handleRetryMessage}
-            retryA11yLabel={t('analysis.retry')}
-            onScrollStateChange={scrollActivity.set}
-          />
-
-          <ChatComposer
-            ref={composerRef}
-            draftKey={draftKey}
-            onSendText={(text) => { void sendMessage(text, undefined, { userText: text }); }}
-            placeholder={composerPlaceholder}
-            isLoading={isInteractionLocked}
-            isDisabled={messageLimitReached}
-            transcriptionLocale={transcriptionLocale}
-            footer={composerFooter}
-            header={composerHeader}
+          {spreadOpen ? (
+            <View style={styles.spread}>
+              <View style={{ width: `${DREAM_PAGE_SHARE * 100}%` }}>
+                <ChatDreamPage dream={dream} imageUri={dreamImageUri}
+                  onAskAboutSymbol={(symbol) => composerRef.current?.prepareText(t('dream_chat.ask_about_symbol', { symbol }))}
+                  disabled={messageLimitReached} />
+              </View>
+              <View style={styles.spreadConversation}>
+                {conversation}
+                {/* The reading scrolls up to the screen's edge: the paper veils the status bar. */}
+                <LinearGradient pointerEvents="none"
+                  colors={[noctalia.screen.background, noctalia.screen.background, `${noctalia.screen.background}00`]}
+                  locations={[0, 0.6, 1]}
+                  style={[styles.spreadVeil, { height: safeTop + 20 }]} />
+              </View>
+            </View>
+          ) : conversation}
+          <ChatTopBar
+            title={dream.title.trim() || t('journal.detail.untitled_dream')}
+            thumbnailUri={dreamImageUri}
+            onBack={handleBackPress}
+            backLabel={t('journal.back_button')}
+            revealAfter={Math.max(0, paintingHeight - 52)}
+            backOnly={spreadOpen}
           />
         </LinearGradient>
       </ScrollPerfProvider>
@@ -1287,6 +1353,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
+  spread: { flex: 1, flexDirection: 'row' },
+  spreadConversation: { flex: 1, position: 'relative' },
+  // On two facing pages the painting is on the left page: the first block clears the way back.
+  spreadHeadSpace: { height: 52 },
+  spreadVeil: { position: 'absolute', top: 0, left: 0, right: 0 },
   floatingBackButton: {
     position: 'absolute',
     top: 50,
