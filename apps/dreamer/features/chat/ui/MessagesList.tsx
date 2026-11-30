@@ -29,7 +29,6 @@ import {
 } from '@/apps/dreamer/features/chat/useChatList';
 import { buildDisplayMessages } from '@/apps/dreamer/features/chat/streamingDisplay';
 import type { StreamingReply, StreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
-import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import type { ChatMessage } from '@/apps/dreamer/core/types';
 import { AnimatedLegendList } from '@legendapp/list/reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -41,6 +40,7 @@ import {
   Text,
   View,
   type StyleProp,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import Animated, {
@@ -67,6 +67,8 @@ interface MessagesListProps {
   ListFooterComponent?: LegendListComponent;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  /** On a wide window the messages read in a centred column this wide; the header keeps the full width. */
+  readingWidth?: number;
   onRetryMessage?: (message: ChatMessage) => void;
   retryA11yLabel?: string;
   onScrollStateChange?: (isScrolling: boolean) => void;
@@ -76,26 +78,26 @@ interface MessagesListProps {
  * UserMessage - Styled user message bubble
  */
 // Perf: memoize message bubbles so list-level rerenders don't re-render every visible message on the JS thread.
-const UserMessage = memo(function UserMessage({ message }: { message: ChatMessage; index: number }) {
+const UserMessage = memo(function UserMessage({ message, rowStyle, textStyle }: {
+  message: ChatMessage; index: number; rowStyle?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>;
+}) {
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
 
+  // The person's words keep their bubble; no avatar: the side already says who speaks.
   return (
     <FadeInStaggered>
-      <View style={[styles.messageRow, styles.messageRowUser]}>
+      <View style={[styles.messageRow, styles.messageRowUser, rowStyle]}>
         <LinearGradient
           colors={[noctalia.action.primary, noctalia.accent.strong]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[styles.messageBubble, styles.messageBubbleUser]}
         >
-          <MarkdownText tone="onAccent" style={[styles.messageText, { color: noctalia.action.primaryText }]}>
+          <MarkdownText tone="onAccent" style={[styles.messageText, textStyle, { color: noctalia.action.primaryText }]}>
             {message.text}
           </MarkdownText>
         </LinearGradient>
-        <View style={[styles.avatar, { backgroundColor: noctalia.surface.active }]}>
-          <IconSymbol name="person.fill" size={20} color={noctalia.text.primary} />
-        </View>
       </View>
     </FadeInStaggered>
   );
@@ -107,10 +109,11 @@ const UserMessage = memo(function UserMessage({ message }: { message: ChatMessag
 const AssistantMessage = memo(function AssistantMessage({
   message,
   isStreaming,
-  shouldHandwrite,
   isRetryableError,
   onRetry,
   retryA11yLabel,
+  rowStyle,
+  textStyle,
 }: {
   message: ChatMessage;
   index: number;
@@ -119,9 +122,12 @@ const AssistantMessage = memo(function AssistantMessage({
   isRetryableError: boolean;
   onRetry?: () => void;
   retryA11yLabel?: string;
+  rowStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 }) {
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
+  // A failed reply keeps a card around it and its retry; a reply reads on the page itself.
   const aiBubbleStyle = {
     backgroundColor: noctalia.surface.raised,
     borderColor: noctalia.surface.border,
@@ -129,25 +135,14 @@ const AssistantMessage = memo(function AssistantMessage({
   };
 
   const messageContent = (
-    <MarkdownText style={[styles.messageText, { color: noctalia.text.primary }]} isStreaming={isStreaming}>
+    <MarkdownText style={[styles.messageText, textStyle, { color: noctalia.text.primary }]} isStreaming={isStreaming}>
       {message.text}
     </MarkdownText>
   );
 
   return (
     <FadeInStaggered>
-      <View style={[styles.messageRow, styles.messageRowAI]}>
-        <View style={styles.avatarContainer}>
-          <MotiView
-            from={{ opacity: 0.15, scale: 1 }}
-            animate={{ opacity: shouldHandwrite ? 0.5 : 0.15, scale: shouldHandwrite ? 1.25 : 1 }}
-            transition={{ type: 'timing', duration: 600 }}
-            style={[styles.avatarGlow, { backgroundColor: noctalia.accent.base }]}
-          />
-          <View style={[styles.avatar, { backgroundColor: noctalia.accent.base }]}>
-            <IconSymbol name="brain" size={20} color={noctalia.action.primaryText} />
-          </View>
-        </View>
+      <View style={[styles.messageRow, styles.messageRowAI, rowStyle]}>
         {isRetryableError && onRetry ? (
           // The retry names itself under the failed reply: an icon alone read as decoration.
           <View style={styles.retryColumn}>
@@ -176,7 +171,7 @@ const AssistantMessage = memo(function AssistantMessage({
             </Pressable>
           </View>
         ) : (
-          <View style={[styles.messageBubble, styles.messageBubbleAI, aiBubbleStyle]}>
+          <View style={styles.messageReplyAI}>
             {messageContent}
           </View>
         )}
@@ -212,6 +207,8 @@ function BottomSpacer() {
   );
 }
 
+const WIDE_MESSAGE_TEXT: TextStyle = { fontSize: TypeScale.body.fontSize, lineHeight: TypeScale.body.lineHeight };
+
 /** Room between the last message and the composer, at rest and with a keyboard up. */
 const COMPOSER_GAP = 40;
 const COMPOSER_GAP_TYPING = 8;
@@ -239,6 +236,7 @@ export function MessagesList({
   loadingText,
   ListHeaderComponent,
   ListFooterComponent,
+  readingWidth,
   style,
   contentContainerStyle,
   onRetryMessage,
@@ -286,6 +284,11 @@ export function MessagesList({
   useRevealLatestMessageOnOpen(messages.length > 0, hasUserScrolled);
 
   const { ref, onContentSizeChange, onLayout, onScroll } = useMessageListProps();
+  // Read at arm's length on a tablet, the conversation takes the body size of the dream's reading.
+  const textStyle = readingWidth ? WIDE_MESSAGE_TEXT : undefined;
+  const rowStyle = useMemo<ViewStyle | undefined>(() => (readingWidth
+    ? { width: '100%', maxWidth: readingWidth, alignSelf: 'center' }
+    : undefined), [readingWidth]);
   const { isStreaming, hasAnimatedMessages } = useNewMessageAnimationContext();
   const { isNearBottom } = useMessageListContext();
   const { colors, mode } = useTheme();
@@ -387,7 +390,7 @@ export function MessagesList({
           isNew={isNew}
         >
           {item.role === 'user' ? (
-            <UserMessage message={item} index={index} />
+            <UserMessage message={item} index={index} rowStyle={rowStyle} textStyle={textStyle} />
           ) : (
             <AssistantMessage
               message={item}
@@ -397,6 +400,8 @@ export function MessagesList({
               isRetryableError={isRetryableError}
               onRetry={isRetryableError ? () => onRetryMessage?.(item) : undefined}
               retryA11yLabel={retryA11yLabel}
+              rowStyle={rowStyle}
+              textStyle={textStyle}
             />
           )}
         </MessageContextProvider>
@@ -413,7 +418,9 @@ export function MessagesList({
       messages.length,
       onRetryMessage,
       retryA11yLabel,
+      rowStyle,
       streamingReply,
+      textStyle,
     ]
   );
 
@@ -487,7 +494,7 @@ const styles = StyleSheet.create({
   messageRow: {
     flexDirection: 'row',
     marginBottom: 16,
-    marginHorizontal: 8,
+    paddingHorizontal: 16,
     gap: 8,
   },
   messageRowAI: {
@@ -496,32 +503,18 @@ const styles = StyleSheet.create({
   messageRowUser: {
     justifyContent: 'flex-end',
   },
-  avatarContainer: {
-    position: 'relative',
-    width: 32,
-    height: 32,
-  },
-  avatarGlow: {
-    position: 'absolute',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    top: -4,
-    left: -4,
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   messageBubble: {
     maxWidth: '85%',
     borderRadius: 12,
     padding: 12,
   },
   messageBubbleAI: {},
+  // A reply is set on the page like the reading, without a card: only the person's words are bubbles.
+  messageReplyAI: {
+    flexShrink: 1,
+    maxWidth: '100%',
+    paddingVertical: 4,
+  },
   messageBubbleUser: {},
   messageText: {
     fontSize: TypeScale.bodySm.fontSize,

@@ -37,6 +37,9 @@ const VEIL_LEAD = 64;
 
 const collapse = (text: string | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 
+/** How far each side of the painting fades into the page when the column is narrower than the window. */
+const SIDE_FADE_WIDTH = 96;
+
 /**
  * The dream's opening sentence, cut on a word when it runs long. None when the title already
  * is that opening, as for a dream not yet read: its title is its first line.
@@ -59,11 +62,12 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
   const { colors, mode } = useTheme();
   const tokens = getNoctaliaDesignTokens(colors, mode);
   const { t, currentLang } = useTranslation();
-  const { height, fontScale } = useWindowDimensions();
+  const { height, width: windowWidth, fontScale } = useWindowDimensions();
   const media = useDreamMedia(dream);
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [headlineHeight, setHeadlineHeight] = useState(0);
+  const [heroWidth, setHeroWidth] = useState(0);
   const uri = media.imageUrl
     ? withCacheBuster(media.imageUrl, getDreamImageVersion(dream ?? {}))
     : '';
@@ -110,8 +114,13 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
     cachePolicy="memory-disk" recyclingKey={`${dream?.id}:${uri}`} transition={0}
     onError={() => setFailedUri(uri)} style={IMAGE_FILL} />;
 
+  const sideFades = heroWidth > 0 && windowWidth - heroWidth >= 2 * SIDE_FADE_WIDTH;
+
   return (
-    <View className="relative bg-ink">
+    <View className="relative bg-ink" onLayout={(event) => {
+      const next = Math.round(event.nativeEvent.layout.width);
+      setHeroWidth((previous) => previous === next ? previous : next);
+    }}>
       {stageHeight ? <Animated.View className="absolute left-0 right-0 top-0 overflow-hidden"
         pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
         style={[{ height: stage, transformOrigin: 'top center' }, artworkStretch]}>
@@ -128,6 +137,14 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
         </Animated.View>
         <LinearGradient colors={veilColors} locations={[0, veilLead, (veilLead + 1) / 2, 1]}
           style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: veilHeight }} />
+        {/* In a column narrower than the window (a tablet), the painting's sides melt into
+            the page's ground instead of ending on two hard edges. */}
+        {sideFades ? <>
+          <LinearGradient colors={[ground, `${ground}00`]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+            style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDE_FADE_WIDTH }} />
+          <LinearGradient colors={[`${ground}00`, ground]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+            style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: SIDE_FADE_WIDTH }} />
+        </> : null}
       </Animated.View> : null}
       <View className="pb-4" onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
         {/* The hero paints the dream, or the day's painting without one, and the header rests on

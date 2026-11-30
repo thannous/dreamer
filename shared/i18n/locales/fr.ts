@@ -1380,6 +1380,8 @@ const translations: Record<string, string> = {
     'dream_chat.initial_greeting': 'Je suis là pour t’aider à approfondir ta réflexion sur « {title} ». Que veux-tu savoir ?',
     'dream_chat.error_message': 'Cette réponse n’a pas pu arriver. Réessaie.',
     'dream_chat.input.placeholder': 'Écris ta réponse...',
+    'dream_chat.ask_about_symbol': 'Que dit « {symbol} » de ce rêve ?',
+    'dream_chat.spread.symbols_hint': 'Symboles — touches-en un pour en parler',
     'dream_chat.input.recording_placeholder': 'Écoute en cours...',
     'dream_chat.mic.start': 'Commencer la dictée',
     'dream_chat.mic.stop': 'Arrêter la dictée',

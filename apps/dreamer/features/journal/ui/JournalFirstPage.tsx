@@ -11,6 +11,14 @@ import { TID } from '@/shared/platform/testIDs';
 
 /** The same journal and pen as the save animation's, cut out so one image sits on both grounds. */
 const NOTEBOOK = require('@/assets/images/journal-first-page.webp');
+/**
+ * Everything on the page but the notebook, in points at the default text size: the top
+ * padding, icon, title, body, the spacer's minimum, the button, the five gaps between
+ * them and the foot's padding. On a short window (a tablet on its side) the notebook
+ * takes only what is left, so the button stands above the tab bar without scrolling.
+ */
+const PAGE_WITHOUT_ART = 32 + 25 + 70 + 44 + 12 + 56 + 5 * 16 + 24;
+const MIN_ART_HEIGHT = 120;
 
 type JournalFirstPageProps = {
   bottomInset: number;
@@ -25,6 +33,10 @@ export function JournalFirstPage({ bottomInset, onStartDream, onSettings }: Jour
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
   const [contentHeight, setContentHeight] = useState(0);
+  const artCap = fontScale > 1.2 ? 180 : 240;
+  const artMaxHeight = contentHeight > 0
+    ? Math.max(MIN_ART_HEIGHT, Math.min(artCap, contentHeight - PAGE_WITHOUT_ART * Math.max(1, fontScale)))
+    : artCap;
 
   return (
     <View className="flex-1 bg-ink" style={{ marginBottom: bottomInset }}>
@@ -59,7 +71,7 @@ export function JournalFirstPage({ bottomInset, onStartDream, onSettings }: Jour
               contentFit="contain"
               accessible={false}
               importantForAccessibility="no"
-              style={{ width: '100%', alignSelf: 'center', aspectRatio: 1.5, maxHeight: fontScale > 1.2 ? 180 : 240 }}
+              style={{ width: '100%', alignSelf: 'center', aspectRatio: 1.5, maxHeight: artMaxHeight }}
             />
             <Text className="font-sans text-[15px] leading-[22px] text-ivory-muted">
               {t('journal.first_page.body')}

@@ -43,11 +43,13 @@ async function doubleWebText(browser: Browser, testID: string) {
 
 async function firstEditor({ app, browser, screen }: Fixtures) {
   await app.open();
-  const skip = screen.getByRole('button', 'Passer', { exact: true, visible: true });
+  // The intro's "Passer l'introduction" opens the journal; capture is one tab away.
+  const skip = screen.getByRole('button', 'Passer l’introduction', { exact: true, visible: true });
   await expect(skip).toBeVisible();
   expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBeNull();
   await markObservation(browser, 'before-skip');
   await skip.tap();
+  await screen.getByTestId('tab.addDream', { visible: true }).tap();
   const editor = screen.getByTestId('input.dreamTranscript', { visible: true });
   await expect(editor).toHaveValue('');
   await markObservation(browser, 'field-visible');

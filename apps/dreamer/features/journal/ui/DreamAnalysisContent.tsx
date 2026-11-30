@@ -14,6 +14,7 @@ import { DreamReadingWait } from '@/apps/dreamer/features/journal/story/DreamRea
 import { DreamSymbolConstellation } from '@/apps/dreamer/features/journal/story/DreamSymbolConstellation';
 import { DreamSymbolEntry } from '@/apps/dreamer/features/journal/symbols/DreamSymbolEntry';
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
+import { userTextDirectionStyle } from '@/apps/dreamer/core/dream/textDirection';
 
 /** Ready text is readable immediately; the decorative constellation has its own timeline. */
 function Chapter({ className, testID, onLayout, children }: {
@@ -43,7 +44,7 @@ export function DreamQuote({ dream, align = 'center', className = '' }: {
   return (
     <View className={`gap-3 ${centred ? 'items-center px-2' : 'items-start'} ${className}`}>
       {centred ? <BookOrnament /> : <View accessible={false} className="h-px w-8 bg-champagne opacity-40" />}
-      <Text testID={tid(TID.Text.DreamDetailQuote)}
+      <Text testID={tid(TID.Text.DreamDetailQuote)} style={centred ? undefined : userTextDirectionStyle(quote)}
         className={`font-serif-italic text-[18px] leading-7 text-ivory ${centred ? 'text-center' : ''}`}>{t('common.quoted', { text: quote })}</Text>
       {isPoeticDreamQuote(dream) ? (
         <Text className={`font-serif-italic text-[13px] text-ivory-muted ${centred ? 'text-center' : ''}`}>
