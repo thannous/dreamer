@@ -1,5 +1,5 @@
 import { useNavigation } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ScopedTheme } from 'uniwind';
 
@@ -8,7 +8,7 @@ import { Screen } from '@/components/atmosphere/Screen';
 import { OnboardingScrim } from '@/constants/theme';
 import { ReminderOrbitalClock } from '@/components/onboarding/ReminderOrbitalClock';
 import { StepDots } from '@/components/onboarding/StepDots';
-import { BackLink, Button, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Text } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useSettings } from '@/context/SettingsContext';
@@ -33,10 +33,12 @@ export default function ReminderStep() {
   const { setReminders } = useSettings();
   const { fontScale } = useWindowDimensions();
   const [timeDraft, setTimeDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
   const largeText = fontScale >= 1.5;
   const timeEntry = timeDraft ?? formatHour(state.reminder.hour, state.reminder.minute);
   const parsedTime = parseTimeEntry(timeEntry);
-  const invalidTime = state.reminder.enabled && parsedTime === null;
+  const invalidTime = parsedTime === null;
 
   const changeTime = (value: string) => {
     const formatted = formatTimeEntry(value);
@@ -63,12 +65,6 @@ export default function ReminderStep() {
     void update((current) => ({ reminder: { ...current.reminder, ...next } }));
   };
 
-  const toggleReminder = () => {
-    void update((current) => ({
-      reminder: { ...current.reminder, enabled: !current.reminder.enabled },
-    }));
-  };
-
   const leave = async () => {
     await complete();
     // Onboarding is behind the listener now: home becomes the only screen of
@@ -84,42 +80,45 @@ export default function ReminderStep() {
   };
 
   const finish = async () => {
-    if (state.reminder.enabled) {
-      const granted = await requestPermission();
+    if (!parsedTime || submitting.current) return;
+    submitting.current = true;
+    setSaving(true);
 
+    try {
+      const granted = await requestPermission().catch(() => false);
       if (granted) {
-        const schedule = {
-          enabled: true,
-          hour: state.reminder.hour,
-          minute: state.reminder.minute,
-          days: [],
-        };
-
+        const reminder = { ...parsedTime, enabled: true };
+        const schedule = { ...reminder, days: [] };
         await setReminders(schedule);
         await syncReminders(schedule, {
           title: t('reminders.notification.title'),
           body: t('reminders.notification.body'),
         }).catch(() => {});
+        await update({ reminder });
       }
+      await leave();
+    } finally {
+      submitting.current = false;
+      setSaving(false);
     }
-
-    await leave();
   };
 
   const footer = (
     <View className="gap-2 px-gutter pb-4 pt-1">
       <Button
-        testID={TID.Button.OnboardingContinue}
-        label={t('onboarding.reminder.done')}
-        labelVariant="body"
+        testID={TID.Option.ReminderEnable}
+        label={t('onboarding.reminder.enable')}
         disabled={invalidTime}
+        loading={saving}
         onPress={finish}
       />
       <Button
+        testID={TID.Button.OnboardingContinue}
         label={t('common.later')}
         labelVariant="body"
         variant="ghost"
-        onPress={leave}
+        disabled={saving}
+        onPress={() => { if (!submitting.current) void leave(); }}
       />
     </View>
   );
@@ -141,30 +140,24 @@ export default function ReminderStep() {
 
           <ScrollView
             className="flex-1"
-            contentContainerClassName="pb-2 pt-5"
+            contentContainerClassName="flex-grow pb-2 pt-5"
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
             <View className="gap-3 px-gutter">
               <Text variant="h1">{t('onboarding.reminder.title')}</Text>
-              <Rule className="self-start" />
               <Text variant="bodySm">{t('onboarding.reminder.subtitle')}</Text>
             </View>
 
-            <ReminderOrbitalClock
-              enabled={state.reminder.enabled}
-              enableLabel={t('onboarding.reminder.enable')}
-              error={invalidTime ? t('onboarding.reminder.time.error') : undefined}
-              onChangeTime={changeTime}
-              onStepTime={stepTime}
-              onToggle={toggleReminder}
-              time={timeEntry}
-              timeHint={t(
-                state.reminder.enabled
-                  ? 'onboarding.reminder.time.hint'
-                  : 'onboarding.reminder.time.disabled'
-              )}
-              timeLabel={t('onboarding.reminder.at')}
-            />
+            <View className="flex-1 justify-center py-4">
+              <ReminderOrbitalClock
+                error={invalidTime ? t('onboarding.reminder.time.error') : undefined}
+                onChangeTime={changeTime}
+                onStepTime={stepTime}
+                time={timeEntry}
+                timeHint={t('onboarding.reminder.time.hint')}
+                timeLabel={t('onboarding.reminder.at')}
+              />
+            </View>
 
             {largeText ? footer : null}
           </ScrollView>

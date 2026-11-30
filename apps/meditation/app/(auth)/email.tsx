@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { Button, Rule, Text, TextField } from '@/components/ui';
+import { Button, Text, TextField } from '@/components/ui';
 import { useTranslation } from '@/context/LanguageContext';
 
 export default function EmailScreen() {
@@ -18,8 +18,7 @@ export default function EmailScreen() {
         <View className="gap-6">
           <View className="gap-3">
             <Text variant="h1">{t('auth.email.title')}</Text>
-            <Rule className="self-start" />
-          </View>
+            </View>
 
           <View className="gap-4">
             <TextField

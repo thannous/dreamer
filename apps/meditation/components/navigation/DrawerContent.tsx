@@ -25,9 +25,6 @@ const LINK_HIT_SLOP = { top: 6, bottom: 6, left: 4, right: 4 } as const;
 const LINKS = [
   { href: '/favorites', icon: 'bookmark.fill', label: 'favorites.title' },
   { href: '/settings', icon: 'gear', label: 'settings.title' },
-  { href: '/settings/help', icon: 'questionmark.circle', label: 'settings.help' },
-  // A document, not a lock: the page holds the terms and the privacy notice.
-  { href: '/settings/legal', icon: 'doc.text', label: 'settings.legal' },
 ] as const;
 
 function DrawerLink({

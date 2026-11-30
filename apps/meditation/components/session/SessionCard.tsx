@@ -25,9 +25,10 @@ type Props = {
   variant?: 'row' | 'feature';
   appearance?: ThemeMode;
   testID?: string;
+  listContext?: 'catalogue' | 'category' | 'saved';
 };
 
-export function SessionCard({ session, variant = 'row', appearance, testID }: Props) {
+export function SessionCard({ session, variant = 'row', appearance, testID, listContext = 'catalogue' }: Props) {
   const router = useRouter();
   const { t } = useTranslation();
   const { favorites } = useLibraryMetadata();
@@ -58,11 +59,15 @@ export function SessionCard({ session, variant = 'row', appearance, testID }: Pr
   const savedLabel = saved
     ? premiumLocked
       ? t('session.saved.locked')
-      : t('favorites.title')
+      : t('session.favorite.remove')
     : null;
-  const durationMeta = `${t('common.minutes', { count: minutes })} · ${category}`;
+  const duration = t('common.minutes', { count: minutes });
+  const durationMeta = listContext === 'catalogue' ? `${duration} · ${category}` : duration;
+  const savedList = listContext === 'saved';
+  const panelAppearance = savedList ? undefined : appearance;
   const artwork = getSessionArtwork(session.id, appearance);
-  const accessibilityLabel = [title, durationMeta, methodLabel, ...benefits, accessLabel, savedLabel]
+  const accessibilityLabel = [title, durationMeta, savedList ? null : methodLabel,
+    ...(savedList ? [] : benefits), accessLabel, savedList && !premiumLocked ? null : savedLabel]
     .filter(Boolean)
     .join('. ');
 
@@ -136,26 +141,26 @@ export function SessionCard({ session, variant = 'row', appearance, testID }: Pr
 
   const rowContent = (
     <>
-      {!appearance ? (
+      {!panelAppearance ? (
         <SessionArtwork
           accent={session.accent}
           source={artwork}
           rounded="md"
-          className="h-16 w-16"
+          className={savedList ? 'h-12 w-12' : 'h-16 w-16'}
         />
       ) : null}
       <View className="min-w-0 flex-1">
         {/* A list row names the session, its length and its method. The three
             benefits stay in the accessible name and on the session page: six
             lines per card made the catalogue a wall of text. */}
-        <Text variant="h2" testID={testID ? `${testID}.title` : undefined}>
+        <Text variant={savedList ? 'h3' : 'h2'} testID={testID ? `${testID}.title` : undefined}>
           {title}
         </Text>
         <Text variant="bodySm" tone={appearance ? 'default' : undefined} className="mt-1">
           {durationMeta}
         </Text>
-        {practiceLine}
-        {savedLabel ? (
+        {savedList ? null : practiceLine}
+        {savedLabel && (!savedList || premiumLocked) ? (
           <Text variant="caption" className="mt-1" testID={testID ? `${testID}.saved` : undefined}>
             {savedLabel}
           </Text>
@@ -175,13 +180,13 @@ export function SessionCard({ session, variant = 'row', appearance, testID }: Pr
       onPressOut={handlePressOut}
       style={style}
       className={
-        appearance
+        panelAppearance
           ? 'rounded-xl'
           : 'flex-row items-start gap-4 rounded-xl border border-hairline bg-ink-card p-3'
       }>
-      {appearance ? (
+      {panelAppearance ? (
         <ArtworkGlassPanel
-          appearance={appearance}
+          appearance={panelAppearance}
           artwork={artwork}
           contentStyle={styles.glassRow}
           testID={testID ? `${testID}.glass` : undefined}>

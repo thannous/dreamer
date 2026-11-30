@@ -266,7 +266,7 @@ describe('immersive breathing trainer', () => {
       accessibilityState: { checked: false },
       accessibilityLabel: 'Turn spoken guidance on',
     });
-    expect(screen.getByTestId('btn.breathe.voice')).toHaveTextContent('Spoken guidance');
+    expect(screen.getByTestId('btn.breathe.voice')).toHaveTextContent('Voice');
     expect(screen.getByTestId('btn.breathe.haptic').props).toMatchObject({
       accessibilityRole: 'switch',
       accessibilityState: { checked: true },

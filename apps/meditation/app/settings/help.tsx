@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { BackLink, Button, Card, IconSymbol, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Card, IconSymbol, Text } from '@/components/ui';
 import { SUPPORT_EMAIL } from '@/constants/legalLinks';
 import { useTranslation } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -53,7 +53,6 @@ export default function HelpScreen() {
         showsVerticalScrollIndicator={false}>
         <View className="gap-3">
           <Text variant="h1">{t('help.title')}</Text>
-          <Rule className="self-start" />
         </View>
 
         <Card>

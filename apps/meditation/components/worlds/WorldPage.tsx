@@ -10,14 +10,16 @@ export function WorldPage({
   children,
   edges = ['top', 'bottom'],
   className,
+  scrimStrength,
 }: React.PropsWithChildren<{
   edges?: readonly Edge[];
   className?: string;
+  scrimStrength?: number;
 }>) {
   const { world } = useWorld();
 
   return (
-    <WorldScene world={world} artwork="journey" edges={edges} className={className}>
+    <WorldScene world={world} artwork="journey" edges={edges} className={className} scrimStrength={scrimStrength}>
       {children}
     </WorldScene>
   );

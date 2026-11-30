@@ -184,15 +184,15 @@ describe('TI-391 essential text reflow', () => {
   });
 
   it.each([1, 1.3, 1.6, 2])(
-    'lets the session ritual wrap at font scale %s',
+    'lets the session format wrap at font scale %s',
     (fontScale) => {
       setFontScale(fontScale);
       render(<SessionDetail />);
 
-      const ritualCopy = translate('fr', 'world.sanctuary.ritual');
-      const ritual = screen.getByTestId('session.ritual');
-      expect(ritual.props.children).toBe(ritualCopy);
-      expectUntruncated(ritual);
+      const format = screen.getByTestId('session.format');
+      expect(format.props.children).toBe(translate('fr', 'session.format'));
+      expectUntruncated(format);
+      expect(screen.queryByTestId('session.ritual')).toBeNull();
       expect(screen.getByTestId(TID.Screen.SessionDetail)).toBeTruthy();
     }
   );

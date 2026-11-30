@@ -50,12 +50,12 @@ describe('world-aware breathing options', () => {
   });
 
   it.each([
-    ['constellation', 'calm', 'Constellation'],
-    ['dawn', 'coherent', 'Inner dawn'],
-    ['forest', 'box', 'Inner forest'],
+    ['constellation', 'calm', 'Calming'],
+    ['dawn', 'coherent', 'Coherent breathing'],
+    ['forest', 'box', 'Box breathing'],
   ] as const)(
     'puts the %s signature first over one glass surface per option',
-    async (worldId: WorldId, signaturePatternId: BreathingPatternId, worldName: string) => {
+    async (worldId: WorldId, signaturePatternId: BreathingPatternId, patternName: string) => {
       await AsyncStorage.setItem(StorageKey.world, JSON.stringify(worldId));
 
       const view = render(<BreatheTab />, {
@@ -63,7 +63,7 @@ describe('world-aware breathing options', () => {
       });
 
       await waitFor(() =>
-        expect(screen.getAllByRole('button')[0]).toHaveTextContent(new RegExp(worldName))
+        expect(screen.getAllByRole('button')[0]).toHaveTextContent(new RegExp(patternName))
       );
 
       const options = screen.getAllByRole('button');

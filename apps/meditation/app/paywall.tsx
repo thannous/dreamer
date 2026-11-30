@@ -76,14 +76,6 @@ function PlanCard({
           {offer.priceLabel}
         </Text>
       </View>
-      <Text variant="bodySm" className="mt-1" testID="paywall.plan.trial">
-        {offer.period === 'annual'
-          ? t('paywall.plan.trial', { price: offer.priceLabel })
-          : t('paywall.plan.price.monthly', { price: offer.priceLabel })}
-      </Text>
-      <Text variant="caption" className="mt-2" testID="paywall.plan.renewal">
-        {t('paywall.plan.renewal')}
-      </Text>
     </View>
   );
 }
@@ -259,15 +251,9 @@ export default function PaywallScreen() {
           prioritizeOffer ? 'px-gutter pb-6 pt-2 gap-4' : 'px-gutter pb-6 pt-2 gap-6'
         }
         showsVerticalScrollIndicator={false}>
-        <Text variant="overline">{t('paywall.title')}</Text>
+        <Text variant="h1">{t('paywall.title')}</Text>
 
-        {prioritizeOffer ? null : (
-          <View className="gap-3">
-            <Text variant="display">{t('paywall.subtitle')}</Text>
-            <Rule className="self-start" />
-            <Text variant="quote">{t(reasonKey)}</Text>
-          </View>
-        )}
+        {prioritizeOffer ? null : <Text variant="body">{t(reasonKey)}</Text>}
 
         {offer ? <PlanCard offer={offer} compact={prioritizeOffer} /> : null}
 
@@ -276,13 +262,6 @@ export default function PaywallScreen() {
         {/* Keep the commercial terms in the first viewport at 150–200% text,
             where a sticky footer would cover the offer itself. */}
         {largeText ? purchaseActions : null}
-
-        {prioritizeOffer ? (
-          <View className="gap-3">
-            <Text variant="h1">{t('paywall.subtitle')}</Text>
-            <Rule className="self-start" />
-          </View>
-        ) : null}
 
         <Card featured>
           <View className="gap-3">

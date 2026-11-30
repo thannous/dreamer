@@ -174,7 +174,8 @@ describe('Search and Profile world surfaces', () => {
       'Return to Bringing the breath down · 10 min'
     );
     expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('Open this session');
-    expect(screen.getByText('Days this week')).toBeTruthy();
+    expect(screen.getByText('This week')).toBeTruthy();
+    expect(screen.getByTestId('profile.calendar-glass')).toBeTruthy();
     expect(screen.queryByText('Best run')).toBeNull();
     expect(screen.queryByText('Not yet today')).toBeNull();
     expect(screen.getByTestId('profile.favorites.locked')).toHaveTextContent(

@@ -79,8 +79,6 @@ export function TrainerControls({
       label: soundLabel,
       name: soundName,
       enabled: soundEnabled,
-      iconOn: 'speaker.wave.2.fill' as const,
-      iconOff: 'speaker.slash.fill' as const,
       onToggle: onToggleSound,
     },
     voiceTestID && voiceLabel && voiceName && onToggleVoice
@@ -89,8 +87,6 @@ export function TrainerControls({
           label: voiceLabel,
           name: voiceName,
           enabled: voiceEnabled,
-          iconOn: 'waveform' as const,
-          iconOff: 'waveform' as const,
           onToggle: onToggleVoice,
         }
       : null,
@@ -100,8 +96,6 @@ export function TrainerControls({
           label: hapticLabel,
           name: hapticName,
           enabled: hapticEnabled,
-          iconOn: 'water.waves' as const,
-          iconOff: 'water.waves' as const,
           onToggle: onToggleHaptic,
         }
       : null,
@@ -148,8 +142,6 @@ export function TrainerControls({
               <AssistanceSwitch
                 key={item.testID}
                 {...item}
-                color={colors.accentText}
-                mutedColor={colors.textSecondary}
                 onColor={colors.textOnAccent}
               />
             ))}
@@ -161,23 +153,15 @@ export function TrainerControls({
 }
 
 function AssistanceSwitch({
-  color,
   enabled,
-  iconOff,
-  iconOn,
   label,
-  mutedColor,
   name,
   onColor,
   onToggle,
   testID,
 }: {
-  color: string;
   enabled: boolean;
-  iconOff: React.ComponentProps<typeof IconSymbol>['name'];
-  iconOn: React.ComponentProps<typeof IconSymbol>['name'];
   label: string;
-  mutedColor: string;
   name: string;
   onColor: string;
   onToggle: () => void;
@@ -194,10 +178,9 @@ function AssistanceSwitch({
       accessibilityState={{ checked: enabled }}
       hitSlop={8}
       onPress={onToggle}
-      className={`min-h-12 shrink-0 flex-row items-center justify-center gap-2 rounded-full border px-3 py-2 active:opacity-70 ${
+      className={`min-h-12 shrink-0 flex-row items-center justify-center gap-2 rounded-full border px-2.5 py-2 active:opacity-70 ${
         enabled ? 'border-champagne-text' : 'border-hairline'
       }`}>
-      <IconSymbol name={enabled ? iconOn : iconOff} color={enabled ? color : mutedColor} size={20} />
       <Text variant="caption" tone={enabled ? 'default' : 'muted'}>
         {name}
       </Text>

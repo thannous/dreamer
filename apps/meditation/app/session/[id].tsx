@@ -3,11 +3,10 @@ import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { WorldScene } from '@/components/worlds/WorldScene';
-import { PracticeProgress } from '@/components/journey/PracticeProgress';
-import { BenefitList } from '@/components/session/BenefitList';
-import { BackLink, Button, Card, IconSymbol, Rule, Text } from '@/components/ui';
+import { BackLink, Button, Card, IconSymbol, Text } from '@/components/ui';
 import { Themes } from '@/constants/theme';
 import { resolveAccessibleWorld } from '@/constants/worlds';
+import { getSessionPractice } from '@/content/sessionPractice';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
@@ -58,6 +57,7 @@ export default function SessionDetail() {
     );
   }
 
+  const { setupBenefit } = getSessionPractice(session.id);
   const entry = progress[session.id];
   const ratio = entry ? entry.positionSec / session.durationSec : 0;
   const canResume = ratio >= RESUME_MIN_RATIO && ratio <= RESUME_MAX_RATIO;
@@ -131,41 +131,16 @@ export default function SessionDetail() {
             {t('common.minutes', { count: toMinutes(session.durationSec) })} ·{' '}
             {t(`category.${session.categorySlug}.name` as TranslationKey)}
           </Text>
-          <PracticeProgress world={world} stage="prepare" className="mt-3" />
-          <Text variant="bodySm" tone="muted" testID="session.ritual">
-            {t(`world.${world.id}.ritual` as TranslationKey)}
-          </Text>
+          <Text variant="bodySm" testID="session.format">{t('session.format')}</Text>
+          {setupBenefit ? (
+            <Text variant="bodySm" testID="session.setup">
+              {t(`session.${session.id}.benefit.${setupBenefit}` as TranslationKey)}
+            </Text>
+          ) : null}
         </View>
 
         <Card>
-          <View className="gap-6">
-            <View className="gap-2">
-              <Text variant="quote">{t(`session.${session.id}.description` as TranslationKey)}</Text>
-              <Text variant="caption" tone="muted" testID="session.format">
-                {t('session.format')}
-              </Text>
-            </View>
-
-            <View className="gap-3">
-              <Text variant="overline">{t('session.benefits')}</Text>
-              <BenefitList session={session} />
-            </View>
-
-            {(entry?.completedCount ?? 0) > 0 ? (
-              <Text variant="caption">
-                {(entry?.completedCount ?? 0) === 1
-                  ? t('session.completed.one')
-                  : t('session.completed', { count: entry?.completedCount ?? 0 })}
-              </Text>
-            ) : null}
-
-            {session.isPremium && subscriptionsEnabled ? (
-              <View className="gap-2 border-t border-hairline pt-5">
-                <Text variant="h3">{t('session.premium.title')}</Text>
-                <Rule className="mt-3 self-start" />
-              </View>
-            ) : null}
-          </View>
+          <Text variant="body">{t(`session.${session.id}.description` as TranslationKey)}</Text>
         </Card>
       </ScrollView>
 

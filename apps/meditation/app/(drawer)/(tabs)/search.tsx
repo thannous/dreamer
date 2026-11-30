@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
 import { SessionCard } from '@/components/session/SessionCard';
-import { ArtworkGlassPanel, Chip, Rule, Text, TextField } from '@/components/ui';
+import { ArtworkGlassPanel, Button, Chip, Rule, Text, TextField } from '@/components/ui';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { getCategoryArtwork } from '@/constants/catalogArtwork';
 import { Atmosphere, Themes, type ThemeMode } from '@/constants/theme';
@@ -68,6 +68,7 @@ export default function SearchTab() {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [maxLength, setMaxLength] = useState<number | null>(null);
+  const [durationExpanded, setDurationExpanded] = useState(false);
   const compact = useCompactLayout();
   const { world } = useWorld();
   const worldColors = Themes[world.appearance];
@@ -119,20 +120,30 @@ export default function SearchTab() {
           returnKeyType="search"
         />
 
-        <View className="flex-row flex-wrap gap-2">
+        <View className="gap-3">
           <Chip
-            label={t('search.filter.any')}
-            selected={maxLength === null}
-            onPress={() => setMaxLength(null)}
+            className="self-start"
+            testID="btn.search.duration"
+            label={`${t('search.filter.duration')} · ${maxLength === null
+              ? t('search.filter.any') : t('search.filter.under', { count: maxLength })}`}
+            accessibilityState={{ expanded: durationExpanded }}
+            onPress={() => setDurationExpanded((expanded) => !expanded)}
           />
-          {LENGTHS.map((minutes) => (
-            <Chip
-              key={minutes}
-              label={t('search.filter.under', { count: minutes })}
-              selected={maxLength === minutes}
-              onPress={() => setMaxLength(minutes)}
-            />
-          ))}
+          {durationExpanded ? (
+            <View className="flex-row flex-wrap gap-2">
+              {[null, ...LENGTHS].map((minutes) => (
+                <Chip
+                  key={minutes ?? 'any'}
+                  label={minutes === null ? t('search.filter.any') : t('search.filter.under', { count: minutes })}
+                  selected={maxLength === minutes}
+                  onPress={() => {
+                    setMaxLength(minutes);
+                    setDurationExpanded(false);
+                  }}
+                />
+              ))}
+            </View>
+          ) : null}
         </View>
 
         {!isFiltered ? (
@@ -152,8 +163,9 @@ export default function SearchTab() {
         ) : null}
 
         <View className="gap-3">
-          <Text variant="h2">{isFiltered ? countLabel : t('search.all')}</Text>
-          <Rule className="self-start" />
+          {results.length > 0 ? (
+            <Text variant="h2">{isFiltered ? countLabel : t('search.all')}</Text>
+          ) : null}
 
           {results.length === 0 ? (
             <ArtworkGlassPanel
@@ -165,12 +177,15 @@ export default function SearchTab() {
                 lineColor={worldColors.accentText}
                 dustColor={Atmosphere[world.appearance].star}
               />
-              <Text variant="h3" className="text-center">
-                {t('search.empty.title')}
-              </Text>
-              <Text variant="bodySm" className="text-center">
-                {t('search.empty.subtitle')}
-              </Text>
+              <Text variant="h3" className="text-center">{countLabel}</Text>
+              <Button
+                variant="secondary"
+                label={t('search.reset')}
+                onPress={() => {
+                  setQuery('');
+                  setMaxLength(null);
+                }}
+              />
             </ArtworkGlassPanel>
           ) : (
             results.map((session) => (

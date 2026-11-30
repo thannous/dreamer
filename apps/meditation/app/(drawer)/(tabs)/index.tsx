@@ -4,10 +4,9 @@ import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { DailyRitualShelf } from '@/components/journey/DailyRitualShelf';
 import { UpcomingJourneyRail } from '@/components/journey/UpcomingJourneyRail';
-import { WeeklyJourney } from '@/components/journey/WeeklyJourney';
 import { ARTWORK_TEXT_HALO, WorldJourneyPicker } from '@/components/journey/WorldJourneyPicker';
 import { WorldPreviewShelf } from '@/components/journey/WorldPreviewShelf';
-import { Button, Card, Eyebrow, IconSymbol, Tag, Text } from '@/components/ui';
+import { Button, Card, IconSymbol, Tag, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { Themes } from '@/constants/theme';
 import { DEFAULT_WORLD_ID, WORLD_BY_ID, WORLD_IDS, type WorldId } from '@/constants/worlds';
@@ -20,7 +19,6 @@ import { useWorldPurchases } from '@/context/WorldPurchaseContext';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
 import type { TranslationKey } from '@/lib/i18n';
 import type { MeditationSession } from '@/lib/types';
-import { greetingKey, toMinutes } from '@/lib/library';
 import { toLocalDay } from '@/lib/streak';
 import { TID } from '@/lib/testIDs';
 import {
@@ -42,7 +40,7 @@ export default function HomeTab() {
   const { width, height, fontScale } = useWindowDimensions();
   const compactViewport = height < SHORT_VIEWPORT_HEIGHT || fontScale > 1.15;
   const narrowViewport = width < 375;
-  const { progress, practiceLog } = useLibrary();
+  const { progress } = useLibrary();
   const { state: onboarding } = useOnboarding();
   const {
     gateForSession,
@@ -121,7 +119,6 @@ export default function HomeTab() {
   // a late-night ritual must belong to the evening the listener is living.
   const [now] = useState(() => new Date());
   const today = toLocalDay(now);
-  const hour = now.getHours();
 
   const isPlayable = useCallback(
     (session: MeditationSession) => {
@@ -255,21 +252,6 @@ export default function HomeTab() {
     }
   }, [retryOffers]);
 
-  const recommendationExplanation = resume
-    ? t('home.resume.title')
-    : recommendation.reason === 'goal-duration' && recommendation.matchedGoal
-      ? t('home.recommended.because.goalDuration', {
-          goal: t(`onboarding.goals.${recommendation.matchedGoal}` as TranslationKey),
-          count: toMinutes(recommendation.session.durationSec),
-        })
-      : recommendation.reason === 'goal' && recommendation.matchedGoal
-        ? t('home.recommended.because.goal', {
-            goal: t(`onboarding.goals.${recommendation.matchedGoal}` as TranslationKey),
-          })
-        : recommendation.reason === 'duration' && onboarding.dailyIntentionMin
-          ? t('home.recommended.because.duration', { count: onboarding.dailyIntentionMin })
-          : null;
-
   return (
     <WorldScene
       world={world}
@@ -284,16 +266,15 @@ export default function HomeTab() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled">
         <View
-          style={{ minHeight: Math.round(height * (compactViewport ? 0.32 : 0.38)) }}
-          className={compactViewport ? 'justify-between gap-4' : 'justify-between gap-6'}
+          style={{ minHeight: Math.min(200, Math.round(height * 0.24)) }}
+          className="justify-end pt-12"
           testID="home.world.hero">
-          <Eyebrow className="pr-12">{t(greetingKey(hour))}</Eyebrow>
           <View className={compactViewport ? 'gap-3' : 'gap-4'}>
             {/* At most one line per word: a single word wider than the screen
                 (Constellation with large text) shrinks instead of breaking
                 mid-word, since a split word would need an extra line. */}
             <Text
-              variant={narrowViewport ? 'hero' : 'saga'}
+              variant={narrowViewport ? 'h1' : 'hero'}
               accessibilityRole="header"
               maxFontSizeMultiplier={1.4}
               numberOfLines={worldName.split(/\s+/).length}
@@ -301,10 +282,9 @@ export default function HomeTab() {
               testID="home.world.name">
               {worldName}
             </Text>
-            <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
-              <Tag label={t(`world.${world.id}.moment` as TranslationKey)} />
-              <Text variant="quote">{t(`world.${world.id}.role` as TranslationKey)}</Text>
-            </View>
+            <Text variant="body" style={world.appearance === 'dark' ? ARTWORK_TEXT_HALO : undefined}>
+              {t(`world.${world.id}.moment` as TranslationKey)}
+            </Text>
             {world.access === 'purchase' && activeWorldAccess === 'owned' ? (
               <Tag label={t('world.purchase.owned')} testID="home.world.owned" />
             ) : null}
@@ -350,17 +330,8 @@ export default function HomeTab() {
         </View>
 
         <View
-          className={compactViewport ? 'mt-5 gap-3' : 'mt-7 gap-3'}
+          className="mt-3 gap-3"
           testID="home.journey.deck">
-          {recommendationExplanation ? (
-            <Text
-              variant="bodySm"
-              tone="default"
-              style={world.appearance === 'dark' ? ARTWORK_TEXT_HALO : undefined}
-              testID="home.journey.reason">
-              {recommendationExplanation}
-            </Text>
-          ) : null}
           {worldAccessUnknown ? (
             <Card
               accessibilityLiveRegion="polite"
@@ -458,14 +429,6 @@ export default function HomeTab() {
             />
           )}
         </View>
-
-        {/* On its own surface: straight on the artwork, the day letters and
-            the heading fell to about 3:1 wherever the image was bright. */}
-        <Card
-          className={compactViewport ? 'mt-4' : 'mt-6'}
-          testID="home.journey.week">
-          <WeeklyJourney practiceLog={practiceLog} today={today} />
-        </Card>
 
         {!worldLocked && !worldAccessUnknown ? (
           <View className={compactViewport ? 'mt-4' : 'mt-5'}>

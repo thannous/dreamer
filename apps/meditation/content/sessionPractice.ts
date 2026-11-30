@@ -12,14 +12,15 @@ export type SessionMethod = (typeof SESSION_METHODS)[number];
 
 export type SessionPracticeMeta = {
   method: SessionMethod;
+  setupBenefit?: 1 | 2 | 3;
 };
 
 const SESSION_PRACTICE = {
-  'sleep-descent': { method: 'breath' },
+  'sleep-descent': { method: 'breath', setupBenefit: 3 },
   'sleep-quick-fall': { method: 'breath' },
   'sleep-body-scan': { method: 'body' },
   'sleep-night-return': { method: 'presence' },
-  'stress-shoulders': { method: 'body' },
+  'stress-shoulders': { method: 'body', setupBenefit: 2 },
   'stress-unclench': { method: 'body' },
   'stress-day-close': { method: 'reflection' },
   'stress-storm': { method: 'presence' },
@@ -27,9 +28,9 @@ const SESSION_PRACTICE = {
   'focus-one-thing': { method: 'breath' },
   'focus-thread': { method: 'breath' },
   'focus-deep': { method: 'attention' },
-  'anxiety-ground': { method: 'body' },
+  'anxiety-ground': { method: 'body', setupBenefit: 3 },
   'anxiety-wave': { method: 'presence' },
-  'anxiety-chest': { method: 'breath' },
+  'anxiety-chest': { method: 'breath', setupBenefit: 3 },
   'anxiety-evening': { method: 'presence' },
   'gratitude-three': { method: 'reflection' },
   'gratitude-people': { method: 'reflection' },
