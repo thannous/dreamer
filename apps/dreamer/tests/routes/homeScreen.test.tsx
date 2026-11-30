@@ -506,19 +506,29 @@ describe('Home Accueil Aujourd’hui', () => {
   it('reserves taller home scroll padding at fontScale 2 so content stays above the tab bar', async () => {
     mockPlatformOS = 'android';
     mockWidth = 390;
-    mockFontScale = 2;
-    await renderHome([]);
-
     const { getBottomNavigationLayout } = require('@/shared/design/layout');
-    const { ThemeLayout } = require('@/shared/design/journalTheme');
-    const layout = getBottomNavigationLayout(390, 844, 2);
-    const base = getBottomNavigationLayout(390, 844, 1);
-    const expected = layout.barHeight + layout.minimumBottomInset + ThemeLayout.spacing.lg;
-    expect(screen.getByTestId('home-scroll').getAttribute('data-padding-bottom')).toBe(String(expected));
-    // The padding grows with the tab bar instead of capping labels: content stays
-    // above the bar (bar height + inset floor) at both scales, taller at fontScale 2.
-    expect(expected).toBeGreaterThan(base.barHeight + base.minimumBottomInset + ThemeLayout.spacing.lg);
-    expect(expected).toBeGreaterThanOrEqual(layout.barHeight + layout.minimumBottomInset);
+    // What the floating tab bar covers at the bottom of the window: its height above its inset floor.
+    const tabBarFootprint = (scale: number) => {
+      const bar = getBottomNavigationLayout(390, 844, scale);
+      return bar.barHeight + bar.minimumBottomInset;
+    };
+    const renderedPadding = async (scale: number) => {
+      mockFontScale = scale;
+      const view = await renderHome([]);
+      const padding = Number(screen.getByTestId('home-scroll').getAttribute('data-padding-bottom'));
+      view.unmount();
+      return padding;
+    };
+
+    const defaultPadding = await renderedPadding(1);
+    const largePadding = await renderedPadding(2);
+
+    // The padding grows with the tab bar instead of capping labels, keeping the same
+    // breathing room above it at both scales.
+    expect(tabBarFootprint(2)).toBeGreaterThan(tabBarFootprint(1));
+    expect(largePadding).toBeGreaterThan(defaultPadding);
+    expect(largePadding - tabBarFootprint(2)).toBeGreaterThan(0);
+    expect(largePadding - tabBarFootprint(2)).toBe(defaultPadding - tabBarFootprint(1));
   });
 
   it('scrolls to the bottom safe area when the navigation stands in the iPhone Duo side column', async () => {

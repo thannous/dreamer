@@ -98,17 +98,21 @@ jest.mock('expo-linear-gradient', () => ({
 }));
 
 const { default: DreamGuideDetailScreen } = require('@/app/dream-guide/[id]');
+const { PRACTICAL_DREAM_GUIDES } = require('@/data/practicalDreamGuides') as typeof import('@/data/practicalDreamGuides');
 
 describe('dream guide routes', () => {
   // Directory rendering and navigation are covered by tools/e2e/tests/dreamer-dream-guides.web.e2e.ts.
-  it('renders a general guide as native practical steps', () => {
-    mockGuideId = 'remember-dreams';
-    render(<DreamGuideDetailScreen />);
+  it.each(PRACTICAL_DREAM_GUIDES.map((guide) => [guide.id, guide] as const))(
+    'renders the general guide %s as native practical steps',
+    (id: string, guide: (typeof PRACTICAL_DREAM_GUIDES)[number]) => {
+      mockGuideId = id;
+      render(<DreamGuideDetailScreen />);
 
-    expect(screen.getByText('How to remember your dreams')).toBeTruthy();
-    expect(screen.getByText('What to remember')).toBeTruthy();
-    expect(screen.getAllByTestId(/dream-guide-point-/)).toHaveLength(4);
-  });
+      expect(screen.getByText(guide.en.title)).toBeTruthy();
+      expect(screen.getAllByTestId(/dream-guide-point-/).map((point) => point.textContent))
+        .toEqual(guide.en.essentialPoints);
+    },
+  );
 
   it('opens the existing symbol detail from a guide with the guide analytics source', () => {
     render(<DreamGuideDetailScreen />);
