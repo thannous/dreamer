@@ -33,7 +33,7 @@ https://play.google.com/store/apps/details?id=com.tanuki75.noctalia
 
 ## Evidence source
 
-- `doc_web_interne/docs/noctalia-3.1.0-google-play-patch-notes.md` records the
+- [The Play 3.1.0 release notes](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/doc_web_interne/docs/noctalia-3.1.0-google-play-patch-notes.md) record the
   approved 3.1 feature wording and the 2026-08-18 Play state: live **54**,
   candidate **57** created but not sent for review.
 - `app.json` and `package.json` identify the app version as `3.1.0`.
