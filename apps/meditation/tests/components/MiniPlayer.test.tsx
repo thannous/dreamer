@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -101,8 +101,8 @@ describe('MiniPlayer', () => {
     mockFontScale = 1;
   });
 
-  it('opens the full-screen player, toggles playback, and closes the session', () => {
-    render(<MiniPlayer />);
+  it('opens the full-screen player, toggles playback, and closes the session', async () => {
+    await render(<MiniPlayer />);
 
     const title = translate('en', 'session.sleep-descent.title');
     const open = screen.getByTestId('btn.mini.open');
@@ -116,19 +116,19 @@ describe('MiniPlayer', () => {
     expect(meetsMinTarget(toggle.props.style)).toBe(true);
     expect(meetsMinTarget(close.props.style)).toBe(true);
 
-    fireEvent.press(open);
-    fireEvent.press(toggle);
-    fireEvent.press(close);
+    await fireEvent.press(open);
+    await fireEvent.press(toggle);
+    await fireEvent.press(close);
 
     expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation');
     expect(mockToggle).toHaveBeenCalledTimes(1);
     expect(mockClose).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a 48dp close control when large text stacks the strip', () => {
+  it('keeps a 48dp close control when large text stacks the strip', async () => {
     mockFontScale = 1.6;
     mockPlayerStatus = 'playing';
-    render(<MiniPlayer />);
+    await render(<MiniPlayer />);
 
     const open = screen.getByTestId('btn.mini.open');
     const toggle = screen.getByTestId('btn.mini.toggle');
@@ -145,22 +145,22 @@ describe('MiniPlayer', () => {
     expect(meetsMinTarget(toggle.props.style)).toBe(true);
     expect(meetsMinTarget(close.props.style)).toBe(true);
 
-    fireEvent.press(toggle);
-    fireEvent.press(close);
+    await fireEvent.press(toggle);
+    await fireEvent.press(close);
     expect(mockToggle).toHaveBeenCalledTimes(1);
     expect(mockClose).toHaveBeenCalledTimes(1);
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('hides itself on the full-screen player and when the session is idle', () => {
+  it('hides itself on the full-screen player and when the session is idle', async () => {
     mockSegments = ['player'];
-    const onPlayer = render(<MiniPlayer />);
+    const onPlayer = await render(<MiniPlayer />);
     expect(onPlayer.toJSON()).toBeNull();
-    onPlayer.unmount();
+    await onPlayer.unmount();
 
     mockSegments = ['(drawer)', '(tabs)'];
     mockPlayerStatus = 'idle';
-    const idle = render(<MiniPlayer />);
+    const idle = await render(<MiniPlayer />);
     expect(idle.toJSON()).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import {
@@ -165,10 +165,10 @@ describe('WhatsNewModal', () => {
     mockSaveLastSeenReleaseNotesVersion.mockResolvedValue(undefined);
   });
 
-  it('renders the current release copy and exposes every dismissal path', () => {
+  it('renders the current release copy and exposes every dismissal path', async () => {
     const onClose = jest.fn();
     const onPrimary = jest.fn();
-    const view = render(
+    const view = await render(
       <WhatsNewModal visible onClose={onClose} onPrimary={onPrimary} />
     );
 
@@ -187,9 +187,9 @@ describe('WhatsNewModal', () => {
       )
     ).toBeTruthy();
 
-    fireEvent.press(view.getByTestId(TID.Button.WhatsNewPrimary));
-    fireEvent.press(view.getByTestId(TID.Button.WhatsNewLater));
-    fireEvent.press(view.getByTestId(TID.Button.WhatsNewClose));
+    await fireEvent.press(view.getByTestId(TID.Button.WhatsNewPrimary));
+    await fireEvent.press(view.getByTestId(TID.Button.WhatsNewLater));
+    await fireEvent.press(view.getByTestId(TID.Button.WhatsNewClose));
 
     expect(onPrimary).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(2);
@@ -204,19 +204,19 @@ describe('WhatsNewModal', () => {
     }
   });
 
-  it('leaves the iPhone widgets out where the build has none', () => {
+  it('leaves the iPhone widgets out where the build has none', async () => {
     mockPlatformOS = 'android';
-    const view = render(<WhatsNewModal visible onClose={jest.fn()} onPrimary={jest.fn()} />);
+    const view = await render(<WhatsNewModal visible onClose={jest.fn()} onPrimary={jest.fn()} />);
 
     expect(view.getByText('Des cartes à gagner')).toBeTruthy();
     expect(view.queryByText('Noctalia sur ton écran')).toBeNull();
   });
 
   it('shows once after onboarding and persists the version before opening the journal', async () => {
-    const view = render(<WhatsNewModalHost ready />);
+    const view = await render(<WhatsNewModalHost ready />);
 
     await waitFor(() => expect(view.getByTestId(TID.Modal.WhatsNew)).toBeTruthy());
-    fireEvent.press(view.getByTestId(TID.Button.WhatsNewPrimary));
+    await fireEvent.press(view.getByTestId(TID.Button.WhatsNewPrimary));
 
     expect(mockSaveLastSeenReleaseNotesVersion).toHaveBeenCalledWith(RELEASE_NOTES_VERSION);
     expect(mockNavigate).toHaveBeenCalledWith('/(tabs)/journal');
@@ -224,14 +224,14 @@ describe('WhatsNewModal', () => {
 
   it('does not show during onboarding or after this release was seen', async () => {
     mockOnboardingStatus = 'not_started';
-    const onboardingView = render(<WhatsNewModalHost ready />);
+    const onboardingView = await render(<WhatsNewModalHost ready />);
     expect(onboardingView.queryByTestId(TID.Modal.WhatsNew)).toBeNull();
     expect(mockGetLastSeenReleaseNotesVersion).not.toHaveBeenCalled();
 
-    onboardingView.unmount();
+    await onboardingView.unmount();
     mockOnboardingStatus = 'skipped';
     mockGetLastSeenReleaseNotesVersion.mockResolvedValue(RELEASE_NOTES_VERSION);
-    const seenView = render(<WhatsNewModalHost ready />);
+    const seenView = await render(<WhatsNewModalHost ready />);
 
     await waitFor(() => expect(mockGetLastSeenReleaseNotesVersion).toHaveBeenCalledTimes(1));
     expect(seenView.queryByTestId(TID.Modal.WhatsNew)).toBeNull();
@@ -239,12 +239,12 @@ describe('WhatsNewModal', () => {
 
   it('marks release notes seen without interrupting a freshly completed onboarding', async () => {
     mockOnboardingStatus = 'not_started';
-    const view = render(<WhatsNewModalHost ready />);
+    const view = await render(<WhatsNewModalHost ready />);
 
     expect(view.queryByTestId(TID.Modal.WhatsNew)).toBeNull();
 
     mockOnboardingStatus = 'completed';
-    view.rerender(<WhatsNewModalHost ready />);
+    await view.rerender(<WhatsNewModalHost ready />);
 
     await waitFor(() =>
       expect(mockSaveLastSeenReleaseNotesVersion).toHaveBeenCalledWith(RELEASE_NOTES_VERSION)

@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import Purchases from 'react-native-purchases';
 
 import { WorldPurchaseProvider, useWorldPurchases } from '@/context/WorldPurchaseContext';
@@ -49,7 +49,7 @@ describe('WorldPurchaseProvider', () => {
     const wrapper = ({ children }: React.PropsWithChildren) => (
       <WorldPurchaseProvider>{children}</WorldPurchaseProvider>
     );
-    const { result } = renderHook(() => useWorldPurchases(), { wrapper });
+    const { result } = await renderHook(() => useWorldPurchases(), { wrapper });
 
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
@@ -71,7 +71,7 @@ describe('WorldPurchaseProvider', () => {
     const wrapper = ({ children }: React.PropsWithChildren) => (
       <WorldPurchaseProvider>{children}</WorldPurchaseProvider>
     );
-    const { result } = renderHook(() => useWorldPurchases(), { wrapper });
+    const { result } = await renderHook(() => useWorldPurchases(), { wrapper });
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
     await act(async () => {

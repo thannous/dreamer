@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -173,7 +173,7 @@ function defaultParams() {
 }
 
 async function renderAssistant(params: Partial<ReturnType<typeof defaultParams>> = {}) {
-  const view = renderHook(() => useDreamRecallAssistant({ ...defaultParams(), ...params }));
+  const view = await renderHook(() => useDreamRecallAssistant({ ...defaultParams(), ...params }));
   await waitFor(() => {
     expect(view.result.current.loading).toBe(false);
   });
@@ -237,7 +237,7 @@ describe('useDreamRecallAssistant', () => {
       await storage.save(explicitEmpty);
       const view = await renderAssistant();
       expect(view.result.current.draftAnswer).toBe('');
-      view.unmount();
+      await view.unmount();
       const answered = pauseDreamRecallAssistant(pendingPersistedNoOpenQuestion(), NOW + 4).state;
       await storage.save(answered);
       const restored = await renderAssistant();
@@ -262,9 +262,9 @@ describe('useDreamRecallAssistant', () => {
         await storage.save(state);
       });
       let paused!: Promise<void>;
-      act(() => { paused = view.result.current.pause(); });
+      await act(() => { paused = view.result.current.pause(); });
       await waitFor(() => { expect(mockSave).toHaveBeenCalledTimes(1); });
-      act(() => { view.result.current.updateDraftAnswer(text); });
+      await act(() => { view.result.current.updateDraftAnswer(text); });
       expect(view.result.current.state?.pendingUserSegment).toBeNull();
       await act(async () => { gate.resolve(); await paused; });
       await act(async () => { await view.result.current.resume(); });
@@ -289,14 +289,14 @@ describe('useDreamRecallAssistant', () => {
         await gate.promise;
         await storage.save(state);
       });
-      const view = renderHook(({ dreamId }: { dreamId: string }) => useDreamRecallAssistant({ ...defaultParams(), dreamId }),
+      const view = await renderHook(({ dreamId }: { dreamId: string }) => useDreamRecallAssistant({ ...defaultParams(), dreamId }),
         { initialProps: { dreamId: DREAM_ID } });
       await waitFor(() => { expect(mockSave).toHaveBeenCalledTimes(1); });
       if (leave === 'switch') {
-        view.rerender({ dreamId: 'dream-B' });
+        await view.rerender({ dreamId: 'dream-B' });
         await waitFor(() => { expect(view.result.current.loading).toBe(false); });
       } else {
-        view.unmount();
+        await view.unmount();
       }
       await act(async () => { gate.resolve(); });
       const saved = await storage.load(DREAM_ID);
@@ -335,10 +335,10 @@ describe('useDreamRecallAssistant', () => {
       await act(async () => { await view.result.current.start(); });
       const questionId = view.result.current.state?.turns[0]?.id;
       const text = '  A blue door\nthen a partial voice fragment  ';
-      act(() => { view.result.current.updateDraftAnswer(text); });
+      await act(() => { view.result.current.updateDraftAnswer(text); });
       expect(view.result.current.isBusy).toBe(false);
       await act(async () => { await view.result.current.pause(); });
-      view.unmount();
+      await view.unmount();
       const restored = await renderAssistant();
       expect(restored.result.current.state?.status).toBe('paused');
       expect(restored.result.current.draftAnswer).toBe(text);
@@ -354,7 +354,7 @@ describe('useDreamRecallAssistant', () => {
       const view = await renderAssistant();
       await act(async () => { await view.result.current.start(); });
       const text = '  Final details\nkept verbatim  ';
-      act(() => { view.result.current.updateDraftAnswer(text); });
+      await act(() => { view.result.current.updateDraftAnswer(text); });
       await act(async () => { await view.result.current[action](); });
       const saved = await storage.load(DREAM_ID);
       expect(saved?.status).toBe(action === 'complete' ? 'completed' : 'skipped');
@@ -371,11 +371,11 @@ describe('useDreamRecallAssistant', () => {
       await act(async () => { await view.result.current.start(); });
       const gate = deferred<void>();
       mockSave.mockImplementationOnce(async (state: DreamRecallAssistantState) => { await gate.promise; await storage.save(state); });
-      act(() => { view.result.current.updateDraftAnswer('older partial'); });
+      await act(() => { view.result.current.updateDraftAnswer('older partial'); });
       await waitFor(() => { expect(savedStates().at(-1)?.answerDraft?.text).toBe('older partial'); });
-      act(() => { view.result.current.updateDraftAnswer('newest partial\nwith all details'); });
-      view.unmount();
-      const restored = renderHook(() => useDreamRecallAssistant(defaultParams()));
+      await act(() => { view.result.current.updateDraftAnswer('newest partial\nwith all details'); });
+      await view.unmount();
+      const restored = await renderHook(() => useDreamRecallAssistant(defaultParams()));
       expect(restored.result.current.loading).toBe(true);
       await act(async () => { gate.resolve(); });
       await waitFor(() => { expect(restored.result.current.loading).toBe(false); });
@@ -385,24 +385,24 @@ describe('useDreamRecallAssistant', () => {
     });
 
     it('isolates A to B to A reads and writes while A is saving', async () => {
-      const view = renderHook(({ dreamId }: { dreamId: string }) => useDreamRecallAssistant({ ...defaultParams(), dreamId }),
+      const view = await renderHook(({ dreamId }: { dreamId: string }) => useDreamRecallAssistant({ ...defaultParams(), dreamId }),
         { initialProps: { dreamId: DREAM_ID } });
       await waitFor(() => { expect(view.result.current.loading).toBe(false); });
       await act(async () => { await view.result.current.start(); });
       const gate = deferred<void>();
       mockSave.mockImplementationOnce(async (state: DreamRecallAssistantState) => { await gate.promise; await storage.save(state); });
-      act(() => { view.result.current.updateDraftAnswer('A remains here'); });
+      await act(() => { view.result.current.updateDraftAnswer('A remains here'); });
       await waitFor(() => { expect(savedStates().at(-1)?.answerDraft?.text).toBe('A remains here'); });
-      view.rerender({ dreamId: 'dream-B' });
+      await view.rerender({ dreamId: 'dream-B' });
       await waitFor(() => { expect(view.result.current.loading).toBe(false); });
       expect(view.result.current.state).toBeNull();
       await act(async () => { await view.result.current.start(); });
-      act(() => { view.result.current.updateDraftAnswer('B remains separate'); });
+      await act(() => { view.result.current.updateDraftAnswer('B remains separate'); });
       await act(async () => { await view.result.current.pause(); });
       await act(async () => { gate.resolve(); });
       expect(view.result.current.state?.dreamId).toBe('dream-B');
       expect(view.result.current.draftAnswer).toBe('B remains separate');
-      view.rerender({ dreamId: DREAM_ID });
+      await view.rerender({ dreamId: DREAM_ID });
       await waitFor(() => { expect(view.result.current.loading).toBe(false); });
       expect(view.result.current.draftAnswer).toBe('A remains here');
       expect((await storage.load('dream-B'))?.answerDraft?.text).toBe('B remains separate');
@@ -411,7 +411,7 @@ describe('useDreamRecallAssistant', () => {
     it('ignores a late A read after B has restored', async () => {
       const gate = deferred<DreamRecallAssistantState | null>();
       mockLoad.mockImplementationOnce(() => gate.promise);
-      const view = renderHook(({ dreamId }: { dreamId: string }) => useDreamRecallAssistant({ ...defaultParams(), dreamId }),
+      const view = await renderHook(({ dreamId }: { dreamId: string }) => useDreamRecallAssistant({ ...defaultParams(), dreamId }),
         { initialProps: { dreamId: DREAM_ID } });
       await waitFor(() => { expect(mockLoad).toHaveBeenCalledWith(DREAM_ID); });
       await act(async () => {
@@ -419,7 +419,7 @@ describe('useDreamRecallAssistant', () => {
         await view.result.current.start();
       });
       expect(mockSave).not.toHaveBeenCalled();
-      view.rerender({ dreamId: 'dream-B' });
+      await view.rerender({ dreamId: 'dream-B' });
       await waitFor(() => { expect(view.result.current.loading).toBe(false); });
       await act(async () => { gate.resolve(activeEmpty()); });
       expect(view.result.current.state).toBeNull();
@@ -430,14 +430,14 @@ describe('useDreamRecallAssistant', () => {
     it.each(['complete', 'skip'] as const)('%s keeps failed-save input recoverable and retries exactly once', async (action: 'complete' | 'skip') => {
       const view = await renderAssistant();
       await act(async () => { await view.result.current.start(); });
-      act(() => { view.result.current.updateDraftAnswer('final recoverable text'); });
+      await act(() => { view.result.current.updateDraftAnswer('final recoverable text'); });
       await act(async () => { await view.result.current.pause(); });
       mockSave.mockRejectedValueOnce(new Error('full disk'));
       await act(async () => { await view.result.current[action](); });
       expect(view.result.current.state?.status).toBe('paused');
       expect(view.result.current.error?.message).toBe('full disk');
       expect(view.result.current.draftAnswer).toBe('final recoverable text');
-      view.unmount();
+      await view.unmount();
       const restored = await renderAssistant();
       expect(restored.result.current.draftAnswer).toBe('final recoverable text');
       await act(async () => { await restored.result.current[action](); });
@@ -448,14 +448,14 @@ describe('useDreamRecallAssistant', () => {
     it('keeps a terminal-write failure paused after the final answer is durable', async () => {
       const view = await renderAssistant();
       await act(async () => { await view.result.current.start(); });
-      act(() => { view.result.current.updateDraftAnswer('details before terminal failure'); });
+      await act(() => { view.result.current.updateDraftAnswer('details before terminal failure'); });
       await act(async () => { await view.result.current.pause(); });
       mockSave.mockImplementationOnce(storage.save).mockImplementationOnce(storage.save)
         .mockRejectedValueOnce(new Error('terminal write failed'));
       await act(async () => { await view.result.current.complete(); });
       expect(view.result.current.state?.status).toBe('paused');
       expect(answerTurns(view.result.current.state)).toHaveLength(1);
-      view.unmount();
+      await view.unmount();
       const restored = await renderAssistant();
       expect(restored.result.current.state?.status).toBe('paused');
       expect(questionTurns(restored.result.current.state)).toHaveLength(1);
@@ -474,12 +474,12 @@ describe('useDreamRecallAssistant', () => {
       const gate = deferred<void>();
       mockSave.mockImplementationOnce(async (state: DreamRecallAssistantState) => { await gate.promise; await storage.save(state); });
       let submit!: Promise<void>;
-      act(() => {
+      await act(() => {
         submit = view.result.current.submitAnswer('recover this answer');
         view.result.current.updateDraftAnswer('stale Q1 partial');
       });
       await act(async () => { gate.resolve(); await submit; });
-      act(() => { view.result.current.updateDraftAnswer('Q2 only'); });
+      await act(() => { view.result.current.updateDraftAnswer('Q2 only'); });
       await act(async () => { await view.result.current.pause(); });
       const saved = await storage.load(DREAM_ID);
       expect(answerTurns(saved).map((turn) => turn.text)).toEqual(['recover this answer']);
@@ -491,7 +491,7 @@ describe('useDreamRecallAssistant', () => {
     it.each(['complete', 'skip'] as const)('%s accepts a blank current draft without adding an answer', async (action: 'complete' | 'skip') => {
       const view = await renderAssistant();
       await act(async () => { await view.result.current.start(); });
-      act(() => { view.result.current.updateDraftAnswer('  \n '); });
+      await act(() => { view.result.current.updateDraftAnswer('  \n '); });
       await act(async () => { await view.result.current[action](); });
       expect(view.result.current.error).toBeNull();
       expect(answerTurns(await storage.load(DREAM_ID))).toHaveLength(0);
@@ -769,7 +769,7 @@ describe('useDreamRecallAssistant', () => {
       expect(skippedView.result.current.currentQuestion).toBeNull();
       expect(skippedView.result.current.state?.pendingUserSegment).toBeNull();
       expect(skippedView.result.current.state?.completedAt).not.toBeNull();
-      skippedView.unmount();
+      await skippedView.unmount();
 
       const completedView = await renderAssistant();
       await act(async () => {
@@ -835,14 +835,14 @@ describe('useDreamRecallAssistant', () => {
       expect(paused.result.current.state?.status).toBe('paused');
       expect(paused.result.current.currentQuestion?.kind).toBe('what_else');
       expect(mockSave).not.toHaveBeenCalled();
-      paused.unmount();
+      await paused.unmount();
 
       mockLoad.mockResolvedValue(completedUnchanged());
       const completed = await renderAssistant();
       expect(completed.result.current.state?.status).toBe('completed');
       expect(completed.result.current.currentQuestion).toBeNull();
       expect(mockSave).not.toHaveBeenCalled();
-      completed.unmount();
+      await completed.unmount();
 
       mockLoad.mockResolvedValue(skippedUnchanged());
       const skipped = await renderAssistant();
@@ -883,7 +883,7 @@ describe('useDreamRecallAssistant', () => {
 
     let first!: Promise<void>;
     let second!: Promise<void>;
-    act(() => {
+    await act(() => {
       first = result.current.submitAnswer('First recall fragment.');
       second = result.current.submitAnswer('Second recall fragment.');
     });
@@ -1003,7 +1003,7 @@ describe('useDreamRecallAssistant', () => {
 
   it('cleans up the AppState subscription on unmount', async () => {
     const { unmount } = await renderAssistant();
-    unmount();
+    await unmount();
     expect(removeSubscription).toHaveBeenCalled();
   });
 });

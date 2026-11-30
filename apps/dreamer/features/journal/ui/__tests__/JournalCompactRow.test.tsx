@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { JournalCompactRow } from '@/apps/dreamer/features/journal/ui/JournalCompactRow';
@@ -91,59 +91,59 @@ describe('JournalCompactRow', () => {
     jest.useRealTimers();
   });
 
-  it('opens the dream and toggles the favourite from two separate buttons, each named', () => {
-    render(row('November 2023'));
+  it('opens the dream and toggles the favourite from two separate buttons, each named', async () => {
+    await render(row('November 2023'));
 
     expect(screen.getByRole('header', { name: 'November 2023' })).toBeTruthy();
     const open = screen.getByRole('button', { name: /^Blue room, 14 nov\./ });
     const favorite = screen.getByRole('button', { name: 'journal.badge.favorite' });
     expect(favorite.props.accessibilityState).toEqual({ selected: false });
 
-    fireEvent.press(favorite);
+    await fireEvent.press(favorite);
     expect(onToggleFavorite).toHaveBeenCalledWith(dream);
     expect(onPress).not.toHaveBeenCalled();
 
-    fireEvent.press(open);
+    await fireEvent.press(open);
     expect(onPress).toHaveBeenCalledWith(dream);
   });
 
   // A thumbnail that failed in another row (or before the list remounted) must not leave this
   // one on the moon: the row asks for the original it has not resolved.
-  it('asks for the original when it mounts after the thumbnail failed elsewhere', () => {
+  it('asks for the original when it mounts after the thumbnail failed elsewhere', async () => {
     // The row keys failures by the thumbnail it shows, cache version included.
     thumbnailFailures.record(null, getDreamThumbnailUri({ ...dream, thumbnailUrl: THUMB, imageUrl: '' })!.trim());
-    const view = render(row());
+    const view = await render(row());
     expect(mockLoadOriginal).toHaveBeenCalled();
 
     mockOriginalUrl = ORIGINAL;
-    view.rerender(row());
+    await view.rerender(row());
     expect(shownSource()).toContain(ORIGINAL);
   });
 
-  it('falls back to the original, then retries a link that failed once it is refreshed', () => {
-    const view = render(row());
+  it('falls back to the original, then retries a link that failed once it is refreshed', async () => {
+    const view = await render(row());
     expect(shownSource()).toContain(THUMB);
-    fireEvent(screen.getByTestId('compact-image'), 'error');
+    await fireEvent(screen.getByTestId('compact-image'), 'error');
     expect(mockLoadOriginal).toHaveBeenCalled();
 
     mockOriginalUrl = ORIGINAL;
-    view.rerender(row());
-    fireEvent(screen.getByTestId('compact-image'), 'error');
+    await view.rerender(row());
+    await fireEvent(screen.getByTestId('compact-image'), 'error');
     expect(shownSource()).toBeNull();
     expect(screen.getByTestId('icon-moon.stars.fill')).toBeTruthy();
 
     // A refreshed signed link is a new source: it loads instead of keeping the moon.
     mockOriginalUrl = `${ORIGINAL}?token=2`;
-    view.rerender(row());
+    await view.rerender(row());
     expect(shownSource()).toContain('token=2');
   });
 
-  it('tries the thumbnail again once the failure cache forgets it', () => {
-    render(row());
-    fireEvent(screen.getByTestId('compact-image'), 'error');
+  it('tries the thumbnail again once the failure cache forgets it', async () => {
+    await render(row());
+    await fireEvent(screen.getByTestId('compact-image'), 'error');
     expect(shownSource() ?? '').not.toContain(THUMB);
 
-    act(() => { jest.advanceTimersByTime(thumbnailFailures.ttlMs); });
+    await act(() => { jest.advanceTimersByTime(thumbnailFailures.ttlMs); });
     expect(shownSource()).toContain(THUMB);
   });
 });

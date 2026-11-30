@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { render, screen } from '@testing-library/react-native-legacy';
+import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -185,9 +185,9 @@ describe('TI-391 essential text reflow', () => {
 
   it.each([1, 1.3, 1.6, 2])(
     'lets the session ritual wrap at font scale %s',
-    (fontScale) => {
+    async (fontScale) => {
       setFontScale(fontScale);
-      render(<SessionDetail />);
+      await render(<SessionDetail />);
 
       const ritualCopy = translate('fr', 'world.sanctuary.ritual');
       const ritual = screen.getByTestId('session.ritual');
@@ -199,9 +199,9 @@ describe('TI-391 essential text reflow', () => {
 
   it.each([1, 1.3, 1.6, 2])(
     'keeps world and progress labels complete at font scale %s',
-    (fontScale) => {
+    async (fontScale) => {
       setFontScale(fontScale);
-      render(<PracticeProgress world={WORLD_BY_ID.sanctuary} stage="prepare" />);
+      await render(<PracticeProgress world={WORLD_BY_ID.sanctuary} stage="prepare" />);
 
       const worldName = translate('fr', 'world.sanctuary.name');
       const progressLabel = translate('fr', 'practice.progress', {
@@ -223,9 +223,9 @@ describe('TI-391 essential text reflow', () => {
 
   it.each([1, 1.3, 1.6, 2])(
     'wraps the mini-player title without shrinking the 48dp play control at font scale %s',
-    (fontScale) => {
+    async (fontScale) => {
       setFontScale(fontScale);
-      render(<MiniPlayer />);
+      await render(<MiniPlayer />);
 
       const title = translate('fr', 'session.sleep-quick-fall.title');
       const titleNode = screen.getByTestId('mini.session-title');

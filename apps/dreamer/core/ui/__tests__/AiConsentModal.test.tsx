@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -147,44 +147,44 @@ describe('AiConsentModal', () => {
     await AsyncStorage.clear();
   });
 
-  it('renders the Noctalia modal with title, message, privacy policy link and actions', () => {
+  it('renders the Noctalia modal with title, message, privacy policy link and actions', async () => {
     const onAccept = jest.fn();
     const onDecline = jest.fn();
-    const view = render(<AiConsentModal visible onAccept={onAccept} onDecline={onDecline} />);
+    const view = await render(<AiConsentModal visible onAccept={onAccept} onDecline={onDecline} />);
 
     expect(view.getByText('Donner vie à ton rêve ?')).toBeTruthy();
     // The shipped French message must name where the dream goes.
     expect(view.getByText(/partenaires d’IA : Anthropic pour le texte, Google pour les images/)).toBeTruthy();
 
-    fireEvent.press(view.getByTestId(TID.Button.AiConsentPrivacyPolicy));
+    await fireEvent.press(view.getByTestId(TID.Button.AiConsentPrivacyPolicy));
     expect(mockOpenURL).toHaveBeenCalledWith('https://noctalia.app/fr/politique-confidentialite/');
 
-    fireEvent.press(view.getByTestId(TID.Button.AiConsentAccept));
+    await fireEvent.press(view.getByTestId(TID.Button.AiConsentAccept));
     expect(onAccept).toHaveBeenCalledTimes(1);
 
-    fireEvent.press(view.getByTestId(TID.Button.AiConsentDecline));
+    await fireEvent.press(view.getByTestId(TID.Button.AiConsentDecline));
     expect(onDecline).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the details folded until asked, then names what is sent and when', () => {
-    const view = render(<AiConsentModal visible onAccept={jest.fn()} onDecline={jest.fn()} />);
+  it('keeps the details folded until asked, then names what is sent and when', async () => {
+    const view = await render(<AiConsentModal visible onAccept={jest.fn()} onDecline={jest.fn()} />);
 
     expect(view.queryByTestId(TID.Component.AiConsentDetails)).toBeNull();
 
-    fireEvent.press(view.getByTestId(TID.Button.AiConsentDetailsToggle));
+    await fireEvent.press(view.getByTestId(TID.Button.AiConsentDetailsToggle));
     expect(view.getByText(fr['ai_consent.details_sent_title'])).toBeTruthy();
     expect(view.getByText(fr['ai_consent.details_sent_body'])).toBeTruthy();
     expect(view.getByText(fr['ai_consent.details_when_title'])).toBeTruthy();
     expect(view.getByText(fr['ai_consent.details_when_body'])).toBeTruthy();
     expect(view.getByText(fr['ai_consent.details_hide'])).toBeTruthy();
 
-    fireEvent.press(view.getByTestId(TID.Button.AiConsentDetailsToggle));
+    await fireEvent.press(view.getByTestId(TID.Button.AiConsentDetailsToggle));
     expect(view.queryByTestId(TID.Component.AiConsentDetails)).toBeNull();
     expect(view.getByText(fr['ai_consent.details_show'])).toBeTruthy();
   });
 
   it('connects requestAiConsent to AiConsentModalHost and persists acceptance', async () => {
-    const view = render(<AiConsentModalHost />);
+    const view = await render(<AiConsentModalHost />);
 
     let resolved: boolean | null = null;
     const promise = requestAiConsent((key) => mockCopy[key] ?? key).then((res) => {
@@ -193,7 +193,7 @@ describe('AiConsentModal', () => {
     });
 
     await waitFor(() => expect(view.getByTestId(TID.Modal.AiConsent)).toBeTruthy());
-    fireEvent.press(view.getByTestId(TID.Button.AiConsentAccept));
+    await fireEvent.press(view.getByTestId(TID.Button.AiConsentAccept));
 
     await expect(promise).resolves.toBe(true);
     expect(resolved).toBe(true);
@@ -201,12 +201,12 @@ describe('AiConsentModal', () => {
   });
 
   it('resolves false without granting when declined from AiConsentModalHost', async () => {
-    const view = render(<AiConsentModalHost />);
+    const view = await render(<AiConsentModalHost />);
 
     const promise = requestAiConsent((key) => mockCopy[key] ?? key);
 
     await waitFor(() => expect(view.getByTestId(TID.Modal.AiConsent)).toBeTruthy());
-    fireEvent.press(view.getByTestId(TID.Button.AiConsentDecline));
+    await fireEvent.press(view.getByTestId(TID.Button.AiConsentDecline));
 
     await expect(promise).resolves.toBe(false);
     await expect(hasAiConsent()).resolves.toBe(false);

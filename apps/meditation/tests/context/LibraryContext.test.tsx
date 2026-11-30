@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { LibraryProvider, useLibrary, useLibraryMetadata, useLibraryCommands } from '@/context/LibraryContext';
 import { INITIAL_LIBRARY, type LibraryState } from '@/lib/types';
@@ -14,7 +14,7 @@ const readStorage = async (): Promise<LibraryState | null> => {
 };
 
 const mountLibrary = async () => {
-  const view = renderHook(() => useLibrary(), { wrapper: LibraryProvider });
+  const view = await renderHook(() => useLibrary(), { wrapper: LibraryProvider });
   await waitFor(() => expect(view.result.current.loaded).toBe(true));
   return view;
 };
@@ -156,7 +156,7 @@ describe('library persistence recovery', () => {
     const saved = { ...INITIAL_LIBRARY, favorites: ['sleep-descent'] };
     await seedStorage(saved);
     (AsyncStorage.getItem as jest.Mock).mockRejectedValueOnce(new Error('read failed'));
-    const view = renderHook(() => useLibrary(), { wrapper: LibraryProvider });
+    const view = await renderHook(() => useLibrary(), { wrapper: LibraryProvider });
     await waitFor(() => expect(view.result.current.persistenceError).not.toBeNull());
     expect(view.result.current.loaded).toBe(false);
     await act(async () => { await view.result.current.toggleFavorite('other'); });
@@ -175,14 +175,14 @@ describe('library persistence recovery', () => {
     await act(async () => { await view.result.current.recordProgress('sleep-descent', 30); });
     expect(view.result.current.progress).toBe(before);
     expect(view.result.current.persistenceError).toBeNull();
-    view.unmount();
+    await view.unmount();
     const restored = await mountLibrary();
     expect(restored.result.current.progress).toEqual(before);
   });
 });
 
 it('keeps metadata and command subscriptions stable during progress ticks', async () => {
-  const view = renderHook(() => ({ library: useLibrary(), metadata: useLibraryMetadata(), commands: useLibraryCommands() }), { wrapper: LibraryProvider });
+  const view = await renderHook(() => ({ library: useLibrary(), metadata: useLibraryMetadata(), commands: useLibraryCommands() }), { wrapper: LibraryProvider });
   await waitFor(() => expect(view.result.current.library.loaded).toBe(true));
   const metadata = view.result.current.metadata;
   const commands = view.result.current.commands;

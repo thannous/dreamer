@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { RemoteJournalList } from '../RemoteJournalList';
 import { useRemoteJournalList } from '@/apps/dreamer/features/journal/remote/useRemoteJournalList';
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
@@ -17,26 +17,26 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(useRemoteJournalList).mockReturnValue({ userId: 'a', items: [{ id: 1, remoteId: 1, title: 'Night', transcript: 'A forest' } as any], loading: false, complete: false, error: false, loadMore });
 });
-it('keeps pagination available when loaded previews do not match search', () => {
-  const screen = render(<RemoteJournalList userId="a" searchQuery="ocean" onOpenDream={jest.fn()} />);
+it('keeps pagination available when loaded previews do not match search', async () => {
+  const screen = await render(<RemoteJournalList userId="a" searchQuery="ocean" onOpenDream={jest.fn()} />);
   expect(screen.queryByText('Night')).toBeNull();
-  fireEvent.press(screen.getByText('journal.pagination.more'));
+  await fireEvent.press(screen.getByText('journal.pagination.more'));
   expect(loadMore).toHaveBeenCalledTimes(1);
 });
 it('shows detail failure and permits opening the same row again', async () => {
   const open = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(undefined);
-  const screen = render(<RemoteJournalList userId="a" searchQuery="forest" onOpenDream={open} />);
-  fireEvent.press(screen.getByText('Night'));
+  const screen = await render(<RemoteJournalList userId="a" searchQuery="forest" onOpenDream={open} />);
+  await fireEvent.press(screen.getByText('Night'));
   await waitFor(() => expect(screen.getByText('journal.preview.open_failed')).toBeTruthy());
-  fireEvent.press(screen.getByText('Night'));
+  await fireEvent.press(screen.getByText('Night'));
   await waitFor(() => expect(open).toHaveBeenCalledTimes(2));
 });
 it('allows only one pending detail read', async () => {
   let resolve!: () => void;
   const open = jest.fn(() => new Promise<void>(done => { resolve = done; }));
-  const screen = render(<RemoteJournalList userId="a" searchQuery="" onOpenDream={open} />);
-  fireEvent.press(screen.getByText('Night'));
-  fireEvent.press(screen.getByText('Night'));
+  const screen = await render(<RemoteJournalList userId="a" searchQuery="" onOpenDream={open} />);
+  await fireEvent.press(screen.getByText('Night'));
+  await fireEvent.press(screen.getByText('Night'));
   expect(open).toHaveBeenCalledTimes(1);
   await act(async () => { resolve(); });
   await waitFor(() => expect(screen.queryByText('journal.preview.loading')).toBeNull());

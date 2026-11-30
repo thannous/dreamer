@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import {
@@ -41,8 +41,8 @@ function deferred<T>(): Deferred<T> {
   return { promise, resolve, reject };
 }
 
-function mountPurchases() {
-  return renderHook(() => useWorldPurchases(), {
+async function mountPurchases() {
+  return await renderHook(() => useWorldPurchases(), {
     wrapper: ({ children }: React.PropsWithChildren) => (
       <WorldPurchaseProvider>{children}</WorldPurchaseProvider>
     ),
@@ -67,7 +67,7 @@ describe('WorldPurchaseProvider reliability', () => {
     mockCurrentOwnership.mockResolvedValue(['tide']);
     mockListOffers.mockRejectedValue(new Error('catalog unavailable'));
 
-    const { result } = mountPurchases();
+    const { result } = await mountPurchases();
 
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
@@ -81,7 +81,7 @@ describe('WorldPurchaseProvider reliability', () => {
       { worldId: 'tide', priceLabel: '0,99\u00a0€', raw: null },
     ]);
 
-    const { result } = mountPurchases();
+    const { result } = await mountPurchases();
 
     await waitFor(() => expect(result.current.offersStatus).toBe('ready'));
     await waitFor(() => expect(result.current.ownershipStatus).toBe('error'));
@@ -96,7 +96,7 @@ describe('WorldPurchaseProvider reliability', () => {
     mockCurrentOwnership.mockResolvedValue(['tide']);
     mockListOffers.mockReturnValue(new Promise(() => {}));
 
-    const { result } = mountPurchases();
+    const { result } = await mountPurchases();
 
     await act(async () => {
       await Promise.resolve();
@@ -120,7 +120,7 @@ describe('WorldPurchaseProvider reliability', () => {
     mockCurrentOwnership.mockReturnValue(initialOwnership.promise);
     mockRestore.mockResolvedValue(['tide']);
 
-    const { result } = mountPurchases();
+    const { result } = await mountPurchases();
     await act(async () => {
       await Promise.resolve();
       await Promise.resolve();
@@ -145,7 +145,7 @@ describe('WorldPurchaseProvider reliability', () => {
     mockConfigure.mockReturnValue(configuration.promise);
     mockRestore.mockResolvedValue(['tide']);
 
-    const { result } = mountPurchases();
+    const { result } = await mountPurchases();
 
     let restorePromise!: Promise<readonly string[]>;
     await act(async () => {
@@ -174,7 +174,7 @@ describe('WorldPurchaseProvider reliability', () => {
     mockConfigure.mockReturnValue(configuration.promise);
     mockRestore.mockResolvedValue(['tide']);
 
-    const { result } = mountPurchases();
+    const { result } = await mountPurchases();
 
     let restorePromise!: Promise<readonly string[]>;
     await act(async () => {
@@ -202,7 +202,7 @@ describe('WorldPurchaseProvider reliability', () => {
       .mockResolvedValueOnce(['tide']);
     mockRestore.mockRejectedValue(new Error('store unavailable'));
 
-    const { result } = mountPurchases();
+    const { result } = await mountPurchases();
     await act(async () => {
       await Promise.resolve();
       await Promise.resolve();
@@ -226,7 +226,7 @@ describe('WorldPurchaseProvider reliability', () => {
   it('retries ownership independently and preserves verified rights on a later error', async () => {
     mockCurrentOwnership.mockResolvedValueOnce(['tide']).mockRejectedValueOnce(new Error('offline'));
 
-    const { result } = mountPurchases();
+    const { result } = await mountPurchases();
     await waitFor(() => expect(result.current.worldAccess('tide')).toBe('owned'));
 
     await act(async () => {

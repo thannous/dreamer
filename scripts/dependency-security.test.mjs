@@ -192,9 +192,9 @@ if (project !== 'documentation') test('an ICNS zero-length chunk cannot hang the
 });
 
 if (hasMetro) test('the legacy Xcode consumer still generates project UUIDs', () => {
-  installed('xcode');
-  const xcodeRequire = createRequire(require.resolve('xcode/package.json'));
-  assert.match(xcodeRequire('uuid').v4(), /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  const project = installed('xcode').project('test.pbxproj');
+  project.hash = { project: { objects: {} } };
+  assert.match(project.generateUuid(), /^[0-9A-F]{24}$/);
 });
 
 if (hasBraces) test('the installed braces security patch matches the tracked source', () => {

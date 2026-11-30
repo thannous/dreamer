@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, Text, View } from 'react-native';
-import { render } from '@testing-library/react-native-legacy';
+import { render } from '@testing-library/react-native';
 import { EnrichedMarkdownText } from 'react-native-enriched-markdown';
 import { createMarkdownStyles } from '@/apps/dreamer/core/ui/markdownStyles';
 import { sanitizeMarkdown } from '@/apps/dreamer/core/ui/markdownSecurity';
@@ -142,8 +142,8 @@ describe('MarkdownText parent rerender cost', () => {
     Platform.OS = originalPlatform;
   });
 
-  it('compares the effective typography of nested style arrays and applies later overrides', () => {
-    const view = render(
+  it('compares the effective typography of nested style arrays and applies later overrides', async () => {
+    const view = await render(
       <MarkdownText style={[readingBody, [false, { color: PRIMARY }]]}>{transcript}</MarkdownText>
     );
     expect(nativeRenderer.mock.calls.at(-1)?.[0].markdownStyle?.paragraph).toMatchObject({
@@ -151,12 +151,12 @@ describe('MarkdownText parent rerender cost', () => {
     });
     resetCounters();
 
-    view.rerender(
+    await view.rerender(
       <MarkdownText style={{ ...readingBody, color: PRIMARY }}>{transcript}</MarkdownText>
     );
     expect(nativeRenderer).not.toHaveBeenCalled();
 
-    view.rerender(
+    await view.rerender(
       <MarkdownText style={[readingBody, { color: PRIMARY }, [null, { color: SECONDARY }]]}>{transcript}</MarkdownText>
     );
     expect(nativeRenderer).toHaveBeenCalledTimes(1);
@@ -164,19 +164,19 @@ describe('MarkdownText parent rerender cost', () => {
     expect(sanitize).not.toHaveBeenCalled();
   });
 
-  it('measures dream-reading work when the screen rerenders without changing the text', () => {
-    const view = render(<DreamReading tick={0} readingOpen={false} />);
+  it('measures dream-reading work when the screen rerenders without changing the text', async () => {
+    const view = await render(<DreamReading tick={0} readingOpen={false} />);
     const initialNativeCalls = nativeRenderer.mock.calls.length;
     resetCounters();
 
     for (let index = 0; index < WARMUP_RENDERS; index += 1) {
-      view.rerender(<DreamReading tick={index + 1} readingOpen={false} />);
+      await view.rerender(<DreamReading tick={index + 1} readingOpen={false} />);
     }
     resetCounters();
 
     const scrollStarted = performance.now();
     for (let index = 0; index < MEASURED_RENDERS; index += 1) {
-      view.rerender(<DreamReading tick={WARMUP_RENDERS + index + 1} readingOpen={false} />);
+      await view.rerender(<DreamReading tick={WARMUP_RENDERS + index + 1} readingOpen={false} />);
     }
     const scrollMs = performance.now() - scrollStarted;
     const scrollNativeCalls = nativeRenderer.mock.calls.length;
@@ -185,7 +185,7 @@ describe('MarkdownText parent rerender cost', () => {
     resetCounters();
 
     const openStarted = performance.now();
-    view.rerender(<DreamReading tick={999} readingOpen />);
+    await view.rerender(<DreamReading tick={999} readingOpen />);
     const openMs = performance.now() - openStarted;
 
     const measurement = {
@@ -218,7 +218,7 @@ describe('MarkdownText parent rerender cost', () => {
 
     const bodyBlocks = 1 + symbols.length + emotions.length + questions.length;
     resetCounters();
-    view.rerender(<DreamReading tick={1000} readingOpen={false} bodyColor="#886644" />);
+    await view.rerender(<DreamReading tick={1000} readingOpen={false} bodyColor="#886644" />);
     expect(nativeRenderer).toHaveBeenCalledTimes(bodyBlocks);
     expect(buildStyles).toHaveBeenCalledTimes(bodyBlocks);
   });

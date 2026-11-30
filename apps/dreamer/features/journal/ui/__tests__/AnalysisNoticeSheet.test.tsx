@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native-legacy';
+import { fireEvent, render } from '@testing-library/react-native';
 import { AnalysisNoticeSheet } from '../JournalDetailSheets';
 
 jest.mock('@/shared/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
@@ -19,12 +19,12 @@ jest.mock('@/shared/ui/BottomSheetActions', () => ({
   },
 }));
 
-it('shows the unavailable message and an actionable Retry instead of an empty notice', () => {
+it('shows the unavailable message and an actionable Retry instead of an empty notice', async () => {
   const retry = jest.fn();
   const message = 'Le service d’analyse est momentanément indisponible.';
-  const view = render(<AnalysisNoticeSheet visible onClose={jest.fn()} onRetry={retry}
+  const view = await render(<AnalysisNoticeSheet visible onClose={jest.fn()} onRetry={retry}
     notice={{ title: 'Analyse', message, tone: 'error', retryable: true }} />);
   expect(view.getByText(message)).toBeTruthy();
-  fireEvent.press(view.getByText('error.try_again'));
+  await fireEvent.press(view.getByText('error.try_again'));
   expect(retry).toHaveBeenCalledTimes(1);
 });

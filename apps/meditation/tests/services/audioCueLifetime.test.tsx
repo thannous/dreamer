@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, renderHook } from '@testing-library/react-native-legacy';
+import { act, fireEvent, render, renderHook } from '@testing-library/react-native';
 import { InteractiveBreathHalo } from '@/components/onboarding/InteractiveBreathHalo';
 import { useWorldSoundscape } from '@/hooks/useWorldSoundscape';
 import * as audio from '@/services/audioService';
@@ -41,13 +41,13 @@ describe.each(['world', 'halo'] as const)('%s deferred cue lifetime', (surface) 
     jest.mocked(audio.seekTo).mockReturnValueOnce(promise);
     let unmount!: () => void;
     if (surface === 'world') {
-      const view = renderHook(() => useWorldSoundscape('constellation', true));
+      const view = await renderHook(() => useWorldSoundscape('constellation', true));
       unmount = view.unmount;
       await act(async () => {});
     } else {
-      const view = render(<InteractiveBreathHalo />);
+      const view = await render(<InteractiveBreathHalo />);
       unmount = view.unmount;
-      fireEvent.press(view.getByRole('button'));
+      await fireEvent.press(view.getByRole('button'));
     }
     expect(audio.seekTo).toHaveBeenCalled();
     jest.mocked(audio.play).mockClear();
@@ -55,7 +55,7 @@ describe.each(['world', 'halo'] as const)('%s deferred cue lifetime', (surface) 
   }
   it.each(['resolve', 'reject'] as const)('does not play after cleanup when seek %ss', async (outcome) => {
     const pending = await start();
-    pending.unmount();
+    await pending.unmount();
     await act(async () => {
       if (outcome === 'resolve') pending.resolve();
       else pending.reject(new Error('seek failed'));
@@ -67,6 +67,6 @@ describe.each(['world', 'halo'] as const)('%s deferred cue lifetime', (surface) 
     const pending = await start();
     await act(async () => { pending.reject(new Error('seek failed')); });
     expect(audio.play).toHaveBeenCalledTimes(1);
-    pending.unmount();
+    await pending.unmount();
   });
 });

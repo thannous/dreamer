@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { render, screen } from '@testing-library/react-native-legacy';
+import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import ProfileTab from '@/app/(drawer)/(tabs)/profile';
@@ -93,8 +93,8 @@ describe('TI-391 access, sound and settings copy', () => {
     mockPracticeLog = [];
   });
 
-  it('explains that a saved Plus session is still locked', () => {
-    render(
+  it('explains that a saved Plus session is still locked', async () => {
+    await render(
       <SessionCard session={SESSION_BY_ID['sleep-body-scan']} testID="layout.plus.saved" />
     );
 
@@ -107,8 +107,8 @@ describe('TI-391 access, sound and settings copy', () => {
     );
   });
 
-  it('names the sound switch by the action that the current state will take', () => {
-    render(
+  it('names the sound switch by the action that the current state will take', async () => {
+    await render(
       <TrainerControls
         actionLabel="Begin"
         appearance="dark"
@@ -133,8 +133,8 @@ describe('TI-391 access, sound and settings copy', () => {
     expect(screen.getByTestId('layout.sound')).toHaveTextContent('Sound');
   });
 
-  it('presents Reduce animations as a system fact, not a toggle', () => {
-    render(
+  it('presents Reduce animations as a system fact, not a toggle', async () => {
+    await render(
       <SettingsRow
         testID="layout.motion"
         label={translate('en', 'settings.motion')}
@@ -147,9 +147,9 @@ describe('TI-391 access, sound and settings copy', () => {
     expect(row.props.accessibilityLabel).toBe('Reduce animations. Follows your device setting');
   });
 
-  it('names an owned Plus session as active instead of still locked', () => {
+  it('names an owned Plus session as active instead of still locked', async () => {
     mockIsPlus = true;
-    render(<SessionCard session={SESSION_BY_ID['sleep-body-scan']} testID="layout.plus.owned" />);
+    await render(<SessionCard session={SESSION_BY_ID['sleep-body-scan']} testID="layout.plus.owned" />);
 
     expect(screen.getByTestId('layout.plus.owned.access')).toHaveTextContent('Noctalia Plus is active');
     expect(screen.getByTestId('layout.plus.owned.saved')).toHaveTextContent('Saved');
@@ -161,8 +161,8 @@ describe('TI-391 access, sound and settings copy', () => {
     );
   });
 
-  it('lets essential journey titles reflow instead of shrinking or truncating', () => {
-    const worldView = render(
+  it('lets essential journey titles reflow instead of shrinking or truncating', async () => {
+    const worldView = await render(
       <WorldJourneyPicker
         worlds={[WORLD_BY_ID.constellation]}
         selectedWorldId="constellation"
@@ -172,7 +172,7 @@ describe('TI-391 access, sound and settings copy', () => {
         testID="home.world-switcher"
       />
     );
-    const ritualView = render(
+    const ritualView = await render(
       <DailyRitualShelf
         session={SESSION_BY_ID['sleep-descent']}
         journeyProgress={{}}
@@ -185,7 +185,7 @@ describe('TI-391 access, sound and settings copy', () => {
         onOpenPaywall={() => {}}
       />
     );
-    const upcomingView = render(
+    const upcomingView = await render(
       <UpcomingJourneyRail
         sessions={[SESSION_BY_ID['dream-threshold']]}
         appearance="dark"
@@ -209,17 +209,17 @@ describe('TI-391 access, sound and settings copy', () => {
     expect(upcomingTitle).toHaveTextContent('The threshold');
   });
 
-  it('shows each Sleep session card method without promising spoken guidance', () => {
-    const descent = render(
+  it('shows each Sleep session card method without promising spoken guidance', async () => {
+    const descent = await render(
       <SessionCard session={SESSION_BY_ID['sleep-descent']} testID="layout.sleep.descent" />
     );
-    const quick = render(
+    const quick = await render(
       <SessionCard session={SESSION_BY_ID['sleep-quick-fall']} testID="layout.sleep.quick" />
     );
-    const body = render(
+    const body = await render(
       <SessionCard session={SESSION_BY_ID['sleep-body-scan']} testID="layout.sleep.body" />
     );
-    const night = render(
+    const night = await render(
       <SessionCard session={SESSION_BY_ID['sleep-night-return']} testID="layout.sleep.night" />
     );
 
@@ -247,12 +247,12 @@ describe('TI-391 access, sound and settings copy', () => {
     expect(bodyLabel).toContain('Saved, but Plus is still required');
   });
 
-  it('still names a saved Plus session as locked when subscriptions remain enabled', () => {
+  it('still names a saved Plus session as locked when subscriptions remain enabled', async () => {
     mockPracticeLog = [
       { dateISO: '2026-08-24', sessionId: 'sleep-body-scan', seconds: 600 },
     ];
 
-    render(<ProfileTab />);
+    await render(<ProfileTab />);
 
     expect(screen.getByTestId('profile.return.locked')).toHaveTextContent(
       'Saved, but Plus is still required'
@@ -262,11 +262,11 @@ describe('TI-391 access, sound and settings copy', () => {
     );
   });
 
-  it('does not announce a saved Plus session as locked when subscriptions are disabled', () => {
+  it('does not announce a saved Plus session as locked when subscriptions are disabled', async () => {
     mockSubscriptionsEnabled = false;
     mockIsPlus = false;
 
-    render(
+    await render(
       <SessionCard session={SESSION_BY_ID['sleep-body-scan']} testID="layout.sleep.body" />
     );
 
@@ -277,14 +277,14 @@ describe('TI-391 access, sound and settings copy', () => {
     expect(bodyLabel).not.toContain('Plus is still required');
   });
 
-  it('does not announce Plus as required on Profile while subscriptions are disabled', () => {
+  it('does not announce Plus as required on Profile while subscriptions are disabled', async () => {
     mockSubscriptionsEnabled = false;
     mockIsPlus = false;
     mockPracticeLog = [
       { dateISO: '2026-08-24', sessionId: 'sleep-body-scan', seconds: 600 },
     ];
 
-    render(<ProfileTab />);
+    await render(<ProfileTab />);
 
     expect(screen.queryByTestId('profile.return.locked')).toBeNull();
     expect(screen.queryByTestId('profile.favorites.locked')).toBeNull();

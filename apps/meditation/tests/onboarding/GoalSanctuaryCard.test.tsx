@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { GoalSanctuaryCard } from '@/components/onboarding/GoalSanctuaryCard';
@@ -14,8 +14,8 @@ jest.mock('uniwind', () => ({
 describe('GoalSanctuaryCard', () => {
   const artwork = { uri: 'goal.webp' };
 
-  it('exposes an illustrated goal as a multi-select checkbox', () => {
-    render(
+  it('exposes an illustrated goal as a multi-select checkbox', async () => {
+    await render(
       <GoalSanctuaryCard
         artwork={artwork}
         height={160}
@@ -30,9 +30,9 @@ describe('GoalSanctuaryCard', () => {
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
-  it('keeps the selected state explicit and can be deselected', () => {
+  it('keeps the selected state explicit and can be deselected', async () => {
     const onPress = jest.fn();
-    render(
+    await render(
       <GoalSanctuaryCard
         artwork={artwork}
         height={160}
@@ -45,7 +45,7 @@ describe('GoalSanctuaryCard', () => {
     const goal = screen.getByRole('checkbox', { name: 'Sleep better' });
     expect(goal.props.accessibilityState).toEqual({ checked: true });
 
-    fireEvent.press(goal);
+    await fireEvent.press(goal);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

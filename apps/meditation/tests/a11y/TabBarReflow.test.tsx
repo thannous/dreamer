@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native-legacy';
+import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { reflowTabLabel, TabLabel, tabLabelMaxWidth } from '@/app/(drawer)/(tabs)/_layout';
@@ -40,8 +40,8 @@ describe('accessible tab bar reflow', () => {
     expect(accessibleTabBarHeight(52, fontScale)).toBe(expectedHeight);
   });
 
-  it('reflows the longest French label without cancelling the requested font scale', () => {
-    render(
+  it('reflows the longest French label without cancelling the requested font scale', async () => {
+    await render(
       <TabLabel compact fontScale={2} color="#fff" maxWidth={72} testID="tab.search.label">
         Rechercher
       </TabLabel>
@@ -70,8 +70,8 @@ describe('accessible tab bar reflow', () => {
     expect(reflowTabLabel('Home', 2, compact200Width)).toBe('Home');
   });
 
-  it('keeps the TalkBack name on the tab while its hidden visual label reflows', () => {
-    render(
+  it('keeps the TalkBack name on the tab while its hidden visual label reflows', async () => {
+    await render(
       <TabLabel
         compact
         fontScale={2}
