@@ -417,18 +417,33 @@ describe('getLucidPersonalizedPlan', () => {
     expect(getLucidPersonalizedPlan(input)).toEqual(getLucidPersonalizedPlan(input));
   });
 
-  it.each(GOALS.flatMap((goal) => EXPERIENCES.map((experience) => [goal, experience] as const)))(
-    'never recommends WBTB for %s / %s',
-    (goal, experience) => {
+  it.each([
+    ['first_lucid_dream', 'beginner', 'first_lucid_mild', 'practice_mild', 'mild'],
+    ['first_lucid_dream', 'occasional', 'first_lucid_mild', 'practice_mild', 'mild'],
+    ['first_lucid_dream', 'experienced', 'first_lucid_mild', 'practice_mild', 'mild'],
+    ['improve_recall', 'beginner', 'recall_goal', 'strengthen_recall', 'mild'],
+    ['improve_recall', 'occasional', 'recall_goal', 'strengthen_recall', 'mild'],
+    ['improve_recall', 'experienced', 'recall_goal', 'strengthen_recall', 'mild'],
+    ['more_frequent_lucidity', 'beginner', 'prudent_defaults', 'practice_mild', 'mild'],
+    ['more_frequent_lucidity', 'occasional', 'frequent_lucidity_ssild', 'practice_ssild', 'ssild'],
+    ['more_frequent_lucidity', 'experienced', 'frequent_lucidity_ssild', 'practice_ssild', 'ssild'],
+    ['stabilize_lucidity', 'beginner', 'prudent_defaults', 'practice_mild', 'mild'],
+    ['stabilize_lucidity', 'occasional', 'prudent_defaults', 'practice_mild', 'mild'],
+    ['stabilize_lucidity', 'experienced', 'prudent_defaults', 'practice_mild', 'mild'],
+  ] as const)(
+    'recommends the expected technique, never WBTB, for %s / %s',
+    (goal, experience, reasonCode, primaryAction, recommendedTechnique) => {
       const plan = getLucidPersonalizedPlan({
         goal,
         experience,
         observations: [remembered('a', 1), remembered('b', 2), noRecall('c', 3)],
         policy: normalPolicy,
       });
-      expect(plan.reasonCode).toBeTruthy();
-      expect(plan.recommendedTechnique).not.toBe('wbtb');
-      expect(['mild', 'ssild', null]).toContain(plan.recommendedTechnique);
+      expect({
+        reasonCode: plan.reasonCode,
+        primaryAction: plan.primaryAction,
+        recommendedTechnique: plan.recommendedTechnique,
+      }).toEqual({ reasonCode, primaryAction, recommendedTechnique });
     }
   );
 
