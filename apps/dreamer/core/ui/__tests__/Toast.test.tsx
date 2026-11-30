@@ -7,8 +7,8 @@ import { Toast } from '@/apps/dreamer/core/ui/Toast';
 // The shared stub builds a new shared value on every render; the real hook returns the
 // same one for the component's life, which is what the effect's dependencies rely on.
 jest.mock('react-native-reanimated', () => {
-  const React = jest.requireActual<typeof import('react')>('react');
-  const stub = jest.requireActual<Record<string, unknown>>('react-native-reanimated');
+  const React = jest.requireActual('react') as typeof import('react');
+  const stub = jest.requireActual('react-native-reanimated') as Record<string, unknown>;
   return {
     __esModule: true,
     ...stub,
@@ -60,7 +60,7 @@ describe('Toast', () => {
   it('keeps one hide timer when its screen re-renders with a new inline onHide', () => {
     const setTimeoutSpy = jest.spyOn(global, 'setTimeout');
     const hideTimers = () =>
-      setTimeoutSpy.mock.calls.filter(([, delay]) => delay === SAVED_DURATION).length;
+      (setTimeoutSpy.mock.calls as unknown[][]).filter((call) => call[1] === SAVED_DURATION).length;
 
     const { rerender } = render(<Toast message="Saved" onHide={() => {}} />);
     expect(hideTimers()).toBe(1);
