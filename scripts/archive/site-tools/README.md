@@ -12,4 +12,4 @@ root paths were adjusted to this folder; run them from the repository root.
   `docs-src/static/img/symbols/`.
 - `browser-use-docs-server.mjs`: exports `startDocsBrowserServer`, which serves the built
   `docs/` (default `127.0.0.1:8020`) for a browser session; cited by a dated report in
-  `doc_web_interne/docs/seo-j56-2026-09-09/`.
+  [the September J56 SEO campaign](https://github.com/thannous/dreamer/tree/c205c31895af07b7c54193fc426b0090d6ba2502/doc_web_interne/docs/seo-j56-2026-09-09).

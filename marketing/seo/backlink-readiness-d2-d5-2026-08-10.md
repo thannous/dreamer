@@ -45,7 +45,7 @@ be linked. It remains unsent pending the exact D2 authorization.
 | Dedupe | Exact authenticated Zimbra search for `hi@dreamwellbewell.com` returns no result. | Pass, but it must be repeated immediately before an authorized send. |
 
 The under-150-word message remains in
-`marketing/seo/editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md`.
+[editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md).
 It offers Noctalia only as an optional Android test candidate for a future
 refresh and asks for no link, anchor, rank, DreamKit replacement or timing. It
 remains unsent pending the exact D5 authorization.

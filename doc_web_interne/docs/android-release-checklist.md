@@ -171,4 +171,4 @@ Sur le candidat installé depuis Play, connecté au compte QA `qa-free` :
 
 Play Console affichait Production **54 (3.1.0)** et un candidat **57** créé,
 non envoyé pour examen. Ce relevé est daté et ne décrit pas le Store actuel.
-Voir [les anciennes notes Play](noctalia-3.1.0-google-play-patch-notes.md).
+Voir [les notes Play du 18 août 2026](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/doc_web_interne/docs/noctalia-3.1.0-google-play-patch-notes.md).

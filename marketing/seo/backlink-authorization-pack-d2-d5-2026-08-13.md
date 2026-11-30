@@ -39,7 +39,7 @@ Exact copy and evidence:
 > remplacement de DreamKit.
 
 Exact copy and evidence:
-`marketing/seo/editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md`.
+[editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md](https://github.com/thannous/dreamer/blob/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/editorial-discovery-wave-35-dreamkit-reclamation-2026-08-09.md).
 
 ## Send boundary
 

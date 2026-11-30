@@ -5,8 +5,8 @@
 // E2E_SUPABASE_URL itself. The policy is not configurable by callers: the
 // production ref and key are pinned here and the allowlist is the committed
 // file next to this script. It refuses, failing closed:
-// - the production project, pinned below from PRODUCTION_CONSTANTS.md and
-//   app.json (also refused when its ref or public key appears in any value);
+// - the production project pinned below (also refused when its ref or
+//   public key appears in any value);
 // - any project whose ref is not in scripts/test-supabase-targets.json
 //   (empty today: no test or staging project exists yet), and an allowlist
 //   entry that is not a 20-character lowercase ref or is the production ref;

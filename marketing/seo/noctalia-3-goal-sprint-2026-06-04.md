@@ -1,6 +1,6 @@
 # Noctalia SEO sprint - 3 goals - 2026-06-04
 
-Source GSC: `marketing/seo/search-console/2026-03-05_to_2026-06-02/`
+Source GSC: [historical Search Console snapshots](https://github.com/thannous/dreamer/tree/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/search-console) (`2026-03-05_to_2026-06-02`)
 Property: `sc-domain:noctalia.app`
 
 ## Baseline globale
@@ -68,5 +68,5 @@ Mesure: comparer les couples page + requete, surtout `sognare fuoco significato`
 
 1. Publier les changements apres validation docs.
 2. Relancer `npm run seo:gsc:export` dans 7 jours.
-3. Comparer les memes pages et requetes avec `marketing/seo/search-console/2026-03-05_to_2026-06-02/`.
+3. Comparer les memes pages et requetes avec [historical Search Console snapshots](https://github.com/thannous/dreamer/tree/c205c31895af07b7c54193fc426b0090d6ba2502/marketing/seo/search-console) (`2026-03-05_to_2026-06-02`).
 4. Ne pas lancer un 4e goal avant d'avoir le premier delta GSC.
