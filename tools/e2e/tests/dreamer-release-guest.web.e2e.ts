@@ -1,6 +1,8 @@
-import { test } from '@e2e-dev/web';
+import { test, surfaceOf } from '@e2e-dev/web';
 import { expect } from 'e2e';
+import type { Page } from 'playwright/test';
 import { isolateWeb } from '../web-fixtures';
+import { webEngine } from '../web-engine';
 import { MOCK_PAINTING, answerAiConsent, imageShown, journal, leaveGuidedStories, openQuickSettings, startGuest } from '../dreamer-release-fixtures';
 
 // Owner rule (2026-10-25): only a guest's first dream is read and illustrated unasked, once
@@ -49,6 +51,11 @@ test('guest reads and sees its first dream illustrated unasked, then is offered 
   await app.screenshot('guest-first-dream-illustrated-unasked');
 
   // The second dream is sealed with the offer of its reading, and nothing reads it meanwhile.
+  // From here the page clock holds the seal's and the page's timers: installed before the save,
+  // it runs every one they arm whenever moved on, a round trip between steps.
+  const clock = (surfaceOf(webEngine)!.page() as unknown as Page).clock;
+  await clock.install();
+  const advance = async (ms: number) => { for (let ran = 0; ran < ms; ran += 500) await clock.runFor(500); };
   await journal(screen);
   await screen.getByTestId('tab.addDream', { visible: true }).tap();
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
@@ -59,8 +66,9 @@ test('guest reads and sees its first dream illustrated unasked, then is offered 
   await expect(screen.getByRole('heading', 'Run an analysis to understand this dream?', { visible: true })).toBeVisible();
   const readNow = screen.getByTestId('btn.dreamCaptureSeal.readNow', { visible: true });
   await expect(readNow).toBeEnabled();
-  // The seal holds on its question: the page does not open, the dream is not read.
-  await new Promise((resolve) => setTimeout(resolve, 3000));
+  // The seal holds on its question, well past the rest of its sequence (under 3 s): the page
+  // does not open, the dream is not read.
+  await advance(10_000);
   await expect(readNow).toBeEnabled();
   await expect(screen.getByTestId('component.dreamDetail.savedMoment')).toHaveCount(0);
   await expect(screen.getByTestId('component.dreamDetail.readingWait')).toHaveCount(0);
@@ -70,7 +78,7 @@ test('guest reads and sees its first dream illustrated unasked, then is offered 
   await expect(screen.getByTestId('component.transcriptCard', { visible: true })).toContainText(next);
   // The page keeps the offer on the seal and stays unread.
   await expect(moment.getByTestId('btn.dream.primaryCta')).toContainText(/analyze this dream/i);
-  await new Promise((resolve) => setTimeout(resolve, 3000));
+  await advance(10_000);
   await expect(screen.getByTestId('component.dreamDetail.readingWait')).toHaveCount(0);
   await expect(screen.getByTestId('component.dreamDetail.constellation')).toHaveCount(0);
   await expect(screen.getByTestId('component.dreamDetail.savedMoment.painting')).toHaveCount(0);

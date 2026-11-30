@@ -1,7 +1,9 @@
-import { test, type Browser } from '@e2e-dev/web';
+import { test, surfaceOf, type Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import type { App, Screen } from 'e2e';
+import type { Page } from 'playwright/test';
 import { isolateWeb } from '../web-fixtures';
+import { webEngine } from '../web-engine';
 
 // The collection counts a dream once it is saved, keeps its new card face down until it is
 // turned over, counts a dictionary entry once it has been read to its end, leaves the first
@@ -178,10 +180,14 @@ test('an account\'s written dream earns its card face down, turned over once and
     // read to its end, it counts once.
     await card(screen, 'symbol-explorer').tap();
     await screen.getByTestId('collection.detail.action', { visible: true }).tap();
+    // The page clock holds the entry's reading dwell (2 s): installed before the entry opens,
+    // it runs every timer the entry arms when moved on, a round trip between steps.
+    const clock = (surfaceOf(webEngine)!.page() as unknown as Page).clock;
+    await clock.install();
     await screen.getByTestId('symbol.popular.water', { visible: true }).tap();
     await expect(screen.getByTestId('screen.symbolDetail', { visible: true })).toBeVisible();
-    // Past the reading dwell (2 s) with the end out of view: still nothing counted.
-    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    // Twice the reading dwell with the end out of view: still nothing counted.
+    for (let ran = 0; ran < 4_000; ran += 500) await clock.runFor(500);
     expect(await ledger(browser)).not.toContain('"symbol-explorer"');
     await screen.getByTestId('symbol.detail.end').scrollIntoView();
     await expect.poll(() => ledger(browser), { timeout: 10_000 }).toContain('"symbol-explorer":["water"]');
