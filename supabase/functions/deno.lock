@@ -1,26 +1,23 @@
 {
   "version": "5",
   "specifiers": {
-    "jsr:@supabase/functions-js@^0.0.0-automated": "0.0.0-jsr-test.1",
-    "jsr:@supabase/supabase-js@2": "2.99.1",
+    "jsr:@supabase/supabase-js@2.119.2": "2.119.2",
     "npm:@anthropic-ai/sdk@0.132.1": "0.132.1",
-    "npm:@supabase/auth-js@2.99.1": "2.99.1",
-    "npm:@supabase/postgrest-js@2.99.1": "2.99.1",
-    "npm:@supabase/realtime-js@2.99.1": "2.99.1",
-    "npm:@supabase/storage-js@2.99.1": "2.99.1"
+    "npm:@supabase/auth-js@2.119.2": "2.119.2",
+    "npm:@supabase/functions-js@2.119.2": "2.119.2",
+    "npm:@supabase/postgrest-js@2.119.2": "2.119.2",
+    "npm:@supabase/realtime-js@2.119.2": "2.119.2",
+    "npm:@supabase/storage-js@2.119.2": "2.119.2"
   },
   "jsr": {
-    "@supabase/functions-js@0.0.0-jsr-test.1": {
-      "integrity": "b1b37924af1f0011b4753201e1585a37b030e996c6682492e02575eb27d902b2"
-    },
-    "@supabase/supabase-js@2.99.1": {
-      "integrity": "7b3241edab12adf157ee8aed7004cd9291148f38af612b895a36b8d6606ade98",
+    "@supabase/supabase-js@2.119.2": {
+      "integrity": "e692a57e2e5ae408136cc32da9bebf50155cb73bfa014a28c16efb7b1c154eba",
       "dependencies": [
-        "jsr:@supabase/functions-js",
-        "npm:@supabase/auth-js",
-        "npm:@supabase/postgrest-js",
-        "npm:@supabase/realtime-js",
-        "npm:@supabase/storage-js"
+        "npm:@supabase/auth-js@2.119.2",
+        "npm:@supabase/functions-js@2.119.2",
+        "npm:@supabase/postgrest-js@2.119.2",
+        "npm:@supabase/realtime-js@2.119.2",
+        "npm:@supabase/storage-js@2.119.2"
       ]
     }
   },
@@ -39,29 +36,36 @@
     "@stablelib/base64@1.0.1": {
       "integrity": "sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ=="
     },
-    "@supabase/auth-js@2.99.1": {
-      "integrity": "sha512-x7lKKTvKjABJt/FYcRSPiTT01Xhm2FF8RhfL8+RHMkmlwmRQ88/lREupIHKwFPW0W6pTCJqkZb7Yhpw/EZ+fNw==",
+    "@supabase/auth-js@2.119.2": {
+      "integrity": "sha512-zWi7pGT6XIMWG0Ja5Unvsv9ixwgLTq/pnWNzGVwVXlr/onraf3v4VwepCFSlxGrvNyKRmhn7O6e4CHF1TJg73Q==",
       "dependencies": [
         "tslib"
       ]
     },
-    "@supabase/postgrest-js@2.99.1": {
-      "integrity": "sha512-gtw2ibJrADvfqrpUWXGNlrYUvxttF4WVWfPpTFKOb2IRj7B6YRWMDgcrYqIuD4ZEabK4m6YKQCCGy6clgf1lPA==",
+    "@supabase/functions-js@2.119.2": {
+      "integrity": "sha512-0pmNQRKahGbezgUV2m02l7j4t0Wdl7KMNNMWGCMe76beA7e1IfTPihtNssqWWw1IjqMDi0axoqLiDPzcdbPuGw==",
       "dependencies": [
         "tslib"
       ]
     },
-    "@supabase/realtime-js@2.99.1": {
-      "integrity": "sha512-9EDdy/5wOseGFqxW88ShV9JMRhm7f+9JGY5x+LqT8c7R0X1CTLwg5qie8FiBWcXTZ+68yYxVWunI+7W4FhkWOg==",
+    "@supabase/phoenix@0.4.5": {
+      "integrity": "sha512-aAn9H9ovVyeApKy11OWOrrOGq8DV68yWeH4ud2lN9fzn4aO8Zb5GLL9m1pUg9nLqIcT+ZDfAcsZe0E/nqdv2lw=="
+    },
+    "@supabase/postgrest-js@2.119.2": {
+      "integrity": "sha512-Q5RIy5wD79jArQSID06JXqS9F+bKLcTr81Yz7hwk2qkMX4fWMru4HLvG3UvoY0FlQzjcjXqVba7+6GeaItq6UQ==",
       "dependencies": [
-        "@types/phoenix",
-        "@types/ws",
-        "tslib",
-        "ws"
+        "tslib"
       ]
     },
-    "@supabase/storage-js@2.99.1": {
-      "integrity": "sha512-mf7zPfqofI62SOoyQJeNUVxe72E4rQsbWim6lTDPeLu3lHija/cP5utlQADGrjeTgOUN6znx/rWn7SjrETP1dw==",
+    "@supabase/realtime-js@2.119.2": {
+      "integrity": "sha512-1xHRbZ8RgKq8Qn50uNJMnBdkuzK35GQTo1hx2+bC3QvCxbzXnFkbmq2ZyT9xSjOCuLBfD5ve3ZKxJcbWefL3ow==",
+      "dependencies": [
+        "@supabase/phoenix",
+        "tslib"
+      ]
+    },
+    "@supabase/storage-js@2.119.2": {
+      "integrity": "sha512-dbzPuYKYc3/HGz+cRXAK45zR5FWMEH6lr2Is13ZOExhOBCM3F0iO96Z9VuhlLA64vPLeSQP24O/jesWg1QY6fw==",
       "dependencies": [
         "iceberg-js",
         "tslib"

@@ -157,7 +157,7 @@ async function main() {
       // Only this run's randomly named disposable database is removed; no reset or --all.
       try {
         if (started) command(cli, ['stack', 'destroy', '--workdir', workdir,
-          ...(stackId ? ['--stack-id', stackId] : []), '--yes'], { stdio: ['ignore', 'pipe', 'inherit'] });
+          ...(stackId ? ['--stack', stackId] : []), '--yes'], { stdio: ['ignore', 'pipe', 'inherit'] });
       } finally {
         // The owned workdir holds this run's private status file: nothing stays in the temp directory.
         fs.rmSync(workdir, { recursive: true, force: true });

@@ -1,5 +1,5 @@
 import { timingSafeEqual } from '../../_shared/timingSafeEqual.ts';
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 
 import {
   RECONCILE_DEFAULT_BATCH,

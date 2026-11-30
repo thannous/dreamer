@@ -5,7 +5,7 @@ Postgres and PostgREST. No production writes, AI calls or payments.
 
 ## Supabase CLI compatibility
 
-The repository pins CLI 3.2.0. Run `mise exec -- npm exec -- supabase config validate`
+The repository pins CLI 3.4.0. Run `mise exec -- npm exec -- supabase config validate`
 to check the configuration. It uses `[local_smtp]`. The CLI accepts the existing
 `auth.email.enable_signup` and `auth.sms.enable_signup` settings with deprecation warnings.
 
@@ -13,7 +13,7 @@ The local runners select their validated native stack by its working directory f
 queries and pending migrations. The cron check reads the row array from a terminal
 or the `rows` field in agent mode, and requires exactly one zero count. The security
 advisor uses an explicit loopback PostgreSQL URL from the stack receipt to set
-`sslmode=disable`; CLI 3.2.0 accepts this URL through `--remote=<url>`.
+`sslmode=disable`; CLI 3.4.0 accepts this URL through `--remote=<url>`.
 
 Hosted database procedures must name the intended target with `--remote`; linking a
 project alone leaves database commands local by default. See the [CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3).

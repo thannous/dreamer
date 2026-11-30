@@ -1,4 +1,4 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
 import { OUTBOUND_REQUEST_TIMEOUT_MS } from '../lib/constants.ts';
 import { classifyGeminiError } from './gemini.ts';
 
