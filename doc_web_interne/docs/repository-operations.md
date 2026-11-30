@@ -140,9 +140,13 @@ release-only journey file listed in `UNZONED` starts neither gate: the release
 campaign runs it. A native-only diff exits 0. Both gates fingerprint every file
 but documents and `tools/dev-local/`, on the same merge base, so a docs-only
 follow-up commit reuses their pass. On a published master their diff is empty,
-so a release run launches nothing. If a zone is touched and Node 26.13.1,
-`tools/e2e/node_modules`, or Chromium is missing, the probe fails and the proof
-is incomplete, not passed. Each run's `qualification.json` records the change
+so a release run launches nothing. `verify:pr` under another Node than `.nvmrc`
+pins fails at its first check, `node-runtime`, before any other check runs. If a
+zone is touched and Node 26.13.1, `tools/e2e/node_modules` or Chromium is missing,
+the probe fails and the proof is incomplete, not passed. A gate overlaps its language and
+product passes within a worker budget taken from the machine's idle cores, runs
+every pass to its end, and leaves out a parcours that already passed on the same
+inputs ([how the gate plays the journeys](validation-proportionnee.md#prouver-avant-de-pousser)). Each run's `qualification.json` records the change
 the filter judged and its decision (`changes`, `filters`); a filter that failed
 or timed out left nothing out, and the console says so. Rerun: `npm run test:e2e:parcours`
 and `npm run test:e2e:smoke`.

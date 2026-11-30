@@ -8,14 +8,17 @@
  * incomplete instead of passed. On a published master the diff is empty, so a
  * release run launches nothing either.
  */
-import { spawnSync } from 'node:child_process';
+import { Buffer } from 'node:buffer';
+import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
+import { availableParallelism, cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DECISION_PRODUCTS, decisionEnabled, isDreamerAppPath, isNativeJourney, isSmokeStackPath, isUnzonedJourney, journeysOfChange, zonesForFiles } from './zones.mjs';
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { SDK_PINS } from './qualification.mjs';
+import { REUSE_ENV } from './journey-passes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PINNED_NODE = 'v' + readFileSync(new URL('../../.nvmrc', import.meta.url), 'utf8').trim();
@@ -187,11 +190,59 @@ export function runnerReady(root) {
   return { ok: true };
 }
 
+/** The gate's runs in flight, so a signal reaches them and what they said is not lost. */
+const inFlight = new Set();
+let signalled = null;
+function relaySignals() {
+  for (const [signal, status] of [['SIGINT', 130], ['SIGTERM', 143]]) {
+    process.once(signal, () => {
+      signalled = status;
+      // run.mjs relays it to its engine and closes its evidence; the gate waits for that.
+      for (const run of inFlight) { try { run.child.kill(signal); } catch { /* already gone */ } }
+      if (inFlight.size === 0) process.exit(status);
+    });
+  }
+  // Whatever ends the gate, the output held for a run still in flight is printed.
+  process.once('exit', () => { for (const run of inFlight) run.flush('interrompu'); });
+}
+
+/**
+ * One run of tools/e2e/run.mjs. Its output is held until it ends and printed in
+ * one block under its name, so runs that overlap stay readable.
+ */
 function launch(root, product, extra, environment) {
-  const result = spawnSync(process.execPath, ['tools/e2e/run.mjs', product, 'web', 'run', ...extra], {
-    cwd: root, stdio: 'inherit', env: { ...process.env, ...environment },
+  return new Promise(resolve => {
+    const sheets = product === 'dreamer' ? `, feuilles ${environment.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true' ? 'actives' : 'inactives'}` : '';
+    const said = [];
+    const started = Date.now();
+    let child;
+    const run = {
+      flush(state) {
+        if (!inFlight.delete(run)) return false;
+        process.stdout.write(`--- ${product} ${environment.E2E_WEB_LOCALE}${sheets}: ${state} en ${Math.round((Date.now() - started) / 1000)} s, ${environment.E2E_WORKERS} workers\n${Buffer.concat(said).toString('utf8')}`);
+        return true;
+      },
+    };
+    inFlight.add(run);
+    const finish = status => {
+      if (!run.flush(status === 0 ? 'ok' : `echec (${status})`)) return;
+      resolve(status);
+      if (signalled !== null && inFlight.size === 0) process.exit(signalled);
+    };
+    try {
+      child = run.child = spawn(process.execPath, ['tools/e2e/run.mjs', product, 'web', 'run', ...extra], {
+        cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...environment },
+      });
+    } catch (error) {
+      said.push(Buffer.from(`${error.message}\n`));
+      finish(1);
+      return;
+    }
+    child.stdout.on('data', chunk => said.push(chunk));
+    child.stderr.on('data', chunk => said.push(chunk));
+    child.once('error', error => { said.push(Buffer.from(`${error.message}\n`)); finish(1); });
+    child.once('close', (code, signal) => finish(code ?? (signal ? 1 : 0)));
   });
-  return result.status ?? 1;
 }
 
 /**
@@ -200,17 +251,78 @@ function launch(root, product, extra, environment) {
  */
 export const GATE_MAX_FAILURES = '3';
 
+/**
+ * The cores nothing is using right now, from two readings of the CPU counters.
+ * The load average would not do: it still counts the checks verify:pr ran just
+ * before the gate.
+ */
+export async function idleCores(sampleMs = 1000, read = cpus, wait = ms => new Promise(resolve => setTimeout(resolve, ms))) {
+  const snapshot = () => read().map(cpu => ({ idle: cpu.times.idle, total: Object.values(cpu.times).reduce((sum, time) => sum + time, 0) }));
+  const before = snapshot();
+  await wait(sampleMs);
+  return snapshot().reduce((free, cpu, index) => {
+    const total = cpu.total - (before[index]?.total ?? cpu.total);
+    return free + (total > 0 ? (cpu.idle - before[index].idle) / total : 0);
+  }, 0);
+}
+
+/**
+ * How many web workers the gate may run at once, over all its runs. A journey
+ * costs about three quarters of a core (browser, Metro, trace), and one starved
+ * of CPU fails on the app's own timed sequences, so the budget follows what the
+ * machine has free and leaves it room: one worker per idle core, never fewer
+ * than a single run had before (half the cores, at most eight), never more
+ * than twelve or the cores less two. Measured on the 18-core Mac mini: sixteen
+ * workers were no faster than twelve. E2E_WORKERS, when the caller sets it, is
+ * the budget; with one worker the runs follow one another.
+ */
+export function gateBudget(idle, cores = availableParallelism(), env = process.env) {
+  if (env.E2E_WORKERS !== undefined) {
+    if (!/^[1-9]\d?$/.test(env.E2E_WORKERS)) throw new Error('E2E_WORKERS takes 1-99 web workers.');
+    return Number(env.E2E_WORKERS);
+  }
+  // What a single run had before: half the cores, at most eight.
+  const floor = Math.min(8, Math.max(1, Math.floor(cores / 2)));
+  return Math.max(floor, Math.min(12, cores - 2, Math.round(idle)));
+}
+
+/**
+ * The gate's runs in two lanes that share the budget, each run on its own
+ * Metro and port. The first run, the English Dreamer pass that holds most
+ * journeys, has a lane and three quarters of the workers to itself. The other
+ * runs (French, German, sheets off, Lucid, Meditation) follow one another in
+ * the second lane on the last quarter: together they play about a quarter of
+ * the journeys. A single run takes the whole budget.
+ * @template T
+ * @param {readonly T[]} runs
+ * @returns {{ run: T, workers: number }[][]}
+ */
+export function gateLanes(runs, budget) {
+  // One run, or one worker: a single lane, nothing overlaps.
+  if (runs.length <= 1 || budget < 2) return runs.length ? [runs.map(run => ({ run, workers: Math.max(1, budget) }))] : [];
+  const side = Math.max(1, Math.round(budget / 4));
+  return [[{ run: runs[0], workers: Math.max(1, budget - side) }], runs.slice(1).map(run => ({ run, workers: side }))];
+}
+
 export function gateContexts(mode, product) {
   const contexts = mode === 'parcours' && product === 'dreamer' ? dreamerCampaignContexts
     : [{ locale: product === 'lucid' ? 'fr-FR' : 'en-US', featureSheets: false, args: [] }];
   return contexts.map(({ locale, featureSheets, args }) => ({
     args,
     environment: { E2E_PERSONAS: '0', E2E_BUGBASH: '0', E2E_WEB_LOCALE: locale,
-      EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: String(featureSheets) },
+      EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: String(featureSheets),
+      // A file's journeys side by side; the parcours also leave out what already passed on the same inputs.
+      E2E_FULLY_PARALLEL: '1', ...(mode === 'parcours' ? { [REUSE_ENV]: '1' } : {}) },
   }));
 }
 
-export function runGate(mode, root, files, ready = runnerReady(root), options = {}, execute = launch) {
+/**
+ * Every run goes to its end, whatever the others give: a red journey in one
+ * language no longer hides the next ones, so one gate run names every red
+ * journey, and the passes beside it are kept (journey-passes.mjs). The status
+ * is the first failed run's, in the order the runs are listed.
+ */
+export async function runGate(mode, root, files, ready = runnerReady(root), options = {}, execute = launch) {
   const decision = mode === 'smoke' ? decideSmoke(files) : decideParcours(files, options);
   if (!decision.launch) {
     console.log(decision.reason);
@@ -224,15 +336,25 @@ export function runGate(mode, root, files, ready = runnerReady(root), options = 
     ? ['--tag', 'smoke', '--exclude-tag', 'bugbash']
     : ['--changed-since', options.since ?? diffBase(root), '--exclude-tag', 'smoke', '--exclude-tag', 'bugbash', '--pass-with-no-tests']),
   '--max-failures', GATE_MAX_FAILURES];
-  for (const product of decision.products) {
-    // The source filter remains active in each context. A French-only parcours
-    // must execute in French, not count as covered by an English skipped result.
-    for (const context of gateContexts(mode, product)) {
-      const status = execute(root, product, [...shared, ...context.args], context.environment);
-      if (status !== 0) return status;
+  // The source filter remains active in each context. A French-only parcours
+  // must execute in French, not count as covered by an English skipped result.
+  const runs = decision.products.flatMap(product => gateContexts(mode, product).map(context => ({ product, context })));
+  const idle = options.budget === undefined ? await idleCores() : null;
+  const budget = options.budget ?? gateBudget(idle);
+  if (idle !== null) console.log(`${runs.length} passage(s), ${budget} workers en tout (${idle.toFixed(1)} coeurs libres sur ${availableParallelism()}).`);
+  const statuses = new Map();
+  await Promise.all(gateLanes(runs, budget).map(async lane => {
+    for (const { run, workers } of lane) {
+      // A run that cannot start is a red run; the others still go to their end.
+      try {
+        statuses.set(run, await execute(root, run.product, [...shared, ...run.context.args], { ...run.context.environment, E2E_WORKERS: String(workers) }));
+      } catch (error) {
+        console.error(error.message);
+        statuses.set(run, 1);
+      }
     }
-  }
-  return 0;
+  }));
+  return runs.map(run => statuses.get(run)).find(status => status !== 0) ?? 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -264,7 +386,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
           }
         }
       } else {
-        process.exitCode = runGate(which, root, diff.files, undefined, { since });
+        relaySignals();
+        try { process.exitCode = await runGate(which, root, diff.files, undefined, { since }); }
+        catch (error) { console.error(error.message); process.exitCode = 2; }
       }
     }
   }

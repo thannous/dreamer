@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { SDK_PINS, trackedDiffSha256, verifyReport, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { SDK_PINS, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
 const before = { revision: 'a'.repeat(40), files: { 'app/recording.tsx': sha('source') }, outputs: {} };
@@ -26,6 +26,46 @@ function report() {
   } };
 }
 function options(extra = {}) { return { target: 'dreamer-android', platform: 'android', revision: before.revision, startedAt: Date.now() - 2000, output: tmpdir(), ...extra }; }
+// The PR gate keeps the green journeys of a red run (journey-passes.mjs): each is held to
+// what verifyReport asks of a result, and a report it would refuse for its provenance proves none.
+test('a red run still proves its green journeys, and only those verifyReport would count', () => {
+  const red = () => {
+    const r = report();
+    Object.assign(r.run, { status: 'failed', exitCode: 1 });
+    const green = r.run.results[0];
+    r.run.results.push({ ...structuredClone(green), id: 'd'.repeat(64), testId: 'red-fixture', status: 'failed',
+      attempts: [{ ...structuredClone(green.attempts[0]), status: 'failed' }] });
+    return r;
+  };
+  assert.throws(() => verifyReport(red(), options()), /REPORT_PROVENANCE/);
+  assert.deepEqual(verifiedPasses(red(), options()).map(row => row.testId), ['public-fixture']);
+  // A green result verifyReport would refuse is left out; the others stand.
+  for (const [why, mutate] of [
+    ['cleanup unproven', result => { result.attempts[0].cleanup = 'failed'; }],
+    ['secondary error', result => { result.attempts[0].secondaryErrors = [{ code: 'ENGINE_FAILURE' }]; }],
+    ['a failed step', result => { result.attempts[0].steps[0].status = 'failed'; }],
+    ['never opened the app', result => { result.attempts[0].steps = [{ api: 'locator.tap', status: 'passed' }]; }],
+    ['expected failure', result => { result.expectedFailure = { reason: 'known' }; }],
+    ['retried', result => { result.attempts.push(structuredClone(result.attempts[0])); }],
+    ['a repeat', result => { result.repeat = 1; }],
+    ['left out by a filter', result => { result.selected = false; }],
+  ]) { const r = red(); mutate(r.run.results[0]); assert.deepEqual(verifiedPasses(r, options()), [], why); }
+  // A report that is not this run's own, or that names a result it cannot identify, proves none.
+  for (const [why, mutate] of [
+    ['another commit', run => { run.vcs.commit = 'b'.repeat(40); }],
+    ['another runner', run => { run.runner.version = '0.0.1'; }],
+    ['another Node', run => { run.environment.runtime = 'node v0.0.0'; }],
+    ['an earlier run', run => { run.startedAt = new Date(Date.now() - 60_000).toISOString(); }],
+    ['a run error', run => { run.errors = [{ code: 'RUN_TIMEOUT' }]; }],
+    ['a model call', run => { run.usage.modelTokens = 12; }],
+    ['another target', run => { run.targets[0].id = 'lucid-android'; }],
+    ['a foreign result', run => { run.results[0].targetId = 'lucid-android'; }],
+    ['a duplicate result', run => { run.results.push(structuredClone(run.results[0])); }],
+  ]) { const r = red(); mutate(r.run); assert.throws(() => verifiedPasses(r, options()), undefined, why); }
+  // The trace page a pass must leave is asked for as in a green run.
+  assert.deepEqual(verifiedPasses(red(), options({ output: mkdtempSync(join(tmpdir(), 'noctalia-red-')), trace: true })), []);
+});
+
 test('actual SDK passed/exit0 shape cannot hide recording cleanup or secondary error', () => {
   for (const mutation of [a => { a.cleanup = 'failed'; }, a => { a.secondaryErrors = [{ code: 'ENGINE_FAILURE', phase: 'cleanup' }]; }]) {
     const r = report(); mutation(r.run.results[0].attempts[0]);
