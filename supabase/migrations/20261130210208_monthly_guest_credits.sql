@@ -479,3 +479,17 @@ begin
   return expired_count + orphaned_count;
 end;
 $$;
+
+-- Keep these internal RPCs restricted to the service role.
+revoke all on function public.get_guest_quota_status(text) from public, anon, authenticated;
+grant execute on function public.get_guest_quota_status(text) to service_role;
+revoke all on function public.increment_guest_quota(text, text, integer) from public, anon, authenticated;
+grant execute on function public.increment_guest_quota(text, text, integer) to service_role;
+revoke all on function public.claim_guest_analysis_quota(text, uuid, integer, text) from public, anon, authenticated;
+grant execute on function public.claim_guest_analysis_quota(text, uuid, integer, text) to service_role;
+revoke all on function public.release_guest_text_analysis(text, uuid, text) from public, anon, authenticated;
+grant execute on function public.release_guest_text_analysis(text, uuid, text) to service_role;
+revoke all on function public.release_guest_quota_claim(text, text) from public, anon, authenticated;
+grant execute on function public.release_guest_quota_claim(text, text) to service_role;
+revoke all on function public.expire_abandoned_ai_jobs(timestamptz, interval, integer) from public, anon, authenticated;
+grant execute on function public.expire_abandoned_ai_jobs(timestamptz, interval, integer) to service_role;
