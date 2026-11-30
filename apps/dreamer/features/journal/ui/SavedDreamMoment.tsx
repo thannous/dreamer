@@ -402,6 +402,7 @@ export function SavedDreamMoment({
             className="text-center font-display-medium text-[21px] leading-[28px] text-champagne-on">
             {action.label}
           </GlintedWords>
+          {takeStep ? <IconSymbol name="chevron.right" size={18} color={accent} /> : null}
         </Animated.View>
       ) : action?.emphasis ? (
         <Animated.View key={action.label} style={labelMotion as StyleProp<ViewStyle>}
