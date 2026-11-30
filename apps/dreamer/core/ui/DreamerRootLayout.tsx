@@ -62,6 +62,7 @@ import {
   canReuseObservedStartupDestination,
   isOnboardingTerminal,
   isStartupDestinationObserved,
+  consumeWebRouteRetry,
   resolveExplicitStartupDestination,
   resolveStartupDecision,
   type StartupDestinationDecision,
@@ -731,8 +732,9 @@ function RootLayoutNav({
       onStartupCommitted();
       return;
     }
+    const retryUrl = Platform.OS === 'web' ? consumeWebRouteRetry() : null;
     const explicitDestination = resolveExplicitStartupDestination(
-      initialLaunchConsumed.current ? null : initialLaunchUrl,
+      initialLaunchConsumed.current ? null : retryUrl ?? initialLaunchUrl,
       pathnameRef.current
     );
     initialLaunchConsumed.current = true;

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { isMockModeEnabled } from '@/shared/platform/env';
 
 import * as mock from './mock';
@@ -9,8 +10,9 @@ import * as real from './real';
  * (scripts/metro-native-stubs.js). Typing the choice from the real module makes the mock keep
  * the same functions.
  */
-const storage: Omit<typeof real, 'getServerDreamCheckpoint' | 'saveServerDreamCheckpoint'> = isMockModeEnabled() ? mock : real;
+const storage: Omit<typeof real, 'getServerDreamCheckpoint' | 'saveServerDreamCheckpoint' | 'commitWebGuestDreams'> = isMockModeEnabled() ? mock : real;
 
+export const commitWebGuestDreams = Platform.OS === 'web' && !isMockModeEnabled() ? real.commitWebGuestDreams : undefined;
 export const getSavedDreams = storage.getSavedDreams;
 export const saveDreams = storage.saveDreams;
 export const getDreamsMigrationSynced = storage.getDreamsMigrationSynced;

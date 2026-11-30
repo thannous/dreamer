@@ -1,3 +1,4 @@
+import { NoteDraftsContext, type NoteDraft } from './NoteDraftsContext';
 import type { DreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { AnalysisActivityProvider } from '@/apps/dreamer/core/AnalysisActivityContext';
 import { HostDataReloadContext } from '@/shared/platform/HostDataReloadContext';
@@ -5,7 +6,7 @@ import { type AnalysisStep, useDreamJournal } from '@/apps/dreamer/features/jour
 import type { DreamPersistenceState, DreamRefreshState, JournalCompletenessState, LocalJournalFirstPage } from '@/apps/dreamer/features/journal/useDreamPersistence';
 import type { AnalysisSource } from '@/shared/analytics/analytics';
 import type { DreamAnalysis, DreamCategorization } from '@/apps/dreamer/core/types';
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 
 // Data context - changes when dreams array changes
 export type DreamsDataContextValue = {
@@ -66,8 +67,15 @@ const DreamsDataContext = createContext<DreamsDataContextValue | null>(null);
 const DreamsStatusContext = createContext<DreamsStatusContextValue | null>(null);
 const DreamsActionsContext = createContext<DreamsActionsContextValue | null>(null);
 
+
 export const DreamsProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const journal = useDreamJournal();
+  const { accountId } = journal;
+  // Drafts outlive route unmounts, but never outlive their account or guest session.
+  const [draftSession, setDraftSession] = useState(() => ({ owner: accountId, drafts: new Map<string, NoteDraft>() }));
+  if (draftSession.owner !== accountId) {
+    setDraftSession({ owner: accountId, drafts: new Map() });
+  }
 
   // Data context - only changes when dreams/loaded changes
   const dataValue = useMemo(
@@ -137,7 +145,7 @@ export const DreamsProvider: React.FC<React.PropsWithChildren> = ({ children }) 
         <DreamsActionsContext.Provider value={actionsValue}>
           <HostDataReloadContext.Provider value={journal.reloadDreams}>
             <AnalysisActivityProvider value={analysisActivityValue}>
-              {children}
+              <NoteDraftsContext.Provider value={draftSession.drafts}>{children}</NoteDraftsContext.Provider>
             </AnalysisActivityProvider>
           </HostDataReloadContext.Provider>
         </DreamsActionsContext.Provider>

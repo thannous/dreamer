@@ -79,7 +79,11 @@ test(`personal notes survive reload, edits and deletion with reachable actions a
     await screen.getByRole('button', /E2E private reflection/).tap();
     await expect(notes).toContainText('Today this bridge reminds me of a fresh start.');
     await notes.getByRole('button', 'Edit note').tap();
-    await screen.getByTestId('dream.note.input').fill('A new perspective, while my original dream stays the same.');
+    const revised = 'A new perspective, while my original dream stays the same.';
+    await screen.getByTestId('dream.note.input').fill(revised);
+    await screen.getByTestId('btn.navigateJournal', { visible: true }).tap();
+    await screen.getByRole('button', /E2E private reflection/).tap();
+    await expect(screen.getByTestId('dream.note.input')).toHaveValue(revised);
     await expectReachableEditor(browser, true);
     await screen.getByTestId('dream.note.save').tap();
     await expect(notes).toContainText('A new perspective, while my original dream stays the same.');

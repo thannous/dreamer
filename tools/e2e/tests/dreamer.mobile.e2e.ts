@@ -14,7 +14,7 @@ async function declineAiConsent(screen: TestFixtures['screen'], platform: TestFi
     return;
   }
   await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toBeVisible();
-  await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
+  await tapWhenStill(screen.getByTestId('btn.aiConsent.decline', { visible: true }));
   // Native dismissal can outlive its accessibility node. Require stable absence
   // before tapping the capture controls behind the fading modal.
   await expect(screen.getByTestId('modal.aiConsent')).not.toBeVisible();
@@ -400,6 +400,49 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   await decline.tap();
   await expect(consent).toHaveCount(0);
   await expect(toggle).not.toBeChecked();
+});
+
+test('a guest can leave a personal note, return to its draft and save it', {
+  platforms: ['ios'], tags: ['native-note-draft'], timeout: 240_000,
+  skip: process.env.E2E_NATIVE_MOCK_MODE !== 'true' ? 'Requires the owned mock Release.' : false,
+}, async ({ app, screen, device, platform }) => {
+  const fixtures = { app, screen, device, platform };
+  await onboardToCapture(fixtures);
+  await screen.getByTestId('btn.recording.inputMode.text', { visible: true }).tap();
+  const story = 'A lantern was glowing on a small blue boat.';
+  await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
+  await dismissCaptureKeyboard(fixtures);
+  await billingTap(screen, 'btn.saveDream');
+  await declineAiConsent(screen, platform);
+  const transcript = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
+  await screen.scrollUntilVisible(transcript);
+  await expect(transcript).toContainText(story.slice(1));
+  await billingTap(screen, 'dream.note.add');
+  const note = screen.getByTestId('dream.note.input', { visible: true });
+  const draft = 'Au réveil, la lumière était dorée. 🌙';
+  await note.fill(draft);
+  const done = screen.getByTestId('dream.note.dismissKeyboard', { visible: true });
+  if (await done.count()) await tapWhenStill(done);
+  // From the editor, scroll the reading to its top. A half-visible header under the
+  // iOS status bar receives a scroll-to-top gesture instead of the Back tap.
+  const frame = await screen.getByTestId('screen.dreamDetail', { visible: true }).boundingBox();
+  if (!frame) throw new Error('The dream detail frame is missing');
+  const x = frame.x + frame.width / 2;
+  await screen.swipe({ from: { x, y: frame.y + frame.height * 0.25 },
+    to: { x, y: frame.y + frame.height * 0.85 }, duration: 600 });
+  const back = screen.getByTestId('btn.navigateJournal', { visible: true });
+  await screen.scrollUntilVisible(back, { direction: 'up' });
+  await tapWhenStill(back);
+  const entry = screen.getByTestId(/^dream\.item\./, { visible: true });
+  await expect(entry).toHaveCount(1);
+  await entry.tap();
+  await screen.scrollUntilVisible(note);
+  await expect(note).toHaveValue(draft);
+  await app.screenshot('personal-note-draft-restored');
+  await billingTap(screen, 'dream.note.save');
+  await expect(note).toHaveCount(0);
+  await expect(screen.getByText(draft, { exact: true, visible: true })).toBeVisible();
+  await app.screenshot('personal-note-saved');
 });
 
 test('Dreamer release guest reads its first dream and asks one question that survives a restart', {

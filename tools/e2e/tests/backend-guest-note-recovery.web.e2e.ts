@@ -28,6 +28,37 @@ async function guestSnapshot(page: Page, story: string) {
   }, story);
 }
 
+test('a stale guest tab adds its dream without replacing an already readable journal entry', async ({ page, context, app }) => {
+  await restrictNetwork(context);
+  const stories = ['A copper bridge above a quiet river.', 'A blue kite landed on the beach.'];
+  await page.goto('/');
+  await page.getByTestId('btn.onboarding.intro.next').click();
+  await page.getByTestId('btn.onboarding.skip').click();
+  const second = await context.newPage();
+  const witness = await context.newPage();
+  try {
+    await second.goto(app.baseUrl!);
+    for (const [i, tab] of [page, second].entries()) {
+      await tab.getByTestId('input.dreamTranscript').fill(stories[i]);
+    }
+    for (const [i, tab] of [page, second].entries()) {
+      await tab.getByTestId('btn.saveDream').click();
+      await expect.poll(async () => (await guestSnapshot(tab, stories[i])).dreams.length).toBe(1);
+      await witness.goto(app.baseUrl!);
+      await expect(witness.getByTestId('input.dreamTranscript')).toBeVisible();
+      const journalTab = witness.getByTestId('tab.journal').filter({ visible: true });
+      if (!await journalTab.isVisible()) await witness.getByTestId('btn.recording.home').click();
+      await journalTab.click();
+      for (const story of stories.slice(0, i + 1)) {
+        await expect(witness.getByRole('button', { name: new RegExp(story.slice(0, -1)) })).toHaveCount(1);
+      }
+    }
+  } finally {
+    await second.close();
+    await witness.close();
+  }
+});
+
 test('a guest personal note survives an old create receipt and reload until account migration is durable',
   async ({ page, browserSurface, accounts }) => {
     const owner = client();

@@ -713,6 +713,23 @@ const normalizeObservedPath = (pathname: string): string =>
 
 // `/weekly-recap` is a static native route. Omitting it made a cold
 // `noctalia://weekly-recap` launch fall through to `/recording`.
+const WEB_ROUTE_RETRY_KEY = 'noctalia.routeRetry';
+
+export function rememberWebRouteRetry(): void {
+  // A route retry starts a new document. Store only the path for this tab.
+  window.sessionStorage.setItem(WEB_ROUTE_RETRY_KEY, window.location.pathname);
+}
+
+export function consumeWebRouteRetry(): string | null {
+  try {
+    const path = window.sessionStorage.getItem(WEB_ROUTE_RETRY_KEY);
+    window.sessionStorage.removeItem(WEB_ROUTE_RETRY_KEY);
+    return path && path === window.location.pathname ? `noctalia://${path}${window.location.search}` : null;
+  } catch {
+    return null;
+  }
+}
+
 const STATIC_NATIVE_ROUTES = new Set([
   'add-dream',
   'collection',

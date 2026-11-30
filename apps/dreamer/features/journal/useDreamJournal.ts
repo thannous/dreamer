@@ -985,7 +985,7 @@ export const useDreamJournal = () => {
           // If finalizing the save previously failed, commit its slot before
           // removing the only durable evidence that it was spent.
           await commitGuestDreamRecording(existing);
-          await persistLocalDreams(removeDream(currentDreams, existing));
+          await persistLocalDreams(removeDream(currentDreams, existing), { base: currentDreams });
           await clearPendingImageJobsForDream(target);
           await forgetRecallDraft(existing);
         });
@@ -1998,6 +1998,7 @@ export const useDreamJournal = () => {
   );
 
   return {
+    accountId: user?.id,
     dreams,
     loaded,
     persistenceState,

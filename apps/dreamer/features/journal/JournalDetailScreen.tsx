@@ -3349,7 +3349,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               </ArrivalLater>
             ) : null}
 
-            {!isEditing ? <DreamPersonalNotes dream={dream} disabled={isAnalysisLocked} onInteractionChange={setIsInteractingWithNote} /> : null}
+            {!isEditing ? <DreamPersonalNotes key={JSON.stringify([user?.id, dream.clientRequestId ?? getDreamIdentityKey(dream)])} dream={dream} disabled={isAnalysisLocked} onInteractionChange={setIsInteractingWithNote} /> : null}
 
             {/* A guest reads on into what an account keeps and adds. */}
             {showCompletedReading && !readingInFlight ? renderFirstValueBackupCard() : null}
