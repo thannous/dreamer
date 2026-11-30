@@ -87,6 +87,14 @@ jest.mock('expo-blur', () => ({
   BlurView: () => null,
 }));
 
+jest.mock('@/shared/ui/motion/PressableScale', () => ({
+  // The accept button is a PressableScale: the same stand-in as the Pressable above.
+  PressableScale: ({ children, ...props }: { children?: React.ReactNode }) => {
+    const { Pressable } = require('react-native');
+    return <Pressable {...props}>{children}</Pressable>;
+  },
+}));
+
 jest.mock('@/shared/ui/icon-symbol', () => ({
   IconSymbol: ({ name }: { name: string }) => {
     const { Text } = require('react-native');

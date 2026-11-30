@@ -433,7 +433,7 @@ export function TrendsScreen() {
               <Text className="max-w-[320px] text-center text-h3 leading-[26px] font-display-semibold text-ivory">
                 {t('trends.empty.body')}
               </Text>
-              <PressableScale testID="trends.cta.primary" onPress={capture} haptic="light" accessibilityRole="button"
+              <PressableScale testID="trends.cta.primary" onPress={capture} accessibilityRole="button"
                 accessibilityLabel={t('trends.empty.cta')}
                 className="min-h-[50px] items-center justify-center rounded-[18px] border border-champagne-soft bg-champagne px-[22px]">
                 <Text className="text-body font-sans-bold text-on-champagne">{t('trends.empty.cta')}</Text>

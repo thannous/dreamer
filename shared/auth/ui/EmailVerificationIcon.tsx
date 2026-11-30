@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { SPRING } from '@/shared/ui/motion/motion';
 import { useTheme } from '@/shared/design/ThemeContext';
 
 interface EmailVerificationIconProps {
@@ -31,7 +32,7 @@ export function EmailVerificationIcon({
   const { colors, mode } = useTheme();
   const noctalia = getNoctaliaDesignTokens(colors, mode);
   const pulseOpacity = useSharedValue(1);
-  const checkScale = useSharedValue(0);
+  const check = useSharedValue(0);
 
   // Pulse animation when waiting
   useEffect(() => {
@@ -46,25 +47,23 @@ export function EmailVerificationIcon({
     }
   }, [verified, pulseOpacity]);
 
-  // Checkmark scale animation when verified
+  // The check arrives when the email is verified.
   useEffect(() => {
     if (verified) {
-      checkScale.value = withSpring(1, {
-        damping: 12,
-        stiffness: 180,
-      });
+      check.value = withSpring(1, SPRING.snapBack);
     } else {
-      checkScale.value = 0;
+      check.value = 0;
     }
-  }, [verified, checkScale]);
+  }, [verified, check]);
 
   const envelopeStyle = useAnimatedStyle(() => ({
     opacity: pulseOpacity.value,
   }));
 
+  // From 0.9, never from nothing; the spring's overshoot must not push opacity past 1.
   const checkmarkStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: checkScale.value }],
-    opacity: checkScale.value,
+    transform: [{ scale: 0.9 + check.value * 0.1 }],
+    opacity: Math.min(1, check.value),
   }));
 
   const resolvedSuccessColor = successColor ?? noctalia.status.success.icon;

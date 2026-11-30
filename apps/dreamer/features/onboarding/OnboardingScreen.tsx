@@ -2,7 +2,7 @@ import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { PressableScale } from '@/shared/ui/motion/PressableScale';
-import { DURATION, EASE } from '@/shared/ui/motion/motion';
+import { DURATION, EASE, PRESS_SCALE } from '@/shared/ui/motion/motion';
 import type { OnboardingFeature } from '@/apps/dreamer/features/onboarding/OnboardingFeatureSheet';
 import { LoopConstellation, type LoopNode } from '@/apps/dreamer/features/onboarding/story/LoopConstellation';
 import { NightSky } from '@/apps/dreamer/features/onboarding/story/NightSky';
@@ -1232,7 +1232,7 @@ const styles = StyleSheet.create({
   pathList: { marginTop: 10, gap: 10 },
   pathRow: { minHeight: 88, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: 'rgba(14, 10, 26, 0.72)' },
   pathRowShort: { minHeight: 72, paddingVertical: 10 },
-  pathRowPressed: { transform: [{ scale: 0.985 }] },
+  pathRowPressed: { transform: [{ scale: PRESS_SCALE }] },
   pathSelection: { borderWidth: 1, borderRadius: 22, borderCurve: 'continuous' },
   pathIcon: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(3,4,13,0.45)' },
   pathIconShort: { width: 40, height: 40, borderRadius: 20 },
