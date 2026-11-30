@@ -228,8 +228,8 @@ export function TrendsScreen() {
     <NoctaliaScreenHeader
       scene="astral"
       titleKey="trends.title"
+      // Compact on every main tab: the first section starts at the same height as the journal's.
       variant="tab"
-      immersive
       actions={[
         {
           icon: 'gear',

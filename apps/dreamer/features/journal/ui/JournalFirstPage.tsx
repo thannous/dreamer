@@ -31,6 +31,7 @@ export function JournalFirstPage({ bottomInset, onStartDream, onSettings }: Jour
       <NoctaliaScreenHeader
         titleKey="nav.journal"
         variant="tab"
+        brand={false}
         actions={[{
           icon: 'gear',
           onPress: onSettings,

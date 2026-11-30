@@ -14,6 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { PressableScale } from '@/shared/ui/motion/PressableScale';
+import { EASE } from '@/shared/ui/motion/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -52,6 +53,23 @@ const DREAM_KEYS = [
   'dream.doors', 'constellation.dream_3', 'dream.floating', 'dream.frozen-lake',
   'dream.glass-teeth', 'dream.no-driver',
 ];
+
+/** The opening rotation: the told dream faces the reader. */
+const OPENING_YAW = 0.6;
+/** How near each dream is at the opening, nearest first: the others arrive in that order. */
+const NEARNESS = IMAGES.map((_, index) => {
+  const point = pointFor(index);
+  return { index, z: -point.x * Math.sin(OPENING_YAW) + point.z * Math.cos(OPENING_YAW) };
+}).sort((a, b) => b.z - a.z).map((entry) => entry.index);
+/**
+ * The told dream comes with the globe; the others follow it, nearest first, with gaps
+ * that tighten so the far side of the globe fills in rather than being counted out.
+ */
+const FOLLOW = { first: 220, spread: 420, duration: 500 } as const;
+const followDelay = (index: number) => {
+  const rank = NEARNESS.filter((entry) => entry !== TOLD_DREAM).indexOf(index) / (IMAGES.length - 2);
+  return FOLLOW.first + FOLLOW.spread * (1 - (1 - rank) ** 2);
+};
 
 /** The globe fills the stage it is given; the orbit ring follows its radius. */
 function globeMetrics(width: number, height: number) {
@@ -96,7 +114,14 @@ function DreamCard({ index, rotation, width, height, onSelect, buttonRef, ring }
         style={styles.cardButton}
         testID={`btn.onboarding.globeCard.${index}`}
       >
-        <Image source={IMAGES[index]} style={StyleSheet.absoluteFill} contentFit="cover" />
+        {/* Hidden from its first frame: an entrance takes a frame to start. */}
+        <Animated.View style={[StyleSheet.absoluteFill, index !== TOLD_DREAM && {
+          opacity: 0,
+          animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
+          animationDuration: FOLLOW.duration, animationDelay: followDelay(index), animationTimingFunction: EASE.out, animationFillMode: 'both',
+        }]}>
+          <Image source={IMAGES[index]} style={StyleSheet.absoluteFill} contentFit="cover" />
+        </Animated.View>
       </PressableScale>
     </Animated.View>
   );
@@ -116,7 +141,7 @@ export function DreamGlobe({ tokens, stageHeight, onSelectionChange }: {
   const entryTitle = useRef<ViewInstance | null>(null);
   const cardButtons = useRef<(ViewInstance | null)[]>([]);
   const previousSelection = useRef<number | null>(null);
-  const rotation = useSharedValue(0.6);
+  const rotation = useSharedValue(OPENING_YAW);
   const origin = useSharedValue(0);
   useEffect(() => {
     const previous = previousSelection.current;

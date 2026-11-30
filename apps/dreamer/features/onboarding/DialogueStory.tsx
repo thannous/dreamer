@@ -1,15 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, type ComponentProps } from 'react';
 import { Image } from 'expo-image';
 import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { DURATION, EASE } from '@/shared/ui/motion/motion';
 
 import { PressableScale } from '@/shared/ui/motion/PressableScale';
-import { IconSymbol } from '@/shared/ui/icon-symbol';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { HEADLINE_SETTLE, StoryScene, STORY_DEMO_STEP } from './FeatureStory';
+import { ChoiceMark } from './story/ChoiceMark';
+import { Sheen } from './story/Sheen';
+import { StorySwap } from './story/StorySwap';
 import { TypingDots, WordReveal, afterTyping, wordRevealDuration } from './story/StoryText';
 import { TypeScale } from '@/shared/design/typeScale';
 
@@ -31,6 +33,25 @@ const EXAMPLE_BEATS = { question: HEADLINE_SETTLE, choices: HEADLINE_SETTLE + 70
 const EXAMPLE_COPY_RETURNED = 62;
 /** Noctalia's follow-up is written word by word at this rhythm. */
 const REPLY_STAGGER = 60;
+/** A line follows the one it replaces closely enough that the door is never left alone. */
+const BUBBLE_IN = 140;
+/** The reader's answer on the second slide, written word by word. */
+const ANSWER = { delay: 450, stagger: 130 } as const;
+
+/** Noctalia's follow-up is all its page says: no sentence under it competes with the question. */
+export const EXPLORE_FOLLOWUP = { step: 2, key: 'onboarding.story.explore.followup_start' } as const;
+
+/**
+ * When each dialogue scene has written its last word, in milliseconds from the slide's
+ * arrival. It depends on the language, since longer lines take longer to write.
+ */
+export function exploreSceneEnd(step: number, t: (key: string) => string): number {
+  const typed = (key: string) => afterTyping(EXPLORE_BEATS.typing) + wordRevealDuration(t(key), REPLY_STAGGER);
+  if (step === 0) return typed('onboarding.feature.explore.question');
+  if (step === 1) return ANSWER.delay + wordRevealDuration(t('onboarding.feature.explore.answer'), ANSWER.stagger);
+  if (step === 2) return typed('onboarding.story.explore.followup_start');
+  return 0;
+}
 /** Below this height the answered door would be a sliver: it leaves instead. */
 const DOOR_MIN = 48;
 /** Between the door and the dialogue, and between the dialogue's parts. */
@@ -112,37 +133,59 @@ function DialogueExample({ tokens, stageHeight, onAnswer }: {
           return <StoryScene key={option} delay={EXAMPLE_BEATS.choices + index * EXAMPLE_BEATS.choiceStagger} style={styles.choiceSlot}>
             <PressableScale accessibilityRole="radio" accessibilityState={{ checked: selected }} aria-checked={selected}
               onPress={() => choose(option)}
+              // The chosen answer lights up and the other steps back, rather than both being redrawn.
+              transitionProperties={['borderColor', 'backgroundColor']}
               style={[styles.choice, {
                 borderColor: selected ? tokens.accent.text : tokens.surface.border,
                 backgroundColor: selected ? tokens.surface.active : tokens.surface.soft,
                 opacity: answered && !selected ? 0.7 : 1,
               }]}
               testID={`btn.onboarding.dialogue.${option}`}>
-              <View style={[styles.radio, {
-                borderColor: selected ? tokens.accent.text : tokens.text.tertiary,
-                backgroundColor: selected ? tokens.accent.text : 'transparent',
-              }]}>
-                {selected ? <IconSymbol name="checkmark" size={12} color={tokens.text.onAccent} /> : null}
-              </View>
+              {/* The answer picked catches the moonlight once. */}
+              {selected && !reduced ? <Sheen color={tokens.illustration.text} duration={800} strength={0.2} /> : null}
+              <ChoiceMark selected={selected} size={22} checkSize={12}
+                ring={tokens.text.tertiary} fill={tokens.accent.text} check={tokens.text.onAccent} />
               <Text style={[styles.choiceText, { color: tokens.text.primary }]}>{t(`onboarding.story.explore.choice_${option}`)}</Text>
             </PressableScale>
           </StoryScene>;
         })}
       </View>
       {/* Noctalia answers the reader's own choice, written in front of them; a new choice rewrites it. */}
-      {association ? <StoryScene key={`followup-${association}`} delay={120} accessibilityLiveRegion="polite"
+      {association ? <Bubble speaker="noctalia" key={`followup-${association}`} delay={120} accessibilityLiveRegion="polite"
         style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]} testID="component.onboarding.dialogue.followup">
         <Text style={[styles.speaker, { color: tokens.accent.text }]}>Noctalia</Text>
         <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} />
         <WordReveal text={followup} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
           style={[styles.message, { color: tokens.text.primary }]} />
-      </StoryScene> : null}
+      </Bubble> : null}
       {/* The question is left with the reader: the first dream may bring its answer. */}
       {association ? <StoryScene key={`closing-${association}`} delay={reduced ? 0 : replyEnd}>
         <Text style={[styles.closing, { color: tokens.accent.text }]} testID="text.onboarding.dialogue.closing">{t('onboarding.story.explore.closing')}</Text>
       </StoryScene> : null}
     </View>
   </View>;
+}
+
+/**
+ * A line of the dialogue arrives from the side of whoever says it, as a message does:
+ * Noctalia's from the left, the reader's from the right, each growing out of its own
+ * corner. Hidden from its first frame; reduced motion keeps only the fade.
+ */
+function Bubble({ speaker, delay, style, children, ...props }: ComponentProps<typeof Animated.View> & { speaker: 'noctalia' | 'reader'; delay: number }) {
+  const reduced = useReducedMotion();
+  const from = speaker === 'noctalia' ? -14 : 14;
+  return <Animated.View {...props} style={[style, {
+    transformOrigin: speaker === 'noctalia' ? 'left bottom' : 'right bottom',
+    opacity: 0,
+    animationName: {
+      from: { opacity: 0, ...(!reduced ? { transform: [{ translateX: from }, { scale: 0.94 }] } : {}) },
+      to: { opacity: 1, ...(!reduced ? { transform: [{ translateX: 0 }, { scale: 1 }] } : {}) },
+    },
+    animationDuration: DURATION.normal,
+    animationDelay: reduced ? 0 : delay,
+    animationTimingFunction: EASE.out,
+    animationFillMode: 'both',
+  }]}>{children}</Animated.View>;
 }
 
 export function DialogueStory({ step, tokens, onAnswer, stageHeight }: {
@@ -154,31 +197,39 @@ export function DialogueStory({ step, tokens, onAnswer, stageHeight }: {
   const reduced = useReducedMotion();
   if (step === STORY_DEMO_STEP) return <DialogueExample tokens={tokens} stageHeight={stageHeight} onAnswer={onAnswer} />;
   return <View style={[styles.root, styles.storyRoot, { height: stageHeight }]}>
-    <Animated.View accessible={false} style={[styles.doorFrame, { borderColor: tokens.surface.border,
-      transform: reduced ? [] : [{ scale: step === 0 ? 1 : 0.9 }],
-      transitionProperty: reduced ? ['opacity'] : ['transform'], transitionDuration: DURATION.fast, transitionTimingFunction: EASE.inOut,
-    }]}>
-      <Image source={require('../../../../docs-src/static/img/starmap/door-160w.webp')} style={styles.door} contentFit="cover" />
-    </Animated.View>
+    <View style={styles.doorSpot}>
+      {/* The door is what each question is about: light gathers around it, once, as the
+          question's last words land. Around it, not over it: the door keeps its blue. */}
+      {!reduced && step !== 1 ? <Animated.View key={step} pointerEvents="none" style={[styles.doorLight, {
+        backgroundImage: `radial-gradient(ellipse 50% 50% at 50% 50%, ${tokens.accent.text}B3 0%, ${tokens.accent.text}40 45%, ${tokens.accent.text}00 100%)`,
+        opacity: 0,
+        animationName: { '0%': { opacity: 0, transform: [{ scale: 0.8 }] }, '40%': { opacity: 1, transform: [{ scale: 1 }] }, '100%': { opacity: 0, transform: [{ scale: 1.1 }] } },
+        animationDuration: 1000, animationDelay: Math.max(0, exploreSceneEnd(step, t) - 800), animationTimingFunction: EASE.inOut, animationFillMode: 'both',
+      }]} /> : null}
+      <Animated.View accessible={false} style={[styles.doorFrame, { borderColor: tokens.surface.border,
+        transform: reduced ? [] : [{ scale: step === 0 ? 1 : 0.9 }],
+        transitionProperty: reduced ? ['opacity'] : ['transform'], transitionDuration: DURATION.fast, transitionTimingFunction: EASE.inOut,
+      }]}>
+        <Image source={require('../../../../docs-src/static/img/starmap/door-160w.webp')} style={styles.door} contentFit="cover" />
+      </Animated.View>
+    </View>
     {/* One line of the dialogue per slide, written in front of the reader:
         Noctalia types, then asks; you answer; Noctalia types again. */}
-    {step === 0 ? <StoryScene key="question" delay={200} style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]}>
+    <StorySwap swapKey={step} value={step} leave={{ translateY: -6 }} render={(line) => line === 0 ? <Bubble speaker="noctalia" delay={BUBBLE_IN} style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]}>
       <Text style={[styles.speaker, { color: tokens.accent.text }]}>Noctalia</Text>
       <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} />
-      <WordReveal text={t('onboarding.feature.explore.question')} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={60} align="left"
+      <WordReveal text={t('onboarding.feature.explore.question')} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
         style={[styles.message, { color: tokens.text.primary }]} />
-    </StoryScene> : null}
-    {step === 1 ? <StoryScene key="reply" delay={200} style={[styles.bubble, styles.reply, { backgroundColor: tokens.surface.active, borderColor: tokens.surface.border }]}>
+    </Bubble> : line === 1 ? <Bubble speaker="reader" delay={BUBBLE_IN} style={[styles.bubble, styles.reply, { backgroundColor: tokens.surface.active, borderColor: tokens.surface.border }]}>
       <Text style={[styles.speaker, { color: tokens.accent.text }]}>{t('onboarding.feature.explore.you')}</Text>
       <WordReveal text={t('onboarding.feature.explore.answer')}
-        delay={450} stagger={130} align="left" caret={tokens.accent.text} style={[styles.message, { color: tokens.text.primary }]} />
-    </StoryScene> : null}
-    {step === 2 ? <StoryScene key="followup" delay={200} style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]}>
+        delay={ANSWER.delay} stagger={ANSWER.stagger} align="left" caret={tokens.accent.text} style={[styles.message, { color: tokens.text.primary }]} />
+    </Bubble> : <Bubble speaker="noctalia" delay={BUBBLE_IN} style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]}>
       <Text style={[styles.speaker, { color: tokens.accent.text }]}>Noctalia</Text>
       <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} />
-      <WordReveal text={t('onboarding.story.explore.followup_start')} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={60} align="left"
+      <WordReveal text={t('onboarding.story.explore.followup_start')} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
         style={[styles.message, { color: tokens.text.primary }]} />
-    </StoryScene> : null}
+    </Bubble>} />
   </View>;
 }
 
@@ -187,7 +238,9 @@ const styles = StyleSheet.create({
   // Inside the story frame the dialogue is centred, with breathing room on both sides.
   storyRoot: { width: '100%', justifyContent: 'center', paddingHorizontal: 16 },
   typing: { left: 16, top: 34 },
-  doorFrame: { width: 64, height: 80, padding: 3, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, borderWidth: 1, alignSelf: 'center', marginBottom: 6, overflow: 'hidden' },
+  doorSpot: { alignSelf: 'center', marginBottom: 6 },
+  doorLight: { position: 'absolute', top: -34, right: -44, bottom: -34, left: -44 },
+  doorFrame: { width: 64, height: 80, padding: 3, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, borderWidth: 1, overflow: 'hidden' },
   door: { width: '100%', height: '100%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
   example: { gap: GAP, paddingBottom: EXAMPLE_BOTTOM },
   doorSlot: { alignItems: 'center' },
@@ -205,8 +258,7 @@ const styles = StyleSheet.create({
   // Two answers side by side, each a card with its own radio: there is one to pick.
   choices: { flexDirection: 'row', gap: 10 },
   choiceSlot: { flex: 1 },
-  choice: { flex: 1, minHeight: 64, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  choice: { flex: 1, overflow: 'hidden', minHeight: 64, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   choiceText: { flex: 1, fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, lineHeight: 19 },
   closing: { fontFamily: Fonts.fraunces.regular, fontStyle: 'italic', fontSize: TypeScale.body.fontSize, lineHeight: 22, textAlign: 'center', paddingHorizontal: 8 },
 });

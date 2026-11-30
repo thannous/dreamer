@@ -3,12 +3,22 @@
 import { expect, withDialog } from './web-parity-fixtures';
 import type { Locator, Page } from 'playwright/test';
 
-// Each page's button arrives once its scene has played; click() waits until it is enabled.
+// A told page turns by itself once its scene has played and its sentence has been read. Where
+// it does not (reduced motion, a page come back to), its button arrives instead and is pressed.
 export async function readToExample(page: Page, feature: string) {
-  for (const step of [1, 2, 3]) {
-    await page.getByTestId('btn.onboarding.story.next').click();
-    await expect(page.getByTestId(`component.onboarding.story.${feature}.${step}`)).toBeVisible();
-  }
+  for (const step of [1, 2, 3]) await turnPage(page, feature, step);
+}
+
+/** Waits for the story to reach `step`, pressing the page's button if it is offered one. */
+export async function turnPage(page: Page, feature: string, step: number) {
+  const next = page.getByTestId('btn.onboarding.story.next');
+  const scene = page.getByTestId(`component.onboarding.story.${feature}.${step}`);
+  await expect.poll(async () => await scene.isVisible() || await next.isEnabled(), { timeout: 20_000 }).toBe(true);
+  if (!await scene.isVisible()) await next.click();
+  await expect(scene).toBeVisible();
+  // What the story showed before fades out under what follows: wait until it has gone, so
+  // nothing on the page is there twice.
+  await expect(page.getByTestId(`component.onboarding.preview.${feature}`)).toHaveCount(1);
 }
 
 export async function openDemo(page: Page, feature: string) {

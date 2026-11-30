@@ -177,8 +177,8 @@ function ExploreScreen() {
     <NoctaliaScreenHeader
       scene="path"
       titleKey="explore.title"
+      // Compact on every main tab: the first section starts at the same height as the journal's.
       variant="tab"
-      immersive
       actions={[
         {
           icon: 'gear',

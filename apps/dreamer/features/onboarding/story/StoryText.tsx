@@ -37,6 +37,8 @@ export function WordReveal({ text, delay = 0, stagger = 90, style, align = 'cent
   const caretDelay = delay + words.length * stagger;
   return <View accessible accessibilityLabel={text} style={[styles.words, { justifyContent, columnGap: fontSize * WORD_SPACE }]}>
     {words.map((word, index) => <Animated.View key={`${index}-${word}`} accessible={false} style={{
+      // Hidden from its first frame: an entrance takes a frame to start.
+      opacity: 0,
       animationName: {
         from: { opacity: 0, ...(!reduced ? { transform: [{ translateY: 6 }] } : {}) },
         to: { opacity: 1, ...(!reduced ? { transform: [{ translateY: 0 }] } : {}) },
@@ -103,9 +105,24 @@ export function TypingDots({ color, hideAt, style }: { color: string; hideAt: nu
   </Animated.View>;
 }
 
+/** How many words a sentence is revealed in. */
+export const wordCount = (text: string) => revealWords(text).length;
+
 /** How long a sentence takes to arrive once its words start. */
 export const wordRevealDuration = (text: string, stagger = 90) =>
   revealWords(text).length * stagger + DURATION.normal;
+
+/**
+ * How long a sentence stays once it has fully arrived, so it can be read before its page
+ * turns by itself: about 200 ms a word, never under 1.5 s.
+ */
+export const readingHold = (text: string) => Math.max(1500, revealWords(text).length * 200);
+
+/**
+ * The same for a line that is all its page says, such as a question left with the reader:
+ * it is taken in, not just read, so it stays longer. About 280 ms a word, never under 2.5 s.
+ */
+export const lingerHold = (text: string) => Math.max(2500, revealWords(text).length * 280);
 
 /** When a message hidden behind typing dots should start to appear. */
 export const afterTyping = (hideAt: number) => hideAt + 80;

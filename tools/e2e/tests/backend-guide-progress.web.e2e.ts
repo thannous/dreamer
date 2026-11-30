@@ -83,6 +83,8 @@ async function signInExistingGuest(page: Page, account: Account, freshOnboarding
     // Only A inherits guest onboarding. B completes its own first-run flow.
     await expect(page.getByTestId('screen.onboarding')).toBeVisible();
     await page.getByTestId('btn.onboarding.skip').click();
+    // Skipping the introduction opens the journal; this journey starts from capture.
+    await page.getByTestId('tab.addDream').filter({ visible: true }).click();
   }
   await expect(page.getByTestId('screen.recording')).toBeVisible();
   await openAccountSettings(page);

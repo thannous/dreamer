@@ -75,6 +75,8 @@ interface NoctaliaScreenHeaderProps {
   /** `tab` only: the screen's own headline in place of the page title. */
   titleSlot?: ReactNode;
   includeTopInset?: boolean;
+  /** `tab` only: false leaves the wordmark out. Its row stays, so the title keeps its height. */
+  brand?: boolean;
   actions?: NoctaliaHeaderAction[];
   chips?: NoctaliaHeaderChip[];
   slot?: ReactNode;
@@ -88,6 +90,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   prominentTitle = false,
   variant = 'standard',
   includeTopInset = true,
+  brand = true,
   actions = [],
   chips = [],
   slot,
@@ -105,9 +108,10 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   const { width, height: windowHeight, fontScale } = useContentWindow();
   const isNarrow = width < 480;
   // Beside the desktop sidebar the wordmark is already on screen.
-  const showBrand = !(Platform.OS === 'web' && width >= DESKTOP_BREAKPOINT);
-  // Without the wordmark above it, the page title carries the header alone.
-  const isProminent = prominentTitle || !showBrand;
+  const besideSidebar = Platform.OS === 'web' && width >= DESKTOP_BREAKPOINT;
+  const showBrand = brand && !besideSidebar;
+  // Without the wordmark's row above it, the page title carries the header alone.
+  const isProminent = prominentTitle || besideSidebar;
   const titleFontScale = Math.min(fontScale, 1.4);
   const brandFontScale = Math.min(fontScale, 1.3);
   const brandTypography = variant === 'editorial' ? styles.editorialBrand : isProminent ? styles.quietBrand : styles.brand;

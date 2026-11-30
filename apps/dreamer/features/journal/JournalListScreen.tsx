@@ -1307,9 +1307,9 @@ export function JournalListScreen() {
               // On phones the header floats over the list: its painting grows down on a pull.
               pinned
               titleKey="nav.journal"
+              // Compact like its empty first page and the other tabs, so their sections line up.
               variant="tab"
-              // The title rests lower in the painting, like Today and Explore.
-              immersive
+              brand={false}
               actions={[{
                 icon: 'gear',
                 onPress: openQuickSettings,

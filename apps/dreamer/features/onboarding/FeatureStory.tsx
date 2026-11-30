@@ -5,6 +5,7 @@ import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimat
 
 import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import type { NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { StorySwap } from './story/StorySwap';
 
 /** Three told scenes, then the interactive example. */
 export const STORY_DEMO_STEP = 3;
@@ -47,10 +48,13 @@ export function useFeatureStory<Chapter extends string>(chapters: readonly Chapt
 /**
  * A scene's entrance: a short rise and fade, staggered by `delay` so the title
  * lands before the sentence under it. Reduced motion keeps only the fade.
+ * It is hidden from its first frame: an entrance takes a frame to start, and what it
+ * brings in must not be seen whole before it.
  */
 export function StoryScene({ children, style, delay = 0, ...props }: ViewProps & { delay?: number }) {
   const reduced = useReducedMotion();
   const animation = useMemo<CSSStyle<Pick<ViewStyle, 'opacity' | 'transform'>>>(() => ({
+    opacity: 0,
     animationName: {
       from: { opacity: 0, ...(!reduced ? { transform: [{ translateY: 10 }] } : {}) },
       to: { opacity: 1, ...(!reduced ? { transform: [{ translateY: 0 }] } : {}) },
@@ -67,24 +71,30 @@ export function StoryScene({ children, style, delay = 0, ...props }: ViewProps &
 export const HEADLINE_SETTLE = 260;
 
 /**
- * The slide's one word, rising out of a mask as on a keynote slide. Reduced
- * motion keeps only the fade; assistive technology reads it once, whole. The
+ * The slide's one word, rising out of a mask as on a keynote slide. On a page turn
+ * (`pageKey`) the word that was there leaves through the same mask as the next one
+ * rises: up when the story goes on, down when it goes back (`direction`). Reduced
+ * motion keeps only the fades; assistive technology reads it once, whole. The
  * view around the word moves, not the text, which would be re-measured each frame.
  */
-export function Headline({ text, style, lineHeight }: { text: string; style: StyleProp<TextStyle>; lineHeight: number }) {
+export function Headline({ text, pageKey, direction = 1, style, lineHeight }: {
+  text: string; pageKey: string; direction?: 1 | -1; style: StyleProp<TextStyle>; lineHeight: number;
+}) {
   const reduced = useReducedMotion();
+  const travel = lineHeight * 0.7 * direction;
   return <View accessible accessibilityRole="header" accessibilityLabel={text} accessibilityLiveRegion="polite" style={styles.mask}>
-    <Animated.View accessible={false} style={{
+    <StorySwap swapKey={pageKey} value={text} leave={{ translateY: -travel }} render={(word) => <Animated.View accessible={false} style={{
+      opacity: 0,
       animationName: {
-        from: { opacity: 0, ...(!reduced ? { transform: [{ translateY: lineHeight * 0.7 }] } : {}) },
+        from: { opacity: 0, ...(!reduced ? { transform: [{ translateY: travel }] } : {}) },
         to: { opacity: 1, ...(!reduced ? { transform: [{ translateY: 0 }] } : {}) },
       },
       animationDuration: DURATION.slow,
       animationTimingFunction: EASE.out,
       animationFillMode: 'both',
     }}>
-      <Text accessible={false} maxFontSizeMultiplier={1.4} style={style}>{text}</Text>
-    </Animated.View>
+      <Text accessible={false} maxFontSizeMultiplier={1.4} style={style}>{word}</Text>
+    </Animated.View>} />
   </View>;
 }
 
@@ -93,7 +103,9 @@ export function StoryProgress({ step, tokens }: { step: number; tokens: Noctalia
   return <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.progress}>
     {Array.from({ length: SEGMENTS }, (_, index) => <Animated.View key={index} style={[styles.dot, {
       backgroundColor: index === step ? tokens.text.secondary : tokens.surface.border,
-      transitionProperty: 'backgroundColor',
+      // The page being read stands out a little: it grows as the light moves to it.
+      transform: [{ scale: index === step ? 1.35 : 1 }],
+      transitionProperty: ['backgroundColor', 'transform'],
       transitionDuration: DURATION.fast,
       transitionTimingFunction: EASE.out,
     }]} />)}
@@ -102,7 +114,8 @@ export function StoryProgress({ step, tokens }: { step: number; tokens: Noctalia
 
 const styles = StyleSheet.create({
   // Clips the rising word so it appears out of a line, not out of thin air.
-  mask: { overflow: 'hidden', maxWidth: 340 },
+  // As wide as its room allows, whatever the word: the one leaving keeps its line.
+  mask: { overflow: 'hidden', width: '100%', maxWidth: 340 },
   progress: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3 },
 });
