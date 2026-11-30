@@ -38,8 +38,8 @@ export class MockQuotaProvider implements QuotaProvider {
   }
 
 
-  async getUsedAnalysisCount(_user: User | null): Promise<number> {
-    return getMockAnalysisCount();
+  async getUsedAnalysisCount(user: User | null): Promise<number> {
+    return getMockAnalysisCount(!user);
   }
 
   async getUsedExplorationCount(_user: User | null): Promise<number> {
@@ -53,10 +53,10 @@ export class MockQuotaProvider implements QuotaProvider {
     return getUserChatMessageCount(dream);
   }
 
-  async canAnalyzeDream(user: User | null, tier: UserTier = 'free'): Promise<boolean> {
+  async canAnalyzeDream(_user: User | null, tier: UserTier = 'free'): Promise<boolean> {
     const limit = QUOTAS[tier].analysis;
     if (limit === null) return true;
-    const used = await this.getUsedAnalysisCount(user);
+    const used = await getMockAnalysisCount(tier === 'guest');
     return used < limit;
   }
 
@@ -88,7 +88,7 @@ export class MockQuotaProvider implements QuotaProvider {
   async canGenerateImage(_user: User | null, tier: UserTier = 'free'): Promise<boolean> {
     if (tier === 'plus') return true;
     if (tier === 'free') return false;
-    const used = await getMockImageCount();
+    const used = await getMockImageCount(true);
     return resolveCanGenerateImage({
       tier,
       image: buildQuotaMetric(used, QUOTAS[tier].image),
@@ -99,10 +99,10 @@ export class MockQuotaProvider implements QuotaProvider {
     const limits = QUOTAS[tier];
 
     const [analysisUsed, explorationUsed, messagesUsed, imageUsed] = await Promise.all([
-      this.getUsedAnalysisCount(user),
+      getMockAnalysisCount(tier === 'guest'),
       this.getUsedExplorationCount(user),
       target ? this.getUsedMessagesCount(target, user) : Promise.resolve(0),
-      getMockImageCount(),
+      getMockImageCount(tier === 'guest'),
     ]);
 
     const canAnalyze = await this.canAnalyzeDream(user, tier);

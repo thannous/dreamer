@@ -32,6 +32,8 @@ type RemoteQuotaResponse = {
   riskLevel?: 'low' | 'elevated' | 'high';
   reasons?: string[];
   guestQuotaResetsAt?: string;
+  guestFirstDreamBonusAvailable?: boolean;
+  guestFirstDreamBonusImageRequestId?: string;
 };
 
 /**
@@ -137,6 +139,12 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
       canExplore,
       canGenerateImage,
       ...(guestQuotaResetsAt ? { guestQuotaResetsAt } : {}),
+      ...(typeof remote.guestFirstDreamBonusAvailable === 'boolean'
+        ? { guestFirstDreamBonusAvailable: remote.guestFirstDreamBonusAvailable }
+        : {}),
+      ...(typeof remote.guestFirstDreamBonusImageRequestId === 'string'
+        ? { guestFirstDreamBonusImageRequestId: remote.guestFirstDreamBonusImageRequestId }
+        : {}),
       riskScore: remote.riskScore,
       riskLevel: remote.riskLevel,
       reasons: remote.reasons ?? fallback.reasons,

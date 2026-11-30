@@ -618,7 +618,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const readingOffered = savedAnalysisAction === 'analyze';
   const firstGuestReading = !user && quotaTier === 'guest' && dreams.length === 0
     && (savedAnalysisAction === 'checking' || savedAnalysisAction === 'check'
-      || (readingOffered && quotaUsage?.analysis?.used === 0));
+      || (readingOffered && (quotaStatus?.guestFirstDreamBonusAvailable ?? (quotaUsage?.analysis?.used === 0))));
   /** The dream being sealed until its page takes over, null otherwise. */
   const [sealing, setSealing] = useState<{
     /** Its pre-analysis's key, as the save registered it. */

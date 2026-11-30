@@ -28,6 +28,7 @@ import {
 type GuestQuotaStatus = {
   image_count?: number;
   is_upgraded?: boolean;
+  first_dream_bonus_request_id?: string;
 };
 
 type ImageJobAdmission = {
@@ -504,7 +505,7 @@ export async function handleCreateImageJob(
         );
       }
 
-      if (used >= GUEST_LIMITS.image) {
+      if (used >= GUEST_LIMITS.image && parsed.first_dream_bonus_request_id !== clientRequestId) {
         return new Response(
           JSON.stringify({
             error: 'Guest image limit reached',

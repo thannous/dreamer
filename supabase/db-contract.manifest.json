@@ -434,6 +434,18 @@
     },
     {
       "schema": "public",
+      "name": "reserve_guest_text_analysis",
+      "identityArguments": "p_fingerprint text, p_analysis_request_id uuid, p_limit integer, p_transcript_sha256 text, p_first_dream_bonus boolean",
+      "result": "jsonb"
+    },
+    {
+      "schema": "public",
+      "name": "claim_guest_image_job_quota",
+      "identityArguments": "p_job_id uuid, p_limit integer",
+      "result": "jsonb"
+    },
+    {
+      "schema": "public",
       "name": "release_guest_text_analysis",
       "identityArguments": "p_fingerprint text, p_reservation_id uuid, p_failure_code text",
       "result": "boolean"

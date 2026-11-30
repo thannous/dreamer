@@ -414,12 +414,8 @@ const claimGuestImageQuota = async (
   }
 
   const { data: quotaResult, error: quotaError } = await asRpcClient(adminClient).rpc(
-    'increment_guest_quota',
-    {
-      p_fingerprint: job.guest_fingerprint,
-      p_quota_type: 'image',
-      p_limit: GUEST_LIMITS.image,
-    }
+    'claim_guest_image_job_quota',
+    { p_job_id: job.id, p_limit: GUEST_LIMITS.image }
   );
 
   if (quotaError) {
@@ -459,19 +455,7 @@ const claimGuestImageQuota = async (
     };
   }
 
-  const serverClaimedAt = typeof parsed.claimed_at === 'string' ? parsed.claimed_at : null;
-  const claimedAt = serverClaimedAt ?? new Date().toISOString();
-  try {
-    await updateJob(adminClient, job.id, {
-      quota_claimed: true,
-      quota_claimed_at: claimedAt,
-    });
-  } catch (error) {
-    await releaseImageClaim(adminClient, job.guest_fingerprint, serverClaimedAt);
-    throw error;
-  }
-
-  return { allowed: true, claimedAt };
+  return { allowed: true, claimedAt: typeof parsed.claimed_at === 'string' ? parsed.claimed_at : null };
 };
 
 const processImageJob = async (input: {

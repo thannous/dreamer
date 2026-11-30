@@ -328,6 +328,8 @@ export interface QuotaStatus {
   riskLevel?: 'low' | 'elevated' | 'high';
   /** Next monthly renewal supplied by the guest quota server. */
   guestQuotaResetsAt?: string;
+  guestFirstDreamBonusAvailable?: boolean;
+  guestFirstDreamBonusImageRequestId?: string;
   guestBootstrapStatus?: 'ready' | 'degraded' | 'disabled';
   guestBootstrapReasonCode?:
     | 'guest_session_unavailable'

@@ -67,7 +67,9 @@ Dans une build `__DEV__`, un invité peut ouvrir **Réglages → Test invité ·
 
 ## Crédits d’analyse et d’illustration
 
-Chaque appareil invité dispose de deux crédits d’analyse et de deux crédits d’illustration. Les crédits se renouvellent le premier jour du mois à minuit UTC. Les crédits inutilisés expirent à cette date. Le premier mois d’activation reprend les compteurs existants.
+La toute première analyse d’un invité et l’illustration liée sont offertes une fois par appareil. Elles laissent le quota mensuel intact. Les appareils qui ont déjà fait analyser un rêve conservent leurs consommations.
+
+Chaque appareil invité dispose ensuite de deux crédits d’analyse et de deux crédits d’illustration par mois. Les crédits se renouvellent le premier jour du mois à minuit UTC. Les crédits inutilisés expirent à cette date. Le premier mois d’activation reprend les compteurs existants.
 
 Le serveur vérifie la période lors de la lecture du quota et de la réservation. Un remboursement se rapporte à la période de sa réservation. L’app affiche les compteurs du serveur et les actualise à la date de renouvellement.
 
