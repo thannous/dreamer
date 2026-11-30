@@ -1,7 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 
+export const JOURNAL_PAGE_SIZE = 40;
+
 /** Presentation window only: callers filter the entire known journal first. */
-export function useJournalListPagination<T>(items: readonly T[], scopeKey: string, pageSize = 40) {
+export function useJournalListPagination<T>(items: readonly T[], scopeKey: string, pageSize = JOURNAL_PAGE_SIZE) {
   const size = Math.max(1, Math.floor(pageSize));
   const [window, setWindow] = useState({ scopeKey, count: size });
   // Reset synchronously: changing account or filters must never expose the old window.

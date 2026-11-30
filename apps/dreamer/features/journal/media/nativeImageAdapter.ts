@@ -1,33 +1,7 @@
 import type { WebpOptions } from './mediaUpload';
 import * as FileSystem from 'expo-file-system';
-import * as FileSystemLegacy from 'expo-file-system/legacy';
-import type { Action as ImageManipulatorAction } from 'expo-image-manipulator';
-import { Image, Platform } from 'react-native';
-
-export const readImageFileBase64 = (uri: string): Promise<string> => new FileSystem.File(uri).base64();
-
-const writeBase64TempFile = async (base64: string, extension: string = 'png'): Promise<string> => {
-  if (!base64) throw new Error('Missing base64 payload');
-  const dir = FileSystemLegacy.cacheDirectory ?? FileSystemLegacy.documentDirectory ?? '/tmp/';
-  const uri = `${dir}dream-upload.${extension}`;
-  // Use legacy API to avoid deprecation errors on Hermes while remaining compatible.
-  await FileSystemLegacy.writeAsStringAsync(uri, base64, { encoding: 'base64' });
-  return uri;
-};
-
-const getImageDimensions = async (uri: string): Promise<{ width: number; height: number } | null> => {
-  if (typeof Image?.getSize !== 'function') {
-    return null;
-  }
-
-  return new Promise((resolve) => {
-    Image.getSize(
-      uri,
-      (width, height) => resolve({ width, height }),
-      () => resolve(null)
-    );
-  });
-};
+import type { ImageManipulatorContext, ImageRef } from 'expo-image-manipulator';
+import { Platform } from 'react-native';
 
 type ImageManipulatorModule = typeof import('expo-image-manipulator');
 
@@ -57,88 +31,84 @@ const getImageManipulator = async (): Promise<ImageManipulatorModule | null> => 
   }
 };
 
-export const convertToWebpBase64 = async (
-  params: { base64?: string; uri?: string; contentType?: string },
-  options: WebpOptions = {}
-): Promise<{ base64: string; contentType: string }> => {
-  const { base64, uri, contentType } = params;
-  const { compress = 0.65, maxDimension, squareSize } = options;
-  let sourceUri = uri;
-  let cleanupUri: string | null = null;
-
-  if (__DEV__) {
-    console.log('[supabaseDreamService] convertToWebpBase64 start', {
-      hasBase64: Boolean(base64),
-      hasUri: Boolean(uri),
-      contentType,
-    });
+const decodeBase64ToUint8Array = (base64: string): Uint8Array => {
+  if (typeof globalThis.atob === 'function') {
+    const binary = globalThis.atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
   }
 
-  if (!sourceUri && base64) {
-    if (Platform.OS === 'web') {
-      const ct = contentType ?? 'image/png';
-      sourceUri = `data:${ct};base64,${base64}`;
-    } else {
-      const ext = contentType?.split('/')[1] ?? 'png';
-      sourceUri = await writeBase64TempFile(base64, ext);
-      cleanupUri = sourceUri;
-    }
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const sanitized = base64.replace(/[^A-Za-z0-9+/=]/g, '');
+  const padding = sanitized.endsWith('==') ? 2 : sanitized.endsWith('=') ? 1 : 0;
+  const length = Math.floor((sanitized.length * 3) / 4) - padding;
+  const bytes = new Uint8Array(length);
+
+  let byteIndex = 0;
+  for (let i = 0; i < sanitized.length; i += 4) {
+    const enc1 = Math.max(0, chars.indexOf(sanitized[i]));
+    const enc2 = Math.max(0, chars.indexOf(sanitized[i + 1]));
+    const enc3 = sanitized[i + 2] === '=' ? 0 : Math.max(0, chars.indexOf(sanitized[i + 2]));
+    const enc4 = sanitized[i + 3] === '=' ? 0 : Math.max(0, chars.indexOf(sanitized[i + 3]));
+
+    const chunk = (enc1 << 18) | (enc2 << 12) | ((enc3 & 63) << 6) | (enc4 & 63);
+
+    if (byteIndex < length) bytes[byteIndex++] = (chunk >> 16) & 0xff;
+    if (byteIndex < length) bytes[byteIndex++] = (chunk >> 8) & 0xff;
+    if (byteIndex < length) bytes[byteIndex++] = chunk & 0xff;
   }
 
-  if (!sourceUri) {
-    return { base64: base64 ?? '', contentType: contentType ?? 'image/webp' };
-  }
-
-  try {
-    const manipulator = await getImageManipulator();
-    if (!manipulator) {
-      return { base64: base64 ?? '', contentType: contentType ?? 'image/webp' };
-    }
-
-    const actions: ImageManipulatorAction[] = [];
-    if (squareSize) {
-      actions.push({ resize: { width: squareSize, height: squareSize } });
-    } else if (maxDimension) {
-      // Heuristic: only resize when payload is likely large to avoid upscaling tiny images.
-      const shouldResize = !base64 || base64.length > 400_000;
-      if (shouldResize) {
-        const dimensions = await getImageDimensions(sourceUri);
-        const longestSide = dimensions ? Math.max(dimensions.width, dimensions.height) : null;
-        if (dimensions && longestSide && longestSide > maxDimension) {
-          if (dimensions.width >= dimensions.height) {
-            actions.push({ resize: { width: maxDimension } });
-          } else {
-            actions.push({ resize: { height: maxDimension } });
-          }
-        }
-      }
-    }
-
-    const result = await manipulator.manipulateAsync(
-      sourceUri,
-      actions,
-      {
-        compress,
-        format: manipulator.SaveFormat.WEBP,
-        base64: true,
-      }
-    );
-
-    const webp = result.base64 ?? base64 ?? '';
-    if (__DEV__) {
-      console.log('[supabaseDreamService] convertToWebpBase64 success', {
-        width: result.width,
-        height: result.height,
-        base64Length: webp.length,
-      });
-    }
-    return { base64: webp, contentType: 'image/webp' };
-  } catch (err) {
-    console.warn('convertToWebpBase64 failed, returning original payload', err);
-    return { base64: base64 ?? '', contentType: contentType ?? 'image/webp' };
-  } finally {
-    if (cleanupUri) {
-      FileSystemLegacy.deleteAsync(cleanupUri, { idempotent: true }).catch(() => {});
-    }
-  }
+  return bytes;
 };
+
+function nonempty(bytes: Uint8Array) {
+  if (bytes.byteLength === 0) throw new Error('Empty journal image');
+  return bytes;
+}
+
+async function originalImage(uri: string) {
+  if (uri.startsWith('data:')) {
+    const match = /^data:(image\/[^;]+);base64,(.+)$/i.exec(uri);
+    if (!match) throw new Error('Invalid inline image');
+    return { bytes: nonempty(decodeBase64ToUint8Array(match[2])), contentType: match[1] };
+  }
+  const file = new FileSystem.File(uri);
+  const extension = uri.split('.').at(-1)?.toLowerCase();
+  const contentType = file.type || (extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : extension === 'gif' ? 'image/gif' : 'image/jpeg');
+  return { bytes: nonempty(await file.bytes()), contentType };
+}
+
+export async function prepareImage(uri: string, { compress = 0.65, maxDimension, squareSize }: WebpOptions) {
+  const manipulator = await getImageManipulator();
+  if (!manipulator) return originalImage(uri);
+  let context: ImageManipulatorContext | undefined;
+  let image: ImageRef | undefined;
+  let outputUri: string | undefined;
+  try {
+    const bound = squareSize ?? maxDimension;
+    // Decode camera images at the upload resolution, before allocating a full-size bitmap.
+    context = manipulator.ImageManipulator.manipulate(uri, { maxWidth: bound, maxHeight: bound });
+    if (squareSize) context.resize({ width: squareSize, height: squareSize });
+    image = await context.renderAsync();
+    const result = await image.saveAsync({ compress, format: manipulator.SaveFormat.WEBP });
+    outputUri = result.uri;
+    const bytes = Platform.OS === 'web'
+      ? new Uint8Array(await (await fetch(outputUri)).arrayBuffer())
+      : await new FileSystem.File(outputUri).bytes();
+    return { bytes: nonempty(bytes), contentType: 'image/webp' };
+  } catch {
+    return originalImage(uri);
+  } finally {
+    image?.release();
+    context?.release();
+    if (outputUri && outputUri !== uri) {
+      if (Platform.OS === 'web') URL.revokeObjectURL(outputUri);
+      else {
+        try { new FileSystem.File(outputUri).delete(); } catch { /* The cache may already be evicted. */ }
+      }
+    }
+  }
+}

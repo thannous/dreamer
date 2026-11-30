@@ -88,6 +88,27 @@ describe('journal records on real SQLite', () => {
     expect(plan.some(row => /TEMP B-TREE/i.test(row.detail))).toBe(false);
     expect(Object.values(db.prepare('PRAGMA integrity_check').get())).toEqual(['ok']);
   });
+  it('publishes only the newest page before hydrating an unordered guest journal, keeping write order intact', async () => {
+    const rows = Array.from({ length: 125 }, (_, id) => ({ key: String(id), id }));
+    await store.write('guest', rows, async () => null);
+    await store.write('account', [{ id: 900, key: 'private' }], async () => null);
+    db.close(); open();
+    const publish = jest.fn();
+    const read = await store.read('guest', async () => null, { size: 40, publish });
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(publish.mock.calls[0][0]).toEqual(rows.slice(-40).reverse());
+    expect(read).toEqual(rows);
+    expect((await store.read('guest', legacy, { size: 40, publish }))[0]).toBe(read[0]);
+    expect(publish).toHaveBeenCalledTimes(1);
+    const plan = db.prepare(`EXPLAIN QUERY PLAN SELECT identity, position, value FROM journal_records WHERE scope=?
+      ORDER BY CASE WHEN json_valid(value) THEN json_extract(value, '$.id') END DESC, position LIMIT ?`).all('guest', 40);
+    expect(plan.some(row => row.detail.includes('journal_records_guest_newest'))).toBe(true);
+    expect(plan.some(row => /TEMP B-TREE/i.test(row.detail))).toBe(false);
+    // Corruption beyond the visible page still fails the complete read.
+    db.prepare("UPDATE journal_records SET value='broken' WHERE scope='guest' AND identity='0'").run();
+    db.close(); open();
+    await expect(store.read('guest', legacy, { size: 40, publish })).rejects.toThrow();
+  });
   it('rejects corrupt rows and duplicate identities instead of falling back or truncating', async () => {
     await expect(store.write('A', [{ key: 'a' }, { key: 'a' }], legacy)).rejects.toThrow();
     await store.read('A', legacy);
