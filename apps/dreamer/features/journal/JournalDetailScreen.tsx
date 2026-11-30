@@ -1880,9 +1880,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         return;
       }
 
-      await runAnalyze(shouldReplaceExistingImage('first'), true);
+      await runAnalyze(tier === 'guest' && guestImageAvailable, true);
     });
-  }, [canResumeAnalysis, dream, ensureAnalyzeAllowed, guestNeedsAccount, hasAutoAnalysisIntent, hasExistingImage, runAnalyze, savedAnalysisAction, user]);
+  }, [canResumeAnalysis, dream, ensureAnalyzeAllowed, guestImageAvailable, guestNeedsAccount, hasAutoAnalysisIntent, hasExistingImage, runAnalyze, savedAnalysisAction, tier, user]);
 
   // Start the saved dream's reading once its allowance is confirmed.
   useEffect(() => {
@@ -1908,18 +1908,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     }
     const timer = setTimeout(() => {
       if (autoAnalysisHandledRef.current) return;
-      // A guest's reading comes with its illustration while one is still offered.
-      if (!user && guestImageAvailable) {
-        autoAnalysisHandledRef.current = true;
-        router.setParams({ autoAnalyze: undefined });
-        void runAnalyze(true);
-        return;
-      }
       void handleAnalyze();
     }, 0);
     return () => clearTimeout(timer);
-  }, [dream, firstGuestAutoAnalysis, guestImageAvailable, handleAnalyze, hasAutoAnalysisIntent, isSavedArrival, quotaLoading,
-    recallRequested, runAnalyze, savedAnalysisAction, tier, usage?.analysis?.used, user]);
+  }, [dream, firstGuestAutoAnalysis, handleAnalyze, hasAutoAnalysisIntent, isSavedArrival, quotaLoading,
+    recallRequested, savedAnalysisAction, tier, usage?.analysis?.used, user]);
 
   const handleReplaceImage = useCallback(() => {
     void runAnalyze(shouldReplaceExistingImage('replace'));

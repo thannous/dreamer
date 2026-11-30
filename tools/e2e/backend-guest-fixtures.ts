@@ -16,7 +16,7 @@ export type GuestApi = {
 };
 
 // The routes a guest journey reads; every other answer still reaches the page.
-const GUEST_ROUTE = /\/functions\/v1\/api\/(guest\/session|quota\/status|analyzeDream|dev-local\/guest-reset)$/;
+const GUEST_ROUTE = /\/functions\/v1\/api\/(guest\/session|quota\/status|analyzeDream|image-jobs|dev-local\/guest-reset)$/;
 // Cloudflare's widget script, answered here: the always-pass test site key in the backend
 // profile then hands the app a token offline, and tools/dev-local/api-server.ts accepts any
 // non-empty token (the hosted API verifies it with Cloudflare).

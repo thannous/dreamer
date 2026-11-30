@@ -23,10 +23,10 @@ async function answerConsent(page: Page) {
 }
 
 /**
- * Saves a dream through the capture seal. Returns whether the seal asked to read it;
- * `read` answers that question. A dream read at once opens without the question.
+ * Saves a dream through the capture seal and defers the reading when offered.
+ * Returns whether the seal asked. An automatic reading opens without the question.
  */
-async function saveDream(page: Page, story: string, { read = false } = {}) {
+async function saveDream(page: Page, story: string) {
   await page.getByTestId('input.dreamTranscript').fill(story);
   await page.getByTestId('btn.saveDream').click();
   const card = page.getByTestId('component.transcriptCard').filter({ visible: true });
@@ -38,7 +38,7 @@ async function saveDream(page: Page, story: string, { read = false } = {}) {
     await answerConsent(page);
     if (await readNow.count()) {
       asked = true;
-      await page.getByTestId(read ? 'btn.dreamCaptureSeal.readNow' : 'btn.dreamCaptureSeal.readLater')
+      await page.getByTestId('btn.dreamCaptureSeal.readLater')
         .filter({ visible: true }).click({ timeout: 2_000 }).catch(() => undefined);
     }
     return card.count();
@@ -82,11 +82,19 @@ test('a guest gets its first dream read at once, its second on request, then an 
   expect((await saveDream(page, stories[0])).asked).toBe(false);
   await expectReading(page);
   expect(guestApi.count('analyzeDream')).toBe(1);
+  await expect.poll(() => guestApi.count('image-jobs', 202), { timeout: 30_000 }).toBe(1);
 
   await newDream(page);
-  expect((await saveDream(page, stories[1], { read: true })).asked).toBe(true);
+  expect((await saveDream(page, stories[1])).asked).toBe(true);
+  const savedMoment = page.getByTestId('component.dreamDetail.savedMoment').filter({ visible: true });
+  const analyze = savedMoment.getByTestId('btn.dream.primaryCta');
+  await expect(analyze).toBeEnabled();
+  expect(guestApi.count('analyzeDream')).toBe(1);
+  expect(guestApi.count('image-jobs', 202)).toBe(1);
+  await analyze.click();
   await expectReading(page);
   expect(guestApi.count('analyzeDream')).toBe(2);
+  await expect.poll(() => guestApi.count('image-jobs', 202), { timeout: 30_000 }).toBe(2);
 
   // The server's quota now says both free analyses are used, and the app asks for no third:
   // the dream is kept and an account is offered.
@@ -101,6 +109,7 @@ test('a guest gets its first dream read at once, its second on request, then an 
     .filter({ visible: true })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('btn.dream.primaryCta').filter({ visible: true })).toContainText('Create account');
   expect(guestApi.calls.filter(call => call.route === 'analyzeDream')).toHaveLength(2);
+  expect(guestApi.calls.filter(call => call.route === 'image-jobs')).toHaveLength(2);
 });
 
 test('« Nouvel invité » waits for an empty guest journal, then the device reads its first dream at once again', {

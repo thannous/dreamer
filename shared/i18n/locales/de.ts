@@ -1018,7 +1018,7 @@ const translations: Record<string, string> = {
     'subscription.paywall.variant.analysis_limit.chip': 'Enthaltene Analysen genutzt',
     'subscription.paywall.variant.analysis_limit.title': 'Deine nächsten Träume, gelesen beim Aufwachen',
     'subscription.paywall.variant.analysis_limit.subtitle': 'Deine enthaltenen Analysen kommen am {date} zurück. Mit Plus kann jeder Traum sofort analysiert und illustriert werden.',
-    'subscription.paywall.variant.analysis_limit.subtitle_guest': "Ohne Konto kommen deine enthaltenen Analysen nicht zurück. Ein kostenloses Konto gibt dir {analyses} pro Monat, Plus macht sie unbegrenzt.",
+    'subscription.paywall.variant.analysis_limit.subtitle_guest': "Deine zwei enthaltenen Analysen werden jeden Monat erneuert. Ein kostenloses Konto gibt dir {analyses} pro Monat, Plus macht sie unbegrenzt.",
     'subscription.paywall.variant.analysis_limit.cta': 'Zu Plus wechseln',
     'subscription.paywall.variant.analysis_cta.chip': 'Analyse angefragt',
     'subscription.paywall.variant.analysis_cta.title': 'Eine tiefere Analyse dieses Traums freischalten',
