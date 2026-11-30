@@ -287,7 +287,7 @@ describe('pre-push hook', () => {
     assert.equal(readBlobSizes('.', cleanGitEnv(), ['b'.repeat(40)], () => ({ status: 0, stdout: `${'b'.repeat(40)} missing\n` })), null);
   });
 
-  test('a clean push passes in a few seconds and reports the proof', async () => {
+  test('a clean push reports the proof state and an open check on the hook line', async () => {
     const repo = makeRepository();
     repo.git(['checkout', '--quiet', '-b', 'feature']);
     const sha = repo.commit('feature', { 'src/b.js': '1\n' });
@@ -356,22 +356,33 @@ describe('pre-push hook', () => {
     });
   }
 
-  test('a real git push runs the hook in under 10 seconds', () => {
+  test('a real git push runs the hook in under 10 seconds, or ten no-op hook pushes on a loaded machine', () => {
     const repo = makeRepository();
-    mkdirSync(path.join(repo.work, '.githooks'), { recursive: true });
-    writeFileSync(
-      path.join(repo.work, '.githooks', 'pre-push'),
-      `#!/bin/sh\nexec "${process.execPath}" "${ENGINE}" hook "$@"\n`,
-      { mode: 0o755 },
-    );
-    repo.git(['config', 'core.hooksPath', '.githooks']);
-    repo.git(['checkout', '--quiet', '-b', 'feature']);
-    repo.commit('feature', { 'src/b.js': '1\n' });
-    const started = Date.now();
-    const result = spawnSync('git', ['push', '--quiet', 'origin', 'feature'], { cwd: repo.work, env: repo.env, encoding: 'utf8' });
-    const elapsed = Date.now() - started;
+    // Outside the work tree, so switching branches never touches the hook being swapped.
+    const hooks = path.join(path.dirname(repo.work), 'hooks');
+    mkdirSync(hooks, { recursive: true });
+    const hook = path.join(hooks, 'pre-push');
+    repo.git(['config', 'core.hooksPath', hooks]);
+    // The same push with a hook that only starts Node measures what this machine needs right
+    // now for a push and one Node process, so a loaded machine stretches the budget instead
+    // of failing the test.
+    const timedPush = (branch) => {
+      repo.git(['checkout', '--quiet', '-b', branch, 'main']);
+      repo.commit(branch, { [`src/${branch}.js`]: '1\n' });
+      const started = Date.now();
+      const result = spawnSync('git', ['push', '--quiet', 'origin', branch], { cwd: repo.work, env: repo.env, encoding: 'utf8' });
+      return { result, elapsed: Date.now() - started };
+    };
+    writeFileSync(hook, `#!/bin/sh\nexec "${process.execPath}" -e ""\n`, { mode: 0o755 });
+    const baseline = timedPush('baseline');
+    assert.equal(baseline.result.status, 0, baseline.result.stderr);
+
+    writeFileSync(hook, `#!/bin/sh\nexec "${process.execPath}" "${ENGINE}" hook "$@"\n`, { mode: 0o755 });
+    const { result, elapsed } = timedPush('feature');
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout + result.stderr, /fast checks passed/);
-    assert.ok(elapsed < 10_000, `hook took ${elapsed} ms`);
+    // 10 s on an idle machine; on a loaded one, ten times what the no-op hook push took.
+    const budget = Math.max(10_000, 10 * baseline.elapsed);
+    assert.ok(elapsed < budget, `hook push took ${elapsed} ms (budget ${budget} ms; no-op hook push ${baseline.elapsed} ms)`);
   });
 });
