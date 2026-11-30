@@ -1,4 +1,5 @@
 // Historical UI assertions, run on the public TesterArmy web surface.
+import type { Locator } from 'playwright/test';
 import { createParityTest, expect } from '../web-parity-fixtures';
 import { backToIntroduction, expectCloseButton, keepReading, leaveStories, openDemo, openOnboarding, turnPage } from '../onboarding-fixtures';
 const test = createParityTest();
@@ -251,14 +252,28 @@ test.describe('feature sheet previews', () => {
 
   // A told page turns by itself, but never under the reader's finger: touching a symbol holds it.
   test('the waiting story never replaces the symbol the reader chose', async ({ page }) => {
-    await page.getByTestId('btn.onboarding.feature.connect').click();
-    await page.getByTestId('btn.onboarding.constellation.symbol.door').click();
+    // The page clock holds the story's timers from its opening: each step moves it on in
+    // half-second rounds, so the page answers between them.
     await page.clock.install();
-    await page.clock.runFor(8000);
+    const advance = async (ms: number) => { for (let ran = 0; ran < ms; ran += 500) await page.clock.runFor(500); };
+    const advanceUntil = async (shown: Locator, budget: number) => {
+      for (let ran = 0; ran < budget && !await shown.isVisible(); ran += 500) await page.clock.runFor(500);
+      await expect(shown).toBeVisible();
+    };
+    await page.getByTestId('btn.onboarding.feature.connect').click();
+    await advanceUntil(page.getByTestId('component.onboarding.story.connect.0'), 5_000);
+    // Untouched, Monday turns to Thursday by itself, its button never offered.
+    const thursday = page.getByTestId('component.onboarding.story.connect.1');
+    await advanceUntil(thursday, 20_000);
+    await expect(page.getByTestId('btn.onboarding.story.next')).toBeDisabled();
+    // Thursday, touched, waits for the reader well past its own turn (under 4 s).
+    await page.getByTestId('btn.onboarding.constellation.symbol.water').click();
+    await advance(15_000);
+    await expect(thursday).toBeVisible();
+    await expect(page.getByTestId('component.onboarding.story.connect.2')).toHaveCount(0);
     const selection = page.getByTestId('component.onboarding.constellation.selection');
-    await expect(selection).toContainText('Door');
+    await expect(selection).toContainText('Water');
     await expect(selection).toContainText('First appearance');
-    await expect(page.getByTestId('component.onboarding.story.connect.0')).toBeVisible();
   });
 });
 
