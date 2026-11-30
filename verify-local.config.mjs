@@ -500,6 +500,11 @@ export default {
     'scripts/dependency-security.test.mjs',
     'scripts/dependency-security-scope.test.mjs',
     'scripts/pre-push-hook.test.js',
+    // The engine's own tests: the engine names its former single file, now
+    // split by theme, beside their shared fixture and the runner that picks them.
+    'scripts/test-verify-local*.mjs',
+    'scripts/test-support/verify-fixture.mjs',
+    'scripts/run-verify-tests.mjs',
     // The EAS workflows and their config: any edit needs the owner's review
     // (the release gate only catches honest mistakes).
     '.eas/workflows/**',

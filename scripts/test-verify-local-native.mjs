@@ -1,6 +1,6 @@
 // Linux native qualification: requires flock, setsid and /proc. Run separately from common contracts.
 // Tests of scripts/verify-local.mjs, the engine of the common delivery rule.
-// Each repository keeps and pins its own copy. Run: node --test scripts/test-verify-local.mjs
+// Each repository keeps and pins its own copy. The common cases are scripts/test-verify-local-*.mjs.
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -210,13 +210,19 @@ test('a step that ignores TERM is killed after the grace period', async () => {
     const pidFile = path.join(repo.work, '..', 'stubborn.pid');
     const config = readFileSync(path.join(repo.work, 'verify-local.config.mjs'), 'utf8');
     repo.commit('stubborn', { 'verify-local.config.mjs': config.replace(`command: 'echo lint >> "$RUN_LOG"'`, () => `command: 'trap "" TERM; echo $$ > ${pidFile}; sleep 300'`) });
-    const run = spawn(process.execPath, [ENGINE, 'pr'], { cwd: repo.work, env: { ...repo.env, VERIFY_LOCAL_STEP_GRACE_MS: '300' }, stdio: 'ignore' });
+    // 1 s, the engine's floor (stepGrace clamps any lower value up to it).
+    const run = spawn(process.execPath, [ENGINE, 'pr'], { cwd: repo.work, env: { ...repo.env, VERIFY_LOCAL_STEP_GRACE_MS: '1000' }, stdio: 'ignore' });
     try {
       for (let i = 0; i < 200 && !existsSync(pidFile); i += 1) await new Promise((resolve) => setTimeout(resolve, 50));
       assert.ok(existsSync(pidFile), 'the step started');
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      const pid = Number(readFileSync(pidFile, 'utf8'));
+      const killedAt = Date.now();
       run.kill('SIGKILL');
-      assert.ok(await gone(Number(readFileSync(pidFile, 'utf8'))), 'the step that ignores TERM was killed');
+      assert.ok(await gone(pid), 'the step that ignores TERM was killed');
+      // The supervisor kills no sooner than the grace after the engine's death, itself no
+      // sooner than this kill: a loaded machine only lengthens the wait, never shortens it.
+      const waited = Date.now() - killedAt;
+      assert.ok(waited >= 1000, `the step was killed ${waited} ms after the engine, before its grace period ended`);
     } finally {
       run.kill('SIGKILL');
       if (existsSync(pidFile)) try { process.kill(Number(readFileSync(pidFile, 'utf8')), 'SIGKILL'); } catch {}
