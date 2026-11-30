@@ -239,10 +239,9 @@ for (const args of [
 });
 
 test('the former VM port 56321 is no longer an accepted backend target', () => {
-  const { LOCAL_E2E_STACK, DB_URL, ...unidentified } = local();
-  assert.throws(() => assertBackendTarget({ ...unidentified, API_URL: 'http://127.0.0.1:56321' }));
-  assert.throws(() => assertBackendTarget({ ...local(), API_URL: 'http://127.0.0.1:56321' }));
-  assert.ok(LOCAL_E2E_STACK && DB_URL);
+  // An otherwise valid identified stack: only the API port is wrong.
+  assert.throws(() => assertBackendTarget({ ...local(), API_URL: 'http://127.0.0.1:56321' }),
+    /requires an identified disposable loopback API/);
 });
 
 test('TI528 failure remains a failed run and destroys only this invocation stack', async () => {

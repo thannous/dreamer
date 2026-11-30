@@ -4,11 +4,12 @@ import { RITUALS } from '../rituals';
 import { getTranslator, loadTranslations } from '@/shared/i18n/i18n';
 
 describe('Inspiration rituals configuration', () => {
-  it('defines three rituals with four steps each', () => {
-    expect(RITUALS).toHaveLength(3);
+  it('defines one ritual per id the picker offers, each with uniquely identified steps', () => {
+    // The picker and the detail screen look a ritual up by id and assume it exists.
+    expect(RITUALS.map((ritual) => ritual.id).sort()).toEqual(['lucid', 'memory', 'starter']);
 
     for (const ritual of RITUALS) {
-      expect(ritual.steps).toHaveLength(4);
+      expect(ritual.steps.length).toBeGreaterThan(0);
 
       const ids = new Set(ritual.steps.map((s) => s.id));
       expect(ids.size).toBe(ritual.steps.length);

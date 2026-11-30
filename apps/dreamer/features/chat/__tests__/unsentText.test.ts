@@ -7,10 +7,9 @@ describe('chat draft recovery after consent withdrawal', () => {
     expect(composer.restoreUnsentText).toHaveBeenCalledWith('Pourquoi cette porte bleue ?');
   });
 
-  it.each(['category', 'synthesis'])('never restores generated %s instructions on send or retry', () => {
+  it('leaves the composer untouched when the send carried no composer text', () => {
     const composer = { restoreUnsentText: jest.fn() };
-    const retry = { messageText: 'INTERNAL provider instruction', displayText: 'Ma synthèse', userText: undefined };
-    restoreUnsentChatText(composer, retry.userText);
+    restoreUnsentChatText(composer, undefined);
     expect(composer.restoreUnsentText).not.toHaveBeenCalled();
   });
 });

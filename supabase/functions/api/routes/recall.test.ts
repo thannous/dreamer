@@ -113,28 +113,30 @@ Deno.test('recall accepts an early stop without filling the remaining question a
 
 Deno.test('recall asks Claude Haiku at low effort and rejects an ungrounded answer without another provider', async () => {
   const originalFetch = globalThis.fetch;
-  let geminiCalls = 0;
+  // Record what the provider saw; asserting inside the fake would be turned into the 502 expected below.
+  type SentBody = { model: string; output_config: { effort: string; format: { schema: { properties: Record<string, unknown> } } } };
+  const sent: { hostname: string; body: SentBody }[] = [];
+  let response: Response;
   try {
     globalThis.fetch = async (input, init) => {
       const request = new Request(input, init);
-      assertEquals(new URL(request.url).hostname, 'api.anthropic.com');
-      const sent = await request.json();
-      assertEquals(sent.model, 'claude-haiku-5-5');
-      assertEquals(sent.output_config.effort, 'low');
-      // Claude receives the nullable question as anyOf, not a JSON type array.
-      assertEquals(sent.output_config.format.schema.properties.question, { anyOf: [{ type: 'string' }, { type: 'null' }] });
+      sent.push({ hostname: new URL(request.url).hostname, body: await request.json() });
       return new Response(JSON.stringify({
         id: 'msg_test', type: 'message', role: 'assistant', model: 'claude-haiku-5-5',
         content: [{ type: 'text', text: JSON.stringify({ question: 'Que faisait le dragon ?', anchor: 'dragon' }) }],
         stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 900, output_tokens: 30 },
       }), { headers: { 'Content-Type': 'application/json' } });
     };
-    const response = await handleRecallQuestion(ctx(body), {
+    response = await handleRecallQuestion(ctx(body), {
       anthropicApiKey: 'synthetic-anthropic-key', admit,
     });
-    assertEquals(response.status, 502);
-    assertEquals(geminiCalls, 0);
   } finally {
     globalThis.fetch = originalFetch;
   }
+  assertEquals(response.status, 502);
+  assertEquals(sent.map(request => request.hostname), ['api.anthropic.com']);
+  assertEquals(sent[0].body.model, 'claude-haiku-5-5');
+  assertEquals(sent[0].body.output_config.effort, 'low');
+  // Claude receives the nullable question as anyOf, not a JSON type array.
+  assertEquals(sent[0].body.output_config.format.schema.properties.question, { anyOf: [{ type: 'string' }, { type: 'null' }] });
 });

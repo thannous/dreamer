@@ -4,7 +4,6 @@ const {
   INVOCATIONS_QUERY,
   LOGS_ENDPOINT,
   OVERVIEW_QUERY,
-  SafeFailure,
   queryLogs,
   runAudit,
   sanitizeRows,
@@ -94,9 +93,24 @@ describe('Noctalia Supabase aggregate log client', () => {
   });
 
   it('returns a controlled blocker when the credential is unavailable', async () => {
-    await expect(runAudit({
-      readToken: () => { throw new SafeFailure('credential_missing', 2); },
-      fetchFn: jest.fn(),
-    })).rejects.toMatchObject({ code: 'credential_missing', exitCode: 2 });
+    // The real Keychain reader runs; only the `security` process is replaced, failing the way
+    // it does when the item is absent (exit 44, nothing on stdout).
+    const execFileSync = jest.fn(() => {
+      throw Object.assign(new Error('Command failed: /usr/bin/security'), { status: 44 });
+    });
+    const fetchFn = jest.fn();
+    let audit;
+    jest.isolateModules(() => {
+      jest.doMock('node:child_process', () => ({ ...jest.requireActual('node:child_process'), execFileSync }));
+      ({ runAudit: audit } = require('./query-noctalia-supabase-logs'));
+    });
+
+    await expect(audit({ fetchFn })).rejects.toMatchObject({ code: 'credential_missing', exitCode: 2 });
+    expect(execFileSync).toHaveBeenCalledWith(
+      '/usr/bin/security',
+      expect.arrayContaining(['find-generic-password', '-w']),
+      expect.anything(),
+    );
+    expect(fetchFn).not.toHaveBeenCalled();
   });
 });

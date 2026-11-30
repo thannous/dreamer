@@ -49,25 +49,27 @@ describe('usePrefersReducedMotion', () => {
   });
 
   it('given reduced motion disabled when loading then returns false', async () => {
-    mockIsReduceMotionEnabled.mockResolvedValue(false);
+    const check = Promise.resolve(false);
+    mockIsReduceMotionEnabled.mockReturnValue(check);
 
     const { result } = renderHook(() => usePrefersReducedMotion());
-
-    await waitFor(() => {
-      expect(mockIsReduceMotionEnabled).toHaveBeenCalled();
+    // The hook's own handler was attached first, so it has run once this await resumes.
+    await act(async () => {
+      await check;
     });
 
     expect(result.current).toBe(false);
   });
 
   it('given AccessibilityInfo check fails when loading then returns false', async () => {
-    mockIsReduceMotionEnabled.mockRejectedValue(new Error('Not supported'));
+    const check = Promise.reject(new Error('Not supported'));
+    mockIsReduceMotionEnabled.mockReturnValue(check);
 
     const { result } = renderHook(() => usePrefersReducedMotion());
-
-    // Should not throw, just return false
-    await waitFor(() => {
-      expect(mockIsReduceMotionEnabled).toHaveBeenCalled();
+    // The rejection passes through the hook's .then before its .catch: let both settle.
+    await act(async () => {
+      await check.then(undefined, () => undefined);
+      await Promise.resolve();
     });
 
     expect(result.current).toBe(false);

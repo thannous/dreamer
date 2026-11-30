@@ -139,7 +139,7 @@ describe('verify-local.config.mjs', () => {
       return candidates.find((candidate) => existsSync(path.join(ROOT, candidate)) && statSync(path.join(ROOT, candidate)).isFile()) ?? null;
     };
     const files = tracked();
-    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'reflection-launchers'];
+    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts', 'reflection-launchers'];
     for (const name of scopedChecks) {
       const check = checkNamed(name);
       // The files it names one by one (a whole-folder glob is read as text, not imported).
@@ -166,7 +166,7 @@ describe('verify-local.config.mjs', () => {
       const notInputs = new Set(outside(check.inputs, files));
       expect({ name, missing: outside(check.when, files.filter((file) => !notInputs.has(file))) }).toEqual({ name, missing: [] });
     }
-    for (const name of ['site-publish-guard', 'test-supabase-guard']) {
+    for (const name of ['site-publish-guard', 'test-supabase-guard', 'installed-package-contracts']) {
       expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
     }
     // Every PR still runs these, whatever it changes: the Node check first, then the five.
@@ -544,6 +544,15 @@ describe('verify-local.config.mjs', () => {
     expect(outside(check.when, ['verify-local.config.mjs', 'scripts/verify-local.mjs', '.gitattributes'])).toEqual([]);
   });
 
+  it('runs the tests that read installed packages for a lockfile, manifest or patch change alone', () => {
+    // Jest relates none of them to the lockfile: jest-changed never ran them for a dependency update.
+    const check = checkNamed('installed-package-contracts');
+    const patch = 'patches/some-package+1.0.0.patch';
+    expect(outside(check.when, ['package-lock.json', 'package.json', patch])).toEqual([]);
+    // patch-package changes the installed files without touching the lockfile in every fingerprint.
+    expect(outside(check.inputs, [patch])).toEqual([]);
+  });
+
   it('checks each independent security graph when only its manifest or lockfile changes', () => {
     // A root-only success cannot detect a vulnerable independent installation.
     const projects = [
@@ -687,10 +696,7 @@ describe('verify-local.config.mjs', () => {
 
 // Deliberately collected by no check. Each entry needs its reason; the guard
 // fails on an entry that no longer exists or that a check now collects.
-const UNCOLLECTED = {
-  'apps/dreamer/features/chat/ui/__tests__/messagesList-rerender.perf.test.tsx':
-    'vitest only (Jest leaves out *.perf.test.*) and outside the tests/perf folder time-budgets runs: it times nothing and has failed to resolve Expo since the 58.1 update',
-};
+const UNCOLLECTED = {};
 
 // Journeys that no verification check runs, by design, per campaign: the
 // journeys (globs under tools/e2e), the command that runs them (null: none in the
@@ -788,6 +794,8 @@ const DENO_TEST_NAME = /(?:^|\/)(?:[^/]*[._])?test\.(?:ts|tsx|mts|js|mjs|jsx)$/;
 const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+)['"]/g;
 // A file that hands files to Node's test runner: it spawns Node with an argument list opening on --test.
 const SPAWNS_NODE_TEST = /\[\s*['"]--test['"]/;
+// Such a file that finds its test files by pattern answers --list with the ones it hands over.
+const LISTS_ITS_FILES = /['"]--list['"]/;
 const PATH_LITERAL = /['"`]((?:\.{0,2}\/)?[\w@.-][\w@./-]*\.[cm]?[jt]sx?)['"`]/g;
 // Node options that take the next word as their value.
 const NODE_VALUE_OPTIONS = new Set(['-r', '--require', '--import', '--loader', '--experimental-loader', '--env-file', '--test-reporter', '--test-reporter-destination', '--test-name-pattern', '--test-concurrency']);
@@ -1059,6 +1067,7 @@ async function testCollection(checks) {
       for (const [, literal] of source.matchAll(PATH_LITERAL)) {
         for (const base of [ROOT, path.dirname(path.join(ROOT, file))]) reached.push(toRelative(path.resolve(base, literal)));
       }
+      if (LISTS_ITS_FILES.test(source)) reached.push(...JSON.parse(execFileSync(process.execPath, [file, '--list'], { cwd: ROOT, encoding: 'utf8' })));
     }
     if (runByNode.has(file)) {
       for (const [, specifier] of source.matchAll(RELATIVE_IMPORT)) {

@@ -447,17 +447,37 @@ describe('Tendances screen', () => {
     expect(screen.getByTestId('trends.range').textContent).toBe('trends.range.since:date=2026-08-29 · trends.compare.all_nights_one:count=1');
   });
 
-  it('stacks the figures at fontScale 2 and reserves scroll padding above the tab bar', () => {
-    mockWindow.fontScale = 2;
+  it.each([[1, false], [2, true]] as const)('at fontScale %s stacks the figures: %s', (fontScale: number, stacked: boolean) => {
+    mockWindow.fontScale = fontScale;
     renderJournal([analyzed(nightsAgo(1), { theme: 'calm' })]);
 
-    expect(mockFiguresProps.mock.calls.at(-1)?.[0]).toMatchObject({ stacked: true });
+    expect(mockFiguresProps.mock.calls.at(-1)?.[0]).toMatchObject({ stacked });
+  });
+
+  it('reserves taller scroll padding at fontScale 2 so content stays above the tab bar', () => {
     const { getBottomNavigationLayout } = require('@/shared/design/layout');
-    const { ThemeLayout } = require('@/shared/design/journalTheme');
-    const layout = getBottomNavigationLayout(390, 844, 2);
-    const expected = layout.barHeight + layout.minimumBottomInset + ThemeLayout.spacing.lg;
-    const scroller = screen.getByTestId('trends.section.seal').closest('[data-content-container-style]');
-    expect(scroller?.getAttribute('data-content-container-style')).toContain(`"paddingBottom":${expected}`);
+    // What the floating tab bar covers at the bottom of the window: its height above its inset floor.
+    const tabBarFootprint = (scale: number) => {
+      const bar = getBottomNavigationLayout(390, 844, scale);
+      return bar.barHeight + bar.minimumBottomInset;
+    };
+    const renderedPadding = (scale: number) => {
+      mockWindow.fontScale = scale;
+      const view = renderJournal([analyzed(nightsAgo(1), { theme: 'calm' })]);
+      const scroller = screen.getByTestId('trends.section.seal').closest('[data-content-container-style]');
+      const padding = JSON.parse(scroller?.getAttribute('data-content-container-style') ?? '{}').paddingBottom as number;
+      view.unmount();
+      return padding;
+    };
+
+    const defaultPadding = renderedPadding(1);
+    const largePadding = renderedPadding(2);
+
+    // The padding grows with the tab bar, keeping the same breathing room above it at both scales.
+    expect(tabBarFootprint(2)).toBeGreaterThan(tabBarFootprint(1));
+    expect(largePadding).toBeGreaterThan(defaultPadding);
+    expect(largePadding - tabBarFootprint(2)).toBeGreaterThan(0);
+    expect(largePadding - tabBarFootprint(2)).toBe(defaultPadding - tabBarFootprint(1));
   });
 
   it('scrolls to the bottom safe area when the navigation stands in the iPhone Duo side column', () => {

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const {
   buildWranglerDeployArgs,
@@ -323,12 +324,63 @@ describe('docs-deploy production guard', () => {
     expect(() => buildWranglerDeployArgs({ ...config, previewBranch: '' }, 'preview', '/tmp/x', HEAD)).toThrow('Preview refused');
   });
 
+  const afterGuard: string[] = [];
+  afterAll(() => {
+    for (const dir of afterGuard) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   it('wires the real guard by default for prod', () => {
-    const source = fs.readFileSync(path.join(__dirname, 'docs-deploy.js'), 'utf8');
-    expect(source).toContain("await import('./check-site-publish-proof.mjs')");
-    expect(source).toContain('guardProduction = guardProductionPublish');
+    // A scratch repository whose HEAD is its (local) origin/master, clean, with no release
+    // proof: `docs-deploy.js prod` must run the real guard and refuse before any build.
+    const repoRoot = path.resolve(__dirname, '..');
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-deploy-guard-'));
+    afterGuard.push(tmpRoot);
+    const work = path.join(tmpRoot, 'work');
+    const origin = path.join(tmpRoot, 'origin.git');
+    const bin = path.join(tmpRoot, 'bin');
+    const calls = path.join(tmpRoot, 'calls.log');
+    for (const file of [
+      'scripts/docs-deploy.js', 'scripts/check-site-publish-proof.mjs', 'scripts/verify-local.mjs',
+      'scripts/lib/docs-deploy-staging.js', 'scripts/lib/docs-site-config.js',
+      'scripts/lib/docs-source-utils.js', 'scripts/lib/site-media.js', 'verify-local.config.mjs',
+      'docs-src/config/cloudflare-pages.json', 'docs-src/config/site.config.json',
+      'docs-src/config/static-pages.json',
+    ]) {
+      fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
+      fs.copyFileSync(path.join(repoRoot, file), path.join(work, file));
+    }
+    // npm and npx (build, release check, wrangler upload) only record that they ran.
+    fs.mkdirSync(bin);
+    for (const tool of ['npm', 'npx']) {
+      fs.writeFileSync(path.join(bin, tool), `#!/bin/sh\necho "${tool} $*" >> "${calls}"\n`, { mode: 0o755 });
+    }
+    const env: Record<string, string> = {
+      ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')) as [string, string][]),
+      PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+      HOME: tmpRoot,
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@invalid',
+      GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@invalid',
+    };
+    const git = (args: string[], cwd = work) => {
+      const result = spawnSync('git', args, { cwd, env, encoding: 'utf8' });
+      if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
+    };
+    git(['init', '--quiet', '--bare', '--initial-branch=master', origin], tmpRoot);
+    git(['init', '--quiet', '--initial-branch=master']);
+    git(['add', '-A']);
+    git(['commit', '--quiet', '-m', 'site']);
+    git(['remote', 'add', 'origin', origin]);
+    git(['push', '--quiet', 'origin', 'master']);
+
+    const result = spawnSync(process.execPath, ['scripts/docs-deploy.js', 'prod'], { cwd: work, env, encoding: 'utf8' });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(
+      /\[docs-deploy\] Failed: \[site-publish-proof\] production publish of noctalia\.app refused: no proof for tree [0-9a-f]{40};.*There is no override\./
+    );
     // The proof must cover the site target: an app release alone does not run the site campaign.
-    expect(source).toContain('assertSitePublishProof({ root: ROOT_DIR, targets: [...SITE_TARGETS] })');
-    expect(source).not.toMatch(/OVERRIDE|--force|--override/);
+    expect(result.stderr).toContain('npm run verify:release:site');
+    expect(fs.existsSync(calls)).toBe(false);
   });
 });

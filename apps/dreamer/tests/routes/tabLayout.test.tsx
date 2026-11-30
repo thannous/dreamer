@@ -429,9 +429,19 @@ describe('TabLayout bottom navigation', () => {
       const frames = ['index', 'journal', 'add-dream', 'statistics', 'explore'].map(
         (name) => capturedScreens.find((screen) => screen.name === name)?.options?.tabBarItemStyle,
       );
-      expect(frames.every((frame) => frame?.position === undefined)).toBe(true);
-      const label = screen.getByText(/^nav\.home(?:_compact)?$/);
-      expect(JSON.parse(label.parentElement?.getAttribute('data-native-style') ?? '{}').width).toBeGreaterThan(0);
+      // Five equal flex cells across the bar's row: no frame positioned or sized on its own.
+      frames.forEach((frame) => expect(frame).toEqual({ flex: 1, height: '100%' }));
+      // The five label boxes fit inside the bar's inner width.
+      const bar = capturedTabBarStyle as { start: number; end: number; paddingHorizontal: number; borderWidth?: number };
+      // The test's react-native stub has no hairline width: a missing border takes no room.
+      const border = Number.isFinite(bar.borderWidth) ? bar.borderWidth as number : 0;
+      const innerWidth = width - bar.start - bar.end - 2 * bar.paddingHorizontal - 2 * border;
+      const labelWidths = ['home', 'journal', 'capture_dream', 'stats', 'explore'].map((key) => {
+        const label = screen.getByText(new RegExp(`^nav\\.${key}(?:_compact)?$`));
+        return JSON.parse(label.parentElement?.getAttribute('data-native-style') ?? '{}').width as number;
+      });
+      labelWidths.forEach((labelWidth) => expect(labelWidth).toBeGreaterThan(0));
+      expect(labelWidths.reduce((sum, labelWidth) => sum + labelWidth, 0)).toBeLessThanOrEqual(innerWidth);
       view.unmount();
     }
   });

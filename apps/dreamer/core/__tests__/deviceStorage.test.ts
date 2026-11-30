@@ -1274,11 +1274,15 @@ describe('device storage, through every owner', () => {
     (globalThis as any).__DEV__ = originalDev;
   });
 
-  it('keeps the legacy file even when its deletion would fail', async () => {
+  it('keeps the legacy journal file when the native journal is saved over it', async () => {
     const originalDev = (globalThis as any).__DEV__;
     (globalThis as any).__DEV__ = true;
     const { Platform } = require('react-native');
     Platform.OS = 'ios';
+    const legacyPayload = JSON.stringify([{ id: 1, title: 'Legacy', transcript: 'from the file' }]);
+    const { File: LegacyFile } = require('expo-file-system');
+    const legacyFile = new LegacyFile('/tmp/storage/gemini_dream_journal_dreams.json');
+    legacyFile.write(legacyPayload);
 
     const kvStoreData: Record<string, string> = {};
     const kvStore = {
@@ -1293,7 +1297,7 @@ describe('device storage, through every owner', () => {
     jest.doMock('expo-sqlite/kv-store', () => ({ default: kvStore }));
 
     const { deleteAsync, getInfoAsync } = require('expo-file-system/legacy');
-    jest.mocked(getInfoAsync).mockResolvedValue({ exists: false } as any);
+    jest.mocked(getInfoAsync).mockResolvedValue({ exists: true, isDirectory: false } as any);
     jest.mocked(deleteAsync).mockRejectedValueOnce(new Error('delete failed'));
 
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -1316,12 +1320,13 @@ describe('device storage, through every owner', () => {
 
     expect(kvStore.setItem).not.toHaveBeenCalled();
     expect(deleteAsync).not.toHaveBeenCalled();
-    expect(requireLoadedDreams(await storage.getSavedDreams())[0].transcript).toBe('hello');
+    expect(await legacyFile.text()).toBe(legacyPayload);
+    expect(requireLoadedDreams(await storage.getSavedDreams()).map(dream => dream.transcript)).toEqual(['hello']);
     warnSpy.mockRestore();
     (globalThis as any).__DEV__ = originalDev;
   });
 
-  it('migrates legacy AsyncStorage values into kv-store for file-backed keys', async () => {
+  it('reads a legacy AsyncStorage journal without moving it into kv-store or deleting it', async () => {
     const originalDev = (globalThis as any).__DEV__;
     (globalThis as any).__DEV__ = true;
     const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -1497,22 +1502,21 @@ describe('device storage, through every owner', () => {
     const { Platform } = require('react-native');
     Platform.OS = 'ios';
 
+    const kvPayload = JSON.stringify([
+      {
+        id: 31,
+        title: 'KV dream',
+        transcript: 'hello',
+        interpretation: '',
+        shareableQuote: '',
+        imageUrl: '',
+        dreamType: 'Symbolic Dream',
+        chatHistory: [],
+        isFavorite: false,
+      },
+    ]);
     const kvStore = {
-      getItem: jest.fn(async () =>
-        JSON.stringify([
-          {
-            id: 31,
-            title: 'KV dream',
-            transcript: 'hello',
-            interpretation: '',
-            shareableQuote: '',
-            imageUrl: '',
-            dreamType: 'Symbolic Dream',
-            chatHistory: [],
-            isFavorite: false,
-          },
-        ]),
-      ),
+      getItem: jest.fn(async () => kvPayload),
       setItem: jest.fn(async () => {}),
       removeItem: jest.fn(async () => {}),
     };
@@ -1522,13 +1526,16 @@ describe('device storage, through every owner', () => {
     const loaded = requireLoadedDreams(await storage.getSavedDreams());
 
     expect(loaded[0]?.title).toBe('KV dream');
-    expect(logSpy).toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledWith(
+      '[storageServiceReal] kv-store hit',
+      expect.objectContaining({ key: DREAMS_STORAGE_KEY, bytes: kvPayload.length }),
+    );
 
     (globalThis as any).__DEV__ = originalDev;
     logSpy.mockRestore();
   });
 
-  it('warns and returns empty when kv-store read fails in dev', async () => {
+  it('reports an error and warns naming the key when a kv-store journal read fails in dev', async () => {
     const originalDev = (globalThis as any).__DEV__;
     (globalThis as any).__DEV__ = true;
     const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -1550,7 +1557,7 @@ describe('device storage, through every owner', () => {
 
     const storage = loadStorage();
     expect(await storage.getSavedDreams()).toEqual({ status: 'error' });
-    expect(warnSpy).toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledWith(`Failed to read kv-store key ${DREAMS_STORAGE_KEY}`);
 
     (globalThis as any).__DEV__ = originalDev;
     warnSpy.mockRestore();

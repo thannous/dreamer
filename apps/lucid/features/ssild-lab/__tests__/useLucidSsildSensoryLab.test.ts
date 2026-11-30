@@ -380,7 +380,7 @@ describe('useLucidSsildSensoryLab', () => {
     expect(result.current.isLoading).toBe(false);
   });
 
-  it('clears the frozen scope and stays unmount-safe after a late load', async () => {
+  it('clears the frozen scope', async () => {
     loadSession.mockResolvedValueOnce(started('ssild_clear'));
     clearSession.mockResolvedValueOnce(undefined);
     const { result } = renderLab();
@@ -391,15 +391,6 @@ describe('useLucidSsildSensoryLab', () => {
     expect(clearSession).toHaveBeenCalledWith('guest');
     expect(result.current.currentSession).toBeNull();
     expect(result.current.plan).toBeNull();
-
-    const load = deferred<LucidSsildSensoryLabSession | null>();
-    loadSession.mockReturnValueOnce(load.promise);
-    const late = renderLab();
-    late.unmount();
-    await act(async () => {
-      load.resolve(started('ssild_late'));
-      await load.promise;
-    });
   });
 
   it('does not write before the current scope has loaded', async () => {

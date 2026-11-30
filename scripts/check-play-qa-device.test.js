@@ -1,3 +1,5 @@
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -54,15 +56,37 @@ function spawnFor({
 }
 
 describe('Play RevenueCat QA device preflight', () => {
-  it('documents evidenceArgs in help output', () => {
-    const result = spawnSync(process.execPath, [SCRIPT, '--help'], {
-      cwd: path.resolve(__dirname, '..'),
-      encoding: 'utf8',
-    });
+  it('the CLI prints evidenceArgs for a Play-installed phone seen through adb', () => {
+    // A stub adb (and ioreg) first on PATH answers like a ready POCO phone with the Play build.
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'play-qa-device-'));
+    try {
+      fs.writeFileSync(path.join(bin, 'adb'), [
+        '#!/bin/sh',
+        'case "$*" in',
+        '  "devices -l") printf \'List of devices attached\\n57275d36\\tdevice product:poco model:POCO_F8\\n\' ;;',
+        '  "mdns services") printf \'List of discovered mdns services\\n\' ;;',
+        '  "-s 57275d36 shell dumpsys window policy") printf \'showing=false\\nscreenState=SCREEN_STATE_ON\\ninteractiveState=INTERACTIVE_STATE_AWAKE\\n\' ;;',
+        '  "-s 57275d36 shell dumpsys package com.tanuki75.noctalia") printf \'Package [com.tanuki75.noctalia] (abc):\\n  versionCode=24 minSdk=33 targetSdk=36\\n  installerPackageName=com.android.vending\\n\' ;;',
+        '  *) exit 1 ;;',
+        'esac',
+        '',
+      ].join('\n'), { mode: 0o755 });
+      fs.writeFileSync(path.join(bin, 'ioreg'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain('evidenceArgs');
-    expect(result.stdout).toContain('npm run subscription:qa:evidence');
+      const result = spawnSync(process.execPath, [SCRIPT], {
+        cwd: path.resolve(__dirname, '..'),
+        encoding: 'utf8',
+        env: { PATH: `${bin}:/usr/bin:/bin`, HOME: bin },
+      });
+
+      expect(result.stderr).toBe('');
+      expect(result.status).toBe(0);
+      expect(result.stdout.split('\n')).toContain(
+        '[play-qa-device] evidenceArgs: --device-id 57275d36 --installer-package-name com.android.vending --version-code 24'
+      );
+    } finally {
+      fs.rmSync(bin, { recursive: true, force: true });
+    }
   });
 
   it('filters ready physical devices from emulators', () => {

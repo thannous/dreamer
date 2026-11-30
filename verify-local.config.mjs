@@ -115,7 +115,7 @@ const LINT_SCRIPTS = [
   'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'apps/dreamer/core/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
-  'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs',
+  'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/web-ports.mjs',
 ];
 
 // What jest-changed can select tests from: a module or a snapshot under a
@@ -258,9 +258,10 @@ const EAS_WORKFLOW_READS = [
 // What ci-contracts reads: the one CircleCI job (the opt-in install benchmark)
 // and its test, the root package.json (the benchmark's canonical command), the
 // e2e install manifests and tools, and the switches that keep a push from
-// publishing (Vercel Git deployments off, its ignored-build step, .github/).
+// publishing (Vercel Git deployments off, its ignored-build step, .github/),
+// and .nvmrc, the Node the benchmark job must install.
 const CI_CONTRACT_READS = [
-  '.circleci/', 'package.json',
+  '.circleci/', 'package.json', '.nvmrc',
   'vercel.json', 'scripts/vercel-ignore-build.mjs', 'scripts/deploy-switches.test.mjs', '.github/',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json',
   'tools/e2e/benchmark-setup.mjs', 'tools/e2e/benchmark-setup.test.mjs',
@@ -393,6 +394,7 @@ export const PARCOURS_WHEN = [
   'tools/e2e/pr-gate.mjs', 'tools/e2e/pr-gate.test.mjs', 'tools/e2e/e2e.config.ts', 'tools/e2e/e2e.bugbash.config.ts',
   'tools/e2e/journey-passes.mjs', 'tools/e2e/journey-passes.d.mts', 'tools/e2e/journey-passes.test.mjs',
   'tools/e2e/run.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/persona-models.d.mts',
+  'tools/e2e/dreamer-personas.ts', 'tools/e2e/companion-personas.ts',
   'tools/e2e/bugbash-prerelease.mjs', 'tools/e2e/bugbash-prerelease.test.mjs', 'tools/e2e/web-parity-fixtures.ts',
   // Shared steps of web journeys (SHARED_JOURNEY_STEPS in zones.mjs): a change runs their importers.
   'tools/e2e/web-journeys.ts', 'tools/e2e/traced-parity-test.ts', 'tools/e2e/onboarding-fixtures.ts',
@@ -502,6 +504,11 @@ export default {
     'scripts/dependency-security.test.mjs',
     'scripts/dependency-security-scope.test.mjs',
     'scripts/pre-push-hook.test.js',
+    // The engine's own tests: the engine names its former single file, now
+    // split by theme, beside their shared fixture and the runner that picks them.
+    'scripts/test-verify-local*.mjs',
+    'scripts/test-support/verify-fixture.mjs',
+    'scripts/run-verify-tests.mjs',
     // The EAS workflows and their config: any edit needs the owner's review
     // (the release gate only catches honest mistakes).
     '.eas/workflows/**',
@@ -778,6 +785,34 @@ export default {
       parallel: true,
       ...scoped(['tools/e2e/iphone-sandbox-guards.ts', 'tools/e2e/iphone-sandbox-guards.test.mjs']),
     },
+    // The tests that assert on the installed packages themselves: the Metro stubs against the
+    // sources they target, Atlas against its expo-server, and the resolved config of every
+    // plugin. A dependency update relates no Jest test to the lockfile, so jest-changed never
+    // picked them: the enriched-markdown editor stub went dead on a 1.2.0 update and only a
+    // release would have failed. The lockfile is in every fingerprint; patch-package rewrites
+    // what is installed without it, hence patches/. About 2 s.
+    {
+      name: 'installed-package-contracts',
+      command: 'npm run test:file -- scripts/metro-native-stubs.test.js scripts/expo-atlas-compat.test.js scripts/without-dev-launcher-local-network.test.js scripts/lucid-capabilities-introspection.test.js',
+      parallel: true,
+      ...scoped([
+        'scripts/metro-native-stubs.test.js',
+        'scripts/expo-atlas-compat.test.js',
+        'scripts/without-dev-launcher-local-network.test.js',
+        'scripts/lucid-capabilities-introspection.test.js',
+        'package.json',
+        'package-lock.json',
+        'patches/**',
+        'scripts/metro-native-stubs.js',
+        'scripts/metro-shims/**',
+        // What the two config tests resolve: the app config and every plugin it lists.
+        'app.json',
+        'app.config.ts',
+        'eas.json',
+        'plugins/**',
+        'release/mobile-versions.json',
+      ], JEST_SETTINGS),
+    },
     // A bad version pin fails before push rather than at publication (offline, 0.1 s).
     { name: 'mobile-versions', command: 'node scripts/mobile-release.js verify --app all', parallel: true, inputs: MOBILE_VERSIONS, when: MOBILE_VERSIONS },
 
@@ -806,8 +841,6 @@ export default {
     // Lucid's library, so the scope is the app folders, not a list. A release runs them too (the
     // engine asks every PR check of a release): about 2 s. Serial: measured beside the parallel
     // step, a budget would be the machine's.
-    // The third vitest file, messagesList-rerender.perf.test.tsx, is left out: it times nothing
-    // and has failed to resolve Expo's build since the 58.1 update.
     {
       name: 'time-budgets',
       command: 'npx vitest run --config vitest.config.mts tests/perf',

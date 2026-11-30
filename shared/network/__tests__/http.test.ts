@@ -125,7 +125,11 @@ describe('http', () => {
         text: () => Promise.resolve('Resource not found'),
       });
 
-      await expect(fetchJSON('https://api.example.com/data')).rejects.toThrow('HTTP 404 Not Found');
+      await expect(fetchJSON('https://api.example.com/data')).rejects.toMatchObject({
+        message: 'HTTP 404 Not Found',
+        status: 404,
+        bodyText: 'Resource not found',
+      });
     });
 
     it('given 204 response when fetching then returns undefined', async () => {
@@ -564,12 +568,13 @@ describe('http', () => {
         timeoutMs: 5000,
       });
 
-      const [result] = await Promise.allSettled([
-        resultPromise,
-        jest.advanceTimersByTimeAsync(6000),
-      ]);
+      const settled = resultPromise.catch((error: unknown) => error);
+      await jest.advanceTimersByTimeAsync(4999);
+      expect(abortSignal?.aborted).toBe(false);
 
-      expect(result.status).toBe('rejected');
+      await jest.advanceTimersByTimeAsync(1);
+      expect(abortSignal?.aborted).toBe(true);
+      expect(await settled).toEqual(expect.objectContaining({ message: 'Request timeout after 5000ms' }));
     });
   });
 

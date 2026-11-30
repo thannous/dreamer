@@ -214,16 +214,26 @@ describe('useOfflineSyncQueue', () => {
         legacyMutation({ id: 'mut-1', type: 'create', dream, createdAt: Date.now() }),
       ];
 
+      // Offline, so no replay changes the hydrated entry before it is read.
       const { result } = renderHook(() =>
         useOfflineSyncQueue({
           ...defaultOptions,
+          hasNetwork: false,
+          userScope: 'user:user-123',
           initialMutations,
         })
       );
 
-      await waitFor(() => {
-        expect(result.current.pendingMutationsRef.current.length).toBeGreaterThan(0);
-      });
+      expect(result.current.pendingMutationsRef.current).toEqual([
+        expect.objectContaining({
+          id: 'mut-1',
+          operation: 'create',
+          status: 'pending',
+          retryCount: 0,
+          userScope: 'user:user-123',
+          payload: expect.objectContaining({ dream: expect.objectContaining({ id: 1 }) }),
+        }),
+      ]);
     });
 
     it('does not expose or relabel an account snapshot after the account changes', async () => {
@@ -316,10 +326,10 @@ describe('useOfflineSyncQueue', () => {
         result.current.setPendingMutations(mutations);
       });
 
-      expect(result.current.pendingMutationsRef.current[0].type).toBe('create');
-      if (result.current.pendingMutationsRef.current[0].type === 'create') {
-        expect(result.current.pendingMutationsRef.current[0].dream?.clientRequestId).toBeDefined();
-      }
+      const [queued] = result.current.pendingMutationsRef.current;
+      expect(queued.operation).toBe('create');
+      expect(queued.clientRequestId).toBe('dream-1');
+      expect(queued.payload.dream?.clientRequestId).toBe('dream-1');
     });
   });
 
@@ -456,7 +466,7 @@ describe('useOfflineSyncQueue', () => {
     });
 
     it('queues a create mutation', async () => {
-      const { result } = renderHook(() => useOfflineSyncQueue(defaultOptions));
+      const { result } = renderHook(() => useOfflineSyncQueue({ ...defaultOptions, userScope: 'user:user-123' }));
 
       const dream = buildDream({ id: 1 });
       const mutation: DreamMutation = {
@@ -470,8 +480,15 @@ describe('useOfflineSyncQueue', () => {
         await result.current.queueOfflineOperation(mutation, [dream]);
       });
 
-      expect(defaultOptions.persistRemoteDreams).toHaveBeenCalled();
-      expect(mockSavePendingMutations).toHaveBeenCalled();
+      const queuedCreate = expect.objectContaining({
+        id: 'mut-1',
+        operation: 'create',
+        userScope: 'user:user-123',
+        payload: expect.objectContaining({ dream: expect.objectContaining({ id: 1 }) }),
+      });
+      expect(mockSavePendingMutations).toHaveBeenLastCalledWith([queuedCreate], 'user:user-123');
+      expect(result.current.pendingMutationsRef.current).toEqual([queuedCreate]);
+      expect(defaultOptions.persistRemoteDreams).toHaveBeenCalledWith([dream]);
     });
 
     it('queues an update mutation', async () => {
@@ -485,13 +502,19 @@ describe('useOfflineSyncQueue', () => {
         createdAt: Date.now(),
       } as unknown as DreamMutation;
 
+      const updater = (prev: DreamAnalysis[]) => prev.map((d) => (d.id === dream.id ? dream : d));
       await act(async () => {
-        await result.current.queueOfflineOperation(mutation, (prev) =>
-          prev.map((d) => (d.id === dream.id ? dream : d))
-        );
+        await result.current.queueOfflineOperation(mutation, updater);
       });
 
-      expect(defaultOptions.persistRemoteDreams).toHaveBeenCalled();
+      const queuedUpdate = expect.objectContaining({
+        id: 'mut-2',
+        operation: 'update',
+        payload: expect.objectContaining({ dream: expect.objectContaining({ id: 1, title: 'Updated Title' }) }),
+      });
+      expect(result.current.pendingMutationsRef.current).toEqual([queuedUpdate]);
+      expect(mockSavePendingMutations).toHaveBeenLastCalledWith([queuedUpdate], undefined);
+      expect(defaultOptions.persistRemoteDreams).toHaveBeenCalledWith(updater);
     });
 
     it('queues a delete mutation', async () => {
@@ -504,13 +527,19 @@ describe('useOfflineSyncQueue', () => {
         createdAt: Date.now(),
       } as unknown as DreamMutation;
 
+      const updater = (prev: DreamAnalysis[]) => prev.filter((d) => d.id !== 1);
       await act(async () => {
-        await result.current.queueOfflineOperation(mutation, (prev) =>
-          prev.filter((d) => d.id !== 1)
-        );
+        await result.current.queueOfflineOperation(mutation, updater);
       });
 
-      expect(defaultOptions.persistRemoteDreams).toHaveBeenCalled();
+      const queuedDelete = expect.objectContaining({
+        id: 'mut-3',
+        operation: 'delete',
+        payload: expect.objectContaining({ dreamId: 1 }),
+      });
+      expect(result.current.pendingMutationsRef.current).toEqual([queuedDelete]);
+      expect(mockSavePendingMutations).toHaveBeenLastCalledWith([queuedDelete], undefined);
+      expect(defaultOptions.persistRemoteDreams).toHaveBeenCalledWith(updater);
     });
 
     it('does not raise stale pending mutation alerts when remote sync is disabled', async () => {
@@ -1110,14 +1139,17 @@ describe('useOfflineSyncQueue', () => {
 
   describe('error handling', () => {
     it('stops syncing on error and keeps remaining mutations', async () => {
-      mockCreateDream.mockRejectedValue(new Error('Network error'));
+      const first = buildDream({ id: 1 });
+      const second = buildDream({ id: 2 });
+      mockCreateDream.mockRejectedValueOnce(new Error('Network error'));
+      mockCreateDream.mockResolvedValue({ ...second, remoteId: 1002 });
 
       const { result } = renderHook(() => useOfflineSyncQueue(defaultOptions));
 
-      const dream = buildDream({ id: 1 });
       act(() => {
         result.current.setPendingMutations([
-          legacyMutation({ id: 'mut-1', type: 'create', dream, createdAt: Date.now() }),
+          legacyMutation({ id: 'mut-1', type: 'create', dream: first, createdAt: 1 }),
+          legacyMutation({ id: 'mut-2', type: 'create', dream: second, createdAt: 2 }),
         ]);
       });
 
@@ -1125,8 +1157,12 @@ describe('useOfflineSyncQueue', () => {
         await result.current.syncPendingMutations();
       });
 
-      // Mutation should still be in the queue
-      expect(result.current.pendingMutationsRef.current).toHaveLength(1);
+      expect(mockCreateDream).toHaveBeenCalledTimes(1);
+      expect(mockCreateDream).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), 'user-123');
+      expect(result.current.pendingMutationsRef.current).toEqual([
+        expect.objectContaining({ id: 'mut-1', status: 'failed', retryCount: 1, lastError: 'Network error' }),
+        expect.objectContaining({ id: 'mut-2' }),
+      ]);
     });
   });
 });

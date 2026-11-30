@@ -4,12 +4,10 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const os = require('node:os');
 const path = require('node:path');
-const { OUTPUT_NAME, resolveOutput, buildLaunch, launch } = require('./run-chat20-optimized.cjs');
+const { resolveOutput, buildLaunch, launch } = require('./run-chat20-optimized.cjs');
 
 test('output lives under the platform temp directory on this host', () => {
-  const output = resolveOutput();
-  assert.equal(output, path.join(os.tmpdir(), OUTPUT_NAME));
-  assert.equal(path.basename(output), OUTPUT_NAME);
+  assert.equal(resolveOutput(), path.join(os.tmpdir(), 'ti559-chat20-optimized-run'));
 });
 
 test('linux and macos parents join to the same leaf name', () => {
