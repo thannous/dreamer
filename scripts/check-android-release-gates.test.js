@@ -373,7 +373,7 @@ describe('android release gate preflight', () => {
     });
   });
 
-  it('documents the two-phase prebuild and qualification modes', () => {
+  it('--help names the --prebuild flag and the Play evidence it defers', () => {
     const result = spawnSync(process.execPath, [SCRIPT, '--help'], {
       encoding: 'utf8',
     });

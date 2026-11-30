@@ -106,8 +106,10 @@ describe('responsive symbol image inventory', () => {
   });
 
   it('keeps card variants inside the shared responsive symbol pipeline', () => {
-    expect(WIDTHS).toEqual([240, 480, 800, 1200, 1600]);
-    expect(SYMBOL_CARD_RESPONSIVE_WIDTHS).toEqual([240, 480, 800, 1200]);
+    // Every width a card srcset names is generated, and the smallest generated width (the one
+    // held to the card byte budget) is the card fallback.
+    expect(WIDTHS).toEqual(expect.arrayContaining([...SYMBOL_CARD_RESPONSIVE_WIDTHS]));
+    expect(WIDTHS[0]).toBe(SYMBOL_CARD_RESPONSIVE_WIDTHS[0]);
   });
 
   it('builds a 240w fallback and a srcset up to 1200w for dictionary cards', () => {

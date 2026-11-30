@@ -6,11 +6,9 @@ const os = require('node:os');
 const path = require('node:path');
 
 const {
-  PRODUCT_METRO_PORTS,
   acquireDeviceLock,
   assertPhysicalDevicesHaveExplicitSerial,
   buildDeviceFingerprint,
-  defaultMetroPortForOwner,
   findDeviceArg,
   fingerprintDevice,
   isEmulatorSerial,
@@ -413,13 +411,26 @@ describe('android-device-lock', () => {
     )).toEqual(['192.168.1.176:40537']);
   });
 
-  it('keeps product Metro ports stable and parses lock owners', () => {
-    expect(PRODUCT_METRO_PORTS).toEqual({
-      dreamer: 8081,
-      lucid: 8082,
-      meditation: 8083,
-    });
-    expect(defaultMetroPortForOwner('lucid')).toBe(8082);
+  it('records each product\'s own stable Metro port in the device lock it holds', () => {
+    const recorded = {};
+    for (const owner of ['dreamer', 'lucid', 'meditation']) {
+      const lockDir = makeLockDir();
+      const result = wrapWithDeviceLock(['--owner', owner, '--device', '192.168.1.176:40537', '--', 'npx', 'expo', 'start'], {
+        env: { ADB_BIN: 'adb' },
+        lockDir,
+        spawn: spawnAndroidId(),
+        spawnCommand: () => {
+          const [file] = fs.readdirSync(lockDir).filter((name) => !name.endsWith('.steal'));
+          recorded[owner] = JSON.parse(fs.readFileSync(path.join(lockDir, file), 'utf8')).metroPort;
+          return { status: 0, stdout: '', stderr: '' };
+        },
+      });
+      expect(result.status).toBe(0);
+    }
+    expect(recorded).toEqual({ dreamer: 8081, lucid: 8082, meditation: 8083 });
+  });
+
+  it('parses lock owners and refuses an unknown one', () => {
     expect(parseLockOwner('meditation')).toBe('meditation');
     expect(() => parseLockOwner('dream')).toThrow('must be one of');
   });
