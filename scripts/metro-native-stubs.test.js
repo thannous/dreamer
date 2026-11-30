@@ -82,6 +82,22 @@ describe('metro native stubs', () => {
     expect(resolveNativeStub('./browser/nativeModule', 'ios', {}, from('other/dist/purchases.js'))).toBeNull();
   });
 
+  it('loads Framer Motion’s actual presence exports for Moti without its DOM bundle', () => {
+    const shim = SHIMS.framerMotionPresence;
+    const origin = from('moti/build/core/motify.js');
+    const moduleNames = Array.from(fs.readFileSync(shim, 'utf8').matchAll(/from '(framer-motion\/[^']+)'/g),
+      ([, moduleName]) => moduleName);
+    expect(moduleNames).toHaveLength(3);
+    for (const platform of NATIVE) {
+      expect(resolveNativeStub('framer-motion', platform, {}, origin)).toEqual({ type: 'sourceFile', filePath: shim });
+      for (const moduleName of moduleNames) {
+        expect(fs.existsSync(resolveNativeStub(moduleName, platform, {}, { originModulePath: shim }).filePath)).toBe(true);
+      }
+    }
+    expect(resolveNativeStub('framer-motion', 'ios', {}, from('another-package/index.js'))).toBeNull();
+    expect(resolveNativeStub('framer-motion', 'web', {}, origin)).toBeNull();
+  });
+
   describe('Reanimated presets', () => {
     it('stubs the unused preset files on native only', () => {
       for (const [file, modules] of Object.entries(REANIMATED_STUBBED_MODULES)) {
@@ -189,9 +205,13 @@ describe('metro native stubs', () => {
   it('stubs the unused enriched-markdown editor on native only', () => {
     const origin = from('react-native-enriched-markdown/lib/module/index.js');
     expect(fs.existsSync(path.join(NM, 'react-native-enriched-markdown/lib/module/EnrichedMarkdownTextInput.js'))).toBe(true);
-    expect(fs.readFileSync(origin.originModulePath, 'utf8')).toContain("from \"./EnrichedMarkdownTextInput.js\"");
-    expect(resolveNativeStub('./EnrichedMarkdownTextInput.js', 'ios', {}, origin)).toEqual(EMPTY);
-    expect(resolveNativeStub('./EnrichedMarkdownTextInput.js', 'web', {}, origin)).toBeNull();
+    expect(fs.readFileSync(origin.originModulePath, 'utf8')).toMatch(/from ['"]\.\/EnrichedMarkdownTextInput(?:\.js)?['"]/);
+    for (const moduleName of ['./EnrichedMarkdownTextInput', './EnrichedMarkdownTextInput.js']) {
+      for (const platform of NATIVE) {
+        expect(resolveNativeStub(moduleName, platform, {}, origin)).toEqual(EMPTY);
+      }
+      expect(resolveNativeStub(moduleName, 'web', {}, origin)).toBeNull();
+    }
     expect(resolveNativeStub('./native/EnrichedMarkdownText.js', 'ios', {}, origin)).toBeNull();
   });
 

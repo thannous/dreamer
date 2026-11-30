@@ -257,17 +257,20 @@ describe('product route roots', () => {
     });
   });
 
-  it('gives the journal its iOS widgets and Lucid none', () => {
+  it('scopes the iOS widgets and Release size settings to Dreamer', () => {
     // Lucid's widgets would open a capture screen and a journal it does not have.
     const pluginNames = (config: { plugins?: unknown[] }) =>
       (config.plugins ?? []).map((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin));
     withEnv({}, () => {
-      expect(pluginNames(resolveExpoConfig({ config: baseExpo() } as any))).toContain('expo-widgets');
+      const names = pluginNames(resolveExpoConfig({ config: baseExpo() } as any));
+      expect(names).toContain('expo-widgets');
+      expect(names).toContain('./plugins/withDreamerIosSizeOptimization');
     });
     withEnv({ NOCTALIA_APP_VARIANT: 'lucid', EXPO_PUBLIC_APP_VARIANT: 'lucid-trainer' }, () => {
       const names = pluginNames(resolveExpoConfig({ config: baseExpo() } as any));
       expect(names).not.toContain('expo-widgets');
       expect(names).not.toContain('./plugins/withWidgetGalleryStrings');
+      expect(names).not.toContain('./plugins/withDreamerIosSizeOptimization');
     });
   });
 

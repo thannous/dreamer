@@ -12,6 +12,7 @@ const SHIMS_DIR = path.join(__dirname, 'metro-shims');
 const SHIMS = {
   characterEntities: path.join(SHIMS_DIR, 'character-entities-lite.js'),
   culori: path.join(SHIMS_DIR, 'culori-lite.js'),
+  framerMotionPresence: path.join(SHIMS_DIR, 'framer-motion-presence.js'),
   qaLabsOff: path.join(SHIMS_DIR, 'qa-labs-off.js'),
   supabaseRealtime: path.join(SHIMS_DIR, 'supabase-realtime.js'),
 };
@@ -118,6 +119,17 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
   }
   if (!isNative) return null;
 
+  // Moti animates through Reanimated and uses only Framer Motion's React presence
+  // exports. Load those same exports without traversing the DOM motion bundle.
+  if (moduleName === 'framer-motion' && originInsidePackage(originModulePath, 'moti')) {
+    return sourceFile(SHIMS.framerMotionPresence);
+  }
+  if (originModulePath === SHIMS.framerMotionPresence && moduleName.startsWith('framer-motion/dist/es/')) {
+    const motiDirectory = path.dirname(require.resolve('moti'));
+    const manifest = require.resolve('framer-motion/package.json', { paths: [motiDirectory] });
+    return sourceFile(path.resolve(path.dirname(manifest), moduleName.slice('framer-motion/'.length)));
+  }
+
   const reanimated = resolveReanimatedPresetStub(moduleName, originModulePath);
   if (reanimated) return reanimated;
 
@@ -132,7 +144,8 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
   }
   // The package index re-exports the Markdown editor; the app only renders
   // EnrichedMarkdownText (eslint.config.js bans importing the editor).
-  if (moduleName === './EnrichedMarkdownTextInput.js' && originIn(originModulePath, 'react-native-enriched-markdown/lib/module/index.js')) {
+  if ((moduleName === './EnrichedMarkdownTextInput' || moduleName === './EnrichedMarkdownTextInput.js') &&
+      originIn(originModulePath, 'react-native-enriched-markdown/lib/module/index.js')) {
     return EMPTY;
   }
   // Uniwind's native runtime only parses hex/rgb/hsl colours and mixes them.
