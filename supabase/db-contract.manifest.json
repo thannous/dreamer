@@ -92,6 +92,7 @@
         "analysis_count",
         "exploration_count",
         "image_count",
+        "quota_month",
         "is_upgraded",
         "upgraded_user_id",
         "upgraded_at",
@@ -107,7 +108,8 @@
         "analysis_request_id",
         "transcript_sha256",
         "claimed_at",
-        "reservation_id"
+        "reservation_id",
+        "quota_month"
       ]
     },
     {
@@ -314,6 +316,12 @@
       "schema": "public",
       "name": "release_guest_quota_claim",
       "identityArguments": "p_fingerprint text, p_quota_type text",
+      "result": "json"
+    },
+    {
+      "schema": "public",
+      "name": "release_guest_quota_claim",
+      "identityArguments": "p_fingerprint text, p_quota_type text, p_claimed_at timestamp with time zone",
       "result": "json"
     },
     {

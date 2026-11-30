@@ -81,11 +81,13 @@ const requireImageGenerationEntitlement = async (
 const releaseGuestImageQuotaClaim = async (
   adminClient: AdminClient,
   fingerprint: string,
+  claimedAt: string | null,
   route: string
 ) => {
   const { error } = await adminClient.rpc('release_guest_quota_claim', {
     p_fingerprint: fingerprint,
     p_quota_type: 'image',
+    ...(claimedAt ? { p_claimed_at: claimedAt } : {}),
   });
 
   if (error) {
@@ -100,7 +102,7 @@ const claimGuestImageQuota = async (
   fingerprint: string,
   limit: number,
   route: string
-): Promise<Response | null> => {
+): Promise<Response | { claimedAt: string | null }> => {
   const { data: quotaResult, error: quotaError } = await adminClient.rpc('increment_guest_quota', {
     p_fingerprint: fingerprint,
     p_quota_type: 'image',
@@ -148,7 +150,7 @@ const claimGuestImageQuota = async (
     );
   }
 
-  return null;
+  return { claimedAt: typeof parsed.claimed_at === 'string' ? parsed.claimed_at : null };
 };
 
 type GenerateImageDependencies = {
@@ -161,7 +163,7 @@ export async function handleGenerateImage(
   dependencies: GenerateImageDependencies = {}
 ): Promise<Response> {
   const { req, supabase, user, supabaseUrl, supabaseServiceRoleKey, storageBucket } = ctx;
-  let guestQuotaClaim: { adminClient: AdminClient; fingerprint: string } | null = null;
+  let guestQuotaClaim: { adminClient: AdminClient; fingerprint: string; claimedAt: string | null } | null = null;
 
   try {
     const body = (await req.json()) as { prompt?: string; transcript?: string; previousImageUrl?: string };
@@ -241,10 +243,8 @@ export async function handleGenerateImage(
       }
 
       const quotaCheck = await claimGuestImageQuota(adminClient, fingerprint, guestImageLimit, '/generateImage');
-      if (quotaCheck) {
-        return quotaCheck;
-      }
-      guestQuotaClaim = { adminClient, fingerprint };
+      if (quotaCheck instanceof Response) return quotaCheck;
+      guestQuotaClaim = { adminClient, fingerprint, claimedAt: quotaCheck.claimedAt };
     }
 
     prompt = await ensureImagePrompt({ apiKey, prompt, transcript });
@@ -273,7 +273,12 @@ export async function handleGenerateImage(
     });
   } catch (e) {
     if (guestQuotaClaim) {
-      await releaseGuestImageQuotaClaim(guestQuotaClaim.adminClient, guestQuotaClaim.fingerprint, '/generateImage');
+      await releaseGuestImageQuotaClaim(
+        guestQuotaClaim.adminClient,
+        guestQuotaClaim.fingerprint,
+        guestQuotaClaim.claimedAt,
+        '/generateImage',
+      );
       guestQuotaClaim = null;
     }
 

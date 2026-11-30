@@ -63,6 +63,68 @@ suite('TI528 local lease recovery', () => {
     }
   }, 120000);
 
+  it('renews both guest pools in UTC and keeps refunds in their original month', async () => {
+    const status = readLocalStatus(local);
+    const admin = createClient(status.API_URL, status.SERVICE_ROLE_KEY, { global: { fetch: transport }, auth: { persistSession: false } });
+    const db = new Client({ connectionString: status.DB_URL });
+    const fingerprint = `ti528-month-${randomUUID()}`;
+    const fingerprintArg = { p_fingerprint: fingerprint };
+    const previousRequest = randomUUID();
+    const currentRequest = randomUUID();
+    const digest = '2'.repeat(64);
+    const rpc = async (name: string, args: Record<string, unknown> = {}) => {
+      const result = await admin.rpc(name, { ...fingerprintArg, ...args });
+      expect(result.error).toBeNull();
+      return result.data;
+    };
+    const reserveAnalysis = (requestId: string) => rpc('reserve_guest_text_analysis', {
+      p_analysis_request_id: requestId, p_limit: 2, p_transcript_sha256: digest,
+    });
+    const claimImage = () => rpc('increment_guest_quota', { p_quota_type: 'image', p_limit: 2 });
+    const refundAnalysis = (reservationId: string) => rpc('release_guest_text_analysis', {
+      p_reservation_id: reservationId, p_failure_code: 'ANALYSIS_TIMEOUT',
+    });
+    const refundImage = (claimedAt: string) => rpc('release_guest_quota_claim', {
+      p_quota_type: 'image', p_claimed_at: claimedAt,
+    });
+
+    await db.connect();
+    try {
+      const old = await reserveAnalysis(previousRequest);
+      expect(old).toMatchObject({ allowed: true, new_count: 1 });
+      const { rows: [period] } = await db.query(
+        "select (date_trunc('month',now() at time zone 'UTC') - interval '1 month')::date::text as previous, (date_trunc('month',now() at time zone 'UTC') + interval '1 month') at time zone 'UTC' as renewal",
+      );
+      await db.query(
+        'update public.guest_usage set quota_month=$2::date,analysis_count=2,image_count=2,exploration_count=1 where fingerprint_hash=$1',
+        [fingerprint, period.previous],
+      );
+      await db.query('update public.guest_analysis_quota_claims set quota_month=$2::date where fingerprint_hash=$1',
+        [fingerprint, period.previous]);
+
+      const current = await rpc('get_guest_quota_status');
+      expect(current).toMatchObject({ analysis_count: 0, image_count: 0, exploration_count: 1 });
+      expect(Date.parse(current.quota_resets_at)).toBe(period.renewal.getTime());
+
+      const [analysis, ...images] = await Promise.all([reserveAnalysis(currentRequest), claimImage(), claimImage(), claimImage()]);
+      expect(analysis).toMatchObject({ allowed: true, new_count: 1 });
+      expect(images.filter(result => result.allowed)).toHaveLength(2);
+      expect((await reserveAnalysis(previousRequest)).code).toBe('ANALYSIS_ALREADY_CLAIMED');
+
+      expect(await refundAnalysis(old.reservation_id)).toBe(true);
+      expect(await refundImage(`${period.previous}T00:00:00Z`)).toMatchObject({ released: false });
+      expect(await rpc('get_guest_quota_status')).toMatchObject({ analysis_count: 1, image_count: 2, exploration_count: 1 });
+
+      expect(await refundAnalysis(analysis.reservation_id)).toBe(true);
+      expect(await refundImage(images.find(result => result.allowed).claimed_at)).toMatchObject({ released: true });
+      expect(await rpc('get_guest_quota_status')).toMatchObject({ analysis_count: 0, image_count: 1, exploration_count: 1 });
+    } finally {
+      await db.query('delete from public.guest_analysis_quota_claims where fingerprint_hash=$1', [fingerprint]);
+      await db.query('delete from public.guest_usage where fingerprint_hash=$1', [fingerprint]);
+      await db.end();
+    }
+  }, 120000);
+
   it('skips a locked guest job and refunds each expired image claim exactly once', async () => {
     const status = readLocalStatus(local);
     const admin = createClient(status.API_URL, status.SERVICE_ROLE_KEY, { global: { fetch: transport }, auth: { persistSession: false } });
@@ -78,7 +140,7 @@ suite('TI528 local lease recovery', () => {
       for (let i = 0; i < 2; i++) {
         await db.query('insert into public.guest_usage(fingerprint_hash,image_count) values($1,1)', [fingerprints[i]]);
         // Future timestamps are invisible to the live cron lease cutoff.
-        await db.query("insert into public.ai_jobs(id,guest_fingerprint,job_type,status,request_payload,client_request_id,quota_claimed,quota_claimed_at,created_at,started_at) values($1,$2,'generate_image','running','{\"prompt\":\"synthetic\"}', $3,true,'2100-01-01','2100-01-01','2100-01-01')", [jobIds[i], fingerprints[i], randomUUID()]);
+        await db.query("insert into public.ai_jobs(id,guest_fingerprint,job_type,status,request_payload,client_request_id,quota_claimed,quota_claimed_at,created_at,started_at) values($1,$2,'generate_image','running','{\"prompt\":\"synthetic\"}', $3,true,now(),'2100-01-01','2100-01-01')", [jobIds[i], fingerprints[i], randomUUID()]);
       }
       await locker.query('begin');
       await locker.query('select id from public.ai_jobs where id=$1 for update', [jobIds[0]]);

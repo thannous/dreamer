@@ -99,6 +99,7 @@ Deno.test('/quota/status plus snapshot is unlimited for illustrations without a 
 
 Deno.test('guest quota status allows illustrations when analysis is exhausted', () => {
   const status = buildGuestQuotaStatus({
+    quota_resets_at: '2027-01-01T00:00:00Z',
     analysis_count: 2,
     exploration_count: 0,
     image_count: 1,
@@ -109,6 +110,7 @@ Deno.test('guest quota status allows illustrations when analysis is exhausted', 
 
   assertEquals(status.canAnalyze, false);
   assertEquals(status.canGenerateImage, true);
+  assertEquals(status.guestQuotaResetsAt, '2027-01-01T00:00:00Z');
   assertEquals(status.usage, {
     analysis: { used: 2, limit: 2, remaining: 0 },
     exploration: { used: 0, limit: null, remaining: null },

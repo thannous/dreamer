@@ -2628,6 +2628,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   // After a capture the struck seal offers the dream's reading itself, then shows it read.
   const sealReads = sealVisible && isSavedArrival && !isStalePrimaryAction && Boolean(detailActionCard)
     && (visiblePrimaryAction === 'analyze' || readingInFlight);
+  const hideGuestSavedAnalysisDock = tier === 'guest' && sealReads && savedAnalysisAction === 'analyze'
+    && !readingInFlight && !previewHoldsStep;
   // Whatever page it is on, the seal says while the dream is being read; the dock need not.
   const sealShowsReading = sealVisible && readingInFlight;
   // Once read, the seal offers the dream's illustration, which it then paints in its own window,
@@ -3251,7 +3253,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
           contentContainerStyle={{
             paddingTop: hasIllustratedCover && !spreadOpen ? 0 : navigationHeight - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP,
-            paddingBottom: (isEditing || previewHidesDock ? 32 : actionDockHeight + 32) + insets.bottom,
+            paddingBottom: (isEditing || previewHidesDock || hideGuestSavedAnalysisDock ? 32 : actionDockHeight + 32) + insets.bottom,
           }}
           scrollEventThrottle={16}
           onScroll={Platform.OS === 'web' ? (event) => {
@@ -3497,7 +3499,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         ) : null}
         {/* The page's next step, at the foot of the reading's page. */}
         {!isEditing && !isInteractingWithNote && !isKeyboardVisible && (spreadOpen || !hasIllustratedCover || readingActionVisible)
-          && !(sealShowsReading && !isSavedArrival) && !previewHidesDock ? (
+          && !(sealShowsReading && !isSavedArrival) && !previewHidesDock && !hideGuestSavedAnalysisDock ? (
           <View testID="component.dreamDetail.actionDock"
             className={`absolute bottom-0 left-0 right-0 bg-ink px-6 pt-3 ${isSavedArrival ? '' : 'border-t border-line'}`}
             style={{ paddingBottom: Math.max(insets.bottom, 12), paddingLeft: spreadOpen ? SPREAD_GUTTER : undefined }}

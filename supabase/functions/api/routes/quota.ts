@@ -46,6 +46,7 @@ type GuestQuotaRpc = {
   effective_image_limit?: unknown;
   risk_score?: unknown;
   risk_level?: unknown;
+  quota_resets_at?: unknown;
 };
 
 export function buildGuestQuotaStatus(
@@ -73,6 +74,9 @@ export function buildGuestQuotaStatus(
 
   return {
     tier: 'guest',
+    ...(typeof quotaData?.quota_resets_at === 'string'
+      ? { guestQuotaResetsAt: quotaData.quota_resets_at }
+      : {}),
     usage: {
       analysis: metric(analysisUsed, analysisLimit),
       exploration: metric(explorationUsed, null),

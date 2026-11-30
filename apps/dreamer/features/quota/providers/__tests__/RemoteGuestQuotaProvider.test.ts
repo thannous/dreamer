@@ -143,6 +143,35 @@ describe('RemoteGuestQuotaProvider', () => {
     expect(fallback.getQuotaStatus).toHaveBeenCalled();
   });
 
+  it('re-reads exhausted credits at the UTC renewal and uses the new server counts', async () => {
+    const renewal = '2027-01-01T00:00:00Z';
+    const nextRenewal = '2027-02-01T00:00:00Z';
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.parse(renewal) - 1000);
+
+    try {
+      const fallback = createFallback(2, 2);
+      mockFetchJSON
+        .mockResolvedValueOnce({ usage: buildUsage(2, 2), guestQuotaResetsAt: renewal })
+        .mockResolvedValueOnce({ usage: buildUsage(0, 0), guestQuotaResetsAt: nextRenewal });
+      const { RemoteGuestQuotaProvider } = require('../RemoteGuestQuotaProvider');
+      const provider = new RemoteGuestQuotaProvider(fallback as any);
+      expect(await provider.getQuotaStatus(null, 'guest')).toMatchObject({
+        guestQuotaResetsAt: renewal, canAnalyze: false, canGenerateImage: false,
+      });
+
+      clock.mockReturnValue(Date.parse(renewal));
+      expect(await provider.getQuotaStatus(null, 'guest')).toMatchObject({
+        guestQuotaResetsAt: nextRenewal, canAnalyze: true, canGenerateImage: true,
+        usage: { analysis: { used: 0, remaining: 2 }, image: { used: 0, remaining: 2 } },
+      });
+      expect(mockFetchJSON).toHaveBeenCalledTimes(2);
+      expect(mockSyncWithServerCount).not.toHaveBeenCalledWith(expect.anything(), 'analysis');
+      expect(mockSyncWithServerCount).not.toHaveBeenCalledWith(expect.anything(), 'image');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it('invalidates both remote and fallback caches', async () => {
     // Given fallback reports one analysis used initially
     const fallback = createFallback(1);

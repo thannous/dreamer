@@ -255,6 +255,15 @@ export function useQuota(targetInput?: QuotaTargetInput) {
     };
   }, [isPaidTier, user, baseTarget, quotaStatus?.usage.image?.used]);
 
+  const guestQuotaResetAt = quotaStatus?.guestQuotaResetsAt;
+  useEffect(() => {
+    if (!guestQuotaResetAt) return undefined;
+    const reset = createExpiryStore(Date.parse(guestQuotaResetAt));
+    return reset.subscribe(() => {
+      if (reset.getSnapshot()) void fetchQuotaStatus();
+    });
+  }, [guestQuotaResetAt, fetchQuotaStatus]);
+
   // Fetch on mount, when user/dreamId changes, and when guest bootstrap changes.
   // Keeping this in one effect avoids two identical guest requests on mount/sign-out.
   useEffect(() => {

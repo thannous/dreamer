@@ -65,24 +65,13 @@ Au démarrage, `migrateExistingGuestDreamRecording()` réconcilie le compteur av
 
 Dans une build `__DEV__`, un invité peut ouvrir **Réglages → Test invité · mode dev → Réinitialiser les places invitées**. Cette action remet le compteur au nombre de rêves encore enregistrés sur l’appareil ; elle ne supprime aucun rêve et ne touche pas aux quotas d’analyse. Pour retrouver les cinq places, supprimer d’abord les rêves de test depuis le journal, puis utiliser ce bouton. Le contrôle n’est pas affiché dans les builds de production.
 
-## Règle “analyses” (guest)
+## Crédits d’analyse et d’illustration
 
-### Limite
+Chaque appareil invité dispose de deux crédits d’analyse et de deux crédits d’illustration. Les crédits se renouvellent le premier jour du mois à minuit UTC. Les crédits inutilisés expirent à cette date. Le premier mois d’activation reprend les compteurs existants.
 
-- Un utilisateur guest peut lancer **2 analyses**.
+Le serveur vérifie la période lors de la lecture du quota et de la réservation. Un remboursement se rapporte à la période de sa réservation. L’app affiche les compteurs du serveur et les actualise à la date de renouvellement.
 
-### Anti-bypass
-
-On maintient un compteur cumulatif local (jamais décrémenté) :
-
-- Module : `services/quota/GuestAnalysisCounter.ts`
-- Clé AsyncStorage : `guest_total_analysis_count_v1`
-- Usage effectif : `max(compteur_local, rêves_marques_analysés)`
-
-### Gating
-
-- Contrôle via `quotaService` → provider guest (`services/quota/GuestQuotaProvider.ts`).
-- Lors d’une analyse réussie en guest : incrément du compteur local dans `hooks/useDreamJournal.ts` (et éventuellement sync max(local, server) quand un retour serveur existe).
+La première lecture automatique dépend aussi du nombre de rêves déjà enregistrés. Ce compteur de sauvegardes est cumulatif.
 
 ## Règle “explorations” (guest)
 

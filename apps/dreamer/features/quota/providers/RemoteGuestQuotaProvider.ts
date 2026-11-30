@@ -31,6 +31,7 @@ type RemoteQuotaResponse = {
   riskScore?: number;
   riskLevel?: 'low' | 'elevated' | 'high';
   reasons?: string[];
+  guestQuotaResetsAt?: string;
 };
 
 /**
@@ -63,12 +64,13 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
   private buildUsage(
     remote: RemoteQuotaUsage | undefined,
     fallback: QuotaStatus['usage'] | undefined,
-    defaults = QUOTAS.guest
+    hasMonthlyQuota = false
   ): QuotaStatus['usage'] {
-    const fallbackAnalysisUsed = fallback?.analysis.used ?? 0;
+    const defaults = QUOTAS.guest;
+    const fallbackAnalysisUsed = hasMonthlyQuota ? 0 : fallback?.analysis.used ?? 0;
     const fallbackExplorationUsed = fallback?.exploration.used ?? 0;
     const fallbackMessagesUsed = fallback?.messages.used ?? 0;
-    const fallbackImageUsed = fallback?.image?.used ?? 0;
+    const fallbackImageUsed = hasMonthlyQuota ? 0 : fallback?.image?.used ?? 0;
 
     const analysisUsed = Math.max(remote?.analysis?.used ?? 0, fallbackAnalysisUsed);
     const explorationUsed = Math.max(remote?.exploration?.used ?? 0, fallbackExplorationUsed);
@@ -105,20 +107,27 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
     };
   }
 
-  private mapResponseToStatus(remote: RemoteQuotaResponse, fallback: QuotaStatus): QuotaStatus {
-    const usage = this.buildUsage(remote.usage, fallback.usage);
+  private mapResponseToStatus(
+    remote: RemoteQuotaResponse,
+    fallback: QuotaStatus,
+    guestQuotaResetsAt: string | undefined
+  ): QuotaStatus {
+    const hasMonthlyQuota = guestQuotaResetsAt !== undefined;
+    const usage = this.buildUsage(remote.usage, fallback.usage, hasMonthlyQuota);
     const canAnalyzeByLimit = usage.analysis.limit === null || usage.analysis.used < usage.analysis.limit;
     const canExploreByLimit =
       usage.exploration.limit === null || usage.exploration.used < usage.exploration.limit;
     const canGenerateImageByLimit = isQuotaMetricAvailable(usage.image);
 
-    // Respect stricter remote flags but never allow exceeding local limits/special-case allowances (e.g. already explored dream)
-    const canAnalyze = (remote.canAnalyze ?? true) && (fallback.canAnalyze ?? canAnalyzeByLimit) && canAnalyzeByLimit;
+    // Lifetime device totals remain the fallback for older backends. They do
+    // not constrain a new month confirmed by the server.
+    const canAnalyze = (remote.canAnalyze ?? true) && canAnalyzeByLimit
+      && (hasMonthlyQuota || (fallback.canAnalyze ?? canAnalyzeByLimit));
     const fallbackCanExplore = fallback.canExplore ?? canExploreByLimit;
     const canExplore = (remote.canExplore ?? true) && (fallbackCanExplore || canExploreByLimit);
     const canGenerateImage =
       (remote.canGenerateImage ?? canGenerateImageByLimit) &&
-      (fallback.canGenerateImage ?? canGenerateImageByLimit) &&
+      (hasMonthlyQuota || (fallback.canGenerateImage ?? canGenerateImageByLimit)) &&
       canGenerateImageByLimit;
 
     return {
@@ -127,6 +136,7 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
       canAnalyze,
       canExplore,
       canGenerateImage,
+      ...(guestQuotaResetsAt ? { guestQuotaResetsAt } : {}),
       riskScore: remote.riskScore,
       riskLevel: remote.riskLevel,
       reasons: remote.reasons ?? fallback.reasons,
@@ -172,10 +182,9 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
 
   private buildDegradedStatus(
     fallback: QuotaStatus,
-    reasonCode: GuestSessionErrorCode,
-    defaults = QUOTAS.guest
+    reasonCode: GuestSessionErrorCode
   ): QuotaStatus {
-    const usage = this.buildUsage(undefined, fallback.usage, defaults);
+    const usage = this.buildUsage(undefined, fallback.usage);
     const reasonsByCode: Record<GuestSessionErrorCode, string> = {
       [GuestSessionErrorCode.UNAVAILABLE]:
         'Guest analysis is temporarily unavailable. You can still record dreams locally.',
@@ -235,8 +244,10 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
     try {
       const response = await this.fetchRemoteQuota(dreamId);
 
-      // Sync local counter with server (take max to prevent discrepancies)
-      if (typeof response.usage?.analysis?.used === 'number') {
+      const resetTime = Date.parse(response.guestQuotaResetsAt ?? '');
+      const guestQuotaResetsAt = Number.isFinite(resetTime) ? response.guestQuotaResetsAt : undefined;
+
+      if (!guestQuotaResetsAt && typeof response.usage?.analysis?.used === 'number') {
         await syncWithServerCount(response.usage.analysis.used, 'analysis').catch((err) => {
           if (__DEV__) console.warn('[Quota] Failed to sync analysis count:', err);
         });
@@ -246,14 +257,16 @@ export class RemoteGuestQuotaProvider implements QuotaProvider {
           if (__DEV__) console.warn('[Quota] Failed to sync exploration count:', err);
         });
       }
-      if (typeof response.usage?.image?.used === 'number') {
+      if (!guestQuotaResetsAt && typeof response.usage?.image?.used === 'number') {
         await syncWithServerCount(response.usage.image.used, 'image').catch((err) => {
           if (__DEV__) console.warn('[Quota] Failed to sync image count:', err);
         });
       }
 
-      const status = this.mapResponseToStatus(response, fallbackStatus);
-      this.cache.set(cacheKey, { value: status, expiresAt: Date.now() + this.CACHE_TTL });
+      const status = this.mapResponseToStatus(response, fallbackStatus, guestQuotaResetsAt);
+      const cacheDeadline = Date.now() + this.CACHE_TTL;
+      const expiresAt = guestQuotaResetsAt ? Math.min(cacheDeadline, resetTime) : cacheDeadline;
+      this.cache.set(cacheKey, { value: status, expiresAt });
       return status;
     } catch (error) {
       const reasonCode =

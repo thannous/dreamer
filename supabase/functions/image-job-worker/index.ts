@@ -55,7 +55,7 @@ type ImageTierDecision =
   | JobGateFailure;
 
 type GuestQuotaDecision =
-  | { allowed: true; claimed?: boolean }
+  | { allowed: true; claimedAt: string | null }
   | JobGateFailure;
 
 type FreeAnalysisClaimDecision =
@@ -126,13 +126,15 @@ const requireFreeAnalysisClaim = (
 
 const releaseImageClaim = async (
   adminClient: ReturnType<typeof createAdminClient>,
-  fingerprint: string | null
+  fingerprint: string | null,
+  claimedAt: string | null
 ) => {
   if (!fingerprint) return true;
   try {
     const { error } = await asRpcClient(adminClient).rpc('release_guest_quota_claim', {
       p_fingerprint: fingerprint,
       p_quota_type: 'image',
+      ...(claimedAt ? { p_claimed_at: claimedAt } : {}),
     });
     if (error) {
       console.warn('[image-job-worker] Failed to release guest image claim', {
@@ -151,9 +153,10 @@ const releaseImageClaim = async (
 
 const clearGuestImageClaim = async (
   adminClient: ReturnType<typeof createAdminClient>,
-  job: ImageJobRow
+  job: ImageJobRow,
+  claimedAt: string | null
 ) => {
-  const released = await releaseImageClaim(adminClient, job.guest_fingerprint);
+  const released = await releaseImageClaim(adminClient, job.guest_fingerprint, claimedAt);
   if (!released) {
     return false;
   }
@@ -407,7 +410,7 @@ const claimGuestImageQuota = async (
   job: ImageJobRow
 ): Promise<GuestQuotaDecision> => {
   if (!job.guest_fingerprint || job.quota_claimed) {
-    return { allowed: true, claimed: false };
+    return { allowed: true, claimedAt: null };
   }
 
   const { data: quotaResult, error: quotaError } = await asRpcClient(adminClient).rpc(
@@ -456,17 +459,19 @@ const claimGuestImageQuota = async (
     };
   }
 
+  const serverClaimedAt = typeof parsed.claimed_at === 'string' ? parsed.claimed_at : null;
+  const claimedAt = serverClaimedAt ?? new Date().toISOString();
   try {
     await updateJob(adminClient, job.id, {
       quota_claimed: true,
-      quota_claimed_at: new Date().toISOString(),
+      quota_claimed_at: claimedAt,
     });
   } catch (error) {
-    await releaseImageClaim(adminClient, job.guest_fingerprint);
+    await releaseImageClaim(adminClient, job.guest_fingerprint, serverClaimedAt);
     throw error;
   }
 
-  return { allowed: true, claimed: true };
+  return { allowed: true, claimedAt };
 };
 
 const processImageJob = async (input: {
@@ -538,7 +543,7 @@ const processImageJob = async (input: {
 
     const apiKey = getRequiredEnv('GEMINI_API_KEY');
     let startedUpstream = false;
-    let claimedQuotaThisRun = false;
+    let claimedAtThisRun: string | null = null;
     const imageSize = requestPayload.imageSize ?? '1K';
     const highResolution = imageSize === '2K' || imageSize === '4K';
     let takenPainting: TakenPainting | null = null;
@@ -564,7 +569,7 @@ const processImageJob = async (input: {
         await markTerminalFailure(adminClient, job, quotaDecision.errorCode, quotaDecision.errorMessage);
         return;
       }
-      claimedQuotaThisRun = quotaDecision.claimed === true;
+      claimedAtThisRun = quotaDecision.claimedAt;
 
       let prompt = String(requestPayload.prompt ?? '').trim();
       // The painting prepared with the dream's analysis preview, from this same prompt (or,
@@ -664,8 +669,8 @@ const processImageJob = async (input: {
       }
       const serialized = serializeImageJobError(error);
       let guestClaimCleared = false;
-      if (claimedQuotaThisRun && !startedUpstream) {
-        guestClaimCleared = await clearGuestImageClaim(adminClient, job);
+      if (claimedAtThisRun && !startedUpstream) {
+        guestClaimCleared = await clearGuestImageClaim(adminClient, job, claimedAtThisRun);
       }
 
       if (serialized.retryable && job.attempt_count < job.max_attempts) {
@@ -673,8 +678,8 @@ const processImageJob = async (input: {
         return;
       }
 
-      if (!guestClaimCleared && job.guest_fingerprint && (job.quota_claimed || claimedQuotaThisRun)) {
-        await clearGuestImageClaim(adminClient, job);
+      if (!guestClaimCleared && job.guest_fingerprint && (job.quota_claimed || claimedAtThisRun)) {
+        await clearGuestImageClaim(adminClient, job, claimedAtThisRun ?? job.quota_claimed_at);
       }
 
       await markTerminalFailure(adminClient, job, serialized.errorCode, serialized.errorMessage);
