@@ -32,7 +32,7 @@ import {
   DESKTOP_BREAKPOINT,
   LAYOUT_MAX_WIDTH,
   getBottomNavigationLayout,
-  getWindowClass,
+  TABLET_BREAKPOINT,
 } from '@/shared/design/layout';
 import { useDreams } from '@/apps/dreamer/features/journal/DreamsContext';
 import { AuthContext } from '@/shared/auth/AuthContext';
@@ -160,15 +160,8 @@ export function JournalListScreen() {
 
   const isWeb = Platform.OS === 'web';
   const isDesktopLayout = isWeb && width >= DESKTOP_BREAKPOINT;
-  // One column on a phone or the folded Duo, two open, three when the open Duo lies on its side.
-  // The web window follows the visual viewport, which the on-screen keyboard shrinks; the
-  // page keeps its height, so focusing the search never regroups the dreams.
-  const columnsHeight = isWeb && typeof document !== 'undefined'
-    ? Math.max(height, document.documentElement.clientHeight)
-    : height;
-  const windowClass = getWindowClass(width, columnsHeight);
-  const listColumns = windowClass === 'expanded' ? 3 : windowClass === 'large' ? 2 : 1;
-  const desktopColumns = width >= 1440 ? 4 : 3;
+  // Base the columns on width so the on-screen keyboard does not regroup the dreams.
+  const listColumns = width >= TABLET_BREAKPOINT ? 2 : 1;
   const navigationLayout = getBottomNavigationLayout(width, height, fontScale);
   // Keep the shared brand header and search outside the column-keyed list so
   // rotation cannot remount the input. Filters remain in ListHeaderComponent;
@@ -201,8 +194,8 @@ export function JournalListScreen() {
   const mobileListKey = listColumns > 1
     ? `tablet-${listColumns}col-${journalLayout}`
     : `mobile-${journalLayout}-1col`;
-  // The columns of the list on screen: the desktop grid keeps its own.
-  const columnsKey = isDesktopLayout ? `desktop-${desktopColumns}-${journalLayout}` : mobileListKey;
+  // The desktop grid and the mobile list recycle different card layouts.
+  const columnsKey = isDesktopLayout ? `desktop-${listColumns}-${journalLayout}` : mobileListKey;
   const listScrollY = useSharedValue(0);
   // The journal's own scroll, read by its header, painting and dream cards.
   const headerScrollY = useHeaderScrollY();
@@ -1319,7 +1312,7 @@ export function JournalListScreen() {
         ref={flatListRef}
         // Web grid measurements can arrive after filtering removed their row.
         // Recreate the grid when its item membership changes to discard stale layouts.
-        key={`desktop-${desktopColumns}-${journalLayout}-${webMembershipKey}`}
+        key={`desktop-${listColumns}-${journalLayout}-${webMembershipKey}`}
         data={visibleItems}
         onEndReached={hasMore ? loadMore : undefined}
         onEndReachedThreshold={0.5}
@@ -1329,7 +1322,7 @@ export function JournalListScreen() {
         extraData={storyGlowKey ?? undefined}
         // Perf: helps FlashList recycle views by layout type to reduce scroll-time layout work.
         getItemType={getDreamItemType}
-        numColumns={desktopColumns}
+        numColumns={listColumns}
         contentContainerStyle={listContentDesktopStyle}
         ListEmptyComponent={renderEmptyState}
         showsVerticalScrollIndicator={false}

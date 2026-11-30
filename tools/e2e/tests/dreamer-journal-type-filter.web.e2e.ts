@@ -12,7 +12,7 @@ test('the Symbolic dream filter lists only dreams the journal labels Symbolic dr
 }, async ({ app, screen, browser }) => {
   await app.open();
   // Tall enough for the desktop grid to draw all eight dreams, so no card is virtualised away.
-  await browser.setViewport({ width: 1280, height: 1600 });
+  await browser.setViewport({ width: 1280, height: 4800 });
   await screen.getByTestId('btn.onboarding.intro.next').tap();
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
     const stop = await browser.onDialog('accept');
