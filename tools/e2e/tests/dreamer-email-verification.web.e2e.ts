@@ -10,6 +10,7 @@ const EMAIL = 'new.dreamer+verify@example.com';
 // The sign-in form keeps its own reminder behind the dialog: the dialog is the one with "Done".
 const resend = (page: Page) => page.getByTestId('btn.auth.resendVerification');
 const done = (page: Page) => page.getByTestId('btn.auth.closeVerification');
+const verificationDialog = (page: Page) => page.getByRole('dialog').filter({ has: done(page) });
 
 async function signUp(page: Page) {
   // The installed clock holds the one-minute wait and the fifteen-second checks.
@@ -30,15 +31,18 @@ test('an unconfirmed sign-up waits, sends the email again after a minute, then s
   await signUp(page);
   await expect(page.getByText(`We sent a confirmation link to ${EMAIL}`)).toBeVisible();
   await expect(page.getByText('Waiting for confirmation...')).toBeVisible();
-  await expect(resend(page).first()).toBeDisabled();
-  await expect(page.getByText('You can resend in 59s').first()).toBeVisible();
+  const dialog = verificationDialog(page);
+  const resendFromDialog = dialog.getByTestId('btn.auth.resendVerification');
+  await expect(resendFromDialog).toBeDisabled();
+  await expect(dialog.getByText(/^You can resend in \d+s$/)).toBeVisible();
   // Two checks pass without a confirmation: still waiting, still signed out.
   await page.clock.runFor(31_000);
   await expect(done(page)).toBeVisible();
+  await expect(resendFromDialog).toBeDisabled();
   await expect(page.getByTestId('text.auth.email')).toHaveCount(0);
   await page.clock.runFor(30_000);
-  await expect(resend(page).first()).toBeEnabled();
-  await resend(page).first().click();
+  await expect(resendFromDialog).toBeEnabled();
+  await resendFromDialog.click();
   // The next check finds the address confirmed: the dialog leaves and the account is signed in.
   await page.clock.runFor(20_000);
   await expect(done(page)).toHaveCount(0);
