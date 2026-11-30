@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Keyboard, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import { DREAM_STORY, entrance, recapLineDelay, recapSettled } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { PressableScale } from '@/shared/ui/motion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { DreamLengthCounter } from '@/apps/dreamer/features/capture/ui/DreamLengthCounter';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -85,10 +86,10 @@ export function CaptureConversationCard(props: Props) {
           ) : null}
         </Told>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('recording.review.exit')} onPress={props.onExit}
+      <PressableScale accessibilityRole="button" accessibilityLabel={t('recording.review.exit')} onPress={props.onExit}
         disabled={props.disabled} className="-m-2.5 min-h-11 min-w-11 items-center justify-center" testID="capture-review-exit">
         <IconSymbol name="xmark" size={18} color={tokens.text.secondary} />
-      </Pressable>
+      </PressableScale>
     </View>
 
     {editing ? <TextInput
@@ -107,21 +108,22 @@ export function CaptureConversationCard(props: Props) {
     {editing ? <DreamLengthCounter length={props.text.length} /> : null}
 
     <Told motion={motion.actions} className="gap-3">
-      <Pressable onPress={() => { if (editing) Keyboard.dismiss(); setEditing(!editing); }} disabled={props.disabled}
+      <PressableScale onPress={() => { if (editing) Keyboard.dismiss(); setEditing(!editing); }} disabled={props.disabled}
         accessibilityRole="button" accessibilityLabel={t(editing ? 'common.done' : 'recording.chat.edit')}
         className="min-h-11 flex-row items-center gap-2.5" testID={editing ? 'capture-review-edit-done' : 'capture-review-edit'}>
         <IconSymbol name={editing ? 'checkmark' : 'pencil'} size={20} color={tokens.text.primary} />
         <Text className="font-sans-medium text-[14px] leading-5 text-ivory">{t(editing ? 'common.done' : 'recording.chat.edit')}</Text>
-      </Pressable>
+      </PressableScale>
       {props.pending ? <Text className="font-sans text-[13px] leading-[18px] text-ivory-muted">{t('recording.chat.pending_hint')}</Text> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={t('recording.button.save_dream')}
+      <PressableScale accessibilityRole="button" accessibilityLabel={t('recording.button.save_dream')}
         accessibilityState={{ disabled: saveDisabled, busy: props.disabled }} disabled={saveDisabled}
         onPress={() => { void props.onSave(); }} testID={TID.Button.SaveDream}
         className="min-h-[52px] flex-row items-center justify-between gap-3 rounded-[14px] bg-champagne px-4 py-3"
-        style={{ opacity: saveDisabled ? 0.45 : 1 }}>
+        // Opacity only while disabled: a constant one would override the pressed opacity.
+        style={saveDisabled ? { opacity: 0.45 } : undefined}>
         <Text className="shrink font-sans-medium text-[16px] leading-[23px] text-on-champagne">{t('recording.button.save_dream')}</Text>
         {props.disabled ? <ActivityIndicator color={tokens.action.primaryText} /> : <IconSymbol name="arrow.right" size={22} color={tokens.action.primaryText} />}
-      </Pressable>
+      </PressableScale>
       <Text className="text-center font-sans text-[13px] leading-5 text-ivory-muted">{t('recording.chat.next_hint')}</Text>
     </Told>
   </Told>;

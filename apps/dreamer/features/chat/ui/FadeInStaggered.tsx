@@ -1,9 +1,13 @@
 import { useMessageContext } from '@/apps/dreamer/features/chat/ChatContext';
-import React, { useEffect } from 'react';
+import { DURATION, EASING } from '@/shared/ui/motion';
+import React, { useEffect, useRef } from 'react';
 import type { StyleProp, TextStyle } from 'react-native';
 import Animated, {
   Easing,
+  ReduceMotion,
+  cancelAnimation,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
@@ -11,58 +15,43 @@ import Animated, {
 
 type FadeInStaggeredProps = {
   children: React.ReactNode;
-  delayPerItem?: number;
   initialOffset?: number;
 };
 
 /**
- * Fades list items in with a slight upward translate, staggered by index.
- * Used for message bubbles when they first appear.
+ * A message that has just arrived fades in with a slight rise, once. The entrance is
+ * started per message id and not per render: `isNew` is true for a single render, and a
+ * recycled row shows another message without mounting again.
  */
-export function FadeInStaggered({
-  children,
-  delayPerItem = 35,
-  initialOffset = 6,
-}: FadeInStaggeredProps) {
-  const { index, isNew } = useMessageContext();
-  // Using the absolute list index can create multi-second delays in long chats.
-  // Cap the delay so new messages animate quickly and scrolling doesn't schedule huge animation queues.
-  const delay = isNew ? Math.min(180, index * delayPerItem) : 0;
+export function FadeInStaggered({ children, initialOffset = 6 }: FadeInStaggeredProps) {
+  const { messageId, isNew } = useMessageContext();
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(isNew ? 0 : 1);
+  const enteredFor = useRef<string | null>(null);
 
-  const animatedStyle = useAnimatedStyle(() => {
+  useEffect(() => {
+    if (enteredFor.current === messageId) return;
+    enteredFor.current = messageId;
     if (!isNew) {
-      return {
-        opacity: 1,
-        transform: [{ translateY: 0 }],
-      };
+      cancelAnimation(progress);
+      progress.set(1);
+      return;
     }
+    progress.set(0);
+    progress.set(withTiming(1, {
+      duration: DURATION.fast,
+      easing: EASING.out,
+      // Reduced motion keeps the fade: only the rise is dropped, below.
+      reduceMotion: ReduceMotion.Never,
+    }));
+  }, [isNew, messageId, progress]);
 
-    return {
-      opacity: withDelay(
-        delay,
-        withTiming(1, { duration: 240, easing: Easing.out(Easing.quad) })
-      ),
-      transform: [
-        {
-          translateY: withDelay(
-            delay,
-            withTiming(0, { duration: 240, easing: Easing.out(Easing.quad) })
-          ),
-        },
-      ],
-    };
-  }, [delay, isNew]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: progress.get(),
+    transform: [{ translateY: reduced ? 0 : (1 - progress.get()) * initialOffset }],
+  }));
 
-  return (
-    <Animated.View
-      style={[
-        isNew ? { opacity: 0, transform: [{ translateY: initialOffset }] } : undefined,
-        animatedStyle,
-      ]}
-    >
-      {children}
-    </Animated.View>
-  );
+  return <Animated.View style={animatedStyle}>{children}</Animated.View>;
 }
 
 type TextFadeInStaggeredIfStreamingProps = {

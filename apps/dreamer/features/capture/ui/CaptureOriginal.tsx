@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { DURATION, Reveal } from '@/shared/ui/motion';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -20,7 +21,11 @@ export function CaptureOriginal({ source }: { source: string }) {
         <IconSymbol name={expanded ? 'chevron.up' : 'chevron.down'} size={20} color={theme.text.primary} />
       </View>
     </Pressable>
-    {expanded ? <Text selectable style={[styles.body, { color: theme.text.secondary }]}>{source}</Text> : null}
+    {expanded ? (
+      <Reveal distance={-4} duration={DURATION.fast}>
+        <Text selectable style={[styles.body, { color: theme.text.secondary }]}>{source}</Text>
+      </Reveal>
+    ) : null}
   </View>;
 }
 

@@ -22,8 +22,9 @@ export function HapticTab({
         busy: accessibilityBusy ?? accessibilityState?.busy,
       }}
       onPressIn={(ev) => {
-        if (process.env.EXPO_OS === 'ios') {
-          // Add a soft haptic feedback when pressing down on the tabs.
+        // A haptic marks a change of tab. Pressing the tab already open changes nothing.
+        const selected = accessibilityState?.selected ?? Boolean(props['aria-selected']);
+        if (process.env.EXPO_OS === 'ios' && !selected) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         }
         props.onPressIn?.(ev);

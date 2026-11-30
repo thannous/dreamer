@@ -66,7 +66,9 @@ export function SideColumnTabBar({ column, bar, windowHeight, bottomInset }: {
             <Pressable
               key={item.key}
               onPress={isActive ? (isCenter ? bar.onCapturePress : undefined) : () => bar.onSelect(item.key)}
-              onPressIn={Platform.OS === 'ios' ? () => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } : undefined}
+              // A haptic marks a change of tab, or the open centre tab's capture. Pressing any other open tab changes nothing.
+              onPressIn={Platform.OS === 'ios' && (!isActive || (isCenter && bar.onCapturePress))
+                ? () => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } : undefined}
               accessibilityRole="tab"
               aria-selected={isActive}
               aria-busy={isCenter ? Boolean(activeAnalysis) : undefined}

@@ -7,10 +7,10 @@ import {
   shouldAnimateMicButtonSurface,
   type MicButtonMotionStatus,
 } from '@/apps/dreamer/features/capture/ui/micButtonMotion';
-import * as Haptics from 'expo-haptics';
+import { DURATION, EASING, PressableScale } from '@/shared/ui/motion';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View, type AccessibilityState } from 'react-native';
+import { Platform, StyleSheet, View, type AccessibilityState } from 'react-native';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 export type MicButtonStatus = MicButtonMotionStatus;
@@ -89,13 +89,11 @@ export function MicButton({
         };
 
   return (
-    <Pressable
-      onPress={() => {
-        if (Platform.OS !== 'web') {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        }
-        onPress();
-      }}
+    <PressableScale
+      onPress={onPress}
+      // The haptic answers the finger going down, not the tap completing.
+      haptic={Platform.OS === 'web' ? 'none' : 'medium'}
+      hitSlop={0}
       disabled={disabled}
       style={[
         styles.container,
@@ -176,7 +174,8 @@ export function MicButton({
           }}
           transition={{
             type: 'timing',
-            duration: isPreparing ? 250 : 800,
+            duration: DURATION.fast,
+            easing: EASING.out,
           }}
           style={[
             styles.button,
@@ -241,7 +240,7 @@ export function MicButton({
           </View>
         </View>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 

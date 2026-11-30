@@ -8,6 +8,7 @@ import { ThemeLayout } from '@/shared/design/journalTheme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
+import { DURATION, EASING } from '@/shared/ui/motion';
 
 type PageHeaderProps = {
   titleKey: string;
@@ -66,9 +67,9 @@ export function PageHeaderContent({
     >
       <MotiView
         key={`header-${seed}`}
-        from={{ opacity: 0, translateY: 16 }}
+        from={{ opacity: 0, translateY: 12 }}
         animate={{ opacity: 1, translateY: 0 }}
-        transition={{ type: 'timing', duration: 700 }}
+        transition={{ type: 'timing', duration: DURATION.normal, easing: EASING.out }}
       >
         <GradientText colors={headerGradientColors} className="font-display-semibold text-h2">
           {t(titleKey)}
@@ -76,9 +77,10 @@ export function PageHeaderContent({
       </MotiView>
       <MotiView
         key={`header-rule-${seed}`}
-        from={{ opacity: 0, scaleX: 0 }}
+        // Never from nothing: a rule that grows from 0 reads as drawn in, not as arriving.
+        from={{ opacity: 0, scaleX: 0.6 }}
         animate={{ opacity: 1, scaleX: 1 }}
-        transition={{ type: 'timing', duration: 600, delay: 350 }}
+        transition={{ type: 'timing', duration: DURATION.normal, easing: EASING.out, delay: 100 }}
       >
         <View className="mt-[10px] h-[2.5px] w-9 self-center rounded-[1.5px] bg-champagne opacity-85" />
       </MotiView>

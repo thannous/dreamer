@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   View,
@@ -11,6 +10,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RitualPickerSurface } from "./RitualPickerSurface";
 import { IconSymbol } from "@/shared/ui/icon-symbol";
+import { PressableScale } from "@/shared/ui/motion";
 import { getNoctaliaDesignTokens } from "@/shared/design/noctaliaDesign";
 import { useTheme } from "@/shared/design/ThemeContext";
 import { useTranslation } from "@/shared/i18n/useTranslation";
@@ -83,7 +83,7 @@ export function RitualPickerSheet({
           >
             {t("explore.ritual.change")}
           </Text>
-          <Pressable
+          <PressableScale
             onPress={close}
             disabled={saving}
             accessibilityRole="button"
@@ -92,7 +92,7 @@ export function RitualPickerSheet({
             className="min-h-12 min-w-12 items-center justify-center rounded-full"
           >
             <IconSymbol name="xmark" size={24} color={palette.text.primary} />
-          </Pressable>
+          </PressableScale>
         </View>
         <Text className="mb-5 font-sans text-body text-ivory-muted">
           {t("explore.ritual.choose_hint")}
@@ -106,7 +106,7 @@ export function RitualPickerSheet({
             {ORDER.map((id) => {
               const ritual = RITUALS.find((item) => item.id === id)!;
               return (
-                <Pressable
+                <PressableScale
                   key={id}
                   onPress={() => setDraft(id)}
                   disabled={saving}
@@ -158,7 +158,7 @@ export function RitualPickerSheet({
                       <View className="h-3.5 w-3.5 rounded-full bg-champagne" />
                     ) : null}
                   </View>
-                </Pressable>
+                </PressableScale>
               );
             })}
           </View>
@@ -172,7 +172,7 @@ export function RitualPickerSheet({
             {t("explore.ritual.save_error")}
           </Text>
         ) : null}
-        <Pressable
+        <PressableScale
           onPress={() => void confirm()}
           disabled={saving}
           accessibilityRole="button"
@@ -183,7 +183,7 @@ export function RitualPickerSheet({
           <Text className="text-center font-sans-bold text-body text-on-champagne">
             {t(saving ? "explore.ritual.saving" : "explore.ritual.confirm")}
           </Text>
-        </Pressable>
+        </PressableScale>
       </View>
     </RitualPickerSurface>
   );

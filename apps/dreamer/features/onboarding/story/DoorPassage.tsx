@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import React, { useEffect, useEffectEvent, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
-  Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming,
+  Easing, interpolate, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -118,7 +118,12 @@ export function DoorPassage({ onCovered, onDone }: { onCovered: () => void; onDo
       bloom.set(withDelay(BEAT.bloom, withTiming(1, { duration: BEAT.bloomFor, easing: EASING.out })));
     }
     // The night holds through the passage, then lifts on the next step.
-    veil.set(withDelay(beat.reveal, withTiming(0, { duration: beat.revealFor, easing: EASING.out })));
+    // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
+    veil.set(withDelay(
+      beat.reveal,
+      withTiming(0, { duration: beat.revealFor, easing: EASING.out, reduceMotion: ReduceMotion.Never }),
+      ReduceMotion.Never,
+    ));
     const haptic = (style: Haptics.ImpactFeedbackStyle) => {
       if (process.env.EXPO_OS !== 'web') void Haptics.impactAsync(style);
     };
@@ -139,7 +144,7 @@ export function DoorPassage({ onCovered, onDone }: { onCovered: () => void; onDo
     if (finished.current) return;
     timers.current.forEach(clearTimeout);
     cover();
-    veil.set(withTiming(0, { duration: 280, easing: EASING.out }));
+    veil.set(withTiming(0, { duration: 280, easing: EASING.out, reduceMotion: ReduceMotion.Never }));
     timers.current = [setTimeout(finish, 300)];
   };
 

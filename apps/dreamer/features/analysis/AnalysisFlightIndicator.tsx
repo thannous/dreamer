@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, usePathname } from 'expo-router';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
@@ -11,6 +12,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { MotiView } from '@/apps/dreamer/core/ui/moti';
+import { DURATION, EASING } from '@/shared/ui/motion';
 import { TypeScale } from '@/shared/design/typeScale';
 
 // How long the completion pill stays on screen after the analysis settles.
@@ -24,6 +26,7 @@ export function AnalysisFlightIndicator() {
   const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const pathname = usePathname();
+  const reduced = useReducedMotion();
   // Mounted beside the root shell, so it applies the screens' top margin itself.
   const insets = getScreenInsets(useSafeAreaInsets());
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
@@ -61,9 +64,9 @@ export function AnalysisFlightIndicator() {
 
   return (
     <MotiView
-      from={{ opacity: 0, translateY: -12 }}
+      from={{ opacity: 0, translateY: reduced ? 0 : -12 }}
       animate={{ opacity: 1, translateY: 0 }}
-      transition={{ type: 'timing', duration: 260 }}
+      transition={{ type: 'timing', duration: DURATION.fast, easing: EASING.out }}
       pointerEvents="box-none"
       style={[styles.host, { top: insets.top + 8, left: insets.left, right: insets.right }]}
     >

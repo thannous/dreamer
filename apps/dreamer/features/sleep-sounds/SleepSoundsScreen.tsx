@@ -17,7 +17,7 @@ import { NavigationBar } from '@zoontek/react-native-navigation-bar';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EASE, PressableScale, Reveal } from '@/shared/ui/motion';
+import { DURATION, EASE, PressableScale, Reveal } from '@/shared/ui/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
@@ -185,12 +185,13 @@ function SleepSoundsContent() {
         : copy.play;
   const progress = player.remainingSeconds / (durationMinutes * 60);
 
-  // Once the sound plays, the choices step back and the night takes the screen.
+  // Once the sound plays, the choices step back slowly and the night takes the screen.
+  // Paused, they come back at normal speed: the reader asked for them.
   const choicesStyle = useMemo<CSSStyle<ViewStyle>>(() => ({
     opacity: player.isPlaying ? 0 : 1,
     transform: [{ translateY: player.isPlaying && !reducedMotion ? 8 : 0 }],
     transitionProperty: ['opacity', 'transform'],
-    transitionDuration: 900,
+    transitionDuration: player.isPlaying ? 900 : DURATION.normal,
     transitionTimingFunction: EASE.out,
   }), [player.isPlaying, reducedMotion]);
   const restingStyle = useMemo<CSSStyle<ViewStyle>>(() => ({

@@ -1,4 +1,4 @@
-import type { ViewInstance } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 import { attempt } from '@/shared/platform/attempt';
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { resolveDreamRoute, getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
@@ -9,6 +9,7 @@ import { Exploration360Panel } from '@/apps/dreamer/features/chat/ui/Exploration
 import { LoadingIndicator, MessagesList } from '@/apps/dreamer/features/chat/ui/MessagesList';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
+import { DURATION, EASE, EASING, PressableScale, Reveal } from '@/shared/ui/motion';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { SignInToOpenDream } from '@/apps/dreamer/features/journal/ui/SignInToOpenDream';
 import { dreamAuthReturnDestination } from '@/apps/dreamer/core/authReturnRoutes';
@@ -46,7 +47,6 @@ import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { FlatGlassCard } from '@/apps/dreamer/core/ui/GlassCard';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { DecoLines } from '@/shared/design/journalTheme';
-import { MotiView } from '@/apps/dreamer/core/ui/moti';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNetworkState } from 'expo-network';
@@ -58,13 +58,12 @@ import {
   Alert,
   findNodeHandle,
   Keyboard,
-  Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { Pressable as GesturePressable } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withTiming, type CSSStyle } from 'react-native-reanimated';
 import { TypeScale } from '@/shared/design/typeScale';
 
 type CategoryType = DreamChatCategory;
@@ -842,12 +841,12 @@ function DreamChatContent() {
         {!user ? (
           <SignInToOpenDream destination={dreamAuthReturnDestination('dream-chat', { id, remoteId, clientRequestId, category, mode: routeMode, messageId: routeMessageId })} />
         ) : null}
-        <Pressable
+        <PressableScale
           onPress={handleBackPress}
           style={[styles.missingDreamBackButton, { backgroundColor: noctalia.action.primary }]}
         >
           <Text style={[styles.missingDreamBackButtonText, { color: noctalia.action.primaryText }]}>{t('dream_chat.not_found.back')}</Text>
-        </Pressable>
+        </PressableScale>
       </LinearGradient>
     );
   }
@@ -857,7 +856,7 @@ function DreamChatContent() {
     return (
       <LinearGradient colors={gradientColors} style={styles.container}>
         <DreamerArtworkWindow scene="dialogue" />
-        <Pressable
+        <PressableScale
           onPress={handleBackPress}
           style={[styles.floatingBackButton, shadows.lg, backButtonSurface]}
           accessibilityRole="button"
@@ -865,7 +864,7 @@ function DreamChatContent() {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <IconSymbol name="chevron.left" size={22} color={noctalia.accent.text} />
-        </Pressable>
+        </PressableScale>
 
         <View style={[styles.blockedContainer]} testID={TID.Chat.ScreenBlocked}>
           <IconSymbol name="lock.fill" size={64} color={noctalia.accent.text} />
@@ -877,7 +876,7 @@ function DreamChatContent() {
               ? t('dream_chat.exploration_limit.message_guest')
               : t('dream_chat.exploration_limit.message_free')}
           </Text>
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             style={[styles.upgradeButton, shadows.lg, { backgroundColor: noctalia.action.primary }]}
             onPress={() => router.push(tier === 'guest'
@@ -888,7 +887,7 @@ function DreamChatContent() {
             <Text style={[styles.upgradeButtonText, { color: noctalia.action.primaryText }]}>
               {tier === 'guest' ? t('dream_chat.exploration_limit.cta_guest') : t('dream_chat.exploration_limit.cta_free')}
             </Text>
-          </Pressable>
+          </PressableScale>
         </View>
       </LinearGradient>
     );
@@ -899,7 +898,7 @@ function DreamChatContent() {
     return (
       <LinearGradient colors={gradientColors} style={styles.container}>
         <DreamerArtworkWindow scene="dialogue" />
-        <Pressable
+        <PressableScale
           onPress={handleBackPress}
           style={[styles.floatingBackButton, shadows.lg, backButtonSurface]}
           accessibilityRole="button"
@@ -907,7 +906,7 @@ function DreamChatContent() {
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <IconSymbol name="chevron.left" size={22} color={noctalia.accent.text} />
-        </Pressable>
+        </PressableScale>
 
         <View style={styles.quotaCheckContainer}>
           {quotaCheckError ? (
@@ -916,14 +915,14 @@ function DreamChatContent() {
               <Text style={[styles.errorText, { color: noctalia.text.primary, marginTop: 16 }]}>
                 {quotaCheckError}
               </Text>
-              <Pressable
+              <PressableScale
                 style={[styles.retryButton, { backgroundColor: noctalia.action.primary }]}
                 onPress={runQuotaCheck}
               >
                 <Text style={[styles.retryButtonText, { color: noctalia.action.primaryText }]}>
                   {t('analysis.retry')}
                 </Text>
-              </Pressable>
+              </PressableScale>
             </>
           ) : (
             <>
@@ -1006,7 +1005,7 @@ function DreamChatContent() {
             {targetFailedMessage.text}
           </Text>
           {targetFailedMessage.meta?.retry ? (
-            <Pressable
+            <PressableScale
               onPress={() => handleRetryMessage(targetFailedMessage)}
               disabled={isInteractionLocked}
               accessibilityRole="button"
@@ -1019,7 +1018,7 @@ function DreamChatContent() {
               <Text style={[styles.retryTargetButtonText, { color: noctalia.action.primaryText }]}>
                 {t('dream_chat.retry_target.cta')}
               </Text>
-            </Pressable>
+            </PressableScale>
           ) : null}
         </View>
       ) : null}
@@ -1039,33 +1038,38 @@ function DreamChatContent() {
               const isActiveQuickCategory = activeSendCategory === cat.id;
               const isQuickDisabled = isInteractionLocked || !hasQuotaCheckClearance || isQuotaGateBlocked || messageLimitReached;
               return (
-                <MotiView
-                  key={cat.id}
-                  from={{ opacity: 0, translateY: 12 }}
-                  animate={{ opacity: isActiveQuickCategory ? 1 : isQuickDisabled ? 0.5 : 1, translateY: 0 }}
-                  transition={{ type: 'timing', duration: 500, delay: 200 + index * 80 }}
-                >
-                  <FlatGlassCard
-                    onPress={isQuickDisabled ? undefined : () => handleQuickCategory(cat.id)}
-                    style={styles.quickCategoryGlass}
-                    testID={`quick-category-${cat.id}`}
-                    animationDelay={0}
-                    accessibilityRole="button"
-                    accessibilityLabel={t(cat.labelKey)}
+                <Reveal key={cat.id} index={index}>
+                  {/* The dim lives on an inner view: Reveal's keyframes hold the outer opacity. */}
+                  <Animated.View
+                    style={{
+                      opacity: isQuickDisabled && !isActiveQuickCategory ? 0.5 : 1,
+                      transitionProperty: 'opacity',
+                      transitionDuration: DURATION.fast,
+                      transitionTimingFunction: EASE.out,
+                    } as CSSStyle<ViewStyle>}
                   >
-                    <View style={[styles.quickCategoryAccent, { backgroundColor: catColor }]} />
-                    <View style={styles.quickCategoryInner}>
-                      {isActiveQuickCategory ? (
-                        <ActivityIndicator size="small" color={noctalia.text.primary} />
-                      ) : (
-                        <IconSymbol name={cat.icon} size={16} color={noctalia.text.primary} />
-                      )}
-                      <Text style={[styles.quickCategoryText, { color: noctalia.text.primary }]}>
-                        {t(cat.labelKey)}
-                      </Text>
-                    </View>
-                  </FlatGlassCard>
-                </MotiView>
+                    <FlatGlassCard
+                      onPress={isQuickDisabled ? undefined : () => handleQuickCategory(cat.id)}
+                      style={styles.quickCategoryGlass}
+                      testID={`quick-category-${cat.id}`}
+                      animateOnMount={false}
+                      accessibilityRole="button"
+                      accessibilityLabel={t(cat.labelKey)}
+                    >
+                      <View style={[styles.quickCategoryAccent, { backgroundColor: catColor }]} />
+                      <View style={styles.quickCategoryInner}>
+                        {isActiveQuickCategory ? (
+                          <ActivityIndicator size="small" color={noctalia.text.primary} />
+                        ) : (
+                          <IconSymbol name={cat.icon} size={16} color={noctalia.text.primary} />
+                        )}
+                        <Text style={[styles.quickCategoryText, { color: noctalia.text.primary }]}>
+                          {t(cat.labelKey)}
+                        </Text>
+                      </View>
+                    </FlatGlassCard>
+                  </Animated.View>
+                </Reveal>
               );
             })}
           </View>
@@ -1104,7 +1108,7 @@ function DreamChatContent() {
     <ChatProvider isStreaming={isInteractionLocked}>
       <ScrollPerfProvider activity={scrollActivity}>
         <LinearGradient colors={gradientColors} style={styles.gradient}>
-          <Pressable
+          <PressableScale
             onPress={handleBackPress}
             style={[styles.floatingBackButton, shadows.lg, backButtonSurface]}
             accessibilityRole="button"
@@ -1112,7 +1116,7 @@ function DreamChatContent() {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <IconSymbol name="chevron.left" size={22} color={noctalia.accent.text} />
-          </Pressable>
+          </PressableScale>
 
           <MessagesList
             messages={messages}
@@ -1182,8 +1186,8 @@ function ComposerFooter({
     // Hide when keyboard is visible OR when not visible
     const hidden = isKeyboardVisible.get() || !visible;
     return {
-      opacity: withTiming(hidden ? 0 : 1, { duration: 150 }),
-      transform: [{ translateY: withTiming(hidden ? 8 : 0, { duration: 150 }) }],
+      opacity: withTiming(hidden ? 0 : 1, { duration: 150, easing: EASING.out }),
+      transform: [{ translateY: withTiming(hidden ? 8 : 0, { duration: 150, easing: EASING.out }) }],
     };
   }, [isKeyboardVisible, visible]);
 

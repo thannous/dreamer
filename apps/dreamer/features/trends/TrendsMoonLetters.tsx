@@ -19,7 +19,7 @@ export function TrendsMoonLetters({ t, chevron, onOpen }: {
   return (
     <View className="gap-5" testID="trends.section.moon_letters">
       <TrendsSectionHead title={t('trends.section.moon_letters')} subtitle={t('trends.moon_letters.body')} />
-      <PressableScale onPress={onOpen} haptic="light" accessibilityRole="button" accessibilityLabel={open}
+      <PressableScale onPress={onOpen} accessibilityRole="button" accessibilityLabel={open}
         testID="trends.moon_letters.open"
         className="min-h-[56px] flex-row items-center gap-3 rounded-[18px] border border-line bg-ink-card px-4 py-3">
         <FullMoonSeal size={28} />

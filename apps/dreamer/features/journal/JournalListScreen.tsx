@@ -236,15 +236,6 @@ export function JournalListScreen() {
     };
   }, []);
 
-  const [showHeaderAnimations, setShowHeaderAnimations] = useState(false);
-
-  useFocusEffect(
-    useCallback(() => {
-      setShowHeaderAnimations(true);
-      return () => setShowHeaderAnimations(false);
-    }, []),
-  );
-
   // Filter states
   const [searchQuery, setSearchQuery] = useState('');
   const deferredSearchQuery = useDeferredValue(searchQuery);
@@ -1160,7 +1151,6 @@ export function JournalListScreen() {
       {isDesktopLayout ? <DreamerArtworkWindow scene="journal" /> : null}
       {isDesktopLayout ? <PageHeaderContent
         titleKey="journal.title"
-        animationSeed={showHeaderAnimations ? 1 : 0}
         style={
           isDesktopLayout
             ? DESKTOP_MAX_WIDTH_STYLE

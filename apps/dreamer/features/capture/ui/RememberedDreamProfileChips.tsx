@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { DURATION, Reveal } from '@/shared/ui/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -203,7 +204,7 @@ export function RememberedDreamProfileChips({
         />
       </Pressable>
 
-      {expanded ? profileFields : null}
+      {expanded ? <Reveal distance={-4} duration={DURATION.fast}>{profileFields}</Reveal> : null}
     </View>
   );
 }

@@ -307,7 +307,7 @@ export function TrendsNights({ trends, lit, reduced, ink, onAccent, t, formatDat
       {nudge ? (
         <View className="card flex-row items-center gap-3 px-4 py-3" testID="trends.nights.nudge">
           <Text className="min-w-0 flex-1 text-body-sm font-sans text-ivory">{nudge}</Text>
-          <PressableScale testID="trends.nights.capture" onPress={onCapture} haptic="light" accessibilityRole="button"
+          <PressableScale testID="trends.nights.capture" onPress={onCapture} accessibilityRole="button"
             accessibilityLabel={t('trends.nudge.cta_label')}
             className="min-h-[44px] flex-row items-center gap-1 rounded-full bg-champagne px-4">
             <Text className="text-body-sm font-sans-bold text-on-champagne">{t('trends.nudge.cta')}</Text>

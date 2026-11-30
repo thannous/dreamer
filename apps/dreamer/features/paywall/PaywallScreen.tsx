@@ -116,6 +116,8 @@ export function PaywallScreen() {
   const annualDiscount = useMemo(() => calculateAnnualDiscount(packages), [packages]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; mode: 'success' | 'info' } | null>(null);
+  // Set once, when this screen itself confirms Plus: the header then arrives again.
+  const [activationRevealed, setActivationRevealed] = useState(false);
   const showErrorSheet = Boolean(error);
   const viewedAnalyticsKeyRef = useRef<string | null>(null);
   const purchaseOutcomeRef = useRef<'none' | 'completed' | 'restored'>('none');
@@ -285,6 +287,7 @@ export function PaywallScreen() {
   const showActivationOutcome = useCallback((outcome: 'plus' | 'free' | 'pending') => {
     if (!currentSession()) return;
     if (outcome === 'plus') {
+      setActivationRevealed(true);
       setToast({
         message: t(purchaseOutcomeRef.current === 'restored'
           ? 'subscription.paywall.toast.restored'
@@ -631,7 +634,7 @@ export function PaywallScreen() {
           {/* The paywall is a rare screen and a pitch: the offer arrives a beat before the
               price, and the price a beat before the button. This is the one surface where
               a staggered entrance is the point rather than decoration. */}
-          <Reveal index={0}>
+          <Reveal key={activationRevealed ? 'activated' : 'offer'} index={0} distance={activationRevealed ? 6 : undefined}>
             {!isActive ? (
               <View style={styles.kickerRow}>
                 <IconSymbol name="sparkles" size={13} color={noctalia.accent.text} />
