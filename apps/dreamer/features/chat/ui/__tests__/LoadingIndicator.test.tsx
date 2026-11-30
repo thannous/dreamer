@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render } from '@testing-library/react-native-legacy';
+import { act, render } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { LoadingIndicator } from '../LoadingIndicator';
 
@@ -30,31 +30,31 @@ it('keeps its native container mounted while stopping hidden, unfocused and back
     onState = listener;
     return { remove };
   });
-  const view = render(<LoadingIndicator visible={false} />);
+  const view = await render(<LoadingIndicator visible={false} />);
   expect(mockRepeat).not.toHaveBeenCalled();
   expect(view.getByTestId('chat.loading', { includeHiddenElements: true })).toBeTruthy();
-  view.rerender(<LoadingIndicator visible />);
+  await view.rerender(<LoadingIndicator visible />);
   expect(mockRepeat).toHaveBeenCalledTimes(3);
   mockCancel.mockClear();
-  view.rerender(<LoadingIndicator visible={false} />);
+  await view.rerender(<LoadingIndicator visible={false} />);
   expect(mockCancel).toHaveBeenCalled();
   expect(mockRepeat).toHaveBeenCalledTimes(3);
-  view.rerender(<LoadingIndicator visible focused={false} />);
+  await view.rerender(<LoadingIndicator visible focused={false} />);
   expect(mockRepeat).toHaveBeenCalledTimes(3);
-  view.rerender(<LoadingIndicator visible focused />);
+  await view.rerender(<LoadingIndicator visible focused />);
   expect(mockRepeat).toHaveBeenCalledTimes(6);
   await act(async () => onState('background'));
   const stopped = mockCancel.mock.calls.length;
   await act(async () => onState('active'));
   expect(mockRepeat).toHaveBeenCalledTimes(9);
-  view.unmount();
+  await view.unmount();
   expect(mockCancel.mock.calls.length).toBeGreaterThan(stopped);
   expect(remove).toHaveBeenCalled();
 });
 
-it('shows a static indicator when reduced motion is enabled', () => {
+it('shows a static indicator when reduced motion is enabled', async () => {
   mockReducedMotion = true;
-  const view = render(<LoadingIndicator visible />);
+  const view = await render(<LoadingIndicator visible />);
   expect(view.getByTestId('chat.loading', { includeHiddenElements: true })).toBeTruthy();
   expect(mockRepeat).not.toHaveBeenCalled();
 });

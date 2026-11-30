@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native-legacy';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import BreathIntroStep from '@/app/(onboarding)/breath-intro';
@@ -61,7 +61,7 @@ describe('breath introduction', () => {
   });
 
   it('answers one touch with sound, one haptic and an engaged single-cycle state', async () => {
-    render(
+    await render(
       <BreathProvider>
         <BreathIntroStep />
       </BreathProvider>
@@ -72,7 +72,7 @@ describe('breath introduction', () => {
     expect(screen.getByText('One breath')).toBeTruthy();
     expect(screen.getByText('Touch to begin')).toBeTruthy();
 
-    fireEvent.press(halo);
+    await fireEvent.press(halo);
 
     expect(
       jest.mocked(Haptics.performAndroidHapticsAsync).mock.calls.length +
@@ -87,22 +87,22 @@ describe('breath introduction', () => {
     expect(screen.getByText('Breathe in')).toBeTruthy();
   });
 
-  it('shows a completion message after exactly one inhale and exhale', () => {
+  it('shows a completion message after exactly one inhale and exhale', async () => {
     jest.useFakeTimers();
 
-    render(
+    await render(
       <BreathProvider>
         <BreathIntroStep />
       </BreathProvider>
     );
 
-    fireEvent.press(screen.getByTestId(TID.Button.BreathIntroHalo));
+    await fireEvent.press(screen.getByTestId(TID.Button.BreathIntroHalo));
     expect(screen.getByText('Breathe in')).toBeTruthy();
 
-    act(() => jest.advanceTimersByTime(5_500));
+    await act(() => jest.advanceTimersByTime(5_500));
     expect(screen.getByText('Breathe out')).toBeTruthy();
 
-    act(() => jest.advanceTimersByTime(5_500));
+    await act(() => jest.advanceTimersByTime(5_500));
     expect(screen.getByText('Well done')).toBeTruthy();
     expect(screen.getByText('You can now take the journey further.')).toBeTruthy();
     expect(screen.getByTestId(TID.Button.BreathIntroHalo).props.accessibilityState).toEqual({
@@ -113,8 +113,8 @@ describe('breath introduction', () => {
     jest.useRealTimers();
   });
 
-  it('lets sound be disabled without disabling the breath or haptic', () => {
-    render(
+  it('lets sound be disabled without disabling the breath or haptic', async () => {
+    await render(
       <BreathProvider>
         <BreathIntroStep />
       </BreathProvider>
@@ -123,12 +123,12 @@ describe('breath introduction', () => {
     const soundToggle = screen.getByTestId(TID.Button.BreathIntroSound);
     expect(soundToggle.props.accessibilityState).toEqual({ checked: true });
 
-    fireEvent.press(soundToggle);
+    await fireEvent.press(soundToggle);
     expect(screen.getByTestId(TID.Button.BreathIntroSound).props.accessibilityState).toEqual({
       checked: false,
     });
 
-    fireEvent.press(screen.getByTestId(TID.Button.BreathIntroHalo));
+    await fireEvent.press(screen.getByTestId(TID.Button.BreathIntroHalo));
 
     expect(audio.play).not.toHaveBeenCalled();
     expect(
@@ -139,19 +139,19 @@ describe('breath introduction', () => {
   });
 
   it('stops and rewinds every audio cue as soon as the route loses focus', async () => {
-    const view = render(
+    const view = await render(
       <BreathProvider>
         <BreathIntroStep />
       </BreathProvider>
     );
 
-    fireEvent.press(screen.getByTestId(TID.Button.BreathIntroHalo));
+    await fireEvent.press(screen.getByTestId(TID.Button.BreathIntroHalo));
     await waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
 
     jest.mocked(audio.pause).mockClear();
     jest.mocked(audio.seekTo).mockClear();
     mockIsFocused = false;
-    view.rerender(
+    await view.rerender(
       <BreathProvider>
         <BreathIntroStep />
       </BreathProvider>

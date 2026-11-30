@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import * as ReactNative from 'react-native';
 
@@ -166,8 +166,8 @@ describe('world purchase handoff', () => {
     mockPurchaseWorld.mockResolvedValue(true);
     mockSetWorld.mockResolvedValue(undefined);
 
-    render(<WorldPurchaseScreen />);
-    fireEvent.press(screen.getByTestId(TID.Button.WorldPurchaseBuy));
+    await render(<WorldPurchaseScreen />);
+    await fireEvent.press(screen.getByTestId(TID.Button.WorldPurchaseBuy));
 
     await waitFor(() => expect(mockSetWorld).toHaveBeenCalledWith('tide'));
     expect(Haptics.notificationAsync).toHaveBeenCalledWith('success');
@@ -179,8 +179,8 @@ describe('world purchase handoff', () => {
     mockRestoreWorlds.mockResolvedValue(['tide']);
     mockSetWorld.mockResolvedValue(undefined);
 
-    render(<WorldPurchaseScreen />);
-    fireEvent.press(screen.getByTestId(TID.Button.WorldPurchaseRestore));
+    await render(<WorldPurchaseScreen />);
+    await fireEvent.press(screen.getByTestId(TID.Button.WorldPurchaseRestore));
 
     await waitFor(() => expect(mockSetWorld).toHaveBeenCalledWith('tide'));
     expect(mockDismissTo).toHaveBeenCalledWith('/(drawer)/(tabs)');
@@ -190,13 +190,13 @@ describe('world purchase handoff', () => {
   it('checks unknown ownership without offering to buy the world again', async () => {
     mockOwnershipStatus = 'error';
 
-    render(<WorldPurchaseScreen />);
+    await render(<WorldPurchaseScreen />);
 
     const primary = screen.getByTestId(TID.Button.WorldPurchaseBuy);
     expect(primary).toHaveTextContent(mockEn['world.purchase.access.retry']);
     expect(primary).not.toHaveTextContent(/Get|0,99/);
 
-    fireEvent.press(primary);
+    await fireEvent.press(primary);
 
     await waitFor(() => expect(mockRetryOwnership).toHaveBeenCalledTimes(1));
     expect(mockPurchaseWorld).not.toHaveBeenCalled();
@@ -206,22 +206,22 @@ describe('world purchase handoff', () => {
     mockOfferAvailable = false;
     mockOffersStatus = 'error';
 
-    render(<WorldPurchaseScreen />);
+    await render(<WorldPurchaseScreen />);
 
     const primary = screen.getByTestId(TID.Button.WorldPurchaseBuy);
     expect(primary).toHaveTextContent(mockEn['world.purchase.offer.retry']);
     expect(screen.queryByText(/0,99/)).toBeNull();
 
-    fireEvent.press(primary);
+    await fireEvent.press(primary);
 
     await waitFor(() => expect(mockRetryOffers).toHaveBeenCalledTimes(1));
     expect(mockPurchaseWorld).not.toHaveBeenCalled();
     expect(screen.getByTestId(TID.Button.WorldPurchaseRestore)).toBeTruthy();
   });
 
-  it('makes the tide preview readable, concrete, and distinct from Plus', () => {
+  it('makes the tide preview readable, concrete, and distinct from Plus', async () => {
     const copy = worldPurchaseCopy('tide');
-    render(<WorldPurchaseScreen />);
+    await render(<WorldPurchaseScreen />);
 
     expect(screen.getByTestId(TID.Button.WorldPurchaseBack)).toBeTruthy();
     expect(screen.getByText(copy.world)).toBeTruthy();
@@ -254,9 +254,9 @@ describe('world purchase handoff', () => {
     }
   });
 
-  it('starts the optional sound preview only after an explicit tap', () => {
+  it('starts the optional sound preview only after an explicit tap', async () => {
     const copy = worldPurchaseCopy('tide');
-    const { rerender } = render(<WorldPurchaseScreen />);
+    const { rerender } = await render(<WorldPurchaseScreen />);
     const soundButton = () => screen.getByTestId('btn.worldPurchase.sound');
 
     expect(mockUseWorldSoundscape).toHaveBeenCalledWith('tide', false);
@@ -264,29 +264,29 @@ describe('world purchase handoff', () => {
     expect(soundButton().props.accessibilityState).toMatchObject({ selected: false });
     expect(screen.getByLabelText(copy.soundOn)).toBeTruthy();
 
-    fireEvent.press(soundButton());
+    await fireEvent.press(soundButton());
     expect(mockToggleSound).not.toHaveBeenCalled();
     expect(mockPurchaseWorld).not.toHaveBeenCalled();
 
-    rerender(<WorldPurchaseScreen />);
+    await rerender(<WorldPurchaseScreen />);
     expect(mockUseWorldSoundscape).toHaveBeenCalledWith('tide', true);
     expect(soundButton()).toHaveTextContent(copy.soundOff);
     expect(soundButton().props.accessibilityState).toMatchObject({ selected: true });
     expect(screen.getByLabelText(copy.soundOff)).toBeTruthy();
 
-    fireEvent.press(soundButton());
+    await fireEvent.press(soundButton());
     expect(mockToggleSound).toHaveBeenCalledTimes(1);
 
-    rerender(<WorldPurchaseScreen />);
+    await rerender(<WorldPurchaseScreen />);
     expect(soundButton()).toHaveTextContent(copy.soundOn);
     expect(soundButton().props.accessibilityState).toMatchObject({ selected: false });
     expect(screen.getByLabelText(copy.soundOn)).toBeTruthy();
   });
 
-  it('keeps dawn preview copy on dawn and tide copy on tide', () => {
+  it('keeps dawn preview copy on dawn and tide copy on tide', async () => {
     mockWorldId = 'dawn';
     const dawn = worldPurchaseCopy('dawn');
-    const { unmount } = render(<WorldPurchaseScreen />);
+    const { unmount } = await render(<WorldPurchaseScreen />);
 
     expect(screen.getByText(dawn.world)).toBeTruthy();
     expect(screen.queryByText(dawn.foreignWorld)).toBeNull();
@@ -300,11 +300,11 @@ describe('world purchase handoff', () => {
     expect(dawn.notPlusDetail).not.toContain(dawn.foreignWorld);
     expect(screen.queryByText(/Listen to the tide|ocean ambience|underwater night|Through the storm/i)).toBeNull();
     expect(mockUseWorldSoundscape).toHaveBeenCalledWith('dawn', false);
-    unmount();
+    await unmount();
 
     mockWorldId = 'tide';
     const tide = worldPurchaseCopy('tide');
-    render(<WorldPurchaseScreen />);
+    await render(<WorldPurchaseScreen />);
 
     expect(screen.getByText(tide.world)).toBeTruthy();
     expect(screen.queryByText(tide.foreignWorld)).toBeNull();

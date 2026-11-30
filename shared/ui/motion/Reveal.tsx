@@ -14,6 +14,8 @@ export type RevealProps = ViewProps & {
   delay?: number;
   /** Distance travelled, in px. Set 0 for a pure fade. */
   distance?: number;
+  duration?: number;
+  enabled?: boolean;
   className?: string;
 };
 
@@ -47,13 +49,16 @@ export const Reveal = ({
   index = 0,
   delay = 0,
   distance = 12,
+  duration = DURATION.normal,
+  enabled = true,
   style,
   children,
   ...rest
 }: RevealProps) => {
   const reduced = useReducedMotion();
 
-  const animation = useMemo<CSSStyle>(() => {
+  const animation = useMemo<CSSStyle | undefined>(() => {
+    if (!enabled) return undefined;
     const travels = !reduced && distance !== 0;
 
     return {
@@ -67,12 +72,12 @@ export const Reveal = ({
           ...(travels ? { transform: [{ translateY: 0 }] } : null),
         },
       },
-      animationDuration: DURATION.normal,
+      animationDuration: duration,
       animationDelay: staggerDelay(index) + delay,
       animationTimingFunction: EASE.out,
       animationFillMode: 'both',
     };
-  }, [delay, distance, index, reduced]);
+  }, [delay, distance, duration, enabled, index, reduced]);
 
   // Remaining props (`onLayout`, `testID`, `pointerEvents`, `className`) pass straight
   // through — a caller measuring this subtree must not have to add a wrapper View just

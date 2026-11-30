@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import * as ReactNative from 'react-native';
 
@@ -55,29 +55,29 @@ describe('text scaling', () => {
     return /"height":\s*\d/.test(flat);
   };
 
-  it('the button grows with its text rather than clipping it', () => {
-    render(<Button label="Commencer" />);
+  it('the button grows with its text rather than clipping it', async () => {
+    await render(<Button label="Commencer" />);
     expect(hasFixedHeight(screen.getByRole('button').props.style)).toBe(false);
   });
 
-  it('the chip grows with its text', () => {
-    render(<Chip label="10 min" onPress={() => {}} />);
+  it('the chip grows with its text', async () => {
+    await render(<Chip label="10 min" onPress={() => {}} />);
     expect(hasFixedHeight(screen.getByRole('button').props.style)).toBe(false);
   });
 
-  it('the text field grows with its content', () => {
-    render(<TextField label="Email" hideLabel />);
+  it('the text field grows with its content', async () => {
+    await render(<TextField label="Email" hideLabel />);
     expect(hasFixedHeight(screen.getByLabelText('Email').props.style)).toBe(false);
   });
 
-  it('leaves font scaling on', () => {
+  it('leaves font scaling on', async () => {
     // Disabling it would be the easy way to stop things clipping, and it is
     // exactly what breaks the app for someone who needs larger type.
-    render(<Button label="Commencer" />);
+    await render(<Button label="Commencer" />);
     expect(screen.getByText('Commencer').props.allowFontScaling).not.toBe(false);
   });
 
-  it('lets native Dynamic Type scale the line box once, including a larger local font', () => {
+  it('lets native Dynamic Type scale the line box once, including a larger local font', async () => {
     const dimensions = jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({
       width: 368,
       height: 800,
@@ -85,7 +85,7 @@ describe('text scaling', () => {
       fontScale: 2,
     });
 
-    const view = render(<Text variant="h1">Titre agrandi</Text>);
+    const view = await render(<Text variant="h1">Titre agrandi</Text>);
 
     expect(ReactNative.StyleSheet.flatten(screen.getByText('Titre agrandi').props.style)).toEqual(
       expect.objectContaining({ lineHeight: 34 })
@@ -93,7 +93,7 @@ describe('text scaling', () => {
 
     // The lunar dial supplies a larger line box than the display variant.
     // Native text scales that box together with the font, up to its 125% limit.
-    view.rerender(
+    await view.rerender(
       <Text variant="display" maxFontSizeMultiplier={1.25} style={{ fontSize: 58, lineHeight: 68 }}>
         10 min
       </Text>
@@ -105,8 +105,8 @@ describe('text scaling', () => {
     dimensions.mockRestore();
   });
 
-  it('keeps a caller line height so a larger display figure is not cropped', () => {
-    render(
+  it('keeps a caller line height so a larger display figure is not cropped', async () => {
+    await render(
       <Text variant="display" style={{ fontSize: 58, lineHeight: 68 }}>
         10 min
       </Text>
@@ -119,8 +119,8 @@ describe('text scaling', () => {
     );
   });
 
-  it('lets a session card title grow instead of clipping it to one line', () => {
-    render(
+  it('lets a session card title grow instead of clipping it to one line', async () => {
+    await render(
       <SessionCard
         session={SESSION_BY_ID['sleep-descent']}
         testID="a11y.session.sleep-descent"
@@ -139,8 +139,8 @@ describe('text scaling', () => {
 });
 
 describe('decorative layers', () => {
-  it('keeps the atmosphere out of the accessibility tree', () => {
-    const { toJSON } = render(<NightBackground />);
+  it('keeps the atmosphere out of the accessibility tree', async () => {
+    const { toJSON } = await render(<NightBackground />);
     const root = JSON.parse(JSON.stringify(toJSON()));
     expect(root.props.accessibilityElementsHidden).toBe(true);
     expect(root.props.importantForAccessibility).toBe('no-hide-descendants');
@@ -148,30 +148,30 @@ describe('decorative layers', () => {
 });
 
 describe('progress scrubber', () => {
-  it('announces its position as a value, not as a bar', () => {
-    render(<ProgressScrubber positionSec={60} durationSec={600} onSeek={() => {}} />);
+  it('announces its position as a value, not as a bar', async () => {
+    await render(<ProgressScrubber positionSec={60} durationSec={600} onSeek={() => {}} />);
     const scrubber = screen.getByRole('adjustable');
 
     expect(scrubber.props.accessibilityValue).toEqual({ min: 0, max: 600, now: 60 });
   });
 
-  it('can be moved without touching a four-pixel bar', () => {
+  it('can be moved without touching a four-pixel bar', async () => {
     const onSeek = jest.fn();
-    render(<ProgressScrubber positionSec={60} durationSec={600} onSeek={onSeek} />);
+    await render(<ProgressScrubber positionSec={60} durationSec={600} onSeek={onSeek} />);
     const scrubber = screen.getByRole('adjustable');
 
-    fireEvent(scrubber, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    await fireEvent(scrubber, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
     expect(onSeek).toHaveBeenCalledWith(60 + SEEK_STEP_SEC);
 
-    fireEvent(scrubber, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+    await fireEvent(scrubber, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
     expect(onSeek).toHaveBeenCalledWith(60 - SEEK_STEP_SEC);
   });
 
-  it('does not seek past either end', () => {
+  it('does not seek past either end', async () => {
     const onSeek = jest.fn();
-    render(<ProgressScrubber positionSec={5} durationSec={600} onSeek={onSeek} />);
+    await render(<ProgressScrubber positionSec={5} durationSec={600} onSeek={onSeek} />);
 
-    fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
+    await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
       nativeEvent: { actionName: 'decrement' },
     });
     expect(onSeek).toHaveBeenCalledWith(0);
@@ -179,12 +179,12 @@ describe('progress scrubber', () => {
 });
 
 describe('streak calendar', () => {
-  it('summarises the grid instead of reading thirty-five dates', () => {
+  it('summarises the grid instead of reading thirty-five dates', async () => {
     const days = calendarDays(
       [{ dateISO: '2026-08-19', seconds: 600 }],
       '2026-08-19'
     );
-    render(<StreakCalendar days={days} />);
+    await render(<StreakCalendar days={days} />);
 
     const summary = screen.getByRole('summary');
     expect(summary.props.accessibilityLabel).toContain('1');

@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useLucidJournalImport } from '../useLucidJournalImport';
 import type { LucidJournalImportRuntimeState } from '@/apps/lucid/features/journal-import/runtime';
 
@@ -24,14 +24,14 @@ function runtime() {
 beforeEach(() => { jest.clearAllMocks(); mockScope = 'guest'; mockUser = null; });
 it('inspects local storage on mount and requires a user action before remote preparation', async () => {
   const engine = runtime(); mockFactory.mockResolvedValue(engine);
-  const { result, unmount } = renderHook(useLucidJournalImport);
+  const { result, unmount } = await renderHook(useLucidJournalImport);
   await waitFor(() => expect(engine.inspectLocal).toHaveBeenCalledTimes(1));
   expect(engine.prepare).not.toHaveBeenCalled();
   expect(mockFactory.mock.calls[0][0].getOwner()).toBeNull();
   expect(engine.confirmStart).not.toHaveBeenCalled();
   await act(() => result.current.prepare('recent30'));
   expect(engine.prepare).toHaveBeenCalledWith('recent30');
-  unmount();
+  await unmount();
   await waitFor(() => expect(engine.dispose).toHaveBeenCalledTimes(1));
 });
 it('invalidates the previous owner synchronously and cleans up on transition', async () => {
@@ -39,7 +39,7 @@ it('invalidates the previous owner synchronously and cleans up on transition', a
   mockScope = `user:${mockUser.id}`;
   const first = runtime(); const second = runtime();
   mockFactory.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
-  const { result, rerender } = renderHook(useLucidJournalImport);
+  const { result, rerender } = await renderHook(useLucidJournalImport);
   await waitFor(() => expect(result.current.available).toBe(true));
   const oldPrepare = result.current.prepare;
   const deps = mockFactory.mock.calls[0][0];
@@ -47,7 +47,7 @@ it('invalidates the previous owner synchronously and cleans up on transition', a
   expect(deps.getOwner()).toBe('11111111-1111-4111-8111-111111111111');
   mockUser = { id: '22222222-2222-4222-8222-222222222222' };
   mockScope = `user:${mockUser.id}`;
-  rerender({});
+  await rerender({});
   expect(deps.getOwnerGeneration()).not.toBe(oldGeneration);
   expect(deps.getOwner()).toBe('22222222-2222-4222-8222-222222222222');
   await act(() => oldPrepare('all'));
@@ -59,9 +59,9 @@ it('invalidates the previous owner synchronously and cleans up on transition', a
 it('disposes a factory completing after unmount without inspecting storage', async () => {
   let resolve!: (value: ReturnType<typeof runtime>) => void;
   mockFactory.mockReturnValue(new Promise(done => { resolve = done; }));
-  const { unmount } = renderHook(useLucidJournalImport);
+  const { unmount } = await renderHook(useLucidJournalImport);
   await act(async () => {});
-  unmount();
+  await unmount();
   const engine = runtime();
   await act(async () => resolve(engine));
   await waitFor(() => expect(engine.dispose).toHaveBeenCalledTimes(1));
@@ -72,10 +72,10 @@ it('waits for previous credential teardown before creating the next owner runtim
  const first=runtime(), second=runtime();let finish!:()=>void;
  first.dispose.mockImplementation(()=>new Promise<void>(resolve=>{finish=resolve;}));
  mockFactory.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
- const {rerender}=renderHook(useLucidJournalImport);
+ const {rerender}=await renderHook(useLucidJournalImport);
  await waitFor(()=>expect(first.inspectLocal).toHaveBeenCalled());
  mockUser={id:'11111111-1111-4111-8111-111111111111'};mockScope=`user:${mockUser.id}`;
- rerender({});await act(async()=>{});
+ await rerender({});await act(async()=>{});
  expect(mockFactory).toHaveBeenCalledTimes(1);
  await act(async()=>finish());
  await waitFor(()=>expect(second.inspectLocal).toHaveBeenCalled());
@@ -85,9 +85,9 @@ it('also waits for credential teardown across route remounts', async () => {
  const first=runtime(), second=runtime();let finish!:()=>void;
  first.dispose.mockImplementation(()=>new Promise<void>(resolve=>{finish=resolve;}));
  mockFactory.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
- const initial=renderHook(useLucidJournalImport);
- await waitFor(()=>expect(first.inspectLocal).toHaveBeenCalled());initial.unmount();
- renderHook(useLucidJournalImport);await act(async()=>{});
+ const initial=await renderHook(useLucidJournalImport);
+ await waitFor(()=>expect(first.inspectLocal).toHaveBeenCalled());await initial.unmount();
+ await renderHook(useLucidJournalImport);await act(async()=>{});
  expect(mockFactory).toHaveBeenCalledTimes(1);
  await act(async()=>finish());
  await waitFor(()=>expect(second.inspectLocal).toHaveBeenCalled());
@@ -101,7 +101,7 @@ it('revokes the previous runtime on auth change before a new owner render suspen
   const pending = new Promise<void>(() => undefined);
   let suspend = false;
   const wrapper = ({ children }: { children: ReactNode }) => <Suspense fallback={null}>{children}</Suspense>;
-  const view = renderHook(() => {
+  const view = await renderHook(() => {
     const imported = useLucidJournalImport();
     if (suspend) throw pending;
     return imported;
@@ -118,10 +118,10 @@ it('revokes the previous runtime on auth change before a new owner render suspen
   mockAuthListener?.(mockUser);
   expect(deps.getOwner()).toBe(mockUser.id);
   expect(deps.getOwnerGeneration()).not.toBe(generation);
-  view.rerender({});
+  await view.rerender({});
   expect(mockFactory).toHaveBeenCalledTimes(1);
   await act(() => oldPrepare('all'));
   expect(engine.prepare).not.toHaveBeenCalled();
-  view.unmount();
+  await view.unmount();
   await waitFor(() => expect(engine.dispose).toHaveBeenCalledTimes(1));
 });

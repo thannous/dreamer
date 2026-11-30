@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { BackLink } from '@/components/ui/BackLink';
@@ -29,22 +29,22 @@ describe('BackLink', () => {
     mockCanGoBack = true;
   });
 
-  it('commits only one route pop when the control is pressed repeatedly', () => {
-    render(<BackLink label="Back" fallbackHref="/goals" />);
+  it('commits only one route pop when the control is pressed repeatedly', async () => {
+    await render(<BackLink label="Back" fallbackHref="/goals" />);
 
     const backLink = screen.getByRole('button', { name: 'Back' });
-    fireEvent.press(backLink);
-    fireEvent.press(backLink);
+    await fireEvent.press(backLink);
+    await fireEvent.press(backLink);
 
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('uses the screen fallback when a cold deep link has no history', () => {
+  it('uses the screen fallback when a cold deep link has no history', async () => {
     mockCanGoBack = false;
-    render(<BackLink label="Back" fallbackHref="/goals" />);
+    await render(<BackLink label="Back" fallbackHref="/goals" />);
 
-    fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
 
     expect(mockBack).not.toHaveBeenCalled();
     expect(mockReplace).toHaveBeenCalledTimes(1);

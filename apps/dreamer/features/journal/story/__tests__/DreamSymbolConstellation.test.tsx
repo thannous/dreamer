@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render } from '@testing-library/react-native-legacy';
+import { act, render } from '@testing-library/react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { DreamSymbolConstellation } from '@/apps/dreamer/features/journal/story/DreamSymbolConstellation';
@@ -30,29 +30,29 @@ describe('DreamSymbolConstellation echo', () => {
     jest.useRealTimers();
   });
 
-  it('answers once as the returning symbol lights', () => {
-    const view = render(page());
-    act(() => {
+  it('answers once as the returning symbol lights', async () => {
+    const view = await render(page());
+    await act(() => {
       jest.advanceTimersByTime(10_000);
     });
-    view.rerender(page());
-    act(() => {
+    await view.rerender(page());
+    await act(() => {
       jest.advanceTimersByTime(10_000);
     });
 
     expect(mockPlaySignature.mock.calls).toEqual([['echo']]);
   });
 
-  it('stays silent when the page is left before, and on the way back', () => {
-    const view = render(page());
+  it('stays silent when the page is left before, and on the way back', async () => {
+    const view = await render(page());
     mockOnScreen = false;
-    view.rerender(page());
-    act(() => {
+    await view.rerender(page());
+    await act(() => {
       jest.advanceTimersByTime(10_000);
     });
     mockOnScreen = true;
-    view.rerender(page());
-    act(() => {
+    await view.rerender(page());
+    await act(() => {
       jest.advanceTimersByTime(10_000);
     });
 

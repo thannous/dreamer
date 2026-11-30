@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react-native-legacy';
+import { render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import RootLayout from '@/app/_layout';
@@ -96,7 +96,7 @@ describe('root startup', () => {
   });
 
   it('hides the splash without waiting for world purchases', async () => {
-    render(<RootLayout />);
+    await render(<RootLayout />);
 
     expect(screen.getByTestId('root-stack')).toBeTruthy();
     await waitFor(() => expect(SplashScreen.hideAsync).toHaveBeenCalled());
@@ -104,9 +104,9 @@ describe('root startup', () => {
 
   // The first screen is chosen from onboarding (Home or Welcome) as the stack mounts,
   // so no startup screen is shown and then replaced under the user's finger (#660).
-  it('keeps the splash and mounts no screen until onboarding is read', () => {
+  it('keeps the splash and mounts no screen until onboarding is read', async () => {
     mockOnboardingLoaded = false;
-    render(<RootLayout />);
+    await render(<RootLayout />);
 
     expect(screen.queryByTestId('root-stack')).toBeNull();
     expect(SplashScreen.hideAsync).not.toHaveBeenCalled();

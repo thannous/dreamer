@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 import { DEFAULT_SCHEDULE } from '@/lib/reminders';
 import { StorageKey } from '@/services/storageService';
 
 const mountSettings = async () => {
-  const view = renderHook(() => useSettings(), { wrapper: SettingsProvider });
+  const view = await renderHook(() => useSettings(), { wrapper: SettingsProvider });
   await waitFor(() => expect(view.result.current.loaded).toBe(true));
   return view;
 };

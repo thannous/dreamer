@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { SubscriptionProvider, useSubscription } from '@/context/SubscriptionContext';
@@ -32,7 +32,7 @@ describe('subscription audit mode', () => {
     const wrapper = ({ children }: React.PropsWithChildren) => (
       <SubscriptionProvider>{children}</SubscriptionProvider>
     );
-    const { result } = renderHook(() => useSubscription(), { wrapper });
+    const { result } = await renderHook(() => useSubscription(), { wrapper });
 
     await waitFor(() => expect(result.current.loaded).toBe(true));
 

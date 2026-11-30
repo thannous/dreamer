@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native-legacy';
+import { render } from '@testing-library/react-native';
 import React from 'react';
 
 import { ProgressFill } from '../ProgressFill';
@@ -20,16 +20,16 @@ const widthOf = (element: { props: { style?: unknown } }) => flatten(element.pro
 
 describe('ProgressFill', () => {
 
-  it('clamps values that would run past the track', () => {
-    const over = render(<ProgressFill percent={140} growOnMount={false} testID="fill" />);
+  it('clamps values that would run past the track', async () => {
+    const over = await render(<ProgressFill percent={140} growOnMount={false} testID="fill" />);
     expect(widthOf(over.getByTestId('fill'))).toBe('100%');
 
-    const under = render(<ProgressFill percent={-20} growOnMount={false} testID="under" />);
+    const under = await render(<ProgressFill percent={-20} growOnMount={false} testID="under" />);
     expect(widthOf(under.getByTestId('under'))).toBe('0%');
   });
 
-  it('survives a percentage that is not a number', () => {
-    const { getByTestId } = render(
+  it('survives a percentage that is not a number', async () => {
+    const { getByTestId } = await render(
       <ProgressFill percent={Number.NaN} growOnMount={false} testID="fill" />
     );
 

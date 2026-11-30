@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { DailyReturnCard } from '@/components/profile/DailyReturnCard';
 import { SESSION_BY_ID } from '@/content/sessions';
@@ -18,8 +18,8 @@ describe('daily return personalization', () => {
     mockPress.mockClear();
   });
 
-  it('offers a recent familiar session before any scoreboard copy', () => {
-    render(
+  it('offers a recent familiar session before any scoreboard copy', async () => {
+    await render(
       <DailyReturnCard
         offer={{ kind: 'recent', session: SESSION_BY_ID['sleep-descent'] }}
         practisedToday={false}
@@ -38,12 +38,12 @@ describe('daily return personalization', () => {
     expect(screen.queryByText('Best run')).toBeNull();
     expect(screen.queryByText(/missed/i)).toBeNull();
 
-    fireEvent.press(screen.getByTestId('profile.return.cta'));
+    await fireEvent.press(screen.getByTestId('profile.return.cta'));
     expect(mockPress).toHaveBeenCalledTimes(1);
   });
 
-  it('congratulates a completed day without a missed-streak reprimand', () => {
-    render(
+  it('congratulates a completed day without a missed-streak reprimand', async () => {
+    await render(
       <DailyReturnCard
         offer={{ kind: 'recent', session: SESSION_BY_ID['sleep-descent'] }}
         practisedToday
@@ -61,8 +61,8 @@ describe('daily return personalization', () => {
     expect(screen.queryByText(/missed/i)).toBeNull();
   });
 
-  it('keeps a locked saved session as a bookmark, not as acquired access', () => {
-    render(
+  it('keeps a locked saved session as a bookmark, not as acquired access', async () => {
+    await render(
       <DailyReturnCard
         offer={{ kind: 'saved', session: SESSION_BY_ID['sleep-body-scan'] }}
         practisedToday={false}

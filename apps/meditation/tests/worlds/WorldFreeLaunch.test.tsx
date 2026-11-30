@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react-native-legacy';
+import { renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { canAccessWorld, WORLD_BY_ID, WORLD_IDS } from '@/constants/worlds';
@@ -25,8 +25,8 @@ describe('Meditation v1 free worlds', () => {
     }
   });
 
-  it('never initialises the store SDK, so nothing leaves the device', () => {
-    const { result } = renderHook(() => useWorldPurchases(), {
+  it('never initialises the store SDK, so nothing leaves the device', async () => {
+    const { result } = await renderHook(() => useWorldPurchases(), {
       wrapper: ({ children }) => <WorldPurchaseProvider>{children}</WorldPurchaseProvider>,
     });
 

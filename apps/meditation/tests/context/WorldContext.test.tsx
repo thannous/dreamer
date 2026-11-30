@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { DEFAULT_WORLD_ID, WORLD_BY_ID } from '@/constants/worlds';
 import { WorldProvider, useWorld } from '@/context/WorldContext';
 import { StorageKey } from '@/services/storageService';
 
 const mountWorld = async () => {
-  const view = renderHook(() => useWorld(), { wrapper: WorldProvider });
+  const view = await renderHook(() => useWorld(), { wrapper: WorldProvider });
   await waitFor(() => expect(view.result.current.loaded).toBe(true));
   return view;
 };
@@ -57,7 +57,7 @@ describe('WorldProvider', () => {
   it('presents a locked preview without persisting it', async () => {
     const { result } = await mountWorld();
 
-    act(() => {
+    await act(() => {
       result.current.setPreviewWorld('cloud');
     });
 
@@ -73,7 +73,7 @@ describe('WorldProvider', () => {
   it('clears the preview when an owned world is selected', async () => {
     const { result } = await mountWorld();
 
-    act(() => {
+    await act(() => {
       result.current.setPreviewWorld('tide');
     });
 
@@ -95,10 +95,10 @@ describe('WorldProvider', () => {
       await result.current.setWorld('forest');
     });
 
-    act(() => {
+    await act(() => {
       result.current.setPreviewWorld('cloud');
     });
-    act(() => {
+    await act(() => {
       result.current.setPreviewWorld(null);
     });
 

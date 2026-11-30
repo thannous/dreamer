@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -135,8 +135,8 @@ describe('drawer modal accessibility', () => {
     capturedDrawerProps = undefined;
   });
 
-  it('treats an open drawer as modal so TalkBack cannot leave it for the tabs', () => {
-    const view = render(
+  it('treats an open drawer as modal so TalkBack cannot leave it for the tabs', async () => {
+    const view = await render(
       <DrawerContent
         navigation={{ closeDrawer: mockCloseDrawer } as never}
         state={drawerState('open') as never}
@@ -149,8 +149,8 @@ describe('drawer modal accessibility', () => {
     expect(panel.props.importantForAccessibility).toBe('yes');
   });
 
-  it('drops the modal trap once the drawer is closed', () => {
-    const view = render(
+  it('drops the modal trap once the drawer is closed', async () => {
+    const view = await render(
       <DrawerContent
         navigation={{ closeDrawer: mockCloseDrawer } as never}
         state={drawerState('closed') as never}
@@ -163,8 +163,8 @@ describe('drawer modal accessibility', () => {
     expect(panel.props.importantForAccessibility).toBe('no-hide-descendants');
   });
 
-  it('exposes labelled 48dp links and names the overlay Close the menu', () => {
-    render(<DrawerLayout />);
+  it('exposes labelled 48dp links and names the overlay Close the menu', async () => {
+    await render(<DrawerLayout />);
 
     expect(capturedDrawerProps?.overlayAccessibilityLabel).toBe(translate('en', 'drawer.close'));
 
@@ -172,7 +172,7 @@ describe('drawer modal accessibility', () => {
     expect(favorites.props.accessibilityRole).toBe('link');
     expect(meetsMinTarget(favorites.props.style)).toBe(true);
 
-    fireEvent.press(favorites);
+    await fireEvent.press(favorites);
     expect(mockCloseDrawer).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/favorites');
   });

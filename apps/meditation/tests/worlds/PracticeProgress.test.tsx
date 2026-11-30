@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native-legacy';
+import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import {
@@ -16,8 +16,8 @@ describe('practice wayfinding', () => {
     ['prepare', 1, 'Prepare'],
     ['practice', 2, 'Practice'],
     ['settle', 3, 'Settle'],
-  ] as const)('announces the %s stage as an exact three-step progress value', (stage, now, label) => {
-    render(<PracticeProgress world={WORLD_BY_ID.constellation} stage={stage} />);
+  ] as const)('announces the %s stage as an exact three-step progress value', async (stage, now, label) => {
+    await render(<PracticeProgress world={WORLD_BY_ID.constellation} stage={stage} />);
 
     const progress = screen.getByTestId(PRACTICE_PROGRESS_TEST_ID);
     expect(progress.props.accessibilityRole).toBe('progressbar');
@@ -26,8 +26,8 @@ describe('practice wayfinding', () => {
     expect(progress.props.accessibilityLabel).toContain(`${now}/3 · ${label}`);
   });
 
-  it('advances the separate world path from completed editorial sessions', () => {
-    const view = render(
+  it('advances the separate world path from completed editorial sessions', async () => {
+    const view = await render(
       <WorldPathProgress
         world={WORLD_BY_ID.constellation}
         progress={{
@@ -45,6 +45,6 @@ describe('practice wayfinding', () => {
     expect(progress.props.accessibilityLabel).toContain('Step 2 of 3');
     expect(progress.props.accessibilityLabel).toContain('Follow the space between breaths');
 
-    view.unmount();
+    await view.unmount();
   });
 });

@@ -7,7 +7,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useScrollPerf } from '@/apps/dreamer/core/ui/ScrollPerfContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
-import { MotiView } from '@/apps/dreamer/core/ui/moti';
+import { Reveal } from '@/shared/ui/motion';
 
 export type GlassCardProps = {
   children: ReactNode;
@@ -119,25 +119,17 @@ function GlassCardFrame({
     </>
   );
 
-  const shouldAnimateOnMount = animateOnMount && !reduceEffects;
-  const motionFrom = shouldAnimateOnMount ? { opacity: 0, translateY: 20 } : { opacity: 1, translateY: 0 };
-  const motionTransition = !shouldAnimateOnMount
-    ? { type: 'timing' as const, duration: 0 }
-    : reduceEffects
-    ? { type: 'timing' as const, duration: 0 }
-    : { type: 'timing' as const, duration: 650, delay: animationDelay };
-
   const animatedContent = (
-    <MotiView
-      // Keep cards visible even if animations fail to start (e.g. during screen freezes).
+    <Reveal
       testID={!onPress ? testID : undefined}
-      from={motionFrom}
-      animate={{ opacity: 1, translateY: 0 }}
-      transition={motionTransition}
+      enabled={animateOnMount && !reduceEffects}
+      distance={20}
+      duration={650}
+      delay={animationDelay}
       style={[glassStyle, style]}
     >
       {content}
-    </MotiView>
+    </Reveal>
   );
 
   // If onPress provided, wrap in Pressable

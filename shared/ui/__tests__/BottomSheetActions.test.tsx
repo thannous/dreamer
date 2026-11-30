@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native-legacy';
+import { render } from '@testing-library/react-native';
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { BottomSheetPrimaryAction } from '@/shared/ui/BottomSheetActions';
@@ -33,8 +33,8 @@ jest.mock('@/shared/design/noctaliaDesign', () => ({
 }));
 
 describe('BottomSheetPrimaryAction', () => {
-  it('keeps its accessible name and exposes busy state while loading', () => {
-    const view = render(
+  it('keeps its accessible name and exposes busy state while loading', async () => {
+    const view = await render(
       <BottomSheetPrimaryAction
         label="Start analysis"
         onPress={jest.fn()}

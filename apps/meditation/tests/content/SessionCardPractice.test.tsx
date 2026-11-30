@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { render } from '@testing-library/react-native-legacy';
+import { render } from '@testing-library/react-native';
 import React from 'react';
 
 import { SessionCard } from '@/components/session/SessionCard';
@@ -47,11 +47,11 @@ jest.mock('@/context/SubscriptionContext', () => ({
 }));
 
 describe('SessionCard method', () => {
-  it('shows the method on every catalogue card, including TalkBack, without promising guidance', () => {
+  it('shows the method on every catalogue card, including TalkBack, without promising guidance', async () => {
     expect(SESSIONS).toHaveLength(24);
 
     for (const session of SESSIONS) {
-      const view = render(<SessionCard session={session} testID={`practice.${session.id}`} />);
+      const view = await render(<SessionCard session={session} testID={`practice.${session.id}`} />);
       const practice = getSessionPractice(session.id);
       const method = translate('en', 'session.method.label', {
         method: translate('en', `session.method.${practice.method}` as 'session.method.breath'),
@@ -66,7 +66,7 @@ describe('SessionCard method', () => {
       const label = view.getByRole('button').props.accessibilityLabel as string;
       expect(label).toContain(method);
       expect(label).not.toMatch(/guidance/i);
-      view.unmount();
+      await view.unmount();
     }
   });
 });

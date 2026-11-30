@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useRemoteJournalList } from '../useRemoteJournalList';
 import { fetchDreamListPage } from '@/apps/dreamer/features/journal/remote/supabaseDreamService';
 import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readContracts';
@@ -12,7 +12,7 @@ it('keeps known rows after page failure and retries the failed cursor until empt
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValueOnce({ items: [item(2)], nextCursor: { ...cursor, beforeId: 2 }, complete: false })
     .mockResolvedValueOnce({ items: [], nextCursor: null, complete: true });
-  const { result } = renderHook(() => useRemoteJournalList('a'));
+  const { result } = await renderHook(() => useRemoteJournalList('a'));
   await waitFor(() => expect(result.current.items).toHaveLength(1));
   await act(async () => { await result.current.loadMore(); });
   expect(result.current.error).toBe(true);
@@ -28,8 +28,8 @@ it('discards pending responses from another account', async () => {
   let resolve!: (value: Awaited<ReturnType<typeof fetchDreamListPage>>) => void;
   fetchPage.mockImplementationOnce(() => new Promise(done => { resolve = done; }))
     .mockResolvedValueOnce({ items: [item(9)], nextCursor: null, complete: true });
-  const { result, rerender } = renderHook(({ userId }: { userId: string }) => useRemoteJournalList(userId), { initialProps: { userId: 'a' } });
-  rerender({ userId: 'b' });
+  const { result, rerender } = await renderHook(({ userId }: { userId: string }) => useRemoteJournalList(userId), { initialProps: { userId: 'a' } });
+  await rerender({ userId: 'b' });
   await waitFor(() => expect(result.current.items[0]?.id).toBe(9));
   await act(async () => { resolve({ items: [item(1)], nextCursor: null, complete: true }); });
   expect(result.current.items.map(row => row.id)).toEqual([9]);

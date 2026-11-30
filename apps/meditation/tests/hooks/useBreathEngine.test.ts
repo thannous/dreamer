@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react-native-legacy';
+import { act, renderHook } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
 import { PATTERN_BY_ID } from '@/content/breathing';
@@ -31,8 +31,8 @@ describe('useBreathEngine', () => {
     jest.useRealTimers();
   });
 
-  it('stops on the tick that completes the exercise', () => {
-    const { result } = renderHook(() =>
+  it('stops on the tick that completes the exercise', async () => {
+    const { result } = await renderHook(() =>
       useBreathEngine({
         pattern: PATTERN_BY_ID.calm,
         durationMin: 1 / 300,
@@ -40,10 +40,10 @@ describe('useBreathEngine', () => {
       })
     );
 
-    act(() => result.current.start());
+    await act(() => result.current.start());
     expect(result.current.running).toBe(true);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(200);
     });
 
@@ -56,8 +56,8 @@ describe('useBreathEngine', () => {
     });
   });
 
-  it('stays ready until start, then pauses and resumes from the same elapsed time', () => {
-    const { result } = renderHook(() =>
+  it('stays ready until start, then pauses and resumes from the same elapsed time', async () => {
+    const { result } = await renderHook(() =>
       useBreathEngine({
         pattern: PATTERN_BY_ID.calm,
         durationMin: 1,
@@ -73,33 +73,33 @@ describe('useBreathEngine', () => {
       state: { phase: 'inhale', cycleIndex: 0 },
     });
 
-    act(() => result.current.start());
+    await act(() => result.current.start());
     expect(result.current.status).toBe('active');
     expect(result.current.running).toBe(true);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1000);
     });
     const remainingAfterRun = result.current.remainingSec;
     expect(remainingAfterRun).toBeLessThan(60);
     expect(result.current.started).toBe(true);
 
-    act(() => result.current.pause());
+    await act(() => result.current.pause());
     expect(result.current.status).toBe('paused');
     expect(result.current.running).toBe(false);
     expect(result.current.remainingSec).toBe(remainingAfterRun);
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(2000);
     });
     expect(result.current.remainingSec).toBe(remainingAfterRun);
 
-    act(() => result.current.start());
+    await act(() => result.current.start());
     expect(result.current.status).toBe('active');
   });
 
-  it('keeps phase haptics under reduced motion so vibration-only practice still works', () => {
-    const { result } = renderHook(() =>
+  it('keeps phase haptics under reduced motion so vibration-only practice still works', async () => {
+    const { result } = await renderHook(() =>
       useBreathEngine({
         pattern: PATTERN_BY_ID.calm,
         durationMin: 1,
@@ -107,8 +107,8 @@ describe('useBreathEngine', () => {
       })
     );
 
-    act(() => result.current.start());
-    act(() => {
+    await act(() => result.current.start());
+    await act(() => {
       jest.advanceTimersByTime(4100);
     });
 
@@ -118,8 +118,8 @@ describe('useBreathEngine', () => {
     expect(Haptics.selectionAsync).not.toHaveBeenCalled();
   });
 
-  it('fires the first-phase haptic and stays silent when haptics are off', () => {
-    const withHaptics = renderHook(() =>
+  it('fires the first-phase haptic and stays silent when haptics are off', async () => {
+    const withHaptics = await renderHook(() =>
       useBreathEngine({
         pattern: PATTERN_BY_ID.box,
         durationMin: 1,
@@ -127,12 +127,12 @@ describe('useBreathEngine', () => {
       })
     );
 
-    act(() => withHaptics.result.current.start());
+    await act(() => withHaptics.result.current.start());
     expect(Haptics.impactAsync).toHaveBeenCalledWith('heavy');
-    withHaptics.unmount();
+    await withHaptics.unmount();
     jest.clearAllMocks();
 
-    const silent = renderHook(() =>
+    const silent = await renderHook(() =>
       useBreathEngine({
         pattern: PATTERN_BY_ID.box,
         durationMin: 1,
@@ -140,8 +140,8 @@ describe('useBreathEngine', () => {
       })
     );
 
-    act(() => silent.result.current.start());
-    act(() => {
+    await act(() => silent.result.current.start());
+    await act(() => {
       jest.advanceTimersByTime(4100);
     });
 
@@ -150,8 +150,8 @@ describe('useBreathEngine', () => {
     expect(Haptics.selectionAsync).not.toHaveBeenCalled();
   });
 
-  it('repeats the current phase signature after resume so haptic-only guidance restarts clearly', () => {
-    const { result } = renderHook(() =>
+  it('repeats the current phase signature after resume so haptic-only guidance restarts clearly', async () => {
+    const { result } = await renderHook(() =>
       useBreathEngine({
         pattern: PATTERN_BY_ID.calm,
         durationMin: 1,
@@ -159,11 +159,11 @@ describe('useBreathEngine', () => {
       })
     );
 
-    act(() => result.current.start());
+    await act(() => result.current.start());
     expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
 
-    act(() => result.current.pause());
-    act(() => result.current.start());
+    await act(() => result.current.pause());
+    await act(() => result.current.start());
 
     expect(Haptics.impactAsync).toHaveBeenCalledTimes(2);
     expect(Haptics.impactAsync).toHaveBeenNthCalledWith(2, 'heavy');

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native-legacy';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React, { useImperativeHandle } from 'react';
 import { Alert, Text, type AlertButton } from 'react-native';
 
@@ -93,7 +93,7 @@ const Providers = ({ children }: React.PropsWithChildren) => (
 );
 
 async function renderAccount() {
-  render(
+  await render(
     <Providers>
       <AccountScreen />
       <StateProbe />
@@ -105,7 +105,7 @@ async function renderAccount() {
 
 async function eraseFromAccount() {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-  fireEvent.press(screen.getByRole('button', { name: probe().language.t('account.reset') }));
+  await fireEvent.press(screen.getByRole('button', { name: probe().language.t('account.reset') }));
   const buttons = alert.mock.calls[0][2] as AlertButton[];
   const erase = buttons.find(({ style }) => style === 'destructive');
   await act(async () => {

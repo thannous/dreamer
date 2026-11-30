@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert, Linking, Platform } from 'react-native';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native-legacy';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { LegalSection } from '@/apps/dreamer/features/settings/LegalSection';
@@ -113,71 +113,71 @@ describe('LegalSection', () => {
 
   afterEach(cleanup);
 
-  it('exposes the usage-measurement opt-out when analytics is available', () => {
+  it('exposes the usage-measurement opt-out when analytics is available', async () => {
     mockAnalyticsAvailable = true;
-    const { getByTestId } = render(<LegalSection />);
+    const { getByTestId } = await render(<LegalSection />);
 
-    fireEvent(getByTestId('settings-analytics-preference-switch'), 'valueChange', false);
+    await fireEvent(getByTestId('settings-analytics-preference-switch'), 'valueChange', false);
     expect(mockAnalyticsToggle).toHaveBeenCalledWith(false);
   });
 
-  it('turns a permission over from anywhere on its row, the one switch VoiceOver activates', () => {
+  it('turns a permission over from anywhere on its row, the one switch VoiceOver activates', async () => {
     // iOS exposes each permission row as a single switch: VoiceOver's activation and a touch
     // on the row's words land on the row, not on the small control at its end.
     mockAiConsentEnabled = false;
-    const { getByTestId } = render(<LegalSection />);
+    const { getByTestId } = await render(<LegalSection />);
 
-    fireEvent.press(getByTestId('settings-ai-consent'));
+    await fireEvent.press(getByTestId('settings-ai-consent'));
     expect(mockAiConsentToggle).toHaveBeenCalledWith(true);
-    fireEvent.press(getByTestId('settings-analytics-preference'));
+    await fireEvent.press(getByTestId('settings-analytics-preference'));
     expect(mockAnalyticsToggle).toHaveBeenCalledWith(false);
   });
 
-  it('leaves a permission as it is while its last change is still saving', () => {
+  it('leaves a permission as it is while its last change is still saving', async () => {
     mockAiConsentSaving = true;
-    const { getByTestId } = render(<LegalSection />);
+    const { getByTestId } = await render(<LegalSection />);
 
-    fireEvent.press(getByTestId('settings-ai-consent'));
+    await fireEvent.press(getByTestId('settings-ai-consent'));
     expect(mockAiConsentToggle).not.toHaveBeenCalled();
     expect(getByTestId('settings-ai-consent').props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
   });
 
-  it('hides the usage-measurement row when analytics is unavailable in this build', () => {
+  it('hides the usage-measurement row when analytics is unavailable in this build', async () => {
     mockAnalyticsAvailable = false;
-    const { queryByTestId } = render(<LegalSection />);
+    const { queryByTestId } = await render(<LegalSection />);
     expect(queryByTestId('settings-analytics-preference')).toBeNull();
     mockAnalyticsAvailable = true;
   });
 
-  it('opens the localized legal pages in the browser', () => {
-    const { getByTestId } = render(<LegalSection />);
+  it('opens the localized legal pages in the browser', async () => {
+    const { getByTestId } = await render(<LegalSection />);
 
-    fireEvent.press(getByTestId('settings-legal-privacy-policy'));
+    await fireEvent.press(getByTestId('settings-legal-privacy-policy'));
     expect(openURLSpy).toHaveBeenLastCalledWith('https://noctalia.app/fr/politique-confidentialite/');
 
-    fireEvent.press(getByTestId('settings-legal-terms-of-use'));
+    await fireEvent.press(getByTestId('settings-legal-terms-of-use'));
     expect(openURLSpy).toHaveBeenLastCalledWith('https://noctalia.app/fr/cgu/');
 
-    fireEvent.press(getByTestId('settings-legal-account-deletion'));
+    await fireEvent.press(getByTestId('settings-legal-account-deletion'));
     expect(openURLSpy).toHaveBeenLastCalledWith('https://noctalia.app/fr/suppression-compte/');
   });
 
   it('lets guests write to us, and shows the address when no mail app opens', async () => {
     mockUser = null;
-    const { getByTestId, getByText } = render(<LegalSection />);
+    const { getByTestId, getByText } = await render(<LegalSection />);
     expect(getByText('contact@noctalia.app')).toBeTruthy();
 
-    fireEvent.press(getByTestId('settings-legal-contact'));
+    await fireEvent.press(getByTestId('settings-legal-contact'));
     expect(openURLSpy).toHaveBeenLastCalledWith('mailto:contact@noctalia.app');
 
     openURLSpy.mockRejectedValueOnce(new Error('no handler'));
-    fireEvent.press(getByTestId('settings-legal-contact'));
+    await fireEvent.press(getByTestId('settings-legal-contact'));
     await waitFor(() => expect(alertSpy).toHaveBeenLastCalledWith('settings.legal.contact', 'contact.mail_unavailable'));
   });
 
-  it('hides the delete-account action for guests', () => {
+  it('hides the delete-account action for guests', async () => {
     mockUser = null;
-    const { queryByTestId, getByTestId } = render(<LegalSection />);
+    const { queryByTestId, getByTestId } = await render(<LegalSection />);
 
     expect(getByTestId('settings-legal-privacy-policy')).toBeTruthy();
     expect(queryByTestId('settings-delete-account')).toBeNull();
@@ -190,8 +190,8 @@ describe('LegalSection', () => {
     });
     mockFinalizeAccountDeletion.mockResolvedValue(undefined);
 
-    const { getByTestId } = render(<LegalSection />);
-    fireEvent.press(getByTestId('settings-delete-account'));
+    const { getByTestId } = await render(<LegalSection />);
+    await fireEvent.press(getByTestId('settings-delete-account'));
 
     expect(alertSpy).toHaveBeenCalledTimes(1);
     expect(alertSpy.mock.calls[0][0]).toBe('settings.deleteAccount.confirmTitle');
@@ -245,8 +245,8 @@ describe('LegalSection', () => {
       mockRequestAccountDeletion.mockResolvedValue({ deleted: true });
       mockFinalizeAccountDeletion.mockResolvedValue(undefined);
 
-      const { getByTestId } = render(<LegalSection />);
-      fireEvent.press(getByTestId('settings-delete-account'));
+      const { getByTestId } = await render(<LegalSection />);
+      await fireEvent.press(getByTestId('settings-delete-account'));
 
       expect(browserConfirm).toHaveBeenCalledTimes(2);
       expect(browserConfirm).toHaveBeenNthCalledWith(1, 'settings.deleteAccount.confirmTitle\n\nsettings.deleteAccount.confirmMessage');
@@ -259,15 +259,15 @@ describe('LegalSection', () => {
       expect(alertSpy).not.toHaveBeenCalled();
     });
 
-    it('keeps the account when either question is declined', () => {
-      const { getByTestId } = render(<LegalSection />);
+    it('keeps the account when either question is declined', async () => {
+      const { getByTestId } = await render(<LegalSection />);
 
       confirmAnswers = [false];
-      fireEvent.press(getByTestId('settings-delete-account'));
+      await fireEvent.press(getByTestId('settings-delete-account'));
       expect(browserConfirm).toHaveBeenCalledTimes(1);
 
       confirmAnswers = [true, false];
-      fireEvent.press(getByTestId('settings-delete-account'));
+      await fireEvent.press(getByTestId('settings-delete-account'));
       expect(browserConfirm).toHaveBeenCalledTimes(3);
       expect(mockRequestAccountDeletion).not.toHaveBeenCalled();
     });
@@ -276,8 +276,8 @@ describe('LegalSection', () => {
       confirmAnswers = [true, true];
       mockRequestAccountDeletion.mockRejectedValue(new Error('HTTP 500'));
 
-      const { getByTestId } = render(<LegalSection />);
-      fireEvent.press(getByTestId('settings-delete-account'));
+      const { getByTestId } = await render(<LegalSection />);
+      await fireEvent.press(getByTestId('settings-delete-account'));
 
       await waitFor(() => expect(browserAlert).toHaveBeenCalledWith('settings.deleteAccount.errorMessage'));
       expect(mockFinalizeAccountDeletion).not.toHaveBeenCalled();
@@ -287,8 +287,8 @@ describe('LegalSection', () => {
   it('shows the generic error message when deletion fails', async () => {
     mockRequestAccountDeletion.mockRejectedValue(new Error('HTTP 500'));
 
-    const { getByTestId } = render(<LegalSection />);
-    fireEvent.press(getByTestId('settings-delete-account'));
+    const { getByTestId } = await render(<LegalSection />);
+    await fireEvent.press(getByTestId('settings-delete-account'));
     lastAlertButtons()[1].onPress?.();
     lastAlertButtons().find((button) => button.style === 'destructive')?.onPress?.();
 
@@ -304,19 +304,19 @@ describe('LegalSection', () => {
     mockRequestAccountDeletion.mockRejectedValueOnce(Object.assign(new Error('canceled'), { code: 'ERR_REQUEST_CANCELED' }));
     mockRequestAccountDeletion.mockResolvedValueOnce({ deleted: true });
 
-    const { getByTestId } = render(<LegalSection />);
-    const confirmTwice = () => {
-      fireEvent.press(getByTestId('settings-delete-account'));
+    const { getByTestId } = await render(<LegalSection />);
+    const confirmTwice = async () => {
+      await fireEvent.press(getByTestId('settings-delete-account'));
       lastAlertButtons()[1].onPress?.();
       lastAlertButtons().find((button) => button.style === 'destructive')?.onPress?.();
     };
-    confirmTwice();
+    await confirmTwice();
     await waitFor(() => expect(mockRequestAccountDeletion).toHaveBeenCalledTimes(1));
     expect(alertSpy).toHaveBeenCalledTimes(2);
     expect(mockFinalizeAccountDeletion).not.toHaveBeenCalled();
 
     await waitFor(() => expect(getByTestId('settings-delete-account').props.accessibilityState).not.toEqual(expect.objectContaining({ disabled: true })));
-    confirmTwice();
+    await confirmTwice();
     await waitFor(() => expect(mockFinalizeAccountDeletion).toHaveBeenCalledWith('user-1', forgetJournalAccountData));
   });
 });

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { render, screen } from '@testing-library/react-native-legacy';
+import { render, screen } from '@testing-library/react-native';
 import { existsSync } from 'fs';
 import { join } from 'path';
 import React from 'react';
@@ -42,25 +42,25 @@ describe('startup route', () => {
     expect(existsSync(join(__dirname, '../../app/index.tsx'))).toBe(false);
   });
 
-  it('opens Home directly for someone who finished onboarding', () => {
+  it('opens Home directly for someone who finished onboarding', async () => {
     mockOnboarding = { loaded: true, state: { completed: true } };
-    render(<DrawerLayout />);
+    await render(<DrawerLayout />);
 
     expect(screen.getByTestId('drawer')).toBeTruthy();
     expect(screen.queryByTestId('redirect')).toBeNull();
   });
 
-  it('sends someone who has not finished onboarding to Welcome', () => {
+  it('sends someone who has not finished onboarding to Welcome', async () => {
     mockOnboarding = { loaded: true, state: { completed: false } };
-    render(<DrawerLayout />);
+    await render(<DrawerLayout />);
 
     expect(screen.getByTestId('redirect').props.children).toBe('/welcome');
     expect(screen.queryByTestId('drawer')).toBeNull();
   });
 
-  it('shows neither while onboarding is still being read', () => {
+  it('shows neither while onboarding is still being read', async () => {
     mockOnboarding = { loaded: false, state: { completed: false } };
-    render(<DrawerLayout />);
+    await render(<DrawerLayout />);
 
     expect(screen.queryByTestId('drawer')).toBeNull();
     expect(screen.queryByTestId('redirect')).toBeNull();

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import * as ReactNative from 'react-native';
 
@@ -82,7 +82,7 @@ function mockOpenUrl() {
 }
 
 async function renderPaywall() {
-  render(<PaywallScreen />);
+  await render(<PaywallScreen />);
   await waitFor(() => expect(screen.getByTestId(TID.Button.PaywallBuy)).toBeTruthy());
 }
 
@@ -117,7 +117,7 @@ describe('paywall commercial structure', () => {
 
     mockReason = 'monthly-quota';
     mockRemainingPlays = 0;
-    const quota = render(<PaywallScreen />);
+    const quota = await render(<PaywallScreen />);
     await waitFor(() => expect(quota.getByTestId(TID.Button.PaywallBuy)).toBeTruthy());
     expect(
       quota.getByText('Vous avez déjà utilisé vos trois séances gratuites de ce mois.')
@@ -176,8 +176,8 @@ describe('paywall commercial structure', () => {
     expect(screen.queryByText('Conditions · Confidentialité')).toBeNull();
     expect(screen.queryByTestId('paywall.legal')).toBeNull();
 
-    fireEvent.press(terms);
-    fireEvent.press(privacy);
+    await fireEvent.press(terms);
+    await fireEvent.press(privacy);
     expect(openURL).toHaveBeenNthCalledWith(1, 'https://noctalia.app/fr/cgu/');
     expect(openURL).toHaveBeenNthCalledWith(2, 'https://noctalia.app/fr/politique-confidentialite/');
   });

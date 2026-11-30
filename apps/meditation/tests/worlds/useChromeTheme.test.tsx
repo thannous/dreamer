@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { NightTheme, PaperTheme, type ThemeMode } from '@/constants/theme';
 import { DEFAULT_WORLD_ID, WORLD_BY_ID } from '@/constants/worlds';
@@ -24,7 +24,7 @@ const useChromeAndWorld = () => ({
 });
 
 const mountChrome = async () => {
-  const view = renderHook(() => useChromeAndWorld(), { wrapper: WorldProvider });
+  const view = await renderHook(() => useChromeAndWorld(), { wrapper: WorldProvider });
   await waitFor(() => expect(view.result.current.world.loaded).toBe(true));
   return view;
 };
@@ -73,7 +73,7 @@ describe('useChromeTheme', () => {
   it('follows a locked light preview instead of the persisted dark world', async () => {
     const view = await mountChrome();
 
-    act(() => {
+    await act(() => {
       view.result.current.world.setPreviewWorld('cloud');
     });
 
@@ -95,7 +95,7 @@ describe('useChromeTheme', () => {
     });
 
     mockPathname = pathname;
-    view.rerender(undefined);
+    await view.rerender(undefined);
 
     expect(view.result.current.chrome).toMatchObject({
       mode: 'light',
@@ -107,12 +107,12 @@ describe('useChromeTheme', () => {
   it('does not leak a locked Home preview into another world-aware tab', async () => {
     const view = await mountChrome();
 
-    act(() => {
+    await act(() => {
       view.result.current.world.setPreviewWorld('cloud');
     });
 
     mockPathname = '/search';
-    view.rerender(undefined);
+    await view.rerender(undefined);
 
     expect(view.result.current.chrome).toMatchObject({
       mode: 'dark',
@@ -130,7 +130,7 @@ describe('useChromeTheme', () => {
 
     mockPathname = '/settings';
     mockAppMode = 'dark';
-    view.rerender(undefined);
+    await view.rerender(undefined);
 
     expect(view.result.current.chrome).toMatchObject({
       mode: 'dark',

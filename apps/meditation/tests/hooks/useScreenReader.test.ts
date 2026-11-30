@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native-legacy';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
 import { useScreenReader } from '@/hooks/useScreenReader';
@@ -24,15 +24,15 @@ describe('useScreenReader', () => {
       .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
       .mockResolvedValueOnce(true);
 
-    const first = renderHook(() => useScreenReader());
+    const first = await renderHook(() => useScreenReader());
     await waitFor(() => expect(first.result.current).toBe(true));
-    first.unmount();
+    await first.unmount();
 
     enabledCheck.mockImplementationOnce(() => new Promise(() => {}));
-    const second = renderHook(() => useScreenReader());
+    const second = await renderHook(() => useScreenReader());
     expect(second.result.current).toBe(true);
 
-    act(() => listener?.(false));
+    await act(() => listener?.(false));
     expect(second.result.current).toBe(false);
   });
 });

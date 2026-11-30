@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest hoists module factories above imports. */
-import { act, fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import SessionDetail from '@/app/session/[id]';
@@ -298,14 +298,14 @@ describe('world continuity from journey into practice', () => {
     mockPlayerToggle.mockClear();
   });
 
-  it('keeps pause directly available after the former silence delay', () => {
+  it('keeps pause directly available after the former silence delay', async () => {
     jest.useFakeTimers();
     try {
       mockPlayerStatus = 'playing';
-      render(<PlayerScreen />);
-      act(() => jest.advanceTimersByTime(7000));
+      await render(<PlayerScreen />);
+      await act(() => jest.advanceTimersByTime(7000));
       expect(screen.queryByTestId(TID.Button.RevealControls)).toBeNull();
-      fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
       expect(mockPlayerToggle).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId(TID.Button.PlayerClose)).toBeTruthy();
     } finally {
@@ -315,9 +315,9 @@ describe('world continuity from journey into practice', () => {
 
   it.each<WorldId>(['constellation', 'forest', 'dawn'])(
     'keeps the selected %s world and trainer artwork on session detail',
-    (worldId) => {
+    async (worldId) => {
       mockWorldId = worldId;
-      render(<SessionDetail />);
+      await render(<SessionDetail />);
 
       const scene = screen.getByTestId('world-scene');
       expect(scene.props.worldId).toBe(worldId);
@@ -329,14 +329,14 @@ describe('world continuity from journey into practice', () => {
     }
   );
 
-  it('opens the player from the same world without changing the world scene', () => {
+  it('opens the player from the same world without changing the world scene', async () => {
     mockWorldId = 'constellation';
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
-    fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
+    await fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation');
 
-    render(<PlayerScreen />);
+    await render(<PlayerScreen />);
     const scene = screen.getByTestId('world-scene');
     expect(scene.props.worldId).toBe('constellation');
     expect(scene.props.artwork).toBe('trainer');
@@ -349,40 +349,40 @@ describe('world continuity from journey into practice', () => {
     expect(mockPlayerOpen).toHaveBeenCalledWith('sleep-descent', 0, 'constellation');
   });
 
-  it('does not reopen audio after a natural finish while the player route is still mounted', () => {
+  it('does not reopen audio after a natural finish while the player route is still mounted', async () => {
     mockWorldId = 'constellation';
     mockPlayerStatus = 'paused';
-    const { rerender } = render(<PlayerScreen />);
+    const { rerender } = await render(<PlayerScreen />);
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
 
     mockPlayerStatus = 'idle';
-    rerender(<PlayerScreen />);
+    await rerender(<PlayerScreen />);
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('waits for library hydration before opening a saved resume position once', () => {
+  it('waits for library hydration before opening a saved resume position once', async () => {
     mockWorldId = 'constellation';
     mockLibraryLoaded = false;
     mockLibraryProgress = {};
-    const { rerender } = render(<PlayerScreen />);
+    const { rerender } = await render(<PlayerScreen />);
     expect(mockPlayerOpen).not.toHaveBeenCalled();
     expect(mockOpenPaywall).not.toHaveBeenCalled();
 
     mockLibraryLoaded = true;
     mockLibraryProgress = { 'sleep-descent': { positionSec: 187 } };
-    rerender(<PlayerScreen />);
+    await rerender(<PlayerScreen />);
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
     expect(mockPlayerOpen).toHaveBeenCalledWith('sleep-descent', 187, 'constellation');
 
     mockLibraryProgress = { 'sleep-descent': { positionSec: 240 } };
-    rerender(<PlayerScreen />);
+    await rerender(<PlayerScreen />);
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('preserves controls and the unavailable escape hatch when audio cannot load', () => {
+  it('preserves controls and the unavailable escape hatch when audio cannot load', async () => {
     mockWorldId = 'dawn';
     mockPlayerStatus = 'unavailable';
-    render(<PlayerScreen />);
+    await render(<PlayerScreen />);
 
     const scene = screen.getByTestId('world-scene');
     expect(scene.props.worldId).toBe('dawn');
@@ -393,105 +393,105 @@ describe('world continuity from journey into practice', () => {
     expect(screen.queryByTestId(TID.Button.PlayerToggle)).toBeNull();
   });
 
-  it('rejects an unowned paid world supplied by a deep link', () => {
+  it('rejects an unowned paid world supplied by a deep link', async () => {
     mockRouteWorldId = 'tide';
 
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.getByTestId('world-scene').props.worldId).toBe('constellation');
   });
 
-  it('honours an owned paid world supplied by a deep link', () => {
+  it('honours an owned paid world supplied by a deep link', async () => {
     mockRouteWorldId = 'tide';
     mockOwnedWorldIds = ['tide'];
 
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.getByTestId('world-scene').props.worldId).toBe('tide');
   });
 
-  it('blocks a direct premium player route before opening audio', () => {
+  it('blocks a direct premium player route before opening audio', async () => {
     mockRouteSessionId = 'dream-threshold';
     mockSessionGate = { allowed: false, reason: 'premium-session' };
 
-    render(<PlayerScreen />);
+    await render(<PlayerScreen />);
 
     expect(mockOpenPaywall).toHaveBeenCalledWith('premium-session');
     expect(mockPlayerOpen).not.toHaveBeenCalled();
   });
 
-  it('includes curated premium practices in an owned one-time world purchase', () => {
+  it('includes curated premium practices in an owned one-time world purchase', async () => {
     mockRouteSessionId = 'stress-storm';
     mockRouteWorldId = 'tide';
     mockOwnedWorldIds = ['tide'];
     mockSessionGate = { allowed: false, reason: 'premium-session' };
 
-    render(<PlayerScreen />);
+    await render(<PlayerScreen />);
 
     expect(mockOpenPaywall).not.toHaveBeenCalled();
     expect(mockPlayerOpen).toHaveBeenCalledWith('stress-storm', 0, 'tide');
   });
 
-  it('waits for world purchase hydration before opening an owned world player once', () => {
+  it('waits for world purchase hydration before opening an owned world player once', async () => {
     mockRouteSessionId = 'stress-storm';
     mockRouteWorldId = 'tide';
     mockOwnedWorldIds = [];
     mockWorldPurchasesLoaded = false;
     mockSessionGate = { allowed: false, reason: 'premium-session' };
 
-    const { rerender } = render(<PlayerScreen />);
+    const { rerender } = await render(<PlayerScreen />);
     expect(mockPlayerOpen).not.toHaveBeenCalled();
     expect(mockOpenPaywall).not.toHaveBeenCalled();
 
     mockOwnedWorldIds = ['tide'];
     mockWorldPurchasesLoaded = true;
-    rerender(<PlayerScreen />);
+    await rerender(<PlayerScreen />);
     expect(mockOpenPaywall).not.toHaveBeenCalled();
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
     expect(mockPlayerOpen).toHaveBeenCalledWith('stress-storm', 0, 'tide');
 
-    rerender(<PlayerScreen />);
+    await rerender(<PlayerScreen />);
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('waits for world purchase hydration before routing an owned world from session detail', () => {
+  it('waits for world purchase hydration before routing an owned world from session detail', async () => {
     mockRouteSessionId = 'stress-storm';
     mockRouteWorldId = 'tide';
     mockOwnedWorldIds = [];
     mockWorldPurchasesLoaded = false;
     mockSessionGate = { allowed: false, reason: 'monthly-quota' };
 
-    const { rerender } = render(<SessionDetail />);
+    const { rerender } = await render(<SessionDetail />);
     const cta = screen.getByTestId(TID.Button.SessionPlay);
     expect(cta.props.accessibilityState).toEqual(
       expect.objectContaining({ disabled: true, busy: true })
     );
     expect(screen.queryByTestId('session.quota-alternative')).toBeNull();
-    fireEvent.press(cta);
+    await fireEvent.press(cta);
     expect(mockPush).not.toHaveBeenCalled();
     expect(mockOpenPaywall).not.toHaveBeenCalled();
 
     mockOwnedWorldIds = ['tide'];
     mockWorldPurchasesLoaded = true;
-    rerender(<SessionDetail />);
+    await rerender(<SessionDetail />);
     const readyCta = screen.getByTestId(TID.Button.SessionPlay);
     expect(readyCta.props.accessibilityState).toEqual(
       expect.objectContaining({ disabled: false, busy: false })
     );
-    fireEvent.press(readyCta);
+    await fireEvent.press(readyCta);
     expect(mockOpenPaywall).not.toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/player/stress-storm?worldId=tide');
   });
 
-  it('treats a non-premium included owned-world session as playable without quota copy', () => {
+  it('treats a non-premium included owned-world session as playable without quota copy', async () => {
     mockRouteSessionId = 'stress-shoulders';
     mockRouteWorldId = 'tide';
     mockOwnedWorldIds = ['tide'];
     mockRemainingPlays = 0;
     mockSessionGate = { allowed: false, reason: 'monthly-quota' };
 
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.getByTestId('session.access')).toHaveTextContent('Free');
     expect(screen.getByTestId('session.access')).not.toHaveTextContent('Plus');
@@ -500,7 +500,7 @@ describe('world continuity from journey into practice', () => {
     expect(screen.queryByTestId('session.quota-reset')).toBeNull();
     expect(screen.queryByTestId('session.quota-alternative')).toBeNull();
     expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
-    fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
+    await fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockOpenPaywall).not.toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledWith('/player/stress-shoulders?worldId=tide');
   });
@@ -510,14 +510,14 @@ describe('world continuity from journey into practice', () => {
     { reason: 'monthly-quota' },
   ])(
     'treats a premium included owned-world session as Free when gated as $reason',
-    ({ reason }) => {
+    async ({ reason }) => {
       mockRouteSessionId = 'stress-storm';
       mockRouteWorldId = 'tide';
       mockOwnedWorldIds = ['tide'];
       mockRemainingPlays = 0;
       mockSessionGate = { allowed: false, reason };
 
-      render(<SessionDetail />);
+      await render(<SessionDetail />);
 
       expect(screen.getByTestId('session.access')).toHaveTextContent('Free');
       expect(screen.getByTestId('session.access')).not.toHaveTextContent('Plus');
@@ -526,15 +526,15 @@ describe('world continuity from journey into practice', () => {
       expect(screen.queryByTestId('session.quota-reset')).toBeNull();
       expect(screen.queryByTestId('session.quota-alternative')).toBeNull();
       expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
-      fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
+      await fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
       expect(mockOpenPaywall).not.toHaveBeenCalled();
       expect(mockPush).toHaveBeenCalledWith('/player/stress-storm?worldId=tide');
     }
   );
 
-  it('shows remaining quota on a free session before play', () => {
+  it('shows remaining quota on a free session before play', async () => {
     mockRemainingPlays = 2;
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.getByTestId('session.access')).toHaveTextContent('Free');
     expect(screen.getByTestId('session.access')).not.toHaveTextContent('Plus');
@@ -547,28 +547,28 @@ describe('world continuity from journey into practice', () => {
     expect(screen.getByTestId('session.quota')).not.toHaveTextContent('2026-09-01');
   });
 
-  it('sends a Plus session to the paywall with an honest CTA', () => {
+  it('sends a Plus session to the paywall with an honest CTA', async () => {
     mockRouteSessionId = 'dream-threshold';
     mockSessionGate = { allowed: false, reason: 'premium-session' };
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.getByTestId('session.access')).toHaveTextContent('Plus');
     expect(screen.getByTestId('session.access')).not.toHaveTextContent('Free');
     expect(screen.queryByText('Free')).toBeNull();
     expect(screen.queryByTestId('session.quota')).toBeNull();
     expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('See Plus options');
-    fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
+    await fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockOpenPaywall).toHaveBeenCalledWith('premium-session');
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('removes every Plus cue from a premium session while subscriptions are disabled', () => {
+  it('removes every Plus cue from a premium session while subscriptions are disabled', async () => {
     mockRouteSessionId = 'dream-threshold';
     mockSubscriptionsEnabled = false;
     mockIsPlus = true;
     mockSessionGate = { allowed: true };
 
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     // Nor a « Free » overline: with subscriptions off it headed every session
     // page with a word that told nothing apart.
@@ -579,14 +579,14 @@ describe('world continuity from journey into practice', () => {
     expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
   });
 
-  it('keeps a contradictory blocked Plus gate playable while subscriptions are disabled', () => {
+  it('keeps a contradictory blocked Plus gate playable while subscriptions are disabled', async () => {
     mockRouteSessionId = 'dream-threshold';
     mockSubscriptionsEnabled = false;
     mockIsPlus = false;
     mockRemainingPlays = 0;
     mockSessionGate = { allowed: false, reason: 'premium-session' };
 
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.queryByTestId('session.access')).toBeNull();
     expect(screen.queryByText('Plus')).toBeNull();
@@ -594,32 +594,32 @@ describe('world continuity from journey into practice', () => {
     expect(screen.queryByTestId('session.quota')).toBeNull();
     expect(screen.queryByTestId('session.quota-alternative')).toBeNull();
     expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
-    fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
+    await fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockOpenPaywall).not.toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledWith('/player/dream-threshold?worldId=constellation');
   });
 
-  it('hides exhausted-quota copy on a free session while subscriptions are disabled', () => {
+  it('hides exhausted-quota copy on a free session while subscriptions are disabled', async () => {
     mockSubscriptionsEnabled = false;
     mockIsPlus = false;
     mockRemainingPlays = 0;
     mockSessionGate = { allowed: false, reason: 'monthly-quota' };
 
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.queryByTestId('session.access')).toBeNull();
     expect(screen.queryByTestId('session.quota')).toBeNull();
     expect(screen.queryByTestId('session.quota-alternative')).toBeNull();
     expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
-    fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
+    await fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockOpenPaywall).not.toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation');
   });
 
-  it('does not keep a start action when the monthly quota is spent', () => {
+  it('does not keep a start action when the monthly quota is spent', async () => {
     mockRemainingPlays = 0;
     mockSessionGate = { allowed: false, reason: 'monthly-quota' };
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.getByTestId('session.access')).toHaveTextContent('Free');
     expect(screen.getByTestId('session.access')).not.toHaveTextContent('Plus');
@@ -631,26 +631,26 @@ describe('world continuity from journey into practice', () => {
     expect(screen.getByTestId(TID.Button.SessionPlay)).not.toHaveTextContent(
       'No free sessions left this month'
     );
-    fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
+    await fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockOpenPaywall).toHaveBeenCalledWith('monthly-quota');
-    fireEvent.press(screen.getByTestId('session.quota-alternative'));
+    await fireEvent.press(screen.getByTestId('session.quota-alternative'));
     expect(mockPush).toHaveBeenCalledWith('/breathe');
   });
 
-  it('keeps Free and Plus mutually exclusive on session detail', () => {
+  it('keeps Free and Plus mutually exclusive on session detail', async () => {
     mockRemainingPlays = 1;
-    const { unmount } = render(<SessionDetail />);
+    const { unmount } = await render(<SessionDetail />);
 
     expect(screen.getByTestId('session.access')).toHaveTextContent('Free');
     expect(screen.queryByText('Plus')).toBeNull();
     expect(screen.getByTestId('session.quota')).toHaveTextContent(
       /1 free session left this month/
     );
-    unmount();
+    await unmount();
 
     mockRouteSessionId = 'dream-threshold';
     mockSessionGate = { allowed: false, reason: 'premium-session' };
-    render(<SessionDetail />);
+    await render(<SessionDetail />);
 
     expect(screen.getByTestId('session.access')).toHaveTextContent('Plus');
     expect(screen.queryByText('Free')).toBeNull();
@@ -660,8 +660,8 @@ describe('world continuity from journey into practice', () => {
   // Was « expose all three benefits without clipping » as three printed lines.
   // The compact card now prints title, length and method; the benefits are
   // read out in its accessible name and printed on the session page.
-  it('keeps a compact session card to title, length and method, with the benefits read out', () => {
-    render(<SessionCard session={SESSION_BY_ID['sleep-descent']} testID="continuity.session.free" />);
+  it('keeps a compact session card to title, length and method, with the benefits read out', async () => {
+    await render(<SessionCard session={SESSION_BY_ID['sleep-descent']} testID="continuity.session.free" />);
 
     expect(screen.getByTestId('continuity.session.free.access')).toHaveTextContent('Free');
     expect(screen.getByTestId('continuity.session.free.access')).not.toHaveTextContent('Plus');
@@ -674,8 +674,8 @@ describe('world continuity from journey into practice', () => {
     );
   });
 
-  it('keeps Plus exclusive of Free on a premium session card', () => {
-    render(<SessionCard session={SESSION_BY_ID['sleep-body-scan']} testID="continuity.session.plus" />);
+  it('keeps Plus exclusive of Free on a premium session card', async () => {
+    await render(<SessionCard session={SESSION_BY_ID['sleep-body-scan']} testID="continuity.session.plus" />);
 
     expect(screen.getByTestId('continuity.session.plus.access')).toHaveTextContent('Plus');
     expect(screen.getByTestId('continuity.session.plus.access')).not.toHaveTextContent('Free');

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native-legacy';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { RouteScreenErrorFallback, ScreenErrorBoundary } from '../ScreenErrorBoundary';
@@ -23,17 +23,17 @@ function Broken(): React.ReactElement {
 
 describe('ScreenErrorBoundary', () => {
   // The native release tour asserts this ID never shows: it must be on the card when it does.
-  it('marks the fallback a screen shows after it throws', () => {
+  it('marks the fallback a screen shows after it throws', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    render(<ScreenErrorBoundary><Broken /></ScreenErrorBoundary>);
+    await render(<ScreenErrorBoundary><Broken /></ScreenErrorBoundary>);
     expect(screen.getByTestId('screen.errorBoundary')).toBeTruthy();
   });
 
-  it('marks the router fallback and leaves for Home without retrying', () => {
+  it('marks the router fallback and leaves for Home without retrying', async () => {
     const retry = jest.fn(async () => undefined);
-    render(<RouteScreenErrorFallback error={new Error('broken route')} retry={retry} />);
+    await render(<RouteScreenErrorFallback error={new Error('broken route')} retry={retry} />);
     expect(screen.getByTestId('screen.errorBoundary')).toBeTruthy();
-    fireEvent.press(screen.getByLabelText('error.go_home'));
+    await fireEvent.press(screen.getByLabelText('error.go_home'));
     expect(mockReplace).toHaveBeenCalledWith('/(tabs)');
     expect(retry).not.toHaveBeenCalled();
   });
