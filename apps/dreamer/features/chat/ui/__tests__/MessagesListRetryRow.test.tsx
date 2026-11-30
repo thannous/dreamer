@@ -1,7 +1,8 @@
 /** @jest-environment jsdom */
 // Isolation exception: a device journey shows that « Try again » did nothing, not which
 // render's handler the drawn row kept. The list stand-in renders a row again only when its
-// item or `extraData` changes, like LegendList's containers.
+// item or `extraData` changes, like LegendList's containers, and with `recycleItems` reuses
+// the row at the same position for another message.
 import React, { useMemo } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
@@ -41,9 +42,15 @@ jest.mock('@legendapp/list/reanimated', () => {
     (previous: any, next: any) => previous.item === next.item && previous.extraData === next.extraData,
   );
   return {
-    AnimatedLegendList: ({ data, renderItem, keyExtractor, extraData }: any) => (
+    AnimatedLegendList: ({ data, renderItem, keyExtractor, extraData, recycleItems }: any) => (
       <div>{data.map((item: ChatMessage, index: number) => (
-        <Row key={keyExtractor(item)} item={item} index={index} renderItem={renderItem} extraData={extraData} />
+        <Row
+          key={recycleItems ? index : keyExtractor(item)}
+          item={item}
+          index={index}
+          renderItem={renderItem}
+          extraData={extraData}
+        />
       ))}</div>
     ),
   };
@@ -86,5 +93,38 @@ describe('MessagesList retry row', () => {
   it('shows the retry label next to its icon', () => {
     render(<Screen locked={false} onRetry={jest.fn()} />);
     expect(screen.getByLabelText('Retry').textContent).toBe('Retry');
+  });
+
+  it('offers no retry on a failed reply that carries no retry request', () => {
+    const limitReached: ChatMessage = {
+      id: 'error-limit', role: 'model', text: 'Synthetic plan limit reached', createdAt: 2, meta: { isError: true },
+    };
+    const view = render(<MessagesList messages={[question, limitReached]} onRetryMessage={jest.fn()} retryA11yLabel="Retry" />);
+
+    expect(view.container.textContent).toContain(limitReached.text);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('shows in a reused row only the message it now holds, with that message’s retry', () => {
+    const failedReply = (id: string, text: string): ChatMessage => ({
+      id, role: 'model', text, createdAt: 2,
+      meta: { isError: true, retry: { messageText: `${text} question`, clientRequestId: `${id}-request` } },
+    });
+    const previous = failedReply('error-previous', 'Previous failed reply');
+    const next = failedReply('error-next', 'Next failed reply');
+    const recovered: ChatMessage = { id: 'reply-recovered', role: 'model', text: 'Recovered reply', createdAt: 3 };
+    const onRetry = jest.fn();
+    const view = render(<MessagesList messages={[previous]} onRetryMessage={onRetry} retryA11yLabel="Retry" />);
+
+    view.rerender(<MessagesList messages={[next]} onRetryMessage={onRetry} retryA11yLabel="Retry" />);
+    expect(view.container.textContent).toContain(next.text);
+    expect(view.container.textContent).not.toContain(previous.text);
+    fireEvent.click(screen.getByLabelText('Retry'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(onRetry).toHaveBeenCalledWith(next);
+
+    view.rerender(<MessagesList messages={[recovered]} onRetryMessage={onRetry} retryA11yLabel="Retry" />);
+    expect(view.container.textContent).toContain(recovered.text);
+    expect(screen.queryByLabelText('Retry')).toBeNull();
   });
 });

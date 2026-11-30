@@ -773,8 +773,6 @@ export default {
     // Lucid's library, so the scope is the app folders, not a list. A release runs them too (the
     // engine asks every PR check of a release): about 2 s. Serial: measured beside the parallel
     // step, a budget would be the machine's.
-    // The third vitest file, messagesList-rerender.perf.test.tsx, is left out: it times nothing
-    // and has failed to resolve Expo's build since the 58.1 update.
     {
       name: 'time-budgets',
       command: 'npx vitest run --config vitest.config.mts tests/perf',
