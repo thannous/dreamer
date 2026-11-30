@@ -38,6 +38,23 @@ test('a journal path keeps the journal parcours and leaves the others out', () =
   assert.equal(decision.exclude.home, 'le diff ne touche pas ce parcours');
 });
 
+test('ritual and root layout sources select their own parcours when changed alone', () => {
+  const journeys = [
+    { id: 'exploration', tags: [], file: 'tools/e2e/tests/dreamer-explorer-repertoire.web.e2e.ts' },
+    { id: 'navigation', tags: [], file: 'tools/e2e/tests/dreamer-desktop-shell.web.e2e.ts' },
+  ];
+  for (const [file, zone] of [
+    ['app/ritual/[id].tsx', 'exploration'],
+    ['apps/dreamer/features/ritual/RitualDetailScreen.tsx', 'exploration'],
+    ['app/_layout.tsx', 'navigation'],
+    ['apps/dreamer/core/ui/DreamerRootLayout.tsx', 'navigation'],
+  ]) {
+    const decision = parcoursExclude(journeys, [file]);
+    assert.equal(decision.note, zone, file);
+    assert.deepEqual(decision.relevance, { [zone]: RELEVANCE_ZONE }, file);
+  }
+});
+
 test('capture save maps to sauvegarde and journal storage maps to both', () => {
   assert.deepEqual(zonesForFiles(['apps/dreamer/features/capture/save.ts']).map(zone => zone.id), ['sauvegarde']);
   assert.deepEqual(zonesForFiles(['apps/dreamer/features/journal/remote/repository.ts']).map(zone => zone.id).sort(), ['journal', 'sauvegarde']);

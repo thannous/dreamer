@@ -248,8 +248,9 @@ export const ZONES = [
     id: 'exploration', tags: ['zone-exploration'], product: 'dreamer', platform: 'web',
     sources: [
       'app/(tabs)/explore.tsx', 'app/symbol-detail/', 'app/symbol-dictionary.tsx',
-      'app/dream-guide/', 'app/dream-guides.tsx', 'app/collection.tsx',
+      'app/dream-guide/', 'app/dream-guides.tsx', 'app/collection.tsx', 'app/ritual/',
       'apps/dreamer/features/symbols/', 'apps/dreamer/features/badges/', 'apps/dreamer/features/guides/',
+      'apps/dreamer/features/ritual/',
     ],
     tests: [
       'tools/e2e/tests/dreamer-explorer-repertoire.web.e2e.ts',
@@ -295,8 +296,11 @@ export const ZONES = [
   },
   {
     id: 'navigation', tags: ['zone-navigation'], product: 'dreamer', platform: 'web',
-    sources: ['app/(tabs)/_layout.tsx', 'shared/ui/TabBarGlass.tsx', 'apps/dreamer/core/navigation/',
-      'shared/design/ContentWindowContext.tsx', 'shared/design/layout.ts'],
+    sources: [
+      'app/_layout.tsx', 'app/(tabs)/_layout.tsx', 'apps/dreamer/core/ui/DreamerRootLayout.tsx',
+      'shared/ui/TabBarGlass.tsx', 'apps/dreamer/core/navigation/',
+      'shared/design/ContentWindowContext.tsx', 'shared/design/layout.ts',
+    ],
     tests: ['tools/e2e/tests/dreamer-desktop-shell.web.e2e.ts', 'tools/e2e/tests/dreamer-visual-overflow.web.e2e.ts'],
   },
   {
