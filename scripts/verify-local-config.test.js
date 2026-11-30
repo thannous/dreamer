@@ -719,7 +719,7 @@ const UNCHECKED_JOURNEYS = {
     journeys: ['tests/dreamer-personas.mobile.e2e.ts'],
     runBy: 'npm run release:simulators -- --personas',
     listed: ['E2E_NATIVE_MOCK_MODE=true E2E_PERSONAS=1 node tools/e2e/run.mjs dreamer ios run --tag personas'],
-    reason: 'model-driven personas on the owner\'s ChatGPT subscription, on simulator Release builds',
+    reason: 'model-driven personas on the saved model login (npm run test:testerarmy:login), on simulator Release builds',
   },
   'Dreamer native visual captures': {
     journeys: ['tests/dreamer.{backgrounds,scroll}.mobile.e2e.ts'],
@@ -740,7 +740,7 @@ const UNCHECKED_JOURNEYS = {
     journeys: ['tests/*-personas.web.e2e.ts'],
     runBy: 'npm run test:testerarmy:all',
     listed: ['dreamer', 'lucid', 'meditation'].map((product) => `E2E_PERSONAS=1 node tools/e2e/run.mjs ${product} web run --tag personas`),
-    reason: 'model-driven personas on the owner\'s ChatGPT subscription (npm run test:testerarmy:login), in the full campaign: no proof spends model calls',
+    reason: 'model-driven personas on the saved model login (npm run test:testerarmy:login), in the full campaign: no proof spends model calls',
   },
   'Branch journeys': {
     journeys: ['tests/branch.web.e2e.ts'],
