@@ -1,6 +1,6 @@
 // Linux native qualification: requires flock, setsid and /proc. Run separately from common contracts.
 // Tests of scripts/verify-local.mjs, the engine of the common delivery rule.
-// Each repository keeps and pins its own copy. Run: node --test scripts/test-verify-local.mjs
+// Each repository keeps and pins its own copy. The common cases are scripts/test-verify-local-*.mjs.
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';

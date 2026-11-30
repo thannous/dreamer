@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after } from 'node:test';
@@ -19,6 +19,9 @@ export async function gone(pid) {
 }
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
+// The ENGINE_SHA256 pin of this repository's config is checked by
+// scripts/verify-local-config.test.js (verify-config): the engine tests read
+// only scratch configs like this one, so a config edit does not rerun them.
 export const CONFIG = `export const ENGINE_SHA256 = '${ENGINE_FILE_SHA256}';
 export default {
   mainBranch: 'main',
@@ -40,16 +43,12 @@ export default {
 
 let counter = 0;
 
-export function makeRepository() {
-  counter += 1;
-  const base = path.join(scratch, `case-${counter}`);
-  const origin = path.join(base, 'origin.git');
+/** The environment, git runner and writer of a fixture repository under <base>. */
+function repositoryAt(base) {
   const work = path.join(base, 'work');
-  const runLog = path.join(base, 'run.log');
-  mkdirSync(base, { recursive: true });
   const env = {
     ...cleanGitEnv(),
-    RUN_LOG: runLog,
+    RUN_LOG: path.join(base, 'run.log'),
     GIT_AUTHOR_NAME: 'Test',
     GIT_AUTHOR_EMAIL: 'test@example.com',
     GIT_COMMITTER_NAME: 'Test',
@@ -64,13 +63,30 @@ export function makeRepository() {
     if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
     return result.stdout.trim();
   };
-  git(['init', '--quiet', '--bare', '--initial-branch=main', origin], base);
-  git(['clone', '--quiet', origin, work], base);
-  git(['checkout', '--quiet', '-b', 'main']);
   const write = (file, content) => {
     mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
     writeFileSync(path.join(work, file), content);
   };
+  return { work, env, git, write };
+}
+
+let template = null;
+
+/**
+ * The state every fixture repository starts from: a bare origin.git and its
+ * clone, work, with the fixture's first commit pushed to main. Built once per
+ * test file (each runs in its own process with its own scratch), then copied
+ * for each repository, which costs a tenth of the git commands; a copy shares
+ * nothing with the template or another copy.
+ */
+function templateRepository() {
+  if (template) return template;
+  const base = path.join(scratch, 'template');
+  mkdirSync(base, { recursive: true });
+  const { work, git, write } = repositoryAt(base);
+  git(['init', '--quiet', '--bare', '--initial-branch=main', path.join(base, 'origin.git')], base);
+  git(['clone', '--quiet', path.join(base, 'origin.git'), work], base);
+  git(['checkout', '--quiet', '-b', 'main']);
   write('verify-local.config.mjs', CONFIG);
   write('package.json', '{ "name": "fixture", "packageManager": "npm@11.0.0" }\n');
   write('package-lock.json', '{ "lockfileVersion": 3 }\n');
@@ -80,6 +96,24 @@ export function makeRepository() {
   git(['add', '-A']);
   git(['commit', '--quiet', '-m', 'init']);
   git(['push', '--quiet', 'origin', 'main']);
+  template = base;
+  return template;
+}
+
+export function makeRepository() {
+  counter += 1;
+  const base = path.join(scratch, `case-${counter}`);
+  const origin = path.join(base, 'origin.git');
+  const runLog = path.join(base, 'run.log');
+  const from = templateRepository();
+  cpSync(from, base, { recursive: true });
+  // The clone's remote is the template's origin: point it at this copy's own.
+  const gitConfig = path.join(base, 'work', '.git', 'config');
+  const templateOrigin = path.join(from, 'origin.git');
+  const text = readFileSync(gitConfig, 'utf8');
+  if (!text.includes(templateOrigin)) throw new Error(`${gitConfig} does not name ${templateOrigin}`);
+  writeFileSync(gitConfig, text.split(templateOrigin).join(origin));
+  const { work, env, git, write } = repositoryAt(base);
   const commit = (message, files) => {
     for (const [file, content] of Object.entries(files)) write(file, content);
     git(['add', '-A']);
