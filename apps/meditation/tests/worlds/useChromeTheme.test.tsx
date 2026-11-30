@@ -121,21 +121,29 @@ describe('useChromeTheme', () => {
     });
   });
 
-  it('returns to the app theme outside the immersive tabs', async () => {
-    const view = await mountChrome();
+  // Each row pairs a world with the opposite app theme, so only ThemeContext can explain the result.
+  it.each([
+    { worldId: 'dawn' as const, appMode: 'dark' as const, colors: NightTheme },
+    { worldId: 'forest' as const, appMode: 'light' as const, colors: PaperTheme },
+  ])(
+    'returns to the $appMode app theme outside the immersive tabs, even in the $worldId world',
+    async ({ worldId, appMode, colors }) => {
+      const view = await mountChrome();
 
-    await act(async () => {
-      await view.result.current.world.setWorld('dawn');
-    });
+      await act(async () => {
+        await view.result.current.world.setWorld(worldId);
+      });
+      expect(view.result.current.world.world.appearance).not.toBe(appMode);
 
-    mockPathname = '/settings';
-    mockAppMode = 'dark';
-    view.rerender(undefined);
+      mockPathname = '/settings';
+      mockAppMode = appMode;
+      view.rerender(undefined);
 
-    expect(view.result.current.chrome).toMatchObject({
-      mode: 'dark',
-      colors: NightTheme,
-      followsWorld: false,
-    });
-  });
+      expect(view.result.current.chrome).toMatchObject({
+        mode: appMode,
+        colors,
+        followsWorld: false,
+      });
+    }
+  );
 });

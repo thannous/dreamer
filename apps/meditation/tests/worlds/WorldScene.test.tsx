@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { render, screen } from '@testing-library/react-native-legacy';
 import React from 'react';
-import { Text as RNText } from 'react-native';
+import { Text as RNText, StyleSheet } from 'react-native';
 
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { Duration } from '@/constants/motion';
@@ -12,6 +12,8 @@ import { WORLD_BY_ID } from '@/constants/worlds';
 
 let mockIsFocused = true;
 let mockReducedMotion = false;
+// The app-wide breath; 0.5 is where a paused scene holds it.
+let mockBreathProgress = 0.5;
 
 jest.mock('expo-router', () => ({
   useIsFocused: () => mockIsFocused,
@@ -19,6 +21,16 @@ jest.mock('expo-router', () => ({
 
 jest.mock('@/hooks/useReducedMotion', () => ({
   useReducedMotion: () => mockReducedMotion,
+}));
+
+jest.mock('@/context/BreathContext', () => ({
+  useBreath: () => ({
+    progress: { get: () => mockBreathProgress, value: mockBreathProgress },
+    isStill: false,
+    holdAtExhale: () => {},
+    playOneCycle: () => {},
+    resumeAmbient: () => {},
+  }),
 }));
 
 jest.mock('uniwind', () => {
@@ -34,6 +46,7 @@ describe('WorldScene', () => {
   beforeEach(() => {
     mockIsFocused = true;
     mockReducedMotion = false;
+    mockBreathProgress = 0.5;
   });
 
   it('uses the requested artwork role and updates it when the role changes', () => {
@@ -105,6 +118,10 @@ describe('WorldScene', () => {
   });
 
   it('cross-dissolves world artwork and removes motion when reduced motion is enabled', () => {
+    // Full inhale: a moving scene tilts its orbit, a still one holds it level.
+    mockBreathProgress = 1;
+    const orbitStyle = (view: ReturnType<typeof render>) =>
+      StyleSheet.flatten(view.root.findByProps({ testID: 'world-scene-motion.orbit' }).props.style);
     const view = render(
       <WorldScene world={WORLD_BY_ID.constellation} artwork="journey">
         <RNText>Monde</RNText>
@@ -112,17 +129,17 @@ describe('WorldScene', () => {
     );
 
     expect(view.UNSAFE_getByType(Image).props.transition).toBe(Duration.slow);
-    expect(view.root.findByProps({ testID: 'world-scene-motion.orbit' })).toBeTruthy();
+    expect(orbitStyle(view).transform).toContainEqual({ rotate: '-0.16deg' });
 
     mockReducedMotion = true;
     view.rerender(
-      <WorldScene world={WORLD_BY_ID.dawn} artwork="journey">
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="journey">
         <RNText>Monde</RNText>
       </WorldScene>
     );
 
     expect(view.UNSAFE_getByType(Image).props.transition).toBe(0);
-    expect(view.root.findByProps({ testID: 'world-scene-motion.rise' })).toBeTruthy();
+    expect(orbitStyle(view).transform).toContainEqual({ rotate: '0deg' });
   });
 
   it('owns the status bar only while focused and follows the world appearance', () => {

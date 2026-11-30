@@ -110,12 +110,22 @@ describe('Search and Profile world surfaces', () => {
     await renderInWorld('search', 'constellation');
 
     expect(screen.getByTestId('search.category-title.dream-prep').props.numberOfLines).toBeUndefined();
+  });
+
+  it('keeps Search content above the tab bar and its title clear of the drawer button', async () => {
+    await renderInWorld('search', 'constellation');
+
     expect(screen.getByTestId(TID.Screen.Search).props.contentContainerStyle).toEqual(
       expect.objectContaining({ paddingBottom: 96 })
     );
     expect(screen.getByTestId('search.title-row').props.style).toEqual(
       expect.objectContaining({ paddingRight: 56 })
     );
+  });
+
+  it('reads a Search category hint to assistive technology', async () => {
+    await renderInWorld('search', 'constellation');
+
     expect(screen.getByTestId(TID.Option.CategoryDreamPrep).props.accessibilityHint).toBe(
       'Ask the night a question'
     );
@@ -124,7 +134,7 @@ describe('Search and Profile world surfaces', () => {
   // Was « … by all three benefits » printed on every card. A list row now
   // shows title, length and method only: the three benefits made each card six
   // lines tall. They stay in the accessible name and on the session page.
-  it('distinguishes free Search cards from Plus category rows, with the benefits in the accessible name', async () => {
+  it('marks a free Search card as Free, not Plus, with the benefits in the accessible name', async () => {
     await renderInWorld('search', 'constellation');
 
     const prefix = TID.Option.SearchSleepDescent;
