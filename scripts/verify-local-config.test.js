@@ -138,7 +138,7 @@ describe('verify-local.config.mjs', () => {
       return candidates.find((candidate) => existsSync(path.join(ROOT, candidate)) && statSync(path.join(ROOT, candidate)).isFile()) ?? null;
     };
     const files = tracked();
-    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards'];
+    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'reflection-launchers'];
     for (const name of scopedChecks) {
       const check = checkNamed(name);
       // The files it names one by one (a whole-folder glob is read as text, not imported).
@@ -639,11 +639,6 @@ describe('verify-local.config.mjs', () => {
 const UNCOLLECTED = {
   'apps/dreamer/features/chat/ui/__tests__/messagesList-rerender.perf.test.tsx':
     'vitest only (Jest leaves out *.perf.test.*) and outside the tests/perf folder time-budgets runs: it times nothing and has failed to resolve Expo since the 58.1 update',
-  // The launchers of the TI559 reflection evaluations (credentials, Deno permissions, output paths),
-  // run by the reflection:*:check scripts of package.json, which no check runs.
-  'scripts/run-chat20-optimized.test.cjs': 'found by the guard, not yet wired',
-  'scripts/run-reflection-evaluation.test.cjs': 'found by the guard, not yet wired',
-  'scripts/run-ti559-completion.test.cjs': 'found by the guard, not yet wired',
 };
 
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;

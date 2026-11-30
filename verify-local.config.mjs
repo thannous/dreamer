@@ -684,6 +684,18 @@ export default {
       parallel: true,
       inputs: ['supabase/migrations/**', 'scripts/check-migration-grants.cjs', 'scripts/check-migration-grants.test.cjs', 'package.json'],
     },
+    // The launchers of the reflection evaluations (credentials, Deno permissions, output
+    // paths). Only the reflection:*:check scripts of package.json ran their tests, and no
+    // check runs those: found by the test-collection guard below. 1 s.
+    {
+      name: 'reflection-launchers',
+      command: 'node --test scripts/run-chat20-optimized.test.cjs scripts/run-reflection-evaluation.test.cjs scripts/run-ti559-completion.test.cjs',
+      parallel: true,
+      ...scoped([
+        'scripts/run-chat20-optimized.test.cjs', 'scripts/run-reflection-evaluation.test.cjs', 'scripts/run-ti559-completion.test.cjs',
+        'scripts/run-chat20-optimized.cjs', 'scripts/run-reflection-evaluation.cjs', 'scripts/run-ti559-completion.cjs', 'scripts/run-ti559-compact.cjs',
+      ]),
+    },
     // Every test file runs in a check (AGENTS.md, Tests): the guard reads these
     // commands and asks Jest and vitest what they collect. Five files no runner
     // collected were found by hand, one drifted red unseen. Whole-tree inputs
