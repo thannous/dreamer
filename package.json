@@ -441,7 +441,8 @@
   "private": true,
   "enriched-markdown": {
     "enableMath": false,
-    "enableCodeHighlight": false
+    "enableCodeHighlight": false,
+    "enableVideo": false
   },
   "expo": {
     "install": {

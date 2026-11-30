@@ -273,6 +273,7 @@
         }
       ],
       "./plugins/withWidgetPrivacyManifest",
+      "./plugins/withDreamerIosSizeOptimization",
       [
         "expo-widgets",
         {

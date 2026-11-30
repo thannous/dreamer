@@ -200,6 +200,7 @@ function createLucidExpoConfig(baseExpo: ExpoConfig): ExpoConfig {
       name !== '@react-native-google-signin/google-signin' &&
       name !== './plugins/withDisableNotificationsBootActions' &&
       name !== './plugins/withAndroidR8Optimization' &&
+      name !== './plugins/withDreamerIosSizeOptimization' &&
       name !== 'expo-app-intents' &&
       name !== './plugins/withAppIntentsLocalizations' &&
       // The widgets open Dreamer's capture, journal and sleep sounds.
