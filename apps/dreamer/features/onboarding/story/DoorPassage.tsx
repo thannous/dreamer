@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import React, { useEffect, useEffectEvent, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
-  Easing, interpolate, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming,
+  Easing, interpolate, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -41,7 +41,12 @@ const BEAT = {
   reveal: 2820, revealFor: 560,
 } as const;
 const REDUCED = { reveal: 900, revealFor: 360 } as const;
-const COVERED = 60;
+/**
+ * The night closes over the screen as the story sheet starts to slide away, then holds:
+ * fast enough that the sheet uncovers the door's night, not the step it was opened from.
+ */
+const VEIL_IN = 160;
+const COVERED = VEIL_IN + 20;
 /** A door resists, then gives: a slow start, a long swing, a soft stop. */
 const SWING = Easing.bezier(0.6, 0, 0.3, 1);
 /** A step taken: it gathers pace until the light takes over. */
@@ -80,19 +85,21 @@ const MOTES = [
 /**
  * The end of the onboarding stories: the reader walks through the blue door into
  * its light. `onCovered` fires once the screen is hidden, so the next step can
- * settle out of sight; `onDone` once it is revealed. A touch skips to the end.
+ * settle out of sight; `onReveal` as the light starts to lift, so that step can arrive
+ * with it; `onDone` once it is revealed. A touch skips to the end.
  */
-export function DoorPassage({ onCovered, onDone }: { onCovered: () => void; onDone: () => void }) {
+export function DoorPassage({ onCovered, onReveal, onDone }: { onCovered: () => void; onReveal?: () => void; onDone: () => void }) {
   const reduced = useReducedMotion();
   const { width, height } = useContentWindow();
-  // The night is already there when the sheet slides away: nothing of the previous step shows through.
-  const veil = useSharedValue(1);
+  // The night closes in while the sheet slides away; the next step settles once it holds.
+  const veil = useSharedValue(0);
   const arrive = useSharedValue(reduced ? 1 : 0);
   const open = useSharedValue(reduced ? 1 : 0);
   const walk = useSharedValue(0);
   const bloom = useSharedValue(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const covered = useRef(false);
+  const revealed = useRef(false);
   const finished = useRef(false);
   // Deep enough that the doorway outgrows the screen on every side.
   const depth = Math.max(width / OPENING.width, height / OPENING.height) * 2.2;
@@ -101,6 +108,11 @@ export function DoorPassage({ onCovered, onDone }: { onCovered: () => void; onDo
     if (covered.current) return;
     covered.current = true;
     onCovered();
+  };
+  const reveal = () => {
+    if (revealed.current) return;
+    revealed.current = true;
+    onReveal?.();
   };
   const finish = () => {
     if (finished.current) return;
@@ -118,17 +130,21 @@ export function DoorPassage({ onCovered, onDone }: { onCovered: () => void; onDo
       bloom.set(withDelay(BEAT.bloom, withTiming(1, { duration: BEAT.bloomFor, easing: EASING.out })));
     }
     // The night holds through the passage, then lifts on the next step.
-    // A fade is kept under Reduce Motion; Reanimated would otherwise jump to the end.
-    veil.set(withDelay(
-      beat.reveal,
-      withTiming(0, { duration: beat.revealFor, easing: EASING.out, reduceMotion: ReduceMotion.Never }),
-      ReduceMotion.Never,
+    // The fades are kept under Reduce Motion; Reanimated would otherwise jump to the end.
+    veil.set(withSequence(
+      withTiming(1, { duration: VEIL_IN, easing: EASING.out, reduceMotion: ReduceMotion.Never }),
+      withDelay(
+        beat.reveal - VEIL_IN,
+        withTiming(0, { duration: beat.revealFor, easing: EASING.out, reduceMotion: ReduceMotion.Never }),
+        ReduceMotion.Never,
+      ),
     ));
     const haptic = (style: Haptics.ImpactFeedbackStyle) => {
       if (process.env.EXPO_OS !== 'web') void Haptics.impactAsync(style);
     };
     timers.current = [
       setTimeout(cover, COVERED),
+      setTimeout(reveal, beat.reveal),
       setTimeout(finish, beat.reveal + beat.revealFor),
       ...(reduced ? [] : [
         setTimeout(() => haptic(Haptics.ImpactFeedbackStyle.Soft), BEAT.open + 60),
@@ -144,6 +160,7 @@ export function DoorPassage({ onCovered, onDone }: { onCovered: () => void; onDo
     if (finished.current) return;
     timers.current.forEach(clearTimeout);
     cover();
+    reveal();
     veil.set(withTiming(0, { duration: 280, easing: EASING.out, reduceMotion: ReduceMotion.Never }));
     timers.current = [setTimeout(finish, 300)];
   };
@@ -327,9 +344,10 @@ function Leaf({ reduced }: { reduced: boolean }) {
     {!reduced ? <View style={[StyleSheet.absoluteFill, styles.leafClip]}>
       <Animated.View style={[styles.sheen, {
         animationName: {
-          from: { transform: [{ translateX: -w }, { rotate: '18deg' }], opacity: 0 },
+          // From the moon's side, top right, like every pass of light in the story.
+          from: { transform: [{ translateX: w * 1.6 }, { rotate: '-18deg' }], opacity: 0 },
           '30%': { opacity: 1 },
-          to: { transform: [{ translateX: w * 1.6 }, { rotate: '18deg' }], opacity: 0 },
+          to: { transform: [{ translateX: -w }, { rotate: '-18deg' }], opacity: 0 },
         },
         animationDuration: 1000,
         animationDelay: BEAT.sheen,

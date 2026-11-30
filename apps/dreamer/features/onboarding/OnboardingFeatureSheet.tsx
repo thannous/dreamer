@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { AccessibilityInfo, Platform, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,16 +11,17 @@ import { DarkTheme } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { CAPTURE_BEATS, CaptureStory } from './CaptureStory';
-import { DialogueStory, EXPLORE_BEATS } from './DialogueStory';
+import { CAPTURE_BEATS, CAPTURE_SCENE_END, CaptureStory } from './CaptureStory';
+import { DialogueStory, EXPLORE_BEATS, EXPLORE_FOLLOWUP, exploreSceneEnd } from './DialogueStory';
 import {
   HEADLINE_SETTLE, Headline, STORY_DEMO_STEP, StoryProgress, StoryScene, useFeatureStory,
 } from './FeatureStory';
-import { SymbolConstellation } from './SymbolConstellation';
+import { CONNECT_SCENE_END, SymbolConstellation } from './SymbolConstellation';
 import { StoryButton } from './story/StoryButton';
 import { StoryFrame, SUBTITLE_SPACE, SUBTITLE_STAGGER } from './story/StoryFrame';
 import { StoryNight } from './story/StoryNight';
-import { wordRevealDuration } from './story/StoryText';
+import { STORY_EXIT, StorySwap } from './story/StorySwap';
+import { lingerHold, readingHold, wordRevealDuration } from './story/StoryText';
 import { TypeScale } from '@/shared/design/typeScale';
 
 export type OnboardingFeature = 'capture' | 'connect' | 'explore';
@@ -30,29 +31,71 @@ const NIGHT = getNoctaliaDesignTokens(DarkTheme, 'dark');
 /** When each scene has played its part and its subtitle may follow. */
 const SUBTITLE_DELAYS: Record<OnboardingFeature, readonly number[]> = {
   capture: [CAPTURE_BEATS.dream, CAPTURE_BEATS.forget, CAPTURE_BEATS.tell],
-  connect: [1000, 1000, 1300],
+  // Once the thread has arrived and its symbol has answered.
+  connect: [1100, 1100, 1300],
   explore: EXPLORE_BEATS.subtitles,
 };
 
-function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHeight, onAnswer }: {
+/** When a story slide's scene has finished moving, in milliseconds from its arrival. */
+/** A told page with no sentence under its scene: the scene's own words are all it says. */
+const isSilent = (feature: OnboardingFeature, step: number) => feature === 'explore' && step === EXPLORE_FOLLOWUP.step;
+
+function sceneEnd(feature: OnboardingFeature, step: number, t: (key: string) => string): number {
+  if (feature === 'capture') return CAPTURE_SCENE_END[step] ?? 0;
+  if (feature === 'explore') return exploreSceneEnd(step, t);
+  return CONNECT_SCENE_END;
+}
+
+/** One act of a chapter: its three told scenes, or the example they lead to. */
+type Act = { feature: OnboardingFeature; step: number };
+
+/**
+ * A chapter is told in two acts: three scenes, then an example to touch. Within an act
+ * nothing is cut: the scene carries on from page to page, the headline rolls and the
+ * subtitle hands over. Between acts, and between chapters, the act that was there fades
+ * as a whole while the next plays its entrance over it.
+ */
+function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHeight, onAnswer, onTouch }: {
   feature: OnboardingFeature; step: number; reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; frameHeight: number;
   /** Called when the reader answers the dialogue example, with how long Noctalia's reply takes. */
   onAnswer: (replyDuration: number) => void;
+  /** Called when the reader touches something in a told scene. */
+  onTouch: () => void;
+}) {
+  const act = useMemo<Act>(() => ({ feature, step }), [feature, step]);
+  // Where the page sits in the whole story, to know which way it was turned.
+  const order = CHAPTERS.indexOf(feature) * (STORY_DEMO_STEP + 1) + step;
+  const [turn, setTurn] = useState<{ order: number; direction: 1 | -1 }>({ order, direction: 1 });
+  if (turn.order !== order) setTurn({ order, direction: order > turn.order ? 1 : -1 });
+  const direction = turn.order === order ? turn.direction : order > turn.order ? 1 : -1;
+  return <StorySwap swapKey={`${feature}-${step === STORY_DEMO_STEP ? 'example' : 'story'}`} value={act}
+    // The room around an act is its own, so the one leaving keeps its place to the point.
+    // The told dream recedes further: the camera pulls back from its door to the example.
+    itemStyle={styles.narrative} leave={{ scale: feature === 'capture' && step === STORY_DEMO_STEP ? 0.9 : 0.98 }}
+    render={(shown, leaving) => <NarrativeAct act={shown} direction={direction} reduced={reduced} tokens={tokens}
+      stageHeight={stageHeight} frameHeight={frameHeight} onAnswer={leaving ? undefined : onAnswer}
+      onTouch={leaving ? undefined : onTouch} />} />;
+}
+
+function NarrativeAct({ act: { feature, step }, direction, reduced, tokens, stageHeight, frameHeight, onAnswer, onTouch }: {
+  act: Act; direction: 1 | -1; reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; frameHeight: number;
+  onAnswer?: (replyDuration: number) => void;
+  onTouch?: () => void;
 }) {
   const { t } = useTranslation();
   const demo = step === STORY_DEMO_STEP;
   const scene = demo ? 'demo' : String(step);
-  const body = t(`onboarding.narrative.${feature}.${scene}.body`);
+  const body = isSilent(feature, step) ? '' : t(`onboarding.narrative.${feature}.${scene}.body`);
   // The dialogue example sets its own question, large, beside the door it is about.
   const dialogueExample = demo && feature === 'explore';
   const sceneHeight = demo ? stageHeight : frameHeight - SUBTITLE_SPACE;
   const visual = feature === 'capture' ? <CaptureStory step={step} reduced={reduced} tokens={tokens} stageHeight={sceneHeight} /> :
-    feature === 'connect' ? <SymbolConstellation tokens={tokens} storyStep={demo ? undefined : step} stageHeight={sceneHeight} /> :
+    feature === 'connect' ? <SymbolConstellation tokens={tokens} storyStep={demo ? undefined : step} stageHeight={sceneHeight} onInteraction={demo ? undefined : onTouch} /> :
       <DialogueStory step={step} tokens={tokens} stageHeight={sceneHeight} onAnswer={onAnswer} />;
-  return <View style={styles.narrative}>
-    <View key={step} style={[styles.copy, (!demo || dialogueExample) && styles.storyCopy]}>
-      <Headline text={t(`onboarding.narrative.${feature}.${scene}.title`)} lineHeight={styles.title.lineHeight}
-        style={[styles.title, { color: tokens.text.primary }]} />
+  return <>
+    <View style={[styles.copy, (!demo || dialogueExample) && styles.storyCopy]}>
+      <Headline text={t(`onboarding.narrative.${feature}.${scene}.title`)} pageKey={`${feature}-${step}`} direction={direction}
+        lineHeight={styles.title.lineHeight} style={[styles.title, { color: tokens.text.primary }]} />
       {demo && !dialogueExample ? <StoryScene delay={HEADLINE_SETTLE}>
         <Text style={[styles.body, { color: tokens.text.secondary, textShadowColor: tokens.illustration.scrim }]}>{body}</Text>
       </StoryScene> : null}
@@ -62,11 +105,11 @@ function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHe
         {/* Each slide is a scene played in the same night; its sentence is the subtitle. */}
         {demo ? visual : <StoryFrame height={frameHeight} tokens={tokens} subtitle={body}
           subtitleDelay={SUBTITLE_DELAYS[feature][step]} sceneKey={step}>
-          <View key={step} style={styles.sceneSlot}>{visual}</View>
+          <View style={styles.sceneSlot}>{visual}</View>
         </StoryFrame>}
       </View>
     </View>
-  </View>;
+  </>;
 }
 
 // The night's decor runs past the sheet's edges. In a browser that made the sheet scroll
@@ -77,6 +120,25 @@ type FooterLink = { label: string; testID: string; onPress: () => void };
 
 /** How long a fresh page's skip ignores taps, in milliseconds. */
 const SKIP_GUARD = 400;
+/**
+ * Pages that turn by themselves: the reader only watches the story unfold there (the
+ * dream told from night to morning, one night after another, a dialogue line by line), so
+ * a button would only interrupt. A button stays where the story changes subject, and
+ * where the reader has something to touch.
+ */
+const AUTO_TURN_PAGES: Record<OnboardingFeature, readonly number[]> = { capture: [0, 1, 2], connect: [0, 1, 2], explore: [0, 1, 2] };
+
+/** Whether a screen reader is running: it reads at its own pace, so nothing turns by itself. */
+function useScreenReaderEnabled() {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    let live = true;
+    AccessibilityInfo.isScreenReaderEnabled().then((on) => { if (live) setEnabled(on); }).catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener('screenReaderChanged', setEnabled);
+    return () => { live = false; subscription.remove(); };
+  }, []);
+  return enabled;
+}
 
 /**
  * The page-turning footer: one button, always in the same place. It arrives once
@@ -84,46 +146,81 @@ const SKIP_GUARD = 400;
  * answered when it is null), and its label names what comes next. The header's
  * back control turns pages the other way; the close button leaves at any time.
  */
-function StoryFooter({ label, testID, readyAt, readyKey, tokens, onNext, skip }: {
+function StoryFooter({ page, label, testID, readyAt, readyKey, tokens, onNext, skip, leave, autoTurn, held = false }: {
+  /** The page it serves: each page starts its own wait, and the footer itself never leaves. */
+  page: string;
   label: string; testID: string; readyAt: number | null; tokens: NoctaliaDesignTokens; onNext: () => void;
+  /** Leaves the stories altogether, discreetly, under the button once it has arrived. */
+  leave?: FooterLink;
+  /** Turns the page by itself this long after the scene is over, instead of offering the button. */
+  autoTurn?: number;
+  /** Nothing turns by itself while the story is held: the reader is being asked something, or leaving. */
+  held?: boolean;
   /** Changes when the wait starts over, such as a new answer that takes as long as the last one. */
   readyKey?: unknown;
   /** Turns the page without waiting for the scene, in the button's place: it gives way once the button arrives. */
   skip?: FooterLink;
 }) {
-  const [ready, setReady] = useState(readyAt !== null && readyAt <= 0);
+  const startsReady = readyAt !== null && readyAt <= 0;
+  // A page's skip ignores the first moments after the turn (`armed`), so a double tap cannot skip two pages.
+  const [wait, setWait] = useState({ page, ready: startsReady, armed: false });
+  if (wait.page !== page) setWait({ page, ready: startsReady, armed: false });
+  const { ready, armed: skipArmed } = wait.page === page ? wait : { ready: startsReady, armed: false };
   useEffect(() => {
     if (ready || readyAt === null) return;
-    const timer = setTimeout(() => setReady(true), readyAt);
+    const timer = setTimeout(() => setWait((current) => (current.page === page ? { ...current, ready: true } : current)), readyAt);
     return () => clearTimeout(timer);
-  }, [ready, readyAt, readyKey]);
-  // A page's skip ignores the first moments after the turn, so a double tap cannot skip two pages.
-  const [skipArmed, setSkipArmed] = useState(false);
+  }, [page, ready, readyAt, readyKey]);
   useEffect(() => {
-    const timer = setTimeout(() => setSkipArmed(true), SKIP_GUARD);
+    const timer = setTimeout(() => setWait((current) => (current.page === page ? { ...current, armed: true } : current)), SKIP_GUARD);
     return () => clearTimeout(timer);
-  }, []);
+  }, [page]);
+  // A page that turns by itself keeps its skip and never shows the button.
+  const offered = ready && autoTurn === undefined;
+  const turnNow = useEffectEvent(onNext);
+  useEffect(() => {
+    if (autoTurn === undefined || !ready || held) return;
+    const timer = setTimeout(() => turnNow(), autoTurn);
+    return () => clearTimeout(timer);
+  }, [autoTurn, held, page, ready]);
+  // The button leaves with the words it had: the next page's only show once it is offered again.
+  const [shownLabel, setShownLabel] = useState(label);
+  if (offered && shownLabel !== label) setShownLabel(label);
   return <BottomSheetActions>
     <View>
-      <StoryArrival shown={ready}>
-        <StoryButton label={label} onPress={onNext} disabled={!ready} testID={testID} tokens={tokens} />
+      <StoryArrival shown={offered}>
+        <StoryButton label={offered ? label : shownLabel} onPress={onNext} disabled={!offered} testID={testID} tokens={tokens} />
       </StoryArrival>
       {/* The skip waits with the reader in the button's place and fades out as the button
           arrives there: no row of its own, so the scene keeps the room under it. */}
-      {skip ? <StoryArrival shown={!ready} style={StyleSheet.absoluteFill}>
+      {skip ? <StoryArrival shown={!offered} after={STORY_EXIT} style={StyleSheet.absoluteFill}>
         {/* Once the button is there, the faded skip lets every tap through to it. On the web a
             parent's pointerEvents reaches only its direct children, so the text says it too. */}
-        <PressableScale accessibilityRole="button" onPress={skip.onPress} disabled={ready || !skipArmed}
-          pointerEvents={ready ? 'none' : 'auto'} testID={skip.testID} style={styles.link}>
+        <PressableScale accessibilityRole="button" onPress={skip.onPress} disabled={offered || !skipArmed}
+          pointerEvents={offered ? 'none' : 'auto'} testID={skip.testID} style={styles.link}>
           <Text pointerEvents="none" style={[styles.linkText, { color: tokens.text.secondary }]}>{skip.label}</Text>
         </PressableScale>
       </StoryArrival> : null}
     </View>
+    {/* It holds its room while it waits, so the button never moves when it arrives. */}
+    {leave ? <StoryArrival shown={offered}>
+      <PressableScale accessibilityRole="button" onPress={leave.onPress} disabled={!offered}
+        hitSlop={6} testID={leave.testID} style={styles.leave}>
+        <Text style={[styles.leaveText, { color: tokens.text.secondary }]}>{leave.label}</Text>
+      </PressableScale>
+    </StoryArrival> : null}
   </BottomSheetActions>;
 }
 
-/** A footer control rises into place when it becomes available; until then it holds its room, hidden. */
-function StoryArrival({ shown, style, children }: { shown: boolean; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+/**
+ * A footer control rises into place when it becomes available; until then it holds its room,
+ * hidden. It leaves faster than it came, so it is gone before the next page has settled.
+ */
+function StoryArrival({ shown, after = 0, style, children }: {
+  shown: boolean; style?: StyleProp<ViewStyle>; children: React.ReactNode;
+  /** Arrives this long after it is called for: time for what holds its place to have gone. */
+  after?: number;
+}) {
   return <Animated.View
     pointerEvents={shown ? 'auto' : 'none'}
     accessibilityElementsHidden={!shown}
@@ -132,21 +229,30 @@ function StoryArrival({ shown, style, children }: { shown: boolean; style?: Styl
       opacity: shown ? 1 : 0,
       transform: [{ translateY: shown ? 0 : 10 }],
       transitionProperty: ['opacity', 'transform'],
-      transitionDuration: DURATION.normal,
+      transitionDuration: shown ? DURATION.normal : STORY_EXIT,
+      transitionDelay: shown ? after : 0,
       transitionTimingFunction: EASE.out,
     }]}
   >{children}</Animated.View>;
 }
 
-export function OnboardingFeatureSheet({ feature: opening, onClose, ending }: {
+export function OnboardingFeatureSheet({ feature: opening, visible = true, held = false, onClose, ending }: {
   /** The chapter the stories open on. */
   feature: OnboardingFeature; onClose: () => void;
+  /**
+   * False while the sheet slides away. It stays mounted until it has gone: unmounted while
+   * shown, the platform sheet would leave as an empty white panel.
+   */
+  visible?: boolean;
+  /** The reader is asked whether to leave: the story waits for the answer. */
+  held?: boolean;
   /** How the last page ends the stories: its button's label and where it leads. */
   ending: { label: string; onFinish: () => void };
 }) {
   const { t } = useTranslation();
   const tokens = NIGHT;
   const reduced = useReducedMotion();
+  const screenReader = useScreenReaderEnabled();
   const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Tall enough to be the night itself; the onboarding stays visible above it.
@@ -175,23 +281,39 @@ export function OnboardingFeatureSheet({ feature: opening, onClose, ending }: {
     if (!readPages.has(page)) setReadPages(new Set(readPages).add(page));
     go();
   };
+  // The told page the reader touched something on (a symbol of the constellation), if any.
+  const [touchedPage, setTouchedPage] = useState<string | null>(null);
   const awaitsAnswer = demo && feature === 'explore';
-  const subtitle = t(`onboarding.narrative.${feature}.${demo ? 'demo' : step}.body`);
-  // Wait for the scene's subtitle to land; the example only needs its headline,
-  // and the dialogue example waits for the reader's answer and Noctalia's reply.
+  const silent = isSilent(feature, step);
+  const subtitle = silent ? '' : t(`onboarding.narrative.${feature}.${demo ? 'demo' : step}.body`);
+  // Wait for the scene to finish moving and its subtitle to land, whichever comes last; the
+  // example only needs its headline, and the dialogue example waits for the reader's answer
+  // and Noctalia's reply.
   const readyAt = awaitsAnswer ? (replyDuration === null ? null : reduced ? 0 : replyDuration)
     : reduced || readPages.has(page) ? 0 : demo ? HEADLINE_SETTLE + DURATION.normal
-      : SUBTITLE_DELAYS[feature][step] + wordRevealDuration(subtitle, SUBTITLE_STAGGER);
+      : silent ? sceneEnd(feature, step, t)
+        : Math.max(SUBTITLE_DELAYS[feature][step] + wordRevealDuration(subtitle, SUBTITLE_STAGGER), sceneEnd(feature, step, t));
   const finish = !nextChapter && demo;
+  // Only on a first reading, with motion and without a screen reader: a page come back to
+  // with Back, or read at the reader's own pace, keeps its button.
+  // It stays long enough after its subtitle for that sentence to be read.
+  // And never under the reader's finger: a page they touched waits for them, with its button.
+  const autoTurn = !reduced && !screenReader && !readPages.has(page) && touchedPage !== page && AUTO_TURN_PAGES[feature].includes(step)
+    ? (silent ? lingerHold(t(EXPLORE_FOLLOWUP.key)) : readingHold(subtitle)) : undefined;
   // The skip turns the page at once, without waiting for the scene; on the unanswered
   // example it goes on without an answer.
+  // Under the button, a way out of the whole introduction, except where the button already ends it.
+  const leave = finish ? undefined : {
+    label: t('onboarding.story.leave'), testID: 'btn.onboarding.story.leave',
+    onPress: () => turn(ending.onFinish),
+  };
   const skip = !demo || (awaitsAnswer && replyDuration === null) ? {
     label: t('onboarding.story.skip'), testID: 'btn.onboarding.story.skip',
     onPress: () => turn(() => (demo ? ending.onFinish() : story.next())),
   } : undefined;
 
   // Only the cross closes the stories, and it asks first: no swipe can end them by accident.
-  return <StandardBottomSheet visible onClose={onClose} dismissBehavior="none" title={t(`onboarding.feature.${feature}.title`)} focusKey={page}
+  return <StandardBottomSheet visible={visible} onClose={onClose} dismissBehavior="none" title={t(`onboarding.feature.${feature}.title`)} focusKey={page}
     testID="sheet.onboarding.feature" style={{ height: sheetHeight, ...(Platform.OS === 'web' ? WEB_SHEET_STYLE(width) : {}) }}
     surfaceColor={tokens.screen.background} transparentContent
     // The whole sheet is the night: sky, stars, and a shooting star at each page.
@@ -200,10 +322,10 @@ export function OnboardingFeatureSheet({ feature: opening, onClose, ending }: {
     dragIndicatorColor={tokens.text.secondary} showsVerticalScrollIndicator={false}
     headerContent={<StoryProgress step={step} tokens={tokens} />}
     backButton={story.canGoBack ? { label: t('onboarding.back'), onPress: () => turn(story.back), testID: 'btn.onboarding.story.back' } : undefined}
-    footer={<StoryFooter key={page} tokens={tokens} readyAt={readyAt} readyKey={reply}
+    footer={<StoryFooter page={page} tokens={tokens} readyAt={readyAt} readyKey={reply} autoTurn={autoTurn} held={held || !visible}
       label={finish ? ending.label
         : t(demo ? `onboarding.narrative.continue.${nextChapter}` : `onboarding.narrative.${feature}.${step}.next`)}
-      skip={skip}
+      skip={skip} leave={leave}
       testID={demo ? 'btn.onboarding.story.continue' : 'btn.onboarding.story.next'}
       onNext={() => turn(() => {
         if (!demo) story.next();
@@ -213,8 +335,9 @@ export function OnboardingFeatureSheet({ feature: opening, onClose, ending }: {
     />}
     closeButton={{ label: t('journal.detail.share_modal.close'), testID: 'btn.onboarding.feature.close' }}>
     {/* Only the narrative resets. The sheet host and its close control stay in place. */}
-    <FeatureNarrative key={feature} feature={feature} step={step} reduced={reduced} tokens={tokens}
+    <FeatureNarrative feature={feature} step={step} reduced={reduced} tokens={tokens}
       onAnswer={(duration) => setReply({ duration })}
+      onTouch={() => setTouchedPage(page)}
       // The example's globe takes the room the copy and the button leave it.
       stageHeight={Math.max(200, Math.min(420, sheetHeight - 350))}
       // Leaves room under the scene for the button's glow.
@@ -236,4 +359,7 @@ const styles = StyleSheet.create({
   // Fills the button's place: the whole slot takes the tap, the words sit where the label will.
   link: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   linkText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, lineHeight: 20 },
+  // Smaller and quieter than the skip: a way out, not the way on.
+  leave: { alignSelf: 'center', minHeight: 32, paddingHorizontal: 12, justifyContent: 'center' },
+  leaveText: { fontFamily: Fonts.outfit.regular, fontSize: TypeScale.caption.fontSize, lineHeight: 18, textDecorationLine: 'underline' },
 });

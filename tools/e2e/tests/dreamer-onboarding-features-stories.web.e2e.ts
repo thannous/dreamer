@@ -1,6 +1,6 @@
 // Historical UI assertions, run on the public TesterArmy web surface.
-import { createParityTest, expect, withDialog } from '../web-parity-fixtures';
-import { answerExample, expectCloseButton, footerOffset, keepReading, leaveStories, openOnboarding, readToExample } from '../onboarding-fixtures';
+import { createParityTest, expect } from '../web-parity-fixtures';
+import { answerExample, expectCloseButton, footerOffset, keepReading, leaveStories, openOnboarding, readToExample, turnPage } from '../onboarding-fixtures';
 const test = createParityTest();
 
 test.use({ timezoneId: 'Europe/Paris' });
@@ -10,20 +10,16 @@ test.beforeEach(openOnboarding);
 test.describe('feature sheet previews', () => {
   test.skip(process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED !== 'true', 'Feature sheets are switched off for this bundle.');
 
-  test('the three stories wait for the reader and turn page by page into their interactive examples', async ({ page }, testInfo) => {
-    await page.clock.install();
+  // Product change (owner, 2026-11-30): the told pages turn by themselves, once their scene has
+  // played and their sentence has had time to be read. Only an example waits for the reader.
+  test('the three stories play by themselves into their interactive examples, which wait for the reader', async ({ page }, testInfo) => {
     for (const feature of ['capture', 'connect', 'explore']) {
       await page.getByTestId(`btn.onboarding.feature.${feature}`).click();
       await expect(page.getByTestId(`component.onboarding.story.${feature}.0`)).toBeVisible();
-      // Readers found the timed scenes too fast: nothing turns on its own any more.
-      await page.clock.runFor(10000);
-      await expect(page.getByTestId(`component.onboarding.story.${feature}.0`)).toBeVisible();
-      for (const step of [1, 2, 3]) {
-        await page.getByTestId('btn.onboarding.story.next').click();
-        await expect(page.getByTestId(`component.onboarding.story.${feature}.${step}`)).toBeVisible();
-        if (step === 1 || step === 3) await page.screenshot({ path: testInfo.outputPath(`story-${feature}-${step}.png`) });
-        await page.clock.runFor(5000);
-      }
+      // No button is offered on a told page: the story carries on.
+      await expect(page.getByTestId('btn.onboarding.story.next')).toBeDisabled();
+      await readToExample(page, feature);
+      await page.screenshot({ path: testInfo.outputPath(`story-${feature}-3.png`) });
       if (feature === 'capture') await expect(page.getByTestId('component.onboarding.dreamGlobe')).toBeVisible();
       // The example waits for the reader: touching the house follows its thread.
       if (feature === 'connect') {
@@ -32,12 +28,8 @@ test.describe('feature sheet previews', () => {
       }
       if (feature === 'explore') await expect(page.getByTestId('btn.onboarding.dialogue.home')).toBeVisible();
       await expectCloseButton(page);
-      // The installed clock holds every timer: move it on through each transition.
-      await withDialog(page, 'accept', () => page.getByTestId('btn.onboarding.feature.close').click());
-      await page.clock.runFor(3000);
-      await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
+      await leaveStories(page);
       await page.getByTestId('btn.onboarding.back').click();
-      await page.clock.runFor(3000);
       await expect(page.getByTestId('component.onboarding.intro')).toBeVisible();
     }
   });
@@ -95,18 +87,22 @@ test.describe('feature sheet previews', () => {
     const offset = (id: string) => footerOffset(page, id);
     await page.getByTestId('btn.onboarding.feature.capture').click();
     await expectCloseButton(page);
+    await turnPage(page, 'capture', 1);
+    await turnPage(page, 'capture', 2);
+    // A page come back to offers its button: it is where the example's will be.
+    await page.getByTestId('btn.onboarding.story.back').click();
+    await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
     const next = page.getByTestId('btn.onboarding.story.next');
     await expect(next).toBeEnabled();
-    const first = await offset('btn.onboarding.story.next');
+    const told = await offset('btn.onboarding.story.next');
     await next.click();
-    await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
+    await expect(page.getByTestId('component.onboarding.story.capture.2')).toBeVisible();
     await expect(next).toBeEnabled();
-    expect(Math.abs(await offset('btn.onboarding.story.next') - first)).toBeLessThanOrEqual(1);
-    await next.click();
+    expect(Math.abs(await offset('btn.onboarding.story.next') - told)).toBeLessThanOrEqual(1);
     await next.click();
     await expect(page.getByTestId('component.onboarding.story.capture.3')).toBeVisible();
     await expect(page.getByTestId('btn.onboarding.story.continue')).toBeEnabled();
-    expect(Math.abs(await offset('btn.onboarding.story.continue') - first)).toBeLessThanOrEqual(1);
+    expect(Math.abs(await offset('btn.onboarding.story.continue') - told)).toBeLessThanOrEqual(1);
     await leaveStories(page);
   });
 });

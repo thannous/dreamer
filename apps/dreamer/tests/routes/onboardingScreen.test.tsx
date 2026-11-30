@@ -343,7 +343,7 @@ describe('Onboarding screen', () => {
   });
 
   it('keeps the leaving CTA mounted after a successful skip', async () => {
-    renderOnboarding();
+    renderOnboarding({ step: 'path' });
 
     fireEvent.click(screen.getByTestId(TID.Button.OnboardingSkip));
 
@@ -356,7 +356,7 @@ describe('Onboarding screen', () => {
 
   it('restores the idle CTA when the skip fails and the screen stays', async () => {
     mockTransition.mockRejectedValueOnce(new Error('storage unavailable'));
-    renderOnboarding();
+    renderOnboarding({ step: 'path' });
 
     fireEvent.click(screen.getByTestId(TID.Button.OnboardingSkip));
 
@@ -365,18 +365,24 @@ describe('Onboarding screen', () => {
     expect(screen.queryByTestId('activity-indicator')).toBeNull();
   });
 
-  it('does not preload the path layer once the screen is leaving', async () => {
+  it('skips the introduction from under its call to action, straight to the journal', async () => {
+    renderOnboarding();
+
+    fireEvent.click(screen.getByTestId(TID.Button.OnboardingSkip));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(tabs)/journal'));
+    expect(mockTransition).toHaveBeenCalledWith({ type: 'SKIP' });
+  });
+
+  it('preloads the path layer once the screen is idle, not before', async () => {
     interactionDrainMode = 'manual';
     renderOnboarding();
 
     expect(screen.queryByTestId(TID.Component.OnboardingPath)).toBeNull();
 
-    fireEvent.click(screen.getByTestId(TID.Button.OnboardingSkip));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/recording'));
-
     act(() => drainPendingInteractions());
 
-    expect(screen.queryByTestId(TID.Component.OnboardingPath)).toBeNull();
+    expect(await screen.findByTestId(TID.Component.OnboardingPath)).toBeTruthy();
   });
 
   it('ignores a rapid duplicate completion press', async () => {
@@ -512,7 +518,7 @@ describe('Onboarding screen', () => {
 
   it('lets the user continue this session when persisting a skip fails', async () => {
     mockTransition.mockRejectedValueOnce(new Error('storage unavailable'));
-    renderOnboarding();
+    renderOnboarding({ step: 'path' });
 
     fireEvent.click(screen.getByTestId(TID.Button.OnboardingSkip));
 

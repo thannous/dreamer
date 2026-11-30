@@ -41,10 +41,21 @@ export const STORY = {
   arrive: 640,
   /** Entering duration on a step change. */
   enter: 480,
-  /** Stagger between path choices. */
-  stepStagger: 70,
+  /** When each path choice follows the first: the gaps tighten, so the three land as one wave. */
+  choiceGaps: [0, 90, 150],
+  /** Once the camera has reached the lake, the moon's path on the water catches the light, once. */
+  lakeGlint: 500,
+  lakeGlintFor: 1500,
   /** Returning to a step already seen replays its entrance at this speed. */
   returnScale: 0.3,
+  /** After the door, the next step rises as the light lifts. */
+  reveal: 700,
+  /** The step that is left fades out this fast, under the entrance of the next. */
+  stepLeave: 220,
+  /** How long the story sheet takes to slide away; it stays mounted until then. */
+  sheetLeave: 600,
+  /** The camera follows the story sheet as it rises or leaves: with it, so ease-out. */
+  lift: 700,
   /** Camera tilt between steps. On-screen movement, so ease-in-out. */
   camera: 1100,
   /** Camera push when the user commits. */
@@ -55,7 +66,7 @@ export const STORY = {
 } as const;
 
 /** Vertical travel, in points. The next step waits below. */
-export const TRAVEL = { arrive: 16, step: 22 } as const;
+export const TRAVEL = { arrive: 16, step: 22, reveal: 18 } as const;
 
 /** Under reduce motion a stagger is still motion; it collapses to a near-simultaneous fade. */
 export const reducedDelay = (delay: number): number => Math.min(delay, 120);

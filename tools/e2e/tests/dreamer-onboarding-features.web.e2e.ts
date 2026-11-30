@@ -1,6 +1,6 @@
 // Historical UI assertions, run on the public TesterArmy web surface.
 import { createParityTest, expect } from '../web-parity-fixtures';
-import { backToIntroduction, expectCloseButton, keepReading, leaveStories, openDemo, openOnboarding } from '../onboarding-fixtures';
+import { backToIntroduction, expectCloseButton, keepReading, leaveStories, openDemo, openOnboarding, turnPage } from '../onboarding-fixtures';
 const test = createParityTest();
 const defaultFeatureTest = createParityTest();
 
@@ -169,7 +169,7 @@ test.describe('feature sheet previews', () => {
     await openDemo(page, 'connect');
     const selection = page.getByTestId('component.onboarding.constellation.selection');
     // The example is the chapter's promise, not a replay: no night stepper, all three nights at once.
-    await expect(page.getByText('With your dreams.')).toBeVisible();
+    await expect(page.getByText('A thread appears.')).toBeVisible();
     await expect(page.getByTestId('btn.onboarding.constellation.previous')).toHaveCount(0);
     await expect(page.getByTestId('btn.onboarding.constellation.next')).toHaveCount(0);
     // The house is the thread: each night tells its own part of it.
@@ -190,29 +190,26 @@ test.describe('feature sheet previews', () => {
     await leaveStories(page);
   });
 
-  // Product change (owner, 2026-10-24): pages turn both ways. The header's back control
-  // returns one page, and from a chapter's first page it reopens the previous chapter's
-  // example; the stories' very first page has nothing behind it. A page already read
-  // has its button ready at once when the reader comes back to it.
-  test('a story turns back page by page and across chapters, and its button waits for the scene', async ({ page }) => {
+  // Product change (owner, 2026-10-24, 2026-11-30): pages turn by themselves the first time,
+  // and both ways under the reader's hand. The header's back control returns one page, and
+  // from a chapter's first page it reopens the previous chapter's example; the stories' very
+  // first page has nothing behind it. A page come back to waits for the reader, with its button.
+  test('a story turns back page by page and across chapters, and a page come back to offers its button', async ({ page }) => {
     await page.getByTestId('btn.onboarding.feature.capture').click();
     await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
-    // The button names what comes next and stays inactive until the scene has told its part.
     const next = page.getByTestId('btn.onboarding.story.next');
     const back = page.getByTestId('btn.onboarding.story.back');
+    // Read for the first time, a told page offers no button: it turns by itself.
     await expect(next).toBeDisabled();
-    await expect(next).toBeEnabled();
-    await expect(next).toHaveAccessibleName('And on waking?');
     await expect(back).toHaveCount(0);
-    await next.click();
-    await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
-    await next.click();
-    await expect(page.getByTestId('component.onboarding.story.capture.2')).toBeVisible();
+    await turnPage(page, 'capture', 1);
+    await turnPage(page, 'capture', 2);
     await expect(back).toHaveAccessibleName('Back');
     await back.click();
     await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
-    // Read once, the page does not make the reader wait again: its scene takes more than 2.6 s.
+    // Read once, the page waits for the reader: its button is there at once and names what comes next.
     await expect(next).toBeEnabled({ timeout: 500 });
+    await expect(next).toHaveAccessibleName('How do you keep it?');
     // The skip fades out where the button is ready: still in place, no longer taking taps.
     await expect(page.getByTestId('btn.onboarding.story.skip')).toBeDisabled({ timeout: 500 });
     await next.click();
@@ -252,6 +249,7 @@ test.describe('feature sheet previews', () => {
     }
   });
 
+  // A told page turns by itself, but never under the reader's finger: touching a symbol holds it.
   test('the waiting story never replaces the symbol the reader chose', async ({ page }) => {
     await page.getByTestId('btn.onboarding.feature.connect').click();
     await page.getByTestId('btn.onboarding.constellation.symbol.door').click();

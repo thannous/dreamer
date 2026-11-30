@@ -10,27 +10,21 @@ test.beforeEach(openOnboarding);
 test.describe('feature sheet previews', () => {
   test.skip(process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED !== 'true', 'Feature sheets are switched off for this bundle.');
 
-  // Product change (owner, 2026-10-24): while a told page's scene plays, the skip turns one
-  // page at once; it gives way to the button when it arrives. An example has nothing to skip,
-  // except Explorer's unanswered one, where skipping ends the stories through the door.
+  // Product change (owner, 2026-10-24, 2026-11-30): a told page turns by itself; its skip turns
+  // it at once, one page at a time. An example has nothing to skip, except Explorer's
+  // unanswered one, where skipping ends the stories through the door.
   test('skipping turns one told page without waiting, and the unanswered Explorer example ends on the path', async ({ page }) => {
     await page.getByTestId('btn.onboarding.feature.capture').click();
-    const next = page.getByTestId('btn.onboarding.story.next');
     const continueButton = page.getByTestId('btn.onboarding.story.continue');
     const skip = page.getByTestId('btn.onboarding.story.skip');
     await expect(page.getByTestId('component.onboarding.story.capture.0')).toBeVisible();
-    // The scene is still telling its part: the button waits, the skip does not.
-    await expect(next).toBeDisabled();
     await skip.click();
     await expect(page.getByTestId('component.onboarding.story.capture.1')).toBeVisible();
     await expect(page.getByTestId('component.onboarding.story.connect.0')).toHaveCount(0);
-    await expect(next).toBeDisabled();
-    // Once the button arrives, the skip fades out and no longer takes taps.
-    await expect(next).toBeEnabled();
-    await expect(skip).toBeDisabled();
-    await next.click();
-    await expect(page.getByTestId('component.onboarding.story.capture.2')).toBeVisible();
-    await next.click();
+    for (const step of [2, 3]) {
+      await skip.click();
+      await expect(page.getByTestId(`component.onboarding.story.capture.${step}`)).toBeVisible();
+    }
     await expect(page.getByTestId('component.onboarding.dreamGlobe')).toBeVisible();
     // A chapter's example has nothing to skip: its button is the way on.
     await expect(skip).toHaveCount(0);
@@ -82,6 +76,7 @@ test.describe('feature sheet previews', () => {
     await expect(page.getByTestId('btn.onboarding.story.skip')).toHaveCount(0);
     await page.getByTestId('btn.onboarding.story.back').click();
     await expect(page.getByTestId('component.onboarding.story.explore.2')).toBeVisible();
+    // A page already read keeps its button when the reader comes back to it.
     await page.getByTestId('btn.onboarding.story.next').click();
     await expectUnanswered();
     await leaveStories(page);
@@ -98,23 +93,14 @@ test.describe('feature sheet previews', () => {
     await leaveStories(page);
   });
 
-  // The Explorer example waits for an answer: its button keeps the pages' place before it
-  // arrives and once it has, so "Step through the door" lands where "Next" was.
-  test('the Explorer example keeps the button where the pages had it, before and after the answer', async ({ page }) => {
+  // The Explorer example waits for an answer: its button keeps its place before the answer
+  // and once it has arrived, so "Step through the door" does not move under the thumb.
+  test('the Explorer example keeps its button in place, before and after the answer', async ({ page }) => {
     const offset = (id: string) => footerOffset(page, id);
-    await page.getByTestId('btn.onboarding.feature.explore').click();
-    const next = page.getByTestId('btn.onboarding.story.next');
-    for (const step of [1, 2]) {
-      await next.click();
-      await expect(page.getByTestId(`component.onboarding.story.explore.${step}`)).toBeVisible();
-    }
-    await expect(next).toBeEnabled();
-    const told = await offset('btn.onboarding.story.next');
-    await next.click();
-    await expect(page.getByTestId('component.onboarding.story.explore.3')).toBeVisible();
-    expect(Math.abs(await offset('btn.onboarding.story.continue') - told)).toBeLessThanOrEqual(1);
+    await openDemo(page, 'explore');
+    const before = await offset('btn.onboarding.story.continue');
     await answerExample(page);
-    expect(Math.abs(await offset('btn.onboarding.story.continue') - told)).toBeLessThanOrEqual(1);
+    expect(Math.abs(await offset('btn.onboarding.story.continue') - before)).toBeLessThanOrEqual(1);
     await leaveStories(page);
   });
 

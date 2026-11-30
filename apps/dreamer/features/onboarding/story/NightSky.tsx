@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { memo, useMemo } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
@@ -14,9 +14,13 @@ const ARTWORK_SOURCE = require('@/assets/images/onboarding-reverie-background.we
 /** Intrinsic size of the painting and its moon, in source pixels. */
 const ARTWORK = { width: 887, height: 1774 } as const;
 const MOON = { x: 548, y: 274, r: 140 } as const;
+/** The moon's path on the lake, in source pixels: where it starts under the horizon, and how far down it runs. */
+const LAKE = { x: 598, y: 740, width: 150, height: 280, run: 250 } as const;
 /** The painting is drawn taller than the screen so the camera can tilt toward the lake. */
 const OVERSCAN = 1.1;
 const TILT = 0.07;
+/** How far past the frame's top the moon goes when the story sheet brings its own. */
+const MOON_CLEARANCE = 28;
 
 /** Hand-placed in clear patches of the painted sky: never on a cloud or the moon. */
 const STARS = [
@@ -42,6 +46,11 @@ export type NightSkyProps = {
   arrival: boolean;
   /** A sheet is told over the scene: under its veil the stars hold still instead of costing every frame. */
   covered?: boolean;
+  /**
+   * The story sheet is open: it holds the same sky with its own moon, so this one leaves by
+   * the top as the sheet rises, and the two never show together.
+   */
+  lifted?: boolean;
 };
 
 /**
@@ -55,7 +64,7 @@ export type NightSkyProps = {
  * nothing travels; the sky fades in, stars hold still and the veil still darkens on
  * commit so the change is explained.
  */
-export const NightSky = memo(function NightSky({ step, leaving, arrival, covered = false }: NightSkyProps) {
+export const NightSky = memo(function NightSky({ step, leaving, arrival, covered = false, lifted = false }: NightSkyProps) {
   const reduced = useReducedMotion();
   const { width, height } = useContentWindow();
 
@@ -74,6 +83,27 @@ export const NightSky = memo(function NightSky({ step, leaving, arrival, covered
   const toScreen = (x: number, y: number) => ({ x: frame.left + x * frame.scale, y: frame.top + y * frame.scale });
   const moon = toScreen(MOON.x, MOON.y);
   const haloRadius = MOON.r * frame.scale * 1.9;
+  const moonBottom = moon.y + MOON.r * frame.scale;
+  // Whether the camera is moving because the sheet does: as it opens, and as it closes.
+  const [sheet, setSheet] = useState({ lifted, changed: false });
+  if (sheet.lifted !== lifted) setSheet({ lifted, changed: true });
+  const lifting = sheet.lifted !== lifted || sheet.changed;
+  useEffect(() => {
+    if (!sheet.changed) return;
+    const timer = setTimeout(() => setSheet((current) => ({ ...current, changed: false })), STORY.lift);
+    return () => clearTimeout(timer);
+  }, [sheet]);
+  // The lake is in view once the camera has tilted to it and nothing covers the scene: the
+  // moon's path on the water catches the light then, a single time.
+  const [lake, setLake] = useState<'waiting' | 'lit' | 'done'>('waiting');
+  const lakeInView = step === 'path' && !covered && !leaving && !reduced;
+  if (lake === 'waiting' && lakeInView) setLake('lit');
+  useEffect(() => {
+    if (lake !== 'lit') return;
+    const timer = setTimeout(() => setLake('done'), STORY.lakeGlint + STORY.lakeGlintFor + 100);
+    return () => clearTimeout(timer);
+  }, [lake]);
+  const lakeTop = toScreen(LAKE.x, LAKE.y);
 
   const arrivalStyle = useMemo<CSSStyle<ViewStyle>>(() => (arrival ? {
     animationName: {
@@ -86,19 +116,23 @@ export const NightSky = memo(function NightSky({ step, leaving, arrival, covered
   } : {}), [arrival, reduced]);
 
   const storyStyle = useMemo<CSSStyle<ViewStyle>>(() => {
-    const tilt = step === 'path' ? -height * TILT : 0;
+    // Lifted, the camera looks far enough down for the moon and its halo's heart to leave
+    // the frame. The sheet covers what this uncovers at the bottom of the painting.
+    const tilt = lifted ? -(moonBottom + MOON_CLEARANCE) : step === 'path' ? -height * TILT : 0;
     const transform = reduced
       ? [{ translateY: 0 }, { scale: 1 }]
       : leaving
         ? [{ translateY: tilt - height * 0.04 }, { scale: 1.16 }]
         : [{ translateY: tilt }, { scale: step === 'path' ? 1.03 : 1 }];
+    // The camera goes with the sheet, both ways: `lifting` holds for the move that follows.
+    const withSheet = lifting && !leaving;
     return {
       transform,
       transitionProperty: 'transform',
-      transitionDuration: leaving ? STORY.plunge : STORY.camera,
-      transitionTimingFunction: EASE.inOut,
+      transitionDuration: leaving ? STORY.plunge : withSheet ? STORY.lift : STORY.camera,
+      transitionTimingFunction: withSheet ? EASE.out : EASE.inOut,
     };
-  }, [height, leaving, reduced, step]);
+  }, [height, leaving, lifted, lifting, moonBottom, reduced, step]);
 
   // The moon answers when « une histoire » lands, then keeps a faint resting glow.
   const haloStyle = useMemo<CSSStyle<ViewStyle>>(() => (arrival && !reduced ? {
@@ -164,6 +198,17 @@ export const NightSky = memo(function NightSky({ step, leaving, arrival, covered
             );
           })}
           {arrival && !reduced ? <ShootingStar width={width} height={height} /> : null}
+          {lake === 'lit' ? <Animated.View style={[styles.glint, {
+            left: lakeTop.x - (LAKE.width * frame.scale) / 2, top: lakeTop.y,
+            width: LAKE.width * frame.scale, height: LAKE.height * frame.scale,
+            opacity: 0,
+            animationName: {
+              '0%': { opacity: 0, transform: [{ translateY: 0 }, { scaleY: 0.5 }] },
+              '30%': { opacity: 1 },
+              '100%': { opacity: 0, transform: [{ translateY: LAKE.run * frame.scale }, { scaleY: 1.2 }] },
+            },
+            animationDuration: STORY.lakeGlintFor, animationDelay: STORY.lakeGlint, animationTimingFunction: EASE.out, animationFillMode: 'both',
+          }] as StyleProp<ViewStyle>} /> : null}
         </Animated.View>
       </Animated.View>
       <LinearGradient
@@ -229,5 +274,9 @@ const styles = StyleSheet.create({
   halo: { position: 'absolute' },
   star: { position: 'absolute', backgroundColor: STAR },
   shootingStar: { position: 'absolute', width: 90, height: 1.5, borderRadius: 1, overflow: 'hidden' },
+  glint: {
+    position: 'absolute', transformOrigin: 'top',
+    backgroundImage: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(246,223,184,0.6) 0%, rgba(246,223,184,0.2) 45%, rgba(246,223,184,0) 100%)',
+  },
   veil: { backgroundColor: '#03040D' },
 });
