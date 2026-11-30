@@ -56,103 +56,151 @@ function listFiles(dir: string, prefix = ''): string[] {
 
 type Call = { args: string[]; cwd: string; env: Record<string, string | undefined>; files: string[]; contents: Record<string, string> };
 
-describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean copy, pinned project, prebuilt upload', (platform) => {
-  let repo: string;
-  let tempRoot: string;
-  let HEAD: string;
+// Every test starts from the same guarded repository: one commit, plus the
+// local files the guard does not prove (none of them may ship). It is built
+// once, then each test gets its own copy (the history, the objects and the
+// untracked files), so no test sees another's changes.
+let template: string;
+let templateHead: string;
+let repo: string;
+let tempRoot: string;
+let HEAD: string;
 
+beforeAll(() => {
+  template = fs.mkdtempSync(path.join(os.tmpdir(), 'web-deploy-template-'));
+  git(template, 'init', '-q');
+  git(template, 'config', 'user.email', 'test@example.com');
+  git(template, 'config', 'user.name', 'test');
+  fs.writeFileSync(path.join(template, '.gitignore'), 'dist/\n.env*\n.vercel/\n.cache/\n');
+  fs.writeFileSync(path.join(template, 'package.json'), '{"name":"web"}\n');
+  fs.mkdirSync(path.join(template, 'app'));
+  fs.writeFileSync(path.join(template, 'app', 'index.ts'), 'export const committed = true;\n');
+  git(template, 'add', '-A');
+  git(template, 'commit', '-q', '-m', 'guarded');
+  templateHead = git(template, 'rev-parse', 'HEAD');
+  // Local files the guard does not prove: none of them may ship.
+  fs.mkdirSync(path.join(template, 'dist'));
+  fs.writeFileSync(path.join(template, 'dist', 'x'), 'stale build');
+  fs.writeFileSync(path.join(template, '.env.local'), 'SECRET=1');
+  fs.mkdirSync(path.join(template, '.cache'));
+  fs.writeFileSync(path.join(template, '.cache', 'c'), 'cache');
+  fs.writeFileSync(path.join(template, 'untracked.txt'), 'not committed');
+  fs.mkdirSync(path.join(template, '.vercel'));
+  fs.writeFileSync(path.join(template, '.vercel', 'output.json'), 'local vercel output');
+});
+
+afterAll(() => {
+  fs.rmSync(template, { recursive: true, force: true });
+});
+
+/** Gives each test of the calling describe its own copy of the guarded repository and its own temp root. */
+function useGuardedRepository() {
   beforeEach(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), 'web-deploy-repo-'));
+    fs.cpSync(template, repo, { recursive: true });
+    HEAD = templateHead;
     tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'web-deploy-tmp-'));
-    git(repo, 'init', '-q');
-    git(repo, 'config', 'user.email', 'test@example.com');
-    git(repo, 'config', 'user.name', 'test');
-    fs.writeFileSync(path.join(repo, '.gitignore'), 'dist/\n.env*\n.vercel/\n.cache/\n');
-    fs.writeFileSync(path.join(repo, 'package.json'), '{"name":"web"}\n');
-    fs.mkdirSync(path.join(repo, 'app'));
-    fs.writeFileSync(path.join(repo, 'app', 'index.ts'), 'export const committed = true;\n');
-    git(repo, 'add', '-A');
-    git(repo, 'commit', '-q', '-m', 'guarded');
-    HEAD = git(repo, 'rev-parse', 'HEAD');
-    // Local files the guard does not prove: none of them may ship.
-    fs.mkdirSync(path.join(repo, 'dist'));
-    fs.writeFileSync(path.join(repo, 'dist', 'x'), 'stale build');
-    fs.writeFileSync(path.join(repo, '.env.local'), 'SECRET=1');
-    fs.mkdirSync(path.join(repo, '.cache'));
-    fs.writeFileSync(path.join(repo, '.cache', 'c'), 'cache');
-    fs.writeFileSync(path.join(repo, 'untracked.txt'), 'not committed');
-    fs.mkdirSync(path.join(repo, '.vercel'));
-    fs.writeFileSync(path.join(repo, '.vercel', 'output.json'), 'local vercel output');
   });
 
   afterEach(() => {
     fs.rmSync(repo, { recursive: true, force: true });
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
+}
 
-  const accepted = (head = HEAD) => ({ head, tree: 'b'.repeat(40), message: `[site-publish-proof] OK: HEAD ${head}` });
-  const link = (projectId = VERCEL_PROJECT_ID, orgId = VERCEL_ORG_ID) => JSON.stringify({ projectId, orgId, projectName: 'noctalia' });
+const accepted = (head = HEAD) => ({ head, tree: 'b'.repeat(40), message: `[site-publish-proof] OK: HEAD ${head}` });
+const link = (projectId = VERCEL_PROJECT_ID, orgId = VERCEL_ORG_ID) => JSON.stringify({ projectId, orgId, projectName: 'noctalia' });
 
-  // A fake Vercel CLI: link and pull write .vercel/project.json, pull writes
-  // the production env file, build writes .vercel/output. Each call records a
-  // snapshot of its cwd.
-  function fakeCli(calls: Call[], { linkJson = link(), pullJson = link(), failOn = '' } = {}) {
-    return (command: string, args: string[], options: { cwd: string; env: Record<string, string | undefined> }) => {
-      const vercelDir = path.join(options.cwd, '.vercel');
-      const sub = args[1];
-      if (sub === 'link') {
-        fs.mkdirSync(vercelDir, { recursive: true });
-        fs.writeFileSync(path.join(vercelDir, 'project.json'), linkJson);
-      }
-      if (sub === 'pull') {
-        fs.writeFileSync(path.join(vercelDir, 'project.json'), pullJson);
-        fs.writeFileSync(path.join(vercelDir, '.env.production.local'), `API_SECRET="${SECRET}"\nFLAG="1"\n`);
-      }
-      if (sub === 'build') {
-        fs.mkdirSync(path.join(vercelDir, 'output', 'static'), { recursive: true });
-        fs.writeFileSync(path.join(vercelDir, 'output', 'config.json'), '{"version":3}');
-        fs.writeFileSync(path.join(vercelDir, 'output', 'static', 'index.html'), '<html></html>');
-      }
-      const files = listFiles(options.cwd);
-      const contents: Record<string, string> = {};
-      for (const file of files) contents[file] = fs.readFileSync(path.join(options.cwd, file), 'utf8');
-      calls.push({ args: [command, ...args], cwd: options.cwd, env: options.env, files, contents });
-      if (sub === failOn) throw new Error(`Command failed (1): ${command} ${args.join(' ')}`);
-    };
-  }
+// A fake Vercel CLI: link and pull write .vercel/project.json, pull writes
+// the production env file, build writes .vercel/output. Each call records a
+// snapshot of its cwd.
+function fakeCli(calls: Call[], { linkJson = link(), pullJson = link(), failOn = '' } = {}) {
+  return (command: string, args: string[], options: { cwd: string; env: Record<string, string | undefined> }) => {
+    const vercelDir = path.join(options.cwd, '.vercel');
+    const sub = args[1];
+    if (sub === 'link') {
+      fs.mkdirSync(vercelDir, { recursive: true });
+      fs.writeFileSync(path.join(vercelDir, 'project.json'), linkJson);
+    }
+    if (sub === 'pull') {
+      fs.writeFileSync(path.join(vercelDir, 'project.json'), pullJson);
+      fs.writeFileSync(path.join(vercelDir, '.env.production.local'), `API_SECRET="${SECRET}"\nFLAG="1"\n`);
+    }
+    if (sub === 'build') {
+      fs.mkdirSync(path.join(vercelDir, 'output', 'static'), { recursive: true });
+      fs.writeFileSync(path.join(vercelDir, 'output', 'config.json'), '{"version":3}');
+      fs.writeFileSync(path.join(vercelDir, 'output', 'static', 'index.html'), '<html></html>');
+    }
+    const files = listFiles(options.cwd);
+    const contents: Record<string, string> = {};
+    for (const file of files) contents[file] = fs.readFileSync(path.join(options.cwd, file), 'utf8');
+    calls.push({ args: [command, ...args], cwd: options.cwd, env: options.env, files, contents });
+    if (sub === failOn) throw new Error(`Command failed (1): ${command} ${args.join(' ')}`);
+  };
+}
 
-  function deps(guardProduction: () => Promise<{ head: string; tree: string; message: string }>, overrides: Record<string, unknown> = {}, cli = {}) {
-    const calls: Call[] = [];
-    const logs: string[] = [];
-    return {
-      calls,
-      logs,
-      deps: {
-        platform,
-        guardProduction: jest.fn(guardProduction),
-        runCommand: fakeCli(calls, cli),
-        readHead: () => git(repo, 'rev-parse', 'HEAD'),
-        rootDir: repo,
-        tempRoot,
-        env: { PATH: process.env.PATH, VERCEL_TOKEN: TOKEN },
-        log: (line: string) => logs.push(line),
-        checkCli: () => ({ command: NODE, args: [ENTRY] }),
-        ...overrides,
-      },
-    };
-  }
-  const sub = (calls: Call[], name: string) => calls.filter((call) => call.args[2] === name);
-  const repoHasEnvFile = () => listFiles(repo).some((file) => /(^|\/)\.env\.production/.test(file));
+const depsFor = (platform: string) => function deps(guardProduction: () => Promise<{ head: string; tree: string; message: string }>, overrides: Record<string, unknown> = {}, cli = {}) {
+  const calls: Call[] = [];
+  const logs: string[] = [];
+  return {
+    calls,
+    logs,
+    deps: {
+      platform,
+      guardProduction: jest.fn(guardProduction),
+      runCommand: fakeCli(calls, cli),
+      readHead: () => git(repo, 'rev-parse', 'HEAD'),
+      rootDir: repo,
+      tempRoot,
+      env: { PATH: process.env.PATH, VERCEL_TOKEN: TOKEN },
+      log: (line: string) => logs.push(line),
+      checkCli: () => ({ command: NODE, args: [ENTRY] }),
+      ...overrides,
+    },
+  };
+};
+const sub = (calls: Call[], name: string) => calls.filter((call) => call.args[2] === name);
+const repoHasEnvFile = () => listFiles(repo).some((file) => /(^|\/)\.env\.production/.test(file));
 
-  it('a refusal runs nothing and creates no copy', async () => {
-    const setup = deps(async () => {
-      throw new Error('[site-publish-proof] production publish refused: the checkout has changes (1 paths). There is no override.');
-    });
-    await expect(main(['prod'], setup.deps)).rejects.toThrow('refused');
-    expect(setup.deps.guardProduction).toHaveBeenCalledTimes(1);
-    expect(setup.calls).toEqual([]);
-    expect(fs.readdirSync(tempRoot)).toEqual([]);
-  });
+// A fake install shaped like `npm ci` leaves it: the package with its bin
+// entry, the tracked lockfile and npm's install record.
+function fakeInstall(root: string, { pkgJson, entry = 'export {};\n', installed }: { pkgJson?: string; entry?: string; installed?: (lock: any) => void } = {}) {
+  const pkgDir = path.join(root, 'node_modules', 'vercel');
+  fs.mkdirSync(path.join(pkgDir, 'dist'), { recursive: true });
+  fs.writeFileSync(path.join(pkgDir, 'package.json'), pkgJson ?? JSON.stringify({ name: 'vercel', version: '65.2.0', bin: { vc: './dist/vc.js', vercel: './dist/vc.js' } }));
+  fs.writeFileSync(path.join(pkgDir, 'dist', 'vc.js'), entry);
+  const entries = {
+    'node_modules/vercel': {
+      version: '65.2.0',
+      resolved: 'https://registry.npmjs.org/vercel/-/vercel-65.2.0.tgz',
+      integrity: VERCEL_CLI_INTEGRITY,
+      dev: true,
+      dependencies: { '@vercel/cli-auth': '1.0.0', undici: '7.0.0' },
+      optionalDependencies: { '@esbuild/aix-ppc64': '0.27.0' },
+    },
+    // Hoisted dependencies of the CLI, direct and transitive, and a package
+    // outside its closure.
+    'node_modules/@vercel/cli-auth': { version: '1.0.0', resolved: 'https://registry.npmjs.org/@vercel/cli-auth/-/cli-auth-1.0.0.tgz', integrity: 'sha512-cliauth', dev: true, dependencies: { jose: '^6.1.3' } },
+    'node_modules/jose': { version: '6.2.3', resolved: 'https://registry.npmjs.org/jose/-/jose-6.2.3.tgz', integrity: 'sha512-jose', dev: true },
+    'node_modules/left-pad': { version: '1.3.0', resolved: 'https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz', integrity: 'sha512-leftpad' },
+    'node_modules/vercel/node_modules/undici': { version: '7.0.0', resolved: 'https://registry.npmjs.org/undici/-/undici-7.0.0.tgz', integrity: 'sha512-undici', dev: true },
+    'node_modules/vercel/node_modules/@esbuild/aix-ppc64': { version: '0.27.0', resolved: 'https://registry.npmjs.org/x.tgz', integrity: 'sha512-aix', dev: true, optional: true },
+  };
+  fs.writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify({ packages: { '': {}, ...entries } }));
+  const { 'node_modules/vercel/node_modules/@esbuild/aix-ppc64': _otherOs, ...installedEntries } = entries;
+  const record = { packages: JSON.parse(JSON.stringify(installedEntries)) };
+  if (installed) installed(record);
+  fs.writeFileSync(path.join(root, 'node_modules', '.package-lock.json'), JSON.stringify(record));
+  return { pkgDir, sha: hashPackageFiles(pkgDir) };
+}
+const newRoot = () => fs.mkdtempSync(path.join(tempRoot, 'root-'));
+
+// The platform changes the path these tests exercise (a full main() run reads
+// it for the CLI env allowlist, the build env and the signals it handles; the
+// process tree stop and the child spawn branch on it): each runs on all three.
+describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean copy, pinned project, prebuilt upload', (platform) => {
+  useGuardedRepository();
+  const deps = depsFor(platform);
 
   it('runs link, pull, build, then deploy --prebuilt --prod, all pinned and from the clean copy', async () => {
     const setup = deps(async () => accepted());
@@ -282,12 +330,6 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
     });
   });
 
-  it('vercelEnv keeps only the allowlist, plus the Windows essentials on win32, and never the token', () => {
-    const ambient = { PATH: 'p', HOME: 'h', VERCEL_TOKEN: 't', EXPO_PUBLIC_FOO: 'f', NOCTALIA_X: 'n', VERCEL_PROJECT_ID: 'x', SystemRoot: 'C:\\Windows', APPDATA: 'a', TEMP: 'C:\\T', TMP: 'C:\\T' };
-    expect(vercelEnv(ambient, 'linux')).toEqual({ ...NATIVE_OFF, PATH: 'p', HOME: 'h' });
-    expect(vercelEnv(ambient, 'win32')).toEqual({ ...NATIVE_OFF, PATH: 'p', HOME: 'h', SystemRoot: 'C:\\Windows', APPDATA: 'a', TEMP: 'C:\\T', TMP: 'C:\\T' });
-  });
-
   it('takes VERCEL_TOKEN out of process.env at start: absent from process.env during every step and from the build env, present only for link, pull and deploy', async () => {
     const saved = process.env.VERCEL_TOKEN;
     process.env.VERCEL_TOKEN = TOKEN;
@@ -315,28 +357,6 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
       if (saved === undefined) delete process.env.VERCEL_TOKEN;
       else process.env.VERCEL_TOKEN = saved;
     }
-  });
-
-  it('takeVercelToken returns the token and removes every case spelling from the env it is given', () => {
-    const env: Record<string, string | undefined> = { PATH: 'p', VERCEL_TOKEN: 'real', vercel_token: 'other' };
-    expect(takeVercelToken(env)).toBe('real');
-    expect(env).toEqual({ PATH: 'p' });
-    expect(takeVercelToken({ PATH: 'p' })).toBeUndefined();
-  });
-
-  it('a real run removes VERCEL_TOKEN from its own process.env before any step starts', async () => {
-    const script = `
-      const wd = require(${JSON.stringify(path.join(__dirname, 'web-deploy.js'))});
-      const seen = [];
-      wd.main(['prod'], {
-        guardProduction: async () => { seen.push('guard:' + (process.env.VERCEL_TOKEN === undefined)); throw new Error('stop here'); },
-        checkCli: () => ({ command: 'vercel', args: [] }),
-        sweep: () => [],
-        log: () => {},
-      }).catch(() => console.log(JSON.stringify({ seen, after: process.env.VERCEL_TOKEN === undefined })));
-    `;
-    const out = execFileSync(process.execPath, ['-e', script], { env: { PATH: process.env.PATH, VERCEL_TOKEN: TOKEN }, encoding: 'utf8' });
-    expect(JSON.parse(out)).toEqual({ seen: ['guard:true'], after: true });
   });
 
   it.each([
@@ -406,6 +426,123 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
     const printed = setup.logs.join('\n');
     expect(printed).not.toContain(SECRET);
     expect(printed).not.toContain(TOKEN);
+  });
+
+  it('main sweeps stale copies before the guard, and writes its own owner pid', async () => {
+    const stale = path.join(tempRoot, 'noctalia-vercel-stale');
+    fs.mkdirSync(stale);
+    fs.writeFileSync(path.join(stale, 'owner.pid'), '999999');
+    let ownerSeen = '';
+    const calls: Call[] = [];
+    const inner = fakeCli(calls);
+    const setup = deps(async () => accepted(), {
+      sweep: (options: { tempRoot: string }) => sweepStaleCopies({ ...options, alive: () => false }),
+      runCommand: (command: string, args: string[], options: { cwd: string; env: Record<string, string | undefined> }) => {
+        if (args[1] === 'link') ownerSeen = fs.readFileSync(path.join(path.dirname(options.cwd), 'owner.pid'), 'utf8').trim();
+        inner(command, args, options);
+      },
+    });
+    await main(['prod'], setup.deps);
+    expect(fs.existsSync(stale)).toBe(false);
+    expect(ownerSeen).toBe(String(process.pid));
+    expect(setup.logs.some((line) => line.includes('removed a stale temp copy'))).toBe(true);
+  });
+
+  it('requests mode 0700 for the temp copy on every host', async () => {
+    const chmod = jest.spyOn(fs, 'chmodSync');
+    try {
+      await main(['prod'], deps(async () => accepted()).deps);
+      expect(chmod).toHaveBeenCalledWith(expect.stringContaining('noctalia-vercel-'), 0o700);
+    } finally {
+      chmod.mockRestore();
+    }
+  });
+
+  it.each(['gone', 'stubborn', 'leader-only', 'EPERM'])('stops the complete process tree (%s)', async (state) => {
+    jest.useFakeTimers();
+    const signals: [number, string | number][] = [];
+    let closeChild!: () => void;
+    const closed = new Promise<void>((resolve) => { closeChild = resolve; });
+    if (state === 'gone') closeChild();
+    const execute = jest.fn(() => { closeChild(); return { status: 0 }; });
+    let alive = state !== 'gone';
+    const kill = (pid: number, signal: string | number) => {
+      signals.push([pid, signal]);
+      if (signal === 0) {
+        if (state === 'EPERM' && alive) throw Object.assign(new Error('access denied'), { code: 'EPERM' });
+        if (!alive) throw Object.assign(new Error('gone'), { code: 'ESRCH' });
+      }
+      if (signal === 'SIGTERM' && state !== 'stubborn') closeChild();
+      if (signal === 'SIGKILL') { alive = false; closeChild(); }
+    };
+    try {
+      const stopped = stopProcessTree({ pid: 123, closed }, { platform, execute, kill, timeoutMs: 100 });
+      await jest.advanceTimersByTimeAsync(250);
+      await stopped;
+      if (platform === 'win32') {
+        expect(execute).toHaveBeenCalledWith('taskkill', ['/pid', '123', '/T', '/F'], { stdio: 'ignore' });
+        expect(signals).toEqual([]);
+      } else {
+        expect(execute).not.toHaveBeenCalled();
+        expect(signals.filter(([, signal]) => signal !== 0)).toEqual([
+          [-123, 'SIGTERM'], ...(state === 'gone' ? [] : [[-123, 'SIGKILL']]),
+        ]);
+        expect(alive).toBe(false);
+      }
+    } finally { jest.useRealTimers(); }
+  });
+
+  it('starts CLI children in their own POSIX group and receives completion', async () => {
+    const child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter() });
+    const spawnChild = jest.fn(() => child);
+    const running = run('node', ['entry'], { platform, spawnChild, cwd: repo, env: {}, write: () => {} });
+    expect(spawnChild).toHaveBeenCalledWith('node', ['entry'], expect.objectContaining({ detached: platform !== 'win32', cwd: repo }));
+    child.emit('close', 0, null);
+    await expect(running).resolves.toBeUndefined();
+  });
+});
+
+// These never reach a platform branch (or set the platform themselves): once is enough.
+describe('web-deploy: guarded, clean copy, pinned project, prebuilt upload', () => {
+  useGuardedRepository();
+  const deps = depsFor(process.platform);
+
+  it('a refusal runs nothing and creates no copy', async () => {
+    const setup = deps(async () => {
+      throw new Error('[site-publish-proof] production publish refused: the checkout has changes (1 paths). There is no override.');
+    });
+    await expect(main(['prod'], setup.deps)).rejects.toThrow('refused');
+    expect(setup.deps.guardProduction).toHaveBeenCalledTimes(1);
+    expect(setup.calls).toEqual([]);
+    expect(fs.readdirSync(tempRoot)).toEqual([]);
+  });
+
+  it('vercelEnv keeps only the allowlist, plus the Windows essentials on win32, and never the token', () => {
+    const ambient = { PATH: 'p', HOME: 'h', VERCEL_TOKEN: 't', EXPO_PUBLIC_FOO: 'f', NOCTALIA_X: 'n', VERCEL_PROJECT_ID: 'x', SystemRoot: 'C:\\Windows', APPDATA: 'a', TEMP: 'C:\\T', TMP: 'C:\\T' };
+    expect(vercelEnv(ambient, 'linux')).toEqual({ ...NATIVE_OFF, PATH: 'p', HOME: 'h' });
+    expect(vercelEnv(ambient, 'win32')).toEqual({ ...NATIVE_OFF, PATH: 'p', HOME: 'h', SystemRoot: 'C:\\Windows', APPDATA: 'a', TEMP: 'C:\\T', TMP: 'C:\\T' });
+  });
+
+  it('takeVercelToken returns the token and removes every case spelling from the env it is given', () => {
+    const env: Record<string, string | undefined> = { PATH: 'p', VERCEL_TOKEN: 'real', vercel_token: 'other' };
+    expect(takeVercelToken(env)).toBe('real');
+    expect(env).toEqual({ PATH: 'p' });
+    expect(takeVercelToken({ PATH: 'p' })).toBeUndefined();
+  });
+
+  it('a real run removes VERCEL_TOKEN from its own process.env before any step starts', async () => {
+    const script = `
+      const wd = require(${JSON.stringify(path.join(__dirname, 'web-deploy.js'))});
+      const seen = [];
+      wd.main(['prod'], {
+        guardProduction: async () => { seen.push('guard:' + (process.env.VERCEL_TOKEN === undefined)); throw new Error('stop here'); },
+        checkCli: () => ({ command: 'vercel', args: [] }),
+        sweep: () => [],
+        log: () => {},
+      }).catch(() => console.log(JSON.stringify({ seen, after: process.env.VERCEL_TOKEN === undefined })));
+    `;
+    const out = execFileSync(process.execPath, ['-e', script], { env: { PATH: process.env.PATH, VERCEL_TOKEN: TOKEN }, encoding: 'utf8' });
+    expect(JSON.parse(out)).toEqual({ seen: ['guard:true'], after: true });
   });
 
   it('run() redacts pulled env values and the token from CLI output, also when the command fails', async () => {
@@ -586,79 +723,6 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
     expect(fs.existsSync(path.join(target, 'secret'))).toBe(true);
   });
 
-  it('main sweeps stale copies before the guard, and writes its own owner pid', async () => {
-    const stale = path.join(tempRoot, 'noctalia-vercel-stale');
-    fs.mkdirSync(stale);
-    fs.writeFileSync(path.join(stale, 'owner.pid'), '999999');
-    let ownerSeen = '';
-    const calls: Call[] = [];
-    const inner = fakeCli(calls);
-    const setup = deps(async () => accepted(), {
-      sweep: (options: { tempRoot: string }) => sweepStaleCopies({ ...options, alive: () => false }),
-      runCommand: (command: string, args: string[], options: { cwd: string; env: Record<string, string | undefined> }) => {
-        if (args[1] === 'link') ownerSeen = fs.readFileSync(path.join(path.dirname(options.cwd), 'owner.pid'), 'utf8').trim();
-        inner(command, args, options);
-      },
-    });
-    await main(['prod'], setup.deps);
-    expect(fs.existsSync(stale)).toBe(false);
-    expect(ownerSeen).toBe(String(process.pid));
-    expect(setup.logs.some((line) => line.includes('removed a stale temp copy'))).toBe(true);
-  });
-
-  it('requests mode 0700 for the temp copy on every host', async () => {
-    const chmod = jest.spyOn(fs, 'chmodSync');
-    try {
-      await main(['prod'], deps(async () => accepted()).deps);
-      expect(chmod).toHaveBeenCalledWith(expect.stringContaining('noctalia-vercel-'), 0o700);
-    } finally {
-      chmod.mockRestore();
-    }
-  });
-
-  it.each(['gone', 'stubborn', 'leader-only', 'EPERM'])('stops the complete process tree (%s)', async (state) => {
-    jest.useFakeTimers();
-    const signals: [number, string | number][] = [];
-    let closeChild!: () => void;
-    const closed = new Promise<void>((resolve) => { closeChild = resolve; });
-    if (state === 'gone') closeChild();
-    const execute = jest.fn(() => { closeChild(); return { status: 0 }; });
-    let alive = state !== 'gone';
-    const kill = (pid: number, signal: string | number) => {
-      signals.push([pid, signal]);
-      if (signal === 0) {
-        if (state === 'EPERM' && alive) throw Object.assign(new Error('access denied'), { code: 'EPERM' });
-        if (!alive) throw Object.assign(new Error('gone'), { code: 'ESRCH' });
-      }
-      if (signal === 'SIGTERM' && state !== 'stubborn') closeChild();
-      if (signal === 'SIGKILL') { alive = false; closeChild(); }
-    };
-    try {
-      const stopped = stopProcessTree({ pid: 123, closed }, { platform, execute, kill, timeoutMs: 100 });
-      await jest.advanceTimersByTimeAsync(250);
-      await stopped;
-      if (platform === 'win32') {
-        expect(execute).toHaveBeenCalledWith('taskkill', ['/pid', '123', '/T', '/F'], { stdio: 'ignore' });
-        expect(signals).toEqual([]);
-      } else {
-        expect(execute).not.toHaveBeenCalled();
-        expect(signals.filter(([, signal]) => signal !== 0)).toEqual([
-          [-123, 'SIGTERM'], ...(state === 'gone' ? [] : [[-123, 'SIGKILL']]),
-        ]);
-        expect(alive).toBe(false);
-      }
-    } finally { jest.useRealTimers(); }
-  });
-
-  it('starts CLI children in their own POSIX group and receives completion', async () => {
-    const child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter() });
-    const spawnChild = jest.fn(() => child);
-    const running = run('node', ['entry'], { platform, spawnChild, cwd: repo, env: {}, write: () => {} });
-    expect(spawnChild).toHaveBeenCalledWith('node', ['entry'], expect.objectContaining({ detached: platform !== 'win32', cwd: repo }));
-    child.emit('close', 0, null);
-    await expect(running).resolves.toBeUndefined();
-  });
-
   it('names the project in every authenticated command, never --token, and never goes through npx', () => {
     for (const args of [buildVercelLinkArgs(), buildVercelPullArgs(), buildVercelDeployArgs(HEAD)]) {
       expect(args).toEqual(expect.arrayContaining(PROJECT));
@@ -689,39 +753,6 @@ describe.each(['linux', 'darwin', 'win32'])('web-deploy (%s): guarded, clean cop
     expect(lock.packages['node_modules/vercel'].integrity).toBe(VERCEL_CLI_INTEGRITY);
     expect(VERCEL_CLI_FILES_SHA256).toMatch(/^[0-9a-f]{64}$/);
   });
-
-  // A fake install shaped like `npm ci` leaves it: the package with its bin
-  // entry, the tracked lockfile and npm's install record.
-  function fakeInstall(root: string, { pkgJson, entry = 'export {};\n', installed }: { pkgJson?: string; entry?: string; installed?: (lock: any) => void } = {}) {
-    const pkgDir = path.join(root, 'node_modules', 'vercel');
-    fs.mkdirSync(path.join(pkgDir, 'dist'), { recursive: true });
-    fs.writeFileSync(path.join(pkgDir, 'package.json'), pkgJson ?? JSON.stringify({ name: 'vercel', version: '65.2.0', bin: { vc: './dist/vc.js', vercel: './dist/vc.js' } }));
-    fs.writeFileSync(path.join(pkgDir, 'dist', 'vc.js'), entry);
-    const entries = {
-      'node_modules/vercel': {
-        version: '65.2.0',
-        resolved: 'https://registry.npmjs.org/vercel/-/vercel-65.2.0.tgz',
-        integrity: VERCEL_CLI_INTEGRITY,
-        dev: true,
-        dependencies: { '@vercel/cli-auth': '1.0.0', undici: '7.0.0' },
-        optionalDependencies: { '@esbuild/aix-ppc64': '0.27.0' },
-      },
-      // Hoisted dependencies of the CLI, direct and transitive, and a package
-      // outside its closure.
-      'node_modules/@vercel/cli-auth': { version: '1.0.0', resolved: 'https://registry.npmjs.org/@vercel/cli-auth/-/cli-auth-1.0.0.tgz', integrity: 'sha512-cliauth', dev: true, dependencies: { jose: '^6.1.3' } },
-      'node_modules/jose': { version: '6.2.3', resolved: 'https://registry.npmjs.org/jose/-/jose-6.2.3.tgz', integrity: 'sha512-jose', dev: true },
-      'node_modules/left-pad': { version: '1.3.0', resolved: 'https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz', integrity: 'sha512-leftpad' },
-      'node_modules/vercel/node_modules/undici': { version: '7.0.0', resolved: 'https://registry.npmjs.org/undici/-/undici-7.0.0.tgz', integrity: 'sha512-undici', dev: true },
-      'node_modules/vercel/node_modules/@esbuild/aix-ppc64': { version: '0.27.0', resolved: 'https://registry.npmjs.org/x.tgz', integrity: 'sha512-aix', dev: true, optional: true },
-    };
-    fs.writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify({ packages: { '': {}, ...entries } }));
-    const { 'node_modules/vercel/node_modules/@esbuild/aix-ppc64': _otherOs, ...installedEntries } = entries;
-    const record = { packages: JSON.parse(JSON.stringify(installedEntries)) };
-    if (installed) installed(record);
-    fs.writeFileSync(path.join(root, 'node_modules', '.package-lock.json'), JSON.stringify(record));
-    return { pkgDir, sha: hashPackageFiles(pkgDir) };
-  }
-  const newRoot = () => fs.mkdtempSync(path.join(tempRoot, 'root-'));
 
   it('checkPinnedCli accepts a matching install and returns node on the package entry file, not node_modules/.bin', () => {
     const root = newRoot();
