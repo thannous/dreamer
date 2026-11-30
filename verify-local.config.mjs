@@ -704,14 +704,16 @@ export default {
       ]),
     },
     // Every test file runs in a check (AGENTS.md, Tests): the guard reads these
-    // commands and asks Jest and vitest what they collect. Five files no runner
-    // collected were found by hand, one drifted red unseen. Whole-tree inputs
-    // on purpose: a test file added anywhere, or a command that stops naming
-    // one, must fail the PR that does it, not the next release.
+    // commands and asks Jest, vitest and the e2e CLI what they collect. Five files
+    // no runner collected were found by hand, one drifted red unseen. Whole-tree
+    // inputs on purpose: a test file added anywhere, or a command that stops
+    // naming one, must fail the PR that does it, not the next release. The e2e
+    // listings need the TesterArmy install.
     {
       name: 'test-collection',
       command: `npm run test:file -- scripts/verify-local-config.test.js -t '${TEST_COLLECTION_TEST}'`,
       parallel: true,
+      requires: TESTERARMY,
     },
     // Route declarations are atomically replaced by generate-shared-route-types.
     // tsc keeps its incremental build info in the copy, and a PR run passes it
