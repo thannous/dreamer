@@ -2,6 +2,7 @@ import { test, type Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import type { App, Screen } from 'e2e';
 import { isolateWeb } from '../web-fixtures';
+import { answerAiConsent } from '../dreamer-release-fixtures';
 
 // Cards belong to accounts (owner decision, 2026-10-25). A guest's album stays locked, with
 // one call to create a free account, yet everything the guest does counts: the first account
@@ -25,13 +26,9 @@ async function start(app: App, screen: Screen, browser: Browser) {
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
 }
 
-// Saved, the dream opens on its page; declining the AI keeps it saved and unread.
 async function save(screen: Screen, story: string) {
   await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
   await screen.getByTestId('btn.saveDream', { visible: true }).tap();
-  await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
-  await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
-  await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
 }
 
 // From a dream's page its own way back, otherwise the tab.
@@ -70,6 +67,9 @@ test('a guest holds no card, yet its first account receives everything it did, f
     const deleted = 'E2E guest collection: a corridor of clocks that all said noon.';
     // Marked as a favourite once, from its own page: the ledger keeps it seen.
     await save(screen, kept);
+    await answerAiConsent(screen, 'decline');
+    const transcript = screen.getByTestId('component.transcriptCard', { visible: true });
+    await expect(transcript).toContainText(kept);
     await screen.getByTestId('btn.dream.favorite', { visible: true }).tap();
     await expect.poll(() => browser.evaluate((key: string) => localStorage.getItem(key) ?? '', GUEST_LEDGER), { timeout: 10_000 })
       .toContain('"treasure-keeper"');
@@ -77,6 +77,10 @@ test('a guest holds no card, yet its first account receives everything it did, f
     await screen.getByTestId('tab.addDream', { visible: true }).tap();
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await save(screen, deleted);
+    // Later dreams wait for a choice at capture, even after declining AI on the first.
+    await screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true }).tap();
+    await expect(transcript).toContainText(deleted);
+    await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
     await journal(screen);
 
     // The doors never show a held or new card to a guest, only what waits for an account.
