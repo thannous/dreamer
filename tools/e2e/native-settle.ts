@@ -29,6 +29,16 @@ export async function tapWhenStill(control: Locator, quietMs = 400) {
   await control.tap();
 }
 
+/** A disappearing iOS modal can still intercept taps after it leaves the tree. */
+export async function waitForNativeDismissal(modal: Locator) {
+  let hiddenSince: number | undefined;
+  await expect.poll(async () => {
+    if (await modal.isVisible()) hiddenSince = undefined;
+    else hiddenSince ??= performance.now();
+    return hiddenSince !== undefined && performance.now() - hiddenSince >= 1_000;
+  }, { intervals: [100], timeout: 10_000, message: 'the native modal did not stay hidden' }).toBe(true);
+}
+
 /**
  * Taps a still control until what it opens appears, at most three times. Android swallowed the
  * first taps on the QA lab toggle right after a drawer closed (2026-11-05: three taps on

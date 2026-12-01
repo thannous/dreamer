@@ -57,7 +57,7 @@ test('Lucid recovers a blocked ambience with a playable retry and no unhandled r
   let retry = false;
   let releaseRetry!: () => void;
   const retryResponse = new Promise<void>(resolve => { releaseRetry = resolve; });
-  await browser.route('https://noctalia.app/audio/sleep/rain-v2.m4a', async route => {
+  await browser.route(RAIN_URL, async route => {
     audioRequests += 1;
     if (!retry) {
       // Keep the existing cross-origin network refusal for the initial load.
@@ -86,12 +86,10 @@ test('Lucid recovers a blocked ambience with a playable retry and no unhandled r
     // The positive fallback above gives the failed request time to report its rejection.
     expect(await errors()).toEqual([]);
     await app.screenshot('lucid-ambience-blocked-fallback');
-    const requestsBeforeRetry = audioRequests;
     retry = true;
-    await play.tap();
+    await Promise.all([browser.waitForRequest({ method: 'GET', url: RAIN_URL }), play.tap()]);
     await expect(play).toBeDisabled();
     await expect(failure).toBeHidden();
-    await expect.poll(() => audioRequests).toBeGreaterThan(requestsBeforeRetry);
     releaseRetry();
     // A retry must actually start the sound; clearing the error alone misses a lost play request.
     await expect(play).toContainText('Mettre l’ambiance en pause');

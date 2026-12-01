@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { currentIOSStoreUser, currentOwner, assertPendingAttempt, verifyPurchase, nativeTransactions, ATTEMPT_TTL_MS, type Attempt, type Attestation, type Subscription } from '../iphone-sandbox-guards';
-type F = Omit<TestFixtures, 'agent' | 'request'> & { device: Device };
+type F = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
 const evidence = process.env.E2E_IPHONE_EVIDENCE!;
 const statePath = join(evidence, 'physical-flow-state.json');
 function state() { try { return JSON.parse(readFileSync(statePath, 'utf8')); } catch { return {}; } }

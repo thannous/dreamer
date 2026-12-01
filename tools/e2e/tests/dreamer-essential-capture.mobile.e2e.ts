@@ -1,4 +1,5 @@
 import { expect } from 'e2e';
+import { waitForNativeDismissal } from '../native-settle';
 import {
   test,
   nativeCapture,
@@ -116,8 +117,8 @@ test('Dreamer native capture reviews its original story and saves an added detai
   if (platform === 'ios') {
     await expect(consent).toBeVisible();
     await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
-  }
-  await expect(consent).not.toBeVisible();
+    await waitForNativeDismissal(consent);
+  } else await expect(consent).toHaveCount(0);
 
   // Exercise the extracted preparation even when AI is declined: the review
   // must gather the narrator's own words and remain editable before persistence.
@@ -147,7 +148,7 @@ test('Dreamer native capture reviews its original story and saves an added detai
   await expect.poll(async () => (await later.count()) + (await dream.count()) + (await consent.count())).toBeGreaterThan(0);
   if (await consent.count()) {
     await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
-    await expect(consent).not.toBeVisible();
+    await waitForNativeDismissal(consent);
   }
   await expect.poll(async () => (await later.count()) + (await dream.count())).toBeGreaterThan(0);
   if (await later.count()) await later.tap();

@@ -7,7 +7,7 @@ import { tapWhenStill } from './native-settle';
 
 const { Client } = createRequire(import.meta.url)('pg');
 
-export type NativeFixtures = Omit<TestFixtures, 'agent' | 'request'> & { device: Device };
+export type NativeFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform'> & { device: Device };
 type Backend = {
   state: NativeBackendState; owner: SupabaseClient; other: SupabaseClient;
   setOnline(online: boolean): Promise<void>;

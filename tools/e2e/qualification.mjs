@@ -7,7 +7,7 @@ import { personaContracts, personaIdentity } from './persona-contract.mjs';
 import { sameServedOrigin } from './web-ports.mjs';
 
 // These packages determine the engine, model and device identities in a qualifying report.
-const sdkPackages = ['e2e', '@e2e-dev/web', '@e2e-dev/mobile', 'agent-device', 'ai', '@ai-sdk/openai', '@e2e-dev/decision'];
+const sdkPackages = ['e2e', '@e2e-dev/core', '@e2e-dev/web', '@e2e-dev/mobile', 'agent-device', 'ai', '@ai-sdk/openai', '@e2e-dev/decision'];
 const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 export const SDK_PINS = Object.freeze(Object.fromEntries(sdkPackages.map(name => {
   const version = manifest.devDependencies[name];

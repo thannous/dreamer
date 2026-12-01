@@ -16,12 +16,12 @@ migration record (Git history).
 
 Follow https://docs.expo.dev/guides/using-e2e/ and the skill bundled in this
 package's `node_modules/e2e/skills/e2e/`. Dependencies and lockfile are isolated
-from the application's Playwright version. The runner is `e2e` 0.25.0. The web adapter 0.17.0 and mobile adapter 0.12.9
-use `@e2e-dev/core` 0.25.0, pinned beside the runner because both adapters ask for it
+from the application's Playwright version. The runner is `e2e` 0.26.0. The web adapter 0.17.1 and mobile adapter 0.13.0
+use `@e2e-dev/core` 0.26.0, pinned beside the runner because both adapters ask for it
 as a peer. The web adapter and the isolated
-Playwright matcher both use 1.65.1. Mobile uses `agent-device` 0.21.42.
+Playwright matcher both use 1.65.1. Mobile uses `agent-device` 0.21.44.
 The PR selection filter uses `@e2e-dev/decision` 0.3.4. The model integration
-uses `ai` 7.0.170 and `@ai-sdk/openai` 4.0.115. Node 26.13.1 is pinned at the
+uses `ai` 7.0.185 and `@ai-sdk/openai` 4.0.126. Node 26.13.1 is pinned at the
 repository root.
 
 The tool manifest owns the direct pins. The runner checks installed versions and
@@ -834,7 +834,7 @@ typechecked test is not evidence that the user journey passed.
 ## agent-device inspection and live exploration
 
 The host CLI and the official `agent-device` Codex skill are installed. This
-package pins `agent-device` 0.21.42 for its local CLI and the mobile engine
+package pins `agent-device` 0.21.44 for its local CLI and the mobile engine
 through a targeted dependency override. A globally installed CLI may have a different version; the guarded
 package commands use this local pin. Read its version-matched `help workflow`
 or `help debugging` for specialized work. Use exact compatible pins for a measured
@@ -865,8 +865,10 @@ clears app data, and it is not a passed E2E test. Evidence stays in the existing
 The same device lock covers inspection, tests and the live MCP process.
 
 The MCP entry uses `e2e mcp` with one session and the fixed native target. It
-provides `open_session`, `call` (`observe`, `locate`, `tap`, `screenshot`, etc.)
-and `close_session`, without configuring a model. Launch it through the package
+provides `open_session`, `call` (`observe`, `locate`, `tap`, `run_code`,
+`screenshot`, etc.) and `close_session`, without configuring a model. Call
+`observe` after opening to get the screen's nodes. Copy the locator line from a
+successful action and use `run_code` to try its destination assertion. Launch it through the package
 script; direct `e2e mcp` or raw device commands bypass repository ownership
 checks. Close the live session before running a test. Turn a reproduced issue
 into an exact TesterArmy journey under `tests/`; retain existing coverage.
