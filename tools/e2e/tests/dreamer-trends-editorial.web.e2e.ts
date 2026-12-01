@@ -233,6 +233,9 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     const horizonY = () => horizon.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m42);
     await canvas.evaluate((node) => node.scrollIntoView({ block: 'end', behavior: 'instant' }));
     const firstTop = await canvas.evaluate((node) => node.getBoundingClientRect().top);
+    // At the bottom of this viewport the horizon is above its neutral position.
+    // Wait for that frame before scrolling again: the compositor follows layout asynchronously.
+    if (motion === 'no-preference') await expect.poll(horizonY).toBeLessThan(-1);
     const firstY = await horizonY();
     await canvas.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect.poll(() => canvas.evaluate((node) => node.getBoundingClientRect().top)).toBeLessThan(firstTop - 50);
