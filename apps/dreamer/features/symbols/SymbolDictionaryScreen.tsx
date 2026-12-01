@@ -514,7 +514,7 @@ export function SymbolDictionaryScreen() {
       <HeaderFlatList
         {...anchor}
         testID="symbol-list"
-        style={styles.list}
+        style={Platform.OS === "web" ? [styles.list, { width }] : styles.list}
         contentContainerStyle={{ paddingBottom: insets.bottom + ThemeLayout.spacing.xl }}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"

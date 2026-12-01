@@ -1,6 +1,6 @@
 import { useIsFocused } from 'expo-router';
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
-import { Dimensions, FlatList, View, type FlatListProps } from 'react-native';
+import { Dimensions, FlatList, Platform, View, type FlatListProps } from 'react-native';
 
 type Row = { type: string; id: string; next?: { id: string } };
 type Cell = { index: number; top: number; height: number };
@@ -19,6 +19,7 @@ export function useSymbolListAnchor(rows: Row[], geometry: string, windowWidth: 
   const target = useRef<number | null>(null);
   const frame = useRef<number | undefined>(undefined);
   const reportCell = useRef<(cell: Cell, item: unknown) => void>(() => {});
+  const webCells = useRef(new Map<unknown, React.ComponentRef<typeof View>>());
   const previous = useRef({ geometry, rows, windowWidth });
 
   useLayoutEffect(() => {
@@ -52,6 +53,32 @@ export function useSymbolListAnchor(rows: Row[], geometry: string, windowWidth: 
     // Keep a compact anchor that now sits on the right, until its row leaves the top.
     if (firstSymbol.current !== row.next?.id) firstSymbol.current = row.id;
   }, []);
+
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web') return;
+    // A scroll and resize can arrive in the same frame, before FlatList's
+    // viewability callback. Read the still-mounted, previous-width rows.
+    function captureBeforeResize() {
+      if (!active.current || target.current !== null || window.innerWidth === windowWidth) return;
+      const scrollView: HTMLElement | null = ref.current?.getScrollableNode();
+      if (!scrollView) return;
+      const viewport = scrollView.getBoundingClientRect();
+      for (const [index, row] of rows.entries()) {
+        const bounds = webCells.current.get(row)?.getBoundingClientRect();
+        if (!bounds || bounds.bottom <= viewport.top + 1 || bounds.top >= viewport.bottom) continue;
+        if (index === 0) {
+          firstSymbol.current = null;
+          return;
+        }
+        if (row.type === 'item') {
+          if (firstSymbol.current !== row.next?.id) firstSymbol.current = row.id;
+          return;
+        }
+      }
+    }
+    window.addEventListener('resize', captureBeforeResize, true);
+    return () => window.removeEventListener('resize', captureBeforeResize, true);
+  }, [rows, windowWidth]);
 
   const cells = useMemo(() => {
     // Mounted cells report offsets in scroll-content coordinates, including the header.
@@ -90,7 +117,11 @@ export function useSymbolListAnchor(rows: Row[], geometry: string, windowWidth: 
   const CellRendererComponent = useMemo(() => function DictionaryCell({
     children, index, item, onLayout, onFocusCapture, style,
   }: CellProps) {
-    return <View style={style} onFocusCapture={onFocusCapture} onLayout={event => {
+    const trackWebCell = useCallback((node: React.ComponentRef<typeof View> | null) => {
+      if (node) webCells.current.set(item, node);
+      else webCells.current.delete(item);
+    }, [item]);
+    return <View ref={Platform.OS === 'web' ? trackWebCell : undefined} style={style} onFocusCapture={onFocusCapture} onLayout={event => {
       onLayout?.(event);
       const { y, height } = event.nativeEvent.layout;
       reportCell.current({ index, top: y, height }, item);
