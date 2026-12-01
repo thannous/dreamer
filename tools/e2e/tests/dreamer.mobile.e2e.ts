@@ -242,8 +242,10 @@ test('Dreamer release drawer Plus opens its offer and closes back to Capture', a
     // The cards may sit below the fold, so running out of time here is not a failure: the offer is checked next.
     for (const end = Date.now() + 30_000; Date.now() < end && await unavailableTitle.count() + await monthly.count() === 0;) await new Promise(resolve => setTimeout(resolve, 300));
     if (await unavailableTitle.count()) {
-      await screen.getByRole('button', 'OK', { visible: true }).tap();
-      await expect(unavailableTitle).toHaveCount(0);
+      // The native sheet exposes OK while it is still presenting. Wait for the
+      // button to settle before the tap and for the sheet to finish dismissing.
+      await tapWhenStill(screen.getByRole('button', 'OK', { visible: true }));
+      await waitForNativeDismissal(unavailableTitle);
     }
   }
   await expect(screen.getByTestId('screen.paywall', { visible: true })).toBeVisible();
