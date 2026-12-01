@@ -49,7 +49,7 @@ export function TrendsConstellations({ weeks, goal, ink, dust, t, formatNumber, 
                 testID={`trends.constellations.week.${week.start}`} style={{ width: TILE_WIDTH }} className="gap-2">
                 <View className="items-center justify-center overflow-hidden rounded-[18px] border border-line bg-ink-card"
                   style={{ height: FIGURE_HEIGHT }}>
-                  <WeekConstellationFigure week={week} width={TILE_WIDTH - 16} height={FIGURE_HEIGHT - 16} ink={ink} dust={dust} />
+                  <WeekConstellationFigure archive week={week} width={TILE_WIDTH - 16} height={FIGURE_HEIGHT - 16} ink={ink} dust={dust} />
                 </View>
                 <Text numberOfLines={2} className="text-body leading-[21px] font-display-semibold text-ivory">{name}</Text>
                 <Text numberOfLines={1} className="text-caption font-sans text-ivory-muted">{`${dates} · ${nights}`}</Text>

@@ -10,6 +10,7 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 // With VoiceOver or TalkBack the stars cannot be touched one by one: the sky must let a
 // screen reader step from dream to dream and open the one it is on, as a finger would.
 
+jest.mock('expo-image', () => ({ Image: require('react-native').Image }));
 jest.mock('@/apps/dreamer/features/journal/symbols/SymbolMedallion', () => ({ SymbolMedallion: () => null }));
 
 const dream = (day: number, title: string): DreamAnalysis => ({
@@ -37,7 +38,7 @@ const formatDate = (value: Date | number) => `day ${new Date(value).getDate()}`;
 
 const renderSky = (onOpenDream: (dream: DreamAnalysis) => void) => {
   const view = render(
-    <TrendsSky sky={sky} lit reduced={false} ink="#fff" glow="#fff" glowOpacity={0.3} dust="#fff" silver="#ccc" t={t}
+    <TrendsSky sky={sky} lit reduced={false} t={t}
       formatNumber={String} formatDate={formatDate} onOpenDream={onOpenDream} />,
   );
   return view.getByTestId('trends.sky.canvas');
@@ -80,7 +81,7 @@ describe('TrendsSky with a screen reader', () => {
     jest.replaceProperty(Platform, 'OS', 'web');
     const onOpenDream = jest.fn();
     const view = render(
-      <TrendsSky sky={sky} lit reduced={false} ink="#fff" glow="#fff" glowOpacity={0.3} dust="#fff" silver="#ccc" t={t}
+      <TrendsSky sky={sky} lit reduced={false} t={t}
         formatNumber={String} formatDate={formatDate} onOpenDream={onOpenDream} />,
     );
     const canvas = view.getByTestId('trends.sky.canvas');
@@ -107,7 +108,7 @@ describe('TrendsSky under a finger', () => {
   it('opens the star a tap lands on, not the one a slide ends or comes back on', () => {
     const onOpenDream = jest.fn();
     const view = render(
-      <TrendsSky sky={sky} lit reduced={false} ink="#fff" glow="#fff" glowOpacity={0.3} dust="#fff" silver="#ccc" t={t}
+      <TrendsSky sky={sky} lit reduced={false} t={t}
         formatNumber={String} formatDate={formatDate} onOpenDream={onOpenDream} />,
     );
     fireEvent(view.getByTestId('trends.sky.canvas'), 'layout', { nativeEvent: { layout: { width: 300, height: 280 } } });

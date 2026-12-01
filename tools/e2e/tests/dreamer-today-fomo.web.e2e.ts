@@ -142,7 +142,7 @@ test('a dream noted a month ago comes back on Today on that date only, and opens
   await expect(today(page)).not.toContainText('A month ago today');
 });
 
-test('five nights noted from Monday form the week constellation, which Trends keeps and opens on those dreams', async ({ page }) => {
+test('five nights noted from Monday form the week constellation, which Trends keeps and opens on those dreams', async ({ page }, info) => {
   await selectProfile(page, 'new', SUNDAY_BEFORE.at);
   await noteDream(page, SUNDAY_BEFORE);
   await home(page);
@@ -167,6 +167,8 @@ test('five nights noted from Monday form the week constellation, which Trends ke
   await noteDream(page, WEEK[4]);
   await home(page);
   await expect(row).toContainText('Your week formed its constellation: Noir.');
+  await row.scrollIntoViewIfNeeded();
+  await info.attach('home-formed-week', { body: await row.screenshot(), contentType: 'image/png' });
   await row.click();
   await section.scrollIntoViewIfNeeded();
   await expect(section).toContainText('1 week formed its constellation.');
@@ -174,6 +176,7 @@ test('five nights noted from Monday form the week constellation, which Trends ke
   await expect(week).toHaveCount(1);
   await expect(week).toContainText('Noir');
   await expect(week).toContainText('Nov 9 – Nov 15 · 5 nights');
+  await info.attach('archived-constellation', { body: await section.screenshot(), contentType: 'image/png' });
 
   // The week opens the journal on its Monday to its Sunday.
   await week.click();

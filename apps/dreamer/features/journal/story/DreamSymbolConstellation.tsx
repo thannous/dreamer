@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 
 import { PressableScale } from '@/shared/ui/motion';
@@ -181,6 +181,12 @@ function Star({ point, index, star, labelWidth, height, play, reduced, onOpen }:
     <>
       <Animated.View className="absolute rounded-full bg-champagne"
         style={[{ width: HALO, height: HALO, opacity: 0.16 }, breathe] as StyleProp<ViewStyle>} />
+      {returns ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill} accessible={false}>
+          <View className="absolute rounded-full border border-champagne-on" style={styles.orbit} />
+          <View className="absolute rounded-full border border-champagne-soft bg-ink-raised" style={styles.medalEdge} />
+        </View>
+      ) : null}
       {star.symbol
         ? <SymbolMedallion symbol={star.symbol} size={FACE} />
         : <View className="rounded-full bg-champagne" style={{ width: STAR, height: STAR }} />}
@@ -262,3 +268,10 @@ function Thread({ from, to, index, play, reduced }: {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  // An oblique orbit slips behind the face. The lower lip makes the image read as a raised medallion.
+  orbit: { width: HALO - 2, height: FACE / 2, left: 1, top: (HALO - FACE / 2) / 2,
+    transform: [{ rotate: '-28deg' }], opacity: 0.8 },
+  medalEdge: { width: FACE + 3, height: FACE + 3, left: (HALO - FACE - 3) / 2, top: (HALO - FACE) / 2 + 1 },
+});

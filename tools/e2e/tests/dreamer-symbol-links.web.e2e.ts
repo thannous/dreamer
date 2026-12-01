@@ -31,7 +31,7 @@ async function startPlus(app: App, screen: Screen, browser: Browser) {
 
 async function settledMotion(browser: Browser) {
   await expect.poll(() => browser.evaluate(() => document.getAnimations().filter(animation =>
-    animation.playState === 'running' && animation.effect?.getTiming().iterations !== Infinity).length)).toBe(0);
+    animation.timeline === document.timeline && animation.playState === 'running' && animation.effect?.getTiming().iterations !== Infinity).length)).toBe(0);
 }
 
 async function tellAndRead(screen: Screen, story: string, firstReading = false) {
@@ -99,6 +99,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     // The dreamer's own symbol, already theirs, opened from its star: its thread holds both dreams.
     const lightStar = screen.getByTestId('dream.constellation.p.guiding-light', { visible: true });
     await lightStar.scrollIntoView();
+    await app.screenshot('returning-symbol-medallions');
     await lightStar.tap();
     await expect(screen.getByTestId('text.dreamSymbol.title')).toContainText('Light');
     await expect(sheet).toContainText(/your symbol/i);
@@ -181,6 +182,20 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(screen.getByTestId(/^trends\.returns\.symbol\./, { visible: true })).toHaveCount(3);
     await settledMotion(browser);
     await app.screenshot('trends-returning-symbols');
+
+    const skyWater = screen.getByTestId('trends.sky.constellation.d.water', { visible: true });
+    await skyWater.scrollIntoView();
+    await screen.getByTestId('trends.sky.constellation.p.guiding-light', { visible: true }).tap();
+    await skyWater.tap();
+    await expect(screen.getByTestId('trends.sky.caption')).toContainText('Water links 2 dreams');
+    // Every recurring symbol finishes its thread between real stars.
+    await expect.poll(() => browser.evaluate(() => {
+      const paths = document.querySelectorAll<SVGPathElement>('[data-testid="trends.sky.canvas"] path[stroke-dasharray]');
+      return [...paths].filter(path => path.getTotalLength() > 0 && parseFloat(getComputedStyle(path).strokeDashoffset) === 0).length;
+    })).toBe(3);
+    await screen.getByTestId('trends.sky.canvas').scrollIntoView();
+    await app.screenshot('orbital-sky-linked-dreams');
+    await trendsLight.scrollIntoView();
     await trendsLight.tap();
     // A reading opened earlier can keep its closed sheet in the page: only the open one counts.
     await expect(screen.getByTestId('text.dreamSymbol.title', { visible: true })).toContainText('Light');

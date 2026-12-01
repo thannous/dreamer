@@ -382,8 +382,7 @@ export function TrendsScreen() {
 
   const skySection = trends.count > 0 ? (
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
-      <TrendsSky sky={sky} lit={skyLit} reduced={reduced} ink={ink} glow={noctalia.atmosphere.glow}
-        glowOpacity={noctalia.atmosphere.glowOpacity} dust={noctalia.atmosphere.particle} silver={noctalia.fullMoon.rim}
+      <TrendsSky sky={sky} lit={skyLit} reduced={reduced}
         t={t} formatNumber={formatNumber}
         formatDate={formatDate} onOpenDream={openDream} />
     </View>
