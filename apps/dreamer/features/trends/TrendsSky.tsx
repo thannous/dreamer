@@ -12,9 +12,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, { type CSSStyle } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
 import { PressableScale } from '@/shared/ui/motion';
 import { EASE } from '@/shared/ui/motion/motion';
@@ -22,6 +21,7 @@ import type { DreamSky, SkyConstellation } from '@/apps/dreamer/features/trends/
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
+import { ConstellationStars } from './ConstellationStars';
 import { ConstellationThread } from './ConstellationThread';
 import { DreamSkyBackdrop, SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
 import { TrendsSectionHead } from './TrendsSectionHead';
@@ -52,9 +52,12 @@ const strayed = (press: Press, { nativeEvent }: GestureResponderEvent) =>
   press.slid || Math.hypot(nativeEvent.pageX - press.x, nativeEvent.pageY - press.y) > TAP_SLOP;
 
 /** The broad corona and the pinpoint core share a centre with the touch target. */
-const StarField = memo(function StarField({ placed, width }: {
+const StarField = memo(function StarField({ placed, width, lit, reduced, focus }: {
   placed: readonly Placed[];
   width: number;
+  lit: boolean;
+  reduced: boolean;
+  focus: string | null;
 }) {
   const corona = `sky-corona-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
@@ -74,10 +77,7 @@ const StarField = memo(function StarField({ placed, width }: {
         <Circle key={star.dream.id} cx={star.x} cy={star.y} r={star.radius + 5}
           fill="none" stroke={SKY_PALETTE.fullMoon.rim} strokeWidth={1.2} />
       ))}
-      {placed.map((star) => (
-        <Path key={star.dream.id} d={sparklePath(star.x, star.y, star.radius)}
-          fill={star.analyzed ? SKY_PALETTE.title : SKY_PALETTE.fullMoon.rim} />
-      ))}
+      <ConstellationStars stars={placed} width={width} height={SKY_HEIGHT} lit={lit} reduced={reduced} focus={focus} />
     </Svg>
   );
 });
@@ -145,7 +145,7 @@ export function TrendsSky({ sky, lit, reduced, t, formatNumber, formatDate, onOp
       x: INSET_X + star.x * Math.max(0, width - 2 * INSET_X),
       y: INSET_Y + star.y * (SKY_HEIGHT - 2 * INSET_Y),
       analyzed: star.analyzed,
-      radius: (joined.has(index) ? 7 : star.analyzed ? 5 : 3.7) * (1 + 0.2 * Math.cos(star.y * 97)),
+      radius: (joined.has(index) ? 9 : star.analyzed ? 6.4 : 3.7) * (1 + 0.2 * Math.cos(star.y * 97)),
       fullMoon: star.fullMoon,
     }));
   }, [constellations, stars, width]);
@@ -273,7 +273,7 @@ export function TrendsSky({ sky, lit, reduced, t, formatNumber, formatDate, onOp
                 opacity={selected === null ? 0.7 : constellation.symbol.linkKey === selected ? 1 : DIMMED} />
             ))}
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, field] as StyleProp<ViewStyle>}>
-              <StarField placed={placed} width={width} />
+              <StarField placed={placed} width={width} lit={lit} reduced={reduced} focus={selected} />
             </Animated.View>
             {ring ? (
               <View pointerEvents="none" testID="trends.sky.ring"

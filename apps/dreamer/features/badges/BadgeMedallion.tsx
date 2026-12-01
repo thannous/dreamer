@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
+import { MetalSheen } from '@/apps/dreamer/core/ui/MetalSheen';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { BADGE_GLYPHS, getBadgeArtwork } from '@/apps/dreamer/features/badges/artwork';
@@ -125,7 +126,7 @@ export const BadgeMedallion = memo(function BadgeMedallion({ family, tier, size,
           position: 'absolute', top: discInset, left: discInset, width: disc, height: disc, borderRadius: disc / 2, overflow: 'hidden',
         }}>
           {material.film ? <Film size={disc} light={light} colors={material.film} /> : null}
-          {material.sheen ? <Sheen size={disc} light={light} /> : null}
+          {material.sheen ? <MetalSheen size={disc} lightX={light?.x ?? null} /> : null}
         </View>
       ) : null}
     </View>
@@ -171,24 +172,6 @@ function Film({ size, light, colors }: { size: number; light: BadgeLight; colors
       style={[{ position: 'absolute', left: -size, top: -size, width: size * 3, height: size * 3, opacity: 0.32, mixBlendMode: 'soft-light' }, style]}
     >
       <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} />
-    </Animated.View>
-  );
-}
-
-/** A narrow band of light across the metal, opposite the tilt. */
-function Sheen({ size, light }: { size: number; light: BadgeLight }) {
-  const style = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: (light ? -light.x.get() : -0.55) * size * 1.1 },
-      { rotate: '24deg' },
-    ],
-  }));
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[{ position: 'absolute', top: -size * 0.25, left: size * 0.32, width: size * 0.36, height: size * 1.5, opacity: 0.7 }, style]}
-    >
-      <LinearGradient colors={COLLECTION.sheen} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
     </Animated.View>
   );
 }

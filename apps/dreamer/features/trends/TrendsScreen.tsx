@@ -390,7 +390,7 @@ export function TrendsScreen() {
 
   const constellationsSection = (
     <View className="border-t border-line pt-7">
-      <TrendsConstellations weeks={formedWeeks} goal={CONSTELLATION_NIGHTS} ink={ink} dust={noctalia.text.tertiary}
+      <TrendsConstellations weeks={formedWeeks} goal={CONSTELLATION_NIGHTS}
         t={t} formatNumber={formatNumber}
         nameOf={(week) => weekNames.get(week.start) ?? ''}
         datesOf={(week) => t('trends.range', { start: shortDate(week.start), end: shortDate(week.end - 1) })}

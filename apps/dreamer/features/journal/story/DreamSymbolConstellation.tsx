@@ -1,9 +1,12 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
+import Animated, { useReducedMotion, useSharedValue, withTiming, withDelay, type CSSStyle } from 'react-native-reanimated';
 
+import { MetalSheen } from '@/apps/dreamer/core/ui/MetalSheen';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { PressableScale } from '@/shared/ui/motion';
-import { EASE } from '@/shared/ui/motion/motion';
+import { DURATION, EASE, EASING } from '@/shared/ui/motion/motion';
 import { useOnScreen } from '@/shared/ui/headerStretch';
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/shared/platform/testIDs';
@@ -20,6 +23,7 @@ export const MAX_CONSTELLATION_STARS = 5;
 const STAR = 9;
 const FACE = 44;
 const HALO = 60;
+const gold = getNoctaliaPalette('dark').collection.gold;
 const LABEL_GAP = 8;
 const LABEL_LINE = 18;
 /** Vertical distance between the high and the low row of stars. */
@@ -142,6 +146,15 @@ function Star({ point, index, star, labelWidth, height, play, reduced, onOpen }:
   const open = onOpen && linkKey ? () => onOpen(linkKey) : undefined;
   const delay = igniteDelay(index);
   const returns = star.count > 1;
+  const lightX = useSharedValue(0.24);
+  useEffect(() => {
+    if (!returns || !play || reduced) { lightX.set(0.24); return; }
+    lightX.set(0.9);
+    lightX.set(withDelay(delay, withTiming(0.24, { duration: 950, easing: EASING.out })));
+  }, [delay, lightX, play, reduced, returns]);
+  const catchLight = (held: boolean) => {
+    if (returns && !reduced) lightX.set(withTiming(held ? -0.3 : 0.24, { duration: DURATION.normal, easing: EASING.out }));
+  };
   // Once lit, a returning or newborn symbol breathes twice, then rests; a return visit is at rest.
   const breathe = useMemo<CSSStyle<ViewStyle>>(() => (play && !reduced && (returns || star.fresh) ? {
     animationName: {
@@ -184,12 +197,15 @@ function Star({ point, index, star, labelWidth, height, play, reduced, onOpen }:
       {returns ? (
         <View pointerEvents="none" style={StyleSheet.absoluteFill} accessible={false}>
           <View className="absolute rounded-full border border-champagne-on" style={styles.orbit} />
-          <View className="absolute rounded-full border border-champagne-soft bg-ink-raised" style={styles.medalEdge} />
+          <LinearGradient colors={gold.frame} start={{ x: 0.15, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.medalEdge} />
         </View>
       ) : null}
       {star.symbol
         ? <SymbolMedallion symbol={star.symbol} size={FACE} />
         : <View className="rounded-full bg-champagne" style={{ width: STAR, height: STAR }} />}
+      {returns ? <View pointerEvents="none" style={styles.polish}>
+        <MetalSheen size={FACE} lightX={lightX} />
+      </View> : null}
       {returns ? (
         <View className="absolute items-center justify-center rounded-full border border-champagne bg-ink"
           // On the face's upper right rim, clear of the labels above and below it.
@@ -207,7 +223,8 @@ function Star({ point, index, star, labelWidth, height, play, reduced, onOpen }:
         style={[{ left: point.x - HALO / 2, top: point.y - HALO / 2, width: HALO, height: HALO }, ignite] as StyleProp<ViewStyle>}
       >
         {open && linkKey ? (
-          <PressableScale {...TOUCH_ONLY} onPress={open} testID={TID.List.DreamSymbolStar(linkKey)}
+          <PressableScale {...TOUCH_ONLY} onPress={open} onPressIn={() => catchLight(true)} onPressOut={() => catchLight(false)}
+            onHoverIn={() => catchLight(true)} onHoverOut={() => catchLight(false)} testID={TID.List.DreamSymbolStar(linkKey)}
             className="items-center justify-center" style={{ width: HALO, height: HALO }}>
             {face}
           </PressableScale>
@@ -273,5 +290,7 @@ const styles = StyleSheet.create({
   // An oblique orbit slips behind the face. The lower lip makes the image read as a raised medallion.
   orbit: { width: HALO - 2, height: FACE / 2, left: 1, top: (HALO - FACE / 2) / 2,
     transform: [{ rotate: '-28deg' }], opacity: 0.8 },
-  medalEdge: { width: FACE + 3, height: FACE + 3, left: (HALO - FACE - 3) / 2, top: (HALO - FACE) / 2 + 1 },
+  medalEdge: { position: 'absolute', width: FACE + 5, height: FACE + 5, borderRadius: HALO,
+    left: (HALO - FACE - 5) / 2, top: (HALO - FACE - 5) / 2 + 1 },
+  polish: { position: 'absolute', width: FACE, height: FACE, borderRadius: FACE / 2, overflow: 'hidden' },
 });

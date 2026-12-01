@@ -177,6 +177,13 @@ test('five nights noted from Monday form the week constellation, which Trends ke
   await expect(week).toContainText('Noir');
   await expect(week).toContainText('Nov 9 – Nov 15 · 5 nights');
   await info.attach('archived-constellation', { body: await section.screenshot(), contentType: 'image/png' });
+  const medal = week.getByTestId('constellation.week.medal');
+  const tilt = () => medal.evaluate(element => Math.abs(new DOMMatrixReadOnly(getComputedStyle(element).transform).m13));
+  await page.mouse.move(0, 0);
+  await expect.poll(tilt).toBeLessThan(0.01);
+  await week.hover();
+  await expect.poll(tilt).toBeGreaterThan(0.1);
+  await info.attach('archived-constellation-tilted', { body: await week.screenshot(), contentType: 'image/png' });
 
   // The week opens the journal on its Monday to its Sunday.
   await week.click();
