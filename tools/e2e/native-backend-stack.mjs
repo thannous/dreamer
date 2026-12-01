@@ -36,6 +36,7 @@ export async function startNativeBackendStack({ output, port = 31283, functionsO
   };
   let started = false;
   let stackId;
+  let destroyStackOption = '--stack-id';
   let proxy;
   let closed = false;
   const manifestFile = join(outputDir, 'manifest.json');
@@ -47,7 +48,7 @@ export async function startNativeBackendStack({ output, port = 31283, functionsO
     finally {
       try {
         if (started) command(['stack', 'destroy', '--workdir', workdir,
-          ...(stackId ? ['--stack-id', stackId] : []), '--yes']);
+          ...(stackId ? [destroyStackOption, stackId] : []), '--yes']);
       } finally {
         for (const file of [manifestFile, profileFile]) rmSync(file, { force: true });
         rmSync(workdir, { recursive: true, force: true });
@@ -59,6 +60,7 @@ export async function startNativeBackendStack({ output, port = 31283, functionsO
     const version = /^(\d+)\.(\d+)\.(\d+)/.exec(cliVersion);
     if (!version || Number(version[1]) < 2 || (Number(version[1]) === 2 && Number(version[2]) < 119))
       throw new Error('Native backend requires Supabase CLI 2.119.0 or later.');
+    if (Number(version[1]) >= 3) destroyStackOption = '--stack';
     mkdirSync(cliEnv.SUPABASE_HOME, { recursive: true, mode: 0o700 });
     const target = join(workdir, 'supabase');
     mkdirSync(target, { mode: 0o700 });

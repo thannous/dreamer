@@ -153,6 +153,10 @@ export async function nativeRecordingAfterAuth(screen: TestFixtures['screen'], p
     const skip = screen.getByTestId('btn.onboarding.skip', { visible: true });
     await expect(skip).toBeEnabled();
     await skip.tap();
+    // Skipping the first step opens Journal. Skipping the last opens Capture.
+    const journal = screen.getByTestId('screen.journal', { visible: true });
+    await expect.poll(async () => (await recording.count()) + (await journal.count())).toBeGreaterThan(0);
+    if (await journal.count()) await tapWhenStill(screen.getByTestId('tab.addDream', { visible: true }));
   }
   await expect(recording).toBeVisible();
 }
