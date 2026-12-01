@@ -3,7 +3,7 @@
   "apps": {
     "noctalia": {
       "version": "4.1.0",
-      "sourceRef": "927866f3224759c0ff44d8ab9a8d239e0c45a83c",
+      "sourceRef": "3391c0e4ee1de4fb818a095827ec37fb479017c5",
       "published": false,
       "baseline": "Prepared source snapshot; not a Store publication claim"
     },
