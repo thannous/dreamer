@@ -42,10 +42,11 @@ export const ConstellationStars = memo(function ConstellationStars({ stars, widt
     return { gold: bevels.map(face => face.join('')), outline: outline.join(''), silver: silver.join('') };
   }, [stars]);
   const sweep = useSharedValue(0);
+  const glintVisible = lit && !reduced && faces.outline.length > 0;
   useEffect(() => {
     sweep.set(0);
-    if (lit && !reduced) sweep.set(withTiming(1, { duration: 1350, easing: EASING.inOut }));
-  }, [lit, reduced, focus, sweep]);
+    if (glintVisible) sweep.set(withTiming(1, { duration: 1350, easing: EASING.inOut }));
+  }, [glintVisible, focus, sweep]);
   const band = Math.max(12, width * 0.23);
   const gleam = useAnimatedProps(() => ({ x: -band + sweep.get() * (width + band) }));
   if (!stars.length) return null;
@@ -65,7 +66,7 @@ export const ConstellationStars = memo(function ConstellationStars({ stars, widt
         <Path d={faces.outline} transform="translate(0 1.1)" fill={metal.gold.frame[3]} stroke={metal.gold.frame[3]} strokeWidth={0.8} />
         {faces.gold.map((path, i) => <Path key={i} d={path}
           fill={bevelColors[i]} />)}
-        {lit && !reduced ? <G clipPath={`url(#facets${id})`}>
+        {glintVisible ? <G clipPath={`url(#facets${id})`}>
           <AnimatedRect animatedProps={gleam} y={0} width={band} height={height} fill={`url(#glint${id})`} />
         </G> : null}
       </> : null}
