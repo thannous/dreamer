@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, Stack, router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DreamerArtworkWindow } from "@/shared/ui/DreamerBackground";
@@ -36,6 +36,12 @@ import {
 } from "@/apps/dreamer/features/symbols/dictionary";
 import { TypeScale } from '@/shared/design/typeScale';
 
+import { useContentWindow, useSideGutters } from "@/shared/design/ContentWindowContext";
+import { SIDEBAR_WIDTH } from "@/apps/dreamer/core/navigation/DesktopSidebar";
+import { DESKTOP_BREAKPOINT, SPREAD_GUTTER } from "@/shared/design/layout";
+import { getSymbolGrid } from "./symbolGrid";
+import { useSymbolListAnchor } from "./useSymbolListAnchor";
+
 type BrowseMode = "theme" | "alphabetical";
 
 type Section =
@@ -67,6 +73,7 @@ type Row =
       type: "item";
       id: string;
       symbol: DreamSymbol;
+      next?: DreamSymbol;
     };
 
 const normalizeValue = (value: string) =>
@@ -118,6 +125,14 @@ export function SymbolDictionaryScreen() {
     useState<SymbolCategory | null>(null);
   const [browseMode, setBrowseMode] = useState<BrowseMode>("alphabetical");
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+
+  const contentWindow = useContentWindow();
+  const gutters = useSideGutters();
+  const windowWidth = contentWindow.width + gutters.left + gutters.right;
+  const sidebar = Platform.OS === "web" && windowWidth >= DESKTOP_BREAKPOINT ? SIDEBAR_WIDTH : 0;
+  const width = contentWindow.width - sidebar;
+  const grid = useMemo(() => getSymbolGrid(width, contentWindow.fontScale, gutters), [width, contentWindow.fontScale, gutters]);
+  const columns = grid ? 2 : 1;
 
   const categories = useMemo(() => getCategoryList(), []);
   const popularSymbols = useMemo(() => getPopularSymbols(), []);
@@ -244,16 +259,20 @@ export function SymbolDictionaryScreen() {
           count: section.data.length,
         });
       }
-      section.data.forEach((symbol) => {
+      for (let index = 0; index < section.data.length; index += columns) {
+        const symbol = section.data[index];
         rows.push({
           type: "item",
           id: symbol.id,
           symbol,
+          next: columns === 2 ? section.data[index + 1] : undefined,
         });
-      });
+      }
     });
     return rows;
-  }, [sections]);
+  }, [sections, columns]);
+
+  const anchor = useSymbolListAnchor(listData, [width, contentWindow.fontScale, grid?.leftWidth].join("/"), windowWidth);
 
   const detailSource = source === "onboarding"
     ? "onboarding"
@@ -275,6 +294,18 @@ export function SymbolDictionaryScreen() {
       if (item.type === "letter-header") {
         return <LetterHeader letter={item.letter} count={item.count} countLabel={guideCopy.symbolCount(item.count)} />;
       }
+      if (grid) {
+        return (
+          <View style={styles.gridRow}>
+            <View style={{ width: grid.leftWidth }}>
+              <SymbolCard symbol={item.symbol} language={lang} source={detailSource} variant="illustrated" />
+            </View>
+            {item.next && <View style={styles.gridTrailing}>
+              <SymbolCard symbol={item.next} language={lang} source={detailSource} variant="illustrated" />
+            </View>}
+          </View>
+        );
+      }
       return (
         <SymbolCard
           symbol={item.symbol}
@@ -284,7 +315,7 @@ export function SymbolDictionaryScreen() {
         />
       );
     },
-    [lang, guideCopy, detailSource],
+    [lang, guideCopy, detailSource, grid],
   );
 
   const renderEmptyComponent = useCallback(
@@ -481,8 +512,9 @@ export function SymbolDictionaryScreen() {
       <Stack.Screen options={{ headerShown: false, title: t("symbols.dictionary_title") }} />
 
       <HeaderFlatList
+        {...anchor}
         testID="symbol-list"
-        style={styles.list}
+        style={Platform.OS === "web" ? [styles.list, { width }] : styles.list}
         contentContainerStyle={{ paddingBottom: insets.bottom + ThemeLayout.spacing.xl }}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
@@ -491,7 +523,6 @@ export function SymbolDictionaryScreen() {
         onScroll={onHeaderScroll}
         scrollEventThrottle={16}
         data={listData}
-        keyExtractor={(item: unknown) => (item as Row).id}
         renderItem={({ item }: { item: unknown }) => renderListRow(item as Row)}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={renderEmptyComponent()}
@@ -510,6 +541,8 @@ export function SymbolDictionaryScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, overflow: "hidden", position: "relative" },
   list: { flex: 1 },
+  gridRow: { flexDirection: "row", paddingHorizontal: ThemeLayout.spacing.lg20, gap: SPREAD_GUTTER, paddingBottom: ThemeLayout.spacing.md },
+  gridTrailing: { flex: 1 },
   listHeader: { paddingHorizontal: 20, gap: 8, paddingBottom: 4 },
   headerRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4, marginBottom: 8 },
   backButton: { width: 44, minHeight: 44, alignItems: "center", justifyContent: "center", marginLeft: -12 },

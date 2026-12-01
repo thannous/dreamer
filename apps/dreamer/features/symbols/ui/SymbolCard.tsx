@@ -18,13 +18,14 @@ interface SymbolCardProps {
   symbol: DreamSymbol;
   language: SymbolLanguage;
   source: SymbolDetailSource;
-  variant?: 'card' | 'row';
+  variant?: 'card' | 'row' | 'illustrated';
 }
 
 export const SymbolCard = memo(function SymbolCard({ symbol, language, source, variant = 'card' }: SymbolCardProps) {
   const { colors, mode } = useTheme();
   const { fontScale } = useWindowDimensions();
   const isRow = variant === 'row';
+  const illustrated = variant === 'illustrated';
   const noctalia = getNoctaliaDesignTokens(colors, mode);
   const name = symbol.names[language] ?? symbol.names.en;
   // Empty for the moment the language's content is first read, keeping the card's height.
@@ -33,24 +34,24 @@ export const SymbolCard = memo(function SymbolCard({ symbol, language, source, v
   const glassBackground = noctalia.surface.raised;
   const cardStyle = useMemo(
     () => [
-      isRow ? styles.row : styles.card,
+      isRow ? styles.row : illustrated ? styles.illustrated : styles.card,
       {
         backgroundColor: isRow ? 'transparent' : glassBackground,
         borderColor: noctalia.surface.border,
       },
     ],
-    [glassBackground, isRow, noctalia.surface.border],
+    [glassBackground, isRow, illustrated, noctalia.surface.border],
   );
-  const contentStyle = useMemo(() => [styles.content, { gap: 2 }], []);
+  const contentStyle = useMemo(() => [illustrated ? styles.caption : styles.content, { gap: 2 }], [illustrated]);
   const titleStyle = useMemo(
     () => [
       styles.title,
-      isRow && styles.rowTitle,
+      (isRow || illustrated) && styles.rowTitle,
       {
         color: noctalia.text.primary,
       },
     ],
-    [isRow, noctalia.text.primary],
+    [isRow, illustrated, noctalia.text.primary],
   );
   const descriptionStyle = useMemo(
     () => [
@@ -63,9 +64,9 @@ export const SymbolCard = memo(function SymbolCard({ symbol, language, source, v
     [isRow, noctalia.text.secondary],
   );
   // A zoom source takes one child with a plain style object.
-  const thumbStyle = useMemo(
-    () => StyleSheet.flatten([styles.thumb, { backgroundColor: noctalia.surface.soft }]),
-    [noctalia.surface.soft],
+  const artworkStyle = useMemo(
+    () => StyleSheet.flatten([illustrated ? styles.cover : styles.thumb, { backgroundColor: noctalia.surface.soft }]),
+    [illustrated, noctalia.surface.soft],
   );
 
   return (
@@ -76,17 +77,17 @@ export const SymbolCard = memo(function SymbolCard({ symbol, language, source, v
       testID={TID.List.SymbolItem(symbol.id)}
       surfaceStyle={cardStyle}
       pressedStyle={isRow ? styles.rowPressed : styles.cardPressed}>
-      {isRow ? (
+      {isRow || illustrated ? (
         <Link.AppleZoom>
-          <View style={thumbStyle}>
-            <SymbolArtwork symbolId={symbol.id} size="thumb" />
+          <View style={artworkStyle}>
+            <SymbolArtwork symbolId={symbol.id} size={illustrated ? "poster" : "thumb"} />
           </View>
         </Link.AppleZoom>
       ) : null}
       <View style={contentStyle}>
         <Text
           style={titleStyle}
-          numberOfLines={isRow ? undefined : 1}>
+          numberOfLines={isRow || illustrated ? undefined : 1}>
           {name}
         </Text>
         <Text
@@ -95,7 +96,7 @@ export const SymbolCard = memo(function SymbolCard({ symbol, language, source, v
           {description}
         </Text>
       </View>
-      <IconSymbol name="chevron.right" size={16} color={noctalia.text.tertiary} />
+      {!illustrated && <IconSymbol name="chevron.right" size={16} color={noctalia.text.tertiary} />}
     </SymbolLink>
   );
 });
@@ -125,6 +126,15 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderWidth: 1,
   },
+  illustrated: {
+    flexGrow: 1,
+    borderRadius: ThemeLayout.borderRadius.md,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  cover: { width: '100%', aspectRatio: 2, overflow: 'hidden' },
+  caption: { padding: ThemeLayout.spacing.md },
   cardPressed: {
     opacity: 0.8,
     transform: [{ scale: 0.98 }],

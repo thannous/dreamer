@@ -195,3 +195,63 @@ pressTest('a poster opens its sheet when its painting fails during the press', a
   await page.mouse.up();
   await expect(page).toHaveURL(/symbol-detail\/water/);
 });
+
+test('dictionary keeps the visible symbol across compact and illustrated layouts', async ({ page }, info) => {
+  await openDictionary(page);
+  const items = page.getByTestId('symbol-list').getByTestId(/^symbol\.item\./);
+  // Move past the header to a known symbol. The first scroll lets FlatList
+  // mount the following batch before it lines up the second destination.
+  for (const id of ['bee', 'apocalypse']) {
+    const symbol = page.getByTestId(`symbol.item.${id}`);
+    await expect.poll(async () => {
+      await symbol.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      return Math.abs((await symbol.boundingBox())!.y);
+    }).toBeLessThan(2);
+  }
+  const topRow = () => items.evaluateAll(nodes => nodes.map(el => ({
+    id: el.getAttribute('data-testid')!, rect: el.getBoundingClientRect().toJSON() as DOMRect,
+  })).filter(({ rect }) => rect.bottom > 12 && rect.top < innerHeight)
+    .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left));
+  await expect.poll(async () => (await topRow())[0]?.id).toBe('symbol.item.apocalypse');
+  const compact = await topRow();
+  const anchor = page.getByTestId(compact[0].id);
+  await page.setViewportSize({ width: 951, height: 669 });
+  await expect.poll(async () => (await topRow()).slice(0, 2).map(row => row.id)).toContain(compact[0].id);
+  await expect.poll(async () => {
+    const visible = await topRow();
+    return visible.some((left, i) => {
+      const right = visible[i + 1];
+      return right && Math.abs(left.rect.top - right.rect.top) < 1
+        && left.rect.right < 951 / 2 && right.rect.left > 951 / 2;
+    });
+  }).toBe(true);
+  await page.screenshot({ path: info.outputPath('dictionary-wide-anchor.png') });
+  await expect.poll(async () => (await topRow())[1]?.id).toBe(compact[0].id);
+  await anchor.click();
+  await expect(page).toHaveURL(/symbol-detail\//);
+  const sheetUrl = page.url();
+  await page.setViewportSize({ width: 466, height: 678 });
+  await expect(page).toHaveURL(sheetUrl);
+  await expect(page.getByText('Interprétation', { exact: true })).toBeVisible();
+  await page.goBack();
+  await expect.poll(async () => (await topRow())[0]?.id).toBe(compact[0].id);
+  await anchor.focus();
+  await page.setViewportSize({ width: 360, height: 730 });
+  await expect(anchor).toBeFocused();
+  await expect.poll(async () => (await topRow())[0]?.id).toBe(compact[0].id);
+});
+
+test('dictionary keeps the search, classification and filter while resizing', async ({ page }) => {
+  await openDictionary(page);
+  const search = page.getByPlaceholder('Rechercher un symbole...');
+  await page.getByTestId('symbol-mode-theme').click();
+  await page.getByTestId('symbol-category-actions').click();
+  await search.fill('poursuivi');
+  for (const width of [669, 360]) {
+    await page.setViewportSize({ width, height: 951 });
+    await expect(search).toHaveValue('poursuivi');
+    await expect(page.getByTestId('symbol-mode-theme')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('symbol-category-actions')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('symbol.item.chase')).toBeInViewport();
+  }
+});
