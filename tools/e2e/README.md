@@ -93,6 +93,39 @@ its applicable checks pass without another generic permission request. Keep exac
 pins and existing provider budgets; an upgrade does not enable a provider or Jev.
 An AI SDK or decision bump updates `SDK_PINS` in the same change.
 
+## Dreamer reminder settings diagnostic
+
+Run the diagnostic from the repository root. Core opens a fresh mock guest,
+goes to Settings → Rituals, captures the section and reads both the dream
+reminder and weekly recap switches. It starts its own loopback Metro server on
+web and applies the same browser network guard as the test runner.
+
+```sh
+mise exec -- npm --prefix tools/e2e run diagnostic:settings -- web
+E2E_RELEASE_RECEIPT=ANDROID_RELEASE_JSON mise exec -- npm --prefix tools/e2e run diagnostic:settings -- android
+E2E_RELEASE_RECEIPT=IOS_RELEASE_JSON mise exec -- npm --prefix tools/e2e run diagnostic:settings -- ios
+```
+
+The native command uses the identified Dreamer `mock-persistent` Release on an
+owned virtual device, with the same device lock and binary checks as native
+journeys. The automatic Simlock path leases a virtual device and installs the
+build. An explicit `E2E_DEVICE` uses the caller's dedicated target; start with
+fresh guest app data. The diagnostic only completes first-launch onboarding.
+
+Choose at most one mode after the platform. No flag uses deterministic
+navigation and reads. `--agent` uses the saved ChatGPT QA login to open full
+settings and records the confirmed navigation. Core then reveals Rituals and
+reads the switches. `--replay-only` requires a confirmed path for
+the same platform and UI language and blocks all model calls. `--extract` keeps
+deterministic navigation and uses the same QA login to read the two booleans,
+then checks them against the controls in that session.
+
+`tools/e2e/.e2e/diagnostic-settings/<platform>/<run>/diagnostic.json` records the
+capture path, values, runtime, versions, navigation time and model calls, and
+resource closure. On native, `end.json` also records the installed app and
+device cleanup outcome. The Core cache and diagnostic artifacts are local.
+Run the qualifying journeys for a PR or Release through the TesterArmy runner.
+
 ## Checking a journey's stability
 
 Runs keep `retries: 0`, so nothing reports a journey that passes most of the time.

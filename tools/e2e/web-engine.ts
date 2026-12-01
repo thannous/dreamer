@@ -1,4 +1,4 @@
-import { web } from '@e2e-dev/web';
+import { web } from '@e2e-dev/web/engine';
 
 const selected = process.env.E2E_PLATFORM === 'web' ? process.env.E2E_WEB_LOCALE : undefined;
 if (selected && !['en-US', 'fr-FR', 'de-DE'].includes(selected))

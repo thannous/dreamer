@@ -7,7 +7,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "browsers:install": "node install-browsers.mjs"
+    "browsers:install": "node install-browsers.mjs",
+    "diagnostic:settings": "node run.mjs diagnostic-settings"
   },
   "devDependencies": {
     "@ai-sdk/openai": "4.0.126",
@@ -20,7 +21,8 @@
     "ai": "7.0.185",
     "e2e": "0.26.0",
     "playwright": "1.65.1",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "zod": "4.6.7"
   },
   "overrides": {
     "@e2e-dev/mobile": {

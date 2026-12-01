@@ -1,7 +1,7 @@
 import type { Browser } from '@e2e-dev/web';
 import type { App } from 'e2e';
-import { appMediaResponse } from './app-media-fixtures';
-import { webLocale } from './web-engine';
+import { appMediaResponse } from './app-media-fixtures.ts';
+import { webLocale } from './web-engine.ts';
 
 // The AI consent modal must name where the dream goes (App Review 5.1.2(i), Google
 // Play's User Data policy): check that mention in the run's locale, not the whole text.
