@@ -25,13 +25,9 @@ async function start(app: App, screen: Screen, browser: Browser) {
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
 }
 
-// Saved, the dream opens on its page; declining the AI keeps it saved and unread.
 async function save(screen: Screen, story: string) {
   await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
   await screen.getByTestId('btn.saveDream', { visible: true }).tap();
-  await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
-  await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
-  await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
 }
 
 // From a dream's page its own way back, otherwise the tab.
@@ -70,6 +66,9 @@ test('a guest holds no card, yet its first account receives everything it did, f
     const deleted = 'E2E guest collection: a corridor of clocks that all said noon.';
     // Marked as a favourite once, from its own page: the ledger keeps it seen.
     await save(screen, kept);
+    await expect(screen.getByTestId('component.transcriptCard')).toContainText(kept);
+    await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
+    await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
     await screen.getByTestId('btn.dream.favorite', { visible: true }).tap();
     await expect.poll(() => browser.evaluate((key: string) => localStorage.getItem(key) ?? '', GUEST_LEDGER), { timeout: 10_000 })
       .toContain('"treasure-keeper"');
@@ -77,6 +76,9 @@ test('a guest holds no card, yet its first account receives everything it did, f
     await screen.getByTestId('tab.addDream', { visible: true }).tap();
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await save(screen, deleted);
+    await screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true }).tap();
+    await expect(screen.getByTestId('component.transcriptCard')).toContainText(deleted);
+    await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
     await journal(screen);
 
     // The doors never show a held or new card to a guest, only what waits for an account.
