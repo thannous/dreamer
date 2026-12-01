@@ -185,23 +185,16 @@ test('Dreamer release opt-in feature story bridges capture to exploration', {
   await openApp(app);
   await app.clearState();
   await screen.getByTestId('btn.onboarding.feature.capture', { visible: true }).tap();
-  await storyStep(screen, 'btn.onboarding.story.next');
-  await storyStep(screen, 'btn.onboarding.story.next');
-  await storyStep(screen, 'btn.onboarding.story.next');
+  // The narration pages turn automatically in the default motion setting.
   await expect(screen.getByTestId('component.onboarding.story.capture.3', { visible: true })).toBeVisible();
   await screen.getByTestId('btn.onboarding.globeCard.1', { visible: true }).tap();
   await expect(screen.getByTestId('component.onboarding.dreamEntry', { visible: true })).toBeVisible();
   await expect(screen.getByText(/^(Flying over the harbour|Voler au-dessus du port)$/, { visible: true })).toBeVisible();
   await storyStep(screen, 'btn.onboarding.story.continue');
   await expect(screen.getByTestId('component.onboarding.story.connect.0', { visible: true })).toBeVisible();
-  await storyStep(screen, 'btn.onboarding.story.next');
-  await storyStep(screen, 'btn.onboarding.story.next');
-  await storyStep(screen, 'btn.onboarding.story.next');
+  await expect(screen.getByTestId('component.onboarding.story.connect.3', { visible: true })).toBeVisible();
   await storyStep(screen, 'btn.onboarding.story.continue');
   await expect(screen.getByTestId('component.onboarding.story.explore.0', { visible: true })).toBeVisible();
-  await storyStep(screen, 'btn.onboarding.story.next');
-  await storyStep(screen, 'btn.onboarding.story.next');
-  await storyStep(screen, 'btn.onboarding.story.next');
   await expect(screen.getByTestId('component.onboarding.story.explore.3', { visible: true })).toBeVisible();
   // Nothing is chosen ahead of time. Skip is the way on until the reader answers;
   // the door button arrives only after Noctalia's closing line.
@@ -282,7 +275,7 @@ test('Dreamer release capture widget link opens Capture from Today and keeps the
   await dismissCaptureKeyboard({ screen, device, platform });
   await billingHome(screen);
   await device.openLink(CAPTURE_WIDGET_LINK);
-  await acceptDreamerLink({ screen });
+  await acceptDreamerLink({ screen }, 'screen.recording');
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
   await expect(screen.getByTestId('input.dreamTranscript', { visible: true })).toHaveValue(draft);
   await app.screenshot('widget-link-from-today');
@@ -294,12 +287,12 @@ test('Dreamer release capture widget link starts a closed app on Capture', { tag
   // iOS asks once before handing the link over. A closed app has no screen to answer it on,
   // so it is answered while the app runs; the closed app then starts straight on the link.
   await device.openLink(CAPTURE_WIDGET_LINK);
-  await acceptDreamerLink({ screen });
+  await acceptDreamerLink({ screen }, 'screen.recording');
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
   await billingHome(screen);
   await device.closeApp();
   await device.openLink(CAPTURE_WIDGET_LINK);
-  await acceptDreamerLink({ screen });
+  await acceptDreamerLink({ screen }, 'screen.recording');
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
   await expect(screen.getByTestId('screen.onboarding')).toHaveCount(0);
   await app.screenshot('widget-link-cold-start');

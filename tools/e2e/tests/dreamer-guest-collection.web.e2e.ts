@@ -2,6 +2,7 @@ import { test, type Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import type { App, Screen } from 'e2e';
 import { isolateWeb } from '../web-fixtures';
+import { answerSeal } from '../web-journeys';
 
 // Cards belong to accounts (owner decision, 2026-10-25). A guest's album stays locked, with
 // one call to create a free account, yet everything the guest does counts: the first account
@@ -76,8 +77,9 @@ test('a guest holds no card, yet its first account receives everything it did, f
     await screen.getByTestId('tab.addDream', { visible: true }).tap();
     await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
     await save(screen, deleted);
-    await screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true }).tap();
-    await expect(screen.getByTestId('component.transcriptCard')).toContainText(deleted);
+    // The seal asks about reading the second dream. Keep it saved without requesting analysis.
+    await answerSeal(screen, 'later');
+    await expect(screen.getByTestId('component.transcriptCard', { visible: true })).toContainText(deleted);
     await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
     await journal(screen);
 

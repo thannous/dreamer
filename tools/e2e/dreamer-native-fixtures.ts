@@ -154,9 +154,13 @@ export async function declineVoicePack(screen: TestFixtures['screen'], platform:
   await expect(cancel).toHaveCount(0);
 }
 
-export async function acceptDreamerLink({ screen }: Pick<TestFixtures, 'screen'>) {
-  // iOS asks before handing a custom URL back from Safari to the installed app.
+export async function acceptDreamerLink({ screen }: Pick<TestFixtures, 'screen'>, destinationTestID?: string) {
+  // iOS can show its confirmation after openLink returns. A link can also go straight to its destination.
   const prompt = screen.getByText(/^(Ouvrir dans|Open in).*Noctalia/, { visible: true });
+  if (destinationTestID) {
+    const destination = screen.getByTestId(destinationTestID, { visible: true });
+    await expect.poll(async () => (await prompt.count()) + (await destination.count())).toBeGreaterThan(0);
+  }
   if (await prompt.count() > 0) {
     await screen.getByRole('button', /^(Ouvrir|Open)$/, { visible: true }).tap();
   }

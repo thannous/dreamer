@@ -69,7 +69,7 @@ test('backend guide progress restores bookmarks and explicit completion in a fre
 
 async function openAccountSettings(page: Page) {
   await page.getByTestId('btn.recording.home').or(page.getByTestId('tab.home')).filter({ visible: true }).click();
-  await page.getByTestId('btn.header.home.settings').click();
+  await page.getByTestId('btn.header.home.settings').filter({ visible: true }).click();
   await page.getByTestId('quick-settings.all').click();
 }
 
