@@ -1,7 +1,7 @@
 {
   "name": "noctalia",
   "main": "index.ts",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "engines": {
     "node": ">=26.13.1 <27"
   },
