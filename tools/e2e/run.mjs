@@ -33,7 +33,12 @@ if (['mobile', 'inspect', 'mcp'].includes(parameters[0])) {
     throw new Error('Native entry requires an explicit product and android|ios.');
   if (mode !== 'mobile') parameters.splice(2, 0, mode);
 }
+if (parameters[0] === 'diagnostic-settings') {
+  if (!['web', 'android', 'ios'].includes(parameters[1])) throw new Error('Select web, android or ios for the settings diagnostic.');
+  parameters.splice(0, 2, 'dreamer', parameters[1], 'diagnostic-settings');
+}
 const [product = 'dreamer', platform = 'web', command = 'run', ...rawArgs] = parameters;
+const diagnostic = command === 'diagnostic-settings';
 let releaseFile = process.env.E2E_RELEASE_RECEIPT;
 let installRelease = false;
 const args = [];
@@ -44,11 +49,13 @@ for (let index = 0; index < rawArgs.length; index++) {
   } else if (rawArgs[index] === '--install-release') installRelease = true;
   else args.push(rawArgs[index]);
 }
-if (!['dreamer', 'lucid', 'meditation', 'site', 'backend', 'branch'].includes(product) || !['web', 'android', 'ios'].includes(platform) || !['run', 'list', 'doctor', 'report', 'mcp', 'inspect', 'build', 'collect'].includes(command))
+if (!['dreamer', 'lucid', 'meditation', 'site', 'backend', 'branch'].includes(product) || !['web', 'android', 'ios'].includes(platform) || !['run', 'list', 'doctor', 'report', 'mcp', 'inspect', 'build', 'collect', 'diagnostic-settings'].includes(command))
   throw new Error('Usage: run.mjs dreamer|lucid|meditation|site|backend|branch web|android|ios [run|list|doctor|mcp|inspect] [e2e flags]');
 if (['site', 'backend', 'branch'].includes(product) && platform !== 'web') throw new Error('Site and backend support web only.');
 if ((releaseFile || installRelease || command === 'build') && platform === 'web') throw new Error('Release options require a native target.');
-if (installRelease && command !== 'run') throw new Error('Only a native run can request installation.');
+if (installRelease && command !== 'run' && !diagnostic) throw new Error('Only a native run or diagnostic can request installation.');
+if (diagnostic && (product !== 'dreamer' || args.length > 1 || args.some(flag => !['--agent', '--replay-only', '--extract'].includes(flag))))
+  throw new Error('The Dreamer settings diagnostic takes at most one mode: --agent, --replay-only or --extract.');
 if (command === 'build' && args.length) throw new Error('Build uses the explicit E2E_BUILD_COMMAND descriptor, without SDK flags.');
 if (command === 'collect' && (platform !== 'web' || args.length)) throw new Error('Campaign collection takes one web product and no selections.');
 if (command === 'inspect' && (platform === 'web' || args.length)) throw new Error('Inspection takes one native product/platform and no test flags.');
@@ -63,7 +70,7 @@ const selections = new Set(['--grep', '--grep-invert', '--repeat-each', '--tag',
 // Run-only budgets: a red run stops early, its rest skipped as failure-limit or time-limit.
 // `e2e list` takes neither, so they never reach a collection.
 const budgets = new Set(['--max-failures', '--max-duration']);
-for (let index = 0; command !== 'doctor' && index < args.length; index++) {
+for (let index = 0; !diagnostic && command !== 'doctor' && index < args.length; index++) {
   const flag = args[index];
   if (switches.has(flag)) continue;
   if (!valued.has(flag) && !selections.has(flag) && !budgets.has(flag)) throw new Error(`Unsupported E2E option: ${flag}`);
@@ -89,6 +96,11 @@ const matcherPreload = new URL('./preload-web-matchers.mjs', import.meta.url).hr
 const webNodeArgs = platform === 'web' ? ['--import', matcherPreload] : [];
 const env = { ...process.env, E2E_PRODUCT: product, E2E_PLATFORM: platform, E2E_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1' };
 const nativeJourneys = env.E2E_NATIVE_JOURNEYS === '1' || env.E2E_BUILD_PROFILE === 'local-backend';
+if (diagnostic) {
+  if (nativeJourneys || env.E2E_PERSONAS === '1' || env.E2E_WEB_CDP_ENDPOINT !== undefined)
+    throw new Error('The settings diagnostic uses a fresh mock guest and its own browser or virtual device.');
+  env.E2E_SIMLOCK_PHYSICAL = 'never';
+}
 if (nativeJourneys && (product !== 'dreamer' || platform === 'web' || env.E2E_PERSONAS === '1'))
   throw new Error('Local backend journeys require Dreamer on one owned native QA target.');
 if (nativeJourneys) env.E2E_NATIVE_JOURNEYS = '1';
@@ -164,9 +176,10 @@ if (command === 'report') {
   console.log('TesterArmy report: ' + join(path, 'report.json'));
   process.exit(JSON.parse(readFileSync(join(path, 'end.json'), 'utf8')).exitCode === 0 ? 0 : 1);
 }
-const relativeOutput = `.e2e/${product}-${platform}/${Date.now()}-${process.pid}-${randomUUID()}`;
+const outputGroup = diagnostic ? `diagnostic-settings/${platform}` : `${product}-${platform}`;
+const relativeOutput = `.e2e/${outputGroup}/${Date.now()}-${process.pid}-${randomUUID()}`;
 env.E2E_OUTPUT = relativeOutput;
-const output = createAttemptOutput(join(cwd, '.e2e', `${product}-${platform}`), basename(relativeOutput));
+const output = createAttemptOutput(join(cwd, '.e2e', outputGroup), basename(relativeOutput));
 const bundle = nativeJourneys ? 'com.tanuki75.noctalia.qa'
   : { dreamer: 'com.tanuki75.noctalia', lucid: 'com.tanuki75.noctalia.lucid', meditation: 'com.noctalia.meditation' }[product];
 function read(executable, argv, options = {}) {
@@ -205,6 +218,7 @@ let installedReady = false;
 let installationDiagnostics = null;
 let installHandoffStarted = false;
 let sdkLaunched = false;
+let diagnosticStarted = false;
 let sdkExit = null;
 let emptySelection = false;
 let inspectionStarted = false;
@@ -467,13 +481,20 @@ async function runSdk() {
   }
   return primary;
 }
+async function runDiagnostic() {
+  diagnosticStarted = true;
+  primary = await execute(process.execPath, [join(cwd, 'manual/dreamer-settings.ts'), ...args], 'core.log');
+  return primary;
+}
+
 try {
   sourceBefore = sourceSnapshot(root, product);
   if (journeyReuse) journeyInputsBefore = journeyInputs(root, env);
-  if (needsSimlock({ platform, command, env })) {
+  if (needsSimlock({ platform, command: diagnostic ? 'run' : command, env })) {
     if (!releaseFile || !existsSync(resolve(releaseFile)))
       throw new Error('An existing E2E_RELEASE_RECEIPT is required before reserving a Simlock device.');
-    releaseShape(JSON.parse(readFileSync(resolve(releaseFile), 'utf8')));
+    const candidate = releaseShape(JSON.parse(readFileSync(resolve(releaseFile), 'utf8')));
+    if (diagnostic && candidate.profile.name !== 'mock-persistent') throw new Error('DIAGNOSTIC_MOCK_RELEASE_REQUIRED');
     process.on('SIGINT', simlockInterrupt);
     process.on('SIGTERM', simlockTerminate);
     simlock = await acquireSimlock({
@@ -519,6 +540,7 @@ try {
     writeFileSync(fd, JSON.stringify({ pid: process.pid, product, platform, device: identity }));
     if (!releaseFile) throw new Error('E2E_RELEASE_RECEIPT is required; create it through the explicit native build command.');
     release = releaseShape(JSON.parse(readFileSync(resolve(releaseFile), 'utf8')));
+    if (diagnostic && (deviceIdentity.physical || release.profile.name !== 'mock-persistent')) throw new Error('DIAGNOSTIC_MOCK_RELEASE_REQUIRED');
     if (nativeJourneys) {
       const backend = readNativeBackendState();
       if (release.profile.name !== 'local-backend' || release.profile.backend?.origin !== backend.proxy.origin
@@ -556,7 +578,7 @@ try {
     env.E2E_NATIVE_MOCK_MODE = String(release.profile.mock);
     env.E2E_NATIVE_MOCK_PERSISTENCE = String(release.profile.persistence);
     env.E2E_NATIVE_MOCK_CATEGORIZATION_MS = String(release.profile.categorizationDelayMs);
-    if (command !== 'run') {
+    if (command !== 'run' && !diagnostic) {
       writeOnce(join(output, 'installed-start.json'), verifyInstalledRelease({ receipt: release, device: identity, output, read }));
       installedReady = true;
     }
@@ -631,7 +653,7 @@ try {
     }
   } else {
     if (command === 'mcp') { mcpStarted = true; primary = await execute(process.execPath, [...webNodeArgs, cli, command, '--target', `${product}-${platform}`, '--max-sessions', '1'], undefined, cliEnvironment()); }
-    else if (platform === 'web') await runSdk();
+    else if (platform === 'web') await (diagnostic ? runDiagnostic : runSdk)();
     else {
       simlockCheckpoint();
       installHandoffStarted = true;
@@ -644,7 +666,12 @@ try {
         writeOnce(join(output, 'installed-start.json'), verifyInstalledRelease({ receipt: release, device: identity, output, read }));
         installedReady = true;
       },
-      launch: async () => { simlockCheckpoint(); return runSdk(); }, onDiagnostic: (code, error) => {
+      launch: async () => {
+        simlockCheckpoint();
+        if (!diagnostic) return runSdk();
+        if (!installedReady) throw new Error('DIAGNOSTIC_RELEASE_UNVERIFIED');
+        return runDiagnostic();
+      }, onDiagnostic: (code, error) => {
         secondary.push(code); installationErrorDetails.push({ code, message: error instanceof Error ? error.message.slice(0, 4096) : 'Non-Error diagnostic' });
       },
       });
@@ -691,8 +718,15 @@ try {
     if (!inspectionClosed) secondary.push('NATIVE_CLEANUP_UNPROVEN');
   } else if (mcpStarted) {
     resourceCleanup = 'unproven'; secondary.push('NATIVE_MCP_CLEANUP_UNPROVEN');
+  } else if (diagnosticStarted) {
+    resourceCleanup = attempt('CORE_CLEANUP_UNPROVEN', () => {
+      const { error, cleanup } = JSON.parse(readFileSync(join(output, 'diagnostic.json'), 'utf8'));
+      if (error) console.error(`Dreamer settings diagnostic: ${error}`);
+      if (!cleanup || Object.values(cleanup).includes('failed')) throw new Error('CORE_CLEANUP_UNPROVEN');
+      return 'complete';
+    }) ?? 'unproven';
   }
-  if (simlock && sdkLaunched) {
+  if (simlock && (sdkLaunched || diagnosticStarted)) {
     try {
       // This state directory is unique to this invocation, so --clean cannot
       // stop another agent's shared daemon or remove another session.

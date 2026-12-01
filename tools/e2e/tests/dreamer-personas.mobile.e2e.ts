@@ -7,7 +7,7 @@ const collapsedWithoutValue = (error: unknown) => {
   throw error;
 };
 
-type NativeFixtures = Omit<TestFixtures, 'request'> & { device: Device };
+type NativeFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platform' | 'agent'> & { device: Device };
 
 // These are usage goals on real native UI. Account data, AI replies and billing
 // are synthetic; run.mjs requires an owned emulator/Simulator and Release receipt.

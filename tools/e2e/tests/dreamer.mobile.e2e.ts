@@ -1,6 +1,6 @@
 import { afterEach, test } from '@e2e-dev/mobile';
 import { expect, type TestFixtures } from 'e2e';
-import { tapWhenStill, waitUntilStill } from '../native-settle';
+import { tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
 import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingHome, billingSettings, submitIosSearch, billingGuest, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, tapClearOfActionDock, dismissCaptureKeyboard, restoreDeviceSettings } from '../dreamer-native-fixtures';
@@ -17,7 +17,7 @@ async function declineAiConsent(screen: TestFixtures['screen'], platform: TestFi
   await tapWhenStill(screen.getByTestId('btn.aiConsent.decline', { visible: true }));
   // Native dismissal can outlive its accessibility node. Require stable absence
   // before tapping the capture controls behind the fading modal.
-  await expect(screen.getByTestId('modal.aiConsent')).not.toBeVisible();
+  await waitForNativeDismissal(screen.getByTestId('modal.aiConsent'));
 }
 
 test('Dreamer release onboarding reaches capture and rejects an empty save', async ({ app, screen, device, platform }) => {
@@ -136,15 +136,16 @@ test('Dreamer release drawer layout, backdrop and full settings actions remain u
     await choice.tap();
     await expect(screen.getByRole('radio', label, { visible: true })).toBeChecked();
   }
-  const drawer = await screen.getByTestId('quick-settings.drawer', { visible: true }).boundingBox();
-  if (!drawer || drawer.x <= 0) throw new Error('Drawer must leave a tappable backdrop.');
-  await screen.tapAt({ x: drawer.x / 2, y: drawer.y + drawer.height / 2 });
+  const drawer = screen.getByTestId('quick-settings.drawer', { visible: true });
+  const bounds = await drawer.boundingBox();
+  if (!bounds || bounds.x <= 0) throw new Error('Drawer must leave a tappable backdrop.');
+  await screen.tapAt({ x: bounds.x / 2, y: bounds.y + bounds.height / 2 });
   await expect(screen.getByRole('radio', /^Compact$/)).toHaveCount(0);
   await expect(screen.getByTestId('screen.recording', { visible: true })).toBeVisible();
   await settings.tap();
   const all = screen.getByTestId('quick-settings.all', { visible: true });
-  await screen.scrollUntilVisible(all);
-  await all.tap();
+  await drawer.scrollTo('bottom');
+  await tapWhenStill(all);
   await expect(screen.getByTestId('screen.settings', { visible: true })).toBeVisible();
   await app.screenshot('release-drawer-settings-destination');
 });

@@ -16,12 +16,12 @@ migration record (Git history).
 
 Follow https://docs.expo.dev/guides/using-e2e/ and the skill bundled in this
 package's `node_modules/e2e/skills/e2e/`. Dependencies and lockfile are isolated
-from the application's Playwright version. The runner is `e2e` 0.25.0. The web adapter 0.17.0 and mobile adapter 0.12.9
-use `@e2e-dev/core` 0.25.0, pinned beside the runner because both adapters ask for it
+from the application's Playwright version. The runner is `e2e` 0.26.0. The web adapter 0.17.1 and mobile adapter 0.13.0
+use `@e2e-dev/core` 0.26.0, pinned beside the runner because both adapters ask for it
 as a peer. The web adapter and the isolated
-Playwright matcher both use 1.65.1. Mobile uses `agent-device` 0.21.42.
+Playwright matcher both use 1.65.1. Mobile uses `agent-device` 0.21.44.
 The PR selection filter uses `@e2e-dev/decision` 0.3.4. The model integration
-uses `ai` 7.0.170 and `@ai-sdk/openai` 4.0.115. Node 26.13.1 is pinned at the
+uses `ai` 7.0.185 and `@ai-sdk/openai` 4.0.126. Node 26.13.1 is pinned at the
 repository root.
 
 The tool manifest owns the direct pins. The runner checks installed versions and
@@ -92,6 +92,39 @@ real journey and its report/cleanup. A compatible candidate may be adopted after
 its applicable checks pass without another generic permission request. Keep exact
 pins and existing provider budgets; an upgrade does not enable a provider or Jev.
 An AI SDK or decision bump updates `SDK_PINS` in the same change.
+
+## Dreamer reminder settings diagnostic
+
+Run the diagnostic from the repository root. Core opens a fresh mock guest,
+goes to Settings → Rituals, captures the section and reads both the dream
+reminder and weekly recap switches. It starts its own loopback Metro server on
+web and applies the same browser network guard as the test runner.
+
+```sh
+mise exec -- npm --prefix tools/e2e run diagnostic:settings -- web
+E2E_RELEASE_RECEIPT=ANDROID_RELEASE_JSON mise exec -- npm --prefix tools/e2e run diagnostic:settings -- android
+E2E_RELEASE_RECEIPT=IOS_RELEASE_JSON mise exec -- npm --prefix tools/e2e run diagnostic:settings -- ios
+```
+
+The native command uses the identified Dreamer `mock-persistent` Release on an
+owned virtual device, with the same device lock and binary checks as native
+journeys. The automatic Simlock path leases a virtual device and installs the
+build. An explicit `E2E_DEVICE` uses the caller's dedicated target; start with
+fresh guest app data. The diagnostic only completes first-launch onboarding.
+
+Choose at most one mode after the platform. No flag uses deterministic
+navigation and reads. `--agent` uses the saved ChatGPT QA login to open full
+settings and records the confirmed navigation. Core then reveals Rituals and
+reads the switches. `--replay-only` requires a confirmed path for
+the same platform and UI language and blocks all model calls. `--extract` keeps
+deterministic navigation and uses the same QA login to read the two booleans,
+then checks them against the controls in that session.
+
+`tools/e2e/.e2e/diagnostic-settings/<platform>/<run>/diagnostic.json` records the
+capture path, values, runtime, versions, navigation time and model calls, and
+resource closure. On native, `end.json` also records the installed app and
+device cleanup outcome. The Core cache and diagnostic artifacts are local.
+Run the qualifying journeys for a PR or Release through the TesterArmy runner.
 
 ## Checking a journey's stability
 
@@ -834,7 +867,7 @@ typechecked test is not evidence that the user journey passed.
 ## agent-device inspection and live exploration
 
 The host CLI and the official `agent-device` Codex skill are installed. This
-package pins `agent-device` 0.21.42 for its local CLI and the mobile engine
+package pins `agent-device` 0.21.44 for its local CLI and the mobile engine
 through a targeted dependency override. A globally installed CLI may have a different version; the guarded
 package commands use this local pin. Read its version-matched `help workflow`
 or `help debugging` for specialized work. Use exact compatible pins for a measured
@@ -865,8 +898,10 @@ clears app data, and it is not a passed E2E test. Evidence stays in the existing
 The same device lock covers inspection, tests and the live MCP process.
 
 The MCP entry uses `e2e mcp` with one session and the fixed native target. It
-provides `open_session`, `call` (`observe`, `locate`, `tap`, `screenshot`, etc.)
-and `close_session`, without configuring a model. Launch it through the package
+provides `open_session`, `call` (`observe`, `locate`, `tap`, `run_code`,
+`screenshot`, etc.) and `close_session`, without configuring a model. Call
+`observe` after opening to get the screen's nodes. Copy the locator line from a
+successful action and use `run_code` to try its destination assertion. Launch it through the package
 script; direct `e2e mcp` or raw device commands bypass repository ownership
 checks. Close the live session before running a test. Turn a reproduced issue
 into an exact TesterArmy journey under `tests/`; retain existing coverage.

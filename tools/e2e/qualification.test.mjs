@@ -9,12 +9,29 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { SDK_PINS, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
 test('the device driver matches the version required by the TesterArmy mobile engine', () => {
   const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
   assert.equal(SDK_PINS['agent-device'], lock.packages['node_modules/@e2e-dev/mobile'].dependencies['agent-device']);
   assert.equal(SDK_PINS['agent-device'], lock.packages['node_modules/agent-device'].version);
+});
+
+test('qualification refuses an installed Core version that differs from the runner', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'testerarmy-sdk-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  function install(name, version) {
+    const packageDir = join(directory, 'node_modules', name);
+    mkdirSync(packageDir, { recursive: true });
+    writeFileSync(join(packageDir, 'package.json'), JSON.stringify({ version }));
+  }
+  for (const [name, version] of Object.entries(SDK_PINS)) install(name, version);
+  assert.equal(inspectInstalledSdk(directory).matches, true);
+  install('@e2e-dev/core', '0.25.0');
+  assert.deepEqual(inspectInstalledSdk(directory), {
+    pins: { ...SDK_PINS, '@e2e-dev/core': '0.25.0' },
+    matches: false,
+  });
 });
 
 const sha = value => createHash('sha256').update(value).digest('hex');

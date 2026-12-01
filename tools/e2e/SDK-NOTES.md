@@ -3,6 +3,29 @@
 What each TesterArmy SDK version changed for this harness, newest first. The versions
 the harness runs today, and how to adopt a new one, are in the [README](README.md).
 
+## 0.26.0
+
+- `e2e` and `@e2e-dev/core` are 0.26.0, web 0.17.1, mobile 0.13.0 and
+  `agent-device` 0.21.44. The installed SDK check now includes Core. The matcher
+  and engine still resolve Playwright 1.65.1.
+- The SDK's `.not` matchers succeed on the first satisfying read. iOS consent
+  journeys that depended on the modal staying out of the tree now wait for
+  stable dismissal explicitly before touching the control behind it.
+- On native, `getByText()` reads the displayed text when a node also has an
+  accessibility name. The new built-in `services` fixture also means helpers
+  should declare the fixtures they use, especially when constructing inputs
+  by hand.
+- The Lucid ambience retry waits for the matching GET with
+  `browser.waitForRequest()` and still verifies that playback resumes. The
+  Dreamer native drawer scrolls to the bottom with `locator.scrollTo()` before
+  opening All settings.
+- MCP sessions return a summary on opening. Use `observe` for the node list
+  and `run_code` for a destination assertion.
+
+[e2e 0.26.0](https://github.com/e2e-inc/e2e/releases/tag/e2e%400.26.0) ·
+[web 0.17.1](https://github.com/e2e-inc/e2e/releases/tag/%40e2e-dev%2Fweb%400.17.1) ·
+[mobile 0.13.0](https://github.com/e2e-inc/e2e/releases/tag/%40e2e-dev%2Fmobile%400.13.0)
+
 ## 0.25.0
 
 Adopted together with web 0.17.0, mobile 0.12.9, `@e2e-dev/core` 0.25.0 and
