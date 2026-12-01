@@ -561,6 +561,9 @@ test('Dreamer release every destination opens in system dark mode', {
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true }).first()).toBeVisible();
   await screen.getByTestId('tab.stats', { visible: true }).tap();
   await shown('screen.trends', 'trends-dark');
+  const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
+  await screen.scrollUntilVisible(sky);
+  await shown('trends.sky.canvas', 'orbital-sky-dark');
   await screen.getByTestId('tab.explore', { visible: true }).tap();
   await shown('screen.explore', 'explore-dark');
   await billingTap(screen, 'btn.explorer.symbols');

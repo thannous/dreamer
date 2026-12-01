@@ -219,6 +219,49 @@ test('each door opens the journal on exactly those dreams, and the period change
   await expect(journalItems(page).filter({ hasText: 'The Broken Mirror' })).toHaveCount(0);
 });
 
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`the orbital sky opens the dream beneath its star with motion ${motion}`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await startGuest(page);
+    await signInPlus(page);
+    await openTrends(page);
+    const canvas = page.getByTestId('trends.sky.canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    await expect.poll(() => canvas.locator('img').evaluateAll((images) =>
+      images.some((node) => node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0))).toBe(true);
+    const horizon = page.getByTestId('trends.sky.horizon');
+    const horizonY = () => horizon.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m42);
+    await canvas.evaluate((node) => node.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    const firstTop = await canvas.evaluate((node) => node.getBoundingClientRect().top);
+    // At the bottom of this viewport the horizon is above its neutral position.
+    // Wait for that frame before scrolling again: the compositor follows layout asynchronously.
+    if (motion === 'no-preference') await expect.poll(horizonY).toBeLessThan(-1);
+    const firstY = await horizonY();
+    await canvas.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect.poll(() => canvas.evaluate((node) => node.getBoundingClientRect().top)).toBeLessThan(firstTop - 50);
+    if (motion === 'reduce') {
+      expect(firstY).toBe(0);
+      expect(await horizonY()).toBe(0);
+    } else {
+      await expect.poll(horizonY).toBeGreaterThan(firstY + 1);
+    }
+    await info.attach(`orbital-sky-${motion}`, {
+      body: await page.getByTestId('trends.section.sky').screenshot(),
+      contentType: 'image/png',
+    });
+
+    await canvas.press('ArrowLeft');
+    await expect(canvas).toHaveAttribute('aria-valuetext', /Ocean of Stars/);
+    const ring = page.getByTestId('trends.sky.ring');
+    await expect(ring).toBeInViewport();
+    // Tap the plotted position, independently of the keyboard action that identified it.
+    const box = await ring.boundingBox();
+    if (!box) throw new Error('The selected star has no position');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByTestId('component.transcriptCard')).toContainText('I was swimming in an ocean');
+  });
+}
+
 {
   const germanTest = createParityTest({ locale: 'de-DE', viewport: { width: 320, height: 844 } });
   germanTest('the German trends keep labels and values within a 320 screen', async ({ page }, info) => {

@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useId, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Platform,
@@ -12,9 +12,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, { type CSSStyle } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Path, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
 import { PressableScale } from '@/shared/ui/motion';
 import { EASE } from '@/shared/ui/motion/motion';
@@ -22,12 +21,14 @@ import type { DreamSky, SkyConstellation } from '@/apps/dreamer/features/trends/
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
+import { ConstellationStars } from './ConstellationStars';
+import { ConstellationThread } from './ConstellationThread';
+import { DreamSkyBackdrop, SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
 import { TrendsSectionHead } from './TrendsSectionHead';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 type FormatDate = (value: Date | number, options?: Intl.DateTimeFormatOptions) => string;
 
-const SKY_HEIGHT = 280;
 /** Stars keep clear of the sky's rounded edges. */
 const INSET_X = 22;
 const INSET_Y = 26;
@@ -35,7 +36,6 @@ const INSET_Y = 26;
 const REACH = 30;
 /** A finger that travels farther than this before lifting was sliding over the sky, not tapping a star. */
 const TAP_SLOP = 10;
-const DUST = 72;
 /** The other constellations stay faintly drawn behind the chosen one. */
 const DIMMED = 0.16;
 /** TalkBack steps and opens through these; VoiceOver through the adjustable trait and its tap. */
@@ -43,7 +43,7 @@ const READER_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }, { name: 'a
 /** The ring around the star a screen reader or the keyboard is on. */
 const RING = 30;
 
-type Placed = { dream: DreamAnalysis; x: number; y: number; analyzed: boolean; joined: boolean; fullMoon: boolean };
+type Placed = { dream: DreamAnalysis; x: number; y: number; analyzed: boolean; radius: number; fullMoon: boolean };
 /** Where a finger came down on the sky, and whether it has slid since. */
 type Press = { x: number; y: number; slid: boolean };
 
@@ -51,78 +51,48 @@ type Press = { x: number; y: number; slid: boolean };
 const strayed = (press: Press, { nativeEvent }: GestureResponderEvent) =>
   press.slid || Math.hypot(nativeEvent.pageX - press.x, nativeEvent.pageY - press.y) > TAP_SLOP;
 
-/** A scatter of faint dust, the same at every visit: depth, not data. */
-function dustOf(width: number) {
-  return Array.from({ length: DUST }, (_, index) => {
-    const a = Math.sin(index * 12.9898 + 4.1414) * 43758.5453;
-    const b = Math.sin(index * 78.233 + 1.618) * 24634.6345;
-    const u = a - Math.floor(a);
-    const v = b - Math.floor(b);
-    return { x: u * width, y: v * SKY_HEIGHT, r: 0.6 + ((index * 7) % 5) * 0.2 };
-  });
-}
-
-/** Drawn again only with the sky's size or stars: choosing a constellation leaves it alone. */
-const StarField = memo(function StarField({ placed, width, ink, glow, glowOpacity, dust, silver }: {
+/** The broad corona and the pinpoint core share a centre with the touch target. */
+const StarField = memo(function StarField({ placed, width, lit, reduced, focus }: {
   placed: readonly Placed[];
   width: number;
-  ink: string;
-  glow: string;
-  /** How strongly the theme lets its glow show: soft by night, softer on paper. */
-  glowOpacity: number;
-  dust: string;
-  /** The full moon's rim: it rings the stars of dreams noted after a full moon's night. */
-  silver: string;
+  lit: boolean;
+  reduced: boolean;
+  focus: string | null;
 }) {
-  const specks = useMemo(() => dustOf(width), [width]);
+  const corona = `sky-corona-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <Svg width={width} height={SKY_HEIGHT}>
       <Defs>
-        <RadialGradient id="trends-sky-glow" cx="72%" cy="18%" rx="70%" ry="80%">
-          <Stop offset="0" stopColor={glow} stopOpacity={glowOpacity} />
-          <Stop offset="1" stopColor={glow} stopOpacity={0} />
+        <RadialGradient id={corona} cx="50%" cy="50%" rx="50%" ry="50%">
+          <Stop offset="0" stopColor={SKY_PALETTE.title} stopOpacity={0.92} />
+          <Stop offset="0.16" stopColor={SKY_PALETTE.accent} stopOpacity={0.62} />
+          <Stop offset="0.48" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0.18} />
+          <Stop offset="1" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0} />
         </RadialGradient>
       </Defs>
-      <Rect x={0} y={0} width={width} height={SKY_HEIGHT} fill="url(#trends-sky-glow)" />
-      {specks.map((speck, index) => (
-        <Circle key={`dust-${index}`} cx={speck.x} cy={speck.y} r={speck.r} fill={dust} />
+      {placed.map((star) => star.analyzed && (
+        <Circle key={star.dream.id} cx={star.x} cy={star.y} r={star.radius * 3.2} fill={`url(#${corona})`} />
       ))}
-      {placed.map((star) => (star.analyzed ? (
-        <Circle key={`halo-${star.dream.id}`} cx={star.x} cy={star.y} r={star.joined ? 12 : 9} fill={glow} opacity={0.14} />
-      ) : null))}
-      {placed.map((star) => (star.fullMoon ? (
-        <Circle key={`moon-${star.dream.id}`} cx={star.x} cy={star.y} r={star.joined ? 11 : 9}
-          fill="none" stroke={silver} strokeWidth={1.2} opacity={0.9} />
-      ) : null))}
-      {/* A dream still waiting for its reading is a fainter, smaller star. */}
-      {placed.map((star) => (
-        <Path key={star.dream.id} d={sparklePath(star.x, star.y, star.joined ? 6 : star.analyzed ? 5 : 3.5)}
-          fill={ink} opacity={star.analyzed ? 1 : 0.5} />
+      {placed.map((star) => star.fullMoon && (
+        <Circle key={star.dream.id} cx={star.x} cy={star.y} r={star.radius + 5}
+          fill="none" stroke={SKY_PALETTE.fullMoon.rim} strokeWidth={1.2} />
       ))}
+      <ConstellationStars stars={placed} width={width} height={SKY_HEIGHT} lit={lit} reduced={reduced} focus={focus} />
     </Svg>
   );
 });
 
 /** One constellation on its own layer, so choosing it fades layers without redrawing a star. */
-const ConstellationLayer = memo(function ConstellationLayer({ constellation, placed, width, ink, glow, order, lit, reduced, opacity }: {
+const ConstellationLayer = memo(function ConstellationLayer({ constellation, placed, width, order, lit, reduced, opacity }: {
   constellation: SkyConstellation;
   placed: readonly Placed[];
   width: number;
-  ink: string;
-  glow: string;
   order: number;
   lit: boolean;
   reduced: boolean;
   opacity: number;
 }) {
-  const points = constellation.stars.map((index) => placed[index]);
-  const entrance = useMemo(() => (lit && !reduced ? {
-    animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
-    animationDuration: 700,
-    animationDelay: 650 + order * 380,
-    animationTimingFunction: EASE.out,
-    animationFillMode: 'both',
-  } : lit || reduced ? null : { opacity: 0 }) as CSSStyle<ViewStyle> | null, [lit, order, reduced]);
+  const points = useMemo(() => constellation.stars.map((index) => placed[index]), [constellation, placed]);
   const highlight = useMemo(() => ({
     opacity,
     transitionProperty: 'opacity',
@@ -131,19 +101,10 @@ const ConstellationLayer = memo(function ConstellationLayer({ constellation, pla
   }) as CSSStyle<ViewStyle>, [opacity, reduced]);
 
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, entrance] as StyleProp<ViewStyle>}>
-      <Animated.View style={[StyleSheet.absoluteFill, highlight] as StyleProp<ViewStyle>}>
-        <Svg width={width} height={SKY_HEIGHT}>
-          {points.map((point) => (
-            <Circle key={`glow-${point.dream.id}`} cx={point.x} cy={point.y} r={16} fill={glow} opacity={0.22} />
-          ))}
-          <Polyline points={points.map((point) => `${point.x},${point.y}`).join(' ')}
-            fill="none" stroke={ink} strokeWidth={1.4} strokeOpacity={0.75} strokeLinejoin="round" />
-          {points.map((point) => (
-            <Path key={point.dream.id} d={sparklePath(point.x, point.y, 8)} fill={ink} />
-          ))}
-        </Svg>
-      </Animated.View>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, highlight] as StyleProp<ViewStyle>}>
+      <Svg width={width} height={SKY_HEIGHT}>
+        <ConstellationThread points={points} ink={SKY_PALETTE.accent} lit={lit} still={reduced} delay={160 + order * 95} />
+      </Svg>
     </Animated.View>
   );
 });
@@ -152,22 +113,17 @@ const ConstellationLayer = memo(function ConstellationLayer({ constellation, pla
  * The period's dreams as a night sky: each dream a star, set across by when it was noted,
  * and each symbol that came back a constellation through its dreams, oldest to newest.
  * One constellation is drawn bright at a time; its chip below chooses it. A tap on a star
- * reopens its dream. The sky lights once, as it comes on screen, then stays still.
+ * reopens its dream. Only the distant horizon drifts, so a lit star always meets its touch target.
  *
  * A screen reader meets the sky as one element with its count, which steps through its
  * dreams one at a time from the newest, naming each, and opens the one it is on. On the
  * web the keyboard does the same with the arrows and Enter. A ring shows the star then.
  */
-export function TrendsSky({ sky, lit, reduced, ink, glow, glowOpacity, dust, silver, t, formatNumber, formatDate, onOpenDream }: {
+export function TrendsSky({ sky, lit, reduced, t, formatNumber, formatDate, onOpenDream }: {
   sky: DreamSky;
   /** The section is on screen: the sky lights then, not out of sight. */
   lit: boolean;
   reduced: boolean;
-  ink: string;
-  glow: string;
-  glowOpacity: number;
-  dust: string;
-  silver: string;
   t: Translate;
   formatNumber: (value: number) => string;
   formatDate: FormatDate;
@@ -189,10 +145,14 @@ export function TrendsSky({ sky, lit, reduced, ink, glow, glowOpacity, dust, sil
       x: INSET_X + star.x * Math.max(0, width - 2 * INSET_X),
       y: INSET_Y + star.y * (SKY_HEIGHT - 2 * INSET_Y),
       analyzed: star.analyzed,
-      joined: joined.has(index),
+      radius: (joined.has(index) ? 9 : star.analyzed ? 6.4 : 3.7) * (1 + 0.2 * Math.cos(star.y * 97)),
       fullMoon: star.fullMoon,
     }));
   }, [constellations, stars, width]);
+
+  const focus = chosenOne
+    ? chosenOne.stars.reduce((sum, index) => sum + stars[index].x, 0) / chosenOne.stars.length * 2 - 1
+    : 0;
 
   // The sky stays pressed while a finger slides inside it: only a tap opens a dream.
   const pressedAt = useRef<Press | null>(null);
@@ -284,8 +244,8 @@ export function TrendsSky({ sky, lit, reduced, ink, glow, glowOpacity, dust, sil
       <TrendsSectionHead title={t('trends.section.sky')} subtitle={basis} />
       <View
         testID="trends.sky.canvas"
-        className="overflow-hidden rounded-[24px] border border-line bg-ink-card"
-        style={{ height: SKY_HEIGHT }}
+        className="overflow-hidden rounded-[24px] border border-line"
+        style={{ height: SKY_HEIGHT, backgroundColor: SKY_PALETTE.background }}
         onLayout={({ nativeEvent }) => setWidth((previous) => (previous === nativeEvent.layout.width ? previous : nativeEvent.layout.width))}
         accessible
         accessibilityRole="adjustable"
@@ -306,17 +266,18 @@ export function TrendsSky({ sky, lit, reduced, ink, glow, glowOpacity, dust, sil
       >
         {width > 0 ? (
           <>
-            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, field] as StyleProp<ViewStyle>}>
-              <StarField placed={placed} width={width} ink={ink} glow={glow} glowOpacity={glowOpacity} dust={dust} silver={silver} />
-            </Animated.View>
+            <DreamSkyBackdrop width={width} lit={lit} reduced={reduced} focus={focus} />
             {constellations.map((constellation, order) => (
               <ConstellationLayer key={constellation.symbol.linkKey} constellation={constellation} placed={placed}
-                width={width} ink={ink} glow={glow} order={order} lit={lit} reduced={reduced}
+                width={width} order={order} lit={lit} reduced={reduced}
                 opacity={selected === null ? 0.7 : constellation.symbol.linkKey === selected ? 1 : DIMMED} />
             ))}
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, field] as StyleProp<ViewStyle>}>
+              <StarField placed={placed} width={width} lit={lit} reduced={reduced} focus={selected} />
+            </Animated.View>
             {ring ? (
               <View pointerEvents="none" testID="trends.sky.ring"
-                style={[styles.ring, { left: ring.x - RING / 2, top: ring.y - RING / 2, borderColor: ink }]} />
+                style={[styles.ring, { left: ring.x - RING / 2, top: ring.y - RING / 2, borderColor: SKY_PALETTE.title }]} />
             ) : null}
             {/* Touch only: a screen reader and the keyboard step through the dreams on the sky itself. */}
             <Pressable testID="trends.sky.stars" onPressIn={pressIn} onPressMove={pressMove} onPress={pick} style={StyleSheet.absoluteFill}

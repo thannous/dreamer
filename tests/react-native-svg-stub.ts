@@ -10,6 +10,7 @@ const Svg = createSvgElement('svg');
 
 export default Svg;
 export const Circle = createSvgElement('circle');
+export const ClipPath = createSvgElement('clipPath');
 export const Defs = createSvgElement('defs');
 export const Ellipse = createSvgElement('ellipse');
 export const G = createSvgElement('g');

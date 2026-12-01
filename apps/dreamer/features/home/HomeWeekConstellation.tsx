@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { WeekConstellationFigure } from '@/apps/dreamer/features/trends/WeekConstellationFigure';
@@ -19,6 +19,7 @@ import { canStillForm, CONSTELLATION_NIGHTS, getWeekNights, nameWeek } from '@/a
  * Monday. It opens Tendances, where the formed weeks stay.
  */
 export function HomeWeekConstellation({ dreams, now }: { dreams: DreamAnalysis[]; now: number }) {
+  const [engaged, setEngaged] = useState(false);
   const { colors, mode } = useTheme();
   const ink = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t, currentLang } = useTranslation();
@@ -41,9 +42,11 @@ export function HomeWeekConstellation({ dreams, now }: { dreams: DreamAnalysis[]
 
   return (
     <Pressable onPress={() => router.navigate('/(tabs)/statistics')} accessibilityRole="button"
+      onPressIn={() => setEngaged(true)} onPressOut={() => setEngaged(false)}
+      onHoverIn={() => setEngaged(true)} onHoverOut={() => setEngaged(false)}
       accessibilityLabel={`${label}. ${body}`} testID={TID.Button.HomeConstellation}
       className="min-h-[72px] flex-row items-center gap-3 border-t border-line py-4 active:opacity-70">
-      <WeekConstellationFigure week={week} width={64} height={44} ink={ink.accent.text} dust={ink.text.tertiary} />
+      <WeekConstellationFigure week={week} width={64} height={44} engaged={engaged} />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text maxFontSizeMultiplier={1.4}
           className="font-sans-medium text-overline uppercase text-ivory-muted">{label}</Text>
