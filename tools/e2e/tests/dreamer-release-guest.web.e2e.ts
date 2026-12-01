@@ -2,6 +2,7 @@ import { test, surfaceOf } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import type { Page } from 'playwright/test';
 import { isolateWeb } from '../web-fixtures';
+import { readToExample } from '../onboarding-fixtures';
 import { webEngine } from '../web-engine';
 import { MOCK_PAINTING, answerAiConsent, imageShown, journal, leaveGuidedStories, openQuickSettings, startGuest } from '../dreamer-release-fixtures';
 
@@ -194,40 +195,27 @@ test('the onboarding story bridges capture to understanding and exploration', {
 }, async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
   await app.open();
+  const page = surfaceOf(webEngine)!.page() as unknown as Page;
   await screen.getByTestId('btn.onboarding.feature.capture').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
+  await readToExample(page, 'capture');
   await expect(screen.getByTestId('component.onboarding.story.capture.3')).toBeVisible();
   await screen.getByTestId('btn.onboarding.globeCard.1').tap();
   await expect(screen.getByTestId('component.onboarding.dreamEntry')).toContainText('Flying over the harbour');
+  await screen.getByTestId('btn.onboarding.dreamEntry.back').tap();
   await expect(screen.getByTestId('btn.onboarding.story.continue')).toBeEnabled();
   await screen.getByTestId('btn.onboarding.story.continue').tap();
   await expect(screen.getByTestId('component.onboarding.story.connect.0')).toBeVisible();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
+  await readToExample(page, 'connect');
   await expect(screen.getByTestId('btn.onboarding.story.continue')).toBeEnabled();
   await screen.getByTestId('btn.onboarding.story.continue').tap();
   await expect(screen.getByTestId('component.onboarding.story.explore.0')).toBeVisible();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.next')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.next').tap();
+  await readToExample(page, 'explore');
   // The Explorer example waits for the reader's answer before its door opens (owner, 2026-10-24).
   await screen.getByTestId('btn.onboarding.dialogue.home').tap();
   await expect(screen.getByTestId('btn.onboarding.story.continue')).toBeEnabled();
   await screen.getByTestId('btn.onboarding.story.continue').tap();
   await expect(screen.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
-  await expect(screen.getByTestId('component.onboarding.intro')).toBeVisible();
+  await expect(screen.getByTestId('component.onboarding.path')).toBeVisible();
   await app.screenshot('onboarding-story-complete');
 });
 
