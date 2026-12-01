@@ -2,7 +2,6 @@ import { test, surfaceOf } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import type { Page } from 'playwright/test';
 import { isolateWeb } from '../web-fixtures';
-import { readToExample } from '../onboarding-fixtures';
 import { webEngine } from '../web-engine';
 import { MOCK_PAINTING, answerAiConsent, imageShown, journal, leaveGuidedStories, openQuickSettings, startGuest } from '../dreamer-release-fixtures';
 
@@ -195,27 +194,30 @@ test('the onboarding story bridges capture to understanding and exploration', {
 }, async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
   await app.open();
-  const page = surfaceOf(webEngine)!.page() as unknown as Page;
-  await screen.getByTestId('btn.onboarding.feature.capture').tap();
-  await readToExample(page, 'capture');
-  await expect(screen.getByTestId('component.onboarding.story.capture.3')).toBeVisible();
-  await screen.getByTestId('btn.onboarding.globeCard.1').tap();
-  await expect(screen.getByTestId('component.onboarding.dreamEntry')).toContainText('Flying over the harbour');
-  await screen.getByTestId('btn.onboarding.dreamEntry.back').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.continue')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.continue').tap();
-  await expect(screen.getByTestId('component.onboarding.story.connect.0')).toBeVisible();
-  await readToExample(page, 'connect');
-  await expect(screen.getByTestId('btn.onboarding.story.continue')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.continue').tap();
-  await expect(screen.getByTestId('component.onboarding.story.explore.0')).toBeVisible();
-  await readToExample(page, 'explore');
-  // The Explorer example waits for the reader's answer before its door opens (owner, 2026-10-24).
-  await screen.getByTestId('btn.onboarding.dialogue.home').tap();
-  await expect(screen.getByTestId('btn.onboarding.story.continue')).toBeEnabled();
-  await screen.getByTestId('btn.onboarding.story.continue').tap();
+  await screen.getByTestId('btn.onboarding.feature.capture', { visible: true }).tap();
+  // In the default motion setting, each narrated chapter advances to its example.
+  await expect(screen.getByTestId('component.onboarding.story.capture.3', { visible: true })).toBeVisible();
+  await screen.getByTestId('btn.onboarding.globeCard.1', { visible: true }).tap();
+  await expect(screen.getByTestId('component.onboarding.dreamEntry', { visible: true })).toContainText('Flying over the harbour');
+  const continueStory = screen.getByTestId('btn.onboarding.story.continue', { visible: true });
+  await expect(continueStory).toBeEnabled();
+  await continueStory.tap();
+  await expect(screen.getByTestId('component.onboarding.story.connect.0', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('component.onboarding.story.connect.3', { visible: true })).toBeVisible();
+  await expect(continueStory).toBeEnabled();
+  await continueStory.tap();
+  await expect(screen.getByTestId('component.onboarding.story.explore.0', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('component.onboarding.story.explore.3', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('text.onboarding.dialogue.question', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('btn.onboarding.story.skip', { visible: true })).toBeEnabled();
+  await expect(continueStory).toBeDisabled();
+  await screen.getByTestId('btn.onboarding.dialogue.home', { visible: true }).tap();
+  await expect(screen.getByTestId('component.onboarding.dialogue.followup', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('text.onboarding.dialogue.closing', { visible: true })).toBeVisible();
+  await expect(continueStory).toBeEnabled();
+  await continueStory.tap();
   await expect(screen.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
-  await expect(screen.getByTestId('component.onboarding.path')).toBeVisible();
+  await expect(screen.getByTestId('component.onboarding.path', { visible: true })).toBeVisible();
   await app.screenshot('onboarding-story-complete');
 });
 
