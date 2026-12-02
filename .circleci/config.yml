@@ -11,7 +11,19 @@ jobs:
       - image: cimg/node:26.13.1
     resource_class: medium
     steps:
-      - checkout
+      - run:
+          name: Check out the benchmark at the pipeline revision
+          environment:
+            CHECKOUT_URL: https://github.com/<< pipeline.git.repo_owner >>/<< pipeline.git.repo_name >>.git
+            CHECKOUT_REVISION: << pipeline.git.revision >>
+          command: |
+            set -eu
+            git init -q
+            git remote add origin "$CHECKOUT_URL"
+            git sparse-checkout set --cone tools/e2e
+            git fetch --no-tags --depth=1 --filter=blob:none -- origin "$CHECKOUT_REVISION"
+            git checkout --quiet --detach FETCH_HEAD
+            test "$(git rev-parse HEAD)" = "$CHECKOUT_REVISION"
       # The benchmark installs only tools/e2e in disposable directories. No root
       # npm install, application suite, build, backend, cache or continuation.
       - run:

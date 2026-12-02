@@ -156,8 +156,10 @@ de paquet), les contrats CI/benchmark (`.circleci/` et outils d’installation E
 (`apps/meditation` et fichiers partagés) et les Edge Functions sous Deno
 (`supabase/functions`, `supabase/lib`, `supabase/migrations`).
 La liste exacte est dans `verify-local.config.mjs`. Les contrôles indépendants
-(moteur, gardes, types, lint, contrats) passent en une seule étape parallèle ;
-Jest, Meditation, Edge, le site et les parcours web suivent un par un. Un diff
+(moteur, gardes, types, lint, contrats) passent en une seule étape parallèle.
+Elle inclut les tests qui vérifient la sélection des parcours, leur exécution et
+les règles de réutilisation. Jest, Meditation, Edge, le site et les parcours
+web suivent un par un. Un diff
 limité aux tests unitaires sous les dossiers de l'application ne lance aucun
 parcours web, et un commit documentaire qui suit réutilise les parcours déjà
 passés sur la même base.
@@ -226,7 +228,7 @@ pas son commit, donc il n'est réutilisé que si `origin/master` porte exactemen
 l'arbre du parent. Si `master` a reçu autre chose entre-temps, ces contrôles
 tournent à nouveau. `--base` n'est accepté que parce que la configuration
 déclare `stackedBase: true` : tout nouveau contrôle `perBase` doit prendre son
-diff depuis `VERIFY_LOCAL_MERGE_BASE`, comme les quatre actuels.
+diff depuis `VERIFY_LOCAL_MERGE_BASE`.
 
 Ce contrôle qualifie une PR, pas une publication. Une publication, une branche
 `release` ou `release/*` et un tag exigent `npm run verify:release` sur le SHA

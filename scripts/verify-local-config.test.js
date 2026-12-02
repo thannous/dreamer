@@ -616,7 +616,11 @@ describe('verify-local.config.mjs', () => {
     expect({ name: pr[0].name, parallel: Boolean(pr[0].parallel), when: pr[0].when }).toEqual({ name: 'node-runtime', parallel: false, when: undefined });
     // The engine overlaps consecutive parallel checks only: one step, right after it.
     expect(pr.slice(1, 1 + parallel.length).map((check) => check.name)).toEqual(parallel);
-    expect(parallel).toEqual(expect.arrayContaining(['verify-local-engine', 'site-publish-guard', 'typecheck-app', 'lint-scripts', 'db-contracts', 'verify-config']));
+    expect(parallel).toEqual(expect.arrayContaining(['verify-local-engine', 'site-publish-guard', 'typecheck-app', 'lint-scripts', 'db-contracts', 'verify-config', 'parcours-contracts']));
+    const parcours = checkNamed('parcours-touches');
+    expect(checkNamed('parcours-contracts')).toEqual(expect.objectContaining({
+      when: parcours.when, inputs: parcours.inputs, perBase: parcours.perBase, env: parcours.env,
+    }));
     // docs:build rewrites data/site-manifest.json, which lint-scripts reads, and docs/;
     // root and Meditation Jest keep their deadlines; the browser gates come last.
     for (const name of ['site', 'jest-changed', 'meditation', 'edge-functions', 'parcours-touches', 'smoke-journeys']) {
@@ -635,7 +639,7 @@ describe('verify-local.config.mjs', () => {
       '--input-type=module', '-e',
       `import { normaliseConfig, checkFingerprint } from ${JSON.stringify(ENGINE)};
        const config = normaliseConfig(${JSON.stringify(config)});
-       const names = ['parcours-touches', 'smoke-journeys', 'meditation', 'edge-functions', 'ci-contracts', 'eas-workflow-contracts'];
+       const names = ['parcours-contracts', 'parcours-touches', 'smoke-journeys', 'meditation', 'edge-functions', 'ci-contracts', 'eas-workflow-contracts'];
        const checks = config.checks.filter(check => names.includes(check.name));
        const paths = ['doc_web_interne/docs/repository-operations.md', 'tools/dev-local/api-server.ts', 'app/index.tsx',
          'apps/meditation/app/index.tsx', 'supabase/functions/api/router.ts', 'scripts/lib/backend-e2e-local.cjs',
@@ -646,7 +650,7 @@ describe('verify-local.config.mjs', () => {
          perBase: checks.filter(check => fingerprint(check, 'app/index.tsx', 'a', 'one') !== fingerprint(check, 'app/index.tsx', 'a', 'two')).map(check => check.name).sort(),
        }));`,
     ], { encoding: 'utf8' }));
-    const gates = ['parcours-touches', 'smoke-journeys'];
+    const gates = ['parcours-contracts', 'parcours-touches', 'smoke-journeys'];
     const all = ['ci-contracts', 'eas-workflow-contracts', 'edge-functions', 'meditation', ...gates].sort();
     const without = (...names) => all.filter((name) => !names.includes(name));
     expect(result.reused).toEqual({

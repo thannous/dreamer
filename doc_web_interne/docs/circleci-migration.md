@@ -87,7 +87,9 @@ npm run test:testerarmy:benchmark
 npm run test:testerarmy:benchmark -- --runs 1
 ```
 
-Le benchmark utilise le même script Node et le même lockfile sur les deux OS :
+Le job récupère la révision exacte du pipeline en profondeur 1. Le checkout
+contient les fichiers racine et le répertoire `tools/e2e/`. Le benchmark utilise
+le même script Node et le même lockfile sur les deux OS :
 
 - Trois installations `npm ci` de `tools/e2e` dans des répertoires isolés.
   Le cache npm commence vide, puis est partagé entre les répétitions du run.

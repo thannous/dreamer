@@ -410,6 +410,12 @@ export const PARCOURS_WHEN = [
 // commit on a base with the same tree (the same base, or the squash of a stack
 // parent verified with `verify:pr --base`) reuses their pass.
 const E2E_GATE_READS = ['**', ...not(DOCS), '!tools/dev-local/'];
+// The selector tests and the journeys it selects use the same diff and mode.
+// Only the presence of the decision-model key enters a fingerprint.
+const PARCOURS_SCOPE = {
+  when: PARCOURS_WHEN, inputs: E2E_GATE_READS, perBase: true,
+  env: { E2E_DECISION_FILTER: process.env.OPENAI_API_KEY?.trim() ? 'on' : 'off' },
+};
 
 // The full campaign and release gate share these four complete coverage contexts.
 export const DREAMER_CAMPAIGN_CONTEXTS = [
@@ -434,7 +440,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  '38b575992bff3d40c957620a9e948a77a11395dc777d30a4528752bd089e58f0';
+  'b25f559aab9c8bf29078104696263feb7421328fb5329c1576e58e3b1b3601c5';
 
 export default {
   mainBranch: 'master',
@@ -456,8 +462,7 @@ export default {
   // which expect their scratch copies removed, would fail).
   stripEnv: ['VERIFY_LOCAL_KEEP_FAILED'],
   // `verify:pr -- --base <parent>` (a stacked PR verified ahead of time) is
-  // sound here: every perBase check (lint, jest-changed, parcours-touches,
-  // smoke-journeys) takes its diff from the engine's VERIFY_LOCAL_MERGE_BASE
+  // sound here: every check that uses a diff takes its base from VERIFY_LOCAL_MERGE_BASE
   // (tools/e2e/pr-gate.mjs, scripts/check-lint-warnings.js,
   // scripts/run-jest-changed.js). A new perBase check must do the same.
   stackedBase: true,
@@ -722,6 +727,15 @@ export default {
       parallel: true,
       requires: TESTERARMY,
     },
+    // Prove the selector, runner and reuse rules before launching the browsers.
+    // These suites use fixtures and the installed SDK and can overlap lint/types.
+    {
+      name: 'parcours-contracts',
+      command: 'node --test tools/e2e/zone-filter.test.mjs tools/e2e/decision-verdict.test.mjs tools/e2e/pr-gate.test.mjs tools/e2e/journey-passes.test.mjs tools/e2e/bugbash-prerelease.test.mjs',
+      parallel: true,
+      ...PARCOURS_SCOPE,
+      requires: TESTERARMY,
+    },
     // Route declarations are atomically replaced by generate-shared-route-types.
     // tsc keeps its incremental build info in the copy, and a PR run passes it
     // on to the next one (scripts/verify-cache.mjs): 32 s cold, 7 s from the
@@ -914,14 +928,8 @@ export default {
     // checks from verify:pr. On a published master the diff is empty.
     {
       name: 'parcours-touches',
-      command: 'node --test tools/e2e/zone-filter.test.mjs tools/e2e/decision-verdict.test.mjs tools/e2e/pr-gate.test.mjs tools/e2e/journey-passes.test.mjs tools/e2e/bugbash-prerelease.test.mjs && npm run test:e2e:parcours',
-      // Part of the proof's fingerprint: a pass without the key is not reused once
-      // the key turns the model on, or back. Records on/off, never the key
-      // (DECISION_KEY_ENV and decisionEnabled in tools/e2e/zones.mjs).
-      env: { E2E_DECISION_FILTER: process.env.OPENAI_API_KEY?.trim() ? 'on' : 'off' },
-      when: PARCOURS_WHEN,
-      inputs: E2E_GATE_READS,
-      perBase: true,
+      command: 'npm run test:e2e:parcours',
+      ...PARCOURS_SCOPE,
       specialised: true,
       requires: {
         command: 'node tools/e2e/pr-gate.mjs probe parcours',

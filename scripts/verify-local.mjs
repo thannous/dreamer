@@ -110,7 +110,7 @@
 // could not run here; see --external), 3 passed but --post-status posted
 // nothing, 64 usage or configuration error.
 
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   appendFileSync,
@@ -315,6 +315,18 @@ export function globToRegExp(glob) {
   return new RegExp(`^${out}$`);
 }
 
+// A fingerprint matches the same configuration globs against every tracked
+// path. Keep the compiled patterns for this process, never the matching paths.
+const compiledGlobs = new Map();
+function compiledGlob(glob) {
+  let pattern = compiledGlobs.get(glob);
+  if (!pattern) {
+    pattern = globToRegExp(glob);
+    compiledGlobs.set(glob, pattern);
+  }
+  return pattern;
+}
+
 /**
  * Whether a list of globs takes the file. A glob starting with `!` takes it
  * back, and the last glob that matches decides, as in .gitignore:
@@ -324,7 +336,7 @@ export function matchesAny(file, globs) {
   let matched = false;
   for (const glob of globs) {
     const negated = glob.startsWith('!');
-    if (negated === matched && globToRegExp(negated ? glob.slice(1) : glob).test(file)) matched = !negated;
+    if (negated === matched && compiledGlob(negated ? glob.slice(1) : glob).test(file)) matched = !negated;
   }
   return matched;
 }
@@ -742,13 +754,12 @@ function packageManagerOf(git, rev, config, env, shell = posixShell(env)) {
   if (field) return field;
   // No pinned version: record the one installed.
   const name = config.deps.lockfile === 'pnpm-lock.yaml' ? 'pnpm' : config.deps.lockfile === 'yarn.lock' ? 'yarn' : 'npm';
-  const result = spawnSync(shell, ['-c', `${name} --version`], { env, encoding: 'utf8' });
-  return !result.error && result.status === 0 ? `${name}@${result.stdout.trim()}` : null;
-}
-
-function lockfileBlob(git, rev, config) {
-  if (!config.deps.lockfile) return null;
-  return git(['rev-parse', `${rev}:${config.deps.lockfile}`], { allowFailure: true });
+  return new Promise((resolve) => {
+    const child = execFile(shell, ['-c', `${name} --version`], { env, encoding: 'utf8' }, (error, stdout) => {
+      resolve(error ? null : `${name}@${stdout.trim()}`);
+    });
+    child.stdin?.end();
+  });
 }
 
 export function checkFingerprint({ check, files, tree, sha, environment, baseTree = null }) {
@@ -1832,7 +1843,7 @@ async function runVerify(kind, argv = [], {
   const { root, commonDir, git } = resolveRepository(cwd, env);
   const sha = git(['rev-parse', '--verify', `${options.rev}^{commit}`]);
   const tree = git(['rev-parse', `${sha}^{tree}`]);
-  const config = await loadConfig(git, sha);
+  const config = await loadConfig(git, sha, { scratchDir: path.join(commonDir, 'verify-local') });
   // A base for "changed since" or an affected range set by the caller would
   // narrow what a check runs: the checks never see it. A check that needs one
   // declares it in its own env.
@@ -1871,6 +1882,9 @@ async function runVerify(kind, argv = [], {
   if (options.base !== null && !config.stackedBase) {
     throw new UsageError(`--base needs stackedBase: true in ${CONFIG_FILE}, once every perBase check takes its diff from VERIFY_LOCAL_MERGE_BASE.`);
   }
+  // The actual package manager answers while Git reads the trees and the
+  // verifier reads prior proofs. Its answer still enters every fingerprint.
+  const packageManager = packageManagerOf(git, sha, config, env, shell);
   const base = resolveBase(git, config, options.base);
   const scope = changedFiles(git, base, sha);
   if (base.stacked && !scope) throw new UsageError(`--base ${base.ref}: no merge base with ${sha}.`);
@@ -1879,15 +1893,17 @@ async function runVerify(kind, argv = [], {
   // The checks that diff use the engine's merge base, not origin/<main>.
   const scopeEnv = scope ? { VERIFY_LOCAL_MERGE_BASE: scope.mergeBase } : {};
   const files = listTreeFiles(git, sha);
+  // A release reuses nothing: every release check runs on the delivered commit.
+  const proofs = options.force || kind === 'release' ? [] : listProofs(commonDir);
+  const lockfile = config.deps.lockfile;
   const environment = {
     node: process.version,
-    packageManager: packageManagerOf(git, sha, config, env, shell),
-    lockfile: lockfileBlob(git, sha, config),
+    packageManager: await packageManager,
+    lockfile: lockfile ? (files.find((entry) => entry.path === lockfile)?.object
+      ?? git(['rev-parse', `${sha}:${lockfile}`], { allowFailure: true })) : null,
     // A result reused only from a run in the same shell (path and bytes).
     shell: { path: shell, sha256: fileHash(shell) },
   };
-  // A release reuses nothing: every release check runs on the delivered commit.
-  const proofs = options.force || kind === 'release' ? [] : listProofs(commonDir);
   const command = config.commands[kind];
   log(`${PREFIX} ${options.plan ? 'plan of ' : ''}${command} on ${sha} (tree ${tree.slice(0, 12)}, base ${base.ref} ${base.sha ? base.sha.slice(0, 12) : 'unknown'}).`);
 
