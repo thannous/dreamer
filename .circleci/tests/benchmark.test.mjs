@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 import { benchmark } from '../../tools/e2e/benchmark-setup.mjs';
 
@@ -46,7 +47,7 @@ test('the active pipeline has one setup benchmark and uploads only reports, with
   const node = readFileSync(new URL('../../.nvmrc', import.meta.url), 'utf8').trim();
   assert.deepEqual(job.docker, [{ image: `cimg/node:${node}` }]);
   assert.equal(job.parallelism, undefined);
-  assert.deepEqual(job.steps.map(step => typeof step === 'string' ? step : Object.keys(step)[0]), ['checkout', 'run', 'store_artifacts']);
+  assert.deepEqual(job.steps.map(step => typeof step === 'string' ? step : Object.keys(step)[0]), ['run', 'run', 'store_artifacts']);
   // The one command is the npm script that runs the benchmark module, nothing else.
   const scripts = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).scripts;
   const [, script] = job.steps[1].run.command.match(/^npm run (\S+)$/) ?? [];
@@ -79,4 +80,58 @@ test('the active pipeline has one setup benchmark and uploads only reports, with
   assert.equal(workspaces.length, 1);
   assert.ok(!workspaces[0].startsWith(uploaded), `${workspaces[0]} would be uploaded`);
   assert.equal(existsSync(new URL('../continue.yml', import.meta.url)), false);
+});
+
+test('checkout takes benchmark inputs from the requested commit even after the branch advances', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'circleci-checkout-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const source = join(directory, 'source');
+  const checkout = join(directory, 'checkout');
+  mkdirSync(join(source, 'tools/e2e'), { recursive: true });
+  mkdirSync(join(source, 'assets'));
+  mkdirSync(checkout);
+  const gitEnv = { ...process.env, GIT_CONFIG_GLOBAL: join(directory, 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1', GIT_CEILING_DIRECTORIES: directory };
+  const git = (...args) => execFileSync('git', args, { cwd: source, env: gitEnv, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  git('config', 'uploadpack.allowFilter', 'true');
+  git('config', 'user.name', 'Fixture');
+  git('config', 'user.email', 'fixture@invalid');
+  git('commit', '--allow-empty', '-qm', 'earlier history');
+  for (const file of ['package.json', '.npmrc', 'tools/e2e/package-lock.json', 'assets/unrelated']) {
+    writeFileSync(join(source, file), 'first');
+  }
+  git('add', '.');
+  git('commit', '-qm', 'first');
+  const revision = git('rev-parse', 'HEAD');
+  writeFileSync(join(source, 'tools/e2e/package-lock.json'), 'second');
+  git('commit', '-qam', 'second');
+
+  const url = 'https://github.com/fixture/benchmark.git';
+  const step = config.jobs['e2e-chromium-benchmark'].steps[0].run;
+  const checkoutEnv = (sha) => {
+    const values = { repo_owner: 'fixture', repo_name: 'benchmark', revision: sha };
+    return Object.fromEntries(Object.entries(step.environment).map(([key, expression]) =>
+      [key, expression.replace(/<< pipeline\.git\.(\w+) >>/g, (_, field) => values[field])]));
+  };
+  const env = {
+    ...gitEnv, CIRCLE_PROJECT_USERNAME: 'unrelated-org', CIRCLE_PROJECT_REPONAME: 'renamed-project',
+    GIT_ALLOW_PROTOCOL: 'file', GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: `url.${pathToFileURL(source).href}.insteadOf`, GIT_CONFIG_VALUE_0: url,
+  };
+  // Git supplies a POSIX shell on Windows too. Run the literal job command in
+  // an empty directory with only this local fixture available as a remote.
+  const checkoutRevision = (cwd, sha) => spawnSync('git', ['-c', `alias.ci-checkout=!${step.command}`, 'ci-checkout'], {
+    cwd, env: { ...env, ...checkoutEnv(sha) }, encoding: 'utf8',
+  });
+  const result = checkoutRevision(checkout, revision);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: checkout, encoding: 'utf8' }).trim(), revision);
+  assert.equal(execFileSync('git', ['rev-list', '--count', 'HEAD'], { cwd: checkout, encoding: 'utf8' }).trim(), '1');
+  for (const file of ['package.json', '.npmrc', 'tools/e2e/package-lock.json']) {
+    assert.equal(readFileSync(join(checkout, file), 'utf8'), 'first');
+  }
+  assert.equal(existsSync(join(checkout, 'assets/unrelated')), false);
+  const missing = join(directory, 'missing');
+  mkdirSync(missing);
+  assert.notEqual(checkoutRevision(missing, '1'.repeat(40)).status, 0);
 });
