@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { assertBackendTarget, assertNoActiveCronJobs, assertNoExternalSmtpConfig, normalizeStackStatus, prepareLocalMigrations } = require('./backend-e2e-local.cjs');
+const { assertBackendTarget, assertNoActiveCronJobs, assertNoExternalSmtpConfig, countLocalMigrationFixtures, normalizeStackStatus, prepareLocalMigrations,
+  supabaseCliEnv, supabaseDestroyOption } = require('./backend-e2e-local.cjs');
 
 const local = () => ({
   API_URL: 'http://127.0.0.1:20710', DB_URL: 'postgresql://postgres:postgres@127.0.0.1:32102/postgres',
@@ -80,6 +81,7 @@ test('fixture replay neutralizes external URLs and disables schedules without ed
     fs.mkdirSync(source);
     const sql = "select cron.schedule('remote', '0 3 * * *', $$select net.http_post(url := 'https://example.test/production')$$);\n";
     fs.writeFileSync(path.join(source, 'migration.sql'), sql);
+    assert.deepEqual(countLocalMigrationFixtures(source), { neutralizedUrls: 1, disabledSchedules: 1 });
     assert.deepEqual(prepareLocalMigrations(source, target), { neutralizedUrls: 1, disabledSchedules: 1 });
     assert.equal(fs.readFileSync(path.join(source, 'migration.sql'), 'utf8'), sql);
     const fixture = fs.readFileSync(path.join(target, 'migration.sql'), 'utf8');
@@ -91,53 +93,43 @@ test('fixture replay neutralizes external URLs and disables schedules without ed
   }
 });
 
-async function runnerFixture(args, qualifyStatus = 0, startStatus = 0) {
+test('the CLI never inherits a SUPABASE_* target, except the documented native database user', () => {
+  const env = supabaseCliEnv('/repo', { PATH: '/bin', SUPABASE_URL: 'https://example.supabase.co', SUPABASE_ACCESS_TOKEN: 'token',
+    SUPABASE_NATIVE_POSTGRES_USER: 'postgres' });
+  assert.equal(env.SUPABASE_URL, undefined);
+  assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+  assert.equal(env.SUPABASE_NATIVE_POSTGRES_USER, 'postgres');
+  assert.equal(env.SUPABASE_HOME, path.join('/repo', 'test-results/backend-e2e-cli-home'));
+  assert.equal(env.PATH, '/bin');
+});
+
+test('a CLI older than the managed stack is refused; each major names one stack its own way', () => {
+  for (const version of ['2.118.9', '1.200.0', 'unknown']) assert.throws(() => supabaseDestroyOption(version), /2\.119\.0 or later/);
+  assert.equal(supabaseDestroyOption('2.119.0'), '--stack-id');
+  assert.equal(supabaseDestroyOption('3.4.0'), '--stack');
+});
+
+// The wrapper only prepares the run: the backend service (tools/e2e/backend-service.ts,
+// tested in backend-service.test.mjs) owns the stack.
+async function runnerFixture(args, cliVersion = '3.4.0') {
   const { runInNewContext } = require('node:vm');
   const ownedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'noctalia-backend-runner-test-'));
   const calls = [];
-  const receipt = local();
   let failure;
-  let qualifierReceipt;
-  let config = '';
   try {
-    fs.mkdirSync(path.join(ownedRoot, 'supabase'));
-    fs.mkdirSync(path.join(ownedRoot, 'tools/dev-local'), { recursive: true });
-    fs.writeFileSync(path.join(ownedRoot, 'tools/dev-local/guest-reset.sql'), 'create function a();\n-- statement\nrevoke a;\n');
-    fs.writeFileSync(path.join(ownedRoot, 'supabase/config.toml'), 'project_id = "fixture"\n[api]\nport = 54321\n[db]\nport = 54322\nsql_paths = ["./seed.sql"]\n[experimental]\nstack = true\n');
+    fs.mkdirSync(path.join(ownedRoot, 'supabase/migrations'), { recursive: true });
+    fs.writeFileSync(path.join(ownedRoot, 'supabase/migrations/0001.sql'),
+      "select cron.schedule('remote', '0 3 * * *', $$select net.http_post(url := 'https://example.test/production')$$);\n");
     const spawnSync = (binary, argv, options) => {
       calls.push({ binary, argv: [...argv], env: options.env });
-      let stdout = '';
-      if (argv[0] === '--version') stdout = '2.121.0';
-      if (argv[0] === 'stack' && argv[1] === 'start') {
-        config = fs.readFileSync(path.join(argv[argv.indexOf('--workdir') + 1], 'supabase/config.toml'), 'utf8');
-        if (startStatus) return { status: startStatus, stdout: '' };
-      }
-      if (argv[0] === 'stack' && argv[1] === 'start') stdout = JSON.stringify({
-        id: receipt.LOCAL_E2E_STACK.id, runtime: 'native', env: receipt,
-        endpoints: { api: { address: '127.0.0.1' } },
-      });
-      if (argv[0] === 'db' && argv[1] === 'query') stdout = JSON.stringify({ rows: [{ active_jobs: 0 }] });
-      if (argv[0] === 'db' && argv[1] === 'query' && argv.includes('--file')) {
-        calls[calls.length - 1].sql = fs.readFileSync(argv[argv.indexOf('--file') + 1], 'utf8');
-      }
-      if (argv[0] === '--run' && argv[1] === 'db:qualify:local') {
-        qualifierReceipt = JSON.parse(fs.readFileSync(options.env.TI528_LOCAL_STATUS, 'utf8'));
-      }
-      return { status: argv[0] === '--run' ? qualifyStatus : 0, stdout };
+      return { status: 0, stdout: argv[0] === '--version' ? `${cliVersion}\n` : '' };
     };
     const fakeRequire = (name) => {
-      if (name === 'node:os') return { ...os, tmpdir: () => ownedRoot };
       if (name === 'node:child_process') return { spawnSync };
       if (name === './lib/backend-e2e-process.cjs') return {
-        withOwnedProcess: action => action(async (binary, argv, options) => {
-          const result = spawnSync(binary, argv, options);
-          if (result.status !== 0) throw new Error(`${path.basename(binary)} failed (${result.status})`);
-        }),
+        withOwnedProcess: action => action(async (binary, argv, options) => { calls.push({ binary, argv: [...argv], env: options.env }); }),
       };
-      if (name === './lib/backend-e2e-local.cjs') return {
-        assertBackendTarget, assertNoActiveCronJobs, normalizeStackStatus,
-        prepareLocalMigrations: () => ({ neutralizedUrls: 1, disabledSchedules: 1 }),
-      };
+      if (name === './lib/backend-e2e-local.cjs') return require('./backend-e2e-local.cjs');
       return require(name);
     };
     try {
@@ -145,84 +137,51 @@ async function runnerFixture(args, qualifyStatus = 0, startStatus = 0) {
       runInNewContext(fs.readFileSync(path.join(__dirname, '../run-backend-e2e.cjs'), 'utf8'), {
         module: entry, require: fakeRequire, __dirname: path.join(ownedRoot, 'scripts'), console,
         process: { argv: [process.execPath, 'run-backend-e2e.cjs', ...args], execPath: process.execPath,
-          platform: process.platform, env: { TI528_LOCAL_STATUS: '/unowned-status.json' } },
+          platform: process.platform, env: { E2E_BACKEND_MAIL: '1', SUPABASE_URL: 'https://example.supabase.co' } },
       });
       await entry.exports();
     } catch (error) { failure = error; }
-    const leftovers = fs.readdirSync(ownedRoot).filter((name) => name.startsWith('noctalia-backend-e2e-'));
-    return { calls, failure, qualifierReceipt, receipt, config, leftovers };
+    const browser = calls.find(({ argv }) => argv[0] === 'tools/e2e/run.mjs');
+    return { calls, failure, browser };
   } finally { fs.rmSync(ownedRoot, { recursive: true, force: true }); }
 }
 
-test('ordinary native backend run retains browser qualification without adding TI528', async () => {
-  const result = await runnerFixture(['--runtime', 'native']);
-  assert.equal(result.failure, undefined);
-  assert.equal(result.calls.filter(({ argv }) => argv[0] === 'tools/e2e/run.mjs' && argv[1] === 'backend' && argv[2] === 'web').length, 1);
-  assert.equal(result.calls.filter(({ argv }) => argv[0] === '--run').length, 0);
-});
-
-test('without --runtime the runner owns a native stack, never a container runtime, and leaves no temp workdir', async () => {
+test('an ordinary run hands the browser journeys to the runner with the evidence it records, and no switch on', async () => {
   const result = await runnerFixture([]);
   assert.equal(result.failure, undefined);
-  const start = result.calls.find(({ argv }) => argv[0] === 'stack' && argv[1] === 'start');
-  assert.deepEqual(start.argv.slice(start.argv.indexOf('--runtime'), start.argv.indexOf('--runtime') + 2), ['--runtime', 'native']);
-  assert.equal(result.calls.some(({ binary }) => /^(docker|podman)/.test(path.basename(binary))), false);
-  const browser = result.calls.find(({ argv }) => argv[0] === 'tools/e2e/run.mjs' && argv[1] === 'backend' && argv[2] === 'web');
-  assert.equal(browser.env.E2E_BACKEND_RUNTIME, 'native');
-  assert.deepEqual(result.leftovers, []);
+  assert.deepEqual(result.browser.argv, ['tools/e2e/run.mjs', 'backend', 'web', 'run']);
+  assert.equal(result.calls.filter(({ argv }) => argv[0] === 'tools/e2e/run.mjs').length, 1);
+  assert.equal(result.calls.some(({ argv }) => argv[0] === 'stack'), false);
+  // An E2E_BACKEND_MAIL left in the caller's shell does not start a mailbox the command did not ask for.
+  assert.equal(result.browser.env.E2E_BACKEND_MAIL, '0');
+  assert.equal(result.browser.env.E2E_BACKEND_QUALIFY_TI528, '0');
+  assert.equal(result.browser.env.E2E_BACKEND_RUNTIME, 'native');
+  assert.equal(result.browser.env.E2E_BACKEND_CLI_VERSION, '3.4.0');
+  assert.deepEqual(JSON.parse(result.browser.env.E2E_BACKEND_MIGRATION_FIXTURES), { neutralizedUrls: 1, disabledSchedules: 1 });
+  assert.equal(result.browser.env.E2E_BACKEND_RERUN, 'mise exec -- npm run test:e2e:backend');
+  assert.equal(result.calls.find(({ argv }) => argv[0] === '--version').env.SUPABASE_URL, undefined);
 });
 
-test('the local APIs are cached before the browser journeys start them cached-only', async () => {
-  const result = await runnerFixture([]);
+test('--mail and --qualify-ti528 reach the service as its switches, and the rerun repeats them', async () => {
+  const result = await runnerFixture(['--runtime', 'native', '--qualify-ti528', '--mail', '--tag', 'auth-mail']);
   assert.equal(result.failure, undefined);
-  const cached = result.calls.filter(({ binary, argv }) => binary === 'deno' && argv[0] === 'cache');
-  assert.deepEqual(cached.map(({ argv }) => argv.at(-1)),
-    ['tools/e2e/test-support/native-recovery-api.ts', 'tools/dev-local/api-server.ts']);
-  const browser = result.calls.findIndex(({ argv }) => argv[0] === 'tools/e2e/run.mjs');
-  assert.ok(cached.every(call => result.calls.indexOf(call) < browser));
+  assert.deepEqual(result.browser.argv, ['tools/e2e/run.mjs', 'backend', 'web', 'run', '--tag', 'auth-mail']);
+  assert.equal(result.browser.env.E2E_BACKEND_MAIL, '1');
+  assert.equal(result.browser.env.E2E_BACKEND_QUALIFY_TI528, '1');
+  assert.equal(result.browser.env.E2E_BACKEND_RERUN,
+    "mise exec -- npm run test:e2e:backend -- '--runtime' 'native' '--qualify-ti528' '--mail' '--tag' 'auth-mail'");
 });
 
-test('the guest reset SQL is installed one statement at a time before the browser journeys', async () => {
-  const result = await runnerFixture([]);
-  assert.equal(result.failure, undefined);
-  const installs = result.calls.filter(({ argv }) => argv[0] === 'db' && argv.includes('--file'));
-  assert.deepEqual(installs.map(({ sql }) => sql.trim()), ['create function a();', 'revoke a;']);
-  const browser = result.calls.findIndex(({ argv }) => argv[0] === 'tools/e2e/run.mjs');
-  assert.ok(installs.every(install => result.calls.indexOf(install) < browser));
-  assert.deepEqual(result.leftovers, []);
+test('a CLI below the managed stack floor is refused before the browser journeys start', async () => {
+  const result = await runnerFixture([], '2.118.0');
+  assert.match(result.failure?.message ?? '', /2\.119\.0 or later/);
+  assert.equal(result.browser, undefined);
 });
 
 for (const runtime of ['docker', 'podman']) test(`--runtime ${runtime} is refused before starting a process`, async () => {
   const result = await runnerFixture(['--runtime', runtime]);
   assert.match(result.failure?.message ?? '', /accepts only native/);
   assert.equal(result.calls.length, 0);
-});
-
-test('a failed native start is a failed run, and the browser journeys never run', async () => {
-  const result = await runnerFixture([], 0, 1);
-  assert.match(result.failure?.message ?? '', /failed \(1\)/);
-  assert.equal(result.calls.some(({ argv }) => argv[0] === 'tools/e2e/run.mjs' && argv[1] === 'backend' && argv[2] === 'web'), false);
-});
-
-test('a committed stack setting is not duplicated in the disposable config', async () => {
-  const result = await runnerFixture([]);
-  assert.equal(result.failure, undefined);
-  assert.equal((result.config.match(/^stack = true$/gm) ?? []).length, 1);
-  assert.doesNotMatch(result.config, /^\s*port\s*=/m);
-});
-
-test('TI528 qualification uses this invocation receipt after browser journeys and before exact cleanup', async () => {
-  const result = await runnerFixture(['--runtime', 'native', '--qualify-ti528']);
-  assert.equal(result.failure, undefined);
-  const browser = result.calls.findIndex(({ argv }) => argv[0] === 'tools/e2e/run.mjs' && argv[1] === 'backend' && argv[2] === 'web');
-  const qualification = result.calls.findIndex(({ argv }) => argv[0] === '--run' && argv[1] === 'db:qualify:local');
-  const cleanup = result.calls.findIndex(({ argv }) => argv[0] === 'stack' && argv[1] === 'destroy');
-  assert.ok(browser >= 0 && qualification > browser && cleanup > qualification);
-  assert.ok(!result.calls[browser].argv.includes('--qualify-ti528'));
-  assert.match(result.calls[browser].env.E2E_BACKEND_RERUN, /--qualify-ti528/);
-  assert.deepEqual(result.qualifierReceipt, result.receipt);
-  assert.notEqual(result.calls[qualification].env.TI528_LOCAL_STATUS, '/unowned-status.json');
-  assert.ok(result.calls[cleanup].argv.includes(result.receipt.LOCAL_E2E_STACK.id));
 });
 
 // The supplied VM mode ran the CLI's default container stack in a VM; it is gone with Docker.
@@ -235,19 +194,10 @@ for (const args of [
   const result = await runnerFixture(args);
   assert.match(result.failure?.message ?? '', /removed with the Docker VM mode/);
   assert.equal(result.calls.length, 0);
-  assert.deepEqual(result.leftovers, []);
 });
 
 test('the former VM port 56321 is no longer an accepted backend target', () => {
   // An otherwise valid identified stack: only the API port is wrong.
   assert.throws(() => assertBackendTarget({ ...local(), API_URL: 'http://127.0.0.1:56321' }),
     /requires an identified disposable loopback API/);
-});
-
-test('TI528 failure remains a failed run and destroys only this invocation stack', async () => {
-  const result = await runnerFixture(['--runtime', 'native', '--qualify-ti528'], 23);
-  assert.match(result.failure?.message ?? '', /failed \(23\)/);
-  const cleanups = result.calls.filter(({ argv }) => argv[0] === 'stack' && argv[1] === 'destroy');
-  assert.equal(cleanups.length, 1);
-  assert.ok(cleanups[0].argv.includes(result.receipt.LOCAL_E2E_STACK.id));
 });

@@ -98,7 +98,7 @@ test('a guest personal note survives an old create receipt and reload until acco
         return { ...result, dream };
       });
       for (const response of responses) {
-        const saved = await admin.from('dream_sync_receipts').update({ response })
+        const saved = await admin().from('dream_sync_receipts').update({ response })
           .eq('user_id', accounts.free.id).eq('client_request_id', response.client_request_id).select('id').single();
         expect(saved.error).toBeNull();
       }

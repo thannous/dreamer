@@ -29,7 +29,7 @@ test('Plus reanalysis survives reload and completes once while preserving its im
   expect(inserted.error).toBeNull();
   const dreamId = inserted.data!.id as number;
   const jobs = async () => {
-    const result = await admin.from('ai_jobs')
+    const result = await admin().from('ai_jobs')
       .select('id,job_type,status,client_request_id,request_payload,attempt_count')
       .eq('dream_id', dreamId).order('job_type');
     expect(result.error).toBeNull();
@@ -88,7 +88,7 @@ test('Plus reanalysis survives reload and completes once while preserving its im
     await openDream();
     await expect(page.getByText(analysisText, { exact: true })).toBeVisible();
     expect(await jobs()).toEqual(recovered);
-    const receipts = await admin.from('quota_usage').select('id')
+    const receipts = await admin().from('quota_usage').select('id')
       .eq('user_id', accounts.plus.id).eq('quota_type', 'analysis')
       .eq('metadata->>analysis_request_id', pending[0].client_request_id);
     expect(receipts.error).toBeNull();
@@ -125,7 +125,7 @@ test('provider outage retries within budget, refunds, and offers a complete noti
   expect(inserted.error).toBeNull();
   const dreamId = inserted.data!.id as number;
   const jobs = async () => {
-    const result = await admin.from('ai_jobs').select('id,status,attempt_count,error_code,client_request_id')
+    const result = await admin().from('ai_jobs').select('id,status,attempt_count,error_code,client_request_id')
       .eq('dream_id', dreamId).order('created_at');
     expect(result.error).toBeNull(); return result.data!;
   };
@@ -144,7 +144,7 @@ test('provider outage retries within budget, refunds, and offers a complete noti
     expect(failed).toHaveLength(1);
     expect(failed[0]).toMatchObject({ status: 'failed', attempt_count: 3, error_code: 'ANALYSIS_PROVIDER_UNAVAILABLE' });
     expect((await recovery.state()).analysisProviderCalls).toBe(3);
-    const refunded = await admin.from('quota_usage').select('id').eq('user_id', accounts.plus.id)
+    const refunded = await admin().from('quota_usage').select('id').eq('user_id', accounts.plus.id)
       .eq('quota_type', 'analysis').eq('metadata->>analysis_request_id', failed[0].client_request_id);
     expect(refunded.error).toBeNull(); expect(refunded.data).toHaveLength(0);
     await recovery.control({ analysisOutage: false });

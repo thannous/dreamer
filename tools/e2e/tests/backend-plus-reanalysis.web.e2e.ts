@@ -7,7 +7,7 @@ test('Plus reanalysis keeps ownership, idempotency, Free and daily quota boundar
   tags: ['plus-reanalysis'], timeout: 90_000,
 }, async ({ accounts }) => {
   const seedAnalyzed = async (userId: string, transcript: string) => {
-    const result = await admin.from('dreams').insert({
+    const result = await admin().from('dreams').insert({
       user_id: userId, title: 'Reanalysis admission fixture', transcript,
       interpretation: 'The previous reading remains available.', shareable_quote: '',
       dream_type: 'Everyday Dream', theme: 'calm', client_request_id: randomUUID(),
@@ -18,7 +18,7 @@ test('Plus reanalysis keeps ownership, idempotency, Free and daily quota boundar
     return result.data!.id as number;
   };
   const admit = async (userId: string, dreamId: number, requestId: string, maxCreatedInWindow = 100) => {
-    const result = await admin.rpc('admit_authenticated_analysis_job', {
+    const result = await admin().rpc('admit_authenticated_analysis_job', {
       p_job_id: randomUUID(), p_user_id: userId, p_dream_id: dreamId,
       p_analysis_request_id: requestId, p_lang: 'en', p_replace_existing_image: false,
       p_max_attempts: 3, p_max_active_per_actor: 10, p_window_seconds: 600,
@@ -28,25 +28,25 @@ test('Plus reanalysis keeps ownership, idempotency, Free and daily quota boundar
     return result.data;
   };
   const usage = async (userId: string) => {
-    const result = await admin.from('quota_usage').select('id,metadata')
+    const result = await admin().from('quota_usage').select('id,metadata')
       .eq('user_id', userId).eq('quota_type', 'analysis').order('id');
     expect(result.error).toBeNull();
     return result.data!;
   };
   const jobs = async (userId: string) => {
-    const result = await admin.from('ai_jobs').select('id,client_request_id')
+    const result = await admin().from('ai_jobs').select('id,client_request_id')
       .eq('user_id', userId).eq('job_type', 'analyze_dream');
     expect(result.error).toBeNull();
     return result.data!;
   };
   const failTerminally = async (jobId: string) => {
-    const result = await admin.from('ai_jobs').update({
+    const result = await admin().from('ai_jobs').update({
       status: 'failed', attempt_count: 3, error_code: 'ANALYSIS_PROVIDER_UNAVAILABLE',
     }).eq('id', jobId);
     expect(result.error).toBeNull();
   };
   const complete = async (jobId: string) => {
-    const result = await admin.rpc('complete_authenticated_analysis_job', {
+    const result = await admin().rpc('complete_authenticated_analysis_job', {
       p_job_id: jobId,
       p_analysis_result: {
         title: 'The lighthouse and its blue door', interpretation: 'A synthetic completed reading.',
@@ -62,7 +62,7 @@ test('Plus reanalysis keeps ownership, idempotency, Free and daily quota boundar
     return result.data;
   };
   const start = async (jobId: string, attempt: number) => {
-    const result = await admin.from('ai_jobs').update({ status: 'running', attempt_count: attempt })
+    const result = await admin().from('ai_jobs').update({ status: 'running', attempt_count: attempt })
       .eq('id', jobId).eq('status', 'queued').select('id').single();
     expect(result.error).toBeNull();
     expect(result.data?.id).toBe(jobId);
@@ -100,7 +100,7 @@ test('Plus reanalysis keeps ownership, idempotency, Free and daily quota boundar
   const initialReceipts = (await usage(accounts.plus.id)).filter(row => row.metadata?.analysis_request_id === requestId);
   expect(initialReceipts).toHaveLength(1);
   expect(initialReceipts[0].metadata.transcript_sha256).toBe(createHash('sha256').update(transcript).digest('hex'));
-  const dream = await admin.from('dreams').select('is_analyzed,interpretation,analysis_status').eq('id', plusDream).single();
+  const dream = await admin().from('dreams').select('is_analyzed,interpretation,analysis_status').eq('id', plusDream).single();
   expect(dream.error).toBeNull();
   expect(dream.data).toMatchObject({
     is_analyzed: false, interpretation: 'The previous reading remains available.', analysis_status: 'pending',
@@ -108,7 +108,7 @@ test('Plus reanalysis keeps ownership, idempotency, Free and daily quota boundar
   // A transient failure requeues the same job and keeps its exact reservation.
   const reservedUsage = await usage(accounts.plus.id);
   await start(admitted.job.id, 1);
-  const requeued = await admin.from('ai_jobs').update({ status: 'queued', error_code: 'ANALYSIS_TRANSIENT' })
+  const requeued = await admin().from('ai_jobs').update({ status: 'queued', error_code: 'ANALYSIS_TRANSIENT' })
     .eq('id', admitted.job.id).eq('status', 'running').select('id,status,attempt_count').single();
   expect(requeued.error).toBeNull();
   expect(requeued.data).toMatchObject({ id: admitted.job.id, status: 'queued', attempt_count: 1 });
@@ -119,7 +119,7 @@ test('Plus reanalysis keeps ownership, idempotency, Free and daily quota boundar
   await start(admitted.job.id, 3);
   await failTerminally(admitted.job.id);
   expect(await usage(accounts.plus.id)).toEqual(plusUsageBefore);
-  const failedDream = await admin.from('dreams').select('analysis_status,interpretation')
+  const failedDream = await admin().from('dreams').select('analysis_status,interpretation')
     .eq('id', plusDream).single();
   expect(failedDream.error).toBeNull();
   expect(failedDream.data).toMatchObject({ analysis_status: 'failed', interpretation: 'The previous reading remains available.' });
@@ -153,7 +153,7 @@ test('Plus reanalysis keeps ownership, idempotency, Free and daily quota boundar
     await start(next.job.id, 1);
     await complete(next.job.id);
     expect(await usage(accounts.plus.id)).toEqual(successReservation);
-    const saved = await admin.from('dreams').select('is_analyzed,analysis_status,interpretation').eq('id', dreamId).single();
+    const saved = await admin().from('dreams').select('is_analyzed,analysis_status,interpretation').eq('id', dreamId).single();
     expect(saved.error).toBeNull();
     expect(saved.data).toMatchObject({ is_analyzed: true, analysis_status: 'done', interpretation: 'A synthetic completed reading.' });
     expect((await usage(accounts.plus.id)).filter(row => typeof row.metadata?.analysis_request_id === 'string')).toHaveLength(index);
@@ -184,7 +184,7 @@ test('Free analyses refund service failures but charge edited and deleted dreams
   const owner = client();
   expect((await owner.auth.signInWithPassword(accounts.free)).error).toBeNull();
   const usage = async () => {
-    const result = await admin.from('quota_usage').select('id,metadata')
+    const result = await admin().from('quota_usage').select('id,metadata')
       .eq('user_id', accounts.free.id).eq('quota_type', 'analysis').order('id');
     expect(result.error).toBeNull();
     return result.data!;
@@ -197,7 +197,7 @@ test('Free analyses refund service failures but charge edited and deleted dreams
       client_request_id: randomUUID(), analysis_status: 'none', is_analyzed: false,
     }).select('id').single();
     expect(dream.error).toBeNull();
-    const admitted = await admin.rpc('admit_authenticated_analysis_job', {
+    const admitted = await admin().rpc('admit_authenticated_analysis_job', {
       p_job_id: randomUUID(), p_user_id: accounts.free.id, p_dream_id: dream.data!.id,
       p_analysis_request_id: requestId, p_lang: 'en', p_replace_existing_image: false,
       p_max_attempts: 3, p_max_active_per_actor: 1, p_window_seconds: 600,
@@ -205,13 +205,13 @@ test('Free analyses refund service failures but charge edited and deleted dreams
     });
     expect(admitted.error).toBeNull();
     expect(admitted.data).toMatchObject({ allowed: true });
-    const started = await admin.from('ai_jobs').update({ status: 'running', attempt_count: 3 })
+    const started = await admin().from('ai_jobs').update({ status: 'running', attempt_count: 3 })
       .eq('id', admitted.data.job.id).eq('status', 'queued').select('id').single();
     expect(started.error).toBeNull();
     return { dreamId: dream.data!.id, jobId: admitted.data.job.id, requestId };
   };
   const fail = async (jobId: string, errorCode: string) => {
-    const result = await admin.from('ai_jobs').update({ status: 'failed', error_code: errorCode })
+    const result = await admin().from('ai_jobs').update({ status: 'failed', error_code: errorCode })
       .eq('id', jobId).eq('status', 'running');
     expect(result.error).toBeNull();
   };
@@ -225,7 +225,7 @@ test('Free analyses refund service failures but charge edited and deleted dreams
   const afterAdmission = await usage();
   const changed = await owner.from('dreams').update({ transcript: 'The client changed the story during Claude generation.' }).eq('id', edited.dreamId);
   expect(changed.error).toBeNull();
-  const completion = await admin.rpc('complete_authenticated_analysis_job', {
+  const completion = await admin().rpc('complete_authenticated_analysis_job', {
     p_job_id: edited.jobId,
     p_analysis_result: { title: 'Stale output', interpretation: 'A synthetic result for the original text.', shareableQuote: '', theme: 'calm', dreamType: 'Everyday Dream', imagePrompt: 'A lighthouse', symbols: [], emotions: [], reflectionQuestions: [] },
     p_image_job_id: randomUUID(), p_image_max_attempts: 3, p_image_max_active_per_actor: 1,
@@ -243,7 +243,7 @@ test('Free analyses refund service failures but charge edited and deleted dreams
   const beforeDelete = await usage();
   const deletion = await owner.from('dreams').delete().eq('id', deleted.dreamId);
   expect(deletion.error).toBeNull();
-  const gone = await admin.from('ai_jobs').select('id').eq('id', deleted.jobId);
+  const gone = await admin().from('ai_jobs').select('id').eq('id', deleted.jobId);
   expect(gone.error).toBeNull();
   expect(gone.data).toEqual([]); // FK cascade removes the job, never its receipt
   expect(await usage()).toEqual(beforeDelete);

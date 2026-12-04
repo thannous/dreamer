@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { assertBackendTarget } from '../../../scripts/lib/backend-e2e-local.cjs';
 import { randomUUID } from 'node:crypto';
 import { admin, test, expect, login, client, restrictNetwork } from '../backend-fixtures';
 
@@ -74,15 +72,15 @@ test('badge RPC rejects foreign accounts and stale writes, bounds data and erase
     }
 
     // Dedicated disposable owner for the actual auth.users cascade, not an app reset.
-    const extra = await admin.auth.admin.createUser({ email: `badge-delete-${randomUUID()}@example.test`, password: `E2e!${randomUUID()}`, email_confirm: true });
+    const extra = await admin().auth.admin.createUser({ email: `badge-delete-${randomUUID()}@example.test`, password: `E2e!${randomUUID()}`, email_confirm: true });
     expect(extra.error).toBeNull();
     const id = extra.data.user!.id;
     try {
-      expect((await admin.from('badge_ledgers').insert({ user_id: id, ledger: facts(['water']) })).error).toBeNull();
+      expect((await admin().from('badge_ledgers').insert({ user_id: id, ledger: facts(['water']) })).error).toBeNull();
     } finally {
-      expect((await admin.auth.admin.deleteUser(id)).error).toBeNull();
+      expect((await admin().auth.admin.deleteUser(id)).error).toBeNull();
     }
-    expect((await admin.from('badge_ledgers').select('user_id').eq('user_id', id)).data).toEqual([]);
+    expect((await admin().from('badge_ledgers').select('user_id').eq('user_id', id)).data).toEqual([]);
     await owner.auth.signOut();
     await other.auth.signOut();
   });
@@ -155,9 +153,9 @@ test('saved and reading badges restore on an empty browser with their original a
 // the exact PostgreSQL authenticated role and signed-claim interpretation against real RLS;
 // no OAuth provider, external identity or production registry is changed.
 test('Dreamer badge and guide state reject other product scopes on the same account',
-  { tags: ['badges', 'guides', 'security', 'product-scope'] }, async ({ accounts }) => {
-    const status = JSON.parse(readFileSync(process.env.E2E_BACKEND_STATUS_FILE!, 'utf8'));
-    assertBackendTarget(status);
+  { tags: ['badges', 'guides', 'security', 'product-scope'] }, async ({ accounts, backend }) => {
+    // The backend fixture checked this stack's target before any test.
+    const { status } = backend;
     const { Client } = createRequire(import.meta.url)('pg');
     const db = new Client({ connectionString: status.DB_URL });
     const journalClient = `e2e-journal-${randomUUID()}`;

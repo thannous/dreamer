@@ -4,7 +4,7 @@ import { closeSync, mkdirSync, openSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import type { Route } from 'playwright/test';
-import { test as base, repoRoot, backendOrigin } from './backend-fixtures';
+import { test as base, repoRoot } from './backend-fixtures';
 
 export { expect, login, journal, client, admin } from './backend-fixtures';
 
@@ -44,11 +44,9 @@ async function availableLoopbackPort(): Promise<number> {
 const pause = (ms: number) => new Promise<void>(resolvePause => setTimeout(resolvePause, ms));
 
 export const test = base.extend<{ recovery: RecoveryFixture }>({
-  recovery: async ({ page, accounts }, provide) => {
+  recovery: async ({ page, accounts, backend }, provide) => {
     // Teardown this API before the inherited fixture removes its owned accounts.
     void accounts;
-    if (process.env.E2E_BACKEND_RECOVERY !== '1' || !process.env.E2E_BACKEND_STATUS_FILE)
-      throw new Error('Use npm run test:e2e:backend for the owned recovery fixture');
     const port = await availableLoopbackPort();
     const origin = `http://127.0.0.1:${port}`;
     const token = randomUUID() + randomUUID();
@@ -56,7 +54,9 @@ export const test = base.extend<{ recovery: RecoveryFixture }>({
     mkdirSync(output, { recursive: true });
     const logPath = resolve(output, `recovery-api-${randomUUID()}.log`);
     const log = openSync(logPath, 'wx', 0o600);
-    const env: NodeJS.ProcessEnv = { ...process.env, E2E_NATIVE_RECOVERY_PORT: String(port), E2E_BACKEND_RECOVERY_CONTROL_TOKEN: token };
+    // The API reads the service's private status copy, in its web recovery mode.
+    const env: NodeJS.ProcessEnv = { ...process.env, E2E_NATIVE_RECOVERY_PORT: String(port), E2E_BACKEND_RECOVERY_CONTROL_TOKEN: token,
+      E2E_BACKEND_RECOVERY: '1', E2E_BACKEND_STATUS_FILE: backend.statusFile };
     delete env.E2E_NATIVE_BACKEND_MANIFEST;
     const child = (() => {
       try {
@@ -93,7 +93,7 @@ export const test = base.extend<{ recovery: RecoveryFixture }>({
       // Only this page's API transport is redirected. Auth, PostgREST and Storage
       // keep the base fixture's guarded real stack; all other destinations stay blocked.
       const source = new URL(route.request().url());
-      if (source.origin !== backendOrigin) { await route.abort(); return; }
+      if (source.origin !== backend.origin) { await route.abort(); return; }
       if (route.request().method() === 'OPTIONS') {
         await route.fulfill({ status: 204, headers: {
           'Access-Control-Allow-Origin': 'http://127.0.0.1:8085',

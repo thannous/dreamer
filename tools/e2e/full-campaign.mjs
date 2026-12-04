@@ -16,8 +16,6 @@ export async function runFullCampaign() {
   mkdirSync(output, { recursive: true });
   const env = { ...process.env, E2E_CAMPAIGN_ID: id, E2E_PERSONAS: '0', E2E_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1' };
   delete env.E2E_WEB_PORT;
-  delete env.E2E_BACKEND_STATUS_FILE;
-  delete env.E2E_BACKEND_PROFILE;
   const steps = [];
   let interrupted;
   async function execute(name, args, overrides = {}, qualified = true) {

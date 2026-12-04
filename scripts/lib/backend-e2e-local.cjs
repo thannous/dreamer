@@ -80,13 +80,13 @@ function assertNoActiveCronJobs(result) {
   }
 }
 
-function prepareLocalMigrations(source, target) {
-  fs.cpSync(source, target, { recursive: true });
+/** Rewrites the `.sql` files of `dir` in place (`write`), or only counts what it would change. */
+function localMigrationFixtures(dir, write) {
   let neutralizedUrls = 0;
   let disabledSchedules = 0;
-  for (const file of fs.readdirSync(target)) {
+  for (const file of fs.readdirSync(dir)) {
     if (!file.endsWith('.sql')) continue;
-    const fullPath = path.join(target, file);
+    const fullPath = path.join(dir, file);
     let sql = fs.readFileSync(fullPath, 'utf8');
     // Fixture copies only: historical reconciliation jobs contain a production URL.
     // Neutralize it before replay, even though a fresh local Vault has no credential.
@@ -99,9 +99,47 @@ function prepareLocalMigrations(source, target) {
       sql += '\n-- Disposable backend E2E: disable scheduled work before this migration commits.\n' +
         'select cron.alter_job(job_id := jobid, active := false) from cron.job where active;\n';
     }
-    fs.writeFileSync(fullPath, sql, { mode: 0o600 });
+    if (write) fs.writeFileSync(fullPath, sql, { mode: 0o600 });
   }
   return { neutralizedUrls, disabledSchedules };
 }
 
-module.exports = { assertBackendTarget, assertBackendMailTarget, assertNoExternalSmtpConfig, assertNoActiveCronJobs, normalizeStackStatus, prepareLocalMigrations };
+function prepareLocalMigrations(source, target) {
+  fs.cpSync(source, target, { recursive: true });
+  return localMigrationFixtures(target, true);
+}
+
+/** What prepareLocalMigrations changes in the fixture copies, for the run's evidence. */
+function countLocalMigrationFixtures(source) {
+  return localMigrationFixtures(source, false);
+}
+
+/** The Supabase CLI a backend run uses: E2E_SUPABASE_CLI, else the pinned one. */
+function supabaseCli(root, env) {
+  return env.E2E_SUPABASE_CLI || path.join(root, 'node_modules/.bin/supabase');
+}
+
+// Supabase documents this one for root runs of the native runtime; other SUPABASE_* settings are dropped.
+const KEPT_SUPABASE_ENV = ['SUPABASE_NATIVE_POSTGRES_USER'];
+
+/** The CLI's environment: no inherited SUPABASE_* target, a private home, no telemetry. */
+function supabaseCliEnv(root, env) {
+  return {
+    ...Object.fromEntries(Object.entries(env).filter(([key]) => !key.startsWith('SUPABASE_') || KEPT_SUPABASE_ENV.includes(key))),
+    SUPABASE_HOME: env.E2E_SUPABASE_HOME || path.join(root, 'test-results/backend-e2e-cli-home'),
+    SUPABASE_EXPERIMENTAL_STACK: '1',
+    DO_NOT_TRACK: '1',
+  };
+}
+
+/** Refuses a CLI older than the managed stack; returns the option that names one stack to destroy. */
+function supabaseDestroyOption(cliVersion) {
+  const version = /^(\d+)\.(\d+)\.(\d+)/.exec(cliVersion);
+  if (!version || Number(version[1]) < 2 || (Number(version[1]) === 2 && Number(version[2]) < 119)) {
+    throw new Error('The managed local stack requires Supabase CLI 2.119.0 or later');
+  }
+  return Number(version[1]) >= 3 ? '--stack' : '--stack-id';
+}
+
+module.exports = { KEPT_SUPABASE_ENV, assertBackendTarget, assertBackendMailTarget, assertNoExternalSmtpConfig, assertNoActiveCronJobs,
+  countLocalMigrationFixtures, normalizeStackStatus, prepareLocalMigrations, supabaseCli, supabaseCliEnv, supabaseDestroyOption };

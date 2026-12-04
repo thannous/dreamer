@@ -12,9 +12,11 @@ Elle exécute sept parcours navigateur, le contrat de base, puis les quatre suit
 TI528 et leurs six cas, séquentiellement sur la même stack possédée. L'option
 `--qualify-ti528` s'exécute toujours sur une stack native possédée ; les anciennes
 options `--status-file` et `--prepare-only` (mode VM fourni) ont été supprimées avec
-Docker et sont refusées avant tout démarrage. Le lanceur fournit uniquement son propre
-statut privé, conserve l'option dans la commande de reproduction et détruit sa
-stack exacte dans `finally`, y compris après un échec.
+Docker et sont refusées avant tout démarrage. Le service TesterArmy `backend` lance
+TI528 après des parcours tous réussis, sur sa propre stack et avec son propre statut
+privé, puis détruit cette stack exacte, y compris après un échec ; un échec de TI528
+fait sortir la campagne en 3 (`SERVICE_STOP_FAILED`). La commande de reproduction
+conserve l'option.
 
 Les six cas couvrent pagination/synchronisation et isolation des propriétaires,
 admission concurrente, quotas invités et mensuels, idempotence des jobs, reprise

@@ -653,7 +653,7 @@ export default {
         // The production ref is pinned against app.json.
         'app.json',
         // Reached through the imports of the files above.
-        'supabase/functions/api/lib/constants.ts', 'supabase/functions/api/lib/guestQa.ts', 'supabase/functions/api/lib/http.ts', 'supabase/functions/api/lib/sha256.ts', 'supabase/functions/api/types.ts', 'tools/e2e/app-media-fixtures.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-engine.ts', 'tools/e2e/web-fixtures.ts',
+        'supabase/functions/api/lib/constants.ts', 'supabase/functions/api/lib/guestQa.ts', 'supabase/functions/api/lib/http.ts', 'supabase/functions/api/lib/sha256.ts', 'supabase/functions/api/types.ts', 'tools/e2e/app-media-fixtures.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-engine.ts', 'tools/e2e/web-fixtures.ts', 'tools/e2e/backend-service.ts',
       ], JEST_SETTINGS),
     },
     // Negative target/scheduler cases cannot safely be exercised by a live browser journey.
@@ -664,6 +664,18 @@ export default {
       ...scoped(['scripts/lib/backend-e2e-local.cjs', 'scripts/lib/backend-e2e-local.test.cjs', 'scripts/run-backend-e2e.cjs',
         'scripts/lib/backend-e2e-process.cjs', 'scripts/lib/backend-e2e-process.test.cjs',
         'scripts/check-native-supabase-runtime.cjs', 'scripts/check-native-supabase-runtime.test.cjs', 'supabase/config.toml']),
+    },
+    // The backend service against a fake Supabase CLI: its stack is destroyed after a failed or
+    // interrupted start, a stop and its owner's death, and TI528 runs only after green journeys.
+    // A check of its own: it imports the installed SDK, and a package.json script edit changes
+    // the Expo runtime fingerprint. 2 s.
+    {
+      name: 'backend-service-guards',
+      command: 'node --test tools/e2e/backend-service.test.mjs',
+      parallel: true,
+      requires: TESTERARMY,
+      ...scoped(['tools/e2e/backend-service.ts', 'tools/e2e/backend-stack-guard.mjs', 'tools/e2e/backend-service.test.mjs',
+        'scripts/lib/backend-e2e-local.cjs', 'tools/e2e/package-lock.json']),
     },
     // CLI/index failures happen before UI journeys; keep both refusal cases local.
     // Default whole-tree inputs are intentional: every newly tracked path matters.

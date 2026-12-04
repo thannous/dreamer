@@ -50,7 +50,7 @@ test('a durable pre-notes receipt recovers after reload without duplicating the 
       return { ...result, dream };
     });
     for (const response of responses) {
-      const saved = await admin.from('dream_sync_receipts').update({ response })
+      const saved = await admin().from('dream_sync_receipts').update({ response })
         .eq('user_id', accounts.free.id).eq('client_request_id', response.client_request_id).select('id').single();
       expect(saved.error).toBeNull();
     }
@@ -101,7 +101,7 @@ test('a durable pre-notes receipt recovers after reload without duplicating the 
     const rows = await owner.from('dreams').select('id').eq('client_request_id', dreamKey);
     expect(rows.error).toBeNull();
     expect(rows.data).toEqual([{ id }]);
-    const receipts = await admin.from('dream_sync_receipts').select('client_request_id,operation,mutation_status')
+    const receipts = await admin().from('dream_sync_receipts').select('client_request_id,operation,mutation_status')
       .eq('user_id', accounts.free.id).eq('dream_id', id);
     expect(receipts.error).toBeNull();
     expect(receipts.data).toHaveLength(2);

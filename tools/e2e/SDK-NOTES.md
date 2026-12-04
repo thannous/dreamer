@@ -21,6 +21,11 @@ the harness runs today, and how to adopt a new one, are in the [README](README.m
   opening All settings.
 - MCP sessions return a summary on opening. Use `observe` for the node list
   and `run_code` for a destination assertion.
+- The backend product's disposable Supabase stack is a `defineService` service
+  instead of a wrapper around the runner; the app profile comes from
+  `env: ({ services }) => ...`. The runner stops services before the report, and a
+  service that fails to stop turns a green run into exit 3 (`SERVICE_STOP_FAILED`),
+  which is how a failed TI528 qualification fails the run.
 
 [e2e 0.26.0](https://github.com/e2e-inc/e2e/releases/tag/e2e%400.26.0) ·
 [web 0.17.1](https://github.com/e2e-inc/e2e/releases/tag/%40e2e-dev%2Fweb%400.17.1) ·

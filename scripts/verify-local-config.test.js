@@ -897,18 +897,8 @@ const execFileAsync = promisify(execFile);
 
 /** The journeys (repository paths) each e2e run selects to run, by the e2e CLI's own listing, as run.mjs collects a run. */
 async function e2eSelections(runs) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-e2e-list-'));
-  // The backend config loads only beside the status of the local stack
-  // run-backend-e2e.cjs starts, which names its mailbox under --mail; a listing
-  // starts and reaches nothing.
-  const status = (mail) => {
-    const file = path.join(dir, mail ? 'status-mail.json' : 'status.json');
-    writeFileSync(file, JSON.stringify({
-      API_URL: 'http://127.0.0.1:20001/', DB_URL: 'postgresql://127.0.0.1:20002/postgres', ANON_KEY: 'listing', SERVICE_ROLE_KEY: 'listing',
-      LOCAL_E2E_STACK: { id: '0'.repeat(64), runtime: 'native' }, ...(mail ? { MAILPIT_URL: 'http://127.0.0.1:20003/' } : {}),
-    }));
-    return file;
-  };
+  // The backend config starts its stack only as a service of a run, never for a listing;
+  // `--mail` reaches it as E2E_BACKEND_MAIL, which decides the mailbox journey's skip.
   const base = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('E2E_') && name !== 'NODE_OPTIONS'));
   const list = async ([key, { config, env, args, mail }]) => {
     const web = env.E2E_PLATFORM === 'web';
@@ -922,24 +912,20 @@ async function e2eSelections(runs) {
         ...base, E2E_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1',
         // As `run.mjs list`: a stand-in device names the native target.
         ...(web ? {} : { E2E_DEVICE: env.E2E_PLATFORM === 'android' ? 'emulator-0000' : 'iPhone Simulator' }),
-        ...(env.E2E_PRODUCT === 'backend' ? { E2E_BACKEND_STATUS_FILE: status(mail), E2E_BACKEND_PROFILE: 'listing' } : {}),
+        ...(env.E2E_PRODUCT === 'backend' ? { E2E_BACKEND_MAIL: mail ? '1' : '0' } : {}),
         ...env,
       },
     }).catch((error) => { throw new Error(`e2e list --config ${config} ${args.join(' ')} with ${JSON.stringify(env)} failed:\n${error.stdout}${error.stderr}`); });
     const pairs = JSON.parse(listing.stdout).pairs ?? [];
     return [key, new Set(pairs.filter((pair) => pair.disposition === 'run').map((pair) => toRelative(path.resolve(E2E_DIR, pair.file))))];
   };
-  try {
-    const pending = [...new Map(runs.map((run) => [JSON.stringify(run), run]))];
-    const listed = [];
-    // A few at a time: each loads the config and every journey it selects (0.3 to 0.7 s).
-    await Promise.all(Array.from({ length: 6 }, async () => {
-      while (pending.length) listed.push(await list(pending.shift()));
-    }));
-    return new Map(listed);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  const pending = [...new Map(runs.map((run) => [JSON.stringify(run), run]))];
+  const listed = [];
+  // A few at a time: each loads the config and every journey it selects (0.3 to 0.7 s).
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (pending.length) listed.push(await list(pending.shift()));
+  }));
+  return new Map(listed);
 }
 
 /** What one check command hands to each test runner, following npm scripts and `cd`. */

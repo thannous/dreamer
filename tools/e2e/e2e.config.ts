@@ -1,4 +1,4 @@
-import type { E2EConfig } from 'e2e';
+import { defineConfig } from 'e2e';
 import { mobile } from '@e2e-dev/mobile';
 import { webEngine, webLocale } from './web-engine';
 import { fileURLToPath } from 'node:url';
@@ -6,8 +6,7 @@ import { managedAppCommand } from './managed-app';
 import { createDreamerPersonaAgents } from './dreamer-personas';
 import { createCompanionPersonaAgents } from './companion-personas';
 import { parcoursTouches } from './zone-filter';
-import { readFileSync } from 'node:fs';
-import { assertBackendTarget } from '../../scripts/lib/backend-e2e-local.cjs';
+import { backendStack, backendSwitches } from './backend-service';
 import { assertTestSupabaseTarget, readTestEnv } from './branch-target';
 import { webPort } from './web-ports.mjs';
 import { nativeBackendCredentials } from './native-backend-state';
@@ -26,11 +25,9 @@ if (nativeJourneys && (!native || product !== 'dreamer' || process.env.E2E_PERSO
 const backend = product === 'backend';
 const branch = product === 'branch';
 if (branch) assertTestSupabaseTarget(readTestEnv());
-if (backend) {
-  if (!process.env.E2E_BACKEND_STATUS_FILE || !process.env.E2E_BACKEND_PROFILE)
-    throw new Error('Use npm run test:e2e:backend to prepare the owned local stack.');
-  assertBackendTarget(JSON.parse(readFileSync(process.env.E2E_BACKEND_STATUS_FILE, 'utf8')));
-}
+// The backend product owns a disposable local Supabase stack as a service: every entry
+// (run, explore, mcp, openHost) starts it before the app and destroys it after.
+const backendRun = backend ? backendStack(backendSwitches()) : undefined;
 const personas = process.env.E2E_PERSONAS === '1';
 if (process.env.E2E_PERSONAS !== undefined && !['0', '1'].includes(process.env.E2E_PERSONAS))
   throw new Error('E2E_PERSONAS takes 0 or 1.');
@@ -80,8 +77,31 @@ const appRoot = product === 'meditation' ? `${root}apps/meditation` : root;
 const managedCommand = !native && product !== 'site'
   ? managedAppCommand(appRoot, branch ? 'start:branch-e2e' : backend ? 'start:backend-e2e' : product === 'meditation' ? 'web' : product === 'lucid' ? 'start:lucid:mock' : 'start:mock') : null;
 
-export default {
+const appEnv = {
+  ...(appNodeOptions === undefined ? {} : { NODE_OPTIONS: appNodeOptions }),
+  // Isolated validation links node_modules from the primary checkout.
+  // Metro's lazy URLs cannot resolve those external paths (Markdown WASM);
+  // bundle the real modules eagerly so the same journeys work in both trees.
+  EXPO_NO_METRO_LAZY: '1',
+  CI: '1',
+  ...(branch || backend ? {} : {
+    EXPO_PUBLIC_MOCK_MODE: 'true', EXPO_PUBLIC_MOCK_AUDIO: 'true', EXPO_PUBLIC_MOCK_PERSISTENCE: 'true',
+  }),
+  ...(product === 'meditation' && !personas ? { EXPO_PUBLIC_MOCK_WORLD_SALES: 'true' } : {}),
+  EXPO_PUBLIC_PERFORMANCE_TRACING: process.env.EXPO_PUBLIC_PERFORMANCE_TRACING === 'true' ? 'true' : 'false',
+  ...(product === 'meditation' ? {} : {
+    NOCTALIA_APP_VARIANT: product === 'lucid' ? 'lucid' : 'noctalia',
+    EXPO_PUBLIC_APP_VARIANT: product === 'lucid' ? 'lucid' : 'noctalia',
+  }),
+  // Backend journeys take the direct onboarding path, as their evidence records.
+  ...(product === 'dreamer' || backend ? {
+    EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true' ? 'true' : 'false',
+  } : {}),
+};
+
+export default defineConfig({
   projectId: `noctalia-${product}`,
+  services: { backend: backendRun?.service },
   tests: nativeJourneys ? ['tests/dreamer-essential-capture.mobile.e2e.ts', 'tests/dreamer-voice.mobile.e2e.ts', 'tests/dreamer-sync-account.mobile.e2e.ts', 'tests/dreamer-recovery.mobile.e2e.ts']
     : branch ? 'tests/branch.web.e2e.ts' : backend ? 'tests/backend-*.web.e2e.ts' : personas ? `tests/${product}-personas.${native ? 'mobile' : 'web'}.e2e.ts`
     : process.env.E2E_BUGBASH === '1' && product === 'dreamer' && !native
@@ -127,27 +147,8 @@ export default {
         executable: managedCommand!.executable,
         args: [...managedCommand!.args, ...(product === 'meditation' ? [] : ['--web']), ...(keepMetroCache ? [] : ['--clear']), '--port', '{port}'],
         cwd: appRoot,
-        env: {
-          ...(appNodeOptions === undefined ? {} : { NODE_OPTIONS: appNodeOptions }),
-          // Isolated validation links node_modules from the primary checkout.
-          // Metro's lazy URLs cannot resolve those external paths (Markdown WASM);
-          // bundle the real modules eagerly so the same journeys work in both trees.
-          EXPO_NO_METRO_LAZY: '1',
-          CI: '1',
-          ...(branch ? {} : backend ? { E2E_BACKEND_PROFILE: process.env.E2E_BACKEND_PROFILE! } : {
-            EXPO_PUBLIC_MOCK_MODE: 'true', EXPO_PUBLIC_MOCK_AUDIO: 'true', EXPO_PUBLIC_MOCK_PERSISTENCE: 'true',
-          }),
-          ...(product === 'meditation' && !personas ? { EXPO_PUBLIC_MOCK_WORLD_SALES: 'true' } : {}),
-          EXPO_PUBLIC_PERFORMANCE_TRACING: process.env.EXPO_PUBLIC_PERFORMANCE_TRACING === 'true' ? 'true' : 'false',
-          ...(product === 'meditation' ? {} : {
-            NOCTALIA_APP_VARIANT: product === 'lucid' ? 'lucid' : 'noctalia',
-            EXPO_PUBLIC_APP_VARIANT: product === 'lucid' ? 'lucid' : 'noctalia',
-          }),
-          // Backend journeys take the direct onboarding path, as their evidence records.
-          ...(product === 'dreamer' || backend ? {
-            EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true' ? 'true' : 'false',
-          } : {}),
-        },
+        // The backend app reads its Expo profile from the stack its service started.
+        env: backend ? ({ services }) => ({ ...appEnv, E2E_BACKEND_PROFILE: services.backend!.profile }) : appEnv,
         startupTimeout: 180_000, log: appLog,
       },
     },
@@ -156,5 +157,5 @@ export default {
   workers, fullyParallel, retries: 0, timeout: personas ? 240_000 : (backend || product === 'meditation') && !native ? 180_000 : 120_000, assertionTimeout: 30_000,
   launchTimeout: 180_000, output,
   // Every engine writes a trace page per test (results/<test>/trace.md); each pass keeps one as evidence.
-  reporters: ['list', 'markdown', 'junit'], trace: 'on', cache: 'off',
-} satisfies E2EConfig;
+  reporters: ['list', 'markdown', 'junit', ...(backendRun?.reporter ? [backendRun.reporter] : [])], trace: 'on', cache: 'off',
+});
