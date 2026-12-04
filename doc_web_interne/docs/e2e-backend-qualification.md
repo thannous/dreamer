@@ -66,7 +66,8 @@ rejected, the new password signs in as the same account, and the link can be
 used only once. On replay, Supabase Auth must return `otp_expired` without
 issuing a new credential, then the app must show the expired link screen.
 Tokens are kept out of the trace. The app release gate runs the entire backend
-campaign with `--mail`. Manual runs without it skip only the recovery email
+campaign with `--mail --qualify-ti528`, so the TI528 database cases run on the
+same stack after the journeys. Manual runs without it skip only the recovery email
 journey.
 
 The native runtime needs Linux amd64/arm64 with glibc 2.35+ (Ubuntu 22.04 or later)

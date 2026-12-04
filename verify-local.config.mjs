@@ -983,7 +983,9 @@ export default {
     { name: 'app-media-published', command: 'node --test scripts/app-media-release.test.mjs', kinds: ['release'], targets: ['app'] },
     {
       name: 'e2e-backend',
-      command: 'npm run test:e2e:backend -- --mail',
+      // TI528 runs on the same stack once every journey passed: the only real-database
+      // proof of cursor traversal, RLS on Storage, concurrent quota claims and leases.
+      command: 'npm run test:e2e:backend -- --mail --qualify-ti528',
       kinds: ['release'],
       targets: ['app'],
       specialised: true,

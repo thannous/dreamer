@@ -322,7 +322,7 @@ describe('verify-local.config.mjs', () => {
   it('e2e-backend needs the native Supabase runtime, never Docker, and really runs the journeys', () => {
     // A failed probe leaves the check unavailable (proof incomplete); it can never pass it.
     const check = config.checks.find((entry) => entry.name === 'e2e-backend');
-    expect(check.command).toBe('npm run test:e2e:backend -- --mail');
+    expect(check.command).toBe('npm run test:e2e:backend -- --mail --qualify-ti528');
     expect(check.specialised).toBe(true);
     expect(check.requires.command).toBe('node scripts/check-native-supabase-runtime.cjs');
     expect(check.requires.hint).toContain('needs Linux glibc>=2.35 (WSL2 on Windows) or macOS 14+ Apple silicon');

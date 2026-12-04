@@ -13,9 +13,10 @@ const realFetch = jest.requireActual('node-fetch');
 const local = process.env.TI528_LOCAL_STATUS;
 const suite = local ? describe : describe.skip;
 const holder = { client: null as any };
-let failNextPage = false;
+let failDreamReads = false;
+let failedDreamReads = 0;
 const transport: typeof fetch = (input, init) => {
-  if (failNextPage && String(input).includes('/rest/v1/dreams')) { failNextPage = false; return Promise.reject(new Error('TI528 injected transport failure')); }
+  if (failDreamReads && String(input).includes('/rest/v1/dreams')) { failedDreamReads++; return Promise.reject(new Error('TI528 injected transport failure')); }
   return realFetch(input, init);
 };
 jest.mock('@/shared/network/supabase', () => ({ isSupabaseConfigured: true, get supabase() { return holder.client; } }));
@@ -65,8 +66,11 @@ suite('TI528 real local Supabase qualification', () => {
       const added = await clients[0].from('dreams').insert({ user_id: users[0], transcript: 'added during traversal', title: '', interpretation: '', shareable_quote: '', dream_type: 'Symbolic Dream' }).select('id').single();
       expect(added.error).toBeNull();
       const deleted = await clients[0].from('dreams').delete().eq('id', newest - 150); expect(deleted.error).toBeNull();
-      failNextPage = true;
-      await expect(fetchDreamFullPage(users[0], { cursor: first.nextCursor })).rejects.toMatchObject({ cursor: first.nextCursor });
+      // postgrest-js retries a failed GET (3 retries, 1 s/2 s/4 s): a lasting outage must still surface the cursor.
+      failDreamReads = true;
+      try { await expect(fetchDreamFullPage(users[0], { cursor: first.nextCursor })).rejects.toMatchObject({ cursor: first.nextCursor }); }
+      finally { failDreamReads = false; }
+      expect(failedDreamReads).toBeGreaterThan(1);
       // Resume the same acknowledged cursor after the real HTTP transport recovers.
       const resumed: number[] = first.items.map(d => d.remoteId!);
       for await (const page of iterateDreamPages(users[0], { cursor: first.nextCursor, pageSize: 1000 })) resumed.push(...page.items.map(d => d.remoteId!));

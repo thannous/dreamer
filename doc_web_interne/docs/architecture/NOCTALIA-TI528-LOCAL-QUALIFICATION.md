@@ -17,7 +17,9 @@ TI528 après des parcours tous réussis, sur sa propre stack et avec son propre 
 privé, puis détruit cette stack exacte, y compris après un échec. Un échec de TI528,
 ou une campagne sans parcours réussi ni échoué, fait échouer l'arrêt du service
 (`SERVICE_STOP_FAILED`, sortie 3 du SDK) et `npm run test:e2e:backend` sort en 1 ;
-`--pass-with-no-tests` est refusé avec `--qualify-ti528`. La commande de reproduction
+`--pass-with-no-tests` est refusé avec `--qualify-ti528`. Depuis le 4 décembre 2026,
+le contrôle `e2e-backend` de `verify:release` passe `--qualify-ti528` : TI528 fait
+partie de la preuve de release. La commande de reproduction
 conserve l'option.
 
 Les six cas couvrent pagination/synchronisation et isolation des propriétaires,

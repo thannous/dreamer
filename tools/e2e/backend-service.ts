@@ -178,8 +178,8 @@ export function backendStack({ mail, qualifyTi528 }: { mail: boolean; qualifyTi5
   const gate = qualifyTi528 ? journeyGate() : undefined;
   const service = defineService({
     // Measured on Apple silicon (CLI 3.4.0): 5 s to start and seed with cached artifacts,
-    // 14 s with an empty CLI home (793 MB downloaded), under 1 s to destroy, 4 s for the
-    // TI528 cases. Startup leaves room for a slow download; stopping, for an interrupted
+    // 14 s with an empty CLI home (793 MB downloaded), under 1 s to destroy, about 11 s for
+    // the TI528 cases (7 s of them postgrest-js retry backoff). Startup leaves room for a slow download; stopping, for an interrupted
     // `stack start` to end (up to 20 s) before the destroy, and for a cold Jest.
     startupTimeout: 180_000,
     shutdownTimeout: qualifyTi528 ? 180_000 : 60_000,
