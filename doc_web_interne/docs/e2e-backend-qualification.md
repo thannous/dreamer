@@ -20,8 +20,10 @@ project alone leaves database commands local by default. See the [CLI v3 migrati
 
 ## Run
 
-Use Node from `mise.toml`, locked dependencies and TesterArmy Chromium (`npm run test:testerarmy:browsers`). The runner owns a disposable stack on the pinned Supabase CLI
-native runtime. There is no Docker or Podman runtime (founder decision, 2026-10-19):
+Use Node from `mise.toml`, locked dependencies and TesterArmy Chromium (`npm run test:testerarmy:browsers`). Each run owns a disposable stack on the pinned Supabase CLI
+native runtime: the TesterArmy `backend` service (`tools/e2e/backend-service.ts`)
+starts it before Expo and destroys it after the run. There is no Docker or Podman
+runtime (founder decision, 2026-10-19):
 
 ```sh
 mise exec -- npm run test:e2e:backend
@@ -29,11 +31,21 @@ mise exec -- npm run test:e2e:backend -- --qualify-ti528
 ```
 
 `--runtime native` is still accepted; any other `--runtime` is refused before a
-process starts. The second command runs the standard backend campaign, the database
-contracts, then the four TI528 suites (six integration cases) sequentially on the
-same owned stack.
-The runner passes its own private status to TI528 and preserves stack cleanup on
-success or failure; the rerun metadata includes the option.
+process starts. The second command runs the standard backend campaign, then, once
+every journey has passed, the database contracts and the four TI528 suites (six
+integration cases) sequentially on the same owned stack, before it is destroyed.
+The service passes its own private status to TI528; their output goes to the run's
+`sdk.log`. A failed qualification fails the service's stop (`SERVICE_STOP_FAILED`, SDK
+exit 3) even when the journeys passed, and `npm run test:e2e:backend` then exits 1. So
+does a run where no journey passed and none failed: TI528 never passes without running,
+and the command refuses `--pass-with-no-tests` with `--qualify-ti528`. The rerun
+metadata includes the option.
+
+The command only sets the service's switches: `--mail` is `E2E_BACKEND_MAIL=1` and
+`--qualify-ti528` is `E2E_BACKEND_QUALIFY_TI528=1`. It also refuses the removed
+options, checks the CLI version and records the evidence below. Any other entry
+point gets the same stack from the config alone, for example
+`mise exec -- node tools/e2e/run.mjs backend web mcp`.
 
 To run the two recovery journeys ported to TesterArmy 0.24:
 
@@ -47,14 +59,15 @@ the exchange. It checks the same request on retry, one provider call, one quota
 charge and one persisted exchange after the browser reloads. The provider is a
 deterministic local fixture.
 
-`--mail` enables only the owned stack's Mailpit mailbox. The runner refuses
+`--mail` enables only the owned stack's Mailpit mailbox. The service refuses
 configured external SMTP and custom send-email hooks. The test follows a real
 Supabase Auth recovery message in Chromium and checks that the old password is
 rejected, the new password signs in as the same account, and the link can be
 used only once. On replay, Supabase Auth must return `otp_expired` without
 issuing a new credential, then the app must show the expired link screen.
 Tokens are kept out of the trace. The app release gate runs the entire backend
-campaign with `--mail`. Manual runs without it skip only the recovery email
+campaign with `--mail --qualify-ti528`, so the TI528 database cases run on the
+same stack after the journeys. Manual runs without it skip only the recovery email
 journey.
 
 The native runtime needs Linux amd64/arm64 with glibc 2.35+ (Ubuntu 22.04 or later)
@@ -66,19 +79,23 @@ machine leaves the check unavailable (proof incomplete), never passed. Postgres
 `initdb` refuses root: a root run needs `SUPABASE_NATIVE_POSTGRES_USER`.
 The CLI assigns separate ports in 20000 to 32767 to each disposable directory
 (`supabase/config.toml` sets `[experimental] stack = true` and no fixed port);
-the runner validates its stack ID, runtime, loopback API and database before any
+the service validates its stack ID, runtime, loopback API and database before any
 privileged client is created. Each invocation destroys only its own stack, including
-after failure, and removes its temporary directory. CLI artifacts are cached under
+after failure or an interrupt, and removes its temporary directory: a detached guard
+(`tools/e2e/backend-stack-guard.mjs`) destroys the stack when the service stops or
+when the runner dies. No stack starts before the guard listens, and if the guard
+dies first the service destroys the stack itself. A tool that kills the whole process
+tree kills both; check `supabase stack list` after one. CLI artifacts are cached under
 ignored `test-results/backend-e2e-cli-home`; `E2E_SUPABASE_HOME` can select another
 owned local cache, without a second download. Several native stacks on one machine
 share host resources, so run one at a time per machine. See the official
 [runtime guide](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes).
 
-The runner creates a randomly named disposable project, replays local fixture
-copies of every tracked migration and starts Expo web on 8085. Historical HTTP
+The service creates a randomly named disposable project, replays local fixture
+copies of every tracked migration; e2e then starts Expo web on 8085. Historical HTTP
 URLs in those copies are replaced with an unavailable loopback endpoint, and
 scheduled jobs are disabled in the same migration that creates them. Tracked
-migrations are untouched. The runner also asserts zero active cron jobs
+migrations are untouched. The service also asserts zero active cron jobs
 before the suite. These fixture changes prevent unattended production calls; the
 backend scenarios do not qualify scheduled reconciliation or AI workers.
 It never resets an existing project. Unique accounts are created per test and
@@ -86,7 +103,11 @@ deleted on completion, including failure. The Plus account is provisioned throug
 the existing service-role subscription RPC, without a purchase or billing bypass
 in the app. Client-editable metadata cannot grant Plus.
 
-The service-role key stays in a private temporary JSON file. Expo receives only
+The service-role key stays inside the e2e processes: the service hands the stack's
+status, keys included, to test workers through TesterArmy's services channel (the
+`backend` fixture), and writes a private temporary JSON copy in the stack's workdir
+for the child processes that need it (TI528, the recovery and Apple APIs). Expo
+receives only
 the local URL and public anon key. Startup output containing privileged keys is
 captured, and browser requests allow only the app, local Auth and local Data API.
 AI functions, analytics, OAuth providers and billing are blocked.
@@ -96,7 +117,7 @@ starts `tools/dev-local/api-server.ts` (the never-deployed server of `dev:local`
 real route table, its local guest verifiers and fixed AI answers) on a loopback port
 for the run's stack, sends the page's `/functions/v1/` calls to it and answers
 Cloudflare's widget script with a stub, so the profile's always-pass Turnstile test
-site key yields a token offline. The runner installs `tools/dev-local/guest-reset.sql`
+site key yields a token offline. The service installs `tools/dev-local/guest-reset.sql`
 (never a migration) for « Nouvel invité ». `backend-guest-journey.web.e2e.ts` plays a
 guest's first dream read at once, the second on request, the account offered for the
 third, then « Nouvel invité »: refused while a guest dream remains, then the device's
@@ -110,7 +131,7 @@ where `node scripts/check-native-supabase-runtime.cjs` passes.
 
 `E2E_SUPABASE_CLI` can select a local CLI executable; the default is the locked npm
 CLI (the native pilot used its launcher on macOS without changing OS security settings).
-The runner passes no `SUPABASE_*` variable to the CLI except
+The command and the service pass no `SUPABASE_*` variable to the CLI except
 `SUPABASE_NATIVE_POSTGRES_USER`, which Supabase requires for root runs of the native
 runtime. The report's rerun command repeats `E2E_SUPABASE_CLI` and that user when they are set.
 No hosted test branch is required.
@@ -124,7 +145,7 @@ credentials out of npm command banners. See the [TI528 guide](architecture/NOCTA
 for the six cases and historical fixed-port procedure.
 
 The browser and API cases now live under `tools/e2e/tests/backend-*.web.e2e.ts`.
-The owned-stack runner invokes `tools/e2e/run.mjs backend web run`; there is no
+`test:e2e:backend` invokes `tools/e2e/run.mjs backend web run`; there is no
 second Playwright test runner. `playwright/test` supplies matchers and public
 browser types only. SDK traces are Markdown steps, without HTTP payload recordings.
 
@@ -159,7 +180,9 @@ payload recording. All stories and identities are synthetic.
 The report also records the effective CLI version, backend runtime and migration
 fixture adjustments. Focused isolation controls cover hosted/ambiguous target
 rejection, non-loopback runtime exposure, neutralization of scheduled external
-work and the optional qualifier's ownership, ordering and failure cleanup (`node --test scripts/lib/backend-e2e-local.test.cjs`). These are
+work (`node --test scripts/lib/backend-e2e-local.test.cjs`), and the service's
+ownership, ordering of the optional qualifier, interrupt and failure cleanup on a
+fake CLI (`node --test tools/e2e/backend-service.test.mjs`). These are
 negative safety cases that the UI journeys cannot exercise against production.
 
 Run this suite locally when the change requires it; `verify:release` includes the

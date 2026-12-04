@@ -1,31 +1,38 @@
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { test as base, surfaceOf } from '@e2e-dev/web';
 import type { BrowserContext, Page, Browser as BrowserSurface } from 'playwright/test';
 import { appMediaResponse } from './app-media-fixtures';
 import { expect } from './web-parity-fixtures';
 import { webEngine } from './web-engine';
 import { fileURLToPath } from 'node:url';
-import { assertBackendMailTarget, assertBackendTarget } from '../../scripts/lib/backend-e2e-local.cjs';
+import { assertBackendTarget } from '../../scripts/lib/backend-e2e-local.cjs';
+import type { BackendStack } from './backend-service';
 
 export const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 
-const status = JSON.parse(readFileSync(process.env.E2E_BACKEND_STATUS_FILE!, 'utf8'));
-const url = assertBackendTarget(status);
-export const backendOrigin = url.origin;
-export const mailOrigin = status.MAILPIT_URL ? assertBackendMailTarget(status).origin : undefined;
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
-export const admin = createClient(url.href, status.SERVICE_ROLE_KEY, options);
-
-export const client = () => createClient(url.href, status.ANON_KEY, options);
+// This worker's copy of the backend service's values, bound by the `backend` worker fixture.
+let bound: { stack: BackendStack; admin: SupabaseClient } | undefined;
+function current() {
+  if (!bound) throw new Error('The backend service is not bound yet: call this inside a test or fixture of backend-fixtures.');
+  return bound;
+}
+const backendOrigin = () => current().stack.origin;
+/** The service-role client of this worker, for fixtures and assertions only. */
+export const admin = () => current().admin;
+export const client = () => createClient(current().stack.status.API_URL, current().stack.status.ANON_KEY, options);
+/** Whether this run starts the owned mailbox (E2E_BACKEND_MAIL=1, `--mail`): known when tests are collected. */
+export const backendMail = process.env.E2E_BACKEND_MAIL === '1';
 export type Account = { id: string; email: string; password: string };
 
 export async function restrictNetwork(context: BrowserContext) {
+  // Read once: a late request may reach the handler while the worker is torn down.
+  const origin = backendOrigin();
   await context.route('**/*', async route => {
     const requestUrl = new URL(route.request().url());
     if (requestUrl.origin === 'http://127.0.0.1:8085' ||
-        (requestUrl.origin === url.origin && !requestUrl.pathname.startsWith('/functions/'))) {
+        (requestUrl.origin === origin && !requestUrl.pathname.startsWith('/functions/'))) {
       return route.continue();
     }
     // The app's CDN paintings come from the committed exports.
@@ -100,12 +107,25 @@ export async function localJournal(page: Page, accountId: string) {
   }, accountId);
 }
 
-const contextTest = base.extend<{ context: BrowserContext }>({
-  context: [async ({ app, browser }, provide) => {
+// Every backend test binds the service's values first: the stack the runner started for this run.
+const serviceTest = base.extend<{}, { backend: BackendStack }>({
+  backend: [async ({ services }, provide) => {
+    const stack = services.backend as BackendStack | undefined;
+    if (!stack) throw new Error('The backend service is missing: run the backend product (E2E_PRODUCT=backend, npm run test:e2e:backend).');
+    const url = assertBackendTarget(stack.status);
+    bound = { stack, admin: createClient(url.href, stack.status.SERVICE_ROLE_KEY, options) };
+    // Never unbound: the SDK tears worker fixtures down before the browser, whose route
+    // handlers and late callbacks may still read it. The next worker binds its own.
+    await provide(stack);
+  }, { scope: 'worker', auto: true }],
+});
+
+const contextTest = serviceTest.extend<{ context: BrowserContext }>({
+  context: [async ({ app, backend, browser }, provide) => {
     await browser.route('**/*', async route => {
       const requestUrl = new URL(route.request.url);
       if (requestUrl.origin === 'http://127.0.0.1:8085' ||
-          (requestUrl.origin === url.origin && !requestUrl.pathname.startsWith('/functions/'))) await route.continue();
+          (requestUrl.origin === backend.origin && !requestUrl.pathname.startsWith('/functions/'))) await route.continue();
       else await route.abort();
     });
     await browser.setViewport({ width: 1280, height: 720 });
@@ -140,12 +160,12 @@ export const test = pageTest.extend<{ accounts: { free: Account; other: Account;
       for (const tier of ['free', 'free', 'plus']) {
         const email = `e2e-${randomUUID()}@example.test`;
         const password = `E2e!${randomUUID()}`;
-        const result = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+        const result = await admin().auth.admin.createUser({ email, password, email_confirm: true });
         if (result.error) throw result.error;
         const account = { id: result.data.user.id, email, password };
         created.push(account);
         if (tier === 'plus') {
-          const entitlement = await admin.rpc('apply_subscription_state_update', {
+          const entitlement = await admin().rpc('apply_subscription_state_update', {
             p_user_id: account.id, p_tier: 'plus', p_is_active: true,
             p_source: 'local-e2e-fixture', p_source_event_id: randomUUID(),
           });
@@ -155,9 +175,9 @@ export const test = pageTest.extend<{ accounts: { free: Account; other: Account;
       await provide({ free: created[0], other: created[1], plus: created[2] });
     } finally {
       for (const account of created) {
-        const dreams = await admin.from('dreams').delete().eq('user_id', account.id);
+        const dreams = await admin().from('dreams').delete().eq('user_id', account.id);
         if (dreams.error) throw dreams.error;
-        const result = await admin.auth.admin.deleteUser(account.id);
+        const result = await admin().auth.admin.deleteUser(account.id);
         if (result.error) throw result.error;
       }
     }

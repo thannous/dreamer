@@ -28,7 +28,12 @@ suite('TI528 durable jobs and quota on isolated real database', () => {
         expect(results.filter(row => !row.allowed)).toHaveLength(4);
         const accepted = requests[results.findIndex(row => row.allowed)];
         const replays = await Promise.all(Array.from({ length: 5 }, () => call(accepted)));
-        replays.forEach(row => expect(row).toMatchObject({ allowed: true, duplicate: true, claimed: false, new_count: 3 }));
+        // A replayed chat request returns its claim; a replayed analysis request never authorizes
+        // a second provider call (ANALYSIS_ALREADY_CLAIMED, since 14cb749f3). Neither charges again.
+        const replay = kind === 'analysis'
+          ? { allowed: false, code: 'ANALYSIS_ALREADY_CLAIMED', duplicate: true, claimed: false, new_count: 3 }
+          : { allowed: true, duplicate: true, claimed: false, new_count: 3 };
+        replays.forEach(row => expect(row).toMatchObject(replay));
       }
     } finally {
       await db.query('delete from public.guest_chat_quota_claims where fingerprint_hash=$1', [fingerprint]);

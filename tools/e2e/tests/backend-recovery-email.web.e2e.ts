@@ -1,48 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { setTimeout as delay } from 'node:timers/promises';
 import { describe, expect } from 'e2e';
 import type { Browser } from '@e2e-dev/web';
 import type { Page } from 'playwright/test';
-import { backendOrigin, client, mailOrigin, test } from '../backend-fixtures';
-
-type MailSummary = { ID: string; To: { Address: string }[] };
-
-async function mailJson<T>(origin: string, path: string): Promise<T> {
-  const response = await fetch(new URL(path, origin), { redirect: 'error', signal: AbortSignal.timeout(3000) });
-  if (!response.ok) throw new Error(`Local mailbox returned HTTP ${response.status}`);
-  return response.json() as Promise<T>;
-}
-
-async function recoveryLink(mailOrigin: string, recipient: string, appOrigin: string) {
-  const search = new URL('/api/v1/search', mailOrigin);
-  search.searchParams.set('query', `to:${recipient}`);
-  const deadline = Date.now() + 20_000;
-  do {
-    // The fixture creates a fresh account. Any matching message belongs to this attempt.
-    const { messages } = await mailJson<{ messages: MailSummary[] }>(mailOrigin, search.pathname + search.search);
-    const matches = (messages ?? []).filter(message => message.To.some(to => to.Address === recipient));
-    if (matches.length > 1) throw new Error('The local mailbox received more than one recovery email');
-    if (matches.length === 1) {
-      const id = matches[0].ID;
-      if (!/^[\w-]+$/.test(id)) throw new Error('Invalid local message ID');
-      const message = await mailJson<MailSummary & { HTML: string }>(mailOrigin, `/api/v1/message/${id}`);
-      if (!message.To.some(to => to.Address === recipient)) throw new Error('Unexpected recovery recipient');
-      const links = Array.from(message.HTML.matchAll(/href=["']([^"']+)["']/gi), match =>
-        URL.parse(match[1].replaceAll('&amp;', '&')));
-      const valid = links.filter(link => {
-        if (!link || link.origin !== backendOrigin || link.pathname !== '/auth/v1/verify' ||
-          link.username || link.password || link.hash || link.searchParams.get('type') !== 'recovery' ||
-          !link.searchParams.get('token')) return false;
-        const callback = URL.parse(link.searchParams.get('redirect_to') ?? '');
-        return callback?.origin === appOrigin && callback.pathname === '/auth/reset-password';
-      });
-      if (valid.length !== 1 || !valid[0]) throw new Error('Expected one recovery link to this local app');
-      return valid[0].href;
-    }
-    await delay(250);
-  } while (Date.now() < deadline);
-  throw new Error('No recovery email reached the local mailbox');
-}
+import { backendMail, client, test } from '../backend-fixtures';
 
 async function openRecoveryLink(
   browser: Browser, page: Page, link: string, appOrigin: string, expected: 'fresh' | 'spent',
@@ -96,9 +56,9 @@ async function openRecoveryLink(
 
 describe('Password recovery through local email', { tags: ['auth-mail'] }, () => {
   test('the recovery email changes the password once for its owner', {
-    skip: mailOrigin ? false : 'Start the owned mailbox with npm run test:e2e:backend -- --mail --tag auth-mail',
+    skip: backendMail ? false : 'Start the owned mailbox with npm run test:e2e:backend -- --mail --tag auth-mail',
     timeout: 180_000,
-  }, async ({ accounts, browser, page, screen }) => {
+  }, async ({ accounts, backend, browser, page, screen }) => {
     const account = accounts.free;
     const newPassword = `E2e!${randomUUID()}`;
     const appOrigin = new URL(page.url()).origin;
@@ -114,7 +74,8 @@ describe('Password recovery through local email', { tags: ['auth-mail'] }, () =>
     await screen.getByTestId('btn.auth.sendPasswordReset').tap();
     await expect(screen.getByTestId('text.auth.forgotPasswordStatus')).toBeVisible();
 
-    const link = await recoveryLink(mailOrigin!, account.email, appOrigin);
+    // The service polls its own Mailpit for this fresh account's one recovery link.
+    const link = await backend.recoveryLink(account.email, appOrigin);
     await openRecoveryLink(browser, page, link, appOrigin, 'fresh');
     const reset = screen.getByTestId('screen.auth.resetPassword');
     await reset.getByTestId('input.auth.recoveryEmail').fill(account.email);

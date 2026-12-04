@@ -12,9 +12,15 @@ Elle exécute sept parcours navigateur, le contrat de base, puis les quatre suit
 TI528 et leurs six cas, séquentiellement sur la même stack possédée. L'option
 `--qualify-ti528` s'exécute toujours sur une stack native possédée ; les anciennes
 options `--status-file` et `--prepare-only` (mode VM fourni) ont été supprimées avec
-Docker et sont refusées avant tout démarrage. Le lanceur fournit uniquement son propre
-statut privé, conserve l'option dans la commande de reproduction et détruit sa
-stack exacte dans `finally`, y compris après un échec.
+Docker et sont refusées avant tout démarrage. Le service TesterArmy `backend` lance
+TI528 après des parcours tous réussis, sur sa propre stack et avec son propre statut
+privé, puis détruit cette stack exacte, y compris après un échec. Un échec de TI528,
+ou une campagne sans parcours réussi ni échoué, fait échouer l'arrêt du service
+(`SERVICE_STOP_FAILED`, sortie 3 du SDK) et `npm run test:e2e:backend` sort en 1 ;
+`--pass-with-no-tests` est refusé avec `--qualify-ti528`. Depuis le 4 décembre 2026,
+le contrôle `e2e-backend` de `verify:release` passe `--qualify-ti528` : TI528 fait
+partie de la preuve de release. La commande de reproduction
+conserve l'option.
 
 Les six cas couvrent pagination/synchronisation et isolation des propriétaires,
 admission concurrente, quotas invités et mensuels, idempotence des jobs, reprise

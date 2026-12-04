@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
@@ -8,8 +8,6 @@ import { apiTest as test, expect, admin, client, repoRoot } from '../backend-fix
 import { createRequire } from 'node:module';
 
 const { Client } = createRequire(import.meta.url)('pg');
-
-const status = JSON.parse(readFileSync(process.env.E2E_BACKEND_STATUS_FILE!, 'utf8'));
 
 function expectClientSafe(value: unknown, marker: string) {
   // Assert booleans so a failing report never dumps real session credentials.
@@ -27,13 +25,15 @@ async function expectCurrentUserSafe(owner: ReturnType<typeof client>, marker: s
 
 // The canonical runner owns and guards this real Auth/Postgres/PostgREST stack.
 // Apple's exchange/revocation alone is synthetic: no provider account or payment.
-test('Apple provider credentials stay private through Auth, refresh, API storage and account deletion', async () => {
+test('Apple provider credentials stay private through Auth, refresh, API storage and account deletion', async ({ backend }) => {
+  const { status, statusFile } = backend;
   const marker = `synthetic-apple-${randomUUID()}`;
   const server = spawn('deno', ['run', '--frozen', '--allow-env',
-    `--allow-read=${process.env.E2E_BACKEND_STATUS_FILE}`, '--allow-net=127.0.0.1',
+    `--allow-read=${statusFile}`, '--allow-net=127.0.0.1',
     'api/evaluation/apple-token-privacy-server.ts'], {
     cwd: path.join(repoRoot, 'supabase/functions'),
-    env: { ...process.env, APPLE_PRIVACY_SYNTHETIC_TOKEN: marker }, stdio: ['ignore', 'pipe', 'pipe'],
+    // The server reads the backend service's private status copy.
+    env: { ...process.env, APPLE_PRIVACY_SYNTHETIC_TOKEN: marker, E2E_BACKEND_STATUS_FILE: statusFile }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   const stderr: string[] = [];
   server.stderr.on('data', chunk => stderr.push(String(chunk)));
@@ -53,18 +53,18 @@ test('Apple provider credentials stay private through Auth, refresh, API storage
     const email = `apple-privacy-${randomUUID()}@example.test`;
     const password = `Local!${randomUUID()}`;
     // Exercise a legacy admin INSERT before any sign-in response can be issued.
-    const user = await admin.auth.admin.createUser({ email, password, email_confirm: true,
+    const user = await admin().auth.admin.createUser({ email, password, email_confirm: true,
       app_metadata: { apple_refresh_token: marker, fixture: 'retained' } });
     expect(user.error).toBeNull();
     const ownerId = user.data.user!.id;
     created.push(ownerId);
     // GoTrue's service-only admin response can retain its input object. It must
     // never be forwarded to an app; check a fresh read and public Auth below.
-    const persisted = await admin.auth.admin.getUserById(ownerId);
+    const persisted = await admin().auth.admin.getUserById(ownerId);
     expect(persisted.error).toBeNull();
     expectClientSafe(persisted.data, marker);
     expect(persisted.data.user!.app_metadata.fixture).toBe('retained');
-    const stored = await admin.rpc('read_apple_refresh_token', { p_user_id: ownerId });
+    const stored = await admin().rpc('read_apple_refresh_token', { p_user_id: ownerId });
     expect(stored.error).toBeNull();
     expect(stored.data === marker).toBe(true);
 
@@ -73,7 +73,7 @@ test('Apple provider credentials stay private through Auth, refresh, API storage
     expect(login.error).toBeNull();
     expectClientSafe(login.data, marker);
     expectClientSafe(jwtClaims(login.data.session!.access_token), marker);
-    const other = await admin.auth.admin.createUser({ email: `apple-other-${randomUUID()}@example.test`, password, email_confirm: true });
+    const other = await admin().auth.admin.createUser({ email: `apple-other-${randomUUID()}@example.test`, password, email_confirm: true });
     expect(other.error).toBeNull();
     created.push(other.data.user!.id);
     const stranger = client();
@@ -92,7 +92,7 @@ test('Apple provider credentials stay private through Auth, refresh, API storage
       expect(publicTable.status).toBe(404);
       expect(publicTable.error?.code).toBe('PGRST205');
     }
-    const legacy = await admin.auth.admin.updateUserById(ownerId, { app_metadata: { apple_refresh_token: marker } });
+    const legacy = await admin().auth.admin.updateUserById(ownerId, { app_metadata: { apple_refresh_token: marker } });
     expect(legacy.error).toBeNull();
     await expectCurrentUserSafe(owner, marker);
     const refreshed = await owner.auth.refreshSession();
@@ -105,8 +105,8 @@ test('Apple provider credentials stay private through Auth, refresh, API storage
       body: JSON.stringify({ authorizationCode: 'fixture', userId: other.data.user!.id }) });
     expect(saved.status).toBe(200);
     expect(await saved.json()).toEqual({ ok: true });
-    expect((await admin.rpc('read_apple_refresh_token', { p_user_id: ownerId })).data === marker).toBe(true);
-    const otherToken = await admin.rpc('read_apple_refresh_token', { p_user_id: other.data.user!.id });
+    expect((await admin().rpc('read_apple_refresh_token', { p_user_id: ownerId })).data === marker).toBe(true);
+    const otherToken = await admin().rpc('read_apple_refresh_token', { p_user_id: other.data.user!.id });
     expect(otherToken.error).toBeNull();
     expect(otherToken.data).toBeNull();
     await expectCurrentUserSafe(owner, marker);
@@ -127,18 +127,18 @@ test('Apple provider credentials stay private through Auth, refresh, API storage
       values ($1,$2,$3,$4,'apple',now(),now(),now())`, [randomUUID(), appleSubject, ownerId,
       { sub: appleSubject, email, email_verified: true }]);
     expect((await owner.auth.getUser()).error).toBeNull();
-    expect((await admin.rpc('store_apple_refresh_token', { p_user_id: ownerId,
+    expect((await admin().rpc('store_apple_refresh_token', { p_user_id: ownerId,
       p_refresh_token: `${marker}-provider-reject` })).error).toBeNull();
     const failedDeletion = await fetch(`${apiUrl}/account`, { method: 'DELETE', headers });
     expect(failedDeletion.status).toBe(503);
     expect(await failedDeletion.json()).toEqual({ error: 'Apple token revocation failed' });
-    expect((await admin.auth.admin.getUserById(ownerId)).error).toBeNull();
+    expect((await admin().auth.admin.getUserById(ownerId)).error).toBeNull();
     expect((await fetch(`${apiUrl}/auth/apple-token`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ authorizationCode: 'fixture' }) })).status).toBe(200);
     const deleted = await fetch(`${apiUrl}/account`, { method: 'DELETE', headers });
     expect(deleted.status).toBe(200);
     expect(await deleted.json()).toEqual({ deleted: true });
-    const erased = await admin.rpc('read_apple_refresh_token', { p_user_id: ownerId });
+    const erased = await admin().rpc('read_apple_refresh_token', { p_user_id: ownerId });
     expect(erased.error).toBeNull();
     expect(erased.data).toBeNull();
     created.splice(created.indexOf(ownerId), 1);
@@ -160,7 +160,7 @@ test('Apple provider credentials stay private through Auth, refresh, API storage
     // The advisor receipt is diagnostic; unavailable advisors never count as a pass.
   } finally {
     await db.end();
-    for (const id of created) await admin.auth.admin.deleteUser(id);
+    for (const id of created) await admin().auth.admin.deleteUser(id);
     output.close();
     if (server.exitCode === null) { const closed = once(server, 'exit'); server.kill('SIGTERM'); await closed; }
   }

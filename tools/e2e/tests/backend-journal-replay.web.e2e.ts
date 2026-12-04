@@ -53,7 +53,7 @@ for (const fault of ['lost response', 'account switch'] as const) {
     const replays: unknown[] = [];
     const readServer = async () => {
       const dreams = await owner.from('dreams').select('id,user_id,client_request_id,revision_id,transcript');
-      const receipts = await admin.from('dream_sync_receipts').select('id,user_id,client_request_id,dream_id,mutation_status,response').eq('user_id', a.id);
+      const receipts = await admin().from('dream_sync_receipts').select('id,user_id,client_request_id,dream_id,mutation_status,response').eq('user_id', a.id);
       expect(dreams.error).toBeNull();
       expect(receipts.error).toBeNull();
       return { dreams: dreams.data!, receipts: receipts.data! };
@@ -131,7 +131,7 @@ for (const fault of ['lost response', 'account switch'] as const) {
         await expect(page.getByTestId('component.transcriptCard')).toContainText(witness);
         await journal(page);
         expect((await other.from('dreams').select('transcript')).data).toEqual([{ transcript: witness }]);
-        expect((await admin.from('dream_sync_receipts').select('id').eq('user_id', b.id)).data).toEqual([]);
+        expect((await admin().from('dream_sync_receipts').select('id').eq('user_id', b.id)).data).toEqual([]);
         const localB = await localJournal(page, b.id);
         expect(localB.pending).toEqual([]);
         expect(localB.dreams).not.toContainEqual(expect.objectContaining({ clientRequestId: first.mutation.client_request_id }));

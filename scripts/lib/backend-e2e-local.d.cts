@@ -6,10 +6,15 @@ export type BackendStatus = {
   SERVICE_ROLE_KEY: string;
   LOCAL_E2E_STACK: { id: string; runtime: 'native' };
 };
+export type MigrationFixtures = { neutralizedUrls: number; disabledSchedules: number };
+export const KEPT_SUPABASE_ENV: string[];
 export function assertBackendTarget(status: BackendStatus): URL;
 export function assertBackendMailTarget(status: BackendStatus): URL;
+export function assertNoExternalSmtpConfig(source: string): void;
+export function assertNoActiveCronJobs(result: unknown): void;
 export function normalizeStackStatus(payload: unknown, options?: { mail?: boolean }): BackendStatus;
-export function prepareLocalMigrations(source: string, target: string): {
-  neutralizedUrls: number;
-  disabledSchedules: number;
-};
+export function prepareLocalMigrations(source: string, target: string): MigrationFixtures;
+export function countLocalMigrationFixtures(source: string): MigrationFixtures;
+export function supabaseCli(root: string, env: NodeJS.ProcessEnv): string;
+export function supabaseCliEnv(root: string, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv & { SUPABASE_HOME: string };
+export function supabaseDestroyOption(cliVersion: string): '--stack' | '--stack-id';

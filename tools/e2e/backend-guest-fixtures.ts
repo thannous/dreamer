@@ -1,10 +1,10 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import type { Route } from 'playwright/test';
-import { admin, test as base, repoRoot, backendOrigin, restrictNetwork } from './backend-fixtures';
+import { admin, test as base, repoRoot, restrictNetwork } from './backend-fixtures';
 
 export { expect, journal, admin } from './backend-fixtures';
 
@@ -46,13 +46,12 @@ const pause = (ms: number) => new Promise<void>(resolvePause => setTimeout(resol
  * Auth, PostgREST and Storage stay on the stack; every other destination stays blocked.
  */
 export const test = base.extend<{ guestApi: GuestApi }>({
-  guestApi: async ({ page, context }, provide) => {
-    if (!process.env.E2E_BACKEND_STATUS_FILE) throw new Error('Use npm run test:e2e:backend for the guest API');
+  guestApi: async ({ page, context, backend }, provide) => {
     await restrictNetwork(context);
-    const bucket = await admin.storage.getBucket('dream-images');
+    const bucket = await admin().storage.getBucket('dream-images');
     if (bucket.error) {
-      const created = await admin.storage.createBucket('dream-images', { public: false });
-      if (created.error && (await admin.storage.getBucket('dream-images')).error) throw created.error;
+      const created = await admin().storage.createBucket('dream-images', { public: false });
+      if (created.error && (await admin().storage.getBucket('dream-images')).error) throw created.error;
     }
     const port = await availableLoopbackPort();
     const origin = `http://127.0.0.1:${port}`;
@@ -62,7 +61,7 @@ export const test = base.extend<{ guestApi: GuestApi }>({
     const manifest = resolve(dir, 'manifest.json');
     writeFileSync(manifest, JSON.stringify({
       kind: 'noctalia-dev-local', schemaVersion: 1,
-      status: JSON.parse(readFileSync(process.env.E2E_BACKEND_STATUS_FILE, 'utf8')),
+      status: backend.status,
       publicOrigin: origin, port, guestSessionSecret: randomBytes(32).toString('hex'),
       iosAppAttest: { teamId: '27BLU7U28W', bundleIds: ['com.tanuki75.noctalia'] },
     }), { mode: 0o600 });
@@ -105,7 +104,7 @@ export const test = base.extend<{ guestApi: GuestApi }>({
     let unrouting = false;
     const forward = async (route: Route) => {
       const source = new URL(route.request().url());
-      if (source.origin !== backendOrigin) { await route.abort(); return; }
+      if (source.origin !== backend.origin) { await route.abort(); return; }
       try {
         const response = await route.fetch({ url: `${origin}${source.pathname}${source.search}` });
         await route.fulfill({ response });

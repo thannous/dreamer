@@ -65,6 +65,15 @@ creates its own accounts on the run's own stack, AI admission limits count per
 account (the shared backlog cap of 200 is far above the few jobs the files queue)
 and its helper servers take free ports. The branch target keeps one worker, since its journeys
 share persistent test accounts.
+The backend product's stack is the `backend` service (`backend-service.ts`): e2e
+starts it before Expo and destroys it after the run, so `run`, `explore` and `mcp`
+need only `node tools/e2e/run.mjs backend web <command>`. `E2E_BACKEND_MAIL=1` adds
+Mailpit and `E2E_BACKEND_QUALIFY_TI528=1` runs TI528 on the same stack once every
+journey has passed; `test:e2e:backend` sets both from `--mail` and `--qualify-ti528`.
+Tests read the stack through the `backend` fixture. A detached guard
+(`backend-stack-guard.mjs`) destroys the stack and its private workdir even if the
+runner is killed; no stack starts before it listens, and if it dies the service
+destroys the stack itself.
 A native target drives one device, so Dreamer's `dreamer.*mobile.e2e.ts` files are
 split by the Release profile their journeys need, for reading rather than for speed.
 With `CI` set the runner keeps one worker; no hosted CI launches these campaigns,

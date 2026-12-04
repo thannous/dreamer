@@ -55,7 +55,7 @@ test('invalid notes fail individually, preserve saved dreams and retry without s
     expect(synced.data[3].dream.title).toBe('Valid sibling update after invalid notes');
     expect(synced.data[4].dream.personal_notes).toEqual([]);
     const readReceipts = async () => {
-      const result = await admin.from('dream_sync_receipts').select('client_request_id,mutation_status').eq('user_id', accounts.free.id);
+      const result = await admin().from('dream_sync_receipts').select('client_request_id,mutation_status').eq('user_id', accounts.free.id);
       expect(result.error).toBeNull();
       return result.data!;
     };
@@ -123,7 +123,7 @@ test('malformed note collections stay isolated and disclose no foreign dream or 
       });
     });
     expect(result.data.at(-1).status).toBe('ack');
-    const receipts = await admin.from('dream_sync_receipts').select('client_request_id').eq('user_id', accounts.other.id);
+    const receipts = await admin().from('dream_sync_receipts').select('client_request_id').eq('user_id', accounts.other.id);
     expect(receipts.error).toBeNull();
     expect(receipts.data).toEqual([{ client_request_id: valid.client_request_id }]);
     // A well-formed retry cannot bypass ownership after the validation refusal.
