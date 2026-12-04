@@ -72,7 +72,8 @@ Mailpit and `E2E_BACKEND_QUALIFY_TI528=1` runs TI528 on the same stack once ever
 journey has passed; `test:e2e:backend` sets both from `--mail` and `--qualify-ti528`.
 Tests read the stack through the `backend` fixture. A detached guard
 (`backend-stack-guard.mjs`) destroys the stack and its private workdir even if the
-runner is killed.
+runner is killed; no stack starts before it listens, and if it dies the service
+destroys the stack itself.
 A native target drives one device, so Dreamer's `dreamer.*mobile.e2e.ts` files are
 split by the Release profile their journeys need, for reading rather than for speed.
 With `CI` set the runner keeps one worker; no hosted CI launches these campaigns,

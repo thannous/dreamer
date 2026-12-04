@@ -14,8 +14,10 @@ TI528 et leurs six cas, séquentiellement sur la même stack possédée. L'optio
 options `--status-file` et `--prepare-only` (mode VM fourni) ont été supprimées avec
 Docker et sont refusées avant tout démarrage. Le service TesterArmy `backend` lance
 TI528 après des parcours tous réussis, sur sa propre stack et avec son propre statut
-privé, puis détruit cette stack exacte, y compris après un échec ; un échec de TI528
-fait sortir la campagne en 3 (`SERVICE_STOP_FAILED`). La commande de reproduction
+privé, puis détruit cette stack exacte, y compris après un échec. Un échec de TI528,
+ou une campagne sans parcours réussi ni échoué, fait échouer l'arrêt du service
+(`SERVICE_STOP_FAILED`, sortie 3 du SDK) et `npm run test:e2e:backend` sort en 1 ;
+`--pass-with-no-tests` est refusé avec `--qualify-ti528`. La commande de reproduction
 conserve l'option.
 
 Les six cas couvrent pagination/synchronisation et isolation des propriétaires,

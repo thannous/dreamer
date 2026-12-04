@@ -35,8 +35,11 @@ process starts. The second command runs the standard backend campaign, then, onc
 every journey has passed, the database contracts and the four TI528 suites (six
 integration cases) sequentially on the same owned stack, before it is destroyed.
 The service passes its own private status to TI528; their output goes to the run's
-`sdk.log`, and a failed qualification makes the run exit 3 (`SERVICE_STOP_FAILED`)
-even when the journeys passed. The rerun metadata includes the option.
+`sdk.log`. A failed qualification fails the service's stop (`SERVICE_STOP_FAILED`, SDK
+exit 3) even when the journeys passed, and `npm run test:e2e:backend` then exits 1. So
+does a run where no journey passed and none failed: TI528 never passes without running,
+and the command refuses `--pass-with-no-tests` with `--qualify-ti528`. The rerun
+metadata includes the option.
 
 The command only sets the service's switches: `--mail` is `E2E_BACKEND_MAIL=1` and
 `--qualify-ti528` is `E2E_BACKEND_QUALIFY_TI528=1`. It also refuses the removed
@@ -79,8 +82,9 @@ the service validates its stack ID, runtime, loopback API and database before an
 privileged client is created. Each invocation destroys only its own stack, including
 after failure or an interrupt, and removes its temporary directory: a detached guard
 (`tools/e2e/backend-stack-guard.mjs`) destroys the stack when the service stops or
-when the runner dies. A tool that kills the whole process tree kills the guard too;
-check `supabase stack list` after one. CLI artifacts are cached under
+when the runner dies. No stack starts before the guard listens, and if the guard
+dies first the service destroys the stack itself. A tool that kills the whole process
+tree kills both; check `supabase stack list` after one. CLI artifacts are cached under
 ignored `test-results/backend-e2e-cli-home`; `E2E_SUPABASE_HOME` can select another
 owned local cache, without a second download. Several native stacks on one machine
 share host resources, so run one at a time per machine. See the official
@@ -98,8 +102,11 @@ deleted on completion, including failure. The Plus account is provisioned throug
 the existing service-role subscription RPC, without a purchase or billing bypass
 in the app. Client-editable metadata cannot grant Plus.
 
-The service-role key stays in a private temporary JSON file inside the stack's
-workdir; tests read it through the `backend` fixture. Expo receives only
+The service-role key stays inside the e2e processes: the service hands the stack's
+status, keys included, to test workers through TesterArmy's services channel (the
+`backend` fixture), and writes a private temporary JSON copy in the stack's workdir
+for the child processes that need it (TI528, the recovery and Apple APIs). Expo
+receives only
 the local URL and public anon key. Startup output containing privileged keys is
 captured, and browser requests allow only the app, local Auth and local Data API.
 AI functions, analytics, OAuth providers and billing are blocked.

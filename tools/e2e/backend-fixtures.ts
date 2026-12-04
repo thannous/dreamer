@@ -27,10 +27,12 @@ export const backendMail = process.env.E2E_BACKEND_MAIL === '1';
 export type Account = { id: string; email: string; password: string };
 
 export async function restrictNetwork(context: BrowserContext) {
+  // Read once: a late request may reach the handler while the worker is torn down.
+  const origin = backendOrigin();
   await context.route('**/*', async route => {
     const requestUrl = new URL(route.request().url());
     if (requestUrl.origin === 'http://127.0.0.1:8085' ||
-        (requestUrl.origin === backendOrigin() && !requestUrl.pathname.startsWith('/functions/'))) {
+        (requestUrl.origin === origin && !requestUrl.pathname.startsWith('/functions/'))) {
       return route.continue();
     }
     // The app's CDN paintings come from the committed exports.
@@ -112,16 +114,18 @@ const serviceTest = base.extend<{}, { backend: BackendStack }>({
     if (!stack) throw new Error('The backend service is missing: run the backend product (E2E_PRODUCT=backend, npm run test:e2e:backend).');
     const url = assertBackendTarget(stack.status);
     bound = { stack, admin: createClient(url.href, stack.status.SERVICE_ROLE_KEY, options) };
-    try { await provide(stack); } finally { bound = undefined; }
+    // Never unbound: the SDK tears worker fixtures down before the browser, whose route
+    // handlers and late callbacks may still read it. The next worker binds its own.
+    await provide(stack);
   }, { scope: 'worker', auto: true }],
 });
 
 const contextTest = serviceTest.extend<{ context: BrowserContext }>({
-  context: [async ({ app, browser }, provide) => {
+  context: [async ({ app, backend, browser }, provide) => {
     await browser.route('**/*', async route => {
       const requestUrl = new URL(route.request.url);
       if (requestUrl.origin === 'http://127.0.0.1:8085' ||
-          (requestUrl.origin === backendOrigin() && !requestUrl.pathname.startsWith('/functions/'))) await route.continue();
+          (requestUrl.origin === backend.origin && !requestUrl.pathname.startsWith('/functions/'))) await route.continue();
       else await route.abort();
     });
     await browser.setViewport({ width: 1280, height: 720 });

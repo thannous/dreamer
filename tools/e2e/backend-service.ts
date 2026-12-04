@@ -53,27 +53,56 @@ function run(binary: string, argv: string[], { cwd, env = process.env, signal, c
 }
 
 /**
+ * run.mjs adds its matcher preload to NODE_OPTIONS for e2e's own processes. The stack's
+ * commands, its guard and TI528 get the caller's value back, as the app does (e2e.config.ts).
+ */
+function callerEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const { E2E_APP_NODE_OPTIONS: options, E2E_APP_NODE_OPTIONS_PRESENT: present, NODE_OPTIONS, ...rest } = env;
+  if (present === undefined) return env;
+  return present === '1' ? { ...rest, NODE_OPTIONS: options } : rest;
+}
+
+/**
  * The detached guard (backend-stack-guard.mjs) that destroys this stack and removes its
  * workdir when `release` ends its stdin, or when this process dies without releasing.
+ * It resolves once the guard listens, so no stack ever starts unguarded.
  */
-function stackGuard(root: string, cli: string, workdir: string, destroyOption: string, env: NodeJS.ProcessEnv) {
+async function stackGuard(root: string, cli: string, workdir: string, destroyOption: string, env: NodeJS.ProcessEnv) {
   const guard = spawn(process.execPath, [fileURLToPath(new URL('./backend-stack-guard.mjs', import.meta.url)), cli, workdir, destroyOption],
-    { cwd: root, env, detached: true, stdio: ['pipe', 'ignore', 'inherit'] });
+    { cwd: root, env, detached: true, stdio: ['pipe', 'pipe', 'inherit'] });
+  let running = true;
   const exited = new Promise<number | null>(resolve => {
-    guard.once('error', () => resolve(null));
-    guard.once('close', code => resolve(code));
+    guard.once('error', () => { running = false; resolve(null); });
+    guard.once('close', code => { running = false; resolve(code); });
   });
   guard.stdin!.on('error', () => undefined);
+  let timer: NodeJS.Timeout | undefined;
+  const ready = await Promise.race([
+    new Promise<boolean>(resolve => {
+      let said = '';
+      guard.stdout!.setEncoding('utf8').on('data', chunk => { said += chunk; if (said.includes('ready\n')) resolve(true); });
+    }),
+    exited.then(() => false),
+    new Promise<boolean>(resolve => { timer = setTimeout(() => resolve(false), 10_000); }),
+  ]);
+  clearTimeout(timer);
+  if (!ready) {
+    guard.kill('SIGKILL');
+    throw new Error('The backend stack guard did not start: no stack was started');
+  }
+  guard.stdout!.destroy();
   // The guard never keeps this process alive; releasing waits for it explicitly.
   guard.unref();
   (guard.stdin as unknown as { unref?: () => void }).unref?.();
   return {
-    send: (line: string) => { guard.stdin!.write(`${line}\n`); },
+    send: (line: string) => { if (running) guard.stdin!.write(`${line}\n`); },
+    /** Ends the guard's stdin and waits for its destroy; throws if it had died or did not destroy cleanly. */
     release: async () => {
+      if (!running) throw new Error(`The backend stack guard exited early (${await exited})`);
       guard.ref();
       guard.stdin!.end();
       const code = await exited;
-      if (code !== 0) throw new Error(`The disposable backend stack was not destroyed cleanly (guard exit ${code}); check \`supabase stack list\``);
+      if (code !== 0) throw new Error(`The backend stack guard did not destroy cleanly (exit ${code})`);
     },
   };
 }
@@ -118,20 +147,24 @@ async function recoveryLink(mailOrigin: string, backendOrigin: string, recipient
   throw new Error('No recovery email reached the local mailbox');
 }
 
-/** Whether every journey of this run passed: the TI528 cases run only after a green campaign. */
+/**
+ * How this run's journeys ended, for TI528: `green` when at least one passed and none
+ * failed, `red` when one failed or the run errored, stopped or was interrupted (the run
+ * fails anyway), `empty` when no journey passed or failed (an `e2e mcp` session, say).
+ */
 function journeyGate() {
   let passed = 0;
-  let failed = false;
+  let red = false;
   const reporter: Reporter = {
     name: 'backend-ti528-gate',
     onEvent(event) {
       if (event.type === 'test-finished') {
         if (event.result.status === 'passed') passed++;
-        else if (event.result.status !== 'skipped') failed = true;
-      } else if (event.type === 'run-error' || event.type === 'run-interrupted' || event.type === 'run-stopped') failed = true;
+        else if (event.result.status !== 'skipped') red = true;
+      } else if (event.type === 'run-error' || event.type === 'run-interrupted' || event.type === 'run-stopped') red = true;
     },
   };
-  return { reporter, green: () => passed > 0 && !failed };
+  return { reporter, outcome: () => red ? 'red' as const : passed > 0 ? 'green' as const : 'empty' as const };
 }
 
 /**
@@ -151,17 +184,21 @@ export function backendStack({ mail, qualifyTi528 }: { mail: boolean; qualifyTi5
     startupTimeout: 180_000,
     shutdownTimeout: qualifyTi528 ? 180_000 : 60_000,
     async *start({ signal }) {
-      const cli = supabaseCli(root, process.env);
-      const env = supabaseCliEnv(root, process.env);
+      const ownEnv = callerEnv(process.env);
+      const cli = supabaseCli(root, ownEnv);
+      const env = supabaseCliEnv(root, ownEnv);
       const source = readFileSync(join(root, 'supabase/config.toml'), 'utf8');
       if (mail) assertNoExternalSmtpConfig(source);
       const destroyOption = supabaseDestroyOption((await run(cli, ['--version'], { cwd: root, env, signal, capture: true })).trim());
       mkdirSync(env.SUPABASE_HOME, { recursive: true, mode: 0o700 });
       const workdir = mkdtempSync(join(tmpdir(), 'noctalia-backend-e2e-'));
-      let guard: ReturnType<typeof stackGuard>;
-      try { guard = stackGuard(root, cli, workdir, destroyOption, env); }
+      let guard: Awaited<ReturnType<typeof stackGuard>>;
+      try { guard = await stackGuard(root, cli, workdir, destroyOption, env); }
       catch (error) { rmSync(workdir, { recursive: true, force: true }); throw error; }
+      let starting = false;
+      let stackId: string | undefined;
       let failure: unknown;
+      let cleanup: Error | undefined;
       try {
         const target = join(workdir, 'supabase');
         mkdirSync(target, { mode: 0o700 });
@@ -181,11 +218,12 @@ export function backendStack({ mail, qualifyTi528 }: { mail: boolean; qualifyTi5
         try {
           output = await run(cli, ['stack', 'start', '--workdir', workdir, '--runtime', 'native',
             '--exclude', mail ? 'realtime,functions,studio,analytics,pooler' : 'realtime,functions,studio,mail,analytics,pooler',
-            '--eager', '--output-format', 'json'], { cwd: root, env, signal, capture: true, onSpawn: child => guard.send(`start ${child.pid}`) });
+            '--eager', '--output-format', 'json'], { cwd: root, env, signal, capture: true, onSpawn: child => { starting = true; guard.send(`start ${child.pid}`); } });
         } finally { guard.send('started'); }
         const status: BackendStatus = normalizeStackStatus(JSON.parse(output), { mail });
         if (status.LOCAL_E2E_STACK.runtime !== 'native') throw new Error('Unexpected local stack runtime');
-        guard.send(`stack ${status.LOCAL_E2E_STACK.id}`);
+        stackId = status.LOCAL_E2E_STACK.id;
+        guard.send(`stack ${stackId}`);
         const url = assertBackendTarget(status);
         assertNoActiveCronJobs(JSON.parse(await run(cli, ['db', 'query', '--workdir', workdir,
           'select count(*) as active_jobs from cron.job where active', '--output-format', 'json'], { cwd: root, env, signal, capture: true })));
@@ -202,7 +240,7 @@ export function backendStack({ mail, qualifyTi528 }: { mail: boolean; qualifyTi5
         // The fixtures start their local APIs with --cached-only: fill Deno's cache first, so a
         // fresh machine runs the suite without a prior Deno check.
         for (const api of ['tools/e2e/test-support/native-recovery-api.ts', 'tools/dev-local/api-server.ts'])
-          await run('deno', ['cache', '--no-config', api], { cwd: root, signal });
+          await run('deno', ['cache', '--no-config', api], { cwd: root, env: ownEnv, signal });
 
         // Child processes (the recovery and Apple APIs, the TI528 cases) read this private copy.
         const statusFile = join(workdir, 'status.json');
@@ -243,22 +281,37 @@ export function backendStack({ mail, qualifyTi528 }: { mail: boolean; qualifyTi5
           },
         };
 
-        if (gate && (!gate.green() || signal.aborted)) {
+        const outcome = gate?.outcome();
+        if (gate && (outcome === 'red' || signal.aborted)) {
+          // The failed or interrupted run already fails: TI528 adds nothing to it.
           console.error('[backend] TI528 qualification skipped: the journeys did not all pass.');
+        } else if (outcome === 'empty') {
+          throw new Error('TI528 did not run: E2E_BACKEND_QUALIFY_TI528=1 needs at least one passed journey and none failed');
         } else if (gate) {
-          await run(process.execPath, ['--run', 'db:qualify:local'], { cwd: root, env: { ...process.env, TI528_LOCAL_STATUS: statusFile }, signal });
+          await run(process.execPath, ['--run', 'db:qualify:local'], { cwd: root, env: { ...ownEnv, TI528_LOCAL_STATUS: statusFile }, signal });
         }
       } catch (error) {
         failure = error;
       } finally {
         // Destroying the stack never depends on `signal`: a forced stop still waits for it.
         try { await guard.release(); }
-        catch (cleanup) {
-          if (failure === undefined) throw cleanup;
-          console.error(`[backend] ${(cleanup as Error).message}`);
+        catch (guardError) {
+          // A guard that died or could not destroy: this process destroys what it started.
+          const reason = (guardError as Error).message;
+          try {
+            if (starting) await run(cli, ['stack', 'destroy', '--workdir', workdir, ...(stackId ? [destroyOption, stackId] : []), '--yes'],
+              { cwd: root, env, capture: true });
+            console.error(`[backend] ${reason}; destroyed local stack ${stackId ?? '(unidentified)'} from the service`);
+          } catch (destroyError) {
+            cleanup = new Error(`${reason}; destroying local stack ${stackId ?? '(unidentified)'} failed too (${(destroyError as Error).message}): check \`supabase stack list\``);
+          } finally { rmSync(workdir, { recursive: true, force: true }); }
         }
       }
-      if (failure !== undefined) throw failure;
+      if (failure !== undefined) {
+        if (cleanup) console.error(`[backend] ${cleanup.message}`);
+        throw failure;
+      }
+      if (cleanup) throw cleanup;
     },
   });
   return { service, reporter: gate?.reporter };

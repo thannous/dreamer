@@ -184,6 +184,12 @@ for (const runtime of ['docker', 'podman']) test(`--runtime ${runtime} is refuse
   assert.equal(result.calls.length, 0);
 });
 
+test('--qualify-ti528 refuses --pass-with-no-tests, which would pass without running TI528', async () => {
+  const result = await runnerFixture(['--qualify-ti528', '--tag', 'none', '--pass-with-no-tests']);
+  assert.match(result.failure?.message ?? '', /cannot pass with no tests/);
+  assert.equal(result.calls.length, 0);
+});
+
 // The supplied VM mode ran the CLI's default container stack in a VM; it is gone with Docker.
 for (const args of [
   ['--prepare-only'],

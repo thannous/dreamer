@@ -4,7 +4,8 @@
 // system closes it when the process that owns the service dies (a third Ctrl+C, a
 // crash, SIGKILL). Detached in its own process group, a Ctrl+C never reaches it.
 // stdin carries one command per line: `start <pid>` while `stack start` runs,
-// `started` once it has exited, `stack <id>` once the stack is identified.
+// `started` once it has exited, `stack <id>` once the stack is identified. The guard
+// writes `ready` on stdout once it listens: the service starts no stack before that.
 import { spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
 
@@ -78,3 +79,7 @@ process.stdin.once('close', async () => {
   }
   process.exitCode = ok ? 0 : 1;
 });
+
+// Every listener is in place: the owner may start the stack.
+process.stdout.on('error', () => undefined);
+process.stdout.write('ready\n');

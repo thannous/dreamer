@@ -23,6 +23,8 @@ for (const removed of ['--status-file', '--prepare-only']) {
 const qualificationIndex = args.indexOf('--qualify-ti528');
 const qualifyTi528 = qualificationIndex >= 0;
 if (qualifyTi528) args.splice(qualificationIndex, 1);
+// An empty selection never starts the service, so TI528 could not run: refuse a green run without it.
+if (qualifyTi528 && args.includes('--pass-with-no-tests')) throw new Error('--qualify-ti528 cannot pass with no tests: TI528 runs only after the journeys');
 const mailIndex = args.indexOf('--mail');
 const mail = mailIndex >= 0;
 if (mail) args.splice(mailIndex, 1);
