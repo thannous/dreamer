@@ -190,6 +190,15 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ['**/(tabs)/_layout.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: "Property[key.name='animation'] Literal[value='shift']",
+        message: "Tabs never slide: a tab is a place, not a step. Use animation: 'none' (or 'fade').",
+      }],
+    },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     rules: {
       // TypeScript (and Deno for Edge Functions) already checks namespace

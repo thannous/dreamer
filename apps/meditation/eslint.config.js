@@ -48,6 +48,14 @@ const iconPatterns = [{
   message: 'Icons go through IconSymbol (components/ui/icon-symbol): SF Symbols on iOS, their Material match elsewhere.',
 }];
 const restricted = (paths, patterns = iconPatterns) => ['error', { paths, patterns }];
+const envAccess = {
+  selector: "MemberExpression[object.name='process'][property.name='env']",
+  message: 'Read environment values through lib/env.ts: EXPO_PUBLIC_* is inlined only where the key is written in full, and one place keeps the list.',
+};
+const tabSlide = {
+  selector: "Property[key.name='animation'] Literal[value='shift']",
+  message: "Tabs never slide: a tab is a place, not a step. Use animation: 'none' (or 'fade').",
+};
 
 // Files that still write a colour outside constants/theme.ts. The list only
 // shrinks: take a file out with the change that moves its colours to the theme.
@@ -74,10 +82,7 @@ module.exports = defineConfig([
     plugins: { noctalia },
     rules: {
       '@typescript-eslint/no-restricted-imports': restricted([...everywhere, audio, ...icons]),
-      'no-restricted-syntax': ['error', {
-        selector: "MemberExpression[object.name='process'][property.name='env']",
-        message: 'Read environment values through lib/env.ts: EXPO_PUBLIC_* is inlined only where the key is written in full, and one place keeps the list.',
-      }],
+      'no-restricted-syntax': ['error', envAccess, tabSlide],
       'noctalia/no-fill-as-text': ['error', { fill: 'champagne', instead: 'Use tone="accent" on Text, or tone="onAccent" on a champagne fill.' }],
       'noctalia/no-text-colour-class': ['error', { components: ['Text'], colours: colourTokens }],
       'noctalia/loop-respects-reduced-motion': 'error',
@@ -88,7 +93,7 @@ module.exports = defineConfig([
     ignores: [...tests, ...colourLiteralDebt],
     rules: { 'noctalia/no-colour-literal': 'error' },
   },
-  { files: ['lib/env.ts'], rules: { 'no-restricted-syntax': 'off' } },
+  { files: ['lib/env.ts'], rules: { 'no-restricted-syntax': ['error', tabSlide] } },
   {
     files: ['services/audioServiceReal.ts'],
     rules: { '@typescript-eslint/no-restricted-imports': restricted([...everywhere, ...icons]) },
