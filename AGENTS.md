@@ -15,7 +15,8 @@ site. thanh decides the product, production and spending.
 3. **Run `npm run verify:pr` on the commit before every push,** drafts included; a
    failed or `incomplete` proof is not pushed. Never use `git push --no-verify` or
    change `core.hooksPath`: both switch off the hook that refuses an unverified push
-   to `master`.
+   to `master`. Rules 1 and 3 are the
+   [common delivery rule](doc_web_interne/docs/regle-commune-livraison.md).
 4. **This repository is public.** Every commit and every PR title, body and comment is
    published; `EXPO_PUBLIC_*` values are client-visible. Do not send private project
    content to free third-party inference endpoints.
@@ -31,6 +32,17 @@ site. thanh decides the product, production and spending.
 8. **Missing, blocked or stale evidence never counts as passed.** Local checks, mock
    behavior, device QA, merge, deployment and Store state are distinct: do not report
    one as another.
+
+## Authority
+
+- The latest explicit request and the current product contracts govern. History is
+  context, not a restriction; a procedure or a skill grants no authorization.
+- An implementation or fix request authorizes its scoped changes, validation, commit,
+  push and PR; an audit or proposal request authorizes the proposal only. Explicit
+  local-only, no-push and review-before-merge boundaries prevail.
+- Do authorized reversible local work without asking. Ask only for a material missing
+  decision or an action outside scope, and continue independent work while blocked.
+  Say which choices were yours.
 
 ## Commands
 
