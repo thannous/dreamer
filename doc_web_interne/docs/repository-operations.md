@@ -1,9 +1,9 @@
 # Repository operations
 
-[AGENTS.md](../../AGENTS.md) defines authority, safety and delivery rules. Read only
+[AGENTS.md](../../AGENTS.md) holds the repository rules. Read only
 this guide's relevant procedure and its linked specialist guide. Commands and
 current implementations remain in [package.json](../../package.json),
-[the script catalog](../../scripts/README.md) and [the task index](README.md).
+and `npm run scripts:list`.
 A procedure or historical result grants no additional authorization.
 
 ## Runtime and prerequisites
@@ -111,9 +111,7 @@ for supported modes.
 
 ## Local validation and CI
 
-[Proportional validation](validation-proportionnee.md) owns risk-based checks,
-E2E/isolation exceptions, evidence reuse, independent review, the isolated
-`verify:pr` flow, PR updates and the merge procedure. The
+The
 [local validation and CircleCI guide](circleci-migration.md) lists current
 coverage and release targets; [verify-local.config.mjs](../../verify-local.config.mjs)
 is the executable source of truth.
@@ -144,7 +142,7 @@ zone is touched and Node 26.13.1, `tools/e2e/node_modules` or Chromium is missin
 the probe fails and the proof is incomplete, not passed. A gate overlaps its language and
 product passes within a worker budget taken from the machine's idle cores, runs
 every pass to its end, and leaves out a parcours that already passed on the same
-inputs ([how the gate plays the journeys](validation-proportionnee.md#prouver-avant-de-pousser)). Each run's `qualification.json` records the change
+inputs. Each run's `qualification.json` records the change
 the filter judged and its decision (`changes`, `filters`); a filter that failed
 or timed out left nothing out, and the console says so. Rerun: `npm run test:e2e:parcours`
 and `npm run test:e2e:smoke`.
@@ -181,7 +179,7 @@ a second instruction file such as `CLAUDE.md`), migration grants,
 the import boundaries between the apps (`npm run boundaries:check`: Lucid's bundle
 reaches no file under `apps/dreamer/`, shared code imports no app;
 [ADR-003](../../specs/adr-003-trois-apps-et-code-partage.md)) and the source contracts:
-`npm run paths:check` refuses a path that `AGENTS.md`, `apps/meditation/AGENTS.md` or the
+`npm run paths:check` refuses a path that `AGENTS.md` or the
 build and test configuration names and the Git index does not hold (a file moved without
 its references), and `npm run siblings:check` refuses an export that one platform file
 (`x.web.ts`, `x.ios.tsx`...) has and its sibling lacks.

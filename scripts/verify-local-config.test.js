@@ -693,7 +693,7 @@ describe('verify-local.config.mjs', () => {
   });
 });
 
-// ---- Every test file runs somewhere (AGENTS.md, Tests): a file no runner
+// ---- Every test file runs somewhere: a file no runner
 // collects stays green while its code drifts red. The guard reads the check
 // commands as the engine runs them (through npm scripts, `cd` and runner
 // scripts) and asks Jest, vitest and the e2e CLI what those invocations collect.

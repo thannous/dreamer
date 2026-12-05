@@ -1,8 +1,8 @@
 # Complete campaign and focused commands
 
 The overview of the TesterArmy journeys: how to run the complete web campaign, the
-command for each scope, and what a pass does and does not prove. Versions, workers,
-authoring, native Release runs and evidence rules are in the [TesterArmy guide](README.md).
+command for each scope, and what a pass does and does not prove. Native Release
+runs and evidence rules are in the [TesterArmy guide](README.md).
 
 ## Run the complete web campaign
 

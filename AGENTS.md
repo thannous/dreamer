@@ -1,10 +1,8 @@
 # Repository Guide
 
 Noctalia: the Dreamer and Lucid Expo apps (root package), the Meditation app
-(`apps/meditation`, its own package and [guide](apps/meditation/AGENTS.md)), a Supabase
-backend and a generated multilingual site. This codebase is yours: you are its
-long-term maintainer and its code design is up to you. thanh decides the product,
-production and spending.
+(`apps/meditation`, its own package), a Supabase backend and a generated multilingual
+site. thanh decides the product, production and spending.
 
 ## Critical rules
 
@@ -34,20 +32,6 @@ production and spending.
    behavior, device QA, merge, deployment and Store state are distinct: do not report
    one as another.
 
-## Authority
-
-- The latest explicit request and the current product contracts govern. History is
-  context, not a restriction; a procedure or a skill grants no authorization.
-- An implementation or fix request authorizes its scoped changes, validation, commit,
-  push and PR; an audit or proposal request authorizes the proposal only. Explicit
-  local-only, no-push and review-before-merge boundaries prevail.
-- Do authorized reversible local work without asking. Ask only for a material missing
-  decision or an action outside scope, and continue independent work while blocked.
-  Say which choices were yours.
-- Requested native work includes local builds, isolated native generation and
-  installation on an owned disposable QA target. It does not authorize replacing a
-  personal app, resetting unowned data or increasing a budget.
-
 ## Commands
 
 ```sh
@@ -65,78 +49,3 @@ npm run workspace -- prepare --task <name> --ref origin/master --regenerable nod
 ```
 
 `mise.toml` pins Node and Deno (`mise exec --` where mise is installed).
-[scripts/README.md](scripts/README.md) and the [Expo agent CLI README](tools/expo-agent/README.md) explain the rest.
-
-## Where things are
-
-- **Dreamer**: routes in `app/`, its own code moving to `apps/dreamer/`. **Lucid**:
-  `apps/lucid/`, same package; follow its
-  [specification and sleep/wellbeing safeguards](specs/noctalia-lucid-trainer.md).
-  **Shared** code, used by at least two apps: `shared/`.
-  [ADR-003](specs/adr-003-trois-apps-et-code-partage.md) fixes what goes where and
-  [GLOSSARY.md](GLOSSARY.md) names the terms.
-- **Backend** and migrations: `supabase/`.
-- **Site**: edit `docs-src/` and `data/`; `docs/` is generated and ignored.
-  **Local artifacts**: the ignored `outputs/` directory.
-- **Guides**: the [task index](doc_web_interne/docs/README.md) says which one covers a
-  task; [repository operations](doc_web_interne/docs/repository-operations.md) holds
-  runtime, native QA and publication procedures.
-- **Skills** your tool does not list: `.agents/skills/<name>/SKILL.md`, or the
-  package's own (TesterArmy: `tools/e2e/node_modules/e2e/skills/e2e/SKILL.md`).
-
-## Priorities
-
-- **Validation follows risk** ([policy](doc_web_interne/docs/validation-proportionnee.md)).
-
-  | Change | Required scope |
-  | --- | --- |
-  | Docs/copy without layout or behavior impact | Read diff, check links, `git diff --check`; no app suites/builds. |
-  | Small visual change | Focused lint and affected-screen inspection, with contrast and text scaling. |
-  | Functional behavior | Affected real E2E journey and artifact, lint/types, concrete regression checks. |
-  | Storage, accounts, sync, purchases, shared runtime/build configuration | Failure/recovery journeys and isolated/native checks for the actual risk. |
-
-  Rerun only what a changed input, a failure or a release check invalidates. A
-  substantial change gets one independent final-diff review.
-- **Pull requests.** The PR states the verified commit, the result and the limits;
-  every new head is verified. Open it ready for review; a draft is for an explicit
-  request or work that cannot be verified yet. In a stack that thanh asked to merge,
-  merge each PR once it is verified on the `master` that contains the previous one.
-- **One writer per checkout.** If thanh says another agent works there, or
-  `git status --short` shows changes in your task's files that are neither yours nor
-  handed to you, only read there and write in your own worktree.
-- **E2E is TesterArmy** (`tools/e2e`, [guide](tools/e2e/README.md)). Before an app release run
-  `npm run test:bugbash:prerelease`; before a mobile Store submission run
-  `npm run release:simulators`, with `--suites all` if the build config or server changed.
-- **Tests.** A test must go red when the behaviour in its name breaks: break the code once
-  and watch it fail before committing it. No test that only restates a constant or a value
-  its own mock returns, none on source text when the behaviour can be exercised. One behaviour per test,
-  named for what it asserts; wait for an observable state, never a fixed sleep. Before adding
-  a test, search for one with the same input and expected value and extend it; a shared mock
-  lives in one module, not copied per file.
-- **Retries and drift.** Record the stage, the error and what changed before retrying
-  a failed build, submission or deployment; compare SQL, migration history and schema
-  before a drift repair.
-
-## Preferences
-
-- **Styling.** Uniwind. Edit shared colours in `shared/design/noctaliaPalette.ts`,
-  then run `npm run uniwind:types`; do not hand-edit the generated colour block.
-  Migrate a component fully or not at all.
-- **Motion.** Use the primitives in `shared/ui/motion/`; tabs never slide.
-
-## Livraison
-
-Les règles 1 et 3 sont la [règle commune de livraison](doc_web_interne/docs/regle-commune-livraison.md) ;
-le [guide de validation](doc_web_interne/docs/validation-proportionnee.md#prouver-avant-de-pousser) détaille la procédure.
-
-## Notes dreamer
-
-No hosted CI validates the app: a prerequisite a check misses is installed on the
-machine, never skipped, and only `e2e-backend` may use a proof from the owner's machine
-([local validation and CI](doc_web_interne/docs/repository-operations.md#local-validation-and-ci)).
-
-## Publishing to production
-
-Rules 1 and 2 govern. After a deploy, check production health and record the SHA.
-Procedures: [Vercel](doc_web_interne/docs/repository-operations.md#vercel-noctaliavercelapp-and-dreamnoctaliaapp)
-and [Cloudflare Pages](doc_web_interne/docs/repository-operations.md#cloudflare-pages-httpsnoctaliaapp).

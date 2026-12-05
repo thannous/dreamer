@@ -1,7 +1,7 @@
 // Checks of the common delivery rule for this repository, read by
 // scripts/verify-local.mjs. The rule is this repository's own copy,
 // doc_web_interne/docs/regle-commune-livraison.md; what is specific to dreamer
-// is in AGENTS.md, "Notes dreamer". The engine and its tests are this repository's own
+// is in this file. The engine and its tests are this repository's own
 // copy: each repository pins its own ENGINE_SHA256 (below) and verifies it
 // locally; an engine fix is worth porting to the others, but nothing checks
 // that across repositories. This file is standalone data; the verifier copies it outside the checkout.
@@ -734,7 +734,7 @@ export default {
         'doc_web_interne/docs/qa/ti559-chat20-2026-09-09/results.json',
       ]),
     },
-    // Every test file runs in a check (AGENTS.md, Tests): the guard reads these
+    // Every test file runs in a check: the guard reads these
     // commands and asks Jest, vitest and the e2e CLI what they collect. Five files
     // no runner collected were found by hand, one drifted red unseen. Whole-tree
     // inputs on purpose: a test file added anywhere, or a command that stops

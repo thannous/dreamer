@@ -6,8 +6,8 @@ racine n'importe plus Lucid, hormis la feuille d'authentification (#764).
 
 ## Constat vérifiable
 
-Noctalia publie trois apps : Dreamer (le Journal), Lucid Trainer et Meditation
-([GLOSSARY.md](../GLOSSARY.md)). Leur rangement n'est pas symétrique :
+Noctalia publie trois apps : Dreamer (le Journal), Lucid Trainer et Meditation.
+Leur rangement n'est pas symétrique :
 
 - Dreamer occupe la racine : `app/` et les dossiers `components/`, `hooks/`, `context/`, `lib/`,
   `services/`, `constants/`, rangés par sorte de fichier. Le même arbre contient le code que Lucid

@@ -17,6 +17,7 @@
     "lint": "npm run brand:check && expo lint app components constants context hooks lib services tests",
     "typecheck": "tsc --noEmit",
     "brand:check": "node ../../scripts/check-brand-tokens.js --meditation",
+    "uniwind:types": "uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts",
     "release:plan": "node ../../scripts/mobile-release.js plan --app meditation",
     "release:prepare": "node ../../scripts/mobile-release.js prepare --app meditation",
     "release:check": "node ../../scripts/mobile-release.js check --app meditation",
