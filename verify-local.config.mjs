@@ -578,7 +578,10 @@ export default {
     {
       name: 'node-runtime',
       command: 'node scripts/check-node-runtime.mjs && node --test scripts/check-node-runtime.test.mjs',
-      inputs: ['.nvmrc', 'scripts/check-node-runtime.mjs', 'scripts/check-node-runtime.test.mjs'],
+      // Its test also compares every other place that names a Node with .nvmrc.
+      inputs: ['.nvmrc', 'scripts/check-node-runtime.mjs', 'scripts/check-node-runtime.test.mjs',
+        'mise.toml', '.circleci/config.yml', 'eas.json', 'apps/meditation/eas.json',
+        'package.json', 'apps/meditation/package.json', 'apps/site/package.json', 'tools/e2e/package.json', 'tools/expo-agent/package.json'],
     },
     // The checks up to mobile-versions write no file another one reads (their
     // scratch repositories and caches are their own), so they run as one

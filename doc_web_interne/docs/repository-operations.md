@@ -13,9 +13,7 @@ A procedure or historical result grants no additional authorization.
 Install root dependencies from the repository root. Meditation uses a separate
 lockfile and additionally requires `mise exec -- npm ci` in `apps/meditation`.
 
-Node 26.13.1 (LTS) is the pinned runtime: `.nvmrc`, `mise.toml`, the EAS build
-profiles and the CircleCI image name it exactly, and every `engines.node` (root,
-Meditation, the site, `tools/e2e`, `tools/expo-agent`) accepts only 26.x.
+`.nvmrc` pins the Node runtime; a test fails when another place names a different one.
 `web:deploy:prod` runs `vercel build`, which refuses an `engines.node` its pinned
 CLI does not know (`BUILD_UTILS_NODE_VERSION_INVALID`): the next Node major needs
 a Vercel CLI pin that lists it (see below).
