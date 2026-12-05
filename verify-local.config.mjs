@@ -188,6 +188,8 @@ const MEDITATION = [
   'scripts/android-device-lock.js',
   'scripts/check-monorepo-boundaries*.js',
   'scripts/check-brand-tokens.js',
+  // apps/meditation/eslint.config.js loads its rules from here.
+  'scripts/eslint-noctalia-rules.cjs',
   // Its guide and store texts: the checks below compile, lint and test code only.
   '!**/*.md', '!**/*.mdx',
 ];
@@ -694,9 +696,11 @@ export default {
     // names: a moved file, or an export added to one sibling, fails no compiler
     // and no unit test. About one second. Whole-tree inputs on purpose: the
     // failure is a path that left the tree.
+    // Also the lint rules that replaced sentences of the guides (scripts/eslint-noctalia-rules.cjs),
+    // on the code each sentence forbade.
     {
       name: 'source-contracts',
-      command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts',
+      command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts && node --test scripts/eslint-noctalia-rules.test.cjs',
       parallel: true,
     },
     // A new public table gets no Data API grant (Supabase from 2026-10-30, and

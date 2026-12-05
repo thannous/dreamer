@@ -16,6 +16,12 @@ const otherInstructionFiles = new Set(['CLAUDE.md', 'GEMINI.md', '.cursorrules']
 // ADR-003 emptied these root folders, and the lint, Jest, e2e zone, boundary and
 // security lists no longer name them: a file added there would escape those checks.
 const retiredSourceRoots = ['components/', 'constants/', 'context/', 'hooks/', 'lib/', 'mock-data/', 'services/'];
+// Meditation styles with Uniwind (Tailwind v4, CSS-first, tokens in global.css) and
+// needs no Babel configuration: either file would start a second, competing setup.
+const retiredConfiguration = /^apps\/meditation\/(?:tailwind\.config\.[cm]?[jt]s|babel\.config\.[cm]?js)$/;
+// E2E is TesterArmy (tools/e2e): Maestro flows and the Playwright test runner are
+// retired, and no check would run a file added for them.
+const retiredTestRunner = /(?:^|\/)\.maestro\/|(?:^|\/)playwright\.config\.[cm]?[jt]s$/;
 
 // Paths only: this guard never opens settings, credentials, captures or evidence.
 function ruleFor(file) {
@@ -25,6 +31,8 @@ function ruleFor(file) {
     || ['.env.real', '.env.supabase', 'credentials.json'].includes(name)) return 'private-local-configuration';
   if (otherInstructionFiles.has(name)) return 'second-instruction-file';
   if (retiredSourceRoots.some(prefix => file.startsWith(prefix))) return 'retired-source-folder';
+  if (retiredConfiguration.test(file)) return 'retired-configuration';
+  if (retiredTestRunner.test(file)) return 'retired-test-runner';
   if (localRoots.some(prefix => file.startsWith(prefix))
     || /(^|\/)(?:node_modules|\.auth|\.e2e|\.expo|\.cache|coverage)\//.test(file)) return 'local-or-generated-output';
   if (retiredDiagnostics.has(file) || /^[^/]+\.log$/.test(file) || /^\.tmp[-.]/.test(file)) return 'temporary-root-artifact';
@@ -87,6 +95,12 @@ function main(root = path.resolve(__dirname, '..')) {
         }
         if (refused.some(violation => violation.rule === 'retired-source-folder')) {
           console.error('The root source folders are retired (ADR-003): put the file in apps/dreamer/, apps/lucid/ or shared/.');
+        }
+        if (refused.some(violation => violation.rule === 'retired-configuration')) {
+          console.error('Meditation has no tailwind.config or babel.config: Uniwind reads apps/meditation/global.css.');
+        }
+        if (refused.some(violation => violation.rule === 'retired-test-runner')) {
+          console.error('Maestro and the Playwright test runner are retired: write the journey for TesterArmy under tools/e2e/tests/.');
         }
       }
       if (missing.length) {

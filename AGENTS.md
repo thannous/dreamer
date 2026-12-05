@@ -4,8 +4,7 @@ Noctalia: the Dreamer and Lucid Expo apps (root package), the Meditation app
 (`apps/meditation`, its own package and [guide](apps/meditation/AGENTS.md)), a Supabase
 backend and a generated multilingual site. This codebase is yours: you are its
 long-term maintainer and its code design is up to you. thanh decides the product,
-production and spending. This is the only instruction file: do not add a `CLAUDE.md`
-(Claude Code stops reading `AGENTS.md` once one exists).
+production and spending.
 
 ## Critical rules
 
@@ -14,18 +13,14 @@ production and spending. This is the only instruction file: do not add a `CLAUDE
    spending and access changes each need their own authorization. A merge needs
    thanh's explicit request.
 2. **Publish only with `npm run web:deploy:prod` and `npm run docs:deploy:prod`,**
-   never a raw CLI. They refuse anything but a clean, fetched `origin/master` with a
-   passed `npm run verify:release` (app) or `npm run verify:release:site` (site)
-   proof. Only thanh decides a rollback.
+   never a raw CLI. Only thanh decides a rollback.
 3. **Run `npm run verify:pr` on the commit before every push,** drafts included; a
    failed or `incomplete` proof is not pushed. Never use `git push --no-verify` or
    change `core.hooksPath`: both switch off the hook that refuses an unverified push
    to `master`.
 4. **This repository is public.** Every commit and every PR title, body and comment is
-   published. Never commit `.env`, `.env*.local`, `CLAUDE.local.md`,
-   `settings.local.json`, credentials, auth sessions or logs. `EXPO_PUBLIC_*` values
-   are client-visible. Do not send private project content to free third-party
-   inference endpoints.
+   published; `EXPO_PUBLIC_*` values are client-visible. Do not send private project
+   content to free third-party inference endpoints.
 5. **Never uninstall or clear a personal or Play-installed app**
    (`com.tanuki75.noctalia`) to force an install; a destructive reinstall needs
    separate authorization and a preservation plan. Do not create replacement accounts
@@ -80,8 +75,7 @@ npm run workspace -- prepare --task <name> --ref origin/master --regenerable nod
   **Shared** code, used by at least two apps: `shared/`.
   [ADR-003](specs/adr-003-trois-apps-et-code-partage.md) fixes what goes where and
   [GLOSSARY.md](GLOSSARY.md) names the terms.
-- **Backend** and migrations: `supabase/`. App requests go through
-  `shared/network/http.ts`; URLs resolve in `shared/network/config.ts`.
+- **Backend** and migrations: `supabase/`.
 - **Site**: edit `docs-src/` and `data/`; `docs/` is generated and ignored.
   **Local artifacts**: the ignored `outputs/` directory.
 - **Guides**: the [task index](doc_web_interne/docs/README.md) says which one covers a
@@ -110,20 +104,15 @@ npm run workspace -- prepare --task <name> --ref origin/master --regenerable nod
 - **One writer per checkout.** If thanh says another agent works there, or
   `git status --short` shows changes in your task's files that are neither yours nor
   handed to you, only read there and write in your own worktree.
-- **A file move is finished** when the configuration and checks that name the file by
-  path have followed in the same PR (Metro and Babel configuration, e2e zones, release
-  and boundary checks, `global.css`, the guides): a path left behind fails silently.
-- **E2E is TesterArmy** (`tools/e2e`, [guide](tools/e2e/README.md)); Maestro and the
-  Playwright test runners are retired. Before an app release run
+- **E2E is TesterArmy** (`tools/e2e`, [guide](tools/e2e/README.md)). Before an app release run
   `npm run test:bugbash:prerelease`; before a mobile Store submission run
   `npm run release:simulators`, with `--suites all` if the build config or server changed.
 - **Tests.** A test must go red when the behaviour in its name breaks: break the code once
   and watch it fail before committing it. No test that only restates a constant or a value
-  its own mock returns, none on source text when the behaviour can be exercised; no snapshot. One behaviour per test,
+  its own mock returns, none on source text when the behaviour can be exercised. One behaviour per test,
   named for what it asserts; wait for an observable state, never a fixed sleep. Before adding
   a test, search for one with the same input and expected value and extend it; a shared mock
-  lives in one module, not copied per file. A new test file is collected by a check in
-  `verify-local.config.mjs`, or it is not added.
+  lives in one module, not copied per file.
 - **Retries and drift.** Record the stage, the error and what changed before retrying
   a failed build, submission or deployment; compare SQL, migration history and schema
   before a drift repair.
@@ -132,7 +121,6 @@ npm run workspace -- prepare --task <name> --ref origin/master --regenerable nod
 
 - **Styling.** Uniwind. Edit shared colours in `shared/design/noctaliaPalette.ts`,
   then run `npm run uniwind:types`; do not hand-edit the generated colour block.
-  `champagne` is a fill, never text: use `text-champagne-on`, which keeps AA contrast.
   Migrate a component fully or not at all.
 - **Motion.** Use the primitives in `shared/ui/motion/`; tabs never slide.
 
@@ -143,10 +131,8 @@ le [guide de validation](doc_web_interne/docs/validation-proportionnee.md#prouve
 
 ## Notes dreamer
 
-The pre-push hook refuses a push to `master` without a passed proof and scans what is
-pushed for forbidden files and secrets; it does not replace `verify:pr`. No hosted CI
-validates the app: a prerequisite a check misses is installed on the machine, never
-skipped, and only `e2e-backend` may use a proof from the owner's machine
+No hosted CI validates the app: a prerequisite a check misses is installed on the
+machine, never skipped, and only `e2e-backend` may use a proof from the owner's machine
 ([local validation and CI](doc_web_interne/docs/repository-operations.md#local-validation-and-ci)).
 
 ## Publishing to production
