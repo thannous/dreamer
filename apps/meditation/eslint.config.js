@@ -34,6 +34,14 @@ const everywhere = [
     message: 'Layout presets were left at a partial opacity in this app: drive a shared value with withTiming, as components/atmosphere/Beat.tsx does.',
   },
 ];
+// One breath for the whole app: only the provider and the breathing-exercise
+// engine repeat an animation; a surface that pulses reads useBreath().
+const ownLoop = {
+  name: 'react-native-reanimated',
+  importNames: ['withRepeat'],
+  message: 'The breath is single: read useBreath() (context/BreathContext) and derive the pulse from it. A loop of its own drifts out of rhythm with the rest of the app.',
+};
+const loopOwners = ['context/BreathContext.tsx', 'hooks/useBreathEngine.ts'];
 const audio = {
   name: 'expo-audio',
   allowTypeImports: true,
@@ -81,7 +89,7 @@ module.exports = defineConfig([
     ignores: tests,
     plugins: { noctalia },
     rules: {
-      '@typescript-eslint/no-restricted-imports': restricted([...everywhere, audio, ...icons]),
+      '@typescript-eslint/no-restricted-imports': restricted([...everywhere, ownLoop, audio, ...icons]),
       'no-restricted-syntax': ['error', envAccess, tabSlide],
       'noctalia/no-fill-as-text': ['error', { fill: 'champagne', instead: 'Use tone="accent" on Text, or tone="onAccent" on a champagne fill.' }],
       'noctalia/no-text-colour-class': ['error', { components: ['Text'], colours: colourTokens }],
@@ -95,12 +103,16 @@ module.exports = defineConfig([
   },
   { files: ['lib/env.ts'], rules: { 'no-restricted-syntax': ['error', tabSlide] } },
   {
+    files: loopOwners,
+    rules: { '@typescript-eslint/no-restricted-imports': restricted([...everywhere, audio, ...icons]) },
+  },
+  {
     files: ['services/audioServiceReal.ts'],
-    rules: { '@typescript-eslint/no-restricted-imports': restricted([...everywhere, ...icons]) },
+    rules: { '@typescript-eslint/no-restricted-imports': restricted([...everywhere, ownLoop, ...icons]) },
   },
   {
     files: ['components/ui/icon-symbol.tsx', 'components/ui/icon-symbol.ios.tsx'],
-    rules: { '@typescript-eslint/no-restricted-imports': restricted([...everywhere, audio], []) },
+    rules: { '@typescript-eslint/no-restricted-imports': restricted([...everywhere, ownLoop, audio], []) },
   },
   {
     files: tests,
