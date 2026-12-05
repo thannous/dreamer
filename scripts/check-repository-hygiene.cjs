@@ -18,7 +18,7 @@ const otherInstructionFiles = new Set(['CLAUDE.md', 'GEMINI.md', '.cursorrules']
 const retiredSourceRoots = ['components/', 'constants/', 'context/', 'hooks/', 'lib/', 'mock-data/', 'services/'];
 // Meditation styles with Uniwind (Tailwind v4, CSS-first, tokens in global.css) and
 // needs no Babel configuration: either file would start a second, competing setup.
-const retiredConfiguration = /^apps\/meditation\/(?:tailwind\.config\.[cm]?[jt]s|babel\.config\.[cm]?js)$/;
+const retiredConfiguration = /^apps\/meditation\/(?:tailwind\.config\.[cm]?[jt]s|babel\.config\.(?:[cm]?[jt]s|json)|\.babelrc(?:\.[\w.]+)?)$/;
 // E2E is TesterArmy (tools/e2e): Maestro flows and the Playwright test runner are
 // retired, and no check would run a file added for them.
 const retiredTestRunner = /(?:^|\/)\.maestro\/|(?:^|\/)playwright\.config\.[cm]?[jt]s$/;

@@ -171,7 +171,20 @@ function checkNamedPaths(root, { guides = GUIDES, configs = CONFIGS } = {}) {
   const index = trackedIndex(root);
   const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
   const problems = [];
-  for (const guide of guides) if (index.files.has(guide)) problems.push(...guidePaths(guide, read(guide), index, read));
+  for (const guide of guides) {
+    if (!index.files.has(guide)) {
+      problems.push({ file: guide, named: guide, reason: 'guide not tracked: update GUIDES in scripts/check-named-paths.cjs' });
+      continue;
+    }
+    const markdown = read(guide);
+    problems.push(...guidePaths(guide, markdown, index, read));
+    if (guide === INSTRUCTION_FILE && overBudget(markdown)) {
+      problems.push({
+        file: guide, named: `${Buffer.byteLength(markdown, 'utf8')} bytes`,
+        reason: `over its ${INSTRUCTION_BUDGET}-byte budget: it is loaded into every agent session, so move the rule into a lint, a type or a test, or remove text of the same size`,
+      });
+    }
+  }
   for (const { file, ...options } of configs) {
     if (index.files.has(file)) problems.push(...configPaths(file, read(file), index, options));
     else problems.push({ file, named: file, reason: 'configuration file not tracked: update CONFIGS in scripts/check-named-paths.cjs' });
@@ -188,17 +201,11 @@ function main(root = path.resolve(__dirname, '..')) {
     process.exitCode = 1;
     return;
   }
-  const instructions = fs.readFileSync(path.join(root, INSTRUCTION_FILE), 'utf8');
-  if (overBudget(instructions)) {
-    console.error(`${INSTRUCTION_FILE} is ${Buffer.byteLength(instructions, 'utf8')} bytes, over its ${INSTRUCTION_BUDGET}-byte budget.`);
-    console.error('It is loaded into every agent session. Move the rule into a lint, a type or a test, or remove text of the same size.');
-    process.exitCode = 1;
-  }
   if (problems.length === 0) {
-    if (!process.exitCode) console.log(`Named paths passed (${GUIDES.length} guides, ${CONFIGS.length} configuration files).`);
+    console.log(`Named paths passed (${GUIDES.length} guides, ${CONFIGS.length} configuration files).`);
     return;
   }
-  console.error('These files name a path the Git index does not hold:');
+  console.error('These guides and configuration files need attention:');
   for (const problem of problems) console.error(`  ${problem.file}: ${problem.named} [${problem.reason}]`);
   console.error('Update the name to where the file lives now, or remove it. A path Git ignores on purpose goes in UNTRACKED_ON_PURPOSE.');
   process.exitCode = 1;

@@ -88,8 +88,9 @@ const textColourClass = {
   },
 };
 
-const HEX_COLOUR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const COLOUR_FUNCTION = /\b(?:rgba?|hsla?)\(/i;
+// A hex colour alone, in an arbitrary-value class (`bg-[#1a2b3c]`) or inside a shadow.
+const HEX_COLOUR = /(?<![\w&#])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\w-])/i;
+const COLOUR_FUNCTION = /\b(?:rgba?|hsla?|oklch|oklab|hwb|lab|lch)\(/i;
 
 const colourLiteral = {
   meta: {
@@ -101,7 +102,7 @@ const colourLiteral = {
   },
   create(context) {
     const check = (node, text) => {
-      if (HEX_COLOUR.test(text.trim()) || COLOUR_FUNCTION.test(text)) context.report({ node, messageId: 'literal' });
+      if (HEX_COLOUR.test(text) || COLOUR_FUNCTION.test(text)) context.report({ node, messageId: 'literal' });
     };
     return {
       Literal(node) { if (typeof node.value === 'string') check(node, node.value); },

@@ -14,7 +14,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "test": "jest",
-    "lint": "npm run brand:check && expo lint app components constants context hooks lib services tests",
+    "lint": "npm run brand:check && expo lint app components constants content context hooks lib services tests",
     "typecheck": "tsc --noEmit",
     "brand:check": "node ../../scripts/check-brand-tokens.js --meditation",
     "uniwind:types": "uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts",

@@ -68,12 +68,17 @@ test('a colour written in the code is refused; a token name or a computed value 
     'const s = { boxShadow: "0 0 12px rgba(212, 165, 116, 0.16)" };',
     'const s = `rgba(${red}, ${green}, ${blue}, 0.5)`;',
     'const s = "hsl(20 30% 40%)";',
+    'const c = "bg-[#FF0000] p-2";',
+    'const s = { boxShadow: "0 0 12px #D4A574" };',
+    'const s = "oklch(70% 0.1 200)";',
   ]) assert.equal(lint(code, 'no-colour-literal').length, 1, code);
   for (const code of [
     'const s = { backgroundColor: theme.accent };',
     'const c = "bg-ink-card";',
     'const id = "#section";',
     'const tag = "#1";',
+    'const link = "/guide#abc123-section";',
+    'const entity = "&#123;";',
     'const s = "argb(1)";',
   ]) assert.deepEqual(lint(code, 'no-colour-literal'), [], code);
 });

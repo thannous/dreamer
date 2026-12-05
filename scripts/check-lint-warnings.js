@@ -10,7 +10,7 @@ const { ESLint } = require('eslint');
 const TARGETS = ['app', 'apps/dreamer', 'apps/lucid/app', 'apps/lucid/core', 'apps/lucid/features', 'apps/lucid/tests', 'shared', 'tests', 'supabase/functions', 'scripts'];
 const BASELINE = 'scripts/lint-warnings-baseline.json';
 // A change to one of these can change the result of every file.
-const WHOLE_SCOPE = ['eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'scripts/check-lint-warnings.js', BASELINE];
+const WHOLE_SCOPE = ['eslint.config.js', 'scripts/eslint-noctalia-rules.cjs', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'scripts/check-lint-warnings.js', BASELINE];
 const CODE = /\.(?:[cm]?js|jsx|tsx?)$/;
 const key = finding => JSON.stringify([finding.file, finding.rule, finding.message, finding.sourceSha256]);
 

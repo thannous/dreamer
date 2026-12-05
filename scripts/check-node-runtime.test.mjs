@@ -31,9 +31,13 @@ test('mise, the EAS builds, the CircleCI image and every engines range name the 
     '.circleci/config.yml': /image:\s*cimg\/node:(\S+)/.exec(read('.circleci/config.yml'))?.[1],
   };
   for (const file of ['eas.json', 'apps/meditation/eas.json']) {
-    const builds = Object.entries(JSON.parse(read(file)).build ?? {}).filter(([, profile]) => profile.node !== undefined);
-    assert.ok(builds.length > 0, `${file} pins Node in a build profile`);
-    for (const [profile, { node }] of builds) named[`${file} build.${profile}`] = node;
+    // A profile builds with its own `node` or the one it inherits: one that leaves
+    // the chain builds with the image's default.
+    const builds = JSON.parse(read(file)).build ?? {};
+    const resolved = (name, seen = []) => (builds[name] === undefined || seen.includes(name) ? undefined
+      : builds[name].node ?? (builds[name].extends ? resolved(builds[name].extends, [...seen, name]) : undefined));
+    assert.ok(Object.keys(builds).length > 0, `${file} has build profiles`);
+    for (const profile of Object.keys(builds)) named[`${file} build.${profile}`] = resolved(profile);
   }
   for (const [where, value] of Object.entries(named)) assert.equal(value, version, where);
   const major = Number(version.split('.')[0]);

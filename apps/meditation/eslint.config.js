@@ -60,6 +60,15 @@ const envAccess = {
   selector: "MemberExpression[object.name='process'][property.name='env']",
   message: 'Read environment values through lib/env.ts: EXPO_PUBLIC_* is inlined only where the key is written in full, and one place keeps the list.',
 };
+// The import list above names the common presets; the props catch the other sixty.
+const layoutProp = {
+  selector: "JSXAttribute[name.name=/^(entering|exiting|layout)$/]",
+  message: 'Layout animations were left at a partial opacity in this app: drive a shared value with withTiming, as components/atmosphere/Beat.tsx does.',
+};
+const nativeLoop = {
+  selector: "CallExpression[callee.object.name='Animated'][callee.property.name='loop']",
+  message: 'The breath is single: read useBreath() (context/BreathContext) and derive the pulse from it.',
+};
 const tabSlide = {
   selector: "Property[key.name='animation'] Literal[value='shift']",
   message: "Tabs never slide: a tab is a place, not a step. Use animation: 'none' (or 'fade').",
@@ -90,7 +99,7 @@ module.exports = defineConfig([
     plugins: { noctalia },
     rules: {
       '@typescript-eslint/no-restricted-imports': restricted([...everywhere, ownLoop, audio, ...icons]),
-      'no-restricted-syntax': ['error', envAccess, tabSlide],
+      'no-restricted-syntax': ['error', envAccess, layoutProp, nativeLoop, tabSlide],
       'noctalia/no-fill-as-text': ['error', { fill: 'champagne', instead: 'Use tone="accent" on Text, or tone="onAccent" on a champagne fill.' }],
       'noctalia/no-text-colour-class': ['error', { components: ['Text'], colours: colourTokens }],
       'noctalia/loop-respects-reduced-motion': 'error',
@@ -101,7 +110,7 @@ module.exports = defineConfig([
     ignores: [...tests, ...colourLiteralDebt],
     rules: { 'noctalia/no-colour-literal': 'error' },
   },
-  { files: ['lib/env.ts'], rules: { 'no-restricted-syntax': ['error', tabSlide] } },
+  { files: ['lib/env.ts'], rules: { 'no-restricted-syntax': ['error', layoutProp, nativeLoop, tabSlide] } },
   {
     files: loopOwners,
     rules: { '@typescript-eslint/no-restricted-imports': restricted([...everywhere, audio, ...icons]) },

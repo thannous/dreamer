@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { CONFIGS, GUIDES, INSTRUCTION_BUDGET, overBudget, checkNamedPaths, configPaths, exists, guidePaths, indexOf } = require('./check-named-paths.cjs');
@@ -86,4 +88,16 @@ test('a configuration file that left the index is reported instead of skipped', 
 test('the guide every session loads is refused past its byte budget, counted in bytes', () => {
   assert.equal(overBudget('é'.repeat(INSTRUCTION_BUDGET / 2)), false);
   assert.equal(overBudget(`${'é'.repeat(INSTRUCTION_BUDGET / 2)}.`), true);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'named-paths-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    fs.writeFileSync(path.join(root, 'AGENTS.md'), `# Guide\n\n${'One more rule. '.repeat(INSTRUCTION_BUDGET / 10)}\n`);
+    execFileSync('git', ['add', 'AGENTS.md'], { cwd: root });
+    const problems = checkNamedPaths(root, { guides: ['AGENTS.md', 'GONE.md'], configs: [] });
+    assert.deepEqual(problems.map((problem) => problem.file), ['AGENTS.md', 'GONE.md']);
+    assert.match(problems[0].reason, /byte budget/);
+    assert.match(problems[1].reason, /guide not tracked/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

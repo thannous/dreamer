@@ -132,9 +132,20 @@ const testFiles = [
 
 const appSources = ['app/**/*.{ts,tsx}', 'apps/dreamer/**/*.{ts,tsx}', 'apps/lucid/**/*.{ts,tsx}', 'shared/**/*.{ts,tsx}'];
 // Files that call fetch without shared/network/http.ts: a local file URI, a bundled
-// asset, and the Lucid import that talks to another product's origin with its own
-// redirect and abort rules. The list only shrinks.
+// asset, the Lucid import that talks to another product's origin with its own
+// redirect and abort rules, and the AI answer read as a stream. The list only shrinks.
+const throughHttp = 'App requests go through fetchJSON in shared/network/http.ts (session token, timeout, retries, errors without the response body); URLs resolve in shared/network/config.ts.';
+// The other ways to reach fetch: Expo's own, and the global read as a property.
+const otherFetch = [
+  { selector: "ImportDeclaration[source.value='expo/fetch']", message: throughHttp },
+  { selector: "MemberExpression[object.name=/^(globalThis|window|global|self)$/][property.name='fetch']", message: throughHttp },
+];
+const tabSlide = {
+  selector: "Property[key.name='animation'] Literal[value='shift']",
+  message: "Tabs never slide: a tab is a place, not a step. Use animation: 'none' (or 'fade').",
+};
 const directFetch = [
+  'apps/dreamer/features/analysis/ai/real.ts',
   'apps/dreamer/features/journal/media/nativeImageAdapter.ts',
   'apps/dreamer/features/symbols/contentAsset.web.ts',
   'apps/lucid/features/journal-import/runtime.ts',
@@ -183,20 +194,15 @@ module.exports = defineConfig([
     files: appSources,
     ignores: [...testFiles, 'shared/network/**', ...directFetch],
     rules: {
-      'no-restricted-globals': ['error', {
-        name: 'fetch',
-        message: 'App requests go through fetchJSON in shared/network/http.ts (session token, timeout, retries, errors without the response body); URLs resolve in shared/network/config.ts.',
-      }],
+      'no-restricted-globals': ['error', { name: 'fetch', message: throughHttp }],
+      'no-restricted-syntax': ['error', ...otherFetch],
     },
   },
   {
-    files: ['**/(tabs)/_layout.tsx'],
-    rules: {
-      'no-restricted-syntax': ['error', {
-        selector: "Property[key.name='animation'] Literal[value='shift']",
-        message: "Tabs never slide: a tab is a place, not a step. Use animation: 'none' (or 'fade').",
-      }],
-    },
+    // The files that render a tab navigator. A later block replaces the rule's
+    // options, so this one repeats the fetch selectors.
+    files: ['**/(tabs)/_layout.tsx', 'apps/dreamer/core/navigation/TabLayout.tsx'],
+    rules: { 'no-restricted-syntax': ['error', ...otherFetch, tabSlide] },
   },
   {
     files: ['**/*.{ts,tsx}'],
