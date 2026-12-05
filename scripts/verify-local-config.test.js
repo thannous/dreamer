@@ -201,7 +201,7 @@ describe('verify-local.config.mjs', () => {
     expect(contracts).toBeDefined();
     expect(contracts.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
     for (const key of ['when', 'targets', 'inputs', 'exclude']) expect(contracts[key]).toBeUndefined();
-    expect(contracts.command).toBe('npm run paths:check && npm run siblings:check && npm run test:source-contracts');
+    expect(contracts.command).toBe('npm run paths:check && npm run siblings:check && npm run test:source-contracts && node --test scripts/eslint-noctalia-rules.test.cjs');
     const scripts = scriptsOf('package.json');
     expect(scripts['paths:check']).toBe('node scripts/check-named-paths.cjs');
     expect(scripts['siblings:check']).toBe('node scripts/check-platform-siblings.cjs');
@@ -693,7 +693,7 @@ describe('verify-local.config.mjs', () => {
   });
 });
 
-// ---- Every test file runs somewhere (AGENTS.md, Tests): a file no runner
+// ---- Every test file runs somewhere: a file no runner
 // collects stays green while its code drifts red. The guard reads the check
 // commands as the engine runs them (through npm scripts, `cd` and runner
 // scripts) and asks Jest, vitest and the e2e CLI what those invocations collect.

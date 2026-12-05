@@ -41,8 +41,8 @@ follow the [backend guide](../../supabase/README.md).
 
 The mock journeys exercise simulated authentication, analysis, notifications and
 purchase behavior. Native storage, real backend access and purchase transactions
-have their own qualification paths in the [repository task index](README.md).
+have their own qualification paths in [repository operations](repository-operations.md).
 
 For fixtures and generators, use [apps/dreamer/core/mock-data/README.md](../../apps/dreamer/core/mock-data/README.md).
 The runtime profile implementation lives in [scripts/expo-safe-runner.js](../../scripts/expo-safe-runner.js);
-[AGENTS.md](../../AGENTS.md) defines contribution and delivery rules.
+[AGENTS.md](../../AGENTS.md) holds the repository rules.

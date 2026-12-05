@@ -1,7 +1,7 @@
 # Qualification TalkBack sur Motorola
 
 Protocole court pour le Journal Noctalia. Il complète les quatre étapes du guide
-[AGENTS.md](../../AGENTS.md) et la [validation proportionnée](validation-proportionnee.md).
+[AGENTS.md](../../AGENTS.md).
 Une demande de correction doit aller jusqu'au correctif et au retest autorisé ;
 un rapport de défaut ne termine pas cette correction. Un audit peut conclure à
 un échec, en distinguant défaut produit et preuve indisponible.

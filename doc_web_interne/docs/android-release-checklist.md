@@ -3,9 +3,8 @@
 Guide opérationnel actualisé le 2 octobre 2026. Cette checklist couvre la
 qualification Android avant Google Play Internal Testing. Le
 [guide de release mobile](MOBILE_VERSIONING.md) est l'entrée pour préparer les
-versions, construire et envoyer un build précis ; la
-[validation proportionnée](validation-proportionnee.md) choisit les contrôles
-selon le changement. Les commandes de build et d'envoi exigent leurs autorisations.
+versions, construire et envoyer un build précis ; les contrôles
+se choisissent selon le changement. Les commandes de build et d'envoi exigent leurs autorisations.
 
 Relire l'identité du candidat et les métadonnées Play/EAS pour chaque release.
 Les cases ci-dessous sont à requalifier ; elles ne déclarent pas l'état courant

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pre-push hook (AGENTS.md, "Livraison").
+# Pre-push hook (AGENTS.md, rule 3).
 # It takes a few seconds and runs no suite: forbidden files, secrets and file
 # size of what the push sends, then the proof of the pushed tree. A push to
 # the main branch is refused without a passed proof of that tree; on any other

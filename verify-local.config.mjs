@@ -1,7 +1,7 @@
 // Checks of the common delivery rule for this repository, read by
 // scripts/verify-local.mjs. The rule is this repository's own copy,
 // doc_web_interne/docs/regle-commune-livraison.md; what is specific to dreamer
-// is in AGENTS.md, "Notes dreamer". The engine and its tests are this repository's own
+// is in this file. The engine and its tests are this repository's own
 // copy: each repository pins its own ENGINE_SHA256 (below) and verifies it
 // locally; an engine fix is worth porting to the others, but nothing checks
 // that across repositories. This file is standalone data; the verifier copies it outside the checkout.
@@ -188,6 +188,8 @@ const MEDITATION = [
   'scripts/android-device-lock.js',
   'scripts/check-monorepo-boundaries*.js',
   'scripts/check-brand-tokens.js',
+  // apps/meditation/eslint.config.js loads its rules from here.
+  'scripts/eslint-noctalia-rules.cjs',
   // Its guide and store texts: the checks below compile, lint and test code only.
   '!**/*.md', '!**/*.mdx',
 ];
@@ -576,7 +578,10 @@ export default {
     {
       name: 'node-runtime',
       command: 'node scripts/check-node-runtime.mjs && node --test scripts/check-node-runtime.test.mjs',
-      inputs: ['.nvmrc', 'scripts/check-node-runtime.mjs', 'scripts/check-node-runtime.test.mjs'],
+      // Its test also compares every other place that names a Node with .nvmrc.
+      inputs: ['.nvmrc', 'scripts/check-node-runtime.mjs', 'scripts/check-node-runtime.test.mjs',
+        'mise.toml', '.circleci/config.yml', 'eas.json', 'apps/meditation/eas.json',
+        'package.json', 'apps/meditation/package.json', 'apps/site/package.json', 'tools/e2e/package.json', 'tools/expo-agent/package.json'],
     },
     // The checks up to mobile-versions write no file another one reads (their
     // scratch repositories and caches are their own), so they run as one
@@ -694,9 +699,11 @@ export default {
     // names: a moved file, or an export added to one sibling, fails no compiler
     // and no unit test. About one second. Whole-tree inputs on purpose: the
     // failure is a path that left the tree.
+    // Also the lint rules that replaced sentences of the guides (scripts/eslint-noctalia-rules.cjs),
+    // on the code each sentence forbade.
     {
       name: 'source-contracts',
-      command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts',
+      command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts && node --test scripts/eslint-noctalia-rules.test.cjs',
       parallel: true,
     },
     // A new public table gets no Data API grant (Supabase from 2026-10-30, and
@@ -727,7 +734,7 @@ export default {
         'doc_web_interne/docs/qa/ti559-chat20-2026-09-09/results.json',
       ]),
     },
-    // Every test file runs in a check (AGENTS.md, Tests): the guard reads these
+    // Every test file runs in a check: the guard reads these
     // commands and asks Jest, vitest and the e2e CLI what they collect. Five files
     // no runner collected were found by hand, one drifted red unseen. Whole-tree
     // inputs on purpose: a test file added anywhere, or a command that stops
