@@ -99,7 +99,7 @@ import { isMockModeEnabled } from '@/shared/platform/env';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType } from '@/shared/network/errors';
 import { QuotaError } from '@/apps/dreamer/features/quota/errors';
-import { getDreamImageCacheKey, getDreamImageVersion, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
+import { getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,
   resolveJournalIllustrationCta,
@@ -380,7 +380,7 @@ function ArrivalLater({ play, ready, children }: { play: boolean; ready: boolean
 
 export function JournalDetailScreen() {
   const route = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[];
-    recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; share?: string; edit?: string }>();
+    recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; share?: string; edit?: string; fromTrendsPreview?: string }>();
   // Arriving from the capture seal, the page has its own ceremony: it does not also fall shut.
   const [arrivedFromSeal] = useState(() => isJournalSavedConfirmationParam(route.saved));
   const { user } = useAuth();
@@ -390,7 +390,9 @@ export function JournalDetailScreen() {
   // On a phone, opened to be read, it shows its likeness at once. Not when it is asked to act or
   // scroll on arrival, opens on its saved moment, or shows a reading under way, none of which its
   // likeness draws; nor on the web, where a wheel would scroll the page hidden beneath it.
+  // On iOS the constellation sheet has already previewed the dream, so open the readable page.
   const [opensOnLikeness] = useState(() => Platform.OS !== 'web' && !arrivedFromSeal && !route.recall
+    && !(Platform.OS === 'ios' && route.fromTrendsPreview === '1')
     && !route.autoAnalyze && !route.analyzeAfterPurchase && !route.share && route.edit !== '1' && dream?.analysisStatus !== 'pending'
     && !shouldOfferSavedDreamAnalysis({
       savedParam: route.saved,
@@ -423,7 +425,7 @@ export function JournalDetailScreen() {
       remoteId: target.remoteId != null ? String(target.remoteId) : undefined,
       clientRequestId: target.clientRequestId || undefined,
       saved: undefined, recall: undefined, autoAnalyze: undefined, share: undefined, edit: undefined,
-      analyzeAfterPurchase: undefined, analysisOwnerId: undefined,
+      analyzeAfterPurchase: undefined, analysisOwnerId: undefined, fromTrendsPreview: undefined,
     });
   }, []);
   // Held here, above the turner: once the dream leaves the store, the page is no longer
@@ -1427,15 +1429,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   }, [dream, shareMessage]);
   // Use full-resolution image config for detail view
   const imageConfig = useMemo(() => getImageConfig('full'), []);
-  const imageVersion = useMemo(() => {
-    if (!dream?.imageUrl) return undefined;
-    return getDreamImageVersion(dream);
-  }, [dream]);
-  const imageCacheKey = dream ? getDreamImageCacheKey(dream) : undefined;
-  const displayImageUrl = useMemo(() => {
-    if (!dream?.imageUrl) return undefined;
-    return media.imageUrl ? withCacheBuster(media.imageUrl, imageVersion) : undefined;
-  }, [dream?.imageUrl, media.imageUrl, imageVersion]);
+  const { imageUrl: resolvedImageUrl, imageCacheKey: resolvedImageKey } = media;
+  const originalImage = useMemo(() => getDreamOriginalImageSource(dream, {
+    imageUrl: resolvedImageUrl, imageCacheKey: resolvedImageKey,
+  }), [dream, resolvedImageKey, resolvedImageUrl]);
+  const displayImageUrl = originalImage?.uri;
 
   const imageTraceKey = `image:${dream?.clientRequestId ?? dream?.id}`;
   useEffect(() => {
@@ -2015,7 +2013,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     });
     return () => cancelAnimationFrame(frame);
   }, [dreamTarget, pageReady, windowHandedOver]);
-  const paintedArtwork = !coverImageFailed && displayImageUrl ? { uri: displayImageUrl, cacheKey: imageCacheKey } : null;
+  const paintedArtwork = coverImageFailed ? null : originalImage;
   // Act III keeps painting until the image can actually be shown: stored artwork is
   // saved on the dream before its signed URL resolves. Its landing plays once per visit,
   // even when an editor hides and remounts the illustration.
@@ -2959,13 +2957,13 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         dominantUntil={spreadOpen ? Number.POSITIVE_INFINITY : coverHeight * 0.35}>
       {/* Beneath, the painting the journal's card already holds: the page opens on it, and the
           original sharpens it once loaded. */}
-      {coverPlaceholder ? (
+      {coverPlaceholder && (coverPlaceholder.cacheKey ?? coverPlaceholder.uri) !== (originalImage?.cacheKey ?? displayImageUrl) ? (
         <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk"
           transition={0} accessible={false} />
       ) : null}
       <Image
         key={displayImageUrl ?? dream.imageUrl}
-        source={displayImageUrl ? { uri: displayImageUrl, cacheKey: imageCacheKey } : null}
+        source={originalImage}
         style={{ width: '100%', height: '100%' }}
         contentFit="cover"
         onError={() => setFailedCoverUri(displayImageUrl ?? null)}
@@ -3566,7 +3564,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
               style={{ paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
               {dream.imageUrl ? (
                 <Image
-                  source={displayImageUrl ? { uri: displayImageUrl, cacheKey: imageCacheKey } : null}
+                  source={originalImage}
                   style={{ width: '100%', height: '80%' }}
                   contentFit="contain"
                 />

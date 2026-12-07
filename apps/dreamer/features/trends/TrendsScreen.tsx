@@ -5,7 +5,7 @@ import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/Jo
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   Platform,
   Text,
@@ -22,6 +22,7 @@ import { getFreeAnalysesNudge } from '@/apps/dreamer/features/quota/FreeAnalyses
 import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
 import { PeriodSeal, PERIOD_SEAL_SIZE } from '@/apps/dreamer/features/trends/PeriodSeal';
 import { TrendsConstellations } from '@/apps/dreamer/features/trends/TrendsConstellations';
+import { TrendsDreamPreview } from '@/apps/dreamer/features/trends/TrendsDreamPreview';
 import { TrendsFigures } from '@/apps/dreamer/features/trends/TrendsFigures';
 import { TrendsMoonLetters } from '@/apps/dreamer/features/trends/TrendsMoonLetters';
 import { TrendsNights } from '@/apps/dreamer/features/trends/TrendsNights';
@@ -35,7 +36,7 @@ import { DESKTOP_BREAKPOINT, getBottomNavigationLayout, getTabletTabLayout } fro
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useAuth } from '@/shared/auth/AuthContext';
-import { useDreams } from '@/apps/dreamer/features/journal/DreamsContext';
+import { useDreams, useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useClearWebFocus } from '@/apps/dreamer/core/hooks/useClearWebFocus';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
@@ -61,12 +62,13 @@ import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
 import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
-import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeek, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
+import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeeks, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/shared/ui/headerStretch';
 
 const COMPACT_BREAKPOINT = 360;
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
+type DreamPreview = { dreams: readonly DreamAnalysis[]; week?: WeekNights };
 
 /** The journal opened on some of the period's dreams; `all` carries no dates. */
 function openJournal(trends: DreamTrends, request: JournalFilterRequest) {
@@ -116,6 +118,42 @@ function sealSentence(trends: DreamTrends, selected: DreamTheme | null, t: Trans
 }
 
 export function TrendsScreen() {
+  const { loaded } = useDreamsData();
+  const { sessionGeneration } = useAuth();
+  const [selection, setSelection] = useState<{ generation: number; preview: DreamPreview } | null>(null);
+  const showPreview = useCallback((preview: DreamPreview) => setSelection({ generation: sessionGeneration, preview }), [sessionGeneration]);
+  const closePreview = useCallback(() => setSelection(null), []);
+  const dreamPreview = loaded && selection && selection.generation === sessionGeneration ? selection.preview : null;
+  const week = dreamPreview?.week;
+  return (
+    <>
+      <TrendsScreenContent onPreview={showPreview} />
+      {dreamPreview && (
+        <TrendsDreamPreview dreams={dreamPreview.dreams} onClose={closePreview}
+          onOpenDream={openPreviewDream} onOpenWeek={week ? () => openWeek(week) : undefined} />
+      )}
+    </>
+  );
+}
+
+function openDream(dream: DreamAnalysis) {
+  router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) });
+}
+
+function openPreviewDream(dream: DreamAnalysis) {
+  const params = getDreamRouteParams(dream);
+  router.push({ pathname: '/journal/[id]', params: Platform.OS === 'ios' ? { ...params, fromTrendsPreview: '1' } : params });
+}
+
+function openWeek(week: WeekNights) {
+  router.navigate({
+    pathname: '/(tabs)/journal',
+    params: toJournalFilterParams({ from: getLocalDateKey(week.start), to: getLocalDateKey(week.end - 1) }, String(Date.now())),
+  });
+}
+
+// Opening the sheet keeps the already drawn sky and archive below it in place.
+const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { onPreview: (preview: DreamPreview) => void }) {
   // This screen's own scroll, published to its header painting and title.
   const onHeaderScroll = useHeaderScroll();
   const { dreams, loaded, completeness, reloadDreams } = useDreams();
@@ -182,17 +220,18 @@ export function TrendsScreen() {
   const sky = useMemo(() => buildDreamSky(dreams, trends.range, periodSymbols), [dreams, periodSymbols, trends.range]);
   // The formed weeks belong to the whole journal, whatever the period.
   const formedWeeks = useMemo(() => getFormedWeeks(dreams), [dreams]);
-  // Named once per journal: each name reads the whole symbol index.
-  const weekNames = useMemo(() => {
-    if (formedWeeks.length === 0) return new Map<number, string>();
-    const index = getSymbolIndex(dreams, currentLang);
-    return new Map(formedWeeks.map((week) => {
-      const name = nameWeek(week, index);
-      return [week.start, !name
-        ? t('trends.constellations.week_of', { date: withFirstDayOrdinal(formatDate(week.start, { day: 'numeric', month: 'long' }), locale) })
-        : 'symbol' in name ? name.symbol.name : getDreamThemeLabel(name.theme, t) ?? name.theme];
-    }));
-  }, [currentLang, dreams, formatDate, formedWeeks, locale, t]);
+  const weekNames = useMemo(() => nameWeeks(formedWeeks, formedWeeks.length ? getSymbolIndex(dreams, currentLang) : null),
+    [currentLang, dreams, formedWeeks]);
+  const nameOfWeek = useCallback((week: WeekNights) => {
+    const name = weekNames.get(week.start);
+    if (name) return 'symbol' in name ? name.symbol.name : getDreamThemeLabel(name.theme, t) ?? name.theme;
+    const date = withFirstDayOrdinal(formatDate(week.start, { day: 'numeric', month: 'long' }), locale);
+    return t('trends.constellations.week_of', { date });
+  }, [formatDate, locale, t, weekNames]);
+  const shortDate = useCallback((value: number) => formatDate(value, { day: 'numeric', month: 'short' }), [formatDate]);
+  const datesOfWeek = useCallback((week: WeekNights) => t('trends.range', {
+    start: shortDate(week.start), end: shortDate(week.end - 1),
+  }), [shortDate, t]);
 
   const { nightsRef, returnsRef, skyRef, nightsLit, returnsLit, skyLit, onRevealLayout, onRevealScroll } =
     useTrendsReveal(loaded && !trends.empty, trends.count > 0);
@@ -209,17 +248,10 @@ export function TrendsScreen() {
     setSelectedTheme((current) => (current === theme ? null : theme));
   }, []);
 
-  const openDream = useCallback((dream: DreamAnalysis) => {
-    router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) });
-  }, []);
-
-  // A formed week opens the journal on its Monday to its Sunday.
-  const openWeek = useCallback((week: WeekNights) => {
-    router.navigate({
-      pathname: '/(tabs)/journal',
-      params: toJournalFilterParams({ from: getLocalDateKey(week.start), to: getLocalDateKey(week.end - 1) }, String(Date.now())),
-    });
-  }, []);
+  const previewDream = useCallback((dream: DreamAnalysis) => onPreview({ dreams: [dream] }), [onPreview]);
+  const previewWeek = useCallback((week: WeekNights) => {
+    onPreview({ dreams: [...week.dreams].reverse(), week });
+  }, [onPreview]);
 
   const capture = useCallback(() => {
     router.push('/recording');
@@ -277,7 +309,6 @@ export function TrendsScreen() {
   const ink = noctalia.accent.text;
   const shownTheme = selectedTheme ?? trends.themes.dominant;
   const shownCount = shownTheme ? trends.themes.counts[shownTheme] : 0;
-  const shortDate = (value: number) => formatDate(value, { day: 'numeric', month: 'short' });
   const rangeLabel = trends.period === 'all'
     ? t('trends.range.since', { date: formatDate(trends.range.start, { day: 'numeric', month: 'short', year: 'numeric' }) })
     : t('trends.range', { start: shortDate(trends.range.start), end: shortDate(trends.range.end) });
@@ -384,17 +415,14 @@ export function TrendsScreen() {
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
       <TrendsSky sky={sky} lit={skyLit} reduced={reduced}
         t={t} formatNumber={formatNumber}
-        formatDate={formatDate} onOpenDream={openDream} />
+        formatDate={formatDate} onOpenDream={previewDream} />
     </View>
   ) : null;
 
   const constellationsSection = (
     <View className="border-t border-line pt-7">
       <TrendsConstellations weeks={formedWeeks} goal={CONSTELLATION_NIGHTS}
-        t={t} formatNumber={formatNumber}
-        nameOf={(week) => weekNames.get(week.start) ?? ''}
-        datesOf={(week) => t('trends.range', { start: shortDate(week.start), end: shortDate(week.end - 1) })}
-        onOpenWeek={openWeek} />
+        t={t} formatNumber={formatNumber} nameOf={nameOfWeek} datesOf={datesOfWeek} onOpenWeek={previewWeek} />
     </View>
   );
 
@@ -478,4 +506,4 @@ export function TrendsScreen() {
       ) : null}
     </View>
   );
-}
+});

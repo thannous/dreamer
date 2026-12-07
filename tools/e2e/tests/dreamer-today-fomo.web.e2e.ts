@@ -185,8 +185,17 @@ test('five nights noted from Monday form the week constellation, which Trends ke
   await expect.poll(tilt).toBeGreaterThan(0.1);
   await info.attach('archived-constellation-tilted', { body: await week.screenshot(), contentType: 'image/png' });
 
-  // The week opens the journal on its Monday to its Sunday.
   await week.click();
+  const preview = page.getByTestId('trends.preview');
+  const story = preview.getByTestId('trends.preview.transcript');
+  await expect(story).toContainText(WEEK[4].story);
+  await expect(preview.getByTestId('trends.preview.seal')).toBeVisible();
+  await preview.getByTestId('trends.preview.dream.1').click();
+  await expect(story).toContainText(WEEK[3].story);
+  await info.attach('constellation-dream-preview', { body: await preview.screenshot(), contentType: 'image/png' });
+
+  // The link in the preview opens the journal on the week's Monday to Sunday.
+  await preview.getByTestId('trends.preview.openWeek').click();
   await expect(page.getByTestId('btn.filterDate').filter({ visible: true })).toBeVisible();
   const dreams = page.getByTestId(/^dream\.item\.\d+$/).filter({ visible: true });
   await expect(dreams).toHaveCount(WEEK.length);

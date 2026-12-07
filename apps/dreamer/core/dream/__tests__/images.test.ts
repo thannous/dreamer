@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   getDreamImageVersion,
+  getDreamOriginalImageSource,
   getDreamThumbnailUri,
   getImageConfig,
   getThumbnailUrl,
@@ -9,6 +10,26 @@ import {
 } from '../images';
 
 describe('imageUtils', () => {
+
+  describe('getDreamOriginalImageSource', () => {
+    it('keeps the signed token and scoped key for private media, and waits for resolution', () => {
+      const dream = { imageUrl: 'dream-images/account/portrait.jpg', imageUpdatedAt: 12 };
+      const uri = 'https://storage.example/portrait.jpg?token=short-lived';
+      expect(getDreamOriginalImageSource(dream, { imageUrl: '' })).toBeNull();
+      expect(getDreamOriginalImageSource(dream, { imageUrl: uri, imageCacheKey: 'scoped-original' }))
+        .toEqual({ uri: `${uri}&v=12`, cacheKey: 'scoped-original' });
+      expect(getDreamOriginalImageSource({ imageUrl: dream.imageUrl, id: 33 }, { imageUrl: uri }))
+        .toEqual({ uri: `${uri}&v=33`, cacheKey: undefined });
+    });
+
+    it('shares a direct original while giving later versions a distinct cache entry', () => {
+      const imageUrl = 'https://example.com/image.jpg';
+      expect(getDreamOriginalImageSource({ imageUrl, imageUpdatedAt: 123 }, { imageUrl }))
+        .toEqual({ uri: `${imageUrl}?v=123`, cacheKey: `${imageUrl}|123` });
+      expect(getDreamOriginalImageSource({ imageUrl, imageUpdatedAt: 124 }, { imageUrl }))
+        .toEqual({ uri: `${imageUrl}?v=124`, cacheKey: `${imageUrl}|124` });
+    });
+  });
 
   describe('getThumbnailUrl', () => {
     it('given empty url when getting thumbnail then returns empty url', () => {

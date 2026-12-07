@@ -70,8 +70,8 @@ export function WeekConstellationFigure({ week, width, height, archive = false, 
         {newest ? <Circle cx={newest.x} cy={newest.y} r={newest.radius * 1.65} fill={`url(#halo${id})`} /> : null}
         {points.map((point, day) => point.noted ? null
           : <Circle key={day} cx={point.x} cy={point.y} r={1.15} fill={metal.silver.ink} opacity={0.6} />)}
-        <ConstellationStars stars={stars} width={width} height={height} lit reduced={reduced}
-          focus={`${week.start}-${latest}-${engaged}`} />
+        <ConstellationStars stars={stars} width={width} height={height} lit={!archive || engaged} reduced={reduced}
+          focus={archive ? `${week.start}-${latest}` : `${week.start}-${latest}-${engaged}`} />
       </Svg>
     </Animated.View>
   );

@@ -69,30 +69,62 @@ export function canStillForm(week: WeekNights, now: number): boolean {
   return week.count + open >= CONSTELLATION_NIGHTS;
 }
 
-/**
- * What a formed week is named after: the symbol its readings hold most often, the dreamer's
- * own before the dictionary's on a tie, else the theme most of its dreams share.
- */
-export function nameWeek(
-  week: WeekNights,
-  index: SymbolIndex | null,
-): { symbol: LinkedSymbol } | { theme: DreamTheme } | null {
-  const analyzed = new Set(week.dreams.filter(isDreamAnalyzed).map((dream) => dream.id));
-  let best: { symbol: LinkedSymbol; count: number; last: number } | null = null;
-  for (const symbol of index?.symbols.values() ?? []) {
-    const seen = symbol.appearances.filter(({ dream }) => analyzed.has(dream.id));
-    if (seen.length === 0) continue;
-    const candidate = { symbol, count: seen.length, last: seen[seen.length - 1].dream.id };
-    if (!best || candidate.count > best.count || (candidate.count === best.count && (candidate.last > best.last
-      || (candidate.last === best.last && symbol.kind === 'personal' && best.symbol.kind !== 'personal')))) {
-      best = candidate;
-    }
-  }
-  if (best) return { symbol: best.symbol };
+type WeekName = { symbol: LinkedSymbol } | { theme: DreamTheme } | null;
+type AppearanceCount = { count: number; last: number };
+type WeekSymbol = AppearanceCount & { symbol: LinkedSymbol };
+
+function nameWeekByTheme(week: WeekNights): WeekName {
   const themes = new Map<DreamTheme, number>();
   for (const dream of week.dreams) if (dream.theme) themes.set(dream.theme, (themes.get(dream.theme) ?? 0) + 1);
   const theme = [...themes].sort((a, b) => b[1] - a[1])[0];
   return theme ? { theme: theme[0] } : null;
+}
+
+function ranksHigher(candidate: AppearanceCount, symbol: LinkedSymbol, best: WeekSymbol): boolean {
+  if (candidate.count !== best.count) return candidate.count > best.count;
+  if (candidate.last !== best.last) return candidate.last > best.last;
+  return symbol.kind === 'personal' && best.symbol.kind !== 'personal';
+}
+
+/** Name calendar weeks in one scan of the journal's symbol appearances. */
+export function nameWeeks(weeks: readonly WeekNights[], index: SymbolIndex | null): Map<number, WeekName> {
+  const weekByDreamId = new Map<number, number>();
+  const winners = new Map<number, WeekSymbol>();
+  if (index && weeks.length > 0) {
+    for (const week of weeks) {
+      for (const dream of week.dreams) {
+        if (isDreamAnalyzed(dream)) weekByDreamId.set(dream.id, week.start);
+      }
+    }
+    const appearances = new Map<number, AppearanceCount>();
+    for (const symbol of weekByDreamId.size > 0 ? index.symbols.values() : []) {
+      appearances.clear();
+      for (const { dream } of symbol.appearances) {
+        const weekStart = weekByDreamId.get(dream.id);
+        if (weekStart === undefined) continue;
+        const seen = appearances.get(weekStart);
+        if (seen) {
+          seen.count++;
+          seen.last = dream.id;
+        } else {
+          appearances.set(weekStart, { count: 1, last: dream.id });
+        }
+      }
+      for (const [weekStart, candidate] of appearances) {
+        const best = winners.get(weekStart);
+        if (!best || ranksHigher(candidate, symbol, best)) winners.set(weekStart, { ...candidate, symbol });
+      }
+    }
+  }
+  return new Map(weeks.map((week) => {
+    const winner = winners.get(week.start);
+    return [week.start, winner ? { symbol: winner.symbol } : nameWeekByTheme(week)];
+  }));
+}
+
+/** Name a single week using the same symbol ranking and theme fallback as the archive. */
+export function nameWeek(week: WeekNights, index: SymbolIndex | null): WeekName {
+  return nameWeeks([week], index).get(week.start) ?? null;
 }
 
 /** A star's height in its week's figure, between 0 and 1: scattered, yet the same at every visit. */

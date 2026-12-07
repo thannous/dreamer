@@ -1,7 +1,7 @@
 import type { LinkedSymbol, SymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
 import {
-  canStillForm, getFormedWeeks, getWeekNights, nameWeek, startOfWeek, starHeight,
+  canStillForm, getFormedWeeks, getWeekNights, nameWeek, nameWeeks, startOfWeek, starHeight,
 } from '@/apps/dreamer/features/trends/weekConstellations';
 
 const at = (month: number, day: number, hour = 7) => new Date(2026, month - 1, day, hour).getTime();
@@ -80,6 +80,19 @@ describe('naming', () => {
     expect(nameWeek(week, index())).toEqual({ theme: 'calm' });
     expect(nameWeek(week, null)).toEqual({ theme: 'calm' });
     expect(nameWeek(getWeekNights([19, 20, 21, 22, 23].map((day) => dream(at(10, day))), at(10, 25)), null)).toBeNull();
+  });
+
+  it('counts shared symbols separately for each week and keeps insertion order for exact ties', () => {
+    const olderDays = [12, 13, 14, 15, 16].map((day) => read(at(10, day), 'noir'));
+    const unanalyzed = dream(at(10, 24), { theme: 'calm' });
+    const weeks = getFormedWeeks([...days, ...olderDays, unanalyzed]);
+    const house = symbol('d:house', 'dictionary', [olderDays[0], days[0], days[4]]);
+    const sea = symbol('d:sea', 'dictionary', [...olderDays.slice(2), days[0], days[4]]);
+    const nearby = symbol('p:nearby', 'personal', [days[4], unanalyzed]);
+
+    expect(nameWeeks(weeks, index(house, sea, nearby))).toEqual(new Map([
+      [MONDAY, { symbol: house }], [at(10, 12, 0), { symbol: sea }],
+    ]));
   });
 });
 
