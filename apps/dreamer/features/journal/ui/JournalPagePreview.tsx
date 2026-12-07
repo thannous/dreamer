@@ -28,7 +28,7 @@ import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatti
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
-import { getDreamImageVersion, withCacheBuster } from '@/apps/dreamer/core/dream/images';
+import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
 import { shouldShowCompletedJournalReading } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
@@ -75,10 +75,7 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   // over the painting its card holds. At the top of the page, where a turned-to page opens, it
   // rests undrifted, enlarged as the page's own painting is for its tilt.
   const plated = Boolean(dream.imageUrl?.trim()) && !(media.error && !media.imageUrl);
-  const imageVersion = dream.imageUrl ? getDreamImageVersion(dream) : undefined;
-  const cover = plated && media.imageUrl
-    ? { uri: withCacheBuster(media.imageUrl, imageVersion), cacheKey: imageVersion ? `${dream.imageUrl}|${imageVersion}` : undefined }
-    : null;
+  const cover = plated ? getDreamOriginalImageSource(dream, media) : null;
   // Two facing pages hold their plate still: it does not drift with the reading beside it.
   const coverTravel = spread ? 0 : Math.round(height * 0.06);
 
@@ -173,10 +170,10 @@ export function JournalPagePreview({ dream, folio, height, side }: {
       picture={(
         <View style={{ position: 'absolute', left: 0, right: 0, top: -coverTravel, bottom: -coverTravel }}>
           <PaintingAtRest>
-            {coverPlaceholder ? (
+            {coverPlaceholder && (coverPlaceholder.cacheKey ?? coverPlaceholder.uri) !== (cover?.cacheKey ?? cover?.uri) ? (
               <Image source={coverPlaceholder} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
             ) : null}
-            {cover ? <Image source={cover} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+            {cover ? <Image source={cover} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" /> : null}
           </PaintingAtRest>
         </View>
       )}>

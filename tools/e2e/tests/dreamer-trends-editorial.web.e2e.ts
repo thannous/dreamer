@@ -220,7 +220,7 @@ test('each door opens the journal on exactly those dreams, and the period change
 });
 
 for (const motion of ['no-preference', 'reduce'] as const) {
-  test(`the orbital sky opens the dream beneath its star with motion ${motion}`, async ({ page }, info) => {
+  test(`the orbital sky previews and opens the dream beneath its star with motion ${motion}`, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: motion });
     await startGuest(page);
     await signInPlus(page);
@@ -258,6 +258,9 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     const box = await ring.boundingBox();
     if (!box) throw new Error('The selected star has no position');
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('Ocean of Stars');
+    await expect(page.getByTestId('trends.preview.transcript')).toContainText('I was swimming in an ocean');
+    await page.getByTestId('trends.preview.open').click();
     await expect(page.getByTestId('component.transcriptCard')).toContainText('I was swimming in an ocean');
   });
 }

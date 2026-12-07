@@ -16,6 +16,7 @@ let mockBottomInset = 0;
 let mockInSideColumn = false;
 let mockPlatformOS: 'web' | 'ios' = 'web';
 let mockUser: { id: string } | null = null;
+let mockSessionGeneration = 0;
 let mockQuota: { tier: string; usage?: unknown; loading: boolean; error: Error | null } = { tier: 'guest', loading: false, error: null };
 jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
 // This DOM fixture models the web scroll view; jest-expo otherwise selects .native.
@@ -44,6 +45,7 @@ afterEach(() => {
   mockInSideColumn = false;
   mockPlatformOS = 'web';
   mockUser = null;
+  mockSessionGeneration = 0;
   mockQuota = { tier: 'guest', loading: false, error: null };
 });
 
@@ -135,6 +137,7 @@ jest.mock('react-native', () => {
       },
       select: (values: Record<string, any>) => values?.[mockPlatformOS] ?? values?.default,
     },
+    Image: () => null,
     Pressable: createElement('button'),
     ScrollView: ({ children, ...props }: any) => React.createElement('div', { 'data-testid': 'trends-scroll', ...toDomProps(props) }, children),
     Text: createElement('span'),
@@ -148,6 +151,21 @@ jest.mock('react-native', () => {
   };
 });
 
+jest.mock('expo-image', () => ({ Image: () => null }));
+jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
+  useDreamMedia: () => ({ imageUrl: '', loading: false }),
+}));
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
+  StandardBottomSheet: ({ children, actions }: {
+    children: React.ReactNode;
+    actions: { primaryTestID: string; onPrimary: () => void };
+  }) => (
+    <div>
+      {children}
+      <button type="button" data-testid={actions.primaryTestID} onClick={actions.onPrimary} />
+    </div>
+  ),
+}));
 jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/shared/ui/motion', () => ({
@@ -240,6 +258,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
 jest.mock('@/apps/dreamer/core/hooks/useLocaleFormatting', () => ({
   useLocaleFormatting: () => ({
     locale: 'en-US',
+    formatDreamDate: (value: number) => new Date(value).toDateString(),
     formatNumber: (value: number) => String(value),
     formatDate: (value: Date | number) => {
       const date = new Date(typeof value === 'number' ? value : value.getTime());
@@ -252,7 +271,7 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
   useDreamsData: () => mockUseDreams(),
 }));
 jest.mock('@/shared/auth/AuthContext', () => ({
-  useAuth: () => ({ user: mockUser }),
+  useAuth: () => ({ user: mockUser, sessionGeneration: mockSessionGeneration }),
 }));
 jest.mock('@/apps/dreamer/features/quota/useQuota', () => ({
   useQuota: () => mockQuota,
@@ -419,7 +438,8 @@ describe('Tendances screen', () => {
     });
   });
 
-  it('draws the period’s dreams in its sky, and a star reopens its dream', () => {
+  it.each(['web', 'ios'] as const)('previews the star and opens the right journal route on %s', (platform: 'web' | 'ios') => {
+    mockPlatformOS = platform;
     const newest = analyzed(nightsAgo(2), { theme: 'calm' });
     renderJournal([analyzed(nightsAgo(20), { theme: 'calm' }), newest]);
 
@@ -427,7 +447,23 @@ describe('Tendances screen', () => {
     fireEvent.click(screen.getByTestId('trends.period.7'));
     expect(screen.getByTestId('trends.section.sky').getAttribute('data-stars')).toBe('1');
     fireEvent.click(screen.getByTestId('sky.newest'));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/journal/[id]', params: expect.objectContaining({ id: String(newest.id) }) });
+    expect(screen.getByTestId('trends.preview.dreamTitle').textContent).toBe(newest.title);
+    expect(mockPush).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('trends.preview.open'));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/journal/[id]',
+      params: { id: String(newest.id), ...(platform === 'ios' ? { fromTrendsPreview: '1' } : {}) },
+    });
+    expect(screen.queryByTestId('trends.preview.dreamTitle')).toBeNull();
+  });
+
+  it('closes the preview when the account session changes', () => {
+    const view = renderJournal([analyzed(nightsAgo(2), { theme: 'calm' })]);
+    fireEvent.click(screen.getByTestId('sky.newest'));
+    expect(screen.getByTestId('trends.preview.dreamTitle')).toBeDefined();
+    mockSessionGeneration++;
+    view.rerender(<StatisticsScreen />);
+    expect(screen.queryByTestId('trends.preview.dreamTitle')).toBeNull();
   });
 
   it('reads on the new day once midnight passes with the page open', () => {

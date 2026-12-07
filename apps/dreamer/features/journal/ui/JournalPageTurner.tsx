@@ -315,9 +315,10 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
   const settled = useCallback(() => setFrozen(null), []);
 
   // Opening on its likeness, the page is laid out two frames on, once the likeness is on screen.
-  const [opening, setOpening] = useState(opensOnLikeness);
-  const [pageDrawn, setPageDrawn] = useState(!opensOnLikeness);
-  const openingNow = useSharedValue(opensOnLikeness);
+  const startsWithLikeness = opensOnLikeness && !reduced;
+  const [opening, setOpening] = useState(startsWithLikeness);
+  const [pageDrawn, setPageDrawn] = useState(!startsWithLikeness);
+  const openingNow = useSharedValue(startsWithLikeness);
   const likenessShown = useSharedValue(1);
   // Opening so, the page arriving is held lifted (see the hint below) until it has taken its
   // place, then falls shut: its fall is not drawn while the page is laid out beneath.
@@ -348,14 +349,14 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     releaseHint();
   }, [likenessShown, openingNow, releaseHint]);
   useEffect(() => {
-    if (!opensOnLikeness) return;
+    if (!startsWithLikeness) return;
     let live = true;
     // A screen reader is given the page itself at once, not a picture of it.
     AccessibilityInfo.isScreenReaderEnabled().then((on) => {
       if (live && on) endOpening();
     }).catch(() => {});
     return () => { live = false; };
-  }, [endOpening, opensOnLikeness]);
+  }, [endOpening, startsWithLikeness]);
   useEffect(() => {
     if (pageDrawn) return;
     let frame = requestAnimationFrame(() => {
@@ -364,11 +365,11 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     return () => cancelAnimationFrame(frame);
   }, [pageDrawn]);
   useEffect(() => {
-    if (!pageDrawn) return;
+    if (!pageDrawn || !opening) return;
     // Its picture slow to come, the page takes over all the same: it holds its card's painting.
     const timer = setTimeout(openPage, SETTLE_AT_LATEST);
     return () => clearTimeout(timer);
-  }, [openPage, pageDrawn]);
+  }, [openPage, opening, pageDrawn]);
 
   // The page turned to fades in over its likeness (forward), or its likeness fades off it (back).
   const settleIn = useCallback((turnedTo: number) => {

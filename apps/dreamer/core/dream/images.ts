@@ -39,6 +39,21 @@ export const withCacheBuster = (url: string, version?: string | number): string 
   }
 };
 
+/** Use the same authorized original and version across previews and the journal page. */
+export function getDreamOriginalImageSource(
+  dream: (DreamImageVersionSource & { imageUrl?: string | null }) | undefined,
+  media: { imageUrl: string; imageCacheKey?: string },
+): { uri: string; cacheKey?: string } | null {
+  if (!dream?.imageUrl || !media.imageUrl) return null;
+  // A legacy private reference can resolve without a scoped key. In that case
+  // Expo Image uses the authorized URI, where the stored reference alone is ambiguous.
+  const directKey = media.imageUrl === dream.imageUrl.trim() ? getDreamImageCacheKey(dream) : undefined;
+  return {
+    uri: withCacheBuster(media.imageUrl, getDreamImageVersion(dream)),
+    cacheKey: media.imageCacheKey ?? directKey,
+  };
+}
+
 /**
  * Generate a thumbnail URL from a full-size image URL
  * This uses URL parameters for services that support dynamic resizing,
