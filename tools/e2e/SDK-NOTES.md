@@ -1,7 +1,8 @@
 # SDK version notes
 
 What each TesterArmy SDK version changed for this harness, newest first. The versions
-the harness runs today, and how to adopt a new one, are in the [README](README.md).
+the harness runs today are the pins of [package.json](package.json); how to adopt a new
+one is in the [README](README.md#upgrading-the-sdk).
 
 ## 0.26.0
 
@@ -89,7 +90,7 @@ override hands it the direct pin, so that pin moves with it.
   individual titles and assertions in collection, traces and retries.
 - The runner extracts the engine contract into `@e2e-dev/core`. The supported web
   and mobile adapters, decision filter, browser matcher and device driver move
-  together as listed in the [tool guide](README.md#locked-versions).
+  together, at the versions [package.json](package.json) pins.
 - `e2e mcp` serves live inspection. The upstream `run_tests` MCP tool was removed.
   Recorded journeys continue to use `run.mjs`. The SDK also adds `toHaveRole`,
   worker fixtures and a standalone engine API.

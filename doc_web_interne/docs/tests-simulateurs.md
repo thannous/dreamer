@@ -37,8 +37,7 @@ test.
 
 ## Choisir selon le risque
 
-La commande applique la [validation proportionnée](validation-proportionnee.md) au
-natif ; elle ne remplace ni `verify:pr` avant un push, ni `verify:release`, ni le bug
+La commande applique au natif une validation proportionnée au changement ; elle ne remplace ni `verify:pr` avant un push, ni `verify:release`, ni le bug
 bash en environnement simulé avant une release.
 
 - Avant une soumission aux Stores : la commande par défaut, sur le commit exact du

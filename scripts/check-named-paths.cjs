@@ -7,8 +7,22 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// The agent guides: relative links, anchors and backticked paths.
-const GUIDES = ['AGENTS.md', 'apps/meditation/AGENTS.md'];
+// The guides: relative links, anchors and backticked paths. AGENTS.md is loaded
+// into every agent session; the others are opened on demand.
+const GUIDES = [
+  'AGENTS.md', 'README.md', 'scripts/README.md', 'supabase/README.md',
+  'doc_web_interne/docs/repository-operations.md',
+  'tools/e2e/README.md', 'tools/e2e/CAMPAIGN.md', 'tools/e2e/SDK-NOTES.md',
+  '.agents/skills/app-release-readiness/SKILL.md', '.agents/skills/app-release-readiness/references/release-gates.md',
+];
+
+// Every session pays for each byte of AGENTS.md. On 2026-12-05 eighteen blind runs
+// of two real tasks scored the same with 2,964 bytes as with 8,503 plus every
+// guide, and the longer text cost a third more time. A rule a lint, a type or a
+// test can hold goes there; what is added here has to show it changes outcomes.
+const INSTRUCTION_FILE = 'AGENTS.md';
+const INSTRUCTION_BUDGET = 4096;
+const overBudget = (markdown) => Buffer.byteLength(markdown, 'utf8') > INSTRUCTION_BUDGET;
 
 // Build and test configuration that names repository files in string literals.
 // `relative: false` leaves out the './x' literals of a file where they are
@@ -31,6 +45,7 @@ const UNTRACKED_ON_PURPOSE = [
   /^(docs|outputs|screenshots|test-results|dist|web-build|android|ios)(\/|$)/,
   /^apps\/meditation\/(android|ios|dist|web-build)(\/|$)/,
   /^\.agents\/skills\/[^/]+(\/|$)/, /(^|\/)uniwind-types\.d\.ts$/, /(^|\/)\.env(\.[\w.-]+)?$/,
+  /^\.(git|cache|vercel|codex)\//,
 ];
 
 // What may follow a module path named without its extension.
@@ -156,7 +171,20 @@ function checkNamedPaths(root, { guides = GUIDES, configs = CONFIGS } = {}) {
   const index = trackedIndex(root);
   const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
   const problems = [];
-  for (const guide of guides) if (index.files.has(guide)) problems.push(...guidePaths(guide, read(guide), index, read));
+  for (const guide of guides) {
+    if (!index.files.has(guide)) {
+      problems.push({ file: guide, named: guide, reason: 'guide not tracked: update GUIDES in scripts/check-named-paths.cjs' });
+      continue;
+    }
+    const markdown = read(guide);
+    problems.push(...guidePaths(guide, markdown, index, read));
+    if (guide === INSTRUCTION_FILE && overBudget(markdown)) {
+      problems.push({
+        file: guide, named: `${Buffer.byteLength(markdown, 'utf8')} bytes`,
+        reason: `over its ${INSTRUCTION_BUDGET}-byte budget: it is loaded into every agent session, so move the rule into a lint, a type or a test, or remove text of the same size`,
+      });
+    }
+  }
   for (const { file, ...options } of configs) {
     if (index.files.has(file)) problems.push(...configPaths(file, read(file), index, options));
     else problems.push({ file, named: file, reason: 'configuration file not tracked: update CONFIGS in scripts/check-named-paths.cjs' });
@@ -177,11 +205,11 @@ function main(root = path.resolve(__dirname, '..')) {
     console.log(`Named paths passed (${GUIDES.length} guides, ${CONFIGS.length} configuration files).`);
     return;
   }
-  console.error('These files name a path the Git index does not hold:');
+  console.error('These guides and configuration files need attention:');
   for (const problem of problems) console.error(`  ${problem.file}: ${problem.named} [${problem.reason}]`);
   console.error('Update the name to where the file lives now, or remove it. A path Git ignores on purpose goes in UNTRACKED_ON_PURPOSE.');
   process.exitCode = 1;
 }
 
 if (require.main === module) main();
-module.exports = { GUIDES, CONFIGS, anchorsOf, checkNamedPaths, configPaths, exists, globToRegExp, guidePaths, indexOf, trackedIndex };
+module.exports = { GUIDES, CONFIGS, INSTRUCTION_BUDGET, overBudget, anchorsOf, checkNamedPaths, configPaths, exists, globToRegExp, guidePaths, indexOf, trackedIndex };

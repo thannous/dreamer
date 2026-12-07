@@ -1,8 +1,10 @@
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { CONFIGS, GUIDES, checkNamedPaths, configPaths, exists, guidePaths, indexOf } = require('./check-named-paths.cjs');
+const { CONFIGS, GUIDES, INSTRUCTION_BUDGET, overBudget, checkNamedPaths, configPaths, exists, guidePaths, indexOf } = require('./check-named-paths.cjs');
 
 // A path left behind by a file move breaks nothing a journey or a unit test can
 // see: the guide still reads well and the build still starts.
@@ -68,7 +70,8 @@ test('a glob exists when it matches a tracked file, a module when one of its fil
 test('this repository names only paths it tracks, and the command line says so', () => {
   const root = path.resolve(__dirname, '..');
   assert.deepEqual(checkNamedPaths(root), []);
-  assert.deepEqual(GUIDES, ['AGENTS.md', 'apps/meditation/AGENTS.md']);
+  assert.equal(GUIDES[0], 'AGENTS.md');
+  assert.ok(GUIDES.includes('doc_web_interne/docs/repository-operations.md'));
   assert.ok(CONFIGS.some((config) => config.file === 'tools/e2e/zones.mjs'));
   const run = spawnSync(process.execPath, [path.join(__dirname, 'check-named-paths.cjs')], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
@@ -80,4 +83,21 @@ test('a configuration file that left the index is reported instead of skipped', 
   const problems = checkNamedPaths(root, { guides: [], configs: [{ file: 'scripts/no-such-config.js' }] });
   assert.equal(problems.length, 1);
   assert.match(problems[0].reason, /not tracked/);
+});
+
+test('the guide every session loads is refused past its byte budget, counted in bytes', () => {
+  assert.equal(overBudget('é'.repeat(INSTRUCTION_BUDGET / 2)), false);
+  assert.equal(overBudget(`${'é'.repeat(INSTRUCTION_BUDGET / 2)}.`), true);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'named-paths-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    fs.writeFileSync(path.join(root, 'AGENTS.md'), `# Guide\n\n${'One more rule. '.repeat(INSTRUCTION_BUDGET / 10)}\n`);
+    execFileSync('git', ['add', 'AGENTS.md'], { cwd: root });
+    const problems = checkNamedPaths(root, { guides: ['AGENTS.md', 'GONE.md'], configs: [] });
+    assert.deepEqual(problems.map((problem) => problem.file), ['AGENTS.md', 'GONE.md']);
+    assert.match(problems[0].reason, /byte budget/);
+    assert.match(problems[1].reason, /guide not tracked/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

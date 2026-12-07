@@ -47,6 +47,20 @@ test('a file under a retired root source folder is refused, the same name elsewh
   }
 });
 
+test('a retired configuration or test runner is refused, the live ones are not', () => {
+  for (const file of ['apps/meditation/tailwind.config.js', 'apps/meditation/tailwind.config.ts', 'apps/meditation/babel.config.js',
+    'apps/meditation/babel.config.json', 'apps/meditation/babel.config.ts', 'apps/meditation/.babelrc', 'apps/meditation/.babelrc.js']) {
+    assert.equal(ruleFor(file), 'retired-configuration', file);
+  }
+  for (const file of ['.maestro/flows/login.yaml', 'apps/meditation/.maestro/smoke.yaml', 'playwright.config.ts', 'tools/e2e/playwright.config.mjs']) {
+    assert.equal(ruleFor(file), 'retired-test-runner', file);
+  }
+  for (const file of ['babel.config.js', 'apps/meditation/metro.config.js', 'apps/meditation/global.css', 'tools/e2e/e2e.config.ts',
+    'tools/e2e/tests/meditation.mobile.e2e.ts', 'scripts/maestro-retirement.test.js']) {
+    assert.equal(ruleFor(file), null, file);
+  }
+});
+
 test('no tracked path is exempt: the former historical output folders are refused like any other', () => {
   assert.deepEqual(inspectPaths(['outputs/old/report.json', 'screenshots/old.png', 'tmp-stage/old.png']).map(row => row.path),
     ['outputs/old/report.json', 'screenshots/old.png', 'tmp-stage/old.png']);

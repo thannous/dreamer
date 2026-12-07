@@ -2,6 +2,7 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const { REANIMATED_STUBBED_EXPORTS } = require('./scripts/metro-native-stubs');
+const sharedRules = require('./scripts/eslint-noctalia-rules.cjs');
 
 // Native bundles resolve these modules to empty stubs or a shim
 // (scripts/metro-native-stubs.js), so a value import would be undefined at
@@ -97,6 +98,7 @@ const reactCompilerDebt = [
 const hookRuleSuppression = /eslint-disable(?:-next-line|-line)?\s[^\n]*react-hooks\/(?:exhaustive-deps|rules-of-hooks)/;
 const noctaliaPlugin = {
   rules: {
+    ...sharedRules.rules,
     'no-hook-rule-suppression': {
       meta: {
         type: 'problem',
@@ -126,6 +128,27 @@ const testFiles = [
   '**/*.posix-native.ts',
   '**/*.spec.{js,jsx,ts,tsx}',
   'tests/**',
+];
+
+const appSources = ['app/**/*.{ts,tsx}', 'apps/dreamer/**/*.{ts,tsx}', 'apps/lucid/**/*.{ts,tsx}', 'shared/**/*.{ts,tsx}'];
+// Files that call fetch without shared/network/http.ts: a local file URI, a bundled
+// asset, the Lucid import that talks to another product's origin with its own
+// redirect and abort rules, and the AI answer read as a stream. The list only shrinks.
+const throughHttp = 'App requests go through fetchJSON in shared/network/http.ts (session token, timeout, retries, errors without the response body); URLs resolve in shared/network/config.ts.';
+// The other ways to reach fetch: Expo's own, and the global read as a property.
+const otherFetch = [
+  { selector: "ImportDeclaration[source.value='expo/fetch']", message: throughHttp },
+  { selector: "MemberExpression[object.name=/^(globalThis|window|global|self)$/][property.name='fetch']", message: throughHttp },
+];
+const tabSlide = {
+  selector: "Property[key.name='animation'] Literal[value='shift']",
+  message: "Tabs never slide: a tab is a place, not a step. Use animation: 'none' (or 'fade').",
+};
+const directFetch = [
+  'apps/dreamer/features/analysis/ai/real.ts',
+  'apps/dreamer/features/journal/media/nativeImageAdapter.ts',
+  'apps/dreamer/features/symbols/contentAsset.web.ts',
+  'apps/lucid/features/journal-import/runtime.ts',
 ];
 
 module.exports = defineConfig([
@@ -158,6 +181,28 @@ module.exports = defineConfig([
       'react-hooks/invariant': 'error',
       'noctalia/no-hook-rule-suppression': 'error',
     },
+  },
+  {
+    files: appSources,
+    ignores: testFiles,
+    plugins: { noctalia: noctaliaPlugin },
+    rules: {
+      'noctalia/no-fill-as-text': ['error', { fill: 'champagne', instead: 'Use `text-champagne-on`.' }],
+    },
+  },
+  {
+    files: appSources,
+    ignores: [...testFiles, 'shared/network/**', ...directFetch],
+    rules: {
+      'no-restricted-globals': ['error', { name: 'fetch', message: throughHttp }],
+      'no-restricted-syntax': ['error', ...otherFetch],
+    },
+  },
+  {
+    // The files that render a tab navigator. A later block replaces the rule's
+    // options, so this one repeats the fetch selectors.
+    files: ['**/(tabs)/_layout.tsx', 'apps/dreamer/core/navigation/TabLayout.tsx'],
+    rules: { 'no-restricted-syntax': ['error', ...otherFetch, tabSlide] },
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -247,6 +292,10 @@ module.exports = defineConfig([
       'expo/no-dynamic-env-var': 'off',
       // Tests intentionally use require() for module isolation and Jest resetModules flows.
       '@typescript-eslint/no-require-imports': 'off',
+      'no-restricted-syntax': ['error', {
+        selector: "CallExpression[callee.property.name=/^(toMatchSnapshot|toMatchInlineSnapshot|toThrowErrorMatchingSnapshot|toThrowErrorMatchingInlineSnapshot)$/]",
+        message: 'No snapshot: assert the behaviour the test is named for, so it goes red when that behaviour breaks and only then.',
+      }],
     },
   },
 ]);
