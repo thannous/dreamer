@@ -14,3 +14,15 @@ Deno.test('HD storage preserves the generated 4K bytes while standard keeps its 
   const decodedStandard = await Image.decode(decodeBase64(standard.base64));
   assertEquals(decodedStandard.height, 1024);
 });
+
+Deno.test('storage accepts the default JPEG response from Nano Banana 3', async () => {
+  const source = new Image(1152, 2048).fill(0x24324aff);
+  const image = { base64: encodeBase64(await source.encodeJPEG(90)), contentType: 'image/jpeg' };
+
+  assertEquals(await prepareIllustrationForStorage(image, '2K'), image);
+
+  const standard = await prepareIllustrationForStorage(image, '1K');
+  assertEquals(standard.contentType, 'image/jpeg');
+  const decoded = await Image.decode(decodeBase64(standard.base64));
+  assertEquals([decoded.width, decoded.height], [576, 1024]);
+});

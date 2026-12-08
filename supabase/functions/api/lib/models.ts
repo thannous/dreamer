@@ -1,12 +1,5 @@
-/** Image registry. Text features use Claude exclusively. */
-export const GEMINI_MODELS = {
-  image: {
-    /** Plus-tier HD (2K/4K) illustrations; Lite renders 1K only. Replaces the deprecated gemini-3.1-flash-image. */
-    default: 'gemini-nano-banana-2.1',
-    /** Free / guest-tier illustrations. */
-    lite: 'gemini-3.1-flash-lite-image',
-  },
-} as const;
+/** Dreamer illustrations at standard and Plus HD resolutions. */
+export const GEMINI_IMAGE_MODEL = 'gemini-nano-banana-3';
 
 /** Claude is required for every text feature; failures never change provider. */
 export const CLAUDE_MODELS = {
@@ -33,12 +26,10 @@ export const RETIRED_TEXT_PREVIEW_MODELS: ReadonlySet<string> = new Set([
   'gemini-3.1-flash-lite-preview',
 ]);
 
-/**
- * Retired or deprecated image models; env overrides pointing at them are ignored.
- * `gemini-3.1-flash-image` (deprecated 2026-10-06) was the HD default in `.env.example`,
- * so a secret copied from it must not keep HD on that model.
- */
-export const RETIRED_IMAGE_MODELS: ReadonlySet<string> = new Set([
+/** Ignore stale overrides copied from earlier default or preview configurations. */
+export const LEGACY_IMAGE_MODEL_OVERRIDES: ReadonlySet<string> = new Set([
+  'gemini-3.1-flash-lite-image',
+  'gemini-nano-banana-2.1',
   'gemini-3.1-flash-image',
   'gemini-2.5-flash-image-preview',
   'gemini-3.1-flash-image-preview',
