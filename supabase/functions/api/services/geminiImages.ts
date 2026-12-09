@@ -1,11 +1,9 @@
-import { RETIRED_IMAGE_MODELS } from '../lib/models.ts';
+import { GEMINI_IMAGE_MODEL, LEGACY_IMAGE_MODEL_OVERRIDES } from '../lib/models.ts';
 import { isHdIllustrationsEnabled } from '../lib/illustrationFlags.ts';
 import {
   ApiError,
   extractInteractionImage,
-  GEMINI_FLASH_IMAGE_MODEL,
   GEMINI_FLASH_LITE_MODEL,
-  GEMINI_FLASH_LITE_IMAGE_MODEL,
   isRetiredTextModel,
   requestGeminiGenerateContent,
 } from './gemini.ts';
@@ -39,7 +37,7 @@ const readBlockReason = (interaction: any): string | null =>
 
 const readModelOverride = (readEnv: EnvReader, name: string): string | null => {
   const value = readEnv(name)?.trim();
-  return value && !RETIRED_IMAGE_MODELS.has(value) ? value : null;
+  return value && !LEGACY_IMAGE_MODEL_OVERRIDES.has(value) ? value : null;
 };
 
 export const resolveImagePromptModel = (
@@ -52,24 +50,15 @@ export const resolveImagePromptModel = (
   return configuredModel;
 };
 
-/**
- * Standard illustrations use Lite, including for subscribers. Higher resolutions
- * require an explicit choice and a server-verified Plus entitlement/quota claim.
- */
+/** HD overrides apply only to explicit Plus requests with the HD flag enabled. */
 export const resolveImageModel = (
   tier: unknown = 'free',
   readEnv: EnvReader = readDenoEnv,
   resolution: ImageResolution = '1K'
 ): string => {
-  if (!isHdIllustrationsEnabled(readEnv)) return GEMINI_FLASH_LITE_IMAGE_MODEL;
-  if (tier === 'plus' && resolution !== '1K') {
-    // Legacy overrides stay on Lite for old API clients. HD has its own model
-    // so re-enabling the flag cannot send unsupported 2K/4K requests to Lite.
-    const model = readModelOverride(readEnv, 'IMAGEN_HD_MODEL');
-    return model && model !== GEMINI_FLASH_LITE_IMAGE_MODEL ? model : GEMINI_FLASH_IMAGE_MODEL;
-  }
-
-  return readModelOverride(readEnv, 'IMAGEN_FREE_MODEL') ?? GEMINI_FLASH_LITE_IMAGE_MODEL;
+  if (!isHdIllustrationsEnabled(readEnv)) return GEMINI_IMAGE_MODEL;
+  const override = tier === 'plus' && resolution !== '1K' ? 'IMAGEN_HD_MODEL' : 'IMAGEN_FREE_MODEL';
+  return readModelOverride(readEnv, override) ?? GEMINI_IMAGE_MODEL;
 };
 
 // Every illustration request carries this rule, whoever wrote the prompt, on
