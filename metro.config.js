@@ -1,5 +1,6 @@
 const { createHash } = require('node:crypto');
 const { getDefaultConfig } = require('expo/metro-config');
+const { withQaMasterStatus } = require('./scripts/metro-qa-master');
 const { withUniwindConfig } = require('uniwind/metro');
 const {
   RC_WEB_STUB_OPT_OUT,
@@ -61,6 +62,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   const resolution = (upstreamResolveRequest ?? context.resolveRequest)(context, moduleName, platform);
   return resolveBuildFlagStub(__dirname, resolution, platform, process.env, context) ?? resolution;
 };
+
+withQaMasterStatus(config, __dirname);
 
 // `withUniwindConfig` must stay the outermost wrapper.
 module.exports = withUniwindConfig(config, {

@@ -12,6 +12,8 @@ import {
   type TextStyle,
 } from 'react-native';
 
+import { QAMasterStatus } from '@/apps/dreamer/core/qa/QAMasterStatus';
+import { getQaRevision } from '@/shared/platform/appVersion';
 import { PressableScale } from '@/shared/ui/motion';
 import { DateTimePicker } from '@/shared/ui/DateTimePicker';
 import {
@@ -328,6 +330,7 @@ export function SettingsFieldGroup({
   subscriptionSubtitle,
   subscriptionTitle,
 }: SettingsFieldGroupProps) {
+  const qaRevision = getQaRevision();
   const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const noctalia = getNoctaliaDesignTokens(colors, mode);
@@ -688,7 +691,7 @@ export function SettingsFieldGroup({
           {footer}
 
           {appVersionLabel ? (
-            <View className="items-center px-4 py-2.5" testID="settings-app-version">
+            <View className="flex-row flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-2.5" testID="settings-app-version">
               <Text
                 selectable
                 className="text-center font-sans text-caption tracking-[0.2px] text-ivory-faint"
@@ -696,6 +699,7 @@ export function SettingsFieldGroup({
               >
                 {appVersionLabel}
               </Text>
+              {__DEV__ && qaRevision ? <QAMasterStatus key={qaRevision} revision={qaRevision} /> : null}
             </View>
           ) : null}
         </ScrollView>

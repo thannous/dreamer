@@ -10,6 +10,16 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 type HardwareBackHandler = (event: { timeStamp: number; type: string }) => boolean;
 type HardwareBackEvent = Parameters<HardwareBackHandler>[0];
 
+let appStateHandler: ((state: string) => void) | undefined;
+
+jest.doMock('expo-router', () => ({
+  useFocusEffect: (effect: () => void | (() => void)) => React.useEffect(effect, [effect]),
+}));
+jest.doMock('expo-constants', () => ({
+  __esModule: true,
+  default: { manifest2: { launchAsset: { url: 'http://localhost:8082/index.bundle?platform=ios' } } },
+}));
+
 let hardwareBackHandler: HardwareBackHandler | undefined;
 
 jest.doMock('react-native', () => {
@@ -50,6 +60,13 @@ jest.doMock('react-native', () => {
   };
 
   return {
+    AppState: {
+      currentState: 'active',
+      addEventListener: (_event: string, handler: (state: string) => void) => {
+        appStateHandler = handler;
+        return { remove: () => { appStateHandler = undefined; } };
+      },
+    },
     BackHandler: {
       addEventListener: jest.fn((_eventName: string, handler: HardwareBackHandler) => {
         hardwareBackHandler = handler;
@@ -192,7 +209,10 @@ jest.doMock('@/shared/design/ThemeContext', () => ({
 }));
 
 jest.doMock('@/shared/i18n/useTranslation', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: (key: string, params?: { count: number }) => {
+    if (!key.startsWith('settings.qaMaster.')) return key;
+    return require('@/shared/i18n/locales/fr').default[key].replace('{count}', String(params?.count));
+  } }),
 }));
 
 const { SettingsFieldGroup } = require('../SettingsFieldGroup');
@@ -209,6 +229,8 @@ const baseProps = {
 
 afterEach(() => {
   cleanup();
+  delete process.env.EXPO_PUBLIC_NOCTALIA_QA_REVISION;
+  jest.useRealTimers();
   jest.clearAllMocks();
   hardwareBackHandler = undefined;
   notificationsUnsupported = true;
@@ -219,6 +241,51 @@ afterEach(() => {
 });
 
 describe('SettingsFieldGroup', () => {
+  it('skips the master request without a QA stamp', () => {
+    render(<SettingsFieldGroup {...baseProps} />);
+    expect(screen.queryByTestId('qa.master.status')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('refreshes only in foreground and rejects a different server revision or a failed check', async () => {
+    jest.useFakeTimers();
+    process.env.EXPO_PUBLIC_NOCTALIA_QA_REVISION = 'deadbeef';
+    const response = (behind: number, ahead = 0, revision = 'deadbeef') => ({
+      ok: true, json: async () => ({ revision, ahead, behind }),
+    } as Response);
+    jest.mocked(fetch)
+      .mockResolvedValueOnce(response(0))
+      .mockResolvedValueOnce(response(0, 1))
+      .mockResolvedValueOnce(response(1))
+      .mockResolvedValueOnce(response(3, 1))
+      .mockResolvedValueOnce(response(0, 0, 'abcdef12'))
+      .mockRejectedValueOnce(new Error('offline'));
+    const status = () => screen.getByTestId('qa.master.status').textContent;
+    async function minute() {
+      await act(async () => { await jest.advanceTimersByTimeAsync(60000); });
+    }
+
+    await act(async () => { render(<SettingsFieldGroup {...baseProps} appVersionLabel="Version 4.1.0 (28) · QA deadbeef" />); });
+    expect(screen.getByTestId('settings-app-version').textContent).toContain('QA deadbeef');
+    expect(status()).toBe('À jour avec master');
+    expect(fetch).toHaveBeenCalledWith('http://localhost:8082/__noctalia/qa-master', expect.objectContaining({ credentials: 'omit' }));
+    await minute();
+    expect(status()).toBe('À jour avec master (+1 en QA)');
+    act(() => appStateHandler?.('background'));
+    await minute();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await act(async () => { appStateHandler?.('active'); });
+    expect(status()).toBe('1 commit de retard sur master');
+    await minute();
+    expect(status()).toBe('3 commits de retard sur master');
+    await minute();
+    expect(status()).toBe('Statut de master inconnu');
+    await minute();
+    expect(status()).toBe('Statut de master inconnu');
+    cleanup();
+    await minute();
+    expect(fetch).toHaveBeenCalledTimes(6);
+  });
 
   it('opens the theme sheet and persists the selected option', () => {
     render(<SettingsFieldGroup {...baseProps} />);
