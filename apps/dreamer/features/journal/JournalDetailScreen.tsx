@@ -99,7 +99,7 @@ import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env'
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType } from '@/shared/network/errors';
 import { QuotaError } from '@/apps/dreamer/features/quota/errors';
-import { getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
+import { getDreamImageVersion, getDreamOriginalImageSource, getImageConfig } from '@/apps/dreamer/core/dream/images';
 import {
   resolveJournalIllustrationAccess,
   resolveJournalIllustrationCta,
@@ -2033,7 +2033,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const repaintingCover = hasIllustratedCover && (isRetryingImage
     || dream?.imageJobStatus === 'queued' || dream?.imageJobStatus === 'running');
   const generatingIllustration = paintingRequested || repaintingCover;
-  const artworkReference = dream?.imageUrl?.trim() ? `${dream.imageUrl}|${imageVersion ?? ''}` : null;
+  const artworkReference = dream?.imageUrl?.trim() ? `${dream.imageUrl}|${getDreamImageVersion(dream) ?? ''}` : null;
   // Keep the generating seal through URL resolution and decoding. When repainting, only a
   // new version belongs in its window, which would otherwise show the old painting at once.
   const [paintingOrigin, setPaintingOrigin] = useState<{ artwork: string | null } | null>(null);
