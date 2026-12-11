@@ -8,6 +8,23 @@ const dream = (id: number, remoteId?: number): DreamAnalysis => ({
 });
 
 describe('retainCaptureSources', () => {
+  it('does not rescan the cache for every server receipt', () => {
+    const remote = Array.from({ length: 100 }, (_, id) => dream(id, id));
+    let identityReads = 0;
+    const local = remote.map(row => ({
+      ...row,
+      get remoteId() {
+        identityReads++;
+        return row.remoteId;
+      },
+      captureOriginalTranscript: String(row.id),
+    })).reverse();
+
+    const merged = retainCaptureSources(remote, local);
+    expect(merged.map(row => row.captureOriginalTranscript)).toEqual(remote.map(row => String(row.id)));
+    expect(identityReads).toBeLessThanOrEqual(10 * local.length);
+  });
+
   it('uses the first matching receipt, pending capture or legacy identity in cache order', () => {
     const identities = [
       { ...dream(1, 10), clientRequestId: 'aa' },
