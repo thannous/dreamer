@@ -36,6 +36,10 @@ export const getAppVersionString = (options: AppVersionOptions = {}) => {
   const buildNumber = getBuildNumber();
   const buildLabel = buildNumber == null ? '' : ` (${buildNumber})`;
   const prefix = options.prefix ?? '';
+  const qaRevision: unknown = config?.extra?.qaRevision;
+  const qaLabel = __DEV__ && typeof qaRevision === 'string' && /^[a-f0-9]{8,40}$/.test(qaRevision)
+    ? ` · QA ${qaRevision}`
+    : '';
 
-  return `${prefix}${version}${buildLabel}`;
+  return `${prefix}${version}${buildLabel}${qaLabel}`;
 };

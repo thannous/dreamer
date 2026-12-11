@@ -10,6 +10,7 @@ const mockConstants = {
     version: '3.0.0' as string | undefined,
     android: { versionCode: 38 },
     ios: { buildNumber: '38' },
+    extra: { qaRevision: undefined as string | undefined },
   },
 };
 
@@ -36,10 +37,26 @@ describe('getAppVersionString', () => {
     mockApplication.nativeApplicationVersion = '3.0.1';
     mockApplication.nativeBuildVersion = '42';
     mockConstants.expoConfig.version = '3.0.0';
+    mockConstants.expoConfig.extra.qaRevision = undefined;
   });
 
   it('uses the version and build number from the installed native binary', () => {
     expect(getAppVersionString()).toBe('3.0.1 (42)');
+  });
+
+  it('shows the QA development revision beside the installed build', () => {
+    mockConstants.expoConfig.extra.qaRevision = '8f4d6c1b';
+    expect(getAppVersionString()).toBe('3.0.1 (42) · QA 8f4d6c1b');
+  });
+
+  it('omits the QA revision in a release bundle', () => {
+    const dev = jest.replaceProperty(globalThis, '__DEV__', false);
+    try {
+      mockConstants.expoConfig.extra.qaRevision = '8f4d6c1b';
+      expect(getAppVersionString()).toBe('3.0.1 (42)');
+    } finally {
+      dev.restore();
+    }
   });
 
   it('falls back to the Expo config outside a standalone binary', () => {
