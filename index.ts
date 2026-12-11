@@ -1,3 +1,5 @@
+// Select QA adapters before loading background tasks or Expo Router.
+import './shared/platform/qaEnvironmentBootstrap';
 // Background tasks must be defined before the router mounts: Android evaluates
 // this entry in a headless JS instance to deliver a reminder reply.
 import './apps/dreamer/core/notifications/dreamTask';

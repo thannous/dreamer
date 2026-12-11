@@ -274,6 +274,22 @@ describe('build-flag stubs', () => {
     expect(fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8')).toContain("import './apps/dreamer/core/authRedirectAddresses';");
   });
 
+  it('keeps both environments available only in the QA development client', () => {
+    const qa = { NOCTALIA_DREAMER_QA_BUILD: '1', EXPO_PUBLIC_MOCK_MODE: 'false' };
+    const selector = resolved('apps/dreamer/core/qa/EnvironmentPicker.tsx');
+    const bootstrap = resolved('shared/platform/qaEnvironmentBootstrap.ts');
+    for (const platform of [...NATIVE, 'web']) {
+      expect(resolveBuildFlagStub(ROOT, selector, platform, qa, { dev: true })).toBeNull();
+      expect(resolveBuildFlagStub(ROOT, bootstrap, platform, qa, { dev: true })).toBeNull();
+      expect(resolveBuildFlagStub(ROOT, selector, platform, qa, release)).toEqual(QA_SHIM);
+      expect(resolveBuildFlagStub(ROOT, bootstrap, platform, {}, { dev: true })).toEqual(EMPTY);
+      for (const file of MOCK_ONLY_FILES) {
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, qa, { dev: true })).toBeNull();
+        expect(resolveBuildFlagStub(ROOT, resolved(file), platform, qa, release)).toEqual(EMPTY);
+      }
+    }
+  });
+
   it('keeps the mocks that real builds still call', () => {
     for (const file of ['shared/subscription/store/mock.ts', 'apps/dreamer/features/quota/providers/MockQuotaEventStore.ts', 'apps/dreamer/features/journal/storage/index.ts', 'shared/storage/preferences/index.ts']) {
       expect(resolveBuildFlagStub(ROOT, resolved(file), 'ios', {}, release)).toBeNull();

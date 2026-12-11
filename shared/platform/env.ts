@@ -1,3 +1,5 @@
+import { getQaStartupEnvironment } from './qaEnvironment';
+
 /**
  * IMPORTANT: Expo injects `EXPO_PUBLIC_*` variables at bundle time when accessed
  * as `process.env.EXPO_PUBLIC_*`. Dynamic access like `process.env[key]` may be
@@ -47,7 +49,11 @@ export function getExpoPublicEnvValue(key: ExpoPublicEnvKey): string | undefined
     case 'EXPO_PUBLIC_GUEST_QA_LAB':
       return process.env.EXPO_PUBLIC_GUEST_QA_LAB;
     case 'EXPO_PUBLIC_MOCK_MODE':
-      return process.env.EXPO_PUBLIC_MOCK_MODE;
+      switch (getQaStartupEnvironment()) {
+        case 'mock': return 'true';
+        case 'real': return 'false';
+        default: return process.env.EXPO_PUBLIC_MOCK_MODE;
+      }
     case 'EXPO_PUBLIC_MOCK_PERSISTENCE':
       return process.env.EXPO_PUBLIC_MOCK_PERSISTENCE;
     case 'EXPO_PUBLIC_MOCK_CATEGORIZATION_DELAY_MS':
