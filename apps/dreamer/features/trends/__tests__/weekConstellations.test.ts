@@ -34,6 +34,17 @@ it('counts the nights noted since Monday, two dreams of one night as one', () =>
   expect(week.formed).toBe(false);
 });
 
+it.each([[3, 23], [10, 19], [12, 28]])('uses local midnights for the week of %i/%i across calendar changes', (month, day) => {
+  const start = at(month, day, 0);
+  const end = at(month, day + 7, 0);
+  const first = dream(start);
+  const last = dream(end - 1);
+  const week = getWeekNights([dream(end), last, dream(NaN), dream(start - 1), first, dream(Infinity)], start);
+  expect(week).toEqual({
+    start, end, nights: [true, false, false, false, false, false, true], count: 2, dreams: [first, last], formed: false,
+  });
+});
+
 it('forms at five nights, keeps every formed week, the newest first, and never a lesser one', () => {
   const thisWeek = [19, 20, 21, 23, 25].map((day) => dream(at(10, day)));
   const lastWeek = [12, 13, 14, 15, 16, 17].map((day) => dream(at(10, day)));

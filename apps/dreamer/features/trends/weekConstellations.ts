@@ -26,9 +26,12 @@ export function startOfWeek(timestamp: number): number {
 
 const dayOfWeek = (timestamp: number) => (new Date(timestamp).getDay() + 6) % 7;
 
-function weekFrom(start: number, dreams: DreamAnalysis[]): WeekNights {
+function nextMonday(start: number): number {
   const monday = new Date(start);
-  const end = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7).getTime();
+  return new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7).getTime();
+}
+
+function weekFrom(start: number, dreams: DreamAnalysis[], end = nextMonday(start)): WeekNights {
   const nights = Array.from({ length: 7 }, () => false);
   for (const dream of dreams) nights[dayOfWeek(dream.id)] = true;
   const count = nights.filter(Boolean).length;
@@ -50,7 +53,13 @@ function groupByWeek(dreams: readonly DreamAnalysis[]): Map<number, DreamAnalysi
 /** The week under way, with the nights noted since Monday. */
 export function getWeekNights(dreams: readonly DreamAnalysis[], now: number): WeekNights {
   const start = startOfWeek(now);
-  return weekFrom(start, dreams.filter((dream) => Number.isFinite(dream.id) && startOfWeek(dream.id) === start));
+  // Compare timestamps against two local midnights. A clock change can shorten or lengthen the week.
+  const end = nextMonday(start);
+  const week: DreamAnalysis[] = [];
+  for (const dream of dreams) {
+    if (Number.isFinite(dream.id) && dream.id >= start && dream.id < end) week.push(dream);
+  }
+  return weekFrom(start, week, end);
 }
 
 /** Every week that formed its constellation, the newest first. */

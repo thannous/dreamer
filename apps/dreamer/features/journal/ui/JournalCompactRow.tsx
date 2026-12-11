@@ -10,7 +10,7 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
-import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
+import { getJournalBadgeStatus } from '@/apps/dreamer/features/journal/usage';
 import { getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import {
@@ -147,13 +147,13 @@ export const JournalCompactRow = memo(function JournalCompactRow({
 
   const themeLabel = useMemo(() => getDreamThemeLabel(dream.theme, t) ?? dream.theme, [dream.theme, t]);
   const isFavorite = Boolean(dream.isFavorite);
-  const analysisState = getDreamAnalysisState(dream);
+  const badgeStatus = getJournalBadgeStatus(dream);
   // As on the cards, an analysed or deepened dream names no state.
-  const stateLabel = isDreamAnalyzed(dream) || isDreamExplored(dream)
+  const stateLabel = badgeStatus === undefined
     ? undefined
-    : analysisState.status === 'pending'
+    : badgeStatus === 'pending'
       ? t('journal.detail.action.pending.cta')
-      : analysisState.status === 'failed'
+      : badgeStatus === 'failed'
         ? t('analysis_error.title')
         : t('journal.badge.unanalyzed');
   const syncState = isMockModeEnabled() ? 'clean' : getDreamSyncState(dream);

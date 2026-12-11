@@ -40,6 +40,21 @@ describe('chatCategoryUtils', () => {
     expect(isCategoryExplored(history, 'symbols')).toBe(true);
   });
 
+  it('checks all categories together with the same reply and whitespace rules', () => {
+    const prompt: ChatMessage = { id: 'u', role: 'user', text: '  What insights  for personal growth can you share based on this dream? ' };
+    const tagged: ChatMessage = { id: 'tag', role: 'user', text: 'Q', meta: { category: 'emotions' } };
+    const general: ChatMessage = { id: 'g', role: 'user', text: 'Q', meta: { category: 'general' } };
+    const reply: ChatMessage = { id: 'm', role: 'model', text: 'An answer' };
+    const failed: ChatMessage = { ...reply, text: ' Lo siento,  ocurrió un error. Inténtalo de nuevo.  ' };
+    for (const history of [[prompt, reply], [prompt, failed], [tagged, reply], [general, reply], [prompt, general, reply]]) {
+      const expected = (['symbols', 'emotions', 'growth'] as const).some(category => isCategoryExplored(history, category));
+      expect(isCategoryExplored(history, 'any')).toBe(expected);
+    }
+    expect(isCategoryExplored([prompt, reply], 'any')).toBe(true);
+    expect(isCategoryExplored([prompt, failed], 'any')).toBe(false);
+    expect(isCategoryExplored([general, reply], 'any')).toBe(false);
+  });
+
   it('matches legacy prompt text without meta in every supported language', () => {
     const prompts = [
       'Tell me about the symbolic meanings in my dream. What do the key symbols represent?',
@@ -55,6 +70,7 @@ describe('chatCategoryUtils', () => {
         { id: 'm2', role: 'model', text: 'Answer' },
       ];
       expect(isCategoryExplored(history, 'symbols')).toBe(true);
+      expect(isCategoryExplored(history, 'any')).toBe(true);
     }
   });
 });

@@ -12,7 +12,7 @@ import { formatLocaleDate } from '@/apps/dreamer/core/lib/dateUtils';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { areDreamMemoryMetadataEqual, getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
 import { getShownDreamType, isRememberedDream, isRecurringDream } from '@/apps/dreamer/features/journal/filters';
-import { getDreamAnalysisState, isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
+import { getJournalBadgeStatus } from '@/apps/dreamer/features/journal/usage';
 import { isMockModeEnabled } from '@/shared/platform/env';
 import { getDreamImageVersion, getDreamThumbnailCacheKey, getDreamThumbnailUri, getImageConfig, withCacheBuster } from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, rememberCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
@@ -254,12 +254,10 @@ export const DreamCard = memo(function DreamCard({
   const imagePlaceholder = CARD_IMAGE_PLACEHOLDER;
   const imagePriority = imageConfig.priority;
 
-  const isExplored = isDreamExplored(dream);
-  const isAnalyzed = isDreamAnalyzed(dream);
   const isRemembered = isRememberedDream(dream);
   const isRecurring = isRecurringDream(dream);
   const isFavorite = !!dream.isFavorite;
-  const analysisState = getDreamAnalysisState(dream);
+  const badgeStatus = getJournalBadgeStatus(dream);
   const dreamType = getShownDreamType(dream) ?? 'Unknown';
   const typeLabel = getDreamTypeLabel(dreamType, t);
   const locale = getFormattingLocale(currentLang ?? 'en');
@@ -280,14 +278,14 @@ export const DreamCard = memo(function DreamCard({
     }[] = [];
     // An analysed or deepened dream is the usual case: its card names no state (owner
     // decisions 2026-10-20).
-    if (!isAnalyzed && !isExplored) {
+    if (badgeStatus !== undefined) {
       list.push({
-        label: analysisState.status === 'pending'
+        label: badgeStatus === 'pending'
           ? t('journal.detail.action.pending.cta')
-          : analysisState.status === 'failed'
+          : badgeStatus === 'failed'
             ? t('analysis_error.title')
             : t('journal.badge.unanalyzed'),
-        icon: analysisState.status === 'pending' ? 'hourglass' : undefined,
+        icon: badgeStatus === 'pending' ? 'hourglass' : undefined,
         variant: 'secondary',
       });
     }
@@ -311,7 +309,7 @@ export const DreamCard = memo(function DreamCard({
       });
     }
     return list;
-  }, [analysisState.status, isAnalyzed, isExplored, syncState, t]);
+  }, [badgeStatus, syncState, t]);
 
   const getBadgeIconColor = useCallback(
     (variant: keyof typeof BADGE_TEXT_CLASS) => {

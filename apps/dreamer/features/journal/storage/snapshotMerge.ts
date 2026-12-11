@@ -45,6 +45,21 @@ export function retainCaptureSources(remote: DreamAnalysis[], local: DreamAnalys
   });
 }
 
+// A pending capture may match a receipt by its client ID, and duplicate receipts
+// need the original first-match semantics. Only index unambiguous synced journals.
+function indexReceipts(dreams: DreamAnalysis[]): Map<number, DreamAnalysis> | null {
+  const receipts = new Map<number, DreamAnalysis>();
+  for (const dream of dreams) {
+    const id = dream.remoteId;
+    if (id == null || !Number.isFinite(id) || receipts.has(id)) return null;
+    receipts.set(id, dream);
+  }
+  return receipts;
+}
+
+const unchanged = (before: DreamAnalysis, after: DreamAnalysis) =>
+  before === after || JSON.stringify(after) === JSON.stringify(before);
+
 /** Apply only local changes since the read began, retaining unrelated server rows. */
 export const mergeDreamSnapshot = (
   baseline: DreamAnalysis[],
@@ -52,9 +67,28 @@ export const mergeDreamSnapshot = (
   remote: DreamAnalysis[]
 ): DreamAnalysis[] => {
   let merged = retainCaptureSources(remote, local);
+  const previous = indexReceipts(baseline);
+  const current = previous && indexReceipts(local);
+  if (previous && current && remote.every((row) => row.remoteId != null)) {
+    // Keep the original three groups in order: unaffected server rows, edits in
+    // baseline order, then new local rows. Remove all replaced rows in one pass.
+    const changes = new Map<number, DreamAnalysis | undefined>();
+    for (const [id, before] of previous) {
+      const after = current.get(id);
+      if (!after || !unchanged(before, after)) changes.set(id, after);
+    }
+    for (const [id, after] of current) {
+      if (!previous.has(id)) changes.set(id, after);
+    }
+    if (!changes.size) return merged;
+    const result = merged.filter((row) => row.remoteId == null || !changes.has(row.remoteId));
+    for (const after of changes.values()) if (after) result.push(after);
+    return result;
+  }
+
   baseline.forEach((before) => {
     const after = local.find((dream) => sameIdentity(before, dream));
-    if (!after || JSON.stringify(after) !== JSON.stringify(before)) {
+    if (!after || !unchanged(before, after)) {
       merged = merged.filter((dream) => !sameIdentity(before, dream));
       if (after) merged.push(after);
     }
