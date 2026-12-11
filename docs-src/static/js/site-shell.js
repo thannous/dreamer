@@ -9,7 +9,6 @@
   const CONSENT_VERSION = 1;
   const CONSENT_DURATION_MS = 180 * 24 * 60 * 60 * 1000;
   const CONSENT_PANEL_ID = 'noctalia-analytics-consent';
-  const CONSENT_STYLE_ID = 'noctalia-consent-style';
   const CONSENT_MANAGE_ID = 'noctalia-analytics-preferences';
   const deniedConsent = {
     ad_Storage: 'denied',
@@ -288,34 +287,6 @@
     }
   };
 
-  const addConsentStyles = () => {
-    if (document.getElementById(CONSENT_STYLE_ID)) {
-      return;
-    }
-
-    const style = document.createElement('style');
-    style.id = CONSENT_STYLE_ID;
-    style.textContent = `
-      .noctalia-consent-panel[hidden] { display: none; }
-      .noctalia-consent-panel { position: fixed; z-index: 10000; right: 1rem; bottom: 1rem; width: min(30rem, calc(100% - 2rem)); padding: 0.85rem; border: 1px solid rgba(234, 212, 180, 0.35); border-radius: 0.9rem; background: rgba(10, 5, 20, 0.96); color: #fff7f0; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.4); }
-      .noctalia-consent-panel h2 { margin: 0 0 0.3rem; color: #fff7f0; font-size: 1rem; line-height: 1.25; }
-      .noctalia-consent-panel p { margin: 0; color: rgba(255, 247, 240, 0.82); font-size: 0.82rem; line-height: 1.4; }
-      .noctalia-consent-panel a { color: #ead4b4; text-decoration: underline; text-underline-offset: 0.2em; }
-      .noctalia-consent-gpc { margin-top: 0.55rem !important; color: #ead4b4 !important; }
-      .noctalia-consent-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin-top: 0.75rem; }
-      .noctalia-consent-actions button { min-height: 2.65rem; padding: 0.55rem 0.65rem; border: 1px solid rgba(234, 212, 180, 0.65); border-radius: 0.7rem; background: transparent; color: #fff7f0; font: inherit; font-size: 0.78rem; font-weight: 650; line-height: 1.25; cursor: pointer; }
-      .noctalia-consent-actions button:hover { border-color: #ead4b4; background: rgba(234, 212, 180, 0.1); }
-      .noctalia-consent-actions button:disabled { cursor: not-allowed; opacity: 0.45; }
-      .noctalia-consent-actions button:focus-visible, .noctalia-consent-manage:focus-visible { outline: 3px solid #fff7f0; outline-offset: 3px; }
-      .noctalia-consent-manage-wrap { display: flex; justify-content: center; margin-top: 1.25rem; }
-      .noctalia-consent-manage { border: 0; padding: 0.35rem; background: transparent; color: rgba(255, 247, 240, 0.72); font: inherit; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-      .noctalia-consent-manage:hover { color: #ead4b4; }
-      @media (max-width: 520px) { .noctalia-consent-panel { right: 0.75rem; bottom: 0.75rem; width: calc(100% - 1.5rem); padding: 0.8rem; } .noctalia-consent-panel h2 { font-size: 0.95rem; } .noctalia-consent-panel p { font-size: 0.78rem; } .noctalia-consent-actions button { min-height: 2.5rem; padding: 0.5rem; font-size: 0.74rem; } }
-      @media (prefers-reduced-motion: no-preference) { .noctalia-consent-panel { animation: noctalia-consent-in 180ms ease-out; } @keyframes noctalia-consent-in { from { opacity: 0; transform: translateY(0.75rem); } } }
-    `;
-    document.head.appendChild(style);
-  };
-
   const initializeConsentUi = () => {
     if (!document.body || document.getElementById(CONSENT_PANEL_ID)) {
       return;
@@ -325,7 +296,6 @@
     const copy = translations[language];
     const gpcEnabled = isGpcEnabled();
     const storedConsent = readStoredConsent();
-    addConsentStyles();
 
     const panel = document.createElement('section');
     panel.id = CONSENT_PANEL_ID;
@@ -426,27 +396,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  if (!document.getElementById('nav-scroll-style')) {
-    const style = document.createElement('style');
-    style.id = 'nav-scroll-style';
-    style.textContent = `
-      .nav-scroll-animate {
-        transition: transform 0.3s ease, opacity 0.2s ease, background-color 0.2s ease, backdrop-filter 0.2s ease, box-shadow 0.2s ease;
-        will-change: transform, opacity;
-      }
-      .nav-scroll-hidden {
-        transform: translateY(-120%);
-        opacity: 0;
-        pointer-events: none;
-      }
-    `;
-    document.head.appendChild(style);
-  }
-
   const expandedClass = navbar.dataset.expandedClass || 'py-6';
   const compactClass = navbar.dataset.compactClass || 'py-2';
   const shrinkOnScroll = Boolean(navbar.dataset.shrinkOnScroll);
-  const canShrinkNavigation = window.matchMedia('(min-width: 768px)');
   const directionThreshold = 8;
   const hideOffset = 64;
   const showOffset = 8;
@@ -455,20 +407,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const syncNavbar = () => {
     const currentScrollY = window.scrollY;
-    const shouldShrink = shrinkOnScroll && canShrinkNavigation.matches;
-
-    if (shouldShrink) {
+    if (shrinkOnScroll) {
       const compact = currentScrollY > 50;
       navbar.classList.toggle(compactClass, compact);
       navbar.classList.toggle(expandedClass, !compact);
-    } else if (shrinkOnScroll) {
-      navbar.classList.remove(compactClass);
-      navbar.classList.add(expandedClass);
     }
 
     const delta = currentScrollY - lastScrollY;
     if (currentScrollY <= showOffset) {
       navbar.classList.remove('nav-scroll-hidden');
+      lastScrollY = currentScrollY;
     } else if (Math.abs(delta) >= directionThreshold) {
       navbar.classList.toggle('nav-scroll-hidden', delta > 0 && currentScrollY > hideOffset);
       lastScrollY = currentScrollY;
@@ -479,7 +427,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   navbar.classList.add('nav-scroll-animate');
   syncNavbar();
-  canShrinkNavigation.addEventListener('change', syncNavbar);
   window.addEventListener(
     'scroll',
     () => {

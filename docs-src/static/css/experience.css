@@ -68,8 +68,8 @@ html.exp-intro-pending .oh-dreams > * {
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  background: #03040d;
-  transition: opacity 1800ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  background: var(--oh-ink);
+  transition: opacity 1800ms var(--oh-ease-film);
 }
 
 .noctalia-observatory > header > .oh-hero-film {
@@ -110,20 +110,21 @@ html.exp-intro-pending .oh-dreams > * {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: #03040d;
+  background: var(--oh-ink);
   opacity: 0;
   pointer-events: none;
   transition: opacity 600ms ease-out;
 }
 
-html.exp-intro-pending:not(.exp-intro-unveiled) .noctalia-observatory > header::after {
+html.exp-intro-pending:not(.exp-intro-unveiled) .noctalia-observatory > header::after,
+html.exp-loop-pending .noctalia-observatory > header::after {
   opacity: 1;
 }
 
 /* A replayed film starts from the same ink: the hero copy leaves with the
  * sky, then returns once the film has handed over. */
 .oh-hero-inner {
-  transition: opacity 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: opacity 900ms var(--oh-ease-film);
 }
 
 html.exp-intro-replay .oh-hero-inner {
@@ -134,26 +135,27 @@ html.exp-intro-replay .oh-hero-inner {
 
 /* A viewport overlay, independent of the hero's height and clipping.
  * Only opacity changes during handoff, so the page never moves. */
+.oh-intro-overlay::backdrop { background: transparent; }
 .oh-intro-overlay {
   position: fixed;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   inset: 0;
   z-index: 10000;
-  background: #03040d;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 260ms ease-out;
-}
-
-.oh-intro-overlay.is-playing {
+  background: var(--oh-ink);
   opacity: 1;
-  pointer-events: auto;
 }
 
 .oh-intro-overlay.is-leaving {
   opacity: 0;
   pointer-events: none;
-  transition-duration: 700ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .oh-intro-overlay.is-cut {
@@ -168,6 +170,12 @@ html.exp-intro-replay .oh-hero-inner {
   height: 100vh;
   height: 100lvh;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.oh-intro-overlay.is-playing .oh-intro-video {
+  opacity: 1;
 }
 
 .oh-intro-skip {
@@ -175,21 +183,22 @@ html.exp-intro-replay .oh-hero-inner {
   right: clamp(1rem, 3vw, 2.5rem);
   bottom: clamp(1rem, 3vw, 2rem);
   z-index: 20;
-  padding: 0.6rem 1.1rem;
+  min-height: var(--oh-control);
+  padding: var(--oh-space-2) var(--oh-space-4);
   border: 1px solid rgba(234, 212, 180, 0.45);
-  border-radius: 999px;
+  border-radius: var(--oh-radius-pill);
   background: rgba(3, 4, 13, 0.55);
-  color: #fff9ef;
-  font-family: 'Outfit', sans-serif;
+  color: var(--oh-ivory);
+  font-family: var(--oh-font-body);
   font-size: 0.82rem;
   font-weight: 500;
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition: border-color 200ms ease, background-color 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: border-color var(--oh-normal) ease, background-color var(--oh-normal) ease, transform var(--oh-fast) var(--oh-ease-out);
 }
 
 .oh-intro-skip:hover {
-  border-color: #ead4b4;
+  border-color: var(--oh-champagne);
   background: rgba(3, 4, 13, 0.75);
 }
 
@@ -198,7 +207,7 @@ html.exp-intro-replay .oh-hero-inner {
 }
 
 .oh-intro-skip:focus-visible {
-  outline: 2px solid #ead4b4;
+  outline: 2px solid var(--oh-champagne);
   outline-offset: 3px;
 }
 
@@ -232,7 +241,7 @@ html.exp-intro-replay .oh-hero-inner {
   opacity: 0;
   -webkit-mask-image: radial-gradient(ellipse at center, #000 42%, transparent 72%);
   mask-image: radial-gradient(ellipse at center, #000 42%, transparent 72%);
-  transition: opacity 1200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: opacity 1200ms var(--oh-ease-film);
 }
 
 .oh-ending-eye.is-playing {
@@ -253,51 +262,51 @@ html.exp-intro-replay .oh-hero-inner {
 /* Headline letters (full & light tiers).                            */
 /* ---------------------------------------------------------------- */
 
-/* The tier is set in the head before first paint. Keep the plain title
- * hidden until its words have been wrapped, so it cannot flash before LCP. */
-html[data-exp-tier="full"] .oh-hero-title.hero-anim,
-html[data-exp-tier="light"] .oh-hero-title.hero-anim {
-  opacity: 0;
-  visibility: hidden;
-  animation: exp-headline-fallback 0s 15s forwards;
+/* The HTML is ready at first paint unless the opening film owns the screen.
+ * The head's watchdog releases this gate even if the module never arrives. */
+.noctalia-observatory .hero-anim {
+  opacity: 1;
 }
 
-/* If the animation module never loads, reveal the real HTML title. */
-@keyframes exp-headline-fallback {
-  to {
-    opacity: 1;
-    visibility: visible;
+html.exp-intro-pending:not(.exp-words) .hero-anim {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.exp-words .oh-hero-foot .hero-anim {
+  animation: oh-hero-arrive var(--oh-reveal) var(--oh-ease-film) var(--oh-fast) backwards;
+}
+
+html.exp-words .oh-hero-foot .oh-hero-scroll {
+  animation-delay: var(--oh-normal);
+}
+
+@keyframes oh-hero-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 
-html.exp-words .oh-hero-title.hero-anim {
-  opacity: 1;
-  visibility: visible;
-  animation: none;
-}
-
-/* Letters stay inline so the title keeps its kerning; only opacity and
- * blur change, once, as the sky appears. */
+/* Letters stay inline so the title keeps its kerning; only opacity changes. Avoid
+ * rasterizing a separate blur for every glyph on the first frame. */
 .oh-word {
   white-space: nowrap;
 }
 
 html.exp-words .oh-char {
   opacity: 0;
-  filter: blur(14px);
-  transition:
-    opacity 1100ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    filter 1300ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: opacity var(--oh-reveal) var(--oh-ease-film);
+  transition-delay: min(calc(var(--letter-index) * 24ms), var(--oh-normal));
 }
 
 html.exp-words .oh-hero-title.is-revealed .oh-char {
   opacity: 1;
-  filter: none;
 }
 
 /* The scroll cue's line keeps descending, slowly. */
 html.exp-motion .oh-hero-scroll::after {
-  animation: oh-scroll-cue 2.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  animation: oh-scroll-cue 2.8s var(--oh-ease-film) infinite;
 }
 
 @keyframes oh-scroll-cue {
@@ -320,7 +329,7 @@ html.exp-motion .oh-hero-scroll::after {
 /* ---------------------------------------------------------------- */
 
 html.exp-motion .oh-promise::before {
-  transition: transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1) 120ms;
+  transition: transform 1100ms var(--oh-ease-film) 120ms;
 }
 
 html.exp-motion .oh-promise:not(.active)::before {
@@ -329,7 +338,7 @@ html.exp-motion .oh-promise:not(.active)::before {
 
 /* The open accordion entry brings its object up. */
 html.exp-motion .oh-feature[open] .oh-feature-object {
-  animation: oh-feature-in 600ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: oh-feature-in 600ms var(--oh-ease-out);
 }
 
 @keyframes oh-feature-in {
@@ -420,7 +429,7 @@ html.exp-static .reveal {
 /* ---------------------------------------------------------------- */
 
 html.exp-3d .oh-dreams > .oh-section-head {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--oh-space-2);
 }
 
 html.exp-3d .oh-dreamspace {
@@ -498,7 +507,7 @@ html.exp-3d .oh-dream {
   backface-visibility: hidden;
   border-radius: 18px;
   box-shadow: inset 0 1px 0 rgba(255, 249, 239, 0.08), 0 30px 60px -30px rgba(0, 0, 0, 0.9), 0 0 40px -18px rgba(234, 212, 180, 0.35);
-  transition: filter 900ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: filter 900ms var(--oh-ease-film), transform 300ms var(--oh-ease-out);
 }
 
 html.exp-3d .oh-dream-body {
@@ -571,7 +580,7 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
   z-index: 120;
   display: grid;
   place-items: center;
-  padding: clamp(0.75rem, 3vw, 2.5rem);
+  padding: clamp(var(--oh-space-3), 3vw, var(--oh-space-10));
 }
 
 .oh-lightbox-backdrop {
@@ -614,11 +623,11 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 1.4rem 1.5rem 1.6rem;
+  padding: 1.4rem var(--oh-space-6) 1.6rem;
 }
 
 .oh-lightbox-body .oh-dream-meta {
-  padding-right: 3rem;
+  padding-right: var(--oh-space-12);
 }
 
 .oh-lightbox-body .oh-dream-symbols {
@@ -627,7 +636,7 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
 
 .oh-lightbox-title {
   margin: 0.2rem 0 0.4rem;
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 400;
@@ -644,7 +653,7 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
 
 .oh-lightbox-transcript p {
   margin: 0 0 0.7rem;
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-size: 0.98rem;
   line-height: 1.65;
 }
@@ -666,7 +675,7 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
   border: 1px solid rgba(234, 212, 180, 0.4);
   border-radius: 50%;
   background: rgba(3, 4, 13, 0.7);
-  color: #fff9ef;
+  color: var(--oh-ivory);
   cursor: pointer;
 }
 
@@ -680,7 +689,7 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
 }
 
 .oh-lightbox-close:focus-visible {
-  outline: 2px solid #ead4b4;
+  outline: 2px solid var(--oh-champagne);
   outline-offset: 3px;
 }
 
@@ -733,7 +742,7 @@ html.exp-motion .oh-rec-dot {
 
 .oh-rec-word {
   opacity: 0.18;
-  transition: opacity 500ms ease, filter 700ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: opacity 500ms ease, filter 700ms var(--oh-ease-out);
 }
 
 html.exp-motion .oh-rec-word:not(.is-in) {
@@ -746,7 +755,7 @@ html.exp-motion .oh-rec-word:not(.is-in) {
 
 /* The stop button breathes only while the screen is on view. */
 html.exp-motion .oh-live-phone:has(.oh-rec.is-live) .oh-live-button::after {
-  animation: oh-live-ring 2200ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  animation: oh-live-ring 2200ms var(--oh-ease-out) infinite;
 }
 
 @keyframes oh-live-ring {
@@ -765,7 +774,7 @@ html.exp-motion .oh-live-phone:has(.oh-rec.is-live) .oh-live-button::after {
 .oh-remember.is-staged .oh-timeline-item {
   opacity: 0;
   transform: translate3d(-10px, 0, 0);
-  transition: opacity 600ms ease, transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: opacity 600ms ease, transform 700ms var(--oh-ease-film);
   transition-delay: calc(var(--i, 0) * 90ms);
 }
 
@@ -777,7 +786,7 @@ html.exp-motion .oh-live-phone:has(.oh-rec.is-live) .oh-live-button::after {
 .oh-remember.is-staged .oh-chart-line path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1800ms cubic-bezier(0.22, 0.61, 0.36, 1) 200ms;
+  transition: stroke-dashoffset 1800ms var(--oh-ease-film) var(--oh-normal);
 }
 
 .oh-remember.is-staged .oh-chart-line.is-serenity path {
@@ -787,7 +796,7 @@ html.exp-motion .oh-live-phone:has(.oh-rec.is-live) .oh-live-button::after {
 .oh-remember.is-staged .oh-chart-line circle {
   opacity: 0;
   transition: opacity 400ms ease;
-  transition-delay: calc(400ms + var(--i, 0) * 250ms);
+  transition-delay: calc(400ms + var(--i, 0) * var(--oh-normal));
 }
 
 .oh-remember.is-staged .oh-chart.is-drawn .oh-chart-line path {
@@ -833,7 +842,7 @@ html.exp-starmap .oh-starmap-stage {
   top: 0;
   height: 100vh;
   height: 100svh;
-  padding: 5.5rem 0 1.5rem;
+  padding: 5.5rem 0 var(--oh-space-6);
   align-content: center;
 }
 
@@ -860,7 +869,7 @@ html.exp-starmap .oh-starmap-dream {
   background: linear-gradient(180deg, rgba(23, 22, 31, 0.92), rgba(12, 12, 21, 0.92));
   opacity: 0;
   transform: translate3d(0, 14px, 0);
-  transition: opacity 500ms ease, transform 600ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: opacity 500ms ease, transform 600ms var(--oh-ease-film);
 }
 
 html.exp-starmap .oh-starmap-dream.is-current {
@@ -877,7 +886,7 @@ html.exp-starmap .oh-starmap-dreams {
 html.exp-starmap .oh-starmap-dream {
   --oh-ticket-cut: 3.65rem;
   position: relative;
-  padding-bottom: 1.5rem;
+  padding-bottom: var(--oh-space-6);
   counter-increment: oh-dream;
   -webkit-mask:
     radial-gradient(circle 9px at 0 var(--oh-ticket-cut), #0000 98%, #000) left / 51% 100% no-repeat,
@@ -888,7 +897,7 @@ html.exp-starmap .oh-starmap-dream {
 }
 
 html.exp-starmap .oh-starmap-dream .oh-dream-meta {
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--oh-space-1);
   padding-bottom: 0.85rem;
   border-bottom: 1px dashed rgba(234, 212, 180, 0.3);
 }
@@ -910,7 +919,7 @@ html.exp-starmap .oh-starmap-dream::after {
   border-radius: 50%;
   box-shadow: inset 0 0 0 3px rgba(18, 17, 27, 0.95), inset 0 0 0 4px rgba(234, 212, 180, 0.28);
   color: var(--oh-champagne-on);
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
@@ -932,7 +941,7 @@ html.exp-starmap .oh-type-word.is-in {
 
 html.exp-starmap .oh-sym-word::after {
   transform: scaleX(0);
-  transition: transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: transform 450ms var(--oh-ease-film);
 }
 
 html.exp-starmap .oh-sym-word.is-marked {
@@ -965,13 +974,13 @@ html.exp-starmap .oh-sym-word.is-marked::after {
   left: 0;
   padding: 0.2em 0.65em;
   border: 1px solid rgba(255, 231, 190, 0.65);
-  border-radius: 999px;
+  border-radius: var(--oh-radius-pill);
   background: radial-gradient(ellipse, #544335 0%, #242032 75%);
   color: #fff5df;
   font-size: 0.95rem;
   white-space: nowrap;
-  box-shadow: 0 0 10px #ead4b466, 0 0 28px #ead4b433;
-  text-shadow: 0 0 8px #ead4b488;
+  box-shadow: 0 0 10px var(--oh-star-glow), 0 0 28px var(--oh-line-strong);
+  text-shadow: 0 0 8px var(--oh-star-glow);
 }
 
 .oh-symbol-comet::before {
@@ -983,7 +992,7 @@ html.exp-starmap .oh-sym-word.is-marked::after {
   height: 8px;
   border-radius: 50%;
   background: #fff9eb;
-  box-shadow: 0 0 8px #fff1cd, 0 0 18px #ead4b4;
+  box-shadow: 0 0 8px #fff1cd, 0 0 18px var(--oh-champagne);
 }
 
 .oh-comet-trail, .oh-comet-arrival {
@@ -1000,17 +1009,17 @@ html.exp-starmap .oh-sym-word.is-marked::after {
   height: 3px;
   border-radius: 50%;
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, #ead4b400, #fff0ce);
-  box-shadow: 0 0 8px #ead4b466;
+  background: linear-gradient(90deg, transparent, #fff0ce);
+  box-shadow: 0 0 8px var(--oh-star-glow);
 }
 
 .oh-comet-arrival {
   width: 52px;
   height: 52px;
-  border: 1px solid #ead4b4;
+  border: 1px solid var(--oh-champagne);
   border-radius: 50%;
-  background: radial-gradient(circle, #fff5df55, #ead4b400 65%);
-  box-shadow: 0 0 18px #ead4b466;
+  background: radial-gradient(circle, #fff5df55, transparent 65%);
+  box-shadow: 0 0 18px var(--oh-star-glow);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1025,7 +1034,7 @@ html.exp-starmap .oh-star-item:not(.is-born) {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 250ms ease, visibility 0s linear 250ms;
+  transition: opacity var(--oh-normal) ease, visibility 0s linear var(--oh-normal);
 }
 
 html.exp-starmap .oh-star-item:not(.is-born) img {
@@ -1060,7 +1069,7 @@ html.exp-starmap .oh-link {
   vector-effect: none;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 0.61, 0.36, 1), stroke-width 600ms ease, opacity 250ms ease;
+  transition: stroke-dashoffset 1100ms var(--oh-ease-film), stroke-width 600ms ease, opacity var(--oh-normal) ease;
 }
 
 html.exp-starmap .oh-link.is-drawn {
@@ -1068,7 +1077,7 @@ html.exp-starmap .oh-link.is-drawn {
 }
 
 html.exp-starmap .oh-link-tip {
-  stroke: #fff9ef;
+  stroke: var(--oh-ivory);
   stroke-width: 5px;
   stroke-linecap: round;
   stroke-dasharray: 0.02 2;
@@ -1078,7 +1087,7 @@ html.exp-starmap .oh-link-tip {
 }
 
 html.exp-starmap .oh-link-tip.is-running {
-  animation: oh-tip 1100ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation: oh-tip 1100ms var(--oh-ease-film) forwards;
 }
 
 @keyframes oh-tip {
@@ -1111,14 +1120,14 @@ html.exp-starmap .oh-link-tip.is-running {
 
   html.exp-starmap .oh-starmap-stage {
     grid-template-rows: auto 1fr;
-    gap: 1rem;
+    gap: var(--oh-space-4);
     padding-top: 4.75rem;
     align-content: start;
   }
 
   html.exp-starmap .oh-starmap-dream {
     --oh-ticket-cut: 3.07rem;
-    padding: 0.9rem 1rem 1rem;
+    padding: 0.9rem var(--oh-space-4) var(--oh-space-4);
   }
 
   html.exp-starmap .oh-star::before {
@@ -1149,42 +1158,71 @@ html.exp-starmap .oh-link-tip.is-running {
 
 /* Shared sky from hero through the dream cards. */
 .noctalia-observatory.oh-has-shared-sky { overflow: clip !important; }
-        .oh-has-shared-sky > header::before { opacity: 0; }
-        .oh-shared-sky {
-          position: fixed;
-          inset: 0 0 auto;
-          height: 100vh;
-          height: 100lvh;
-          z-index: -2;
-          pointer-events: none;
-          overflow: hidden;
-          contain: layout paint;
-          will-change: opacity;
-        }
-        .oh-sky-poster {
-          position: relative; height: 100%; overflow: hidden;
-        }
-        .oh-sky-media {
-          position: absolute; inset: 0;
-          transform-origin: 50% 38%;
-          will-change: transform;
-          background: url('/img/hero/noctalia-observatory-bg.webp') center / cover no-repeat;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .oh-sky-media { transform: none !important; will-change: auto; }
-        }
-        .sky-stage { display: none; }
-        .oh-sky-media > .oh-hero-film { inset: 0; width: 100%; height: 100%; }
-        .oh-sky-media > .oh-hero-film::after,
-        .oh-intro-overlay::after {
-          content: ''; position: absolute; inset: 0; pointer-events: none;
-          background: linear-gradient(180deg, rgba(3,4,13,.08), rgba(3,4,13,.18));
-        }
-        .oh-has-shared-sky .oh-dreams::before {
-          display: none;
-        }
+.oh-has-shared-sky > header::before { opacity: 0; }
+.oh-shared-sky {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout paint;
+  will-change: opacity;
+}
+.oh-sky-poster {
+  position: relative; height: 100%; overflow: hidden;
+}
+.oh-sky-media {
+  position: absolute; inset: 0;
+  transform-origin: 50% 38%;
+  will-change: transform;
+  /* Keep the fallback poster readable when no video covers it. */
+  background:
+    linear-gradient(180deg, rgb(3 4 13 / 16%), rgb(3 4 13 / 56%) 54%, rgb(3 4 13 / 40%)),
+    url('/img/hero/noctalia-observatory-bg.webp') center / cover no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oh-sky-media { transform: none !important; will-change: auto; }
+}
+.sky-stage { display: none; }
+.oh-sky-media > .oh-hero-film { inset: 0; width: 100%; height: 100%; }
+.oh-sky-media > .oh-hero-film::after,
+.oh-intro-overlay::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(3,4,13,.08), rgba(3,4,13,.18));
+}
+.oh-has-shared-sky .oh-dreams::before {
+  display: none;
+}
 
-.oh-intro-retry { margin: 1rem auto 0; display: flex; }
+/* The manual action can arrive after first paint. Keep it out of the
+ * headline's flow so it never moves the reading or download targets. */
+.oh-intro-retry {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: var(--oh-control);
+  padding-inline: var(--oh-space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oh-space-2);
+  background: var(--oh-ink-raised);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-pill);
+  color: var(--oh-ivory);
+  font: 500 var(--oh-text-sm) / 1 var(--oh-font-body);
+  transition: background-color var(--oh-fast);
+}
+.oh-intro-retry::before {
+  content: '';
+  border-block: 0.35em solid transparent;
+  border-left: 0.55em solid var(--oh-champagne);
+}
+@media (hover: hover) and (pointer: fine) {
+  .oh-intro-retry:hover { background-color: var(--oh-noir); }
+}
+
 
 /* Word-by-word entrance: preserves the text's layout and reading order. */
 .oh-word-reveal .oh-dream-heading-word {
@@ -1219,14 +1257,14 @@ html.exp-static .oh-dream-heading-word {
 
 /* One continuous scroll scene, centered cards fading into the symbol map. */
 .oh-journey-source { display: none !important; }
-html.exp-journey .oh-dreams { padding-top: 1rem; }
+html.exp-journey .oh-dreams { padding-top: var(--oh-space-4); }
 html.exp-journey .oh-dream-list { top: 45%; }
 html.exp-journey.exp-3d .oh-dreamspace { height: 700svh; }
 html.exp-journey .oh-dreamspace-pin { height: 100svh; position: sticky; top: 0; }
 html.exp-journey.exp-3d .oh-dreamspace-pin > .oh-dreamspace-stage {
   position: absolute; inset: 0; height: 100%; min-height: 0;
 }
-.oh-dreamspace-pin { --oh-journey-title-top: 5rem; --oh-analysis-gap: 1.5rem; }
+.oh-dreamspace-pin { --oh-journey-title-top: 5rem; --oh-analysis-gap: var(--oh-space-6); }
 .oh-journey-title {
   position: absolute; z-index: 3; top: var(--oh-journey-title-top); left: 0; right: 0;
   display: grid; margin: 0 auto; max-width: 1200px;
@@ -1255,7 +1293,7 @@ html.exp-journey.exp-3d .oh-dreamspace-pin > .oh-dreamspace-stage {
 }
 .oh-journey-progress-dot.is-past::after { background: var(--oh-champagne); }
 .oh-journey-progress-dot.is-current::after {
-  background: #fff5df; box-shadow: 0 0 0 3px #ead4b422, 0 0 9px #ead4b477;
+  background: #fff5df; box-shadow: 0 0 0 3px var(--oh-champagne-12), 0 0 9px var(--oh-star-glow);
 }
 .oh-journey-progress-dot:focus-visible { outline: 1px solid var(--oh-champagne); border-radius: 50%; }
 .oh-journey-progress::after {
@@ -1269,29 +1307,29 @@ html.exp-journey.exp-3d .oh-dreamspace-pin > .oh-dreamspace-stage {
 .oh-analysis-demo {
   position: absolute; z-index: 4; left: 0; right: 0;
   top: calc(var(--oh-journey-title-top) + var(--oh-journey-title-height, 4.25rem) + var(--oh-analysis-gap));
-  width: min(100%, 700px); margin: auto; border: 1px solid #ead4b433;
+  width: min(100%, 700px); margin: auto; border: 1px solid var(--oh-line-strong);
   border-radius: 24px; background: rgba(14, 13, 25, 0.96); color: var(--oh-ivory, #f7f2e8);
-  box-shadow: 0 24px 80px #03040d55; transform-origin: center;
+  box-shadow: 0 24px 80px rgb(3 4 13 / 33%); transform-origin: center;
   pointer-events: none; will-change: transform, opacity;
 }
 .oh-analysis-account { display: grid; grid-template-columns: 100px 1fr; gap: 1.2rem; padding: 1.4rem; }
 .oh-analysis-account img { width: 100%; height: 140px; object-fit: cover; border-radius: 14px; }
 .oh-analysis-account h3 { margin: 0 0 .65rem; font: 1.6rem/1.15 Georgia, serif; }
 .oh-analysis-excerpt { margin: 0; font-size: .92rem; line-height: 1.6; color: #c8c0d6; }
-.oh-analysis-body { position: relative; padding: 1.2rem 1.4rem 1.4rem; border-top: 1px solid #ead4b422; }
-.oh-analysis-label { margin: 0 0 1rem; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oh-champagne-on); }
+.oh-analysis-body { position: relative; padding: 1.2rem 1.4rem 1.4rem; border-top: 1px solid var(--oh-champagne-12); }
+.oh-analysis-label { margin: 0 0 var(--oh-space-4); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oh-champagne-on); }
 .oh-analysis-status { position: absolute; top: 3.5rem; margin: 0; color: #c8c0d6; font-size: .85rem; }
 .oh-analysis-demo h4 { margin: 0 0 .4rem; font-size: .84rem; color: var(--oh-champagne-on); font-weight: 500; }
 .oh-analysis-insight p, .oh-analysis-question p { margin: 0; font-size: .94rem; line-height: 1.6; }
-.oh-analysis-insight span { transition: opacity 150ms var(--oh-ease-out); }
+.oh-analysis-insight span { transition: opacity var(--oh-fast) var(--oh-ease-out); }
 .oh-analysis-question { margin-top: 1.1rem; }
 @media(max-width: 699px) {
   .oh-analysis-demo { border-radius: 20px; }
-  .oh-analysis-account { padding: 1rem; grid-template-columns: 64px 1fr; gap: .8rem; }
+  .oh-analysis-account { padding: var(--oh-space-4); grid-template-columns: 64px 1fr; gap: .8rem; }
   .oh-analysis-account img { height: 92px; }
   .oh-analysis-account h3 { font-size: 1.16rem; }
   .oh-analysis-excerpt { font-size: .78rem; line-height: 1.45; }
-  .oh-analysis-body { padding: 1rem; }
+  .oh-analysis-body { padding: var(--oh-space-4); }
   .oh-analysis-insight p, .oh-analysis-question p { font-size: .84rem; line-height: 1.5; }
   .oh-analysis-label { margin-bottom: .65rem; }
 }
@@ -1301,17 +1339,17 @@ html.exp-journey.exp-3d .oh-dreamspace-pin > .oh-dreamspace-stage {
 }
 .oh-journey-phrase {
   grid-area: 1 / 1; opacity: 0; visibility: hidden;
-  transition: opacity 200ms var(--oh-ease-out), visibility 200ms;
+  transition: opacity var(--oh-normal) var(--oh-ease-out), visibility var(--oh-normal);
 }
 .oh-journey-phrase.is-current { opacity: 1; visibility: visible; }
 html.exp-journey.exp-starmap .oh-dreamspace-pin > .oh-starmap {
   position: absolute; inset: 0; height: 100%; margin: 0;
 }
 html.exp-journey.exp-starmap .oh-starmap-stage {
-  position: relative; height: 100%; padding: 10rem 0 1rem;
+  position: relative; height: 100%; padding: 10rem 0 var(--oh-space-4);
 }
 @media (max-width: 699px) {
-  .oh-dreamspace-pin { --oh-journey-title-top: 6rem; --oh-analysis-gap: 1rem; }
+  .oh-dreamspace-pin { --oh-journey-title-top: 6rem; --oh-analysis-gap: var(--oh-space-4); }
   html.exp-journey .oh-dream-list { top: 37%; }
   html.exp-journey.exp-starmap .oh-starmap-stage {
     padding-top: 10rem; gap: 0.65rem;
@@ -1334,8 +1372,8 @@ html.exp-journey.exp-starmap .oh-starmap-stage {
   html.exp-journey.exp-starmap .oh-starmap-stage {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    gap: 1rem;
-    padding: 7.5rem 0 1rem;
+    gap: var(--oh-space-4);
+    padding: 7.5rem 0 var(--oh-space-4);
   }
   html.exp-journey.exp-starmap .oh-starmap-map {
     width: 100%; height: 100%; min-height: 0; max-height: 100%;
@@ -1349,17 +1387,17 @@ html.exp-journey.exp-starmap .oh-starmap-stage {
 /* Precise account navigation shares the existing counter row. */
 .oh-starmap-controls {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 0.75rem; margin-bottom: 0.65rem;
+  gap: var(--oh-space-3); margin-bottom: 0.65rem;
 }
 .oh-starmap-controls .oh-starmap-progress { margin: 0; }
 .oh-starmap-nav {
   width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%;
-  border: 1px solid #ead4b455; color: #ead4b4; background: #11101d80;
+  border: 1px solid var(--oh-line-strong); color: var(--oh-champagne); background: #11101d80;
   font-size: 1.35rem; cursor: pointer; touch-action: manipulation;
-  transition: opacity 160ms ease, background-color 160ms ease;
+  transition: opacity var(--oh-fast) ease, background-color var(--oh-fast) ease;
 }
 .oh-starmap-nav:disabled { opacity: 0.3; cursor: default; }
-.oh-starmap-nav:focus-visible { outline: 2px solid #ead4b4; outline-offset: 3px; }
+.oh-starmap-nav:focus-visible { outline: 2px solid var(--oh-champagne); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
-  .oh-starmap-nav:not(:disabled):hover { background-color: #ead4b426; }
+  .oh-starmap-nav:not(:disabled):hover { background-color: var(--oh-champagne-12); }
 }

@@ -88,10 +88,13 @@ describe('site shell Clarity consent control', () => {
     expect(window.clarity).toBeUndefined();
     expect(document.querySelector('footer #noctalia-analytics-preferences')).not.toBeNull();
 
-    const styles = document.getElementById('noctalia-consent-style').textContent;
-    expect(styles).toContain('right: 1rem; bottom: 1rem; width: min(30rem, calc(100% - 2rem))');
+    const styles = fs.readFileSync(
+      path.join(__dirname, '..', 'docs-src/static/css/system/consent.css'), 'utf8'
+    );
+    expect(styles).toContain('right: var(--inset)');
+    expect(styles).toContain('bottom: max(var(--inset), env(safe-area-inset-bottom))');
     expect(styles).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
-    expect(styles).toContain('right: 0.75rem; bottom: 0.75rem; width: calc(100% - 1.5rem)');
+    expect(styles).toContain('width: min(30rem, calc(100% - 2 * var(--inset)))');
     expect(styles).toContain('.noctalia-consent-actions button {');
     expect(styles).not.toContain('transform: translateX(-50%)');
   });

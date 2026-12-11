@@ -1,6 +1,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const vm = require('node:vm');
 
 const {
   SYMBOL_ATLAS_COLUMNS,
@@ -8,6 +9,7 @@ const {
   normalizeDictionarySearchText,
   normalizePageTitle,
   prepareDictionarySymbols,
+  renderDictionarySearchScript,
   scoreDictionarySearchMatch,
 } = require('./guide-dictionary-model');
 const { materializeGeneratedPage } = require('./generated-page-writer');
@@ -72,6 +74,37 @@ describe('guide generator contracts', () => {
       slug: 'reve-lucide',
       content: '',
     })).toBe(2);
+  });
+
+  it('runs the emitted script standalone and reuses an entry across searches', () => {
+    const search = vm.runInNewContext(`${renderDictionarySearchScript()}
+      ({ indexDictionaryEntry, prepareDictionaryQuery, scoreIndexedDictionaryEntry })`);
+    const entry = search.indexDictionaryEntry({
+      title: 'Mer d’été',
+      slug: 'ocean-bleu',
+      content: 'Nager dans les vagues',
+    });
+    let previousText = '';
+    let previousScore;
+    const score = (text) => {
+      const query = search.prepareDictionaryQuery(text, previousText);
+      previousScore = search.scoreIndexedDictionaryEntry(query, entry, previousScore);
+      previousText = query.text;
+      return previousScore;
+    };
+
+    expect(score('  Mer D’Été  ')).toBe(0);
+    expect(score('océan-bleu')).toBe(1);
+    expect(score('me')).toBe(2);
+    expect(score('ete mer')).toBe(3);
+    expect(score('bleu oce')).toBe(4);
+    expect(score('nag eté bl')).toBe(5);
+    expect(score('age')).toBe(Infinity);
+    expect(score('ages')).toBe(Infinity);
+    expect(score('na')).toBe(5);
+    expect(score('nau')).toBe(Infinity);
+    expect(score('na')).toBe(5);
+    expect(score('   ')).toBe(0);
   });
 
   it('compares finalized HTML so an unchanged dry run stays clean', () => {

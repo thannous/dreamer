@@ -31,10 +31,7 @@ const HERO_SELECTOR = '.noctalia-observatory > header';
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 // easeOutCubic: the restrained curve for the cinematic hero sequence.
 const EASE_FILM = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
-const LETTER_STAGGER_MS = 42;
-const HEADLINE_LEAD_MS = 450;
 
-const getHeroItems = () => Array.from(document.querySelectorAll('.hero-anim:not(.oh-hero-title)'));
 const getHeadline = () => document.querySelector('.oh-hero-title');
 const getRevealItems = () => Array.from(document.querySelectorAll('.reveal'));
 
@@ -45,7 +42,7 @@ const unveilHero = () => html.classList.add('exp-intro-unveiled');
 const revealDreamsAfterIntro = () => {
   window.clearTimeout(window.__expIntroGateTimer);
   unveilHero();
-  html.classList.remove('exp-intro-pending');
+  html.classList.remove('exp-intro-pending', 'exp-loop-pending');
 };
 
 // A replayed film starts from the same ink as the first arrival: the hero
@@ -224,7 +221,7 @@ const revealHeadline = () => {
         const letter = document.createElement('span');
         letter.className = 'oh-char';
         letter.textContent = char;
-        letter.style.transitionDelay = `${index * LETTER_STAGGER_MS}ms`;
+        letter.style.setProperty('--letter-index', String(index));
         index += 1;
         word.append(letter);
       });
@@ -248,27 +245,7 @@ const revealHeadline = () => {
 /* Light tier: IO reveals (no GSAP).                                   */
 /* ------------------------------------------------------------------ */
 
-const initLightMotion = (heroReady) => {
-  const heroItems = getHeroItems();
-  heroItems.forEach((el, index) => {
-    el.classList.remove('opacity-0');
-    el.style.opacity = '0';
-    el.style.visibility = 'visible';
-    el.style.transform = 'translate3d(0, 14px, 0)';
-    el.style.transition = `opacity 900ms ${EASE_FILM}, transform 900ms ${EASE_FILM}`;
-    el.style.transitionDelay = `${HEADLINE_LEAD_MS + index * 120}ms`;
-  });
-
-  heroReady.then(() => {
-    revealHeadline();
-    window.requestAnimationFrame(() => {
-      heroItems.forEach((el) => {
-        el.style.opacity = '1';
-        el.style.transform = 'translate3d(0, 0, 0)';
-      });
-    });
-  });
-
+const initLightMotion = () => {
   const revealItems = getRevealItems();
   if (!revealItems.length) return;
 
@@ -309,7 +286,7 @@ const initLightMotion = (heroReady) => {
 /* Full tier: GSAP scenes (ported from landing-animations.js).         */
 /* ------------------------------------------------------------------ */
 
-const initGsapScenes = (gsapLib, ScrollTrigger, lenis, heroReady) => {
+const initGsapScenes = (gsapLib, ScrollTrigger, lenis) => {
   gsapLib.registerPlugin(ScrollTrigger);
   ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
 
@@ -318,29 +295,6 @@ const initGsapScenes = (gsapLib, ScrollTrigger, lenis, heroReady) => {
 
     gsapLib.ticker.lagSmoothing(0);
   }
-
-  // Hero sequence: the headline surfaces word by word, then the supporting
-  // copy follows on the same restrained curve
-  // (GSAP power2.out is the cubic ease-out used by EASE_FILM).
-  const heroItems = getHeroItems();
-  gsapLib.set(heroItems, { opacity: 0, visibility: 'visible', y: 16 });
-  heroReady.then(() => {
-    revealHeadline();
-    gsapLib.to(heroItems, {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      ease: 'power2.out',
-      stagger: 0.12,
-      delay: HEADLINE_LEAD_MS / 1000,
-      onComplete: () => {
-        heroItems.forEach((el) => {
-          el.style.visibility = 'visible';
-        });
-      },
-    });
-
-  });
 
   // Section reveals: elements entering together cascade 80ms apart; section
   // heads also pull focus. `.active` drives the CSS hairline draws.
@@ -1118,10 +1072,9 @@ const initReadout = () => {
 const INTRO_BASE = '/video/intro/noctalia-intro';
 const EYES_OPEN_BASE = '/video/intro/noctalia-eyes-open';
 
-const canPlayFilm = (allowSlowConnection = false) => {
+const canPlayFilm = (manual = false) => {
   if (typeof HTMLVideoElement === 'undefined') return false;
-  const connection = navigator.connection;
-  if (connection && (connection.saveData || (!allowSlowConnection && /(^|-)2g$/.test(connection.effectiveType || '')))) return false;
+  if (navigator.connection?.saveData || (!manual && window.__expManualIntro)) return false;
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
 
@@ -1191,7 +1144,7 @@ const SKIP_LABELS = {
 };
 
 /**
- * On each landing-page visit: a ~4s film pushes into a sleeping eye, the lid closes,
+ * On the first visit of the session a ~4s film pushes into a sleeping eye, the lid closes,
  * stars bloom, then the viewport overlay dissolves onto the page. The
  * headline and CTAs are real HTML underneath;
  * Skip, Escape, scrolling or a slow network end the intro at once.
@@ -1218,12 +1171,13 @@ const waitForFilmFrame = (video, timeoutMs = 1200) => new Promise((resolve) => {
   video.play().catch(() => done(false));
 });
 
-const playIntro = (film, loop, variant) =>
+const playIntro = (film, loop, variant, manual = false) =>
   new Promise((resolve) => {
     // Attach to body: the hero's clipping and stacking context must never
     // constrain the opening film to the height of its text content.
-    const overlay = document.createElement('div');
+    const overlay = document.createElement('dialog');
     overlay.className = 'oh-intro-overlay';
+    overlay.setAttribute('aria-label', 'Noctalia');
     const warmed = window.__expIntroVideo;
     window.__expIntroVideo = null;
     const intro = warmed && !warmed.error ? warmed : createVideo(INTRO_BASE, variant, 'oh-intro-video');
@@ -1231,10 +1185,11 @@ const playIntro = (film, loop, variant) =>
     intro.setAttribute('muted', '');
     intro.setAttribute('playsinline', '');
     intro.setAttribute('aria-hidden', 'true');
-    intro.setAttribute('tabindex', '-1');
+    intro.inert = true;
     intro.disablePictureInPicture = true;
     const skip = document.createElement('button');
     skip.type = 'button';
+    skip.autofocus = true;
     skip.className = 'oh-intro-skip';
     skip.textContent = SKIP_LABELS[(html.lang || 'en').slice(0, 2).toLowerCase()] || SKIP_LABELS.en;
 
@@ -1313,10 +1268,24 @@ const playIntro = (film, loop, variant) =>
         film.classList.add('is-handoff', 'is-playing');
         loop.play().catch(() => {});
       }
-      if (cut) overlay.classList.add('is-cut');
+      // Start the title during the dissolve, independently of Lenis and GSAP.
+      // A skip or failed download goes straight to the readable HTML instead.
+      if (cut) {
+        overlay.classList.add('is-cut');
+        // Explicitly skipping a buffering film also counts for this session.
+        if (!unavailable && !played) markIntroSeen();
+        if (!played) {
+          intro.removeAttribute('src');
+          intro.replaceChildren();
+          intro.load();
+        }
+      } else {
+        revealHeadline();
+      }
       overlay.classList.add('is-leaving');
       window.setTimeout(() => {
         intro.pause();
+        overlay.close?.();
         overlay.remove();
         film.classList.remove('is-handoff');
         revealDreamsAfterIntro();
@@ -1338,7 +1307,6 @@ const playIntro = (film, loop, variant) =>
       overlay.classList.add('is-playing');
       // Lift the veil once the overlay's fade-in has covered it.
       window.setTimeout(unveilHero, 300);
-      overlay.append(skip);
       prepareLoop();
     }, { once: true });
     // Demuxing can extend buffered ranges after the final network progress event.
@@ -1352,15 +1320,27 @@ const playIntro = (film, loop, variant) =>
     skip.addEventListener('click', () => finish(true));
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('keydown', onKey);
-    // Never make a slow connection wait for the film.
+    // Fail open quickly on automatic playback. Give a deliberate tap the
+    // longer buffering window, with a working skip button from the start.
     slowStartTimer = window.setTimeout(() => {
       if (!played) finish(true, true);
-    }, 6000);
+    }, manual ? 6000 : 2500);
     maximumTimer = window.setTimeout(() => finish(true, !played), 12000);
 
     for (const event of ['progress', 'loadeddata', 'canplaythrough']) intro.addEventListener(event, beginPlayback);
-    overlay.append(intro);
+    // Keep keyboard focus on Skip while the film owns the viewport, including
+    // buffering. A system Back gesture follows the same cleanup as Escape.
+    overlay.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(true);
+    });
+    overlay.append(intro, skip);
     document.body.append(overlay);
+    if (overlay.showModal) overlay.showModal();
+    else {
+      overlay.setAttribute('open', '');
+      skip.focus({ preventScroll: true });
+    }
     beginPlayback();
   });
 
@@ -1375,9 +1355,9 @@ const FILM_BASE = '/video/hero/noctalia-dream-loop';
  * the poster the page already painted: once it plays, it crossfades in over
  * the still with no visible cut. Injected after the LCP, never on the static
  * tier (reduced motion, save-data) or slow connections, and paused whenever
- * the hero is off screen or the tab is hidden. On each visit the intro film
- * plays in a separate viewport overlay first. Resolves when the hero headline may
- * reveal.
+ * the hero is off screen or the tab is hidden. The first automatic intro
+ * plays in a separate viewport overlay. The page itself is usable immediately
+ * on subsequent visits, even while the background loop is buffering.
  */
 let replayIntroOnReturn = null;
 
@@ -1447,14 +1427,14 @@ const initFilm = (isFull) => {
       retry.addEventListener('click', () => {
         activeLenis?.scrollTo(0, { immediate: true });
         window.scrollTo(0, 0);
-        startIntro();
+        startIntro(true);
       });
     }
     heroHeader.querySelector('.oh-hero-inner').append(retry);
   };
   // The hero copy is on screen once the first attempt has ended.
   let heroShown = false;
-  const startIntro = () => {
+  const startIntro = (manual = false) => {
     if (introPlaying) return Promise.resolve();
     retry?.remove();
     const replay = heroShown;
@@ -1466,16 +1446,16 @@ const initFilm = (isFull) => {
     // object-fit: cover, so the hand-off to the (landscape) loop still lines up.
     // Same query as the early warm-up in scripts/lib/experience-tier.js.
     const variant = window.matchMedia('(orientation: portrait)').matches ? '540x960' : '1280';
-    return playIntro(film, video, variant).then((result) => {
+    return playIntro(film, video, variant, manual).then((result) => {
       if (result.unavailable) showRetry();
       introPlaying = false;
       heroShown = true;
-      startLoop();
+      if (!result.unavailable) startLoop();
       if (replay) showHeroAfterIntro();
     });
   };
   replayIntroOnReturn = () => {
-    if (introSeenThisSession()) return;
+    if (!canPlayFilm() || introSeenThisSession()) return;
     activeLenis?.scrollTo(0, { immediate: true });
     window.scrollTo(0, 0);
     startIntro();
@@ -1487,10 +1467,11 @@ const initFilm = (isFull) => {
     return Promise.resolve();
   }
   if (introSeenThisSession()) {
-    // Later visits open on the loop. The ink veil stays until the loop plays,
+    // Only the background waits for the loop. The ink veil stays until it plays,
     // then the loop appears without its slow fade, so the brighter still never
     // shows through.
     heroShown = true;
+    window.clearTimeout(window.__expIntroGateTimer);
     return new Promise((resolve) => {
       let revealed = false;
       const reveal = () => {
@@ -1558,7 +1539,7 @@ const bootEnhanced = async (currentTier, heroReady) => {
     activeLenis = lenis;
 
     if (!isFull) {
-      initLightMotion(heroReady);
+      initLightMotion();
       await skyPromise;
       return;
     }
@@ -1571,7 +1552,7 @@ const bootEnhanced = async (currentTier, heroReady) => {
       throw new Error('GSAP failed to load');
     }
 
-    initGsapScenes(window.gsap, window.ScrollTrigger, lenis, heroReady);
+    initGsapScenes(window.gsap, window.ScrollTrigger, lenis);
     initMagneticButtons();
     await skyPromise;
   } catch {
@@ -1602,7 +1583,6 @@ initFeatures();
 initReadout();
 // Start the lightweight video immediately; defer the heavier 3D scenes to idle.
 const heroReady = tier === 'static' ? Promise.resolve() : initFilm(tier === 'full');
-if (tier !== 'static') heroReady.then(revealHeadline);
 
 if (tier === 'static') {
   bootStatic();

@@ -1,0 +1,85 @@
+/* Footer: every page gets the landing composition. */
+.site-footer {
+  position: relative;
+  z-index: 2;
+  padding: var(--oh-space-16) var(--oh-gutter) var(--oh-space-10);
+  background:
+    radial-gradient(ellipse 40rem 18rem at 16% 0%, rgba(234, 212, 180, 0.07), transparent 70%),
+    radial-gradient(ellipse 50rem 24rem at 90% 100%, var(--oh-veil), transparent 70%), var(--oh-ink);
+  border-top-color: transparent;
+  color: var(--oh-ivory);
+}
+
+.site-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(100%, var(--oh-content));
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--oh-line-strong), transparent);
+}
+
+.site-footer > .grid {
+  width: min(100%, var(--oh-content));
+  max-width: none;
+  grid-template-columns: minmax(13rem, 1.25fr) repeat(4, minmax(0, 1fr));
+  gap: var(--oh-space-8);
+  margin: 0 auto var(--oh-space-12);
+  align-items: start;
+}
+
+.site-footer > .grid > * { min-width: 0; }
+.site-footer > .grid > :first-child { grid-column: auto; }
+.site-footer h4, .site-footer h5 { color: var(--oh-ivory); }
+
+.site-footer p,
+.site-footer li a,
+.site-footer .text-gray-500,
+.site-footer .text-gray-600 { color: var(--oh-ivory-muted); }
+
+.site-footer li a { transition: color var(--oh-fast) ease; }
+.site-footer li a:hover,
+.site-footer .text-dream-salmon { color: var(--oh-champagne); }
+
+.site-footer .glass-button {
+  border-color: var(--oh-line-strong);
+  background: transparent;
+}
+
+.site-footer > .border-t:last-child {
+  width: min(100%, var(--oh-content));
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+  border-color: var(--oh-line);
+  color: var(--oh-ivory-muted);
+}
+
+.site-footer h5 {
+  font-size: var(--oh-text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.site-footer a { overflow-wrap: anywhere; }
+.site-footer .glass-button { min-height: var(--oh-control); min-width: var(--oh-control); }
+
+@media (max-width: 70rem) {
+  .site-footer > .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .site-footer > .grid > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 48rem) {
+  .site-footer { padding-block: var(--oh-space-8); }
+  .site-footer > .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--oh-space-8) var(--oh-space-4);
+  }
+  .site-footer > .grid > :first-child {
+    border-bottom: 1px solid var(--oh-line);
+    padding-bottom: var(--oh-space-6);
+  }
+  .site-footer li a { display: block; padding-block: var(--oh-space-1); }
+  .site-footer .glass-button { padding-inline: var(--oh-space-2); }
+}

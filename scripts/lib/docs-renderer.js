@@ -15,7 +15,6 @@ const { createRenderContext } = require('./docs-components/context');
 const { renderFooter: renderSharedFooter } = require('./docs-components/footer');
 const { renderPageHero } = require('./docs-components/hero');
 const { renderNavigation } = require('./docs-components/navigation');
-const { renderSharedComponentStyles } = require('./docs-components/styles');
 const { renderContentHubModule } = require('./docs-components/content-hubs');
 const { renderBlogWebAppCtaModule } = require('./docs-components/web-app-cta');
 const { loadContentHubRegistry } = require('./content-hub-registry');
@@ -471,12 +470,8 @@ function renderStyles(meta, assetVersion, entryId = '') {
   const assets = siteConfig.assetPaths;
   const lines = [`    <link rel="stylesheet" href="${assets.stylesCss}?v=${assetVersion}">`];
 
-  // Landing pages bundle their own stylesheets (language dropdown included)
-  // into one render-blocking request.
   if (meta.layout === 'landing') {
     lines.push(`    <link rel="stylesheet" href="${LANDING_CSS_HREF}?v=${assetVersion}">`);
-  } else {
-    lines.push(`    <link rel="stylesheet" href="${assets.languageDropdownCss}?v=${assetVersion}">`);
   }
 
   if (meta.layout === 'blogIndex' || meta.layout === 'blogArticle') {
@@ -496,8 +491,6 @@ function renderStyles(meta, assetVersion, entryId = '') {
       `    <link rel="stylesheet" href="/css/alternatives-table.css?v=${assetVersion}">`
     );
   }
-
-  lines.push(renderSharedComponentStyles());
 
   return lines.join('\n');
 }
@@ -549,7 +542,7 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
   if (meta.layout === 'landing') {
     preloadLines.push('    <!-- Preload the homepage LCP background -->');
     preloadLines.push(
-      '    <link rel="preload" href="/img/hero/noctalia-observatory-bg.webp" as="image" type="image/webp" fetchpriority="high">'
+      '    <link rel="preload" href="/img/hero/noctalia-observatory-bg.webp" as="image" data-css-background type="image/webp" fetchpriority="high">'
     );
   }
 
@@ -602,13 +595,15 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
     `    <meta name="twitter:description" content="${escapeHtml(twitterDescription)}">`,
     `    <meta name="twitter:image" content="${escapeHtml(twitterImage)}">`,
     `    <meta name="twitter:image:alt" content="${escapeHtml(twitterImageAlt)}">`,
-    '    <link rel="preload" href="/fonts/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>',
-    '    <link rel="preload" href="/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>',
-    '    <link rel="preload" href="/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>',
-    preloadLines.join('\n'),
-    renderHeadScripts(meta, assetVersion),
-    renderAhrefsAnalyticsScript(),
+    // The styles use font-display: swap. Preloading all three faces would
+    // compete with the blocking styles and the first visible image.
+    renderHeadScripts(meta),
     renderStyles(meta, assetVersion, entry?.id),
+    preloadLines.join('\n'),
+    meta.layout === 'landing'
+      ? `    <link rel="modulepreload" href="${siteConfig.assetPaths.experienceJs}?v=${assetVersion}">`
+      : '',
+    renderAhrefsAnalyticsScript(),
     renderViewTransitionHeadStyles(),
     renderJsonLd(meta, entry, bodyHtml, {
       url: ogImage,
@@ -675,9 +670,6 @@ function renderScripts(meta, assetVersion) {
         '    <script',
         '      type="module"',
         `      src="/js/blog-premium.js?v=${assetVersion}"`,
-        '      data-animation-module="blog-premium"',
-        `      data-gsap-src="${assets.gsapJs}?v=${assetVersion}"`,
-        `      data-scroll-trigger-src="${assets.scrollTriggerJs}?v=${assetVersion}"`,
         '    ></script>',
       ].join('\n')
     );

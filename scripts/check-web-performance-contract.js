@@ -24,10 +24,10 @@ function checkBlogPremiumHeroCss(cssPath = BLOG_PREMIUM_CSS_PATH) {
   }
 
   const css = fs.readFileSync(cssPath, 'utf8');
-  if (!css.includes(`url('${heroUrl}')`)) {
+  if (!["'", '"', ''].some(quote => css.includes(`url(${quote}${heroUrl}${quote})`))) {
     errors.push('[blog index LCP] blog-premium.css must use the optimized WebP hero');
   }
-  if (css.includes("url('/img/hero/noctalia-observatory-bg.png')")) {
+  if (css.includes('/img/hero/noctalia-observatory-bg.png')) {
     errors.push('[blog index LCP] blog-premium.css still requests the 1.8 MB PNG hero');
   }
 
@@ -88,9 +88,9 @@ function checkWebPerformanceContract() {
     const html = fs.readFileSync(homePath, 'utf8');
     if (
       !(html.match(/<link\b[^>]*>/gi) || []).map(parseAttributes).some(attrs =>
-        attrs.rel === 'preload' && attrs.href === heroUrl && attrs.fetchpriority === 'high')
+        attrs.rel === 'preload' && attrs.href === heroUrl && attrs.fetchpriority === 'high' && !('crossorigin' in attrs))
     ) {
-      errors.push(`[homepage LCP] ${path.relative(ROOT_DIR, homePath)} must preload the WebP hero`);
+      errors.push(`[homepage LCP] ${path.relative(ROOT_DIR, homePath)} must preload the WebP hero in the same no-cors mode as CSS`);
     }
   }
 

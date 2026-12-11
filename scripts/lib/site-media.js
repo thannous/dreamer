@@ -106,10 +106,11 @@ function rewriteWebMedia(root, docsDir, siteOrigin = 'https://noctalia.app') {
   const media = readMedia(root);
   if (!media || media.config.delivery !== 'cdn') return;
   assertRemoteReceipt(root, media);
+  const cdnOrigin = new URL(media.config.publicOrigin).origin;
   for (const file of walkFiles(docsDir, file => /\.(?:html|css)$/.test(file) || file === path.join(docsDir, 'sitemap.xml'))) {
     const relative = path.relative(docsDir, file).split(path.sep).join('/');
     const original = fs.readFileSync(file, 'utf8');
-    const rendered = file.endsWith('.html') ? mediaCorsHtml(original) : original;
+    const rendered = file.endsWith('.html') ? mediaCorsHtml(original, cdnOrigin) : original;
     const published = rewriteMediaReferences(rendered, media, new URL(relative, siteOrigin + '/').href);
     if (published !== original) fs.writeFileSync(file, published);
   }
@@ -261,13 +262,15 @@ function assertRemoteReceipt(root, media) {
 
 // CDN redirects make pixel-reading canvases and alpha masks cross-origin.
 // Keep image requests and their preloads in the same anonymous CORS mode.
-function mediaCorsHtml(html) {
+function mediaCorsHtml(html, cdnOrigin) {
   const annotate = (tag, kind, managedPicture = false) => {
     if (/\bcrossorigin\s*=/i.test(tag) || (!managedPicture && !/\/img\//.test(tag))) return tag;
-    if (kind.toLowerCase() === 'link' && !/\bas=["']image["']/i.test(tag)) return tag;
+    // A CSS background and a video poster both use no-cors. A CORS preload
+    // can't satisfy either request, even when the response permits CORS.
+    if (kind.toLowerCase() === 'link' && (!/\bas=["']image["']/i.test(tag) || /\bdata-css-background\b/i.test(tag))) return tag;
     return tag.replace(/^(<(?:img|link))\b/i, '$1 crossorigin="anonymous"');
   };
-  return html.replace(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>|<picture\b[^>]*>[\s\S]*?<\/picture\s*>|<(img|link)\b[^>]*>/gi, (tag, kind) => {
+  const annotated = html.replace(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>|<picture\b[^>]*>[\s\S]*?<\/picture\s*>|<(img|link)\b[^>]*>/gi, (tag, kind) => {
     if (kind) return annotate(tag, kind);
     // A picture may select CDN sources while its img fallback is an inline GIF.
     if (/^<picture\b/i.test(tag) && /\/img\//.test(tag)) {
@@ -275,6 +278,12 @@ function mediaCorsHtml(html) {
     }
     return tag;
   });
+  // Establish the anonymous image connection while parsing the head, especially
+  // on long dictionary and symbol pages where the picture is discovered late.
+  if (!cdnOrigin || !/<img\b[^>]*crossorigin=["']anonymous["']/i.test(annotated)) return annotated;
+  const hint = `<link rel="preconnect" href="${cdnOrigin}" crossorigin>`;
+  if (annotated.includes(hint)) return annotated;
+  return annotated.replace(/<meta\s+charset=[^>]+>/i, tag => tag + '\n    ' + hint);
 }
 
 function cdnRedirect(media) {

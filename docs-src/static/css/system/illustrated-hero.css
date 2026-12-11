@@ -1,0 +1,68 @@
+main .overflow-x-auto { max-width: 100%; overflow-x: auto !important; overscroll-behavior-inline: contain; }
+main:has(> .page-hero-illustrated:first-child) { padding-top: 0 !important; }
+
+.page-hero-illustrated, .pseo-illustrated-hero {
+  position: relative;
+  left: 50%;
+  isolation: isolate;
+  display: grid;
+  width: 100vw;
+  min-height: max(40rem, 78svh);
+  align-items: end;
+  overflow: hidden;
+  transform: translateX(-50%);
+}
+.pseo-illustrated-hero {
+  margin-bottom: var(--oh-space-12);
+  padding: clamp(6rem, 11vw, 9rem) max(var(--oh-gutter), (100vw - 64rem) / 2) clamp(2.5rem, 7vw, 5rem);
+}
+.page-hero-illustrated::after, .pseo-illustrated-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(3 4 13 / 20%), rgb(3 4 13 / 32%) 42%, var(--oh-ink)),
+    linear-gradient(90deg, rgb(3 4 13 / 46%), transparent 52%, rgb(3 4 13 / 42%));
+}
+.page-hero-illustration, .pseo-hero-illustration {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+:is(.page-hero-illustration, .pseo-hero-illustration) :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+:is(.page-hero-illustration, .pseo-hero-illustration) figcaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.page-hero-illustrated > .page-hero-copy, .pseo-hero-copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 72%);
+}
+.pseo-hero-copy { max-width: 64rem; margin-inline: auto; text-align: center; }
+
+@media (max-width: 48rem) {
+  .page-hero h1 { font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 1.08; }
+  .page-hero-illustrated, .pseo-illustrated-hero {
+    min-height: clamp(34rem, 132vw, 46rem);
+    padding: 7rem var(--oh-gutter) var(--oh-space-10);
+  }
+}

@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { inventory, readMedia, hydrate, mediaCacheDir, sha256, localPath, cdnRedirect, publishedMediaPaths, mediaUrl, rewriteMediaReferences, rewriteWebMedia } = require('./lib/site-media');
+const { inventory, readMedia, hydrate, mediaCacheDir, sha256, localPath, cdnRedirect, publishedMediaPaths, mediaUrl, rewriteMediaReferences, rewriteWebMedia, mediaCorsHtml } = require('./lib/site-media');
 const { detach, verifyRemote } = require('./site-media');
 const { createDeployStaging } = require('./lib/docs-deploy-staging');
 
@@ -70,6 +70,19 @@ describe('media preservation and recovery', () => {
     expect(fs.readFileSync(path.join(docs, 'sitemap.xml'), 'utf8')).toContain(cdn);
     expect(fs.readFileSync(path.join(docs, 'content/symbols/atlas-v1.json'), 'utf8')).toBe(native);
     expect(fs.readFileSync(localPath(root, relative))).toEqual(original);
+  });
+
+  it('matches preload credentials to the consumer and opens the image connection once', () => {
+    const origin = 'https://media.example.com';
+    const background = '<link rel="preload" href="/img/hero/photo.webp" as="image" data-css-background>';
+    const html = `<head><meta charset="UTF-8">${background}<link href="/${relative}" as="image"></head><img src="/${relative}">`;
+    const output = mediaCorsHtml(html, origin);
+    expect(output).toContain(background);
+    expect(output).toContain(`<link crossorigin="anonymous" href="/${relative}" as="image">`);
+    expect(output).toContain(`<img crossorigin="anonymous" src="/${relative}">`);
+    expect(output).toContain(`<link rel="preconnect" href="${origin}" crossorigin>`);
+    expect(mediaCorsHtml(output, origin)).toBe(output);
+    expect(mediaCorsHtml('<meta charset="UTF-8">' + background, origin)).not.toContain('preconnect');
   });
 
   it('restores a missing image byte-for-byte, then reuses it offline', async () => {

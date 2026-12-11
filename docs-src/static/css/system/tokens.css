@@ -1,0 +1,78 @@
+/* Shared by every template. Palette from constants/noctaliaPalette.ts. */
+:root {
+  /* Canonical palette (dark). */
+  --oh-ink: #03040d;
+  --oh-ink-raised: #14131a;
+  --oh-ivory: #fff9ef;
+  --oh-ivory-muted: #b7aec9;
+  --oh-champagne: #ead4b4;
+  --oh-champagne-on: var(--oh-champagne);
+  --oh-on-champagne: #382d35;
+  --oh-veil: rgba(25, 35, 68, 0.42);
+  --oh-noir: #31354f;
+
+  /* Tints derived from the palette. */
+  --oh-ivory-80: rgba(255, 249, 239, 0.8);
+  --oh-champagne-light: #f6ebda;
+  --oh-champagne-12: rgba(234, 212, 180, 0.12);
+  --oh-champagne-06: rgba(234, 212, 180, 0.06);
+  --oh-line: var(--oh-champagne-12);
+  --oh-line-strong: rgba(234, 212, 180, 0.26);
+
+  /* Light-mode palette for the single inverted (ivory) surface. */
+  --oh-light-text: var(--oh-on-champagne);
+  --oh-light-muted: #64514f;
+  --oh-light-accent: #7c4c2b;
+  --oh-light-line: rgba(56, 45, 53, 0.14);
+  /* Resting labels on ivory: 4.9:1, quieter than the text but still AA. */
+  --oh-light-quiet: #7a6a68;
+
+  --oh-star-glow: rgb(234 212 180 / 42%);
+  --oh-shadow: 0 1rem 3rem rgb(0 0 0 / 40%);
+  --oh-glass: rgb(3 4 13 / 88%);
+  --oh-panel: rgb(20 19 26 / 98%);
+
+  --oh-font-body: 'Outfit', system-ui, sans-serif;
+  --oh-font-display: 'Fraunces', Georgia, serif;
+  --oh-text-xs: 0.75rem;
+  --oh-text-sm: 0.875rem;
+  --oh-text-base: 1rem;
+  --oh-text-lg: 1.125rem;
+  --oh-text-xl: 1.25rem;
+  --oh-title: clamp(2.125rem, 1.5rem + 3.2vw, 3.75rem);
+
+  --oh-wide: 104rem;
+  --oh-content: 77.5rem;
+  --oh-reading: 47.5rem;
+  --oh-gutter: clamp(1.25rem, 4vw, 4.75rem);
+  --oh-control: 2.75rem;
+  --oh-nav-height: calc(var(--oh-control) + 2 * var(--oh-space-4));
+  --oh-space-1: 0.25rem;
+  --oh-space-2: 0.5rem;
+  --oh-space-3: 0.75rem;
+  --oh-space-4: 1rem;
+  --oh-space-5: 1.25rem;
+  --oh-space-6: 1.5rem;
+  --oh-space-8: 2rem;
+  --oh-space-10: 2.5rem;
+  --oh-space-12: 3rem;
+  --oh-space-16: 4rem;
+  --oh-radius-sm: 0.5rem;
+  --oh-radius-md: 1rem;
+  --oh-radius-lg: 1.5rem;
+  --oh-radius-pill: 999px;
+
+  --oh-fast: 150ms;
+  --oh-normal: 220ms;
+  --oh-reveal: 520ms;
+  --oh-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --oh-ease-film: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --oh-fast: 0s;
+    --oh-normal: 0s;
+    --oh-reveal: 0s;
+  }
+}

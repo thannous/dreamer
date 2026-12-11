@@ -8,54 +8,11 @@
  *
  * Custom `oh-*` classes own the layout so the page does not depend on
  * Tailwind utilities being recompiled. This file only loads on
- * `layout: "landing"` pages, so the `:root` tokens and shared-shell
- * overrides below never leak into other pages.
+ * landing pages. Shared shell and tokens live in css/system.
  *
  * Contract: the hero LCP background below must keep referencing
  * /img/hero/noctalia-observatory-bg.webp (see check-web-performance-contract).
  */
-
-:root {
-  /* Canonical palette (dark). */
-  --oh-ink: #03040d;
-  --oh-ink-raised: #14131a;
-  --oh-ivory: #fff9ef;
-  --oh-ivory-muted: #b7aec9;
-  --oh-champagne: #ead4b4;
-  --oh-champagne-on: #ead4b4;
-  --oh-on-champagne: #382d35;
-  --oh-veil: rgba(25, 35, 68, 0.42);
-  --oh-noir: #31354f;
-
-  /* Tints derived from the palette. */
-  --oh-ivory-80: rgba(255, 249, 239, 0.8);
-  --oh-champagne-light: #f6ebda;
-  --oh-champagne-12: rgba(234, 212, 180, 0.12);
-  --oh-champagne-06: rgba(234, 212, 180, 0.06);
-  --oh-line: rgba(234, 212, 180, 0.12);
-  --oh-line-strong: rgba(234, 212, 180, 0.26);
-
-  /* Light-mode palette for the single inverted (ivory) surface. */
-  --oh-light-text: #382d35;
-  --oh-light-muted: #64514f;
-  --oh-light-accent: #7c4c2b;
-  --oh-light-line: rgba(56, 45, 53, 0.14);
-  /* Resting labels on ivory: 4.9:1, quieter than the text but still AA. */
-  --oh-light-quiet: #7a6a68;
-
-  --oh-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-::selection {
-  background: var(--oh-champagne);
-  color: var(--oh-on-champagne);
-}
-
-/* Reserve the mobile navigation's final size before its controller loads. */
-@media (max-width: 767px) {
-  .noctalia-premium-nav #navDesktopLangDropdown { display: none !important; }
-  .noctalia-premium-nav #mobileMenuButton { display: inline-flex !important; }
-}
 
 .noctalia-observatory {
   position: relative;
@@ -109,8 +66,8 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   transition:
-    border-color 200ms ease,
-    color 200ms ease;
+    border-color var(--oh-normal) ease,
+    color var(--oh-normal) ease;
 }
 
 .noctalia-observatory .glass-button:hover {
@@ -121,8 +78,7 @@
 
 .noctalia-observatory section {
   width: 100%;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  padding-inline: var(--oh-gutter);
 }
 
 /* Decorative section index ("01", "02", …): a champagne rule and numeral. */
@@ -130,12 +86,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.85rem;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: 0.72rem;
   letter-spacing: 0.26em;
   color: var(--oh-champagne-on);
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--oh-space-5);
 }
 
 .oh-index::before {
@@ -153,10 +109,10 @@
 }
 
 .oh-h2 {
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 330;
-  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  font-size: var(--oh-title);
   line-height: 1.06;
   letter-spacing: -0.02em;
   color: var(--oh-ivory);
@@ -164,7 +120,7 @@
 }
 
 .oh-lede {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 300;
   font-size: 1.05rem;
   line-height: 1.7;
@@ -177,8 +133,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.5rem 3rem;
-  max-width: 1200px;
+  gap: var(--oh-space-6) var(--oh-space-12);
+  max-width: var(--oh-content);
   margin: 0 auto 4.5rem;
 }
 
@@ -195,19 +151,19 @@
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  padding: 1rem 2.1rem;
-  border-radius: 999px;
+  padding: var(--oh-space-4) var(--oh-space-8);
+  border-radius: var(--oh-radius-pill);
   background: linear-gradient(180deg, var(--oh-champagne-light) 0%, var(--oh-champagne) 70%);
   color: var(--oh-on-champagne);
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: var(--oh-text-base);
   text-align: center;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 -1px 0 rgba(56, 45, 53, 0.14),
     0 12px 32px -12px rgba(234, 212, 180, 0.5);
-  transition: transform 160ms var(--oh-ease-out);
+  transition: transform var(--oh-fast) var(--oh-ease-out);
 }
 
 .oh-btn-primary::after {
@@ -218,7 +174,7 @@
   border-radius: inherit;
   box-shadow: 0 18px 48px -10px rgba(234, 212, 180, 0.6);
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--oh-normal) ease;
 }
 
 .oh-btn-primary:active {
@@ -237,12 +193,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 1rem 0.25rem;
+  padding: var(--oh-space-4) var(--oh-space-1);
   color: var(--oh-ivory-80);
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
-  font-size: 1.02rem;
-  transition: color 200ms ease;
+  font-size: var(--oh-text-base);
+  transition: color var(--oh-normal) ease;
 }
 
 .oh-btn-quiet::after {
@@ -255,7 +211,7 @@
   background: linear-gradient(90deg, var(--oh-champagne), rgba(234, 212, 180, 0.2));
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 250ms var(--oh-ease-out);
+  transition: transform var(--oh-normal) var(--oh-ease-out);
 }
 
 .oh-btn-quiet svg {
@@ -280,7 +236,7 @@
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 7.5rem clamp(1.25rem, 4vw, 3.5rem) clamp(1.75rem, 4.5vh, 3rem);
+  padding: 7.5rem var(--oh-gutter) clamp(1.75rem, 4.5vh, var(--oh-space-12));
   overflow: hidden;
 }
 
@@ -304,7 +260,7 @@
 }
 
 .noctalia-observatory > header > div {
-  width: min(100%, 1240px);
+  width: min(100%, var(--oh-content));
   max-width: none;
 }
 
@@ -322,11 +278,11 @@
 .oh-hero-title {
   max-width: none;
   margin: auto 0;
-  padding: 2rem 0 3rem;
-  font-family: 'Fraunces', serif;
+  padding: var(--oh-space-12) 0;
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
-  font-size: clamp(3.5rem, 10.4vw, 9.5rem);
+  font-size: clamp(3rem, min(15vw, 12svh + 2.75vw), 9.5rem);
   line-height: 0.94;
   letter-spacing: -0.035em;
   color: var(--oh-ivory);
@@ -337,7 +293,21 @@
 }
 
 .oh-hero-line + .oh-hero-line {
-  padding-left: clamp(2.6rem, 13vw, 14rem);
+  --offset: clamp(3rem, 14vw, 12rem);
+  position: relative;
+  padding-left: var(--offset);
+}
+
+/* The champagne rule follows the indentation of the second line. */
+.oh-hero-line + .oh-hero-line::before {
+  content: '';
+  position: absolute;
+  top: 57%;
+  left: 0.05em;
+  width: calc(var(--offset) - 0.25em);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: 0.72;
 }
 
 /* One compound word over two lines: the hyphen is visual only. */
@@ -349,6 +319,7 @@
   font-weight: 360;
   color: var(--oh-champagne-on);
   text-shadow: 0 0 48px rgba(234, 212, 180, 0.22);
+  letter-spacing: -0.045em;
 }
 
 .oh-hero-foot {
@@ -356,7 +327,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 2rem 3rem;
+  gap: var(--oh-space-8) var(--oh-space-12);
 }
 
 .oh-hero-intro {
@@ -364,14 +335,14 @@
 }
 
 .oh-hero-lede {
-  margin: 0 0 1.5rem;
-  font-family: 'Outfit', sans-serif;
+  margin: 0 0 var(--oh-space-6);
+  font-family: var(--oh-font-body);
   font-weight: 300;
   font-size: clamp(1rem, 1.3vw, 1.15rem);
   line-height: 1.65;
-  max-width: 31rem;
-  color: var(--oh-ivory-80);
-  text-wrap: pretty;
+  max-width: 32rem;
+  color: var(--oh-ivory);
+  text-wrap: balance;
 }
 
 .oh-hero-cta {
@@ -379,7 +350,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem 2rem;
+  gap: var(--oh-space-3) var(--oh-space-6);
   margin-bottom: 1.1rem;
 }
 
@@ -392,9 +363,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: var(--oh-space-4);
   margin: 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: 0.7rem;
   letter-spacing: 0.26em;
@@ -414,8 +385,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  font-family: 'Outfit', sans-serif;
+  gap: var(--oh-space-2);
+  font-family: var(--oh-font-body);
   font-size: 0.78rem;
   letter-spacing: 0.02em;
   color: var(--oh-ivory-muted);
@@ -428,14 +399,14 @@
 /* Sections without a locale id share this rhythm. */
 .oh-section {
   padding-top: clamp(6rem, 10vw, 9rem);
-  padding-bottom: 2rem;
+  padding-bottom: var(--oh-space-8);
 }
 
 .oh-dreams {
   position: relative;
   isolation: isolate;
   z-index: 1;
-  padding-top: calc(clamp(3rem, 5vw, 4rem) + 3rem);
+  padding-top: calc(clamp(var(--oh-space-12), 5vw, var(--oh-space-16)) + var(--oh-space-12));
 }
 
 .oh-dreams-heading-end {
@@ -444,8 +415,8 @@
 
 .oh-dreams-closing {
   width: 100%;
-  max-width: 1200px;
-  margin: 0.75rem auto 0;
+  max-width: var(--oh-content);
+  margin: var(--oh-space-3) auto 0;
   text-align: right;
 }
 
@@ -454,7 +425,7 @@
     max-width: 1440px;
     flex-wrap: nowrap;
     align-items: baseline;
-    column-gap: clamp(1.5rem, 3vw, 3rem);
+    column-gap: clamp(var(--oh-space-6), 3vw, var(--oh-space-12));
   }
 
   .oh-dreams > .oh-section-head > .oh-h2 {
@@ -493,8 +464,8 @@
 /* Centered heads (pricing, FAQ). */
 .oh-pricing-head {
   text-align: center;
-  max-width: 1200px;
-  margin: 0 auto 4rem;
+  max-width: var(--oh-content);
+  margin: 0 auto var(--oh-space-16);
 }
 
 /* Icon sizing (lucide svgs are inlined at build time). */
@@ -523,18 +494,18 @@
 /* ---------------------------------------------------------------- */
 
 .noctalia-observatory :is(#how-it-works, #comment-ca-marche, #como-funciona, #so-funktioniert-es, #come-funziona) {
-  padding: clamp(7rem, 16vh, 12rem) clamp(1.25rem, 4vw, 3.5rem) clamp(6rem, 12vh, 9rem);
+  padding: clamp(7rem, 16vh, 12rem) var(--oh-gutter) clamp(6rem, 12vh, 9rem);
 }
 
 .oh-manifesto-head {
   max-width: 1240px;
-  margin: 0 auto clamp(4rem, 9vw, 7.5rem);
+  margin: 0 auto clamp(var(--oh-space-16), 9vw, 7.5rem);
 }
 
 .oh-manifesto-title {
   max-width: 17ch;
   margin: 0;
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
   font-size: clamp(2.5rem, 5.8vw, 5.4rem);
@@ -545,14 +516,14 @@
 }
 
 .oh-manifesto-head .oh-lede {
-  margin: 2rem 0 0;
+  margin: var(--oh-space-8) 0 0;
   max-width: 30rem;
   color: var(--oh-ivory-80);
 }
 
 .oh-promises {
   display: grid;
-  gap: 2.75rem 2.5rem;
+  gap: 2.75rem var(--oh-space-10);
   max-width: 1240px;
   margin: 0 auto;
   padding: 0;
@@ -561,7 +532,7 @@
 
 .oh-promise {
   position: relative;
-  padding-top: 1.5rem;
+  padding-top: var(--oh-space-6);
 }
 
 .oh-promise::before {
@@ -571,13 +542,13 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, var(--oh-champagne), rgba(234, 212, 180, 0.12));
+  background: linear-gradient(90deg, var(--oh-champagne), var(--oh-champagne-12));
   transform-origin: left center;
 }
 
 .oh-promise h3 {
   margin: 0 0 0.8rem;
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-weight: 400;
   font-size: 1.3rem;
   line-height: 1.2;
@@ -586,7 +557,7 @@
 
 .oh-promise p {
   margin: 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 300;
   font-size: 0.98rem;
   line-height: 1.7;
@@ -631,7 +602,7 @@
 .oh-plan {
   display: flex;
   flex-direction: column;
-  padding: 2.25rem 0 2.5rem;
+  padding: 2.25rem 0 var(--oh-space-10);
 }
 
 .oh-plan + .oh-plan {
@@ -644,8 +615,8 @@
 
 .oh-plan-tag {
   display: block;
-  margin-bottom: 0.75rem;
-  font-family: 'Outfit', sans-serif;
+  margin-bottom: var(--oh-space-3);
+  font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: 0.66rem;
   letter-spacing: 0.22em;
@@ -655,7 +626,7 @@
 
 .oh-plan h3 {
   margin: 0 0 0.4rem;
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
   font-size: 2.2rem;
@@ -666,15 +637,15 @@
 
 .oh-plan-price {
   margin-bottom: 0.9rem;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
-  font-size: 1.02rem;
+  font-size: var(--oh-text-base);
   color: var(--oh-light-accent);
 }
 
 .oh-plan-desc {
   margin: 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 300;
   font-size: 0.98rem;
   line-height: 1.65;
@@ -683,7 +654,7 @@
 
 .oh-plan ul {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--oh-space-3);
   margin: 0 0 2.2rem;
   padding: 0;
   list-style: none;
@@ -691,8 +662,8 @@
 
 .oh-plan ul li {
   position: relative;
-  padding-left: 1.5rem;
-  font-family: 'Outfit', sans-serif;
+  padding-left: var(--oh-space-6);
+  font-family: var(--oh-font-body);
   font-size: 0.97rem;
   line-height: 1.55;
   color: var(--oh-light-text);
@@ -713,14 +684,14 @@
   display: inline-flex;
   margin-top: auto;
   padding: 0.9rem 1.6rem;
-  border-radius: 999px;
-  font-family: 'Outfit', sans-serif;
+  border-radius: var(--oh-radius-pill);
+  font-family: var(--oh-font-body);
   font-weight: 600;
   font-size: 0.95rem;
   transition:
-    border-color 200ms ease,
-    background-color 200ms ease,
-    transform 160ms var(--oh-ease-out);
+    border-color var(--oh-normal) ease,
+    background-color var(--oh-normal) ease,
+    transform var(--oh-fast) var(--oh-ease-out);
 }
 
 .oh-plan--free .oh-plan-cta {
@@ -749,8 +720,8 @@
 }
 
 .oh-plan-note {
-  margin: 1rem 0 0;
-  font-family: 'Outfit', sans-serif;
+  margin: var(--oh-space-4) 0 0;
+  font-family: var(--oh-font-body);
   font-size: 0.8rem;
   line-height: 1.55;
   color: var(--oh-light-muted);
@@ -762,11 +733,11 @@
   }
 
   .oh-plan {
-    padding: 2.5rem clamp(1.5rem, 3vw, 3rem) 2.75rem 0;
+    padding: var(--oh-space-10) clamp(var(--oh-space-6), 3vw, var(--oh-space-12)) 2.75rem 0;
   }
 
   .oh-plan + .oh-plan {
-    padding-left: clamp(1.5rem, 3vw, 3rem);
+    padding-left: clamp(var(--oh-space-6), 3vw, var(--oh-space-12));
     border-top: 0;
     border-left: 1px solid var(--oh-light-line);
   }
@@ -790,11 +761,11 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: var(--oh-space-6);
   padding: 1.35rem 0;
   cursor: pointer;
   list-style: none;
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-weight: 400;
   font-size: 1.22rem;
   line-height: 1.3;
@@ -809,12 +780,12 @@
 .oh-faq summary::after {
   content: '+';
   flex: none;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 300;
   font-size: 1.5rem;
   line-height: 1;
   color: var(--oh-light-accent);
-  transition: transform 250ms var(--oh-ease-out);
+  transition: transform var(--oh-normal) var(--oh-ease-out);
 }
 
 .oh-faq details[open] summary::after {
@@ -829,10 +800,10 @@
 
 .oh-faq details p {
   max-width: 44rem;
-  margin: 0 0 1.5rem;
-  font-family: 'Outfit', sans-serif;
+  margin: 0 0 var(--oh-space-6);
+  font-family: var(--oh-font-body);
   font-weight: 300;
-  font-size: 1rem;
+  font-size: var(--oh-text-base);
   line-height: 1.75;
   color: var(--oh-light-muted);
 }
@@ -855,7 +826,7 @@
 /* ---------------------------------------------------------------- */
 
 .noctalia-observatory :is(#symboles, #symbols, #simbolos, #traumsymbole, #simboli) {
-  padding: clamp(6rem, 10vw, 9rem) clamp(1.25rem, 4vw, 3.5rem) clamp(4rem, 7vw, 6rem);
+  padding: clamp(6rem, 10vw, 9rem) var(--oh-gutter) clamp(var(--oh-space-16), 7vw, 6rem);
 }
 
 :is(#symboles, #symbols, #simbolos, #traumsymbole, #simboli) > .oh-section-head {
@@ -865,9 +836,9 @@
 .oh-symbols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(1rem, 3vw, 2.5rem);
+  column-gap: clamp(var(--oh-space-4), 3vw, var(--oh-space-10));
   max-width: 1240px;
-  margin: 0 auto 3rem;
+  margin: 0 auto var(--oh-space-12);
   border-top: 1px solid var(--oh-line);
   counter-reset: oh-symbol;
 }
@@ -875,7 +846,7 @@
 .oh-symbol {
   position: relative;
   display: block;
-  padding: 1.5rem 2rem 1.6rem 0;
+  padding: var(--oh-space-6) var(--oh-space-8) 1.6rem 0;
   border-bottom: 1px solid var(--oh-line);
   color: inherit;
   text-decoration: none;
@@ -887,7 +858,7 @@
   position: absolute;
   top: 1.85rem;
   right: 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: 0.66rem;
   letter-spacing: 0.2em;
@@ -897,7 +868,7 @@
 
 .oh-symbol-name {
   display: block;
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
   font-size: clamp(1.8rem, 3.3vw, 3.1rem);
@@ -905,14 +876,14 @@
   letter-spacing: -0.025em;
   color: var(--oh-ivory);
   transition:
-    color 200ms ease,
+    color var(--oh-normal) ease,
     transform 300ms var(--oh-ease-out);
 }
 
 .oh-symbol-q {
   display: block;
   margin-top: 0.65rem;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 300;
   font-size: 0.86rem;
   line-height: 1.5;
@@ -928,7 +899,7 @@
   opacity: 0;
   transform: translate3d(-4px, 4px, 0);
   transition:
-    opacity 200ms ease,
+    opacity var(--oh-normal) ease,
     transform 300ms var(--oh-ease-out);
 }
 
@@ -967,11 +938,11 @@ a.oh-symbol:focus-visible svg {
 
 .noctalia-observatory .oh-ending {
   display: grid;
-  gap: 3rem;
+  gap: var(--oh-space-12);
   align-items: center;
   max-width: 1240px;
   margin: 0 auto;
-  padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5rem, 8vw, 8rem);
+  padding: clamp(var(--oh-space-12), 6vw, 5rem) var(--oh-gutter) clamp(5rem, 8vw, 8rem);
 }
 
 .oh-ending-portal {
@@ -992,9 +963,9 @@ a.oh-symbol:focus-visible svg {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem 1.75rem;
+  gap: var(--oh-space-2) 1.75rem;
   margin: 0 0 1.75rem;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: 0.68rem;
   letter-spacing: 0.22em;
@@ -1015,7 +986,7 @@ a.oh-symbol:focus-visible svg {
 
 .oh-ending-title {
   margin: 0;
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
   font-size: clamp(2.6rem, 6vw, 5.4rem);
@@ -1032,10 +1003,11 @@ a.oh-symbol:focus-visible svg {
 .oh-ending-title .oh-accent-line {
   color: var(--oh-champagne-on);
   text-shadow: 0 0 48px rgba(234, 212, 180, 0.22);
+  letter-spacing: -0.045em;
 }
 
 .oh-ending-copy .oh-lede {
-  margin: 1.5rem auto 2.2rem;
+  margin: var(--oh-space-6) auto 2.2rem;
 }
 
 @media (min-width: 900px) {
@@ -1062,194 +1034,42 @@ a.oh-symbol:focus-visible svg {
 }
 
 /* ---------------------------------------------------------------- */
-/* Shared shell on landing pages (nav, footer)                       */
-/* ---------------------------------------------------------------- */
-
-body .noctalia-premium-nav .text-dream-salmon,
-body #mobileMenuPanel .text-dream-salmon {
-  color: var(--oh-champagne-on);
-}
-
-body .noctalia-premium-nav.py-2 {
-  background: rgba(3, 4, 13, 0.78);
-}
-
-/* The consent panel styles are injected at runtime by site-shell.js; the
- * `body` prefix outranks them without !important. */
-body .noctalia-consent-panel {
-  border-color: var(--oh-line-strong);
-  background: rgba(20, 19, 26, 0.96);
-}
-
-body .noctalia-consent-panel a,
-body .noctalia-consent-manage:hover {
-  color: var(--oh-champagne-on);
-}
-
-body .noctalia-consent-actions button {
-  border-color: rgba(234, 212, 180, 0.5);
-}
-
-/* site-shell.js marks this colour !important. */
-body .noctalia-consent-gpc {
-  color: var(--oh-champagne-on) !important;
-}
-
-body .noctalia-consent-actions button:hover {
-  border-color: var(--oh-champagne);
-  background: var(--oh-champagne-12);
-}
-
-.landing-footer {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  padding: 4.5rem clamp(1.25rem, 3vw, 3rem) 2.5rem;
-  background:
-    radial-gradient(ellipse 40rem 18rem at 16% 0%, rgba(234, 212, 180, 0.07), transparent 70%),
-    radial-gradient(ellipse 50rem 24rem at 90% 100%, var(--oh-veil), transparent 70%), var(--oh-ink);
-  color: var(--oh-ivory);
-}
-
-.landing-footer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(100%, 1200px);
-  height: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, var(--oh-line-strong), transparent);
-}
-
-.landing-footer > .grid {
-  display: grid !important;
-  width: min(100%, 1200px);
-  max-width: none;
-  grid-template-columns: minmax(240px, 1.25fr) repeat(4, minmax(150px, 1fr));
-  gap: clamp(1.5rem, 2.5vw, 2.75rem);
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 3rem;
-  align-items: start;
-}
-
-.landing-footer > .grid > * {
-  min-width: 0;
-}
-
-.landing-footer > .grid > :first-child {
-  grid-column: auto !important;
-}
-
-.landing-footer h4,
-.landing-footer h5 {
-  color: var(--oh-ivory);
-}
-
-.landing-footer p,
-.landing-footer li a,
-.landing-footer .text-gray-500,
-.landing-footer .text-gray-600 {
-  color: var(--oh-ivory-muted);
-}
-
-.landing-footer li a:hover,
-.landing-footer .text-dream-salmon {
-  color: var(--oh-champagne-on);
-}
-
-.landing-footer .glass-button {
-  border-color: var(--oh-line-strong);
-  background: transparent;
-}
-
-.landing-footer > .border-t:last-child {
-  width: min(100%, 1200px);
-  max-width: none;
-  margin-left: auto;
-  margin-right: auto;
-  border-color: var(--oh-line);
-  color: var(--oh-ivory-muted);
-}
-
-/* ---------------------------------------------------------------- */
-/* Responsive                                                        */
-/* ---------------------------------------------------------------- */
-
+/* Responsive */
 @media (max-width: 899px) {
-  .noctalia-observatory > header {
-    padding-top: 6rem;
-  }
-
-  .oh-dreams {
-    padding-top: 4rem;
-  }
-
-  .oh-section-head {
-    margin-bottom: 3rem;
-  }
-
-  .landing-footer {
-    padding-top: 3.5rem;
-  }
-
-  .landing-footer > .grid {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
+  .noctalia-observatory > header { padding-top: 6rem; }
+  .oh-dreams { padding-top: var(--oh-space-16); }
+  .oh-section-head { margin-bottom: var(--oh-space-12); }
 }
 
-@media (min-width: 900px) and (max-width: 1279px) {
-  .landing-footer > .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+@media (max-width: 64rem) {
+  .oh-hero-scroll { display: none; }
 }
-
-@media (min-width: 1280px) and (max-width: 1535px) {
-  .landing-footer > .grid {
-    grid-template-columns: minmax(220px, 1.15fr) repeat(4, minmax(135px, 1fr));
+@media (max-width: 42rem) {
+  .oh-hero-inner {
+    justify-content: center;
+    padding-bottom: clamp(0rem, 20svh - 5rem, 8rem);
   }
-}
-
-/* Below desktop the five columns no longer fit: the brand takes its own
- * row and the link columns share the width. These rules follow the older
- * footer breakpoints above so they win at equal specificity. */
-@media (max-width: 1099px) {
-  .landing-footer > .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .landing-footer > .grid > :first-child {
-    grid-column: 1 / -1 !important;
-  }
-}
-
-@media (min-width: 900px) {
+  .oh-hero-title { font-size: clamp(3rem, 16.75vw, 6rem); margin: 0; }
+  .oh-hero-intro { width: 100%; text-shadow: 0 2px 8px var(--oh-ink); }
+  .oh-btn-primary { text-shadow: none; }
   .oh-hero-intro .oh-hero-cta {
-    flex-wrap: nowrap;
-  }
-
-  .oh-hero-intro .oh-hero-cta > a {
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 699px) {
-  .oh-hero-foot {
     flex-direction: column;
     align-items: stretch;
+    gap: var(--oh-space-2);
   }
-
-  .oh-hero-scroll {
-    display: none;
+  .oh-hero-cta > a {
+    min-height: var(--oh-control);
+    justify-content: center;
+    padding-inline: var(--oh-space-4);
+    text-align: center;
   }
+  .oh-hero-cta .oh-btn-quiet { align-self: center; padding-block: var(--oh-space-2); }
+  .oh-hero-lede { line-height: 1.5; }
 }
-
-@media (max-width: 639px) {
-  .landing-footer > .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+@media (max-height: 40rem) {
+  .noctalia-observatory > header { padding-block: 5rem var(--oh-space-5); }
+  .oh-hero-title { font-size: clamp(3rem, 10svh, 4rem); padding-block: var(--oh-space-12) var(--oh-space-6); }
+  .oh-hero-lede { margin-bottom: var(--oh-space-4); }
 }
 
 /* ---------------------------------------------------------------- */
@@ -1269,7 +1089,7 @@ body .noctalia-consent-actions button:hover {
 .oh-dream-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1.25rem;
+  gap: var(--oh-space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1300,7 +1120,7 @@ body .noctalia-consent-actions button:hover {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--oh-space-2);
   padding: 0.95rem 1.05rem 1.1rem;
 }
 
@@ -1308,7 +1128,7 @@ body .noctalia-consent-actions button:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--oh-space-2);
   margin: 0;
   color: #b7aec9;
   font-size: 0.72rem;
@@ -1318,7 +1138,7 @@ body .noctalia-consent-actions button:hover {
 .oh-emotion {
   padding: 0.18rem 0.6rem;
   border: 1px solid rgba(234, 212, 180, 0.38);
-  border-radius: 999px;
+  border-radius: var(--oh-radius-pill);
   color: var(--oh-champagne-on);
   font-size: 0.68rem;
   white-space: nowrap;
@@ -1326,7 +1146,7 @@ body .noctalia-consent-actions button:hover {
 
 .oh-dream-title {
   margin: 0;
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
   font-size: 1.12rem;
   font-weight: 400;
@@ -1386,9 +1206,9 @@ body .noctalia-consent-actions button:hover {
 
 .oh-dream-symbols li {
   padding: 0.14rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--oh-radius-pill);
   background: rgba(255, 249, 239, 0.07);
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-size: 0.7rem;
 }
 
@@ -1408,13 +1228,13 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-dream-open:focus-visible {
-  outline: 2px solid #ead4b4;
+  outline: 2px solid var(--oh-champagne);
   outline-offset: 3px;
 }
 
 .oh-dreams-hint {
   display: none;
-  margin-top: 1rem;
+  margin-top: var(--oh-space-4);
   color: var(--oh-champagne-on);
   font-size: 0.8rem;
   letter-spacing: 0.04em;
@@ -1422,7 +1242,7 @@ body .noctalia-consent-actions button:hover {
 
 .oh-rec {
   max-width: 30rem;
-  padding: 1.25rem 1.4rem 1.4rem;
+  padding: var(--oh-space-5) 1.4rem 1.4rem;
   border-radius: 20px;
 }
 
@@ -1430,8 +1250,8 @@ body .noctalia-consent-actions button:hover {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin: 0 0 1rem;
-  color: #fff9ef;
+  margin: 0 0 var(--oh-space-4);
+  color: var(--oh-ivory);
   font-size: 0.8rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1441,7 +1261,7 @@ body .noctalia-consent-actions button:hover {
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  background: #ead4b4;
+  background: var(--oh-champagne);
   box-shadow: 0 0 0 4px rgba(234, 212, 180, 0.16);
 }
 
@@ -1463,16 +1283,16 @@ body .noctalia-consent-actions button:hover {
   max-width: 5px;
   height: calc(var(--h) * 1%);
   border-radius: 3px;
-  background: linear-gradient(180deg, #fff9ef, #ead4b4);
+  background: linear-gradient(180deg, var(--oh-ivory), var(--oh-champagne));
   opacity: 0.85;
   transform-origin: center;
 }
 
 .oh-rec-text {
   margin: 1.1rem 0 0;
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.02rem;
+  font-size: var(--oh-text-base);
   font-style: italic;
   line-height: 1.55;
 }
@@ -1484,7 +1304,7 @@ body .noctalia-consent-actions button:hover {
   flex-direction: column;
   aspect-ratio: 800 / 1639;
   overflow: hidden;
-  padding: 3.6rem 1.5rem 7rem;
+  padding: 3.6rem var(--oh-space-6) 7rem;
   background:
     radial-gradient(ellipse 120% 55% at 50% 34%, rgba(234, 212, 180, 0.08), transparent 68%) padding-box,
     linear-gradient(var(--oh-ink), var(--oh-ink)) padding-box,
@@ -1496,7 +1316,7 @@ body .noctalia-consent-actions button:hover {
   top: 1.1rem;
   left: 1.65rem;
   color: var(--oh-ivory);
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-size: 0.74rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -1622,12 +1442,12 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-day .oh-section {
-  padding-left: clamp(1.25rem, 4vw, 3.5rem);
-  padding-right: clamp(1.25rem, 4vw, 3.5rem);
+  padding-left: var(--oh-gutter);
+  padding-right: var(--oh-gutter);
 }
 
 .noctalia-observatory .oh-wake {
-  padding: 0 clamp(1.25rem, 4vw, 3.5rem);
+  padding: 0 var(--oh-gutter);
 }
 
 .oh-wake-head {
@@ -1638,12 +1458,12 @@ body .noctalia-consent-actions button:hover {
   min-height: 100svh;
   max-width: 1240px;
   margin: 0 auto;
-  padding-bottom: clamp(1.5rem, 5vh, 3.5rem);
+  padding-bottom: clamp(var(--oh-space-6), 5vh, 3.5rem);
 }
 
 .oh-wake-title {
   margin: 0;
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
   font-size: clamp(3.6rem, 13.5vw, 12.5rem);
@@ -1657,16 +1477,16 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-wake-title span + span {
-  padding-left: clamp(1.5rem, 16vw, 18rem);
+  padding-left: clamp(var(--oh-space-6), 16vw, 18rem);
 }
 
 .oh-wake-signature {
   display: grid;
-  gap: 3rem;
+  gap: var(--oh-space-12);
   align-items: center;
   max-width: 1240px;
   margin: 0 auto;
-  padding: clamp(3rem, 7vw, 6rem) 0;
+  padding: clamp(var(--oh-space-12), 7vw, 6rem) 0;
 }
 
 .oh-wake-object {
@@ -1689,14 +1509,14 @@ body .noctalia-consent-actions button:hover {
 .oh-specs > div {
   display: grid;
   grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: 1rem;
+  gap: var(--oh-space-4);
   padding: 0.95rem 0;
   border-top: 1px solid var(--oh-light-line);
 }
 
 .oh-specs dt {
   padding-top: 0.2rem;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: 0.66rem;
   line-height: 1.6;
@@ -1707,15 +1527,15 @@ body .noctalia-consent-actions button:hover {
 
 .oh-specs dd {
   margin: 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-size: 0.98rem;
   line-height: 1.45;
   color: var(--oh-light-text);
 }
 
 .oh-wake-sentence {
-  margin: 0 0 1.25rem;
-  font-family: 'Fraunces', serif;
+  margin: 0 0 var(--oh-space-5);
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
   font-size: clamp(1.8rem, 2.7vw, 2.6rem);
@@ -1726,7 +1546,7 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-wake-pitch .oh-lede {
-  margin: 0 0 1.25rem;
+  margin: 0 0 var(--oh-space-5);
 }
 
 @media (max-width: 999px) {
@@ -1742,7 +1562,7 @@ body .noctalia-consent-actions button:hover {
 @media (min-width: 1000px) {
   .oh-wake-signature {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem) minmax(0, 1fr);
-    gap: clamp(2.5rem, 5vw, 5rem);
+    gap: clamp(var(--oh-space-10), 5vw, 5rem);
   }
 }
 
@@ -1752,7 +1572,7 @@ body .noctalia-consent-actions button:hover {
   position: relative;
   max-width: 1240px;
   margin: 0 auto;
-  padding: clamp(2rem, 5vw, 4rem) 0;
+  padding: clamp(var(--oh-space-8), 5vw, var(--oh-space-16)) 0;
 }
 
 .oh-feature {
@@ -1766,7 +1586,7 @@ body .noctalia-consent-actions button:hover {
 .oh-feature > summary {
   display: flex;
   align-items: baseline;
-  gap: 1.25rem;
+  gap: var(--oh-space-5);
   padding: 1.1rem 0;
   cursor: pointer;
   list-style: none;
@@ -1784,7 +1604,7 @@ body .noctalia-consent-actions button:hover {
 
 .oh-feature-num {
   min-width: 1.6rem;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: 0.68rem;
   letter-spacing: 0.22em;
@@ -1794,14 +1614,14 @@ body .noctalia-consent-actions button:hover {
 
 .oh-feature-title {
   margin: 0;
-  font-family: 'Fraunces', serif;
+  font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
   font-size: clamp(1.9rem, 3.6vw, 3.3rem);
   line-height: 1.02;
   letter-spacing: -0.025em;
   color: var(--oh-light-quiet);
-  transition: color 200ms ease;
+  transition: color var(--oh-normal) ease;
 }
 
 .oh-feature[open] .oh-feature-title {
@@ -1821,9 +1641,9 @@ body .noctalia-consent-actions button:hover {
 
 .oh-feature-body p {
   margin: 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 300;
-  font-size: 1rem;
+  font-size: var(--oh-text-base);
   line-height: 1.7;
   color: var(--oh-light-muted);
 }
@@ -1831,8 +1651,8 @@ body .noctalia-consent-actions button:hover {
 .oh-feature-body .oh-feature-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1.5rem;
-  margin-top: 1rem;
+  gap: 0.6rem var(--oh-space-6);
+  margin-top: var(--oh-space-4);
 }
 
 .oh-feature-links a {
@@ -1841,13 +1661,13 @@ body .noctalia-consent-actions button:hover {
   gap: 0.35rem;
   padding-bottom: 0.15rem;
   border-bottom: 1px solid rgba(124, 76, 43, 0.35);
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-weight: 500;
   font-size: 0.92rem;
   color: var(--oh-light-text);
   transition:
-    color 200ms ease,
-    border-color 200ms ease;
+    color var(--oh-normal) ease,
+    border-color var(--oh-normal) ease;
 }
 
 .oh-feature-links a:hover {
@@ -1867,7 +1687,7 @@ body .noctalia-consent-actions button:hover {
   align-items: center;
   justify-content: center;
   margin: 0 0 1.75rem;
-  padding: 1.5rem;
+  padding: var(--oh-space-6);
   border-radius: 24px;
   overflow: hidden;
   background:
@@ -1909,7 +1729,7 @@ body .noctalia-consent-actions button:hover {
   .oh-features {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    column-gap: clamp(3rem, 6vw, 6rem);
+    column-gap: clamp(var(--oh-space-12), 6vw, 6rem);
     align-content: start;
     min-height: 42rem;
   }
@@ -1925,13 +1745,13 @@ body .noctalia-consent-actions button:hover {
     bottom: clamp(2rem, 5vw, 4rem);
     width: calc((100% - clamp(3rem, 6vw, 6rem)) * 6 / 11);
     margin: 0;
-    padding: 2.5rem;
+    padding: var(--oh-space-10);
   }
 
   .oh-feature-object[data-object="phone"] {
     align-items: center;
     height: auto;
-    padding-bottom: 2.5rem;
+    padding-bottom: var(--oh-space-10);
   }
 
   .oh-feature-object[data-object="phone"]::after {
@@ -1950,11 +1770,11 @@ body .noctalia-consent-actions button:hover {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1.25rem 3rem;
+  gap: var(--oh-space-5) var(--oh-space-12);
   max-width: 1240px;
   margin: 0 auto;
   padding: 1.75rem 0 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--oh-font-body);
   font-size: 0.95rem;
   color: var(--oh-light-text);
 }
@@ -1982,13 +1802,13 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-day-section .oh-pricing-head {
-  margin-bottom: 3rem;
+  margin-bottom: var(--oh-space-12);
 }
 
 /* 04 Remembering: the objects inside the waking accordion. */
 .oh-remember-h3 {
-  margin: 0 0 1rem;
-  color: #fff9ef;
+  margin: 0 0 var(--oh-space-4);
+  color: var(--oh-ivory);
   font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
   font-size: 1.15rem;
   font-weight: 400;
@@ -2015,7 +1835,7 @@ body .noctalia-consent-actions button:hover {
   position: relative;
   display: grid;
   grid-template-columns: 4.6rem minmax(0, 1fr) auto;
-  gap: 0.75rem;
+  gap: var(--oh-space-3);
   align-items: center;
   padding: 0.62rem 0;
   border-bottom: 1px solid rgba(255, 249, 239, 0.06);
@@ -2044,7 +1864,7 @@ body .noctalia-consent-actions button:hover {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ead4b4;
+  background: var(--oh-champagne);
 }
 
 .oh-timeline-item time {
@@ -2054,7 +1874,7 @@ body .noctalia-consent-actions button:hover {
 
 .oh-timeline-title {
   overflow: hidden;
-  color: #fff9ef;
+  color: var(--oh-ivory);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2081,7 +1901,7 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-chart-line.is-serenity path {
-  stroke: #ead4b4;
+  stroke: var(--oh-champagne);
 }
 
 .oh-chart-line.is-fear circle {
@@ -2089,7 +1909,7 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-chart-line.is-serenity circle {
-  fill: #ead4b4;
+  fill: var(--oh-champagne);
 }
 
 .oh-chart-axis {
@@ -2102,10 +1922,10 @@ body .noctalia-consent-actions button:hover {
 
 .oh-chart-legend {
   display: flex;
-  gap: 1.25rem;
+  gap: var(--oh-space-5);
   margin: 0.8rem 0 0;
   padding: 0;
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-size: 0.8rem;
   list-style: none;
 }
@@ -2121,12 +1941,12 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-chart-legend .is-serenity::before {
-  background: #ead4b4;
+  background: var(--oh-champagne);
 }
 
 .oh-streak-stats {
   display: flex;
-  gap: 2rem;
+  gap: var(--oh-space-8);
   margin-bottom: 1.1rem;
 }
 
@@ -2135,7 +1955,7 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-streak-num {
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
   font-size: 2.6rem;
   line-height: 1;
@@ -2171,7 +1991,7 @@ body .noctalia-consent-actions button:hover {
 
 .oh-regularity span.is-on {
   border-color: transparent;
-  background: #ead4b4;
+  background: var(--oh-champagne);
   box-shadow: 0 0 8px rgba(234, 212, 180, 0.35);
 }
 
@@ -2198,7 +2018,7 @@ body .noctalia-consent-actions button:hover {
 /* ---------------------------------------------------------------- */
 
 .oh-starmap-hint {
-  margin: 1rem 0 0;
+  margin: var(--oh-space-4) 0 0;
   color: var(--oh-champagne-on);
   font-size: 0.8rem;
   letter-spacing: 0.02em;
@@ -2206,7 +2026,7 @@ body .noctalia-consent-actions button:hover {
 
 .oh-starmap-stage {
   display: grid;
-  gap: 2rem;
+  gap: var(--oh-space-8);
   align-items: center;
 }
 
@@ -2217,7 +2037,7 @@ body .noctalia-consent-actions button:hover {
 .oh-starmap-dreams {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.75rem 1.5rem;
+  gap: var(--oh-space-3) var(--oh-space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2230,14 +2050,14 @@ body .noctalia-consent-actions button:hover {
 
 .oh-starmap-title {
   margin: 0.35rem 0 0;
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.02rem;
+  font-size: var(--oh-text-base);
   font-weight: 400;
 }
 
 .oh-starmap-text {
-  margin: 0.5rem 0 0;
+  margin: var(--oh-space-2) 0 0;
   color: #b7aec9;
   font-size: 0.92rem;
   line-height: 1.6;
@@ -2250,7 +2070,7 @@ body .noctalia-consent-actions button:hover {
 .oh-sym-word {
   position: relative;
   background: none;
-  color: #fff9ef;
+  color: var(--oh-ivory);
 }
 
 .oh-sym-word::after {
@@ -2261,7 +2081,7 @@ body .noctalia-consent-actions button:hover {
   left: 0;
   height: 2px;
   border-radius: 2px;
-  background: #ead4b4;
+  background: var(--oh-champagne);
   box-shadow: 0 0 8px rgba(234, 212, 180, 0.7);
   transform-origin: left center;
 }
@@ -2270,9 +2090,9 @@ body .noctalia-consent-actions button:hover {
   position: relative;
   width: 100%;
   aspect-ratio: 10 / 7;
-  border: 1px solid rgba(234, 212, 180, 0.12);
+  border: 1px solid var(--oh-champagne-12);
   border-radius: 28px;
-  background: radial-gradient(ellipse at 50% 40%, #121330, #070816 62%, #03040d);
+  background: radial-gradient(ellipse at 50% 40%, #121330, #070816 62%, var(--oh-ink));
   box-shadow: inset 0 0 80px rgba(3, 4, 13, 0.9);
 }
 
@@ -2289,7 +2109,7 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-starmap-sky circle {
-  fill: #fff9ef;
+  fill: var(--oh-ivory);
 }
 
 .oh-starmap-lines {
@@ -2302,7 +2122,7 @@ body .noctalia-consent-actions button:hover {
   stroke-width: calc(var(--w-now, var(--w, 1)) * 1px);
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  transition: opacity 250ms ease;
+  transition: opacity var(--oh-normal) ease;
 }
 
 .oh-link-tip {
@@ -2324,7 +2144,7 @@ body .noctalia-consent-actions button:hover {
   left: var(--x);
   z-index: 1;
   transform: translate(-50%, -24px);
-  transition: opacity 250ms ease;
+  transition: opacity var(--oh-normal) ease;
 }
 
 .oh-star-item:is(:hover, :focus-within, .is-pinned) {
@@ -2340,7 +2160,7 @@ body .noctalia-consent-actions button:hover {
   padding: 0;
   border: 0;
   background: none;
-  color: #fff9ef;
+  color: var(--oh-ivory);
   cursor: pointer;
 }
 
@@ -2359,7 +2179,7 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-star:focus-visible img {
-  outline: 2px solid #ead4b4;
+  outline: 2px solid var(--oh-champagne);
   outline-offset: 4px;
 }
 
@@ -2368,7 +2188,7 @@ body .noctalia-consent-actions button:hover {
   font-size: 0.74rem;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  text-shadow: 0 0 4px #03040d, 0 0 10px #03040d;
+  text-shadow: 0 0 4px var(--oh-ink), 0 0 10px var(--oh-ink);
 }
 
 .oh-star-item.is-label-above {
@@ -2385,7 +2205,7 @@ body .noctalia-consent-actions button:hover {
   left: 50%;
   z-index: 5;
   width: 15.5rem;
-  padding: 0.8rem 1rem;
+  padding: 0.8rem var(--oh-space-4);
   border: 1px solid rgba(234, 212, 180, 0.3);
   border-radius: 14px;
   background: rgba(12, 12, 21, 0.97);
@@ -2394,7 +2214,7 @@ body .noctalia-consent-actions button:hover {
   visibility: hidden;
   pointer-events: none;
   transform: translateX(-50%);
-  transition: opacity 200ms ease, visibility 0s linear 200ms;
+  transition: opacity var(--oh-normal) ease, visibility 0s linear var(--oh-normal);
 }
 
 .oh-star-item.is-card-above .oh-star-card {
@@ -2416,11 +2236,11 @@ body .noctalia-consent-actions button:hover {
 .oh-star-item:is(:hover, :focus-within, .is-pinned) .oh-star-card {
   opacity: 1;
   visibility: visible;
-  transition: opacity 200ms ease;
+  transition: opacity var(--oh-normal) ease;
 }
 
 .oh-star-card-title {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--oh-space-2);
   color: var(--oh-champagne-on);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
@@ -2436,7 +2256,7 @@ body .noctalia-consent-actions button:hover {
 }
 
 .oh-star-card li {
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-size: 0.8rem;
   line-height: 1.35;
 }
@@ -2483,13 +2303,13 @@ body .noctalia-consent-actions button:hover {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 0.5rem 1.25rem;
-  margin: 2.5rem 0 0;
+  gap: var(--oh-space-2) var(--oh-space-5);
+  margin: var(--oh-space-10) 0 0;
   text-align: center;
 }
 
 .oh-starmap-stat > span {
-  color: #fff9ef;
+  color: var(--oh-ivory);
   font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(1.25rem, 2.4vw, 1.7rem);
 }
@@ -2532,7 +2352,7 @@ body .noctalia-consent-actions button:hover {
 @media (min-width: 900px) {
   .oh-starmap-stage {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
-    gap: 3rem;
+    gap: var(--oh-space-12);
   }
 
   .oh-starmap-dreams {

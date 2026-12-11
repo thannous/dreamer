@@ -18,11 +18,11 @@ describe('web performance contract', () => {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   });
 
-  it('accepts the optimized WebP background on blog indexes', () => {
+  it.each(["'", '"', ''])('accepts the optimized WebP background on blog indexes with %j quotes', (quote) => {
     const cssPath = path.join(tmpRoot, 'blog-premium.css');
     fs.writeFileSync(
       cssPath,
-      `.blog-premium::before { background-image: url('${heroUrl}'); }`,
+      `.blog-premium::before { background-image: url(${quote}${heroUrl}${quote}); }`,
       'utf8'
     );
 

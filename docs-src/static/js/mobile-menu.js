@@ -1,6 +1,6 @@
 /**
  * Mobile Menu (hamburger) for Noctalia header.
- * Uses matchMedia to toggle desktop/mobile layout.
+ * CSS owns navigation layout. Close the panel when its opener disappears.
  */
 (() => {
   const SVG_ATTRS =
@@ -11,16 +11,12 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    const desktopLinks = document.getElementById('navDesktopLinks');
-    const mobileGuideLink = document.getElementById('navMobileGuideLink');
-    const desktopLangDropdown = document.getElementById('navDesktopLangDropdown');
     const menuButton = document.getElementById('mobileMenuButton');
     const menuPanel = document.getElementById('mobileMenuPanel');
     const menuBackdrop = document.getElementById('mobileMenuBackdrop');
     const navbar = document.getElementById('navbar');
     if (!menuButton || !menuPanel) return;
 
-    const mql = window.matchMedia('(min-width: 768px)');
     let panelOpen = false;
     let openedAt = 0;
     let openedAtScrollY = 0;
@@ -43,7 +39,6 @@
       panelOpen = false;
       hide(menuPanel);
       hide(menuBackdrop);
-      menuBackdrop?.classList.remove('is-visible');
       navbar?.classList.remove('mobile-menu-open');
       document.body.classList.remove('mobile-menu-lock');
       setPageInert(false);
@@ -59,28 +54,12 @@
       });
     }
 
-    function syncLayout(isDesktop) {
-      if (isDesktop) {
-        show(desktopLinks);
-        hide(mobileGuideLink);
-        show(desktopLangDropdown);
-        hide(menuButton);
-        closePanel();
-      } else {
-        hide(desktopLinks);
-        show(mobileGuideLink);
-        hide(desktopLangDropdown);
-        show(menuButton);
-      }
-    }
-
     function openPanel() {
       panelOpen = true;
       openedAt = Date.now();
       openedAtScrollY = window.scrollY;
       show(menuBackdrop);
       show(menuPanel);
-      window.requestAnimationFrame(() => menuBackdrop?.classList.add('is-visible'));
       navbar?.classList.add('mobile-menu-open');
       document.body.classList.add('mobile-menu-lock');
       setPageInert(true);
@@ -120,7 +99,8 @@
       { passive: true }
     );
 
-    mql.addEventListener('change', (event) => syncLayout(event.matches));
-    syncLayout(mql.matches);
+    window.addEventListener('resize', () => {
+      if (panelOpen && !menuButton.getClientRects().length) closePanel();
+    });
   });
 })();
