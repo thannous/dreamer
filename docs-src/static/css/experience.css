@@ -116,7 +116,8 @@ html.exp-intro-pending .oh-dreams > * {
   transition: opacity 600ms ease-out;
 }
 
-html.exp-intro-pending:not(.exp-intro-unveiled) .noctalia-observatory > header::after {
+html.exp-intro-pending:not(.exp-intro-unveiled) .noctalia-observatory > header::after,
+html.exp-loop-pending .noctalia-observatory > header::after {
   opacity: 1;
 }
 
@@ -139,21 +140,13 @@ html.exp-intro-replay .oh-hero-inner {
   inset: 0;
   z-index: 10000;
   background: #03040d;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 260ms ease-out;
-}
-
-.oh-intro-overlay.is-playing {
   opacity: 1;
-  pointer-events: auto;
 }
 
 .oh-intro-overlay.is-leaving {
   opacity: 0;
   pointer-events: none;
-  transition-duration: 700ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .oh-intro-overlay.is-cut {
@@ -168,6 +161,12 @@ html.exp-intro-replay .oh-hero-inner {
   height: 100vh;
   height: 100lvh;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.oh-intro-overlay.is-playing .oh-intro-video {
+  opacity: 1;
 }
 
 .oh-intro-skip {
@@ -253,27 +252,30 @@ html.exp-intro-replay .oh-hero-inner {
 /* Headline letters (full & light tiers).                            */
 /* ---------------------------------------------------------------- */
 
-/* The tier is set in the head before first paint. Keep the plain title
- * hidden until its words have been wrapped, so it cannot flash before LCP. */
-html[data-exp-tier="full"] .oh-hero-title.hero-anim,
-html[data-exp-tier="light"] .oh-hero-title.hero-anim {
+/* The HTML is ready at first paint unless the opening film owns the screen.
+ * The head's watchdog releases this gate even if the module never arrives. */
+.noctalia-observatory .hero-anim {
+  opacity: 1;
+}
+
+html.exp-intro-pending:not(.exp-words) .hero-anim {
   opacity: 0;
   visibility: hidden;
-  animation: exp-headline-fallback 0s 15s forwards;
 }
 
-/* If the animation module never loads, reveal the real HTML title. */
-@keyframes exp-headline-fallback {
-  to {
-    opacity: 1;
-    visibility: visible;
+html.exp-words .oh-hero-foot .hero-anim {
+  animation: oh-hero-arrive 900ms cubic-bezier(0.22, 0.61, 0.36, 1) 450ms backwards;
+}
+
+html.exp-words .oh-hero-foot .oh-hero-scroll {
+  animation-delay: 570ms;
+}
+
+@keyframes oh-hero-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
-}
-
-html.exp-words .oh-hero-title.hero-anim {
-  opacity: 1;
-  visibility: visible;
-  animation: none;
 }
 
 /* Letters stay inline so the title keeps its kerning; only opacity and

@@ -12,30 +12,59 @@ function normalizeDictionarySearchText(value) {
     .trim();
 }
 
-function scoreDictionarySearchMatch({ query, title, slug, content }) {
-  const normalizedQuery = normalizeDictionarySearchText(query);
-  if (!normalizedQuery) return 0;
-
-  const toWords = (value) => normalizeDictionarySearchText(value)
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-  const queryWords = toWords(normalizedQuery);
+// A leading space marks the beginning of each word. Prefix checks can then
+// use includes() without splitting every card or allocating arrays per key.
+function indexDictionaryEntry({ title, slug, content }) {
+  const words = (text) => ' ' + text.replace(/[^\p{L}\p{N}]+/gu, ' ');
   const normalizedTitle = normalizeDictionarySearchText(title);
   const normalizedSlug = normalizeDictionarySearchText(slug);
-  const titleWords = toWords(title);
-  const slugWords = toWords(slug);
-  const contentWords = toWords(content);
-  const matchesAllWords = (words) => queryWords.every(
-    (queryWord) => words.some((word) => word.startsWith(queryWord))
-  );
+  return {
+    title: normalizedTitle,
+    slug: normalizedSlug,
+    titleWords: words(normalizedTitle),
+    slugWords: words(normalizedSlug),
+    contentWords: words(normalizeDictionarySearchText(content)),
+  };
+}
 
-  if (normalizedTitle === normalizedQuery) return 0;
-  if (normalizedSlug === normalizedQuery) return 1;
-  if (normalizedTitle.startsWith(normalizedQuery)) return 2;
-  if (matchesAllWords(titleWords)) return 3;
-  if (matchesAllWords(slugWords)) return 4;
-  if (matchesAllWords([...titleWords, ...slugWords, ...contentWords])) return 5;
-  return Number.POSITIVE_INFINITY;
+function prepareDictionaryQuery(query, previousText = '') {
+  const text = normalizeDictionarySearchText(query);
+  const prefixes = (text.match(/[\p{L}\p{N}]+/gu) || []).map((word) => ' ' + word);
+  // Extending a prefix or adding another word cannot introduce a new match.
+  const narrows = previousText !== '' && text.startsWith(previousText);
+  return { text, prefixes, narrows };
+}
+
+function scoreIndexedDictionaryEntry({ text, prefixes, narrows }, entry, previousScore) {
+  if (narrows && previousScore === Infinity) return Infinity;
+  if (!text || entry.title === text) return 0;
+  if (entry.slug === text) return 1;
+  if (entry.title.startsWith(text)) return 2;
+
+  let allInTitle = true;
+  let allInSlug = true;
+  for (const prefix of prefixes) {
+    const inTitle = entry.titleWords.includes(prefix);
+    const inSlug = entry.slugWords.includes(prefix);
+    if (!inTitle && !inSlug && !entry.contentWords.includes(prefix)) return Number.POSITIVE_INFINITY;
+    if (!inTitle) allInTitle = false;
+    if (!inSlug) allInSlug = false;
+  }
+  if (allInTitle) return 3;
+  return allInSlug ? 4 : 5;
+}
+
+function scoreDictionarySearchMatch({ query, ...entry }) {
+  return scoreIndexedDictionaryEntry(prepareDictionaryQuery(query), indexDictionaryEntry(entry));
+}
+
+function renderDictionarySearchScript() {
+  return [
+    normalizeDictionarySearchText,
+    indexDictionaryEntry,
+    prepareDictionaryQuery,
+    scoreIndexedDictionaryEntry,
+  ].join('\n');
 }
 
 function getSymbolAtlasPosition(
@@ -94,5 +123,6 @@ module.exports = {
   normalizeDictionarySearchText,
   normalizePageTitle,
   prepareDictionarySymbols,
+  renderDictionarySearchScript,
   scoreDictionarySearchMatch,
 };

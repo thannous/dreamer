@@ -56,26 +56,31 @@ function renderTierInlineScript() {
     '        var tier = computeTier(env);',
     "        document.documentElement.dataset.expTier = tier;",
     '        window.__EXP_TIER__ = tier;',
-    "        var slowConnection = Boolean(navigator.connection && /(^|-)2g$/.test(navigator.connection.effectiveType || ''));",
+    // Both the head and the deferred module must make the same autoplay
+    // decision. An anchor is a request to read a specific section directly.
+    "        var slowConnection = Boolean(navigator.connection && /^(slow-2g|2g|3g)$/.test(navigator.connection.effectiveType || ''));",
+    '        window.__expManualIntro = slowConnection || Boolean(location.hash);',
     // The film plays once per session (experience.js writes this key when it
     // starts). Later visits keep the ink veil until the hero loop plays, but
     // neither warm the film nor reset the scroll position.
     '        var introSeen = false;',
     "        try { introSeen = window.sessionStorage.getItem('noctalia:intro-seen') === '1'; } catch (e) {}",
-    "        if (tier !== 'static' && !slowConnection) {",
-    "          document.documentElement.classList.add('exp-intro-pending');",
+    "        if (tier !== 'static' && !window.__expManualIntro) {",
+    "          var gate = introSeen ? 'exp-loop-pending' : 'exp-intro-pending';",
+    '          document.documentElement.classList.add(gate);',
     '          window.__expIntroGateTimer = window.setTimeout(function () {',
-    "            document.documentElement.classList.remove('exp-intro-pending');",
+    '            document.documentElement.classList.remove(gate);',
+    '            window.__expManualIntro = true;',
     '            if (window.__expIntroVideo) {',
     "              window.__expIntroVideo.removeAttribute('src');",
     '              window.__expIntroVideo.replaceChildren();',
     '              window.__expIntroVideo.load();',
     '              window.__expIntroVideo = null;',
     '            }',
-    '          }, 12000);',
+    '          }, 3000);',
     '        }',
-    "        if (tier !== 'static' && !slowConnection && !introSeen) {",
-    "          if (!location.hash && 'scrollRestoration' in history) history.scrollRestoration = 'manual';",
+    "        if (tier !== 'static' && !window.__expManualIntro && !introSeen) {",
+    "          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';",
     // Warm the actual media element before CSS/module downloads finish. The
     // experience layer adopts it, so range requests and decoded data are reused.
     // Portrait screens get the portrait cut: same framing as the landscape

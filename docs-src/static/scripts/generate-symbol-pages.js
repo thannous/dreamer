@@ -1987,11 +1987,6 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
     <meta name="twitter:site" content="@NoctaliaDreams">
     <meta name="twitter:image:alt" content="${escapeHtml(preferredImageAlt)}">
 
-    <!-- Fonts -->
-    <link rel="preload" href="/fonts/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
-
     <!-- Styles -->
     <link rel="stylesheet" href="/css/styles.min.css?v=${CONFIG.cssVersion}">
     <link rel="stylesheet" href="/css/language-dropdown.css?v=${CONFIG.cssVersion}">
@@ -2926,11 +2921,6 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
     <meta name="twitter:site" content="@NoctaliaDreams">
     <meta name="twitter:image:alt" content="${escapeHtml(pageIllustration?.ref.alt || metaTitle)}">
 
-    <!-- Fonts -->
-    <link rel="preload" href="/fonts/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
-
     <!-- Styles -->
     <link rel="stylesheet" href="/css/styles.min.css?v=${CONFIG.cssVersion}">
     <link rel="stylesheet" href="/css/language-dropdown.css?v=${CONFIG.cssVersion}">
@@ -3554,11 +3544,6 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
     <meta name="twitter:image" content="${preferredImageUrl}">
     <meta name="twitter:site" content="@NoctaliaDreams">
     <meta name="twitter:image:alt" content="${escapeHtml(pageIllustration?.ref.alt || metaTitle)}">
-
-    <!-- Fonts -->
-    <link rel="preload" href="/fonts/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Styles -->
     <link rel="stylesheet" href="/css/styles.min.css?v=${CONFIG.cssVersion}">

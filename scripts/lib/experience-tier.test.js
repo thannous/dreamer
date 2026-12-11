@@ -46,12 +46,12 @@ describe('computeTier', () => {
 
 describe('landing page bootstrap', () => {
   const vm = require('node:vm');
-  function boot({ reduced = false, saveData = false, effectiveType = '4g', introSeen = false, portrait = false } = {}) {
+  function boot({ reduced = false, saveData = false, effectiveType = '4g', introSeen = false, portrait = false, hash = '' } = {}) {
     let release;
     const video = { children: [], appendChild(source) { this.children.push(source); }, replaceChildren: jest.fn(), removeAttribute: jest.fn(), load: jest.fn() };
-    const document = { documentElement: { dataset: {}, classList: { add() {}, remove() {} } }, createElement: jest.fn(tag => tag === 'video' ? video : {}) };
+    const document = { documentElement: { dataset: {}, classList: { add: jest.fn(), remove: jest.fn() } }, createElement: jest.fn(tag => tag === 'video' ? video : {}) };
     const window = { matchMedia: query => ({ matches: query.includes('reduced-motion') ? reduced : query.includes('portrait') ? portrait : true }), setTimeout: fn => { release = fn; }, sessionStorage: { getItem: key => (introSeen && key === 'noctalia:intro-seen' ? '1' : null) } };
-    const context = { document, window, navigator: { hardwareConcurrency: 8, deviceMemory: 8, connection: { saveData, effectiveType } }, location: { hash: '' }, history: {} };
+    const context = { document, window, navigator: { hardwareConcurrency: 8, deviceMemory: 8, connection: { saveData, effectiveType } }, location: { hash }, history: {} };
     const [, script] = renderTierInlineScript().match(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i);
     vm.runInNewContext(script, context);
     return { window, document, video, release: () => release?.() };
@@ -65,9 +65,12 @@ describe('landing page bootstrap', () => {
   it('warms a muted inline video and releases unused media if enhancement never loads', () => {
     const s = boot();
     expect(s.window.__expIntroVideo).toBe(s.video);
+    expect(s.document.documentElement.classList.add).toHaveBeenCalledWith('exp-intro-pending');
     expect(s.video).toMatchObject({ muted: true, playsInline: true, preload: 'auto' });
     expect(s.video.children.map(source => source.src)).toEqual(['/video/intro/noctalia-intro-1280.webm', '/video/intro/noctalia-intro-1280.mp4']);
     s.release(); expect(s.video.replaceChildren).toHaveBeenCalled(); expect(s.video.removeAttribute).toHaveBeenCalledWith('src'); expect(s.video.load).toHaveBeenCalled();
+    expect(s.window.__expManualIntro).toBe(true);
+    expect(s.document.documentElement.classList.remove).toHaveBeenCalledWith('exp-intro-pending');
   });
   it('warms the portrait cut on portrait screens', () => {
     expect(boot({ portrait: true }).video.children.map(source => source.src)).toEqual(['/video/intro/noctalia-intro-540x960.webm', '/video/intro/noctalia-intro-540x960.mp4']);
@@ -75,10 +78,17 @@ describe('landing page bootstrap', () => {
   it.each([{ reduced: true }, { saveData: true }, { effectiveType: '2g' }, { effectiveType: 'slow-2g' }])('does not download a film when motion or network preferences prevent autoplay: %j', options => {
     expect(boot(options).document.createElement).not.toHaveBeenCalled();
   });
+  it.each([{ effectiveType: '3g' }, { hash: '#pricing' }])('opens the page directly and leaves playback to the user: %j', options => {
+    const s = boot(options);
+    expect(s.window.__expManualIntro).toBe(true);
+    expect(s.document.createElement).not.toHaveBeenCalled();
+    expect(s.document.documentElement.classList.add).not.toHaveBeenCalled();
+  });
   it('does not download the film again once it played this session', () => {
     const s = boot({ introSeen: true });
     expect(s.document.createElement).not.toHaveBeenCalled();
     expect(s.window.__expIntroVideo).toBeUndefined();
+    expect(s.document.documentElement.classList.add.mock.calls).toEqual([['exp-loop-pending']]);
   });
   it('does not unload a film already adopted by the experience layer', () => {
     const s = boot(); s.window.__expIntroVideo = null; s.release();

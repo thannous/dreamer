@@ -11,6 +11,7 @@ const esbuild = require('../../apps/site/dependencies')('esbuild');
 const MINIFIED_STYLESHEETS = [
   'css/alternatives-table.css',
   'css/blog-article.css',
+  'css/blog-premium.css',
   'css/language-dropdown.css',
 ];
 

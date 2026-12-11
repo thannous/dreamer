@@ -19,10 +19,9 @@ const { materializeGeneratedPage } = require('./lib/generated-page-writer');
 const {
   SYMBOL_ATLAS_COLUMNS,
   getSymbolAtlasPosition,
-  normalizeDictionarySearchText,
   normalizePageTitle,
   prepareDictionarySymbols,
-  scoreDictionarySearchMatch,
+  renderDictionarySearchScript,
 } = require('./lib/guide-dictionary-model');
 const { inlineLucideIcons } = require('./lib/lucide-inline');
 const { createBlogTitleLookup } = require('./lib/blog-title-lookup');
@@ -2888,11 +2887,6 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
     symbolAtlasRows,
   } = prepareDictionarySymbols(allSymbols, lang);
 
-  // ── Build symbol categories map for JS ───────────────────────────────
-  const symbolCatEntries = allSymbols
-    .map((sym) => `                '${sym[lang].slug}': '${sym.category}'`)
-    .join(',\n');
-
   // ── Build category grid HTML ─────────────────────────────────────────
   const catGridCards = CATEGORY_ORDER.map((cat) => {
     const catName = (t.category_names || {})[cat] || cat;
@@ -2947,7 +2941,7 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
       );
       const cardImageHtml = cardImage
         ? `<img class="symbol-card-image" src="${cardImage.src}"${cardImage.srcset ? ` srcset="${cardImage.srcset}"` : ''}${cardImage.sizes ? ` sizes="${cardImage.sizes}"` : ''} width="${cardImage.width}" height="${cardImage.height}" loading="lazy" decoding="async" alt="${escapeHtml(`${s.name} — ${SYMBOL_IMAGE_ALT_SUFFIX[lang] || SYMBOL_IMAGE_ALT_SUFFIX.en}`)}">`
-        : '<span class="symbol-card-image" aria-hidden="true"></span>';
+        : `<span class="symbol-card-image" aria-hidden="true" style="--symbol-x:${atlasPosition.x};--symbol-y:${atlasPosition.y};--symbol-atlas-columns:${SYMBOL_ATLAS_COLUMNS};--symbol-atlas-rows:${symbolAtlasRows}"></span>`;
       const relatedGuidePage = sym.relatedGuide
         ? pages.find((page) => page.id === sym.relatedGuide)
         : null;
@@ -2979,8 +2973,9 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
                                     <i data-lucide="chevron-right" class="symbol-card-cta-icon" aria-hidden="true"></i>
                                 </a>${relatedArticleHtml}
                             </div>`;
+      // Avoid thousands of indentation-only text nodes across the full list.
       return `
-                        <div class="symbol-card glass-panel rounded-xl p-5 border border-transparent" data-symbol="${dataSymbol}"${searchTerms ? ` data-search="${escapeHtml(searchTerms)}"` : ''} style="--cat-color:${catColor};--symbol-x:${atlasPosition.x};--symbol-y:${atlasPosition.y};--symbol-atlas-columns:${SYMBOL_ATLAS_COLUMNS};--symbol-atlas-rows:${symbolAtlasRows}">
+                        <div class="symbol-card glass-panel rounded-xl p-5 border border-transparent" data-symbol="${dataSymbol}" data-category="${escapeHtml(sym.category)}"${searchTerms ? ` data-search="${escapeHtml(searchTerms)}"` : ''}>
                             <div class="symbol-card-image-layer">
                                 ${cardImageHtml}
                             </div>
@@ -2997,8 +2992,8 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
                                 <strong class="text-dream-salmon">${escapeHtml(dc.ask_yourself_label)}</strong> ${escapeHtml(askText)}
                             </div>
                             ${cardLinksHtml}
-                        </div>`;
-    }).join('\n');
+                        </div>`.trim().replace(/>\s+</g, '><');
+    }).join('');
     return `                <section id="${letter}" class="mb-12" style="--symbol-cards: ${syms.length};">
                     <h2 class="font-serif text-2xl text-dream-salmon mb-6 flex items-center" aria-label="${escapeHtml(`${dc.section_heading} ${letter}`)}">
                         <span class="w-10 h-10 rounded-lg bg-dream-salmon/10 flex items-center justify-center" aria-hidden="true">${letter}</span>
@@ -3193,10 +3188,6 @@ ${ogLocaleAlts}
     <meta name="twitter:description" content="${escapeHtml(dc.twitter_description)}">
     <meta name="twitter:image" content="${ogImage}">
     <meta name="twitter:image:alt" content="${escapeHtml(dictionaryCopy.alt)}">
-    <!-- Preload critical fonts -->
-    <link rel="preload" href="/fonts/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Compiled Tailwind CSS -->
     <link rel="stylesheet" href="/css/styles.min.css?v=${version}">
     <link rel="stylesheet" href="/css/language-dropdown.css?v=${version}">
@@ -3625,24 +3616,28 @@ ${renderSharedFooter(shellContext)}
         document.addEventListener('DOMContentLoaded', () => {
             const navbar = document.getElementById('navbar');
             const stickyBar = document.getElementById('stickyBar');
-            const symbolCards = document.querySelectorAll('.symbol-card');
             const listSections = document.querySelectorAll('#symbolsList > section');
+            const mobile = window.matchMedia('(max-width: 767px)');
             let navbarTransitionFrame = 0;
+            let sectionScrollOffset = 0;
+            let stickyBarTop = 0;
 
             function updateSectionScrollOffset() {
                 if (!stickyBar) return;
-                const navbarBottom = navbar && getComputedStyle(navbar).display !== 'none'
-                    ? navbar.getBoundingClientRect().bottom
-                    : 0;
+                const navbarBottom = navbar?.getBoundingClientRect().bottom || 0;
                 const stickyTop = Math.ceil(Math.max(0, navbarBottom) + 12);
-                stickyBar.style.setProperty('--sticky-bar-top', \`\${stickyTop}px\`);
                 const stickyHeight = stickyBar.classList.contains('sb-visible') ? stickyBar.getBoundingClientRect().height : 0;
                 const offset = Math.ceil(stickyTop + stickyHeight + 16);
-                document.documentElement.style.setProperty('--dictionary-scroll-offset', \`\${offset}px\`);
+                if (stickyBarTop !== stickyTop) {
+                    stickyBarTop = stickyTop;
+                    stickyBar.style.setProperty('--sticky-bar-top', stickyTop + 'px');
+                }
+                if (sectionScrollOffset !== offset) {
+                    sectionScrollOffset = offset;
+                    document.documentElement.style.setProperty('--dictionary-scroll-offset', offset + 'px');
+                }
             }
 
-            updateSectionScrollOffset();
-            window.addEventListener('resize', updateSectionScrollOffset);
             if (navbar) {
                 const trackNavbarTransition = () => {
                     updateSectionScrollOffset();
@@ -3662,82 +3657,62 @@ ${renderSharedFooter(shellContext)}
                 navbar.addEventListener('transitioncancel', stopNavbarTransitionTracking);
             }
 
-            // ── Category color borders (JS-driven) ───────────────────────
-            const symbolCategories = {
-${symbolCatEntries}
-            };
-            const categoryColors = {
-                nature: '#4ade80', animals: '#fbbf24', body: '#f87171',
-                places: '#60a5fa', objects: '#c084fc', actions: '#fb923c',
-                people: '#f472b6', celestial: '#818cf8'
-            };
-            symbolCards.forEach((card) => {
-                const link = card.querySelector('a[href]');
-                if (!link) return;
-                const slug = link.getAttribute('href').split('/').pop();
-                const cat = symbolCategories[slug];
-                if (cat) {
-                    card.dataset.category = cat;
-                }
-            });
+            // The full dictionary is already rendered. Only read and index the
+            // cards if the visitor uses the search, then reuse them on each key.
+            ${renderDictionarySearchScript()}
+            const noResults = document.getElementById('noResults');
+            const noResultsQuery = document.getElementById('noResultsQuery');
+            let searchSections;
+            let previousQuery = '';
 
-            // ── Shared search filter ──────────────────────────────────────
-            ${normalizeDictionarySearchText.toString()}
-            ${scoreDictionarySearchMatch.toString()}
+            function prepareSearchIndex() {
+                if (searchSections) return;
+                searchSections = Array.from(listSections, section => ({
+                    element: section,
+                    score: null,
+                    cards: Array.from(section.querySelectorAll('.symbol-card'), card => ({
+                        element: card,
+                        score: null,
+                        entry: indexDictionaryEntry({
+                            title: card.querySelector('h3')?.textContent,
+                            slug: card.dataset.symbol,
+                            content: (card.querySelector('p')?.textContent || '') + ' ' + (card.dataset.search || ''),
+                        }),
+                    })),
+                }));
+            }
+
+            // null restores document order, Infinity hides a non-match.
+            function updateRank(item, score, position) {
+                if (item.score === score) return;
+                item.score = score;
+                const ranked = Number.isFinite(score);
+                item.element.style.display = score === Infinity ? 'none' : '';
+                item.element.style.order = ranked ? String(score * 1000 + position) : '';
+                if (item.entry) {
+                    if (ranked) item.element.dataset.searchScore = String(score);
+                    else delete item.element.dataset.searchScore;
+                }
+            }
 
             function filterSymbols(query) {
-                const noResults = document.getElementById('noResults');
-                const noResultsQuery = document.getElementById('noResultsQuery');
-                const q = normalizeDictionarySearchText(query);
+                const prepared = prepareDictionaryQuery(query, previousQuery);
+                previousQuery = prepared.text;
+                prepareSearchIndex();
                 let visibleCount = 0;
-                if (q === '') {
-                    symbolCards.forEach(card => {
-                        card.style.display = '';
-                        card.style.order = '';
-                        delete card.dataset.searchScore;
+                searchSections.forEach((section, sectionIndex) => {
+                    if (prepared.narrows && section.score === Infinity) return;
+                    let bestScore = Infinity;
+                    section.cards.forEach((card, cardIndex) => {
+                        const score = prepared.text ? scoreIndexedDictionaryEntry(prepared, card.entry, card.score) : null;
+                        updateRank(card, score, cardIndex);
+                        if (score !== Infinity) visibleCount += 1;
+                        if (score !== null) bestScore = Math.min(bestScore, score);
                     });
-                    listSections.forEach(section => {
-                        section.style.display = '';
-                        section.style.order = '';
-                    });
-                    if (noResults) noResults.style.display = 'none';
-                    visibleCount = symbolCards.length;
-                } else {
-                    listSections.forEach((section, sectionIndex) => {
-                        const cards = section.querySelectorAll('.symbol-card');
-                        let hasVisible = false;
-                        let bestSectionScore = Number.POSITIVE_INFINITY;
-                        cards.forEach((card, cardIndex) => {
-                            const symbolData = card.dataset.symbol || '';
-                            const title = card.querySelector('h3')?.textContent || '';
-                            const content = (card.querySelector('p')?.textContent || '') + ' ' + (card.dataset.search || '');
-                            const score = scoreDictionarySearchMatch({
-                                query: q,
-                                title,
-                                slug: symbolData,
-                                content,
-                            });
-                            const visible = Number.isFinite(score);
-                            card.style.display = visible ? '' : 'none';
-                            card.style.order = visible ? String((score * 1000) + cardIndex) : '';
-                            if (visible) {
-                                card.dataset.searchScore = String(score);
-                                hasVisible = true;
-                                visibleCount += 1;
-                                bestSectionScore = Math.min(bestSectionScore, score);
-                            } else {
-                                delete card.dataset.searchScore;
-                            }
-                        });
-                        section.style.display = hasVisible ? '' : 'none';
-                        section.style.order = hasVisible
-                            ? String((bestSectionScore * 1000) + sectionIndex)
-                            : '';
-                    });
-                    const anyVisible = [...listSections].some(s => s.style.display !== 'none');
-                    if (noResults) { noResults.style.display = anyVisible ? 'none' : 'block'; }
-                    if (noResultsQuery) { noResultsQuery.textContent = query; }
-                }
+                    updateRank(section, prepared.text ? bestScore : null, sectionIndex);
+                });
+                noResults.style.display = visibleCount ? 'none' : 'block';
+                if (!visibleCount) noResultsQuery.textContent = query;
                 return visibleCount;
             }
 
@@ -3770,94 +3745,58 @@ ${symbolCatEntries}
                 return \`${escapeHtml(uiCopy.activeSearchLabel)} «\${query}» · \${count} \${searchResultWord}\`;
             }
 
-            function revealSearchArea(query, visibleCount) {
-                if (!window.matchMedia('(max-width: 767px)').matches) return;
-                if (!query.trim()) return;
-                const firstVisibleCard = visibleCount > 0
-                    ? [...document.querySelectorAll('.symbol-card')].find((card) => getComputedStyle(card).display !== 'none')
-                    : null;
-                const feedbackVisible = searchFeedback && !searchFeedback.hidden;
-                const target = feedbackVisible ? searchFeedback : (visibleCount > 0 ? firstVisibleCard || symbolsListEl : document.getElementById('noResults'));
-                if (!target) return;
-                const rect = target.getBoundingClientRect();
+            function revealSearchArea() {
+                if (!mobile.matches || !searchFeedback || searchFeedback.hidden) return;
+                const top = searchFeedback.getBoundingClientRect().top;
                 const visibleHeight = window.visualViewport?.height || window.innerHeight;
                 const threshold = Math.min(window.innerHeight, visibleHeight) * 0.44;
-                if (rect.top > threshold || rect.top < 0) {
-                    const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dictionary-scroll-offset')) || 0;
-                    const keyboardLift = window.visualViewport ? Math.max(0, window.innerHeight - window.visualViewport.height) : 0;
-                    const nextTop = target.getBoundingClientRect().top + window.scrollY - offset - Math.min(keyboardLift, 220);
+                if (top > threshold || top < 0) {
+                    const keyboardLift = Math.max(0, window.innerHeight - visibleHeight);
+                    const nextTop = top + window.scrollY - sectionScrollOffset - Math.min(keyboardLift, 220);
                     window.scrollTo({ top: Math.max(nextTop, 0), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
                 }
             }
 
-            function scheduleRevealSearchArea(query, visibleCount) {
-                if (revealSearchAreaTimer) {
-                    window.clearTimeout(revealSearchAreaTimer);
-                    revealSearchAreaTimer = null;
-                }
-                if (!query.trim()) return;
-                revealSearchAreaTimer = window.setTimeout(() => {
-                    revealSearchArea(query, visibleCount);
-                    revealSearchAreaTimer = null;
-                }, 180);
-            }
-
-            function updateSearchUi(query, visibleCount) {
-                const hasQuery = query.trim().length > 0;
-                const isMobile = window.matchMedia('(max-width: 767px)').matches;
-                const mobileSearchActive = hasQuery && isMobile;
-                if (categoryGridSection) {
-                    categoryGridSection.hidden = hasQuery;
-                }
-                discoveryOnlySections.forEach((section) => {
-                    section.hidden = hasQuery;
-                });
-                if (searchFeedback) {
-                    searchFeedback.hidden = !hasQuery;
-                }
-                if (stickySearchStatus) {
-                    stickySearchStatus.hidden = !(hasQuery && (!window.matchMedia('(max-width: 767px)').matches || mobileSearchActive));
-                }
-                stickyBar?.classList.toggle('search-active', hasQuery && (!window.matchMedia('(max-width: 767px)').matches || mobileSearchActive));
-                document.body.classList.toggle('dictionary-search-active', mobileSearchActive);
-                if (searchFeedbackText) {
-                    searchFeedbackText.textContent = hasQuery ? buildSearchStatus(query, visibleCount) : '';
-                }
-                if (stickySearchStatusText) {
-                    stickySearchStatusText.textContent = hasQuery ? buildSearchStatus(query, visibleCount) : '';
-                }
-            }
-
             function setSearchValue(nextValue, source = 'hero') {
-                heroSearch.value = nextValue;
-                stickySearch.value = nextValue;
+                if (heroSearch.value !== nextValue) heroSearch.value = nextValue;
+                if (stickySearch.value !== nextValue) stickySearch.value = nextValue;
                 const hasValue = nextValue.trim().length > 0;
-                const isMobile = window.matchMedia('(max-width: 767px)').matches;
-                const moveFocusToSticky = hasValue
-                    && isMobile
-                    && source === 'hero'
-                    && document.activeElement === heroSearch;
-                if (heroSearchClear) heroSearchClear.hidden = !hasValue;
-                if (stickySearchClear) stickySearchClear.hidden = !hasValue;
-                // Move focus before changing hundreds of cards: focusing after
-                // filtering forces the browser to lay out the whole result list.
-                if (moveFocusToSticky) {
-                    stickyBar?.classList.add('sb-visible');
+                const mobileSearch = hasValue && mobile.matches;
+                const wasMobileSearch = document.body.classList.contains('dictionary-search-active');
+                const toggledSearch = stickyBar.classList.contains('search-active') !== hasValue;
+
+                if (toggledSearch) {
+                    if (heroSearchClear) heroSearchClear.hidden = !hasValue;
+                    if (stickySearchClear) stickySearchClear.hidden = !hasValue;
+                }
+                if (mobileSearch && !wasMobileSearch) stickyBar.classList.add('sb-visible');
+                // Focus before filtering, otherwise focus forces a layout of
+                // the new results. Subsequent keys already go to this field.
+                if (mobileSearch && source === 'hero' && document.activeElement === heroSearch) {
                     stickySearch.focus({ preventScroll: true });
                     stickySearch.setSelectionRange(nextValue.length, nextValue.length);
                 }
                 const visibleCount = filterSymbols(nextValue);
-                updateSearchUi(nextValue, visibleCount);
-                if (hasValue && isMobile) {
-                    stickyBar?.classList.add('sb-visible');
-                    updateSectionScrollOffset();
-                } else if (!hasValue && isMobile) {
-                    syncStickyBarVisibility();
+                if (toggledSearch) {
+                    if (categoryGridSection) categoryGridSection.hidden = hasValue;
+                    discoveryOnlySections.forEach((section) => {
+                        section.hidden = hasValue;
+                    });
+                    if (searchFeedback) searchFeedback.hidden = !hasValue;
+                    if (stickySearchStatus) stickySearchStatus.hidden = !hasValue;
+                    stickyBar.classList.toggle('search-active', hasValue);
                 }
-                scheduleRevealSearchArea(nextValue, visibleCount);
-                if (source === 'sticky' && hasValue) {
-                    stickySearch.focus({ preventScroll: true });
-                }
+                document.body.classList.toggle('dictionary-search-active', mobileSearch);
+                const status = hasValue ? buildSearchStatus(nextValue, visibleCount) : '';
+                if (searchFeedbackText) searchFeedbackText.textContent = status;
+                if (stickySearchStatusText) stickySearchStatusText.textContent = status;
+
+                // On mobile the status is outside the bar. Its height stays
+                // constant while typing, so avoid a layout read on each key.
+                if (mobileSearch && !wasMobileSearch) updateSectionScrollOffset();
+                if (!hasValue && mobile.matches) syncStickyBarVisibility();
+                window.clearTimeout(revealSearchAreaTimer);
+                if (mobileSearch) revealSearchAreaTimer = window.setTimeout(revealSearchArea, 180);
             }
 
             function syncStickyBarVisibility() {
@@ -3868,20 +3807,16 @@ ${symbolCatEntries}
                     updateSectionScrollOffset();
                     return;
                 }
-                const heroBottom = heroHeader.getBoundingClientRect().bottom;
                 const navbarHeight = navbar?.getBoundingClientRect().height || 0;
-                const symbolsTop = symbolsListEl?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
-                const symbolsBottom = symbolsListEl?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY;
-                const revealBoundary = window.matchMedia('(max-width: 767px)').matches ? symbolsTop : heroBottom;
-                const shouldShow = revealBoundary <= navbarHeight + 24 && symbolsBottom > navbarHeight + 80;
+                const listRect = symbolsListEl.getBoundingClientRect();
+                const revealBoundary = mobile.matches ? listRect.top : heroHeader.getBoundingClientRect().bottom;
+                const shouldShow = revealBoundary <= navbarHeight + 24 && listRect.bottom > navbarHeight + 80;
                 stickyBar.classList.toggle('sb-visible', shouldShow);
                 updateSectionScrollOffset();
             }
 
-            syncStickyBarVisibility();
-            window.addEventListener('scroll', syncStickyBarVisibility, { passive: true });
-            window.addEventListener('resize', syncStickyBarVisibility);
-
+            heroSearch.addEventListener('focus', prepareSearchIndex, { once: true });
+            stickySearch.addEventListener('focus', prepareSearchIndex, { once: true });
             heroSearch.addEventListener('input', (e) => {
                 setSearchValue(e.target.value, 'hero');
             });
@@ -3904,7 +3839,7 @@ ${symbolCatEntries}
                 setSearchValue('', 'hero');
                 heroSearch.focus({ preventScroll: true });
             });
-            setSearchValue(heroSearch.value || '');
+            if (heroSearch.value || stickySearch.value) setSearchValue(heroSearch.value);
 
             // Letter sections use content-visibility: auto, so the ones the
             // scroll passes take their real height only once rendered and the
@@ -3914,8 +3849,7 @@ ${symbolCatEntries}
                 const token = ++letterAlignToken;
                 const align = (triesLeft) => {
                     if (token !== letterAlignToken) return;
-                    const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dictionary-scroll-offset')) || 0;
-                    const delta = target.getBoundingClientRect().top - offset;
+                    const delta = target.getBoundingClientRect().top - sectionScrollOffset;
                     if (Math.abs(delta) <= 2 || triesLeft === 0) return;
                     window.scrollBy({ top: delta, behavior: 'instant' });
                     window.requestAnimationFrame(() => window.requestAnimationFrame(() => align(triesLeft - 1)));
@@ -3934,7 +3868,12 @@ ${symbolCatEntries}
             }
 
             // ── Smooth scroll for letter navigation ───────────────────────
+            const linksByLetter = new Map();
+            let activeLetter = null;
             document.querySelectorAll('.letter-link[href], .sidebar-alpha-link[href], .mobile-alpha-link[href]').forEach(link => {
+                const letter = link.dataset.letter;
+                if (!linksByLetter.has(letter)) linksByLetter.set(letter, []);
+                linksByLetter.get(letter).push(link);
                 link.addEventListener('click', (e) => {
                     e.preventDefault();
                     const wasSearchActive = document.body.classList.contains('dictionary-search-active');
@@ -3965,39 +3904,39 @@ ${symbolCatEntries}
                 });
             });
 
-            // ── Active letter tracking (IntersectionObserver) ─────────────
+            // The three alphabet bars change only when we cross a letter.
             function setActiveAlpha(letter) {
-                document.querySelectorAll('.letter-link, .sidebar-alpha-link, .mobile-alpha-link').forEach(l => {
-                    const isActive = l.dataset.letter === letter;
-                    l.classList.toggle('alpha-active', isActive);
-                    if (isActive) {
-                        l.setAttribute('aria-current', 'true');
-                    } else {
-                        l.removeAttribute('aria-current');
-                    }
+                if (activeLetter === letter) return;
+                linksByLetter.get(activeLetter)?.forEach(link => {
+                    link.classList.remove('alpha-active');
+                    link.removeAttribute('aria-current');
                 });
-            }
-            function syncActiveAlphaFromScroll() {
-                const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dictionary-scroll-offset')) || 0;
-                let activeSection = listSections[0]?.id || null;
-                listSections.forEach((section) => {
-                    if (section.style.display === 'none') return;
-                    const top = section.getBoundingClientRect().top;
-                    if (top - offset <= 48) {
-                        activeSection = section.id;
-                    }
+                linksByLetter.get(letter)?.forEach(link => {
+                    link.classList.add('alpha-active');
+                    link.setAttribute('aria-current', 'true');
                 });
-                if (activeSection) setActiveAlpha(activeSection);
+                activeLetter = letter;
             }
-            syncActiveAlphaFromScroll();
-            window.addEventListener('scroll', syncActiveAlphaFromScroll, { passive: true });
-            window.addEventListener('resize', syncActiveAlphaFromScroll);
 
-            // ── Back-to-top button ────────────────────────────────────────
             const backToTop = document.getElementById('backToTop');
-            window.addEventListener('scroll', () => {
-                backToTop.style.display = window.scrollY > 400 ? 'flex' : 'none';
-            }, { passive: true });
+            function syncNavigation() {
+                syncStickyBarVisibility();
+                let letter = listSections[0]?.id;
+                for (let i = listSections.length - 1; i >= 0; i--) {
+                    const section = listSections[i];
+                    if (section.style.display === 'none') continue;
+                    if (section.getBoundingClientRect().top <= sectionScrollOffset + 48) {
+                        letter = section.id;
+                        break;
+                    }
+                }
+                setActiveAlpha(letter);
+                const display = window.scrollY > 400 ? 'flex' : 'none';
+                if (backToTop.style.display !== display) backToTop.style.display = display;
+            }
+            syncNavigation();
+            window.addEventListener('scroll', syncNavigation, { passive: true });
+            window.addEventListener('resize', syncNavigation);
             backToTop.addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
             });

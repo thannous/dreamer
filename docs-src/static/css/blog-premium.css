@@ -1061,3 +1061,34 @@
 .blog-premium .article-card .flex.items-center.mb-3 > span:not(.font-mono) {
   white-space: nowrap;
 }
+
+/* Only cards that start outside the viewport receive the entrance class. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes blog-card-enter {
+    from {
+      opacity: 0.65;
+      translate: 0 16px;
+    }
+  }
+
+  .blog-premium .blog-card-enter {
+    animation: blog-card-enter 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-premium-hero-panel a,
+  .blog-carousel-button,
+  .blog-carousel-card img,
+  .blog-premium .article-card img {
+    transition: none;
+  }
+
+  .blog-premium-hero-panel a:hover,
+  .blog-carousel-button:hover,
+  .blog-carousel-card img,
+  .blog-carousel-card a:hover img,
+  .blog-premium .article-card:hover img {
+    transform: none;
+  }
+}

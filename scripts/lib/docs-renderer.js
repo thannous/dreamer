@@ -549,7 +549,7 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
   if (meta.layout === 'landing') {
     preloadLines.push('    <!-- Preload the homepage LCP background -->');
     preloadLines.push(
-      '    <link rel="preload" href="/img/hero/noctalia-observatory-bg.webp" as="image" type="image/webp" fetchpriority="high">'
+      '    <link rel="preload" href="/img/hero/noctalia-observatory-bg.webp" as="image" data-css-background type="image/webp" fetchpriority="high">'
     );
   }
 
@@ -602,13 +602,15 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
     `    <meta name="twitter:description" content="${escapeHtml(twitterDescription)}">`,
     `    <meta name="twitter:image" content="${escapeHtml(twitterImage)}">`,
     `    <meta name="twitter:image:alt" content="${escapeHtml(twitterImageAlt)}">`,
-    '    <link rel="preload" href="/fonts/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>',
-    '    <link rel="preload" href="/fonts/Outfit-Bold.woff2" as="font" type="font/woff2" crossorigin>',
-    '    <link rel="preload" href="/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>',
-    preloadLines.join('\n'),
-    renderHeadScripts(meta, assetVersion),
-    renderAhrefsAnalyticsScript(),
+    // The styles use font-display: swap. Preloading all three faces would
+    // compete with the blocking styles and the first visible image.
+    renderHeadScripts(meta),
     renderStyles(meta, assetVersion, entry?.id),
+    preloadLines.join('\n'),
+    meta.layout === 'landing'
+      ? `    <link rel="modulepreload" href="${siteConfig.assetPaths.experienceJs}?v=${assetVersion}">`
+      : '',
+    renderAhrefsAnalyticsScript(),
     renderViewTransitionHeadStyles(),
     renderJsonLd(meta, entry, bodyHtml, {
       url: ogImage,
@@ -675,9 +677,6 @@ function renderScripts(meta, assetVersion) {
         '    <script',
         '      type="module"',
         `      src="/js/blog-premium.js?v=${assetVersion}"`,
-        '      data-animation-module="blog-premium"',
-        `      data-gsap-src="${assets.gsapJs}?v=${assetVersion}"`,
-        `      data-scroll-trigger-src="${assets.scrollTriggerJs}?v=${assetVersion}"`,
         '    ></script>',
       ].join('\n')
     );

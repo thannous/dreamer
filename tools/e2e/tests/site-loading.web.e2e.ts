@@ -1,0 +1,63 @@
+import { test } from '@e2e-dev/web';
+import { expect } from 'e2e';
+import { answerAnalytics } from '../site-fixtures';
+
+test.beforeEach(answerAnalytics);
+
+test('on 3G the landing opens without video and the visitor can start and skip the intro', async ({ app, browser, screen }) => {
+  await browser.setViewport({ width: 390, height: 844 });
+  await browser.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { effectiveType: '3g' } });
+    Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 });
+  });
+  await app.open('/fr/');
+  const play = screen.getByRole('button', { name: 'Voir l’intro' });
+  await expect(play).toBeVisible();
+  const hero = () => browser.evaluate(() => ({
+    title: getComputedStyle(document.querySelector('h1')!).opacity,
+    actions: getComputedStyle(document.querySelector('.oh-hero-intro')!).opacity,
+    overlay: !!document.querySelector('.oh-intro-overlay'),
+    pending: document.documentElement.classList.contains('exp-intro-pending'),
+  }));
+  const ready = { title: '1', actions: '1', overlay: false, pending: false };
+  expect(await hero()).toEqual(ready);
+  expect(await browser.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => new URL(entry.name).pathname.startsWith('/video/')).length)).toBe(0);
+  await play.tap();
+  await expect.poll(() => browser.evaluate(() => !!document.querySelector('.oh-intro-overlay.is-playing'))).toBe(true);
+  await screen.getByRole('button', { name: 'Passer l’intro' }).tap();
+  await expect.poll(hero).toEqual(ready);
+  await expect(screen.getByRole('link', { name: 'Enregistrer mon premier rêve', exact: true }).first()).toBeVisible();
+});
+
+test('the blog carousel, search and reading-time sort work without animation libraries', async ({ app, browser, screen }) => {
+  await browser.setViewport({ width: 1280, height: 900 });
+  await app.open('/fr/blog/');
+  const articles = () => browser.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('#articlesGrid .article-card:not(.is-hidden)'), card => ({
+      title: card.dataset.title ?? '',
+      category: card.dataset.category ?? '',
+      minutes: Number(card.dataset.readingTime),
+    })));
+  const initial = await articles();
+  await screen.getByRole('button', { name: 'Article suivant' }).tap();
+  await expect.poll(() => browser.evaluate(() => document.querySelector('[data-blog-carousel]')!.scrollLeft > 0)).toBe(true);
+  await browser.locator('#blogSearch').fill('reve');
+  const results = await articles();
+  expect(results.length).toBeGreaterThan(0);
+  expect(results.length).toBeLessThan(initial.length);
+  await browser.locator('[data-testid="filter-science"]').tap();
+  const science = results.filter(article => article.category === 'science');
+  expect(science.length).toBeGreaterThan(1);
+  expect(await articles()).toEqual(science);
+  await browser.locator('#sortButton').tap();
+  await browser.locator('[data-sort="reading-time-asc"]').tap();
+  expect(await articles()).toEqual([...science].sort((a, b) => a.minutes - b.minutes));
+  await browser.locator('#blogSearch').fill('');
+  await browser.locator('[data-testid="filter-all"]').tap();
+  await browser.locator('#sortButton').tap();
+  await browser.locator('[data-sort="recent"]').tap();
+  expect(await articles()).toEqual(initial);
+  expect(await browser.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => /\/(gsap|ScrollTrigger)\.min\.js/.test(entry.name)).length)).toBe(0);
+});
