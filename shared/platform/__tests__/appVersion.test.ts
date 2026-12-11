@@ -50,7 +50,8 @@ describe('getAppVersionString', () => {
   });
 
   it('omits the QA revision in a release bundle', () => {
-    const dev = jest.replaceProperty(globalThis, '__DEV__', false);
+    const globals = globalThis as typeof globalThis & { __DEV__: boolean };
+    const dev = jest.replaceProperty(globals, '__DEV__', false);
     try {
       mockConstants.expoConfig.extra.qaRevision = '8f4d6c1b';
       expect(getAppVersionString()).toBe('3.0.1 (42)');
