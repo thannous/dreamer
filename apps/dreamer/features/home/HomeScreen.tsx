@@ -43,7 +43,6 @@ import { useScrollIdle } from "@/apps/dreamer/core/ui/useScrollIdle";
 import { useTranslation } from "@/shared/i18n/useTranslation";
 import { trackProductEvent } from "@/shared/analytics/analytics";
 import { pickDreamAnniversary } from "@/apps/dreamer/features/home/anniversary";
-import { isDreamAnalyzed, isDreamExplored } from "@/apps/dreamer/features/journal/usage";
 import { getMonthEndAnalyses } from "@/apps/dreamer/features/quota/monthEndAnalyses";
 import { getMoonLetterInvite } from "@/apps/dreamer/features/recap/moonLetter";
 import { isSleepSoundsAvailable } from "@/apps/dreamer/features/sleep-sounds/feature";
@@ -55,7 +54,7 @@ import {
   getLocalDateKey,
   shouldResetDailyProgress,
 } from "@/apps/dreamer/core/lib/ritualProgress";
-import { resolveTodayState, type TodayState } from "@/apps/dreamer/features/home/todayState";
+import { resolveHomeToday } from "@/apps/dreamer/features/home/todayState";
 import {
   getRitualPreference,
   getRitualStepProgress,
@@ -189,31 +188,11 @@ export function HomeScreen() {
     !notificationSettings.unsupported && notificationSettings.notificationsEnabled && notificationSettings.hasPermissions
       ? notificationSettings.nextReminderText
       : null;
-  const todayState = useMemo<TodayState | null>(() => {
-    if (!dreamsLoaded) return null;
-    return resolveTodayState({
-      now,
-      localDateKey: (timestamp) => getLocalDateKey(new Date(timestamp)),
-      hasDraft,
-      dreams: dreams.map((dream) => ({
-        id: dream.id,
-        createdAt: dream.id,
-        date: dream.id,
-        isAnalyzed: isDreamAnalyzed(dream),
-        isExplored: isDreamExplored(dream),
-      })),
-    });
-  }, [dreams, dreamsLoaded, hasDraft, now]);
-  const featuredDream = useMemo(() => {
-    if (todayState?.action.kind === 'open_dream') {
-      const id = todayState.action.dreamId;
-      return dreams.find((dream) => dream.id === id) ?? null;
-    }
-    if (todayState?.id !== 'rest') return null;
-    const todayKey = getLocalDateKey(new Date(now));
-    return dreams.reduce<(typeof dreams)[number] | null>((latest, dream) =>
-      getLocalDateKey(new Date(dream.id)) === todayKey && (!latest || dream.id > latest.id) ? dream : latest, null);
-  }, [dreams, now, todayState]);
+  const today = useMemo(
+    () => dreamsLoaded ? resolveHomeToday(dreams, now, hasDraft) : null,
+    [dreams, dreamsLoaded, hasDraft, now],
+  );
+  const todayState = today?.state ?? null;
   // Reported when seen: Home stays mounted behind the other tabs, where every dream saved
   // or synced recomputes this state. Each day's state is reported once while Home is
   // visible, or when Home is shown again after it changed; a new local day is a new view.
@@ -395,7 +374,7 @@ export function HomeScreen() {
           onMomentumScrollEnd={scrollPerf.onMomentumScrollEnd}
         >
           <ScreenContainer maxWidth={tabletLayout.maxWidth ?? 760} desktopPaddingHorizontal={0} className={isDesktopLayout ? 'px-8' : undefined}>
-            <TodayHero state={todayState} dream={featuredDream} now={now}
+            <TodayHero state={todayState} dream={today?.featuredDream ?? null} now={now}
               onPressCta={handleTodayCta} onOpenSettings={openQuickSettings} />
             {tabletLayout.twoColumns ? (
               // On a tablet on its side, the nights read beside what comes back and what to do next.

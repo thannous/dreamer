@@ -3,7 +3,7 @@
  * Exposes shared values for keyboard/composer height, message list scroll,
  * and lightweight animation helpers for new messages.
  */
-import type { LegendListRef } from '@legendapp/list';
+import type { LegendListRef } from '@legendapp/list/react-native';
 import React, {
   createContext,
   useCallback,
