@@ -8,6 +8,8 @@ export const TID = {
     Paywall: 'screen.paywall',
     WeeklyRecap: 'screen.weeklyRecap',
     MoonLetter: 'screen.moonLetter',
+    Atlas: 'screen.atlas',
+    Constellation: 'screen.constellation',
     ResetPassword: 'screen.auth.resetPassword',
     SubscriptionQALab: 'screen.subscription.qaLab',
   },

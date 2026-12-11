@@ -283,8 +283,11 @@ export const ZONES = [
     id: 'tendances', tags: ['zone-tendances'], product: 'dreamer', platform: 'web',
     // Each Trends door opens the journal through its filter link.
     sources: ['app/(tabs)/statistics.tsx', 'apps/dreamer/features/trends/', 'apps/dreamer/core/dream/fullMoon.ts',
-      'apps/dreamer/features/journal/filterLink.ts'],
-    tests: ['tools/e2e/tests/dreamer-trends-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts'],
+      'apps/dreamer/features/journal/filterLink.ts',
+      // The constellation atlas opens from Trends.
+      'app/constellations.tsx', 'app/constellation/', 'apps/dreamer/features/atlas/'],
+    tests: ['tools/e2e/tests/dreamer-trends-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts',
+      'tools/e2e/tests/dreamer-constellation-atlas.web.e2e.ts'],
   },
   {
     id: 'onboarding', tags: ['zone-onboarding'], product: 'dreamer', platform: 'web',
