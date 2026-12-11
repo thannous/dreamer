@@ -94,7 +94,7 @@ function renderMobileMenuPanel(context) {
       const candidateLocale = locales[candidate];
       const pagePath = normalizeHomePath(candidate, entry?.locales?.[candidate]?.path || `/${candidate}/`);
       const activeClass = candidate === lang ? ' text-dream-salmon' : '';
-      return `                    <a href="${pagePath}" hreflang="${getLanguageTag(candidate)}" class="${linkClass}${activeClass}">${escapeHtml(candidateLocale.language)}</a>`;
+      return `                    <a href="${pagePath}" hreflang="${getLanguageTag(candidate)}" class="${linkClass}${activeClass}"${candidate === lang ? ' aria-current="page"' : ''}>${escapeHtml(candidateLocale.language)}</a>`;
     })
     .join('\n');
 
@@ -161,7 +161,7 @@ function renderNavigation(context) {
     '                </div>',
     `                <a${conversionLink(context, 'nav-desktop', 'play')} href="${storeHref}" class="noctalia-premium-download rounded-full px-4 py-2 text-sm font-semibold transition-colors" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(downloadLabel)}</a>`,
     `                <a${conversionLink(context, 'nav-desktop', 'web')} href="${webAppHref}" class="noctalia-premium-download noctalia-premium-webapp rounded-full px-4 py-2 text-sm font-semibold transition-colors" rel="noopener">${escapeHtml(locale.webAppCta)}</a>`,
-    `                <button id="mobileMenuButton" class="hidden p-2 text-purple-100/80 hover:text-white transition-colors" aria-label="${escapeHtml(menuLabel)}" aria-expanded="false">`,
+    `                <button id="mobileMenuButton" type="button" aria-controls="mobileMenuPanel" class="p-2 text-purple-100/80 hover:text-white transition-colors" aria-label="${escapeHtml(menuLabel)}" aria-expanded="false">`,
     '                    <i data-lucide="menu" id="mobileMenuIcon" class="w-5 h-5"></i>',
     '                </button>',
     '            </div>',

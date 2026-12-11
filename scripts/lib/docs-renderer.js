@@ -15,7 +15,6 @@ const { createRenderContext } = require('./docs-components/context');
 const { renderFooter: renderSharedFooter } = require('./docs-components/footer');
 const { renderPageHero } = require('./docs-components/hero');
 const { renderNavigation } = require('./docs-components/navigation');
-const { renderSharedComponentStyles } = require('./docs-components/styles');
 const { renderContentHubModule } = require('./docs-components/content-hubs');
 const { renderBlogWebAppCtaModule } = require('./docs-components/web-app-cta');
 const { loadContentHubRegistry } = require('./content-hub-registry');
@@ -471,12 +470,8 @@ function renderStyles(meta, assetVersion, entryId = '') {
   const assets = siteConfig.assetPaths;
   const lines = [`    <link rel="stylesheet" href="${assets.stylesCss}?v=${assetVersion}">`];
 
-  // Landing pages bundle their own stylesheets (language dropdown included)
-  // into one render-blocking request.
   if (meta.layout === 'landing') {
     lines.push(`    <link rel="stylesheet" href="${LANDING_CSS_HREF}?v=${assetVersion}">`);
-  } else {
-    lines.push(`    <link rel="stylesheet" href="${assets.languageDropdownCss}?v=${assetVersion}">`);
   }
 
   if (meta.layout === 'blogIndex' || meta.layout === 'blogArticle') {
@@ -496,8 +491,6 @@ function renderStyles(meta, assetVersion, entryId = '') {
       `    <link rel="stylesheet" href="/css/alternatives-table.css?v=${assetVersion}">`
     );
   }
-
-  lines.push(renderSharedComponentStyles());
 
   return lines.join('\n');
 }

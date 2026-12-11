@@ -1,0 +1,154 @@
+/* One layout switch, shared by every language and independent of script timing. */
+.noctalia-premium-nav {
+  background: transparent;
+  color: var(--oh-ivory);
+  font-family: var(--oh-font-body);
+}
+.noctalia-premium-nav.py-2 {
+  background: var(--oh-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px var(--oh-line);
+}
+.nav-scroll-animate {
+  transition: transform var(--oh-normal) var(--oh-ease-out), background-color var(--oh-fast) ease;
+}
+.nav-scroll-hidden:not(:focus-within, .mobile-menu-open) {
+  transform: translateY(-110%);
+  pointer-events: none;
+}
+.noctalia-premium-nav-inner {
+  position: relative;
+  z-index: 70;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--oh-space-5);
+  width: 100%;
+  max-width: var(--oh-wide);
+  margin-inline: auto;
+  padding-inline: var(--oh-gutter);
+}
+.noctalia-premium-brand-text {
+  font: 520 clamp(1.375rem, 2vw, 1.625rem) / 1 var(--oh-font-display);
+  letter-spacing: -0.02em;
+  color: var(--oh-ivory);
+}
+.noctalia-premium-nav .text-dream-salmon,
+.noctalia-premium-nav a[aria-current] { color: var(--oh-champagne); }
+.noctalia-premium-links {
+  justify-content: center;
+  gap: clamp(1rem, 2.4vw, 2.75rem);
+  color: var(--oh-ivory-80);
+  white-space: nowrap;
+}
+.noctalia-premium-links a, .noctalia-premium-download, #languageDropdownButton, #mobileMenuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--oh-control);
+  transition: color var(--oh-fast), background-color var(--oh-fast), transform var(--oh-fast) var(--oh-ease-out);
+}
+.noctalia-premium-links a { position: relative; }
+.noctalia-premium-links a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 var(--oh-space-1);
+  height: 1px;
+  background: var(--oh-champagne);
+  transform: scaleX(0);
+  transition: transform var(--oh-normal) var(--oh-ease-out);
+}
+.noctalia-premium-links a:focus-visible::after { transform: scaleX(1); }
+.noctalia-premium-download, #mobileMenuButton {
+  color: var(--oh-ivory);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-pill);
+  background: var(--oh-champagne-06);
+}
+#languageDropdownButton { color: var(--oh-ivory-80); }
+#mobileMenuButton { min-width: var(--oh-control); display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .noctalia-premium-links a:hover { color: var(--oh-ivory); }
+  .noctalia-premium-links a:hover::after { transform: scaleX(1); }
+  .noctalia-premium-download:hover, #languageDropdownButton:hover, #mobileMenuButton:hover,
+  .mobile-menu-surface a:hover { background-color: var(--oh-champagne-12); color: var(--oh-ivory); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .noctalia-premium-download:active, #mobileMenuButton:active { transform: scale(0.97); }
+}
+@media (max-width: 75rem) {
+  .noctalia-premium-download { display: none; }
+}
+@media (max-width: 60rem) {
+  .noctalia-premium-nav.py-2 { padding-block: var(--oh-space-4); }
+  .noctalia-premium-nav-inner { display: flex; justify-content: space-between; }
+  .noctalia-premium-links, #navDesktopLangDropdown { display: none; }
+  #mobileMenuButton { display: inline-flex; }
+}
+
+body.mobile-menu-lock { overflow: hidden; }
+.noctalia-premium-nav.mobile-menu-open {
+  /* No backdrop-filter or transform here. Fixed children use the viewport. */
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.mobile-menu-backdrop { position: fixed; inset: 0; z-index: 48; background: var(--oh-glass); }
+#mobileMenuPanel {
+  position: fixed;
+  inset: 4.75rem 0 auto;
+  z-index: 60;
+  padding: 0 var(--oh-gutter);
+  pointer-events: none;
+}
+.mobile-menu-surface {
+  pointer-events: auto;
+  max-height: calc(100dvh - 6rem - env(safe-area-inset-bottom));
+  max-width: 28rem;
+  margin-left: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--oh-space-3);
+  background: linear-gradient(140deg, var(--oh-veil), transparent 60%), var(--oh-ink-raised);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-lg);
+  box-shadow: var(--oh-shadow);
+  transform-origin: top right;
+}
+.mobile-menu-surface a {
+  display: flex;
+  align-items: center;
+  min-height: var(--oh-control);
+  padding: var(--oh-space-2) var(--oh-space-3);
+  border-radius: var(--oh-radius-sm);
+  color: var(--oh-ivory-80);
+  overflow-wrap: anywhere;
+}
+.mobile-menu-surface > a {
+  min-height: 3.25rem;
+  font: 400 var(--oh-text-xl) / 1.25 var(--oh-font-display);
+  color: var(--oh-ivory);
+}
+.mobile-menu-surface > a.text-dream-salmon {
+  justify-content: center;
+  margin-block: var(--oh-space-3) var(--oh-space-4);
+  border-radius: var(--oh-radius-pill);
+  background: var(--oh-champagne);
+  color: var(--oh-on-champagne);
+  font: 600 var(--oh-text-base) / 1.4 var(--oh-font-body);
+}
+.mobile-menu-surface > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-color: var(--oh-line);
+  padding-top: var(--oh-space-3);
+}
+.mobile-menu-surface a[hreflang][aria-current] { background: var(--oh-champagne-12); }
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu-surface, .language-dropdown-menu { animation: oh-open var(--oh-normal) var(--oh-ease-out); }
+  @keyframes oh-open {
+    from { opacity: 0; transform: translateY(-0.25rem) scale(0.97); }
+  }
+}

@@ -113,6 +113,20 @@ Two more habits keep the loop short:
   checks are reused from the previous run, so `verify:pr` takes about a minute
   (the `site` check).
 
+### Shared visual system
+
+- Define shared colours, type, spacing, widths, radii and motion in
+  [tokens.css](static/css/system/tokens.css). Use the same variables in page styles.
+- Edit shared UI in [the system modules](static/css/system/). The
+  [stylesheet builder](../scripts/lib/minify-static-stylesheets.js) appends these
+  modules to the frozen Tailwind base in the generated `docs/css/styles.min.css`.
+  Navigation layout switches in CSS, including before JavaScript loads.
+- Keep layout-specific rules in `static/css/` alongside the existing templates'
+  styles. Register additional linked stylesheets in the builder. Keep inline
+  styles for values specific to the current page, such as a painting's crop.
+- Check keyboard focus, reduced motion and translated labels on both sides
+  of the navigation breakpoint. Use `npm run docs:build` after changing CSS.
+
 ### Edit an existing page
 
 1. Edit the source file under `docs-src/content/pages/<pageId>/<lang>.md`.

@@ -61,3 +61,30 @@ test('the blog carousel, search and reading-time sort work without animation lib
   expect(await browser.evaluate(() => performance.getEntriesByType('resource')
     .filter(entry => /\/(gsap|ScrollTrigger)\.min\.js/.test(entry.name)).length)).toBe(0);
 });
+
+test('tablet navigation stays usable across the desktop breakpoint and with reduced motion', async ({ app, browser, screen }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 768, height: 640 });
+  await app.open('/fr/');
+  const menu = screen.getByRole('button', { name: 'Menu de navigation' });
+  await menu.tap();
+  const panel = browser.locator('#mobileMenuPanel');
+  await expect(panel).toBeVisible();
+  expect(await browser.evaluate(() => ({
+    inert: document.querySelector('main')!.inert,
+    animations: document.querySelector('.mobile-menu-surface')!.getAnimations().length,
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  }))).toEqual({ inert: true, animations: 0, overflow: false });
+  await browser.keyboard.press('Escape');
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.id ?? null)).toBe('mobileMenuButton');
+  await menu.tap();
+  await browser.setViewport({ width: 1024, height: 768 });
+  await expect(browser.locator('#navDesktopLinks')).toBeVisible();
+  await expect.poll(() => browser.evaluate(() =>
+    !document.querySelector('main')!.inert && document.querySelector('#mobileMenuPanel')!.getClientRects().length === 0
+  )).toBe(true);
+  await screen.getByRole('button', { name: 'Choisir la langue' }).tap();
+  await expect(screen.getByRole('menuitem', { name: 'English' })).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.id ?? null)).toBe('languageDropdownButton');
+});

@@ -1,0 +1,57 @@
+.noctalia-consent-panel[hidden] { display: none; }
+.noctalia-consent-panel {
+  --inset: var(--oh-space-4);
+  position: fixed;
+  z-index: 10000;
+  right: var(--inset);
+  bottom: max(var(--inset), env(safe-area-inset-bottom));
+  width: min(30rem, calc(100% - 2 * var(--inset)));
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: var(--oh-space-4);
+  background: var(--oh-panel);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-md);
+  box-shadow: var(--oh-shadow);
+  color: var(--oh-ivory-80);
+  font: 400 var(--oh-text-sm) / 1.45 var(--oh-font-body);
+}
+.noctalia-consent-panel h2 {
+  margin-bottom: var(--oh-space-1);
+  color: var(--oh-ivory);
+  font: 500 var(--oh-text-lg) / 1.25 var(--oh-font-display);
+}
+.noctalia-consent-panel a { color: var(--oh-champagne); text-decoration: underline; text-underline-offset: 0.2em; }
+.noctalia-consent-gpc { margin-top: var(--oh-space-2); color: var(--oh-champagne); }
+.noctalia-consent-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--oh-space-2);
+  margin-top: var(--oh-space-3);
+}
+.noctalia-consent-actions button {
+  min-height: var(--oh-control);
+  padding: var(--oh-space-2);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-pill);
+  color: var(--oh-ivory);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  transition: background-color var(--oh-fast);
+}
+.noctalia-consent-actions button:disabled { cursor: not-allowed; opacity: 0.45; }
+.noctalia-consent-manage-wrap { display: flex; justify-content: center; margin-top: var(--oh-space-4); }
+.noctalia-consent-manage { min-height: var(--oh-control); color: var(--oh-ivory-80); font-size: var(--oh-text-sm); text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+  .noctalia-consent-actions button:enabled:hover { background-color: var(--oh-champagne-12); }
+  .noctalia-consent-manage:hover { color: var(--oh-champagne); }
+}
+@media (max-width: 32rem) {
+  .noctalia-consent-panel { --inset: var(--oh-space-3); padding: var(--oh-space-3); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .noctalia-consent-panel { animation: oh-consent var(--oh-normal) var(--oh-ease-out); }
+  @keyframes oh-consent {
+    from { opacity: 0; transform: translateY(var(--oh-space-2)); }
+  }
+}

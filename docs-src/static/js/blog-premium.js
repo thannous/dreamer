@@ -48,6 +48,25 @@
     });
     prevButton.addEventListener('click', () => scrollCards(-1));
     nextButton.addEventListener('click', () => scrollCards(1));
+
+    // Follow both touch swipes and the arrow buttons without a scroll handler.
+    const counter = document.querySelector('.blog-carousel-count');
+    if (counter && 'IntersectionObserver' in window) {
+      const cards = Array.from(carousel.querySelectorAll('.blog-carousel-card'));
+      const visible = new Set();
+      const slides = new IntersectionObserver((entries) => {
+        for (const { target, intersectionRatio } of entries) {
+          if (intersectionRatio >= 0.5) visible.add(target);
+          else visible.delete(target);
+        }
+        const range = cards.filter((card) => visible.has(card));
+        if (!range.length) return;
+        const first = cards.indexOf(range[0]) + 1;
+        const last = cards.indexOf(range[range.length - 1]) + 1;
+        counter.textContent = `${first === last ? first : first + '–' + last} / ${cards.length}`;
+      }, { root: carousel, threshold: 0.5 });
+      cards.forEach((card) => slides.observe(card));
+    }
   }
 
   const setFilterButtonState = () => {
@@ -62,7 +81,7 @@
     sortOptions.forEach((option) => {
       const isActive = option.dataset.sort === activeSort;
       option.classList.toggle('active', isActive);
-      option.setAttribute('aria-selected', String(isActive));
+      option.setAttribute('aria-pressed', String(isActive));
     });
   };
 
@@ -116,12 +135,27 @@
     });
   });
 
+  if (searchInput && !searchInput.hasAttribute('aria-label')) {
+    searchInput.setAttribute('aria-label', searchInput.placeholder);
+  }
   searchInput?.addEventListener('input', applyArticleControls);
+  resultsCount?.setAttribute('role', 'status');
 
-  sortButton?.addEventListener('click', () => {
-    const isHidden = sortMenu?.classList.contains('hidden');
-    sortMenu?.classList.toggle('hidden', !isHidden);
-    sortButton.setAttribute('aria-expanded', String(isHidden));
+  const setSortOpen = (open) => {
+    sortMenu?.classList.toggle('hidden', !open);
+    sortButton?.setAttribute('aria-expanded', String(open));
+  };
+  sortButton?.setAttribute('aria-controls', 'sortMenu');
+  setSortOpen(false);
+  sortButton?.addEventListener('click', () => setSortOpen(sortMenu.classList.contains('hidden')));
+  const dropdown = document.querySelector('#sortDropdown');
+  dropdown?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || sortMenu.classList.contains('hidden')) return;
+    setSortOpen(false);
+    sortButton.focus();
+  });
+  dropdown?.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !dropdown.contains(event.relatedTarget)) setSortOpen(false);
   });
 
   sortOptions.forEach((option) => {
@@ -131,8 +165,8 @@
       if (sortLabel) {
         sortLabel.textContent = option.textContent.trim();
       }
-      sortMenu?.classList.add('hidden');
-      sortButton?.setAttribute('aria-expanded', 'false');
+      setSortOpen(false);
+      sortButton?.focus({ preventScroll: true });
       if (activeSort === sort) return;
       activeSort = sort;
       setSortOptionState();
@@ -142,10 +176,7 @@
 
   document.addEventListener('click', (event) => {
     if (!sortMenu || !sortButton || sortMenu.classList.contains('hidden')) return;
-    if (!sortMenu.contains(event.target) && !sortButton.contains(event.target)) {
-      sortMenu.classList.add('hidden');
-      sortButton.setAttribute('aria-expanded', 'false');
-    }
+    if (!dropdown?.contains(event.target)) setSortOpen(false);
   });
 
   setFilterButtonState();

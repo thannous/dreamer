@@ -111,7 +111,6 @@
   },
   "assetPaths": {
     "stylesCss": "/css/styles.min.css",
-    "languageDropdownCss": "/css/language-dropdown.css",
     "blogCss": "/css/blog.min.css",
     "blogArticleCss": "/css/blog-article.css",
     "lucideJs": "/js/lucide.min.js",

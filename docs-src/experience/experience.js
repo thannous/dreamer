@@ -31,7 +31,6 @@ const HERO_SELECTOR = '.noctalia-observatory > header';
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 // easeOutCubic: the restrained curve for the cinematic hero sequence.
 const EASE_FILM = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
-const LETTER_STAGGER_MS = 42;
 
 const getHeadline = () => document.querySelector('.oh-hero-title');
 const getRevealItems = () => Array.from(document.querySelectorAll('.reveal'));
@@ -222,7 +221,7 @@ const revealHeadline = () => {
         const letter = document.createElement('span');
         letter.className = 'oh-char';
         letter.textContent = char;
-        letter.style.transitionDelay = `${index * LETTER_STAGGER_MS}ms`;
+        letter.style.setProperty('--letter-index', String(index));
         index += 1;
         word.append(letter);
       });

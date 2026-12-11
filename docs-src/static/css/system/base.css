@@ -1,0 +1,43 @@
+::selection {
+  background: var(--oh-champagne);
+  color: var(--oh-on-champagne);
+}
+
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, dd, blockquote, figcaption { text-wrap: pretty; }
+
+:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--oh-champagne);
+  outline-offset: 3px;
+}
+
+/* Content pages (pricing, about, legal, comparisons): night-sky header. */
+body:has(> main.pt-32.mx-auto)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  height: min(88vh, 820px);
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 5, 20, 0.05) 0%, rgba(10, 5, 20, 0.5) 52%, #0a0514 100%),
+    url('/img/hero/noctalia-observatory-bg.webp') center 18% / cover no-repeat;
+  opacity: 0.9;
+}
+
+body > main.pt-32.mx-auto {
+  position: relative;
+  z-index: 1;
+  padding-inline: var(--oh-gutter);
+  color: var(--oh-ivory-80);
+}
+
+body > main.pt-32.mx-auto > h1:first-child,
+body > main.pt-32.mx-auto > header h1 {
+  font: 400 var(--oh-title) / 1.08 var(--oh-font-display);
+  letter-spacing: -0.025em;
+  color: var(--oh-ivory);
+  overflow-wrap: anywhere;
+}
