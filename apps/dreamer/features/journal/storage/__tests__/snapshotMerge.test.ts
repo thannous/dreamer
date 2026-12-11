@@ -62,6 +62,34 @@ describe('retainCaptureSources', () => {
 });
 
 describe('mergeDreamSnapshot', () => {
+  it('merges synced journals in order without rescanning unchanged references', () => {
+    let reads = 0;
+    const baseline = Array.from({ length: 200 }, (_, id) => ({
+      ...dream(id),
+      get remoteId() { reads++; return id; },
+    }));
+    const first = { ...baseline[3], title: 'first edit' };
+    const second = { ...baseline[8], title: 'second edit' };
+    const added = dream(90, 300);
+    const local = [added, second, first, { ...baseline[7] }, ...baseline.slice(10).reverse()];
+    const remote = [dream(99, 900), ...baseline, added].map(row => ({ ...row, title: 'server' }));
+    reads = 0;
+    const result = mergeDreamSnapshot(baseline, local, remote);
+    expect(reads).toBeLessThan(12 * baseline.length);
+    // Row 7 is a distinct but equal object. It still accepts the server change.
+    expect(result).toEqual([remote[0], remote[8], ...remote.slice(11, -1), first, second, added]);
+  });
+
+  it('preserves first-match and client identities when remote IDs alone are ambiguous', () => {
+    const before = { ...dream(1, 10), clientRequestId: 'key' };
+    const edited = { ...before, title: 'first edit' };
+    const duplicate = { ...before, title: 'other edit' };
+    expect(mergeDreamSnapshot([before], [edited, duplicate], [before])).toEqual([edited]);
+    const pending = { ...dream(2), clientRequestId: 'key' };
+    expect(mergeDreamSnapshot([before], [edited], [pending])).toEqual([edited]);
+    expect(mergeDreamSnapshot([before], [pending], [before])).toEqual([pending]);
+  });
+
   it('keeps local edits, additions and deletions while accepting unrelated server changes', () => {
     const baseline = [dream(1, 11), dream(2, 12), dream(3, 13)];
     const local = [{ ...baseline[0], title: 'local edit' }, baseline[2], dream(4)];

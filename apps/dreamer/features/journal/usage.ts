@@ -7,7 +7,6 @@ import {
 import { isCategoryExplored } from '@/apps/dreamer/features/chat/categories';
 import {
   canUseExploration360Synthesis,
-  EXPLORATION_360_AXES,
   getExploration360Progress,
   hasExploration360Synthesis,
 } from '@/apps/dreamer/features/chat/exploration360';
@@ -65,11 +64,8 @@ export function isOriginalTranscriptMessage(
   if (transcript && text === transcript) return true;
 
   return LEGACY_TRANSCRIPT_PREFIXES.some((prefix) => {
-    const normalizedPrefix = normalizeComparableText(prefix);
-    if (!text.startsWith(normalizedPrefix)) return false;
-    const suffix = normalizeComparableText(text.slice(normalizedPrefix.length));
-    if (transcript) return suffix === transcript;
-    return suffix.length === 0;
+    // Both sides already have normalized whitespace, including inside the suffix.
+    return text.startsWith(prefix) && text.slice(prefix.length).trimStart() === transcript;
   });
 }
 
@@ -79,21 +75,6 @@ const hasNonErrorModelResponse = (dream?: DreamAnalysis | null): boolean =>
 const hasUserMessage = (dream?: DreamAnalysis | null): boolean =>
   Boolean(dream?.chatHistory?.some((message) => message.role === 'user'));
 
-const hasCategoryProof = (dream?: DreamAnalysis | null): boolean => {
-  const history = dream?.chatHistory;
-  if (!history?.length) return false;
-
-  return EXPLORATION_360_AXES.some((axis) => {
-    if (isCategoryExplored(history, axis.id)) return true;
-    return history.some(
-      (message) =>
-        message.role === 'user' &&
-        message.meta?.category === axis.id &&
-        !isOriginalTranscriptMessage(message, dream)
-    );
-  });
-};
-
 const hasOpenConversation = (dream?: DreamAnalysis | null): boolean => {
   const history = dream?.chatHistory;
   if (!history?.length) return false;
@@ -102,7 +83,9 @@ const hasOpenConversation = (dream?: DreamAnalysis | null): boolean => {
     (message) => message.role === 'user' && !isOriginalTranscriptMessage(message, dream)
   );
 
-  return hasNonTranscriptUserMessage || hasCategoryProof(dream);
+  // A transcript can itself be a tagged or legacy category prompt with a reply.
+  // All other user messages were already counted above, including unanswered prompts.
+  return hasNonTranscriptUserMessage || isCategoryExplored(history, 'any');
 };
 
 const getLastFailedChatMessageId = (dream?: DreamAnalysis | null): string | null => {
@@ -165,6 +148,16 @@ export function isDreamAnalyzed(dream?: DreamAnalysis | null): dream is DreamAna
 
 export function isDreamExplored(dream?: DreamAnalysis | null): boolean {
   return Boolean(isFiniteTimestamp(dream?.explorationStartedAt) || hasOpenConversation(dream));
+}
+
+/**
+ * Cards and compact rows omit the badge once analysed or explored. Check completion
+ * first so scrolling past a completed reading never needs its conversation.
+ */
+export function getJournalBadgeStatus(dream: DreamAnalysis): 'none' | 'pending' | 'failed' | undefined {
+  const status = dream.analysisStatus;
+  if (isDreamAnalyzed(dream) || isDreamExplored(dream)) return undefined;
+  return status === 'pending' || status === 'failed' ? status : 'none';
 }
 
 export type ReflectionStage = 'lecture' | 'approfondir' | 'conversation';
@@ -429,12 +422,13 @@ export function getReflectionJourney(
 ): ReflectionJourney {
   const analysis = getDreamAnalysisState(dream);
   const progress = getExploration360Progress(dream);
-  const exploredAxes = EXPLORATION_360_AXES
-    .filter((axis) => isCategoryExplored(dream?.chatHistory, axis.id))
+  const exploredAxes = progress.axes
+    .filter((axis) => axis.completed)
     .map((axis) => axis.id);
   const nextAxis = progress.nextAxis?.id ?? null;
   const hasSynthesis = hasExploration360Synthesis(dream);
-  const hasOpenChat = hasOpenConversation(dream);
+  // With no recorded start time, isExplored already came from the conversation.
+  const hasOpenChat = isFiniteTimestamp(dream?.explorationStartedAt) ? hasOpenConversation(dream) : analysis.isExplored;
   const lastFailedChatMessageId = getLastFailedChatMessageId(dream);
   const isPendingFresh = analysis.isPending && !isRecoverablePendingAnalysis(dream, now);
   const isResumableAnalysis = Boolean(dream && isResumableAnalysisRequest(dream));

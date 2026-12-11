@@ -53,7 +53,22 @@ export function pickDreamAnniversary(
   now: number,
   { painted = false }: { painted?: boolean } = {},
 ): DreamAnniversary | null {
-  return anniversaryOn(dreamsByDay(dreams, painted), new Date(now));
+  // Home only needs two days. Skip the rest before formatting dates or inspecting images.
+  // The shared calendar check still rejects dates that rolled into the following month.
+  const today = new Date(now);
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const day = today.getDate();
+  const yearStart = new Date(year - 1, month, day).getTime();
+  const yearEnd = new Date(year - 1, month, day + 1).getTime();
+  const monthStart = new Date(year, month - 1, day).getTime();
+  const monthEnd = new Date(year, month - 1, day + 1).getTime();
+  const candidates: DreamAnalysis[] = [];
+  for (const dream of dreams) {
+    const { id } = dream;
+    if ((id >= yearStart && id < yearEnd) || (id >= monthStart && id < monthEnd)) candidates.push(dream);
+  }
+  return anniversaryOn(dreamsByDay(candidates, painted), today);
 }
 
 /**

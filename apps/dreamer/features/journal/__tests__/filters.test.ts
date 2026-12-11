@@ -668,6 +668,30 @@ describe('dreamFilters', () => {
       typed('the').forEach(check);
     });
 
+    it('keeps the exploration filter through typing and backspace until the journal or scope changes', () => {
+      const filter = createNarrowingFilter();
+      const history = jest.fn(() => []);
+      const first = { ...mockDreams[0], get chatHistory() { return history(); } };
+      const dreams = [first, mockDreams[1], mockDreams[2]];
+      const scope = { needsExplorationOnly: true };
+      expect(filter(dreams, scope)).toEqual([first]);
+      expect(history).toHaveBeenCalled();
+      history.mockClear();
+
+      const matches = filter(dreams, { ...scope, searchQuery: 'fly' });
+      expect(matches[0]).toBe(first);
+      expect(filter(dreams, { ...scope, searchQuery: ' FLY ' })).toBe(matches);
+      expect(filter(dreams, { ...scope, searchQuery: 'flying' })).toBe(matches);
+      expect(filter(dreams, { ...scope, searchQuery: 'fly away' })).toHaveLength(0);
+      expect(filter(dreams, { ...scope, searchQuery: 'f' })[0]).toBe(first);
+      expect(filter(dreams, scope)[0]).toBe(first);
+      expect(history).not.toHaveBeenCalled();
+
+      const edited = [{ ...first, explorationStartedAt: first.id }, mockDreams[1], mockDreams[2]];
+      expect(filter(edited, scope)).toEqual([]);
+      expect(filter(edited, { exploredOnly: true })).toEqual(edited.slice(0, 2));
+    });
+
     it('searches only the previous matches when the query grows', () => {
       // A dream's type label is resolved only when its own text did not match.
       const resolver = jest.fn((type: DreamType | null | undefined) => type ?? undefined);

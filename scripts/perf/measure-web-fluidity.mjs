@@ -214,18 +214,18 @@ async function preparePlusProfile(page, baseURL) {
   // Skip from the first step: "Commencer" opens the onboarding story, which covers Skip.
   await visible(page, 'btn.onboarding.intro.next');
   await (await visible(page, 'btn.onboarding.skip')).click();
-  await visible(page, 'screen.recording');
-  await leaveCapture(page);
+  // A fresh web profile can land in the empty journal or in Capture.
+  await goHome(page);
   await (await visible(page, 'btn.header.home.settings')).click();
   await (await visible(page, 'quick-settings.all')).click();
   await (await visible(page, 'settings-account-open-signin')).click();
   await (await visible(page, 'btn.mockProfile.plus')).click();
   await visible(page, 'screen.recording');
-  await leaveCapture(page);
+  await goHome(page);
 }
 
 // Capture shows either the tab bar or its own Home button, depending on the layout.
-async function leaveCapture(page) {
+async function goHome(page) {
   const exit = page.getByTestId('tab.home').filter({ visible: true })
     .or(page.getByTestId('btn.recording.home').filter({ visible: true })).first();
   await exit.waitFor({ state: 'visible', timeout: 30_000 });
@@ -260,6 +260,8 @@ async function run(browser, baseURL, index) {
   await context.addInitScript(instrument, attribute);
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
+    // A static export has no Vercel telemetry endpoints. Avoid serving the SPA as JavaScript.
+    if (url.pathname.startsWith('/_vercel/')) return route.fulfill({ contentType: 'text/javascript', body: '' });
     if (url.origin === new URL(baseURL).origin) return route.continue();
     if (url.hostname.endsWith('picsum.photos')) {
       return route.fulfill({

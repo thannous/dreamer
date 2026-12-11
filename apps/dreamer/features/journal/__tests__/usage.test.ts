@@ -6,6 +6,7 @@ import {
   getAnalyzedDreamCount,
   getDreamAnalysisState,
   getDreamDetailAction,
+  getJournalBadgeStatus,
   getExploredDreamCount,
   getReflectionJourney,
   getReflectionQuotaHint,
@@ -45,6 +46,7 @@ describe('dreamUsage helpers', () => {
     const readHistory = jest.fn(() => dream.chatHistory);
     const observed = Object.defineProperty({ ...dream }, 'chatHistory', { get: readHistory });
     expect(isDreamAnalyzed(observed)).toBe(true);
+    expect(getJournalBadgeStatus(observed)).toBeUndefined();
     expect(readHistory).not.toHaveBeenCalled();
   });
 
@@ -55,6 +57,9 @@ describe('dreamUsage helpers', () => {
           const dream = buildDream({ analysisStatus, analyzedAt, interpretation, isAnalyzed: true });
           expect(isDreamAnalyzed(dream)).toBe(getDreamAnalysisState(dream).isAnalyzed);
           expect(isDreamExplored(dream)).toBe(getDreamAnalysisState(dream).isExplored);
+          const state = getDreamAnalysisState(dream);
+          expect(getJournalBadgeStatus(dream)).toBe(state.isAnalyzed || state.isExplored ? undefined : state.status);
+          expect(getJournalBadgeStatus({ ...dream, explorationStartedAt: 123 })).toBeUndefined();
         }
       }
     }
@@ -176,6 +181,26 @@ describe('dreamUsage helpers', () => {
     expect(isDreamExplored(transcriptWithModelReply)).toBe(false);
     expect(getDreamAnalysisState(transcriptWithModelReply).isExplored).toBe(false);
     expect(getExploredDreamCount([transcriptWithModelReply])).toBe(0);
+  });
+
+  it('keeps an exploration timestamp distinct from an open conversation', () => {
+    const dream = buildDream({ explorationStartedAt: 123 });
+    expect(isDreamExplored(dream)).toBe(true);
+    expect(getReflectionJourney(dream).hasOpenChat).toBe(false);
+  });
+
+  it('recognizes category replies even when the prompt itself matches the transcript', () => {
+    const transcript = 'The city  at night.';
+    const prompt = { id: 'u', role: 'user', text: 'Voici mon rêve :  The city at night.', meta: { category: 'growth' } } as const;
+    const reply = { id: 'm', role: 'model', text: 'Answer' } as const;
+    const dream = buildDream({ transcript, chatHistory: [prompt, reply] });
+    expect(getUserChatMessageCount(dream)).toBe(0);
+    expect(getJournalBadgeStatus(dream)).toBeUndefined();
+    expect(getReflectionJourney(dream)).toMatchObject({ hasOpenChat: true, exploredAxes: ['growth'] });
+
+    const failed = buildDream({ transcript, chatHistory: [prompt, { ...reply, meta: { isError: true } }] });
+    expect(getJournalBadgeStatus(failed)).toBe('none');
+    expect(getReflectionJourney(failed)).toMatchObject({ hasOpenChat: false, exploredAxes: [] });
   });
 
   it('counts only user chat messages for quota usage', () => {

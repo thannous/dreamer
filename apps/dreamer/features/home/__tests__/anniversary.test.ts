@@ -32,6 +32,27 @@ it('prefers the painted dream of that day, then its last one, and can keep to pa
   expect(pickDreamAnniversary([unpainted], at(2026, 10, 21), { painted: true })).toBeNull();
 });
 
+it.each([[3, 29], [10, 25], [12, 25]])('keeps only the local day of %i/%i, including its final millisecond', (month, day) => {
+  const start = at(2026, month, day, 0);
+  const end = at(2026, month, day + 1, 0);
+  const now = at(2026, month + 1, day);
+  const first = dream(start, false);
+  const last = dream(end - 1, false);
+  const outside = [dream(start - 1, true), dream(end, true), dream(NaN, true), dream(Infinity, true)];
+  expect(pickDreamAnniversary([...outside, last, first], now)).toEqual({ dream: last, span: 'month' });
+  expect(pickDreamAnniversary([...outside, first], now)?.dream).toBe(first);
+  expect(pickDreamAnniversary([...outside, first], now, { painted: true })).toBeNull();
+});
+
+it('uses the same painted anniversary as the widget when the year has only an unpainted dream', () => {
+  const year = dream(at(2025, 9, 21), false);
+  const month = dream(at(2026, 8, 21), true);
+  const dreams = [month, year];
+  const now = at(2026, 9, 21);
+  expect(pickDreamAnniversary(dreams, now)).toEqual({ dream: year, span: 'year' });
+  expect(pickDreamAnniversary(dreams, now, { painted: true })).toEqual(upcomingAnniversaries(dreams, now, 0)[0].anniversary);
+});
+
 it('gives no anniversary to a date the earlier month or year never had', () => {
   // 31 March: February has no 31st. 29 February: the year before had none.
   expect(pickDreamAnniversary([dream(at(2026, 3, 3), true)], at(2026, 3, 31))).toBeNull();

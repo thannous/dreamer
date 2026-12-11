@@ -33,27 +33,22 @@ const LEGACY_ERROR_VARIANTS: readonly [en: string, fr: string, es: string] = [
   'Lo siento, ocurrió un error. Inténtalo de nuevo.',
 ];
 
-const getPromptVariants = (category: Exclude<DreamChatCategory, 'general'>): string[] => {
-  return [...LEGACY_CATEGORY_PROMPTS[category]];
-};
-
-const getErrorVariants = (): string[] => {
-  return [...LEGACY_ERROR_VARIANTS];
-};
+// The fixed phrases above already have single spaces. Only incoming messages need
+// normalization, even when checking every dream in the journal.
+const ALL_LEGACY_PROMPTS = Object.values(LEGACY_CATEGORY_PROMPTS).flat();
+const CATEGORY_IDS = new Set(Object.keys(LEGACY_CATEGORY_PROMPTS));
+const ERROR_VARIANTS = new Set<string>(LEGACY_ERROR_VARIANTS);
 
 const normalizeText = (value: string): string => value.trim().replace(/\s+/g, ' ');
 
-const isNonErrorModelReplyAfter = (history: ChatMessage[], startIndex: number, errorVariants: string[]): boolean => {
+const isNonErrorModelReplyAfter = (history: ChatMessage[], startIndex: number): boolean => {
   for (let i = startIndex + 1; i < history.length; i++) {
     const msg = history[i];
     if (msg.role === 'user' || msg.meta?.isError) return false;
     if (msg.role !== 'model') continue;
     const candidate = normalizeText(msg.text ?? '');
     if (!candidate) continue;
-    if (errorVariants.includes(candidate)) {
-      return false;
-    }
-    return true;
+    return !ERROR_VARIANTS.has(candidate);
   }
   return false;
 };
@@ -64,23 +59,25 @@ const isNonErrorModelReplyAfter = (history: ChatMessage[], startIndex: number, e
  */
 export const isCategoryExplored = (
   chatHistory: ChatMessage[] | undefined | null,
-  category: Exclude<DreamChatCategory, 'general'>
+  category: Exclude<DreamChatCategory, 'general'> | 'any'
 ): boolean => {
   if (!chatHistory?.length) return false;
 
-  const errorVariants = getErrorVariants().map(normalizeText);
-  const promptVariants = getPromptVariants(category).map(normalizeText);
+  const promptVariants: readonly string[] = category === 'any'
+    ? ALL_LEGACY_PROMPTS
+    : LEGACY_CATEGORY_PROMPTS[category];
 
   for (let i = 0; i < chatHistory.length; i++) {
     const msg = chatHistory[i];
     if (msg.role !== 'user') continue;
 
-    const matchesMeta = msg.meta?.category === category;
-    const matchesText = promptVariants.includes(normalizeText(msg.text ?? ''));
+    const tagged = msg.meta?.category;
+    const matchesMeta = category === 'any'
+      ? tagged != null && CATEGORY_IDS.has(tagged)
+      : tagged === category;
+    if (!matchesMeta && !promptVariants.includes(normalizeText(msg.text ?? ''))) continue;
 
-    if (!matchesMeta && !matchesText) continue;
-
-    if (isNonErrorModelReplyAfter(chatHistory, i, errorVariants)) {
+    if (isNonErrorModelReplyAfter(chatHistory, i)) {
       return true;
     }
   }

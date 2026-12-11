@@ -27,7 +27,7 @@ import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMed
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
-import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
+import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
 import { shouldShowCompletedJournalReading } from '@/apps/dreamer/features/journal/illustrationPolicy';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
@@ -63,11 +63,11 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   const { compact: compactTextScale, title: titleTextScale } = sealTextScales(window.fontScale);
   const metadataTextStyle = { fontSize: 14 * compactTextScale, lineHeight: 20 * compactTextScale };
   const headingPadding = insets.top + SEAL_NAME_TOP - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP;
-  const analysisState = getDreamAnalysisState(dream);
-  const showReading = shouldShowCompletedJournalReading(dream.analysisStatus, analysisState.isAnalyzed);
+  const isAnalyzed = isDreamAnalyzed(dream);
+  const showReading = shouldShowCompletedJournalReading(dream.analysisStatus, isAnalyzed);
   const typeLabel = getDreamTypeLabel(dream.dreamType, t) ?? dream.dreamType;
   const themeLabel = getDreamThemeLabel(dream.theme, t) ?? dream.theme;
-  const typeShown = Boolean(dream.dreamType && (analysisState.isAnalyzed || dream.dreamType !== 'Symbolic Dream'));
+  const typeShown = Boolean(dream.dreamType && (dream.dreamType !== 'Symbolic Dream' || isAnalyzed));
 
   // An illustrated dream opens on its plate, as its page does, unless its picture cannot be
   // had; the picture, from the same source and cache as the dream page, shows once resolved,

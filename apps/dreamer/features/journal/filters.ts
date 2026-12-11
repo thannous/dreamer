@@ -369,10 +369,9 @@ export interface NarrowingFilterOptions extends ApplyFiltersOptions {
 }
 
 /**
- * `applyFilters` for a search typed one key at a time. When only the query grew (the new
- * query contains the previous one, over the same dreams and other filters), any dream
- * matching the new query also matched the previous one, so only the previous matches are
- * searched instead of the whole journal. Any other change searches everything again.
+ * Hold on to the dreams that pass the non-text filters (some read the full chat history).
+ * A longer query can search just the last matches. Backspace and paste start from the
+ * filtered journal again. Keep only the current scope and the last result.
  */
 export function createNarrowingFilter() {
   let last: {
@@ -381,6 +380,7 @@ export function createNarrowingFilter() {
     dreamIds: ReadonlySet<number> | null;
     labelsSource: unknown;
     query: string;
+    scoped: DreamAnalysis[];
     result: DreamAnalysis[];
   } | null = null;
 
@@ -400,14 +400,19 @@ export function createNarrowingFilter() {
       filters.analysisStatus ?? null,
       Boolean(filters.recurringOnly),
     ]);
-    const narrows = last !== null
-      && last.dreams === dreams
+    const previous = last && last.dreams === dreams
       && last.scope === scope
       && last.dreamIds === dreamIds
-      && last.labelsSource === options.labelsSource
-      && query.includes(last.query);
-    const result = applyFilters(narrows && last ? last.result : dreams, filters, options);
-    last = { dreams, scope, dreamIds, labelsSource: options.labelsSource, query, result };
+      && last.labelsSource === options.labelsSource ? last : null;
+    if (previous && query === previous.query) return previous.result;
+
+    const scoped = previous?.scoped ?? applyFilters(dreams, { ...filters, searchQuery: undefined });
+    const candidates = previous && query.includes(previous.query) ? previous.result : scoped;
+    const matches = filterBySearch(candidates, filters.searchQuery ?? '', options.searchOptions);
+    // Filtering preserves order. Keep the list and its pagination window stable when
+    // the next keystroke removes nothing.
+    const result = matches.length === candidates.length ? candidates : matches;
+    last = { dreams, scope, dreamIds, labelsSource: options.labelsSource, query, scoped, result };
     return result;
   };
 }
