@@ -427,7 +427,7 @@
       "zod": "$zod"
     },
     "expo-atlas": {
-      "expo-server": "~58.1.0"
+      "expo-server": "~58.1.1"
     }
   },
   "reanimated": {
