@@ -8,15 +8,40 @@ export function retainedImageJobError(remote: DreamAnalysis, local?: DreamAnalys
   return remote.analysisRequestId === local?.analysisRequestId ? local?.imageJobErrorCode : undefined;
 }
 
+function retainCaptureSource(dream: DreamAnalysis, cached?: DreamAnalysis): DreamAnalysis {
+  const transcript = cached?.captureOriginalTranscript;
+  if (!dream.imageGenerationFailed && (!transcript || transcript === dream.captureOriginalTranscript)) return dream;
+  return {
+    ...dream,
+    ...(transcript ? { captureOriginalTranscript: transcript } : {}),
+    ...(dream.imageGenerationFailed ? { imageJobErrorCode: retainedImageJobError(dream, cached) } : {}),
+  };
+}
+
 /** Device-only capture sources and legacy diagnostics survive a remote refresh. */
 export function retainCaptureSources(remote: DreamAnalysis[], local: DreamAnalysis[]): DreamAnalysis[] {
+  if (remote.length <= 1 || local.length <= 1) {
+    return remote.map(dream => retainCaptureSource(dream, local.find(candidate => sameIdentity(candidate, dream))));
+  }
+  // A server row can match a cached receipt by remote ID or an unsynced capture
+  // by client request ID. Keep the earliest position across both, as find() did.
+  const receipts = new Map<number, number>();
+  const pendingCaptures = new Map<string, number>();
+  for (let index = local.length - 1; index >= 0; index--) {
+    const candidate = local[index];
+    if (candidate.remoteId != null) receipts.set(candidate.remoteId, index);
+    else if (candidate.clientRequestId) pendingCaptures.set(candidate.clientRequestId, index);
+  }
+
   return remote.map((dream) => {
-    const cached = local.find((candidate) => sameIdentity(candidate, dream));
-    return {
-      ...dream,
-      ...(cached?.captureOriginalTranscript ? { captureOriginalTranscript: cached.captureOriginalTranscript } : {}),
-      ...(dream.imageGenerationFailed ? { imageJobErrorCode: retainedImageJobError(dream, cached) } : {}),
-    };
+    // A concurrent merge can also supply device-only rows with legacy identities.
+    const cached = dream.remoteId == null
+      ? local.find((candidate) => sameIdentity(candidate, dream))
+      : local[Math.min(
+        receipts.get(dream.remoteId) ?? local.length,
+        pendingCaptures.get(dream.clientRequestId ?? '') ?? local.length
+      )];
+    return retainCaptureSource(dream, cached);
   });
 }
 

@@ -121,7 +121,7 @@ export async function billingGuest({ app, screen, platform }: NativeBackgroundFi
 
 export async function leaveGuidedStories(screen: TestFixtures['screen']) {
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED !== 'true') return;
-  await screen.getByTestId('btn.onboarding.feature.close', { visible: true }).tap();
+  await tapWhenStill(screen.getByTestId('btn.onboarding.feature.close', { visible: true }));
   await screen.getByRole('button', /^(Quitter|Leave|Sair|Salir|Esci|Verlassen)$/i, { visible: true }).tap();
 }
 

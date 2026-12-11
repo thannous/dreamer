@@ -1,3 +1,6 @@
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
+
 /**
  * Pure Accueil « Aujourd'hui » kernel (TI-420).
  *
@@ -77,8 +80,32 @@ function pickLatestTodayDream(
 export function resolveTodayState(input: TodayStateInput): TodayState {
   const todayKey = input.localDateKey(input.now);
   const todayDream = pickLatestTodayDream(input.dreams, todayKey, input.localDateKey);
+  return decideTodayState(input.hasDraft, input.dreams.length, todayDream);
+}
 
-  if (input.hasDraft) {
+/** The hero and its CTA both use the same dream. Old conversations do not affect either. */
+export function resolveHomeToday(dreams: readonly DreamAnalysis[], now: number, hasDraft: boolean) {
+  let latest: DreamAnalysis | null = null;
+  if (!hasDraft && dreams.length > 0) {
+    const day = new Date(now);
+    const start = day.setHours(0, 0, 0, 0);
+    day.setDate(day.getDate() + 1);
+    const end = day.setHours(0, 0, 0, 0);
+    for (const dream of dreams) {
+      const { id } = dream;
+      if (Number.isFinite(id) && id >= start && id < end && (!latest || id > latest.id)) latest = dream;
+    }
+  }
+  const state = decideTodayState(hasDraft, dreams.length, latest && {
+    id: latest.id,
+    isAnalyzed: isDreamAnalyzed(latest),
+    isExplored: isDreamExplored(latest),
+  });
+  return { state, featuredDream: latest };
+}
+
+function decideTodayState(hasDraft: boolean, dreamCount: number, todayDream: TodayDreamInput | null): TodayState {
+  if (hasDraft) {
     return {
       id: 'draft_resume',
       action: { kind: 'resume_recording' },
@@ -86,7 +113,7 @@ export function resolveTodayState(input: TodayStateInput): TodayState {
     };
   }
 
-  if (input.dreams.length === 0) {
+  if (dreamCount === 0) {
     return {
       id: 'empty',
       action: { kind: 'start_capture' },

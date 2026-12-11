@@ -95,7 +95,7 @@ import {
   type ReflectionQuotaHint,
 } from '@/apps/dreamer/features/journal/usage';
 import { getDreamAnalysisFreshness } from '@/apps/dreamer/features/analysis/freshness';
-import { isMockModeEnabled } from '@/shared/platform/env';
+import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { AiConsentWithdrawnError, classifyError, ErrorType } from '@/shared/network/errors';
 import { QuotaError } from '@/apps/dreamer/features/quota/errors';
@@ -1885,7 +1885,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         firstDreamBonusImage || quotaStatus?.guestFirstDreamBonusAvailable === true
         || (!canResumeAnalysis && guestImageAvailable)
       );
-      await runAnalyze(includeGuestImage, true);
+      await runAnalyze(includeGuestImage || (Boolean(user) && isAnalysisJobsEnabled()), true);
     });
   }, [canResumeAnalysis, dream, ensureAnalyzeAllowed, firstDreamBonusImage, guestImageAvailable, guestNeedsAccount,
     hasAutoAnalysisIntent, hasExistingImage, quotaStatus?.guestFirstDreamBonusAvailable,
@@ -3527,7 +3527,11 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           visible={Boolean(analysisNotice)}
           onClose={handleDismissAnalysisNotice}
           notice={displayedAnalysisNotice}
-          onRetry={() => { setAnalysisNotice(null); void runAnalyze(false, false, true); }}
+          onRetry={() => {
+            setAnalysisNotice(null);
+            const includeFirstImage = Boolean(user) && isAnalysisJobsEnabled() && !hasExistingImage && !dream.isAnalyzed;
+            void runAnalyze(includeFirstImage, false, true);
+          }}
         />
         <ReplaceImageSheet
           visible={showReplaceImageSheet}

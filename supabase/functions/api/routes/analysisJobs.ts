@@ -13,6 +13,7 @@ import {
   triggerAnalysisWorkerAndLog,
   type AnalysisJobRow,
 } from '../services/analysisJobs.ts';
+import { mapImageJobStatusResponse, triggerImageJobWorker, type ImageJobRow } from '../services/imageJobs.ts';
 import type { ApiContext } from '../types.ts';
 
 type AnalysisJobAdmission = {
@@ -241,29 +242,29 @@ export async function handleGetAnalysisJobStatus(ctx: ApiContext): Promise<Respo
   if (!ctx.supabaseServiceRoleKey) return serviceUnavailable();
 
   try {
-    const body = (await ctx.req.json()) as { jobId?: unknown };
-    const jobIdInput = validateBoundedText(body.jobId, {
-      field: 'jobId',
+    const body = (await ctx.req.json()) as { jobId?: unknown; dreamId?: unknown; clientRequestId?: unknown };
+    const byRequest = body.jobId === undefined;
+    const field = byRequest ? 'clientRequestId' : 'jobId';
+    const id = validateBoundedText(body[field], {
+      field,
       maxChars: AI_REQUEST_LIMITS.clientRequestIdChars,
     });
-    if (!jobIdInput.ok) return aiInputErrorResponse(jobIdInput);
-    if (!isValidUuid(jobIdInput.value)) {
-      return aiInputErrorResponse({ ok: false, code: 'INVALID_INPUT', field: 'jobId' });
+    if (!id.ok) return aiInputErrorResponse(id);
+    if (!isValidUuid(id.value)) return aiInputErrorResponse({ ok: false, code: 'INVALID_INPUT', field });
+    if (byRequest && (typeof body.dreamId !== 'number' || !Number.isSafeInteger(body.dreamId) || body.dreamId <= 0)) {
+      return aiInputErrorResponse({ ok: false, code: 'INVALID_INPUT', field: 'dreamId' });
     }
 
-    const adminClient = createAnalysisAdminClient(
-      ctx.supabaseUrl,
-      ctx.supabaseServiceRoleKey
-    );
-    const { data, error } = await adminClient
+    const adminClient = createAnalysisAdminClient(ctx.supabaseUrl, ctx.supabaseServiceRoleKey);
+    const analysis = adminClient
       .from('ai_jobs')
       .select('*')
-      .eq('id', jobIdInput.value)
       .eq('job_type', 'analyze_dream')
       .eq('user_id', ctx.user.id)
-      .is('guest_fingerprint', null)
-      .limit(1)
-      .maybeSingle();
+      .is('guest_fingerprint', null);
+    const { data, error } = await (byRequest
+      ? analysis.eq('dream_id', body.dreamId).eq('client_request_id', id.value)
+      : analysis.eq('id', id.value)).limit(1).maybeSingle();
 
     if (error) {
       console.warn('[api] /analysis-jobs/status lookup failed', {
@@ -282,11 +283,42 @@ export async function handleGetAnalysisJobStatus(ctx: ApiContext): Promise<Respo
       });
     }
 
+    // The reading's terminal payload is a snapshot from its completion. Read the
+    // associated painting's live state, including retries, on the same status request.
+    let imageStatus: ReturnType<typeof mapImageJobStatusResponse> | null = null;
+    if (job.status === 'succeeded' && job.request_payload?.replaceExistingImage === true) {
+      const { data: image, error: imageError } = await adminClient.from('ai_jobs')
+        .select('id,status,client_request_id,result_payload,error_code,error_message')
+        .eq('job_type', 'generate_image')
+        .eq('user_id', ctx.user.id)
+        .eq('dream_id', job.dream_id)
+        .eq('client_request_id', job.client_request_id)
+        .is('guest_fingerprint', null)
+        .limit(1)
+        .maybeSingle();
+      if (imageError) {
+        console.warn('[api] /analysis-jobs/status illustration lookup failed', { code: imageError.code });
+        return serviceUnavailable();
+      }
+      if (image) {
+        imageStatus = mapImageJobStatusResponse(image as ImageJobRow);
+        if (image.status === 'queued') {
+          const dispatch = triggerImageJobWorker({
+            supabaseUrl: ctx.supabaseUrl, serviceRoleKey: ctx.supabaseServiceRoleKey, jobId: image.id,
+          });
+          const runtime = (globalThis as any).EdgeRuntime;
+          if (typeof runtime?.waitUntil === 'function') runtime.waitUntil(dispatch);
+          else void dispatch;
+        }
+      }
+    }
+
     return jsonResponse({
       jobId: job.id,
       status: job.status,
       clientRequestId: job.client_request_id,
       resultPayload: job.result_payload,
+      imageStatus,
       errorCode: job.error_code,
       errorMessage: job.error_message,
     }, 200);

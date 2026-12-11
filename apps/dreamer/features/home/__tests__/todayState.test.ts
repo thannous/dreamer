@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 import {
+  resolveHomeToday,
   resolveTodayState,
   type TodayDreamInput,
   type TodayStateInput,
@@ -184,6 +186,47 @@ describe('resolveTodayState priority table', () => {
       id: 'capture_due',
       action: { kind: 'start_capture' },
       reason: 'no_dream_today',
+    });
+  });
+});
+
+describe('the home hero’s dream and CTA', () => {
+  const dream = (id: number): DreamAnalysis => ({
+    id, transcript: 'A garden', title: 'Garden', interpretation: '',
+    shareableQuote: '', imageUrl: '', chatHistory: [], dreamType: 'Symbolic Dream',
+  });
+
+  it.each(['2026-03-29', '2026-10-25'])('uses local calendar midnights on %s', (date: string) => {
+    const now = new Date(date + 'T09:00:00').getTime();
+    const midnight = new Date(date + 'T00:00:00');
+    const start = midnight.getTime();
+    const end = midnight.setDate(midnight.getDate() + 1);
+    const first = dream(start);
+    const last = dream(end - 1);
+    const outside = [dream(end), dream(start - 1), dream(NaN), dream(Infinity)];
+    expect(resolveHomeToday(outside, now, false)).toEqual({
+      state: { id: 'capture_due', reason: 'no_dream_today', action: { kind: 'start_capture' } },
+      featuredDream: null,
+    });
+    expect(resolveHomeToday([first, ...outside], now, false).featuredDream).toBe(first);
+    const duplicate = { ...last, title: 'Another dream' };
+    const result = resolveHomeToday([outside[0], last, ...outside.slice(1), first, duplicate], now, false);
+    expect(result.featuredDream).toBe(last);
+    expect(result.state.action).toEqual({ kind: 'open_dream', dreamId: last.id });
+  });
+
+  it('only reads the selected dream’s conversation and hides its painting when a draft takes priority', () => {
+    const historical = dream(TODAY - DAY_MS);
+    Object.defineProperty(historical, 'chatHistory', { get() { throw new Error('Old chat was read'); } });
+    const last = { ...dream(TODAY), isAnalyzed: true, analyzedAt: TODAY, interpretation: 'A reading', explorationStartedAt: TODAY };
+    const journal = [historical, last];
+    expect(resolveHomeToday(journal, TODAY, false)).toEqual({
+      state: { id: 'rest', reason: 'today_complete', action: { kind: 'open_journal' } },
+      featuredDream: last,
+    });
+    expect(resolveHomeToday(journal, TODAY, true)).toEqual({
+      state: { id: 'draft_resume', reason: 'saved_draft', action: { kind: 'resume_recording' } },
+      featuredDream: null,
     });
   });
 });

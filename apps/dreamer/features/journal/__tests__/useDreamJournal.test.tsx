@@ -3484,7 +3484,8 @@ describe('useDreamJournal', () => {
       first.unmount();
       setCachedRemoteDreams([pending]);
       mockFetchDreamsFromSupabase.mockResolvedValue([pending]);
-      mockGetDreamAnalysisJobStatus.mockRejectedValueOnce(new Error('Still offline'));
+      // Both the automatic read and the explicit retry still see the network failure.
+      mockGetDreamAnalysisJobStatus.mockRejectedValue(new Error('Still offline'));
       const restarted = await renderLoadedDreamJournal();
       await act(async () => {
         await expect(restarted.result.current.analyzeDream(1, pending.transcript)).rejects.toThrow('Still offline');

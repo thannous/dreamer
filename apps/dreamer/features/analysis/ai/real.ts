@@ -119,6 +119,7 @@ export type AnalysisJobStatusResponse = {
     imageJob?: AnalysisImageJobPayload | null;
     imageJobErrorCode?: string | null;
   } | null;
+  imageStatus?: ImageJobStatusResponse | null;
   errorCode?: string | null;
   errorMessage?: string | null;
 };
@@ -216,11 +217,11 @@ export async function submitDreamAnalysisJob(
 }
 
 export async function getDreamAnalysisJobStatus(
-  jobId: string
+  target: string | { dreamId: number; clientRequestId: string }
 ): Promise<AnalysisJobStatusResponse> {
   return fetchWithSessionHeaders<AnalysisJobStatusResponse>('/analysis-jobs/status', {
     method: 'POST',
-    body: { jobId },
+    body: typeof target === 'string' ? { jobId: target } : target,
     ...NETWORK_REQUEST_POLICIES.analysisJobStatus,
     readOnly: true,
   });
