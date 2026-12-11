@@ -27,6 +27,7 @@
   /* Resting labels on ivory: 4.9:1, quieter than the text but still AA. */
   --oh-light-quiet: #7a6a68;
 
+  --oh-star-glow: rgb(234 212 180 / 42%);
   --oh-shadow: 0 1rem 3rem rgb(0 0 0 / 40%);
   --oh-glass: rgb(3 4 13 / 88%);
   --oh-panel: rgb(20 19 26 / 98%);
@@ -45,6 +46,7 @@
   --oh-reading: 47.5rem;
   --oh-gutter: clamp(1.25rem, 4vw, 4.75rem);
   --oh-control: 2.75rem;
+  --oh-nav-height: calc(var(--oh-control) + 2 * var(--oh-space-4));
   --oh-space-1: 0.25rem;
   --oh-space-2: 0.5rem;
   --oh-space-3: 0.75rem;

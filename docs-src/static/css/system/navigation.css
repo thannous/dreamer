@@ -77,13 +77,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .noctalia-premium-download:active, #mobileMenuButton:active { transform: scale(0.97); }
 }
-@media (max-width: 75rem) {
-  .noctalia-premium-download { display: none; }
+@media (min-width: 60rem) and (max-width: 75rem) {
+  .noctalia-premium-links { gap: var(--oh-space-4); }
+  .noctalia-premium-nav-inner { padding-inline: var(--oh-space-6); }
 }
 @media (max-width: 60rem) {
   .noctalia-premium-nav.py-2 { padding-block: var(--oh-space-4); }
   .noctalia-premium-nav-inner { display: flex; justify-content: space-between; }
-  .noctalia-premium-links, #navDesktopLangDropdown { display: none; }
+  .noctalia-premium-links, #navDesktopLangDropdown, .noctalia-premium-download { display: none; }
   #mobileMenuButton { display: inline-flex; }
 }
 
@@ -98,7 +99,7 @@ body.mobile-menu-lock { overflow: hidden; }
 .mobile-menu-backdrop { position: fixed; inset: 0; z-index: 48; background: var(--oh-glass); }
 #mobileMenuPanel {
   position: fixed;
-  inset: 4.75rem 0 auto;
+  inset: var(--oh-nav-height) 0 auto;
   z-index: 60;
   padding: 0 var(--oh-gutter);
   pointer-events: none;

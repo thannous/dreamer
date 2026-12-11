@@ -1175,8 +1175,9 @@ const playIntro = (film, loop, variant, manual = false) =>
   new Promise((resolve) => {
     // Attach to body: the hero's clipping and stacking context must never
     // constrain the opening film to the height of its text content.
-    const overlay = document.createElement('div');
+    const overlay = document.createElement('dialog');
     overlay.className = 'oh-intro-overlay';
+    overlay.setAttribute('aria-label', 'Noctalia');
     const warmed = window.__expIntroVideo;
     window.__expIntroVideo = null;
     const intro = warmed && !warmed.error ? warmed : createVideo(INTRO_BASE, variant, 'oh-intro-video');
@@ -1184,10 +1185,11 @@ const playIntro = (film, loop, variant, manual = false) =>
     intro.setAttribute('muted', '');
     intro.setAttribute('playsinline', '');
     intro.setAttribute('aria-hidden', 'true');
-    intro.setAttribute('tabindex', '-1');
+    intro.inert = true;
     intro.disablePictureInPicture = true;
     const skip = document.createElement('button');
     skip.type = 'button';
+    skip.autofocus = true;
     skip.className = 'oh-intro-skip';
     skip.textContent = SKIP_LABELS[(html.lang || 'en').slice(0, 2).toLowerCase()] || SKIP_LABELS.en;
 
@@ -1283,6 +1285,7 @@ const playIntro = (film, loop, variant, manual = false) =>
       overlay.classList.add('is-leaving');
       window.setTimeout(() => {
         intro.pause();
+        overlay.close?.();
         overlay.remove();
         film.classList.remove('is-handoff');
         revealDreamsAfterIntro();
@@ -1325,8 +1328,19 @@ const playIntro = (film, loop, variant, manual = false) =>
     maximumTimer = window.setTimeout(() => finish(true, !played), 12000);
 
     for (const event of ['progress', 'loadeddata', 'canplaythrough']) intro.addEventListener(event, beginPlayback);
+    // Keep keyboard focus on Skip while the film owns the viewport, including
+    // buffering. A system Back gesture follows the same cleanup as Escape.
+    overlay.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(true);
+    });
     overlay.append(intro, skip);
     document.body.append(overlay);
+    if (overlay.showModal) overlay.showModal();
+    else {
+      overlay.setAttribute('open', '');
+      skip.focus({ preventScroll: true });
+    }
     beginPlayback();
   });
 

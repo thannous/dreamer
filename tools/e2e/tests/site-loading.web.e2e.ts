@@ -25,6 +25,7 @@ test('on 3G the landing opens without video and the visitor can start and skip t
     .filter(entry => new URL(entry.name).pathname.startsWith('/video/')).length)).toBe(0);
   await play.tap();
   await expect.poll(() => browser.evaluate(() => !!document.querySelector('.oh-intro-overlay.is-playing'))).toBe(true);
+  expect(await browser.evaluate(() => document.activeElement?.matches('.oh-intro-skip') ?? false)).toBe(true);
   await screen.getByRole('button', { name: 'Passer l’intro' }).tap();
   await expect.poll(hero).toEqual(ready);
   await expect(screen.getByRole('link', { name: 'Enregistrer mon premier rêve', exact: true }).first()).toBeVisible();
@@ -80,6 +81,7 @@ test('tablet navigation stays usable across the desktop breakpoint and with redu
   await menu.tap();
   await browser.setViewport({ width: 1024, height: 768 });
   await expect(browser.locator('#navDesktopLinks')).toBeVisible();
+  await expect(screen.getByRole('link', { name: "Télécharger l'app", exact: true }).first()).toBeVisible();
   await expect.poll(() => browser.evaluate(() =>
     !document.querySelector('main')!.inert && document.querySelector('#mobileMenuPanel')!.getClientRects().length === 0
   )).toBe(true);

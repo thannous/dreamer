@@ -355,7 +355,7 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
     }
     .symbol-jump-nav {
         position: sticky;
-        top: 4.65rem;
+        top: var(--oh-nav-height);
         z-index: 25;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -396,7 +396,7 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
         position: fixed;
         left: var(--oh-gutter);
         right: var(--oh-gutter);
-        top: 4.65rem;
+        top: var(--oh-nav-height);
         margin: 0;
         max-width: calc(100vw - 2 * var(--oh-gutter));
     }
@@ -551,8 +551,10 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
     .atlas .variation-card { scroll-margin-top: 12rem; }
     /* The navbar slides away when scrolling down: the section bar takes its place
        at the top instead of leaving the text visible above it. */
-    body.symbol-jump-fixed:has(#navbar.nav-scroll-hidden) .symbol-jump-nav { transform: translateY(-4.65rem); }
-    #navbar.atlas-nav-solid, body.symbol-jump-fixed #navbar {
+    body.symbol-jump-fixed:has(#navbar.nav-scroll-hidden:not(:focus-within, .mobile-menu-open)) .symbol-jump-nav {
+        transform: translateY(calc(-1 * var(--oh-nav-height)));
+    }
+    #navbar.atlas-nav-solid:not(.mobile-menu-open), body.symbol-jump-fixed #navbar:not(.mobile-menu-open) {
         background: rgba(10, 5, 20, 0.92);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
@@ -560,7 +562,7 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
     }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-    body.symbol-jump-fixed .symbol-jump-nav { transition: transform 0.3s ease; }
+    body.symbol-jump-fixed .symbol-jump-nav { transition: transform var(--oh-normal) var(--oh-ease-out); }
 }
 
 @media (min-width: 768px) {

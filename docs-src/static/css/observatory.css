@@ -278,7 +278,7 @@
 .oh-hero-title {
   max-width: none;
   margin: auto 0;
-  padding: var(--oh-space-8) 0 var(--oh-space-12);
+  padding: var(--oh-space-12) 0;
   font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
@@ -1045,8 +1045,13 @@ a.oh-symbol:focus-visible svg {
   .oh-hero-scroll { display: none; }
 }
 @media (max-width: 42rem) {
-  .oh-hero-title { font-size: clamp(3rem, 16.75vw, 6rem); }
-  .oh-hero-intro { width: 100%; }
+  .oh-hero-inner {
+    justify-content: center;
+    padding-bottom: clamp(0rem, 20svh - 5rem, 8rem);
+  }
+  .oh-hero-title { font-size: clamp(3rem, 16.75vw, 6rem); margin: 0; }
+  .oh-hero-intro { width: 100%; text-shadow: 0 2px 8px var(--oh-ink); }
+  .oh-btn-primary { text-shadow: none; }
   .oh-hero-intro .oh-hero-cta {
     flex-direction: column;
     align-items: stretch;
@@ -1063,7 +1068,7 @@ a.oh-symbol:focus-visible svg {
 }
 @media (max-height: 40rem) {
   .noctalia-observatory > header { padding-block: 5rem var(--oh-space-5); }
-  .oh-hero-title { font-size: clamp(3rem, 10svh, 4rem); padding-block: var(--oh-space-6); }
+  .oh-hero-title { font-size: clamp(3rem, 10svh, 4rem); padding-block: var(--oh-space-12) var(--oh-space-6); }
   .oh-hero-lede { margin-bottom: var(--oh-space-4); }
 }
 

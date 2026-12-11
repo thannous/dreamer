@@ -135,8 +135,17 @@ html.exp-intro-replay .oh-hero-inner {
 
 /* A viewport overlay, independent of the hero's height and clipping.
  * Only opacity changes during handoff, so the page never moves. */
+.oh-intro-overlay::backdrop { background: transparent; }
 .oh-intro-overlay {
   position: fixed;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   inset: 0;
   z-index: 10000;
   background: var(--oh-ink);
@@ -970,8 +979,8 @@ html.exp-starmap .oh-sym-word.is-marked::after {
   color: #fff5df;
   font-size: 0.95rem;
   white-space: nowrap;
-  box-shadow: 0 0 10px var(--oh-champagne)66, 0 0 28px var(--oh-champagne)33;
-  text-shadow: 0 0 8px var(--oh-champagne)88;
+  box-shadow: 0 0 10px var(--oh-star-glow), 0 0 28px var(--oh-line-strong);
+  text-shadow: 0 0 8px var(--oh-star-glow);
 }
 
 .oh-symbol-comet::before {
@@ -1000,8 +1009,8 @@ html.exp-starmap .oh-sym-word.is-marked::after {
   height: 3px;
   border-radius: 50%;
   transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--oh-champagne)00, #fff0ce);
-  box-shadow: 0 0 8px var(--oh-champagne)66;
+  background: linear-gradient(90deg, transparent, #fff0ce);
+  box-shadow: 0 0 8px var(--oh-star-glow);
 }
 
 .oh-comet-arrival {
@@ -1009,8 +1018,8 @@ html.exp-starmap .oh-sym-word.is-marked::after {
   height: 52px;
   border: 1px solid var(--oh-champagne);
   border-radius: 50%;
-  background: radial-gradient(circle, #fff5df55, var(--oh-champagne)00 65%);
-  box-shadow: 0 0 18px var(--oh-champagne)66;
+  background: radial-gradient(circle, #fff5df55, transparent 65%);
+  box-shadow: 0 0 18px var(--oh-star-glow);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1149,42 +1158,71 @@ html.exp-starmap .oh-link-tip.is-running {
 
 /* Shared sky from hero through the dream cards. */
 .noctalia-observatory.oh-has-shared-sky { overflow: clip !important; }
-        .oh-has-shared-sky > header::before { opacity: 0; }
-        .oh-shared-sky {
-          position: fixed;
-          inset: 0 0 auto;
-          height: 100vh;
-          height: 100lvh;
-          z-index: -2;
-          pointer-events: none;
-          overflow: hidden;
-          contain: layout paint;
-          will-change: opacity;
-        }
-        .oh-sky-poster {
-          position: relative; height: 100%; overflow: hidden;
-        }
-        .oh-sky-media {
-          position: absolute; inset: 0;
-          transform-origin: 50% 38%;
-          will-change: transform;
-          background: url('/img/hero/noctalia-observatory-bg.webp') center / cover no-repeat;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .oh-sky-media { transform: none !important; will-change: auto; }
-        }
-        .sky-stage { display: none; }
-        .oh-sky-media > .oh-hero-film { inset: 0; width: 100%; height: 100%; }
-        .oh-sky-media > .oh-hero-film::after,
-        .oh-intro-overlay::after {
-          content: ''; position: absolute; inset: 0; pointer-events: none;
-          background: linear-gradient(180deg, rgba(3,4,13,.08), rgba(3,4,13,.18));
-        }
-        .oh-has-shared-sky .oh-dreams::before {
-          display: none;
-        }
+.oh-has-shared-sky > header::before { opacity: 0; }
+.oh-shared-sky {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout paint;
+  will-change: opacity;
+}
+.oh-sky-poster {
+  position: relative; height: 100%; overflow: hidden;
+}
+.oh-sky-media {
+  position: absolute; inset: 0;
+  transform-origin: 50% 38%;
+  will-change: transform;
+  /* Keep the fallback poster readable when no video covers it. */
+  background:
+    linear-gradient(180deg, rgb(3 4 13 / 16%), rgb(3 4 13 / 56%) 54%, rgb(3 4 13 / 40%)),
+    url('/img/hero/noctalia-observatory-bg.webp') center / cover no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oh-sky-media { transform: none !important; will-change: auto; }
+}
+.sky-stage { display: none; }
+.oh-sky-media > .oh-hero-film { inset: 0; width: 100%; height: 100%; }
+.oh-sky-media > .oh-hero-film::after,
+.oh-intro-overlay::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(3,4,13,.08), rgba(3,4,13,.18));
+}
+.oh-has-shared-sky .oh-dreams::before {
+  display: none;
+}
 
-.oh-intro-retry { margin: var(--oh-space-4) auto 0; display: flex; }
+/* The manual action can arrive after first paint. Keep it out of the
+ * headline's flow so it never moves the reading or download targets. */
+.oh-intro-retry {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: var(--oh-control);
+  padding-inline: var(--oh-space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oh-space-2);
+  background: var(--oh-ink-raised);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-pill);
+  color: var(--oh-ivory);
+  font: 500 var(--oh-text-sm) / 1 var(--oh-font-body);
+  transition: background-color var(--oh-fast);
+}
+.oh-intro-retry::before {
+  content: '';
+  border-block: 0.35em solid transparent;
+  border-left: 0.55em solid var(--oh-champagne);
+}
+@media (hover: hover) and (pointer: fine) {
+  .oh-intro-retry:hover { background-color: var(--oh-noir); }
+}
+
 
 /* Word-by-word entrance: preserves the text's layout and reading order. */
 .oh-word-reveal .oh-dream-heading-word {
@@ -1255,7 +1293,7 @@ html.exp-journey.exp-3d .oh-dreamspace-pin > .oh-dreamspace-stage {
 }
 .oh-journey-progress-dot.is-past::after { background: var(--oh-champagne); }
 .oh-journey-progress-dot.is-current::after {
-  background: #fff5df; box-shadow: 0 0 0 3px var(--oh-champagne)22, 0 0 9px var(--oh-champagne)77;
+  background: #fff5df; box-shadow: 0 0 0 3px var(--oh-champagne-12), 0 0 9px var(--oh-star-glow);
 }
 .oh-journey-progress-dot:focus-visible { outline: 1px solid var(--oh-champagne); border-radius: 50%; }
 .oh-journey-progress::after {
@@ -1269,16 +1307,16 @@ html.exp-journey.exp-3d .oh-dreamspace-pin > .oh-dreamspace-stage {
 .oh-analysis-demo {
   position: absolute; z-index: 4; left: 0; right: 0;
   top: calc(var(--oh-journey-title-top) + var(--oh-journey-title-height, 4.25rem) + var(--oh-analysis-gap));
-  width: min(100%, 700px); margin: auto; border: 1px solid var(--oh-champagne)33;
+  width: min(100%, 700px); margin: auto; border: 1px solid var(--oh-line-strong);
   border-radius: 24px; background: rgba(14, 13, 25, 0.96); color: var(--oh-ivory, #f7f2e8);
-  box-shadow: 0 24px 80px var(--oh-ink)55; transform-origin: center;
+  box-shadow: 0 24px 80px rgb(3 4 13 / 33%); transform-origin: center;
   pointer-events: none; will-change: transform, opacity;
 }
 .oh-analysis-account { display: grid; grid-template-columns: 100px 1fr; gap: 1.2rem; padding: 1.4rem; }
 .oh-analysis-account img { width: 100%; height: 140px; object-fit: cover; border-radius: 14px; }
 .oh-analysis-account h3 { margin: 0 0 .65rem; font: 1.6rem/1.15 Georgia, serif; }
 .oh-analysis-excerpt { margin: 0; font-size: .92rem; line-height: 1.6; color: #c8c0d6; }
-.oh-analysis-body { position: relative; padding: 1.2rem 1.4rem 1.4rem; border-top: 1px solid var(--oh-champagne)22; }
+.oh-analysis-body { position: relative; padding: 1.2rem 1.4rem 1.4rem; border-top: 1px solid var(--oh-champagne-12); }
 .oh-analysis-label { margin: 0 0 var(--oh-space-4); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oh-champagne-on); }
 .oh-analysis-status { position: absolute; top: 3.5rem; margin: 0; color: #c8c0d6; font-size: .85rem; }
 .oh-analysis-demo h4 { margin: 0 0 .4rem; font-size: .84rem; color: var(--oh-champagne-on); font-weight: 500; }
@@ -1354,12 +1392,12 @@ html.exp-journey.exp-starmap .oh-starmap-stage {
 .oh-starmap-controls .oh-starmap-progress { margin: 0; }
 .oh-starmap-nav {
   width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%;
-  border: 1px solid var(--oh-champagne)55; color: var(--oh-champagne); background: #11101d80;
+  border: 1px solid var(--oh-line-strong); color: var(--oh-champagne); background: #11101d80;
   font-size: 1.35rem; cursor: pointer; touch-action: manipulation;
   transition: opacity var(--oh-fast) ease, background-color var(--oh-fast) ease;
 }
 .oh-starmap-nav:disabled { opacity: 0.3; cursor: default; }
 .oh-starmap-nav:focus-visible { outline: 2px solid var(--oh-champagne); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
-  .oh-starmap-nav:not(:disabled):hover { background-color: var(--oh-champagne)26; }
+  .oh-starmap-nav:not(:disabled):hover { background-color: var(--oh-champagne-12); }
 }

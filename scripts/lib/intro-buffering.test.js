@@ -13,6 +13,7 @@ function setup({ warmed = true, rejected = false, buffered = 2 } = {}) {
       currentTime: 0, currentSrc: '', duration: 4.2, buffered: { length: 1, start: () => 0, end: () => buffered },
       children: [], classList: { add: (...names) => names.forEach(n => classes.add(n)), remove: (...names) => names.forEach(n => classes.delete(n)), contains: n => classes.has(n) },
       append(...children) { this.children.push(...children); },
+      showModal: jest.fn(), close: jest.fn(),
       setAttribute() {}, remove: jest.fn(), pause: jest.fn(),
       removeAttribute: jest.fn(), replaceChildren: jest.fn(), load: jest.fn(),
       play: jest.fn(() => rejected ? Promise.reject(new Error('autoplay')) : Promise.resolve()),
@@ -57,10 +58,13 @@ test('adopts the warmed video and waits for the full intro buffer before prepari
 });
 
 test('skipping during loading removes listeners and never waits for a background download', async () => {
-  const s = setup(); s.intro.emit('playing'); s.skip.emit('click');
+  const s = setup();
+  expect(s.overlay.showModal).toHaveBeenCalledTimes(1);
+  s.intro.emit('playing'); s.skip.emit('click');
   s.intro.buffered.end = () => 4.2; s.intro.emit('progress');
   await jest.advanceTimersByTimeAsync(280);
   expect(await s.result).toEqual({ played: true, unavailable: false });
+  expect(s.overlay.close).toHaveBeenCalledTimes(1);
   expect(s.waitForFilmFrame).not.toHaveBeenCalled(); expect(s.overlay.remove).toHaveBeenCalledTimes(1);
 });
 
