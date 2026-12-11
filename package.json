@@ -333,7 +333,7 @@
     "sharp": "0.35.6",
     "smol-toml": "1.9.1",
     "stream-json": "file:tools/stream-json",
-    "supabase": "3.4.0",
+    "supabase": "3.6.0",
     "typescript": "~6.0.3",
     "vercel": "65.2.0",
     "vitest": "5.1.2",
