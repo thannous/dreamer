@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -293,5 +293,130 @@ await assert.rejects(() => refundGuest(retryReservation.reservation_id), /Servic
 await assert.rejects(() => db.query("select release_authenticated_text_analysis($1,$2,'ANALYSIS_PROVIDER_UNAVAILABLE')",[uid,receiptId]), /Service role required/);
 assert.equal((await db.query("select has_function_privilege('authenticated','public.release_authenticated_text_analysis(uuid,uuid,text)','execute') allowed")).rows[0].allowed,false);
 console.log('PASS text analysis refunds: service-only, owner-bound, idempotent, stale-token safe; retries hold quota; terminal service failures refund; client failures only close pending state; newer requests and image failures unchanged');
+
+
+// Check both completion orders against the migrated procedures. A smaller
+// harness already exercises the quota and transcript binding above.
+await db.exec(`
+  alter table public.dreams add column title text, add column shareable_quote text,
+    add column theme text, add column precise_theme text, add column dream_type text,
+    add column analysis_details jsonb, add column image_url text,
+    add column image_generation_failed boolean, add column image_generation_error_code text;
+  alter table public.ai_jobs add column result_payload jsonb, add column error_message text,
+    add column attempt_count integer default 0, add column started_at timestamptz, add column finished_at timestamptz;
+  create function public.legacy_dream_theme(text) returns text language sql as $$ select $1 $$;
+  select set_config('test.jwt_role','service_role',false), set_config('test.uid','',false);
+`);
+await db.exec(extractFunction('20260916115955_harden_image_retry_exhaustion_and_role_errors.sql',
+  'create or replace function public.admit_ai_job('));
+await db.exec(readFileSync(new URL('../supabase/migrations/20261211133025_parallel_dream_illustration.sql', import.meta.url), 'utf8'));
+const row = async (sql, args) => (await db.query(sql, args)).rows[0];
+const reading = { title: 'The dream', interpretation: 'A reading', theme: 'calm', imagePrompt: 'Prompt for a serial illustration' };
+const directReading = { ...reading, imagePrompt: '', illustrationFromTranscript: true, analysisTranscriptHash: 'v1:01234567' };
+const scenarios = ['image-first', 'reading-first', 'no-early-admission', 'transcript-edited', 'reading-failed', 'no-consent', 'existing-image'];
+for (const [index, state] of scenarios.entries()) {
+  const readingId = randomUUID();
+  const imageId = randomUUID();
+  const analysisRequest = randomUUID();
+  const dreamId = 100 + index;
+  const oldImage = state === 'existing-image' ? 'existing-image' : null;
+  await db.query("insert into dreams(id,user_id,transcript,analysis_status,analysis_request_id,image_url) values($1,$2,'dream A','pending',$3,$4)", [dreamId, uid, analysisRequest, oldImage]);
+  await db.query(`insert into ai_jobs(id,user_id,dream_id,job_type,status,client_request_id,request_payload)
+    values($1,$2,$3,'analyze_dream','running',$4,jsonb_build_object('transcript_sha256',$5::text,'replaceExistingImage',$6::boolean))`,
+    [readingId, uid, dreamId, analysisRequest, hashA, state !== 'no-consent']);
+  const admitImage = id => row('select public.admit_parallel_dream_illustration($1,$2,3,10,600,100,1000) r', [readingId, id]);
+  if (state === 'no-early-admission') {
+    const { r } = await row('select public.complete_authenticated_analysis_job($1,$2,$3,3,10,600,100,1000) r',
+      [readingId, JSON.stringify(directReading), imageId]);
+    assert.equal(r.image_job.status, 'queued');
+    assert.equal(r.image_job.request_payload.analysisTranscriptSha256, hashA);
+    assert.equal(r.image_job.request_payload.prompt, undefined);
+    const { analysis_details: details } = await row('select analysis_details from dreams where id=$1', [dreamId]);
+    assert.equal(details.illustrationJobId, imageId);
+    assert.equal(details.analysisTranscriptHash, directReading.analysisTranscriptHash);
+    continue;
+  }
+  const admission = (await admitImage(imageId)).r;
+  if (state === 'no-consent' || oldImage) {
+    assert.equal(admission, null, state);
+    continue;
+  }
+  assert.equal(admission.job.id, imageId);
+  assert.equal((await admitImage(randomUUID())).r.job.id, imageId, 'duplicate admission retains the job and provider budget');
+  await db.query("update ai_jobs set status='running',attempt_count=1 where id=$1", [imageId]);
+  const finish = async () => (await row("select public.finish_parallel_dream_illustration($1,'published-image') r", [imageId])).r;
+  const complete = async () => (await row('select public.complete_authenticated_analysis_job($1,$2,$3,3,10,600,100,1000) r',
+    [readingId, JSON.stringify(directReading), randomUUID()])).r;
+  const dreamImage = async () => (await row('select image_url from dreams where id=$1', [dreamId])).image_url;
+  if (state === 'transcript-edited') {
+    await db.query("update dreams set transcript='dream B' where id=$1", [dreamId]);
+    assert.equal(await finish(), 'stale');
+    assert.equal((await complete()).code, 'ANALYSIS_TRANSCRIPT_CHANGED');
+    assert.equal(await dreamImage(), null);
+    continue;
+  }
+  if (state === 'reading-first') {
+    assert.equal((await complete()).image_job.status, 'running');
+    assert.equal((await row('select analysis_details from dreams where id=$1', [dreamId])).analysis_details.illustrationJobId, imageId);
+  }
+  assert.equal(await finish(), 'complete');
+  assert.equal(await finish(), 'complete', 'retrying after a lost response commits once');
+  if (state !== 'reading-first') {
+    assert.equal(await dreamImage(), null, 'the image remains private while the reading is pending');
+    assert.equal((await row('select result_payload from ai_jobs where id=$1', [imageId])).result_payload, null);
+  }
+  if (state === 'reading-failed') {
+    await db.query("update ai_jobs set status='failed',error_code='ANALYSIS_PROVIDER_UNAVAILABLE' where id=$1", [readingId]);
+    const discard = async () => (await row('select public.discard_unpublished_dream_illustration($1) r', [readingId])).r;
+    assert.equal(await discard(), 'published-image');
+    assert.equal(await discard(), null);
+    assert.equal(await dreamImage(), null);
+    continue;
+  }
+  if (state === 'image-first') assert.equal((await complete()).image_job.status, 'succeeded');
+  assert.equal(await dreamImage(), 'published-image');
+  assert.equal((await row('select result_payload from ai_jobs where id=$1', [imageId])).result_payload.imageUrl, 'published-image');
+}
+console.log('PASS parallel illustration admission and both finish orders, edit protection, discarded orphans and opt-in');
+
+// The local backend runs without the Realtime process. Exercise the actual
+// migration against a minimal Realtime schema to verify the SQL boundary.
+await db.exec(`
+  create schema realtime;
+  create table realtime.messages(topic text, extension text, event text, payload jsonb, private boolean);
+  alter table realtime.messages enable row level security;
+  grant usage on schema realtime, auth to authenticated;
+  grant select, insert on realtime.messages to authenticated;
+  create function realtime.topic() returns text language sql stable as $$
+    select current_setting('test.realtime_topic', true)
+  $$;
+  create function realtime.send(p jsonb,e text,t text,v boolean) returns void language sql as $$
+    insert into realtime.messages values(t,'broadcast',e,p,v)
+  $$;
+`);
+const migrations = new URL('../supabase/migrations/', import.meta.url);
+await db.exec(readFileSync(new URL('20261211153626_dream_ai_job_updates.sql', migrations), 'utf8'));
+await db.query("update ai_jobs set status='running' where id=$1", [jobId]);
+await db.query("update ai_jobs set status='succeeded' where id=$1", [jobId]);
+const event = await row('select topic,event,payload,private from realtime.messages', []);
+assert.deepEqual(event, {
+  topic: 'dream-jobs:' + uid, event: 'job_finished', private: true,
+  payload: { dreamId: 1, requestId: workerRequest, jobType: 'analyze_dream' },
+});
+await db.exec('set role authenticated');
+await db.query("select set_config('test.realtime_topic',$1,false),set_config('test.uid',$2,false)", [event.topic, uid]);
+assert.equal((await row('select count(*)::integer n from realtime.messages', [])).n, 1);
+await assert.rejects(() => db.query("insert into realtime.messages values($1,'broadcast','job_finished','{}',true)", [event.topic]), /row-level security/);
+await db.query("select set_config('test.uid',$1,false)", [randomUUID()]);
+assert.equal((await row('select count(*)::integer n from realtime.messages', [])).n, 0);
+await db.exec('reset role');
+await db.exec(`
+  create or replace function realtime.send(p jsonb,e text,t text,v boolean) returns void language plpgsql as $$
+  begin raise exception 'Fixture realtime temporarily unavailable'; end $$;
+`);
+await db.query("update ai_jobs set status='running' where id=$1", [jobId]);
+await db.query("update ai_jobs set status='succeeded' where id=$1", [jobId]);
+assert.equal((await row('select status from ai_jobs where id=$1', [jobId])).status, 'succeeded');
+console.log('PASS private job invalidation, no cross-account read or client send, and durable completion when Realtime fails');
 
 await db.close();

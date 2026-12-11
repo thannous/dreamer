@@ -9,6 +9,8 @@ export type ImageJobRequestPayload = {
   prompt?: string | null;
   transcript?: string | null;
   previousImageUrl?: string | null;
+  analysisTranscriptSha256?: string;
+  pendingImageUrl?: string;
   redacted?: boolean;
   hadPrompt?: boolean;
   hadTranscript?: boolean;
@@ -45,6 +47,40 @@ export type ImageJobRow = {
 type Actor = {
   userId: string | null;
   guestFingerprint: string | null;
+};
+
+export const parallelDreamIllustrationsEnabled = () =>
+  Deno.env.get('DREAMER_PARALLEL_ILLUSTRATIONS') !== 'false';
+
+const readPositiveEnv = (name: string, fallback: number, maximum: number): number => {
+  const parsed = Number(Deno.env.get(name));
+  return Number.isSafeInteger(parsed) && parsed > 0
+    ? Math.min(parsed, maximum)
+    : fallback;
+};
+
+export const resolveImageJobAdmissionPolicy = (
+  tier: 'free' | 'plus',
+  isGuest: boolean
+) => {
+  const actorClass = isGuest ? 'GUEST' : tier === 'plus' ? 'PLUS' : 'FREE';
+  const defaults = isGuest
+    ? { maxActive: 1, maxPerWindow: 2 }
+    : tier === 'plus'
+      ? { maxActive: 2, maxPerWindow: 12 }
+      : { maxActive: 1, maxPerWindow: 4 };
+
+  return {
+    maxAttempts: readPositiveEnv('AI_IMAGE_MAX_ATTEMPTS', 3, 5),
+    maxActive: readPositiveEnv(`AI_IMAGE_MAX_ACTIVE_${actorClass}`, defaults.maxActive, 10),
+    windowSeconds: readPositiveEnv('AI_IMAGE_RATE_WINDOW_SECONDS', 600, 86400),
+    maxPerWindow: readPositiveEnv(
+      `AI_IMAGE_MAX_PER_WINDOW_${actorClass}`,
+      defaults.maxPerWindow,
+      1000
+    ),
+    maxGlobalActive: readPositiveEnv('AI_IMAGE_MAX_GLOBAL_ACTIVE', 200, 10000),
+  };
 };
 
 const WORKER_FUNCTION_NAME = 'image-job-worker';

@@ -170,6 +170,30 @@ Deno.test('with an Anthropic key, analysis runs on Claude Haiku at medium effort
   }
 });
 
+Deno.test('parallel illustration uses a text-only Claude schema and ignores an unsolicited image prompt', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const body = await new Request(input, init).json();
+    assertEquals('imagePrompt' in body.output_config.format.schema.properties, false);
+    assertEquals(body.output_config.format.schema.required.includes('imagePrompt'), false);
+    assertEquals(JSON.stringify(body.messages).includes('imagePrompt'), false);
+    return claudeMessage(JSON.stringify({
+      title: 'The cat', interpretation: 'A cat held close.', imagePrompt: 'Unexpected illustration instructions.',
+    }));
+  };
+  try {
+    const reading = await runDreamAnalysis({
+      anthropicApiKey: 'synthetic-anthropic-key', transcript: 'I held my cat.', lang: 'en', route: 'test',
+      illustrationFromTranscript: true,
+    });
+    assertEquals(reading.imagePrompt, '');
+    assertEquals(reading.promptVersion, 'analysis-2026-12-11.direct-illustration1');
+    assertEquals(reading.interpretation, 'A cat held close.');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 Deno.test('a failed, refused or unusable Claude analysis returns a retryable error without Gemini', async () => {
   const originalFetch = globalThis.fetch;
   const claudeReplies = [

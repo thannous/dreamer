@@ -488,6 +488,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
 }));
 
 jest.mock('@/shared/platform/env', () => ({
+  isAnalysisJobsEnabled: () => false,
   isMockModeEnabled: () => false,
 }));
 

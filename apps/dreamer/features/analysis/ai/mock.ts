@@ -177,11 +177,14 @@ export async function submitDreamAnalysisJob(
 }
 
 export async function getDreamAnalysisJobStatus(
-  jobId: string
+  target: string | { dreamId: number; clientRequestId: string }
 ): Promise<AnalysisJobStatusResponse> {
   await delay(120);
+  const jobId = typeof target === 'string' ? target : `mock-analysis-job-${target.clientRequestId}`;
   const job = mockAnalysisJobs.get(jobId);
-  if (!job) throw Object.assign(new Error('Job not found'), { status: 404 });
+  if (!job || (typeof target !== 'string' && job.dreamId !== target.dreamId)) {
+    throw Object.assign(new Error('Job not found'), { status: 404 });
+  }
 
   const status = Date.now() - job.createdAt < 600 ? 'running' : 'succeeded';
   return {
