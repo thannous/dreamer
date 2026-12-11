@@ -15,7 +15,12 @@ import { keepStoredDreamClass, loadKnownDreamSymbols, runDreamAnalysis } from '.
 import { classifyClaudeError, textAnalysisFailureCode } from '../api/services/claude.ts';
 import { ProviderCircuitOpenError } from '../api/lib/providerCircuit.ts';
 import { isTerminalTextAnalysisFailure } from '../api/lib/textAnalysisRefund.ts';
-import { triggerImageJobWorker } from '../api/services/imageJobs.ts';
+import {
+  parallelDreamIllustrationsEnabled,
+  resolveImageJobAdmissionPolicy,
+  triggerImageJobWorker,
+} from '../api/services/imageJobs.ts';
+import { createStorageHelpers } from '../api/services/storage.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -27,11 +32,6 @@ const getRequiredEnv = (name: string): string => {
   const value = Deno.env.get(name)?.trim();
   if (!value) throw new Error(`Missing ${name}`);
   return value;
-};
-
-const readPositiveEnv = (name: string, fallback: number, maximum: number): number => {
-  const parsed = Number(Deno.env.get(name));
-  return Number.isSafeInteger(parsed) && parsed > 0 ? Math.min(parsed, maximum) : fallback;
 };
 
 const isAuthorized = (req: Request, serviceRoleKey: string): boolean => {
@@ -189,6 +189,11 @@ export const processAnalysisJob = async (input: {
   const adminClient = createAnalysisAdminClient(input.supabaseUrl, input.serviceRoleKey);
   let job: AnalysisJobRow | null = null;
   let attachedPainting: AttachedPainting | null = null;
+  let discardUnpublishedIllustration = false;
+  const failCurrentJob = async (failed: AnalysisJobRow, code: string, message: string) => {
+    await failJob(adminClient, failed, code, message);
+    discardUnpublishedIllustration = failed.request_payload?.replaceExistingImage === true;
+  };
   // An analysis not saved: the painting attached for it leaves the dream only if the dream's
   // text is no longer the one it was painted from. Asked again for the same text, it stays.
   const dropStalePainting = async () => {
@@ -221,21 +226,21 @@ export const processAnalysisJob = async (input: {
 
     if (dreamError) throw dreamError;
     if (!dream) {
-      await failJob(adminClient, job, 'DREAM_NOT_FOUND', 'Dream not found');
+      await failCurrentJob(job, 'DREAM_NOT_FOUND', 'Dream not found');
       return;
     }
     if (String((dream as any).analysis_request_id ?? '') !== job.client_request_id) {
-      await failJob(adminClient, job, 'ANALYSIS_REQUEST_STALE', 'Analysis request is stale');
+      await failCurrentJob(job, 'ANALYSIS_REQUEST_STALE', 'Analysis request is stale');
       return;
     }
     if ((dream as any).analysis_status !== 'pending' || (dream as any).is_analyzed === true) {
-      await failJob(adminClient, job, 'ANALYSIS_STATE_CONFLICT', 'Dream analysis state changed');
+      await failCurrentJob(job, 'ANALYSIS_STATE_CONFLICT', 'Dream analysis state changed');
       return;
     }
 
     const transcript = (dream as any).transcript;
     if (!(await hasAuthorizedAnalysisTranscript(job, transcript))) {
-      await failJob(adminClient, job, 'ANALYSIS_TRANSCRIPT_CHANGED', 'Dream transcript changed');
+      await failCurrentJob(job, 'ANALYSIS_TRANSCRIPT_CHANGED', 'Dream transcript changed');
       return;
     }
 
@@ -244,7 +249,7 @@ export const processAnalysisJob = async (input: {
       AI_REQUEST_LIMITS.transcriptRequestChars
     );
     if (!resolvedTranscript.ok) {
-      await failJob(adminClient, job, 'INVALID_TRANSCRIPT', 'Dream transcript is invalid');
+      await failCurrentJob(job, 'INVALID_TRANSCRIPT', 'Dream transcript is invalid');
       return;
     }
 
@@ -253,7 +258,7 @@ export const processAnalysisJob = async (input: {
       { p_user_id: job.user_id }
     );
     if (tierError) throw tierError;
-    const imageTier = tierData === 'plus' || tierData === 'premium' ? 'PLUS' : 'FREE';
+    const imageTier = tierData === 'plus' || tierData === 'premium' ? 'plus' : 'free';
     const lang = String(job.request_payload?.lang ?? 'en');
     // A reading prepared while the account's analyses were used up is this analysis: the
     // model is not asked twice for the same dream, text and language.
@@ -263,6 +268,29 @@ export const processAnalysisJob = async (input: {
       lang,
       transcriptSha256: await transcriptSha256(resolvedTranscript.storedTranscript),
     });
+    const imagePolicy = resolveImageJobAdmissionPolicy(imageTier, false);
+    const earlyIllustration = !prepared && job.request_payload?.replaceExistingImage === true && parallelDreamIllustrationsEnabled()
+      ? Promise.resolve(adminClient.rpc('admit_parallel_dream_illustration', {
+          p_analysis_job_id: job.id,
+          p_image_job_id: crypto.randomUUID(),
+          p_image_max_attempts: imagePolicy.maxAttempts,
+          p_image_max_active_per_actor: imagePolicy.maxActive,
+          p_image_window_seconds: imagePolicy.windowSeconds,
+          p_image_max_created_in_window: imagePolicy.maxPerWindow,
+          p_max_global_active: imagePolicy.maxGlobalActive,
+        })).then(({ data, error }) => {
+          if (error) {
+            console.warn('[analysis-job-worker] Early illustration admission unavailable', { code: error.code });
+            return;
+          }
+          const image = (data as { job?: { id: string; status: string } } | null)?.job;
+          // The analysis owns admission, and the existing image worker owns rendering and retries.
+          if (image?.status === 'queued') {
+            const dispatch = triggerImageJobWorker({ ...input, jobId: image.id });
+            if (!runInBackground(dispatch)) void dispatch;
+          }
+        }).catch(() => console.warn('[analysis-job-worker] Early illustration admission unavailable'))
+      : undefined;
     const reading = prepared ?? await runDreamAnalysis({
       anthropicApiKey: Deno.env.get('ANTHROPIC_API_KEY')?.trim(),
       transcript: resolvedTranscript.promptTranscript,
@@ -271,6 +299,8 @@ export const processAnalysisJob = async (input: {
       knownSymbols: await loadKnownDreamSymbols(adminClient, job.user_id, job.dream_id, '/analysis-job-worker'),
       route: '/analysis-job-worker',
     });
+    // Settle admission, not rendering, before the completion RPC looks up the illustration.
+    await earlyIllustration;
     const analysis = keepStoredDreamClass(dream as Record<string, unknown>, reading);
     // Opened with no illustration asked, the dream gets the painting its preview already paid
     // for before its analysis shows as done, so the app reads both at once. A painting still
@@ -288,19 +318,11 @@ export const processAnalysisJob = async (input: {
         p_job_id: job.id,
         p_analysis_result: analysis,
         p_image_job_id: crypto.randomUUID(),
-        p_image_max_attempts: readPositiveEnv('AI_IMAGE_MAX_ATTEMPTS', 3, 5),
-        p_image_max_active_per_actor: readPositiveEnv(
-          `AI_IMAGE_MAX_ACTIVE_${imageTier}`,
-          imageTier === 'PLUS' ? 2 : 1,
-          10
-        ),
-        p_image_window_seconds: readPositiveEnv('AI_IMAGE_RATE_WINDOW_SECONDS', 600, 86400),
-        p_image_max_created_in_window: readPositiveEnv(
-          `AI_IMAGE_MAX_PER_WINDOW_${imageTier}`,
-          imageTier === 'PLUS' ? 12 : 4,
-          1000
-        ),
-        p_max_global_active: readPositiveEnv('AI_IMAGE_MAX_GLOBAL_ACTIVE', 200, 10000),
+        p_image_max_attempts: imagePolicy.maxAttempts,
+        p_image_max_active_per_actor: imagePolicy.maxActive,
+        p_image_window_seconds: imagePolicy.windowSeconds,
+        p_image_max_created_in_window: imagePolicy.maxPerWindow,
+        p_max_global_active: imagePolicy.maxGlobalActive,
       }
     );
     if (completionError) throw completionError;
@@ -310,8 +332,7 @@ export const processAnalysisJob = async (input: {
       // Refused (the text edited or the analysis asked again meanwhile): the painting of a
       // former text leaves the dream.
       await dropStalePainting();
-      await failJob(
-        adminClient,
+      await failCurrentJob(
         job,
         String(completion.code ?? 'ANALYSIS_COMPLETION_FAILED'),
         'Analysis completion failed'
@@ -319,10 +340,11 @@ export const processAnalysisJob = async (input: {
       return;
     }
 
+    discardUnpublishedIllustration = completion.discard_unpublished_image === true;
     const imageJobId = typeof completion.image_job?.id === 'string'
       ? completion.image_job.id
       : null;
-    if (imageJobId) {
+    if (imageJobId && completion.image_job?.status === 'queued') {
       await triggerImageJobWorker({
         supabaseUrl: input.supabaseUrl,
         serviceRoleKey: input.serviceRoleKey,
@@ -358,11 +380,28 @@ export const processAnalysisJob = async (input: {
       return;
     }
     await dropStalePainting();
-    await failJob(adminClient, job, serialized.errorCode, serialized.errorMessage);
+    await failCurrentJob(job, serialized.errorCode, serialized.errorMessage);
+  } finally {
+    if (job && discardUnpublishedIllustration) {
+      try {
+        const { data: url, error } = await adminClient.rpc('discard_unpublished_dream_illustration', {
+          p_analysis_job_id: job.id,
+        });
+        if (error) throw error;
+        if (typeof url === 'string') {
+          await createStorageHelpers({
+            supabaseUrl: input.supabaseUrl, supabaseServiceRoleKey: input.serviceRoleKey,
+            storageBucket: input.storageBucket, ownerId: job.user_id,
+          }).deleteImageFromStorage(url);
+        }
+      } catch {
+        console.warn('[analysis-job-worker] Could not discard unpublished illustration', { jobId: job.id });
+      }
+    }
   }
 };
 
-const runInBackground = (task: Promise<void>): boolean => {
+const runInBackground = (task: Promise<unknown>): boolean => {
   const edgeRuntime = (globalThis as {
     EdgeRuntime?: { waitUntil?: (promise: Promise<unknown>) => void };
   }).EdgeRuntime;

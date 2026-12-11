@@ -113,6 +113,8 @@ export const test = base.extend<{ guestApi: GuestApi }>({
         if (!unrouting) throw error;
       }
     };
+    const signedImagePattern = `${origin}/storage/v1/object/sign/dream-images/**`;
+    const signedImage = (route: Route) => route.continue();
     const turnstile = (route: Route) => route.fulfill({ contentType: 'text/javascript', body: TURNSTILE_STUB });
     let routed = false;
     try {
@@ -126,6 +128,7 @@ export const test = base.extend<{ guestApi: GuestApi }>({
         }
       }
       await page.route(pattern, forward);
+      await page.route(signedImagePattern, signedImage);
       await page.route('https://challenges.cloudflare.com/turnstile/**', turnstile);
       routed = true;
       await provide({
@@ -137,6 +140,7 @@ export const test = base.extend<{ guestApi: GuestApi }>({
         unrouting = true;
         if (routed) {
           await page.unroute(pattern, forward);
+          await page.unroute(signedImagePattern, signedImage);
           await page.unroute('https://challenges.cloudflare.com/turnstile/**', turnstile);
         }
       } finally {
