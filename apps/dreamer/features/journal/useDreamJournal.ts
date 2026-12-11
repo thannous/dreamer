@@ -24,7 +24,7 @@ import {
   trackProductEvent,
   type AnalysisSource,
 } from '@/shared/analytics/analytics';
-import { isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
+import { isAnalysisRequestId, isResumableAnalysisRequest } from '@/apps/dreamer/features/analysis/request';
 import { keepsDreamName } from '@/apps/dreamer/core/dream/naming';
 import { DreamPersistenceError, requireReadableDreams } from '@/apps/dreamer/features/journal/storage/storageRead';
 import { IncompleteJournalAckError } from '@/apps/dreamer/features/journal/remote/errors';
@@ -62,6 +62,7 @@ import { coerceQuotaError, QuotaError, QuotaErrorCode } from '@/apps/dreamer/fea
 import { wasHttpRequestDispatched } from '@/shared/network/httpDispatch';
 import { getThumbnailUrl } from '@/apps/dreamer/core/dream/images';
 import { getImageJobPollDelay } from '@/apps/dreamer/features/analysis/imageJobPolling';
+import { useDreamJobUpdates } from '@/apps/dreamer/features/analysis/useDreamJobUpdates';
 import { logger } from '@/shared/platform/logger';
 import type {
   DreamAnalysis,
@@ -71,6 +72,7 @@ import type {
 } from '@/apps/dreamer/core/types';
 import {
   analyzeDream as analyzeDreamText,
+  type AnalysisJobStatusResponse,
   getDreamAnalysisJobStatus,
   getImageGenerationJobStatus,
   submitDreamAnalysisJob,
@@ -121,8 +123,13 @@ const isActiveImageJobStatus = (
   status: DreamAnalysis['imageJobStatus'] | 'succeeded' | 'failed' | undefined
 ): status is 'queued' | 'running' => status === 'queued' || status === 'running';
 
-const waitForPollDelay = (delayMs: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, delayMs));
+// With an open subscription, the poll is only a fallback for a missed update.
+const liveJobFallbackDelay = (delay: number, connected: boolean) => connected ? Math.max(8000, delay) : delay;
+
+const legacyJobLookup = (error: unknown) => {
+  const status = (error as { status?: number } | null)?.status;
+  return status === 400 || status === 404;
+};
 
 /** A pending image job whose dream has not been seen for this long is no longer waited for. */
 const IMAGE_JOB_ABANDONED_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -263,6 +270,13 @@ export const useDreamJournal = () => {
   // In-memory only: lets screens outside recording surface an in-flight
   // analysis (and its outcome) without reading persisted dream state.
   const [activeAnalysis, setActiveAnalysis] = useState<{ dreamId: number } | null>(null);
+  const { subscribe: subscribeToJobUpdates, hasLiveUpdates } = useDreamJobUpdates(
+    user?.id,
+    canUseRemoteSync && isAppActive && hasNetwork && (
+      activeAnalysis !== null || dreams.some((dream) => isActiveImageJobStatus(dream.imageJobStatus)
+        || (dream.analysisStatus === 'pending' && isResumableAnalysisRequest(dream)))
+    ),
+  );
   const [lastAnalysisOutcome, setLastAnalysisOutcome] = useState<{
     dreamId: number;
     status: 'done' | 'failed';
@@ -417,16 +431,14 @@ export const useDreamJournal = () => {
   const registerPendingImageJob = useCallback(
     async (
       dream: DreamAnalysis,
-      job: { jobId: string; clientRequestId: string; status: 'queued' | 'running' }
+      job: Pick<PendingImageJob, 'jobId' | 'clientRequestId' | 'status' | 'analysisRequestId'>
     ) => {
       imageJobPollAttemptRef.current = 0;
       const nextJobs = [
         {
           dreamId: dream.id,
           remoteDreamId: dream.remoteId,
-          jobId: job.jobId,
-          clientRequestId: job.clientRequestId,
-          status: job.status,
+          ...job,
           requestedAt: Date.now(),
         },
         ...pendingImageJobsRef.current.filter(
@@ -490,10 +502,21 @@ export const useDreamJournal = () => {
     [registerPendingImageJob, resolveCurrentDream]
   );
 
-  const waitForAnalysisJob = useCallback(async (jobId: string) => {
+  const waitForAnalysisJob = useCallback(async (jobId: string, remoteId: number, requestId: string) => {
     for (let attempt = 0; attempt < MAX_ANALYSIS_JOB_POLL_ATTEMPTS; attempt += 1) {
       if (attempt > 0) {
-        await waitForPollDelay(getAnalysisJobPollDelay(attempt - 1));
+        await new Promise<void>((resolve) => {
+          const finishWait = () => {
+            clearTimeout(timer);
+            unsubscribe();
+            resolve();
+          };
+          const timer = setTimeout(finishWait, liveJobFallbackDelay(getAnalysisJobPollDelay(attempt - 1), hasLiveUpdates()));
+          const unsubscribe = subscribeToJobUpdates((update) => {
+            if (update.jobType === 'analyze_dream' && update.dreamId === remoteId
+              && update.requestId === requestId) finishWait();
+          });
+        });
       }
 
       // Avoid spending radio/battery while backgrounded. The server-owned job
@@ -511,7 +534,7 @@ export const useDreamJournal = () => {
     }
 
     return null;
-  }, []);
+  }, [hasLiveUpdates, subscribeToJobUpdates]);
 
   const markDreamConflict = useCallback(
     async (dream: DreamAnalysis, remoteDream?: DreamAnalysis, message?: string) => {
@@ -1102,8 +1125,26 @@ export const useDreamJournal = () => {
         return;
       }
 
-      const status = await getImageGenerationJobStatus(job.jobId);
-      // Analysis and image polling run independently. Never apply the image
+      const accountEpoch = analysisEpochRef.current;
+      if (job.analysisRequestId && observedDream.analysisRequestId !== job.analysisRequestId) {
+        await removePendingImageJob(job.jobId);
+        return;
+      }
+
+      let pairedStatus;
+      if (job.analysisRequestId && job.remoteDreamId != null) {
+        try {
+          const workflow = await getDreamAnalysisJobStatus({
+            dreamId: job.remoteDreamId, clientRequestId: job.analysisRequestId,
+          });
+          if (workflow.imageStatus?.jobId === job.jobId) pairedStatus = workflow.imageStatus;
+        } catch (error) {
+          if (!legacyJobLookup(error)) throw error;
+        }
+      }
+      const status = pairedStatus ?? await getImageGenerationJobStatus(job.jobId);
+      if (accountEpoch !== analysisEpochRef.current) return;
+      // Never apply the image
       // response to the snapshot captured before the network request: a fast
       // image job can otherwise restore `analysisStatus: pending` after the
       // interpretation has already been persisted.
@@ -1111,6 +1152,11 @@ export const useDreamJournal = () => {
         ? { id: job.dreamId, remoteId: job.remoteDreamId } : job.dreamId);
       if (!currentDream) {
         if (isAbandonedImageJob(job)) await removePendingImageJob(job.jobId);
+        return;
+      }
+
+      if (job.analysisRequestId && currentDream.analysisRequestId !== job.analysisRequestId) {
+        await removePendingImageJob(job.jobId);
         return;
       }
 
@@ -1155,6 +1201,10 @@ export const useDreamJournal = () => {
           }
         }
         quotaService.invalidate(user);
+        if (job.analysisRequestId && currentDream.analysisStatus === 'done'
+          && accountEpoch === analysisEpochRef.current) {
+          setLastAnalysisOutcome({ dreamId: currentDream.id, status: 'done', completedAt: Date.now() });
+        }
       };
 
       if (status.status === 'succeeded' && status.resultPayload?.imageUrl) {
@@ -1163,6 +1213,8 @@ export const useDreamJournal = () => {
         });
         const nextDream: DreamAnalysis = {
           ...currentDream,
+          analysisIllustrationJobId: currentDream.analysisIllustrationJobId === job.jobId
+            ? undefined : currentDream.analysisIllustrationJobId,
           imageUrl: status.resultPayload.imageUrl,
           thumbnailUrl: getThumbnailUrl(status.resultPayload.imageUrl),
           imageSource: 'ai',
@@ -1181,11 +1233,15 @@ export const useDreamJournal = () => {
             // succeeded. Refresh that server-owned revision instead of sending a
             // redundant stale update that would create a revision conflict.
             const remoteDream = await fetchDreamFromSupabase(currentDream.remoteId, user?.id);
+            if (accountEpoch !== analysisEpochRef.current) return;
+            const latest = resolveDreamTarget(dreamsRef.current, currentDream);
+            if (!latest || (job.analysisRequestId && latest.analysisRequestId !== job.analysisRequestId)) return;
             const refreshedDream = mergeServerDreamWithLocalState(remoteDream, nextDream);
             await persistRemoteDreams((prev) => upsertDream(prev, refreshedDream));
             await finalizeTerminalImageJob(true);
             return;
           } catch (error) {
+            if (accountEpoch !== analysisEpochRef.current) return;
             logger.warn('[useDreamJournal] Failed to refresh the completed image job from the server', error);
             await persistDreamClientState(nextDream);
             await finalizeTerminalImageJob(true);
@@ -1207,6 +1263,8 @@ export const useDreamJournal = () => {
 
       const failedDream: DreamAnalysis = {
         ...currentDream,
+        analysisIllustrationJobId: currentDream.analysisIllustrationJobId === job.jobId
+          ? undefined : currentDream.analysisIllustrationJobId,
         imageGenerationFailed: currentDream.imageUrl ? currentDream.imageGenerationFailed : true,
         imageJobId: undefined,
         imageJobStatus: undefined,
@@ -1215,7 +1273,10 @@ export const useDreamJournal = () => {
         imageJobErrorMessage: status.errorMessage ?? undefined,
       };
 
-      if (!currentDream.imageUrl) {
+      if (job.analysisRequestId) {
+        // Paired success and failure belong to the server's reading transaction.
+        await persistDreamClientState(failedDream);
+      } else if (!currentDream.imageUrl) {
         try {
           await updateDream(failedDream);
         } catch (error) {
@@ -1255,15 +1316,39 @@ export const useDreamJournal = () => {
     return () => { active = false; };
   }, [hydratePendingImageJobs, loaded]);
 
+  // The reading can complete while the app is gone. Its server snapshot names
+  // an illustration still in progress, even if the client never saved a job.
+  useEffect(() => {
+    if (!loaded || !canUseRemoteSync || !isAnalysisJobsEnabled() || pendingImageJobsVersion === 0) return;
+    const pending = dreams.find((dream) => dream.remoteId != null && dream.analysisStatus === 'done'
+      && getDreamSyncState(dream) === 'clean' && isAnalysisRequestId(dream.analysisRequestId)
+      && isAnalysisRequestId(dream.analysisIllustrationJobId)
+      && !pendingImageJobsRef.current.some((job) => job.remoteDreamId === dream.remoteId));
+    if (!pending || !isAnalysisRequestId(pending.analysisRequestId)) return;
+    const jobId = pending.analysisIllustrationJobId;
+    if (!isAnalysisRequestId(jobId)) return;
+    void registerPendingImageJob(pending, {
+      jobId,
+      clientRequestId: pending.analysisRequestId,
+      analysisRequestId: pending.analysisRequestId,
+      status: 'queued',
+    }).catch((error) => logger.warn('[useDreamJournal] Failed to recover the paired illustration', error));
+  }, [canUseRemoteSync, dreams, loaded, pendingImageJobsVersion, registerPendingImageJob]);
+
   useEffect(() => {
     if (!loaded || !hasNetwork || !isAppActive || pendingImageJobsRef.current.length === 0) {
       return;
     }
 
     let cancelled = false;
+    let polling = false;
+    let refreshRequested = false;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
     const poll = async () => {
+      if (cancelled || polling) return;
+      polling = true;
+      if (timeoutId) clearTimeout(timeoutId);
       const jobs = [...pendingImageJobsRef.current];
       for (const job of jobs) {
         if (cancelled) {
@@ -1278,23 +1363,33 @@ export const useDreamJournal = () => {
       }
 
       if (!cancelled && pendingImageJobsRef.current.length > 0) {
-        const delayMs = getImageJobPollDelay(imageJobPollAttemptRef.current);
-        imageJobPollAttemptRef.current += 1;
+        const delayMs = refreshRequested ? 0
+          : liveJobFallbackDelay(getImageJobPollDelay(imageJobPollAttemptRef.current), hasLiveUpdates());
+        if (!refreshRequested) imageJobPollAttemptRef.current += 1;
+        refreshRequested = false;
         timeoutId = setTimeout(() => {
           void poll();
         }, delayMs);
       }
+      polling = false;
     };
 
+    const unsubscribe = subscribeToJobUpdates((update) => {
+      if (update.jobType !== 'generate_image' || !pendingImageJobsRef.current.some((job) =>
+        job.remoteDreamId === update.dreamId && job.clientRequestId === update.requestId)) return;
+      if (polling) refreshRequested = true;
+      else void poll();
+    });
     void poll();
 
     return () => {
       cancelled = true;
+      unsubscribe();
       if (timeoutId) {
         clearTimeout(timeoutId);
       }
     };
-  }, [hasNetwork, isAppActive, loaded, pendingImageJobsVersion, reconcileImageJob]);
+  }, [hasLiveUpdates, hasNetwork, isAppActive, loaded, pendingImageJobsVersion, reconcileImageJob, subscribeToJobUpdates]);
 
   // A durable analysis can finish while the process is gone. Reattach to its
   // persisted result without admitting another job or writing server state.
@@ -1306,6 +1401,8 @@ export const useDreamJournal = () => {
 
     const epoch = analysisEpochRef.current;
     let cancelled = false;
+    let polling = false;
+    let refreshRequested = false;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     let attempt = 0;
     const isCurrent = () => !cancelled && isAppActiveRef.current && analysisScopeRef.current === userScope &&
@@ -1318,10 +1415,23 @@ export const useDreamJournal = () => {
         matchesDreamTarget(getMutationDreamTarget(mutation), dream));
 
     const poll = async () => {
+      if (cancelled || polling) return;
+      polling = true;
+      if (timeoutId) clearTimeout(timeoutId);
       const pending = dreamsRef.current.filter(isObservable);
       for (const pendingDream of pending) {
         if (!isCurrent()) return;
         try {
+          let workflow: AnalysisJobStatusResponse | undefined;
+          try {
+            workflow = await getDreamAnalysisJobStatus({
+              dreamId: pendingDream.remoteId!, clientRequestId: pendingDream.analysisRequestId!,
+            });
+          } catch (error) {
+            if (!legacyJobLookup(error)) throw error;
+          }
+          if (workflow?.status === 'queued' || workflow?.status === 'running') continue;
+          if (!isCurrent()) return;
           const remoteDream = await fetchDreamFromSupabase(pendingDream.remoteId!, user.id);
           if (!isCurrent()) return;
           if (remoteDream.remoteId !== pendingDream.remoteId ||
@@ -1358,11 +1468,13 @@ export const useDreamJournal = () => {
             analysisStatusOverridesRef.current.delete(getDreamIdentityKey(pendingDream));
             analysisRequestIdsRef.current.delete(getDreamIdentityKey(pendingDream));
             quotaService.invalidate(user);
-            setLastAnalysisOutcome({
-              dreamId: pendingDream.id,
-              status: remoteDream.analysisStatus,
-              completedAt: Date.now(),
-            });
+            if (!isAnalysisRequestId(remoteDream.analysisIllustrationJobId)) {
+              setLastAnalysisOutcome({
+                dreamId: pendingDream.id,
+                status: remoteDream.analysisStatus,
+                completedAt: Date.now(),
+              });
+            }
           }
         } catch (error) {
           if (isCurrent()) logger.warn('[useDreamJournal] Failed to refresh pending analysis', error);
@@ -1371,17 +1483,28 @@ export const useDreamJournal = () => {
       attempt += 1;
       if (isCurrent() && attempt < MAX_ANALYSIS_JOB_POLL_ATTEMPTS &&
         dreamsRef.current.some(isObservable)) {
-        timeoutId = setTimeout(() => { void poll(); }, getAnalysisJobPollDelay(attempt - 1));
+        const delay = refreshRequested ? 0
+          : liveJobFallbackDelay(getAnalysisJobPollDelay(attempt - 1), hasLiveUpdates());
+        timeoutId = setTimeout(() => { void poll(); }, delay);
+        refreshRequested = false;
       }
+      polling = false;
     };
 
+    const unsubscribe = subscribeToJobUpdates((update) => {
+      if (update.jobType !== 'analyze_dream' || !dreamsRef.current.some((dream) =>
+        isObservable(dream) && dream.remoteId === update.dreamId && dream.analysisRequestId === update.requestId)) return;
+      if (polling) refreshRequested = true;
+      else void poll();
+    });
     void poll();
     return () => {
       cancelled = true;
+      unsubscribe();
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [activeAnalysis, canUseRemoteSync, dreams, dreamsRef, hasNetwork, isAppActive, loaded,
-    livePendingMutationsRef, pendingMutationsLoaded, pendingMutationsScope, persistRemoteDreams, user, userScope]);
+  }, [activeAnalysis, canUseRemoteSync, dreams, dreamsRef, hasLiveUpdates, hasNetwork, isAppActive, loaded,
+    livePendingMutationsRef, pendingMutationsLoaded, pendingMutationsScope, persistRemoteDreams, subscribeToJobUpdates, user, userScope]);
 
   /**
    * Queue async image generation for an existing dream
@@ -1732,7 +1855,13 @@ export const useDreamJournal = () => {
         analysisStatusOverridesRef.current.set(getDreamIdentityKey(dream), 'done');
         const mergedDream = mergeServerDreamWithLocalState(remoteDream, latestDream);
         const stampedDream = stampDreamAnalysisTranscript(mergedDream, mergedDream.transcript);
-        await updateDream(stampedDream);
+        // New workers persist the transcript stamp with the reading. The returned
+        // snapshot needs no write-back, including its pending illustration marker.
+        if (remoteDream.analysisTranscriptHash === stampedDream.analysisTranscriptHash) {
+          await persistDreamClientState(stampedDream);
+        } else {
+          await updateDream(stampedDream);
+        }
         await syncPendingMutations({ target: stampedDream });
         const refreshedDream = resolveCurrentDream(stampedDream);
 
@@ -1745,7 +1874,10 @@ export const useDreamJournal = () => {
         analysisRequestIdsRef.current.delete(getDreamIdentityKey(dream));
         quotaService.invalidate(user);
         emitProgress(AnalysisStep.COMPLETE);
-        setLastAnalysisOutcome({ dreamId, status: 'done', completedAt: Date.now() });
+        if (!pendingImageJobsRef.current.some((job) =>
+          job.remoteDreamId === refreshedDream.remoteId && job.analysisRequestId === requestId)) {
+          setLastAnalysisOutcome({ dreamId, status: 'done', completedAt: Date.now() });
+        }
         return refreshedDream;
       };
 
@@ -1784,7 +1916,7 @@ export const useDreamJournal = () => {
           submission = 'accepted';
           markPerformance('analysis.job_accepted', { trace: analysisTrace });
 
-          const status = await waitForAnalysisJob(command.jobId);
+          const status = await waitForAnalysisJob(command.jobId, syncedDream.remoteId!, requestId);
           assertAnalysisScope();
           markPerformance('analysis.result_observed', { trace: analysisTrace, terminal: Boolean(status) });
           if (!status) {
@@ -1796,7 +1928,10 @@ export const useDreamJournal = () => {
           }
 
           let latestDream = resolveCurrentDream(syncedDream);
-          const imageJob = status.resultPayload?.imageJob;
+          const liveImage = status.imageStatus;
+          const imageJob = liveImage
+            ? { id: liveImage.jobId, status: liveImage.status, client_request_id: liveImage.clientRequestId }
+            : status.resultPayload?.imageJob;
           if (
             shouldReplaceImage
             && imageJob
@@ -1806,13 +1941,14 @@ export const useDreamJournal = () => {
             latestDream = await registerPendingImageJob(latestDream, {
               jobId: imageJob.id,
               clientRequestId: imageJob.client_request_id,
+              analysisRequestId: liveImage ? requestId : undefined,
               status: imageJob.status,
             });
-          } else if (shouldReplaceImage && status.resultPayload?.imageJobErrorCode) {
+          } else if (shouldReplaceImage && (liveImage?.status === 'failed' || status.resultPayload?.imageJobErrorCode)) {
             latestDream = {
               ...latestDream,
               imageGenerationFailed: !latestDream.imageUrl,
-              imageJobErrorCode: status.resultPayload.imageJobErrorCode,
+              imageJobErrorCode: liveImage?.errorCode ?? status.resultPayload?.imageJobErrorCode ?? undefined,
             };
             await persistDreamClientState(latestDream);
           }
