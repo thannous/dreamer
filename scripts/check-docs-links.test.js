@@ -5,13 +5,37 @@
 // current policy: persistent 502/503/504 warn; missing pages and other errors still fail.
 // The real publication journey cannot reliably make third-party sites fail or recover on demand.
 const http = require('http');
-const { checkExternalUrl, classifyUrl } = require('./check-docs-links');
+const { checkExternalUrl, classifyUrl, collectExternalUrl, extractLinksFromHtml } = require('./check-docs-links');
 
 it('checks current CDN image paths as internal targets, including misspellings', () => {
   const media = { config: { delivery: 'cdn', publicOrigin: 'https://media.noctalia.app' }, manifest: { release: 'verified' } };
   expect(classifyUrl('https://media.noctalia.app/releases/verified/img/missing.webp', media)).toEqual({ kind: 'internal', path: '/img/missing.webp', protocol: 'https:' });
   expect(classifyUrl('https://elsewhere.example/releases/verified/img/missing.webp', media).kind).toBe('external');
   expect(classifyUrl('https://media.noctalia.app/releases/another/img/gift.webp', media).kind).toBe('external');
+});
+
+it('only checks connectivity for a standalone preconnect to an origin, never a resource', () => {
+  const origin = 'https://media.noctalia.app';
+  const hint = `<link href="${origin}" rel=" PRECONNECT " crossorigin>`;
+  const collect = (html) => {
+    const urls = new Map();
+    for (const link of extractLinksFromHtml(html)) {
+      collectExternalUrl(urls, classifyUrl(link.raw).url, link, 1);
+    }
+    return [...urls];
+  };
+  expect(collect(hint + hint)).toEqual([[origin + '/', true]]);
+  for (const resource of [
+    `<a href="${origin}/">Media</a>`,
+    `<link rel="preload" as="image" href="${origin}">`,
+    `<link rel="preconnect stylesheet" href="${origin}">`,
+    `<img src="${origin}">`,
+  ]) {
+    expect(collect(hint + resource)).toEqual([[origin + '/', false]]);
+    expect(collect(resource + hint)).toEqual([[origin + '/', false]]);
+  }
+  expect(collect(`<link rel="preconnect" href="${origin}/missing.webp">`))
+    .toEqual([[origin + '/missing.webp', false]]);
 });
 
 describe('checkExternalUrl', () => {
@@ -47,6 +71,15 @@ describe('checkExternalUrl', () => {
     const result = await checkExternalUrl(baseUrl + path, { timeoutMs: 5000, retryDelaysMs: [5, 5] });
     return { result, methods: seen.get(path) };
   };
+
+  it('distinguishes a connected origin with no index from a missing page or a failed connection', async () => {
+    const options = { timeoutMs: 5000, preconnectOnly: true };
+    scripts.set('/', [404]);
+    expect(await checkExternalUrl(baseUrl, options)).toEqual({ ok: true, status: 404 });
+    expect(await checkExternalUrl(baseUrl, { timeoutMs: 5000 })).toEqual({ ok: false, status: 404 });
+    scripts.set('/', ['drop']);
+    expect(await checkExternalUrl(baseUrl, options)).toMatchObject({ ok: false, status: 0 });
+  });
 
   it('accepts a page whose HEAD gets a gateway error and whose GET succeeds', async () => {
     expect(await check('/head-502', [502, 200])).toEqual({ result: { ok: true, status: 200 }, methods: ['HEAD', 'GET'] });

@@ -139,8 +139,11 @@ function extractLinksFromHtml(content) {
 
   const pushAttr = (tagName, attr) => {
     for (const tag of matchTags(content, tagName)) {
-      const value = parseTagAttributes(tag).get(attr);
-      if (value) links.push({ raw: value, tag: tagName, attr });
+      const attrs = parseTagAttributes(tag);
+      const value = attrs.get(attr);
+      if (!value) continue;
+      const preconnect = tagName === 'link' && attrs.get('rel')?.trim().toLowerCase() === 'preconnect';
+      links.push({ raw: value, tag: tagName, attr, preconnect });
     }
   };
 
@@ -196,7 +199,15 @@ function extractAnchorsFromHtml(content) {
   return ids;
 }
 
-async function checkExternalUrl(url, { timeoutMs, retryDelaysMs = TRANSIENT_HTTP_RETRY_DELAYS_MS }) {
+// A preconnect opens a connection. It does not request a document at the
+// origin root. A real link to the same URL must still pass the full check.
+function collectExternalUrl(urls, url, link, limit) {
+  if (!urls.has(url) && urls.size >= limit) return;
+  const originOnly = link.preconnect === true && url === new URL(url).origin + '/';
+  urls.set(url, originOnly && urls.get(url) !== false);
+}
+
+async function checkExternalUrl(url, { timeoutMs, retryDelaysMs = TRANSIENT_HTTP_RETRY_DELAYS_MS, preconnectOnly = false }) {
   // Each request gets the whole timeout, so spaced retries are never cut short by an earlier one.
   const request = async (method) => {
     const controller = new AbortController();
@@ -204,7 +215,7 @@ async function checkExternalUrl(url, { timeoutMs, retryDelaysMs = TRANSIENT_HTTP
     try {
       const response = await fetch(url, {
         method,
-        redirect: 'follow',
+        redirect: preconnectOnly ? 'manual' : 'follow',
         signal: controller.signal,
         headers: EXTERNAL_CHECK_HEADERS
       });
@@ -219,6 +230,16 @@ async function checkExternalUrl(url, { timeoutMs, retryDelaysMs = TRANSIENT_HTTP
   const formatError = (error) => String(error && error.message ? error.message : error);
   const canSkipTransientNetworkError = (errorMessage) =>
     TRANSIENT_EXTERNAL_ERROR_PATTERN.test(errorMessage);
+  if (preconnectOnly) {
+    try {
+      // Any HTTP response proves the connection succeeded, even when a
+      // media server has no index. DNS, TLS and connection failures block.
+      const { status } = await request('HEAD');
+      return { ok: true, status };
+    } catch (error) {
+      return { ok: false, status: 0, error: formatError(error) };
+    }
+  }
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const checkResponse = async (response) => {
@@ -308,7 +329,7 @@ async function main() {
   };
 
   const brokenInternal = [];
-  const externalUrls = new Set();
+  const externalUrls = new Map();
   let totalLinkRefs = 0;
 
   for (const pageRel of htmlFiles) {
@@ -332,7 +353,7 @@ async function main() {
       }
 
       if (classified.kind === 'external') {
-        if (checkExternal && externalUrls.size < maxExternal) externalUrls.add(classified.url);
+        if (checkExternal) collectExternalUrl(externalUrls, classified.url, link, maxExternal);
         continue;
       }
 
@@ -403,8 +424,8 @@ async function main() {
     const list = [...externalUrls];
     console.log(`\nChecking external URLs: ${list.length} (concurrency=${concurrency}, timeoutMs=${timeoutMs})`);
 
-    const results = await mapLimit(list, concurrency, async (url) => {
-      const res = await checkExternalUrl(url, { timeoutMs });
+    const results = await mapLimit(list, concurrency, async ([url, preconnectOnly]) => {
+      const res = await checkExternalUrl(url, { timeoutMs, preconnectOnly });
       return { url, ...res };
     });
 
@@ -480,4 +501,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { checkExternalUrl, classifyUrl };
+module.exports = { checkExternalUrl, classifyUrl, collectExternalUrl, extractLinksFromHtml };
