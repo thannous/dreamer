@@ -625,6 +625,8 @@ function RootLayoutNav({
         currentPath?.startsWith('/sleep-sounds') ||
         currentPath?.startsWith('/weekly-recap') ||
         currentPath?.startsWith('/moon-letter') ||
+        currentPath?.startsWith('/constellations') ||
+        currentPath?.startsWith('/constellation/') ||
         currentPath?.startsWith('/collection');
 
       if (__DEV__) {
@@ -910,6 +912,8 @@ const RootNavigator = memo(function RootNavigator({
             <Stack.Screen name="paywall" options={{ headerShown: false }} />
             <Stack.Screen name="weekly-recap" options={{ headerShown: false }} />
             <Stack.Screen name="moon-letter" options={{ headerShown: false }} />
+            <Stack.Screen name="constellations" options={{ headerShown: false }} />
+            <Stack.Screen name="constellation/[key]" options={{ headerShown: false }} />
             <Stack.Screen name="collection" options={{ headerShown: false }} />
             {/* Lucid screens live under apps/lucid/app only (Lucid's own router root). */}
             <Stack.Screen name="auth/reset-password" options={{ headerShown: false }} />

@@ -733,6 +733,7 @@ export function consumeWebRouteRetry(): string | null {
 const STATIC_NATIVE_ROUTES = new Set([
   'add-dream',
   'collection',
+  'constellations',
   'dream-guides',
   'explore',
   'journal',
@@ -749,6 +750,7 @@ const STATIC_NATIVE_ROUTES = new Set([
   'weekly-recap',
 ]);
 const PARAMETERIZED_NATIVE_ROUTES = new Set([
+  'constellation',
   'dream-categories',
   'dream-chat',
   'dream-guide',

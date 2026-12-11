@@ -128,6 +128,8 @@ export const SlideInDown = { springify: () => springifyChain, ...enteringChain }
 export const SlideOutDown = enteringChain;
 export const LinearTransition = enteringChain;
 export const CurvedTransition = enteringChain;
+/** Layout animations never run in tests: the config only passes its children through. */
+export const LayoutAnimationConfig = ({ children }: { children?: unknown }) => children;
 
 export default Animated;
 export { createAnimatedComponent };

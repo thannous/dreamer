@@ -1,113 +1,50 @@
-import React, { memo, useCallback, useId, useMemo, useRef, useState } from 'react';
+import * as Haptics from 'expo-haptics';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
   type AccessibilityActionEvent,
-  type GestureResponderEvent,
   type StyleProp,
+  type ViewInstance,
   type ViewStyle,
 } from 'react-native';
 import Animated, { type CSSStyle } from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
-import { PressableScale } from '@/shared/ui/motion';
 import { EASE } from '@/shared/ui/motion/motion';
-import type { DreamSky, SkyConstellation } from '@/apps/dreamer/features/trends/sky';
+import { getBornStar, latestSkyFullMoon, planSkyReplay, type DreamSky } from '@/apps/dreamer/features/trends/sky';
 import { isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
-import type { DreamAnalysis } from '@/apps/dreamer/core/types';
+import type { DreamAnalysis, DreamType } from '@/apps/dreamer/core/types';
 
-import { ConstellationStars } from './ConstellationStars';
-import { ConstellationThread } from './ConstellationThread';
 import { DreamSkyBackdrop, SKY_HEIGHT, SKY_PALETTE } from './DreamSkyBackdrop';
 import { TrendsSectionHead } from './TrendsSectionHead';
+import { TrendsSkyActions } from './TrendsSkyActions';
+import { TrendsSkyChips } from './TrendsSkyChips';
+import { TrendsSkyFacetChips, TrendsSkyLenses } from './TrendsSkyLens';
+import { ConstellationLayer, INSET_X, placeStars, StarField } from './TrendsSkyField';
+import { TrendsSkyAxis, TrendsSkyLegend } from './TrendsSkyLegend';
+import { IGNITION_MS, TrendsSkyIgnition } from './TrendsSkyIgnition';
+import { TrendsSkyNext } from './TrendsSkyNext';
+import { TrendsSkyPoster } from './TrendsSkyPoster';
+import { moonMarksFit, railFits, TrendsSkyMoonMarks, TrendsSkyRail } from './TrendsSkyRail';
+import { tellConstellation, TrendsSkyStory } from './TrendsSkyStory';
+import { useSkyLens } from './useSkyLens';
+import { useSkyReplay } from './useSkyReplay';
+import { useStarTouch } from './useStarTouch';
+import { useSkyShare } from './useSkyShare';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 type FormatDate = (value: Date | number, options?: Intl.DateTimeFormatOptions) => string;
 
-/** Stars keep clear of the sky's rounded edges. */
-const INSET_X = 22;
-const INSET_Y = 26;
-/** A tap this close to a star opens its dream: a finger, not a pixel. */
-const REACH = 30;
-/** A finger that travels farther than this before lifting was sliding over the sky, not tapping a star. */
-const TAP_SLOP = 10;
 /** The other constellations stay faintly drawn behind the chosen one. */
 const DIMMED = 0.16;
 /** TalkBack steps and opens through these; VoiceOver through the adjustable trait and its tap. */
 const READER_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }, { name: 'activate' }];
 /** The ring around the star a screen reader or the keyboard is on. */
 const RING = 30;
-
-type Placed = { dream: DreamAnalysis; x: number; y: number; analyzed: boolean; radius: number; fullMoon: boolean };
-/** Where a finger came down on the sky, and whether it has slid since. */
-type Press = { x: number; y: number; slid: boolean };
-
-/** A finger that ever strays past the slop was sliding, even if it comes back before lifting. */
-const strayed = (press: Press, { nativeEvent }: GestureResponderEvent) =>
-  press.slid || Math.hypot(nativeEvent.pageX - press.x, nativeEvent.pageY - press.y) > TAP_SLOP;
-
-/** The broad corona and the pinpoint core share a centre with the touch target. */
-const StarField = memo(function StarField({ placed, width, lit, reduced, focus }: {
-  placed: readonly Placed[];
-  width: number;
-  lit: boolean;
-  reduced: boolean;
-  focus: string | null;
-}) {
-  const corona = `sky-corona-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  return (
-    <Svg width={width} height={SKY_HEIGHT}>
-      <Defs>
-        <RadialGradient id={corona} cx="50%" cy="50%" rx="50%" ry="50%">
-          <Stop offset="0" stopColor={SKY_PALETTE.title} stopOpacity={0.92} />
-          <Stop offset="0.16" stopColor={SKY_PALETTE.accent} stopOpacity={0.62} />
-          <Stop offset="0.48" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0.18} />
-          <Stop offset="1" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      {placed.map((star) => star.analyzed && (
-        <Circle key={star.dream.id} cx={star.x} cy={star.y} r={star.radius * 3.2} fill={`url(#${corona})`} />
-      ))}
-      {placed.map((star) => star.fullMoon && (
-        <Circle key={star.dream.id} cx={star.x} cy={star.y} r={star.radius + 5}
-          fill="none" stroke={SKY_PALETTE.fullMoon.rim} strokeWidth={1.2} />
-      ))}
-      <ConstellationStars stars={placed} width={width} height={SKY_HEIGHT} lit={lit} reduced={reduced} focus={focus} />
-    </Svg>
-  );
-});
-
-/** One constellation on its own layer, so choosing it fades layers without redrawing a star. */
-const ConstellationLayer = memo(function ConstellationLayer({ constellation, placed, width, order, lit, reduced, opacity }: {
-  constellation: SkyConstellation;
-  placed: readonly Placed[];
-  width: number;
-  order: number;
-  lit: boolean;
-  reduced: boolean;
-  opacity: number;
-}) {
-  const points = useMemo(() => constellation.stars.map((index) => placed[index]), [constellation, placed]);
-  const highlight = useMemo(() => ({
-    opacity,
-    transitionProperty: 'opacity',
-    transitionDuration: reduced ? 0 : 320,
-    transitionTimingFunction: EASE.out,
-  }) as CSSStyle<ViewStyle>, [opacity, reduced]);
-
-  return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, highlight] as StyleProp<ViewStyle>}>
-      <Svg width={width} height={SKY_HEIGHT}>
-        <ConstellationThread points={points} ink={SKY_PALETTE.accent} lit={lit} still={reduced} delay={160 + order * 95} />
-      </Svg>
-    </Animated.View>
-  );
-});
+const LONG: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
 
 /**
  * The period's dreams as a night sky: each dream a star, set across by when it was noted,
@@ -118,16 +55,44 @@ const ConstellationLayer = memo(function ConstellationLayer({ constellation, pla
  * A screen reader meets the sky as one element with its count, which steps through its
  * dreams one at a time from the newest, naming each, and opens the one it is on. On the
  * web the keyboard does the same with the arrows and Enter. A ring shows the star then.
+ *
+ * A lens reads the sky otherwise: by the emotions or the kinds of its dreams, a chosen one
+ * lighting its dreams' stars and dimming the rest, without a thread.
+ *
+ * Under it, the period can be replayed on the sky, its nights lighting in order, and the
+ * sky shared as a poster: both as the symbols draw it.
  */
-export function TrendsSky({ sky, lit, reduced, t, formatNumber, formatDate, onOpenDream }: {
+export function TrendsSky({
+  sky, lit, onScreen = true, reduced, t, formatNumber, formatDate,
+  onOpenDream, onOpenUnanalyzed, onOpenSymbol, onOpenType, nameOfSymbol, onCaptureDream, onOpenMoonLetter,
+  period, bringIntoView,
+}: {
   sky: DreamSky;
   /** The section is on screen: the sky lights then, not out of sight. */
   lit: boolean;
+  /** The screen is in front: a star born meanwhile lights once it is back. */
+  onScreen?: boolean;
   reduced: boolean;
   t: Translate;
   formatNumber: (value: number) => string;
   formatDate: FormatDate;
   onOpenDream: (dream: DreamAnalysis) => void;
+  /** The journal on the period's dreams still to analyze. */
+  onOpenUnanalyzed: () => void;
+  /** A symbol's page, by its link key. */
+  onOpenSymbol: (linkKey: string) => void;
+  /** The period's analyzed dreams of a type, in the journal. */
+  onOpenType?: (type: DreamType) => void;
+  /** A symbol's name by its link key, for the one a constellation keeps company with. */
+  nameOfSymbol: (linkKey: string) => string | undefined;
+  /** Noting tonight's dream: today's empty star and its legend lead there. */
+  onCaptureDream: () => void;
+  /** The letter of a full moon the sky spans, by its moment; without it, no letter is offered. */
+  onOpenMoonLetter?: (fullMoonAt: number) => void;
+  /** The period as the screen names it, for the shared poster; without it, the sky is not shared. */
+  period?: string;
+  /** Scrolls the sky's canvas into sight, then calls `then`: a replay is watched, not heard. */
+  bringIntoView?: (canvas: ViewInstance, then: () => void) => void;
 }) {
   const [width, setWidth] = useState(0);
   // Unset, the constellation that returns most leads; null, every one is drawn alike.
@@ -138,50 +103,37 @@ export function TrendsSky({ sky, lit, reduced, t, formatNumber, formatDate, onOp
       ?? constellations[0]?.symbol.linkKey ?? null;
   const chosenOne = constellations.find(({ symbol }) => symbol.linkKey === selected);
 
-  const placed = useMemo<Placed[]>(() => {
-    const joined = new Set(constellations.flatMap((constellation) => constellation.stars));
-    return stars.map((star, index) => ({
-      dream: star.dream,
-      x: INSET_X + star.x * Math.max(0, width - 2 * INSET_X),
-      y: INSET_Y + star.y * (SKY_HEIGHT - 2 * INSET_Y),
-      analyzed: star.analyzed,
-      radius: (joined.has(index) ? 9 : star.analyzed ? 6.4 : 3.7) * (1 + 0.2 * Math.cos(star.y * 97)),
-      fullMoon: star.fullMoon,
-    }));
-  }, [constellations, stars, width]);
+  const right = Math.max(INSET_X, width - INSET_X);
+  const railShown = width > 0 && railFits(sky.nights, INSET_X, right);
+  const { placed, next } = useMemo(() => placeStars(sky, width, true), [sky, width]);
 
-  const focus = chosenOne
+  // The period replayed: the stars light oldest to newest, the rail sweeping along under them.
+  const plan = useMemo(() => planSkyReplay(stars, sky.nights), [sky.nights, stars]);
+  const replay = useSkyReplay(plan, { active: lit && onScreen && !reduced, haptics: Platform.OS !== 'web' });
+  const { playing, stop: stopReplay, start: startReplay } = replay;
+  const explore = useSkyLens(sky, { t, formatNumber, formatDate, onOpenType, onChange: stopReplay });
+  const symbolsLens = explore.lens === 'symbols';
+  const { chooseLens } = explore;
+  const shownStars = useMemo(() => (playing ? placed.slice(0, replay.shown) : placed), [placed, playing, replay.shown]);
+  const spark = playing && replay.shown > 0 && width > 0 ? placed[replay.shown - 1] : undefined;
+  const canvas = useRef<ViewInstance>(null);
+  const toggleReplay = useCallback(() => {
+    if (playing) {
+      stopReplay();
+      return;
+    }
+    // A replay lights the sky as the symbols draw it.
+    chooseLens('symbols');
+    if (bringIntoView && canvas.current) bringIntoView(canvas.current, startReplay);
+    else startReplay();
+  }, [bringIntoView, chooseLens, playing, startReplay, stopReplay]);
+  const { posterRef, request: posterRequest, onPosterReady, share: shareSky, sharing } = useSkyShare(t);
+
+  const focus = chosenOne && symbolsLens
     ? chosenOne.stars.reduce((sum, index) => sum + stars[index].x, 0) / chosenOne.stars.length * 2 - 1
     : 0;
 
-  // The sky stays pressed while a finger slides inside it: only a tap opens a dream.
-  const pressedAt = useRef<Press | null>(null);
-  const pressIn = useCallback(({ nativeEvent }: GestureResponderEvent) => {
-    pressedAt.current = { x: nativeEvent.pageX, y: nativeEvent.pageY, slid: false };
-  }, []);
-  const pressMove = useCallback((event: GestureResponderEvent) => {
-    const press = pressedAt.current;
-    if (press && strayed(press, event)) press.slid = true;
-  }, []);
-  const pick = useCallback((event: GestureResponderEvent) => {
-    const press = pressedAt.current;
-    pressedAt.current = null;
-    if (press && strayed(press, event)) return;
-    // A mouse click on the web carries its point as an offset in the element instead.
-    const native = event.nativeEvent as GestureResponderEvent['nativeEvent'] & { offsetX?: number; offsetY?: number };
-    const touchX = Number.isFinite(native.locationX) ? native.locationX : native.offsetX ?? Number.NaN;
-    const touchY = Number.isFinite(native.locationY) ? native.locationY : native.offsetY ?? Number.NaN;
-    let nearest: Placed | undefined;
-    let distance = REACH;
-    for (const star of placed) {
-      const away = Math.hypot(star.x - touchX, star.y - touchY);
-      if (away < distance) {
-        nearest = star;
-        distance = away;
-      }
-    }
-    if (nearest) onOpenDream(nearest.dream);
-  }, [onOpenDream, placed]);
+  const { pressIn, pressMove, pick } = useStarTouch(placed, next, { onOpenDream, onCaptureDream, onTouch: stopReplay });
 
   // The star a screen reader or the keyboard is on: the newest until it steps to another.
   const [heardId, setHeardId] = useState<number | null>(null);
@@ -219,9 +171,29 @@ export function TrendsSky({ sky, lit, reduced, t, formatNumber, formatDate, onOp
   }, [openHeard, step]);
   const ring = stepping && width > 0 ? placed[heardAt] : undefined;
 
+  // A star born while the sky was drawn lights once, where it sits, when the sky is in sight:
+  // measured against the newest star the sky held when it was last seen.
+  const newest = stars[stars.length - 1]?.dream.id ?? null;
+  const seen = lit && onScreen;
+  const [birth, setBirth] = useState<{ seen: number | null; born: number | null }>({ seen: newest, born: null });
+  if (newest !== null && (birth.seen === null || newest < birth.seen)) {
+    setBirth({ seen: newest, born: birth.born });
+  } else if (seen && getBornStar(birth.seen, stars) !== null) {
+    setBirth({ seen: newest, born: reduced ? null : newest });
+  }
+  const born = birth.born;
+  useEffect(() => {
+    if (born === null) return;
+    if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    const timer = setTimeout(() => setBirth((current) => ({ ...current, born: null })), IGNITION_MS + 100);
+    return () => clearTimeout(timer);
+  }, [born]);
+  const ignition = born !== null && width > 0 ? placed.find(({ dream }) => dream.id === born) : undefined;
+
   const choose = useCallback((linkKey: string) => {
+    stopReplay();
     setChosen(linkKey === selected ? null : linkKey);
-  }, [selected]);
+  }, [selected, stopReplay]);
 
   const field = useMemo(() => (lit && !reduced ? {
     animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
@@ -235,87 +207,108 @@ export function TrendsSky({ sky, lit, reduced, t, formatNumber, formatDate, onOp
   const basis = sky.total > count
     ? t('trends.sky.basis_capped', { shown: formatNumber(count), count: formatNumber(sky.total) })
     : t(count === 1 ? 'trends.sky.basis_one' : 'trends.sky.basis', { count: formatNumber(count) });
-  const caption = chosenOne
-    ? t('trends.sky.links', { symbol: chosenOne.symbol.name, count: formatNumber(chosenOne.stars.length) })
-    : constellations.length === 0 ? t('trends.sky.waiting') : null;
+  const moonsShown = width > 0 && moonMarksFit(sky.fullMoons, INSET_X, right);
+  const letterMoon = onOpenMoonLetter ? latestSkyFullMoon(sky) : null;
+  // Kept from one render to the next, so a replay's steps leave the story alone.
+  const moonLetter = useMemo(() => (letterMoon && onOpenMoonLetter ? {
+    label: t('trends.sky.moon_letter', { date: formatDate(letterMoon.at, LONG) }),
+    onPress: () => onOpenMoonLetter(letterMoon.at),
+  } : null), [formatDate, letterMoon, onOpenMoonLetter, t]);
+  const story = useMemo(() => (chosenOne
+    ? tellConstellation(sky, chosenOne, { t, formatNumber, formatDate, nameOfSymbol })
+    : null), [chosenOne, formatDate, formatNumber, nameOfSymbol, sky, t]);
+  const symbolLink = useMemo(() => (chosenOne ? {
+    label: t('trends.sky.story.open', { symbol: chosenOne.symbol.name }),
+    onPress: () => onOpenSymbol(chosenOne.symbol.linkKey),
+    testID: 'trends.sky.story.open',
+  } : null), [chosenOne, onOpenSymbol, t]);
+  // One caption for every lens, so a screen reader hears the story change across them.
+  const told = symbolsLens ? { story, idle: constellations.length === 0 ? t('trends.sky.waiting') : null, link: symbolLink } : explore;
 
   return (
     <View className="gap-5" testID="trends.section.sky" accessible={false} accessibilityRole="none">
       <TrendsSectionHead title={t('trends.section.sky')} subtitle={basis} />
-      <View
-        testID="trends.sky.canvas"
-        className="overflow-hidden rounded-[24px] border border-line"
-        style={{ height: SKY_HEIGHT, backgroundColor: SKY_PALETTE.background }}
-        onLayout={({ nativeEvent }) => setWidth((previous) => (previous === nativeEvent.layout.width ? previous : nativeEvent.layout.width))}
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel={t(count === 1 ? 'trends.sky.label_one' : 'trends.sky.label', { count: formatNumber(count) })}
-        aria-valuetext={heard ? describe(heard.dream) : undefined}
-        {...(Platform.OS === 'web' ? ({
-          // React Native's types know no keyboard; react-native-web passes these to the element.
-          focusable: true,
-          onKeyDown,
-          onBlur: () => setStepping(false),
-        } as Record<string, unknown>) : {
-          accessibilityHint: heard ? t('trends.sky.reader_hint') : undefined,
-          accessibilityActions: Platform.OS === 'android' ? READER_ACTIONS : undefined,
-          onAccessibilityAction: onReaderAction,
-          // Without it, VoiceOver would tap the sky's centre and open whichever dream sits there.
-          onAccessibilityTap: openHeard,
-        })}
-      >
-        {width > 0 ? (
-          <>
-            <DreamSkyBackdrop width={width} lit={lit} reduced={reduced} focus={focus} />
-            {constellations.map((constellation, order) => (
-              <ConstellationLayer key={constellation.symbol.linkKey} constellation={constellation} placed={placed}
-                width={width} order={order} lit={lit} reduced={reduced}
-                opacity={selected === null ? 0.7 : constellation.symbol.linkKey === selected ? 1 : DIMMED} />
-            ))}
-            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, field] as StyleProp<ViewStyle>}>
-              <StarField placed={placed} width={width} lit={lit} reduced={reduced} focus={selected} />
-            </Animated.View>
-            {ring ? (
-              <View pointerEvents="none" testID="trends.sky.ring"
-                style={[styles.ring, { left: ring.x - RING / 2, top: ring.y - RING / 2, borderColor: SKY_PALETTE.title }]} />
-            ) : null}
-            {/* Touch only: a screen reader and the keyboard step through the dreams on the sky itself. */}
-            <Pressable testID="trends.sky.stars" onPressIn={pressIn} onPressMove={pressMove} onPress={pick} style={StyleSheet.absoluteFill}
-              accessible={false} focusable={false} {...(Platform.OS === 'web' ? { tabIndex: -1 } : {})} />
-          </>
-        ) : null}
+      <View className="gap-2">
+        <View
+          ref={canvas}
+          testID="trends.sky.canvas"
+          className="overflow-hidden rounded-[24px] border border-line"
+          style={{ height: SKY_HEIGHT, backgroundColor: SKY_PALETTE.background }}
+          onLayout={({ nativeEvent }) => setWidth((previous) => (previous === nativeEvent.layout.width ? previous : nativeEvent.layout.width))}
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={t(count === 1 ? 'trends.sky.label_one' : 'trends.sky.label', { count: formatNumber(count) })}
+          aria-valuetext={heard ? describe(heard.dream) : undefined}
+          {...(Platform.OS === 'web' ? ({
+            // React Native's types know no keyboard; react-native-web passes these to the element.
+            focusable: true,
+            onKeyDown,
+            onBlur: () => setStepping(false),
+          } as Record<string, unknown>) : {
+            accessibilityHint: heard ? t('trends.sky.reader_hint') : undefined,
+            accessibilityActions: Platform.OS === 'android' ? READER_ACTIONS : undefined,
+            onAccessibilityAction: onReaderAction,
+            // Without it, VoiceOver would tap the sky's centre and open whichever dream sits there.
+            onAccessibilityTap: openHeard,
+          })}
+        >
+          {width > 0 ? (
+            <>
+              <DreamSkyBackdrop width={width} lit={lit} reduced={reduced} focus={focus} />
+              {constellations.map((constellation, order) => (
+                // A replay draws the threads once its last star is in; one cut short, at once.
+                <ConstellationLayer key={constellation.symbol.linkKey} constellation={constellation} placed={placed}
+                  width={width} order={order} lit={lit && !playing} still={reduced || replay.cut} reduced={reduced}
+                  opacity={!symbolsLens ? 0 : selected === null ? 0.7 : constellation.symbol.linkKey === selected ? 1 : DIMMED} />
+              ))}
+              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, field] as StyleProp<ViewStyle>}>
+                {railShown ? <TrendsSkyRail nights={sky.nights} width={width} left={INSET_X} right={right}
+                  reached={playing ? replay.nights : undefined} /> : null}
+                {moonsShown ? <TrendsSkyMoonMarks moons={sky.fullMoons} width={width} left={INSET_X} right={right} /> : null}
+                <StarField placed={shownStars} width={width} lit={lit && !playing} reduced={reduced} focus={selected}
+                  bright={explore.bright} brightKey={explore.brightKey} />
+                {next && !playing ? <TrendsSkyNext x={next.x} y={next.y} reduced={reduced} caption={t('trends.sky.next.caption')} /> : null}
+              </Animated.View>
+              {ignition ? <TrendsSkyIgnition key={born} x={ignition.x} y={ignition.y} /> : null}
+              {spark ? <TrendsSkyIgnition key={`spark-${replay.step}`} x={spark.x} y={spark.y} spark /> : null}
+              {ring ? (
+                <View pointerEvents="none" testID="trends.sky.ring"
+                  style={[styles.ring, { left: ring.x - RING / 2, top: ring.y - RING / 2, borderColor: SKY_PALETTE.title }]} />
+              ) : null}
+              {/* Touch only: a screen reader and the keyboard step through the dreams on the sky itself. */}
+              <Pressable testID="trends.sky.stars" onPressIn={pressIn} onPressMove={pressMove} onPress={pick} style={StyleSheet.absoluteFill}
+                accessible={false} focusable={false} {...(Platform.OS === 'web' ? { tabIndex: -1 } : {})} />
+            </>
+          ) : null}
+        </View>
+        <TrendsSkyAxis sky={sky} inset={INSET_X} t={t} formatDate={formatDate} />
       </View>
 
-      {constellations.length > 0 ? (
-        <View className="flex-row flex-wrap gap-2" testID="trends.sky.constellations">
-          {constellations.map(({ symbol, stars: joined }) => {
-            const on = symbol.linkKey === selected;
-            return (
-              <PressableScale key={symbol.linkKey} testID={`trends.sky.constellation.${symbol.linkKey.replace(':', '.')}`}
-                onPress={() => choose(symbol.linkKey)} haptic="light" accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={t('trends.sky.constellation_label', { symbol: symbol.name, count: formatNumber(joined.length) })}
-                className={`min-h-[44px] max-w-full flex-row items-center gap-2 rounded-full border py-1 pl-1 pr-4 ${on ? 'border-champagne bg-champagne-dim' : 'border-line'}`}>
-                <SymbolMedallion symbol={symbol} size={34} />
-                <Text numberOfLines={1} className="min-w-0 shrink text-body-sm leading-[19px] font-sans-medium text-ivory">{symbol.name}</Text>
-                <Text className="text-caption font-sans text-ivory-muted">{formatNumber(joined.length)}</Text>
-              </PressableScale>
-            );
-          })}
+      <TrendsSkyLegend sky={sky} railShown={railShown} moonsShown={moonsShown} t={t} formatNumber={formatNumber}
+        onOpenUnanalyzed={onOpenUnanalyzed} onCaptureDream={onCaptureDream} />
+
+      <TrendsSkyLenses lens={explore.lens} onChange={chooseLens} reduced={reduced} t={t} />
+      {explore.lens === 'symbols'
+        ? <TrendsSkyChips constellations={constellations} selected={selected} onChoose={choose} t={t} formatNumber={formatNumber} />
+        : <TrendsSkyFacetChips lens={explore.lens} facets={explore.facets} selected={explore.selected} onChoose={explore.chooseFacet}
+          labelOf={explore.labelOf} t={t} formatNumber={formatNumber} />}
+
+      <TrendsSkyStory story={told.story} idle={told.idle} link={told.link} t={t} moonLetter={moonLetter} />
+
+      <TrendsSkyActions replay={count >= 2 && !reduced} playing={playing} onReplay={toggleReplay}
+        share={Boolean(period) && count > 0 && Platform.OS !== 'web'} sharing={sharing} onShare={shareSky} t={t} />
+      {/* The poster is drawn off screen only while a share asks for it. */}
+      {posterRequest > 0 && period ? (
+        <View pointerEvents="none" style={styles.offscreen}>
+          <TrendsSkyPoster key={posterRequest} ref={posterRef} sky={sky} period={period} t={t}
+            formatNumber={formatNumber} onReady={onPosterReady} />
         </View>
       ) : null}
-
-      {/* The touch hint is for the eye: a screen reader is told how to open a dream on the sky. */}
-      <Text className="text-body-sm leading-[21px] font-sans text-ivory-muted" accessibilityLiveRegion="polite" testID="trends.sky.caption"
-        accessibilityLabel={caption ?? undefined} accessibilityElementsHidden={!caption}
-        importantForAccessibility={caption ? 'auto' : 'no-hide-descendants'}>
-        {[caption, t('trends.sky.hint'), stars.some((star) => star.fullMoon) ? t('trends.sky.full_moon_hint') : null]
-          .filter(Boolean).join(' ')}
-      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   ring: { position: 'absolute', width: RING, height: RING, borderRadius: RING / 2, borderWidth: 1.5 },
+  offscreen: { position: 'absolute', top: 0, left: -10000 },
 });

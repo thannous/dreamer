@@ -1,6 +1,6 @@
 // Historical exact UI assertions executed under the guarded TesterArmy engine.
 import type { Page } from 'playwright/test';
-import { createParityTest, expect, type ParityInfo, leaveOnboarding } from '../web-parity-fixtures';
+import { answerSeal, createParityTest, expect, type ParityInfo, leaveOnboarding } from '../web-parity-fixtures';
 
 const test = createParityTest({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris' });
 
@@ -58,6 +58,26 @@ async function expectWithinScreen(page: Page, ids: string[]) {
 async function artifact(page: Page, info: ParityInfo, name: string, ids: string[]) {
   await expectWithinScreen(page, ids);
   await info.attach(name, { body: await page.screenshot(), contentType: 'image/png' });
+}
+
+/**
+ * The sky's timed motion has ended: a capture shows it settled. The next star's breath never
+ * ends, and the horizon follows the scroll on its own timeline.
+ */
+async function settledMotion(page: Page) {
+  await expect.poll(() => page.getByTestId('trends.section.sky').evaluate((section) => section.getAnimations({ subtree: true })
+    .filter((animation) => animation.timeline === document.timeline && animation.playState === 'running'
+      && animation.effect?.getTiming().iterations !== Infinity).length)).toBe(0);
+}
+
+/** The lens switch's sliding thumb sits under the checked lens once its slide ends. */
+async function expectLensThumb(page: Page, lens: 'symbols' | 'emotions' | 'types') {
+  const thumb = page.getByTestId('trends.sky.lens').getByRole('radiogroup').locator(':scope > div').first();
+  const left = async () => {
+    const [box, target] = await Promise.all([thumb.boundingBox(), page.getByTestId(`trends.sky.lens.${lens}`).boundingBox()]);
+    return box && target ? Math.round(Math.abs(box.x - target.x)) : -1;
+  };
+  await expect.poll(left).toBeLessThanOrEqual(1);
 }
 
 const journalItems = (page: Page) => page.getByTestId(/^dream\.item\.\d+$/).filter({ visible: true });
@@ -265,6 +285,169 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   });
 }
 
+// The sky reads its own marks. Over these 30 nights the full moon of 26 September falls, and
+// the mock journal links no symbol yet: no constellation, so the symbols lens waits.
+test('the sky names its time, its marks and its full moon, and its lenses light the dreams of an emotion or a type', async ({ page }, info) => {
+  await startGuest(page);
+  await signInPlus(page);
+  await openTrends(page);
+  const section = page.getByTestId('trends.section.sky');
+  const caption = page.getByTestId('trends.sky.caption');
+  await page.getByTestId('trends.sky.canvas').scrollIntoViewIfNeeded();
+
+  // Under the sky, its first day, the middle of its span, and today.
+  await expect(page.getByTestId('trends.sky.axis')).toHaveText(/^Sep 3\s*Sep 18\s*Today$/);
+  await expect(page.getByTestId('trends.sky.axis.middle')).toHaveText('Sep 18');
+  // A dot for each of the 30 nights, and a ring at the full moon's.
+  await expect(page.getByTestId('trends.sky.rail')).toHaveCount(1);
+  await expect(page.getByTestId('trends.sky.moons').locator('circle')).toHaveCount(1);
+  // Today already holds a dream: no star waits.
+  await expect(page.getByTestId('trends.sky.next')).toHaveCount(0);
+  await expect(page.getByTestId('trends.sky.legend')).toHaveText(
+    /^Analyzed dream\s*To analyze · 3\s*Full moon\s*Night without a dream$/);
+  await expect(page.getByTestId('trends.sky.legend.toAnalyze')).toHaveAccessibleName('See the 3 dreams to analyze');
+  await expect(page.getByTestId('trends.sky.legend.next')).toHaveCount(0);
+  await expect(caption).toHaveText(
+    'When a symbol returns, it will link its dreams into a constellation. Tap a star to preview its dream.');
+  await expect(page.getByTestId('trends.sky.constellations')).toHaveCount(0);
+  await expect(page.getByTestId('trends.sky.story.open')).toHaveCount(0);
+  // The replay is offered; a web page cannot share the sky as a picture.
+  // Its icon is a glyph of the symbol font: the label is read from its own text.
+  const replay = page.getByTestId('trends.sky.replay');
+  const replayLabel = replay.locator('[dir="auto"]').last();
+  await expect(page.getByTestId('trends.sky.actions').getByRole('button')).toHaveCount(1);
+  await expect(replayLabel).toHaveText('Replay');
+  await expect(page.getByTestId('trends.sky.share')).toHaveCount(0);
+  await expect(page.getByTestId('trends.sky.lens.symbols')).toHaveAttribute('aria-checked', 'true');
+  await expectLensThumb(page, 'symbols');
+  await selectTheme(page, 'light');
+  await section.scrollIntoViewIfNeeded();
+  await settledMotion(page);
+  await info.attach('sky-light', { body: await section.screenshot(), contentType: 'image/png' });
+  await selectTheme(page, 'dark');
+  await section.scrollIntoViewIfNeeded();
+  await settledMotion(page);
+  await info.attach('sky-dark', { body: await section.screenshot(), contentType: 'image/png' });
+  // On a 320 screen the axis, the legend and the lenses stay within it.
+  await page.setViewportSize({ width: 320, height: 844 });
+  await section.scrollIntoViewIfNeeded();
+  await expectWithinScreen(page, ['trends.section.sky', 'trends.sky.axis', 'trends.sky.legend', 'trends.sky.lens']);
+  await settledMotion(page);
+  await info.attach('sky-dark-320', { body: await section.screenshot(), contentType: 'image/png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // A replay lights the stars in order; stopped, the sky comes back whole.
+  await replay.click();
+  await expect(replayLabel).toHaveText('Stop');
+  await expect(replay).toHaveAccessibleName('Stop the replay');
+  await expect(page.getByTestId('trends.sky.spark')).toHaveCount(1);
+  await replay.click();
+  await expect(replayLabel).toHaveText('Replay');
+  await expect(replay).toHaveAccessibleName('Replay the period: watch your nights light up in order');
+  await expect(page.getByTestId('trends.sky.spark')).toHaveCount(0);
+  await expect(page.getByTestId('trends.sky.poster')).toHaveCount(0);
+
+  // Emotions: the first chip lights its dreams, the others dim.
+  await page.getByTestId('trends.sky.lens.emotions').click();
+  await expect(page.getByTestId('trends.sky.lens.emotions')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('trends.sky.lens.symbols')).toHaveAttribute('aria-checked', 'false');
+  await expectLensThumb(page, 'emotions');
+  const emotions = page.getByTestId('trends.sky.facets').getByTestId(/^trends\.sky\.emotion\./);
+  await expect(emotions).toHaveText([/^Joy\s*3$/, /^Serenity\s*3$/, /^Tenderness\s*3$/, /^Fear\s*1$/, /^Guilt\s*1$/, /^Loneliness\s*1$/]);
+  await expect(page.getByTestId('trends.sky.stars.dimmed')).toHaveCount(1);
+  await expect(page.getByTestId('trends.sky.halo')).toHaveCount(3);
+  await expect(caption).toHaveText('Joy: 3 of 5 analyzed dreams, from September 22 to October 2. Tap a star to preview its dream.');
+  await settledMotion(page);
+  await info.attach('sky-lens-emotions', { body: await section.screenshot(), contentType: 'image/png' });
+  // Chosen again, the chip lets go: every star is drawn as usual.
+  await emotions.first().click();
+  await expect(page.getByTestId('trends.sky.stars.dimmed')).toHaveCount(0);
+  await expect(page.getByTestId('trends.sky.halo')).toHaveCount(0);
+  await expect(caption).toHaveText('Tap a star to preview its dream.');
+
+  // Types: the symbolic dreams, and the journal on exactly them.
+  await page.getByTestId('trends.sky.lens.types').click();
+  await expectLensThumb(page, 'types');
+  await expect(page.getByTestId('trends.sky.facets').getByTestId(/^trends\.sky\.type\./))
+    .toHaveText([/^Symbolic dream\s*4$/, /^Lucid Dream\s*1$/]);
+  await expect(page.getByTestId('trends.sky.type.symbolic-dream')).toHaveAccessibleName('Symbolic dream, 4 dreams');
+  await expect(page.getByTestId('trends.sky.halo')).toHaveCount(4);
+  await expect(caption).toHaveText(
+    'Symbolic dream: 4 of 5 analyzed dreams, from September 20 to October 2. Tap a star to preview its dream.');
+  await settledMotion(page);
+  await info.attach('sky-lens-types', { body: await section.screenshot(), contentType: 'image/png' });
+  await page.getByTestId('trends.sky.type.lucid-dream').click();
+  await expect(caption).toHaveText(
+    'Lucid Dream: 1 of 5 analyzed dreams, noted on September 26. Tap a star to preview its dream.');
+  await expect(page.getByTestId('trends.sky.halo')).toHaveCount(1);
+  await page.getByTestId('trends.sky.type.symbolic-dream').click();
+  await expect(page.getByTestId('trends.sky.facet.open')).toHaveText('See these dreams in the journal');
+  await page.setViewportSize({ width: 390, height: 3400 });
+  await page.getByTestId('trends.sky.facet.open').click();
+  await expect(page.getByTestId('btn.filterDate')).toBeVisible();
+  await expect(page.getByText('All available results shown').filter({ visible: true })).toBeInViewport();
+  await expect(journalItems(page)).toHaveCount(4);
+  await expect(journalItems(page).filter({ hasText: 'The Broken Mirror' })).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // The legend's unread mark opens the journal on the period's dreams still to analyze.
+  await openTrends(page);
+  await page.getByTestId('trends.sky.legend.toAnalyze').click();
+  await expect(journalItems(page)).toHaveCount(3);
+  for (const title of ['The Shadowy Pursuer', 'The Forgotten Classroom', 'The Broken Mirror']) {
+    await expect(journalItems(page).filter({ hasText: title })).toHaveCount(1);
+  }
+
+  // The full moon the sky spans offers its letter to an account.
+  await openTrends(page);
+  const letter = page.getByTestId('trends.sky.moon_letter');
+  await letter.scrollIntoViewIfNeeded();
+  await expect(letter).toHaveText('Read the letter of the September 26 full moon');
+  await letter.click();
+  const letterScreen = page.getByTestId('screen.moonLetter').filter({ visible: true });
+  await expect(letterScreen).toContainText('Full moon of September 26');
+});
+
+// The mock journal's newest dream was noted on 2 October: the next day, today has none yet.
+test('the next star waits for today’s dream, opens the capture, and the new dream’s star ignites', async ({ page }, info) => {
+  await startGuest(page);
+  await signInPlus(page);
+  await page.clock.setFixedTime(new Date('2026-10-03T12:00:00Z'));
+  await openTrends(page);
+  const next = page.getByTestId('trends.sky.next');
+  await page.getByTestId('trends.sky.canvas').scrollIntoViewIfNeeded();
+  await expect(next).toHaveCount(1);
+  await expect(next).toHaveText('Your next star');
+  await expect(page.getByTestId('trends.sky.legend.next')).toHaveText('Next star');
+  await expect(page.getByTestId('trends.sky.legend.next'))
+    .toHaveAccessibleName('Record last night’s dream: it will become your next star');
+  await settledMotion(page);
+  await info.attach('sky-next-star', { body: await page.getByTestId('trends.section.sky').screenshot(), contentType: 'image/png' });
+
+  // The legend's button opens the capture.
+  await page.getByTestId('trends.sky.legend.next').click();
+  await expect(page.getByTestId('screen.recording')).toBeVisible();
+  await openTrends(page);
+
+  // So does a tap on the empty star itself, where it is drawn.
+  const star = await next.locator(':scope > div').first().boundingBox();
+  if (!star) throw new Error('The next star has no position');
+  await page.mouse.click(star.x + star.width / 2, star.y + star.height / 2);
+  await expect(page.getByTestId('screen.recording')).toBeVisible();
+  await page.getByTestId('input.dreamTranscript').fill('A lantern swung over the quiet harbor');
+  await page.getByTestId('btn.saveDream').click();
+  await answerSeal(page, 'later');
+  await expect(page.getByTestId('component.transcriptCard').filter({ visible: true })).toContainText('A lantern swung over the quiet harbor');
+  await page.getByTestId('btn.navigateJournal').filter({ visible: true }).click();
+
+  // Back on the sky, the new dream's star lights where the empty one waited.
+  await openTrends(page);
+  await expect(page.getByTestId('trends.sky.ignition')).toHaveCount(1);
+  await expect(next).toHaveCount(0);
+  await expect(page.getByTestId('trends.sky.legend.next')).toHaveCount(0);
+  await expect(page.getByTestId('trends.sky.ignition')).toHaveCount(0);
+});
+
 {
   const germanTest = createParityTest({ locale: 'de-DE', viewport: { width: 320, height: 844 } });
   germanTest('the German trends keep labels and values within a 320 screen', async ({ page }, info) => {
@@ -277,5 +460,9 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByTestId('trends.returns.emotions')).toContainText('3 von 5');
     await page.getByTestId('trends.section.period').scrollIntoViewIfNeeded();
     await artifact(page, info, 'populated-long-labels-de-320', SECTIONS);
+    // The sky's longer German marks and lenses stay within the screen too.
+    await page.getByTestId('trends.sky.lens').scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('trends.sky.lens.emotions')).toHaveText('Gefühle');
+    await artifact(page, info, 'sky-long-labels-de-320', ['trends.section.sky', 'trends.sky.axis', 'trends.sky.legend', 'trends.sky.lens']);
   });
 }

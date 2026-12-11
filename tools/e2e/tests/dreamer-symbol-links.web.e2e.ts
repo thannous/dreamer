@@ -187,7 +187,11 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await skyWater.scrollIntoView();
     await screen.getByTestId('trends.sky.constellation.p.guiding-light', { visible: true }).tap();
     await skyWater.tap();
-    await expect(screen.getByTestId('trends.sky.caption')).toContainText('Water links 2 dreams');
+    // Both readings were noted today; the dictionary names the reading's Doorway Door, and Wonder reads as Joy.
+    const noted = await browser.evaluate(() => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' }));
+    await expect(screen.getByTestId('trends.sky.caption')).toHaveText(`Water links 2 dreams, all noted on ${noted}. `
+      + 'Often in the same dreams as Door. The emotion that returns most in them: Joy. Tap a star to preview its dream.');
+    await expect(screen.getByTestId('trends.sky.story.open')).toHaveText('See the story of Water');
     // Every recurring symbol finishes its thread between real stars.
     await expect.poll(() => browser.evaluate(() => {
       const paths = document.querySelectorAll<SVGPathElement>('[data-testid="trends.sky.canvas"] path[stroke-dasharray]');

@@ -34,12 +34,14 @@ function dustPath(width: number, band: number) {
   }).join(' ');
 }
 
-export const DreamSkyBackdrop = memo(function DreamSkyBackdrop({ width, lit, reduced, focus }: {
+export const DreamSkyBackdrop = memo(function DreamSkyBackdrop({ width, lit, reduced, focus, onDrawn }: {
   width: number;
   lit: boolean;
   reduced: boolean;
   /** Horizontal centre of the selected constellation, relative to the centre of the sky. */
   focus: number;
+  /** The painting is shown, or could not be: a capture of the sky may be taken then. */
+  onDrawn?: () => void;
 }) {
   const moving = lit && !reduced;
   const { frame, onLayout, style: drift } = useFrameParallax(moving && Platform.OS !== 'web' ? TRAVEL : 0);
@@ -75,7 +77,7 @@ export const DreamSkyBackdrop = memo(function DreamSkyBackdrop({ width, lit, red
         <Animated.View style={[StyleSheet.absoluteFill, pan]}>
           <Animated.View style={[StyleSheet.absoluteFill, lit && !reduced ? arrival : undefined]}>
             <Image source={horizon} contentFit="cover" contentPosition="bottom left"
-              accessible={false} style={StyleSheet.absoluteFill} />
+              accessible={false} style={StyleSheet.absoluteFill} onDisplay={onDrawn} onError={onDrawn} />
           </Animated.View>
         </Animated.View>
       </Animated.View>
