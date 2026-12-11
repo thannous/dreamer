@@ -238,8 +238,8 @@ trace.md. e2e 0.25.0 and web 0.17.0 add `toBeInViewport`, `toBeEditable` and
 `browser.setNetwork('offline')`; the bodies that reach them through `surfaceOf()` move
 only with a replacement journey that passes.
 Existing parity bodies keep their coverage until a replacement passes.
-TesterArmy owns isolated attempts and traces; the pinned isolated Playwright
-1.65.1 package supplies matchers only. The parity fixture preserves
+TesterArmy owns isolated attempts and traces. The web engine and matchers use
+Playwright 1.66.0. The scoped override keeps their Chromium revisions aligned. The parity fixture preserves
 Desktop Chrome 1280x720 by default (explicit mobile overrides remain), with
 30-second actions and 15-second exact assertions from the historical config.
 Attempts allow 180 seconds because a fresh Linux locale campaign used 57 seconds
@@ -603,7 +603,7 @@ typechecked test is not evidence that the user journey passed.
 ## agent-device inspection and live exploration
 
 The host CLI and the official `agent-device` Codex skill are installed. This
-package pins `agent-device` 0.21.44 for its local CLI and the mobile engine
+package pins `agent-device` 0.22.0 for its local CLI and the mobile engine
 through a targeted dependency override. A globally installed CLI may have a different version; the guarded
 package commands use this local pin. Read its version-matched `help workflow`
 or `help debugging` for specialized work. Use exact compatible pins for a measured

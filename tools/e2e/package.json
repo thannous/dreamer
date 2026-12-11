@@ -11,22 +11,25 @@
     "diagnostic:settings": "node run.mjs diagnostic-settings"
   },
   "devDependencies": {
-    "@ai-sdk/openai": "4.0.126",
-    "@e2e-dev/core": "0.26.0",
+    "@ai-sdk/openai": "4.0.133",
+    "@e2e-dev/core": "0.26.1",
     "@e2e-dev/decision": "0.3.4",
-    "@e2e-dev/mobile": "0.13.0",
-    "@e2e-dev/web": "0.17.1",
-    "@types/node": "^26.6.11",
-    "agent-device": "0.21.44",
-    "ai": "7.0.185",
-    "e2e": "0.26.0",
-    "playwright": "1.65.1",
-    "typescript": "~5.9.2",
+    "@e2e-dev/mobile": "0.13.1",
+    "@e2e-dev/web": "0.17.2",
+    "@types/node": "^26.6.12",
+    "agent-device": "0.22.0",
+    "ai": "7.1.4",
+    "e2e": "0.26.1",
+    "playwright": "1.66.0",
+    "typescript": "~7.0.2",
     "zod": "4.6.7"
   },
   "overrides": {
     "@e2e-dev/mobile": {
       "agent-device": "$agent-device"
+    },
+    "@e2e-dev/web": {
+      "playwright-core": "$playwright"
     }
   }
 }
