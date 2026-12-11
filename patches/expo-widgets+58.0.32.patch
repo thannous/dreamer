@@ -1,0 +1,13 @@
+diff --git a/node_modules/expo-widgets/layout-registry.metro.config.js b/node_modules/expo-widgets/layout-registry.metro.config.js
+--- a/node_modules/expo-widgets/layout-registry.metro.config.js
++++ b/node_modules/expo-widgets/layout-registry.metro.config.js
+@@ -17,7 +17,8 @@ function isFileSpecifier(moduleName) {
+ config.resolver = {
+   ...config.resolver,
+   resolveRequest(context, moduleName, platform) {
+-    if (isFileSpecifier(moduleName)) {
++    // The registry runs in Node and needs Metro's module loader before its widget definitions.
++    if (isFileSpecifier(moduleName) || moduleName === 'metro:runtime/polyfills/require') {
+       return baseResolveRequest(context, moduleName, platform);
+     }
+     if (moduleName === 'expo-widgets') {
