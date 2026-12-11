@@ -16,8 +16,22 @@ NOCTALIA_DREAMER_QA_BUILD=1 mise exec -- npm run start:teststore -- --dev-client
 
 Dans **Réglages**, la version affiche aussi le commit au démarrage de Metro, par exemple
 `4.1.0 (28) · QA 8f4d6c1b`. Le numéro entre parenthèses identifie le build installé sur
-l’iPhone. Après une mise à jour Git, relance Metro et compare le repère QA à
-`git rev-parse --short=8 HEAD` dans le worktree qui lance Metro.
+l’iPhone. Après une mise à jour Git, relance Metro pour actualiser le repère.
+
+À l’ouverture de **Réglages**, au retour au premier plan puis chaque minute sur cet
+écran, Metro actualise `origin/master` et compare les commits avec le repère chargé.
+Les demandes rapprochées partagent un résultat pendant 15 secondes.
+
+- **À jour avec master** signifie que tous ses commits sont inclus. **(+1 en QA)**
+  indique un commit supplémentaire dans la version de test.
+- **2 commits de retard sur master** indique le nombre de commits absents, même si
+  la QA a ses propres changements.
+- **Statut de master inconnu** apparaît si la comparaison échoue, notamment hors
+  connexion ou si le serveur et l’app n’ont plus le même repère. Recharge alors
+  l’app depuis le serveur QA et rouvre les réglages.
+
+Cette vérification ne modifie ni les fichiers du worktree ni le profil Expo.
+Elle ne tient pas compte des modifications locales non commitées.
 
 Le parcours TesterArmy vérifie le passage en Mock, la persistance du choix et le retour
 à la même session sur une pile Supabase jetable :

@@ -28,6 +28,11 @@ const getBuildNumber = () => {
   return iosBuild ?? androidBuild ?? null;
 };
 
+export function getQaRevision() {
+  const revision = getExpoPublicEnvValue('EXPO_PUBLIC_NOCTALIA_QA_REVISION');
+  return __DEV__ && revision && /^[a-f0-9]{8,40}$/.test(revision) ? revision : null;
+}
+
 export const getAppVersionString = (options: AppVersionOptions = {}) => {
   const config = Constants?.expoConfig;
   const version = Application.nativeApplicationVersion ?? config?.version;
@@ -38,10 +43,8 @@ export const getAppVersionString = (options: AppVersionOptions = {}) => {
   const buildNumber = getBuildNumber();
   const buildLabel = buildNumber == null ? '' : ` (${buildNumber})`;
   const prefix = options.prefix ?? '';
-  const qaRevision = getExpoPublicEnvValue('EXPO_PUBLIC_NOCTALIA_QA_REVISION');
-  const qaLabel = __DEV__ && typeof qaRevision === 'string' && /^[a-f0-9]{8,40}$/.test(qaRevision)
-    ? ` · QA ${qaRevision}`
-    : '';
+  const qaRevision = getQaRevision();
+  const qaLabel = qaRevision ? ` · QA ${qaRevision}` : '';
 
   return `${prefix}${version}${buildLabel}${qaLabel}`;
 };
