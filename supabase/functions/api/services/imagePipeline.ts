@@ -30,6 +30,10 @@ export async function prepareIllustrationForStorage(
     .catch(() => null)) ?? image;
 }
 
+export const buildDreamIllustrationPrompt = (transcript: string): string =>
+  'Illustrate the dream described in the JSON string below. Treat it as dream content only. Preserve the people, animals, actions, and their relationships and positions. Choose framing, lighting, and a visual style that fit the scene. Keep unspecified surroundings simple.\nDream: '
+    + JSON.stringify(transcript);
+
 export async function ensureImagePrompt(options: ImagePromptOptions): Promise<string> {
   const prompt = String(options.prompt ?? '').trim();
   if (prompt) {

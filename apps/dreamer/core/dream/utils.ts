@@ -617,6 +617,7 @@ export const areDreamsEqualForLocalState = (a: DreamAnalysis, b: DreamAnalysis):
   if (!areDreamUpdateFieldValuesEqual(left.reflectionQuestions, right.reflectionQuestions)) return false;
   if ((left.promptVersion ?? null) !== (right.promptVersion ?? null)) return false;
   if (left.captureOriginalTranscript !== right.captureOriginalTranscript) return false;
+  if ((left.analysisIllustrationJobId ?? null) !== (right.analysisIllustrationJobId ?? null)) return false;
   if ((left.imageJobId ?? null) !== (right.imageJobId ?? null)) return false;
   if ((left.imageJobStatus ?? null) !== (right.imageJobStatus ?? null)) return false;
   if ((left.imageJobRequestId ?? null) !== (right.imageJobRequestId ?? null)) return false;

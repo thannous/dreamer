@@ -1,9 +1,10 @@
 import { verifyAnalysisImageAuthorization } from '../api/services/analysisAuthorization.ts';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { GUEST_LIMITS, corsHeaders } from '../api/lib/constants.ts';
-import { ensureImagePrompt, generateAndStoreImage } from '../api/services/imagePipeline.ts';
+import { buildDreamIllustrationPrompt, ensureImagePrompt, generateAndStoreImage } from '../api/services/imagePipeline.ts';
 import { linksTo, takePreparedIllustration, type TakenPainting } from '../api/services/previewIllustration.ts';
 import { transcriptSha256 } from '../api/lib/analysisPreview.ts';
+import { hashAnalysisTranscript } from '../api/lib/analysisTranscriptHash.ts';
 import { AI_REQUEST_LIMITS } from '../api/lib/aiRequestPolicy.ts';
 import { resolveStoredTranscriptForAi } from '../api/lib/prompts.ts';
 import { createStorageHelpers } from '../api/services/storage.ts';
@@ -250,6 +251,8 @@ export const redactedRequestPayload = (job: ImageJobRow) => {
     hadPreviousImage: Boolean(job.request_payload?.previousImageUrl),
     ...(job.request_payload?.imageSize ? { imageSize: job.request_payload.imageSize } : {}),
     ...(retryPayloadHash ? { [IMAGE_RETRY_PAYLOAD_HASH_KEY]: retryPayloadHash } : {}),
+    ...(job.request_payload?.analysisTranscriptSha256
+      ? { analysisTranscriptSha256: job.request_payload.analysisTranscriptSha256 } : {}),
   };
 };
 
@@ -318,7 +321,8 @@ export const markTerminalFailure = async (
       console.warn('[image-job-worker] HD refund bookkeeping pending', { jobId: job.id });
     });
   }
-  await persistDreamImageFailure(adminClient, job);
+  // A parallel failure belongs to the job until its matching analysis resolves.
+  if (!job.request_payload?.analysisTranscriptSha256) await persistDreamImageFailure(adminClient, job);
 };
 
 /**
@@ -472,12 +476,8 @@ const processImageJob = async (input: {
       return;
     }
 
-    const requestPayload = (job.request_payload ?? {}) as {
-      prompt?: string | null;
-      transcript?: string | null;
-      previousImageUrl?: string | null;
-      imageSize?: '1K' | '2K' | '4K';
-    };
+    const requestPayload = job.request_payload ?? {};
+    const analysisTranscriptHash = requestPayload.analysisTranscriptSha256;
 
     const imageTierDecision = await resolveImageGenerationTier(adminClient, job.user_id);
     if (!imageTierDecision.allowed) {
@@ -556,10 +556,26 @@ const processImageJob = async (input: {
       claimedAtThisRun = quotaDecision.claimedAt;
 
       let prompt = String(requestPayload.prompt ?? '').trim();
+      if (analysisTranscriptHash) {
+        const { data: dream, error } = await adminClient.from('dreams')
+          .select('transcript, analysis_request_id, analysis_status, image_url')
+          .eq('user_id', job.user_id!).eq('id', job.dream_id!).maybeSingle();
+        if (error) throw Object.assign(new Error('Dream unreadable'), { isTransient: true });
+        const transcript = resolveStoredTranscriptForAi(dream?.transcript, AI_REQUEST_LIMITS.transcriptRequestChars);
+        const stillCurrent = dream && dream.analysis_request_id === job.client_request_id
+          && ['pending', 'done'].includes(dream.analysis_status) && !dream.image_url?.trim()
+          && transcript.ok && await hashAnalysisTranscript(dream.transcript) === analysisTranscriptHash;
+        if (!stillCurrent || !transcript.ok) {
+          await markTerminalFailure(adminClient, job, 'IMAGE_REQUEST_SUPERSEDED', 'The dream changed before illustration');
+          return;
+        }
+        prompt = buildDreamIllustrationPrompt(transcript.promptTranscript);
+      }
       // The painting prepared with the dream's analysis preview, from this same prompt (or,
       // asked with the dream's text only, from this same text), is this illustration: it is
       // not painted twice.
-      const prepared = preparedPaintingMatch(job, { prompt, previousImageUrl: requestPayload.previousImageUrl, imageSize });
+      const prepared = analysisTranscriptHash ? null
+        : preparedPaintingMatch(job, { prompt, previousImageUrl: requestPayload.previousImageUrl, imageSize });
       // A painting still under way after the wait is waited for again by a later attempt; the
       // last one paints rather than fail.
       const retryWhileLive = job.attempt_count < job.max_attempts;
@@ -597,6 +613,26 @@ const processImageJob = async (input: {
         storageBucket: input.storageBucket,
         ownerId,
       });
+
+      if (analysisTranscriptHash) {
+        if (!('storedImageUrl' in result) || !result.storedImageUrl) {
+          throw Object.assign(new Error('Parallel illustration storage failed'), { isTransient: true });
+        }
+        const finish = () => asRpcClient(adminClient).rpc('finish_parallel_dream_illustration', {
+          p_image_job_id: job.id, p_image_url: result.storedImageUrl,
+        });
+        // A lost response retries the idempotent database write with the existing image.
+        let finished = await finish();
+        if (finished.error) finished = await finish();
+        if (finished.error) throw finished.error;
+        if (finished.data === 'stale') {
+          await createStorageHelpers({
+            supabaseUrl: input.supabaseUrl, supabaseServiceRoleKey: input.serviceRoleKey,
+            storageBucket: input.storageBucket, ownerId,
+          }).deleteImageFromStorage(result.storedImageUrl, ownerId);
+        }
+        return;
+      }
 
       await persistDreamImageResult(adminClient, job, result.imageUrl);
       // The prepared painting replaces the former illustration only once the dream holds it.

@@ -10,6 +10,7 @@ import type { DreamListItem } from '@/apps/dreamer/features/journal/remote/readC
 import type { SyncMutationResult, SyncMutationResultStatus } from '@/apps/dreamer/features/journal/sync/contracts';
 import { normalizeDreamMemoryMetadata } from '@/apps/dreamer/core/dream/utils';
 import { ANALYSIS_TRANSCRIPT_HASH_KEY, isAnalysisTranscriptHash } from '@/apps/dreamer/features/analysis/freshness';
+import { isAnalysisRequestId } from '@/apps/dreamer/features/analysis/request';
 import { toStoredImageReference } from '@/apps/dreamer/features/journal/media/imageReference';
 import { parsePersonalNotes } from '@/apps/dreamer/core/dream/personalNotes';
 import { toLegacyDreamTheme } from '@/apps/dreamer/core/dream/themes';
@@ -154,6 +155,8 @@ export const mapRowToDream = (row: SupabaseDreamRow, now: () => number = Date.no
     analyzedAt: row.analyzed_at ? Date.parse(row.analyzed_at) : undefined,
     analysisStatus: row.analysis_status ?? undefined,
     analysisRequestId: row.analysis_request_id ?? undefined,
+    analysisIllustrationJobId: isAnalysisRequestId(analysisDetails.illustrationJobId)
+      ? analysisDetails.illustrationJobId : undefined,
     explorationStartedAt: row.exploration_started_at ? Date.parse(row.exploration_started_at) : undefined,
     clientRequestId: row.client_request_id ?? undefined,
     // Map subject detection: null from DB -> undefined (not checked), true/false preserved

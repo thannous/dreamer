@@ -213,7 +213,7 @@ const WIDE_MESSAGE_TEXT: TextStyle = { fontSize: TypeScale.body.fontSize, lineHe
 const COMPOSER_GAP = 40;
 const COMPOSER_GAP_TYPING = 8;
 
-const MAINTAIN_SCROLL_AT_END = { onDataChange: true, onItemLayout: true, onLayout: true };
+const MAINTAIN_SCROLL_AT_END = { on: { dataChange: true, itemLayout: true, layout: true } };
 
 const emptyStreamingReply = () => null;
 const subscribeToEmptyReply = () => () => {};

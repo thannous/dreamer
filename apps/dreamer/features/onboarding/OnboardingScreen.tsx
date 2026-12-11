@@ -1,3 +1,4 @@
+import { QAEnvironmentPicker } from '@/apps/dreamer/core/qa/EnvironmentPicker';
 import { scheduleIdleTask } from '@/shared/platform/scheduleIdleTask';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
@@ -852,6 +853,7 @@ export function OnboardingScreen() {
           </Animated.View>
         </View>
 
+        {step === 'intro' ? <QAEnvironmentPicker /> : null}
         <View
           // Keep this stage and its step layers as real native views: letting
           // Fabric flatten/unflatten them while router.replace() detaches the

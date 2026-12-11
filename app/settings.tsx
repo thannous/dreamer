@@ -12,6 +12,7 @@ import {
 
 import { EmailAuthCard, type EmailAuthCardMockReset } from '@/shared/auth/ui/EmailAuthCard';
 import { useOptionalOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
+import { QAEnvironmentPicker } from '@/apps/dreamer/core/qa/EnvironmentPicker';
 import { GuestRecordingQaReset } from '@/apps/dreamer/core/qa/GuestRecordingQaReset';
 import { GuestProdQALab } from '@/apps/dreamer/core/qa/GuestProdQALab';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
@@ -130,6 +131,7 @@ export default function SettingsScreen() {
       className={Platform.OS === 'android' ? ACCOUNT_SLOT_ANDROID_CLASS : RN_SLOT_CLASS}
       testID="settings-account-rn-content"
     >
+      <QAEnvironmentPicker />
       <EmailAuthCard isCompact={isCompactLayout} presentation="embedded" returnTo="/settings" mockReset={mockReset} showSignOut={false} initialAccountSheetOpen={auth === 'signin'} />
       <GuestRecordingQaReset />
       <GuestProdQALab />
@@ -165,6 +167,7 @@ export default function SettingsScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: ThemeLayout.spacing.lg, paddingBottom: bottomPadding }}>
           <View className="w-full max-w-[760px] self-center">
+            <QAEnvironmentPicker />
             <EmailAuthCard key={auth} isCompact={isCompactLayout} presentation={directAccountForm ? 'card' : 'embedded'} returnTo="/settings" mockReset={mockReset} initialMode={directAccountForm ? auth as 'signin' | 'signup' : undefined} />
             {directAccountForm ? null : <View className="mt-8">{quota}</View>}
           </View>
