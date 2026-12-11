@@ -752,6 +752,12 @@ const UNCHECKED_JOURNEYS = {
     listed: ['dreamer', 'lucid', 'meditation'].map((product) => `E2E_PERSONAS=1 node tools/e2e/run.mjs ${product} web run --tag personas`),
     reason: 'model-driven personas on the saved model login (npm run test:testerarmy:login), in the full campaign: no proof spends model calls',
   },
+  'QA environment switch': {
+    journeys: ['tests/qa-environment.web.e2e.ts'],
+    runBy: 'npm run test:e2e:backend',
+    listed: ['E2E_QA_ENVIRONMENT=1 node tools/e2e/run.mjs backend web run'],
+    reason: 'opt-in QA development build with a disposable backend; the ordinary backend campaign uses the standard app profile',
+  },
   'Branch journeys': {
     journeys: ['tests/branch.web.e2e.ts'],
     runBy: 'npm run test:e2e:branch',

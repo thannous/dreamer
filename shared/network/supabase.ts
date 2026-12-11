@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { isPasswordResetPath } from '@/shared/auth/routes';
 import { isSupabaseReturnPath } from '@/shared/auth/supabaseReturnPaths';
+import { getQaStartupEnvironment } from '@/shared/platform/qaEnvironment';
 
 type WebRecoveryLinkState = 'none' | 'checking' | 'pending' | 'invalid';
 let webRecoveryTokenHash: string | null = null;
@@ -336,8 +337,9 @@ const extra = (Constants?.expoConfig as any)?.extra ?? {};
 const extraUrl = (extra?.supabaseUrl as string | undefined) ?? undefined;
 const extraAnon = (extra?.supabaseAnonKey as string | undefined) ?? undefined;
 
-const SUPABASE_URL = envUrl || extraUrl;
-const SUPABASE_ANON_KEY = envAnon || extraAnon;
+const qaMock = getQaStartupEnvironment() === 'mock';
+const SUPABASE_URL = qaMock ? undefined : envUrl || extraUrl;
+const SUPABASE_ANON_KEY = qaMock ? undefined : envAnon || extraAnon;
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
@@ -346,7 +348,7 @@ export function getSupabasePublicConfiguration(): { projectUrl: string; publicKe
   return SUPABASE_URL && SUPABASE_ANON_KEY ? { projectUrl: SUPABASE_URL, publicKey: SUPABASE_ANON_KEY } : null;
 }
 
-if (!isSupabaseConfigured) {
+if (!isSupabaseConfigured && !qaMock) {
   console.warn(
     'Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_ANON_KEY. Auth will be disabled until configured.'
   );
@@ -365,12 +367,13 @@ export const supabase = createClient(
   SUPABASE_URL ?? UNCONFIGURED_SUPABASE_URL,
   SUPABASE_ANON_KEY ?? 'anon-key-not-set',
   {
+    ...(qaMock ? { global: { fetch: async () => { throw new Error('Supabase is disabled in QA Mock mode'); } } } : {}),
     auth: {
       // Use secure storage on native platforms, localStorage on web
       storage: Platform.OS === 'web' ? undefined : ExpoSecureStoreAdapter,
       storageKey: WEB_AUTH_STORAGE_KEY,
-      autoRefreshToken: true,
-      persistSession: true,
+      autoRefreshToken: !qaMock,
+      persistSession: !qaMock,
       // URL callbacks are quarantined above; PKCE codes are exchanged below.
       // The SDK's auto callback path removes an existing session on a failed
       // code exchange, so do not let it process URL credentials directly.

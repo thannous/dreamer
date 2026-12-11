@@ -3,6 +3,8 @@ const { getDefaultConfig } = require('expo/metro-config');
 const { withUniwindConfig } = require('uniwind/metro');
 const {
   RC_WEB_STUB_OPT_OUT,
+  isMockModeBuild,
+  isQaEnvironmentPickerBuild,
   isRevenueCatWebStubDisabled,
   resolveBuildFlagStub,
   resolveNativeStub,
@@ -49,10 +51,9 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (stub) {
     return stub;
   }
-  // Only mock journals (EXPO_PUBLIC_MOCK_MODE=true, read like shared/platform/env.ts) show the demo
-  // dream art from apps/dreamer/core/mock-data/assets.ts; other builds leave its ten images (~0.5 MB) out.
+  // Mock journals and the QA development client use the demo dream art.
   if (
-    String(process.env.EXPO_PUBLIC_MOCK_MODE ?? '').toLowerCase() !== 'true' &&
+    !isMockModeBuild() && !isQaEnvironmentPickerBuild(process.env, context) &&
     moduleName.startsWith('@/apps/dreamer/core/mock-data/assets/dreams/')
   ) {
     return { type: 'empty' };

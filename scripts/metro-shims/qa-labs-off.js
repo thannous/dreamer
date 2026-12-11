@@ -3,3 +3,4 @@
 export const GuestProdQALab = () => null;
 export const GuestRecordingQaReset = () => null;
 export const SubscriptionQALab = () => null;
+export const QAEnvironmentPicker = () => null;
