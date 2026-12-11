@@ -1,9 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { Image, type ImageSource } from 'expo-image';
 import React, { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
-import { AccessibilityInfo, Image as Mark, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
+import { AccessibilityInfo, Text, View, type StyleProp, type ViewInstance, type ViewStyle } from 'react-native';
+import Animated, { useReducedMotion, type CSSStyle, type SharedValue } from 'react-native-reanimated';
 
 import { PressableScale } from '@/shared/ui/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -13,38 +12,25 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
 import { useLiveTestID } from './DecorativeCopy';
+import { DreamSealMedallion } from './DreamSealMedallion';
+import { DreamSealHalo, DreamSealOrbit } from './DreamSealOrbit';
 
 import { DREAM_STORY, entrance, paintSettle, twinkle } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import { GlintedWords } from '@/apps/dreamer/features/journal/story/GlintedWords';
 import { PaintingCanvas } from '@/apps/dreamer/features/journal/story/PaintingCanvas';
 import {
-  SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SealChoice, SealLegend, type SealMark,
+  SEAL_GOLD, SEAL_MEASURES, SealChoice, SealLegend, type SealMark,
 } from '@/apps/dreamer/features/journal/story/sealMarks';
-import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 
-const ASTRAL_ART = require('@/assets/images/onboarding-astral-background.webp');
 const MEDALLION = SEAL_MEASURES.medallion;
 const ORBIT = SEAL_MEASURES.orbit;
 const CENTER = ORBIT / 2;
-const EMBLEM = SEAL_MEASURES.emblem;
 /** Keyframe offsets are kept to a hundredth of a percent, so beats a few milliseconds apart stay apart. */
 const percent = (value: number, total: number) => `${Math.round((value / total) * 10000) / 100}%`;
-const HALO_WIDTH = 340;
 /** The line under the seal, which the capture seal lands the dream's name below. */
 const WORDS_LINE = 18;
 /** The line under the seal when it holds a step to take, drawn as a button. */
 const STEP_LINE = 48;
-const HALO_HEIGHT = 280;
-
-// Fixed points so the sky is identical on every arrival and in screenshots.
-const HALO_STARS = [
-  { x: 52, y: 64, r: 1.3 },
-  { x: 288, y: 48, r: 1.1 },
-  { x: 304, y: 176, r: 1.5 },
-  { x: 34, y: 196, r: 1 },
-  { x: 250, y: 236, r: 0.9 },
-  { x: 92, y: 250, r: 1.2 },
-] as const;
 
 /** The inner orbit's stars, which take turns while the dream is read and stay lit after. */
 const READING_STARS = [-60, 0, 60, 120, 180, 240].map((degrees) => {
@@ -145,12 +131,12 @@ export type SavedDreamAction = {
  * instead (`action`), and the seal itself takes it; the save is still announced to
  * assistive technologies (`announce`). Its rim carries the dream's details: what it is
  * along the top, its date along the foot. On a dream page opened again it is drawn at
- * rest (`still`), at the head of the dream's reading.
+ * rest (`still`), at the head of the reading; only its material catches the light on reopening.
  */
 export function SavedDreamMoment({
   phase = 'saved', painting = false, handedOver = false, sealing = null, artwork = null, landArtwork = true,
   onOpenArtwork, onArtworkError, onArtworkDisplay, action = null, date = null, still = false, announce = false, wordsLine = true,
-  artworkAway = false,
+  artworkAway = false, surfaceLight, artworkScale = 1, sealRef, sealStyle, pinnedSealTestID,
 }: {
   phase?: SavedDreamPhase;
   /**
@@ -175,7 +161,15 @@ export function SavedDreamMoment({
   action?: SavedDreamAction | null;
   /** The dream's date, engraved along the foot of the rim. */
   date?: string | null;
-  /** Drawn at rest: nothing enters. */
+  /** The live page drives the themed material; the preview page leaves it at rest. */
+  surfaceLight?: SharedValue<number>;
+  /** On a short page, the sticky seal can shrink while its caption stays full size. */
+  artworkScale?: number;
+  /** The window's location drives the illustration's flight onto the page. */
+  sealRef?: React.Ref<ViewInstance>;
+  sealStyle?: ComponentProps<typeof Animated.View>['style'];
+  pinnedSealTestID?: string;
+  /** Draw the astrolabe already settled. */
   still?: boolean;
   /** Just saved: the save is announced to assistive technologies. */
   announce?: boolean;
@@ -198,16 +192,16 @@ export function SavedDreamMoment({
 
   // Once come in, the astrolabe stays as it is: when a view holding it is rebuilt (a step
   // offered or taken, the illustration landing), its entrance does not play again.
-  const [entered, setEntered] = useState(still);
+  const [entered, setEntered] = useState(still || handedOver);
   useEffect(() => {
     if (entered) return;
     const timer = setTimeout(() => setEntered(true), ENTRANCE_MS);
     return () => clearTimeout(timer);
   }, [entered]);
-  const motion = useMemo(() => (still || entered ? { halo: null, orbit: null, medallion: null } : {
+  const motion = useMemo(() => (still || entered || handedOver ? { halo: null, orbit: null, medallion: null } : {
     halo: entrance(null, 1200, 0, reduced),
     orbit: entrance({ from: [{ rotate: '-24deg' }], to: [{ rotate: '0deg' }] }, 1400, 80, reduced),
-    medallion: handedOver ? null : entrance({ from: [{ scale: 0.94 }], to: [{ scale: 1 }] }, 700, 0, reduced),
+    medallion: entrance({ from: [{ scale: 0.94 }], to: [{ scale: 1 }] }, 700, 0, reduced),
   }), [entered, handedOver, reduced, still]);
   // The words under the seal still enter afresh with each step they offer.
   const labelMotion = useMemo(
@@ -241,41 +235,26 @@ export function SavedDreamMoment({
   }, [ceremonyLeft, reduced, sealing, struckBefore, struck]);
   const settled = struckBefore || ceremonyLeft;
   const settle = useMemo(() => (landArtwork ? paintSettle(reduced) : null), [landArtwork, reduced]);
-  const canvas = painting && !artwork;
+  // An image source can exist before there are pixels to show over the brush.
+  const canvas = painting;
 
   const medallion = (
-    <Animated.View
-      className="overflow-hidden rounded-full bg-ink"
-      style={[{ width: MEDALLION, height: MEDALLION }, motion.medallion] as StyleProp<ViewStyle>}
-    >
-      <Image source={ASTRAL_ART} contentFit="cover" contentPosition="center" style={{ width: '100%', height: '100%' }} />
-      {seal ? (
-        <Animated.View pointerEvents="none" className="absolute inset-0 bg-black"
-          style={(settled ? { opacity: 0.32 } : strike.wash) as StyleProp<ViewStyle>} />
-      ) : null}
-      {/* While the window is painted it is a canvas: the struck sign gives way to the brush. */}
-      {seal && !canvas ? (
-        <Animated.View testID={tid('component.savedDream.sealEmblem')} className="absolute" style={[{
-          left: (MEDALLION - EMBLEM) / 2, top: (MEDALLION - EMBLEM) / 2, width: EMBLEM, height: EMBLEM,
-        }, settled ? null : strike.emblem] as StyleProp<ViewStyle>}>
-          <Mark source={SEAL_EMBLEMS[seal.theme]} tintColor={SEAL_GOLD} resizeMode="contain" style={{ width: EMBLEM, height: EMBLEM }} />
-        </Animated.View>
-      ) : null}
+    <DreamSealMedallion testID={tid('component.savedDream.sealWindow')}
+      theme={seal?.theme} lightPhase={surfaceLight} rimInk={accent} showEmblem={!canvas && (!artwork || artworkAway)}
+      style={motion.medallion as StyleProp<ViewStyle>} emblemTestID={tid('component.savedDream.sealEmblem')}
+      emblemStyle={settled ? undefined : strike.emblem as StyleProp<ViewStyle>}
+      washStyle={settled ? undefined : strike.wash as StyleProp<ViewStyle>}>
       {canvas ? <PaintingCanvas testID={tid(TID.Component.SavedDreamPainting)} travel={MEDALLION} ink={SEAL_GOLD} brush={32} /> : null}
       {artwork ? (
         // Kept in place once gone, only unseen: the window does not change what it holds.
-        <View collapsable={false} className="absolute inset-0" style={{ opacity: artworkAway ? 0 : 1 }}>
+        <View collapsable={false} className="absolute inset-0" style={{ opacity: artworkAway || canvas ? 0 : 1 }}>
           <Animated.View testID={tid(TID.Component.SavedDreamArtwork)} className="absolute inset-0"
             style={settle as StyleProp<ViewStyle>}>
             <Image source={artwork} contentFit="cover" style={{ width: '100%', height: '100%' }} onError={onArtworkError} onDisplay={onArtworkDisplay} />
           </Animated.View>
         </View>
       ) : null}
-      <Svg width={MEDALLION} height={MEDALLION} style={{ position: 'absolute', top: 0, left: 0 }}>
-        <Circle cx={MEDALLION / 2} cy={MEDALLION / 2} r={MEDALLION / 2 - 0.75} fill="none"
-          stroke={accent} strokeOpacity={0.7} strokeWidth={1.5} />
-      </Svg>
-    </Animated.View>
+    </DreamSealMedallion>
   );
 
   const takeStep = action?.onPress && !action.disabled ? action.onPress : undefined;
@@ -290,39 +269,14 @@ export function SavedDreamMoment({
         pointerEvents="none"
         className="absolute inset-0 items-center justify-center"
       >
-        <Animated.View
-          className="absolute"
-          style={[{ width: HALO_WIDTH, height: HALO_HEIGHT }, motion.halo] as StyleProp<ViewStyle>}
-        >
-          <Svg width={HALO_WIDTH} height={HALO_HEIGHT}>
-            <Defs>
-              <RadialGradient id="savedDreamHalo" cx="50%" cy="50%" rx="50%" ry="50%">
-                <Stop offset="0%" stopColor={noctalia.atmosphere.glow} stopOpacity={dark ? 0.24 : 0.16} />
-                <Stop offset="55%" stopColor={noctalia.atmosphere.glow} stopOpacity={dark ? 0.07 : 0.05} />
-                <Stop offset="100%" stopColor={noctalia.atmosphere.glow} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Ellipse cx={HALO_WIDTH / 2} cy={HALO_HEIGHT / 2} rx={HALO_WIDTH / 2} ry={HALO_HEIGHT / 2} fill="url(#savedDreamHalo)" />
-            {HALO_STARS.map((star) => (
-              <Circle key={`${star.x}:${star.y}`} cx={star.x} cy={star.y} r={star.r} fill={noctalia.atmosphere.star} />
-            ))}
-          </Svg>
-        </Animated.View>
+        <DreamSealHalo glow={noctalia.atmosphere.glow} star={noctalia.atmosphere.star} dark={dark}
+          style={motion.halo as StyleProp<ViewStyle>} />
 
         <Animated.View
           className="absolute"
           style={[{ width: ORBIT, height: ORBIT }, motion.orbit] as StyleProp<ViewStyle>}
         >
-          <Svg width={ORBIT} height={ORBIT}>
-            <Circle cx={CENTER} cy={CENTER} r={94} fill="none" stroke={accent} strokeOpacity={0.34} strokeWidth={0.75} />
-            <Circle cx={CENTER} cy={CENTER} r={110} fill="none" stroke={accent} strokeOpacity={0.26}
-              strokeWidth={0.75} strokeDasharray="1.5 5" />
-            <Circle cx={210} cy={57} r={2.2} fill={accent} />
-            <Circle cx={31.6} cy={87.8} r={1.6} fill={accent} fillOpacity={0.8} />
-            <Circle cx={29.9} cy={183.1} r={1.4} fill={accent} fillOpacity={0.7} />
-            <Circle cx={CENTER} cy={CENTER + 110} r={7} fill="none" stroke={accent} strokeOpacity={0.4} strokeWidth={0.75} />
-            <Path d={sparklePath(CENTER, CENTER + 110, 10)} fill={accent} />
-          </Svg>
+          <DreamSealOrbit ink={accent} />
           {phase === 'saved' ? null : READING_STARS.map((star, index) => (
             <Animated.View
               key={index}
@@ -385,6 +339,20 @@ export function SavedDreamMoment({
       ) : null}
     </View>
   );
+  const scaledOrbit = ORBIT * artworkScale;
+  const orbitInset = (scaledOrbit - ORBIT) / 2;
+  const scaledAstrolabe = artworkScale === 1 ? astrolabe : (
+    <View style={{ width: scaledOrbit, height: scaledOrbit }}>
+      <View style={{ width: ORBIT, height: ORBIT, position: 'absolute', left: orbitInset, top: orbitInset, transform: [{ scale: artworkScale }] }}>
+        {astrolabe}
+      </View>
+    </View>
+  );
+  const sealVisual = sealRef ? (
+    <Animated.View ref={sealRef} collapsable={false} testID={tid(pinnedSealTestID)} style={sealStyle}>
+      {scaledAstrolabe}
+    </Animated.View>
+  ) : scaledAstrolabe;
   // One line, always kept, so the page under the seal holds still as the step changes (unless
   // a long step wraps); keyed, so the words enter afresh when the step they offer appears or
   // changes.
@@ -440,15 +408,15 @@ export function SavedDreamMoment({
           accessibilityRole="button" accessibilityLabel={action.label} accessibilityHint={action.hint ?? undefined}
           accessibilityValue={details ? { text: details } : undefined}
           accessibilityState={{ disabled: !takeStep }} className="items-center">
-          {astrolabe}
+          {sealVisual}
           {words}
         </PressableScale>
       ) : (
         <>
           {/* Grouped only while the window holds no button of its own to press. */}
           {details && !(artwork && onOpenArtwork)
-            ? <View accessible accessibilityRole="text" accessibilityLabel={details}>{astrolabe}</View>
-            : astrolabe}
+            ? <View accessible accessibilityRole="text" accessibilityLabel={details}>{sealVisual}</View>
+            : sealVisual}
           {words}
         </>
       )}

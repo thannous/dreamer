@@ -73,7 +73,7 @@ export const DREAM_STORY = {
   sealStrike: 3050,
   /** One pass of the light band across a canvas being painted. */
   paintSweep: 2600,
-  /** A landed painting settling into its frame. */
+  /** How long to hold the displayed painting in the seal before it can leave. */
   paintSettle: 1200,
   /** The threshold page: the card settling, then its star and threads. */
   recapCard: 480,
@@ -176,9 +176,9 @@ export const brushStroke = (reduced: boolean): CSSStyle | null => (reduced
       animationTimingFunction: EASE.inOut,
     });
 
-/** A painting that has just landed, settling into its frame once. */
+/** Fade in the decoded painting without moving its frame. */
 export const paintSettle = (reduced: boolean): CSSStyle =>
-  entrance({ from: [{ scale: 1.08 }], to: [{ scale: 1 }] }, DREAM_STORY.paintSettle, 0, reduced);
+  entrance(null, 280, 0, reduced);
 
 /** When paragraph `index` of the threshold page starts; long accounts stop staggering after six. */
 export const recapLineDelay = (index: number): number =>

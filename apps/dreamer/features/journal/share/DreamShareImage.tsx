@@ -12,6 +12,7 @@ import React, { forwardRef, useEffect, useState } from 'react';
 import { Image as RNImage, StyleSheet, Text, View } from 'react-native';
 
 import { SEAL_EMBLEMS, SEAL_GOLD } from '../story/sealEmblems';
+import { DreamSealMedallion } from '../ui/DreamSealMedallion';
 
 interface DreamShareImageProps {
   dream: DreamAnalysis;
@@ -62,8 +63,7 @@ export const DreamShareImage = forwardRef<ViewInstance, DreamShareImageProps>(fu
     return () => clearTimeout(timer);
   }, [imageSource, onMediaReady, imageSettled]);
 
-  // Without its painting the card rests on the night, under the emblem of the dream's seal.
-  const emblem = !hasImage && dream.theme && dream.theme in SEAL_EMBLEMS ? SEAL_EMBLEMS[dream.theme] : null;
+  const sealTheme = dream.theme && Object.hasOwn(SEAL_EMBLEMS, dream.theme) ? dream.theme : undefined;
   // The card's logo and the mark it rests on without a painting are images too, loading on
   // their own; they are waited for, never for long. A ground that comes in late, under a
   // picture that failed, is waited for anew.
@@ -113,14 +113,18 @@ export const DreamShareImage = forwardRef<ViewInstance, DreamShareImageProps>(fu
             style={StyleSheet.absoluteFill}
           />
           <View style={[styles.medallion, { borderColor: 'rgba(234,212,180,0.4)', backgroundColor: 'rgba(234,212,180,0.04)' }]}>
-            <View style={[styles.medallionInner, { borderColor: 'rgba(234,212,180,0.22)', backgroundColor: 'rgba(234,212,180,0.05)' }]}>
-              <RNImage
-                source={emblem ?? require('@/assets/images/icon-transparent.webp')}
-                style={emblem ? [styles.emblem, { tintColor: SEAL_GOLD }] : styles.groundLogo}
-                onLoad={() => markDrawn('ground')}
-                onError={() => markDrawn('ground')}
-              />
-            </View>
+            <DreamSealMedallion theme={sealTheme} size={368} rimInk={SEAL_GOLD} onEmblemReady={() => markDrawn('ground')}>
+              {sealTheme ? null : (
+                <View style={styles.groundSealMark}>
+                  <RNImage
+                    source={require('@/assets/images/icon-transparent.webp')}
+                    style={styles.groundLogo}
+                    onLoad={() => markDrawn('ground')}
+                    onError={() => markDrawn('ground')}
+                  />
+                </View>
+              )}
+            </DreamSealMedallion>
           </View>
         </View>
       )}
@@ -207,17 +211,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  medallionInner: {
-    width: 368,
-    height: 368,
-    borderRadius: 184,
-    borderWidth: 1,
+  groundSealMark: {
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  emblem: {
-    width: 240,
-    height: 240,
   },
   groundLogo: {
     width: 180,

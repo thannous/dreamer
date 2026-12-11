@@ -184,9 +184,10 @@ export function JournalSpreadLeaf({ side, spread, edges = true, children }: {
     </Animated.View>
   );
 }
-const PageArrivalContext = createContext<{ laidOut: () => void; arriving: () => boolean }>({
+const PageArrivalContext = createContext<{ laidOut: () => void; arriving: () => boolean; visible: boolean }>({
   laidOut: () => {},
   arriving: () => false,
+  visible: true,
 });
 
 /** The dream page says it has laid itself out, so a page just turned to can take over. */
@@ -202,6 +203,11 @@ export function useJournalPageTurnedTo(): boolean {
   const { arriving } = useContext(PageArrivalContext);
   const [turnedTo] = useState(arriving);
   return turnedTo;
+}
+
+/** The live page is in front, after its opening or turning likeness has faded. */
+export function useJournalPageVisible(): boolean {
+  return useContext(PageArrivalContext).visible;
 }
 
 /** While a page is being written in, it cannot be turned. */
@@ -398,7 +404,8 @@ export function JournalPageTurner({ dream, newer, older, folio, tonight = false,
     requestAnimationFrame(() => requestAnimationFrame(() => settleIn(turnedTo)));
   }, [awaiting, openPage, openingNow, settleIn]);
   const arriving = useCallback(() => openingNow.get() || awaiting.get() !== 0, [awaiting, openingNow]);
-  const arrival = useMemo(() => ({ laidOut: pageLaidOut, arriving }), [arriving, pageLaidOut]);
+  const visible = !opening && !frozen && !atTonight;
+  const arrival = useMemo(() => ({ laidOut: pageLaidOut, arriving, visible }), [arriving, pageLaidOut, visible]);
 
   const finishTurn = useCallback((turnedTo: number) => {
     endOpening();

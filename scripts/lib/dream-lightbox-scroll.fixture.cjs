@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
+const siteRequire = require('../../apps/site/dependencies');
 
 test('an open dream preserves native touch and wheel scrolling while the background is locked', async () => {
   const dom = new JSDOM(`<section class="oh-dreams"><article class="oh-dream">
@@ -32,7 +33,7 @@ test('an open dream preserves native touch and wheel scrolling while the backgro
   });
   let lenis;
   try {
-    const { default: Lenis } = await import('lenis');
+    const { default: Lenis } = siteRequire('lenis');
     lenis = new Lenis({ autoResize: false, autoRaf: false });
     const source = fs.readFileSync(path.join(__dirname, '../../docs-src/experience/experience.js'), 'utf8');
     // Stop at the next function. The old end marker was the Waking comment,

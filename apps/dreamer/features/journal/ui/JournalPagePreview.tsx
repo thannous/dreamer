@@ -11,10 +11,10 @@ import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalS
 import { JournalFolio } from '@/apps/dreamer/features/journal/ui/JournalFolio';
 import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
-import { JournalRunningHead, RUNNING_HEAD_GAP } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
+import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { DecorativeCopy } from '@/apps/dreamer/features/journal/ui/DecorativeCopy';
 import { SavedDreamMoment } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
-import { SEAL_EMBLEMS, SEAL_NAME_LINES } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { SEAL_EMBLEMS, SEAL_HEADING_GAP, SEAL_NAME_TOP, sealTextScales, sealTitleBlockHeight } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PaintingAtRest } from '@/apps/dreamer/core/ui/PaintingTilt';
@@ -60,10 +60,9 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   const [introHeight, setIntroHeight] = useState<number | null>(null);
 
   // The dream page's own measures.
-  const compactTextScale = Math.min(1.3, Math.max(1, window.fontScale));
-  const titleTextScale = Math.min(1.4, Math.max(1, window.fontScale));
+  const { compact: compactTextScale, title: titleTextScale } = sealTextScales(window.fontScale);
   const metadataTextStyle = { fontSize: 14 * compactTextScale, lineHeight: 20 * compactTextScale };
-  const navigationHeight = insets.top + 76;
+  const headingPadding = insets.top + SEAL_NAME_TOP - RUNNING_HEAD_HEIGHT - RUNNING_HEAD_GAP;
   const analysisState = getDreamAnalysisState(dream);
   const showReading = shouldShowCompletedJournalReading(dream.analysisStatus, analysisState.isAnalyzed);
   const typeLabel = getDreamTypeLabel(dream.dreamType, t) ?? dream.dreamType;
@@ -90,8 +89,8 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   const heading = (
     <View className="w-full self-center" style={{ maxWidth: BOOK_MEASURE - 32 }}
       onLayout={({ nativeEvent: { layout } }) => setIntroHeight(layout.height)}>
-      <View className={`mx-2 ${showReading ? 'mb-1' : 'mb-7'}`}>
-        <View style={showReading && !plated && !spread ? { minHeight: SEAL_NAME_LINES * 32 * titleTextScale + 8 } : undefined}>
+      <View className="mx-2" style={{ marginBottom: showReading ? SEAL_HEADING_GAP : 28 }}>
+        <View style={showReading && !plated && !spread ? { minHeight: sealTitleBlockHeight(window.fontScale) } : undefined}>
           <Text allowFontScaling={false} style={{ fontSize: 26 * titleTextScale, lineHeight: 32 * titleTextScale }}
             className="mb-2 font-display-semibold text-[26px] leading-8 text-ivory">
             {dream.title || t('journal.detail.untitled_dream')}
@@ -185,7 +184,7 @@ export function JournalPagePreview({ dream, folio, height, side }: {
     <View className="flex-1 overflow-hidden bg-ink">
       <JournalPaper />
       {plated ? plate : (
-        <View style={{ paddingTop: navigationHeight - 64 }}>
+        <View style={{ paddingTop: headingPadding }}>
           <View style={{ marginBottom: RUNNING_HEAD_GAP }}>{head}</View>
           <View className="px-4" style={{ paddingRight: SPREAD_GUTTER }}>{heading}</View>
         </View>
@@ -197,7 +196,7 @@ export function JournalPagePreview({ dream, folio, height, side }: {
   const rightPage = (
     <View className="flex-1 overflow-hidden bg-ink">
       <JournalPaper />
-      <View style={{ paddingTop: navigationHeight - 64 }}>
+      <View style={{ paddingTop: headingPadding }}>
         <View style={{ marginBottom: RUNNING_HEAD_GAP }}>
           <JournalRunningHead arrow={false} label={t('nav.sidebar_tagline')} />
         </View>
@@ -232,7 +231,7 @@ export function JournalPagePreview({ dream, folio, height, side }: {
         <JournalPaper />
         {/* The plate fills the page at least: what follows it on the dream page lies below. */}
         {plated ? plate : (
-          <View style={{ paddingTop: navigationHeight - 64 }}>
+          <View style={{ paddingTop: headingPadding }}>
             <View style={{ marginBottom: RUNNING_HEAD_GAP }}>{head}</View>
             <View className="w-full self-center px-4 pb-6" style={{ maxWidth: BOOK_MEASURE }}>
               {heading}

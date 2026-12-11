@@ -3,10 +3,8 @@ import type { ImageSourcePropType } from 'react-native';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import type { DreamTheme } from '@/apps/dreamer/core/types';
 
-/*
- * What a dream's seal is struck with, without the seal's motion: the Journal's cards show
- * the seal still and need only these.
- */
+/** Base proportions for the window, orbit and emblem on every screen. */
+export const SEAL_MEASURES = { medallion: 148, orbit: 240, emblem: 92 } as const;
 
 /** Each theme's emblem, an ink mask the seal tints. */
 export const SEAL_EMBLEMS: Record<DreamTheme, ImageSourcePropType> = {

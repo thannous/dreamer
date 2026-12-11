@@ -285,6 +285,7 @@ jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   useJournalPageTurnLock: () => {},
   useJournalPageLaidOut: () => () => {},
   useJournalPageTurnedTo: () => false,
+  useJournalPageVisible: () => true,
 }));
 
 jest.mock('@/apps/dreamer/core/ui/GlassCard', () => ({
@@ -548,6 +549,16 @@ describe('journal detail saved confirmation route', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('shows the progress on the existing cover while the regenerating seal is below it', () => {
+    mockSearchParams = { id: '42' };
+    mockDreams = [buildDream({
+      imageUrl: 'https://cdn/image', isAnalyzed: true, analysisStatus: 'done', imageJobStatus: 'running',
+    })];
+    render(<JournalDetailScreen />);
+
+    expect(screen.getByTestId(TID.Component.CoverPainting)).toBeTruthy();
   });
 
   it('starts one analysis and image for a newly saved guest dream with both credits', async () => {

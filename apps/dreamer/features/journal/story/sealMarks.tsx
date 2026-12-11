@@ -9,7 +9,7 @@ import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import type { DreamTheme } from '@/apps/dreamer/core/types';
 
 import { DREAM_EASE, DREAM_STORY } from './dreamStoryMotion';
-import { SEAL_EMBLEMS, SEAL_GOLD } from './sealEmblems';
+import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES } from './sealEmblems';
 import { sparklePath } from './sparkle';
 
 /*
@@ -18,9 +18,9 @@ import { sparklePath } from './sparkle';
  * capture seal, which strikes it in the journal, and the saved moment, which shows it.
  */
 
-export { SEAL_EMBLEMS, SEAL_GOLD };
+export { SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES };
 
-const EMBLEM = 92;
+const { emblem: EMBLEM, orbit: ORBIT } = SEAL_MEASURES;
 /** The legend runs between the window's rim and the astrolabe's inner orbit. */
 const LEGEND_RADIUS = 84;
 const LEGEND_LINE = 14;
@@ -33,29 +33,22 @@ const SIGN_STEP = 360 / SIGNS.length;
 const SIGN = 28;
 const SIGN_ORBIT = 104;
 
-const MEDALLION = 148;
-const ORBIT = 240;
-/** The seal's measures, for the capture seal that strikes it before the page takes it over. */
-export const SEAL_MEASURES = { medallion: MEDALLION, orbit: ORBIT, emblem: EMBLEM } as const;
 /**
  * On a dream page that shows its seal, the name sits at the top of the page and keeps this
  * many lines above the seal, whatever its length, so the seal lies at the same place on
  * every such page: the capture seal can land on it before the name is known.
  */
 export const SEAL_NAME_LINES = 3;
+/** The name starts here below the safe area, then leaves this gap before the seal. */
+export const SEAL_NAME_TOP = 76;
+export const SEAL_HEADING_GAP = 4;
 /** The text scales the dream page applies to its name and to its smaller lines. */
 export const sealTextScales = (fontScale: number) => ({
   title: Math.min(1.4, Math.max(1, fontScale)),
   compact: Math.min(1.3, Math.max(1, fontScale)),
 });
-/**
- * The name's block above the seal, as the dream page lays it out: the lines kept for the
- * name and its margin, the line of the edit link and its margin, then the block's own.
- */
-export const sealHeadingHeight = (fontScale: number) => {
-  const scales = sealTextScales(fontScale);
-  return SEAL_NAME_LINES * 32 * scales.title + 8 + 20 * scales.compact + 8 + 4;
-};
+/** The lines reserved for the name and its lower margin, above the seal. */
+export const sealTitleBlockHeight = (fontScale: number) => SEAL_NAME_LINES * 32 * sealTextScales(fontScale).title + 8;
 const CENTER = ORBIT / 2;
 /** What the seal is struck with: the emblem of the dream's theme, and its type and theme in words. */
 export type SealMark = { theme: DreamTheme; legend: string };
