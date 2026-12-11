@@ -14,7 +14,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const esbuild = require('../apps/site/dependencies')('esbuild');
+const siteRequire = require('../apps/site/dependencies');
+const esbuild = siteRequire('esbuild');
+const siteDependencyRoot = path.dirname(siteRequire.resolve('./package.json'));
 const { readMedia, rewriteMediaReferences } = require('./lib/site-media');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -30,8 +32,6 @@ async function buildExperience() {
   const result = await esbuild.build({
     entryPoints: [ENTRY_POINT],
     bundle: true,
-    // The site can build without the root Expo installation.
-    nodePaths: [path.join(ROOT_DIR, 'apps/site/node_modules')],
     tsconfigRaw: {},
     minify: true,
     format: 'esm',
@@ -42,7 +42,12 @@ async function buildExperience() {
     logLevel: 'warning',
     metafile: true,
     // Resolve before bundling so esbuild hashes the bytes actually delivered.
-    plugins: [{ name: 'site-media', setup(build) {
+    plugins: [{ name: 'site-dependencies', setup(build) {
+      build.onResolve({ filter: /^(lenis|motion\/mini)$/ }, ({ path: name, kind, resolveDir }) => {
+        if (resolveDir === siteDependencyRoot) return;
+        return build.resolve(name, { kind, resolveDir: siteDependencyRoot });
+      });
+    } }, { name: 'site-media', setup(build) {
       build.onLoad({ filter: /\.js$/ }, ({ path: file }) => {
         if (!file.startsWith(path.join(ROOT_DIR, 'docs-src', 'experience') + path.sep)) return;
         return { contents: rewriteMediaReferences(fs.readFileSync(file, 'utf8'), media), loader: 'js', resolveDir: path.dirname(file) };

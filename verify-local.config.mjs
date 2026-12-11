@@ -882,9 +882,9 @@ export default {
     // dependency-security: its probes give a child process 2 s.
     {
       name: 'dependency-security',
-      command: 'node --test scripts/dependency-security.test.mjs scripts/dependency-security-scope.test.mjs',
+      command: 'node --test scripts/dependency-security.test.mjs scripts/dependency-security-scope.test.mjs scripts/dependency-parity.test.mjs',
       env: { DEPENDENCY_SECURITY_PROJECT: 'root' },
-      when: ['package.json', 'package-lock.json', '.npmrc', 'tools/braces/', 'tools/image-size-compat/', 'scripts/dependency-security*.mjs'],
+      when: ['package.json', 'package-lock.json', 'apps/meditation/package.json', 'apps/meditation/package-lock.json', 'apps/site/package.json', 'apps/site/package-lock.json', '.npmrc', 'tools/braces/', 'tools/image-size-compat/', 'scripts/dependency-security*.mjs', 'scripts/dependency-parity.test.mjs'],
     },
     // Independent lockfiles must exercise their own installed graph. A patched
     // root package cannot qualify Meditation, the legacy docs or site tooling.
