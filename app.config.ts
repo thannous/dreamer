@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import mobileVersions from './release/mobile-versions.json';
@@ -83,20 +82,6 @@ export function resolveDreamerQaBuildEnabled(
   return parseDreamerQaBuildMarker(env[DREAMER_QA_BUILD_ENV]);
 }
 
-function readQaRevision(): string | undefined {
-  try {
-    return execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], {
-      cwd: __dirname,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-      timeout: 1000,
-    }).trim() || undefined;
-  } catch {
-    // Expo can evaluate this config without a Git checkout.
-    return undefined;
-  }
-}
-
 export function createDreamerQaExpoConfig(
   baseExpo: ExpoConfig,
   env: Record<string, string | undefined> = process.env
@@ -107,7 +92,6 @@ export function createDreamerQaExpoConfig(
   const qaSupabaseUrl = env.EXPO_PUBLIC_SUPABASE_URL?.trim() || 'https://127.0.0.1:9';
   const qaAnonKey = env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() || undefined;
   const nativeQaAudio = env.EXPO_PUBLIC_NATIVE_QA_AUDIO === 'true';
-  const qaRevision = env.NODE_ENV === 'development' && env.EAS_BUILD !== 'true' ? readQaRevision() : undefined;
   if (nativeQaAudio) {
     if (env.EAS_BUILD === 'true') throw new Error('[app.config] Native QA audio is local-only; EAS builds are refused.');
     if (!qaAnonKey) throw new Error('[app.config] Native QA backend requires its local public key.');
@@ -138,7 +122,6 @@ export function createDreamerQaExpoConfig(
     },
     extra: {
       ...baseExpo.extra,
-      ...(qaRevision ? { qaRevision } : {}),
       nativeQaAudio,
       apiUrl: qaApiUrl,
       supabaseUrl: qaSupabaseUrl,

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 const mockApplication = {
   nativeApplicationVersion: '3.0.1' as string | null,
@@ -10,7 +10,6 @@ const mockConstants = {
     version: '3.0.0' as string | undefined,
     android: { versionCode: 38 },
     ios: { buildNumber: '38' },
-    extra: { qaRevision: undefined as string | undefined },
   },
 };
 
@@ -33,11 +32,13 @@ jest.mock('react-native', () => ({
 const { getAppVersionString } = require('../appVersion');
 
 describe('getAppVersionString', () => {
+  afterEach(() => { delete process.env.EXPO_PUBLIC_NOCTALIA_QA_REVISION; });
+
   beforeEach(() => {
     mockApplication.nativeApplicationVersion = '3.0.1';
     mockApplication.nativeBuildVersion = '42';
     mockConstants.expoConfig.version = '3.0.0';
-    mockConstants.expoConfig.extra.qaRevision = undefined;
+    delete process.env.EXPO_PUBLIC_NOCTALIA_QA_REVISION;
   });
 
   it('uses the version and build number from the installed native binary', () => {
@@ -45,7 +46,7 @@ describe('getAppVersionString', () => {
   });
 
   it('shows the QA development revision beside the installed build', () => {
-    mockConstants.expoConfig.extra.qaRevision = '8f4d6c1b';
+    process.env.EXPO_PUBLIC_NOCTALIA_QA_REVISION = '8f4d6c1b';
     expect(getAppVersionString()).toBe('3.0.1 (42) · QA 8f4d6c1b');
   });
 
@@ -53,7 +54,7 @@ describe('getAppVersionString', () => {
     const globals = globalThis as typeof globalThis & { __DEV__: boolean };
     const dev = jest.replaceProperty(globals, '__DEV__', false);
     try {
-      mockConstants.expoConfig.extra.qaRevision = '8f4d6c1b';
+      process.env.EXPO_PUBLIC_NOCTALIA_QA_REVISION = '8f4d6c1b';
       expect(getAppVersionString()).toBe('3.0.1 (42)');
     } finally {
       dev.restore();

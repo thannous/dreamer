@@ -14,9 +14,9 @@ avec le client Noctalia QA déjà installé :
 NOCTALIA_DREAMER_QA_BUILD=1 mise exec -- npm run start:teststore -- --dev-client --lan
 ```
 
-Dans **Réglages**, la version affiche aussi le commit du code servi par Metro, par exemple
+Dans **Réglages**, la version affiche aussi le commit au démarrage de Metro, par exemple
 `4.1.0 (28) · QA 8f4d6c1b`. Le numéro entre parenthèses identifie le build installé sur
-l’iPhone. Pour vérifier le code chargé après un rechargement, compare le repère QA à
+l’iPhone. Après une mise à jour Git, relance Metro et compare le repère QA à
 `git rev-parse --short=8 HEAD` dans le worktree qui lance Metro.
 
 Le parcours TesterArmy vérifie le passage en Mock, la persistance du choix et le retour

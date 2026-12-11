@@ -2,6 +2,8 @@ import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
+import { getExpoPublicEnvValue } from './env';
+
 type AppVersionOptions = {
   prefix?: string;
 };
@@ -36,7 +38,7 @@ export const getAppVersionString = (options: AppVersionOptions = {}) => {
   const buildNumber = getBuildNumber();
   const buildLabel = buildNumber == null ? '' : ` (${buildNumber})`;
   const prefix = options.prefix ?? '';
-  const qaRevision: unknown = config?.extra?.qaRevision;
+  const qaRevision = getExpoPublicEnvValue('EXPO_PUBLIC_NOCTALIA_QA_REVISION');
   const qaLabel = __DEV__ && typeof qaRevision === 'string' && /^[a-f0-9]{8,40}$/.test(qaRevision)
     ? ` · QA ${qaRevision}`
     : '';

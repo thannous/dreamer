@@ -2,10 +2,12 @@
 /* global describe, expect, it */
 
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const {
   isAndroidRun,
   loadEnvProfile,
+  main,
   parseRunnerArgs,
   resolveEnvProfilePath,
   inferExpoLockOwner,
@@ -16,6 +18,13 @@ const {
 } = require('./expo-safe-runner');
 
 describe('expo-safe-runner', () => {
+  it('passes the current Git revision to the QA development bundle', () => {
+    const env = { NOCTALIA_DREAMER_QA_BUILD: '1' };
+    main(['start'], { env, start: () => {} });
+    const revision = execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], { encoding: 'utf8' }).trim();
+    expect(env.EXPO_PUBLIC_NOCTALIA_QA_REVISION).toBe(revision);
+  });
+
   describe('parseRunnerArgs', () => {
     it('removes the selected environment profile from Expo arguments', () => {
       expect(parseRunnerArgs([
