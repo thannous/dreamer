@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getMockCategorizationDelayMs } from '../../shared/platform/env.ts';
+import { registerHooks } from 'node:module';
+import { extname } from 'node:path';
+
+// Metro resolves extensionless TypeScript imports. Native Node ESM needs the
+// suffix when loading the same modules for this test.
+const hooks = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    const relative = specifier.startsWith('./') || specifier.startsWith('../');
+    const needsExtension = relative && !extname(specifier) && context.parentURL?.endsWith('.ts');
+    return nextResolve(needsExtension ? `${specifier}.ts` : specifier, context);
+  },
+});
+const { getMockCategorizationDelayMs } = await import('../../shared/platform/env.ts')
+  .finally(() => hooks.deregister());
+
 test('categorization QA delay activates only for the bounded opt-in persistent mock profile', () => {
   const keys = ['EXPO_PUBLIC_MOCK_MODE', 'EXPO_PUBLIC_MOCK_PERSISTENCE', 'EXPO_PUBLIC_MOCK_CATEGORIZATION_DELAY_MS'];
   const saved = keys.map(key => process.env[key]);
