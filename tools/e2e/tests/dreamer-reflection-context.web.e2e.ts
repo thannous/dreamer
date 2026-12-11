@@ -45,6 +45,7 @@ async function prepareReflection({ app, screen, browser }: Fixtures, media: 'loa
     if (media === 'failed') {
       await screen.getByTestId('component.metadataCard').scrollIntoView();
       await expect(screen.getByTestId('journal.detail.image.unavailable')).toBeVisible();
+      await expect(screen.getByTestId('journal.detail.paintingSeal')).toHaveCount(0);
     }
   }
   await screen.getByTestId('btn.editDream').tap();

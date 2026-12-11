@@ -1,16 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { SEAL_EMBLEMS, SEAL_GOLD } from '@/apps/dreamer/features/journal/story/sealEmblems';
+import { SEAL_GOLD } from '@/apps/dreamer/features/journal/story/sealEmblems';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useTheme } from '@/shared/design/ThemeContext';
 import type { DreamTheme } from '@/apps/dreamer/core/types';
 import type { ThemeMode } from '@/shared/design/types';
-
-const NIGHT_ART = require('@/assets/images/onboarding-astral-background.webp');
+import { DreamSealMedallion } from './DreamSealMedallion';
 
 /**
  * The sky around the seal: the night by dark, the journal's paper by day, as the dream page
@@ -32,10 +31,8 @@ function skyOf(mode: ThemeMode) {
 }
 const SKIES = { dark: skyOf('dark'), light: skyOf('light') } as const;
 const FILL = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
-// The seal in the dream page's proportions: its emblem is 92 in a 148 seal, its two orbits
-// 94 and 110 from its centre.
+// The seal in the dream page's proportions, scaled to its card.
 const MEDALLION = 120;
-const EMBLEM = 74;
 const RIM = { inner: 76, outer: 90 } as const;
 /** The sky drawn around the seal, centred on it. */
 const SKY = { width: 300, height: 260 } as const;
@@ -52,8 +49,6 @@ const SEAL_REACH = 2 * (RIM.outer + 8);
 const READING_SHARE = 0.3;
 /** A narrow card, such as a desktop grid's, draws the seal smaller rather than under the text. */
 const MIN_SCALE = 0.42;
-/** The seal's window, a night in both themes, even before its art decodes. */
-const WINDOW_GROUND = getNoctaliaPalette('dark').background;
 /**
  * The veil's fade above the dream's text on a seal's card. The sky already falls to the veil's
  * ground, so a short fade softens its edge and leaves the room to the seal.
@@ -62,9 +57,7 @@ export const SEAL_FADE_HEIGHT = 48;
 
 /**
  * Where a dream has no painting, its card keeps the painting's frame and shows the dream's
- * seal in it, so every card of the Journal has one size: the theme's emblem in the lamp's
- * gold on the night, as the dream page strikes it, or a star for a dream without a theme
- * yet. Decorative: the card's labels name the theme.
+ * seal in it, so every card of the Journal has one size. The card's labels name the theme.
  */
 export function JournalCardSeal({ theme, frameHeight, readingHeight, testID }: {
   theme?: DreamTheme;
@@ -74,9 +67,7 @@ export function JournalCardSeal({ theme, frameHeight, readingHeight, testID }: {
   testID?: string;
 }) {
   const sky = SKIES[useTheme().mode];
-  const emblem = theme && Object.hasOwn(SEAL_EMBLEMS, theme) ? SEAL_EMBLEMS[theme] : null;
   const center = { x: SKY.width / 2, y: SKY.height / 2 };
-  const medallionCenter = MEDALLION / 2;
   // The room between the icons and the veil's fade: the seal stands in its middle, and never
   // reaches into the icons' band, where a short card would rather let the fade touch it.
   const room = Math.max(0, frameHeight - (readingHeight ?? frameHeight * READING_SHARE) - ACTIONS_BAND - SEAL_FADE_HEIGHT);
@@ -103,21 +94,7 @@ export function JournalCardSeal({ theme, frameHeight, readingHeight, testID }: {
             <Circle cx={center.x} cy={center.y + RIM.outer} r={6} fill={sky.ground} stroke={sky.ink} strokeOpacity={0.4} strokeWidth={0.75} />
             <Path d={sparklePath(center.x, center.y + RIM.outer, 8)} fill={sky.ink} />
           </Svg>
-          <View testID={testID} className="overflow-hidden rounded-full"
-            style={{ width: MEDALLION, height: MEDALLION, backgroundColor: WINDOW_GROUND }}>
-            <Image source={NIGHT_ART} resizeMode="cover" style={{ width: MEDALLION, height: MEDALLION }} />
-            <View className="absolute inset-0 bg-black" style={{ opacity: 0.32 }} />
-            {emblem ? (
-              <Image source={emblem} tintColor={SEAL_GOLD} resizeMode="contain" style={{
-                position: 'absolute', left: (MEDALLION - EMBLEM) / 2, top: (MEDALLION - EMBLEM) / 2, width: EMBLEM, height: EMBLEM,
-              }} />
-            ) : null}
-            <Svg width={MEDALLION} height={MEDALLION} style={FILL}>
-              {emblem ? null : <Path d={sparklePath(medallionCenter, medallionCenter, 20)} fill={SEAL_GOLD} />}
-              <Circle cx={medallionCenter} cy={medallionCenter} r={medallionCenter - 0.75} fill="none"
-                stroke={SEAL_GOLD} strokeOpacity={0.7} strokeWidth={1.5} />
-            </Svg>
-          </View>
+          <DreamSealMedallion testID={testID} theme={theme} size={MEDALLION} rimInk={SEAL_GOLD} unthemedSign />
         </View>
       </View>
     </View>

@@ -22,6 +22,26 @@ for (const profile of ['plus', 'existing'] as const) {
     }
     const story = `E2E ${profile} silver owl above a sleeping mountain.`;
     await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
+    await browser.evaluate(() => {
+      const readFrame = (id: string) => {
+        const node = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+        return node && node.getBoundingClientRect();
+      };
+      let duringCapture: DOMRect | null = null;
+      const observe = () => {
+        const capture = readFrame('component.dreamCaptureSeal.window');
+        // The size has settled when the window is ready for the page to take it over.
+        if (capture && Math.abs(capture.width - 148) < 0.1) duringCapture = capture;
+        const onPage = readFrame('component.savedDream.sealWindow');
+        if (onPage?.width && duringCapture) {
+          Object.assign(window, { sealHandoffShift: Math.hypot(onPage.x - duringCapture.x, onPage.y - duringCapture.y) });
+        } else {
+          requestAnimationFrame(observe);
+        }
+      };
+      requestAnimationFrame(observe);
+      return null;
+    });
     await screen.getByTestId('btn.saveDream', { visible: true }).tap();
     // Prologue: the dream is written into the journal and sealed before its page opens.
     await expect(screen.getByTestId('component.recording.dreamSeal')).toHaveCount(1);
@@ -30,6 +50,9 @@ for (const profile of ['plus', 'existing'] as const) {
       await screen.getByTestId('btn.dreamCaptureSeal.readLater', { visible: true }).tap();
     }
     const moment = screen.getByTestId('component.dreamDetail.savedMoment', { visible: true });
+    await expect.poll(() => browser.evaluate(() => (
+      (window as Window & { sealHandoffShift?: number }).sealHandoffShift ?? Number.MAX_SAFE_INTEGER
+    ))).toBeLessThan(3);
     // The struck seal is the confirmation, and its words offer the next step: no toast or line announces the save.
     const next = moment.getByTestId('btn.dream.primaryCta');
     // Written large under the seal; an account out of free readings is offered this dream's reading with Plus.
@@ -68,6 +91,7 @@ for (const profile of ['plus', 'existing'] as const) {
 test('plus account watches its saved dream being read, then lit as a constellation', async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
   await selectProfile(app, screen, browser, 'plus');
+  await browser.setViewport({ width: 390, height: 480 });
   const story = 'E2E lantern drifting over dark water toward a doorway of light.';
   await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
   await screen.getByTestId('btn.saveDream', { visible: true }).tap();
@@ -79,12 +103,35 @@ test('plus account watches its saved dream being read, then lit as a constellati
   const wait = screen.getByTestId('component.dreamDetail.readingWait');
   await expect(wait).toContainText('Noctalia is reading your dream…');
   await expect(wait).toContainText('Its symbols and emotions will appear here.');
+  await browser.evaluate(() => {
+    const reading = document.querySelector<HTMLElement>('[data-testid="journal.detail.readingScroll"]');
+    if (reading) reading.scrollTop = reading.scrollHeight;
+    return null;
+  });
+  await expect.poll(() => browser.evaluate(() => {
+    const reading = document.querySelector<HTMLElement>('[data-testid="journal.detail.readingScroll"]');
+    const seal = reading?.querySelector('[data-testid="journal.detail.analysisSeal"]');
+    const caption = reading?.querySelector('[data-testid="text.dreamDetail.actionTitle"]');
+    if (!reading || !seal || !caption) return false;
+    const viewport = reading.getBoundingClientRect();
+    const frame = seal.getBoundingClientRect();
+    return reading.scrollTop > 80 && Math.abs(frame.top - viewport.top) < 2
+      && frame.width < viewport.width * 0.8 && !seal.contains(caption);
+  })).toBe(true);
+  await app.screenshot('analysis-seal-pinned-while-reading-scrolls');
+  await browser.evaluate(() => {
+    const reading = document.querySelector<HTMLElement>('[data-testid="journal.detail.readingScroll"]');
+    if (reading) reading.scrollTop = 0;
+    return null;
+  });
+  await browser.setViewport({ width: 390, height: 844 });
   await settledMotion(browser);
   await app.screenshot('plus-dream-being-read');
   // The mock reading names three symbols; the constellation draws exactly those.
   const constellation = screen.getByTestId('component.dreamDetail.constellation', { visible: true });
   for (const symbol of ['Water', 'Light', 'Doorway']) await expect(constellation).toContainText(symbol);
   await expect(screen.getByTestId('component.dreamDetail.readingWait')).toHaveCount(0);
+  await expect(screen.getByTestId('journal.detail.analysisSeal')).toHaveCount(0);
   await expect(screen.getByTestId('component.dreamDetail.readingZone', { visible: true })).toContainText('Symbols');
   await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
   await settledMotion(browser);
@@ -174,16 +221,17 @@ test('plus account watches its dream painted into the window, then finds it glow
     };
     w.__sealDate = { settled: seen(), lowest: null, replayed: 0, landing: false, landed: false };
     // Sampled every frame from the illustration's arrival until it has settled into the window
-    // (its own entrance has played and ended).
+    // (its own entrance has played and ended). A mounted image may still be decoding while
+    // the brush is active, so the settling animation marks the first displayed frame.
     const tick = () => {
       const artwork = document.querySelector('[data-testid="component.dreamDetail.savedMoment.artwork"]');
-      if (artwork) {
+      const settling = artwork?.getAnimations().some((animation) => animation.playState === 'running') ?? false;
+      if (artwork && settling) {
         w.__sealDate.lowest = Math.min(w.__sealDate.lowest ?? Infinity, seen());
         w.__sealDate.replayed = Math.max(w.__sealDate.replayed, replaying(artwork));
-        const settling = artwork.getAnimations().some((animation) => animation.playState === 'running');
-        w.__sealDate.landing ||= settling;
-        w.__sealDate.landed = w.__sealDate.landing && !settling;
+        w.__sealDate.landing = true;
       }
+      w.__sealDate.landed = w.__sealDate.landing && !settling;
       if (!w.__sealDate.landed) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -202,8 +250,7 @@ test('plus account watches its dream painted into the window, then finds it glow
   await expect(screen.getByTestId('journal.detail.image.generation_dots')).toHaveCount(0);
   await expect(screen.getByTestId('component.dreamDetail.paintedArtwork')).toHaveCount(0);
   await app.screenshot('plus-painting-landed-in-the-seal');
-  // Back at the seal, the reader watches the illustration leave it for the plate at the top of
-  // the page, while the reading stays where it is on the screen.
+  // The pinned seal releases the illustration to the plate while the reading stays in place.
   const readingZone = screen.getByTestId('component.dreamDetail.readingZone', { visible: true });
   await screen.getByTestId('component.dreamDetail.savedMoment').scrollIntoView();
   const readingBefore = await readingZone.boundingBox();

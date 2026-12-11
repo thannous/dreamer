@@ -20,6 +20,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { JOURNAL_LEAF_BLOCK, JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
+import { DreamSealEmblem, DreamSealMedallion, DreamSealRim } from '@/apps/dreamer/features/journal/ui/DreamSealMedallion';
+import { DreamSealHalo, DreamSealOrbit } from '@/apps/dreamer/features/journal/ui/DreamSealOrbit';
+import { useSealSurfaceEntrance } from '@/apps/dreamer/features/journal/ui/DreamSealSurface';
 
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { PressableScale, Reveal } from '@/shared/ui/motion';
@@ -34,7 +37,7 @@ import { TID } from '@/shared/platform/testIDs';
 
 import { DREAM_EASE, DREAM_STORY } from '@/apps/dreamer/features/journal/story/dreamStoryMotion';
 import {
-  SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES, SEAL_NAME_LINES, SealChoice, SealLegend, sealHeadingHeight, sealTextScales,
+  SEAL_HEADING_GAP, SEAL_MEASURES, SEAL_NAME_LINES, SEAL_NAME_TOP, SealChoice, SealLegend, sealTextScales, sealTitleBlockHeight,
   type SealMark,
 } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
@@ -42,7 +45,6 @@ import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
 const IVORY_JOURNAL = require('@/assets/images/dream-seal-book.webp');
 const NIGHT_JOURNAL = require('@/assets/images/dream-seal-book-night.webp');
 const PEN_ART = require('@/assets/images/dream-seal-pen.webp');
-const ASTRAL_ART = require('@/assets/images/onboarding-astral-background.webp');
 
 /** The journal art's aspect, and its right page in fractions of the art (both journals share it). */
 const JOURNAL_RATIO = 1536 / 1024;
@@ -100,13 +102,12 @@ function TallJournal({ source, width, artHeight, style }: {
 const NIB = { x: 0.148, y: 0.874 } as const;
 const PEN_SCALE = 0.215;
 /** The saved moment's medallion. */
-const MEDALLION = 148;
+const MEDALLION = SEAL_MEASURES.medallion;
 /**
  * Where the dream page sets the name on arrival: at the top of its page, under its
  * running head, inside the reading margins; its seal follows the lines kept for the name.
  * The name and the seal land there exactly, so the page takes them over as they are.
  */
-const NAME_TOP_FROM_TOP = 76;
 const NAME_LEFT = 24;
 const NAME_RIGHT = 24;
 /** The name's size on the journal page, before it rises to the dream page's own. */
@@ -280,7 +281,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
     w: (RIGHT_PAGE.right - RIGHT_PAGE.left) * journalWidth,
     h: onTallJournal(RIGHT_PAGE.bottom, artHeight) - onTallJournal(RIGHT_PAGE.top, artHeight),
   };
-  const medallionY = insets.top + NAME_TOP_FROM_TOP + sealHeadingHeight(fontScale) + SEAL_MEASURES.orbit / 2;
+  const medallionY = insets.top + SEAL_NAME_TOP + sealTitleBlockHeight(fontScale) + SEAL_HEADING_GAP + SEAL_MEASURES.orbit / 2;
   // The dive ends with the spread's edges on the screen's: that fixes how far it goes.
   const zoom = (width - JOURNAL_LEAF_BLOCK) / ((SPREAD.paperEnd - SPREAD.binding) * journalWidth);
   // Where the ring sits on the page: half a screen from the binding, so that once the edges
@@ -300,7 +301,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
   const nameStyle = { fontSize: 26 * titleScale, lineHeight: 32 * titleScale };
   const target = {
     left: NAME_LEFT,
-    top: insets.top + NAME_TOP_FROM_TOP,
+    top: insets.top + SEAL_NAME_TOP,
     width: width - NAME_LEFT - NAME_RIGHT,
   };
   // The view comes close enough for the name to fit the page's text measure; when it would
@@ -430,6 +431,11 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
     return () => clearTimeout(timer);
   }, [asking]);
   const [answer, setAnswer] = useState<boolean | null>(null);
+  // Start the material as the window fills, after any pause for the reader's answer.
+  const materialFrom = CLOSE.skyIn[0] + (CLOSE.skyIn[1] - CLOSE.skyIn[0]) / 4;
+  const surfaceLight = useSealSurfaceEntrance(closing?.mark?.theme,
+    close !== null && (close.pauseAt === null || answer !== null),
+    close ? ms(close.diveFrom + materialFrom - (close.pauseAt ?? 0)) : 0);
   // Persistence has already completed when this modal mounts. Reading the page
   // must not depend on the optional naming/pen/dive sequence or a network result.
   const openDream = useCallback(() => {
@@ -724,6 +730,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
       grain: animate<ViewStyle>(fade(diving(CLOSE.grainIn[0]), diving(CLOSE.grainIn[1]))),
       drawnRing: animate<ViewStyle>(fade(diving(CLOSE.ringSettles[0]), diving(CLOSE.ringSettles[1]), 1, 0)),
       ring: animate<ViewStyle>(fade(diving(CLOSE.ringSettles[0]), diving(CLOSE.ringSettles[1]))),
+      orbit: animate<ViewStyle>(fade(diving(CLOSE.ringSettles[0]), diving(CLOSE.skyIn[1]))),
       skyFill: animate<ViewStyle>({
         '0%': { opacity: 0, transform: [{ scale: 1.08 }] },
         [at(diving(CLOSE.skyIn[0]))]: { opacity: 0, transform: [{ scale: 1.08 }] },
@@ -733,12 +740,13 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
       halo: animate<ViewStyle>({
         '0%': { opacity: 0, transform: [{ scale: 0.8 }] },
         [at(diving(CLOSE.skyIn[0]))]: { opacity: 0, transform: [{ scale: 0.8 }] },
-        [at(diving((CLOSE.skyIn[0] + CLOSE.skyIn[1]) / 2))]: { opacity: 0.9, transform: [{ scale: 1.05 }] },
-        '100%': { opacity: 0.45, transform: [{ scale: 1 }] },
+        [at(diving(CLOSE.skyIn[1]))]: { opacity: 1, transform: [{ scale: 1 }] },
+        '100%': { opacity: 1, transform: [{ scale: 1 }] },
       }),
     };
   }, [close, closing, dive, nameStart.x, nameStart.y, nameStyle.lineHeight, nibAt, ms, onTheBook, onTheJournal, push, small, zoom]);
   const sealBox = { left: width / 2 - SEAL_MEASURES.orbit / 2, top: medallionY - SEAL_MEASURES.orbit / 2 };
+  const windowBox = { position: 'absolute' as const, left: width / 2 - MEDALLION / 2, top: medallionY - MEDALLION / 2 };
   const emblemBox = {
     position: 'absolute' as const,
     left: (SEAL_MEASURES.orbit - SEAL_MEASURES.emblem) / 2,
@@ -918,37 +926,20 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
         <JournalPaper />
         <JournalPageEdges />
       </Animated.View>
-      <Animated.View className="absolute" style={[{
-        left: width / 2 - 170, top: medallionY - 140, width: 340, height: 280,
-      }, closingMotion?.halo ?? hidden, playing] as StyleProp<ViewStyle>}>
-        <Svg width={340} height={280}>
-          <Defs>
-            <RadialGradient id="seal-halo" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={noctalia.atmosphere.glow} stopOpacity={night ? 0.24 : 0.16} />
-              <Stop offset="0.55" stopColor={noctalia.atmosphere.glow} stopOpacity={night ? 0.07 : 0.05} />
-              <Stop offset="1" stopColor={noctalia.atmosphere.glow} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Ellipse cx={170} cy={140} rx={170} ry={140} fill="url(#seal-halo)" />
-        </Svg>
-      </Animated.View>
-      <Animated.View className="absolute overflow-hidden rounded-full bg-ink" style={[{
-        left: width / 2 - MEDALLION / 2, top: medallionY - MEDALLION / 2, width: MEDALLION, height: MEDALLION,
-      }, closingMotion?.skyFill ?? hidden, playing] as StyleProp<ViewStyle>}>
-        <Image source={ASTRAL_ART} resizeMode="cover" style={{ width: MEDALLION, height: MEDALLION }} />
-      </Animated.View>
-      {closing?.mark && closingMotion ? (
-        <Animated.View className="absolute rounded-full bg-black" style={[{
-          left: width / 2 - MEDALLION / 2, top: medallionY - MEDALLION / 2, width: MEDALLION, height: MEDALLION,
-        }, closingMotion.wash, playing] as StyleProp<ViewStyle>} />
-      ) : null}
-      <Animated.View className="absolute" style={[{
-        left: width / 2 - MEDALLION / 2, top: medallionY - MEDALLION / 2, width: MEDALLION, height: MEDALLION,
+      <View className="absolute" style={{ ...sealBox, width: SEAL_MEASURES.orbit, height: SEAL_MEASURES.orbit }}>
+        <DreamSealHalo glow={noctalia.atmosphere.glow} star={star} dark={night}
+          style={[closingMotion?.halo ?? hidden, playing] as StyleProp<ViewStyle>} />
+        <Animated.View style={[closingMotion?.orbit ?? hidden, playing] as StyleProp<ViewStyle>}>
+          <DreamSealOrbit ink={ink} />
+        </Animated.View>
+      </View>
+      <DreamSealMedallion testID="component.dreamCaptureSeal.window" theme={closing?.mark?.theme} lightPhase={surfaceLight} showEmblem={false}
+        style={[windowBox, closingMotion?.skyFill ?? hidden, playing] as StyleProp<ViewStyle>}
+        washStyle={[closingMotion?.wash, playing] as StyleProp<ViewStyle>} />
+      <Animated.View style={[{
+        ...windowBox, width: MEDALLION, height: MEDALLION,
       }, closingMotion?.ring ?? hidden, playing] as StyleProp<ViewStyle>}>
-        <Svg width={MEDALLION} height={MEDALLION}>
-          <Circle cx={MEDALLION / 2} cy={MEDALLION / 2} r={MEDALLION / 2 - 0.75} fill="none"
-            stroke={ink} strokeOpacity={0.7} strokeWidth={1.5} />
-        </Svg>
+        <DreamSealRim ink={ink} />
       </Animated.View>
 
       {/* The seal choosing while the name is written, then struck: it grows with the page into the saved moment. */}
@@ -968,12 +959,10 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
               }, closingMotion.ripple] as StyleProp<ViewStyle>} />
               <Animated.View style={[emblemBox, closingMotion.struck] as StyleProp<ViewStyle>}>
                 <Animated.View className="absolute inset-0" style={[closingMotion.struckInk, playing] as StyleProp<ViewStyle>}>
-                  <Image source={SEAL_EMBLEMS[closing.mark.theme]} tintColor={ink} resizeMode="contain"
-                    style={{ width: SEAL_MEASURES.emblem, height: SEAL_MEASURES.emblem }} />
+                  <DreamSealEmblem theme={closing.mark.theme} ink={ink} />
                 </Animated.View>
                 <Animated.View className="absolute inset-0" style={[closingMotion.struckGold, playing] as StyleProp<ViewStyle>}>
-                  <Image source={SEAL_EMBLEMS[closing.mark.theme]} tintColor={SEAL_GOLD} resizeMode="contain"
-                    style={{ width: SEAL_MEASURES.emblem, height: SEAL_MEASURES.emblem }} />
+                  <DreamSealEmblem theme={closing.mark.theme} />
                 </Animated.View>
               </Animated.View>
               <SealLegend text={closing.mark.legend} reduced={false} from={ms(close.contact)} />

@@ -23,8 +23,8 @@ jest.mock('react-native', () => {
 
   return {
     // The seal's emblem is tinted; the card's other marks are Noctalia's logo.
-    Image: ({ onLoad, onError, style }: any) => (
-      <img alt={Array.isArray(style) ? 'Seal' : 'Noctalia'} onLoad={onLoad} onError={onError} />
+    Image: ({ onLoad, onError, tintColor }: any) => (
+      <img alt={tintColor ? (onLoad ? 'Seal' : '') : 'Noctalia'} onLoad={onLoad} onError={onError} />
     ),
     Platform: {
       OS: 'web',
