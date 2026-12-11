@@ -1,9 +1,47 @@
-import { mergeDreamSnapshot, retainedImageJobError } from '../snapshotMerge';
+import { matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
+import { mergeDreamSnapshot, retainCaptureSources, retainedImageJobError } from '../snapshotMerge';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 const dream = (id: number, remoteId?: number): DreamAnalysis => ({
   id, remoteId, title: 'original', transcript: 'complete transcript', interpretation: '',
   shareableQuote: '', imageUrl: '', chatHistory: [], dreamType: 'Symbolic Dream',
+});
+
+describe('retainCaptureSources', () => {
+  it('uses the first matching receipt, pending capture or legacy identity in cache order', () => {
+    const identities = [
+      { ...dream(1, 10), clientRequestId: 'aa' },
+      { ...dream(2, 10), clientRequestId: 'bb' },
+      { ...dream(1, 20), clientRequestId: 'aa' },
+      { ...dream(3), clientRequestId: 'aa' },
+      { ...dream(1), clientRequestId: 'dream-1' },
+      dream(1),
+      dream(3),
+      dream(1, 30),
+    ];
+    const local = identities.map((row, i) => ({ ...row, captureOriginalTranscript: String(i) }));
+    for (const first of local) {
+      for (const second of local) {
+        const cached = [first, second];
+        const merged = retainCaptureSources(identities, cached);
+        expect(merged.map(row => row.captureOriginalTranscript)).toEqual(identities.map(row =>
+          cached.find(candidate => matchesDreamTarget(candidate, row))?.captureOriginalTranscript
+        ));
+      }
+    }
+  });
+
+  it('preserves server and cache inputs, including a first match without a capture source', () => {
+    const remote = Object.freeze({ ...dream(1, 10), clientRequestId: 'aa' });
+    const pending = Object.freeze({ ...dream(2), clientRequestId: 'aa', captureOriginalTranscript: 'dictated' });
+    expect(retainCaptureSources([remote], [remote, pending])[0]).toBe(remote);
+    expect(retainCaptureSources([remote], [pending, remote])).toEqual([{ ...remote, captureOriginalTranscript: 'dictated' }]);
+    expect(remote).not.toHaveProperty('captureOriginalTranscript');
+
+    const failed = Object.freeze({ ...remote, imageGenerationFailed: true });
+    expect(retainCaptureSources([failed], [])[0]).toHaveProperty('imageJobErrorCode', undefined);
+    expect(failed).not.toHaveProperty('imageJobErrorCode');
+  });
 });
 
 describe('mergeDreamSnapshot', () => {
