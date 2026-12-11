@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -63,7 +64,6 @@ function resolveEnvProfilePath(envFile, {
   cwd = process.cwd(),
   existsSync = fs.existsSync,
   primaryRoot = () => {
-    const { execFileSync } = require('node:child_process');
     const commonDir = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
       cwd,
       encoding: 'utf8',
@@ -333,6 +333,15 @@ function main(args = process.argv.slice(2), {
     if (parsedArgs.envFile) {
       const resolvedPath = loadEnvProfile(parsedArgs.envFile);
       console.error(`[expo] Environment profile: ${path.relative(process.cwd(), resolvedPath)}`);
+    }
+    if (parsedArgs.expoArgs[0] === 'start' && env.NOCTALIA_DREAMER_QA_BUILD === '1' && env.EAS_BUILD !== 'true') {
+      try {
+        env.EXPO_PUBLIC_NOCTALIA_QA_REVISION = execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], {
+          encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 1000,
+        }).trim();
+      } catch {
+        delete env.EXPO_PUBLIC_NOCTALIA_QA_REVISION;
+      }
     }
     if (['run:android', 'run:ios'].includes(parsedArgs.expoArgs[0]) && usesNoctaliaBuildVersions()) {
       const synced = syncMobileBuildVersions({ platform: parsedArgs.expoArgs[0] === 'run:android' ? 'android' : 'ios' });
