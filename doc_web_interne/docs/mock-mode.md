@@ -1,5 +1,28 @@
 # Mock Mode — Quick Start
 
+## Noctalia QA
+
+Dans **Réglages → Environnement QA**, choisis **Mock** pour un compte et des réponses
+simulés ou **Réel** pour le compte et les services du profil courant. Le choix reste
+sur l’appareil. Le sélecteur est aussi disponible au début de l’accueil QA.
+Noctalia recharge la session Expo et retrouve la connexion réelle au retour en mode Réel.
+
+Utilise le profil QA habituel avec ses accès existants. Pour démarrer Metro sur iPhone
+avec le client Noctalia QA déjà installé :
+
+```sh
+NOCTALIA_DREAMER_QA_BUILD=1 mise exec -- npm run start:teststore -- --dev-client --lan
+```
+
+Le parcours TesterArmy vérifie le passage en Mock, la persistance du choix et le retour
+à la même session sur une pile Supabase jetable :
+
+```sh
+E2E_QA_ENVIRONMENT=1 mise exec -- npm run test:e2e:backend
+```
+
+## Standalone profiles
+
 Start the app with the tracked mock profile:
 
 ```sh

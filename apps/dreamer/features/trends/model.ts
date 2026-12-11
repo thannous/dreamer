@@ -32,6 +32,9 @@ const DREAM_TYPES: ReadonlySet<DreamType> = new Set([
   'Fantastical Dream',
 ]);
 
+/** A dream type Tendances counts: any known type, never `Unknown`. */
+export const isTrendDreamType = (type: unknown): type is DreamType => DREAM_TYPES.has(type as DreamType);
+
 export type DreamTrendsFacet<T extends string> = {
   value: T;
   count: number;
@@ -253,7 +256,8 @@ function dominantTheme(counts: Record<DreamTheme, number>, total: number): Dream
   return best && !tied && counts[best] > 0 ? best : null;
 }
 
-function emotionFamilies(dream: DreamAnalysis): Set<EmotionFamilyId> {
+/** The emotion families a dream's reading names, in the order it names them. */
+export function emotionFamilies(dream: DreamAnalysis): Set<EmotionFamilyId> {
   const families = new Set<EmotionFamilyId>();
   for (const emotion of dream.emotions ?? []) {
     const name = typeof emotion?.name === 'string' ? emotion.name.trim() : '';
@@ -448,7 +452,7 @@ export function buildDreamTrends(
   const typeCounts = new Map<DreamType, number>();
   if (ready) {
     for (const dream of analyzedDreams) {
-      if (DREAM_TYPES.has(dream.dreamType)) {
+      if (isTrendDreamType(dream.dreamType)) {
         typeCounts.set(dream.dreamType, (typeCounts.get(dream.dreamType) ?? 0) + 1);
       }
     }

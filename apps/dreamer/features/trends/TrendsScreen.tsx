@@ -5,11 +5,13 @@ import { JournalCompletenessNotice } from '@/apps/dreamer/features/journal/ui/Jo
 import { DreamSymbolSheet } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
   Text,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -47,7 +49,7 @@ import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { buildPaywallHref } from '@/apps/dreamer/features/paywall/route';
 import { formatQuotaResetDate, withFirstDayOrdinal } from '@/apps/dreamer/features/quota/reset';
 import { buildDreamSky } from '@/apps/dreamer/features/trends/sky';
-import { MOON_LETTER_ROUTE } from '@/apps/dreamer/features/recap/moonLetter';
+import { MOON_LETTER_ROUTE, moonCycleAt } from '@/apps/dreamer/features/recap/moonLetter';
 import {
   buildDreamTrends,
   DEFAULT_DREAM_TRENDS_PERIOD,
@@ -58,14 +60,21 @@ import {
 } from '@/apps/dreamer/features/trends/model';
 import { toJournalFilterParams, type JournalFilterRequest } from '@/apps/dreamer/features/journal/filterLink';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
+import { AtlasEntryRow } from '@/apps/dreamer/features/atlas/AtlasEntryRow';
+import { ATLAS_ROUTE, countConstellations } from '@/apps/dreamer/features/atlas/model';
 import { recordBadgeEvent } from '@/apps/dreamer/features/badges/ledgerStore';
 import { getPeriodSymbols } from '@/apps/dreamer/features/trends/symbols';
 import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 import { CONSTELLATION_NIGHTS, getFormedWeeks, nameWeeks, type WeekNights } from '@/apps/dreamer/features/trends/weekConstellations';
 import { HeaderScrollView, useHeaderScroll, useOnScreen } from '@/shared/ui/headerStretch';
+import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
 
 const COMPACT_BREAKPOINT = 360;
+/** Clear room kept around the sky when the screen scrolls it into sight for a replay. */
+const SKY_VIEW_MARGIN = 16;
+/** A short smooth scroll has settled by then: the replay starts on a still sky. */
+const SKY_SCROLL_SETTLE_MS = 420;
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 type DreamPreview = { dreams: readonly DreamAnalysis[]; week?: WeekNights };
@@ -145,6 +154,16 @@ function openPreviewDream(dream: DreamAnalysis) {
   router.push({ pathname: '/journal/[id]', params: Platform.OS === 'ios' ? { ...params, fromTrendsPreview: '1' } : params });
 }
 
+/**
+ * A full moon's letter. The current cycle's is opened as the latest letter is, unnamed, so the
+ * screen may write it; an earlier one is named, and only read.
+ */
+function openMoonLetter(fullMoonAt: number) {
+  const current = moonCycleAt(Date.now()).fullMoonAt;
+  router.push(Math.abs(fullMoonAt - current) < 60 * 60 * 1000 ? MOON_LETTER_ROUTE
+    : { pathname: MOON_LETTER_ROUTE, params: { fullMoonAt: new Date(fullMoonAt).toISOString() } });
+}
+
 function openWeek(week: WeekNights) {
   router.navigate({
     pathname: '/(tabs)/journal',
@@ -218,8 +237,12 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
     [analyzedIds, symbolIndex],
   );
   const sky = useMemo(() => buildDreamSky(dreams, trends.range, periodSymbols), [dreams, periodSymbols, trends.range]);
+  const nameOfSymbol = useCallback((linkKey: string) => symbolIndex?.symbols.get(linkKey)?.name, [symbolIndex]);
   // The formed weeks belong to the whole journal, whatever the period.
   const formedWeeks = useMemo(() => getFormedWeeks(dreams), [dreams]);
+  // The atlas's door counts the journal's constellations; the index is the cached one the readings share.
+  const atlasCount = useMemo(() => countConstellations(getSymbolIndex(dreams, currentLang)), [currentLang, dreams]);
+  const openAtlas = useCallback(() => router.push(ATLAS_ROUTE), []);
   const weekNames = useMemo(() => nameWeeks(formedWeeks, formedWeeks.length ? getSymbolIndex(dreams, currentLang) : null),
     [currentLang, dreams, formedWeeks]);
   const nameOfWeek = useCallback((week: WeekNights) => {
@@ -236,6 +259,31 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
   const { nightsRef, returnsRef, skyRef, nightsLit, returnsLit, skyLit, onRevealLayout, onRevealScroll } =
     useTrendsReveal(loaded && !trends.empty, trends.count > 0);
   const handleScroll = useHeaderScroll(onRevealScroll);
+
+  // A replay is watched on the sky itself: the page brings the whole canvas into sight
+  // first, between the safe area and the navigation, then starts it.
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const scrollY = useHeaderScrollY();
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+  }, []);
+  const visibleBottom = height - (isDesktopLayout ? 0 : navigationClearance);
+  const bringSkyIntoView = useCallback((canvas: ViewInstance, then: () => void) => {
+    canvas.measureInWindow((_x, y, _width, canvasHeight) => {
+      const top = insets.top + SKY_VIEW_MARGIN;
+      const bottom = visibleBottom - SKY_VIEW_MARGIN;
+      if (!Number.isFinite(y) || !scrollRef.current || (y >= top && y + canvasHeight <= bottom)) {
+        then();
+        return;
+      }
+      // Centred in the room left, or from its top when the room is shorter than the sky.
+      const target = Math.max(top, (top + bottom - canvasHeight) / 2);
+      scrollRef.current.scrollTo({ y: Math.max(0, scrollY.get() + y - target), animated: !reduced });
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+      settleTimer.current = setTimeout(then, reduced ? 0 : SKY_SCROLL_SETTLE_MS);
+    });
+  }, [insets.top, reduced, scrollY, visibleBottom]);
 
   // For the collection: Trends opened over the dreamer's own dreams.
   const onScreen = useOnScreen();
@@ -413,16 +461,22 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
 
   const skySection = trends.count > 0 ? (
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
-      <TrendsSky sky={sky} lit={skyLit} reduced={reduced}
+      <TrendsSky sky={sky} lit={skyLit} onScreen={onScreen} reduced={reduced}
         t={t} formatNumber={formatNumber}
-        formatDate={formatDate} onOpenDream={previewDream} />
+        formatDate={formatDate} onOpenDream={previewDream}
+        onOpenUnanalyzed={() => openJournal(trends, { analysis: 'unanalyzed' })}
+        onOpenSymbol={setOpenSymbol} nameOfSymbol={nameOfSymbol}
+        onOpenType={(type: DreamType) => openJournal(trends, { dreamType: type, analysis: 'analyzed' })}
+        onCaptureDream={capture} onOpenMoonLetter={user ? openMoonLetter : undefined}
+        period={rangeLabel} bringIntoView={bringSkyIntoView} />
     </View>
   ) : null;
 
   const constellationsSection = (
-    <View className="border-t border-line pt-7">
+    <View className="gap-5 border-t border-line pt-7">
       <TrendsConstellations weeks={formedWeeks} goal={CONSTELLATION_NIGHTS}
         t={t} formatNumber={formatNumber} nameOf={nameOfWeek} datesOf={datesOfWeek} onOpenWeek={previewWeek} />
+      <AtlasEntryRow count={atlasCount} t={t} formatNumber={formatNumber} chevron={noctalia.text.tertiary} onOpen={openAtlas} />
     </View>
   );
 
@@ -436,6 +490,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
   return (
     <View className="flex-1 bg-ink" testID="screen.trends">
       <HeaderScrollView
+        ref={scrollRef}
         className="flex-1"
         onScroll={handleScroll}
         onLayout={onRevealLayout}

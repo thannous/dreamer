@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Text, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSStyle } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -12,7 +12,6 @@ import { EASE } from '@/shared/ui/motion/motion';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
-import { useDreamsActions } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useSymbolContent } from '@/apps/dreamer/features/symbols/useSymbolContent';
@@ -20,9 +19,8 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { toJournalFilterParams } from '@/apps/dreamer/features/journal/filterLink';
-import { logger } from '@/shared/platform/logger';
 import {
-  confirmPersonalSymbol, isNewPersonalSymbol, type LinkedSymbol, type SymbolAppearance, type SymbolIndex,
+  isNewPersonalSymbol, type LinkedSymbol, type SymbolAppearance, type SymbolIndex,
 } from '@/apps/dreamer/features/symbols/links';
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { TID } from '@/shared/platform/testIDs';
@@ -31,6 +29,7 @@ import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
 import { SymbolMedallion } from './SymbolMedallion';
 import { symbolStatusLabel } from './symbolStatusLabel';
+import { sameDream, usePersonalSymbolConfirmation } from './usePersonalSymbolConfirmation';
 
 const MEDALLION = 96;
 /** Past this, the thread keeps the symbol's first dream and its latest ones. */
@@ -61,7 +60,6 @@ const BEAT = {
 type Ink = ReturnType<typeof getNoctaliaDesignTokens>;
 
 const plain = (text: string): string => text.replace(/[*_`#>]+/g, '').replace(/\s+/g, ' ').trim();
-const sameDream = (a: DreamAnalysis, b: DreamAnalysis | null) => b !== null && getDreamIdentityKey(a) === getDreamIdentityKey(b);
 
 /**
  * A symbol's page, opened from the dream's reading: its face, what it has done across
@@ -85,7 +83,6 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
   onClose: () => void;
 }) {
   const { t, currentLang } = useTranslation();
-  const { updateDream } = useDreamsActions();
   const visible = linkKey !== null;
   // The page stays on its symbol while the sheet closes; it changes only for another symbol.
   const [shown, setShown] = useState<{ open: boolean; key: string | null; born: string | null }>(
@@ -110,20 +107,7 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
   const born = symbol !== undefined && shown.born === symbol.linkKey;
 
   // Opening the dreamer's own symbol makes it theirs.
-  const confirming = useRef(new Set<string>());
-  useEffect(() => {
-    const key = symbol?.personalKey;
-    if (!visible || !key || !isNewPersonalSymbol(symbol) || confirming.current.has(key)) return;
-    // An older reading that joined the symbol by its name holds no key to confirm.
-    const keyed = symbol.appearances.filter((entry) => entry.insight.key === key);
-    const appearance = keyed.find((entry) => sameDream(entry.dream, dream)) ?? keyed[keyed.length - 1];
-    const symbols = appearance ? confirmPersonalSymbol(appearance.dream, key) : null;
-    if (!appearance || !symbols) return;
-    confirming.current.add(key);
-    updateDream({ ...appearance.dream, symbols, clientUpdatedAt: Date.now() })
-      .catch((error: unknown) => logger.warn('[DreamSymbolSheet] personal symbol not confirmed', error))
-      .finally(() => confirming.current.delete(key));
-  }, [dream, symbol, updateDream, visible]);
+  usePersonalSymbolConfirmation(symbol, dream, visible);
 
   if (!symbol) return null;
   const dictionaryId = symbol.symbolId;
@@ -175,14 +159,22 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
   );
 }
 
-function SymbolPage({ symbol, index, dream, born, language, onSelect, onClose }: {
+/**
+ * A symbol's story, the one source for every place that tells it: its sheet and its
+ * constellation page. `face` false leaves out the face and the name, for a page whose own
+ * hero already shows them.
+ */
+export function SymbolPage({ symbol, index, dream, born, language, onSelect, onClose, face = true }: {
   symbol: LinkedSymbol;
   index: SymbolIndex;
   dream: DreamAnalysis | null;
   born: boolean;
   language: SymbolLanguage;
+  /** Another symbol of the journal, a companion or a dictionary neighbour, was chosen. */
   onSelect: (linkKey: string) => void;
+  /** Called before the story leaves for a dream or the journal: the sheet closes. */
   onClose: () => void;
+  face?: boolean;
 }) {
   const { t } = useTranslation();
   const { formatDate } = useLocaleFormatting();
@@ -285,12 +277,16 @@ function SymbolPage({ symbol, index, dream, born, language, onSelect, onClose }:
   return (
     <View className="gap-8 pb-4">
       <View className="items-center gap-2">
-        <SymbolHero symbol={symbol} born={born} reduced={reduced} ink={ink} />
-        {/* The sheet's heading already names the symbol for assistive technology. */}
-        <Rise delay={beats.name} reduced={reduced} aria-hidden
-          accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text className="text-center font-serif-italic text-[28px] leading-9 text-ivory">{symbol.name}</Text>
-        </Rise>
+        {face ? (
+          <>
+            <SymbolHero symbol={symbol} born={born} reduced={reduced} ink={ink} />
+            {/* The sheet's heading already names the symbol for assistive technology. */}
+            <Rise delay={beats.name} reduced={reduced} aria-hidden
+              accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Text className="text-center font-serif-italic text-[28px] leading-9 text-ivory">{symbol.name}</Text>
+            </Rise>
+          </>
+        ) : null}
         <Rise delay={beats.status} reduced={reduced}>
           <Text testID={TID.Text.DreamSymbolStatus}
             className="text-center font-sans text-[14px] leading-5 text-ivory-muted">

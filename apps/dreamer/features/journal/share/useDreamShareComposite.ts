@@ -1,9 +1,7 @@
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
-import * as FileSystem from 'expo-file-system/legacy';
-import * as Sharing from 'expo-sharing';
+import { shareViewImage } from '@/apps/dreamer/features/journal/share/shareViewImage';
 import { useCallback, useRef, useState } from 'react';
 import type { ViewInstance } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
 
 export interface UseDreamShareCompositeReturn {
   shareImageRef: React.RefObject<ViewInstance | null>;
@@ -23,40 +21,15 @@ export function useDreamShareComposite(): UseDreamShareCompositeReturn {
       return;
     }
 
-    let tempUri: string | null = null;
-
     try {
       setIsGenerating(true);
-
-      tempUri = await captureRef(shareImageRef.current, {
-        result: 'tmpfile',
-        quality: 0.9,
-        format: 'jpg',
-        width: 1080,
-        height: 1350,
-      });
-
-      await Sharing.shareAsync(tempUri, {
-        mimeType: 'image/jpeg',
-        dialogTitle: dream.title,
-      });
+      await shareViewImage(shareImageRef.current, { width: 1080, height: 1350, format: 'jpg', dialogTitle: dream.title });
     } catch (error) {
       if (__DEV__) {
         console.error('[useDreamShareComposite] Error sharing composite:', error);
       }
       throw error;
     } finally {
-      // Clean up temporary file
-      if (tempUri) {
-        try {
-          await FileSystem.deleteAsync(tempUri, { idempotent: true });
-        } catch (cleanupError) {
-          if (__DEV__) {
-            console.warn('[useDreamShareComposite] Failed to clean up temp file:', cleanupError);
-          }
-        }
-      }
-
       setIsGenerating(false);
     }
   }, []);

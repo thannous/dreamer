@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 
 import { getAccessToken } from '@/shared/auth/auth';
+import { getQaStartupEnvironment } from '@/shared/platform/qaEnvironment';
 import { classifyError, ErrorType } from './errors';
 import { markHttpRequestDispatched } from './httpDispatch';
 export { wasHttpRequestDispatched } from './httpDispatch';
@@ -381,6 +382,9 @@ async function fetchJSONOnce<T = unknown>(url: string, options: HttpOptions = {}
  * Fetches JSON with automatic retry logic
  */
 export async function fetchJSON<T = unknown>(url: string, options: HttpOptions = {}): Promise<T> {
+  if (getQaStartupEnvironment() === 'mock') {
+    throw new Error('Backend requests are disabled in QA Mock mode');
+  }
   const body = options.body && typeof options.body === 'object' ? options.body as Record<string, unknown> : {};
   const hasRequestKey = [body.clientRequestId, body.analysisRequestId,
     ...Object.entries(options.headers ?? {}).filter(([key]) => key.toLowerCase() === 'idempotency-key').map(([, value]) => value),

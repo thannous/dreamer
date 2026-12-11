@@ -23,6 +23,7 @@ const nativeJourneys = process.env.E2E_NATIVE_JOURNEYS === '1';
 if (nativeJourneys && (!native || product !== 'dreamer' || process.env.E2E_PERSONAS === '1'))
   throw new Error('Native recovery journeys require their dedicated Dreamer local-backend profile.');
 const backend = product === 'backend';
+const qaEnvironment = backend && process.env.E2E_QA_ENVIRONMENT === '1';
 const branch = product === 'branch';
 if (branch) assertTestSupabaseTarget(readTestEnv());
 // The backend product owns a disposable local Supabase stack as a service: every entry
@@ -84,6 +85,7 @@ const appEnv = {
   // bundle the real modules eagerly so the same journeys work in both trees.
   EXPO_NO_METRO_LAZY: '1',
   CI: '1',
+  ...(qaEnvironment ? { NOCTALIA_DREAMER_QA_BUILD: '1' } : {}),
   ...(branch || backend ? {} : {
     EXPO_PUBLIC_MOCK_MODE: 'true', EXPO_PUBLIC_MOCK_AUDIO: 'true', EXPO_PUBLIC_MOCK_PERSISTENCE: 'true',
   }),
@@ -103,7 +105,9 @@ export default defineConfig({
   projectId: `noctalia-${product}`,
   services: { backend: backendRun?.service },
   tests: nativeJourneys ? ['tests/dreamer-essential-capture.mobile.e2e.ts', 'tests/dreamer-voice.mobile.e2e.ts', 'tests/dreamer-sync-account.mobile.e2e.ts', 'tests/dreamer-recovery.mobile.e2e.ts']
-    : branch ? 'tests/branch.web.e2e.ts' : backend ? 'tests/backend-*.web.e2e.ts' : personas ? `tests/${product}-personas.${native ? 'mobile' : 'web'}.e2e.ts`
+    : branch ? 'tests/branch.web.e2e.ts'
+      : qaEnvironment ? 'tests/qa-environment.web.e2e.ts'
+      : backend ? 'tests/backend-*.web.e2e.ts' : personas ? `tests/${product}-personas.${native ? 'mobile' : 'web'}.e2e.ts`
     : process.env.E2E_BUGBASH === '1' && product === 'dreamer' && !native
       ? ['tests/dreamer*.web.e2e.ts', 'tests/bugbash/**/*.e2e.ts']
       : product === 'dreamer' && !native ? 'tests/dreamer*.web.e2e.ts'

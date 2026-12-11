@@ -631,6 +631,13 @@ describe('onboardingState', () => {
     expect(
       resolveExplicitStartupDestination('noctalia://weekly-recap/', '/recording')
     ).toBe('/weekly-recap');
+    // A constellation's page opens from a cold deep link, its key kept as written.
+    expect(
+      resolveExplicitStartupDestination('noctalia://constellation/p.guiding-light', '/recording')
+    ).toBe('/constellation/p.guiding-light');
+    expect(
+      resolveExplicitStartupDestination('https://dream.noctalia.app/constellation/d.water', '/recording')
+    ).toBe('/constellation/d.water');
   });
 
   it.each(['noctalia://explore', 'noctalia://explore/', 'https://dream.noctalia.app/explore'])(

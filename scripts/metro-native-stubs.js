@@ -186,6 +186,10 @@ function isMockModeBuild(env = process.env) {
   return isEnvTrue(env.EXPO_PUBLIC_MOCK_MODE);
 }
 
+function isQaEnvironmentPickerBuild(env = process.env, context = {}) {
+  return context.dev === true && env.NOCTALIA_DREAMER_QA_BUILD === '1';
+}
+
 // What Dreamer loads for itself from the entry both apps share (index.ts). The Lucid
 // build (NOCTALIA_APP_VARIANT=lucid, checked by app.config.ts) loads these as empty
 // modules, so its bundle holds none of Dreamer's code. scripts/check-monorepo-boundaries.js
@@ -228,15 +232,20 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   if (!resolution || resolution.type !== 'sourceFile' || !resolution.filePath) return null;
   const relative = toPosix(path.relative(projectRoot, resolution.filePath));
   if (env.NOCTALIA_APP_VARIANT === 'lucid' && DREAMER_ONLY_FILES.includes(relative)) return EMPTY;
-  const mockMode = isMockModeBuild(env);
+  const qaEnvironmentPicker = isQaEnvironmentPickerBuild(env, context);
+  if (!qaEnvironmentPicker && relative === 'shared/platform/qaEnvironmentBootstrap.ts') return EMPTY;
+  if (!qaEnvironmentPicker && relative === 'apps/dreamer/core/qa/EnvironmentPicker.tsx') {
+    return sourceFile(SHIMS.qaLabsOff);
+  }
+  const includeMocks = isMockModeBuild(env) || qaEnvironmentPicker;
   // Each importer only reaches these behind `isMockMode` (storage, gemini,
   // notification and quota services, shared/auth/auth*.ts), and a namespace import of
   // an empty module is an empty object, so loading the importer stays safe.
-  if (!mockMode && MOCK_ONLY_FILES.includes(relative)) return EMPTY;
+  if (!includeMocks && MOCK_ONLY_FILES.includes(relative)) return EMPTY;
   // Settings renders the labs unconditionally and each one hides itself; the
   // shim renders nothing under the same conditions.
   if (relative === 'apps/dreamer/features/paywall/SubscriptionQALab.tsx'
-    && !mockMode && env.EXPO_PUBLIC_SUBSCRIPTION_QA_LAB !== 'true') {
+    && !includeMocks && env.EXPO_PUBLIC_SUBSCRIPTION_QA_LAB !== 'true') {
     return sourceFile(SHIMS.qaLabsOff);
   }
   if (relative === 'apps/dreamer/core/qa/GuestProdQALab.tsx'
@@ -259,6 +268,7 @@ module.exports = {
   RC_WEB_STUB_OPT_OUT,
   SHIMS,
   isMockModeBuild,
+  isQaEnvironmentPickerBuild,
   isRevenueCatWebStubDisabled,
   resolveBuildFlagStub,
   resolveNativeStub,
