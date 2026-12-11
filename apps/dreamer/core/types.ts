@@ -202,6 +202,8 @@ export interface DreamAnalysis {
   analysisStatus?: AnalysisStatus; // Current status of analysis (for offline queue, idempotence)
   analysisRequestId?: string; // UUID for server-side idempotence
   explorationStartedAt?: number; // Timestamp when first chat message was sent (marks dream as "explored")
+  /** Server-side reference while the illustration associated with this reading is pending. */
+  analysisIllustrationJobId?: string;
   imageJobId?: string; // Local-only async image job tracking
   imageJobStatus?: ImageJobStatus; // Local-only async image job state
   imageJobRequestId?: string; // Idempotency key for the active image job
@@ -216,6 +218,7 @@ export interface PendingImageJob {
   clientRequestId: string;
   status: ImageJobStatus;
   requestedAt: number;
+  analysisRequestId?: string;
 }
 
 export interface NotificationSettings {

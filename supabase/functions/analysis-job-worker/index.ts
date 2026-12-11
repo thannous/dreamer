@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { corsHeaders } from '../api/lib/constants.ts';
 import { AI_REQUEST_LIMITS, isValidUuid } from '../api/lib/aiRequestPolicy.ts';
-import { hashAnalysisTranscript } from '../api/lib/analysisTranscriptHash.ts';
+import { hashAnalysisTranscript, hashJournalAnalysisTranscript } from '../api/lib/analysisTranscriptHash.ts';
 import { resolveStoredTranscriptForAi } from '../api/lib/prompts.ts';
 import { takePreparedReading, transcriptSha256 } from '../api/lib/analysisPreview.ts';
 import { attachPreparedIllustration, type AttachedPainting } from '../api/services/previewIllustration.ts';
@@ -218,7 +218,7 @@ export const processAnalysisJob = async (input: {
 
     const { data: dream, error: dreamError } = await adminClient
       .from('dreams')
-      .select('id,user_id,title,transcript,analysis_status,analysis_request_id,is_analyzed,theme,precise_theme,dream_type')
+      .select('id,user_id,title,transcript,analysis_status,analysis_request_id,is_analyzed,theme,precise_theme,dream_type,image_url')
       .eq('id', job.dream_id)
       .eq('user_id', job.user_id)
       .limit(1)
@@ -269,7 +269,9 @@ export const processAnalysisJob = async (input: {
       transcriptSha256: await transcriptSha256(resolvedTranscript.storedTranscript),
     });
     const imagePolicy = resolveImageJobAdmissionPolicy(imageTier, false);
-    const earlyIllustration = !prepared && job.request_payload?.replaceExistingImage === true && parallelDreamIllustrationsEnabled()
+    const illustrationFromTranscript = !prepared && job.request_payload?.replaceExistingImage === true
+      && !String((dream as any).image_url ?? '').trim() && parallelDreamIllustrationsEnabled();
+    const earlyIllustration = illustrationFromTranscript
       ? Promise.resolve(adminClient.rpc('admit_parallel_dream_illustration', {
           p_analysis_job_id: job.id,
           p_image_job_id: crypto.randomUUID(),
@@ -298,6 +300,7 @@ export const processAnalysisJob = async (input: {
       lang,
       knownSymbols: await loadKnownDreamSymbols(adminClient, job.user_id, job.dream_id, '/analysis-job-worker'),
       route: '/analysis-job-worker',
+      illustrationFromTranscript,
     });
     // Settle admission, not rendering, before the completion RPC looks up the illustration.
     await earlyIllustration;
@@ -316,7 +319,11 @@ export const processAnalysisJob = async (input: {
       'complete_authenticated_analysis_job',
       {
         p_job_id: job.id,
-        p_analysis_result: analysis,
+        p_analysis_result: {
+          ...analysis,
+          illustrationFromTranscript,
+          analysisTranscriptHash: hashJournalAnalysisTranscript(resolvedTranscript.storedTranscript),
+        },
         p_image_job_id: crypto.randomUUID(),
         p_image_max_attempts: imagePolicy.maxAttempts,
         p_image_max_active_per_actor: imagePolicy.maxActive,

@@ -195,6 +195,7 @@ declare
   theme_value text;
   dream_type_value text;
   image_prompt_value text;
+  illustration_from_transcript boolean;
   analysis_details_value jsonb;
 begin
   if caller_role not in ('service_role', 'supabase_admin') then
@@ -277,13 +278,15 @@ begin
   theme_value := btrim(coalesce(p_analysis_result ->> 'theme', 'surreal'));
   dream_type_value := btrim(coalesce(p_analysis_result ->> 'dreamType', 'Symbolic Dream'));
   image_prompt_value := btrim(coalesce(p_analysis_result ->> 'imagePrompt', ''));
+  illustration_from_transcript := p_analysis_result -> 'illustrationFromTranscript' is not distinct from 'true'::jsonb;
 
   if title_value = '' or length(title_value) > 500
      or interpretation_value = '' or length(interpretation_value) > 20000
      or length(quote_value) > 2000
      or theme_value not in ('surreal', 'mystical', 'calm', 'noir', 'luminous', 'nostalgic')
      or length(dream_type_value) > 200
-     or image_prompt_value = '' or length(image_prompt_value) > 1000 then
+     or (not illustration_from_transcript and image_prompt_value = '')
+     or length(image_prompt_value) > 1000 then
     raise exception 'analysis result fields are invalid';
   end if;
 
@@ -310,6 +313,10 @@ begin
      and length(p_analysis_result ->> 'promptVersion') between 1 and 64 then
     analysis_details_value := analysis_details_value
       || jsonb_build_object('promptVersion', p_analysis_result ->> 'promptVersion');
+  end if;
+  if p_analysis_result ->> 'analysisTranscriptHash' ~ '^v1:[0-9a-f]{8}$' then
+    analysis_details_value := analysis_details_value
+      || jsonb_build_object('analysisTranscriptHash', p_analysis_result ->> 'analysisTranscriptHash');
   end if;
   if pg_column_size(analysis_details_value) > 32768 then
     raise exception 'analysis details are too large';
@@ -370,18 +377,22 @@ begin
         image_job := jsonb_build_object('id', early_image.id, 'status', early_image.status,
           'client_request_id', early_image.client_request_id, 'dream_id', early_image.dream_id);
       end if;
-    else
+    elsif not illustration_from_transcript or nullif(btrim(dream_row.image_url), '') is null then
       image_admission := public.admit_ai_job(
         p_image_job_id,
         analysis_job.user_id,
         null,
         analysis_job.dream_id,
         'generate_image',
-        jsonb_build_object(
-          'prompt', image_prompt_value,
-          'transcript', null,
-          'previousImageUrl', nullif(dream_row.image_url, '')
-        ),
+        case when illustration_from_transcript then
+          jsonb_build_object('analysisTranscriptSha256', analysis_job.request_payload ->> 'transcript_sha256')
+        else
+          jsonb_build_object(
+            'prompt', image_prompt_value,
+            'transcript', null,
+            'previousImageUrl', nullif(dream_row.image_url, '')
+          )
+        end,
         analysis_job.client_request_id,
         p_image_max_attempts,
         p_image_max_active_per_actor,
@@ -396,6 +407,13 @@ begin
         image_error_code := coalesce(image_admission ->> 'code', 'IMAGE_JOB_ADMISSION_DENIED');
       end if;
     end if;
+  end if;
+
+  -- A fresh client can discover a paired image while the reading is already visible.
+  if image_job ->> 'status' in ('queued', 'running') then
+    update public.dreams
+    set analysis_details = analysis_details || jsonb_build_object('illustrationJobId', image_job ->> 'id')
+    where id = dream_row.id and user_id = dream_row.user_id;
   end if;
 
   update public.ai_jobs
@@ -442,6 +460,12 @@ as $$
 begin
   if new.job_type <> 'generate_image' or new.user_id is null or new.dream_id is null then
     return new;
+  end if;
+  if new.status in ('failed', 'succeeded') then
+    update public.dreams d
+    set analysis_details = d.analysis_details - 'illustrationJobId'
+    where d.id = new.dream_id and d.user_id = new.user_id
+      and d.analysis_details ->> 'illustrationJobId' = new.id::text;
   end if;
   if new.request_payload ? 'analysisTranscriptSha256' and (
     new.status <> 'failed' or not exists (
