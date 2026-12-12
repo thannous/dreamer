@@ -217,6 +217,23 @@ export const surfaceNamed = <T extends { name: string }>(all: T[], name: string)
 // and 350 ms polls. Keep the existing deadlines even on a busy machine.
 export const motionIntervals = [34, 66, 100, 150, 500, 1000];
 
+// The first observation checks the decoded pixels, masks and geometry.
+// Subsequent polls only compare the two channels' computed frames. Avoid
+// drawing each texture to another canvas on every animation frame.
+function readMovingFrames(names: string[]) {
+  const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
+  return names.map(name => {
+    const node = surfaces.find(surface => (surface.dataset.livingSurface ?? 'hero') === name);
+    if (!node) return [];
+    return Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
+      .filter(scene => getComputedStyle(scene).display !== 'none')
+      .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l'), layer => {
+        const style = getComputedStyle(layer.querySelector('.slp-t')!);
+        return { channel: layer.dataset.livingChannel, frame: style.opacity + ' ' + style.transform };
+      }));
+  });
+}
+
 export async function expectMovingPaintings(browser: Browser, page: string, names: string[], timeout?: number) {
   // Co-visible thumbnails can share one observation, but every named surface
   // needs its own pixels, two channels and a subsequent change in both.
@@ -239,10 +256,10 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
     expect(first.stretch.every(gap => gap < 0.01), `${page} ${name}: both textures keep their ratio`).toBe(true);
   }
   await expect.poll(async () => {
-    const next = await browser.evaluate(readSurfaces, names);
-    return names.map(name => {
+    const next = await browser.evaluate(readMovingFrames, names);
+    return names.map((name, index) => {
       const first = surfaceNamed(start, name);
-      return surfaceNamed(next, name).frames.map((frame, i) => frame !== first.frames[i]);
+      return next[index].map(({ channel, frame }, i) => channel === first.channels[i] && frame !== first.frames[i]);
     });
   }, { intervals: motionIntervals, message }).toEqual(names.map(() => [true, true]));
 }

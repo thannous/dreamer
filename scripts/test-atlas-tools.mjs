@@ -23,7 +23,7 @@ const junction = (target, at) => fs.symlinkSync(target, at, 'junction');
 
 // A painting: a gradient, with a soft round cut-out when `alpha` is 'cutout', fully opaque or fully
 // transparent alpha when it is 'opaque' or 'empty'. `seed` makes another image of the same size.
-async function painting(file, width, height, alpha, seed = 0) {
+function encodePainting(width, height, alpha, seed) {
   const channels = alpha ? 4 : 3;
   const pixels = Buffer.alloc(width * height * channels);
   for (let y = 0; y < height; y += 1) {
@@ -38,7 +38,20 @@ async function painting(file, width, height, alpha, seed = 0) {
       } else if (alpha) pixels[index + 3] = alpha === 'opaque' ? 255 : 0;
     }
   }
-  const bytes = await sharp(pixels, { raw: { width, height, channels } }).png().toBuffer();
+  return sharp(pixels, { raw: { width, height, channels } }).png().toBuffer();
+}
+
+// Share only the PNG encoding, including in-flight duplicates. Each role gets its own file.
+const fixturePngs = new Map();
+async function painting(file, width, height, alpha, seed = 0) {
+  const key = JSON.stringify([width, height, alpha, seed]);
+  if (!fixturePngs.has(key)) {
+    fixturePngs.set(key, encodePainting(width, height, alpha, seed).catch((error) => {
+      fixturePngs.delete(key);
+      throw error;
+    }));
+  }
+  const bytes = await fixturePngs.get(key);
   fs.writeFileSync(file, bytes);
   return sha256(bytes);
 }
@@ -63,10 +76,11 @@ async function fixture({ allowlisted = false } = {}) {
   const pilots = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs-src', 'config', 'symbol-atlas-pilots.json'), 'utf8'));
   if (!allowlisted) delete pilots.moon;
   fs.writeFileSync(path.join(repo, 'docs-src', 'config', 'symbol-atlas-pilots.json'), JSON.stringify(pilots));
-  const pack = { schema: 'noctalia.atlas-pack/1', symbolId: 'moon', sceneIds: ['pleine', 'croissant', 'double'], provenance: { author: 'test', tool: 'fixture', createdAt: '2026-10-19T00:00:00Z' }, roles: {} };
-  for (const [role, [width, height, alpha]] of Object.entries(SIZES)) {
-    pack.roles[role] = { file: `${role}.png`, sha256: await painting(path.join(packDir, `${role}.png`), width, height, alpha), prompt: `fixture ${role}` };
-  }
+  const roles = Object.fromEntries(await Promise.all(Object.entries(SIZES).map(async ([role, size]) => {
+    const file = `${role}.png`;
+    return [role, { file, sha256: await painting(path.join(packDir, file), ...size), prompt: `fixture ${role}` }];
+  })));
+  const pack = { schema: 'noctalia.atlas-pack/1', symbolId: 'moon', sceneIds: ['pleine', 'croissant', 'double'], provenance: { author: 'test', tool: 'fixture', createdAt: '2026-10-19T00:00:00Z' }, roles };
   const packFile = path.join(packDir, 'pack.json');
   const save = (value) => fs.writeFileSync(packFile, JSON.stringify(value, null, 2));
   save(pack);

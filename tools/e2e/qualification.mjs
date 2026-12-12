@@ -301,6 +301,17 @@ export function verifiedPasses(document, options) {
   }
   return passed;
 }
+// Resolve before qualifyingSdkEnvironment forces CI mode for SDK children.
+// On the Mac mini, eight competing renderers delayed scene taps enough to
+// make the same site journeys slower than four. Respect explicit budgets.
+export function webWorkerCount(product, env, cores, host) {
+  if (product === 'branch') return '1';
+  if (env.E2E_WORKERS !== undefined) return env.E2E_WORKERS;
+  if (!['', '0', 'false'].includes(env.CI ?? '')) return '1';
+  const limit = host === 'darwin' && product === 'site' && env.E2E_SITE_SHARDS !== undefined ? 4 : 8;
+  return String(Math.min(limit, Math.max(1, Math.floor(cores / 2))));
+}
+
 // Both rendering modes list the same journeys. Neither the inventory nor a
 // successful run alone can prove that every translated layout was rendered.
 export function siteLocaleMode(value = '0') {

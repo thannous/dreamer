@@ -13,6 +13,7 @@ const { promisify } = require('node:util');
 
 const ROOT = path.resolve(__dirname, '..');
 const ENGINE = pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href;
+const execFileAsync = promisify(execFile);
 
 // The config is an ES module; Jest runs this project without ESM support.
 const config = JSON.parse(execFileSync(process.execPath, [
@@ -28,25 +29,53 @@ const tracked = () => execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: '
 
 /** The files a scope leaves out, by the engine's own matcher (an ES module). */
 function outside(globs, files) {
+  return outsideBatch([{ globs, files }])[0];
+}
+
+// Keep each comparison separate, but load the matcher once per batch.
+function outsideBatch(scopes) {
   // Passing the full inventory through execFileSync's stdin can stall on macOS.
   const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-verify-globs-'));
   try {
     const input = path.join(dir, 'scope.json');
-    writeFileSync(input, JSON.stringify([globs, files]));
-    return JSON.parse(execFileSync(process.execPath, [
+    writeFileSync(input, JSON.stringify(scopes));
+    const results = JSON.parse(execFileSync(process.execPath, [
       '--input-type=module', '-e',
       `import { readFileSync } from 'node:fs';
        import { matchesAny } from ${JSON.stringify(ENGINE)};
-       const [globs, files] = JSON.parse(readFileSync(process.argv[1], 'utf8'));
-       process.stdout.write(JSON.stringify(files.filter((file) => !matchesAny(file, globs))));`,
+       const scopes = JSON.parse(readFileSync(process.argv[1], 'utf8'));
+       const results = scopes.map(({ globs, files }) => files.filter((file) => !matchesAny(file, globs)));
+       process.stdout.write(JSON.stringify(results));`,
       input,
     ], { encoding: 'utf8', maxBuffer: 64 << 20 }));
+    if (results.length !== scopes.length || results.some((row) => !Array.isArray(row))) throw new Error('Incomplete scope results');
+    return results;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
 const checkNamed = (name) => config.checks.find((check) => check.name === name);
+
+async function typecheckInputs(project, files, run = execFileAsync) {
+  const tsc = path.join(ROOT, 'node_modules/typescript/bin/tsc');
+  const args = [tsc, '-p', project, '--listFilesOnly', '--pretty', 'false', '--locale', 'en'];
+  const { stdout } = await run(process.execPath, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
+    .catch((error) => {
+      // On a fresh checkout tsc can report a missing generated declaration
+      // and still list the program. No other error can stand in for a list.
+      const generated = project === 'tsconfig.test.json' ? '.expo/types/noctalia-router.d.ts' : 'expo-env.d.ts';
+      const diagnostics = (error.stdout ?? '').split(/\r?\n/).filter((line) => /\berror TS\d+:/.test(line));
+      const missing = /error TS6053: File '(.+)' not found\.$/.exec(diagnostics[0] ?? '');
+      if (error.code === 1 && !error.signal && !error.killed && !error.stderr && diagnostics.length === 1
+          && missing && path.resolve(ROOT, missing[1]) === path.join(ROOT, generated)) return error;
+      const detail = diagnostics[0] || error.stderr || error.message;
+      throw new Error(`tsc --listFilesOnly for ${project} failed (${error.signal ?? error.code}): ${detail}`, { cause: error });
+    });
+  const read = stdout.split('\n').map((line) => path.relative(ROOT, line.trim()).split(path.sep).join('/')).filter((file) => files.has(file));
+  if (!read.length) throw new Error(`tsc --listFilesOnly for ${project} listed no tracked files`);
+  return read;
+}
 
 // Records, in each Node process, the repository files that repository code
 // reads (a tool reading for itself, such as Jest's haste map, does not count).
@@ -62,12 +91,15 @@ function record(target) {
   if (typeof target !== 'string') return;
   const relative = path.relative(root, path.resolve(target));
   if (!relative || relative.startsWith('..') || path.isAbsolute(relative) || relative.split(path.sep)[0] === 'node_modules') return;
+  const file = relative.split(path.sep).join('/');
+  // An earlier tool-only read is not evidence that repository code read it.
+  if (reads.has(file)) return;
   const limit = Error.stackTraceLimit;
   Error.stackTraceLimit = 100;
   const stack = new Error().stack.split('\\n').slice(3);
   Error.stackTraceLimit = limit;
   if (stack.some((line) => line.includes(root + path.sep) && !line.includes(path.sep + 'node_modules' + path.sep))) {
-    reads.add(relative.split(path.sep).join('/'));
+    reads.add(file);
   }
 }
 for (const [owner, names] of [[fs, ['readFileSync', 'readFile', 'openSync', 'open', 'readdirSync', 'readdir', 'createReadStream']],
@@ -139,14 +171,17 @@ describe('verify-local.config.mjs', () => {
       return candidates.find((candidate) => existsSync(path.join(ROOT, candidate)) && statSync(path.join(ROOT, candidate)).isFile()) ?? null;
     };
     const files = tracked();
-    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts', 'reflection-launchers'];
-    for (const name of scopedChecks) {
-      const check = checkNamed(name);
-      // The files it names one by one (a whole-folder glob is read as text, not imported).
-      const named = check.inputs.filter((glob) => !glob.includes('**') && !glob.endsWith('/'));
-      const modules = files.filter((file) => MODULE.test(file));
-      const unnamed = new Set(outside(named, modules));
-      const roots = modules.filter((file) => !unnamed.has(file));
+    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts', 'reflection-launchers'].map(checkNamed);
+    // The files each check names one by one (a whole-folder glob is read as text, not imported).
+    const modules = files.filter((file) => MODULE.test(file));
+    const unnamed = outsideBatch(scopedChecks.map(({ inputs }) => ({
+      globs: inputs.filter((glob) => !glob.includes('**') && !glob.endsWith('/')), files: modules,
+    })));
+    const notInputs = outsideBatch(scopedChecks.map(({ inputs }) => ({ globs: inputs, files })));
+    const comparisons = [];
+    for (const [index, { name, when }] of scopedChecks.entries()) {
+      const excluded = new Set(unnamed[index]);
+      const roots = modules.filter((file) => !excluded.has(file));
       expect({ name, roots: roots.length > 0 }).toEqual({ name, roots: true });
       const seen = new Set(roots);
       const queue = [...roots];
@@ -160,14 +195,18 @@ describe('verify-local.config.mjs', () => {
           }
         }
       }
-      expect({ name, missing: outside(check.when, [...seen]) }).toEqual({ name, missing: [] });
+      comparisons.push({ name, globs: when, files: [...seen] });
       // What the fingerprint covers besides the files: Node, the packages and the command.
-      expect({ name, missing: outside(check.when, ['.nvmrc', 'mise.toml', 'package.json', 'package-lock.json', 'verify-local.config.mjs']) }).toEqual({ name, missing: [] });
-      const notInputs = new Set(outside(check.inputs, files));
-      expect({ name, missing: outside(check.when, files.filter((file) => !notInputs.has(file))) }).toEqual({ name, missing: [] });
+      comparisons.push({ name, globs: when, files: ['.nvmrc', 'mise.toml', 'package.json', 'package-lock.json', 'verify-local.config.mjs'] });
+      const excludedInputs = new Set(notInputs[index]);
+      comparisons.push({ name, globs: when, files: files.filter((file) => !excludedInputs.has(file)) });
     }
     for (const name of ['site-publish-guard', 'test-supabase-guard', 'installed-package-contracts']) {
-      expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
+      comparisons.push({ name, globs: checkNamed(name).when, files: ['jest.config.js', 'jest.setup.ts', 'babel.config.js'] });
+    }
+    const missing = outsideBatch(comparisons);
+    for (const [index, { name }] of comparisons.entries()) {
+      expect({ name, missing: missing[index] }).toEqual({ name, missing: [] });
     }
     // Every PR still runs these, whatever it changes: the Node check first, then the five.
     const always = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr') && !check.when).map((check) => check.name);
@@ -384,17 +423,15 @@ describe('verify-local.config.mjs', () => {
     expect(uncovered).toEqual([]);
   });
 
-  it('scopes both typechecks to every tracked file the two tsc programs read', () => {
+  it('scopes both typechecks to every tracked file the two tsc programs read', async () => {
     // A file tsc reads but TYPESCRIPT leaves out would let a PR changing only
     // that file skip both typechecks, or reuse an old pass.
     const files = new Set(tracked());
-    const tsc = path.join(ROOT, 'node_modules/typescript/bin/tsc');
-    const read = ['tsconfig.json', 'tsconfig.test.json'].flatMap((project) => {
-      // Before any typecheck, the generated route types may be missing: tsc
-      // reports it and still lists the rest.
-      const listed = spawnSync(process.execPath, [tsc, '-p', project, '--listFilesOnly'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
-      return listed.stdout.split('\n').map((line) => path.relative(ROOT, line.trim()).split(path.sep).join('/')).filter((file) => files.has(file));
-    });
+    // Two independent lists. Drain both children even if either command fails.
+    const read = (await runListings([
+      () => typecheckInputs('tsconfig.json', files),
+      () => typecheckInputs('tsconfig.test.json', files),
+    ])).flat();
     expect(read.length).toBeGreaterThan(500);
     for (const name of ['typecheck-app', 'typecheck-tests']) {
       const check = checkNamed(name);
@@ -402,6 +439,24 @@ describe('verify-local.config.mjs', () => {
       expect({ name, outside: outside(check.when, [...new Set(read)]) }).toEqual({ name, outside: [] });
     }
   }, 60000);
+
+  it('requires a usable list from each tsc project even when generated types are absent', async () => {
+    const files = new Set(['app.ts']);
+    const listing = path.join(ROOT, 'app.ts') + '\n';
+    for (const [project, declaration] of [['tsconfig.json', 'expo-env.d.ts'], ['tsconfig.test.json', '.expo/types/noctalia-router.d.ts']]) {
+      const diagnostic = `error TS6053: File '${path.join(ROOT, declaration)}' not found.\n`;
+      const fail = (overrides) => async () => {
+        throw Object.assign(new Error('tsc failed'), { code: 1, stdout: diagnostic + listing, ...overrides });
+      };
+      await expect(typecheckInputs(project, files, fail({}))).resolves.toEqual(['app.ts']);
+      await expect(typecheckInputs(project, files, async () => ({ stdout: '' }))).rejects.toThrow(project);
+      for (const error of [
+        { stdout: diagnostic }, { stdout: diagnostic + 'error TS1234: invalid config\n' + listing },
+        { stdout: diagnostic.replace(path.basename(declaration), 'other.d.ts') + listing },
+        { signal: 'SIGTERM' }, { code: 'ENOENT' }, { code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' },
+      ]) await expect(typecheckInputs(project, files, fail(error))).rejects.toThrow(project);
+    }
+  });
 
   it('scopes lint and lint-scripts to every file their import graph reaches', () => {
     // lint --changed lints a changed file and every file importing it, through
@@ -935,8 +990,6 @@ const E2E_LAUNCHERS = {
     ...e2eRun(['backend', 'web', 'run', ...args.filter((arg) => arg !== '--mail')], env), mail: args.includes('--mail'),
   }],
 };
-
-const execFileAsync = promisify(execFile);
 
 // Share the existing six slots across all runners. Retain the command order
 // and drain the children before a listing error escapes the verification copy.

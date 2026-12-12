@@ -551,6 +551,7 @@ export default {
     // split by theme, beside their shared fixture and the runner that picks them.
     'scripts/test-verify-local*.mjs',
     'scripts/test-support/verify-fixture.mjs',
+    'scripts/test-support/fixture-lock.mjs',
     'scripts/run-verify-tests.mjs',
     // The EAS workflows and their config: any edit needs the owner's review
     // (the release gate only catches honest mistakes).
@@ -662,6 +663,7 @@ export default {
         'scripts/check-site-publish-proof.mjs',
         'scripts/test-check-site-publish-proof.mjs',
         'scripts/test-support/site-publish-fixture.mjs',
+        'scripts/test-support/fixture-lock.mjs',
         ...PUBLISH_GUARD_TESTS,
         'scripts/verify-local.mjs',
         'scripts/docs-deploy.js',

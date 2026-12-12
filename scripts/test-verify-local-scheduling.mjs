@@ -3,7 +3,32 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { normaliseConfig, releaseTurn, runSerial } from './verify-local.mjs';
+import { HEAVY_LOCK, normaliseConfig, releaseTurn, runSerial, runShell } from './verify-local.mjs';
+import { fixtureLock } from './test-support/fixture-lock.mjs';
+
+test('scratch checks nest only inside an existing supervised Mac batch', () => {
+  const root = 'scratch';
+  const own = join(root, 'heavy.lock');
+  const parent = { VERIFY_LOCAL_RUN_ID: '1122334455667788', VERIFY_LOCAL_HEAVY_LOCK_HELD: HEAVY_LOCK };
+  assert.equal(fixtureLock(root, parent, 'darwin'), HEAVY_LOCK);
+  assert.equal(fixtureLock(root, parent, 'linux'), own);
+  assert.equal(fixtureLock(root, parent, 'win32'), own);
+  for (const env of [{}, { ...parent, VERIFY_LOCAL_RUN_ID: '' },
+    { ...parent, VERIFY_LOCAL_HEAVY_LOCK_HELD: undefined }, { ...parent, VERIFY_LOCAL_HEAVY_LOCK: 'other' }]) {
+    assert.equal(fixtureLock(root, env, 'darwin'), own);
+  }
+  const custom = { ...parent, VERIFY_LOCAL_HEAVY_LOCK: 'custom', VERIFY_LOCAL_HEAVY_LOCK_HELD: 'custom' };
+  const result = runShell('fixture', {
+    cwd: root, platform: 'darwin', shell: '/bin/sh', log() {},
+    env: { ...custom, VERIFY_LOCAL_HEAVY_LOCK: fixtureLock(root, custom, 'darwin') },
+    flock: () => assert.fail('nested check tried to take another lock'),
+    execute(shell, args) {
+      assert.deepEqual(args, ['-c', 'fixture']);
+      return { status: 7 };
+    },
+  });
+  assert.equal(result.status, 7);
+});
 
 test('a live PR gets a bounded turn outside the release lock, even with repeated calls', t => {
   const root = mkdtempSync(join(tmpdir(), 'turn-'));
