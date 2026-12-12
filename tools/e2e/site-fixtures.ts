@@ -40,12 +40,6 @@ export function readAtlasSix() {
     const r = node.getBoundingClientRect();
     return { left: r.left, top: r.top + window.scrollY, right: r.right, bottom: r.bottom + window.scrollY, width: r.width, height: r.height };
   };
-  const shown = Array.from(document.querySelectorAll<HTMLElement>('.atlas-scene-result')).filter(node => getComputedStyle(node).display !== 'none');
-  const checked = document.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
-  // The label and the card title may differ only by a non-breaking space (French « : »).
-  const spaced = (node: Element | null | undefined) => node?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
-  const label = checked ? spaced(document.querySelector(`label[for="${checked.id}"] .atlas-scene-label`)) : null;
-  const card = Array.from(document.querySelectorAll('#variations .variation-card')).find(node => spaced(node.querySelector('h3')) === label);
   const transform = getComputedStyle(figure).transform.match(/^matrix\(([^)]+)\)$/);
   const animations = document.getAnimations().filter(animation => animation instanceof CSSAnimation && (animation.effect as KeyframeEffect | null)?.target?.closest('.slp-stage'));
   const cs = getComputedStyle(img);
@@ -113,17 +107,29 @@ export function readAtlasSix() {
         .map(node => JSON.parse(node.textContent!)).find(node => node['@type'] === 'FAQPage')?.mainEntity.length ?? 0,
       thumbnails: document.querySelectorAll('.atlas-scene-thumb').length,
     },
-    checked: checked?.value ?? null,
-    shown: shown.map(node => ({ scene: node.dataset.scene ?? '', inReading: Boolean(node.closest('.atlas-reflection')), text: flat(node.querySelector('.atlas-scene-question')) + flat(node.querySelector('.atlas-scene-excerpt')) })),
-    card: card ? flat(card.querySelector('p')) : null,
     navGround: getComputedStyle(document.querySelector('#navbar')!).backgroundColor,
   };
 }
 
-export type AtlasSix = Awaited<ReturnType<typeof readAtlasSix>>;
+// After a real click or keypress read the chosen scene and its reference
+// card together, without recomputing layout, animation curves or JSON-LD.
+export function readSixScene() {
+  const flat = (node: Element | null) => (node?.textContent ?? '').replace(/\s+/g, '');
+  const shown = Array.from(document.querySelectorAll<HTMLElement>('.atlas-scene-result')).filter(node => getComputedStyle(node).display !== 'none');
+  const checked = document.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
+  // The label and the card title may differ only by a non-breaking space (French « : »).
+  const spaced = (node: Element | null | undefined) => node?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+  const label = checked ? spaced(document.querySelector(`label[for="${checked.id}"] .atlas-scene-label`)) : null;
+  const card = Array.from(document.querySelectorAll('#variations .variation-card')).find(node => spaced(node.querySelector('h3')) === label);
+  return {
+    checked: checked?.value ?? null,
+    shown: shown.map(node => ({ scene: node.dataset.scene ?? '', inReading: Boolean(node.closest('.atlas-reflection')), text: flat(node.querySelector('.atlas-scene-question')) + flat(node.querySelector('.atlas-scene-excerpt')) })),
+    card: card ? flat(card.querySelector('p')) : null,
+  };
+}
 
 // The reading beside the list is the chosen published variation card, whole.
-export const expectSixScene = (read: AtlasSix, scene: string) => {
+export const expectSixScene = (read: ReturnType<typeof readSixScene>, scene: string) => {
   expect(read.checked).toBe(scene);
   expect(read.shown.map(shown => [shown.scene, shown.inReading])).toEqual([[scene, true]]);
   expect(read.shown[0].text).toBe(read.card ?? 'no card');
@@ -134,11 +140,11 @@ export const ATLAS_SIX_PAUSE = 'Pause des animations des illustrations';
 // Every painting of the page (hero, side illustration, thumbnails): its state, and for each
 // effect of the scene it shows, its channel, its texture (decoded, with visible pixels where the
 // page shows it) and its current opacity and transform.
-export function readSurfaces(only?: string) {
+export function readSurfaces(names?: string[]) {
   // Canvas readback is expensive. Poll only the painting under test. Callers
   // checking reduced motion or the whole composition still inspect every one.
   const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
-  return surfaces.filter(node => only === undefined || (node.dataset.livingSurface ?? 'hero') === only).map(node => {
+  return surfaces.filter(node => !names || names.includes(node.dataset.livingSurface ?? 'hero')).map(node => {
     const layers = Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
       .filter(scene => getComputedStyle(scene).display !== 'none')
       .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l')));
@@ -196,7 +202,50 @@ export function readSurfaces(only?: string) {
   });
 }
 
-export const surfaceNamed = (all: Awaited<ReturnType<typeof readSurfaces>>, name: string) => all.find(surface => surface.name === name)!;
+export function readMotionStates() {
+  return Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'), node => ({
+    name: node.dataset.livingSurface ?? 'hero',
+    living: node.dataset.living ?? null,
+    state: node.dataset.livingMotionState ?? null,
+    reasons: (node.dataset.livingMotionReasons ?? '').split(' ').filter(Boolean),
+  }));
+}
+
+export const surfaceNamed = <T extends { name: string }>(all: T[], name: string) => all.find(surface => surface.name === name)!;
+
+// Look once more around the second animation frame before the usual 100 ms
+// and 350 ms polls. Keep the existing deadlines even on a busy machine.
+export const motionIntervals = [34, 66, 100, 150, 500, 1000];
+
+export async function expectMovingPaintings(browser: Browser, page: string, names: string[], timeout?: number) {
+  // Co-visible thumbnails can share one observation, but every named surface
+  // needs its own pixels, two channels and a subsequent change in both.
+  const message = page + ': ' + names.join(', ');
+  expect(names.length, message).toBeGreaterThan(0);
+  expect(new Set(names).size, message).toBe(names.length);
+  let start!: ReturnType<typeof readSurfaces>;
+  await expect.poll(async () => {
+    start = await browser.evaluate(readSurfaces, names);
+    return names.map(name => {
+      const surface = surfaceNamed(start, name);
+      return surface && [surface.living, surface.state];
+    });
+  }, { intervals: motionIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running']));
+  for (const name of names) {
+    const first = surfaceNamed(start, name);
+    expect(first.channels, `${page} ${name}`).toEqual(['a', 'b']);
+    expect(first.textures[0]).not.toBe(first.textures[1]);
+    expect(first.opaque.every(count => count > 0), `${page} ${name}: both textures have visible pixels`).toBe(true);
+    expect(first.stretch.every(gap => gap < 0.01), `${page} ${name}: both textures keep their ratio`).toBe(true);
+  }
+  await expect.poll(async () => {
+    const next = await browser.evaluate(readSurfaces, names);
+    return names.map(name => {
+      const first = surfaceNamed(start, name);
+      return surfaceNamed(next, name).frames.map((frame, i) => frame !== first.frames[i]);
+    });
+  }, { intervals: motionIntervals, message }).toEqual(names.map(() => [true, true]));
+}
 
 export async function expectReducedSurfaces(browser: Browser) {
   // Hidden expanded choices can remain unmounted until selected. They have no
@@ -542,20 +591,7 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   if (await browser.evaluate(() => Array.from(document.querySelectorAll('button')).some(button => button.textContent?.trim() === 'Continuer sans mesure'))) {
     await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
   }
-  const moving = async (name: string) => {
-    // Keep the exact frame that met the readiness condition, including both
-    // textures and their visible pixels. The motion check takes a new sample.
-    let start!: ReturnType<typeof readSurfaces>[number];
-    await expect.poll(async () => {
-      [start] = await browser.evaluate(readSurfaces, name);
-      return start && [start.living, start.state];
-    }).toEqual(['ready', 'running']);
-    expect(start.channels).toEqual(['a', 'b']);
-    expect(start.textures[0]).not.toBe(start.textures[1]);
-    expect(start.opaque.every(count => count > 0)).toBe(true);
-    expect(start.stretch.every(gap => gap < 0.01)).toBe(true);
-    await expect.poll(() => browser.evaluate(readSurfaces, name).then(([current]) => current.frames.map((frame, i) => frame !== start.frames[i]))).toEqual([true, true]);
-  };
+  const moving = (name: string) => expectMovingPaintings(browser, page.id, [name]);
   await moving('hero');
   const wide = await browser.evaluate(readAtlasSix);
   expect(wide.src).toContain('/' + page.id + '/hero-');
@@ -576,7 +612,7 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   for (const scene of page.scenes) {
     const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
     await screen.getByText(label, { exact: true }).first().tap();
-    expectSixScene(await browser.evaluate(readAtlasSix), scene);
+    expectSixScene(await browser.evaluate(readSixScene), scene);
   }
   await sample('pack-' + page.id + '-2560-scenes');
   await browser.emulateMedia({ reducedMotion: 'reduce' });
@@ -601,8 +637,8 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
     const title = document.querySelector('#atlas-scenes-title')!.getBoundingClientRect();
     const hit = document.elementFromPoint(title.left + 8, title.top + title.height / 2);
     return title.top >= Math.max(0, ...covers) && title.bottom <= innerHeight && Boolean(hit?.closest('#atlas-scenes-title'));
-  }), { timeout: 15_000 }).toBe(true);
-  for (const scene of page.scenes) await moving('scene-' + scene);
+  }), { timeout: 15_000, intervals: motionIntervals }).toBe(true);
+  await expectMovingPaintings(browser, page.id, page.scenes.map(scene => 'scene-' + scene));
   await sample('pack-' + page.id + '-390-scenes');
 
   const catalog = packTranslations(page.id);
@@ -639,7 +675,7 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
       const localized = await browser.evaluate(readAtlasSix);
       expect(localized.src).toContain('/' + page.id + '/' + (viewport.width === 390 ? 'portrait-' : 'hero-'));
       expect(localized.overflow).toBe(false);
-      expectSixScene(localized, page.scenes[0]);
+      expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
     }
   }
 }

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from '@e2e-dev/web';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { ATLAS_SIX_PAUSE, answerAnalytics, expectReducedSurfaces, mediaPathname, readAtlasSix, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed, symbolLayout } from '../site-fixtures';
+import { ATLAS_SIX_PAUSE, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, mediaPathname, readAtlasSix, readMotionStates, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed, symbolLayout } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -385,7 +385,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
   expectPublishedScene(await browser.evaluate(readAtlas), 'calme');
   await expectExpandedScene(browser, 'calme');
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('running');
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('running');
   const movingArt = surfaceNamed(await browser.evaluate(readSurfaces), 'scene-calme-expanded');
   expect(movingArt.channels).toEqual(['a', 'b']);
   await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-calme-expanded').frames.map((frame, index) => frame !== movingArt.frames[index]))).toEqual([true, true]);
@@ -394,7 +394,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await expect(screen.getByRole('radio', { name: /^Il est en cage/ })).toBeChecked();
   expectPublishedScene(await browser.evaluate(readAtlas), 'cage');
   await expectExpandedScene(browser, 'cage');
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('paused');
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('paused');
   await screen.getByRole('radio', { name: /^Il est en cage/ }).press('ArrowDown');
   await expect(screen.getByRole('radio', { name: /^Il me poursuit/ })).toBeChecked();
   expectPublishedScene(await browser.evaluate(readAtlas), 'poursuite');
@@ -432,7 +432,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   expectPublishedScene(phone, 'cage');
   await expectExpandedScene(browser, 'cage');
   await browser.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-cage-expanded').state)).toBe('reduced');
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-cage-expanded').state)).toBe('reduced');
   expect((await browser.evaluate(readAtlasSix)).playStates).toEqual([]);
   await app.screenshot('tiger-atlas-390');
   await browser.emulateMedia({ reducedMotion: 'no-preference' });
@@ -586,19 +586,7 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
       }
     }
 
-    // A painting on screen runs both effects: two channels, two different decoded textures with
-    // visible pixels, each actually changing.
-    const expectLiving = async (name: string) => {
-      await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, name).living, surfaceNamed(all, name).state]), { timeout: 15_000 }).toEqual(['ready', 'running']);
-      const first = surfaceNamed(await browser.evaluate(readSurfaces), name);
-      expect(first.channels, `${path} ${name}`).toEqual(['a', 'b']);
-      expect(first.textures[0]).not.toBe(first.textures[1]);
-      expect(first.opaque.every(count => count > 0), `${path} ${name}: both textures have visible pixels`).toBe(true);
-      expect(first.stretch.every(gap => gap < 0.01), `${path} ${name}: both textures keep their ratio`).toBe(true);
-      await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, name).frames.map((frame, index) => frame !== first.frames[index]))).toEqual([true, true]);
-    };
-
-    await expectLiving('hero');
+    await expectMovingPaintings(browser, path, ['hero'], 15_000);
     const hero = await browser.evaluate(readAtlasSix);
     expect([hero.scene, hero.src.includes(config!.surfaces[0].scenes.landscape.match)]).toEqual(['landscape', true]);
     expect(hero.properties.every(property => property === 'opacity' || property === 'transform')).toBe(true);
@@ -614,10 +602,10 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
     // The side illustration beside the meaning, then the thumbnails: each runs on its own while the
     // hero, scrolled away, rests.
     await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
-    await expectLiving('plate');
+    await expectMovingPaintings(browser, path, ['plate'], 15_000);
     await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
-    for (const scene of TIGER_SCENES) await expectLiving('scene-' + scene);
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, 'hero').state, surfaceNamed(all, 'hero').reasons])).toEqual(['paused', ['offscreen']]);
+    await expectMovingPaintings(browser, path, TIGER_SCENES.map(scene => 'scene-' + scene), 15_000);
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').state, surfaceNamed(all, 'hero').reasons])).toEqual(['paused', ['offscreen']]);
     expect((await browser.evaluate(readAtlasSix)).thumbsClear).toEqual([true, true, true]);
     await app.screenshot('tiger-scenes-1920-' + path.split('/')[1]);
 
@@ -626,7 +614,7 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
     expect(await screen.getByRole('button', { name: ATLAS_SIX_PAUSE }).count()).toBe(0);
     // Back at the top the hero runs again, and the thumbnails, now off screen, stop.
     expect(await browser.evaluate(scrollToY, 0)).toBe(0);
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, 'hero').state, ...TIGER_SCENES.map(scene => surfaceNamed(all, 'scene-' + scene).reasons.join(' '))]))
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').state, ...TIGER_SCENES.map(scene => surfaceNamed(all, 'scene-' + scene).reasons.join(' '))]))
       .toEqual(['running', 'offscreen', 'offscreen', 'offscreen']);
 
     // A live reduced-motion preference stops every painting; back to none, the hero on screen runs again.
@@ -634,7 +622,7 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
     await expectReducedSurfaces(browser);
     expect((await browser.evaluate(readAtlasSix)).playStates).toEqual([]);
     await browser.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'hero').state)).toBe('running');
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'hero').state)).toBe('running');
   }
 });
 
@@ -643,7 +631,7 @@ test('on a phone the tiger hero takes 75svh with its portrait painting in the si
   for (const path of TIGER_PAGES) {
     await app.open(path);
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, 'hero').living, surfaceNamed(all, 'hero').state]), { timeout: 15_000 }).toEqual(['ready', 'running']);
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').living, surfaceNamed(all, 'hero').state]), { timeout: 15_000 }).toEqual(['ready', 'running']);
     const read = await browser.evaluate(readTigerHero);
     expect([read.scene, /\/tiger-mobile-v4-[0-9]+w\.(?:webp|avif)$/.test(read.src)], path).toEqual(['portrait', true]);
     expect(read.hero.height).toBeCloseTo(844 * 0.75, 0);
@@ -686,7 +674,7 @@ test('a broken texture or reduced motion from the first load keeps the tiger pai
   await browser.unroute(glow);
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await app.open('/fr/symboles/tigre.html');
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, 'hero').living, surfaceNamed(all, 'hero').state]), { timeout: 15_000 }).toEqual(['ready', 'reduced']);
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').living, surfaceNamed(all, 'hero').state]), { timeout: 15_000 }).toEqual(['ready', 'reduced']);
   expect((await browser.evaluate(readAtlasSix)).playStates).toEqual([]);
   expect(await browser.evaluate(scrollToY, 300)).toBe(300);
   await expect.poll(() => browser.evaluate(readAtlasSix).then(read => read.figureShift), { timeout: 1_500 }).not.toBeGreaterThan(0);
@@ -870,7 +858,7 @@ test('the language menu leads from the French moon atlas to the pt-br and the En
   await expect(screen.getByRole('radio').nth(1)).toBeChecked();
   await expectExpandedScene(browser, 'croissant');
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-croissant-expanded').state)).toBe('running');
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-croissant-expanded').state)).toBe('running');
   await screen.getByRole('radio').nth(1).press('ArrowDown');
   await expect(screen.getByRole('radio').nth(2)).toBeChecked();
   await expectExpandedScene(browser, 'double');
@@ -1250,7 +1238,7 @@ test('site media keep their original pixels and two effects through the configur
     await browser.setViewport({ width, height });
     await app.open('/fr/symboles/cadeau.html');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'hero')?.state)).toBe('running');
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'hero')?.state)).toBe('running');
     const hero = surfaceNamed(await browser.evaluate(readSurfaces), 'hero');
     expect(hero.channels).toEqual(['a', 'b']);
     expect(hero.opaque.every(count => count > 0)).toBe(true);
@@ -1264,7 +1252,7 @@ test('site media keep their original pixels and two effects through the configur
 
     if (width > 768) {
       await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
-      await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'plate')?.state)).toBe('running');
+      await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'plate')?.state)).toBe('running');
       expect(surfaceNamed(await browser.evaluate(readSurfaces), 'plate').opaque.every(count => count > 0)).toBe(true);
       await app.screenshot('media-cdn-' + width + '-plate');
     }
