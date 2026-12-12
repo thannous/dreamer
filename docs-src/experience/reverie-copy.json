@@ -1,0 +1,224 @@
+{
+  "fr": {
+    "launch": "Rêver",
+    "close": "Fermer",
+    "previous": "Rêve précédent",
+    "next": "Rêve suivant",
+    "read": "Lire le rêve",
+    "back": "Retour",
+    "readScene": "Lire la scène",
+    "atlas": "Dictionnaire des rêves",
+    "unavailable": "Le carnet est indisponible. Réessayez dans un instant.",
+    "pause": "Suspendre les animations",
+    "play": "Animer les rêves",
+    "sound": "Activer le son",
+    "mute": "Couper le son",
+    "scene": "Scène",
+    "journal": "Carnet des rêves",
+    "dreams": [
+      {
+        "title": "L’océan",
+        "accent": "d’étoiles",
+        "intro": "Je nageais parmi les étoiles. Un poisson de lumière a ralenti pour m’attendre.",
+        "text": "J’ai plongé la tête sous l’eau. Je pouvais respirer. À chaque brassée, des constellations glissaient entre mes doigts.\n\nJe l’ai suivi jusqu’au fond. De là, en levant les yeux, j’ai vu le croissant de lune flotter comme une barque."
+      },
+      {
+        "title": "La forêt",
+        "accent": "qui chantait",
+        "intro": "Chaque arbre tenait une note. Au détour du sentier, j’ai reconnu la mélodie.",
+        "text": "Je ne savais plus depuis quand je la connaissais. Je me suis arrêté près d’une lanterne. La forêt s’est tue en même temps que mes pas.\n\nJ’ai fredonné la première mesure. Toute la vallée a repris la suite."
+      },
+      {
+        "title": "La bibliothèque",
+        "accent": "infinie",
+        "intro": "Un livre s’est posé dans mes mains. Entre deux pages, j’ai retrouvé le jardin de mon enfance.",
+        "text": "Des livres flottaient jusqu’au plafond, si haut que je ne voyais plus leurs couvertures. Les pages du mien tournaient toutes seules.\n\nSur l’une d’elles, je me suis vu courir pieds nus dans l’herbe. J’ai effleuré le papier. Il était encore mouillé de rosée."
+      }
+    ]
+  },
+  "en": {
+    "launch": "Dream",
+    "close": "Close",
+    "previous": "Previous dream",
+    "next": "Next dream",
+    "read": "Read the dream",
+    "back": "Back",
+    "readScene": "Read the scene",
+    "atlas": "Dream dictionary",
+    "unavailable": "The journal is unavailable. Try again in a moment.",
+    "pause": "Pause animations",
+    "play": "Animate the dreams",
+    "sound": "Turn sound on",
+    "mute": "Mute sound",
+    "scene": "Scene",
+    "journal": "Dream journal",
+    "dreams": [
+      {
+        "title": "The ocean",
+        "accent": "of stars",
+        "intro": "I was swimming among the stars. A fish made of light slowed down to wait for me.",
+        "text": "I dipped my head underwater. I could breathe. With every stroke, constellations slipped between my fingers.\n\nI followed the fish all the way down. When I looked up, the crescent moon was floating like a little boat."
+      },
+      {
+        "title": "The forest",
+        "accent": "that sang",
+        "intro": "Each tree held a single note. At a bend in the path, I recognized the tune.",
+        "text": "I couldn’t remember how long I’d known it. I stopped beside a lantern. As my footsteps fell silent, so did the forest.\n\nI hummed the first few notes. The whole valley sang the rest."
+      },
+      {
+        "title": "The endless",
+        "accent": "library",
+        "intro": "A book settled into my hands. Between two pages, I found the garden of my childhood.",
+        "text": "Books floated up to the ceiling, so high I could no longer make out their covers. The pages of mine turned on their own.\n\nOn one of them, I saw myself running barefoot through the grass. I brushed the paper with my fingertips. It was still wet with dew."
+      }
+    ]
+  },
+  "es": {
+    "launch": "Soñar",
+    "close": "Cerrar",
+    "previous": "Sueño anterior",
+    "next": "Sueño siguiente",
+    "read": "Leer el sueño",
+    "back": "Volver",
+    "readScene": "Leer la escena",
+    "atlas": "Diccionario de sueños",
+    "unavailable": "El diario no está disponible. Inténtalo en un momento.",
+    "pause": "Pausar las animaciones",
+    "play": "Animar los sueños",
+    "sound": "Activar el sonido",
+    "mute": "Desactivar el sonido",
+    "scene": "Escena",
+    "journal": "Diario de sueños",
+    "dreams": [
+      {
+        "title": "El océano",
+        "accent": "de estrellas",
+        "intro": "Nadaba entre las estrellas. Un pez de luz aminoró la marcha para esperarme.",
+        "text": "Sumergí la cabeza. Podía respirar. A cada brazada, se me deslizaban constelaciones entre los dedos.\n\nSeguí al pez hasta el fondo. Desde allí, al levantar la vista, vi la luna creciente flotar como una barca."
+      },
+      {
+        "title": "El bosque",
+        "accent": "que cantaba",
+        "intro": "Cada árbol sostenía una nota. En un recodo del sendero, reconocí la melodía.",
+        "text": "Ya no recordaba desde cuándo la conocía. Me detuve junto a un farol. El bosque calló al mismo tiempo que mis pasos.\n\nTarareé el primer compás. El valle entero cantó el resto."
+      },
+      {
+        "title": "La biblioteca",
+        "accent": "infinita",
+        "intro": "Un libro se posó en mis manos. Entre dos páginas, volví a encontrar el jardín de mi infancia.",
+        "text": "Los libros flotaban hasta el techo, tan alto que ya no distinguía sus cubiertas. Las páginas del mío se pasaban solas.\n\nEn una de ellas me vi correr descalzo por la hierba. Rocé el papel con la punta de los dedos. Aún estaba húmedo de rocío."
+      }
+    ]
+  },
+  "de": {
+    "launch": "Träumen",
+    "close": "Schließen",
+    "previous": "Voriger Traum",
+    "next": "Nächster Traum",
+    "read": "Traum lesen",
+    "back": "Zurück",
+    "readScene": "Szene lesen",
+    "atlas": "Traumlexikon",
+    "unavailable": "Das Traumbuch ist nicht verfügbar. Versuche es gleich noch einmal.",
+    "pause": "Animationen anhalten",
+    "play": "Träume animieren",
+    "sound": "Ton einschalten",
+    "mute": "Ton ausschalten",
+    "scene": "Szene",
+    "journal": "Traumtagebuch",
+    "dreams": [
+      {
+        "title": "Ein Meer",
+        "accent": "aus Sternen",
+        "intro": "Ich schwamm zwischen den Sternen. Ein Fisch aus Licht wurde langsamer und wartete auf mich.",
+        "text": "Ich tauchte mit dem Kopf unter. Ich konnte atmen. Mit jedem Schwimmzug glitten Sternbilder durch meine Finger.\n\nIch folgte dem Fisch bis auf den Grund. Als ich von dort nach oben blickte, sah ich die Mondsichel wie ein kleines Boot auf dem Wasser treiben."
+      },
+      {
+        "title": "Der Wald,",
+        "accent": "der sang",
+        "intro": "Jeder Baum hielt einen Ton. An einer Wegbiegung erkannte ich die Melodie.",
+        "text": "Ich wusste nicht mehr, wie lange ich sie schon kannte. Neben einer Laterne blieb ich stehen. Mit meinen Schritten verstummte auch der Wald.\n\nIch summte den ersten Takt. Das ganze Tal sang weiter."
+      },
+      {
+        "title": "Die endlose",
+        "accent": "Bibliothek",
+        "intro": "Ein Buch schwebte in meine Hände. Zwischen zwei Seiten fand ich den Garten meiner Kindheit wieder.",
+        "text": "Bücher schwebten bis zur Decke hinauf, so hoch, dass ich ihre Einbände nicht mehr erkennen konnte. Die Seiten meines Buches blätterten sich von selbst um.\n\nAuf einer davon sah ich mich barfuß durchs Gras laufen. Ich strich mit den Fingerspitzen über das Papier. Es war noch feucht vom Tau."
+      }
+    ]
+  },
+  "it": {
+    "launch": "Sogna",
+    "close": "Chiudi",
+    "previous": "Sogno precedente",
+    "next": "Sogno successivo",
+    "read": "Leggi il sogno",
+    "back": "Indietro",
+    "readScene": "Leggi la scena",
+    "atlas": "Dizionario dei sogni",
+    "unavailable": "Il diario non è disponibile. Riprova tra poco.",
+    "pause": "Metti in pausa le animazioni",
+    "play": "Anima i sogni",
+    "sound": "Attiva l’audio",
+    "mute": "Disattiva l’audio",
+    "scene": "Scena",
+    "journal": "Diario dei sogni",
+    "dreams": [
+      {
+        "title": "L’oceano",
+        "accent": "di stelle",
+        "intro": "Nuotavo tra le stelle. Un pesce di luce ha rallentato per aspettarmi.",
+        "text": "Ho immerso la testa nell’acqua. Potevo respirare. A ogni bracciata, intere costellazioni mi scivolavano tra le dita.\n\nHo seguito il pesce fino in fondo. Da lì, alzando gli occhi, ho visto la falce di luna galleggiare come una barchetta."
+      },
+      {
+        "title": "Il bosco",
+        "accent": "che cantava",
+        "intro": "Ogni albero teneva una nota. A una svolta del sentiero ho riconosciuto la melodia.",
+        "text": "Non ricordavo più da quanto tempo la conoscevo. Mi sono fermato accanto a una lanterna. Il bosco ha taciuto insieme ai miei passi.\n\nHo canticchiato la prima battuta. La valle intera ha continuato a cantare."
+      },
+      {
+        "title": "La biblioteca",
+        "accent": "infinita",
+        "intro": "Un libro si è posato tra le mie mani. Tra due pagine ho ritrovato il giardino della mia infanzia.",
+        "text": "I libri fluttuavano fino al soffitto, così in alto che non ne distinguevo più le copertine. Le pagine del mio si voltavano da sole.\n\nSu una di quelle pagine mi sono visto correre a piedi nudi nell’erba. Ho sfiorato la carta. Era ancora umida di rugiada."
+      }
+    ]
+  },
+  "pt-br": {
+    "launch": "Sonhar",
+    "close": "Fechar",
+    "previous": "Sonho anterior",
+    "next": "Próximo sonho",
+    "read": "Ler o sonho",
+    "back": "Voltar",
+    "readScene": "Ler a cena",
+    "atlas": "Dicionário dos sonhos",
+    "unavailable": "O diário está indisponível. Tente de novo em instantes.",
+    "pause": "Pausar as animações",
+    "play": "Animar os sonhos",
+    "sound": "Ativar o som",
+    "mute": "Desativar o som",
+    "scene": "Cena",
+    "journal": "Diário de sonhos",
+    "dreams": [
+      {
+        "title": "O oceano",
+        "accent": "de estrelas",
+        "intro": "Eu nadava entre as estrelas. Um peixe de luz diminuiu o ritmo para me esperar.",
+        "text": "Mergulhei a cabeça na água. Eu conseguia respirar. A cada braçada, constelações deslizavam por entre meus dedos.\n\nSegui o peixe até o fundo. De lá, olhei para cima e vi a lua crescente flutuar como um barquinho."
+      },
+      {
+        "title": "A floresta",
+        "accent": "que cantava",
+        "intro": "Cada árvore sustentava uma nota. Numa curva da trilha, reconheci a melodia.",
+        "text": "Eu já nem lembrava há quanto tempo a conhecia. Parei junto a um lampião. A floresta se calou junto com meus passos.\n\nCantarolei o primeiro compasso. O vale inteiro cantou o resto."
+      },
+      {
+        "title": "A biblioteca",
+        "accent": "infinita",
+        "intro": "Um livro pousou nas minhas mãos. Entre duas páginas, reencontrei o jardim da minha infância.",
+        "text": "Livros flutuavam até o teto, tão alto que eu já não distinguia as capas. As páginas do meu livro viravam sozinhas.\n\nNuma delas, me vi correndo de pés descalços pela grama. Rocei os dedos no papel. Ainda estava úmido de orvalho."
+      }
+    ]
+  }
+}

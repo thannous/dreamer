@@ -22,6 +22,7 @@
   --oh-star-glow: rgb(234 212 180 / 42%);
   --oh-shadow: 0 1rem 3rem rgb(0 0 0 / 40%);
   --oh-glass: rgb(3 4 13 / 88%);
+  --oh-reading-shade: rgb(3 4 13 / 52%);
   --oh-panel: rgb(20 19 26 / 98%);
 
   --oh-font-body: 'Outfit', system-ui, sans-serif;

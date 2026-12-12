@@ -97,7 +97,9 @@ const TYPESCRIPT = [
 // No linted file imports a document, a site-only source, a migration or a CI
 // or EAS workflow: scripts/verify-local-config.test.js checks it on the
 // import graph scripts/check-lint-warnings.js reads.
-const LINT = ['**', ...not(DOCS), ...not(SITE_ONLY), ...not(AGENT_META), '!supabase/migrations/', '!.circleci/', '!.eas/'];
+// The navigation renderer and its tests import the same labels as the reader.
+const REVERIE_COPY = 'docs-src/experience/reverie-copy.json';
+const LINT = ['**', ...not(DOCS), ...not(SITE_ONLY), REVERIE_COPY, ...not(AGENT_META), '!supabase/migrations/', '!.circleci/', '!.eas/'];
 
 // What `lint-scripts` (expo lint scripts) can read: scripts/, the files
 // outside it that scripts import (and those they re-export), and the ESLint
@@ -119,7 +121,7 @@ const LINT_SCRIPTS = [
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
   'docs-src/config/blog-covers.json', 'docs-src/config/symbol-image-assets.json', 'docs-src/static/data/dream-symbols-extended.json',
-  'docs-src/config/symbol-atlas-six-assets.json',
+  'docs-src/config/symbol-atlas-six-assets.json', REVERIE_COPY,
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/web-ports.mjs',
 ];
 
@@ -153,7 +155,7 @@ const SITE_SCRIPTS = [
   'validate-i18n-seo',
 ].map((name) => `scripts/${name}.js`);
 const SITE_LIBS = [
-  'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-covers', 'blog-title-lookup',
+  'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-covers', 'blog-title-lookup', 'build-reverie',
   'canonical-organization', 'content-hub-registry', 'docs-check-helpers', 'docs-deploy-staging', 'docs-link-targets',
   'docs-renderer', 'docs-seo-utils', 'docs-site-config', 'docs-source-utils', 'docs-view-transitions',
   'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model',
@@ -162,6 +164,9 @@ const SITE_LIBS = [
   'site-media', 'symbol-image-assets', 'symbol-locales',
 ].map((name) => `scripts/lib/${name}.js`);
 const SITE = [
+  'assets/images/dreamer/sleep-v1.webp',
+  'assets/images/dreamer/ritual-v1.webp',
+  'assets/images/dreamer/discover/guides-v2.webp',
   'docs-src/',
   'data/',
   ...SITE_SCRIPTS,

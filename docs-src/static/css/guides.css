@@ -10,15 +10,15 @@
   overflow-wrap: anywhere;
 }
 
-.guides-shell :is(h1, h2, h3) {
+.guides-shell :is(h2, h3) {
   font-family: var(--oh-font-display);
-  font-weight: 550;
+  font-weight: 410;
   letter-spacing: -0.02em;
   line-height: 1.1;
   text-wrap: balance;
 }
 
-.guides-shell :is(p, .guides-card-desc, .guides-dictionary-desc) {
+.guides-section :is(p, .guides-card-desc, .guides-dictionary-desc) {
   color: var(--oh-ivory-80);
   line-height: 1.55;
   text-wrap: pretty;
@@ -29,59 +29,11 @@
   outline-offset: 4px;
 }
 
-/* Keep the focal point visible above the copy on portrait screens. */
+/* The shared editorial scene keeps the first reading path in view. */
 .guides-hero {
-  isolation: isolate;
-  position: relative;
-  display: grid;
-  align-items: end;
-  min-height: clamp(30rem, 74svh, 64rem);
-  padding: 7rem var(--guide-edge) clamp(2rem, 4vw, 4rem);
-}
-
-.guides-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(3, 4, 13, 0.3), transparent 35%, var(--oh-ink)),
-    linear-gradient(90deg, rgba(3, 4, 13, 0.56), transparent 68%);
-}
-
-.guides-hero-illustration {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  margin: 0;
-  overflow: hidden;
-}
-
-.guides-hero-illustration :is(picture, img) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.guides-hero-illustration figcaption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-}
-
-.guides-hero .guides-title {
-  max-width: 20ch;
-  font-size: clamp(2.2rem, 5.4vw, 5.75rem);
-  line-height: 1.02;
-}
-
-.guides-lede {
-  max-width: 40rem;
-  margin-top: var(--oh-space-4);
-  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  --scene-edge: var(--guide-edge);
+  --scene-height: clamp(29rem, 71svh, 58rem);
+  --scene-title: clamp(3rem, 6vw, 6.25rem);
 }
 
 /* Featured dictionary and reading paths. */
@@ -178,7 +130,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--oh-champagne);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .guides-card-title,
@@ -278,9 +230,16 @@
   .guides-depth-copy { grid-template-columns: minmax(0, 1fr); gap: var(--oh-space-4); }
 }
 
+@media (max-width: 48rem), (max-aspect-ratio: 11/10) {
+  .guides-hero {
+    --scene-height: clamp(24rem, 66svh, 45rem);
+    --scene-title: clamp(2.5rem, 10.5vw, 4.75rem);
+    --scene-foot: var(--oh-space-6);
+  }
+  .guides-hero .guides-lede { margin-top: var(--oh-space-3); }
+}
+
 @media (max-width: 42rem) {
-  .guides-hero { min-height: clamp(24rem, 68svh, 41rem); padding-block: 6rem var(--oh-space-6); }
-  .guides-lede { margin-top: var(--oh-space-3); }
   .guides-section { padding-top: var(--oh-space-3); }
   .guides-entry-layout { gap: var(--oh-space-4); }
   .guides-bento,

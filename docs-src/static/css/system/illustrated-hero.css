@@ -1,31 +1,82 @@
 main .overflow-x-auto { max-width: 100%; overflow-x: auto !important; overscroll-behavior-inline: contain; }
-main:has(> .page-hero-illustrated:first-child) { padding-top: 0 !important; }
+
+/* An illustrated page supplies its own sky, down to the first reading block. */
+body:has(> main.pt-32.mx-auto > .page-hero-illustrated)::before { content: none; }
+body:has(> main > .page-hero-illustrated) { background: var(--oh-ink); overflow-x: clip; }
+main:has(> .page-hero-illustrated:first-child),
+:is(.category-page, .curation-page) > main.pt-32 {
+  padding-top: 0 !important;
+}
+
+/* The breadcrumb and painting share a row. Long translations may wrap without
+ * shifting the painting down and opening a seam below the navigation. */
+:is(.category-page, .curation-page) > .aurora-bg { background: var(--oh-ink); }
+:is(.category-page, .curation-page) > main.pt-32 { padding-inline: var(--oh-gutter); }
+:is(.category-page, .curation-page) > main > .mx-auto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+:is(.category-page, .curation-page) .symbol-breadcrumb {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: start;
+  margin-top: calc(var(--oh-nav-height) + var(--oh-space-5));
+  font-family: var(--oh-font-body);
+  overflow-wrap: anywhere;
+}
+:is(.category-page, .curation-page) .symbol-breadcrumb a { color: var(--oh-ivory-80); }
+:is(.category-page, .curation-page) .symbol-breadcrumb a:hover { color: var(--oh-champagne); }
+
+/* A single scene composition for editorial pages, categories and both hubs.
+ * The painting sits at zero, motion and scrims at one, readable content at two. */
+:is(.page-hero-illustrated, .pseo-illustrated-hero, .guides-hero, .dictionary-header) {
+  --scene-edge: max(var(--oh-gutter), (100vw - var(--oh-content)) / 2);
+  --scene-measure: min(52vw, var(--oh-reading));
+  --scene-title: clamp(2.5rem, 4.8vw, 5rem);
+  --scene-intro: clamp(var(--oh-text-base), 1.35vw, var(--oh-text-xl));
+  --scene-headroom: calc(var(--oh-nav-height) + var(--oh-space-10));
+  --scene-foot: clamp(var(--oh-space-8), 6svh, var(--oh-space-16));
+  --scene-height: clamp(30rem, 76svh, 64rem);
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  min-height: var(--scene-height);
+  padding: var(--scene-headroom) var(--scene-edge) var(--scene-foot);
+  text-align: left;
+  background: var(--oh-ink);
+}
 
 .page-hero-illustrated, .pseo-illustrated-hero {
-  position: relative;
   left: 50%;
-  isolation: isolate;
-  display: grid;
   width: 100vw;
-  min-height: max(40rem, 78svh);
-  align-items: end;
-  overflow: hidden;
   transform: translateX(-50%);
 }
+
 .pseo-illustrated-hero {
-  margin-bottom: var(--oh-space-12);
-  padding: clamp(6rem, 11vw, 9rem) max(var(--oh-gutter), (100vw - 64rem) / 2) clamp(2.5rem, 7vw, 5rem);
+  --scene-edge: max(var(--oh-gutter), (100vw - 64rem) / 2);
+  --scene-headroom: calc(var(--oh-nav-height) + 5.5rem);
+  --scene-measure: min(48vw, 42rem);
+  --scene-title: clamp(2.5rem, 4.45vw, 4.75rem);
+  grid-area: 1 / 1;
+  margin-bottom: var(--oh-space-8);
 }
-.page-hero-illustrated::after, .pseo-illustrated-hero::after {
+
+:is(.page-hero-illustrated, .pseo-illustrated-hero, .guides-hero, .dictionary-header)::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgb(3 4 13 / 20%), rgb(3 4 13 / 32%) 42%, var(--oh-ink)),
-    linear-gradient(90deg, rgb(3 4 13 / 46%), transparent 52%, rgb(3 4 13 / 42%));
+  background:
+    linear-gradient(var(--oh-glass), transparent calc(var(--oh-nav-height) * 2.4)),
+    linear-gradient(90deg, var(--oh-glass), rgb(3 4 13 / 64%) 38%, transparent 76%),
+    linear-gradient(0deg, var(--oh-ink), transparent 40%);
 }
-.page-hero-illustration, .pseo-hero-illustration {
+
+:is(.page-hero-illustration, .pseo-hero-illustration, .guides-hero-illustration, .dictionary-hero-image) {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -34,35 +85,111 @@ main:has(> .page-hero-illustrated:first-child) { padding-top: 0 !important; }
   margin: 0;
   overflow: hidden;
 }
-:is(.page-hero-illustration, .pseo-hero-illustration) :is(picture, img) {
+:is(.page-hero-illustration, .pseo-hero-illustration, .guides-hero-illustration, .dictionary-hero-image) :is(picture, img) {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
 }
-:is(.page-hero-illustration, .pseo-hero-illustration) figcaption {
+:is(.page-hero-illustration, .pseo-hero-illustration, .guides-hero-illustration, .dictionary-hero-image) figcaption {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
 }
-.page-hero-illustrated > .page-hero-copy, .pseo-hero-copy {
+
+.page-hero-illustrated > .page-hero-copy,
+.pseo-hero-copy,
+.guides-hero > div,
+.dictionary-hero-copy {
   position: relative;
   z-index: 2;
-  width: 100%;
+  width: min(100%, var(--scene-measure));
   min-width: 0;
+  margin-inline: 0;
   overflow-wrap: anywhere;
-  text-shadow: 0 2px 24px rgb(0 0 0 / 72%);
+  color: var(--oh-ivory);
+  text-shadow: 0 2px var(--oh-space-5) var(--oh-ink);
 }
-.pseo-hero-copy { max-width: 64rem; margin-inline: auto; text-align: center; }
 
-@media (max-width: 48rem) {
-  .page-hero h1 { font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 1.08; }
-  .page-hero-illustrated, .pseo-illustrated-hero {
-    min-height: clamp(34rem, 132vw, 46rem);
-    padding: 7rem var(--oh-gutter) var(--oh-space-10);
+.page-hero-illustrated .page-hero-copy h1,
+.pseo-hero-copy h1,
+.guides-hero .guides-title,
+.dictionary-header .dictionary-hero-copy h1 {
+  margin: 0;
+  color: var(--oh-ivory);
+  font: 320 var(--scene-title) / 1.04 var(--oh-font-display);
+  letter-spacing: -.038em;
+  text-wrap: balance;
+}
+
+.page-hero-illustrated .page-hero-copy p,
+.pseo-hero-copy p,
+.guides-hero .guides-lede,
+.dictionary-hero-copy .dictionary-hero-intro {
+  max-width: 56ch;
+  margin: var(--oh-space-5) 0 0;
+  font: 400 var(--scene-intro) / 1.55 var(--oh-font-body);
+  color: var(--oh-champagne-light);
+  text-wrap: pretty;
+}
+
+.page-hero-illustrated .page-hero-copy p.text-sm {
+  font-size: var(--oh-text-sm);
+  color: var(--oh-champagne);
+}
+
+.pseo-hero-copy .symbol-chip, .dictionary-hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-4);
+  padding: 0;
+  border: none;
+  font: 400 var(--oh-text-xs) / 1.5 var(--oh-font-body);
+  letter-spacing: .18em;
+  color: var(--oh-champagne);
+  text-transform: uppercase;
+}
+
+.pseo-hero-copy .symbol-chip--accent::after,
+.dictionary-hero-kicker::after,
+.guides-hero .guides-title::before,
+.page-hero-illustrated .page-hero-copy h1::before {
+  content: '';
+  display: block;
+  width: var(--oh-space-16);
+  height: 1px;
+  background: linear-gradient(90deg, var(--oh-champagne), var(--oh-line));
+}
+
+.guides-hero .guides-title::before,
+.page-hero-illustrated .page-hero-copy h1::before {
+  margin-bottom: var(--oh-space-6);
+}
+
+/* Portrait layouts show the whole scene above the text. Cap its height so a
+ * long introduction cannot enlarge the crop or put the canvas over the copy. */
+@media (max-width: 48rem), (max-aspect-ratio: 11/10) {
+  :is(.page-hero-illustrated, .pseo-illustrated-hero, .guides-hero, .dictionary-header) {
+    --scene-height: clamp(26rem, 65svh, 49rem);
+    --scene-headroom: clamp(13rem, 38svh, 30rem);
+    --scene-foot: var(--oh-space-8);
+    --scene-measure: var(--oh-reading);
+    --scene-title: clamp(2rem, 8.8vw, 3.75rem);
   }
+
+  :is(.page-hero-illustrated, .pseo-illustrated-hero, .guides-hero, .dictionary-header) > :is(figure, canvas) {
+    max-height: calc(var(--scene-headroom) + 11rem);
+    mask-image: linear-gradient(black 58%, transparent);
+  }
+
+  :is(.page-hero-illustrated, .pseo-illustrated-hero, .guides-hero, .dictionary-header)::after {
+    background: linear-gradient(var(--oh-glass), transparent var(--oh-nav-height),
+      transparent calc(var(--scene-headroom) * .55), var(--oh-glass) calc(var(--scene-headroom) + 2rem), var(--oh-ink));
+  }
+
+  .pseo-hero-copy > .flex { margin-bottom: var(--oh-space-4); }
+  .pseo-hero-copy .symbol-chip, .dictionary-hero-kicker { letter-spacing: .12em; }
+  .page-hero:not(.page-hero-illustrated) h1 { font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 1.08; }
 }

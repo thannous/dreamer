@@ -16,6 +16,7 @@ const {
 } = require('./lib/docs-site-config');
 const { renderManagedPage } = require('./lib/docs-renderer');
 const { writeLandingStylesheet } = require('./lib/landing-stylesheet');
+const { buildReverie, reverieInputs } = require('./lib/build-reverie');
 const { minifyStaticStylesheets } = require('./lib/minify-static-stylesheets');
 const { buildSymbolAtlas, buildSymbolContentByLanguage } = require('./sync-app-symbol-dictionary');
 const { staticPageLanguages } = require('./lib/site-manifest');
@@ -35,6 +36,7 @@ const {
 function hashAssetFiles() {
   const hash = crypto.createHash('sha256');
   const assetInputs = [
+    ...reverieInputs(ROOT_DIR),
     path.join(DOCS_SRC_DIR, 'static', 'css'),
     path.join(DOCS_SRC_DIR, 'static', 'js'),
     path.join(DOCS_SRC_DIR, 'static', 'img', 'seo'),
@@ -218,6 +220,7 @@ function copyStaticFiles() {
   copyDir(path.join(DOCS_SRC_DIR, 'static'), DOCS_DIR);
   writeLandingStylesheet(path.join(DOCS_SRC_DIR, 'static'), DOCS_DIR);
   minifyStaticStylesheets(DOCS_DIR);
+  buildReverie(ROOT_DIR, DOCS_DIR);
   // The app and the site share the same three canonical symbol catalogs.
   // Copy them after static assets so stale snapshots under docs-src/static/data
   // can never drive generated symbol or guide pages.
