@@ -285,6 +285,14 @@ const CI_CONTRACT_READS = [
 ];
 const CI_CONTRACTS = 'node --test .circleci/tests/benchmark.test.mjs tools/e2e/benchmark-setup.test.mjs tools/e2e/install-browsers.test.mjs scripts/deploy-switches.test.mjs';
 
+// Keep the independent Git, CLI and cross-target guards in separate processes.
+// The files are balanced by measured duration, with their own scratch repositories.
+const PUBLISH_GUARD_TESTS = [
+  'scripts/test-publish-proof-git.mjs',
+  'scripts/test-publish-proof-cli.mjs',
+  'scripts/test-publish-proof-targets.mjs',
+];
+
 // Former CI edge-contracts and edge-functions (PGlite), now local only.
 // These tests read migrations and routes as files, so Jest's related-test
 // selection (jest-changed) never picks them.
@@ -553,6 +561,8 @@ export default {
     'docs-src/config/cloudflare-pages.json',
     'scripts/check-site-publish-proof.mjs',
     'scripts/test-check-site-publish-proof.mjs',
+    'scripts/test-support/site-publish-fixture.mjs',
+    ...PUBLISH_GUARD_TESTS,
     // The Vercel web app production publish (web:deploy:prod), same guard.
     'scripts/web-deploy.js',
     'scripts/web-deploy.test.ts',
@@ -627,11 +637,13 @@ export default {
     // release targets against this file.
     {
       name: 'site-publish-guard',
-      command: 'node --test scripts/test-check-site-publish-proof.mjs && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts --json --outputFile="$TMPDIR/publish-$VERIFY_LOCAL_RUN_ID.json"',
+      command: `node --test ${PUBLISH_GUARD_TESTS.join(' ')} && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts --json --outputFile="$TMPDIR/publish-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
       ...scoped([
         'scripts/check-site-publish-proof.mjs',
         'scripts/test-check-site-publish-proof.mjs',
+        'scripts/test-support/site-publish-fixture.mjs',
+        ...PUBLISH_GUARD_TESTS,
         'scripts/verify-local.mjs',
         'scripts/docs-deploy.js',
         'scripts/docs-deploy.test.ts',

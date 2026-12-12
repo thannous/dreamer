@@ -910,8 +910,22 @@ const E2E_LAUNCHERS = {
 
 const execFileAsync = promisify(execFile);
 
-/** The journeys (repository paths) each e2e run selects to run, by the e2e CLI's own listing, as run.mjs collects a run. */
-async function e2eSelections(runs) {
+// Share the existing six slots across all runners. Retain the command order
+// and drain the children before a listing error escapes the verification copy.
+async function runListings(tasks) {
+  let next = 0;
+  const results = [];
+  const workers = await Promise.allSettled(Array.from({ length: Math.min(6, tasks.length) }, async () => {
+    while (next < tasks.length) {
+      const index = next++;
+      results[index] = await tasks[index]();
+    }
+  }));
+  for (const worker of workers) if (worker.status === 'rejected') throw worker.reason;
+  return results;
+}
+
+async function listSelections(tools, runs) {
   // The backend config starts its stack only as a service of a run, never for a listing;
   // `--mail` reaches it as E2E_BACKEND_MAIL, which decides the mailbox journey's skip.
   const base = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('E2E_') && name !== 'NODE_OPTIONS'));
@@ -934,13 +948,12 @@ async function e2eSelections(runs) {
     const pairs = JSON.parse(listing.stdout).pairs ?? [];
     return [key, new Set(pairs.filter((pair) => pair.disposition === 'run').map((pair) => toRelative(path.resolve(E2E_DIR, pair.file))))];
   };
-  const pending = [...new Map(runs.map((run) => [JSON.stringify(run), run]))];
-  const listed = [];
-  // A few at a time: each loads the config and every journey it selects (0.3 to 0.7 s).
-  await Promise.all(Array.from({ length: 6 }, async () => {
-    while (pending.length) listed.push(await list(pending.shift()));
-  }));
-  return new Map(listed);
+  const unique = new Map(runs.map((run) => [JSON.stringify(run), run]));
+  const results = await runListings([
+    ...tools.map(([tool, invocation]) => async () => [tool, await listedBy(tool, invocation)]),
+    ...Array.from(unique, (entry) => () => list(entry)),
+  ]);
+  return { files: results.slice(0, tools.length), selections: new Map(results.slice(tools.length)) };
 }
 
 /** What one check command hands to each test runner, following npm scripts and `cd`. */
@@ -1005,19 +1018,19 @@ function runnerInvocations(command, cwd, found = { node: new Set(), deno: [], je
 }
 
 /** The runner's own answer: the files a Jest or vitest invocation collects. */
-function listedBy(tool, { cwd, args }) {
+async function listedBy(tool, { cwd, args }) {
   const local = (bin) => [path.join(cwd, 'node_modules', bin), path.join(ROOT, 'node_modules', bin)].find(isFile);
   const [bin, list] = tool === 'jest'
     ? [local('jest/bin/jest.js'), [...args, '--listTests', '--json']]
     : [local('vitest/vitest.mjs'), ['list', '--filesOnly', '--json', ...args]];
-  const run = spawnSync(process.execPath, [bin, ...list], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 });
-  if (run.status !== 0) throw new Error(`${tool} ${list.join(' ')} (in ${toRelative(cwd) || '.'}) failed:\n${run.stdout}${run.stderr}`);
+  const run = await execFileAsync(process.execPath, [bin, ...list], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
+    .catch((error) => { throw new Error(`${tool} ${list.join(' ')} (in ${toRelative(cwd) || '.'}) failed:\n${error.stdout}${error.stderr}`, { cause: error }); });
   const listed = JSON.parse(run.stdout.slice(run.stdout.indexOf('[')));
   return listed.map((entry) => toRelative(typeof entry === 'string' ? entry : entry.file));
 }
 
 /** Every test file (file → source), what collects each (file → how), and the kinds of collection seen. */
-async function testCollection(checks) {
+async function testCollection(checks, campaignRuns = []) {
   const files = workingFiles();
   const sources = new Map();
   const read = (file) => {
@@ -1044,6 +1057,7 @@ async function testCollection(checks) {
     for (const file of taken) take(file, 'deno test');
   }
   const asked = new Set();
+  const tools = [];
   for (const [tool, invocations] of [['jest', found.jest], ['vitest', found.vitest]]) {
     for (const invocation of invocations) {
       const { cwd, args } = invocation;
@@ -1054,9 +1068,19 @@ async function testCollection(checks) {
       const key = JSON.stringify([tool, cwd, args]);
       if (asked.has(key)) continue;
       asked.add(key);
-      for (const file of listedBy(tool, invocation)) take(file, tool);
+      tools.push([tool, invocation]);
     }
   }
+  // A journey runs when a check starts an e2e run, itself or through a launcher, whose listing selects it.
+  const runs = found.e2e.filter(Boolean);
+  for (const { script, args, env } of found.launches) {
+    if (Object.hasOwn(E2E_LAUNCHERS, script)) runs.push(...E2E_LAUNCHERS[script](args, env).filter(Boolean));
+    else if (isFile(path.join(ROOT, script)) && STARTS_E2E_RUNNER.test(read(script))) {
+      throw new Error(`a check runs ${script}, which starts ${E2E_RUNNER}: add the runs it starts to E2E_LAUNCHERS (scripts/verify-local-config.test.js)`);
+    }
+  }
+  const { files: listings, selections } = await listSelections(tools, [...runs, ...campaignRuns]);
+  for (const [tool, entries] of listings) for (const file of entries) take(file, tool);
   // A file that spawns `node --test` runs the test files it names; a file Node runs
   // as a test runs the test files it imports.
   const runByNode = new Set([...found.node, ...found.scripts]);
@@ -1087,19 +1111,12 @@ async function testCollection(checks) {
       queue.push(target);
     }
   }
-  // A journey runs when a check starts an e2e run, itself or through a launcher, whose listing selects it.
-  const runs = found.e2e.filter(Boolean);
-  for (const { script, args, env } of found.launches) {
-    if (Object.hasOwn(E2E_LAUNCHERS, script)) runs.push(...E2E_LAUNCHERS[script](args, env).filter(Boolean));
-    else if (isFile(path.join(ROOT, script)) && STARTS_E2E_RUNNER.test(read(script))) {
-      throw new Error(`a check runs ${script}, which starts ${E2E_RUNNER}: add the runs it starts to E2E_LAUNCHERS (scripts/verify-local-config.test.js)`);
-    }
-  }
-  const selections = await e2eSelections(runs);
+  // The extra campaign listings only verify exceptions. They never give a
+  // journey credit for running in a check.
   for (const run of runs) {
     for (const file of selections.get(JSON.stringify(run))) take(file, 'e2e list', `the e2e ${run.env.E2E_PRODUCT} ${run.env.E2E_PLATFORM} run`);
   }
-  return { tests, collected, kinds };
+  return { tests, collected, kinds, selections };
 }
 
 /** Where a test file of this kind gets collected. */
@@ -1113,6 +1130,28 @@ function whereToWire(file, source) {
 }
 
 describe('test collection', () => {
+  it('limits concurrent listings, keeps their order and propagates failures after the other workers finish', async () => {
+    let active = 0;
+    let peak = 0;
+    const jobs = Array.from({ length: 14 }, (_, index) => async () => {
+      active += 1;
+      peak = Math.max(peak, active);
+      await Promise.resolve();
+      if (index % 2 === 0) await Promise.resolve();
+      active -= 1;
+      return index;
+    });
+    expect(await runListings(jobs)).toEqual([...jobs.keys()]);
+    expect(peak).toBe(6);
+    const error = new Error('listing failed');
+    let finished = false;
+    await expect(runListings([
+      async () => { throw error; },
+      async () => { await new Promise((resolve) => setTimeout(resolve, 0)); finished = true; },
+    ])).rejects.toBe(error);
+    expect(finished).toBe(true);
+  });
+
   it('collects every test file in a check, save the listed exceptions', async () => {
     // The test-collection check runs this test by name on every PR: a test file
     // added anywhere, or a command that stops naming one, fails here.
@@ -1121,13 +1160,15 @@ describe('test collection', () => {
     expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '^${name}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`);
     expect({ when: check.when, inputs: check.inputs }).toEqual({ when: undefined, inputs: undefined });
 
-    const { tests, collected, kinds } = await testCollection(config.checks);
+    const campaigns = Object.entries(UNCHECKED_JOURNEYS);
+    const runsOf = (listed) => listed.flatMap((command) => runnerInvocations(command, ROOT).e2e.filter(Boolean));
+    const campaignRuns = campaigns.flatMap(([, { listed = [] }]) => runsOf(listed));
+    const { tests, collected, kinds, selections } = await testCollection(config.checks, campaignRuns);
     // Each runner is in reach: an empty answer would let every file through or none.
     for (const kind of ['node --test', 'deno test', 'jest', 'jest --runTestsByPath', 'vitest', 'e2e list']) {
       expect({ kind, collects: kinds.has(kind) }).toEqual({ kind, collects: true });
     }
     // The journeys no check runs that a campaign of UNCHECKED_JOURNEYS accepts.
-    const campaigns = Object.entries(UNCHECKED_JOURNEYS);
     const accepted = new Map([...tests.keys()].filter((file) => file.startsWith('tools/e2e/') && !collected.has(file)).flatMap((file) => {
       const campaign = campaigns.find(([, { journeys }]) => journeys.some((glob) => path.matchesGlob(file.slice('tools/e2e/'.length), glob)));
       return campaign ? [[file, campaign[0]]] : [];
@@ -1140,8 +1181,6 @@ describe('test collection', () => {
       if (collected.has(file)) return [`${file} is in UNCOLLECTED but ${collected.get(file)} collects it: remove the entry`];
       return [];
     });
-    const runsOf = (listed) => listed.flatMap((command) => runnerInvocations(command, ROOT).e2e.filter(Boolean));
-    const selections = await e2eSelections(campaigns.flatMap(([, { listed = [] }]) => runsOf(listed)));
     for (const [campaign, { runBy, listed }] of campaigns) {
       const mine = [...accepted].filter(([, owner]) => owner === campaign).map(([file]) => file);
       if (!mine.length) stale.push(`${campaign} in UNCHECKED_JOURNEYS accepts no journey that no check runs: remove the entry`);
@@ -1154,8 +1193,10 @@ describe('test collection', () => {
 
   it('counts a journey only for an e2e run the given checks start', async () => {
     // A journey file on disk is no proof: dropping the check that runs a campaign orphans its journeys.
-    const journeys = async (checks) => [...(await testCollection(checks)).collected.keys()].filter((file) => file.startsWith('tools/e2e/tests/'));
+    const journeys = async (checks, campaigns) => [...(await testCollection(checks, campaigns)).collected.keys()].filter((file) => file.startsWith('tools/e2e/tests/'));
     expect(await journeys([])).toEqual([]);
+    const campaign = e2eRun(['site', 'web', 'run'], {});
+    expect(await journeys([], [campaign])).toEqual([]);
     const site = await journeys([checkNamed('testerarmy-site')]);
     expect(site.length).toBeGreaterThan(0);
     expect(site.filter((file) => !path.matchesGlob(file, 'tools/e2e/tests/site*.web.e2e.ts'))).toEqual([]);
