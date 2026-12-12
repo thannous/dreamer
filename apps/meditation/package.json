@@ -130,6 +130,11 @@
     "zod": "$zod"
   },
   "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": ["expo-audio", "expo-video"]
+      }
+    },
     "install": {
       "exclude": [
         "jest",

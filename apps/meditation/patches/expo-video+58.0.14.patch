@@ -1,0 +1,25 @@
+diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/player/VideoPlayer.kt b/node_modules/expo-video/android/src/main/java/expo/modules/video/player/VideoPlayer.kt
+--- a/node_modules/expo-video/android/src/main/java/expo/modules/video/player/VideoPlayer.kt
++++ b/node_modules/expo-video/android/src/main/java/expo/modules/video/player/VideoPlayer.kt
+@@ -50,3 +50,2 @@
+ import expo.modules.video.utils.MutableWeakReference
+-import expo.modules.video.utils.buildBasicMediaSession
+ import kotlinx.coroutines.DelicateCoroutinesApi
+@@ -96,3 +95,4 @@
+   val serviceConnection = PlaybackServiceConnection(WeakReference(this), appContext)
+-  var mediaSession: MediaSession = buildBasicMediaSession(context, player)
++  // Silent scenery must never intercept the headset controls of the meditation.
++  var mediaSession: MediaSession? = null
+   val intervalUpdateClock = IntervalUpdateClock(this)
+@@ -408,2 +408,2 @@
+     serviceConnection.playbackServiceBinder?.service?.unregisterPlayer(player)
+-    mediaSession.release()
++    mediaSession?.release()
+diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/playbackService/ExpoVideoPlaybackService.kt b/node_modules/expo-video/android/src/main/java/expo/modules/video/playbackService/ExpoVideoPlaybackService.kt
+--- a/node_modules/expo-video/android/src/main/java/expo/modules/video/playbackService/ExpoVideoPlaybackService.kt
++++ b/node_modules/expo-video/android/src/main/java/expo/modules/video/playbackService/ExpoVideoPlaybackService.kt
+@@ -88,3 +88,3 @@
+       // Replace the basic media session with a session connected to our playback service.
+-      videoPlayer.mediaSession.release()
++      videoPlayer.mediaSession?.release()
+       videoPlayer.mediaSession = mediaSession
