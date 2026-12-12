@@ -108,7 +108,7 @@ function anchorsOf(markdown) {
     .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-')));
 }
 
-function guidePaths(guide, markdown, index, read) {
+function guidePaths(guide, markdown, index, read, { linksOnly = false } = {}) {
   const base = path.posix.dirname(guide);
   const fromGuide = (target) => normalize(path.posix.join(base, target));
   const problems = [];
@@ -122,6 +122,7 @@ function guidePaths(guide, markdown, index, read) {
       problems.push({ file: guide, named: link, reason: 'no such heading' });
     }
   }
+  if (linksOnly) return problems;
   const topLevel = new Set(index.list.map((file) => file.split('/')[0]));
   const besideGuide = new Set(index.list.filter((file) => base !== '.' && file.startsWith(`${base}/`)).map((file) => file.slice(base.length + 1).split('/')[0]));
   for (const match of markdown.matchAll(/`([^`\s]+)`/g)) {
@@ -179,6 +180,13 @@ function checkNamedPaths(root, { guides = GUIDES, configs = CONFIGS } = {}) {
         file: guide, named: `${Buffer.byteLength(markdown, 'utf8')} bytes`,
         reason: `over its ${INSTRUCTION_BUDGET}-byte budget: it is loaded into every agent session, so move the rule into a lint, a type or a test, or remove text of the same size`,
       });
+    }
+  }
+  // Architecture records can mention retired paths in examples. Their links still need to resolve.
+  for (const file of index.list) {
+    if (!file.endsWith('.md') || guides.includes(file)) continue;
+    if (/^(specs\/|doc_web_interne\/docs\/(?:architecture\/|MOBILE_VERSIONING|LUCID_TRAINER)|apps\/.*README\.md|tools\/e2e\/)/.test(file)) {
+      problems.push(...guidePaths(file, read(file), index, read, { linksOnly: true }));
     }
   }
   for (const { file, ...options } of configs) {

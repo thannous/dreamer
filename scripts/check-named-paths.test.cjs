@@ -102,7 +102,7 @@ test('the guide every session loads is refused past its byte budget, counted in 
   }
 });
 
-test('skills and their references are checked from the index without a second catalog', () => {
+test('skills and design links are checked from the index without a second catalog', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'named-skills-'));
   try {
     execFileSync('git', ['init', '-q'], { cwd: root });
@@ -110,9 +110,11 @@ test('skills and their references are checked from the index without a second ca
     fs.mkdirSync(path.join(root, skill), { recursive: true });
     fs.writeFileSync(path.join(root, skill, 'SKILL.md'), '[gates](gates.md)');
     fs.writeFileSync(path.join(root, skill, 'gates.md'), '[run](gone.md)');
-    execFileSync('git', ['add', '-f', skill], { cwd: root });
+    fs.mkdirSync(path.join(root, 'specs'));
+    fs.writeFileSync(path.join(root, 'specs/adr.md'), 'Old `app/gone.ts`. [policy](removed.md)');
+    execFileSync('git', ['add', '-f', skill, 'specs/adr.md'], { cwd: root });
     const problems = checkNamedPaths(root, { guides: [], configs: [] });
-    assert.deepEqual(problems.map(p => p.named), ['gone.md']);
+    assert.deepEqual(problems.map(p => p.named), ['gone.md', 'removed.md']);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

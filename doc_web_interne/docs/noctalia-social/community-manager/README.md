@@ -9,32 +9,9 @@ n'est ni validé, ni planifié, ni publié.
 
 ## Contrôles reproductibles avant action native
 
-- `npm run social:health` : contrôle les 87 créneaux principaux, les cartes
-  d'archives, l'inventaire anti-doublon par plateforme et les packages roulants
-  Pinterest. Un master `BLOQUÉ QA` doit être explicitement bloqué dans sa ligne
-  et dans le statut global. Ce contrôle est local et ne prouve aucune
-  programmation ni publication.
-- `npm run social:proof -- <registre-du-jour.md>` : valide la structure et les
-  domaines des preuves déjà collectées sans exiger que la journée soit close.
-- `npm run social:proof:close -- <registre-du-jour.md>` : ne doit passer qu'en
-  fin de journée, lorsque les 12 lignes ont un état terminal : soit `PUBLIÉ`
-  avec une URL publique distincte sur le domaine attendu, soit exactement
-  `ÉCHEC — NON PUBLIÉ` sans URL. Un échec terminal reste une dette réelle et
-  n'est jamais compté comme une publication.
-- `npm run social:proof:registers` : découvre automatiquement les registres
-  `PUBLIC-PROOF-AAAA-MM-JJ.md`; toute date antérieure à aujourd'hui
-  (`Europe/Paris`) doit être strictement close, tandis qu'aujourd'hui et les
-  dates futures restent validées en mode structure sans publication anticipée.
-- `npm run social:proof:due` : applique au registre du jour les passages de
-  contrôle réels (`16:05`, `16:45`, `17:55`, `18:15`, `18:45`, `20:05`,
-  `20:45`, `23:05`, `23:45`). Une ligne encore sans statut `PUBLIÉ` et URL
-  publique après son checkpoint rend `social:health` rouge ; avant le premier
-  checkpoint, ce contrôle reste un no-op vérifié.
-- `npm run social:automation:check` : contrôle localement le heartbeat
-  consolidé, ses 11 passages principaux et HERO, les horaires minimums
-  attendus, les compteurs de couverture et les gates DreamViews/Reddit. Ce
-  contrôle dépend de l'automation Codex de la machine et
-  reste séparé de `social:health` pour ne pas simuler une preuve native.
+Les [contrôles locaux](../../../../package.json) se lancent avec `npm run social:health`.
+Pour contrôler aussi les automatisations installées sur la machine, utiliser
+`npm run social:automation:check`.
 
 Une commande verte n'autorise jamais une publication anticipée et ne remplace
 pas le contrôle du compte, du master, de l'heure et de l'absence de doublon
