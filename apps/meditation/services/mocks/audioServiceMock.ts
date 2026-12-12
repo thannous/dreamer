@@ -28,7 +28,8 @@ export async function resolvePlayableSource(source: AudioSource): Promise<AudioS
 function createMockPlayer(
   _source: AudioSource,
   durationSec: number,
-  updateIntervalMs: number
+  updateIntervalMs: number,
+  timeline: 'source' | 'session'
 ): PlayerHandle {
   let timer: ReturnType<typeof setInterval> | null = null;
   let rate = 1;
@@ -77,7 +78,9 @@ function createMockPlayer(
       handle.playing = true;
       emitStatus();
       timer = setInterval(() => {
-        const nextTime = handle.currentTime + (updateIntervalMs / 1000) * rate;
+        // The ambience may play faster or slower than real time. Only raw
+        // source handles expose that rate in their position.
+        const nextTime = handle.currentTime + (updateIntervalMs / 1000) * (timeline === 'session' ? 1 : rate);
         if (nextTime < handle.duration) {
           handle.currentTime = nextTime;
           emitStatus();
@@ -136,7 +139,7 @@ function createMockPlayer(
 }
 
 export function createPlayer(source: AudioSource, updateIntervalMs = 500): PlayerHandle {
-  return createMockPlayer(source, MOCK_DURATION_SEC, updateIntervalMs);
+  return createMockPlayer(source, MOCK_DURATION_SEC, updateIntervalMs, 'source');
 }
 
 export function createSessionPlayer(
@@ -145,7 +148,7 @@ export function createSessionPlayer(
   _trackDurationSec: number,
   updateIntervalMs = 500
 ): PlayerHandle {
-  return createMockPlayer(source, durationSec, updateIntervalMs);
+  return createMockPlayer(source, durationSec, updateIntervalMs, 'session');
 }
 
 export const play = (player: PlayerHandle): void => player.play();

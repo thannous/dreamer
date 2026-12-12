@@ -46,7 +46,7 @@ function TimeLeft({ duration }: { duration: number }) {
  * you are already on is noise.
  */
 export function isCompactPlayerScreen(segments: readonly string[]) {
-  return segments.some((segment) => ['(tabs)', 'session', 'journey', 'history', 'favorites', 'settings'].includes(segment));
+  return segments.some((segment) => ['(tabs)', 'session', 'journey', 'programs', 'stories', 'history', 'favorites', 'settings'].includes(segment));
 }
 
 export function MiniPlayer() {

@@ -23,7 +23,7 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-fr-1200x630.jpg",
   "twitterImageAlt": "Politique de Confidentialité",
   "publishedTime": "",
-  "modifiedTime": "2026-10-25",
+  "modifiedTime": "2026-12-13",
   "author": "",
   "prevPath": "",
   "nextPath": "",
@@ -36,7 +36,7 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-6 text-dream-cream">Politique de Confidentialité</h1>
-        <p class="text-lg text-purple-200/80 mb-10">Dernière mise à jour : 25 octobre 2026</p>
+        <p class="text-lg text-purple-200/80 mb-10">Mise à jour le 13 décembre 2026</p>
         <div class="space-y-8 text-gray-300 leading-relaxed">
             <div class="p-6 rounded-2xl bg-dream-salmon/5 border border-dream-salmon/20">
                 <p class="text-dream-salmon font-medium flex gap-2 items-start">
@@ -82,10 +82,11 @@
                 </ul>
                 <h3 class="text-white font-semibold mb-2 mt-6">Noctalia Méditation</h3>
                 <ul class="list-disc pl-5 mt-2 space-y-2">
-                    <li><strong>Aucun compte, aucune collecte&nbsp;:</strong> Méditation fonctionne sans compte. Vos préférences, objectifs, favoris, progression, rappels et votre éventuelle photo de profil restent sur votre appareil ; nous ne recevons aucune de ces données.</li>
-                    <li><strong>Ni mesure d’usage, ni publicité, ni achat&nbsp;:</strong> l'application n'envoie aucun événement d'analytics, ne contient pas de publicité, et tous les univers sont gratuits dans cette version : aucun service de paiement n'est activé.</li>
-                    <li><strong>Rappels et voix&nbsp;:</strong> les rappels sont des notifications programmées localement ; l'annonce des phases de respiration, si vous l'activez, utilise la synthèse vocale de votre système.</li>
-                    <li><strong>Suppression&nbsp;:</strong> «&nbsp;Effacer mes données&nbsp;», dans les réglages du compte, supprime tout ce que l'application a enregistré ; la désinstaller a le même effet.</li>
+                    <li><strong>Méditation fonctionne sans compte.</strong> L’application conserve sur votre appareil vos préférences, vos objectifs, vos favoris, votre historique, votre progression dans les programmes, vos rappels et votre éventuelle photo de profil. Noctalia ne reçoit aucune de ces données.</li>
+                    <li><strong>Les univers sont gratuits.</strong> L’application ne diffuse aucune publicité, n’envoie aucune mesure d’usage et n’active aucun service de paiement.</li>
+                    <li><strong>Les rappels sont locaux.</strong> Votre téléphone programme et affiche les notifications.</li>
+                    <li><strong>La lecture à voix haute est facultative.</strong> Si vous l’activez, l’application transmet au moteur de synthèse vocale de votre téléphone le texte des phases de respiration, des consignes de méditation ou des histoires du soir. Selon le moteur et la voix disponibles, la lecture peut nécessiter une connexion Internet. L’application n’utilise pas votre microphone pour cette fonction.</li>
+                    <li><strong>Vous pouvez effacer vos données.</strong> Dans les réglages, ouvrez «&nbsp;Votre profil&nbsp;» puis choisissez «&nbsp;Effacer mes données&nbsp;». Cette action supprime aussi le suivi de vos programmes sur cet appareil.</li>
                 </ul>
             </section>
 

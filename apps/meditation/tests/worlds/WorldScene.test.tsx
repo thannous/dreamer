@@ -1,10 +1,12 @@
 import { Image } from 'expo-image';
 
 import { StatusBar } from 'expo-status-bar';
-import { render, screen } from '@testing-library/react-native-legacy';
+import { useVideoPlayer, type VideoPlayer } from 'expo-video';
+import { act, render, screen, waitFor } from '@testing-library/react-native-legacy';
 import React from 'react';
-import { Text as RNText, StyleSheet } from 'react-native';
+import { AccessibilityInfo, AppState, type AppStateStatus, Text as RNText, StyleSheet } from 'react-native';
 
+import { VideoBackground } from '@/components/atmosphere/VideoBackground';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { Duration } from '@/constants/motion';
 
@@ -12,11 +14,20 @@ import { WORLD_BY_ID } from '@/constants/worlds';
 
 let mockIsFocused = true;
 let mockReducedMotion = false;
+let mockVideoBackgrounds = true;
+let mockSettingsLoaded = true;
+const initialAppState = AppState.currentState;
 // The app-wide breath; 0.5 is where a paused scene holds it.
 let mockBreathProgress = 0.5;
 
 jest.mock('expo-router', () => ({
   useIsFocused: () => mockIsFocused,
+}));
+
+jest.mock('expo-video', () => ({ VideoView: 'VideoView', useVideoPlayer: jest.fn() }));
+
+jest.mock('@/context/SettingsContext', () => ({
+  useSettings: () => ({ videoBackgrounds: mockVideoBackgrounds, loaded: mockSettingsLoaded }),
 }));
 
 jest.mock('@/hooks/useReducedMotion', () => ({
@@ -46,7 +57,98 @@ describe('WorldScene', () => {
   beforeEach(() => {
     mockIsFocused = true;
     mockReducedMotion = false;
+    mockVideoBackgrounds = true;
+    mockSettingsLoaded = true;
     mockBreathProgress = 0.5;
+    AppState.currentState = 'active';
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  });
+
+  afterEach(() => {
+    AppState.currentState = initialAppState;
+    jest.restoreAllMocks();
+  });
+
+  it('only mounts a silent, inline background while the route is visible', async () => {
+    const player = { play: jest.fn(), pause: jest.fn() } as unknown as VideoPlayer;
+    jest.mocked(useVideoPlayer).mockImplementation((_source, setup) => {
+      setup?.(player);
+      return player;
+    });
+    let change: ((state: AppStateStatus) => void) | undefined;
+    const remove = jest.fn();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((name, callback) => {
+      if (name === 'change') change = callback;
+      return { remove };
+    });
+    const scene = () => (
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="journey" video="home">
+        <RNText>Rituel</RNText>
+      </WorldScene>
+    );
+    mockSettingsLoaded = false;
+    const view = render(scene());
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+    mockSettingsLoaded = true;
+    view.rerender(scene());
+    await waitFor(() => expect(player.play).toHaveBeenCalledTimes(1));
+    const decoration = view.root.findByProps({ testID: 'background.video.home' });
+    expect(StyleSheet.flatten(decoration.props.style)).toMatchObject({ opacity: 0.13, pointerEvents: 'none' });
+    expect(decoration.props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(view.root.findByProps({ surfaceType: 'textureView' }).props).toMatchObject({
+      player, nativeControls: false, playsInline: true, allowsPictureInPicture: false,
+    });
+    expect(player).toMatchObject({
+      loop: true, muted: true, audioMixingMode: 'mixWithOthers', keepScreenOnWhilePlaying: false,
+      showNowPlayingNotification: false, staysActiveInBackground: false,
+    });
+    act(() => change?.('inactive'));
+    expect(player.pause).toHaveBeenCalledTimes(1);
+    expect(view.root.findAllByProps({ surfaceType: 'textureView' })).toHaveLength(0);
+    act(() => change?.('background'));
+    expect(player.play).toHaveBeenCalledTimes(1);
+    act(() => change?.('active'));
+    await waitFor(() => expect(player.play).toHaveBeenCalledTimes(2));
+    mockIsFocused = false;
+    view.rerender(scene());
+    expect(player.pause).toHaveBeenCalledTimes(2);
+    expect(view.root.findAllByProps({ surfaceType: 'textureView' })).toHaveLength(0);
+    view.unmount();
+    expect(remove).toHaveBeenCalled();
+  });
+
+  it('parks decorative motion and leaves the breathing guide visible when video is disabled', () => {
+    mockVideoBackgrounds = false;
+    mockBreathProgress = 1;
+    const view = render(
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="trainer" video="breathe">
+        <RNText>Respirez</RNText>
+      </WorldScene>
+    );
+    const artwork = view.root.findByProps({ testID: 'world-scene-motion.orbit' });
+    expect(StyleSheet.flatten(artwork.props.style).transform).toContainEqual({ rotate: '0deg' });
+    expect(view.UNSAFE_getByType(Image).props.transition).toBe(0);
+    expect(screen.getByText('Respirez')).toBeTruthy();
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+    mockVideoBackgrounds = true;
+    view.rerender(
+      <WorldScene world={WORLD_BY_ID.constellation} artwork="trainer" video="breathe" breathMotion={false}>
+        <RNText>Respirez</RNText>
+      </WorldScene>
+    );
+    expect(AccessibilityInfo.isReduceMotionEnabled).not.toHaveBeenCalled();
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+  });
+
+  it('does not allocate a decoder before the OS resolves the initial reduced-motion preference', async () => {
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(true);
+    const view = render(<VideoBackground name="sleep" />);
+    await act(async () => { await Promise.resolve(); });
+    expect(AccessibilityInfo.isReduceMotionEnabled).toHaveBeenCalled();
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+    mockReducedMotion = true;
+    view.rerender(<VideoBackground name="player" />);
+    expect(useVideoPlayer).not.toHaveBeenCalled();
   });
 
   it('uses the requested artwork role and updates it when the role changes', () => {

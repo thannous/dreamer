@@ -2,13 +2,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { isGuidedSession } from '@/content/narration';
 import { PracticeCue, PracticePortal, usePortalSize } from '@/components/session/PracticePortal';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { BackLink, Button, Card, IconSymbol, Text } from '@/components/ui';
 import { Themes } from '@/constants/theme';
 import { resolveAccessibleWorld } from '@/constants/worlds';
 import { getSessionPractice } from '@/content/sessionPractice';
-import { SESSION_BY_ID } from '@/content/sessions';
+import { isFreeTimer, isStory, SESSION_BY_ID } from '@/content/sessions';
 import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
 import { useLibrary } from '@/context/LibraryContext';
@@ -141,13 +142,14 @@ export default function SessionDetail() {
             </View>
           ) : null}
           <Text variant="overline" className="text-center">
-            {t(`session.method.${method}`)} · {t('common.minutes', { count: toMinutes(session.durationSec) })}
+            {isStory(session.id) ? t('studio.stories') : isFreeTimer(session.id) ? t('studio.timer') :
+              t(`session.method.${method}`)} · {t('common.minutes', { count: toMinutes(session.durationSec) })}
           </Text>
           <Text variant="h1" accessibilityRole="header" className="text-center">
             {t(`session.${session.id}.title` as TranslationKey)}
           </Text>
           <PracticeCue session={session} testID="session.cue" />
-          <Text variant="bodySm" testID="session.format" className="text-center">{t('session.format')}</Text>
+          <Text variant="bodySm" testID="session.format" className="text-center">{t(isGuidedSession(session.id) ? 'studio.guided' : 'session.format')}</Text>
           {setupBenefit ? (
             <Text variant="bodySm" className="text-center" testID="session.setup">
               {t(`session.${session.id}.benefit.${setupBenefit}` as TranslationKey)}

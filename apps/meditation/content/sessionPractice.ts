@@ -1,12 +1,8 @@
 import type { SessionId } from '@/lib/types';
 
-import { SESSIONS } from './sessions';
+import { isFreeTimer, isStory, SESSIONS } from './sessions';
 
-/**
- * The method is editorial metadata for SessionCard, not player behaviour: it
- * names what the listener practises during the ambience. Sessions have no
- * spoken guidance in v1, so the card must not describe a guidance level.
- */
+/** The editorial method drives the card and the player's visual marker. */
 export const SESSION_METHODS = ['breath', 'body', 'attention', 'presence', 'reflection'] as const;
 export type SessionMethod = (typeof SESSION_METHODS)[number];
 
@@ -48,6 +44,8 @@ export const SESSION_PRACTICE_BY_ID: Record<CatalogueSessionId, SessionPracticeM
   SESSION_PRACTICE;
 
 export const getSessionPractice = (id: SessionId): SessionPracticeMeta => {
+  if (isFreeTimer(id)) return { method: 'presence' };
+  if (isStory(id)) return { method: 'reflection' };
   const practice = SESSION_PRACTICE[id as CatalogueSessionId];
   if (!practice) {
     throw new Error(`Missing method metadata for session ${id}`);

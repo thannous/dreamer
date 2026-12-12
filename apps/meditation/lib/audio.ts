@@ -49,6 +49,38 @@ export function fadeVolume(secondsRemaining: number, baseVolume = 1): number {
   return baseVolume * (secondsRemaining / FADE_TAIL_SEC);
 }
 
+/**
+ * Attenuate the two layers at different, slow periods unrelated to loop
+ * lengths. Follow listening time so a seek cannot jump between levels.
+ * The first half-minute and short practices keep the selected mix intact.
+ */
+export function createSoundscapeLevels(
+  durationSec: number,
+  primary: number,
+  secondary: number,
+  initialHeardSec = 0
+) {
+  const gain = (heard: number, period: number, depth: number) => {
+    if (durationSec < 600 || heard <= 30) return 1;
+    return 1 - depth * Math.sin(Math.PI * (heard - 30) / period) ** 2;
+  };
+  let previous = initialHeardSec;
+  let bed = gain(previous, 271, 0.1);
+  let texture = gain(previous, 179, 0.25);
+  return (heardSec: number, enabled: boolean, remaining: number | null) => {
+    if (heardSec > previous) {
+      // A late background tick must not bring a layer back at full volume.
+      const step = Math.min(heardSec - previous, 1) * 0.005;
+      const glide = (from: number, to: number) => Math.max(from - step, Math.min(from + step, to));
+      bed = glide(bed, gain(heardSec, 271, 0.1));
+      texture = glide(texture, gain(heardSec, 179, 0.25));
+      previous = heardSec;
+    }
+    const scale = !enabled ? 0 : remaining === null ? 1 : fadeVolume(remaining);
+    return { primary: primary * bed * scale, secondary: secondary * texture * scale };
+  };
+}
+
 /** True once the listener has heard enough of a session to have practised it. */
 export const isPractised = (listenedSec: number, durationSec: number): boolean =>
   durationSec > 0 && listenedSec / durationSec >= COMPLETION_RATIO;

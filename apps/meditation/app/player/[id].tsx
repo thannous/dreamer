@@ -5,11 +5,15 @@ import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
 import { Beat } from '@/components/atmosphere/Beat';
 import { PracticeCue, PracticePortal, usePortalSize } from '@/components/session/PracticePortal';
+import { NarrationControl } from '@/components/narration';
+import { MixEditor } from '@/components/studio/MixEditor';
+import { isGuidedSession } from '@/content/narration';
+import { decodeMix, initialMix, isSilentMix, isSoundMix } from '@/lib/soundMix';
 import { PlayerControls } from '@/components/player/PlayerControls';
 import { ProgressScrubber } from '@/components/player/ProgressScrubber';
 import { BackLink, Button, Chip, Rule, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds';
-import { SESSION_BY_ID } from '@/content/sessions';
+import { isFreeTimer, isStory, SESSION_BY_ID } from '@/content/sessions';
 import { Atmosphere, Themes } from '@/constants/theme';
 import { resolveAccessibleWorld } from '@/constants/worlds';
 import { useTranslation } from '@/context/LanguageContext';
@@ -24,13 +28,15 @@ import type { TranslationKey } from '@/lib/i18n';
 import { isSessionIncludedInOwnedWorld } from '@/lib/worldJourneys';
 
 export default function PlayerScreen() {
-  const { id, worldId: worldParam, intent } = useLocalSearchParams<{
+  const { id, worldId: worldParam, intent, mix: encodedMix } = useLocalSearchParams<{
     id: string;
     worldId?: string;
-    intent?: 'resume';
+    intent?: 'resume' | 'start';
+    mix?: string;
   }>();
   const { t } = useTranslation();
   const router = useRouter();
+  const [editing, setEditing] = useState(false);
   const [guided, setGuided] = useState(true);
   const { height, fontScale } = useWindowDimensions();
   const size = usePortalSize();
@@ -46,16 +52,17 @@ export default function PlayerScreen() {
   const sameSession = player.session?.id === id;
   // The mini-player reopens its own controls. A deliberate start from a
   // different world must switch both the artwork and the underlying tracks.
+  const freshTimer = intent === 'start' && !!id && isFreeTimer(id);
   const switchingWorld = sameSession && intent === 'resume' && worldParam != null &&
     player.worldId != null && player.worldId !== requestedWorld.id;
-  const world = sameSession && !switchingWorld
+  const world = sameSession && !switchingWorld && !freshTimer
     ? resolveAccessibleWorld([player.worldId, requestedWorld.id], isWorldOwned)
     : requestedWorld;
   const worldColors = Themes[world.appearance];
   const worldAtmosphere = Atmosphere[world.appearance];
 
   const session = id ? SESSION_BY_ID[id] : undefined;
-  const alreadyOpen = sameSession && !switchingWorld;
+  const alreadyOpen = sameSession && !switchingWorld && !freshTimer;
   const startedSessionIdRef = useRef<string | null>(null);
 
   // Opening the screen starts the session; coming back to it from the mini
@@ -86,10 +93,18 @@ export default function PlayerScreen() {
       }
     }
     startedSessionIdRef.current = id;
-    const saved = progress[id];
-    commands.open(id, switchingWorld ? 'current' : saved?.positionSec ?? 0, requestedWorld.id, saved?.listening);
+    const saved = freshTimer ? undefined : progress[id];
+    const start = switchingWorld ? 'current' : saved?.positionSec ?? 0;
+    const mix = freshTimer ? decodeMix(encodedMix) : saved?.listening?.mix;
+    if (isSoundMix(mix) && !switchingWorld) {
+      commands.open(id, start, requestedWorld.id, saved?.listening, mix);
+    } else {
+      commands.open(id, start, requestedWorld.id, saved?.listening);
+    }
   }, [
     alreadyOpen,
+    encodedMix,
+    freshTimer,
     commands,
     gateForSession,
     id,
@@ -124,6 +139,7 @@ export default function PlayerScreen() {
     );
   }
 
+  const narrated = isGuidedSession(session.id);
   const playing = player.status === 'playing';
   const loading = player.status === 'loading';
 
@@ -154,7 +170,10 @@ export default function PlayerScreen() {
             </Text>
             <Button
               label={t('library.persistence.retry')}
-              onPress={() => player.open(session.id, progress[session.id]?.positionSec ?? 0, world.id, progress[session.id]?.listening)}
+              onPress={() => {
+                const saved = freshTimer ? undefined : progress[session.id];
+                player.open(session.id, saved?.positionSec ?? 0, world.id, saved?.listening, player.mix);
+              }}
             />
           </View>
         </View>
@@ -163,7 +182,8 @@ export default function PlayerScreen() {
   }
 
   return (
-    <WorldScene world={world} artwork="trainer" quietGround={guided} scrimStrength={1.18}>
+    <WorldScene world={world} artwork="trainer" video={session.categorySlug === 'sleep' ? 'sleep' : 'player'}
+      quietGround={guided} scrimStrength={1.18}>
         <View testID={TID.Screen.Player} className="flex-1">
           <View className="min-h-12 flex-row flex-wrap items-center justify-between gap-x-4 px-gutter py-2">
             <BackLink
@@ -184,13 +204,15 @@ export default function PlayerScreen() {
           <ScrollView contentContainerClassName="grow justify-end px-gutter pb-4"
             showsVerticalScrollIndicator={false}>
             <View className={`w-full max-w-md grow justify-end self-center ${compact ? 'gap-1' : 'gap-3'}`}>
-              {guided ? (
-                <Beat rank={0} className="grow items-center justify-center gap-3 pt-2">
+              <Beat rank={0} className={guided ? 'grow items-center justify-center gap-3 pt-2' : 'hidden'}>
+                {guided ? (
                   <PracticePortal session={session} appearance={world.appearance}
-                    size={Math.min(size, compact ? 138 : 270)} testID="player.artwork" />
-                  <PracticeCue session={session} testID="player.cue" />
-                </Beat>
-              ) : null}
+                    size={Math.min(size, compact ? 125 : isStory(session.id) ? 152 : narrated ? 196 : 238)}
+                    testID="player.artwork" />
+                ) : null}
+                {guided && !narrated ? <PracticeCue session={session} testID="player.cue" /> : null}
+                <NarrationControl sessionId={session.id} hidden={!guided} />
+              </Beat>
               <Text variant="chapter" className="text-center">{t(`session.${session.id}.title` as TranslationKey)}</Text>
               <PlayerPosition />
 
@@ -203,7 +225,15 @@ export default function PlayerScreen() {
                 primaryIconColor={worldColors.textOnAccent}
               />
 
-              <PlayerOptions />
+              <PlayerOptions onEdit={() => setEditing(true)} />
+              {editing && sameSession ? (
+                <MixEditor appearance={world.appearance} initial={player.mix ?? initialMix(world.id, session.id)}
+                  close={() => setEditing(false)}
+                  apply={mix => {
+                    setEditing(false);
+                    player.open(session.id, 'current', world.id, undefined, mix);
+                  }} />
+              ) : null}
             </View>
           </ScrollView>
         </View>
@@ -219,7 +249,7 @@ function PlayerPosition() {
   return <ProgressScrubber positionSec={positionSec} durationSec={durationSec} onSeek={seekTo} />;
 }
 
-function PlayerOptions() {
+function PlayerOptions({ onEdit }: { onEdit: () => void }) {
   const { t, language } = useTranslation();
   const { gateForTimer, openPaywall } = useSubscription();
   const [timerExpanded, setTimerExpanded] = useState(false);
@@ -228,6 +258,7 @@ function PlayerOptions() {
   const remaining = Math.max(0, player.durationSec - positionSec);
   const choices = availableFadeTimers(remaining);
   const selectedMinutes = fadeRemainingSec === null ? null : player.fadeMinutes;
+  const silent = !!player.mix && isSilentMix(player.mix);
   const scheduled = selectedMinutes !== null;
   const interactive = scheduled || choices.length > 0;
   // Seeking can bring the natural end ahead of an already selected timer.
@@ -239,17 +270,18 @@ function PlayerOptions() {
         <Chip
           testID={TID.Button.PlayerSound}
           accessibilityRole="switch"
-          accessibilityLabel={
-            player.soundEnabled ? t('trainer.sound.on') : t('trainer.sound.off')
-          }
-          accessibilityState={{ checked: player.soundEnabled }}
-          label={player.soundEnabled ? t('trainer.sound.on') : t('trainer.sound.off')}
+          accessibilityLabel={t(silent ? 'studio.silence' : player.soundEnabled ? 'studio.mute' : 'studio.unmute')}
+          accessibilityState={{ checked: !silent && player.soundEnabled, disabled: silent }}
+          disabled={silent}
+          label={t(silent ? 'studio.silence' : player.soundEnabled ? 'studio.mute' : 'studio.unmute')}
           // An action, so never filled: the fill is kept for the one
           // chosen timer below. Filled, « Mute » read as a selected
           // option sitting next to it.
           selected={false}
           onPress={player.toggleSound}
         />
+        <Chip testID="btn.player.mix" label={t('studio.edit')}
+          disabled={player.status === 'loading'} onPress={onEdit} />
         <Chip
           testID="btn.player.timer"
           label={`${t('player.timer.label')} · ${!scheduled

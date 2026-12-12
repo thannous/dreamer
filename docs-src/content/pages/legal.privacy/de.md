@@ -23,7 +23,7 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-de-1200x630.jpg",
   "twitterImageAlt": "Datenschutzerklärung",
   "publishedTime": "",
-  "modifiedTime": "2026-10-25",
+  "modifiedTime": "2026-12-13",
   "author": "",
   "prevPath": "",
   "nextPath": "",
@@ -36,7 +36,7 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-6 text-dream-cream">Datenschutzerklärung</h1>
-<p class="text-lg text-purple-200/80 mb-10">Gültig ab 25. Oktober 2026</p>
+<p class="text-lg text-purple-200/80 mb-10">Zuletzt aktualisiert am 13. Dezember 2026</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <div class="p-6 rounded-2xl bg-dream-salmon/5 border border-dream-salmon/20">
@@ -83,10 +83,11 @@
                 </ul>
                 <h3 class="text-white font-semibold mb-2 mt-6">Noctalia Meditation</h3>
                 <ul class="list-disc pl-5 mt-2 space-y-2">
-                    <li><strong>Kein Konto, keine Erhebung:</strong> Meditation funktioniert ohne Konto. Deine Einstellungen, Ziele, Favoriten, Fortschritte, Erinnerungen und ein optionales Profilfoto bleiben auf deinem Gerät; wir erhalten keine dieser Daten.</li>
-                    <li><strong>Keine Nutzungsmessung, Werbung oder Käufe:</strong> Die App sendet keine Analyse-Ereignisse, zeigt keine Werbung, und alle Welten sind in dieser Version kostenlos, daher ist kein Zahlungsdienst aktiv.</li>
-                    <li><strong>Erinnerungen und Stimme:</strong> Erinnerungen sind lokal geplante Benachrichtigungen; die gesprochenen Atemphasen nutzen, wenn du sie einschaltest, die Sprachausgabe deines Systems.</li>
-                    <li><strong>Löschung:</strong> „Meine Daten löschen“ in den Kontoeinstellungen entfernt alles, was die App gespeichert hat; eine Deinstallation hat dieselbe Wirkung.</li>
+                    <li><strong>Meditation funktioniert ohne Konto.</strong> Die App speichert deine Einstellungen, Ziele, Favoriten, bisherigen Übungen, Programmfortschritte, Erinnerungen und dein optionales Profilfoto auf deinem Gerät. Noctalia erhält keine dieser Daten.</li>
+                    <li><strong>Alle Welten sind kostenlos.</strong> Die App zeigt keine Werbung, sendet keine Nutzungsstatistiken und aktiviert keinen Zahlungsdienst.</li>
+                    <li><strong>Erinnerungen bleiben lokal.</strong> Dein Smartphone plant die Benachrichtigungen und zeigt sie an.</li>
+                    <li><strong>Du entscheidest, ob du dir Texte vorlesen lässt.</strong> Wenn du die Sprachausgabe aktivierst, übergibt die App die Texte der Atemhinweise, Meditationsanleitungen oder Gute-Nacht-Geschichten an die Sprachsynthese deines Smartphones. Je nach Sprachdienst und verfügbarer Stimme kann eine Internetverbindung erforderlich sein. Die App verwendet dafür kein Mikrofon.</li>
+                    <li><strong>Du kannst deine Daten löschen.</strong> Öffne in den Einstellungen „Dein Profil“ und wähle „Meine Daten löschen“. Damit entfernst du auch deine Programmfortschritte von diesem Gerät.</li>
                 </ul>
             </section>
 

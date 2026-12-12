@@ -23,7 +23,7 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-it-1200x630.jpg",
   "twitterImageAlt": "Informativa sulla privacy",
   "publishedTime": "",
-  "modifiedTime": "2026-10-25",
+  "modifiedTime": "2026-12-13",
   "author": "",
   "prevPath": "",
   "nextPath": "",
@@ -36,7 +36,7 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-6 text-dream-cream">Informativa sulla privacy</h1>
-<p class="text-lg text-purple-200/80 mb-10">In vigore dal 25 ottobre 2026</p>
+<p class="text-lg text-purple-200/80 mb-10">Ultimo aggiornamento del 13 dicembre 2026</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <div class="p-6 rounded-2xl bg-dream-salmon/5 border border-dream-salmon/20">
@@ -83,10 +83,11 @@
                 </ul>
                 <h3 class="text-white font-semibold mb-2 mt-6">Noctalia Meditazione</h3>
                 <ul class="list-disc pl-5 mt-2 space-y-2">
-                    <li><strong>Nessun account, nessuna raccolta:</strong> Meditazione funziona senza account. Preferenze, obiettivi, preferiti, progressi, promemoria ed eventuale foto profilo restano sul tuo dispositivo; non riceviamo nessuno di questi dati.</li>
-                    <li><strong>Niente misurazione dell’utilizzo, pubblicità né acquisti:</strong> l'app non invia eventi di analisi, non mostra pubblicità e tutti i mondi sono gratuiti in questa versione, quindi nessun servizio di pagamento è attivo.</li>
-                    <li><strong>Promemoria e voce:</strong> i promemoria sono notifiche programmate sul dispositivo; l'annuncio delle fasi di respirazione, se lo attivi, usa la sintesi vocale del sistema.</li>
-                    <li><strong>Cancellazione:</strong> «Cancella i miei dati», nelle impostazioni dell'account, elimina tutto ciò che l'app ha salvato; disinstallarla ha lo stesso effetto.</li>
+                    <li><strong>Meditazione funziona senza account.</strong> L’app salva sul tuo dispositivo preferenze, obiettivi, preferiti, cronologia delle sessioni, progressi nei programmi, promemoria ed eventuale foto del profilo. Noctalia non riceve questi dati.</li>
+                    <li><strong>Tutti i mondi sono gratuiti.</strong> L’app non mostra pubblicità, non invia statistiche di utilizzo e non attiva servizi di pagamento.</li>
+                    <li><strong>I promemoria sono locali.</strong> Il telefono programma e mostra le notifiche.</li>
+                    <li><strong>La lettura ad alta voce è facoltativa.</strong> Se la attivi, l’app passa al motore di sintesi vocale del telefono il testo delle fasi di respirazione, delle istruzioni di meditazione o delle storie della buonanotte. A seconda del motore e della voce disponibile, potrebbe servire una connessione a Internet. L’app non usa il microfono per questa funzione.</li>
+                    <li><strong>Puoi cancellare i tuoi dati.</strong> Nelle impostazioni, apri «Il tuo profilo» e seleziona «Cancella i miei dati». In questo modo elimini anche i progressi nei programmi su questo dispositivo.</li>
                 </ul>
             </section>
 

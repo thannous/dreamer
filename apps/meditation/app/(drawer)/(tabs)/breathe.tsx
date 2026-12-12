@@ -102,7 +102,7 @@ export default function BreatheTab() {
     ...BREATHING_PATTERNS.filter((pattern) => pattern.id !== signaturePatternId),
   ];
   return (
-    <WorldScene
+    <WorldScene video="breathe"
       world={world}
       artwork="trainer"
       edges={['top']}

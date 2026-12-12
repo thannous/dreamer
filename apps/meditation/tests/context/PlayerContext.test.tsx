@@ -171,6 +171,10 @@ describe('PlayerContext world continuity', () => {
     act(() => result.current.setFadeTimer(5));
     act(() => result.current.open('sleep-descent', 'current', 'dawn'));
     await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalledTimes(2));
+    const dawn = jest.mocked(audio.createSessionPlayer).mock.results[1].value;
+    expect(audio.createSessionPlayer).toHaveBeenLastCalledWith(expect.anything(), 600, 90, 500, expect.anything());
+    expect(audio.setRate).toHaveBeenCalledWith(dawn, 1.06);
+    expect(audio.play).toHaveBeenCalledWith(dawn);
     expect(result.current.positionSec).toBe(92);
     expect(result.current.worldId).toBe('dawn');
     expect(result.current.fadeMinutes).toBe(5);
@@ -179,6 +183,95 @@ describe('PlayerContext world continuity', () => {
     expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 120, false, {
       id: 'listening', seconds: 17,
     });
+  });
+
+  it('keeps rapid mix edits paused until the user explicitly resumes both layers', async () => {
+    const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+    const mix = { primary: 'stream', secondary: 'rain', primaryLevel: 0.8, secondaryLevel: 0.2 } as const;
+    const edited = { ...mix, primary: 'mist' } as const;
+    act(() => result.current.open('free-30', 123, 'dawn', { id: 'existing', seconds: 100 }, mix));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
+    act(() => playbackListener?.({ currentTime: 123, duration: 1800, playing: true }));
+    act(() => result.current.toggle());
+    act(() => result.current.setFadeTimer(10));
+    jest.mocked(audio.play).mockClear();
+    act(() => {
+      result.current.open('free-30', 'current', 'dawn', undefined, { ...mix, primaryLevel: 0.4 });
+      result.current.open('free-30', 'current', 'dawn', undefined, edited);
+    });
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalledTimes(2));
+    expect(result.current.status).toBe('paused');
+    expect(result.current.mix).toEqual(edited);
+    expect(result.current.positionSec).toBe(123);
+    expect(result.current.fadeRemainingSec).toBe(600);
+    expect(audio.play).not.toHaveBeenCalled();
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('free-30', 123, false, {
+      id: 'existing', seconds: 100, mix: edited,
+    });
+    act(() => result.current.toggle());
+    expect(audio.play).toHaveBeenCalledWith(jest.mocked(audio.createSessionPlayer).mock.results[1].value);
+    expect(audio.play).toHaveBeenCalledWith(jest.mocked(audio.createPlayer).mock.results[1].value);
+  });
+
+  it('keeps the requested sound mix through a pause and clears it on a new world session', async () => {
+    const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+    const mix = { primary: 'stream', secondary: 'rain', primaryLevel: 0.8, secondaryLevel: 0.2 } as const;
+    act(() => result.current.open('focus-thread', 0, 'forest', undefined, mix));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
+    const primary = jest.mocked(audio.createSessionPlayer).mock.results[0].value;
+    const secondary = jest.mocked(audio.createPlayer).mock.results[0].value;
+    expect(audio.createSessionPlayer).toHaveBeenCalledWith(expect.anything(), 600, 90, 500, expect.anything());
+    expect(audio.setVolume).toHaveBeenCalledWith(primary, 0.24);
+    expect(audio.setVolume).toHaveBeenCalledWith(secondary, 0.06);
+    act(() => playbackListener?.({ currentTime: 40, duration: 600, playing: true }));
+    act(() => result.current.toggle());
+    expect(result.current.status).toBe('paused');
+    expect(result.current.mix).toEqual(mix);
+    act(() => result.current.toggle());
+    expect(result.current.mix).toEqual(mix);
+    act(() => result.current.open('focus-thread', 'current', 'forest'));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalledTimes(2));
+    expect(result.current.mix).toBeUndefined();
+    expect(result.current.positionSec).toBe(40);
+    const overlay = jest.mocked(audio.createPlayer).mock.results[1].value;
+    // The session's glass overlay replaces the default forest texture.
+    expect(audio.setVolume).toHaveBeenCalledWith(overlay, 0.14);
+    expect(audio.release).toHaveBeenCalledWith(secondary);
+  });
+
+  it('releases lock-screen controls if setting up the secondary layer throws', async () => {
+    const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+    jest.mocked(audio.createPlayer).mockImplementationOnce(() => { throw new Error('texture unavailable'); });
+    act(() => result.current.open('sleep-descent', 0, 'forest'));
+    await waitFor(() => expect(result.current.status).toBe('unavailable'));
+    const primary = jest.mocked(audio.createSessionPlayer).mock.results[0].value;
+    expect(audio.release).toHaveBeenCalledWith(primary);
+    expect(audio.play).not.toHaveBeenCalled();
+  });
+
+  it('resumes a free timer, persists its mix, and starts a fresh mix at zero when requested', async () => {
+    const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+    const mix = { primary: 'ocean', secondary: null, primaryLevel: 0.6, secondaryLevel: 0 } as const;
+    const previous = { id: 'existing', seconds: 800, mix };
+    act(() => result.current.open('free-60', 845, 'forest', previous, mix));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
+    expect(audio.createSessionPlayer).toHaveBeenCalledWith(expect.anything(), 3600, 300, 500, expect.anything());
+    expect(audio.createPlayer).not.toHaveBeenCalled();
+    expect(audio.seekTo).toHaveBeenCalledWith(expect.anything(), 845);
+    act(() => playbackListener?.({ currentTime: 845, duration: 3600, playing: true }));
+    act(() => result.current.toggle());
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('free-60', 845, false, previous);
+    const fresh = { ...mix, primary: 'aurora' } as const;
+    act(() => result.current.open('free-60', 0, 'forest', previous, fresh));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalledTimes(2));
+    expect(result.current.positionSec).toBe(0);
+    expect(result.current.mix).toEqual(fresh);
+    expect(audio.seekTo).toHaveBeenCalledTimes(1);
+    act(() => result.current.close());
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('free-60', 0, false, {
+      id: expect.not.stringMatching(/^existing$/), seconds: 0, mix: fresh,
+    });
+    expect(result.current.mix).toBeUndefined();
   });
 
   it('ignores malformed seeks without persisting or stalling the active track', async () => {
@@ -888,7 +981,10 @@ describe('PlayerContext fade timer', () => {
       playbackListener?.({ currentTime: 282, duration: 600, playing: true, didJustFinish: false });
     });
     expect(result.current.fadeRemainingSec).toBe(30);
-    expect(audio.setVolume).toHaveBeenCalledWith(primaryPlayer, fadeVolume(30, 0.26));
+    // The 270-second gap only advances the evolving mix by one half-percent
+    // step. The 30 remaining seconds still halve both resulting gains.
+    expect(audio.setVolume).toHaveBeenCalledWith(primaryPlayer, fadeVolume(30, 0.26 * 0.995));
+    expect(audio.setVolume).toHaveBeenCalledWith(texturePlayer, fadeVolume(30, 0.11 * 0.995));
     expect(audio.pause).not.toHaveBeenCalledWith(primaryPlayer);
 
     // Past the end, still without a single interval.
@@ -905,6 +1001,38 @@ describe('PlayerContext fade timer', () => {
     expect(audio.pause).toHaveBeenCalledWith(texturePlayer);
     expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 327, false, expect.any(Object));
 
+    unmount();
+  });
+
+  it('keeps the evolving mix through a seek, mute and unmute during a fade', async () => {
+    const { result, unmount, primaryPlayer, texturePlayer } = await openPlayingForestSession();
+    const lastLevel = (player: audio.PlayerHandle) =>
+      jest.mocked(audio.setVolume).mock.calls.filter(([handle]) => handle === player).at(-1)![1];
+    act(() => result.current.setFadeTimer(5));
+    jest.mocked(audio.play).mockClear();
+    act(() => {
+      for (let second = 1; second <= 270; second++) {
+        jest.setSystemTime(Date.now() + 1_000);
+        playbackListener?.({ currentTime: second + 12, duration: 600, playing: true, didJustFinish: false });
+      }
+    });
+    const bed = lastLevel(primaryPlayer);
+    const layer = lastLevel(texturePlayer);
+    expect(bed).toBeGreaterThan(0.11);
+    expect(bed).toBeLessThan(0.13);
+    expect(layer).toBeGreaterThan(0.04);
+    expect(layer).toBeLessThan(0.055);
+    expect(audio.play).not.toHaveBeenCalledWith(texturePlayer);
+    act(() => result.current.seekTo(500));
+    act(() => result.current.toggleSound());
+    expect(lastLevel(primaryPlayer)).toBe(0);
+    expect(lastLevel(texturePlayer)).toBe(0);
+    act(() => result.current.toggleSound());
+    expect(lastLevel(primaryPlayer)).toBe(bed);
+    expect(lastLevel(texturePlayer)).toBe(layer);
+    act(() => result.current.setFadeTimer(null));
+    expect(lastLevel(primaryPlayer)).toBeCloseTo(bed * 2);
+    expect(lastLevel(texturePlayer)).toBeCloseTo(layer * 2);
     unmount();
   });
 
@@ -931,6 +1059,19 @@ describe('PlayerContext fade timer', () => {
     expect(result.current.fadeRemainingSec).toBe(596);
     expect(audio.setVolume).toHaveBeenCalledWith(primaryPlayer, 0.26);
 
+    unmount();
+  });
+
+  it('does not move the sleep deadline by rounding up every time sound is toggled', async () => {
+    const { result, unmount } = await openPlayingForestSession();
+    act(() => result.current.setFadeTimer(5));
+    act(() => jest.advanceTimersByTime(270_500));
+    act(() => result.current.toggleSound());
+    act(() => jest.advanceTimersByTime(500));
+    act(() => result.current.toggleSound());
+    act(() => jest.advanceTimersByTime(29_000));
+    expect(result.current.status).toBe('paused');
+    expect(result.current.fadeRemainingSec).toBeNull();
     unmount();
   });
 

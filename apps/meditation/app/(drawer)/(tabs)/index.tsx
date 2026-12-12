@@ -3,6 +3,8 @@ import { useIsFocused, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
+import { ProgramsEntry } from '@/components/programs/ProgramsEntry';
+import { StudioEntry } from '@/components/studio/StudioEntry';
 import { DailyRitualShelf } from '@/components/journey/DailyRitualShelf';
 import { UpcomingJourneyRail } from '@/components/journey/UpcomingJourneyRail';
 import { WorldJourneyPicker } from '@/components/journey/WorldJourneyPicker';
@@ -251,7 +253,7 @@ export default function HomeTab() {
   }, [retryOffers]);
 
   return (
-    <WorldScene
+    <WorldScene video="home"
       world={world}
       artwork="journey"
       quietGround
@@ -406,7 +408,9 @@ export default function HomeTab() {
         </View>
 
         {!worldLocked && !worldAccessUnknown ? (
-          <View className={compactViewport ? 'mt-1' : 'mt-3'}>
+          <View className={compactViewport ? 'mt-1 gap-3' : 'mt-3 gap-4'}>
+            <ProgramsEntry />
+            <StudioEntry />
             <UpcomingJourneyRail
               sessions={upcoming}
               appearance={world.appearance}

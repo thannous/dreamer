@@ -1,3 +1,5 @@
+import type { SoundMix } from '@/content/worldSounds';
+
 /** Six languages, as in the Noctalia journal app. */
 export type AppLanguage = 'en' | 'fr' | 'es' | 'de' | 'it' | 'pt';
 
@@ -82,7 +84,7 @@ export type MeditationSession = {
   categorySlug: CategorySlug;
   durationSec: number;
   /** Three, always. A fourth stops being read. */
-  benefitCount: 3;
+  benefitCount: 0 | 3;
   isPremium: boolean;
   accent: AccentPair;
 };
@@ -96,7 +98,7 @@ export type SessionProgress = {
   listening?: ListeningProgress;
 };
 
-export type ListeningProgress = { id: string; seconds: number };
+export type ListeningProgress = { id: string; seconds: number; mix?: SoundMix };
 
 /**
  * One completed practice — guided session or breathing exercise alike. This is

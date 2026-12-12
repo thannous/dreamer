@@ -37,6 +37,7 @@ let mockIsPlus = false;
 let mockSubscriptionsEnabled = true;
 
 jest.mock('expo-router', () => ({
+  useIsFocused: () => true,
   useLocalSearchParams: () => ({ id: mockRouteSessionId, worldId: mockRouteWorldId, intent: mockIntent }),
   useRouter: () => ({ push: mockPush, canGoBack: () => true, back: jest.fn() }),
 }));

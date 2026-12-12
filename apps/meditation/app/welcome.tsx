@@ -5,6 +5,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { VideoBackground } from '@/components/atmosphere/VideoBackground';
 import { Beat } from '@/components/atmosphere/Beat';
 import { GrainOverlay } from '@/components/atmosphere/GrainOverlay';
 import { NightStatusBar } from '@/components/atmosphere/NightStatusBar';
@@ -49,6 +50,7 @@ export default function WelcomeScreen() {
           transition={reducedMotion ? 0 : Duration.slow}
           style={StyleSheet.absoluteFill}
         />
+        <VideoBackground name="welcome" opacity={0.14} />
         <LinearGradient
           pointerEvents="none"
           colors={[...OnboardingScrim.welcome]}

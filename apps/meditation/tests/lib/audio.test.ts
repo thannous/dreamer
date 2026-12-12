@@ -3,6 +3,7 @@ import {
   clampSeek,
   COMPLETION_RATIO,
   createListeningClock,
+  createSoundscapeLevels,
   effectiveDuration,
   FADE_TAIL_SEC,
   fadeVolume,
@@ -95,6 +96,51 @@ describe('fadeVolume', () => {
 
   it('scales a quieter bed proportionally', () => {
     expect(fadeVolume(FADE_TAIL_SEC / 2, 0.35)).toBeCloseTo(0.175);
+  });
+});
+
+describe('long session soundscape', () => {
+  it('leaves a short soundscape and silent layers alone', () => {
+    const short = createSoundscapeLevels(300, 0.3, 0.2);
+    expect(short(125, true, null)).toEqual({ primary: 0.3, secondary: 0.2 });
+    const single = createSoundscapeLevels(3600, 0.3, 0, 125);
+    expect(single(125, true, null).secondary).toBe(0);
+  });
+
+  it('moves each layer independently, always below the chosen level and without sudden changes', () => {
+    const levels = createSoundscapeLevels(3600, 0.3, 0.2);
+    const start = levels(0, true, null);
+    expect(start).toEqual({ primary: 0.3, secondary: 0.2 });
+    let previous = start;
+    let largestStep = 0;
+    let minPrimary = start.primary;
+    let minSecondary = start.secondary;
+    for (let second = 1; second <= 3600; second++) {
+      const current = levels(second, true, null);
+      largestStep = Math.max(largestStep, Math.abs(previous.primary - current.primary) / 0.3,
+        Math.abs(previous.secondary - current.secondary) / 0.2);
+      minPrimary = Math.min(minPrimary, current.primary);
+      minSecondary = Math.min(minSecondary, current.secondary);
+      if (current.primary > 0.3 || current.secondary > 0.2) throw new Error('Exceeded the selected mix');
+      previous = current;
+    }
+    expect(largestStep).toBeLessThan(0.005);
+    expect(minPrimary).toBeGreaterThan(0.25);
+    expect(minPrimary).toBeLessThan(0.285);
+    expect(minSecondary).toBeGreaterThan(0.13);
+    expect(minSecondary).toBeLessThan(0.16);
+  });
+
+  it('limits changes on a delayed callback and composes the mix with mute and fade', () => {
+    const levels = createSoundscapeLevels(1800, 1, 1, 120);
+    const before = levels(120, true, null);
+    expect(before.primary).not.toEqual(before.secondary);
+    const delayed = levels(700, true, null);
+    expect(Math.abs(delayed.primary - before.primary)).toBeLessThanOrEqual(0.0051);
+    expect(Math.abs(delayed.secondary - before.secondary)).toBeLessThanOrEqual(0.0051);
+    expect(levels(700, false, 30)).toEqual({ primary: 0, secondary: 0 });
+    expect(levels(700, true, 30)).toEqual({ primary: delayed.primary / 2, secondary: delayed.secondary / 2 });
+    expect(levels(700, true, 0)).toEqual({ primary: 0, secondary: 0 });
   });
 });
 

@@ -100,16 +100,9 @@ type SessionPlayerHandle = {
   remove(): void;
 };
 
-function nativePosition(sessionTime: number, trackDuration: number): number {
-  if (trackDuration <= 0) return 0;
-  const local = sessionTime % trackDuration;
-  return local === 0 && sessionTime > 0 ? 0 : local;
-}
-
 /**
- * A session is one looping five-minute world texture. Expo owns the native
- * loop and lock-screen controls; this adapter exposes a continuous virtual
- * timeline to PlayerContext so a 10-minute séance can sit on a 5-minute file.
+ * Expo owns the looping source and lock-screen controls. Playback rate
+ * colours the sound. Position, skips and duration stay in session seconds.
  */
 export function createSessionPlayer(
   source: AudioSource,
@@ -128,7 +121,9 @@ export function createSessionPlayer(
 
   let disposed = false;
   let finished = false;
-  let loopIndex = 0;
+  let sourceRate = 1;
+  // Session time at the start of the current native loop.
+  let loopStartSec = 0;
   let lastNativeTime = 0;
   let sessionOffset = 0;
   let playStartedAt: number | null = null;
@@ -149,7 +144,9 @@ export function createSessionPlayer(
   const isPreSeekTime = (nativeTime: number): boolean => {
     if (!settlingSeek) return false;
     const elapsedSec = (Date.now() - settlingSeek.startedAt) / 1_000;
-    const ahead = nativeTime - settlingSeek.nativeTarget;
+    const delta = nativeTime - settlingSeek.nativeTarget;
+    // The target may be a fraction of a second before a natural wrap.
+    const ahead = (delta < -sourceRate ? delta + safeTrackDuration : delta) / sourceRate;
     if (elapsedSec * 1_000 > SEEK_SETTLE_TIMEOUT_MS || (ahead >= -1 && ahead <= elapsedSec + 1)) {
       settlingSeek = null;
       return false;
@@ -182,15 +179,15 @@ export function createSessionPlayer(
 
   const mappedSessionTime = (nativeTime: number): number => {
     // Count only a real end-to-start wrap. Audio focus loss can briefly expose
-    // currentTime=0; treating any backward jump as a loop adds five minutes.
+    // currentTime=0; treating any backward jump as a loop adds a full track.
     if (
-      lastNativeTime >= safeTrackDuration - loopEdgeWindowSec &&
-      nativeTime <= loopEdgeWindowSec
+      lastNativeTime >= safeTrackDuration - loopEdgeWindowSec * sourceRate &&
+      nativeTime <= loopEdgeWindowSec * sourceRate
     ) {
-      loopIndex += 1;
+      loopStartSec += safeTrackDuration / sourceRate;
     }
     lastNativeTime = nativeTime;
-    return Math.min(safeDuration, loopIndex * safeTrackDuration + nativeTime);
+    return Math.min(safeDuration, loopStartSec + nativeTime / sourceRate);
   };
 
   const nowSessionTime = (nativeTime?: number): number => {
@@ -300,11 +297,8 @@ export function createSessionPlayer(
         return;
       }
       finished = false;
-      loopIndex = Math.min(
-        Math.floor(target / safeTrackDuration),
-        Math.max(0, Math.ceil(safeDuration / safeTrackDuration) - 1)
-      );
-      lastNativeTime = nativePosition(target, safeTrackDuration);
+      lastNativeTime = (target * sourceRate) % safeTrackDuration;
+      loopStartSec = target - lastNativeTime / sourceRate;
       sessionOffset = target;
       if (playStartedAt != null) playStartedAt = Date.now();
       settlingSeek = { nativeTarget: lastNativeTime, startedAt: Date.now() };
@@ -312,7 +306,11 @@ export function createSessionPlayer(
       await player.seekTo(lastNativeTime);
     },
     setPlaybackRate: (rate: number) => {
+      if (disposed || !Number.isFinite(rate) || rate <= 0) return;
       player.setPlaybackRate(rate);
+      // Changing the speed must not retroactively stretch elapsed time.
+      loopStartSec += lastNativeTime / sourceRate - lastNativeTime / rate;
+      sourceRate = rate;
     },
     addListener(_eventName, listener) {
       return player.addListener('playbackStatusUpdate', (status) => {

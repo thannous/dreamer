@@ -1,6 +1,5 @@
 import { Image, type ImageProps } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
@@ -18,13 +17,17 @@ import {
 import { withUniwind } from 'uniwind';
 
 import { GrainOverlay } from '@/components/atmosphere/GrainOverlay';
+import {
+  ForegroundVideo,
+  useBackgroundMotion,
+  type VideoBackgroundName,
+} from '@/components/atmosphere/VideoBackground';
 import { ImmersiveScene } from '@/components/immersive';
 import { BreathAmplitude, Curve, Duration } from '@/constants/motion';
 import { Atmosphere, NightTheme, PaperTheme, Radius, Themes } from '@/constants/theme';
 import type { MeditationWorld, WorldMotion } from '@/constants/worlds';
 import { useBreath } from '@/context/BreathContext';
 import { ThemeScope } from '@/context/ThemeContext';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const SafeAreaView = withUniwind(RNSafeAreaView);
 
@@ -156,6 +159,8 @@ export type WorldArtworkKey = keyof MeditationWorld['artwork'];
 export type WorldSceneProps = React.PropsWithChildren<{
   world: MeditationWorld;
   artwork: WorldArtworkKey;
+  /** Optional silent texture behind the world's tint and contrast veil. */
+  video?: VideoBackgroundName;
   /** Multiplies the world's authored scrim, without changing its hue. */
   scrimStrength?: number;
   /** A calm, solid ground for text below a session illustration. */
@@ -172,13 +177,14 @@ export type WorldSceneProps = React.PropsWithChildren<{
 /**
  * Immersive shell shared by every world-facing screen.
  *
- * The order is intentional: a real raster scene, one world tint, one static
+ * The order is intentional: artwork, optional video, one world tint, one static
  * readability scrim, one grain film, then accessible content. A route owns
  * its scroll or fixed trainer layout; this component owns only presentation.
  */
 export function WorldScene({
   world,
   artwork,
+  video,
   scrimStrength = 1,
   quietGround = false,
   breathMotion = true,
@@ -188,8 +194,7 @@ export function WorldScene({
   testID,
   children,
 }: WorldSceneProps) {
-  const isFocused = useIsFocused();
-  const reducedMotion = useReducedMotion();
+  const { isFocused, enabled } = useBackgroundMotion();
   const { progress } = useBreath();
   const previousWorldId = useRef(world.id);
   const reveal = useSharedValue(0);
@@ -200,7 +205,7 @@ export function WorldScene({
     1
   );
   const colors = Themes[world.appearance];
-  const ambientMotionPaused = reducedMotion || !breathMotion;
+  const ambientMotionPaused = !enabled || !breathMotion;
   const centreScrim = withAlpha(
     world.atmosphere.scrimColor,
     Math.min(world.atmosphere.centreScrimOpacity * strength, 1)
@@ -222,10 +227,10 @@ export function WorldScene({
   const revealStyle = useAnimatedStyle(() => ({ opacity: reveal.get() * 0.18 }));
 
   useEffect(() => {
-    if (previousWorldId.current === world.id) return;
+    if (previousWorldId.current === world.id && !ambientMotionPaused) return;
     previousWorldId.current = world.id;
     reveal.set(0);
-    if (reducedMotion) return;
+    if (ambientMotionPaused) return;
 
     reveal.set(
       withSequence(
@@ -233,7 +238,7 @@ export function WorldScene({
         withTiming(0, { duration: Duration.base, easing: Curve.exit })
       )
     );
-  }, [reducedMotion, reveal, world.id]);
+  }, [ambientMotionPaused, reveal, world.id]);
 
   return (
     <View
@@ -253,10 +258,12 @@ export function WorldScene({
           contentFit="cover"
           contentPosition={isPurchaseArtwork ? 'top' : 'center'}
           recyclingKey={`${world.id}-${artwork}`}
-          transition={reducedMotion ? 0 : Duration.slow}
+          transition={ambientMotionPaused ? 0 : Duration.slow}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
+
+      {video && !ambientMotionPaused ? <ForegroundVideo name={video} /> : null}
 
       <Animated.View
         accessibilityElementsHidden

@@ -6,6 +6,7 @@ import Animated from 'react-native-reanimated';
 import { ArtworkGlassPanel, Text } from '@/components/ui';
 import { getSessionArtwork } from '@/constants/catalogArtwork';
 import type { ThemeMode } from '@/constants/theme';
+import { isFreeTimer, isStory } from '@/content/sessions';
 import { getSessionPractice } from '@/content/sessionPractice';
 import { useLibraryMetadata } from '@/context/LibraryContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -41,7 +42,8 @@ export function SessionCard({ session, variant = 'row', appearance, testID, list
   const minutes = toMinutes(session.durationSec);
   const category = t(`category.${session.categorySlug}.name` as TranslationKey);
   const practice = getSessionPractice(session.id);
-  const method = t(`session.method.${practice.method}` as TranslationKey);
+  const method = isStory(session.id) ? t('studio.guided') : isFreeTimer(session.id) ? t('studio.timer')
+    : t(`session.method.${practice.method}` as TranslationKey);
   const methodLabel = t('session.method.label', { method });
   const benefits = Array.from({ length: session.benefitCount }, (_, index) =>
     t(`session.${session.id}.benefit.${index + 1}` as TranslationKey)

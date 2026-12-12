@@ -129,7 +129,8 @@ export const LibraryProvider: React.FC<React.PropsWithChildren> = ({ children })
       const current = stateRef.current;
       const previous = current.progress[id];
       if (!completed && previous?.positionSec === positionSec &&
-        previous.listening?.id === listening?.id && previous.listening?.seconds === listening?.seconds) {
+        previous.listening?.id === listening?.id && previous.listening?.seconds === listening?.seconds &&
+        previous.listening?.mix === listening?.mix) {
         if (hydratedRef.current) await save(current);
         return;
       }

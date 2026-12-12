@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { ACTIVE_JOURNEY_CTA_TEST_ID } from '@/components/journey/WorldJourneyPicker';
 import { WorldPathProgress } from '@/components/journey/WorldPathProgress';
+import { isGuidedSession } from '@/content/narration';
 import { PracticeCue, PracticePortal, usePortalSize } from '@/components/session/PracticePortal';
 import { IconSymbol, Button, Text } from '@/components/ui';
 import { Themes } from '@/constants/theme';
@@ -115,7 +116,7 @@ export function DailyRitualShelf({
         <Text variant="bodySm" className="text-center">
           {canResume && sessionProgress
             ? t('mini.remaining', { time: formatTime(session.durationSec - sessionProgress.positionSec) })
-            : t('session.format')}
+            : t(isGuidedSession(session.id) ? 'studio.guided' : 'session.format')}
         </Text>
         {showsPlus || blockedReason ? (
           <Text variant="overline" testID="home.journey.ritual-access">

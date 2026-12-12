@@ -6,7 +6,10 @@ import Animated from 'react-native-reanimated';
 
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
 import { SessionCard } from '@/components/session/SessionCard';
-import { ArtworkGlassPanel, IconSymbol, Rule, Text, TextField } from '@/components/ui';
+import { StudioEntry } from '@/components/studio/StudioEntry';
+import { isGuidedSession } from '@/content/narration';
+import { SESSIONS, STORIES } from '@/content/sessions';
+import { ArtworkGlassPanel, Chip, IconSymbol, Rule, Text, TextField } from '@/components/ui';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { getCategoryArtwork } from '@/constants/catalogArtwork';
 import { Atmosphere, Themes, type ThemeMode } from '@/constants/theme';
@@ -75,6 +78,7 @@ function CategoryTile({
 export default function SearchTab() {
   const tabBarInset = useTabBarInset();
   const { t } = useTranslation();
+  const [guidedOnly, setGuidedOnly] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedMinutes, setSelectedMinutes] = useState<DailyIntention | null>(null);
   const { width, fontScale } = useWindowDimensions();
@@ -82,18 +86,25 @@ export default function SearchTab() {
   const { world } = useWorld();
   const worldColors = Themes[world.appearance];
 
-  const results = useMemo(() =>
-    searchSessions(query, key => t(key as TranslationKey), undefined, selectedMinutes),
-    [query, selectedMinutes, t]);
   const parsed = sessionQuery(query);
   const activeMinutes = parsed.minutes ?? selectedMinutes;
   const keyword = searchText(parsed.text);
-  const isFiltered = keyword.length > 0 || activeMinutes !== null;
-  const categories = activeMinutes !== null ? [] : CATEGORIES.filter(category =>
+  const isFiltered = guidedOnly || keyword.length > 0 || activeMinutes !== null;
+  const results = useMemo(() => {
+    const catalogue = guidedOnly ? SESSIONS.filter(session => isGuidedSession(session.id)) : SESSIONS;
+    const matches = searchSessions(query, key => t(key as TranslationKey), catalogue, selectedMinutes);
+    if (!keyword || guidedOnly) return matches;
+    const stories = STORIES.filter(story => (!activeMinutes || activeMinutes * 60 === story.durationSec) &&
+      [t('studio.stories'), t(`session.${story.id}.title` as TranslationKey)].some(value =>
+        searchText(value).includes(keyword)));
+    return [...stories, ...matches];
+  }, [activeMinutes, guidedOnly, keyword, query, selectedMinutes, t]);
+  const categories = guidedOnly || activeMinutes !== null ? [] : CATEGORIES.filter(category =>
     searchText(t(`category.${category.slug}.name` as TranslationKey)).includes(keyword));
   const singleColumn = width / fontScale < 360 || categories.length === 1;
   const wrapDurations = width / fontScale < 300;
   const clear = () => {
+    setGuidedOnly(false);
     setQuery('');
     setSelectedMinutes(null);
   };
@@ -173,6 +184,10 @@ export default function SearchTab() {
               );
             })}
           </View>
+          <View className="self-start pt-1">
+            <Chip testID="btn.search.guided" label={t('studio.guides')} selected={guidedOnly}
+              onPress={() => setGuidedOnly(value => !value)} />
+          </View>
         </View>
 
         {categories.length > 0 ? (
@@ -191,6 +206,7 @@ export default function SearchTab() {
           </View>
         ) : null}
 
+        {!isFiltered ? <StudioEntry /> : null}
         <View className="gap-3">
           {results.length > 0 ? (
             <Text variant="h2">{isFiltered ? countLabel : t('search.all')}</Text>
