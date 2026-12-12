@@ -1947,10 +1947,13 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
         {/* The scroll view starts below the status bar, so the sky is painted here to
             reach the top edge like the other destinations. */}
         {!isDesktopWeb && !isCompactLandscape ? (
-          <NightSkyBand background={noctalia.screen.background} scene="capture" pinned fixed
-            // In text mode the painting reaches the top third, behind the title and the top of the
-            // composer, which stay where they are; the conversation and keyboard keep it compact.
-            height={Math.max(insets.top + (headerHeight || 140), captureStage ? Math.round(Math.min(420, viewportHeight * 0.33)) : 0) + 40} />
+          <View pointerEvents="none" style={styles.skyFrame}>
+            {/* On short screens the single-line title would cross the bright crescent. */}
+            <View style={shortPortrait && mode === 'dark' ? styles.compactNight : StyleSheet.absoluteFill}>
+              <NightSkyBand background={noctalia.screen.background} scene="capture" pinned fixed
+                height={Math.max(insets.top + (headerHeight || 140), captureStage ? Math.round(Math.min(420, viewportHeight * 0.33)) : 0) + 40} />
+            </View>
+          </View>
         ) : null}
         {/* The desktop sidebar leads everywhere. Keep a back control only
             while a capture review is open, so leaving still offers to keep or
@@ -2247,6 +2250,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 }
 
 const styles = StyleSheet.create({
+  skyFrame: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  compactNight: { ...StyleSheet.absoluteFill, transformOrigin: 'left 64px', transform: [{ scale: 1.65 }] },
   chatScrollContent: { flex: 1, minHeight: 0 },
   chatMainContent: { minHeight: 0 },
   chatBody: { minHeight: 0 },

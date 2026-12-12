@@ -54,10 +54,17 @@ test('dark Capture keeps its scrollbar themed and its content scrollable', async
   await page.getByRole('button', { name: 'Paramètres', exact: true }).click();
   await page.getByTestId('quick-settings.theme.dark').click();
   await page.getByTestId('quick-settings.close').click();
+  await expect(page.getByTestId('quick-settings.close')).not.toBeInViewport();
   const recording = page.getByTestId('screen.recording');
   const color = await recording.evaluate(el => getComputedStyle(el).scrollbarColor);
   expect(color).not.toBe('auto');
   expect(color).toContain('rgb(3, 4, 13)');
+  // The compact layout now fits at 568px. Check the actions there, then
+  // shrink the available height enough to require real scrolling.
+  await expect(page.getByTestId('input.dreamTranscript')).toBeInViewport();
+  await expect(page.getByTestId('btn.saveDream')).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 320, height: 360 });
+  await expect.poll(() => recording.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
   const scroll = await recording.evaluate(el => {
     const available = el.scrollHeight > el.clientHeight;
     el.scrollTop = 100;
