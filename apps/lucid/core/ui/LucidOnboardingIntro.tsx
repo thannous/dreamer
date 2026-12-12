@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { lucidArtworkFade } from '@/apps/lucid/core/ui/artworkFade';
 import type { LucidLocale } from '@/apps/lucid/core/lib/content';
 import { LucidIcon, LucidPress, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { LucidButton, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
@@ -113,14 +114,16 @@ export function LucidOnboardingIntro({
           <View pointerEvents="none" style={styles.painting}>
             <Image source={sky} accessible={false} style={{ width: side, height: side * 1870 / 841 }} />
             <LinearGradient
-              colors={[night.backgroundArtwork.transparent, night.illustration.scrim, night.background]}
-              locations={[0.52, 0.8, 1]}
+              {...lucidArtworkFade(night.background, 'scene')}
               style={StyleSheet.absoluteFill}
             />
             {width > side ? (
               <LinearGradient
-                colors={[night.background, night.backgroundArtwork.transparent, night.backgroundArtwork.transparent, night.background]}
-                locations={[0, 0.15, 0.85, 1]}
+                colors={[
+                  night.background, night.background + 'CF', night.background + '38', night.backgroundArtwork.transparent,
+                  night.backgroundArtwork.transparent, night.background + '38', night.background + 'CF', night.background,
+                ]}
+                locations={[0, 0.04, 0.12, 0.19, 0.81, 0.88, 0.96, 1]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={StyleSheet.absoluteFill}

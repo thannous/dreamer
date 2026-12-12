@@ -7,6 +7,7 @@ import { type Href, router, useLocalSearchParams } from 'expo-router';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { lucidArtworkFade, lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
 import { LucidButton, LucidCard, LucidIconAction, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidScene, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidSubmissionId } from '@/apps/lucid/core/hooks/useLucidSubmissionId';
@@ -495,8 +496,12 @@ export default function LucidMorningScreen() {
           style={StyleSheet.absoluteFill}
         />
         <LinearGradient
-          colors={[LucidScene.shadow, `${LucidScene.shadow}00`, `${palette.background}00`, palette.background]}
-          locations={[0, 0.42, 0.62, 1]}
+          {...lucidArtworkShade}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+        <LinearGradient
+          {...lucidArtworkFade(palette.background, 'scene')}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />

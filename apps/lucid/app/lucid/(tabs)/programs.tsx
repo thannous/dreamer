@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { lucidArtworkFade } from '@/apps/lucid/core/ui/artworkFade';
 import {
   LUCID_TAB_BAR_INSET,
   LucidCard,
@@ -265,8 +266,7 @@ export default function LucidProgramsScreen() {
               testID={`lucid-program-${id}-art`}
             />
             <LinearGradient
-              colors={['transparent', `${palette.backgroundDeep}80`, palette.backgroundDeep]}
-              locations={[0.08, 0.5, 1]}
+              {...lucidArtworkFade(palette.backgroundDeep, 'card')}
               pointerEvents="none"
               style={StyleSheet.absoluteFill}
             />

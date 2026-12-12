@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { lucidArtworkFade, lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
 import type { LucidProgramContent, LucidProgramSession, LucidTrainerContent } from '@/apps/lucid/core/lib/content';
 import type { getLucidDaytimePreparation } from '@/apps/lucid/core/lib/content/daytimePreparation';
 import { getLucidPalette, LucidIcon, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
@@ -63,7 +64,7 @@ export function LucidLesson({
 }: Props) {
   const { mode, colors } = useTheme();
   const palette = getLucidPalette(colors, mode);
-  const { height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const compact = height < 720 || fontScale > 1.15;
   const [awake, setAwake] = useState(false);
   const daytime = !!preparation && !(canPracticeOnAwakening && awake);
@@ -131,18 +132,29 @@ export function LucidLesson({
       }
     >
       <View style={[styles.hero, { height: compact ? 108 : Math.min(height * 0.31, 300) }]}>
-        <Image accessible={false} contentFit="cover" contentPosition="top center" source={art} style={StyleSheet.absoluteFill} testID="lucid-session-art" />
+        <Image
+          accessible={false}
+          contentFit="cover"
+          contentPosition={width >= 600 && !compact ? { top: '11%' } : 'top center'}
+          source={art}
+          style={StyleSheet.absoluteFill}
+          testID="lucid-session-art"
+        />
         <LinearGradient
+          {...lucidArtworkShade}
           pointerEvents="none"
-          colors={[LucidScene.shadow + 'B3', 'transparent', 'transparent', palette.background]}
-          locations={[0, 0.36, 0.57, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+        <LinearGradient
+          {...lucidArtworkFade(palette.background, 'scene')}
+          pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
         <View style={styles.top}>
-          <Text style={[styles.label, styles.meta, { color: LucidScene.text }]}>
+          <Text style={[styles.label, styles.meta, styles.onArtwork]}>
             {`${program.title} · ${copy.lesson} ${session.session} / ${program.sessions.length}`}
           </Text>
-          <Text style={[styles.label, { color: LucidScene.text }]}>{session.durationMinutes} min</Text>
+          <Text style={[styles.label, styles.onArtwork]}>{session.durationMinutes} min</Text>
           <LucidIconAction label={content.chrome.common.cancel} icon="close" onPress={onClose} />
         </View>
       </View>
@@ -206,6 +218,10 @@ const styles = StyleSheet.create({
   hero: { marginTop: -30, justifyContent: 'flex-start' },
   top: { flexDirection: 'row', alignItems: 'center', gap: LucidSpace.md, paddingHorizontal: LucidSpace.gutter, paddingTop: 30 },
   label: { fontFamily: 'Outfit_700Bold', fontSize: LucidType.overline[0], lineHeight: LucidType.overline[1], textTransform: 'uppercase', letterSpacing: 1 },
+  onArtwork: {
+    color: LucidScene.text, textShadowColor: LucidScene.shadow,
+    textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 },
+  },
   meta: { flex: 1 },
   copy: { paddingHorizontal: LucidSpace.gutter },
   title: { fontFamily: 'Fraunces_500Medium', fontSize: LucidType.h1[0], lineHeight: LucidType.h1[1], letterSpacing: -0.5 },

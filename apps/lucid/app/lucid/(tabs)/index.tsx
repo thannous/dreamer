@@ -7,6 +7,7 @@ import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { lucidArtworkFade } from '@/apps/lucid/core/ui/artworkFade';
 import { LUCID_HERO_DARK_SHARE, LUCID_TAB_BAR_INSET, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { PressableScale, Reveal } from '@/shared/ui/motion';
 import {
@@ -661,8 +662,7 @@ export default function LucidTodayScreen() {
           style={StyleSheet.absoluteFill}
         />
         <LinearGradient
-          colors={[`${palette.background}00`, palette.background]}
-          locations={[0.56, 1]}
+          {...lucidArtworkFade(palette.background, 'landscape')}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />

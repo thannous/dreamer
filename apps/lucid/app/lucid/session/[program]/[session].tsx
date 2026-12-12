@@ -18,10 +18,11 @@ import {
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 
 import { DURATION, EASE, PressableScale } from '@/shared/ui/motion';
+import { lucidArtworkFade, lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
 import { LucidLesson } from '@/apps/lucid/core/ui/LucidLesson';
 import { LucidGuideOrb } from '@/apps/lucid/core/ui/LucidGuideOrb';
 import { LucidButton, LucidIconAction, LucidOverline, LucidPill, LucidProgressBar, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
-import { getLucidPalette, LucidIcon, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { getLucidPalette, LucidIcon, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidObservations } from '@/apps/lucid/core/context/LucidTrainerContext';
 import {
   useLucidTrainer,
@@ -341,14 +342,18 @@ export default function LucidSessionScreen() {
           testID="lucid-session-art"
         />
         <LinearGradient
-          colors={[`${palette.backgroundDeep}B3`, 'transparent', `${palette.backgroundDeep}8C`, palette.backgroundDeep]}
-          locations={[0, 0.28, 0.55, 1]}
+          {...lucidArtworkShade}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+        <LinearGradient
+          {...lucidArtworkFade(palette.background, 'card')}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
         <View style={styles.heroContent}>
           <View style={styles.heroTopRow}>
-            <LucidOverline text={`${program.title} · ${copy.guided}`} />
+            <Text style={styles.heroLabel}>{`${program.title} · ${copy.guided}`}</Text>
             <LucidIconAction label={content.chrome.common.back} icon="close" onPress={close} />
           </View>
           <View style={styles.heroCopy}>
@@ -905,6 +910,12 @@ const styles = StyleSheet.create({
   hero: { minHeight: 280, borderRadius: LucidRadius.xl, overflow: 'hidden' },
   heroContent: { minHeight: 280, flex: 1, justifyContent: 'space-between', padding: LucidSpace.lg },
   heroTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: LucidSpace.md },
+  heroLabel: {
+    flexShrink: 1, color: LucidScene.text, fontFamily: 'Outfit_700Bold',
+    fontSize: LucidType.overline[0], lineHeight: LucidType.overline[1],
+    textTransform: 'uppercase', letterSpacing: 1, textShadowColor: LucidScene.shadow,
+    textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 },
+  },
   heroCopy: { gap: LucidSpace.sm },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: LucidSpace.xs },
   title: { fontFamily: 'Fraunces_400Regular', fontSize: LucidType.h1[0], lineHeight: LucidType.h1[1], letterSpacing: -0.4 },

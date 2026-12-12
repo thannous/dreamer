@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { type ReactNode } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
+import { lucidArtworkFade } from '@/apps/lucid/core/ui/artworkFade';
 import { LucidSpace } from '@/apps/lucid/core/theme';
 
 export const LUCID_PROGRESS_REFLOW_MIN_WIDTH = 380;
@@ -46,8 +47,7 @@ export function LucidProgressConstellation({
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
-        colors={[`${fadeColor}00`, `${fadeColor}55`, fadeColor]}
-        locations={[0.46, 0.74, 1]}
+        {...lucidArtworkFade(fadeColor, 'landscape')}
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
       />

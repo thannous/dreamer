@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { lucidArtworkFade } from '@/apps/lucid/core/ui/artworkFade';
 import { LucidIcon, LucidPress, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import type { LucidDreamAtlasNode } from './model';
 
@@ -55,9 +56,13 @@ export function LucidAtlasConstellation({
     node, summary: summary(node), ...position(index, nodes.length),
   }));
   const origin = stars.find(({ node }) => node.id === selectedId);
+  // Keep the last star's label above the mist regardless of the row count.
+  const light = fadeColor !== LucidScene.shadow;
+  const edgeHeight = !stars.length ? 184 : light ? 148 : 112;
+  const labelClearance = light && stars.length ? 44 : 0;
   const height = stars.length < 2 ? 200 : stars.length === 2 ? 288 : 96 * Math.ceil(stars.length / 3) + 80;
   return (
-    <View style={[styles.sky, { paddingTop: Math.max(top, LucidSpace.gutter) }]}>
+    <View style={[styles.sky, { paddingTop: Math.max(top, LucidSpace.gutter), paddingBottom: labelClearance }]}>
       <Image
         accessible={false}
         pointerEvents="none"
@@ -68,9 +73,14 @@ export function LucidAtlasConstellation({
       />
       <LinearGradient
         pointerEvents="none"
-        colors={[LucidScene.scrim, LucidScene.shadow + '22', LucidScene.scrim, fadeColor]}
-        locations={[0, 0.42, 0.84, 1]}
+        colors={[LucidScene.scrim, LucidScene.shadow + '22', LucidScene.shadow + '55']}
+        locations={[0, 0.42, 0.8]}
         style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        pointerEvents="none"
+        {...lucidArtworkFade(fadeColor, 'edge')}
+        style={[styles.edge, { height: edgeHeight }]}
       />
       <View style={styles.bar}>
         <Ionicons name="git-network-outline" size={LucidIcon.sm} color={LucidScene.accent} />
@@ -134,6 +144,7 @@ export function LucidAtlasConstellation({
 
 const styles = StyleSheet.create({
   sky: { backgroundColor: LucidScene.shadow },
+  edge: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: LucidSpace.sm, paddingHorizontal: LucidSpace.gutter },
   close: {
     width: 44, height: 44, borderRadius: LucidRadius.full, borderWidth: 1,
