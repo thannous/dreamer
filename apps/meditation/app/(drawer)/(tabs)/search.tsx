@@ -1,42 +1,42 @@
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
 import { SessionCard } from '@/components/session/SessionCard';
-import { ArtworkGlassPanel, Button, Chip, Rule, Text, TextField } from '@/components/ui';
+import { ArtworkGlassPanel, IconSymbol, Rule, Text, TextField } from '@/components/ui';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { getCategoryArtwork } from '@/constants/catalogArtwork';
 import { Atmosphere, Themes, type ThemeMode } from '@/constants/theme';
 import { CATEGORIES } from '@/content/categories';
-import { SESSIONS } from '@/content/sessions';
 import { useTranslation } from '@/context/LanguageContext';
 import { DrawerButtonClearance, useTabBarInset } from '@/hooks/useTabBarInset';
 import { TID } from '@/lib/testIDs';
 import { usePressMotion } from '@/hooks/usePressMotion';
 import type { TranslationKey } from '@/lib/i18n';
-import { searchSessions } from '@/lib/library';
-import type { Category } from '@/lib/types';
+import { searchSessions, searchText, sessionQuery } from '@/lib/library';
+import { DAILY_INTENTIONS, type Category, type DailyIntention } from '@/lib/types';
 import { useCompactLayout } from '@/hooks/useCompactLayout';
 import { useWorld } from '@/context/WorldContext';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const LENGTHS = [5, 10, 15] as const;
-
 function CategoryTile({
   category,
-  compact,
+  fullWidth,
   appearance,
 }: {
   category: Category;
-  compact: boolean;
+  fullWidth: boolean;
   appearance: ThemeMode;
 }) {
   const router = useRouter();
   const { t } = useTranslation();
   const { style, handlePressIn, handlePressOut } = usePressMotion({ surface: 'card' });
+  const { width, fontScale } = useWindowDimensions();
+  const horizontal = fullWidth && width / fontScale >= 280;
 
   return (
     <AnimatedPressable
@@ -48,16 +48,25 @@ function CategoryTile({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       style={style}
-      className="w-[48%] rounded-xl">
+      className={fullWidth ? 'w-full rounded-xl' : 'w-[48%] rounded-xl'}>
       <ArtworkGlassPanel
         appearance={appearance}
-        artwork={getCategoryArtwork(category.slug, appearance)}
-        contentStyle={compact ? styles.compactCategory : styles.category}
-        style={{ borderLeftColor: category.accent[0], borderLeftWidth: 3 }}
+        contentStyle={horizontal ? styles.wideCategory : styles.category}
         testID={`search.category-glass.${category.slug}`}>
-        <Text variant="h3" testID={`search.category-title.${category.slug}`}>
+        <Image
+          accessible={false}
+          source={getCategoryArtwork(category.slug, appearance)}
+          contentFit="cover"
+          style={horizontal ? styles.thumbnail : styles.landscape}
+          testID={`search.category-glass.${category.slug}.artwork`}
+        />
+        <Text
+          variant="body"
+          className={horizontal ? 'flex-1 px-3 py-2' : 'px-3 py-2'}
+          testID={`search.category-title.${category.slug}`}>
           {t(`category.${category.slug}.name` as TranslationKey)}
         </Text>
+        {horizontal ? <IconSymbol name="chevron.right" size={18} color={Themes[appearance].textPrimary} /> : null}
       </ArtworkGlassPanel>
     </AnimatedPressable>
   );
@@ -67,20 +76,27 @@ export default function SearchTab() {
   const tabBarInset = useTabBarInset();
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
-  const [maxLength, setMaxLength] = useState<number | null>(null);
-  const [durationExpanded, setDurationExpanded] = useState(false);
+  const [selectedMinutes, setSelectedMinutes] = useState<DailyIntention | null>(null);
+  const { width, fontScale } = useWindowDimensions();
   const compact = useCompactLayout();
   const { world } = useWorld();
   const worldColors = Themes[world.appearance];
 
-  const results = useMemo(() => {
-    const byLength = maxLength
-      ? SESSIONS.filter((session) => session.durationSec <= maxLength * 60)
-      : SESSIONS;
-    return searchSessions(query, (key) => t(key as TranslationKey), byLength);
-  }, [query, maxLength, t]);
-
-  const isFiltered = query.trim().length > 0 || maxLength !== null;
+  const results = useMemo(() =>
+    searchSessions(query, key => t(key as TranslationKey), undefined, selectedMinutes),
+    [query, selectedMinutes, t]);
+  const parsed = sessionQuery(query);
+  const activeMinutes = parsed.minutes ?? selectedMinutes;
+  const keyword = searchText(parsed.text);
+  const isFiltered = keyword.length > 0 || activeMinutes !== null;
+  const categories = activeMinutes !== null ? [] : CATEGORIES.filter(category =>
+    searchText(t(`category.${category.slug}.name` as TranslationKey)).includes(keyword));
+  const singleColumn = width / fontScale < 360 || categories.length === 1;
+  const wrapDurations = width / fontScale < 300;
+  const clear = () => {
+    setQuery('');
+    setSelectedMinutes(null);
+  };
 
   // Zero and one are their own words in most languages — "0 séances" is wrong
   // in French, and "Aucune séance" reads better than a digit anyway.
@@ -104,57 +120,70 @@ export default function SearchTab() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <View testID="search.title-row" className="gap-3" style={{ paddingRight: DrawerButtonClearance }}>
-          <Text variant={compact ? 'h2' : 'h1'}>{t('search.title')}</Text>
+          <Text variant={compact || fontScale >= 1.5 ? 'h2' : 'h1'}>{t('search.title')}</Text>
           <Rule className="self-start" />
         </View>
 
-        <TextField
-          label={t('search.title')}
-          hideLabel
-          icon="magnifyingglass"
-          appearance={world.appearance}
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('search.placeholder')}
-          autoCapitalize="none"
-          returnKeyType="search"
-        />
-
-        <View className="gap-3">
-          <Chip
-            className="self-start"
-            testID="btn.search.duration"
-            label={`${t('search.filter.duration')} · ${maxLength === null
-              ? t('search.filter.any') : t('search.filter.under', { count: maxLength })}`}
-            accessibilityState={{ expanded: durationExpanded }}
-            onPress={() => setDurationExpanded((expanded) => !expanded)}
-          />
-          {durationExpanded ? (
-            <View className="flex-row flex-wrap gap-2">
-              {[null, ...LENGTHS].map((minutes) => (
-                <Chip
-                  key={minutes ?? 'any'}
-                  label={minutes === null ? t('search.filter.any') : t('search.filter.under', { count: minutes })}
-                  selected={maxLength === minutes}
+        <View className="gap-2">
+          <View className="flex-row items-center gap-2">
+            <TextField
+              className="flex-1"
+              label={t('search.title')}
+              hideLabel
+              icon="magnifyingglass"
+              appearance={world.appearance}
+              value={query}
+              onChangeText={text => {
+                if (sessionQuery(text).minutes !== null) setSelectedMinutes(null);
+                setQuery(text);
+              }}
+              placeholder={t('search.placeholder')}
+              autoCapitalize="none"
+              returnKeyType="search"
+            />
+            {isFiltered ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('search.reset')}
+                testID="btn.search.clear"
+                className="h-12 w-12 items-center justify-center rounded-full bg-ink-raised active:opacity-70"
+                onPress={clear}>
+                <IconSymbol name="xmark" size={18} color={worldColors.textPrimary} />
+              </Pressable>
+            ) : null}
+          </View>
+          <View className="flex-row flex-wrap justify-between gap-y-1 rounded-3xl bg-ink-raised p-1">
+            {DAILY_INTENTIONS.map(minutes => {
+              const selected = minutes === activeMinutes;
+              const duration = t('common.minutes', { count: minutes });
+              return (
+                <Pressable
+                  key={minutes}
+                  accessibilityRole="button"
+                  accessibilityLabel={duration}
+                  accessibilityState={{ selected }}
+                  testID={`btn.search.duration.${minutes}`}
+                  className={`min-h-12 items-center justify-center rounded-full py-2 active:opacity-70 ${wrapDurations ? 'w-[49%]' : 'w-[24%]'} ${selected ? 'bg-champagne' : ''}`}
                   onPress={() => {
-                    setMaxLength(minutes);
-                    setDurationExpanded(false);
-                  }}
-                />
-              ))}
-            </View>
-          ) : null}
+                    if (parsed.minutes !== null) setQuery(parsed.text);
+                    setSelectedMinutes(selected ? null : minutes);
+                  }}>
+                  <Text variant="label" tone={selected ? 'onAccent' : 'default'}>{duration}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
 
-        {!isFiltered ? (
+        {categories.length > 0 ? (
           <View className={compact ? 'gap-2' : 'gap-3'}>
-            <Text variant="h2">{t('search.categories')}</Text>
+            {!isFiltered ? <Text variant="h2">{t('search.categories')}</Text> : null}
             <View className={`flex-row flex-wrap justify-between ${compact ? 'gap-2' : 'gap-3'}`}>
-              {CATEGORIES.map((category) => (
+              {categories.map((category) => (
                 <CategoryTile
                   key={category.slug}
                   category={category}
-                  compact={compact}
+                  fullWidth={singleColumn}
                   appearance={world.appearance}
                 />
               ))}
@@ -178,14 +207,6 @@ export default function SearchTab() {
                 dustColor={Atmosphere[world.appearance].star}
               />
               <Text variant="h3" className="text-center">{countLabel}</Text>
-              <Button
-                variant="secondary"
-                label={t('search.reset')}
-                onPress={() => {
-                  setQuery('');
-                  setMaxLength(null);
-                }}
-              />
             </ArtworkGlassPanel>
           ) : (
             results.map((session) => (
@@ -206,16 +227,17 @@ export default function SearchTab() {
 }
 
 const styles = StyleSheet.create({
-  compactCategory: {
+  wideCategory: {
+    flexDirection: 'row',
+    alignItems: 'center',
     minHeight: 72,
-    justifyContent: 'flex-end',
-    padding: 12,
+    paddingRight: 12,
   },
   category: {
-    minHeight: 84,
-    justifyContent: 'flex-end',
-    padding: 12,
+    flexGrow: 1,
   },
+  thumbnail: { width: 84, alignSelf: 'stretch' },
+  landscape: { width: '100%', height: 68 },
   emptyState: {
     alignItems: 'center',
     gap: 8,

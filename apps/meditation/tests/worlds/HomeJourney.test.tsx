@@ -65,6 +65,10 @@ jest.mock('@/context/WorldPurchaseContext', () => ({
   }),
 }));
 
+jest.mock('@/context/PlayerContext', () => ({
+  usePlayerState: () => ({ status: 'idle', session: null }),
+}));
+
 jest.mock('@/context/SubscriptionContext', () => ({
   useSubscription: () => ({
     gateForSession: () => mockSessionGate,
@@ -127,7 +131,7 @@ describe('immersive home journey', () => {
     });
 
     const toggle = screen.getByTestId(WORLD_INDEX_TOGGLE_TEST_ID);
-    expect(toggle).toHaveTextContent('Change world');
+    expect(toggle.props.accessibilityLabel).toContain('Change world');
     expect(toggle.props.accessibilityState).toMatchObject({ expanded: false });
     // Counterexample of the old home: no radio is on screen before the row is pressed.
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
@@ -210,13 +214,13 @@ describe('immersive home journey', () => {
     });
 
     expect(screen.getByTestId(TID.Screen.Home)).toBeTruthy();
-    expect(screen.getByTestId('home.journey.ritual-glass')).toBeTruthy();
+    expect(screen.getByTestId('home.journey.ritual')).toBeTruthy();
     expect(view.root.findByProps({ testID: 'world-scene-motion.orbit' })).toBeTruthy();
 
-    const primaryAction = screen.getByRole('button', { name: /Begin the journey/i });
+    const primaryAction = screen.getByRole('button', { name: /^Begin[.]/i });
     expect(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID)).toBe(primaryAction);
     expect(primaryAction).toHaveTextContent(/^Begin$/);
-    expect(primaryAction).not.toHaveTextContent(/Begin the journey/i);
+    expect(primaryAction).not.toHaveTextContent(/^Begin[.]/i);
     expect(
       within(screen.getByTestId('home.world-switcher.constellation')).queryByTestId(
         ACTIVE_JOURNEY_CTA_TEST_ID
@@ -229,7 +233,9 @@ describe('immersive home journey', () => {
     fireEvent.press(primaryAction);
 
     expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush).toHaveBeenCalledWith('/session/sleep-descent?worldId=constellation');
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation&intent=resume');
+    fireEvent.press(screen.getByTestId('home.journey.details'));
+    expect(mockPush).toHaveBeenLastCalledWith('/session/sleep-descent?worldId=constellation');
     expect(screen.queryByTestId('home.journey.ritual-access')).toBeNull();
     expect(screen.getByTestId('home.journey.upcoming.dream-threshold.access')).toHaveTextContent('Plus');
     expect(screen.getByTestId('home.journey.upcoming.dream-lucid.access')).toHaveTextContent('Plus');
@@ -289,11 +295,11 @@ describe('immersive home journey', () => {
     );
     expect(screen.queryByTestId('home.journey.upcoming.dream-threshold')).toBeNull();
     expect(view.root.findByProps({ testID: 'world-scene-motion.canopy' })).toBeTruthy();
-    expect(screen.queryByTestId('home.journey.ritual-artwork')).toBeNull();
-    expect(screen.queryByTestId('home.journey.upcoming-artwork.anxiety-wave')).toBeNull();
+    expect(screen.getByTestId('home.journey.ritual-artwork', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('home.journey.upcoming-artwork.anxiety-wave')).toBeTruthy();
 
     fireEvent.press(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID));
-    expect(mockPush).toHaveBeenCalledWith('/session/anxiety-ground?worldId=forest');
+    expect(mockPush).toHaveBeenCalledWith('/player/anxiety-ground?worldId=forest&intent=resume');
   });
 
   it('offers the most recent unfinished session before the daily recommendation', async () => {
@@ -323,14 +329,14 @@ describe('immersive home journey', () => {
 
     renderHome();
 
-    const resume = await screen.findByRole('button', { name: /Continue the journey/i });
+    const resume = await screen.findByRole('button', { name: /^Resume[.]/i });
     expect(resume).toHaveTextContent(/^Resume$/);
-    expect(resume).not.toHaveTextContent(/Continue the journey/i);
+    expect(resume).not.toHaveTextContent(/^Resume[.]/i);
     expect(screen.queryByTestId('home.journey.reason')).toBeNull();
     expect(screen.queryByTestId('world.path.progress')).toBeTruthy();
     fireEvent.press(resume);
 
-    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation');
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation&intent=resume');
   });
 
   it('checks Plus before resuming a gated practice', async () => {
@@ -389,15 +395,14 @@ describe('immersive home journey', () => {
     expect(screen.getByTestId(TID.Screen.Home)).toBeTruthy();
     const cta = screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID);
     expect(cta).toHaveTextContent(/^Begin$/);
-    expect(cta).not.toHaveTextContent(/Begin the journey/i);
-    expect(screen.getByRole('button', { name: /Begin the journey/i })).toBe(cta);
+    expect(cta).not.toHaveTextContent(/^Begin[.]/i);
+    expect(screen.getByRole('button', { name: /^Begin[.]/i })).toBe(cta);
     const hero = within(screen.getByTestId('home.world.hero'));
-    // One line per word, shrunk to fit: never truncated, never split mid-word.
     const worldName = hero.getByTestId('home.world.name');
-    expect(worldName.props.numberOfLines).toBe(1);
-    expect(worldName.props.adjustsFontSizeToFit).toBe(true);
+    expect(worldName.props.numberOfLines).toBeUndefined();
+    expect(worldName.props.adjustsFontSizeToFit).toBeUndefined();
     expect(hero.queryByText('Enter the night')).toBeNull();
-    expect(hero.getByText('Before sleep').props.numberOfLines).toBeUndefined();
+    expect(hero.queryByText('Before sleep')).toBeNull();
     expect(screen.getByTestId('home.world-switcher.tide.locked')).toBeTruthy();
     expect(screen.queryByTestId('home.world-switcher.tide.owned')).toBeNull();
     expect(screen.queryByTestId('home.journey.ritual-access')).toBeNull();
@@ -457,9 +462,9 @@ describe('immersive home journey', () => {
     const hero = within(screen.getByTestId('home.world.hero'));
     expect(active.queryByText('Enter the night')).toBeNull();
     expect(hero.queryByText('Enter the night')).toBeNull();
-    expect(hero.getByText('Before sleep')).toBeTruthy();
+    expect(hero.queryByText('Before sleep')).toBeNull();
     expect(cta).toHaveTextContent(/^Begin$/);
-    expect(accessibilityLabel).toMatch(/^Begin the journey\./);
+    expect(accessibilityLabel).toMatch(/^Begin\./);
     expect(active.queryByText('Plus')).toBeNull();
     expect(active.queryByText('Premium')).toBeNull();
     expect(metadata).toMatch(/min/);
@@ -594,7 +599,7 @@ describe('immersive home journey', () => {
     fireEvent.press(cta);
 
     expect(mockOpenPaywall).not.toHaveBeenCalled();
-    expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/session\/.+\?worldId=tide$/));
+    expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/player\/.+\?worldId=tide&intent=resume$/));
   });
 
   it('shows remaining free sessions before the home CTA', async () => {
@@ -638,7 +643,7 @@ describe('immersive home journey', () => {
     expect(cta).toHaveTextContent('See Plus options');
     expect(screen.getByTestId('home.journey.ritual-access')).toHaveTextContent('Plus');
     expect(screen.getByTestId('home.journey.ritual-access')).not.toHaveTextContent('Free');
-    expect(within(screen.getByTestId('home.journey.ritual-glass')).getByText('Plus')).toBeTruthy();
+    expect(within(screen.getByTestId('home.journey.ritual')).getByText('Plus')).toBeTruthy();
 
     fireEvent.press(cta);
 
@@ -661,7 +666,7 @@ describe('immersive home journey', () => {
     expect(screen.queryByTestId('home.journey.ritual-access')).toBeNull();
     expect(screen.queryByTestId('home.journey.quota')).toBeNull();
     fireEvent.press(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID));
-    expect(mockPush).toHaveBeenCalledWith('/session/sleep-descent?worldId=constellation');
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation&intent=resume');
     expect(mockOpenPaywall).not.toHaveBeenCalled();
   });
 
@@ -741,13 +746,11 @@ describe('immersive home journey', () => {
     await screen.findByTestId(TID.Screen.Home);
     expect(screen.queryByTestId('home.journey.reason')).toBeNull();
     expect(screen.getByTestId('home.journey.ritual-title')).toHaveTextContent('Falling asleep in five');
-    expect(screen.getByTestId('home.journey.ritual-overline')).toHaveTextContent(
-      'Recommended for you'
-    );
-    expect(screen.queryByTestId('world.path.progress')).toBeNull();
+    expect(screen.getByTestId('home.journey.ritual-overline')).toHaveTextContent('5 min · Sleep');
+    expect(screen.getByTestId('btn.journey.open')).toHaveTextContent('View journey');
     expect(screen.getAllByTestId(/^home\.journey\.upcoming\.[^.]+$/).length).toBeGreaterThan(0);
     fireEvent.press(screen.getByTestId(ACTIVE_JOURNEY_CTA_TEST_ID));
-    expect(mockPush).toHaveBeenCalledWith('/session/sleep-quick-fall?worldId=constellation');
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-quick-fall?worldId=constellation&intent=resume');
   });
 
   it('keeps a gated access fallback instead of pretending a premium path is playable', async () => {
@@ -803,7 +806,7 @@ describe('immersive home journey', () => {
     expect(screen.queryByTestId('home.journey.ritual-access')).toBeNull();
     expect(screen.getByTestId('home.journey.quota')).toHaveTextContent(/1 free session left this month/);
     fireEvent.press(cta);
-    expect(mockPush).toHaveBeenCalledWith('/session/sleep-descent?worldId=constellation');
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation&intent=resume');
     expect(mockOpenPaywall).not.toHaveBeenCalled();
   });
 
@@ -833,7 +836,7 @@ describe('immersive home journey', () => {
 
     fireEvent.press(cta);
     expect(mockOpenPaywall).not.toHaveBeenCalled();
-    expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/session\/.+\?worldId=constellation$/));
+    expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/player\/.+\?worldId=constellation&intent=resume$/));
   });
 
   // Was « shows … as free »: with nothing sold as Plus, « Free » on every

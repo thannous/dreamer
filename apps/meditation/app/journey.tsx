@@ -8,6 +8,7 @@ import { withUniwind } from 'uniwind';
 import { ARTWORK_TEXT_HALO } from '@/components/journey/WorldJourneyPicker';
 import { BackLink, Button, IconSymbol, Text } from '@/components/ui';
 import { withAlpha, WorldScene } from '@/components/worlds/WorldScene';
+import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { isWorldId, resolveAccessibleWorld, type MeditationWorld } from '@/constants/worlds';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { useTranslation } from '@/context/LanguageContext';
@@ -24,6 +25,7 @@ const CONNECTOR = require('@/assets/worlds/journey-thread.png');
 
 /** One editorial path, with an uninterrupted thread between its chapters. */
 function JourneyContent({ world }: { world: MeditationWorld }) {
+  const { suggestion } = useLocalSearchParams<{ suggestion?: string }>();
   const { progress } = useLibrary();
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -41,7 +43,8 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
   const halo = world.appearance === 'dark' ? ARTWORK_TEXT_HALO : undefined;
   const completedCount = chapters.filter((chapter) => chapter.done).length;
   const resumableChapters = chapters.filter((chapter) => chapter.resumable);
-  const featured = resumableChapters.sort((a, b) =>
+  const suggested = chapters.find(({ session, done }) => session.id === suggestion && !done);
+  const featured = suggested ?? resumableChapters.sort((a, b) =>
     (b.entry?.lastPlayedISO ?? '').localeCompare(a.entry?.lastPlayedISO ?? '')
   )[0] ?? chapters.find((chapter) => !chapter.done) ?? chapters[0];
 
@@ -96,14 +99,16 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
               </View>
               <View className={`min-w-0 flex-1 pb-6 ${index < chapters.length - 1 ? 'mb-6 border-b border-hairline' : ''}`}>
                 <Pressable testID={`btn.journey.session.${session.id}`} accessibilityRole="button"
-                  accessibilityLabel={`${position}. ${stage}. ${title}. ${meta}. ${status}. ${t('journey.details')}`}
+                  accessibilityLabel={[position, stage, title, meta, status, suggested?.session.id === session.id
+                    ? t('journey.suggestion') : null, t('journey.details')].filter(Boolean).join('. ')}
                   onPress={openSession} className="min-h-12 gap-1 active:opacity-80">
-                  {isFeatured ? (
-                    <Artwork accessible={false} source={world.artwork.journey} contentFit="cover"
-                      contentPosition={{ top: '70%' }} className="absolute right-0 top-2 h-20 w-20 rounded-full border border-hairline" />
+                  {suggested?.session.id === session.id ? (
+                    <Text variant="overline">{t('journey.suggestion')}</Text>
                   ) : null}
                   <View className="flex-row items-center gap-2">
-                    <Text variant="chapter" className={`min-w-0 flex-1 ${isFeatured ? 'pr-20' : ''}`}>{title}</Text>
+                    <Text variant="chapter" className="min-w-0 flex-1">{title}</Text>
+                    {isFeatured ? <Artwork accessible={false} source={getSessionArtwork(session.id, world.appearance)}
+                      contentFit="cover" className="h-14 w-14 rounded-full border border-hairline" /> : null}
                     {isFeatured ? null : <IconSymbol name="chevron.right" size={24} color={colors.textSecondary} />}
                   </View>
                   <Text variant="bodySm">{meta}</Text>
@@ -123,7 +128,7 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
                     testID={resumable ? `btn.journey.resume.${session.id}` : `btn.journey.featured.${session.id}`}
                     label={t(resumable ? 'session.resume' : 'journey.details')}
                     onPress={resumable
-                      ? () => router.push(`/player/${session.id}?worldId=${world.id}`)
+                      ? () => router.push(`/player/${session.id}?worldId=${world.id}&intent=resume`)
                       : openSession} />
                 ) : null}
               </View>

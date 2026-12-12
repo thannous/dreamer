@@ -123,6 +123,7 @@ describe('PlayerContext world continuity', () => {
     expect(audio.setVolume).toHaveBeenCalledWith(primaryPlayer, 0.2);
     expect(playbackListener).not.toBeNull();
 
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 580_000);
     act(() => {
       playbackListener?.({
         currentTime: 580,
@@ -132,13 +133,11 @@ describe('PlayerContext world continuity', () => {
       });
     });
 
-    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 580, true);
-    expect(mockRecordPractice).toHaveBeenCalledWith({
-      sessionId: 'sleep-descent',
-      seconds: 580,
+    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 580, true, {
+      id: expect.any(String), seconds: 580,
     });
     expect(mockReplace).toHaveBeenCalledWith(
-      '/session-complete?id=sleep-descent&worldId=constellation'
+      '/session-complete?id=sleep-descent&worldId=constellation&listenedSec=580'
     );
     expect(audio.release).toHaveBeenCalledWith(primaryPlayer);
     expect(result.current.session).toBeNull();
@@ -160,6 +159,58 @@ describe('PlayerContext world continuity', () => {
     await waitFor(() => expect(result.current.positionSec).toBe(0));
     expect(audio.seekTo).not.toHaveBeenCalled();
     expect(audio.play).toHaveBeenCalled();
+  });
+
+  it('ignores malformed seeks without persisting or stalling the active track', async () => {
+    const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+    act(() => result.current.open('gratitude-three', 0, 'dawn'));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
+    mockRecordProgress.mockClear();
+    act(() => result.current.seekTo(Number.NaN));
+    expect(mockRecordProgress).not.toHaveBeenCalled();
+    expect(audio.seekTo).not.toHaveBeenCalled();
+    act(() => playbackListener?.({ currentTime: 3, duration: 300, playing: true, didJustFinish: false }));
+    expect(result.current.positionSec).toBe(3);
+  });
+
+  it('does not count a paused jump to 92%, even if the remaining seconds finish normally', async () => {
+    const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+    act(() => result.current.open('gratitude-three', 62, 'dawn', { id: 'existing', seconds: 62 }));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
+    const tick = (currentTime: number, playing: boolean, didJustFinish = false) =>
+      playbackListener?.({ currentTime, duration: 300, playing, didJustFinish });
+    act(() => tick(62, true));
+    act(() => result.current.toggle());
+    act(() => result.current.seekTo(276));
+    act(() => tick(276, false));
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('gratitude-three', 276, false, {
+      id: 'existing', seconds: 62,
+    });
+    act(() => result.current.toggle());
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 24_000);
+    act(() => tick(300, false, true));
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('gratitude-three', 300, false, {
+      id: 'existing', seconds: 86,
+    });
+    expect(mockRecordProgress.mock.calls.some(([, , earned]) => earned)).toBe(false);
+    expect(mockReplace).toHaveBeenCalledWith('/session-complete?id=gratitude-three&worldId=dawn&listenedSec=86');
+  });
+
+  it('can leave the exact end of a paused track without waiting for another native tick', async () => {
+    const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+    act(() => result.current.open('gratitude-three', 62, 'dawn', { id: 'existing', seconds: 62 }));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
+    const detached = playbackListener;
+    act(() => detached?.({ currentTime: 62, duration: 300, playing: true, didJustFinish: false }));
+    act(() => result.current.toggle());
+    act(() => result.current.seekTo(300));
+    expect(result.current.status).toBe('idle');
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('gratitude-three', 300, false, {
+      id: 'existing', seconds: 62,
+    });
+    expect(mockReplace).toHaveBeenCalledWith('/session-complete?id=gratitude-three&worldId=dawn&listenedSec=62');
+    act(() => detached?.({ currentTime: 300, duration: 300, playing: false, didJustFinish: true }));
+    expect(mockReplace).toHaveBeenCalledTimes(1);
   });
 
   it('resumes an in-progress session at the saved position', async () => {
@@ -193,7 +244,7 @@ describe('PlayerContext world continuity', () => {
 
     await waitFor(() => expect(audio.seekTo).toHaveBeenCalled());
     await waitFor(() => expect(result.current.positionSec).toBe(0));
-    expect(mockRecordProgress.mock.calls.at(-1)).toEqual(['sleep-descent', 0, false]);
+    expect(mockRecordProgress.mock.calls.at(-1)).toEqual(['sleep-descent', 0, false, expect.any(Object)]);
   });
 
   it('persists an explicit backward seek as the resume base even after a stale native tick', async () => {
@@ -222,7 +273,7 @@ describe('PlayerContext world continuity', () => {
       });
     });
     expect(result.current.positionSec).toBe(445);
-    expect(mockRecordProgress).toHaveBeenCalledWith('anxiety-ground', 445, false);
+    expect(mockRecordProgress).toHaveBeenCalledWith('anxiety-ground', 445, false, expect.any(Object));
 
     act(() => result.current.toggle());
     expect(result.current.status).toBe('paused');
@@ -230,7 +281,7 @@ describe('PlayerContext world continuity', () => {
     act(() => result.current.seekTo(37));
     expect(result.current.positionSec).toBe(37);
     expect(audio.seekTo).toHaveBeenCalledWith(primaryPlayer, 37);
-    expect(mockRecordProgress).toHaveBeenCalledWith('anxiety-ground', 37, false);
+    expect(mockRecordProgress).toHaveBeenCalledWith('anxiety-ground', 37, false, expect.any(Object));
 
     act(() => {
       playbackListener?.({
@@ -241,12 +292,12 @@ describe('PlayerContext world continuity', () => {
       });
     });
     expect(result.current.positionSec).toBe(37);
-    expect(mockRecordProgress.mock.calls.at(-1)).toEqual(['anxiety-ground', 37, false]);
+    expect(mockRecordProgress.mock.calls.at(-1)).toEqual(['anxiety-ground', 37, false, expect.any(Object)]);
 
     act(() => {
       appStateHandler?.('background');
     });
-    expect(mockRecordProgress.mock.calls.at(-1)).toEqual(['anxiety-ground', 37, false]);
+    expect(mockRecordProgress.mock.calls.at(-1)).toEqual(['anxiety-ground', 37, false, expect.any(Object)]);
     expect(mockRecordProgress.mock.calls.filter((call) => call[2] === true)).toHaveLength(0);
 
     const savedPosition = mockRecordProgress.mock.calls.at(-1)?.[1] as number;
@@ -296,7 +347,7 @@ describe('PlayerContext world continuity', () => {
     act(() => result.current.seekTo(37));
     expect(result.current.positionSec).toBe(37);
     await waitFor(() => expect(result.current.positionSec).toBe(83));
-    expect(mockRecordProgress.mock.calls.at(-1)).toEqual(['anxiety-ground', 83, false]);
+    expect(mockRecordProgress.mock.calls.at(-1)).toEqual(['anxiety-ground', 83, false, expect.any(Object)]);
   });
 
   it('layers the forest texture and lets the user silence and restore it', async () => {
@@ -395,6 +446,8 @@ describe('PlayerContext world continuity', () => {
     await waitFor(() => expect(playbackListener).not.toBeNull());
     const primaryPlayer = jest.mocked(audio.createSessionPlayer).mock.results[0].value;
 
+    const now = Date.now();
+    const time = jest.spyOn(Date, 'now').mockReturnValue(now + 12_000);
     act(() => {
       playbackListener?.({
         currentTime: 12,
@@ -408,12 +461,13 @@ describe('PlayerContext world continuity', () => {
     act(() => result.current.toggle());
     expect(audio.pause).toHaveBeenCalledWith(primaryPlayer);
     expect(result.current.status).toBe('paused');
-    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 12, false);
+    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 12, false, expect.any(Object));
 
     act(() => result.current.toggle());
     expect(audio.play).toHaveBeenCalledWith(primaryPlayer);
     expect(result.current.status).toBe('playing');
 
+    time.mockReturnValue(now + 540_000);
     act(() => {
       playbackListener?.({
         currentTime: 540,
@@ -422,6 +476,7 @@ describe('PlayerContext world continuity', () => {
         didJustFinish: false,
       });
     });
+    time.mockReturnValue(now + 550_000);
     act(() => {
       playbackListener?.({
         currentTime: 550,
@@ -431,8 +486,10 @@ describe('PlayerContext world continuity', () => {
       });
     });
 
-    expect(mockRecordPractice).toHaveBeenCalledTimes(1);
-    expect(mockRecordProgress.mock.calls.filter((call) => call[2] === true)).toHaveLength(1);
+    const earned = mockRecordProgress.mock.calls.filter((call) => call[2] === true);
+    expect(earned.map((call) => call[3].seconds)).toEqual([540, 550]);
+    expect(earned[1][3].id).toBe(earned[0][3].id);
+    expect(mockRecordPractice).not.toHaveBeenCalled();
   });
 
   it('keeps playing in the background and only persists the latest position', async () => {
@@ -477,7 +534,7 @@ describe('PlayerContext world continuity', () => {
 
     expect(audio.pause).not.toHaveBeenCalledWith(primaryPlayer);
     expect(result.current.status).toBe('playing');
-    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 20, false);
+    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 20, false, expect.any(Object));
   });
 
   it('mirrors lock-screen pause onto the layered texture without duplicating practice', async () => {
@@ -563,7 +620,7 @@ describe('PlayerContext world continuity', () => {
     expect(result.current.positionSec).toBe(83.916);
     expect(audio.pause).toHaveBeenCalledWith(texturePlayer);
     expect(mockRecordProgress.mock.calls.length).toBeGreaterThan(progressCalls);
-    expect(mockRecordProgress).toHaveBeenCalledWith('anxiety-ground', 84, false);
+    expect(mockRecordProgress).toHaveBeenCalledWith('anxiety-ground', 84, false, expect.any(Object));
     expect(mockRecordPractice).not.toHaveBeenCalled();
   });
 
@@ -607,7 +664,7 @@ describe('PlayerContext world continuity', () => {
     expect(result.current.status).toBe('paused');
     expect(result.current.positionSec).toBe(14.208);
     expect(audio.pause).toHaveBeenCalledWith(texturePlayer);
-    expect(mockRecordProgress).toHaveBeenCalledWith('anxiety-ground', 14, false);
+    expect(mockRecordProgress).toHaveBeenCalledWith('anxiety-ground', 14, false, expect.any(Object));
     expect(mockRecordPractice).not.toHaveBeenCalled();
 
     unmount();
@@ -701,7 +758,7 @@ describe('PlayerContext world continuity', () => {
       appStateHandler?.('inactive');
     });
     expect(result.current.status).toBe('playing');
-    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 27, false);
+    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 27, false, expect.any(Object));
   });
 });
 
@@ -714,7 +771,7 @@ describe('PlayerContext fade timer', () => {
     const { result, unmount } = renderHook(() => usePlayer(), { wrapper });
 
     act(() => {
-      result.current.open('anxiety-ground', 0, 'forest');
+      result.current.open('sleep-descent', 0, 'forest');
     });
 
     await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
@@ -780,7 +837,7 @@ describe('PlayerContext fade timer', () => {
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockRecordPractice).toHaveBeenCalledTimes(practiceBeforeExpiry);
     expect(mockRecordProgress.mock.calls.length).toBe(progressBeforeExpiry + 1);
-    expect(mockRecordProgress).toHaveBeenLastCalledWith('anxiety-ground', 12, false);
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 12, false, expect.any(Object));
 
     const pauseCalls = jest.mocked(audio.pause).mock.calls.length;
     act(() => {
@@ -816,13 +873,17 @@ describe('PlayerContext fade timer', () => {
 
     // Past the end, still without a single interval.
     jest.setSystemTime(Date.now() + 45_000);
+    jest.mocked(audio.play).mockClear();
     act(() => {
       playbackListener?.({ currentTime: 327, duration: 600, playing: true, didJustFinish: false });
     });
     expect(result.current.fadeRemainingSec).toBeNull();
     expect(result.current.fadeMinutes).toBeNull();
+    expect(result.current.status).toBe('paused');
+    expect(audio.play).not.toHaveBeenCalledWith(texturePlayer);
     expect(audio.pause).toHaveBeenCalledWith(primaryPlayer);
     expect(audio.pause).toHaveBeenCalledWith(texturePlayer);
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 327, false, expect.any(Object));
 
     unmount();
   });
@@ -990,10 +1051,10 @@ describe('PlayerContext selective subscriptions and command lifetime', () => {
     expect(audio.seekTo).toHaveBeenLastCalledWith(expect.anything(), 45);
     act(() => tick(46));
     act(() => saved.toggle());
-    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 46, false);
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 46, false, expect.any(Object));
     expect(result.current.status).toBe('paused');
     act(() => saved.close());
-    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 46, false);
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 46, false, expect.any(Object));
     expect(result.current.session).toBeNull();
   });
 
@@ -1005,7 +1066,7 @@ describe('PlayerContext selective subscriptions and command lifetime', () => {
     const detached = playbackListener;
     mockRecordProgress.mockClear();
     act(() => result.current.open('sleep-descent', 20, 'forest'));
-    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 13, false);
+    expect(mockRecordProgress).toHaveBeenCalledWith('sleep-descent', 13, false, expect.any(Object));
     await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalledTimes(2));
     act(() => detached?.({ currentTime: 599, duration: 600, playing: false, didJustFinish: true }));
     expect(result.current.positionSec).toBe(20);
@@ -1030,7 +1091,7 @@ describe('PlayerContext selective subscriptions and command lifetime', () => {
     active.unmount();
     expect(subscription.remove).toHaveBeenCalledTimes(1);
     expect(audio.release).toHaveBeenCalledWith(handle);
-    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 13, false);
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 13, false, expect.any(Object));
     mockReplace.mockClear();
     act(() => detached?.({ currentTime: 600, duration: 600, playing: false, didJustFinish: true }));
     expect(mockReplace).not.toHaveBeenCalled();

@@ -4,7 +4,7 @@ import {
   SESSION_PRACTICE_BY_ID,
 } from '@/content/sessionPractice';
 import { SESSIONS, SESSION_BY_ID } from '@/content/sessions';
-import { translate } from '@/lib/i18n';
+import { translate, type TranslationKey } from '@/lib/i18n';
 
 const LANGUAGES = ['en', 'fr', 'de', 'es', 'it', 'pt'] as const;
 const METHOD_KEYS = SESSION_METHODS.map(
@@ -18,6 +18,17 @@ describe('session method metadata', () => {
 
     expect(practiceIds).toEqual(sessionIds);
     expect(practiceIds).toHaveLength(24);
+  });
+
+  it.each(LANGUAGES)('gives each practice a distinct translated instruction in %s', (lang) => {
+    const cues = SESSIONS.map(({ id }) => {
+      const key = `session.${id}.cue` as TranslationKey;
+      const cue = translate(lang, key);
+      expect(cue).not.toBe(key);
+      expect(cue).not.toMatch(/\d+\s*min/i);
+      return cue;
+    });
+    expect(new Set(cues).size).toBe(SESSIONS.length);
   });
 
   it('keeps the method vocabulary small and typed', () => {

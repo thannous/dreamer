@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { PracticeCue, PracticePortal, usePortalSize } from '@/components/session/PracticePortal';
 import { WorldScene } from '@/components/worlds/WorldScene';
 import { BackLink, Button, Card, IconSymbol, Text } from '@/components/ui';
 import { Themes } from '@/constants/theme';
@@ -26,6 +27,7 @@ export default function SessionDetail() {
     worldId?: string;
   }>();
   const router = useRouter();
+  const portalSize = usePortalSize();
   const { t, language } = useTranslation();
   const { isFavorite, toggleFavorite, progress } = useLibrary();
   const {
@@ -57,7 +59,7 @@ export default function SessionDetail() {
     );
   }
 
-  const { setupBenefit } = getSessionPractice(session.id);
+  const { method, setupBenefit } = getSessionPractice(session.id);
   const entry = progress[session.id];
   const ratio = entry ? entry.positionSec / session.durationSec : 0;
   const canResume = ratio >= RESUME_MIN_RATIO && ratio <= RESUME_MAX_RATIO;
@@ -98,19 +100,31 @@ export default function SessionDetail() {
       : t('common.plus');
 
   return (
-    <WorldScene world={world} artwork="trainer" edges={['top', 'bottom']}>
-      <BackLink
-        testID={TID.Button.SessionBack}
-        label={t('common.back')}
-        iconColor={worldColors.accentText}
-        className="px-gutter pb-2 pt-2"
-      />
-
-      <ScrollView
-        testID={TID.Screen.SessionDetail}
-        contentContainerClassName="gap-6 px-gutter pb-8 pt-4"
+    <WorldScene world={world} artwork="trainer" quietGround edges={['top', 'bottom']}>
+      <View className="flex-row items-center justify-between px-gutter pt-2">
+        <BackLink testID={TID.Button.SessionBack} label={t('common.back')}
+          iconColor={worldColors.accentText} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={saved ? t('session.favorite.remove') : t('session.favorite.add')}
+          accessibilityState={{ selected: saved }}
+          testID={TID.Button.SessionFavorite}
+          onPress={() => toggleFavorite(session.id)}
+          style={{ minHeight: 48 }}
+          className="h-12 w-12 items-center justify-center rounded-full border border-hairline bg-ink-card active:opacity-70">
+          <IconSymbol
+            name={saved ? 'bookmark.fill' : 'bookmark'}
+            color={worldColors.accentText}
+            size={21}
+          />
+        </Pressable>
+      </View>
+      <ScrollView testID={TID.Screen.SessionDetail}
+        contentContainerClassName="grow items-center justify-center px-gutter py-4"
         showsVerticalScrollIndicator={false}>
-        <View className="gap-2 pt-3">
+        <View className="w-full max-w-md items-center gap-3">
+          <PracticePortal appearance={world.appearance} size={portalSize} session={session}
+            testID="session.artwork" />
           {accessLabel ? (
             <Text variant="overline" testID="session.access">
               {accessLabel}
@@ -126,25 +140,23 @@ export default function SessionDetail() {
               </Text>
             </View>
           ) : null}
-          <Text variant="h1">{t(`session.${session.id}.title` as TranslationKey)}</Text>
-          <Text variant="bodySm">
-            {t('common.minutes', { count: toMinutes(session.durationSec) })} ·{' '}
-            {t(`category.${session.categorySlug}.name` as TranslationKey)}
+          <Text variant="overline" className="text-center">
+            {t(`session.method.${method}`)} · {t('common.minutes', { count: toMinutes(session.durationSec) })}
           </Text>
-          <Text variant="bodySm" testID="session.format">{t('session.format')}</Text>
+          <Text variant="h1" accessibilityRole="header" className="text-center">
+            {t(`session.${session.id}.title` as TranslationKey)}
+          </Text>
+          <PracticeCue session={session} testID="session.cue" />
+          <Text variant="bodySm" testID="session.format" className="text-center">{t('session.format')}</Text>
           {setupBenefit ? (
-            <Text variant="bodySm" testID="session.setup">
+            <Text variant="bodySm" className="text-center" testID="session.setup">
               {t(`session.${session.id}.benefit.${setupBenefit}` as TranslationKey)}
             </Text>
           ) : null}
         </View>
-
-        <Card>
-          <Text variant="body">{t(`session.${session.id}.description` as TranslationKey)}</Text>
-        </Card>
       </ScrollView>
 
-      <View className="gap-3 border-t border-hairline bg-ink-raised px-gutter pb-3 pt-3">
+      <View className="w-full max-w-md gap-3 self-center px-gutter pb-3 pt-3">
         {!awaitingWorldPurchases && !gate.allowed && gate.reason === 'monthly-quota' ? (
           <Button
             variant="secondary"
@@ -156,6 +168,7 @@ export default function SessionDetail() {
         <Button
           testID={TID.Button.SessionPlay}
           label={ctaLabel}
+          luminous
           loading={awaitingWorldPurchases}
           disabled={awaitingWorldPurchases}
           onPress={() => {
@@ -168,26 +181,9 @@ export default function SessionDetail() {
               openPaywall(gate.reason);
               return;
             }
-            router.push(`/player/${session.id}?worldId=${world.id}`);
+            router.push(`/player/${session.id}?worldId=${world.id}&intent=resume`);
           }}
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={saved ? t('session.favorite.remove') : t('session.favorite.add')}
-          accessibilityState={{ selected: saved }}
-          testID={TID.Button.SessionFavorite}
-          onPress={() => toggleFavorite(session.id)}
-          style={{ minHeight: 48 }}
-          className="min-h-12 flex-row items-center justify-center gap-2 py-2 active:opacity-70">
-          <IconSymbol
-            name={saved ? 'bookmark.fill' : 'bookmark'}
-            color={worldColors.accentText}
-            size={18}
-          />
-          <Text variant="bodySm" tone="accent">
-            {saved ? t('session.favorite.remove') : t('session.favorite.add')}
-          </Text>
-        </Pressable>
       </View>
     </WorldScene>
   );

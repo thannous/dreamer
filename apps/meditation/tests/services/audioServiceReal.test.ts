@@ -336,7 +336,7 @@ describe('audioServiceReal session timeline', () => {
     jest.useRealTimers();
   });
 
-  it('refreshes lock-screen state once when Android auto-resumes after audio-focus loss', () => {
+  it('keeps one Media3 registration on play, rapid resumes and Android audio-focus recovery', () => {
     const player = createSessionPlayer(1, 600, 300, 500, {
       title: 'Traverser l\'orage',
       artist: 'Noctalia Meditation',
@@ -345,7 +345,11 @@ describe('audioServiceReal session timeline', () => {
     player.addListener('playbackStatusUpdate', jest.fn());
     player.play();
 
-    const activationCount = nativePlayer.setActiveForLockScreen.mock.calls.length;
+    player.pause();
+    player.play();
+    player.pause();
+    player.play();
+    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
 
     nativePlayer.playing = false;
     nativeListener?.(
@@ -355,12 +359,12 @@ describe('audioServiceReal session timeline', () => {
         timeControlStatus: 'paused',
       })
     );
-    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(activationCount);
+    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
 
     nativePlayer.playing = true;
     nativeListener?.(statusAt(48.3));
 
-    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(activationCount + 1);
+    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
     expect(nativePlayer.setActiveForLockScreen).toHaveBeenLastCalledWith(
       true,
       {
@@ -376,7 +380,9 @@ describe('audioServiceReal session timeline', () => {
     );
 
     nativeListener?.(statusAt(49));
-    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(activationCount + 1);
+    player.remove();
+    player.play();
+    expect(nativePlayer.setActiveForLockScreen.mock.calls.map(([active]) => active)).toEqual([true, false]);
   });
 
   it('activates live lock-screen controls and clears them on release', () => {

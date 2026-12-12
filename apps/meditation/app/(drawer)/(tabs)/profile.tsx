@@ -13,6 +13,7 @@ import { Atmosphere, Themes } from '@/constants/theme';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { useTranslation } from '@/context/LanguageContext';
 import { useLibraryMetadata } from '@/context/LibraryContext';
+import { usePlayerState } from '@/context/PlayerContext';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { useWorld } from '@/context/WorldContext';
 import { useCompactLayout } from '@/hooks/useCompactLayout';
@@ -32,6 +33,8 @@ export default function ProfileTab() {
   const { t } = useTranslation();
   const tabBarInset = useTabBarInset();
   const { practiceLog, favorites } = useLibraryMetadata();
+  const { session, status } = usePlayerState();
+  const hasPlayer = !!session && status !== 'idle' && status !== 'unavailable';
   const { isPlus, subscriptionsEnabled = true } = useSubscription();
   const compact = useCompactLayout();
   const { world } = useWorld();
@@ -47,7 +50,7 @@ export default function ProfileTab() {
   const week = useMemo(() => computeWeekPractice(practiceLog, today), [practiceLog, today]);
   const days = useMemo(() => calendarDays(practiceLog, today), [practiceLog, today]);
   const offer = useMemo(
-    () => dailyReturnOffer(practiceLog, favorites),
+    () => dailyReturnOffer(practiceLog, [...favorites].reverse()),
     [favorites, practiceLog]
   );
 
@@ -57,14 +60,6 @@ export default function ProfileTab() {
   const lockedSavedCount = favorites.filter(
     (id) => SESSION_BY_ID[id]?.isPremium && plusRequired
   ).length;
-
-  const openOffer = () => {
-    if (offer) {
-      router.push(`/session/${offer.session.id}`);
-      return;
-    }
-    router.push('/search');
-  };
 
   return (
     <WorldScene
@@ -88,10 +83,11 @@ export default function ProfileTab() {
             was anything in it. */}
         <ArtworkGlassPanel appearance={world.appearance} testID="profile.actions-glass">
           <SettingsRow
+            testID="btn.profile.favorites"
             label={
               favorites.length > 0
-                ? `${t('profile.favorites')} · ${favorites.length}`
-                : t('profile.favorites')
+                ? `${t('favorites.title')} · ${favorites.length}`
+                : t('favorites.title')
             }
             onPress={() => router.push('/favorites')}
           />
@@ -112,7 +108,22 @@ export default function ProfileTab() {
           />
         </ArtworkGlassPanel>
 
-        {empty ? (
+        {!hasPlayer && offer ? (
+          <DailyReturnCard
+            offer={offer}
+            locked={lockedOffer}
+            compact={compact}
+            appearance={world.appearance}
+            onPress={() => {
+              if (!lockedOffer && offer.kind === 'saved') {
+                router.push(`/player/${offer.session.id}?intent=resume`);
+              } else {
+                router.push(`/session/${offer.session.id}`);
+              }
+            }}
+          />
+        ) : null}
+        {empty && !hasPlayer && !offer ? (
           <ArtworkGlassPanel
             appearance={world.appearance}
             contentStyle={styles.emptyState}
@@ -122,53 +133,40 @@ export default function ProfileTab() {
               lineColor={worldColors.accentText}
               dustColor={Atmosphere[world.appearance].star}
             />
-            <Text variant="h3" className="text-center">
-              {t('profile.empty.title')}
-            </Text>
-            {/* The one thing to do on an empty page, so the one filled button. */}
             <Button
               label={t('profile.empty.cta')}
-              className="mt-4"
+              size="md"
+              labelVariant="body"
               onPress={() => router.push('/search')}
             />
           </ArtworkGlassPanel>
-        ) : (
-          <>
-            <DailyReturnCard
-              offer={offer}
-              practisedToday={streak.practisedToday}
-              locked={lockedOffer}
-              compact={compact}
-              appearance={world.appearance}
-              onPress={openOffer}
-            />
-
-            <ArtworkGlassPanel appearance={world.appearance} contentStyle={styles.panelContent}
-              testID="profile.calendar-glass">
-              <WeeklyJourney practiceLog={practiceLog} today={today} />
-              <View className="mt-4 flex-row flex-wrap items-baseline gap-x-4 gap-y-2">
-                <Text variant="bodySm">
-                  {t('common.minutes', { count: week.minutes })}
+        ) : null}
+        {!empty ? (
+          <ArtworkGlassPanel appearance={world.appearance} contentStyle={styles.panelContent}
+            testID="profile.calendar-glass">
+            <WeeklyJourney practiceLog={practiceLog} today={today} minutes={week.minutes}
+              showDays={!calendarExpanded} />
+            <Text variant="bodySm" testID={TID.Text.ProfileStreak}>
+              {t('profile.streak.current')} · {streak.current}
+            </Text>
+            <Chip className="self-start" label={t('profile.calendar.title')}
+              testID="btn.profile.calendar"
+              accessibilityState={{ expanded: calendarExpanded }}
+              onPress={() => setCalendarExpanded((expanded) => !expanded)} />
+            {calendarExpanded ? (
+              <View className="gap-3">
+                <StreakCalendar days={days} />
+                <Text variant="bodySm" testID="profile.all-time">
+                  {t('profile.total', { count: stats.totalMinutes })}
                 </Text>
-                <Text variant="bodySm" testID={TID.Text.ProfileStreak}>
-                  {t('profile.streak.current')} · {streak.current}
+                <Text variant="bodySm" testID="profile.longest">
+                  {streak.longest === 1 ? t('profile.streak.history.one')
+                    : t('profile.streak.history', { count: streak.longest })}
                 </Text>
               </View>
-              <Chip className="mt-3 self-start" label={t('profile.calendar.title')}
-                accessibilityState={{ expanded: calendarExpanded }}
-                onPress={() => setCalendarExpanded((expanded) => !expanded)} />
-              {calendarExpanded ? (
-                <View className="mt-3 gap-3">
-                  <StreakCalendar days={days} />
-                  <Text variant="bodySm">
-                    {t('profile.stats.minutes')} · {stats.totalMinutes}
-                  </Text>
-                  <Text variant="bodySm">{t('profile.streak.history', { count: streak.longest })}</Text>
-                </View>
-              ) : null}
-            </ArtworkGlassPanel>
-          </>
-        )}
+            ) : null}
+          </ArtworkGlassPanel>
+        ) : null}
 
       </ScrollView>
     </WorldScene>
@@ -180,9 +178,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 20,
-    paddingVertical: 28,
+    paddingVertical: 16,
   },
   panelContent: {
     padding: 20,
+    gap: 16,
   },
 });

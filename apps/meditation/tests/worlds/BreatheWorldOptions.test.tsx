@@ -70,6 +70,9 @@ describe('world-aware breathing options', () => {
       const signatureGlass = screen.getByTestId(`breathe.option-glass.${signaturePatternId}`);
       const glassStyle = StyleSheet.flatten(signatureGlass.props.style);
       expect(options).toHaveLength(4);
+      expect(screen.getAllByTestId(/^breathe\.trace\./, { includeHiddenElements: true })).toHaveLength(4);
+      expect(screen.getByRole('button', { name: /Breathe in 4 s, Breathe out 6 s/ })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /Breathe in 4 s, Hold 7 s, Breathe out 8 s/ })).toBeTruthy();
       expect(screen.getAllByTestId(/^breathe\.option-glass\.[^.]+$/)).toHaveLength(4);
       expect(glassStyle.backgroundColor).toBe(ArtworkGlass[WORLD_BY_ID[worldId].appearance].fill);
       expect(glassStyle.borderColor).toBe(ArtworkGlass[WORLD_BY_ID[worldId].appearance].border);

@@ -20,6 +20,10 @@ const mockPlayerToggle = jest.fn();
 let mockWorldId: WorldId = 'constellation';
 let mockPlayerStatus: 'idle' | 'paused' | 'playing' | 'unavailable' = 'paused';
 let mockRouteSessionId = 'sleep-descent';
+let mockOpenSession = false;
+let mockIntent: 'resume' | undefined;
+let mockPosition = 0;
+let mockTimer: number | null = null;
 let mockRouteWorldId: WorldId | undefined;
 let mockOwnedWorldIds: WorldId[] = [];
 let mockSessionGate:
@@ -33,7 +37,7 @@ let mockIsPlus = false;
 let mockSubscriptionsEnabled = true;
 
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({ id: mockRouteSessionId, worldId: mockRouteWorldId }),
+  useLocalSearchParams: () => ({ id: mockRouteSessionId, worldId: mockRouteWorldId, intent: mockIntent }),
   useRouter: () => ({ push: mockPush, canGoBack: () => true, back: jest.fn() }),
 }));
 
@@ -217,6 +221,9 @@ jest.mock('@/context/LanguageContext', () => ({
         'player.scrub': 'Playback position',
         'player.reveal': 'Show controls',
         'player.timer.none': 'No timer',
+        'player.timer.minutes': `In ${values?.count} min`,
+        'player.timer.stopAt': `Stops at ${values?.time}`,
+        'player.timer.paused': `Stops in ${values?.time}`,
         'player.ambience.none': 'None',
         'player.unavailable.title': 'Audio unavailable',
         'player.unavailable.subtitle': 'Try again later.',
@@ -255,15 +262,15 @@ jest.mock('@/context/SubscriptionContext', () => ({
 
 jest.mock('@/context/PlayerContext', () => {
   const usePlayer = () => ({
-    session: null,
+    session: mockOpenSession ? { id: mockRouteSessionId } : null,
     worldId: null,
     status: mockPlayerStatus,
-    positionSec: 0,
+    positionSec: mockPosition,
     durationSec: 600,
     rate: 1,
     ambienceId: 'none',
-    fadeMinutes: null,
-    fadeRemainingSec: null,
+    fadeMinutes: mockTimer === null ? null : 5,
+    fadeRemainingSec: mockTimer,
     open: mockPlayerOpen,
     toggle: mockPlayerToggle,
     seekTo: jest.fn(),
@@ -280,6 +287,10 @@ describe('world continuity from journey into practice', () => {
   beforeEach(() => {
     mockWorldId = 'constellation';
     mockPlayerStatus = 'paused';
+    mockOpenSession = false;
+    mockIntent = undefined;
+    mockPosition = 0;
+    mockTimer = null;
     mockRouteSessionId = 'sleep-descent';
     mockRouteWorldId = undefined;
     mockOwnedWorldIds = [];
@@ -296,6 +307,43 @@ describe('world continuity from journey into practice', () => {
     mockToggleFavorite.mockClear();
     mockPlayerOpen.mockClear();
     mockPlayerToggle.mockClear();
+  });
+
+  it('resumes a paused handle once on explicit request, without recreating it', () => {
+    mockOpenSession = true;
+    mockIntent = 'resume';
+    const { rerender } = render(<PlayerScreen />);
+    mockPlayerStatus = 'playing';
+    rerender(<PlayerScreen />);
+    mockPlayerStatus = 'paused';
+    rerender(<PlayerScreen />);
+    expect(mockPlayerToggle).toHaveBeenCalledTimes(1);
+    expect(mockPlayerOpen).not.toHaveBeenCalled();
+  });
+
+  it('opens the paused mini-player without starting playback', () => {
+    mockOpenSession = true;
+    render(<PlayerScreen />);
+    expect(mockPlayerToggle).not.toHaveBeenCalled();
+    expect(mockPlayerOpen).not.toHaveBeenCalled();
+  });
+
+  it('limits the timer to the remaining track and shows the effective stop time', () => {
+    mockOpenSession = true;
+    mockPosition = 60;
+    const { rerender } = render(<PlayerScreen />);
+    fireEvent.press(screen.getByTestId('btn.player.timer'));
+    expect(screen.getByText('In 5 min')).toBeTruthy();
+    expect(screen.queryByText('In 10 min')).toBeNull();
+    mockPosition = 577;
+    rerender(<PlayerScreen />);
+    expect(screen.queryByTestId('player.timer.options')).toBeNull();
+    mockTimer = 270;
+    rerender(<PlayerScreen />);
+    expect(screen.getByTestId('player.timer.stop')).toHaveTextContent('Stops in 0:23');
+    mockPlayerStatus = 'playing';
+    rerender(<PlayerScreen />);
+    expect(screen.getByTestId('player.timer.stop')).toHaveTextContent(/Stops at \d/);
   });
 
   it('keeps pause directly available after the former silence delay', () => {
@@ -334,7 +382,7 @@ describe('world continuity from journey into practice', () => {
     render(<SessionDetail />);
 
     fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
-    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation');
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation&intent=resume');
 
     render(<PlayerScreen />);
     const scene = screen.getByTestId('world-scene');
@@ -346,7 +394,7 @@ describe('world continuity from journey into practice', () => {
     expect(screen.getByTestId(TID.Button.PlayerBack)).toBeTruthy();
     expect(screen.getByTestId(TID.Button.PlayerForward)).toBeTruthy();
     expect(screen.queryByTestId('generic-session-artwork')).toBeNull();
-    expect(mockPlayerOpen).toHaveBeenCalledWith('sleep-descent', 0, 'constellation');
+    expect(mockPlayerOpen).toHaveBeenCalledWith('sleep-descent', 0, 'constellation', undefined);
   });
 
   it('does not reopen audio after a natural finish while the player route is still mounted', () => {
@@ -372,7 +420,7 @@ describe('world continuity from journey into practice', () => {
     mockLibraryProgress = { 'sleep-descent': { positionSec: 187 } };
     rerender(<PlayerScreen />);
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
-    expect(mockPlayerOpen).toHaveBeenCalledWith('sleep-descent', 187, 'constellation');
+    expect(mockPlayerOpen).toHaveBeenCalledWith('sleep-descent', 187, 'constellation', undefined);
 
     mockLibraryProgress = { 'sleep-descent': { positionSec: 240 } };
     rerender(<PlayerScreen />);
@@ -436,7 +484,7 @@ describe('world continuity from journey into practice', () => {
     rerender(<PlayerScreen />);
     expect(mockOpenPaywall).not.toHaveBeenCalled();
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
-    expect(mockPlayerOpen).toHaveBeenCalledWith('stress-storm', 0, 'tide');
+    expect(mockPlayerOpen).toHaveBeenCalledWith('stress-storm', 0, 'tide', undefined);
 
     rerender(<PlayerScreen />);
     expect(mockPlayerOpen).toHaveBeenCalledTimes(1);
@@ -469,7 +517,7 @@ describe('world continuity from journey into practice', () => {
     fireEvent.press(readyCta);
     expect(mockOpenPaywall).not.toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush).toHaveBeenCalledWith('/player/stress-storm?worldId=tide');
+    expect(mockPush).toHaveBeenCalledWith('/player/stress-storm?worldId=tide&intent=resume');
   });
 
   it('treats a non-premium included owned-world session as playable without quota copy', () => {
@@ -490,7 +538,7 @@ describe('world continuity from journey into practice', () => {
     expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
     fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockOpenPaywall).not.toHaveBeenCalled();
-    expect(mockPush).toHaveBeenCalledWith('/player/stress-shoulders?worldId=tide');
+    expect(mockPush).toHaveBeenCalledWith('/player/stress-shoulders?worldId=tide&intent=resume');
   });
 
   it.each<{ reason: 'premium-session' | 'monthly-quota' }>([
@@ -516,7 +564,7 @@ describe('world continuity from journey into practice', () => {
       expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
       fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
       expect(mockOpenPaywall).not.toHaveBeenCalled();
-      expect(mockPush).toHaveBeenCalledWith('/player/stress-storm?worldId=tide');
+      expect(mockPush).toHaveBeenCalledWith('/player/stress-storm?worldId=tide&intent=resume');
     }
   );
 
@@ -584,7 +632,7 @@ describe('world continuity from journey into practice', () => {
     expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
     fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockOpenPaywall).not.toHaveBeenCalled();
-    expect(mockPush).toHaveBeenCalledWith('/player/dream-threshold?worldId=constellation');
+    expect(mockPush).toHaveBeenCalledWith('/player/dream-threshold?worldId=constellation&intent=resume');
   });
 
   it('hides exhausted-quota copy on a free session while subscriptions are disabled', () => {
@@ -601,7 +649,7 @@ describe('world continuity from journey into practice', () => {
     expect(screen.getByTestId(TID.Button.SessionPlay)).toHaveTextContent('Play');
     fireEvent.press(screen.getByTestId(TID.Button.SessionPlay));
     expect(mockOpenPaywall).not.toHaveBeenCalled();
-    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation');
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?worldId=constellation&intent=resume');
   });
 
   it('does not keep a start action when the monthly quota is spent', () => {

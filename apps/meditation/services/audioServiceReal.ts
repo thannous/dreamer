@@ -133,7 +133,6 @@ export function createSessionPlayer(
   let sessionOffset = 0;
   let playStartedAt: number | null = null;
   let lockScreenActive = false;
-  let lastNativePlaying = player.playing;
   const loopEdgeWindowSec = Math.max(2, (updateIntervalMs / 1_000) * 4);
   /** The native position a seek asked for, until the native player reports from there. */
   let settlingSeek: { nativeTarget: number; startedAt: number } | null = null;
@@ -164,16 +163,6 @@ export function createSessionPlayer(
     title: lockScreen?.title ?? 'Noctalia Meditation',
     artist: lockScreen?.artist ?? 'Noctalia Meditation',
     albumTitle: lockScreen?.albumTitle,
-  };
-
-  const activateLockScreen = () => {
-    if (typeof player.setActiveForLockScreen !== 'function') return;
-    player.setActiveForLockScreen(true, metadata, {
-      showSeekForward: false,
-      showSeekBackward: false,
-      isLiveStream: true,
-    });
-    lockScreenActive = true;
   };
 
   const deactivateLockScreen = () => {
@@ -254,7 +243,18 @@ export function createSessionPlayer(
     currentOffsetFromLive: null,
   });
 
-  activateLockScreen();
+  // One registration per native handle. In expo-audio 58 a second activation
+  // queues another MediaSession.Builder with the same player ID before the
+  // first can finish binding. The service already observes onIsPlayingChanged
+  // and handles reconnection itself, including after a loss of audio focus.
+  if (typeof player.setActiveForLockScreen === 'function') {
+    player.setActiveForLockScreen(true, metadata, {
+      showSeekForward: false,
+      showSeekBackward: false,
+      isLiveStream: true,
+    });
+    lockScreenActive = true;
+  }
 
   return {
     get currentTime() {
@@ -279,17 +279,14 @@ export function createSessionPlayer(
       player.loop = !finished;
     },
     play: () => {
-      if (finished) return;
+      if (finished || disposed) return;
       startClock();
       player.loop = true;
       player.play();
-      lastNativePlaying = true;
-      activateLockScreen();
     },
     pause: () => {
       freezeClock();
       player.pause();
-      lastNativePlaying = false;
     },
     async seekTo(seconds: number) {
       const target = Math.min(Math.max(seconds, 0), safeDuration);
@@ -328,11 +325,8 @@ export function createSessionPlayer(
         const currentTime = nowSessionTime(status.currentTime);
         const reachedSessionEnd = currentTime >= safeDuration;
         const didFinishNow = reachedSessionEnd && !finished;
-        const wasNativePlaying = lastNativePlaying;
-        lastNativePlaying = status.playing && !reachedSessionEnd;
         if (didFinishNow) {
           finished = true;
-          lastNativePlaying = false;
           playStartedAt = null;
           sessionOffset = safeDuration;
           player.loop = false;
@@ -341,14 +335,6 @@ export function createSessionPlayer(
         } else if (status.playing) {
           sessionOffset = currentTime;
           playStartedAt = Date.now();
-          // Android can auto-resume ExoPlayer after a transient audio-focus
-          // loss while Media3 keeps exposing the stale PAUSED session. Expo's
-          // activation call rebuilds that service session from ref.isPlaying.
-          // Refresh only on the native paused -> playing edge: doing this on
-          // every 500 ms status tick would churn the notification and binder.
-          if (!wasNativePlaying && lockScreenActive) {
-            activateLockScreen();
-          }
         } else {
           sessionOffset = currentTime;
           playStartedAt = null;

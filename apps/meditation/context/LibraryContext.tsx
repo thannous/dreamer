@@ -12,6 +12,7 @@ import {
   INITIAL_LIBRARY,
   PRACTICE_LOG_MAX,
   type LibraryState,
+  type ListeningProgress,
   type PracticeEntry,
   type SessionId,
 } from '@/lib/types';
@@ -28,7 +29,7 @@ type LibraryContextValue = {
   isFavorite: (id: SessionId) => boolean;
   toggleFavorite: (id: SessionId) => Promise<void>;
   /** Records where a session was left. */
-  recordProgress: (id: SessionId, positionSec: number, completed?: boolean) => Promise<void>;
+  recordProgress: (id: SessionId, positionSec: number, completed?: boolean, listening?: ListeningProgress) => Promise<void>;
   /** Appends a completed practice — a session or a breathing exercise. */
   recordPractice: (entry: Omit<PracticeEntry, 'dateISO'>, dateISO?: string) => Promise<void>;
 };
@@ -124,22 +125,49 @@ export const LibraryProvider: React.FC<React.PropsWithChildren> = ({ children })
   );
 
   const recordProgress = useCallback(
-    async (id: SessionId, positionSec: number, completed = false) => {
+    async (id: SessionId, positionSec: number, completed = false, listening?: ListeningProgress) => {
       const current = stateRef.current;
       const previous = current.progress[id];
-      if (!completed && previous?.positionSec === positionSec) {
+      if (!completed && previous?.positionSec === positionSec &&
+        previous.listening?.id === listening?.id && previous.listening?.seconds === listening?.seconds) {
         if (hydratedRef.current) await save(current);
         return;
       }
 
+      // One immutable snapshot for both the cursor and the earned practice.
+      // Continuing through the last 10% updates the same row, even across a
+      // midnight, a backwards seek, or a pause and restart of the app.
+      let practiceLog = current.practiceLog;
+      let newCompletion = completed;
+      const now = new Date();
+      if (completed && listening) {
+        const index = practiceLog.findIndex((entry) =>
+          entry.sessionId === id && entry.listeningId === listening.id
+        );
+        const seconds = Math.round(listening.seconds);
+        if (index === -1) {
+          practiceLog = [...practiceLog, {
+            sessionId: id, listeningId: listening.id, seconds, dateISO: now.toLocaleDateString('sv-SE'),
+          }].slice(-PRACTICE_LOG_MAX);
+        } else {
+          newCompletion = false;
+          if (seconds > practiceLog[index].seconds) {
+            practiceLog = [...practiceLog];
+            practiceLog[index] = { ...practiceLog[index], seconds };
+          }
+        }
+      }
+
       await commit({
         ...current,
+        practiceLog,
         progress: {
           ...current.progress,
           [id]: {
             positionSec,
-            completedCount: (previous?.completedCount ?? 0) + (completed ? 1 : 0),
-            lastPlayedISO: new Date().toISOString(),
+            ...(listening ? { listening } : {}),
+            completedCount: (previous?.completedCount ?? 0) + (newCompletion ? 1 : 0),
+            lastPlayedISO: now.toISOString(),
           },
         },
       });

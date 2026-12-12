@@ -6,6 +6,8 @@ import {
   parseTimeEntry,
   scheduleTriggers,
   toggleDay,
+  toggleReminderDay,
+  shiftTime,
   toNotificationWeekday,
   WEEKDAYS,
   type ReminderSchedule,
@@ -95,6 +97,22 @@ describe('scheduleTriggers', () => {
     const triggers = scheduleTriggers(schedule({ days: [1, 3, 5] }));
     expect(triggers).toHaveLength(3);
     expect(triggers.map((trigger) => trigger.weekday)).toEqual([1, 3, 5]);
+  });
+});
+
+describe('editing a reminder', () => {
+  it('removing the last day stops all alerts and preserves the previous day when re-enabled', () => {
+    const sunday = schedule({ days: [7] });
+    const off = toggleReminderDay(sunday, 7);
+    expect(off.enabled).toBe(false);
+    expect(nextOccurrence(off, new Date())).toBeNull();
+    expect(scheduleTriggers(off)).toEqual([]);
+    expect(scheduleTriggers({ ...off, enabled: true })).toEqual(scheduleTriggers(sunday));
+  });
+
+  it('applies quarter-hour gestures on either side of midnight without losing minutes', () => {
+    expect(shiftTime(23, 58, 15)).toEqual({ hour: 0, minute: 13 });
+    expect(shiftTime(0, 13, -15)).toEqual({ hour: 23, minute: 58 });
   });
 });
 

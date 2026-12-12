@@ -8,13 +8,36 @@ import { IconSymbol, Text } from '@/components/ui';
 import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { WORLD_BY_ID } from '@/constants/worlds';
 import { useTranslation } from '@/context/LanguageContext';
-import { usePlayerCommands, usePlayerState } from '@/context/PlayerContext';
+import { useLibraryMetadata } from '@/context/LibraryContext';
+import { usePlayerCommands, usePlayerProgress, usePlayerState } from '@/context/PlayerContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { usePressMotion } from '@/hooks/usePressMotion';
+import { formatTime } from '@/lib/audio';
 import type { TranslationKey } from '@/lib/i18n';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+function HistoryPlayerTitle({ id, title, state }: { id: string; title: string; state: string }) {
+  const { practiceLog } = useLibraryMetadata();
+  return practiceLog.some(entry => entry.sessionId === id)
+    ? <Text variant="label" testID="mini.state">{state}</Text>
+    : <Text variant="label" testID="mini.session-title">{title}</Text>;
+}
+
+/** Only this readout subscribes to the player's clock. */
+function TimeLeft({ duration }: { duration: number }) {
+  const { positionSec } = usePlayerProgress();
+  const { t } = useTranslation();
+  const time = formatTime(Math.ceil(duration - positionSec));
+  return (
+    <Text variant="caption" tone="accent" testID="mini.remaining"
+      accessibilityLabel={t('mini.remaining', { time })}
+      style={{ fontVariant: ['tabular-nums'] }}>
+      −{time}
+    </Text>
+  );
+}
 
 /**
  * Persistent playback strip above the tab bar.
@@ -30,14 +53,16 @@ export function MiniPlayer() {
   const router = useRouter();
   const segments = useSegments();
   const { t } = useTranslation();
-  const { session, worldId, status } = usePlayerState();
+  const { session, worldId, status, durationSec } = usePlayerState();
   const { toggle, close } = usePlayerCommands();
   const { colors } = useTheme();
   const { style, handlePressIn, handlePressOut } = usePressMotion({ surface: 'card' });
-  const { fontScale } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const largeText = fontScale >= 1.6;
+  const stacked = largeText || width / fontScale < 285;
 
   const onPlayerScreen = segments.some((segment) => segment === 'player');
+  const onHistory = segments.some((segment) => segment === 'history');
   const onCompactScreen = isCompactPlayerScreen(segments);
   const visible = !!session && status !== 'idle' && status !== 'unavailable' && onCompactScreen;
   const wasOnPlayer = useRef(onPlayerScreen);
@@ -75,6 +100,7 @@ export function MiniPlayer() {
   const loading = status === 'loading';
   const stateLabel = t(loading ? 'mini.loading' : playing ? 'mini.active' : 'mini.paused');
   const sessionTitle = t(`session.${session.id}.title` as TranslationKey);
+  const remaining = !loading ? <TimeLeft duration={durationSec || session.durationSec} /> : null;
 
   return (
     <Animated.View
@@ -82,13 +108,10 @@ export function MiniPlayer() {
       importantForAccessibility="no"
       testID="mini.player"
       style={entranceStyle}
-      className={`mx-2.5 overflow-hidden border border-champagne bg-ink-raised ${
+      className={`mx-2.5 overflow-hidden border border-hairline bg-ink-raised ${
         largeText ? 'rounded-3xl' : 'rounded-2xl'
       }`}>
-      <View
-        className={`flex-row gap-2 px-3 py-3 ${
-          largeText ? 'items-start' : 'items-center'
-        }`}>
+      <View className={`gap-2 px-3 py-2 ${stacked ? '' : 'flex-row items-center'}`}>
         <AnimatedPressable
           accessibilityRole="button"
           accessibilityLabel={`${t('mini.playing')}. ${sessionTitle}`}
@@ -102,7 +125,7 @@ export function MiniPlayer() {
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
           style={style}
-          className={`min-h-12 min-w-0 flex-1 flex-row gap-3 ${
+          className={`min-h-12 min-w-0 flex-row gap-3 ${stacked ? '' : 'flex-1'} ${
             largeText ? 'items-start' : 'items-center'
           }`}>
           <SessionArtwork
@@ -112,44 +135,52 @@ export function MiniPlayer() {
             className={`h-10 w-10 ${largeText ? 'mt-1' : ''}`}
           />
           <View className="min-w-0 flex-1 gap-1">
-            {loading ? <Text variant="caption" tone="accent" testID="mini.state">{stateLabel}</Text> : null}
-            <Text variant="bodySm" tone="default" testID="mini.session-title">
-              {sessionTitle}
-            </Text>
+            {onHistory ? (
+              <HistoryPlayerTitle id={session.id} title={sessionTitle} state={stateLabel} />
+            ) : (
+              <Text variant="label" testID="mini.session-title">{sessionTitle}</Text>
+            )}
+            {loading && !onHistory ? (
+              <Text variant="caption" tone="accent" testID="mini.state">{stateLabel}</Text>
+            ) : null}
+            {!stacked ? remaining : null}
           </View>
         </AnimatedPressable>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={playing ? t('player.pause') : t('player.play')}
-          accessibilityState={{ selected: playing, disabled: loading }}
-          disabled={loading}
-          testID="btn.mini.toggle"
-          onPress={toggle}
-          hitSlop={8}
-          style={{ minHeight: 48, minWidth: 48 }}
-          className="h-12 w-12 shrink-0 items-center justify-center rounded-full border border-champagne bg-champagne active:opacity-70">
-          <IconSymbol
-            name={playing ? 'pause.fill' : 'play.fill'}
-            color={colors.textOnAccent}
-            size={18}
-          />
-        </Pressable>
+        <View className="flex-row items-center justify-end gap-2">
+          {stacked ? <View className="mr-auto">{remaining}</View> : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={playing ? t('player.pause') : t('player.play')}
+            accessibilityState={{ selected: playing, disabled: loading }}
+            disabled={loading}
+            testID="btn.mini.toggle"
+            onPress={toggle}
+            hitSlop={8}
+            style={{ minHeight: 48, minWidth: 48 }}
+            className="h-12 w-12 shrink-0 items-center justify-center rounded-full border border-champagne bg-champagne active:opacity-70">
+            <IconSymbol
+              name={playing ? 'pause.fill' : 'play.fill'}
+              color={colors.textOnAccent}
+              size={18}
+            />
+          </Pressable>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('player.close')}
-          testID="btn.mini.close"
-          onPress={close}
-          hitSlop={8}
-          style={{ minHeight: 48, minWidth: 48 }}
-          className="h-12 w-12 shrink-0 items-center justify-center rounded-full border border-hairline active:opacity-70">
-          <IconSymbol
-            name="xmark"
-            color={colors.accentText}
-            size={18}
-          />
-        </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('player.close')}
+            testID="btn.mini.close"
+            onPress={close}
+            hitSlop={8}
+            style={{ minHeight: 48, minWidth: 48 }}
+            className="h-12 w-12 shrink-0 items-center justify-center rounded-full border border-hairline active:opacity-70">
+            <IconSymbol
+              name="xmark"
+              color={colors.accentText}
+              size={18}
+            />
+          </Pressable>
+        </View>
       </View>
     </Animated.View>
   );

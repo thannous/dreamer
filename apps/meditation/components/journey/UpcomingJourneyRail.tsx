@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { SessionArtwork } from '@/components/session/SessionArtwork';
+import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { ArtworkGlassPanel, Text } from '@/components/ui';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Themes, type ThemeMode } from '@/constants/theme';
@@ -14,12 +16,6 @@ import { toMinutes } from '@/lib/library';
 import type { MeditationSession, SessionId } from '@/lib/types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
-const MILESTONE_KEYS = [
-  'home.journey.tomorrow',
-  'home.journey.next',
-  'home.journey.later',
-] as const satisfies readonly TranslationKey[];
 
 type Props = {
   sessions: readonly MeditationSession[];
@@ -34,7 +30,6 @@ type Props = {
 function UpcomingCard({
   session,
   appearance,
-  milestoneKey,
   width,
   isSessionIncluded,
   accessGate,
@@ -44,7 +39,6 @@ function UpcomingCard({
 }: {
   session: MeditationSession;
   appearance: ThemeMode;
-  milestoneKey: TranslationKey;
   width?: number;
   isSessionIncluded?: (sessionId: SessionId) => boolean;
   accessGate?: Gate;
@@ -57,7 +51,7 @@ function UpcomingCard({
   const title = t(`session.${session.id}.title` as TranslationKey);
   const minutes = t('home.journey.minutes', { count: toMinutes(session.durationSec) });
   const category = t(`category.${session.categorySlug}.name` as TranslationKey);
-  const milestone = t(milestoneKey);
+
   const showsPlus =
     (subscriptionsEnabled ?? true) && session.isPremium && !isSessionIncluded?.(session.id);
   // Same rule as the ritual shelf: without subscriptions there is no Plus to
@@ -83,7 +77,7 @@ function UpcomingCard({
   return (
     <AnimatedPressable
       accessibilityRole="button"
-      accessibilityLabel={`${milestone}. ${title}. ${meta}`}
+      accessibilityLabel={`${title}. ${meta}`}
       accessibilityHint={t('home.journey.openUpcoming')}
       onPress={() => onOpen(session.id)}
       onPressIn={handlePressIn}
@@ -95,7 +89,9 @@ function UpcomingCard({
           appearance={appearance}
           contentStyle={styles.cardContent}
           testID={`home.journey.upcoming-glass.${session.id}`}>
-          <Text variant="overline">{milestone}</Text>
+          <SessionArtwork accent={session.accent} source={getSessionArtwork(session.id, appearance)}
+            testID={`home.journey.upcoming-artwork.${session.id}`}
+            rounded="md" appearance={appearance} className="h-24 w-full" />
           <Text
             variant="h2"
             className="mt-2"
@@ -128,7 +124,7 @@ function UpcomingCard({
 
 const styles = StyleSheet.create({
   cardContent: {
-    padding: 16,
+    padding: 12,
   },
 });
 
@@ -154,12 +150,11 @@ export function UpcomingJourneyRail({
 
   if (visibleSessions.length === 0) return null;
 
-  const cards = visibleSessions.map((session, index) => (
+  const cards = visibleSessions.map((session) => (
     <UpcomingCard
       key={session.id}
       session={session}
       appearance={appearance}
-      milestoneKey={MILESTONE_KEYS[Math.min(index, MILESTONE_KEYS.length - 1)]}
       width={screenReader ? undefined : cardWidth}
       isSessionIncluded={isSessionIncluded}
       accessGate={accessForSession?.(session)}

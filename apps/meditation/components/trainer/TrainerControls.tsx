@@ -1,10 +1,11 @@
 import { BlurView } from 'expo-blur';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { GrainOverlay } from '@/components/atmosphere/GrainOverlay';
 import { Button, Chip, IconSymbol, Text } from '@/components/ui';
 import { GlassOpacity, Radius, Themes, type ThemeMode } from '@/constants/theme';
+import { useTranslation } from '@/context/LanguageContext';
 import type { BreathDurationMinutes } from '@/content/breathing';
 
 type DurationOption = {
@@ -73,6 +74,8 @@ export function TrainerControls({
   onToggleVoice,
 }: Props) {
   const colors = Themes[appearance];
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
   const assistance = [
     {
       testID: soundTestID,
@@ -112,13 +115,14 @@ export function TrainerControls({
           backgroundColor: colors.glassTint + toHex(GlassOpacity[appearance]),
         }}>
         <GrainOverlay opacity={appearance === 'dark' ? 0.035 : 0.022} />
-        <View className={`gap-4 ${compact ? 'p-4' : 'p-gutter'}`} style={{ zIndex: 1 }}>
+        <View className={`gap-2 ${compact ? 'p-3' : 'p-4'}`} style={{ zIndex: 1 }}>
           {showDurations ? (
-            <View className="gap-3">
-              <Text variant="overline">{durationLabel}</Text>
-              <View className="flex-row flex-wrap items-center gap-2">
+            <View className="gap-2 pb-2">
+              <Text variant="overline" className="text-center">{durationLabel}</Text>
+              <View className="flex-row flex-wrap items-center justify-center gap-2">
                 {durations.map(({ label, value }) => (
                   <Chip
+                    compact={compact}
                     key={value}
                     className="shrink-0"
                     label={label}
@@ -132,20 +136,43 @@ export function TrainerControls({
 
           <Button
             testID={testID}
+            luminous
             label={actionLabel}
             variant={actionQuiet ? 'secondary' : 'primary'}
-            onPress={onAction}
+            onPress={() => {
+              setExpanded(false);
+              onAction();
+            }}
           />
 
-          <View className="flex-row flex-wrap items-center gap-2">
-            {assistance.map((item) => (
-              <AssistanceSwitch
-                key={item.testID}
-                {...item}
-                onColor={colors.textOnAccent}
+          {assistance.length > 1 ? (
+            <Pressable
+              testID="btn.breathe.guidance"
+              accessibilityRole="button"
+              accessibilityLabel={t('trainer.guidance')}
+              accessibilityState={{ expanded }}
+              onPress={() => setExpanded((open) => !open)}
+              className="min-h-12 flex-row items-center justify-center gap-2 active:opacity-70">
+              <IconSymbol name="waveform" color={colors.accentText} size={19} />
+              <Text variant="label">{t('trainer.guidance')}</Text>
+              <IconSymbol
+                name={expanded ? 'chevron.up' : 'chevron.down'}
+                color={colors.accentText}
+                size={18}
               />
-            ))}
-          </View>
+            </Pressable>
+          ) : null}
+          {expanded || assistance.length === 1 ? (
+            <View className="flex-row flex-wrap items-center justify-center gap-2">
+              {assistance.map((item) => (
+                <AssistanceSwitch
+                  key={item.testID}
+                  {...item}
+                  onColor={colors.textOnAccent}
+                />
+              ))}
+            </View>
+          ) : null}
         </View>
       </BlurView>
     </View>

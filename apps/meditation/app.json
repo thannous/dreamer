@@ -143,6 +143,7 @@
         "./plugins/withAndroidDefaultLabel",
         "Meditation"
       ],
+      "./plugins/withAndroidFontScale",
       "expo-image"
     ],
     "experiments": {

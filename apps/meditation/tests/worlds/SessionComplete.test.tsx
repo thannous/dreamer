@@ -10,11 +10,18 @@ import { TID } from '@/lib/testIDs';
 import { StorageKey } from '@/services/storageService';
 
 const mockDismissTo = jest.fn();
+const mockPush = jest.fn();
+let mockSeconds: string | undefined;
+let mockEnabled = false;
+
+jest.mock('@/context/SettingsContext', () => ({
+  useSettings: () => ({ loaded: true, reminders: { enabled: mockEnabled } }),
+}));
 
 jest.mock('expo-router', () => ({
   useIsFocused: () => true,
-  useLocalSearchParams: () => ({ id: 'sleep-descent' }),
-  useRouter: () => ({ dismissTo: mockDismissTo }),
+  useLocalSearchParams: () => ({ id: 'sleep-descent', listenedSec: mockSeconds }),
+  useRouter: () => ({ dismissTo: mockDismissTo, push: mockPush }),
 }));
 
 jest.mock('@/context/WorldPurchaseContext', () => ({
@@ -33,6 +40,33 @@ jest.mock('uniwind', () => ({
 }));
 
 describe('immersive session completion', () => {
+  beforeEach(() => {
+    mockSeconds = undefined;
+    mockEnabled = false;
+  });
+
+  it.each([['0', '0 min'], ['539', '8 min 59 s']])('reports %s s heard without crediting a seek', (seconds, duration) => {
+    mockSeconds = seconds;
+    render(<SessionCompleteScreen />);
+    expect(screen.getByTestId('complete.record')).toHaveTextContent(`${duration} · Constellation`);
+    expect(screen.getByText('Playback ended')).toBeTruthy();
+    expect(screen.getByText(/less than 90%/)).toBeTruthy();
+    expect(screen.queryByTestId('btn.complete.reminder')).toBeNull();
+  });
+
+  it('offers a reminder after a credited practice without asking for permission on its own', () => {
+    mockSeconds = '540';
+    const view = render(<SessionCompleteScreen />);
+    expect(screen.getByTestId('complete.record')).toHaveTextContent('9 min · Constellation');
+    expect(screen.getByText('Session complete')).toBeTruthy();
+    expect(mockPush).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId('btn.complete.reminder'));
+    expect(mockPush).toHaveBeenCalledWith('/settings/reminders');
+    mockEnabled = true;
+    view.rerender(<SessionCompleteScreen />);
+    expect(screen.queryByTestId('btn.complete.reminder')).toBeNull();
+  });
+
   it('renders the selected world completion artwork and preserves the exit CTA', async () => {
     await AsyncStorage.setItem(StorageKey.world, JSON.stringify('dawn'));
 

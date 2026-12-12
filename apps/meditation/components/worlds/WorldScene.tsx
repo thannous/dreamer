@@ -158,6 +158,8 @@ export type WorldSceneProps = React.PropsWithChildren<{
   artwork: WorldArtworkKey;
   /** Multiplies the world's authored scrim, without changing its hue. */
   scrimStrength?: number;
+  /** A calm, solid ground for text below a session illustration. */
+  quietGround?: boolean;
   /** Pause ambient breathing when a foreground trainer owns the rhythm. */
   breathMotion?: boolean;
   /** Opts a route into the experimental Skia atmosphere. */
@@ -178,6 +180,7 @@ export function WorldScene({
   world,
   artwork,
   scrimStrength = 1,
+  quietGround = false,
   breathMotion = true,
   immersive = false,
   edges = ['top', 'bottom'],
@@ -313,6 +316,13 @@ export function WorldScene({
         />
       ) : null}
 
+      {quietGround ? (
+        <LinearGradient pointerEvents="none" accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          colors={[withAlpha(colors.background, 0.3), withAlpha(colors.background, 0.58),
+            withAlpha(colors.background, 0.94), colors.background]}
+          locations={[0, 0.25, 0.52, 1]} style={StyleSheet.absoluteFill} />
+      ) : null}
       <GrainOverlay opacity={world.appearance === 'dark' ? 0.035 : 0.022} />
 
       <ThemeScope mode={world.appearance}>

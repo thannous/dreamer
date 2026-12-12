@@ -1,6 +1,8 @@
 import {
+  availableFadeTimers,
   clampSeek,
   COMPLETION_RATIO,
+  createListeningClock,
   effectiveDuration,
   FADE_TAIL_SEC,
   fadeVolume,
@@ -8,6 +10,33 @@ import {
   isPractised,
   seekBy,
 } from '@/lib/audio';
+
+describe('listening time', () => {
+  it('resumes actual listening without crediting a paused seek or the pause itself', () => {
+    const clock = createListeningClock(13);
+    clock.reset(60, true, 0);
+    expect(clock.observe(62, false, 2000)).toBe(15);
+    clock.reset(276, false, 4000);
+    expect(clock.observe(276, true, 200_000)).toBe(15);
+    expect(clock.observe(300, false, 224_000)).toBe(39);
+  });
+
+  it('bounds time by playback and elapsed seconds across seeks and delayed native ticks', () => {
+    const clock = createListeningClock();
+    clock.reset(0, true, 0);
+    expect(clock.observe(270, true, 1000)).toBe(1);
+    clock.reset(30, true, 1000);
+    expect(clock.observe(50, true, 31_000)).toBe(21);
+    expect(clock.observe(300, false, 271_000)).toBe(271);
+  });
+});
+
+it('only offers timers that stop playback before the end', () => {
+  expect(availableFadeTimers(23)).toEqual([]);
+  expect(availableFadeTimers(300)).toEqual([]);
+  expect(availableFadeTimers(301)).toEqual([5]);
+  expect(availableFadeTimers(1200)).toEqual([5, 10, 15]);
+});
 
 describe('formatTime', () => {
   it('pads the seconds', () => {

@@ -2,26 +2,27 @@ import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { WorldPage } from '@/components/worlds/WorldPage';
-import { BackLink, Button, Card, Chip, Text, TextField } from '@/components/ui';
+import { ArtworkGlassPanel, BackLink, Button, Chip, IconSymbol, Text, TextField } from '@/components/ui';
+import { Themes } from '@/constants/theme';
 import { useTranslation } from '@/context/LanguageContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { usePlayerCommands } from '@/context/PlayerContext';
 import { useSettings } from '@/context/SettingsContext';
+import { useWorld } from '@/context/WorldContext';
 import type { TranslationKey } from '@/lib/i18n';
-import {
-  DAILY_INTENTIONS,
-  PRACTICE_GOALS,
-  type DailyIntention,
-} from '@/lib/types';
+import { DAILY_INTENTIONS, PRACTICE_GOALS } from '@/lib/types';
 import { cancelAll } from '@/services/notificationService';
 import { clearAll } from '@/services/storageService';
 
 export default function AccountScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { world } = useWorld();
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width / fontScale < 360;
   const { profile, setProfile } = useSettings();
   const { state, update, reset } = useOnboarding();
   const { close: closePlayer } = usePlayerCommands();
@@ -73,18 +74,20 @@ export default function AccountScreen() {
           <Text variant="bodySm">{t('account.subtitle')}</Text>
         </View>
 
-        <Card className="gap-4">
-          <View className="flex-row items-center gap-4">
-            <View className="h-16 w-16 overflow-hidden rounded-full border border-hairline bg-ink-panel">
+        <ArtworkGlassPanel appearance={world.appearance} contentStyle={{ gap: 16, padding: 16 }}>
+          <View className={stacked ? 'gap-3' : 'flex-row items-center gap-4'}>
+            <View className="h-16 w-16 items-center justify-center self-center overflow-hidden rounded-full border border-hairline bg-ink-panel">
               {profile.avatarUri ? (
-                <Image source={{ uri: profile.avatarUri }} style={{ flex: 1 }} contentFit="cover" />
-              ) : null}
+                <Image source={{ uri: profile.avatarUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+              ) : <IconSymbol name="person" size={28} color={Themes[world.appearance].accentText} />}
             </View>
-            <View className="flex-1 gap-2">
-              <Button label={t('account.photo.choose')} variant="secondary" onPress={pickPhoto} />
+            <View className={stacked ? 'gap-2' : 'flex-1 gap-2'}>
+              <Button label={t('account.photo.choose')} labelVariant="label" size="md" variant="secondary" onPress={pickPhoto} />
               {profile.avatarUri ? (
                 <Button
                   label={t('account.photo.remove')}
+                  size="md"
+                  labelVariant="label"
                   variant="ghost"
                   onPress={() => setProfile({ avatarUri: null })}
                 />
@@ -99,15 +102,17 @@ export default function AccountScreen() {
             placeholder={t('account.name.placeholder')}
             autoCapitalize="words"
           />
-        </Card>
+        </ArtworkGlassPanel>
 
-        <View className="gap-3">
+        <ArtworkGlassPanel appearance={world.appearance} testID="account.preferences"
+          contentStyle={{ gap: 12, padding: 16 }}>
           <Text variant="h2">{t('account.preferences')}</Text>
           <Text variant="overline">{t('account.goals')}</Text>
           <View className="flex-row flex-wrap gap-2">
             {PRACTICE_GOALS.map((goal) => (
               <Chip
                 key={goal}
+                className="min-h-12 max-w-full"
                 label={t(`onboarding.goals.${goal}` as TranslationKey)}
                 selected={state.goals.includes(goal)}
                 accessibilityLabel={t(`onboarding.goals.${goal}` as TranslationKey)}
@@ -126,16 +131,17 @@ export default function AccountScreen() {
             {DAILY_INTENTIONS.map((minutes) => (
               <Chip
                 key={minutes}
+                className="min-h-12"
                 label={t('onboarding.intention.minutes', { count: minutes })}
                 selected={state.dailyIntentionMin === minutes}
                 accessibilityLabel={t('onboarding.intention.minutes', { count: minutes })}
                 onPress={() => {
-                  void update({ dailyIntentionMin: minutes as DailyIntention });
+                  void update({ dailyIntentionMin: minutes });
                 }}
               />
             ))}
           </View>
-        </View>
+        </ArtworkGlassPanel>
 
         <Button label={t('account.reset')} variant="ghost" onPress={eraseEverything} />
       </ScrollView>

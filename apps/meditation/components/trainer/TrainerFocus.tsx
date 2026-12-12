@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import React from 'react';
 import { View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
@@ -14,16 +15,15 @@ import { WorldTrainerSignature } from './WorldTrainerSignature';
 type Props = {
   accent: AccentPair;
   compact: boolean;
+  largeText: boolean;
   cycleCurrent: number;
   cycleLabel: string;
   cycleTotal: number;
-  finished: boolean;
-  nextLabel: string | null;
-  phaseCue: string | null;
   phaseLabel: string;
   phaseProgress: number;
   phaseRemainingSec: number;
-  ready?: boolean;
+  live: boolean;
+  paused: boolean;
   reducedMotion: boolean;
   remainingLabel: string;
   ringSize: number;
@@ -32,23 +32,20 @@ type Props = {
   worldMotion: WorldMotion;
 };
 
-/**
- * The trainer's single focal point. The engine-owned ring remains the only
- * moving geometry; copy, countdown and progress merely explain its state.
- */
+/** The verb stays fixed as the halo moves. It must remain accessible even
+ * when the engine animation is hidden from the accessibility tree. */
 export function TrainerFocus({
   accent,
   compact,
+  largeText,
   cycleCurrent,
   cycleLabel,
   cycleTotal,
-  finished,
-  nextLabel,
-  phaseCue,
   phaseLabel,
   phaseProgress,
   phaseRemainingSec,
-  ready = false,
+  live,
+  paused,
   reducedMotion,
   remainingLabel,
   ringSize,
@@ -56,63 +53,61 @@ export function TrainerFocus({
   phaseTestID,
   worldMotion,
 }: Props) {
+  const phase = (
+    <Text
+      testID={phaseTestID}
+      variant={compact ? 'h2' : 'h1'}
+      className="text-center"
+      accessibilityRole="header">
+      {phaseLabel}
+    </Text>
+  );
+
   return (
-    <View
-      className={`w-full items-center ${compact ? 'shrink gap-2 pt-1' : 'flex-1 justify-center gap-5'}`}>
-      <View className="w-full items-center gap-2 px-1">
-        <Text
-          testID={phaseTestID}
-          variant={compact ? 'h2' : 'hero'}
-          className="text-center"
-          accessibilityRole="header">
-          {phaseLabel}
-        </Text>
-        {phaseCue && !compact ? (
-          <Text variant="bodySm" tone="muted" className="text-center">
-            {phaseCue}
-          </Text>
-        ) : null}
-      </View>
-
-      {ready && compact ? null : reducedMotion || compact ? (
-        <BreathGauge
-          progress={phaseProgress}
-          remainingSec={phaseRemainingSec}
-          compact={compact}
-        />
+    <View className={`w-full items-center justify-center ${compact ? 'gap-2' : 'gap-4'}`}>
+      {largeText ? (
+        <>
+          {phase}
+          {live ? (
+            <BreathGauge progress={phaseProgress} remainingSec={phaseRemainingSec} compact={compact} />
+          ) : null}
+        </>
       ) : (
-        <View
-          className="items-center justify-center"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants">
-          <WorldTrainerSignature motion={worldMotion} size={ringSize}>
-            <BreathRing scale={scale} accent={accent} size={ringSize} />
-          </WorldTrainerSignature>
-          <View className="absolute inset-0 items-center justify-center">
-            <Text variant="h1">{finished || ready ? '·' : phaseRemainingSec}</Text>
+        <WorldTrainerSignature motion={worldMotion} size={ringSize}>
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {reducedMotion ? (
+              <Image
+                accessible={false}
+                source={require('@/assets/onboarding/breath-halo-v2.png')}
+                contentFit="contain"
+                style={{ width: ringSize, height: ringSize, opacity: 0.85, transform: [{ scale: 1.3 }] }}
+              />
+            ) : (
+              <BreathRing scale={scale} accent={accent} size={ringSize} />
+            )}
           </View>
-        </View>
+          <View className="absolute inset-0 items-center justify-center gap-1">
+            {phase}
+            {live && reducedMotion ? (
+              <View style={{ width: ringSize * 0.75 }}>
+                <BreathGauge progress={phaseProgress} remainingSec={phaseRemainingSec} compact />
+              </View>
+            ) : live ? (
+              <Text variant="hero" tone="accent">{phaseRemainingSec}</Text>
+            ) : null}
+          </View>
+        </WorldTrainerSignature>
       )}
-
-      <View className={`w-full items-center ${compact ? 'gap-2 px-1' : 'gap-3 px-7'}`}>
-        {nextLabel && !compact ? (
-          <Text variant="caption" tone="default" className="text-center">
-            {nextLabel}
-          </Text>
-        ) : null}
-        <Text variant="h3" className="text-center">
-          {remainingLabel}
-        </Text>
-        {ready ? null : (
-          <TrainerProgress
-            compact={compact}
-            current={cycleCurrent}
-            label={cycleLabel}
-            ready={ready}
-            total={cycleTotal}
-          />
-        )}
-      </View>
+      {live ? (
+        <TrainerProgress
+          current={cycleCurrent}
+          label={cycleLabel}
+          total={cycleTotal}
+          remainingLabel={remainingLabel}
+        />
+      ) : paused ? (
+        <Text variant="body">{remainingLabel}</Text>
+      ) : null}
     </View>
   );
 }

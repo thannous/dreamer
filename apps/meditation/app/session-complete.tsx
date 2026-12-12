@@ -12,10 +12,11 @@ import { PaperTheme } from '@/constants/theme';
 import { resolveAccessibleWorld } from '@/constants/worlds';
 import { SESSION_BY_ID } from '@/content/sessions';
 import { useTranslation } from '@/context/LanguageContext';
+import { useSettings } from '@/context/SettingsContext';
 import { useWorld } from '@/context/WorldContext';
 import { useWorldPurchases } from '@/context/WorldPurchaseContext';
 import { TID } from '@/lib/testIDs';
-import { toMinutes } from '@/lib/library';
+import { isPractised } from '@/lib/audio';
 
 /** The Noctalia journal app, if it is installed; its store page otherwise. */
 const NOCTALIA_DEEP_LINK = 'noctalia://recording';
@@ -32,18 +33,29 @@ const PAPER_CLEAR = `${PAPER}00`;
  * undo the twenty minutes that came before it.
  */
 export default function SessionCompleteScreen() {
-  const { id, worldId: worldParam } = useLocalSearchParams<{
+  const { id, worldId: worldParam, listenedSec } = useLocalSearchParams<{
     id: string;
     worldId?: string;
+    listenedSec?: string;
   }>();
   const router = useRouter();
   const { t } = useTranslation();
+  const { reminders, loaded } = useSettings();
   const { height } = useWindowDimensions();
   const { world: selectedWorld } = useWorld();
   const { isWorldOwned } = useWorldPurchases();
   const world = resolveAccessibleWorld([worldParam, selectedWorld.id], isWorldOwned);
 
   const session = id ? SESSION_BY_ID[id] : undefined;
+
+  // Legacy completion links have no playback measurement. Never mistake an
+  // explicit zero (seeking directly to the end) for that older format.
+  const measured = listenedSec === undefined ? session?.durationSec : Number(listenedSec);
+  const seconds = measured && Number.isFinite(measured) ? Math.max(0, Math.floor(measured)) : 0;
+  const credited = !!session && isPractised(seconds, session.durationSec);
+  const duration = seconds % 60
+    ? t('history.duration', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 })
+    : t('common.minutes', { count: seconds / 60 });
 
   const openNoctalia = () => {
     // The sibling app may not be installed: opening its scheme then fails and
@@ -83,12 +95,15 @@ export default function SessionCompleteScreen() {
                 />
               </View>
               <Text variant="saga" accessibilityRole="header" maxFontSizeMultiplier={1.4}>
-                {t('complete.title')}
+                {t(credited ? 'complete.title' : 'complete.partial')}
               </Text>
               {session ? (
                 <Text variant="body" testID="complete.record">
-                  {t('common.minutes', { count: toMinutes(session.durationSec) })} · {t(world.nameKey)}
+                  {duration} · {t(world.nameKey)}
                 </Text>
+              ) : null}
+              {session && !credited ? (
+                <Text variant="bodySm">{t('complete.uncredited')}</Text>
               ) : null}
             </View>
             <View className="gap-3">
@@ -97,6 +112,15 @@ export default function SessionCompleteScreen() {
                 label={t('complete.home')}
                 onPress={() => router.dismissTo('/(drawer)/(tabs)')}
               />
+              {credited && loaded && !reminders.enabled ? (
+                <Button
+                  testID="btn.complete.reminder"
+                  variant="ghost"
+                  size="md"
+                  label={t('reminders.configure')}
+                  onPress={() => router.push('/settings/reminders')}
+                />
+              ) : null}
               {session?.categorySlug === 'dream-prep' ? (
                 <Button label={t('complete.dream.title')} variant="ghost" onPress={openNoctalia} />
               ) : null}

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { ArtworkGlassPanel, Text } from '@/components/ui';
@@ -34,6 +34,8 @@ export function SessionCard({ session, variant = 'row', appearance, testID, list
   const { favorites } = useLibraryMetadata();
   const { subscriptionsEnabled = true, isPlus } = useSubscription();
   const { style, handlePressIn, handlePressOut } = usePressMotion({ surface: 'card' });
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width / fontScale < 280;
 
   const title = t(`session.${session.id}.title` as TranslationKey);
   const minutes = toMinutes(session.durationSec);
@@ -85,7 +87,7 @@ export function SessionCard({ session, variant = 'row', appearance, testID, list
         variant="caption"
         tone="muted"
         testID={testID ? `${testID}.method` : undefined}>
-        {methodLabel}
+        {method}
       </Text>
     </View>
   );
@@ -141,15 +143,15 @@ export function SessionCard({ session, variant = 'row', appearance, testID, list
 
   const rowContent = (
     <>
-      {!panelAppearance ? (
-        <SessionArtwork
-          accent={session.accent}
-          source={artwork}
-          rounded="md"
-          className={savedList ? 'h-12 w-12' : 'h-16 w-16'}
-        />
-      ) : null}
-      <View className="min-w-0 flex-1">
+      <SessionArtwork
+        accent={session.accent}
+        source={artwork}
+        appearance={appearance}
+        rounded="md"
+        className={stacked ? 'h-24 w-full' : savedList ? 'h-12 w-12' : 'h-20 w-20'}
+        testID={testID ? `${testID}.thumbnail` : undefined}
+      />
+      <View className={stacked ? 'min-w-0' : 'min-w-0 flex-1'}>
         {/* A list row names the session, its length and its method. The three
             benefits stay in the accessible name and on the session page: six
             lines per card made the catalogue a wall of text. */}
@@ -165,8 +167,8 @@ export function SessionCard({ session, variant = 'row', appearance, testID, list
             {savedLabel}
           </Text>
         ) : null}
+        {accessBadge}
       </View>
-      {accessBadge ? <View className="ml-2 max-w-[30%] items-end">{accessBadge}</View> : null}
     </>
   );
 
@@ -182,13 +184,12 @@ export function SessionCard({ session, variant = 'row', appearance, testID, list
       className={
         panelAppearance
           ? 'rounded-xl'
-          : 'flex-row items-start gap-4 rounded-xl border border-hairline bg-ink-card p-3'
+          : `gap-3 rounded-xl border border-hairline bg-ink-card p-3 ${stacked ? '' : 'flex-row items-start'}`
       }>
       {panelAppearance ? (
         <ArtworkGlassPanel
           appearance={panelAppearance}
-          artwork={artwork}
-          contentStyle={styles.glassRow}
+          contentStyle={stacked ? styles.stacked : styles.glassRow}
           testID={testID ? `${testID}.glass` : undefined}>
           {rowContent}
         </ArtworkGlassPanel>
@@ -202,8 +203,12 @@ export function SessionCard({ session, variant = 'row', appearance, testID, list
 const styles = StyleSheet.create({
   glassRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 16,
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+  },
+  stacked: {
+    gap: 12,
     padding: 12,
   },
 });

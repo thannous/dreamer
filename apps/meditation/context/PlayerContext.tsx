@@ -21,6 +21,7 @@ import { useLibraryCommands } from '@/context/LibraryContext';
 import { useTranslation } from '@/context/LanguageContext';
 import {
   clampSeek,
+  createListeningClock,
   effectiveDuration,
   fadeVolume,
   isPractised,
@@ -29,7 +30,7 @@ import {
   type FadeTimerMinutes,
 } from '@/lib/audio';
 import type { TranslationKey } from '@/lib/i18n';
-import { RESUME_MAX_RATIO, type MeditationSession, type SessionId } from '@/lib/types';
+import { RESUME_MAX_RATIO, type ListeningProgress, type MeditationSession, type SessionId } from '@/lib/types';
 import * as audio from '@/services/audioService';
 
 /** How often the listening position is written to storage. */
@@ -50,7 +51,7 @@ type PlayerContextValue = {
   fadeMinutes: FadeTimerMinutes | null;
   /** Seconds left on the fade timer, or null when none is running. */
   fadeRemainingSec: number | null;
-  open: (sessionId: SessionId, startAtSec?: number, worldId?: WorldId) => void;
+  open: (sessionId: SessionId, startAtSec?: number, worldId?: WorldId, listening?: ListeningProgress) => void;
   toggle: () => void;
   seekTo: (seconds: number) => void;
   skip: (deltaSec: number) => void;
@@ -68,7 +69,7 @@ const PlayerProgressContext = createContext<PlayerProgress | null>(null);
 
 export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const router = useRouter();
-  const { recordProgress, recordPractice } = useLibraryCommands();
+  const { recordProgress } = useLibraryCommands();
   const { t } = useTranslation();
 
   const [session, setSession] = useState<MeditationSession | null>(null);
@@ -88,8 +89,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
   const lastPersistedRef = useRef(0);
   const pendingSeekRef = useRef<number | null>(null);
   const seekRequestRef = useRef(0);
-  const completedRef = useRef(false);
-  const practisedLoggedRef = useRef(false);
+  const listeningRef = useRef({ id: '', clock: createListeningClock() });
   const openGenerationRef = useRef(0);
   const statusRef = useRef<PlayerStatus>('idle');
   const sessionRef = useRef<MeditationSession | null>(null);
@@ -98,7 +98,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
   const fadeRemainingRef = useRef<number | null>(null);
   /** Wall-clock moment the running fade timer ends; null while it is not counting. */
   const fadeEndsAtRef = useRef<number | null>(null);
-  const advanceFadeTimerRef = useRef<() => void>(() => {});
+  const advanceFadeTimerRef = useRef<() => boolean>(() => false);
 
   useEffect(() => {
     audio.configureAudioSession().catch(() => {
@@ -125,8 +125,13 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
   const durationSec = effectiveDuration(loadedDuration, session?.durationSec ?? 0);
 
   const persist = useCallback(
-    (sessionId: SessionId, positionValue: number, completed = false) => {
-      recordProgress(sessionId, Math.round(positionValue), completed).catch(() => {});
+    (sessionId: SessionId, positionValue: number) => {
+      const { id, clock } = listeningRef.current;
+      const duration = SESSION_BY_ID[sessionId].durationSec;
+      const seconds = Math.min(clock.seconds, duration);
+      recordProgress(sessionId, Math.round(positionValue), isPractised(seconds, duration), {
+        id, seconds,
+      }).catch(() => {});
     },
     [recordProgress]
   );
@@ -158,6 +163,16 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
     setFadeRemaining(null);
   }, []);
 
+  const finish = useCallback((current: MeditationSession, currentWorld: WorldId) => {
+    const heard = Math.min(listeningRef.current.clock.seconds, current.durationSec);
+    // Keep an incomplete session below the threshold after rounding for display.
+    const listenedSec = isPractised(heard, current.durationSec) ? Math.round(heard) : Math.floor(heard);
+    openGenerationRef.current += 1;
+    teardown();
+    resetIdleState();
+    router.replace(`/session-complete?id=${current.id}&worldId=${currentWorld}&listenedSec=${listenedSec}`);
+  }, [resetIdleState, router, teardown]);
+
   const recoverFailedSeek = useCallback(
     (
       player: audio.PlayerHandle,
@@ -179,6 +194,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
         ? Math.max(0, reportedPosition)
         : positionSecRef.current;
       lastPersistedRef.current = nativePosition;
+      listeningRef.current.clock.reset(nativePosition, player.playing);
       positionSecRef.current = nativePosition;
       setPositionSec(nativePosition);
       persist(sessionId, nativePosition);
@@ -187,7 +203,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
   );
 
   const open = useCallback(
-    (sessionId: SessionId, startAtSec = 0, openedWorldId?: WorldId) => {
+    (sessionId: SessionId, startAtSec = 0, openedWorldId?: WorldId, listening?: ListeningProgress) => {
       const next = SESSION_BY_ID[sessionId];
       if (!next) return;
 
@@ -204,11 +220,11 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
       const generation = ++openGenerationRef.current;
       seekRequestRef.current += 1;
       teardown();
-      // A position past the practice threshold was counted when playback first
-      // crossed it; resuming there must not log a second completion.
-      const alreadyPractised = isPractised(startAt, next.durationSec);
-      completedRef.current = alreadyPractised;
-      practisedLoggedRef.current = alreadyPractised;
+      const previous = startAt > 0 ? listening : undefined;
+      listeningRef.current = {
+        id: previous?.id ?? `${Date.now()}-${generation}`,
+        clock: createListeningClock(previous?.seconds),
+      };
       pendingSeekRef.current = null;
       lastPersistedRef.current = startAt;
       setSession(next);
@@ -275,33 +291,25 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
               setStatus('unavailable');
               return;
             }
-            // With the screen off Android stops JavaScript timers, not these
-            // native ticks: they are what ends a sleep timer on time.
-            advanceFadeTimerRef.current();
             const pendingSeek = pendingSeekRef.current;
-            if (
-              pendingSeek !== null &&
-              Math.abs(statusUpdate.currentTime - pendingSeek) > SEEK_SETTLE_SEC
-            ) {
-              const nextStatus: PlayerStatus = statusUpdate.playing ? 'playing' : 'paused';
-              statusRef.current = nextStatus;
-              setStatus(nextStatus);
-              setLoadedDuration(statusUpdate.duration);
-              if (textureRef.current) {
-                if (statusUpdate.playing && !statusUpdate.didJustFinish && soundEnabledRef.current) {
-                  audio.play(textureRef.current);
-                } else {
-                  audio.pause(textureRef.current);
-                }
-              }
-              return;
-            }
-            if (pendingSeek !== null) {
+            const settled = pendingSeek === null ||
+              Math.abs(statusUpdate.currentTime - pendingSeek) <= SEEK_SETTLE_SEC;
+            const { clock } = listeningRef.current;
+            const wasPractised = isPractised(clock.seconds, next.durationSec);
+            if (settled) {
               pendingSeekRef.current = null;
+              clock.observe(
+                statusUpdate.currentTime,
+                statusUpdate.playing && !statusUpdate.isBuffering && !statusUpdate.didJustFinish
+              );
+              setPositionSec(statusUpdate.currentTime);
+              positionSecRef.current = statusUpdate.currentTime;
             }
             setLoadedDuration(statusUpdate.duration);
-            setPositionSec(statusUpdate.currentTime);
-            positionSecRef.current = statusUpdate.currentTime;
+            // Screen-off Android can deliver only native ticks. An expiry
+            // saves this tick's position and pauses both tracks. Never replay
+            // the texture based on the status from before that pause.
+            if (!statusUpdate.didJustFinish && advanceFadeTimerRef.current()) return;
             const nextStatus: PlayerStatus = statusUpdate.playing ? 'playing' : 'paused';
             statusRef.current = nextStatus;
             setStatus(nextStatus);
@@ -313,40 +321,16 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
               }
             }
 
-            if (statusUpdate.currentTime - lastPersistedRef.current >= PERSIST_EVERY_SEC) {
+            if (!settled) return;
+            const practised = isPractised(clock.seconds, next.durationSec);
+            if (statusUpdate.didJustFinish || (practised && !wasPractised) ||
+              statusUpdate.currentTime - lastPersistedRef.current >= PERSIST_EVERY_SEC) {
               lastPersistedRef.current = statusUpdate.currentTime;
               persist(next.id, statusUpdate.currentTime);
             }
 
-            const total = effectiveDuration(statusUpdate.duration, next.durationSec);
-            if (isPractised(statusUpdate.currentTime, total)) {
-              if (!completedRef.current) {
-                completedRef.current = true;
-                persist(next.id, statusUpdate.currentTime, true);
-              }
-              if (!practisedLoggedRef.current) {
-                practisedLoggedRef.current = true;
-                recordPractice({
-                  sessionId: next.id,
-                  seconds: Math.round(statusUpdate.currentTime),
-                }).catch(() => {});
-              }
-            }
-
-            if (statusUpdate.didJustFinish) {
-              if (!completedRef.current) {
-                completedRef.current = true;
-                persist(next.id, statusUpdate.currentTime, true);
-              }
-              if (generation !== openGenerationRef.current) return;
-              const worldParam = `&worldId=${resolvedWorldId}`;
-              router.replace(`/session-complete?id=${next.id}${worldParam}`);
-              // Release after the native finish: session-complete has no
-              // transport, and a leftover looping handle would keep lock-screen
-              // controls or a mini-player for a session that already ended.
-              openGenerationRef.current += 1;
-              teardown();
-              resetIdleState();
+            if (statusUpdate.didJustFinish && generation === openGenerationRef.current) {
+              finish(next, resolvedWorldId);
             }
           });
 
@@ -357,6 +341,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
               .seekTo(player, startAt)
               .catch(() => recoverFailedSeek(player, next.id, startAt, requestId));
           }
+          listeningRef.current.clock.reset(startAt, true);
           audio.play(player);
           if (soundEnabledRef.current && textureRef.current) audio.play(textureRef.current);
         } catch {
@@ -368,11 +353,9 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
       })();
     },
     [
+      finish,
       persist,
-      recordPractice,
       recoverFailedSeek,
-      resetIdleState,
-      router,
       t,
       teardown,
     ]
@@ -384,6 +367,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
     if (!player || currentStatus === 'loading' || currentStatus === 'unavailable' || currentStatus === 'idle') return;
 
     if (currentStatus === 'playing') {
+      listeningRef.current.clock.reset(positionSecRef.current, false);
       audio.pause(player);
       statusRef.current = 'paused';
       setStatus('paused');
@@ -392,6 +376,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
       return;
     }
 
+    listeningRef.current.clock.reset(positionSecRef.current, true);
     audio.play(player);
     statusRef.current = 'playing';
     setStatus('playing');
@@ -402,19 +387,26 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
     (seconds: number) => {
       const player = playerRef.current;
       const currentSession = sessionRef.current;
-      if (!player || !currentSession) return;
+      if (!player || !currentSession || !Number.isFinite(seconds)) return;
       const target = clampSeek(seconds, durationRef.current);
+      listeningRef.current.clock.reset(target, statusRef.current === 'playing');
       const requestId = ++seekRequestRef.current;
       pendingSeekRef.current = target;
       lastPersistedRef.current = target;
       positionSecRef.current = target;
       setPositionSec(target);
       persist(currentSession.id, target);
+      if (target >= durationRef.current) {
+        // A paused native handle need not emit a final event when scrubbed
+        // to the end. Close it now, with the time heard before the jump.
+        finish(currentSession, worldId ?? DEFAULT_WORLD_ID);
+        return;
+      }
       audio
         .seekTo(player, target)
         .catch(() => recoverFailedSeek(player, currentSession.id, target, requestId));
     },
-    [persist, recoverFailedSeek]
+    [finish, persist, recoverFailedSeek, worldId]
   );
 
   const skip = useCallback(
@@ -463,9 +455,9 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
   const advanceFadeTimer = useCallback(() => {
     const endsAt = fadeEndsAtRef.current;
     const remaining = fadeRemainingRef.current;
-    if (endsAt === null || remaining === null || statusRef.current !== 'playing') return;
+    if (endsAt === null || remaining === null || statusRef.current !== 'playing') return false;
     const next = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-    if (next === remaining) return;
+    if (next === remaining) return false;
     const player = playerRef.current;
     if (player) audio.setVolume(player, soundEnabledRef.current ? fadeVolume(next, primaryVolumeRef.current) : 0);
     if (textureRef.current) {
@@ -475,6 +467,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
     setFadeRemaining(fadeRemainingRef.current);
     if (next <= 0) {
       fadeEndsAtRef.current = null;
+      listeningRef.current.clock.reset(positionSecRef.current, false);
       if (player) audio.pause(player);
       if (textureRef.current) audio.pause(textureRef.current);
       // The timer is spent: the next play starts at full volume, with no
@@ -484,7 +477,9 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
       statusRef.current = 'paused';
       setStatus('paused');
       if (sessionRef.current) persistRef.current(sessionRef.current.id, positionSecRef.current);
+      return true;
     }
+    return false;
   }, [restoreVolumes]);
 
   useLayoutEffect(() => {
@@ -560,6 +555,7 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
     const positionChanged = positionSecRef.current !== nativePosition;
 
     positionSecRef.current = nativePosition;
+    listeningRef.current.clock.observe(nativePosition, nativePlaying);
     setPositionSec(nativePosition);
     statusRef.current = nextStatus;
     setStatus(nextStatus);
