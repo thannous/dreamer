@@ -15,6 +15,7 @@ const mockBack = jest.fn();
 const mockCanGoBack = jest.fn(() => true);
 let mockRouteParams = { program: 'mild', session: '1' };
 let mockAudioSafetyAccepted = false;
+let mockLocale: 'en' | 'fr' | 'de' | 'it' | 'es' = 'en';
 let mockWakeSensitivity: 'sensitive' | 'not_sensitive' | null = 'not_sensitive';
 let mockReduceMotion = false;
 let mockDreams: { id: number; title: string; transcript: string }[] = [];
@@ -74,6 +75,18 @@ function addMildSource() {
     distinctDreamCount: 2,
     sourceDreamIds: ['42'],
   }];
+}
+
+function openOptionalLesson(technique: 'mild' | 'ssild' | 'wbtb') {
+  const { getLucidContent } = jest.requireActual<typeof import('@/apps/lucid/core/lib/content')>('@/apps/lucid/core/lib/content');
+  const currentDay = technique === 'wbtb' ? 5 : 6;
+  const { sessions } = getLucidContent(mockLocale).programs[technique];
+  mockRouteParams = { program: technique, session: String(currentDay) };
+  mockProgress = [{
+    technique, currentDay, status: 'active',
+    completedExerciseIds: sessions.slice(0, currentDay - 1).map(({ id }) => id),
+  }];
+  return sessions[currentDay - 1];
 }
 
 jest.mock('expo-router', () => ({
@@ -212,7 +225,7 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => {
         preferences: { audioCuesEnabled: true },
         progress: mockProgress,
       },
-      content: getLucidContent('en'),
+      content: getLucidContent(mockLocale),
       activeDreamSigns: mockActiveDreamSigns,
       completeProgramSession: mockCompleteProgramSession,
       updateGuidedRitual: mockUpdateGuidedRitual,
@@ -235,6 +248,7 @@ describe('Lucid Trainer session', () => {
     mockRouteParams = { program: 'mild', session: '1' };
     mockProgress = [];
     mockAudioSafetyAccepted = false;
+    mockLocale = 'en';
     mockDebt = false;
     mockWakeSensitivity = 'not_sensitive';
     mockReduceMotion = false;
@@ -266,6 +280,7 @@ describe('Lucid Trainer session', () => {
   });
 
   it.each(['mild', 'ssild'] as const)('teaches and explicitly validates all seven %s lessons, separately from the free ritual', async (technique) => {
+    mockAudioSafetyAccepted = true;
     const { getLucidContent } = jest.requireActual<typeof import('@/apps/lucid/core/lib/content')>('@/apps/lucid/core/lib/content');
     const { sessions } = getLucidContent('en').programs[technique];
     expect(sessions).toHaveLength(7);
@@ -276,6 +291,7 @@ describe('Lucid Trainer session', () => {
         completedExerciseIds: sessions.slice(0, index).map(({ id }) => id),
       }];
       const { unmount } = render(<LucidSessionScreen />);
+      if (session.session === 6) fireEvent.click(screen.getByTestId('lucid-lesson-natural-awakening'));
       expect(screen.getByRole('heading', { name: session.title })).not.toBeNull();
       expect(screen.getByText(`${session.durationMinutes} min`)).not.toBeNull();
       expect(screen.getByText(session.objective)).not.toBeNull();
@@ -292,6 +308,77 @@ describe('Lucid Trainer session', () => {
       await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(index + 1));
       expect(mockCompleteProgramSession).toHaveBeenLastCalledWith(technique, session.id, session.session, 7);
       expect(mockCompleteGuidedRitualSession).not.toHaveBeenCalled();
+      unmount();
+    }
+  });
+
+  it.each(['mild', 'ssild', 'wbtb'] as const)('completes %s with three daytime steps and a reflection without an awakening', async (technique) => {
+    mockAudioSafetyAccepted = true;
+    const original = openOptionalLesson(technique);
+    render(<LucidSessionScreen />);
+    expect(screen.getByText('2 min')).not.toBeNull();
+    expect(screen.getByText(/No nighttime attempt will be logged/)).not.toBeNull();
+    expect(screen.queryByText(original.steps[0])).toBeNull();
+    fireEvent.click(screen.getByTestId('lucid-lesson-natural-awakening'));
+    expect(screen.getByText(original.steps[0])).not.toBeNull();
+    expect(screen.getByText('No alarm is scheduled automatically.')).not.toBeNull();
+    fireEvent.click(screen.getByTestId('lucid-lesson-daytime'));
+    for (let step = 1; step <= 3; step++) {
+      expect(screen.getByTestId(`lucid-session-step-${step}`)).not.toBeNull();
+      expect(screen.queryByText(original.steps[step - 1])).toBeNull();
+      expect(screen.queryByTestId('lucid-session-complete')).toBeNull();
+      if (step > 1) expect(screen.queryByTestId('lucid-lesson-natural-awakening')).toBeNull();
+      fireEvent.click(screen.getByTestId('lucid-lesson-next'));
+    }
+    expect(screen.queryByText(original.reflectionPrompt)).toBeNull();
+    expect(mockCompleteProgramSession).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('lucid-session-complete'));
+    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
+    expect(mockCompleteProgramSession).toHaveBeenCalledWith(technique, original.id, original.session, 7);
+    expect(mockUpdateGuidedRitual).not.toHaveBeenCalled();
+    expect(mockCompleteGuidedRitualSession).not.toHaveBeenCalled();
+  });
+
+  it.each(['mild', 'ssild'] as const)('shows only daytime practice for %s under reduced or blocked safety, and no lesson during recovery', (technique) => {
+    const original = openOptionalLesson(technique);
+    const { rerender } = render(<LucidSessionScreen />);
+    expect(screen.getByText('2 min')).not.toBeNull();
+    expect(screen.queryByTestId('lucid-lesson-natural-awakening')).toBeNull();
+    mockAudioSafetyAccepted = true;
+    rerender(<LucidSessionScreen />);
+    fireEvent.click(screen.getByTestId('lucid-lesson-natural-awakening'));
+    fireEvent.click(screen.getByTestId('lucid-lesson-next'));
+    expect(screen.getByText(original.steps[1])).not.toBeNull();
+    mockWakeSensitivity = 'sensitive';
+    rerender(<LucidSessionScreen />);
+    expect(screen.getByTestId('lucid-session-step-1')).not.toBeNull();
+    expect(screen.getByText('2 min')).not.toBeNull();
+    expect(screen.queryByTestId('lucid-lesson-natural-awakening')).toBeNull();
+    expect(screen.queryByTestId('lucid-ritual-open')).toBeNull();
+    mockDebt = true;
+    rerender(<LucidSessionScreen />);
+    expect(screen.getByText('Recovery ritual tonight')).not.toBeNull();
+    expect(screen.queryByTestId('lucid-lesson-next')).toBeNull();
+    expect(screen.queryByTestId('lucid-session-complete')).toBeNull();
+    expect(mockCompleteProgramSession).not.toHaveBeenCalled();
+  });
+
+  it('keeps WBTB locked when daytime practice would otherwise be available', () => {
+    openOptionalLesson('wbtb');
+    render(<LucidSessionScreen />);
+    expect(screen.getByTestId('lucid-session-unavailable-back')).not.toBeNull();
+    expect(screen.queryByTestId('lucid-lesson-next')).toBeNull();
+  });
+
+  it.each(['fr', 'es', 'de', 'it'] as const)('localizes daytime steps and the awakening choice in %s', (locale) => {
+    mockLocale = locale;
+    mockAudioSafetyAccepted = true;
+    for (const technique of ['mild', 'ssild', 'wbtb'] as const) {
+      const original = openOptionalLesson(technique);
+      const { unmount } = render(<LucidSessionScreen />);
+      expect(screen.getByTestId('lucid-lesson-natural-awakening').textContent).not.toBe('I just woke up naturally');
+      expect(screen.queryByText(original.steps[0])).toBeNull();
+      expect(screen.queryByText(/These three daytime steps/)).toBeNull();
       unmount();
     }
   });

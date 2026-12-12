@@ -168,7 +168,11 @@ function requireCompleteOnboardingAnswers(
   }
 }
 
-export type LucidExperimentInput = {
+// A form retry must upsert the same local record if enqueueing failed
+// after it was written. The key is never part of the sync payload.
+type Submission = { submissionId?: string };
+
+export type LucidExperimentInput = Submission & {
   technique: LucidTechnique | null;
   preparationMinutes: number | null;
   result: LucidExperimentResult | null;
@@ -190,7 +194,8 @@ export type LucidDreamSignDecisionInput = {
   sourceDreamIds: string[];
 };
 
-type RealityCheckInput = Omit<LucidRealityCheck, 'id' | 'occurredAt' | 'updatedAt'>;
+type WeeklyReviewInput = Submission & Omit<LucidWeeklyReview, 'id' | 'completedAt' | 'updatedAt'>;
+type RealityCheckInput = Submission & Omit<LucidRealityCheck, 'id' | 'occurredAt' | 'updatedAt'>;
 
 export type LucidGuidedRitualMutationInput = {
   technique: LucidGuidedRitualTechnique;
@@ -241,7 +246,7 @@ export type LucidTrainerContextValue = {
   addExperiment: (input: LucidExperimentInput) => Promise<LucidExperiment>;
   addRealityCheck: (input: RealityCheckInput) => Promise<LucidRealityCheck>;
   saveDreamSignDecision: (input: LucidDreamSignDecisionInput) => Promise<void>;
-  saveWeeklyReview: (input: Omit<LucidWeeklyReview, 'id' | 'completedAt' | 'updatedAt'>) => Promise<void>;
+  saveWeeklyReview: (input: WeeklyReviewInput) => Promise<void>;
   clearExperimentVoiceCapture: (id: string) => Promise<void>;
   deleteExperiment: (id: string) => Promise<void>;
   syncNow: () => Promise<LucidSyncReplayResult | null>;
@@ -1119,18 +1124,19 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
   );
 
   const addExperiment = useCallback(
-    async (input: LucidExperimentInput) => {
+    async ({ submissionId, ...input }: LucidExperimentInput) => {
       let created: LucidExperiment | null = null;
       const next = await commit((current, now) => {
+        const previous = submissionId ? current.experiments.find(item => item.id === submissionId) : undefined;
         const recallText = input.recallText?.trim();
         const techniqueAutoLink = resolvePreviousNightTechniqueLink(
           current.progress,
-          now,
+          previous?.occurredAt ?? now,
           current.preferences.timeZone
         );
         const experiment: LucidExperiment = {
-          id: Crypto.randomUUID(),
-          occurredAt: now,
+          id: submissionId ?? Crypto.randomUUID(),
+          occurredAt: previous?.occurredAt ?? now,
           updatedAt: now,
           technique: input.technique,
           preparationMinutes: input.preparationMinutes,
@@ -1176,12 +1182,13 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
   );
 
   const addRealityCheck = useCallback(
-    async (input: RealityCheckInput) => {
+    async ({ submissionId, ...input }: RealityCheckInput) => {
       let created: LucidRealityCheck | null = null;
       await commit((current, now) => {
+        const previous = submissionId ? current.realityChecks.find(item => item.id === submissionId) : undefined;
         created = {
-          id: Crypto.randomUUID(),
-          occurredAt: now,
+          id: submissionId ?? Crypto.randomUUID(),
+          occurredAt: previous?.occurredAt ?? now,
           updatedAt: now,
           ...input,
           ...(input.observedDetail !== undefined
@@ -1276,11 +1283,12 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
   );
 
   const saveWeeklyReview = useCallback(
-    async (input: Omit<LucidWeeklyReview, 'id' | 'completedAt' | 'updatedAt'>) => {
+    async ({ submissionId, ...input }: WeeklyReviewInput) => {
       const next = await commit((current, now) => {
+        const previous = submissionId ? current.weeklyReviews.find(item => item.id === submissionId) : undefined;
         const review: LucidWeeklyReview = {
-          id: Crypto.randomUUID(),
-          completedAt: now,
+          id: submissionId ?? Crypto.randomUUID(),
+          completedAt: previous?.completedAt ?? now,
           updatedAt: now,
           ...input,
         };

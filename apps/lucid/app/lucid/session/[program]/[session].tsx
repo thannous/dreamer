@@ -38,6 +38,7 @@ import {
   type LucidMildRehearsalSource,
 } from '@/apps/lucid/core/lib/guidedRitual';
 import type { LucidTrainerContent } from '@/apps/lucid/core/lib/content';
+import { getLucidDaytimePreparation } from '@/apps/lucid/core/lib/content/daytimePreparation';
 import type {
   LucidGuidedRitualProgress,
   LucidTechnique,
@@ -177,14 +178,15 @@ export default function LucidSessionScreen() {
   const valid = isTechnique(params.program) && Number.isInteger(sessionNumber) && sessionNumber >= 1 && sessionNumber <= content.programs[params.program].sessions.length;
   const technique = valid && isTechnique(params.program) ? params.program : null;
   const program = technique ? content.programs[technique] : null;
-  const session = program?.sessions[sessionNumber - 1];
+  const original = program?.sessions[sessionNumber - 1];
+  const preparation = original ? getLucidDaytimePreparation(original, content.locale) : null;
   const programProgress = valid && isTechnique(params.program)
     ? state!.progress.find((item) => item.technique === params.program)
     : undefined;
   const access = evaluateLucidSessionAccess({
     sessionNumber,
     sessionCount: program?.sessions.length ?? 0,
-    exerciseId: session?.id,
+    exerciseId: original?.id,
     progress: programProgress,
   });
   const safetyPolicy = evaluateLucidSafetyPolicyFromState(state);
@@ -201,6 +203,9 @@ export default function LucidSessionScreen() {
     !canUseLucidWbtb(safetyPolicy) &&
     access.reason !== 'completed';
   const alreadyDone = access.reason === 'completed';
+  // A past lesson doesn't establish that a nighttime attempt took place.
+  const session = alreadyDone && preparation ? preparation.session : original;
+  const canPracticeOnAwakening = safetyPolicy.mode === 'normal' && canUseLucidWbtb(safetyPolicy);
   const [ritualFor, setRitualFor] = useState<string>();
   const [checked, setChecked] = useState<boolean[]>(() => session?.steps.map(() => false) ?? []);
   const [saving, setSaving] = useState(false);
@@ -226,13 +231,27 @@ export default function LucidSessionScreen() {
 
   const finish = async () => {
     await completeProgramSession(technique, session.id, session.session, program.sessions.length);
-    if (Platform.OS === 'web' || technique !== 'wbtb') {
+    if (Platform.OS === 'web' || technique !== 'wbtb' || preparation) {
       close();
       return;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     Alert.alert(copy.done, session.reflectionPrompt, [{ text: content.chrome.common.done, onPress: close }]);
   };
+
+  const lessonProps = {
+    session, program, content, preparation, canPracticeOnAwakening,
+    noAlarm: copy.noAlarm,
+    stepLabel: copy.step,
+    art: PROGRAM_ART[technique],
+    onComplete: finish,
+    onClose: close,
+  };
+  // Reset acknowledgements if a protection changes during a nighttime exercise.
+  const lessonKey = preparation ? `${session.id}:${safetyPolicy.mode}` : session.id;
+  if (!alreadyDone && preparation && technique === 'wbtb') {
+    return <LucidLesson key={lessonKey} {...lessonProps} />;
+  }
 
   if (!alreadyDone && guidedPlanResult.status === 'ready') {
     const plan = guidedPlanResult;
@@ -248,21 +267,18 @@ export default function LucidSessionScreen() {
         hasDreams={dreams.length > 0}
       />
     ) : null;
-    if (plan.mode !== 'replacement' && ritualFor !== session.id &&
-        !(samePlan && saved.status === 'in_progress')) {
+    const daytimeOnly = !!preparation && !canPracticeOnAwakening;
+    if (plan.mode !== 'replacement' && (daytimeOnly || (ritualFor !== session.id &&
+        !(samePlan && saved.status === 'in_progress')))) {
       return (
         <LucidLesson
-          key={session.id}
-          session={session}
-          program={program}
-          content={content}
-          stepLabel={copy.step}
-          art={PROGRAM_ART[technique]}
-          ritualMinutes={Math.ceil(plan.totalDurationSeconds / 60)}
-          canResume={samePlan && saved.status === 'abandoned'}
-          onRitual={() => setRitualFor(session.id)}
-          onComplete={finish}
-          onClose={close}
+          key={lessonKey}
+          {...lessonProps}
+          ritual={daytimeOnly ? undefined : {
+            minutes: Math.ceil(plan.totalDurationSeconds / 60),
+            canResume: samePlan && saved.status === 'abandoned',
+            open: () => setRitualFor(session.id),
+          }}
           cue={dreams.length ? cue : null}
         />
       );
@@ -346,7 +362,7 @@ export default function LucidSessionScreen() {
         </View>
       </View>
 
-      {technique === 'wbtb' ? (
+      {technique === 'wbtb' && !preparation ? (
         <Text style={[styles.objective, { color: palette.text }]}>{copy.noAlarm}</Text>
       ) : null}
       {!alreadyDone ? <View style={styles.progressBlock}>

@@ -9,6 +9,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimen
 
 import { LucidButton, LucidCard, LucidIconAction, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidScene, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { useLucidSubmissionId } from '@/apps/lucid/core/hooks/useLucidSubmissionId';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
@@ -391,6 +392,7 @@ export default function LucidMorningScreen() {
     setResult(value);
     if (value !== 'pre_lucid' && value !== 'lucid') setLucidityLevel(null);
   };
+  const submissionId = useLucidSubmissionId(userScope);
   const save = async () => {
     // The synchronous guard also covers repeated taps before React re-renders,
     // a pending native confirmation and the outgoing navigation transition.
@@ -401,6 +403,7 @@ export default function LucidMorningScreen() {
     try {
       if (!committedId.current) {
         const created = await addExperiment({
+          submissionId: submissionId(),
           technique: neutral ? null : technique,
           preparationMinutes: neutral ? null : preparationMinutes,
           result: neutral ? null : result,

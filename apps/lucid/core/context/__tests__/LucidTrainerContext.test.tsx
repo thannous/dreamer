@@ -145,6 +145,52 @@ describe('LucidTrainerContext account boundary', () => {
     expect(mockReconcileReminders).not.toHaveBeenCalled();
   });
 
+  it('upserts the same local records when enqueue fails after an offline write', async () => {
+    const initial = createInitialLucidTrainerState({ now: 1_700_000_000_000, timeZone: 'UTC' });
+    let persisted: LucidTrainerState = { ...initial, preferences: { ...initial.preferences, cloudSyncEnabled: true } };
+    mockLoadState.mockResolvedValue({ state: persisted, source: 'stored' });
+    mockGetState.mockImplementation(async () => persisted);
+    mockUpdateState.mockImplementation(async (_scope, updater) => {
+      persisted = await updater(persisted);
+      return persisted;
+    });
+    const sync = jest.requireMock('@/apps/lucid/core/services/sync') as {
+      pullLucidTrainerRemoteState: jest.Mock; replayLucidTrainerQueue: jest.Mock;
+    };
+    sync.pullLucidTrainerRemoteState.mockResolvedValue({ outcome: 'completed', received: 0, merged: 0, deleted: 0, reset: false });
+    sync.replayLucidTrainerQueue.mockResolvedValue({
+      outcome: 'completed', attempted: 0, acknowledged: 0, failed: 0, conflicts: 0, blocked: 0, pending: 0,
+    });
+    const { result } = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(result.current.syncStatus).toBe('synced'));
+    const record = (submissionId: string) => result.current.addExperiment({
+      submissionId, technique: null, preparationMinutes: null, result: null, lucidityLevel: null,
+      recallLevel: null, sleepQuality: null, factors: [], captureMode: 'write',
+      recallText: 'In the garden', cueOutcome: 'indeterminate',
+    });
+    const writes = [
+      () => record('morning-1'),
+      () => result.current.addRealityCheck({
+        submissionId: 'pause-1', method: 'nose_breathing', context: 'spontaneous', outcome: 'awake', mindful: true,
+      }),
+      () => result.current.saveWeeklyReview({
+        submissionId: 'review-1', weekStart: '2026-12-07', practiceDays: 0, recallDays: 1,
+        lucidDreams: 0, recommendedTechnique: null,
+      }),
+    ];
+    for (const write of writes) {
+      mockQueueMutation.mockRejectedValueOnce(new Error('queue full'));
+      await act(async () => { await expect(write()).rejects.toThrow('queue full'); });
+      await act(async () => { await write(); });
+    }
+    for (const entries of [persisted.experiments, persisted.realityChecks, persisted.weeklyReviews]) {
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).not.toHaveProperty('submissionId');
+    }
+    await act(async () => { await record('morning-2'); });
+    expect(persisted.experiments).toHaveLength(2);
+  });
+
   it('reports an error, not a completed sync, when the push failed or changes are blocked', async () => {
     const initial = createInitialLucidTrainerState({ now: 1_700_000_000_000, timeZone: 'UTC' }) as LucidTrainerState;
     const persistedState: LucidTrainerState = { ...initial, preferences: { ...initial.preferences, cloudSyncEnabled: true } };

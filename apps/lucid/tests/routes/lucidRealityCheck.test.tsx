@@ -250,6 +250,7 @@ describe('Lucid mindful-pause guide', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save mindful pause' }));
 
     await waitFor(() => expect(mockAddRealityCheck).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       method: 'nose_breathing',
       context: 'spontaneous',
       mindfulPauseAnchor: 'unusual_event',
@@ -325,6 +326,7 @@ describe('Lucid mindful-pause guide', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save mindful pause' }));
 
     await waitFor(() => expect(mockAddRealityCheck).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       method: 'nose_breathing',
       context: 'scheduled',
       outcome: 'awake',

@@ -5,6 +5,7 @@ import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { LucidProgramContent, LucidProgramSession, LucidTrainerContent } from '@/apps/lucid/core/lib/content';
+import type { getLucidDaytimePreparation } from '@/apps/lucid/core/lib/content/daytimePreparation';
 import { getLucidPalette, LucidIcon, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { LucidButton, LucidIconAction, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -35,6 +36,10 @@ const ICONS: Readonly<Record<string, readonly React.ComponentProps<typeof Ionico
   'ssild-05': ['bed-outline', 'sync-outline', 'moon-outline'],
   'ssild-06': ['time-outline', 'sync-outline', 'moon-outline'],
   'ssild-07': ['stats-chart-outline', 'options-outline', 'calendar-outline'],
+  'wbtb-05': ['bed-outline', 'time-outline', 'moon-outline'],
+  'day-mild-06': ['images-outline', 'chatbubble-outline', 'sunny-outline'],
+  'day-ssild-06': ['eye-outline', 'ear-outline', 'body-outline'],
+  'day-wbtb-05': ['bed-outline', 'body-outline', 'chatbubble-outline'],
 };
 
 type Props = {
@@ -43,21 +48,27 @@ type Props = {
   session: LucidProgramSession;
   art: number;
   stepLabel: string;
-  ritualMinutes: number;
-  canResume: boolean;
-  onRitual: () => void;
+  ritual?: { minutes: number; canResume: boolean; open: () => void };
+  preparation: ReturnType<typeof getLucidDaytimePreparation>;
+  canPracticeOnAwakening: boolean;
+  noAlarm: string;
   onComplete: () => Promise<void>;
   onClose: () => void;
   cue?: React.ReactNode;
 };
 
 export function LucidLesson({
-  content, program, session, art, stepLabel, ritualMinutes, canResume, onRitual, onComplete, onClose, cue,
+  content, program, session: original, art, stepLabel, ritual, preparation, canPracticeOnAwakening,
+  noAlarm, onComplete, onClose, cue,
 }: Props) {
   const { mode, colors } = useTheme();
   const palette = getLucidPalette(colors, mode);
   const { height, fontScale } = useWindowDimensions();
   const compact = height < 720 || fontScale > 1.15;
+  const [awake, setAwake] = useState(false);
+  const daytime = !!preparation && !(canPracticeOnAwakening && awake);
+  const session = daytime && preparation ? preparation.session : original;
+  const iconKey = daytime ? `day-${session.id}` : session.id;
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -66,7 +77,7 @@ export function LucidLesson({
   const count = session.steps.length;
   const finished = index === count;
   const progress = finished ? copy.reflection : `${stepLabel} ${index + 1} / ${count}`;
-  const secondaryLabel = index === 0 ? `${canResume ? copy.resume : copy.ritual} · ${ritualMinutes} min` : copy.back;
+  const secondaryLabel = index === 0 && ritual ? `${ritual.canResume ? copy.resume : copy.ritual} · ${ritual.minutes} min` : copy.back;
   const advance = async () => {
     if (busy.current) return;
     if (!finished) {
@@ -87,7 +98,7 @@ export function LucidLesson({
 
   return (
     <LucidScreen
-      key={index}
+      key={`${iconKey}:${index}`}
       testID="lucid-session"
       contentStyle={styles.content}
       darkTop={compact ? 64 : 125}
@@ -102,12 +113,12 @@ export function LucidLesson({
             onPress={() => void advance()}
             testID={finished ? 'lucid-session-complete' : 'lucid-lesson-next'}
           />
-          <PressableScale
+          {index > 0 || ritual ? <PressableScale
             accessibilityLabel={secondaryLabel}
             accessibilityRole="button"
             accessibilityState={{ disabled: saving }}
             disabled={saving}
-            onPress={index === 0 ? onRitual : () => setIndex(index - 1)}
+            onPress={index === 0 ? ritual?.open : () => setIndex(index - 1)}
             testID={index === 0 ? 'lucid-ritual-open' : 'lucid-lesson-previous'}
             style={styles.secondary}
           >
@@ -115,7 +126,7 @@ export function LucidLesson({
             <Text style={[styles.secondaryLabel, { color: palette.textSecondary }]}>
               {secondaryLabel}
             </Text>
-          </PressableScale>
+          </PressableScale> : null}
         </View>
       }
     >
@@ -152,9 +163,9 @@ export function LucidLesson({
                 {i > 0 ? <View style={[styles.line, styles.left, { backgroundColor: i <= index ? palette.success : palette.borderInteractive }]} /> : null}
                 {i + 1 < count ? <View style={[styles.line, styles.right, { backgroundColor: i < index ? palette.success : palette.borderInteractive }]} /> : null}
                 <View style={[styles.icon, { borderColor: tone, backgroundColor: active ? palette.accentSoft : palette.surface }]}>
-                  <Ionicons name={i < index ? 'checkmark' : ICONS[session.id]?.[i] ?? 'ellipse-outline'} color={tone} size={LucidIcon.lg} />
+                  <Ionicons name={i < index ? 'checkmark' : ICONS[iconKey]?.[i] ?? 'ellipse-outline'} color={tone} size={LucidIcon.lg} />
                 </View>
-                {session.id === 'ssild-02' ? <Text style={[styles.caption, { color: tone }]}>{copy.senses[i]}</Text> : null}
+                {session.id === 'ssild-02' || iconKey === 'day-ssild-06' ? <Text style={[styles.caption, { color: tone }]}>{copy.senses[i]}</Text> : null}
               </View>
             );
           })}
@@ -170,6 +181,18 @@ export function LucidLesson({
           <Ionicons name="shield-checkmark-outline" color={palette.amber} size={LucidIcon.sm} />
           <Text style={[styles.caption, styles.meta, { color: palette.textSecondary }]}>{session.caution}</Text>
         </View>
+        {index === 0 && preparation && canPracticeOnAwakening ? (
+          <>
+            {!daytime ? <Text style={[styles.caption, { color: palette.textSecondary }]}>{noAlarm}</Text> : null}
+            <LucidButton
+              label={daytime ? preparation.chooseAwakening : preparation.chooseDay}
+              icon={daytime ? 'moon-outline' : 'sunny-outline'}
+              variant="secondary"
+              onPress={() => setAwake(!awake)}
+              testID={daytime ? 'lucid-lesson-natural-awakening' : 'lucid-lesson-daytime'}
+            />
+          </>
+        ) : null}
       </View>
     </LucidScreen>
   );

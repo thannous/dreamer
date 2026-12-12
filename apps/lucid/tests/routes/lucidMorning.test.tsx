@@ -339,6 +339,7 @@ describe('Lucid morning review form', () => {
     expect(mockReplace).toHaveBeenCalledTimes(1);
     expect(mockAddExperiment).toHaveBeenCalledTimes(1);
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -366,6 +367,7 @@ describe('Lucid morning review form', () => {
     fireEvent.click(screen.getByTestId('lucid-morning-save'));
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -412,6 +414,7 @@ describe('Lucid morning review form', () => {
 
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -450,6 +453,7 @@ describe('Lucid morning review form', () => {
 
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -517,6 +521,7 @@ describe('Lucid morning review form', () => {
 
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -559,6 +564,7 @@ describe('Lucid morning review form', () => {
 
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: 'mild',
       preparationMinutes: 10,
       result: 'lucid',

@@ -41,6 +41,7 @@ import {
   LucidSpace,
   LucidType,
 } from '@/apps/lucid/core/theme';
+import { useLucidSubmissionId } from '@/apps/lucid/core/hooks/useLucidSubmissionId';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import {
@@ -165,7 +166,7 @@ export default function LucidRealityCheckScreen() {
   const compact = height < 710 || fontScale > 1.2;
   const orbSize = Math.max(136, Math.min(328, width - 2 * LucidSpace.gutter, height - (compact ? 394 : 474)));
   const systemReduceMotion = useReducedMotion();
-  const { content, state, activeDreamSigns = [], addRealityCheck } = useLucidTrainer();
+  const { content, state, activeDreamSigns = [], addRealityCheck, userScope } = useLucidTrainer();
   const copy = COPY[content.locale];
   const reduceMotion = systemReduceMotion || (state?.onboarding.accessibility?.reduceMotion ?? false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -260,6 +261,7 @@ export default function LucidRealityCheckScreen() {
     return nextDreamIntention.trim() ? [] : [copy.nextDreamIntention];
   }, [arrivalPath, copy, method, nextDreamIntention, observedDetail, outcome, selectedDreamSign, step, trigger]);
 
+  const submissionId = useLucidSubmissionId(userScope);
   const save = async () => {
     if (saveLocked.current || step !== 4 || !observedDetail.trim() || !arrivalPath.trim() ||
         !nextDreamIntention.trim() || method === null || outcome === null) return;
@@ -273,6 +275,7 @@ export default function LucidRealityCheckScreen() {
     try {
       const persisted = persistLucidMindfulPauseTrigger(trigger);
       await addRealityCheck({
+        submissionId: submissionId(),
         method, ...persisted, outcome, mindful: true,
         observedDetail: observedDetail.trim(),
         arrivalPath: arrivalPath.trim(),

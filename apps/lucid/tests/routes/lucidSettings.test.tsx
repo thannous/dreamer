@@ -2,6 +2,9 @@
 
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { LucidNightProtection } from '@/apps/lucid/core/lib/model';
+import { getLucidNightWakeDate } from '@/apps/lucid/core/lib/personalization';
+import { evaluateLucidSafetyPolicyFromState } from '@/apps/lucid/core/lib/safety';
 
 const mockPush = jest.fn();
 const mockSetThemePreference = jest.fn();
@@ -24,15 +27,17 @@ let mockLastSyncResult: {
   pending: number;
 } | null = null;
 
-const state = {
+const mockState = {
   schemaVersion: 1,
   createdAt: 1,
   updatedAt: 1,
+  localNightProtection: undefined as LucidNightProtection | undefined,
   onboarding: {
     status: 'completed',
     goal: 'first_lucid_dream',
     experience: 'beginner',
     weeklyTarget: 3,
+    wakeSensitivity: 'not_sensitive',
     sleepSchedule: { bedtime: '22:30', wakeTime: '07:00', timeZone: 'Europe/Paris' },
     notificationsPermission: 'granted',
     notificationsExplained: true,
@@ -111,7 +116,7 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => {
   const { getLucidContent } = jest.requireActual('@/apps/lucid/core/lib/content');
   return {
     useLucidTrainer: () => ({
-      state,
+      state: mockState,
       content: getLucidContent('en'),
       updatePreferences: mockUpdatePreferences,
       updateAnalyticsConsent: mockUpdateAnalyticsConsent,
@@ -143,12 +148,19 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
     disabled?: boolean;
     testID?: string;
   }) => <button data-testid={testID} disabled={disabled} onClick={onPress}>{label}</button>,
-  LucidToggleRow: ({ title, value, onValueChange, disabled }: {
+  LucidToggleRow: ({ title, value, onValueChange, disabled, description, testID }: {
     title: string;
     value: boolean;
     onValueChange: (value: boolean) => void;
     disabled?: boolean;
-  }) => <button disabled={disabled} onClick={() => onValueChange(!value)}>{title}</button>,
+    description?: string;
+    testID?: string;
+  }) => (
+    <>
+      <button aria-pressed={value} data-testid={testID} disabled={disabled} onClick={() => onValueChange(!value)}>{title}</button>
+      {description ? <span>{description}</span> : null}
+    </>
+  ),
 }));
 
 jest.mock('@/apps/lucid/core/services/storage', () => ({
@@ -171,16 +183,18 @@ describe('Lucid Trainer settings', () => {
     mockSyncNow.mockResolvedValue(null);
     mockReload.mockResolvedValue(undefined);
     mockQueueMutation.mockResolvedValue([]);
-    mockUpdateLucidTrainerState.mockImplementation(async (_scope, updater) => updater(state));
+    mockUpdateLucidTrainerState.mockImplementation(async (_scope, updater) => updater(mockState));
     mockUser = null;
     mockSyncStatus = 'local';
     mockLastSyncResult = null;
-    state.onboarding.weeklyTarget = 3;
-    state.onboarding.goal = 'first_lucid_dream';
-    state.onboarding.experience = 'beginner';
-    state.preferences.notificationsEnabled = true;
-    state.preferences.realityCheckRemindersPerDay = 3;
-    state.preferences.mindfulPauseReminderAnchors = ['transition'];
+    mockState.onboarding.weeklyTarget = 3;
+    mockState.onboarding.wakeSensitivity = 'not_sensitive';
+    mockState.localNightProtection = undefined;
+    mockState.onboarding.goal = 'first_lucid_dream';
+    mockState.onboarding.experience = 'beginner';
+    mockState.preferences.notificationsEnabled = true;
+    mockState.preferences.realityCheckRemindersPerDay = 3;
+    mockState.preferences.mindfulPauseReminderAnchors = ['transition'];
   });
 
   afterEach(cleanup);
@@ -259,7 +273,7 @@ describe('Lucid Trainer settings', () => {
   });
 
   it('opens permissions when enabling notifications', () => {
-    state.preferences.notificationsEnabled = false;
+    mockState.preferences.notificationsEnabled = false;
     render(<LucidSettingsScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Training notifications' }));
@@ -275,7 +289,7 @@ describe('Lucid Trainer settings', () => {
 
     await waitFor(() => expect(mockUpdateLucidTrainerState).toHaveBeenCalled());
     const updater = mockUpdateLucidTrainerState.mock.calls[0][1];
-    expect(updater(state).onboarding.weeklyTarget).toBe(5);
+    expect(updater(mockState).onboarding.weeklyTarget).toBe(5);
   });
 
   it('keeps the onboarding horizon and starting point visible and editable', async () => {
@@ -287,14 +301,48 @@ describe('Lucid Trainer settings', () => {
     fireEvent.click(screen.getByTestId('lucid-settings-goal-improve_recall'));
     await waitFor(() => expect(mockUpdateLucidTrainerState).toHaveBeenCalledTimes(1));
     const goalUpdater = mockUpdateLucidTrainerState.mock.calls[0][1];
-    expect(goalUpdater(state).onboarding.goal).toBe('improve_recall');
+    expect(goalUpdater(mockState).onboarding.goal).toBe('improve_recall');
 
     // The choices stay disabled until the first save settles; a tap before that is ignored.
     await waitFor(() => expect((screen.getByTestId('lucid-settings-experience-experienced') as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByTestId('lucid-settings-experience-experienced'));
     await waitFor(() => expect(mockUpdateLucidTrainerState).toHaveBeenCalledTimes(2));
     const experienceUpdater = mockUpdateLucidTrainerState.mock.calls[1][1];
-    expect(experienceUpdater(state).onboarding.experience).toBe('experienced');
+    expect(experienceUpdater(mockState).onboarding.experience).toBe('experienced');
+  });
+
+  it('allows sleep sensitivity to be set after onboarding without changing sleep hours', async () => {
+    render(<LucidSettingsScreen />);
+    const toggle = screen.getByRole('button', { name: 'My sleep is usually sensitive' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(toggle);
+    await waitFor(() => expect(mockReload).toHaveBeenCalled());
+    const next = mockUpdateLucidTrainerState.mock.calls[0][1](mockState);
+    expect(next.onboarding.wakeSensitivity).toBe('sensitive');
+    expect(next.onboarding.sleepSchedule).toEqual(mockState.onboarding.sleepSchedule);
+    expect(evaluateLucidSafetyPolicyFromState(next)).toMatchObject({ allowWbtb: false, allowNightSignals: false });
+  });
+
+  it('removes only habitual sensitivity, leaving tonight’s protection active until wake-up', async () => {
+    mockState.onboarding.wakeSensitivity = 'sensitive';
+    mockState.localNightProtection = {
+      sleepIsFragile: true,
+      hearingConcern: false,
+      wakeDate: getLucidNightWakeDate(Date.now(), mockState.onboarding.sleepSchedule),
+    };
+    render(<LucidSettingsScreen />);
+    const toggle = screen.getByTestId('lucid-settings-wake-sensitivity');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText(/Night cues will stay off tonight/)).toBeTruthy();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(mockReload).toHaveBeenCalled());
+    const next = mockUpdateLucidTrainerState.mock.calls[0][1](mockState);
+    expect(next.onboarding.wakeSensitivity).toBe('not_sensitive');
+    expect(next.localNightProtection).toEqual(mockState.localNightProtection);
+    expect(evaluateLucidSafetyPolicyFromState(next)).toMatchObject({ allowWbtb: false, allowNightSignals: false });
+    expect(evaluateLucidSafetyPolicyFromState({ ...next, localNightProtection: undefined })).toMatchObject({
+      allowWbtb: true, allowNightSignals: true,
+    });
   });
 
   it('rejects equal sleep times before changing the schedule', () => {
@@ -319,7 +367,7 @@ describe('Lucid Trainer settings', () => {
 
     await waitFor(() => expect(mockUpdateLucidTrainerState).toHaveBeenCalled());
     const updater = mockUpdateLucidTrainerState.mock.calls[0][1];
-    const next = updater(state);
+    const next = updater(mockState);
     expect(next.onboarding.sleepSchedule).toEqual({
       bedtime: '23:15',
       wakeTime: '07:30',
@@ -336,7 +384,7 @@ describe('Lucid Trainer settings', () => {
 
     await waitFor(() => expect(mockUpdateLucidTrainerState).toHaveBeenCalled());
     const updater = mockUpdateLucidTrainerState.mock.calls[0][1];
-    const next = updater(state);
+    const next = updater(mockState);
     expect(next.onboarding.accessibility).toEqual({
       reduceMotion: true,
       largerText: false,
@@ -381,10 +429,10 @@ describe('Lucid Trainer settings', () => {
   });
 
   it('marks reality-check reminders as paused while training notifications are off', () => {
-    state.preferences.notificationsEnabled = false;
+    mockState.preferences.notificationsEnabled = false;
     render(<LucidSettingsScreen />);
 
     expect(screen.getByTestId('lucid-reminders-summary').textContent).toContain('3 per day · paused');
-    state.preferences.notificationsEnabled = true;
+    mockState.preferences.notificationsEnabled = true;
   });
 });

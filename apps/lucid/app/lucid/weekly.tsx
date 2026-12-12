@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-na
 
 import { LucidButton, LucidCard, LucidIconAction, LucidIconTile, LucidMetric, LucidPill, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { useLucidSubmissionId } from '@/apps/lucid/core/hooks/useLucidSubmissionId';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
@@ -27,7 +28,7 @@ const COPY = {
 
 export default function LucidWeeklyScreen() {
   const { colors, mode } = useTheme(); const palette = getLucidPalette(colors, mode);
-  const { state, content, saveWeeklyReview } = useLucidTrainer(); const copy = COPY[content.locale];
+  const { state, content, saveWeeklyReview, userScope } = useLucidTrainer(); const copy = COPY[content.locale];
   const [notes, setNotes] = useState(''); const [saving, setSaving] = useState(false); const [step, setStep] = useState(0);
   const now = useLucidNow(); const { fontScale, width } = useWindowDimensions(); const compact = width < 380 || fontScale >= 1.3;
   const timeZone = state!.preferences?.timeZone ?? state!.onboarding?.sleepSchedule?.timeZone;
@@ -67,6 +68,7 @@ export default function LucidWeeklyScreen() {
   const submitting = React.useRef(false);
   const [saved, setSaved] = useState(false);
   const [failed, setFailed] = useState(false);
+  const submissionId = useLucidSubmissionId(userScope);
   const save = async () => {
     // React state alone does not guard two presses in the same frame.
     if (submitting.current) return;
@@ -75,6 +77,7 @@ export default function LucidWeeklyScreen() {
     setFailed(false);
     try {
       await saveWeeklyReview({
+        submissionId: submissionId(),
         weekStart: dateKey, practiceDays, recallDays, lucidDreams: review.current.lucidDreams,
         recommendedTechnique: recommendation.technique, notes: notes.trim() || undefined,
       });

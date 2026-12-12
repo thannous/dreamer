@@ -67,7 +67,7 @@ describe('resolveLucidTodayAction', () => {
 
   it.each([
     [{ mode: 'recovery' as const }, plan],
-    [policy, { primaryAction: 'protect_sleep' as const, intensity: 'recovery' as const }],
+    [policy, { primaryAction: 'protect_sleep' as const, intensity: 'recovery' as const, allowWbtb: false }],
   ])('routes sleep recovery away from night interruptions', (safety, currentPlan) => {
     expect(resolveLucidTodayAction({
       phase: 'sleep', plan: currentPlan, policy: safety, program: active,

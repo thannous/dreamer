@@ -14,11 +14,13 @@ import {
   LucidToggleRow,
 } from '@/apps/lucid/core/ui/LucidUI';
 import { LucidJournalDiscovery } from '@/apps/lucid/core/ui/LucidJournalDiscovery';
+import { nightProtectionCopy } from '@/apps/lucid/core/ui/nightCopy';
 import { getLucidPalette, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { isLucidLocalTime } from '@/apps/lucid/core/lib/model';
+import { getLucidNightProtection } from '@/apps/lucid/core/lib/safety';
 import { LUCID_PLUS_SALES_ENABLED } from '@/apps/lucid/core/lib/plusEntitlements';
 import type {
   LucidAccessibilityPreferences,
@@ -29,6 +31,7 @@ import type {
   LucidSleepSchedule,
   LucidSyncEntity,
   LucidTrainerPreferences,
+  LucidWakeSensitivity,
 } from '@/apps/lucid/core/lib/model';
 import {
   createLucidTrainerMutation,
@@ -417,6 +420,7 @@ type OnboardingSettingsPatch = {
   experience?: LucidExperienceLevel;
   weeklyTarget?: number;
   sleepSchedule?: LucidSleepSchedule;
+  wakeSensitivity?: LucidWakeSensitivity;
   accessibility?: LucidAccessibilityPreferences;
 };
 
@@ -464,6 +468,7 @@ export default function LucidSettingsScreen() {
     reload,
   } = useLucidTrainer();
   const copy = COPY[content.locale];
+  const protectionCopy = nightProtectionCopy[content.locale];
   const [bedtime, setBedtime] = useState(state?.onboarding.sleepSchedule.bedtime ?? '22:30');
   const [wakeTime, setWakeTime] = useState(state?.onboarding.sleepSchedule.wakeTime ?? '07:00');
   const [scheduleTimeZone, setScheduleTimeZone] = useState(
@@ -650,6 +655,12 @@ export default function LucidSettingsScreen() {
   const changeExperience = (experience: LucidExperienceLevel) => {
     if (experience === state.onboarding.experience) return;
     void runSettingChange(() => persistOnboardingSettings({ experience }));
+  };
+
+  const changeWakeSensitivity = (sensitive: boolean) => {
+    const wakeSensitivity = sensitive ? 'sensitive' : 'not_sensitive';
+    if (wakeSensitivity === state.onboarding.wakeSensitivity) return;
+    void runSettingChange(() => persistOnboardingSettings({ wakeSensitivity }));
   };
 
   const changeReminderCount = (delta: number) => {
@@ -1011,6 +1022,16 @@ export default function LucidSettingsScreen() {
           loading={savingSetting}
           onPress={saveSchedule}
           testID="lucid-save-schedule"
+        />
+        <LucidToggleRow
+          title={protectionCopy.habitual}
+          description={getLucidNightProtection(state) ? protectionCopy.paused : undefined}
+          value={state.onboarding.wakeSensitivity === 'sensitive'}
+          disabled={savingSetting}
+          onValueChange={changeWakeSensitivity}
+          icon="bed"
+          divider={false}
+          testID="lucid-settings-wake-sensitivity"
         />
       </LucidCard>
 
