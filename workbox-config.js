@@ -1,8 +1,10 @@
+// Lucid keeps the generic worker. Dreamer's worker is built by scripts/export-web.js.
 module.exports = {
   globDirectory: 'dist',
   globPatterns: [
     '**/*.{js,css,html,png,svg,ico,json,txt,webp,woff2,woff}'
   ],
+  globIgnores: ['symbol-readings/**'],
   swDest: 'dist/sw.js',
   clientsClaim: true,
   skipWaiting: true,

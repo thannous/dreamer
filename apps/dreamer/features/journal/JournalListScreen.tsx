@@ -547,13 +547,13 @@ export function JournalListScreen() {
     setSortOrder('newest');
   }, []);
 
-  const handleQuickFilterPress = useCallback((next: JournalQuickFilter) => {
-    if (next === 'all') {
-      handleClearFilters();
-      return;
-    }
-    setQuickFilter((current) => (current === next ? 'all' : next));
-  }, [handleClearFilters]);
+  // Keep the quick actions stable while the search chip changes on every key.
+  const toggleFavorites = useCallback(() => {
+    setQuickFilter(current => current === 'favorites' ? 'all' : 'favorites');
+  }, []);
+  const toggleToDeepen = useCallback(() => {
+    setQuickFilter(current => current === 'to_deepen' ? 'all' : 'to_deepen');
+  }, []);
 
   const toggleThemeFilter = useCallback((theme: DreamTheme) => {
     setSelectedTheme((current) => (theme === current ? null : theme));
@@ -979,7 +979,7 @@ export function JournalListScreen() {
       id: 'all' as const,
       label: t('journal.filter.all'),
       active: quickFilter === 'all' && !hasActiveAdvancedFilter && !symbolThread && !searchQuery.trim(),
-      onPress: () => handleQuickFilterPress('all'),
+      onPress: handleClearFilters,
       accessibilityLabel: t('journal.filter.accessibility.all'),
       testID: TID.Button.FilterAll,
     },
@@ -987,7 +987,7 @@ export function JournalListScreen() {
       id: 'favorites' as const,
       label: t('journal.filter.favorites'),
       active: quickFilter === 'favorites',
-      onPress: () => handleQuickFilterPress('favorites'),
+      onPress: toggleFavorites,
       accessibilityLabel: t('journal.filter.accessibility.favorites'),
       testID: TID.Button.FilterFavorites,
     },
@@ -995,7 +995,7 @@ export function JournalListScreen() {
       id: 'to_deepen' as const,
       label: t('journal.filter.to_deepen'),
       active: quickFilter === 'to_deepen',
-      onPress: () => handleQuickFilterPress('to_deepen'),
+      onPress: toggleToDeepen,
       accessibilityLabel: t('journal.filter.accessibility.to_deepen'),
       testID: TID.Button.FilterToDeepen,
     },
@@ -1083,7 +1083,9 @@ export function JournalListScreen() {
     dateRange.start,
     handleAnalysisStatusChange,
     handleDateRangeChange,
-    handleQuickFilterPress,
+    handleClearFilters,
+    toggleFavorites,
+    toggleToDeepen,
     handleRememberedToggle,
     handleRecurringToggle,
     hasActiveAdvancedFilter,

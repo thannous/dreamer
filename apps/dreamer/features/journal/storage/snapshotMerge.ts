@@ -1,4 +1,4 @@
-import { matchesDreamTarget as sameIdentity } from '@/apps/dreamer/core/dream/identity';
+import { indexDreamTargets, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 /** Server failures win. A legacy server without the new column keeps a matching cached reason. */
@@ -20,41 +20,12 @@ function retainCaptureSource(dream: DreamAnalysis, cached?: DreamAnalysis): Drea
 
 /** Device-only capture sources and legacy diagnostics survive a remote refresh. */
 export function retainCaptureSources(remote: DreamAnalysis[], local: DreamAnalysis[]): DreamAnalysis[] {
-  if (remote.length <= 1 || local.length <= 1) {
-    return remote.map(dream => retainCaptureSource(dream, local.find(candidate => sameIdentity(candidate, dream))));
+  if (!local.some(row => row.captureOriginalTranscript || row.imageJobErrorCode !== undefined)) {
+    if (!remote.some(row => row.imageGenerationFailed)) return remote;
+    return remote.map(row => retainCaptureSource(row));
   }
-  // A server row can match a cached receipt by remote ID or an unsynced capture
-  // by client request ID. Keep the earliest position across both, as find() did.
-  const receipts = new Map<number, number>();
-  const pendingCaptures = new Map<string, number>();
-  for (let index = local.length - 1; index >= 0; index--) {
-    const candidate = local[index];
-    if (candidate.remoteId != null) receipts.set(candidate.remoteId, index);
-    else if (candidate.clientRequestId) pendingCaptures.set(candidate.clientRequestId, index);
-  }
-
-  return remote.map((dream) => {
-    // A concurrent merge can also supply device-only rows with legacy identities.
-    const cached = dream.remoteId == null
-      ? local.find((candidate) => sameIdentity(candidate, dream))
-      : local[Math.min(
-        receipts.get(dream.remoteId) ?? local.length,
-        pendingCaptures.get(dream.clientRequestId ?? '') ?? local.length
-      )];
-    return retainCaptureSource(dream, cached);
-  });
-}
-
-// A pending capture may match a receipt by its client ID, and duplicate receipts
-// need the original first-match semantics. Only index unambiguous synced journals.
-function indexReceipts(dreams: DreamAnalysis[]): Map<number, DreamAnalysis> | null {
-  const receipts = new Map<number, DreamAnalysis>();
-  for (const dream of dreams) {
-    const id = dream.remoteId;
-    if (id == null || !Number.isFinite(id) || receipts.has(id)) return null;
-    receipts.set(id, dream);
-  }
-  return receipts;
+  const lookup = indexDreamTargets(local);
+  return remote.map(row => retainCaptureSource(row, local[lookup(row)]));
 }
 
 const unchanged = (before: DreamAnalysis, after: DreamAnalysis) =>
@@ -66,38 +37,46 @@ export const mergeDreamSnapshot = (
   local: DreamAnalysis[],
   remote: DreamAnalysis[]
 ): DreamAnalysis[] => {
-  let merged = retainCaptureSources(remote, local);
-  const previous = indexReceipts(baseline);
-  const current = previous && indexReceipts(local);
-  if (previous && current && remote.every((row) => row.remoteId != null)) {
-    // Keep the original three groups in order: unaffected server rows, edits in
-    // baseline order, then new local rows. Remove all replaced rows in one pass.
-    const changes = new Map<number, DreamAnalysis | undefined>();
-    for (const [id, before] of previous) {
-      const after = current.get(id);
-      if (!after || !unchanged(before, after)) changes.set(id, after);
-    }
-    for (const [id, after] of current) {
-      if (!previous.has(id)) changes.set(id, after);
-    }
-    if (!changes.size) return merged;
-    const result = merged.filter((row) => row.remoteId == null || !changes.has(row.remoteId));
-    for (const after of changes.values()) if (after) result.push(after);
-    return result;
-  }
-
-  baseline.forEach((before) => {
-    const after = local.find((dream) => sameIdentity(before, dream));
+  const merged = retainCaptureSources(remote, local);
+  const current = indexDreamTargets(local);
+  const matched = new Uint8Array(local.length);
+  const removed: DreamAnalysis[] = [];
+  const replacements: (DreamAnalysis | undefined)[] = [];
+  for (const before of baseline) {
+    const position = current(before);
+    if (position >= 0) matched[position] = 1;
+    const after = local[position];
     if (!after || !unchanged(before, after)) {
-      merged = merged.filter((dream) => !sameIdentity(before, dream));
-      if (after) merged.push(after);
+      removed.push(before);
+      replacements.push(after);
     }
-  });
-  local.forEach((dream) => {
-    if (!baseline.some((before) => sameIdentity(before, dream))) {
-      merged = merged.filter((remoteDream) => !sameIdentity(remoteDream, dream));
-      merged.push(dream);
+  }
+  // Most rows already matched above. Only a second unmatched row warrants
+  // indexing the baseline (a duplicate can still have a match there).
+  let previous: ReturnType<typeof indexDreamTargets> | undefined;
+  let scanned = false;
+  for (let i = 0; i < local.length; i++) {
+    if (matched[i]) continue;
+    const row = local[i];
+    if (scanned) previous ??= indexDreamTargets(baseline);
+    scanned = true;
+    if (previous ? previous(row) < 0 : !baseline.some(before => matchesDreamTarget(before, row))) {
+      removed.push(row);
+      replacements.push(row);
     }
-  });
-  return merged;
+  }
+  if (!removed.length) return merged;
+
+  // Each operation removes *all* matches, then appends its replacement. A
+  // pending capture can match two different receipts that don't match each
+  // other. Look up the last removal, including for previously appended rows.
+  const last = indexDreamTargets(removed.reverse());
+  const result = merged.filter(row => last(row) < 0);
+  for (let i = 0; i < replacements.length; i++) {
+    const row = replacements[i];
+    if (!row) continue;
+    const removal = last(row);
+    if (removal < 0 || removal >= removed.length - 1 - i) result.push(row);
+  }
+  return result;
 };

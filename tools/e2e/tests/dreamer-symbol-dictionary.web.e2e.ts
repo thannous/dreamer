@@ -196,6 +196,30 @@ pressTest('a poster opens its sheet when its painting fails during the press', a
   await expect(page).toHaveURL(/symbol-detail\/water/);
 });
 
+pressTest('a keyboard reader loads the portrait first and the painted scenes when approaching them', async ({ page }) => {
+  const scenes = new Set<string>();
+  await page.route(/\/img\/symbols\/[^/]+\/water\//, async route => {
+    const scene = new URL(route.request().url()).pathname.match(/\/scene-(.+?)-\d+-/);
+    if (scene) scenes.add(scene[1]);
+    await route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="48"/>' });
+  });
+  await openDictionary(page);
+  const poster = page.getByTestId('symbol-popular').getByTestId('symbol.popular.water');
+  await poster.press('Enter');
+  const detail = page.getByTestId('screen.symbolDetail').filter({ visible: true });
+  const portrait = detail.locator('picture img[src*="/water/portrait-"]').last();
+  await expect(portrait).toHaveCSS('opacity', '1');
+  expect(await portrait.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain('.avif');
+  const tiles = detail.getByTestId(/^symbol-scene-/);
+  await expect(tiles).toHaveCount(3);
+  await expect(tiles.first()).not.toBeInViewport();
+  expect(scenes.size).toBe(0);
+  await tiles.first().scrollIntoViewIfNeeded();
+  await expect.poll(() => scenes.size).toBe(3);
+  await tiles.last().press('Enter');
+  await expect(tiles.last()).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('dictionary keeps the visible symbol across compact and illustrated layouts', async ({ page }, info) => {
   await openDictionary(page);
   const items = page.getByTestId('symbol-list').getByTestId(/^symbol\.item\./);

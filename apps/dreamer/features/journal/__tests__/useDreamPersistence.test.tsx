@@ -53,6 +53,7 @@ const mockGetSavedDreams = typedJestFn<typeof import('../storage/real').getSaved
 const mockSaveDreams = typedJestFn<(dreams: DreamAnalysis[]) => Promise<void>>();
 const mockGetCachedRemoteDreams = typedJestFn<(scope?: string | null) => Promise<DreamListReadResult>>();
 const mockSaveCachedRemoteDreams = typedJestFn<(dreams: DreamAnalysis[], scope?: string | null) => Promise<void>>();
+const mockSaveCheckpoint = typedJestFn<typeof import('../storage/real').saveServerDreamCheckpoint>();
 const mockGetPendingMutations = typedJestFn<(scope?: string | null) => Promise<DreamMutation[]>>();
 const mockGetDreamsMigrationSynced = typedJestFn<() => Promise<boolean>>();
 const mockSetDreamsMigrationSynced = typedJestFn<(userId: string, synced: boolean) => Promise<void>>();
@@ -62,7 +63,7 @@ const mockSetGuestDreamMigrationOwner = typedJestFn<(ownerUserId: GuestDreamMigr
 
 jest.mock('@/apps/dreamer/features/journal/storage', () => ({
   getServerDreamCheckpoint: async () => [],
-  saveServerDreamCheckpoint: async () => undefined,
+  saveServerDreamCheckpoint: (...args: Parameters<typeof mockSaveCheckpoint>) => mockSaveCheckpoint(...args),
   getSavedDreams: (...args: Parameters<typeof mockGetSavedDreams>) => mockGetSavedDreams(...args),
   saveDreams: (dreams: DreamAnalysis[]) => mockSaveDreams(dreams),
   getCachedRemoteDreams: (scope?: string | null) => mockGetCachedRemoteDreams(scope),
@@ -142,6 +143,7 @@ describe('useDreamPersistence', () => {
     });
     mockFetchFromSupabase.mockResolvedValue([]);
     mockFetchPage.mockReset();
+    mockSaveCheckpoint.mockReset().mockResolvedValue(undefined);
     mockFetchPage.mockImplementation(async () => ({ items: await mockFetchFromSupabase(), complete: true, nextCursor: null }));
     mockCreateInSupabase.mockResolvedValue(undefined);
     mockGetAccessToken.mockResolvedValue('access-token');
@@ -728,6 +730,21 @@ describe('useDreamPersistence', () => {
   });
 
   describe('authenticated mode (remote sync)', () => {
+    it('retries failed checkpoints, skips persisted unchanged histories and persists deletion', async () => {
+      const server = buildDream({ id: 1, remoteId: 101, revisionId: 'v1' });
+      mockFetchFromSupabase.mockResolvedValue([server]);
+      mockSaveCheckpoint.mockRejectedValueOnce(new Error('disk full'));
+      const { result } = renderHook(() => useDreamPersistence({ canUseRemoteSync: true }));
+      await flushEffects();
+      await act(async () => result.current.reloadDreams());
+      await act(async () => result.current.reloadDreams());
+      expect(mockSaveCheckpoint).toHaveBeenCalledTimes(2);
+      mockFetchFromSupabase.mockResolvedValue([]);
+      await act(async () => result.current.reloadDreams());
+      expect(mockSaveCheckpoint).toHaveBeenCalledTimes(3);
+      expect(mockSaveCheckpoint).toHaveBeenLastCalledWith([], 'user:user-123');
+    });
+
     it('reuses only the full server snapshot, never locally edited or truncated durable data', async () => {
       const server = buildDream({ id: 1, remoteId: 101, revisionId: 'r1', transcript: 'server',
         chatHistory: Array.from({ length: 60 }, (_, index) => ({ id: String(index), role: 'user', text: 'message' })) });

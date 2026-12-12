@@ -1,7 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import type { ViewInstance } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
 
 /** How a drawn view leaves as a picture: its pixel size, its format and the share sheet's title. */
 export type ShareViewImageOptions = {
@@ -19,6 +18,7 @@ export type ShareViewImageOptions = {
 export async function shareViewImage(view: ViewInstance, { width, height, format, dialogTitle }: ShareViewImageOptions): Promise<void> {
   let tempUri: string | null = null;
   try {
+    const { captureRef } = await import('react-native-view-shot');
     tempUri = await captureRef(view, {
       result: 'tmpfile',
       quality: 0.9,

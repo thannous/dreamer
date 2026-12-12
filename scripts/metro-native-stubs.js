@@ -86,6 +86,20 @@ function resolveReanimatedPresetStub(moduleName, originModulePath) {
   return null;
 }
 
+function isDreamerWebRelease(env, context) {
+  return context.dev === false
+    && (!env.NOCTALIA_APP_VARIANT || env.NOCTALIA_APP_VARIANT === 'noctalia')
+    && (!env.EXPO_PUBLIC_APP_VARIANT || env.EXPO_PUBLIC_APP_VARIANT === 'noctalia');
+}
+
+// Only these native branches refer to SQLite. Browser storage uses IndexedDB
+// or localStorage. Keep any future SQLite web import and its WASM worker intact.
+const NATIVE_SQLITE_KV_IMPORTERS = new Set([
+  'shared/storage/deviceStore.ts',
+  'shared/storage/keyValueStorage.ts',
+  'shared/platform/qaEnvironmentBootstrap.ts',
+]);
+
 /**
  * @param {string} moduleName
  * @param {string} platform
@@ -117,8 +131,6 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
       return EMPTY;
     }
   }
-  if (!isNative) return null;
-
   // Moti animates through Reanimated and uses only Framer Motion's React presence
   // exports. Load those same exports without traversing the DOM motion bundle.
   if (moduleName === 'framer-motion' && originInsidePackage(originModulePath, 'moti')) {
@@ -129,16 +141,27 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
     const manifest = require.resolve('framer-motion/package.json', { paths: [motiDirectory] });
     return sourceFile(path.resolve(path.dirname(manifest), moduleName.slice('framer-motion/'.length)));
   }
+  if (!isNative) {
+    if ((moduleName === 'expo-sqlite' || moduleName === 'expo-sqlite/kv-store') && isDreamerWebRelease(env, context)) {
+      const importer = toPosix(path.relative(path.dirname(__dirname), originModulePath));
+      if (moduleName === 'expo-sqlite/kv-store' && NATIVE_SQLITE_KV_IMPORTERS.has(importer)) return EMPTY;
+      if (moduleName === 'expo-sqlite' && importer === 'apps/dreamer/features/journal/storage/real.ts') return EMPTY;
+    }
+    if (moduleName === './EnrichedMarkdownTextInput.web.js' &&
+        originIn(originModulePath, 'react-native-enriched-markdown/lib/module/index.web.js')) return EMPTY;
+    return null;
+  }
 
   const reanimated = resolveReanimatedPresetStub(moduleName, originModulePath);
   if (reanimated) return reanimated;
 
-  // supabase-js always constructs a RealtimeClient; the app subscribes to no
-  // channel. The shim keeps the methods the client calls. storage-js only
-  // touches iceberg-js inside its analytics-bucket method.
-  if (moduleName === '@supabase/realtime-js' && originInsidePackage(originModulePath, '@supabase/supabase-js')) {
+  // Signed-in Dreamer uses private broadcasts to wake job status reads. Lucid
+  // and a fixed mock build never subscribe. The QA picker can switch to real.
+  if (moduleName === '@supabase/realtime-js' && originInsidePackage(originModulePath, '@supabase/supabase-js')
+    && (env.NOCTALIA_APP_VARIANT === 'lucid' || (isMockModeBuild(env) && !isQaEnvironmentPickerBuild(env, context)))) {
     return sourceFile(SHIMS.supabaseRealtime);
   }
+  // storage-js only touches iceberg-js inside its analytics-bucket method.
   if (moduleName === 'iceberg-js' && originInsidePackage(originModulePath, '@supabase/storage-js')) {
     return EMPTY;
   }
@@ -232,6 +255,12 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   if (!resolution || resolution.type !== 'sourceFile' || !resolution.filePath) return null;
   const relative = toPosix(path.relative(projectRoot, resolution.filePath));
   if (env.NOCTALIA_APP_VARIANT === 'lucid' && DREAMER_ONLY_FILES.includes(relative)) return EMPTY;
+  // shared/subscription/store/index.ts always selects the simulated store on
+  // mock and keyless Dreamer web builds. Keep the purchase guards and selector.
+  if (relative === 'shared/subscription/store/real.ts' && platform === 'web' && isDreamerWebRelease(env, context)
+    && (isMockModeBuild(env) || !env.EXPO_PUBLIC_REVENUECAT_WEB_KEY)) {
+    return EMPTY;
+  }
   const qaEnvironmentPicker = isQaEnvironmentPickerBuild(env, context);
   if (!qaEnvironmentPicker && relative === 'shared/platform/qaEnvironmentBootstrap.ts') return EMPTY;
   if (!qaEnvironmentPicker && relative === 'apps/dreamer/core/qa/EnvironmentPicker.tsx') {

@@ -1,15 +1,12 @@
-import { Directory, File, Paths } from 'expo-file-system';
-
-import { fetchJSON } from '@/shared/network/http';
 import { isSymbolAtlas, type SymbolAtlas } from '@/apps/dreamer/features/symbols/atlas';
+import { refreshSymbolFile, symbolCacheFile } from './symbolFileCache';
 
 // Published by the marketing site build (scripts/docs-build.js) from the same sources as
 // data/app/symbol-atlas.json, so a new batch of paintings reaches installed apps with a
 // site publish. Its file name carries the format's version.
 export const SYMBOL_ATLAS_URL = 'https://noctalia.app/content/symbols/atlas-v1.json';
 
-const DIRECTORY_SEGMENT = 'symbol-content';
-const DOWNLOAD_TIMEOUT_MS = 20_000;
+const CACHE_NAME = 'atlas-v1.json';
 // Every thumbnail asks for the atlas as it mounts, so after a failed download (offline, or
 // a site that does not have the file yet) the next try waits instead of following the scroll.
 const RETRY_AFTER_MS = 5 * 60_000;
@@ -24,10 +21,6 @@ let refreshedThisSession = false;
 let retryAt = 0;
 const listeners = new Set<() => void>();
 
-function cacheFile(): File {
-  return new File(new Directory(Paths.document, DIRECTORY_SEGMENT), 'atlas-v1.json');
-}
-
 function publish(next: SymbolAtlas) {
   atlas = next;
   listeners.forEach((listener) => listener());
@@ -41,7 +34,7 @@ export function peekSymbolAtlas(): SymbolAtlas | undefined {
   if (!atlas && !readDisk) {
     readDisk = true;
     try {
-      const file = cacheFile();
+      const file = symbolCacheFile(CACHE_NAME);
       const data: unknown = file.exists ? JSON.parse(file.textSync()) : undefined;
       if (isSymbolAtlas(data)) atlas = data;
     } catch {
@@ -69,16 +62,7 @@ export async function loadSymbolAtlas(): Promise<SymbolAtlas | undefined> {
   if (refreshedThisSession || Date.now() < retryAt) return atlas;
   refreshedThisSession = true;
   try {
-    const data = await fetchJSON<unknown>(SYMBOL_ATLAS_URL, { timeoutMs: DOWNLOAD_TIMEOUT_MS });
-    if (!isSymbolAtlas(data)) throw new Error('Unexpected symbol atlas');
-    const text = JSON.stringify(data);
-    if (!atlas || JSON.stringify(atlas) !== text) publish(data);
-    try {
-      new Directory(Paths.document, DIRECTORY_SEGMENT).create({ idempotent: true, intermediates: true });
-      await cacheFile().write(text);
-    } catch {
-      // A full disk only costs the copy for next launch; this session keeps the download.
-    }
+    await refreshSymbolFile(CACHE_NAME, SYMBOL_ATLAS_URL, atlas === DEVELOPMENT_COPY ? undefined : atlas, isSymbolAtlas, publish);
   } catch {
     refreshedThisSession = false;
     retryAt = Date.now() + RETRY_AFTER_MS;

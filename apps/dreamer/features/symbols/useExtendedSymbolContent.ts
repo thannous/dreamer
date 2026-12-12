@@ -14,37 +14,37 @@ export type ExtendedSymbolContentState =
   | { status: 'unavailable'; content: undefined };
 
 /**
- * A symbol's full interpretation and variations. They are downloaded once per
- * language; when that first download fails the state is `unavailable` until the
- * connection comes back, which retries.
+ * The web reader requests one symbol, native downloads a whole language.
+ * Retry a failed reading when the connection comes back.
  */
 export function useExtendedSymbolContent(id: string | undefined, language: SymbolLanguage): ExtendedSymbolContentState {
   const isOnline = useNetworkOnline();
-  const [loaded, setLoaded] = useState<{ language: SymbolLanguage; map: ExtendedSymbolContentMap }>();
-  const [failedLanguage, setFailedLanguage] = useState<SymbolLanguage>();
+  const [loaded, setLoaded] = useState<{ key: string; map: ExtendedSymbolContentMap }>();
+  const [failedKey, setFailedKey] = useState<string>();
   const wasOnline = useRef(isOnline);
 
-  const map = (loaded?.language === language ? loaded.map : undefined) ?? peekExtendedSymbolContent(language);
-  const failed = failedLanguage === language;
+  const key = `${language}/${id}`;
+  const map = loaded?.key === key ? loaded.map : id ? peekExtendedSymbolContent(language, id) : undefined;
+  const failed = failedKey === key;
 
   useEffect(() => {
-    if (map || failed) return;
+    if (!id || map || failed) return;
     let cancelled = false;
-    loadExtendedSymbolContent(language).then(
+    loadExtendedSymbolContent(language, id).then(
       (content) => {
-        if (!cancelled) setLoaded({ language, map: content });
+        if (!cancelled) setLoaded({ key, map: content });
       },
       () => {
-        if (!cancelled) setFailedLanguage(language);
+        if (!cancelled) setFailedKey(key);
       },
     );
     return () => {
       cancelled = true;
     };
-  }, [failed, language, map]);
+  }, [failed, id, key, language, map]);
 
   useEffect(() => {
-    if (isOnline && !wasOnline.current) setFailedLanguage(undefined);
+    if (isOnline && !wasOnline.current) setFailedKey(undefined);
     wasOnline.current = isOnline;
   }, [isOnline]);
 

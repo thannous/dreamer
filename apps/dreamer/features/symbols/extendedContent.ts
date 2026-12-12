@@ -1,7 +1,5 @@
-import { Directory, File, Paths } from 'expo-file-system';
-
-import { fetchJSON } from '@/shared/network/http';
 import type { ExtendedSymbolContent, SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
+import { refreshSymbolFile, symbolCacheFile } from './symbolFileCache';
 
 export type ExtendedSymbolContentMap = Record<string, ExtendedSymbolContent>;
 
@@ -9,9 +7,6 @@ export type ExtendedSymbolContentMap = Record<string, ExtendedSymbolContent>;
 // sources as data/app/. Bundling all six languages cost about 1 MB of every
 // download; the reader's language is ~160 KB over the wire, fetched once.
 export const SYMBOL_CONTENT_BASE_URL = 'https://noctalia.app/content/symbols';
-
-const DIRECTORY_SEGMENT = 'symbol-content';
-const DOWNLOAD_TIMEOUT_MS = 20_000;
 
 const loaded = new Map<SymbolLanguage, ExtendedSymbolContentMap>();
 const pending = new Map<SymbolLanguage, Promise<ExtendedSymbolContentMap>>();
@@ -24,30 +19,16 @@ function isContentMap(value: unknown): value is ExtendedSymbolContentMap {
   );
 }
 
-function cacheFile(language: SymbolLanguage): File {
-  return new File(new Directory(Paths.document, DIRECTORY_SEGMENT), `${language}.json`);
-}
-
-async function download(language: SymbolLanguage): Promise<ExtendedSymbolContentMap> {
-  const data = await fetchJSON<unknown>(`${SYMBOL_CONTENT_BASE_URL}/${language}.json`, {
-    timeoutMs: DOWNLOAD_TIMEOUT_MS,
-  });
-  if (!isContentMap(data)) throw new Error(`Unexpected symbol content for ${language}`);
-
-  loaded.set(language, data);
-  try {
-    new Directory(Paths.document, DIRECTORY_SEGMENT).create({ idempotent: true, intermediates: true });
-    await cacheFile(language).write(JSON.stringify(data));
-  } catch {
-    // A full disk only costs the copy for next launch; this session keeps the download.
-  }
-  return data;
+function download(language: SymbolLanguage): Promise<ExtendedSymbolContentMap> {
+  const name = `${language}.json`;
+  return refreshSymbolFile(name, `${SYMBOL_CONTENT_BASE_URL}/${name}`, loaded.get(language),
+    isContentMap, data => loaded.set(language, data));
 }
 
 async function readCache(language: SymbolLanguage): Promise<ExtendedSymbolContentMap | undefined> {
-  const file = cacheFile(language);
-  if (!file.exists) return undefined;
   try {
+    const file = symbolCacheFile(`${language}.json`);
+    if (!file.exists) return undefined;
     const data: unknown = JSON.parse(await file.text());
     return isContentMap(data) ? data : undefined;
   } catch {
@@ -73,7 +54,7 @@ async function readOrDownload(language: SymbolLanguage): Promise<ExtendedSymbolC
 }
 
 /** Content already in memory, so a revisited symbol renders without a loading pass. */
-export function peekExtendedSymbolContent(language: SymbolLanguage): ExtendedSymbolContentMap | undefined {
+export function peekExtendedSymbolContent(language: SymbolLanguage, _id?: string): ExtendedSymbolContentMap | undefined {
   return loaded.get(language);
 }
 
@@ -82,7 +63,7 @@ export function peekExtendedSymbolContent(language: SymbolLanguage): ExtendedSym
  * them into the document directory; later launches read that copy, so the
  * dictionary keeps working offline after one connected visit.
  */
-export function loadExtendedSymbolContent(language: SymbolLanguage): Promise<ExtendedSymbolContentMap> {
+export function loadExtendedSymbolContent(language: SymbolLanguage, _id?: string): Promise<ExtendedSymbolContentMap> {
   const inMemory = loaded.get(language);
   if (inMemory) return Promise.resolve(inMemory);
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { isSupabaseConfigured, supabase } from '@/shared/network/supabase';
 
-type DreamJobUpdate = {
+export type DreamJobUpdate = {
   dreamId: number;
   requestId: string;
   jobType: 'analyze_dream' | 'generate_image';

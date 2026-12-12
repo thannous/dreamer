@@ -45,6 +45,8 @@ export class HttpError<TBody = unknown> extends Error {
 export type HttpOptions = {
   /** Recheck a caller precondition after auth and before every network attempt. */
   beforeRequest?: () => Promise<void>;
+  /** Optional validator for a successfully decoded JSON representation. */
+  onETag?: (tag: string) => void;
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   headers?: Record<string, string>;
   body?: unknown;
@@ -359,6 +361,10 @@ async function fetchJSONOnce<T = unknown>(url: string, options: HttpOptions = {}
 
       const body = parseJsonSafely(bodyText);
       if (body !== undefined) {
+        if (options.onETag) {
+          const tag = getHeaderValue(res, 'etag');
+          if (tag) options.onETag(tag);
+        }
         return body as T;
       }
 
