@@ -427,19 +427,23 @@
   }
 }
 
-/* Editorial phone frame (overrides the compiled 4px border). */
+/* Dreamer 4.1 captures are 648 × 1152. Show the full 648 × 1080 app
+ * viewport, excluding 40 rows of status icons and 32 of gesture bar.
+ * object-position distributes the 72 excess rows without stretching. */
 .noctalia-observatory .phone-frame img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center calc(100% * 40 / 72);
 }
 
 .noctalia-observatory .phone-frame {
-  aspect-ratio: 9 / 16;
+  box-sizing: content-box;
+  aspect-ratio: 3 / 5;
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 26px;
+  border-radius: 10% / 6%;
   background:
     linear-gradient(var(--oh-ink), var(--oh-ink)) padding-box,
     linear-gradient(165deg, rgba(234, 212, 180, 0.42), rgba(234, 212, 180, 0.05) 40%, rgba(183, 174, 201, 0.16)) border-box;
