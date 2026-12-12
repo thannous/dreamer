@@ -115,6 +115,7 @@ const LINT_SCRIPTS = [
   'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'apps/dreamer/core/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
   'supabase/db-contract.manifest.json',
+  'docs-src/config/blog-covers.json', 'docs-src/config/symbol-image-assets.json', 'docs-src/static/data/dream-symbols-extended.json',
   'docs-src/config/cloudflare-pages.json', 'docs-src/config/site-media.json', 'plugins/', 'tools/e2e/qualification.mjs', 'tools/e2e/native-release.mjs', 'tools/e2e/persona-models.mjs', 'tools/e2e/web-ports.mjs',
 ];
 
@@ -148,7 +149,7 @@ const SITE_SCRIPTS = [
   'validate-i18n-seo',
 ].map((name) => `scripts/${name}.js`);
 const SITE_LIBS = [
-  'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-title-lookup',
+  'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-covers', 'blog-title-lookup',
   'canonical-organization', 'content-hub-registry', 'docs-check-helpers', 'docs-deploy-staging', 'docs-link-targets',
   'docs-renderer', 'docs-seo-utils', 'docs-site-config', 'docs-source-utils', 'docs-view-transitions',
   'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model',

@@ -112,7 +112,7 @@
 </article>
 <article class="blog-carousel-card">
 <a href="warum-vergessen-wir-unsere-traeume-die-wissenschaft-hinter-traumamnesie">
-<img src="../../img/blog/dream-memory-hero-1200w.webp" alt="Traumfragmente im Morgenlicht neben einem Bett" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="Eine Person sitzt auf dem Bett und sieht zu, wie Papierseiten zum Mond schweben." loading="lazy">
 <div>
 <span>Wissenschaft · 6 min</span>
 <h3>Warum vergessen wir Träume?</h3>

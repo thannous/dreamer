@@ -32,6 +32,7 @@ const {
   renderResponsivePicture,
 } = require('./image-seo-assets');
 const { getPageIllustration } = require('./page-illustrations');
+const { getBlogCover, createBlogCoverLookup } = require('./blog-covers');
 const { renderTierInlineScript } = require('./experience-tier');
 const { LANDING_CSS_HREF } = require('./landing-stylesheet');
 
@@ -918,9 +919,9 @@ ${lead.trim()}
   return `${hero}\n${source.slice(lead.length)}`;
 }
 
-function optimizeBlogArticleImages(bodyHtml, meta, imageContext = null) {
+function optimizeBlogArticleImages(bodyHtml, meta, imageContext = null, cover = null) {
   const visibleFigureImage = visibleArticleImageUrl(bodyHtml);
-  const sourceImage = meta.preloadImage || meta.ogImage || visibleFigureImage;
+  const sourceImage = meta.preloadImage || (cover && visibleFigureImage) || meta.ogImage || visibleFigureImage;
   const normalizedSource = (() => {
     try {
       return new URL(sourceImage, siteConfig.domain).pathname;
@@ -931,8 +932,6 @@ function optimizeBlogArticleImages(bodyHtml, meta, imageContext = null) {
   const sourceStem = imageStem(normalizedSource);
   if (!sourceStem) return bodyHtml;
 
-  const dimensions = resolveImageDimensions(normalizedSource, { width: 1200, height: 675 });
-  const srcset = responsiveBlogImageSrcset(normalizedSource);
   let transformed = false;
 
   const optimizedBody = String(bodyHtml || '').replace(/(<figure\b[^>]*>)([\s\S]*?)(<\/figure>)/gi, (block, open, inner, close) => {
@@ -951,14 +950,12 @@ function optimizeBlogArticleImages(bodyHtml, meta, imageContext = null) {
           priority: true,
           sizes: '100vw',
         })
-      : renderArticlePicture({
+      : renderArticlePicture(cover || {
           src: normalizedSource,
-          srcset,
+          srcset: responsiveBlogImageSrcset(normalizedSource),
           avifSrcset: responsiveBlogAvifSrcset(normalizedSource),
           alt: imageAltFromTag(imgTag, meta.ogImageAlt || meta.title),
-          width: dimensions.width,
-          height: dimensions.height,
-          role: 'editorial',
+          ...resolveImageDimensions(normalizedSource, { width: 1200, height: 675 }),
         });
     const editorialCaption = editorial?.caption
       ? `<figcaption>${escapeHtml(editorial.caption)}</figcaption>`
@@ -980,6 +977,7 @@ function optimizeBlogArticleImages(bodyHtml, meta, imageContext = null) {
     return `${figureOpen}\n                    ${picture}${editorialCaption ? `\n                    ${editorialCaption}` : ''}\n                ${close}`;
   });
 
+  if (cover && !transformed) throw new Error(`Missing original cover figure for ${meta.pageId} (${meta.lang})`);
   return transformed
     ? moveEditorialFigureIntoArticleHeader(optimizedBody)
     : optimizedBody;
@@ -1000,27 +998,37 @@ function protectMailtoLinksFromCloudflareObfuscation(bodyHtml) {
   );
 }
 
-function optimizeBlogIndexImages(bodyHtml) {
+function optimizeBlogIndexImages(bodyHtml, lookupCover) {
   let localBlogImageIndex = 0;
-  return String(bodyHtml || '').replace(/<img\b[^>]*>/gi, (tag) => {
+  let cover;
+  return String(bodyHtml || '').replace(/<\/?a\b[^>]*>|<img\b[^>]*>/gi, (tag) => {
+    if (!/^<img\b/i.test(tag)) {
+      const href = tag.match(/\bhref=(['"])([^"']+)\1/i)?.[2];
+      cover = href && lookupCover?.(href);
+      return tag;
+    }
     const src = tag.match(/\bsrc=(['"])([^"']+)\1/i)?.[2];
-    if (!src || !/\/img\/blog\//i.test(src) || /^https?:/i.test(src)) return tag;
+    if (!cover && (!src || !/\/img\/blog\//i.test(src) || /^https?:/i.test(src))) return tag;
 
     const isPriorityImage = localBlogImageIndex === 0;
     localBlogImageIndex += 1;
 
     let next = tag;
+    if (cover) {
+      next = upsertHtmlAttribute(next, 'src', cover.src);
+      next = upsertHtmlAttribute(next, 'alt', cover.alt);
+    }
     next = upsertHtmlAttribute(next, 'loading', isPriorityImage ? 'eager' : 'lazy');
     next = upsertHtmlAttribute(next, 'decoding', 'async');
-    next = upsertHtmlAttribute(next, 'width', '800');
-    next = upsertHtmlAttribute(next, 'height', '450');
+    next = upsertHtmlAttribute(next, 'width', String(cover?.width ?? 800));
+    next = upsertHtmlAttribute(next, 'height', String(cover?.height ?? 450));
     next = upsertHtmlAttribute(
       next,
       'sizes',
       '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw'
     );
 
-    const srcset = responsiveBlogImageSrcset(src);
+    const srcset = cover?.srcset || responsiveBlogImageSrcset(src);
     if (srcset) next = upsertHtmlAttribute(next, 'srcset', srcset);
 
     if (isPriorityImage) {
@@ -1028,7 +1036,7 @@ function optimizeBlogIndexImages(bodyHtml) {
     } else {
       next = removeHtmlAttribute(next, 'fetchpriority');
     }
-    const avifSrcset = responsiveBlogAvifSrcset(src);
+    const avifSrcset = cover?.avifSrcset || responsiveBlogAvifSrcset(src);
     if (!avifSrcset) return next;
     // display: contents keeps the card layout that targets the bare <img>.
     const sizes = next.match(/\bsizes=(['"])([^"']+)\1/i)?.[2] || '';
@@ -1049,6 +1057,8 @@ function renderManagedPage({
   const entry = context.entry;
   const imageContext = resolvePageImageContext(entry, meta);
   const editorial = imageContext?.images?.editorial;
+  const cover = getBlogCover(entryId, context.lang);
+  const primaryImage = editorial || cover;
   const structuredArticleImages = editorial && imageContext.page.kind === 'article'
     ? ['1x1', '4x3', '16x9']
       .filter((aspect) => imageContext.registry.assets[
@@ -1066,13 +1076,13 @@ function renderManagedPage({
   const visibleEditorialUrl = meta.layout === 'blogArticle' && meta.ogType === 'article'
     ? visibleArticleImageUrl(bodyHtml)
     : '';
-  const renderMeta = editorial
+  const renderMeta = primaryImage
     ? {
         ...meta,
-        ogImage: absoluteUrl(editorial.src),
-        ogImageAlt: editorial.alt,
-        twitterImage: absoluteUrl(editorial.src),
-        twitterImageAlt: editorial.alt,
+        ogImage: absoluteUrl(primaryImage.src),
+        ogImageAlt: primaryImage.alt,
+        twitterImage: absoluteUrl(primaryImage.src),
+        twitterImageAlt: primaryImage.alt,
         structuredArticleImages,
       }
     : visibleEditorialUrl
@@ -1086,10 +1096,10 @@ function renderManagedPage({
   let renderedBodyHtml = synchronizeVisibleArticleDate(bodyHtml, renderMeta);
   renderedBodyHtml = protectMailtoLinksFromCloudflareObfuscation(renderedBodyHtml);
   if (renderMeta.layout === 'blogIndex') {
-    renderedBodyHtml = optimizeBlogIndexImages(renderedBodyHtml);
+    renderedBodyHtml = optimizeBlogIndexImages(renderedBodyHtml, createBlogCoverLookup(context));
   }
   if (renderMeta.layout === 'blogArticle') {
-    renderedBodyHtml = optimizeBlogArticleImages(renderedBodyHtml, renderMeta, imageContext);
+    renderedBodyHtml = optimizeBlogArticleImages(renderedBodyHtml, renderMeta, imageContext, cover);
     renderedBodyHtml = ensureEditorialArticleHero(renderedBodyHtml, imageContext);
     renderedBodyHtml = insertEducationalImage(renderedBodyHtml, imageContext);
     renderedBodyHtml = renderBlogWebAppCtaModule({

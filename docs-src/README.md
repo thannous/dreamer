@@ -156,6 +156,14 @@ npm run docs:check
 
 The build fails if any blog article is missing one of the configured languages.
 
+Choose a distinct illustration for each article. To reuse an existing painting,
+add its article ID to `docs-src/config/blog-covers.json` with either a `symbol`
+ID or a page `illustration` ID and localized `alt` text. Keep the source figure
+and its matching `preloadImage` as the insertion point. The renderer applies
+the choice to the grid, carousel, article hero and sharing metadata. Inspect
+the resulting grid for visually similar scenes as well as running the duplicate
+file check.
+
 ### Add a language with partial collection coverage
 
 Site languages live in `docs-src/config/site.config.json` (`languages`). Some

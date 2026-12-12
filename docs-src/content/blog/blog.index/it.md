@@ -112,7 +112,7 @@
 </article>
 <article class="blog-carousel-card">
 <a href="perche-dimentichiamo-i-nostri-sogni-la-scienza-dietro-l-amnesia-onirica">
-<img src="../../img/blog/dream-memory-hero-1200w.webp" alt="Memoria dei sogni e risveglio" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="Una persona seduta sul letto guarda dei fogli volare verso la luna." loading="lazy">
 <div>
 <span>Scienza · 6 min</span>
 <h3>Perché dimentichiamo i sogni?</h3>

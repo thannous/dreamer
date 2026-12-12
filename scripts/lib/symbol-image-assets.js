@@ -49,7 +49,8 @@ function generatedSymbolImagePath(asset) {
     : null;
 }
 
-function buildResponsiveSymbolImage(
+// Resolve URLs from the catalog even before the local CDN mirror is hydrated.
+function describeResponsiveSymbolImage(
   asset,
   {
     fallbackWidth,
@@ -79,9 +80,7 @@ function buildResponsiveSymbolImage(
     (variant) => variant.width === selectedFallbackWidth
   );
 
-  if (!fallback || !variants.every((variant) => fs.existsSync(variant.filePath))) {
-    return null;
-  }
+  if (!fallback) return null;
 
   return {
     height: fallback.height,
@@ -94,6 +93,11 @@ function buildResponsiveSymbolImage(
   };
 }
 
+function buildResponsiveSymbolImage(asset, options) {
+  const image = describeResponsiveSymbolImage(asset, options);
+  return image?.variants.every(({ filePath }) => fs.existsSync(filePath)) ? image : null;
+}
+
 module.exports = {
   REGISTRY_PATH,
   SYMBOL_CARD_IMAGE_SIZES,
@@ -101,6 +105,7 @@ module.exports = {
   SYMBOL_DETAIL_RESPONSIVE_WIDTHS,
   SYMBOL_RESPONSIVE_WIDTHS,
   buildResponsiveSymbolImage,
+  describeResponsiveSymbolImage,
   generatedSymbolImagePath,
   getGeneratedSymbolImage,
   loadSymbolImageRegistry,

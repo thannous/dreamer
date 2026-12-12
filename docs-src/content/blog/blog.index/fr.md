@@ -91,7 +91,7 @@
 </article>
 <article class="blog-carousel-card">
 <a href="pourquoi-oublie-reves-reveil">
-<img src="../../img/blog/dream-memory-hero-1200w.webp" alt="Mémoire des rêves et réveil" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="Une personne assise sur son lit regarde des pages s’envoler vers la lune." loading="lazy">
 <div>
 <span>Science · 7 min</span>
 <h3>Pourquoi oublie-t-on ses rêves ?</h3>

@@ -112,7 +112,7 @@
 </article>
 <article class="blog-carousel-card">
 <a href="why-we-forget-dreams">
-<img src="../../img/blog/dream-memory-hero-1200w.webp" alt="Dream memory and waking" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="A person sits on a bed watching pages float up toward the moon." loading="lazy">
 <div>
 <span>Science · 6 min</span>
 <h3>Why do we forget dreams?</h3>
