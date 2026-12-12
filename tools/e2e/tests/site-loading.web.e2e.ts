@@ -8,8 +8,31 @@ test('the mobile landing lets visitors read a dream and return to the same entry
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport({ width: 390, height: 844 });
   await app.open('/fr/');
+  const how = browser.locator('.oh-hero-scroll');
+  await how.tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const wake = document.querySelector('.oh-wake')!;
+    return location.hash === '#' + wake.id && Math.abs(wake.getBoundingClientRect().top) < 120;
+  })).toBe(true);
+  const chapters = await browser.evaluate(() => {
+    const top = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top;
+    const steps = ['.oh-rec', '.oh-manifesto', '.oh-dreams', '.oh-understand', '.oh-dictionary'].map(top);
+    return steps.every((value, i) => !i || value > steps[i - 1]);
+  });
+  expect(chapters).toBe(true);
+  await browser.evaluate(() => {
+    document.querySelector('.oh-manifesto-visual')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return true;
+  });
+  await expect.poll(() => browser.evaluate(() => {
+    const frame = document.querySelector('.oh-manifesto-visual')!;
+    const image = frame.querySelector('img')!;
+    return image.naturalWidth > 0 && image.src.includes('/fr/journal.webp')
+      && frame.clientHeight >= image.clientHeight;
+  })).toBe(true);
+  await browser.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); return true; });
   const cover = () => browser.evaluate(() => document.querySelector('.oh-sample:not([hidden])')?.getAttribute('href') ?? null);
-  expect(await cover()).toBe('#dream-floating');
+  expect(await cover()).toBe('#dream-harbour');
   await screen.getByRole('button', { name: 'Extrait suivant' }).tap();
   await expect.poll(cover).toBe('#dream-doors');
   const title = 'Poursuivie dans une forêt de portes';
@@ -18,9 +41,9 @@ test('the mobile landing lets visitors read a dream and return to the same entry
   await browser.keyboard.press('Escape');
   await expect.poll(() => browser.evaluate(() => document.activeElement?.getAttribute('href') ?? null)).toBe('#dream-doors');
   await browser.keyboard.press('ArrowLeft');
-  await expect.poll(cover).toBe('#dream-floating');
-  await screen.getByRole('button', { name: 'Extrait précédent' }).tap();
   await expect.poll(cover).toBe('#dream-harbour');
+  await screen.getByRole('button', { name: 'Extrait précédent' }).tap();
+  await expect.poll(cover).toBe('#dream-floating');
 });
 
 test('the landing gallery keeps the selected dream through analysis and reading', async ({ app, browser, screen }) => {
@@ -66,7 +89,7 @@ test('the landing gallery keeps the selected dream through analysis and reading'
   })).toEqual({ title, visible: true });
 
   await steps.nth(2).tap();
-  await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-harbour');
+  await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-floating');
 
   // Moving the constellation between entries must keep the same star focused.
   const star = browser.locator('.oh-starmap .oh-star').nth(0);

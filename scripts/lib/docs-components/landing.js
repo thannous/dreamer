@@ -5,7 +5,28 @@ const { renderDreams } = require('./landing-dreams');
 
 // The preview links to the very same entries as the night journey. Their
 // translations, artwork, transcription and symbols all live in page.home.
-const SAMPLES = ['floating', 'doors', 'harbour'];
+const SAMPLES = ['harbour', 'doors', 'floating'];
+
+// The example at dawn follows the same story as the first journal entry.
+// The waveform is illustrative. No microphone is accessed on the site.
+function renderVoice(copy) {
+  const bars = [14, 23, 40, 26, 54, 72, 48, 24, 43, 61, 83, 100, 65, 36, 57, 78, 45, 28, 42, 64, 34, 24, 14];
+  const text = copy.harbour.excerpt.map(part => typeof part === 'string' ? part : Object.values(part)[0]).join('');
+  return `<div class="oh-wake-object reveal">
+      <figure class="oh-rec">
+        <figcaption class="oh-rec-head"><i data-lucide="mic"></i>${escapeHtml(copy.labels.transcript)}</figcaption>
+        <div class="oh-rec-wave" aria-hidden="true">${bars.map((h, i) => `<span style="--h:${h}%;--i:${i}"></span>`).join('')}</div>
+        <blockquote class="oh-rec-text">${text.split(' ').map((word, i) => `<span class="oh-rec-word" style="--i:${i}">${escapeHtml(word)}</span>`).join(' ')}</blockquote>
+      </figure>
+    </div>`;
+}
+
+function renderScreen({ lang, meta }, name) {
+  const alt = meta.landingScreens[name];
+  if (!alt) throw new Error(`Missing ${lang} landing screen ${name}`);
+  return `<img src="/screenshot/dreamer-4.1-20261212/${lang}/${name}.webp" width="648" height="1152"
+    alt="${escapeHtml(alt)}" loading="lazy" decoding="async" fetchpriority="low">`;
+}
 
 function renderSamples(dreams, copy) {
   return SAMPLES.map((id, index) => {
@@ -59,13 +80,12 @@ const orbit = `<svg class="oh-orbit" viewBox="0 0 600 600" aria-hidden="true" fi
 </svg>`;
 
 function renderLanding(body, context) {
-  const { meta, lang, routePath } = context;
+  const { meta, lang } = context;
   if (!body.includes('<!-- landing:hero -->')) return body;
   const copy = Object.fromEntries(Object.entries(meta.landingHero).map(([key, text]) => [key, escapeHtml(text)]));
-  const how = body.match(/<section id="([^"]+)" class="oh-manifesto"/)?.[1];
+  const how = body.match(/<section id="([^"]+)" class="oh-wake"/)?.[1];
   if (!how) throw new Error(`Missing landing chapter in ${lang}`);
   const store = escapeHtml(getAndroidStoreUrl(lang));
-  const dictionary = escapeHtml(routePath('guide.dictionary', lang));
   const hero = `<header>
     <div class="oh-hero-inner">
       <div class="oh-hero-foot">
@@ -78,7 +98,7 @@ function renderLanding(body, context) {
           <p class="oh-hero-lede">${copy.lede}</p>
           <div class="oh-hero-cta">
             <a href="${store}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
-            <a href="${dictionary}" class="oh-btn-quiet"><i data-lucide="book-open"></i> ${copy.dictionary}</a>
+            <a class="oh-btn-quiet oh-hero-scroll" href="#${how}"><i data-lucide="arrow-down"></i> ${copy.how}</a>
           </div>
         </div>
       </div>
@@ -99,26 +119,23 @@ function renderLanding(body, context) {
           <button type="button" aria-label="${copy.next}" data-step="1"><i data-lucide="arrow-right"></i></button>
         </div>
       </div>
-      <a class="oh-hero-scroll hero-anim" href="#${how}"><i data-lucide="arrow-down"></i> ${copy.how}</a>
     </div>
   </header>`;
 
-  const src = `/img/app/${lang === 'fr' ? 'fr' : 'en'}/journal`;
-  const phone = `<picture>
-    <source type="image/webp" srcset="${src}-480w.webp 480w, ${src}-800w.webp 800w" sizes="(min-width: 768px) 300px, 78vw">
-    <img src="${src}-800w.jpg" alt="${copy.journalAlt}" class="w-full h-full object-cover" width="800" height="1639" loading="lazy" decoding="async">
-  </picture>`;
+  const journal = renderScreen(context, 'journal');
   const icons = ['mic', 'sparkles', 'network', 'lock-keyhole'];
   const promise = /<li class="oh-promise reveal">/g;
   if (body.match(promise)?.length !== icons.length) throw new Error(`Missing landing feature in ${lang}`);
   return body.replace('<!-- landing:hero -->', () => hero)
     .replace(promise, (tag) => `${tag}<i data-lucide="${icons.shift()}"></i>`)
-    .replace('<!-- landing:journal -->', `${horizon}<div class="oh-manifesto-visual reveal"><div class="phone-frame">${phone}</div></div>`)
+    .replace('<!-- landing:journal -->', `<div class="oh-manifesto-visual reveal"><div class="phone-frame">${journal}</div></div>`)
+    .replace('<!-- landing:voice -->', () => renderVoice(meta.landingDreams))
+    .replace(/<!-- landing:screen:(\w+) -->/g, (_, name) => `<div class="phone-frame">${renderScreen(context, name)}</div>`)
     .replace('<!-- landing:dreams -->', () => renderDreams(meta))
     .replace('<!-- landing:symbols -->', renderSymbolIndex(context))
-    .replace('<!-- landing:sunrise -->', renderLandscape('sky'))
+    .replace('<!-- landing:sunrise -->', renderLandscape('sky') + horizon)
     .replace('<!-- landing:moonrise -->', renderLandscape('moon'))
-    .replace('<!-- landing:phone -->', phone);
+    .replace('<!-- landing:phone -->', renderScreen(context, 'dream'));
 }
 
 module.exports = { renderLanding };

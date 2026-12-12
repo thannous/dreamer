@@ -114,23 +114,22 @@
       "question": "Quale di quelle luci ti attira di più?"
     },
     "harbour": {
-      "title": "In volo sopra il porto",
-      "date": "21 set",
-      "emotion": "Gioia",
+      "title": "Sopra il porto",
+      "date": "11 dic.",
+      "emotion": "Calma",
       "excerpt": [
-        "Mi sono staccato dal molo e ho continuato a ",
         {
-          "flying": "salire"
+          "flying": "Sorvolo"
         },
-        ". Sotto, le barche sembravano lanterne di carta sull’",
+        " il porto al tramonto. La luna disegna un sentiero sull’",
         {
           "ocean": "acqua"
         },
-        "."
+        " tra le barche."
       ],
-      "rest": "Nessuna fatica, solo un vento tiepido sotto le braccia. Sentivo mia sorella ridere da qualche parte là sotto. Per la prima volta da settimane mi sono svegliato leggero.",
-      "insight": "La risata di tua sorella sembra tenervi vicini anche mentre voli così in alto sopra il porto.",
-      "question": "Quale peso hai lasciato alle tue spalle sul molo?"
+      "rest": "Mi accorgo che sto sognando e rallento per vedere le luci danzare. Sotto di me una cima batte piano contro l’albero di una barca.",
+      "insight": "Rallenti in pieno volo. Forse il piacere di volare nasce anche dalla libertà di scegliere il tuo ritmo.",
+      "question": "Quando vorresti ritrovare questa calma?"
     },
     "doors": {
       "title": "Inseguita in un bosco di porte",
@@ -156,16 +155,22 @@
       "question": "Quale paesaggio vorresti oltre la prossima porta?"
     }
   },
+  "landingScreens": {
+    "journal": "Il diario dei sogni di Noctalia",
+    "dream": "Il sogno illustrato «Sopra il porto»",
+    "analysis": "La luna collegata all’acqua e al volo nell’analisi",
+    "atlas": "Costellazioni della porta, dell’acqua e della luna",
+    "trends": "Sei sogni formano un cielo stellato",
+    "seals": "Il sigillo lunare di «Sopra il porto»"
+  },
   "landingHero": {
-    "journalAlt": "Il diario dei sogni di Noctalia",
     "eyebrow": "Diario dei sogni",
     "title": "Custodisci",
     "accent": "i tuoi sogni.",
     "lede": "Al risveglio, racconta il tuo sogno a voce o per iscritto. Noctalia lo illustra e ti aiuta a riconoscere i simboli che ritornano.",
     "download": "Scarica per Android",
-    "dictionary": "Esplora i simboli",
     "how": "Come funziona",
-    "excerpt": "Dal diario",
+    "excerpt": "Stanotte",
     "read": "Leggi il sogno",
     "previous": "Voce precedente",
     "next": "Voce successiva"
@@ -245,12 +250,37 @@
 
     <!-- landing:hero -->
 
+    <!-- Sunrise and the first words of the dream. -->
+    <section id="funzionalita" class="oh-wake" data-chapter="waking">
+        <div class="oh-wake-head">
+            <!-- landing:sunrise -->
+            <span class="oh-index reveal" aria-hidden="true">7:10</span>
+            <h2 class="oh-wake-title reveal"><span>Al</span> <span>risveglio</span></h2>
+        </div>
+        <div class="oh-wake-signature">
+            <dl class="oh-specs reveal" aria-label="L’app in sei punti">
+                <div><dt>Inserimento</dt><dd>A voce o per iscritto</dd></div>
+                <div><dt>Offline</dt><dd>Scrittura, e voce su Android 13+ compatibile</dd></div>
+                <div><dt>Analisi</dt><dd>Simboli, emozioni, temi</dd></div>
+                <div><dt>Immagine</dt><dd>Un’illustrazione della scena</dd></div>
+                <div><dt>Gratis</dt><dd>Registrazioni illimitate</dd></div>
+                <div><dt>Dati</dt><dd>Crittografati in transito, mai venduti</dd></div>
+            </dl>
+            <!-- landing:voice -->
+            <div class="oh-wake-pitch reveal">
+                <p class="oh-wake-sentence">Raccontalo prima che svanisca.</p>
+                <p class="oh-lede">Racconta o scrivi ciò che ricordi, anche se è una sola immagine. Salva il sogno con le tue parole.</p>
+                <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" class="oh-btn-quiet">Provalo al prossimo risveglio <i data-lucide="arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
     <!-- The journal, with four ways to use it. -->
     <section id="come-funziona" class="oh-manifesto" data-chapter="manifesto">
         <div class="oh-manifesto-head reveal">
-            <span class="oh-index" aria-hidden="true">23:00</span>
+            <span class="oh-index" aria-hidden="true">7:12</span>
             <h2 class="oh-manifesto-title">Le tue notti, pagina dopo pagina.</h2>
-            <p class="oh-lede">Una parola, un’immagine, un’emozione. Bastano pochi dettagli per iniziare il tuo diario.</p>
+            <p class="oh-lede">Hai salvato il sogno. Nel diario ritrovi il porto, le barche e il riflesso della luna sull’acqua.</p>
         </div>
         <!-- landing:journal -->
         <ul class="oh-promises" role="list">
@@ -275,141 +305,71 @@
 
     <!-- landing:dreams -->
 
-    <!-- 4. Illustrated symbol dictionary -->
+    <!-- From the constellation to the symbol dictionary. -->
     <section id="simboli" class="oh-dictionary">
         <div class="oh-section-head reveal">
             <div>
-                <span class="oh-index" aria-hidden="true">5:00</span>
+                <span class="oh-index" aria-hidden="true">7:14</span>
                 <h2 class="oh-h2">Dizionario dei simboli dei sogni</h2>
             </div>
-            <p class="oh-lede">Sfoglia 240 simboli comuni, ognuno con domande di contesto e associazioni possibili. Contano la scena e ciò che hai provato, più di qualsiasi definizione fissa.</p>
+            <p class="oh-lede">Cosa può significare volare sull’acqua? Rileggi il sogno ed esplora i 240 simboli del dizionario pensando a ciò che hai provato.</p>
         </div>
 
         <!-- landing:symbols -->
     </section>
 
-    <!-- 5. Waking, capture screen and five app features -->
     <div class="oh-day">
-    <section id="funzionalita" class="oh-wake" data-chapter="waking">
-        <div class="oh-wake-head">
-            <!-- landing:sunrise -->
-            <span class="oh-index reveal" aria-hidden="true">7:10</span>
-            <h2 class="oh-wake-title reveal"><span>Al</span> <span>risveglio</span></h2>
+    <section class="oh-day-section">
+        <div class="oh-pricing-head reveal">
+            <h2 class="oh-h2">Notte dopo notte</h2>
         </div>
-        <div class="oh-wake-signature">
-            <dl class="oh-specs reveal" aria-label="L’app in sei punti">
-                <div><dt>Inserimento</dt><dd>A voce o per iscritto</dd></div>
-                <div><dt>Offline</dt><dd>Scrittura, e voce su Android 13+ compatibile</dd></div>
-                <div><dt>Analisi</dt><dd>Simboli, emozioni, temi</dd></div>
-                <div><dt>Immagine</dt><dd>Un’illustrazione della scena</dd></div>
-                <div><dt>Gratis</dt><dd>Registrazioni illimitate</dd></div>
-                <div><dt>Dati</dt><dd>Crittografati in transito, mai venduti</dd></div>
-            </dl>
-            <div class="oh-wake-object reveal">
-                <div class="phone-frame oh-live-phone" data-phone="record" aria-hidden="true">
-                    <span class="oh-live-status">09:41</span>
-                    <div class="oh-rec">
-                        <p class="oh-rec-head"><span class="oh-rec-dot"></span>Registrazione<span class="oh-rec-time">00:14</span></p>
-                        <div class="oh-rec-wave"><span style="--h:22"></span><span style="--h:40"></span><span style="--h:64"></span><span style="--h:38"></span><span style="--h:80"></span><span style="--h:52"></span><span style="--h:90"></span><span style="--h:34"></span><span style="--h:60"></span><span style="--h:76"></span><span style="--h:44"></span><span style="--h:96"></span><span style="--h:58"></span><span style="--h:30"></span><span style="--h:70"></span><span style="--h:48"></span><span style="--h:84"></span><span style="--h:36"></span><span style="--h:62"></span><span style="--h:28"></span><span style="--h:74"></span><span style="--h:50"></span><span style="--h:88"></span><span style="--h:42"></span><span style="--h:66"></span><span style="--h:32"></span><span style="--h:56"></span><span style="--h:24"></span></div>
-                        <p class="oh-rec-text">Ero a casa di mia nonna, ma c’era una scala che non avevo mai visto. In cima, una porta blu ronzava.</p>
-                    </div>
-                    <span class="oh-live-button"></span>
-                </div>
-            </div>
-            <div class="oh-wake-pitch reveal">
-                <p class="oh-wake-sentence">Noctalia custodisce la scena prima che svanisca.</p>
-                <p class="oh-lede">Tu dici quello che resta. L’app lo trascrive, mette in luce simboli ed emozioni e ti lascia esplorare.</p>
-                <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" class="oh-btn-quiet">Provalo al prossimo risveglio <i data-lucide="arrow-right"></i></a>
-            </div>
-        </div>
-        <div class="oh-features oh-remember" data-chapter="remembering">
+        <div class="oh-features" data-chapter="remembering">
             <details class="oh-feature" name="oh-features" open>
-                <summary><span class="oh-feature-num" aria-hidden="true">01</span><h3 class="oh-feature-title">Diario</h3></summary>
+                <summary><span class="oh-feature-num" aria-hidden="true">01</span><h3 class="oh-feature-title">Sogno illustrato</h3></summary>
                 <div class="oh-feature-body">
-                    <p>Ogni voce entra in un diario che puoi ripercorrere, con la data, il titolo e l’emozione principale.</p>
+                    <p>Apri una pagina del diario per ritrovare il tuo racconto e la sua illustrazione.</p>
                     <p class="oh-feature-links"><a href="/it/diario-dei-sogni-vocale">Diario dei sogni vocale <i data-lucide="arrow-up-right"></i></a> <a href="/it/app-diario-dei-sogni">Migliori app per il diario dei sogni <i data-lucide="arrow-up-right"></i></a></p>
                 </div>
-                <div class="oh-feature-object" data-object="journal">
-                    <div class="oh-journal">
-                        <ol class="oh-timeline">
-                                <li class="oh-timeline-item"><time>23 set</time><span class="oh-timeline-title">La scala che non c’era</span><span class="oh-emotion" data-emotion="disorientation">Disorientamento</span></li>
-                                <li class="oh-timeline-item"><time>21 set</time><span class="oh-timeline-title">In volo sopra il porto</span><span class="oh-emotion" data-emotion="joy">Gioia</span></li>
-                                <li class="oh-timeline-item"><time>18 set</time><span class="oh-timeline-title">La marea è entrata in cucina</span><span class="oh-emotion" data-emotion="serenity">Serenità</span></li>
-                                <li class="oh-timeline-item"><time>15 set</time><span class="oh-timeline-title">Inseguita in un bosco di porte</span><span class="oh-emotion" data-emotion="fear">Paura</span></li>
-                                <li class="oh-timeline-item"><time>12 set</time><span class="oh-timeline-title">I miei denti erano di vetro</span><span class="oh-emotion" data-emotion="helplessness">Impotenza</span></li>
-                                <li class="oh-timeline-item"><time>9 set</time><span class="oh-timeline-title">L’auto senza autista</span><span class="oh-emotion" data-emotion="urgency">Urgenza</span></li>
-                                <li class="oh-timeline-item"><time>5 set</time><span class="oh-timeline-title">Un gatto che conosceva il mio nome</span><span class="oh-emotion" data-emotion="tenderness">Tenerezza</span></li>
-                                <li class="oh-timeline-item"><time>30 ago</time><span class="oh-timeline-title">Fuoco sul lago ghiacciato</span><span class="oh-emotion" data-emotion="loneliness">Solitudine</span></li>
-                                <li class="oh-timeline-item"><time>24 ago</time><span class="oh-timeline-title">Cadere, poi fluttuare</span><span class="oh-emotion" data-emotion="serenity">Serenità</span></li>
-                                <li class="oh-timeline-item"><time>17 ago</time><span class="oh-timeline-title">La cagnolina che aspettava in stazione</span><span class="oh-emotion" data-emotion="grief">Dolore</span></li>
-                        </ol>
-                    </div>
+                <div class="oh-feature-object">
+                    <!-- landing:screen:dream -->
                 </div>
             </details>
             <details class="oh-feature" name="oh-features">
                 <summary><span class="oh-feature-num" aria-hidden="true">02</span><h3 class="oh-feature-title">Analisi</h3></summary>
                 <div class="oh-feature-body">
-                    <p>Noctalia trascrive il tuo racconto e mette in luce possibili simboli, emozioni e temi che vi ricorrono.</p>
+                    <p>Il volo, l’acqua e la luna si intrecciano. Esplora ciò che queste immagini evocano in te.</p>
                     <p class="oh-feature-links"><a href="/it/app-interpretazione-sogni-ai">App di interpretazione dei sogni con IA <i data-lucide="arrow-up-right"></i></a></p>
                 </div>
-                <div class="oh-feature-object" data-object="phone">
-                    <div class="phone-frame">
-                        <picture>
-                            <source type="image/webp" srcset="/img/app/en/dream-480w.webp 480w, /img/app/en/dream-800w.webp 800w" sizes="(min-width: 768px) 300px, 78vw">
-                            <source type="image/jpeg" srcset="/img/app/en/dream-800w.jpg 800w" sizes="(min-width: 768px) 300px, 78vw">
-                            <img src="/img/app/en/dream-800w.jpg" alt="Analisi e riepilogo del sogno in Noctalia" class="w-full h-full object-cover" width="800" height="1639" loading="lazy" decoding="async">
-                        </picture>
-                    </div>
+                <div class="oh-feature-object">
+                    <!-- landing:screen:analysis -->
                 </div>
             </details>
             <details class="oh-feature" name="oh-features">
-                <summary><span class="oh-feature-num" aria-hidden="true">03</span><h3 class="oh-feature-title">Esplora</h3></summary>
+                <summary><span class="oh-feature-num" aria-hidden="true">03</span><h3 class="oh-feature-title">Atlante delle costellazioni</h3></summary>
                 <div class="oh-feature-body">
-                    <p>Fai domande di approfondimento, verifica quali associazioni si adattano davvero alla tua vita e genera un’immagine se la scena lo merita.</p>
+                    <p>Un simbolo si ripete? Ritrova i sogni in cui compare e le immagini che lo accompagnano.</p>
                     <p class="oh-feature-links"><a href="/it/dizionario-dei-sogni-app">App dizionario dei sogni <i data-lucide="arrow-up-right"></i></a></p>
                 </div>
-                <div class="oh-feature-object" data-object="phone">
-                    <div class="phone-frame">
-                        <picture>
-                            <source type="image/webp" srcset="/img/app/en/chat-480w.webp 480w, /img/app/en/chat-800w.webp 800w" sizes="(min-width: 768px) 300px, 78vw">
-                            <source type="image/jpeg" srcset="/img/app/en/chat-800w.jpg 800w" sizes="(min-width: 768px) 300px, 78vw">
-                            <img src="/img/app/en/chat-800w.jpg" alt="Esplora i simboli del tuo sogno" class="w-full h-full object-cover" width="800" height="1639" loading="lazy" decoding="async">
-                        </picture>
-                    </div>
+                <div class="oh-feature-object">
+                    <!-- landing:screen:atlas -->
                 </div>
             </details>
             <details class="oh-feature" name="oh-features">
-                <summary><span class="oh-feature-num" aria-hidden="true">04</span><h3 class="oh-feature-title">Emozioni</h3></summary>
+                <summary><span class="oh-feature-num" aria-hidden="true">04</span><h3 class="oh-feature-title">Il cielo dei tuoi sogni</h3></summary>
                 <div class="oh-feature-body">
-                    <p>Con le settimane, Noctalia mostra quali emozioni ritornano nei tuoi sogni.</p>
+                    <p>Ogni stella rappresenta un sogno. Segui le emozioni e i simboli che ritornano notte dopo notte.</p>
                 </div>
-                <div class="oh-feature-object" data-object="chart">
-                    <figure class="oh-chart">
-                        <figcaption class="oh-remember-h3">Emozioni in sei settimane</figcaption>
-                        <svg class="oh-chart-svg" viewBox="0 0 300 140" aria-hidden="true" focusable="false"><g class="oh-chart-grid"><line x1="14" x2="286" y1="14.0" y2="14.0" /><line x1="14" x2="286" y1="42.0" y2="42.0" /><line x1="14" x2="286" y1="70.0" y2="70.0" /><line x1="14" x2="286" y1="98.0" y2="98.0" /><line x1="14" x2="286" y1="126.0" y2="126.0" /></g><g class="oh-chart-line is-fear"><path d="M14.0 58.8 L68.4 36.4 L122.8 58.8 L177.2 81.2 L231.6 81.2 L286.0 103.6" pathLength="1" /><circle cx="14.0" cy="58.8" r="3" style="--i:0" /><circle cx="68.4" cy="36.4" r="3" style="--i:1" /><circle cx="122.8" cy="58.8" r="3" style="--i:2" /><circle cx="177.2" cy="81.2" r="3" style="--i:3" /><circle cx="231.6" cy="81.2" r="3" style="--i:4" /><circle cx="286.0" cy="103.6" r="3" style="--i:5" /></g><g class="oh-chart-line is-serenity"><path d="M14.0 103.6 L68.4 103.6 L122.8 81.2 L177.2 81.2 L231.6 58.8 L286.0 36.4" pathLength="1" /><circle cx="14.0" cy="103.6" r="3" style="--i:0" /><circle cx="68.4" cy="103.6" r="3" style="--i:1" /><circle cx="122.8" cy="81.2" r="3" style="--i:2" /><circle cx="177.2" cy="81.2" r="3" style="--i:3" /><circle cx="231.6" cy="58.8" r="3" style="--i:4" /><circle cx="286.0" cy="36.4" r="3" style="--i:5" /></g></svg>
-                        <p class="oh-sr">Paura: 3 → 4 → 3 → 2 → 2 → 1 · Serenità: 1 → 1 → 2 → 2 → 3 → 4</p>
-                        <div class="oh-chart-axis" aria-hidden="true"><span>6 settimane fa</span><span>Questa settimana</span></div>
-                        <ul class="oh-chart-legend">
-                            <li class="is-fear">Paura</li>
-                            <li class="is-serenity">Serenità</li>
-                        </ul>
-                    </figure>
+                <div class="oh-feature-object">
+                    <!-- landing:screen:trends -->
                 </div>
             </details>
             <details class="oh-feature" name="oh-features">
-                <summary><span class="oh-feature-num" aria-hidden="true">05</span><h3 class="oh-feature-title">Regolarità</h3></summary>
+                <summary><span class="oh-feature-num" aria-hidden="true">05</span><h3 class="oh-feature-title">Sigillo del sogno</h3></summary>
                 <div class="oh-feature-body">
-                    <p>Vedi in quante mattine hai annotato un sogno e quanto dura la tua serie.</p>
+                    <p>La data e le sfumature del tuo sogno prendono forma in un sigillo da condividere.</p>
                 </div>
-                <div class="oh-feature-object" data-object="streak">
-                    <div class="oh-streak">
-                        <div class="oh-streak-stats">
-                            <p><span class="oh-streak-num">6</span> <span class="oh-streak-unit">notti</span><span class="oh-streak-label">Serie attuale</span></p>
-                            <p><span class="oh-streak-num">9</span> <span class="oh-streak-unit">notti</span><span class="oh-streak-label">Serie più lunga</span></p>
-                        </div>
-                        <div class="oh-regularity" aria-hidden="true"><span class="is-on"></span><span class="is-on"></span><span class=""></span><span class="is-on"></span><span class="is-on"></span><span class=""></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class=""></span><span class="is-on"></span><span class="is-on"></span><span class=""></span><span class="is-on"></span><span class=""></span><span class="is-on"></span><span class=""></span><span class="is-on"></span><span class="is-on"></span><span class=""></span><span class="is-on"></span><span class=""></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span><span class="is-on"></span></div>
-                        <p class="oh-regularity-caption">Mattine con un sogno registrato, ultime cinque settimane · 27/35</p>
-                    </div>
+                <div class="oh-feature-object">
+                    <!-- landing:screen:seals -->
                 </div>
             </details>
         </div>
@@ -420,7 +380,7 @@
         </p>
     </section>
 
-    <!-- 6. Plans -->
+    <!-- Plans -->
     <section class="oh-section oh-day-section">
         <div class="oh-pricing-head reveal">
             <h2 class="oh-h2">Inizia gratis. Vai più a fondo con Plus.</h2>
@@ -460,7 +420,7 @@
         </div>
     </section>
 
-    <!-- 7. FAQ -->
+    <!-- FAQ -->
     <section class="oh-section oh-day-section">
         <div class="oh-pricing-head reveal">
             <h2 class="oh-h2">Domande frequenti</h2>
@@ -486,7 +446,7 @@
     </section>
     </div>
 
-    <!-- 8. Opening the eyes: back to night, the eyes reopen onto the app -->
+    <!-- The next night -->
     <section class="oh-ending" data-chapter="ending">
         <!-- landing:moonrise -->
         <div class="oh-ending-portal reveal">
@@ -497,8 +457,8 @@
         <div class="oh-ending-copy reveal">
             <span class="oh-index" aria-hidden="true">7:15</span>
             <p class="oh-ending-mentions"><span>Gratis su Google Play</span><span>I tuoi sogni restano privati</span></p>
-            <h2 class="oh-ending-title"><span>Apri gli occhi.</span> <span class="oh-accent-line">Il sogno è ancora lì.</span></h2>
-            <p class="oh-lede">Registralo prima che svanisca: con parole tue, sul telefono, appena sveglio.</p>
+            <h2 class="oh-ending-title"><span>Stanotte, un altro sogno.</span> <span class="oh-accent-line">Domani, una nuova pagina.</span></h2>
+            <p class="oh-lede">Al prossimo risveglio, basterà qualche parola per ritrovare il tuo sogno.</p>
             <div class="oh-hero-cta">
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" class="oh-btn-primary">
                     Scarica per Android <i data-lucide="play"></i>
