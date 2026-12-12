@@ -472,7 +472,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  '78140c107699a4807dee1736e197f32cbdb546c2c293ce07d4b3bb01d7b1591a';
+  'aac74fd1d22e61affb8e69006a0519f3236c4d287d6c53dbd6a42f60ebcabc38';
 
 export default {
   mainBranch: 'master',
