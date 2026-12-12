@@ -112,7 +112,7 @@
 </article>
 <article class="blog-carousel-card">
 <a href="por-que-olvidamos-suenos">
-<img src="../../img/blog/dream-memory-hero-1200w.webp" alt="Memoria de los sueños y despertar" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="Una persona sentada en la cama mira cómo las hojas vuelan hacia la luna." loading="lazy">
 <div>
 <span>Ciencia · 6 min</span>
 <h3>Por qué olvidamos los sueños</h3>

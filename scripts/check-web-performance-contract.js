@@ -7,8 +7,9 @@ const fs = require('fs');
 const path = require('path');
 const { DOCS_DIR, ROOT_DIR, getCollectionLanguages, siteConfig } = require('./lib/docs-site-config');
 const { MAX_OUTPUT_BYTES } = require('./optimize-homepage-hero');
-const { readMedia, mediaUrl } = require('./lib/site-media');
-const heroUrl = mediaUrl(readMedia(ROOT_DIR), '/img/hero/noctalia-observatory-bg.webp');
+const { readMedia, mediaUrl, mediaRelativePath, sha256 } = require('./lib/site-media');
+const media = readMedia(ROOT_DIR);
+const heroUrl = mediaUrl(media, '/img/hero/noctalia-observatory-bg.webp');
 
 const HERO_PATH = path.join(DOCS_DIR, 'img', 'hero', 'noctalia-observatory-bg.webp');
 const OBSERVATORY_CSS_PATH = path.join(DOCS_DIR, 'css', 'observatory.css');
@@ -40,6 +41,60 @@ function parseAttributes(tag) {
     attributes[match[1].toLowerCase()] = match[3] ?? '';
   }
   return attributes;
+}
+
+function checkBlogIndexImages(html, lang, docsDir = DOCS_DIR) {
+  const errors = [];
+  const base = new URL(`/${lang}/blog/`, siteConfig.domain);
+  const label = `[blog index images] ${base.pathname}`;
+  const coverByPage = new Map();
+  const pageByCover = new Map();
+  let count = 0;
+  for (const [, attrs, body] of html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/gi)) {
+    if (!/(?:^|\s)(?:blog-carousel-card|article-card)(?:\s|$)/.test(parseAttributes(attrs).class)) continue;
+    const first = count++ === 0;
+    const href = parseAttributes(body.match(/<a\b[^>]*>/i)?.[0] || '').href;
+    const images = body.match(/<img\b[^>]*>/gi) || [];
+    if (!href || images.length !== 1) {
+      errors.push(`${label} card ${count} needs a link and one cover image`);
+      continue;
+    }
+    const page = new URL(href, base).pathname.replace(/\.html$/, '');
+    const image = parseAttributes(images[0]);
+    if (!image.width || !image.height) errors.push(`${label} ${page} lacks dimensions`);
+    if (image.loading !== (first ? 'eager' : 'lazy') || (image.fetchpriority === 'high') !== first) {
+      errors.push(`${label} only the first cover must be eager and high-priority, all others lazy (${page})`);
+    }
+    if (!image.src) errors.push(`${label} ${page} lacks a fallback src`);
+    const avif = (body.match(/<source\b[^>]*>/gi) || [])
+      .map(parseAttributes).find(source => source.type === 'image/avif');
+    // Compare bytes in each format separately: a stale AVIF can hide a correct fallback.
+    for (const [format, source] of [['webp', image], ['avif', avif]]) {
+      const sample = source?.srcset?.match(/(?:^|,)\s*([^,\s]+)\s+800w\s*(?=,|$)/i)?.[1];
+      if (!sample || !source.sizes) {
+        errors.push(`${label} ${page} needs a responsive ${format} cover with sizes and an 800w variant`);
+        continue;
+      }
+      const url = new URL(sample, base);
+      const file = url.origin === base.origin ? url.pathname.slice(1) : mediaRelativePath(media, url.href);
+      if (!file?.endsWith('.' + format) || !fs.existsSync(path.join(docsDir, file))) {
+        errors.push(`${label} ${page} has no local 800w ${format} for ${sample}`);
+        continue;
+      }
+      const hash = sha256(fs.readFileSync(path.join(docsDir, file)));
+      const key = `${format}:${page}`;
+      if (pageByCover.has(hash) && pageByCover.get(hash) !== page) {
+        errors.push(`${label} ${page} shares its cover with ${pageByCover.get(hash)} (${format})`);
+      }
+      if (coverByPage.has(key) && coverByPage.get(key) !== hash) {
+        errors.push(`${label} ${page} has inconsistent covers (${format})`);
+      }
+      pageByCover.set(hash, page);
+      coverByPage.set(key, hash);
+    }
+  }
+  if (!count) errors.push(`${label} no blog cards found`);
+  return errors;
 }
 
 function checkWebPerformanceContract() {
@@ -100,30 +155,7 @@ function checkWebPerformanceContract() {
       errors.push(`[blog index images] missing ${path.relative(ROOT_DIR, indexPath)}`);
       continue;
     }
-    const html = fs.readFileSync(indexPath, 'utf8');
-    const localImages = (html.match(/<img\b[^>]*>/gi) || [])
-      .map((tag) => ({ attrs: parseAttributes(tag), tag }))
-      .filter(({ attrs }) => /\/img\/blog\//i.test(attrs.src || ''));
-    const eager = localImages.filter(({ attrs }) => attrs.loading === 'eager');
-    if (eager.length !== 1 || eager[0]?.attrs.fetchpriority !== 'high') {
-      errors.push(
-        `[blog index images] ${path.relative(ROOT_DIR, indexPath)} must have exactly one eager high-priority local image`
-      );
-    }
-    for (const { attrs } of localImages) {
-      if (!attrs.width || !attrs.height) {
-        errors.push(`[blog index images] ${path.relative(ROOT_DIR, indexPath)} has an image without dimensions`);
-        break;
-      }
-      if (!attrs.srcset || !attrs.sizes) {
-        errors.push(`[blog index images] ${path.relative(ROOT_DIR, indexPath)} has a non-responsive image`);
-        break;
-      }
-      if (attrs.loading !== 'eager' && attrs.loading !== 'lazy') {
-        errors.push(`[blog index images] ${path.relative(ROOT_DIR, indexPath)} has no loading policy`);
-        break;
-      }
-    }
+    errors.push(...checkBlogIndexImages(fs.readFileSync(indexPath, 'utf8'), lang));
   }
 
 
@@ -163,7 +195,7 @@ function main() {
     for (const error of result.errors) console.error(`- ${error}`);
     process.exit(1);
   }
-  console.log('[web-performance-contract] Passed: optimized homepage/blog heroes and one eager responsive blog-index image per locale.');
+  console.log('[web-performance-contract] Passed: optimized homepage/blog heroes and distinct responsive covers with one priority image per blog index.');
 }
 
 if (require.main === module) {
@@ -176,6 +208,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  checkBlogIndexImages,
   checkBlogPremiumHeroCss,
   checkWebPerformanceContract,
   parseAttributes,

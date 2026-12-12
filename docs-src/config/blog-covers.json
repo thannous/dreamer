@@ -1,0 +1,172 @@
+{
+  "blog.false-awakening-dreams": {
+    "symbol": "eyes",
+    "alt": {
+      "fr": "Un paysage nocturne se reflète dans deux yeux grands ouverts.",
+      "en": "A night landscape reflected in a pair of wide-open eyes.",
+      "es": "Un paisaje nocturno se refleja en unos ojos muy abiertos.",
+      "de": "In weit geöffneten Augen spiegelt sich eine nächtliche Landschaft.",
+      "it": "Un paesaggio notturno si riflette in due occhi spalancati."
+    }
+  },
+  "blog.back-to-school-dreams": {
+    "symbol": "classroom",
+    "alt": {
+      "fr": "Une salle de classe vide, entre le clair de lune et la lueur d’une lampe.",
+      "en": "An empty classroom lit by moonlight and a single lamp.",
+      "es": "Un aula vacía iluminada por la luna y una lámpara.",
+      "de": "Ein leeres Klassenzimmer im Licht des Mondes und einer Lampe.",
+      "it": "Un’aula vuota illuminata dalla luna e da una lampada."
+    }
+  },
+  "blog.back-to-school-nightmares-children": {
+    "symbol": "child",
+    "alt": {
+      "fr": "Un enfant avance avec une lanterne sur un chemin bordé de fleurs.",
+      "en": "A child carries a lantern along a path lined with flowers.",
+      "es": "Un niño lleva un farol por un sendero rodeado de flores.",
+      "de": "Ein Kind geht mit einer Laterne einen von Blumen gesäumten Weg entlang.",
+      "it": "Un bambino con una lanterna percorre un sentiero tra i fiori."
+    }
+  },
+  "blog.vacation-sleep-dreams": {
+    "symbol": "suitcase",
+    "alt": {
+      "fr": "Une valise au départ d’un chemin lumineux qui serpente sous la lune.",
+      "en": "A suitcase at the start of a glowing path winding beneath the moon.",
+      "es": "Una maleta al comienzo de un camino luminoso que serpentea bajo la luna.",
+      "de": "Ein Koffer am Anfang eines leuchtenden Weges im Mondschein.",
+      "it": "Una valigia all’inizio di un sentiero luminoso che si snoda sotto la luna."
+    }
+  },
+  "blog.night-noise-sleep-dreams": {
+    "symbol": "train",
+    "alt": {
+      "fr": "Un train de nuit, phares allumés, traverse une vallée entre les montagnes.",
+      "en": "A night train with its headlights on crosses a mountain valley.",
+      "es": "Un tren nocturno con los faros encendidos cruza un valle entre montañas.",
+      "de": "Ein Nachtzug fährt mit leuchtenden Scheinwerfern durch ein Gebirgstal.",
+      "it": "Un treno notturno con i fari accesi attraversa una valle tra le montagne."
+    }
+  },
+  "blog.night-waking-dream-recall": {
+    "symbol": "clock",
+    "alt": {
+      "fr": "Une pendule près d’une fenêtre éclairée par la lune.",
+      "en": "A clock beside a moonlit window.",
+      "es": "Un reloj junto a una ventana iluminada por la luna.",
+      "de": "Eine Tischuhr an einem Fenster im Mondschein.",
+      "it": "Un orologio accanto a una finestra illuminata dalla luna."
+    }
+  },
+  "blog.heat-stress-nightmares": {
+    "symbol": "sky",
+    "alt": {
+      "fr": "Une silhouette face à un ciel embrasé de rouge et d’orange.",
+      "en": "A lone figure facing a sky ablaze with red and orange.",
+      "es": "Una silueta frente a un cielo encendido de rojo y naranja.",
+      "de": "Eine Gestalt vor einem rot und orange glühenden Himmel.",
+      "it": "Una figura davanti a un cielo infuocato di rosso e arancione."
+    }
+  },
+  "blog.dream-emotion-regulation-study": {
+    "symbol": "crying",
+    "alt": {
+      "fr": "Une larme scintille sur la joue d’une femme aux yeux fermés.",
+      "en": "A tear glimmers on the cheek of a woman with her eyes closed.",
+      "es": "Una lágrima brilla en la mejilla de una mujer con los ojos cerrados.",
+      "de": "Eine Träne glitzert auf der Wange einer Frau mit geschlossenen Augen.",
+      "it": "Una lacrima brilla sulla guancia di una donna con gli occhi chiusi."
+    }
+  },
+  "blog.ai-dream-journal-privacy": {
+    "illustration": "legal.privacy",
+    "alt": {
+      "fr": "Un cadenas doré sur les pages d’un journal au creux d’un croissant de lune.",
+      "en": "A gold padlock rests on a journal nestled in a crescent moon.",
+      "es": "Un candado dorado sobre un diario en el hueco de una luna creciente.",
+      "de": "Ein goldenes Vorhängeschloss liegt auf einem Tagebuch in einer Mondsichel.",
+      "it": "Un lucchetto dorato su un diario adagiato in una falce di luna."
+    }
+  },
+  "blog.dreamlike-wakefulness-sleep": {
+    "symbol": "shadow",
+    "alt": {
+      "fr": "Une personne fait face à son ombre dans un halo de lumière.",
+      "en": "A person faces their own shadow in a circle of light.",
+      "es": "Una persona frente a su propia sombra en un círculo de luz.",
+      "de": "Eine Person steht ihrem eigenen Schatten in einem Lichtkreis gegenüber.",
+      "it": "Una persona di fronte alla propria ombra in un cerchio di luce."
+    }
+  },
+  "blog.dreams-feel-real-mobius-model": {
+    "symbol": "maze",
+    "alt": {
+      "fr": "Un passage éclairé au milieu d’un labyrinthe de haies vu du ciel.",
+      "en": "An illuminated passage in a hedge maze seen from above.",
+      "es": "Un pasaje iluminado en un laberinto de setos visto desde arriba.",
+      "de": "Ein beleuchteter Gang in einem Heckenlabyrinth aus der Vogelperspektive.",
+      "it": "Un passaggio illuminato in un labirinto di siepi visto dall’alto."
+    }
+  },
+  "blog.dreams-not-random-ai-study": {
+    "illustration": "page.dream-content-methodology",
+    "alt": {
+      "fr": "Des fils de lumière relient des notes et des livres autour d’un carnet ouvert.",
+      "en": "Threads of light connect notes and books around an open notebook.",
+      "es": "Hilos de luz conectan notas y libros alrededor de un cuaderno abierto.",
+      "de": "Lichtfäden verbinden Notizen und Bücher rund um ein offenes Notizbuch.",
+      "it": "Fili di luce collegano appunti e libri attorno a un quaderno aperto."
+    }
+  },
+  "blog.vivid-dreams-restful-sleep": {
+    "symbol": "whale",
+    "alt": {
+      "fr": "Une baleine nage sous la surface de l’océan au clair de lune.",
+      "en": "A whale swims just below the moonlit ocean surface.",
+      "es": "Una ballena nada bajo la superficie del océano a la luz de la luna.",
+      "de": "Ein Wal schwimmt im Mondlicht knapp unter der Meeresoberfläche.",
+      "it": "Una balena nuota appena sotto la superficie dell’oceano al chiaro di luna."
+    }
+  },
+  "blog.exam-dreams-meaning": {
+    "symbol": "exam",
+    "alt": {
+      "fr": "Une feuille d’examen et un stylo sous la lampe d’un pupitre.",
+      "en": "An exam paper and pen under a desk lamp.",
+      "es": "Una hoja de examen y un bolígrafo bajo la luz de un flexo.",
+      "de": "Ein Prüfungsbogen und ein Stift im Licht einer Schreibtischlampe.",
+      "it": "Un foglio d’esame e una penna sotto una lampada da tavolo."
+    }
+  },
+  "blog.how-to-remember-dreams": {
+    "illustration": "page.voice-dream-journal",
+    "alt": {
+      "fr": "Une femme dicte son rêve tandis que des images s’élèvent de son carnet.",
+      "en": "A woman records her dream as images rise from her notebook.",
+      "es": "Una mujer graba su sueño mientras surgen imágenes de su cuaderno.",
+      "de": "Eine Frau spricht ihren Traum ein, während Bilder aus ihrem Notizbuch aufsteigen.",
+      "it": "Una donna racconta il suo sogno mentre dal quaderno emergono immagini."
+    }
+  },
+  "blog.sleep-paralysis-guide": {
+    "symbol": "paralysis",
+    "alt": {
+      "fr": "Une personne allongée dans son lit sous une ombre au plafond.",
+      "en": "A person lies in bed beneath a shadow on the ceiling.",
+      "es": "Una persona tumbada en la cama bajo una sombra en el techo.",
+      "de": "Eine Person liegt im Bett unter einem Schatten an der Decke.",
+      "it": "Una persona distesa a letto sotto un’ombra sul soffitto."
+    }
+  },
+  "blog.dreams-and-creativity": {
+    "illustration": "page.about",
+    "alt": {
+      "fr": "Une personne à son bureau devant un mur de dessins baignés de lumière.",
+      "en": "A person at a desk faces a wall of softly lit sketches.",
+      "es": "Una persona en su escritorio ante una pared llena de dibujos iluminados.",
+      "de": "Eine Person sitzt am Schreibtisch vor einer Wand voller sanft beleuchteter Skizzen.",
+      "it": "Una persona alla scrivania davanti a una parete di disegni illuminati."
+    }
+  }
+}

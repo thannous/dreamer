@@ -148,7 +148,7 @@ const SITE_SCRIPTS = [
   'validate-i18n-seo',
 ].map((name) => `scripts/${name}.js`);
 const SITE_LIBS = [
-  'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-title-lookup',
+  'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-covers', 'blog-title-lookup',
   'canonical-organization', 'content-hub-registry', 'docs-check-helpers', 'docs-deploy-staging', 'docs-link-targets',
   'docs-renderer', 'docs-seo-utils', 'docs-site-config', 'docs-source-utils', 'docs-view-transitions',
   'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model',

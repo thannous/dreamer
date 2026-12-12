@@ -63,6 +63,26 @@ test('the blog carousel, search and reading-time sort work without animation lib
     .filter(entry => /\/(gsap|ScrollTrigger)\.min\.js/.test(entry.name)).length)).toBe(0);
 });
 
+test('a blog cover follows the reader from the mobile grid to the article and share preview', async ({ app, browser }) => {
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open('/fr/blog/');
+  const covers = await browser.evaluate(() => Array.from(
+    document.querySelectorAll<HTMLImageElement>('#articlesGrid .article-card img'),
+    img => ({ href: img.closest('a')!.getAttribute('href'), src: img.src, alt: img.alt }),
+  ));
+  expect(new Set(covers.map(cover => cover.src)).size).toBe(covers.length);
+  const { href, src, alt } = covers.find(cover => cover.href === 'faux-reveil-reve')!;
+  await browser.locator(`#articlesGrid .article-card a[href="${href}"]`).tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const img = document.querySelector<HTMLImageElement>('figure[data-image-seo-role="editorial"] img');
+    return img?.naturalWidth ? {
+      src: img.src, alt: img.alt,
+      share: document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content ?? null,
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    } : null;
+  })).toEqual({ src, alt, share: src, overflow: false });
+});
+
 test('tablet navigation stays usable across the desktop breakpoint and with reduced motion', async ({ app, browser, screen }) => {
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport({ width: 768, height: 640 });
