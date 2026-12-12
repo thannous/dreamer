@@ -73,7 +73,7 @@ async function readOrDownload(language: SymbolLanguage): Promise<ExtendedSymbolC
 }
 
 /** Content already in memory, so a revisited symbol renders without a loading pass. */
-export function peekExtendedSymbolContent(language: SymbolLanguage): ExtendedSymbolContentMap | undefined {
+export function peekExtendedSymbolContent(language: SymbolLanguage, _id?: string): ExtendedSymbolContentMap | undefined {
   return loaded.get(language);
 }
 
@@ -82,7 +82,7 @@ export function peekExtendedSymbolContent(language: SymbolLanguage): ExtendedSym
  * them into the document directory; later launches read that copy, so the
  * dictionary keeps working offline after one connected visit.
  */
-export function loadExtendedSymbolContent(language: SymbolLanguage): Promise<ExtendedSymbolContentMap> {
+export function loadExtendedSymbolContent(language: SymbolLanguage, _id?: string): Promise<ExtendedSymbolContentMap> {
   const inMemory = loaded.get(language);
   if (inMemory) return Promise.resolve(inMemory);
 

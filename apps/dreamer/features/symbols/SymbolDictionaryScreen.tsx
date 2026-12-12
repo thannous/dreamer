@@ -413,6 +413,7 @@ export function SymbolDictionaryScreen() {
               <SymbolLink
                 key={symbol.id}
                 symbolId={symbol.id}
+                language={lang}
                 source={detailSource}
                 accessibilityLabel={name}
                 testID={`symbol.popular.${symbol.id}`}

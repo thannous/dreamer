@@ -1,7 +1,7 @@
 # Bundled fonts
 
 `scripts/subset-app-fonts.py` writes every font in this folder. Run it from the
-repository root with fontTools installed (`pip install fonttools`) after you
+repository root with fontTools and Brotli installed (`pip install fonttools brotli`) after you
 upgrade a font package or add a name to the `MAPPING` of
 `components/ui/icon-symbol.tsx`. Its output is deterministic.
 
@@ -13,7 +13,8 @@ upgrade a font package or add a name to the `MAPPING` of
 | `Fraunces_*.ttf` | `@expo-google-fonts/fraunces` 0.4.1 (Google Fonts, [undercasetype/Fraunces](https://github.com/undercasetype/Fraunces)) | 1.000 | SIL OFL 1.1 ([OFL-Fraunces.txt](OFL-Fraunces.txt)) |
 | `Outfit_*.ttf` | `@expo-google-fonts/outfit` 0.4.3 (Google Fonts, [Outfitio/Outfit-Fonts](https://github.com/Outfitio/Outfit-Fonts)) | 1.100 | SIL OFL 1.1 ([OFL-Outfit.txt](OFL-Outfit.txt)) |
 
-Each face keeps only the Latin ranges that English, French, German, Spanish,
+Web uses the WOFF2 encodings in `web/` of the same eleven native TTF subsets,
+under the same font licenses and aliases. Each face keeps only the Latin ranges that English, French, German, Spanish,
 Italian and Portuguese need (Basic Latin, Latin-1, Latin Extended-A, the
 Romanian comma-below letters, combining marks, general punctuation, currency
 signs and a few symbols), plus the Vietnamese letters (U+01A0-01A1,

@@ -10,24 +10,43 @@
 //   node scripts/perf/measure-web-fluidity.mjs --dist <web export dir> --label <name>
 //     [--runs 5] [--cpu 4] [--port 8190] [--output <dir>] [--url <running server>]
 //     [--chromium <executable>] [--attribute 1]
+//     [--resources 1] instead measures cold onboarding and a first full symbol reading
+//     on a Brotli-compressed export. Uses a fresh browser context for each run.
+//     [--baseline-dist <dir>] alternates the order of baseline and candidate per pair
+//     [--mbps 10 --latency 50] optional network shaping for --resources (Mbps, ms)
+//     [--media 1 --dpr 3] additionally price requested symbol artwork at the
+//     checked-in media manifest sizes. Serve local placeholders, never live art.
 // --attribute 1 also names the components rendered in each window (readable names need
 // an export built with --no-minify, or a development server through --url); its tree
 // walks distort the timings, so measure timings in a separate run.
 // Build the export with:
-//   EXPO_PUBLIC_MOCK_PERSISTENCE=true node ./scripts/expo-safe-runner.js --profile .env.mock \
-//     export -p web --output-dir <web export dir>
+//   EXPO_PUBLIC_MOCK_PERSISTENCE=true node -e 'require("./scripts/expo-safe-runner").loadEnvProfile(".env.mock");
+//     require("node:child_process").execFileSync(process.execPath, ["./scripts/export-web.js", "dist/mock"], {stdio:"inherit"})'
 
 import { createServer } from 'node:http';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { brotliCompressSync, constants } from 'node:zlib';
 import { chromium } from 'playwright';
 
 const args = parseArgs(process.argv.slice(2));
 // --url targets an already running server (for example the mock dev server) instead.
 const dist = args.url ? null : path.resolve(required(args, 'dist'));
+const baseline = args['baseline-dist'] ? path.resolve(args['baseline-dist']) : null;
+if (baseline && !dist) throw new Error('--baseline-dist requires --dist');
 const label = required(args, 'label');
 const runs = Number(args.runs ?? 5);
 const attribute = args.attribute === '1';
+const resources = args.resources === '1';
+const media = args.media === '1';
+const dpr = Number(args.dpr ?? 1);
+if (media && !resources) throw new Error('--media requires --resources');
+const catalog = media
+  ? new Map(JSON.parse(await readFile('docs-src/config/site-media.json', 'utf8')).files.map(([file, bytes]) => ['/' + file, bytes]))
+  : null;
+const mbps = Number(args.mbps ?? 0);
+const latency = Number(args.latency ?? 0);
+if (resources && (!dist || attribute)) throw new Error('--resources needs a local --dist without --attribute');
 const cpuRate = Number(args.cpu ?? 4);
 const port = Number(args.port ?? 8190);
 const output = path.resolve(args.output ?? path.join('test-results', 'web-fluidity'));
@@ -52,11 +71,12 @@ const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2',
-  '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wasm': 'application/wasm',
+  '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wasm': 'application/wasm', '.txt': 'text/plain',
 };
 
 // Single-page export: unknown paths fall back to index.html, as on the hosted app.
-function serve(root) {
+function serve(root, listenPort) {
+  const compressed = new Map();
   const server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     let file = path.join(root, pathname);
@@ -71,14 +91,23 @@ function serve(root) {
       file = path.join(root, 'index.html');
     }
     try {
-      const body = await readFile(file);
-      response.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream' });
+      const ext = path.extname(file);
+      const headers = { 'content-type': MIME[ext] ?? 'application/octet-stream' };
+      let body = compressed.get(file) ?? await readFile(file);
+      if (resources && ['.html', '.js', '.css', '.txt', '.json', '.svg'].includes(ext)) {
+        if (!compressed.has(file)) {
+          body = brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } });
+          compressed.set(file, body);
+        }
+        headers['content-encoding'] = 'br';
+      }
+      response.writeHead(200, headers);
       response.end(body);
     } catch {
       response.writeHead(404).end();
     }
   });
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
+  return new Promise((resolve) => server.listen(listenPort, '127.0.0.1', () => resolve(server)));
 }
 
 // Installed before the app: React reports each commit to the DevTools hook, production
@@ -250,9 +279,10 @@ async function scrollScreen(page, cdp, name, tab, screen) {
 }
 
 async function run(browser, baseURL, index) {
+  const artwork = new Set();
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: dpr,
     locale: 'en-US',
     serviceWorkers: 'block',
   });
@@ -263,7 +293,9 @@ async function run(browser, baseURL, index) {
     // A static export has no Vercel telemetry endpoints. Avoid serving the SPA as JavaScript.
     if (url.pathname.startsWith('/_vercel/')) return route.fulfill({ contentType: 'text/javascript', body: '' });
     if (url.origin === new URL(baseURL).origin) return route.continue();
-    if (url.hostname.endsWith('picsum.photos')) {
+    const symbol = media && url.origin === 'https://noctalia.app' && /^\/img\/(?:seo\/)?symbols[/-]/.test(url.pathname);
+    if (symbol) artwork.add(url.pathname);
+    if (url.hostname.endsWith('picsum.photos') || symbol) {
       return route.fulfill({
         contentType: 'image/svg+xml',
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#eee"/></svg>',
@@ -274,6 +306,82 @@ async function run(browser, baseURL, index) {
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable');
+  if (resources) {
+    let documents = 0;
+    page.on('request', request => { if (request.resourceType() === 'document') documents++; });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
+    if (mbps || latency) await cdp.send('Network.emulateNetworkConditions', {
+      offline: false, latency, downloadThroughput: mbps ? mbps * 125000 : -1, uploadThroughput: -1,
+    });
+    const windows = [];
+    async function record(name, action) {
+      await cdp.send('HeapProfiler.collectGarbage');
+      const before = await metrics(cdp);
+      const start = performance.now();
+      await action();
+      const readyMs = performance.now() - start;
+      const after = await metrics(cdp);
+      // Include in-flight assets in the resource budget, outside the UI timer.
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await page.waitForTimeout(600);
+      const sizes = await page.evaluate(() => {
+        const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+          .filter(entry => new URL(entry.name).origin === location.origin);
+        return {
+          encodedBytes: entries.reduce((n, entry) => n + entry.encodedBodySize, 0),
+          decodedBytes: entries.reduce((n, entry) => n + entry.decodedBodySize, 0),
+          requests: entries.length,
+          files: entries.map(entry => ({
+            path: new URL(entry.name).pathname,
+            encoded: entry.encodedBodySize,
+            decoded: entry.decodedBodySize,
+            start: Math.round(entry.startTime),
+            end: Math.round(entry.responseEnd),
+          })),
+        };
+      });
+      if (catalog) {
+        sizes.artworkFiles = [...artwork];
+        sizes.artworkRequests = artwork.size;
+        sizes.artworkCatalogBytes = 0;
+        for (const file of artwork) {
+          if (!catalog.has(file)) throw new Error('Unpriced artwork: ' + file);
+          sizes.artworkCatalogBytes += catalog.get(file);
+        }
+      }
+      await cdp.send('HeapProfiler.collectGarbage');
+      windows.push({ run: index, name, readyMs, ...sizes, heapBytes: (await metrics(cdp)).JSHeapUsedSize,
+        scriptMs: (after.ScriptDuration - before.ScriptDuration) * 1000 });
+    }
+    await record('cold', async () => {
+      await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+      // Locator.waitFor backs off to 500 ms polling, which can penalize a
+      // faster DOMContentLoaded. Sample the painted destination every frame.
+      await page.waitForFunction(() => {
+        const button = document.querySelector('[data-testid="btn.onboarding.intro.next"]');
+        return button?.getClientRects().length && !document.getElementById('splashCyanGlow');
+      });
+    });
+    await (await visible(page, 'btn.onboarding.skip')).click();
+    await goHome(page);
+    await openTab(page, 'tab.explore', 'screen.explore');
+    const openDictionary = async () => {
+      await (await visible(page, 'btn.explorer.symbols')).click();
+      await visible(page, 'symbol.popular.water');
+    };
+    if (media) await record('throughDictionary', openDictionary);
+    else await openDictionary();
+    await record('throughWater', async () => {
+      await (await visible(page, 'symbol.popular.water')).click();
+      await page.waitForFunction(() => {
+        const detail = document.querySelector('[data-testid="screen.symbolDetail"]');
+        return detail?.getClientRects().length && detail.textContent.includes('You look down and see your own feet');
+      });
+    });
+    if (documents !== 1) throw new Error('Opening a reading reloaded the app');
+    await context.close();
+    return windows;
+  }
   await preparePlusProfile(page, baseURL);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
 
@@ -368,30 +476,42 @@ function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-const server = dist ? await serve(dist) : null;
-const baseURL = args.url ?? `http://127.0.0.1:${port}/`;
+const builds = [{ name: label, root: dist, port, results: [] }];
+if (baseline) builds.push({ name: label + '-baseline', root: baseline, port: 0, results: [] });
 // A preinstalled Chromium can replace the version pinned by Playwright.
 const browser = await chromium.launch(args.chromium ? { executablePath: args.chromium } : {});
-const all = [];
 try {
+  for (const build of builds) {
+    if (build.root) build.server = await serve(build.root, build.port);
+    build.url = args.url ?? `http://127.0.0.1:${build.server.address().port}/`;
+    // Warm the compression cache only. Each timed visitor still gets a cold page.
+    if (resources) await run(browser, build.url, 0);
+  }
   for (let index = 1; index <= runs; index += 1) {
-    const results = await run(browser, baseURL, index);
-    all.push(...results);
-    console.log(`run ${index}/${runs}: ${results.map((result) => `${result.name} ${result.reactCommits}c ${result.scriptMs.toFixed(0)}ms`).join(', ')}`);
+    for (const build of index % 2 ? builds : [...builds].reverse()) {
+      const results = await run(browser, build.url, index);
+      build.results.push(...results);
+      console.log(`${build.name} ${index}/${runs}: ${results.map(result => `${result.name} ${resources ? result.encodedBytes + 'B' : result.reactCommits + 'c'} ${result.scriptMs.toFixed(0)}ms`).join(', ')}`);
+    }
   }
 } finally {
   await browser.close();
-  server?.close();
+  for (const build of builds) build.server?.close();
 }
 
-const names = [...new Set(all.map((result) => result.name))];
-const fields = ['reactCommits', 'scriptMs', 'layoutMs', 'styleMs', 'taskMs', 'longTasks', 'longTaskMs', 'frames', 'frameP95Ms', 'slowFrames', 'wallMs'];
-const summary = Object.fromEntries(names.map((name) => {
-  const rows = all.filter((result) => result.name === name);
-  return [name, Object.fromEntries(fields.map((field) => [field, Number(median(rows.map((row) => row[field])).toFixed(1))]))];
-}));
+const fields = resources ? ['readyMs', 'scriptMs', 'encodedBytes', 'decodedBytes', 'requests', 'heapBytes']
+  : ['reactCommits', 'scriptMs', 'layoutMs', 'styleMs', 'taskMs', 'longTasks', 'longTaskMs', 'frames', 'frameP95Ms', 'slowFrames', 'wallMs'];
+if (media) fields.push('artworkRequests', 'artworkCatalogBytes');
 await mkdir(output, { recursive: true });
-const file = path.join(output, `${label}.json`);
-await writeFile(file, `${JSON.stringify({ label, source: dist ?? baseURL, runs, cpuRate, viewport: '390x844', summary, runsDetail: all }, null, 2)}\n`);
-console.table(summary);
-console.log(`Saved ${file}`);
+for (const { name: build, root, url, results } of builds) {
+  const names = [...new Set(results.map(result => result.name))];
+  const summary = Object.fromEntries(names.map(name => {
+    const rows = results.filter(result => result.name === name);
+    return [name, Object.fromEntries(fields.map(field => [field, Number(median(rows.map(row => row[field])).toFixed(1))]))];
+  }));
+  const file = path.join(output, `${build}.json`);
+  const data = { label: build, source: root ?? url, chromium: browser.version(), runs, cpuRate, mbps, latency, media, dpr, viewport: '390x844', summary, runsDetail: results };
+  await writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
+  console.table(summary);
+  console.log(`Saved ${file}`);
+}

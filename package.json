@@ -51,7 +51,7 @@
     "ios:local:launch": "node ./scripts/ios-local-ota.js launch",
     "ios:lucid": "node ./scripts/expo-safe-runner.js --profile .env.lucid run:ios",
     "web": "node ./scripts/expo-safe-runner.js start --web",
-    "build:web": "npx expo export -p web && npx workbox-cli generateSW workbox-config.js",
+    "build:web": "node ./scripts/export-web.js && npx workbox-cli generateSW workbox-config.js",
     "generate-sitemap": "node ./scripts/generate-sitemap-v2.js",
     "content:build-manifest": "node ./scripts/build-content-manifest.js",
     "content:build-manifest:check": "node ./scripts/build-content-manifest.js --check",

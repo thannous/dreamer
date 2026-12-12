@@ -48,6 +48,12 @@ if (isRevenueCatWebStubDisabled()) {
   console.warn(`[metro] ${RC_WEB_STUB_OPT_OUT}=1: bundling the real RevenueCat web SDK for native (Expo Go only).`);
 }
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  // Keep the text faces in one manifest. The same subsets are WOFF2 on web,
+  // TTF on native. Leave the icon font and third-party packages alone.
+  if (platform === 'web' && moduleName.endsWith('.ttf') &&
+      /[\\/]shared[\\/]design[\\/]appFonts\.ts$/.test(context.originModulePath)) {
+    moduleName = moduleName.replace(/([^/]+)\.ttf$/, 'web/$1.woff2');
+  }
   const stub = resolveNativeStub(moduleName, platform, process.env, context);
   if (stub) {
     return stub;

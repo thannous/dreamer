@@ -1,0 +1,26 @@
+diff --git a/node_modules/expo-linear-gradient/build/NativeLinearGradient.web.js b/node_modules/expo-linear-gradient/build/NativeLinearGradient.web.js
+--- a/node_modules/expo-linear-gradient/build/NativeLinearGradient.web.js
++++ b/node_modules/expo-linear-gradient/build/NativeLinearGradient.web.js
+@@ -4,6 +4,9 @@
+ import { View } from 'react-native';
+ import { normalizeColor } from './normalizeColor';
+ export default function NativeLinearGradient({ colors, locations, startPoint, endPoint, ...props }) {
++    // Axial gradients have the same angle at every aspect ratio.
++    const needsSize = (startPoint?.[0] ?? 0) !== (endPoint?.[0] ?? 0) &&
++        (startPoint?.[1] ?? 0) !== (endPoint?.[1] ?? 1);
+     const [{ height, width }, setLayout] = React.useState({
+         height: 1,
+         width: 1
+@@ -29,9 +32,10 @@
+                 backgroundImage: linearGradientBackgroundImage
+             }
+         ],
+-        onLayout: (event)=>{
++        onLayout: !needsSize ? props.onLayout : (event)=>{
+             const { width, height } = event.nativeEvent.layout;
+-            setLayout((oldLayout)=>{
++            // Retained screens report zero size while covered by another route.
++            if (width > 0 && height > 0) setLayout((oldLayout)=>{
+                 // don't set new layout state unless the layout has actually changed
+                 if (width !== oldLayout.width || height !== oldLayout.height) {
+                     return {

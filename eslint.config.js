@@ -31,7 +31,7 @@ const stubbedImportPaths = [
   {
     name: 'react-native-enriched-markdown',
     importNames: ['EnrichedMarkdownTextInput'],
-    message: 'Metro stubs the Markdown editor on native (scripts/metro-native-stubs.js).',
+    message: 'Metro stubs the unused Markdown editor (scripts/metro-native-stubs.js).',
   },
   {
     name: '@supabase/realtime-js',

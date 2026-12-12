@@ -117,8 +117,6 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
       return EMPTY;
     }
   }
-  if (!isNative) return null;
-
   // Moti animates through Reanimated and uses only Framer Motion's React presence
   // exports. Load those same exports without traversing the DOM motion bundle.
   if (moduleName === 'framer-motion' && originInsidePackage(originModulePath, 'moti')) {
@@ -128,6 +126,11 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
     const motiDirectory = path.dirname(require.resolve('moti'));
     const manifest = require.resolve('framer-motion/package.json', { paths: [motiDirectory] });
     return sourceFile(path.resolve(path.dirname(manifest), moduleName.slice('framer-motion/'.length)));
+  }
+  if (!isNative) {
+    if (moduleName === './EnrichedMarkdownTextInput.web.js' &&
+        originIn(originModulePath, 'react-native-enriched-markdown/lib/module/index.web.js')) return EMPTY;
+    return null;
   }
 
   const reanimated = resolveReanimatedPresetStub(moduleName, originModulePath);
@@ -232,6 +235,14 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   if (!resolution || resolution.type !== 'sourceFile' || !resolution.filePath) return null;
   const relative = toPosix(path.relative(projectRoot, resolution.filePath));
   if (env.NOCTALIA_APP_VARIANT === 'lucid' && DREAMER_ONLY_FILES.includes(relative)) return EMPTY;
+  // shared/subscription/store/index.ts always selects the simulated store on
+  // mock and keyless Dreamer web builds. Keep the purchase guards and selector.
+  if (relative === 'shared/subscription/store/real.ts' && platform === 'web' && context.dev === false
+    && (isMockModeBuild(env) || !env.EXPO_PUBLIC_REVENUECAT_WEB_KEY)
+    && (!env.NOCTALIA_APP_VARIANT || env.NOCTALIA_APP_VARIANT === 'noctalia')
+    && (!env.EXPO_PUBLIC_APP_VARIANT || env.EXPO_PUBLIC_APP_VARIANT === 'noctalia')) {
+    return EMPTY;
+  }
   const qaEnvironmentPicker = isQaEnvironmentPickerBuild(env, context);
   if (!qaEnvironmentPicker && relative === 'shared/platform/qaEnvironmentBootstrap.ts') return EMPTY;
   if (!qaEnvironmentPicker && relative === 'apps/dreamer/core/qa/EnvironmentPicker.tsx') {

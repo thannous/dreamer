@@ -72,6 +72,7 @@ export const SymbolCard = memo(function SymbolCard({ symbol, language, source, v
   return (
     <SymbolLink
       symbolId={symbol.id}
+      language={language}
       source={source}
       accessibilityLabel={name}
       testID={TID.List.SymbolItem(symbol.id)}
