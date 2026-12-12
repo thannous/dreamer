@@ -37,9 +37,12 @@ function minifyStaticStylesheets(outputDir) {
   const shell = esbuild.transformSync(shared, { loader: 'css', minify: true });
   fs.appendFileSync(path.join(outputDir, 'css/styles.min.css'), shell.code);
 
+  // Only the two guide layouts need these layers, with no extra blocking request.
+  const scene = fs.readFileSync(path.join(outputDir, 'css/system/guide-scene.css'), 'utf8');
   for (const relativePath of MINIFIED_STYLESHEETS) {
     const filePath = path.join(outputDir, relativePath);
-    const { code } = esbuild.transformSync(fs.readFileSync(filePath, 'utf8'), {
+    const base = ['css/guides.css', 'css/dictionary.css'].includes(relativePath) ? scene : '';
+    const { code } = esbuild.transformSync(base + '\n' + fs.readFileSync(filePath, 'utf8'), {
       loader: 'css',
       minify: true,
       legalComments: 'none',

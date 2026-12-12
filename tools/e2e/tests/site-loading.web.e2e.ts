@@ -1,6 +1,6 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { answerAnalytics } from '../site-fixtures';
+import { answerAnalytics, serveCleanUrls } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -121,6 +121,64 @@ test('a reverie follows the French water atlas from its cover to a scene and the
   await expect.poll(() => browser.evaluate(() =>
     !document.querySelector('.rv-reader') && document.activeElement?.matches('.rv-open') === true)).toBe(true);
 });
+
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  test(`French guide illustrations lead to a dictionary suggestion and back to browsing at ${width}px`, async ({ app, browser }) => {
+    await serveCleanUrls(browser);
+    if (width === 390) await browser.emulateMedia({ reducedMotion: 'reduce' });
+    await browser.setViewport({ width, height });
+    const overflow = () => browser.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    const checkArt = async (card: string, count: number) => {
+      await expect(browser.locator('[data-image-seo-hero] figure img')).toBeVisible();
+      await expect.poll(() => browser.evaluate(() =>
+        document.querySelector<HTMLImageElement>('[data-image-seo-hero] figure img')!.naturalWidth)).toBeGreaterThan(0);
+      expect(await browser.locator('svg.guide-orbit[aria-hidden="true"]').count()).toBeGreaterThan(0);
+      if (width === 390) {
+        expect(await browser.evaluate(() => {
+          const orbit = document.querySelector<SVGElement>('.guide-orbit')!;
+          return { animations: orbit.getAnimations({ subtree: true }).length, translate: orbit.style.translate };
+        })).toEqual({ animations: 0, translate: '' });
+      }
+      // Check each card's own illustration, including lazy images below the fold.
+      const sources = await browser.evaluate(selector => Array.from(document.querySelectorAll(selector), node =>
+        node.querySelector('picture.guide-art img')?.getAttribute('src') ?? ''), card);
+      expect(sources).toHaveLength(count);
+      expect(new Set(sources.filter(Boolean)).size).toBe(count);
+      expect(await overflow()).toBe(false);
+    };
+
+    await app.open('/fr/guides/');
+    await checkArt('.guides-card', 6);
+    const dictionary = '/fr/guides/dictionnaire-symboles-reves';
+    const cta = browser.locator('.guides-dictionary-cta');
+    expect(await browser.evaluate(() => document.querySelector('.guides-dictionary-cta')!.closest('a')!.getAttribute('href'))).toBe(dictionary);
+    await cta.tap();
+    await expect(browser).toHaveURL(dictionary);
+    await checkArt('.category-browse-card', 8);
+
+    const search = browser.locator('#heroSearch');
+    const suggestion = browser.locator('button.dictionary-suggestion').first();
+    const name = (await suggestion.textContent())!.trim();
+    const results = () => browser.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('.symbol-card'))
+      .filter(node => getComputedStyle(node).display !== 'none').map(node => node.dataset.symbol ?? ''));
+    const categories = browser.locator('.category-browse-card').first();
+    await suggestion.tap();
+    await expect(browser.locator('#searchFeedback')).toBeVisible();
+    await expect(categories).toBeHidden();
+    expect(await search.inputValue()).toBe(name);
+    expect(await browser.locator('#searchFeedbackText').textContent()).toContain(name);
+    const suggested = await results();
+    expect(suggested.length).toBeGreaterThan(0);
+    expect(await overflow()).toBe(false);
+    await browser.locator('#searchFeedbackClear').tap();
+    await expect(categories).toBeVisible();
+    await expect(browser.locator('#searchFeedback')).toBeHidden();
+    expect(await search.inputValue()).toBe('');
+    expect(await overflow()).toBe(false);
+    await search.fill(name);
+    expect(await results()).toEqual(suggested);
+  });
+}
 
 test('a mobile reverie opens the Portuguese journal directly and respects reduced motion', async ({ app, browser, screen }) => {
   await browser.emulateMedia({ reducedMotion: 'reduce' });

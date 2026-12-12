@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { test } from '@e2e-dev/web';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { ATLAS_SIX_PAUSE, answerAnalytics, expectReducedSurfaces, mediaPathname, readAtlasSix, readSurfaces, scrollToY, surfaceNamed } from '../site-fixtures';
+import { ATLAS_SIX_PAUSE, answerAnalytics, expectReducedSurfaces, mediaPathname, readAtlasSix, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -826,14 +825,6 @@ test('the thirty-seven atlas pages read in each of the six languages, with the F
     await app.screenshot('atlas-' + language.tag + '-390');
   }
 });
-
-// Production serves /x as /x.html; the local server (python's http.server) does not. Links followed
-// by a journey are answered with the generated page they name.
-const serveCleanUrls = (browser: Browser) =>
-  browser.route(/^http:\/\/127\.0\.0\.1:\d+\/(?:en|fr|es|de|it|pt-br)\/[^?#.]*[^/?#.]$/, route => route.fulfill({
-    path: fileURLToPath(new URL('../../../docs' + new URL(route.request.url).pathname + '.html', import.meta.url)),
-    contentType: 'text/html; charset=utf-8',
-  }));
 
 test('the language menu leads from the French moon atlas to the pt-br and the English one, where a scene and the phone anchors work in pt-br', { timeout: 180_000 }, async ({ app, browser, screen }) => {
   await serveCleanUrls(browser);
