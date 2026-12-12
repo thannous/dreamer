@@ -31,6 +31,89 @@
   "jsonLd": [
     "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Wie funktioniert die Traumanalyse?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia liest deine Traumerzählung und schlägt Themen, Symbole und Fragen zum Nachdenken vor. Das sind Denkanstöße, keine Diagnose und keine einzig richtige Bedeutung.\"}},{\"@type\":\"Question\",\"name\":\"Sind meine Träume privat?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Deine Transkripte und Notizen werden bei der Übertragung verschlüsselt und sicher gespeichert. Sprachaudio wird nur für die Transkription verwendet und von Noctalia nicht dauerhaft gespeichert. Noctalia verkauft keine personenbezogenen Daten und nutzt keine zielgerichtete Werbung; Zugriff haben nur du und die für den App-Betrieb nötigen Dienstleister.\"}},{\"@type\":\"Question\",\"name\":\"Kann ich meine Träume tippen statt zu sprechen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Wenn du niemanden neben dir wecken möchtest oder einfach gern schreibst, steht neben der Spracheingabe ein vollständiger Texteditor bereit.\"}},{\"@type\":\"Question\",\"name\":\"Funktioniert die App offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Du kannst einen Traum ohne Verbindung schreiben und speichern. Die Sprachtranskription funktioniert offline ab Android 13, wenn ein kompatibles Sprachmodell installiert ist. Analyse, Bilderzeugung und Synchronisierung brauchen eine Verbindung und laufen weiter, sobald du wieder online bist.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Traumtagebuch-App zum Erfassen und Erkunden deiner Träume.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"de\",\"en\",\"fr\",\"es\",\"it\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Traumtagebuch-App. Erfasse Träume per Sprache, erkunde sie mit Noctalia-Insights und verstehe deine Nächte besser.\",\"operatingSystem\":\"Android\",\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"de\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Sprachaufnahme von Träumen\",\"Traum-Insights\",\"Traumbild-Generierung\",\"Traumtagebuch\",\"Emotionales Tracking\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"description\":\"Kostenlose Installation; optionale Noctalia-Plus-Käufe werden in Google Play angezeigt.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
   ],
+  "landingDreams": {
+    "illustrate": "Illustriere deine Träume",
+    "understand": "Verstehe ihre Bedeutung",
+    "open": "Eintrag öffnen",
+    "write": "Meinen Traum erzählen",
+    "writer": {
+      "heading": "Letzte Nacht…",
+      "note": "Dein Entwurf bleibt auf dieser Seite. Lade ihn vor dem Verlassen herunter.",
+      "prompt": "Ich erinnere mich an…",
+      "save": "Meinen Traum herunterladen"
+    },
+    "labels": {
+      "close": "Schließen",
+      "transcript": "Transkript",
+      "symbols": "Symbole",
+      "example": "Beispieleintrag für diese Seite"
+    },
+    "mapTitle": "Was sie verbindet",
+    "mapDescription": "Jeder aufgenommene Traum fügt seine Symbole dem Himmel hinzu. Kehrt dasselbe Bild zurück, werden seine Linien heller. So erscheint ein Muster, das keine einzelne Nacht zeigen konnte.",
+    "mapHint": "Fahre über einen Stern oder tippe ihn an, um seinen Träumen zu folgen.",
+    "tooltip": "In diesen Träumen",
+    "floating": {
+      "title": "Fallen, dann schweben",
+      "date": "24. Aug.",
+      "emotion": "Gelassenheit",
+      "excerpt": [
+        "Ich rutschte von einem Dach und fiel lange. Auf halber Strecke wurde aus dem ",
+        {
+          "falling": "Fallen"
+        },
+        " ein ",
+        {
+          "flying": "Schweben"
+        },
+        "."
+      ],
+      "rest": "Die Lichter der Stadt breiteten sich unter mir aus wie eine langsame Galaxie. Die Angst verschwand in dem Moment, in dem ich beschloss, mich umzusehen. Es ist das dritte Mal in diesem Sommer, dass aus Fallen Fliegen wird.",
+      "insight": "Die Angst scheint zu schwinden, sobald dein Blick über die Lichter der Stadt schweift.",
+      "question": "Welches Licht zieht dich im Schweben an?"
+    },
+    "harbour": {
+      "title": "Flug über den Hafen",
+      "date": "21. Sept.",
+      "emotion": "Freude",
+      "excerpt": [
+        "Ich ",
+        {
+          "flying": "hob vom Steg ab"
+        },
+        " und stieg einfach immer weiter. Die Boote unten sahen aus wie Papierlaternen auf dem ",
+        {
+          "ocean": "Wasser"
+        },
+        "."
+      ],
+      "rest": "Es kostete keinerlei Kraft, nur ein warmer Wind unter den Armen. Irgendwo unter mir hörte ich meine Schwester lachen. Zum ersten Mal seit Wochen bin ich leicht aufgewacht.",
+      "insight": "Das Lachen deiner Schwester scheint euch beide zu verbinden, selbst hoch über dem Hafen.",
+      "question": "Welche Last hast du am Steg zurückgelassen?"
+    },
+    "doors": {
+      "title": "Verfolgt durch einen Wald aus Türen",
+      "date": "15. Sept.",
+      "emotion": "Angst",
+      "excerpt": [
+        "Etwas war ",
+        {
+          "chase": "hinter mir"
+        },
+        " zwischen den Bäumen. Jeder Stamm hatte eine ",
+        {
+          "door": "Tür"
+        },
+        ", und jede Tür führte in denselben ",
+        {
+          "forest": "Wald"
+        },
+        "."
+      ],
+      "rest": "Ich habe nie gesehen, was mir folgte, ich hörte nur Äste immer näher knacken. Ich wählte Türen, immer schneller. Mit rasendem Herzen bin ich aufgewacht und habe es aufgenommen, bevor es mir entglitt.",
+      "insight": "Die Türen führen immer in denselben Wald, fast so, als ließe dir die Eile keine echte Wahl.",
+      "question": "Was würdest du gern hinter der nächsten Tür sehen?"
+    }
+  },
   "landingHero": {
     "journalAlt": "Das Noctalia-Traumtagebuch",
     "eyebrow": "Traumtagebuch",
@@ -148,402 +231,7 @@
         </ul>
     </section>
 
-    <!-- 1b. Dream: example entries in a 3D night -->
-    <section class="oh-section oh-dreams" data-chapter="dream" data-labels='{&quot;close&quot;:&quot;Schließen&quot;,&quot;transcript&quot;:&quot;Transkript&quot;,&quot;symbols&quot;:&quot;Symbole&quot;,&quot;example&quot;:&quot;Beispieleintrag für diese Seite&quot;}'>
-        <div class="oh-section-head reveal">
-            <h2 class="oh-h2">Illustriere deine Träume</h2>
-            <p class="oh-h2 oh-dreams-heading-end">Verstehe ihre Bedeutung</p>
-        </div>
-        <div class="oh-dreamspace">
-            <div class="oh-dreamspace-pin">
-            <div class="oh-dreamspace-stage">
-                <ul class="oh-dream-list" role="list">
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="8,10" data-emotion="disorientation">
-                        <img class="oh-dream-img" src="/img/dreams/staircase-480w.webp" data-full="/img/dreams/staircase-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>23. Sept.</time><span class="oh-emotion" data-emotion="disorientation">Verwirrung</span></p>
-                            <h3 class="oh-dream-title">Die Treppe, die es nicht gab</h3>
-                            <p class="oh-dream-excerpt">Ich war im Haus meiner Großmutter, aber da war eine Treppe, die ich nie gesehen hatte. Oben summte eine blaue Tür.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Ich kenne das Haus auswendig, und doch wurde der Flur mit jeder Stufe länger. Als ich die Tür berührte, war sie warm, als würde jemand dahinter atmen. Ich bin aufgewacht, bevor ich sie öffnen konnte, und will immer noch wissen, was dahinter war.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Haus</li><li>Tür</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Die Treppe, die es nicht gab" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" id="dream-harbour" data-symbols="2,14" data-emotion="joy">
-                        <img class="oh-dream-img" src="/img/dreams/harbour-480w.webp" data-full="/img/dreams/harbour-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>21. Sept.</time><span class="oh-emotion" data-emotion="joy">Freude</span></p>
-                            <h3 class="oh-dream-title">Flug über den Hafen</h3>
-                            <p class="oh-dream-excerpt">Ich hob vom Steg ab und stieg einfach immer weiter. Die Boote unten sahen aus wie Papierlaternen auf dem Wasser.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Es kostete keinerlei Kraft, nur ein warmer Wind unter den Armen. Irgendwo unter mir hörte ich meine Schwester lachen. Zum ersten Mal seit Wochen bin ich leicht aufgewacht.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Fliegen</li><li>Ozean</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Flug über den Hafen" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="0,8" data-emotion="serenity">
-                        <img class="oh-dream-img" src="/img/dreams/tide-480w.webp" data-full="/img/dreams/tide-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>18. Sept.</time><span class="oh-emotion" data-emotion="serenity">Gelassenheit</span></p>
-                            <h3 class="oh-dream-title">Die Flut kam in die Küche</h3>
-                            <p class="oh-dream-excerpt">Wasser stieg durch den Küchenboden, klar und warm. Niemand geriet in Panik; wir deckten einfach weiter den Tisch.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Fische schwebten am Kühlschrank vorbei, und das Licht fiel in langen Bändern durchs Wasser. Mein Vater goss Tee ein, als wäre nichts. Es war ruhig, fast wie ein Segen.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Wasser</li><li>Haus</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Die Flut kam in die Küche" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" id="dream-doors" data-symbols="13,15,10" data-emotion="fear">
-                        <img class="oh-dream-img" src="/img/dreams/doors-480w.webp" data-full="/img/dreams/doors-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>15. Sept.</time><span class="oh-emotion" data-emotion="fear">Angst</span></p>
-                            <h3 class="oh-dream-title">Verfolgt durch einen Wald aus Türen</h3>
-                            <p class="oh-dream-excerpt">Etwas war hinter mir zwischen den Bäumen. Jeder Stamm hatte eine Tür, und jede Tür führte in denselben Wald.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Ich habe nie gesehen, was mir folgte, ich hörte nur Äste immer näher knacken. Ich wählte Türen, immer schneller. Mit rasendem Herzen bin ich aufgewacht und habe es aufgenommen, bevor es mir entglitt.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Verfolgt werden</li><li>Wald</li><li>Tür</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Verfolgt durch einen Wald aus Türen" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="3" data-emotion="helplessness">
-                        <img class="oh-dream-img" src="/img/dreams/glass-teeth-480w.webp" data-full="/img/dreams/glass-teeth-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>12. Sept.</time><span class="oh-emotion" data-emotion="helplessness">Ohnmacht</span></p>
-                            <h3 class="oh-dream-title">Meine Zähne waren aus Glas</h3>
-                            <p class="oh-dream-excerpt">Ich sollte gleich einen Vortrag halten und spürte, wie meine Zähne zu Glas wurden. Ich traute mich kein Wort zu sagen.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Alle warteten. Als ich endlich lächelte, ging das Licht direkt hindurch und warf kleine Regenbögen an die Wand. Seltsamerweise bemerkte es niemand außer mir.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Zähne</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Meine Zähne waren aus Glas" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="9,1" data-emotion="urgency">
-                        <img class="oh-dream-img" src="/img/dreams/no-driver-480w.webp" data-full="/img/dreams/no-driver-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>9. Sept.</time><span class="oh-emotion" data-emotion="urgency">Dringlichkeit</span></p>
-                            <h3 class="oh-dream-title">Das Auto ohne Fahrer</h3>
-                            <p class="oh-dream-excerpt">Ich saß hinten, und der Fahrersitz war leer. Die Straße endete an einer Klippe, und wir fuhren einfach weiter.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Ich versuchte nach vorne zu klettern, aber das Auto wurde immer länger. Dann fielen wir, langsam, wie durch Honig. Kurz vor dem Boden bin ich aufgewacht.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Auto</li><li>Fallen</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Das Auto ohne Fahrer" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="7,8" data-emotion="tenderness">
-                        <img class="oh-dream-img" src="/img/dreams/cat-480w.webp" data-full="/img/dreams/cat-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>5. Sept.</time><span class="oh-emotion" data-emotion="tenderness">Zärtlichkeit</span></p>
-                            <h3 class="oh-dream-title">Eine Katze, die meinen Namen kannte</h3>
-                            <p class="oh-dream-excerpt">Eine graue Katze saß auf dem Fensterbrett meiner alten Wohnung und sagte ganz leise meinen Namen, als hätte sie auf mich gewartet.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Sie führte mich durch Zimmer, die ich vergessen hatte: mein erster Schreibtisch, ein Mantel, den ich vor Jahren verloren hatte. Am Ende rollte sie sich im Licht zusammen, und ich fühlte mich für etwas vergeben, das ich nicht benennen konnte.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Katze</li><li>Haus</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Eine Katze, die meinen Namen kannte" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="11,0" data-emotion="loneliness">
-                        <img class="oh-dream-img" src="/img/dreams/frozen-lake-480w.webp" data-full="/img/dreams/frozen-lake-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>30. Aug.</time><span class="oh-emotion" data-emotion="loneliness">Einsamkeit</span></p>
-                            <h3 class="oh-dream-title">Feuer auf dem gefrorenen See</h3>
-                            <p class="oh-dream-excerpt">Mitten auf einem gefrorenen See brannte ein Lagerfeuer. Ich ging stundenlang darauf zu, und es kam nie näher.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Das Eis sang unter meinen Füßen. Ich sah Menschen, die ich liebe, um das Feuer sitzen, aber sie hörten mein Rufen nicht. Ich bin kalt und sehr still aufgewacht.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Feuer</li><li>Wasser</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Feuer auf dem gefrorenen See" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" id="dream-floating" data-symbols="1,2" data-emotion="serenity">
-                        <img class="oh-dream-img" src="/img/dreams/floating-480w.webp" data-full="/img/dreams/floating-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>24. Aug.</time><span class="oh-emotion" data-emotion="serenity">Gelassenheit</span></p>
-                            <h3 class="oh-dream-title">Fallen, dann schweben</h3>
-                            <p class="oh-dream-excerpt">Ich rutschte von einem Dach und fiel lange. Auf halber Strecke wurde aus dem Fallen ein Schweben.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Die Lichter der Stadt breiteten sich unter mir aus wie eine langsame Galaxie. Die Angst verschwand in dem Moment, in dem ich beschloss, mich umzusehen. Es ist das dritte Mal in diesem Sommer, dass aus Fallen Fliegen wird.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Fallen</li><li>Fliegen</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Fallen, dann schweben" hidden></button>
-                    </article>
-                </li>
-                <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="6,12" data-emotion="grief">
-                        <img class="oh-dream-img" src="/img/dreams/station-480w.webp" data-full="/img/dreams/station-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
-                        <div class="oh-dream-body">
-                            <p class="oh-dream-meta"><time>17. Aug.</time><span class="oh-emotion" data-emotion="grief">Trauer</span></p>
-                            <h3 class="oh-dream-title">Die Hündin am Bahnhof</h3>
-                            <p class="oh-dream-excerpt">Unsere alte Hündin wartete auf dem Bahnsteig, so wie sie früher an der Tür gewartet hat. Sie ist seit zwei Jahren tot.</p>
-                            <details class="oh-dream-more">
-                                <summary>Eintrag öffnen</summary>
-                                <p class="oh-dream-rest">Sie wedelte mit dem Schwanz und lief neben mir her, bis der Zug kam. Ich wusste, dass ich sie nicht mitnehmen konnte. Beim Aufwachen habe ich geweint, aber es war ein gutes Weinen.</p>
-                            </details>
-                            <ul class="oh-dream-symbols" aria-label="Symbole"><li>Hund</li><li>Tod</li></ul>
-                        </div>
-                        <button class="oh-dream-open" type="button" aria-label="Eintrag öffnen: Die Hündin am Bahnhof" hidden></button>
-                    </article>
-                </li>
-                </ul>
-            </div>
-                <p class="oh-h2 oh-dreams-closing reveal">Verstehe ihre Bedeutung</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- 3b. Understanding: a star map of the example dreams -->
-    <section class="oh-section oh-understand" data-chapter="understanding">
-        <div class="oh-section-head reveal">
-            <div>
-                <span class="oh-index" aria-hidden="true">4 Uhr</span>
-                <h2 class="oh-h2">Eine Nacht ist eine Szene. Zehn Nächte sind eine Karte.</h2>
-            </div>
-            <div>
-                <p class="oh-lede">Jeder aufgenommene Traum fügt seine Symbole dem Himmel hinzu. Kehrt dasselbe Bild zurück, werden seine Linien heller. So erscheint ein Muster, das keine einzelne Nacht zeigen konnte.</p>
-                <p class="oh-starmap-hint">Fahre über einen Stern oder tippe ihn an, um seinen Träumen zu folgen.</p>
-            </div>
-        </div>
-        <div class="oh-starmap">
-            <div class="oh-starmap-stage">
-                <div class="oh-starmap-story">
-                    <p class="oh-starmap-progress" aria-hidden="true">Traum <span class="oh-starmap-step">10</span> / 10</p>
-                    <ol class="oh-starmap-dreams">
-                    <li class="oh-starmap-dream" data-symbols="8,10">
-                        <p class="oh-dream-meta"><time>23. Sept.</time><span class="oh-emotion" data-emotion="disorientation">Verwirrung</span></p>
-                        <h3 class="oh-starmap-title">Die Treppe, die es nicht gab</h3>
-                        <p class="oh-starmap-text">Ich war im <mark class="oh-sym-word" data-sym="8">Haus</mark> meiner Großmutter, aber da war eine Treppe, die ich nie gesehen hatte. Oben summte eine blaue <mark class="oh-sym-word" data-sym="10">Tür</mark>.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="2,14">
-                        <p class="oh-dream-meta"><time>21. Sept.</time><span class="oh-emotion" data-emotion="joy">Freude</span></p>
-                        <h3 class="oh-starmap-title">Flug über den Hafen</h3>
-                        <p class="oh-starmap-text">Ich <mark class="oh-sym-word" data-sym="2">hob vom Steg ab</mark> und stieg einfach immer weiter. Die Boote unten sahen aus wie Papierlaternen auf dem <mark class="oh-sym-word" data-sym="14">Wasser</mark>.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="0,8">
-                        <p class="oh-dream-meta"><time>18. Sept.</time><span class="oh-emotion" data-emotion="serenity">Gelassenheit</span></p>
-                        <h3 class="oh-starmap-title">Die Flut kam in die Küche</h3>
-                        <p class="oh-starmap-text"><mark class="oh-sym-word" data-sym="0">Wasser</mark> stieg durch den <mark class="oh-sym-word" data-sym="8">Küchenboden</mark>, klar und warm. Niemand geriet in Panik; wir deckten einfach weiter den Tisch.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="13,15,10">
-                        <p class="oh-dream-meta"><time>15. Sept.</time><span class="oh-emotion" data-emotion="fear">Angst</span></p>
-                        <h3 class="oh-starmap-title">Verfolgt durch einen Wald aus Türen</h3>
-                        <p class="oh-starmap-text">Etwas war <mark class="oh-sym-word" data-sym="13">hinter mir</mark> zwischen den Bäumen. Jeder Stamm hatte eine <mark class="oh-sym-word" data-sym="10">Tür</mark>, und jede Tür führte in denselben <mark class="oh-sym-word" data-sym="15">Wald</mark>.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="3">
-                        <p class="oh-dream-meta"><time>12. Sept.</time><span class="oh-emotion" data-emotion="helplessness">Ohnmacht</span></p>
-                        <h3 class="oh-starmap-title">Meine Zähne waren aus Glas</h3>
-                        <p class="oh-starmap-text">Ich sollte gleich einen Vortrag halten und spürte, wie meine <mark class="oh-sym-word" data-sym="3">Zähne</mark> zu Glas wurden. Ich traute mich kein Wort zu sagen.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="9,1">
-                        <p class="oh-dream-meta"><time>9. Sept.</time><span class="oh-emotion" data-emotion="urgency">Dringlichkeit</span></p>
-                        <h3 class="oh-starmap-title">Das Auto ohne Fahrer</h3>
-                        <p class="oh-starmap-text">Ich saß hinten, und der <mark class="oh-sym-word" data-sym="9">Fahrersitz</mark> war leer. Die Straße endete an einer <mark class="oh-sym-word" data-sym="1">Klippe</mark>, und wir fuhren einfach weiter.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="7,8">
-                        <p class="oh-dream-meta"><time>5. Sept.</time><span class="oh-emotion" data-emotion="tenderness">Zärtlichkeit</span></p>
-                        <h3 class="oh-starmap-title">Eine Katze, die meinen Namen kannte</h3>
-                        <p class="oh-starmap-text">Eine graue <mark class="oh-sym-word" data-sym="7">Katze</mark> saß auf dem Fensterbrett meiner alten <mark class="oh-sym-word" data-sym="8">Wohnung</mark> und sagte ganz leise meinen Namen, als hätte sie auf mich gewartet.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="11,0">
-                        <p class="oh-dream-meta"><time>30. Aug.</time><span class="oh-emotion" data-emotion="loneliness">Einsamkeit</span></p>
-                        <h3 class="oh-starmap-title">Feuer auf dem gefrorenen See</h3>
-                        <p class="oh-starmap-text">Mitten auf einem gefrorenen <mark class="oh-sym-word" data-sym="0">See</mark> brannte ein <mark class="oh-sym-word" data-sym="11">Lagerfeuer</mark>. Ich ging stundenlang darauf zu, und es kam nie näher.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="1,2">
-                        <p class="oh-dream-meta"><time>24. Aug.</time><span class="oh-emotion" data-emotion="serenity">Gelassenheit</span></p>
-                        <h3 class="oh-starmap-title">Fallen, dann schweben</h3>
-                        <p class="oh-starmap-text">Ich rutschte von einem Dach und fiel lange. Auf halber Strecke wurde aus dem <mark class="oh-sym-word" data-sym="1">Fallen</mark> ein <mark class="oh-sym-word" data-sym="2">Schweben</mark>.</p>
-                    </li>
-                    <li class="oh-starmap-dream" data-symbols="6,12">
-                        <p class="oh-dream-meta"><time>17. Aug.</time><span class="oh-emotion" data-emotion="grief">Trauer</span></p>
-                        <h3 class="oh-starmap-title">Die Hündin am Bahnhof</h3>
-                        <p class="oh-starmap-text">Unsere alte <mark class="oh-sym-word" data-sym="6">Hündin</mark> wartete auf dem Bahnsteig, so wie sie früher an der Tür gewartet hat. Sie ist <mark class="oh-sym-word" data-sym="12">seit zwei Jahren tot</mark>.</p>
-                    </li>
-                    </ol>
-                </div>
-                <div class="oh-starmap-map">
-                    <svg class="oh-starmap-sky" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle cx="129.5" cy="45.3" r="0.4" opacity="0.21" /><circle cx="214.4" cy="109.7" r="0.4" opacity="0.52" /><circle cx="85.9" cy="25.8" r="0.8" opacity="0.21" /><circle cx="36.3" cy="127.4" r="1.0" opacity="0.23" /><circle cx="89.3" cy="188.2" r="0.4" opacity="0.39" /><circle cx="158.7" cy="292.9" r="0.4" opacity="0.39" /><circle cx="53.3" cy="125.7" r="1.0" opacity="0.22" /><circle cx="123.4" cy="244.8" r="0.5" opacity="0.22" /><circle cx="228.5" cy="56.4" r="0.4" opacity="0.38" /><circle cx="25.1" cy="17.9" r="0.5" opacity="0.36" /><circle cx="212.7" cy="233.2" r="0.8" opacity="0.40" /><circle cx="181.3" cy="89.9" r="0.5" opacity="0.44" /><circle cx="97.6" cy="172.3" r="1.0" opacity="0.36" /><circle cx="137.4" cy="134.7" r="1.0" opacity="0.54" /><circle cx="47.2" cy="125.4" r="0.6" opacity="0.24" /><circle cx="195.6" cy="11.8" r="0.4" opacity="0.46" /><circle cx="229.2" cy="262.6" r="0.6" opacity="0.31" /><circle cx="140.1" cy="149.0" r="0.8" opacity="0.21" /><circle cx="37.4" cy="81.0" r="0.4" opacity="0.20" /><circle cx="280.6" cy="194.1" r="0.8" opacity="0.29" /><circle cx="154.3" cy="200.6" r="0.4" opacity="0.53" /><circle cx="142.2" cy="183.3" r="0.8" opacity="0.20" /><circle cx="307.3" cy="38.8" r="0.5" opacity="0.33" /><circle cx="366.7" cy="149.0" r="0.5" opacity="0.35" /><circle cx="219.8" cy="265.0" r="0.8" opacity="0.50" /><circle cx="111.4" cy="124.6" r="0.6" opacity="0.43" /><circle cx="152.2" cy="69.2" r="0.4" opacity="0.25" /><circle cx="92.8" cy="70.0" r="0.8" opacity="0.49" /><circle cx="72.9" cy="84.6" r="0.5" opacity="0.34" /><circle cx="147.7" cy="169.9" r="0.5" opacity="0.44" /><circle cx="206.2" cy="185.3" r="0.4" opacity="0.35" /><circle cx="348.4" cy="285.6" r="1.0" opacity="0.33" /><circle cx="159.6" cy="31.1" r="0.8" opacity="0.20" /><circle cx="26.9" cy="62.6" r="0.5" opacity="0.22" /><circle cx="240.3" cy="30.7" r="1.0" opacity="0.24" /><circle cx="40.6" cy="109.1" r="0.4" opacity="0.21" /><circle cx="83.2" cy="112.9" r="0.6" opacity="0.53" /><circle cx="240.9" cy="142.2" r="0.4" opacity="0.49" /><circle cx="397.2" cy="139.8" r="0.8" opacity="0.30" /><circle cx="57.6" cy="224.9" r="0.6" opacity="0.36" /><circle cx="276.8" cy="154.9" r="0.5" opacity="0.53" /><circle cx="211.3" cy="44.0" r="1.0" opacity="0.52" /><circle cx="303.3" cy="89.4" r="0.4" opacity="0.44" /><circle cx="104.4" cy="110.0" r="0.5" opacity="0.31" /><circle cx="89.1" cy="162.5" r="1.0" opacity="0.30" /><circle cx="89.2" cy="243.5" r="0.5" opacity="0.48" /><circle cx="327.3" cy="222.0" r="0.5" opacity="0.25" /><circle cx="197.1" cy="219.3" r="0.4" opacity="0.47" /><circle cx="188.9" cy="58.1" r="1.0" opacity="0.53" /><circle cx="178.9" cy="281.1" r="0.6" opacity="0.53" /><circle cx="145.9" cy="66.1" r="0.5" opacity="0.35" /><circle cx="135.1" cy="144.8" r="1.0" opacity="0.49" /><circle cx="191.8" cy="195.9" r="0.4" opacity="0.49" /><circle cx="48.0" cy="116.6" r="0.5" opacity="0.36" /><circle cx="71.4" cy="236.7" r="0.6" opacity="0.21" /><circle cx="378.5" cy="216.5" r="0.8" opacity="0.33" /><circle cx="378.7" cy="217.4" r="0.5" opacity="0.55" /><circle cx="11.0" cy="177.2" r="0.8" opacity="0.48" /><circle cx="58.5" cy="248.0" r="0.8" opacity="0.42" /><circle cx="140.2" cy="164.6" r="0.5" opacity="0.19" /><circle cx="319.7" cy="217.9" r="0.4" opacity="0.37" /><circle cx="373.4" cy="130.1" r="0.5" opacity="0.49" /><circle cx="84.4" cy="75.6" r="0.6" opacity="0.37" /><circle cx="305.5" cy="97.8" r="1.0" opacity="0.34" /><circle cx="52.4" cy="273.0" r="0.6" opacity="0.51" /><circle cx="265.0" cy="244.5" r="1.0" opacity="0.34" /><circle cx="367.1" cy="150.5" r="1.0" opacity="0.24" /><circle cx="204.2" cy="261.8" r="0.5" opacity="0.41" /><circle cx="310.4" cy="44.9" r="0.5" opacity="0.36" /><circle cx="290.1" cy="166.9" r="0.6" opacity="0.43" /><circle cx="212.3" cy="144.7" r="0.4" opacity="0.51" /><circle cx="22.7" cy="57.4" r="0.4" opacity="0.47" /><circle cx="203.1" cy="168.5" r="0.4" opacity="0.34" /><circle cx="245.0" cy="151.7" r="1.0" opacity="0.25" /><circle cx="110.9" cy="152.4" r="0.8" opacity="0.37" /><circle cx="99.1" cy="157.0" r="0.6" opacity="0.52" /><circle cx="357.1" cy="60.8" r="0.8" opacity="0.23" /><circle cx="48.6" cy="132.6" r="0.4" opacity="0.43" /><circle cx="171.3" cy="63.8" r="0.6" opacity="0.47" /><circle cx="358.8" cy="46.3" r="0.6" opacity="0.23" /><circle cx="353.1" cy="290.3" r="0.5" opacity="0.46" /><circle cx="37.7" cy="265.5" r="0.5" opacity="0.55" /><circle cx="333.0" cy="48.4" r="0.8" opacity="0.55" /><circle cx="161.5" cy="126.4" r="0.6" opacity="0.30" /><circle cx="288.9" cy="5.8" r="1.0" opacity="0.35" /><circle cx="281.3" cy="115.3" r="1.0" opacity="0.41" /><circle cx="204.9" cy="19.3" r="0.5" opacity="0.54" /><circle cx="41.9" cy="79.7" r="0.4" opacity="0.52" /><circle cx="72.6" cy="226.7" r="0.8" opacity="0.49" /><circle cx="270.4" cy="283.8" r="0.8" opacity="0.24" /></svg>
-                    <svg class="oh-starmap-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="oh-link" data-a="8" data-b="10" data-dream="0" d="M47 49 L64 35" pathLength="1" style="--w:2.8" /><path class="oh-link-tip" data-a="8" data-b="10" d="M47 49 L64 35" pathLength="1" /><path class="oh-link" data-a="2" data-b="14" data-dream="1" d="M28 30 L10 15" pathLength="1" style="--w:1.6" /><path class="oh-link-tip" data-a="2" data-b="14" d="M28 30 L10 15" pathLength="1" /><path class="oh-link" data-a="0" data-b="8" data-dream="2" d="M26 60 L47 49" pathLength="1" style="--w:2.8" /><path class="oh-link-tip" data-a="0" data-b="8" d="M26 60 L47 49" pathLength="1" /><path class="oh-link" data-a="13" data-b="15" data-dream="3" d="M89 40 L78 17" pathLength="1" style="--w:1.0" /><path class="oh-link-tip" data-a="13" data-b="15" d="M89 40 L78 17" pathLength="1" /><path class="oh-link" data-a="10" data-b="13" data-dream="3" d="M64 35 L89 40" pathLength="1" style="--w:1.6" /><path class="oh-link-tip" data-a="10" data-b="13" d="M64 35 L89 40" pathLength="1" /><path class="oh-link" data-a="10" data-b="15" data-dream="3" d="M64 35 L78 17" pathLength="1" style="--w:1.6" /><path class="oh-link-tip" data-a="10" data-b="15" d="M64 35 L78 17" pathLength="1" /><path class="oh-link" data-a="1" data-b="9" data-dream="5" d="M46 14 L63 9" pathLength="1" style="--w:1.6" /><path class="oh-link-tip" data-a="1" data-b="9" d="M46 14 L63 9" pathLength="1" /><path class="oh-link" data-a="7" data-b="8" data-dream="6" d="M40 80 L47 49" pathLength="1" style="--w:2.2" /><path class="oh-link-tip" data-a="7" data-b="8" d="M40 80 L47 49" pathLength="1" /><path class="oh-link" data-a="0" data-b="11" data-dream="7" d="M26 60 L10 45" pathLength="1" style="--w:1.6" /><path class="oh-link-tip" data-a="0" data-b="11" d="M26 60 L10 45" pathLength="1" /><path class="oh-link" data-a="1" data-b="2" data-dream="8" d="M46 14 L28 30" pathLength="1" style="--w:2.2" /><path class="oh-link-tip" data-a="1" data-b="2" d="M46 14 L28 30" pathLength="1" /><path class="oh-link" data-a="6" data-b="12" data-dream="9" d="M79 62 L90 83" pathLength="1" style="--w:1.0" /><path class="oh-link-tip" data-a="6" data-b="12" d="M79 62 L90 83" pathLength="1" /></svg>
-                    <ul class="oh-starmap-stars">
-                        <li class="oh-star-item nb-8 nb-11 is-card-above is-card-right" data-sym="0" style="--x:26%;--y:60%;--c:2">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-0">
-                                <img src="/img/starmap/water-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Wasser</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-0" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 2/10</p>
-                                <ul><li><time>18. Sept.</time> Die Flut kam in die Küche</li><li><time>30. Aug.</time> Feuer auf dem gefrorenen See</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-2 nb-9 is-card-below" data-sym="1" style="--x:46%;--y:14%;--c:2">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-1">
-                                <img src="/img/starmap/falling-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Fallen</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-1" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 2/10</p>
-                                <ul><li><time>9. Sept.</time> Das Auto ohne Fahrer</li><li><time>24. Aug.</time> Fallen, dann schweben</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-1 nb-14 is-card-below is-card-right" data-sym="2" style="--x:28%;--y:30%;--c:2">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-2">
-                                <img src="/img/starmap/flying-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Fliegen</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-2" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 2/10</p>
-                                <ul><li><time>21. Sept.</time> Flug über den Hafen</li><li><time>24. Aug.</time> Fallen, dann schweben</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item is-card-above" data-sym="3" style="--x:64%;--y:70%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-3">
-                                <img src="/img/starmap/teeth-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Zähne</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-3" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>12. Sept.</time> Meine Zähne waren aus Glas</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-12 is-card-above is-card-left" data-sym="6" style="--x:79%;--y:62%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-6">
-                                <img src="/img/starmap/dog-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Hund</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-6" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>17. Aug.</time> Die Hündin am Bahnhof</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-8 is-card-above" data-sym="7" style="--x:40%;--y:80%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-7">
-                                <img src="/img/starmap/cat-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Katze</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-7" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>5. Sept.</time> Eine Katze, die meinen Namen kannte</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-0 nb-7 nb-10 is-card-above" data-sym="8" style="--x:47%;--y:49%;--c:3">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-8">
-                                <img src="/img/starmap/house-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Haus</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-8" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 3/10</p>
-                                <ul><li><time>23. Sept.</time> Die Treppe, die es nicht gab</li><li><time>18. Sept.</time> Die Flut kam in die Küche</li><li><time>5. Sept.</time> Eine Katze, die meinen Namen kannte</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-1 is-card-below" data-sym="9" style="--x:63%;--y:9%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-9">
-                                <img src="/img/starmap/car-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Auto</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-9" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>9. Sept.</time> Das Auto ohne Fahrer</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-8 nb-13 nb-15 is-card-below" data-sym="10" style="--x:64%;--y:35%;--c:2">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-10">
-                                <img src="/img/starmap/door-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Tür</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-10" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 2/10</p>
-                                <ul><li><time>23. Sept.</time> Die Treppe, die es nicht gab</li><li><time>15. Sept.</time> Verfolgt durch einen Wald aus Türen</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-0 is-card-above is-card-right" data-sym="11" style="--x:10%;--y:45%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-11">
-                                <img src="/img/starmap/fire-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Feuer</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-11" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>30. Aug.</time> Feuer auf dem gefrorenen See</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-6 is-card-above is-card-left is-label-above" data-sym="12" style="--x:90%;--y:83%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-12">
-                                <img src="/img/starmap/death-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Tod</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-12" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>17. Aug.</time> Die Hündin am Bahnhof</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-10 nb-15 is-card-below is-card-left" data-sym="13" style="--x:89%;--y:40%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-13">
-                                <img src="/img/starmap/chased-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Verfolgt werden</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-13" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>15. Sept.</time> Verfolgt durch einen Wald aus Türen</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-2 is-card-below is-card-right" data-sym="14" style="--x:10%;--y:15%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-14">
-                                <img src="/img/starmap/ocean-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Ozean</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-14" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>21. Sept.</time> Flug über den Hafen</li></ul>
-                            </div>
-                        </li>
-                        <li class="oh-star-item nb-10 nb-13 is-card-below is-card-left" data-sym="15" style="--x:78%;--y:17%;--c:1">
-                            <button class="oh-star" type="button" aria-describedby="oh-star-card-15">
-                                <img src="/img/starmap/forest-160w.webp" width="80" height="80" alt="" loading="lazy" decoding="async">
-                                <span class="oh-star-name">Wald</span>
-                            </button>
-                            <div class="oh-star-card" id="oh-star-card-15" role="tooltip">
-                                <p class="oh-star-card-title">In diesen Träumen · 1/10</p>
-                                <ul><li><time>15. Sept.</time> Verfolgt durch einen Wald aus Türen</li></ul>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <p class="oh-starmap-stat reveal"><span>Haus kommt in 3 von 10 Träumen vor.</span> <a href="traumsymbole/haus">Erkunden, was es bedeuten könnte <span aria-hidden="true">→</span></a></p>
-    </section>
+    <!-- landing:dreams -->
 
     <!-- 4. Illustrated symbol dictionary -->
     <section id="traumsymbole" class="oh-dictionary">

@@ -1,26 +1,22 @@
 const { escapeHtml } = require('../docs-source-utils');
 const { getAndroidStoreUrl } = require('../docs-site-config');
 const { horizon, renderLandscape, renderSymbolIndex } = require('./landing-atlas');
+const { renderDreams } = require('./landing-dreams');
 
 // The preview links to the very same entries as the night journey. Their
 // translations, artwork, transcription and symbols all live in page.home.
-const SAMPLES = ['dream-floating', 'dream-doors', 'dream-harbour'];
+const SAMPLES = ['floating', 'doors', 'harbour'];
 
-function renderSamples(body, copy) {
-  const entries = new Map(Array.from(
-    body.matchAll(/<article\b[^>]*\bid="(dream-[\w-]+)"[^>]*>([\s\S]*?)<\/article>/g),
-    ([, id, entry]) => [id, entry]
-  ));
+function renderSamples(dreams, copy) {
   return SAMPLES.map((id, index) => {
-    const entry = entries.get(id);
-    const title = entry?.match(/<h3 class="oh-dream-title">([^<]+)<\/h3>/)?.[1];
-    const image = entry?.match(/<img class="oh-dream-img" src="([^"]+)"/)?.[1];
-    if (!title || !image) throw new Error(`Missing illustrated landing entry #${id}`);
-    return `<a class="oh-sample" href="#${id}"${index ? ' hidden' : ''}>
+    const title = dreams[id]?.title;
+    const image = `/img/dreams/${id}-480w.webp`;
+    if (!title) throw new Error(`Missing illustrated landing entry #dream-${id}`);
+    return `<a class="oh-sample" href="#dream-${id}"${index ? ' hidden' : ''}>
       <img src="${image}" alt="" width="480" height="600" decoding="async" loading="${index ? 'lazy' : 'eager'}">
       <span class="oh-sample-copy">
         <span class="oh-sample-label">${copy.excerpt}</span>
-        <span class="oh-sample-title">${title}</span>
+        <span class="oh-sample-title">${escapeHtml(title)}</span>
         <span class="oh-sample-read">${copy.read} <i data-lucide="arrow-up-right"></i></span>
       </span>
     </a>`;
@@ -90,7 +86,7 @@ function renderLanding(body, context) {
         <div class="oh-preview-art">
           ${orbit}
           <div class="oh-preview-window" aria-live="polite" aria-atomic="true">
-            ${renderSamples(body, copy)}
+            ${renderSamples(meta.landingDreams, copy)}
           </div>
         </div>
         <div class="oh-preview-controls" hidden>
@@ -111,9 +107,10 @@ function renderLanding(body, context) {
   const icons = ['mic', 'sparkles', 'network', 'lock-keyhole'];
   const promise = /<li class="oh-promise reveal">/g;
   if (body.match(promise)?.length !== icons.length) throw new Error(`Missing landing feature in ${lang}`);
-  return body.replace('<!-- landing:hero -->', hero)
+  return body.replace('<!-- landing:hero -->', () => hero)
     .replace(promise, (tag) => `${tag}<i data-lucide="${icons.shift()}"></i>`)
     .replace('<!-- landing:journal -->', `${horizon}<div class="oh-manifesto-visual reveal"><div class="phone-frame">${phone}</div></div>`)
+    .replace('<!-- landing:dreams -->', () => renderDreams(meta))
     .replace('<!-- landing:symbols -->', renderSymbolIndex(context))
     .replace('<!-- landing:sunrise -->', renderLandscape('sky'))
     .replace('<!-- landing:moonrise -->', renderLandscape('moon'))
