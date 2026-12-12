@@ -306,7 +306,7 @@ describe('Lucid Trainer session', () => {
       expect(mockCompleteProgramSession).toHaveBeenCalledTimes(index);
       fireEvent.click(screen.getByTestId('lucid-session-complete'));
       await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(index + 1));
-      expect(mockCompleteProgramSession).toHaveBeenLastCalledWith(technique, session.id, session.session, 7);
+      expect(mockCompleteProgramSession).toHaveBeenLastCalledWith(technique, session.id, session.session, 7, session.session === 6 ? 'night' : undefined);
       expect(mockCompleteGuidedRitualSession).not.toHaveBeenCalled();
       unmount();
     }
@@ -334,7 +334,7 @@ describe('Lucid Trainer session', () => {
     expect(mockCompleteProgramSession).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('lucid-session-complete'));
     await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
-    expect(mockCompleteProgramSession).toHaveBeenCalledWith(technique, original.id, original.session, 7);
+    expect(mockCompleteProgramSession).toHaveBeenCalledWith(technique, original.id, original.session, 7, 'day');
     expect(mockUpdateGuidedRitual).not.toHaveBeenCalled();
     expect(mockCompleteGuidedRitualSession).not.toHaveBeenCalled();
   });

@@ -17,6 +17,7 @@ import {
   LucidSpace,
   LucidType,
 } from '@/apps/lucid/core/theme';
+import { getLucidDaytimePreparation } from '@/apps/lucid/core/lib/content/daytimePreparation';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
@@ -498,7 +499,8 @@ export default function LucidTodayScreen() {
   const sessionIndex = active && program
     ? Math.min(program.sessions.length - 1, Math.max(0, active.currentDay - 1))
     : 0;
-  const session = program?.sessions[sessionIndex] ?? null;
+  const original = program?.sessions[sessionIndex];
+  const session = original ? getLucidDaytimePreparation(original, content.locale)?.session ?? original : null;
   const currentDay = active?.currentDay ?? 0;
   const completedDays = active && program
     ? Math.min(active.completedExerciseIds.length, program.sessions.length)

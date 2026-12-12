@@ -12,6 +12,10 @@ const mockUpdatePreferences = jest.fn();
 const mockUpdateAnalyticsConsent = jest.fn();
 const mockSyncNow = jest.fn();
 const mockReload = jest.fn();
+const mockCancelCues = jest.fn(async () => [] as string[]);
+jest.mock('@/apps/lucid/core/services/notifications', () => ({
+  cancelLucidNightCues: () => mockCancelCues(),
+}));
 const mockUpdateLucidTrainerState = jest.fn();
 const mockQueueMutation = jest.fn();
 const mockCreateMutation = jest.fn((input) => input);
@@ -318,9 +322,22 @@ describe('Lucid Trainer settings', () => {
     fireEvent.click(toggle);
     await waitFor(() => expect(mockReload).toHaveBeenCalled());
     const next = mockUpdateLucidTrainerState.mock.calls[0][1](mockState);
+    expect(mockCancelCues).toHaveBeenCalledTimes(1);
     expect(next.onboarding.wakeSensitivity).toBe('sensitive');
     expect(next.onboarding.sleepSchedule).toEqual(mockState.onboarding.sleepSchedule);
     expect(evaluateLucidSafetyPolicyFromState(next)).toMatchObject({ allowWbtb: false, allowNightSignals: false });
+  });
+
+  it('warns when an existing system cue cannot be stopped and lets the user retry from Settings', async () => {
+    mockCancelCues.mockRejectedValueOnce(new Error('unavailable'));
+    render(<LucidSettingsScreen />);
+    const toggle = screen.getByTestId('lucid-settings-wake-sensitivity');
+    fireEvent.click(toggle);
+    expect(await screen.findByText(/The cues may still be active/)).toBeTruthy();
+    expect(mockUpdateLucidTrainerState).not.toHaveBeenCalled();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(mockReload).toHaveBeenCalled());
+    expect(mockCancelCues).toHaveBeenCalledTimes(2);
   });
 
   it('removes only habitual sensitivity, leaving tonight’s protection active until wake-up', async () => {

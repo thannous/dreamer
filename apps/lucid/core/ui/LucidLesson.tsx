@@ -52,7 +52,7 @@ type Props = {
   preparation: ReturnType<typeof getLucidDaytimePreparation>;
   canPracticeOnAwakening: boolean;
   noAlarm: string;
-  onComplete: () => Promise<void>;
+  onComplete: (phase?: 'day' | 'night') => Promise<void>;
   onClose: () => void;
   cue?: React.ReactNode;
 };
@@ -88,7 +88,7 @@ export function LucidLesson({
     setSaving(true);
     setSaveError(false);
     try {
-      await onComplete();
+      await onComplete(preparation ? (daytime ? 'day' : 'night') : undefined);
     } catch {
       setSaveError(true);
       setSaving(false);

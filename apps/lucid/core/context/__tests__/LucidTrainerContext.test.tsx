@@ -46,9 +46,11 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
 jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: true }));
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn() }));
 jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsEnabled: jest.fn() }));
+const mockCancelCues = jest.fn(async () => [] as string[]);
 const mockCancelReminders = jest.fn(async () => [] as string[]);
 jest.mock('@/apps/lucid/core/services/notifications', () => ({
   reconcileLucidTrainerReminders: (...args: unknown[]) => mockReconcileReminders(...args),
+  cancelLucidNightCues: () => mockCancelCues(),
   cancelLucidTrainerReminders: () => mockCancelReminders(),
 }));
 
@@ -143,6 +145,37 @@ describe('LucidTrainerContext account boundary', () => {
     // reminders, the night-time one included, keep firing on this device.
     await waitFor(() => expect(mockCancelReminders).toHaveBeenCalled());
     expect(mockReconcileReminders).not.toHaveBeenCalled();
+  });
+
+  it('stops scheduled night cues on loading a sensitive profile, even outside the Night tab', async () => {
+    const current = createInitialLucidTrainerState({ now: Date.now(), timeZone: 'UTC' }) as LucidTrainerState;
+    current.onboarding.status = 'completed';
+    current.onboarding.audioSafetyAccepted = true;
+    current.onboarding.wakeSensitivity = 'sensitive';
+    mockLoadState.mockResolvedValue({ state: current, source: 'stored' });
+    renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(mockCancelCues).toHaveBeenCalled());
+  });
+
+  it('records the optional two-minute daytime lesson as daytime practice with consent', async () => {
+    const now = Date.now();
+    const current = createInitialLucidTrainerState({ now, timeZone: 'UTC' }) as LucidTrainerState;
+    current.onboarding.analyticsConsent = true;
+    current.progress = [{
+      ...createLucidProgramProgress('mild', now), status: 'active', currentDay: 6, startedAt: now,
+      completedExerciseIds: ['mild-01', 'mild-02', 'mild-03', 'mild-04', 'mild-05'],
+    }];
+    mockLoadState.mockResolvedValue({ state: current, source: 'stored' });
+    mockUpdateState.mockImplementation(async (_scope, updater) => updater(current));
+    const { result } = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => {
+      await result.current.completeProgramSession('mild', 'mild-06', 6, 7, 'day');
+    });
+    expect(trackProductEvent).toHaveBeenCalledWith('lucid_training_completed', {
+      technique: 'mild', phase: 'day', duration: 'under_5m', outcome: 'completed',
+    });
+    expect(result.current.state?.experiments).toHaveLength(0);
   });
 
   it('upserts the same local records when enqueue fails after an offline write', async () => {

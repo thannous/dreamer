@@ -92,7 +92,8 @@ import {
 } from '@/apps/lucid/core/lib/safety';
 import { resetLucidOnboardingCompletionNavigationClaim } from '@/apps/lucid/core/lib/routes';
 import { setProductAnalyticsEnabled } from '@/shared/analytics/productAnalytics';
-import { cancelLucidTrainerReminders, reconcileLucidTrainerReminders } from '@/apps/lucid/core/services/notifications';
+import { nightProtectionCopy } from '@/apps/lucid/core/ui/nightCopy';
+import { cancelLucidNightCues, cancelLucidTrainerReminders, reconcileLucidTrainerReminders } from '@/apps/lucid/core/services/notifications';
 import {
   createLucidTrainerMutation,
   claimLucidTrainerGuestScope,
@@ -232,7 +233,7 @@ export type LucidTrainerContextValue = {
   ) => Promise<LucidDreamAtlasPreferences>;
   clearDreamAtlasPreferences: () => Promise<void>;
   startProgram: (technique: LucidTechnique) => Promise<void>;
-  completeProgramSession: (technique: LucidTechnique, exerciseId: string, sessionNumber: number, sessionCount: number) => Promise<void>;
+  completeProgramSession: (technique: LucidTechnique, exerciseId: string, sessionNumber: number, sessionCount: number, phase?: 'day' | 'night') => Promise<void>;
   updateGuidedRitual: (
     input: LucidGuidedRitualMutationInput
   ) => Promise<LucidGuidedRitualProgress>;
@@ -459,6 +460,17 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
 
   const reconcileLoadedState = useCallback(
     async (current: LucidTrainerState, requestedScope: string) => {
+      // Night cues have their own schedule, even if the Night tab never mounts.
+      // Recheck local protections and incoming profile changes on foreground.
+      if (activeScopeRef.current === requestedScope &&
+          (current.onboarding.status !== 'completed' || !evaluateLucidSafetyPolicyFromState(current).allowNightSignals)) {
+        await cancelLucidNightCues().catch(() => {
+          if (activeScopeRef.current === requestedScope) {
+            setError(nightProtectionCopy[current.preferences.locale].stopError);
+          }
+        });
+        if (activeScopeRef.current !== requestedScope) return current;
+      }
       if (current.onboarding.status !== 'completed') {
         // Reminders live in the system schedule, not in this scope's storage:
         // those of the previous account would otherwise keep firing, the
@@ -992,7 +1004,7 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
   );
 
   const completeProgramSession = useCallback(
-    async (technique: LucidTechnique, exerciseId: string, sessionNumber: number, sessionCount: number) => {
+    async (technique: LucidTechnique, exerciseId: string, sessionNumber: number, sessionCount: number, phase?: 'day' | 'night') => {
       const next = await commit((current, now) =>
         completeProgramSessionMutation({
           current,
@@ -1006,9 +1018,9 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
       if (next.onboarding.analyticsConsent === true) {
         await trackProductEvent('lucid_training_completed', {
           technique,
-          phase: technique === 'wbtb' ? 'night' : 'bedtime',
+          phase: phase ?? (technique === 'wbtb' ? 'night' : 'bedtime'),
           outcome: 'completed',
-          duration: technique === 'wbtb' ? '15m_plus' : '5_15m',
+          duration: phase === 'day' ? 'under_5m' : technique === 'wbtb' ? '15m_plus' : '5_15m',
         });
       }
     },

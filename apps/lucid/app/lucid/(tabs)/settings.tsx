@@ -14,6 +14,7 @@ import {
   LucidToggleRow,
 } from '@/apps/lucid/core/ui/LucidUI';
 import { LucidJournalDiscovery } from '@/apps/lucid/core/ui/LucidJournalDiscovery';
+import { cancelLucidNightCues } from '@/apps/lucid/core/services/notifications';
 import { nightProtectionCopy } from '@/apps/lucid/core/ui/nightCopy';
 import { getLucidPalette, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useAuth } from '@/shared/auth/AuthContext';
@@ -660,7 +661,18 @@ export default function LucidSettingsScreen() {
   const changeWakeSensitivity = (sensitive: boolean) => {
     const wakeSensitivity = sensitive ? 'sensitive' : 'not_sensitive';
     if (wakeSensitivity === state.onboarding.wakeSensitivity) return;
-    void runSettingChange(() => persistOnboardingSettings({ wakeSensitivity }));
+    void runSettingChange(async () => {
+      if (sensitive) {
+        try {
+          await cancelLucidNightCues();
+        } catch {
+          // Leave the toggle available for a retry, with no false assurance.
+          setSettingError(protectionCopy.stopError);
+          return;
+        }
+      }
+      await persistOnboardingSettings({ wakeSensitivity });
+    });
   };
 
   const changeReminderCount = (delta: number) => {

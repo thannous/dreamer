@@ -387,7 +387,7 @@ describe('Lucid MILD journey behavior', () => {
       const currentSession = mildSessions[currentDay - 1];
       const currentCard = screen.getByTestId('lucid-journey-current-card');
       const currentTitle = within(currentCard).getByRole('heading', {
-        name: currentSession.title,
+        name: currentDay === 6 ? 'Rehearse your intention by day' : currentSession.title,
       });
       expect(currentTitle.getAttribute('data-number-of-lines')).toBeNull();
       expect(within(currentCard).queryByText(currentSession.objective)).toBeNull();

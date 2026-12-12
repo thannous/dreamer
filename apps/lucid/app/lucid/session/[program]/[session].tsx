@@ -229,8 +229,8 @@ export default function LucidSessionScreen() {
     );
   }
 
-  const finish = async () => {
-    await completeProgramSession(technique, session.id, session.session, program.sessions.length);
+  const finish = async (phase?: 'day' | 'night') => {
+    await completeProgramSession(technique, session.id, session.session, program.sessions.length, phase);
     if (Platform.OS === 'web' || technique !== 'wbtb' || preparation) {
       close();
       return;
