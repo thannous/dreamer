@@ -365,9 +365,13 @@ async function run(browser, baseURL, index) {
     await (await visible(page, 'btn.onboarding.skip')).click();
     await goHome(page);
     await openTab(page, 'tab.explore', 'screen.explore');
+    const dictionary = await visible(page, 'btn.explorer.symbols');
     const openDictionary = async () => {
-      await (await visible(page, 'btn.explorer.symbols')).click();
-      await visible(page, 'symbol.popular.water');
+      await dictionary.click();
+      // Use the same frame cadence as startup and the full reading. Locator
+      // backoff otherwise buckets similar visits into 400 and 850 ms groups.
+      await page.waitForFunction(() =>
+        document.querySelector('[data-testid="symbol.popular.water"]')?.getClientRects().length);
     };
     if (media) await record('throughDictionary', openDictionary);
     else await openDictionary();
