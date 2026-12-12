@@ -4,6 +4,23 @@ What each TesterArmy SDK version changed for this harness, newest first. The ver
 the harness runs today are the pins of [package.json](package.json); how to adopt a new
 one is in the [README](README.md#upgrading-the-sdk).
 
+## 0.26.1
+
+- Runner and Core use 0.26.1, web uses 0.17.2 and mobile uses 0.13.1.
+  Keep `agent-device` at the mobile engine's exact dependency (0.21.45).
+  Playwright and the web engine's resolved Playwright Core both use 1.66.0.
+  The existing AI SDK clients use `ai` 7.1.5 and `@ai-sdk/openai` 4.0.134.
+- Run `npm run test:testerarmy:typecheck` from the repository root.
+  It selects TypeScript 7.0.2 explicitly because npm can link the legacy
+  compiler to `.bin/tsc`. The ID guard still reads the syntax tree via
+  [Microsoft's compatibility package](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
+  Run `node --test tools/e2e/test-ids.test.mjs` to check the guard independently.
+- For an intermittent failure, set `VERIFY_LOCAL_KEEP_FAILED=1` before the
+  [local checks](README.md#red-runs-liveness-and-interrupted-campaign-evidence)
+  and preserve the failed run's report and traces privately before retrying.
+
+[SDK releases](https://github.com/e2e-inc/e2e/releases) · [CI guidance](https://e2e.com/docs/ci)
+
 ## 0.26.0
 
 - `e2e` and `@e2e-dev/core` are 0.26.0, web 0.17.1, mobile 0.13.0 and

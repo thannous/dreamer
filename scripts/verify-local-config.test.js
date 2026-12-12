@@ -540,7 +540,16 @@ describe('verify-local.config.mjs', () => {
   it('runs these tests for a change to the configuration or the engine alone', () => {
     // A narrowed scope must meet its guard before release, not at release.
     const check = checkNamed('verify-config');
-    expect(check.command).toBe('npm run test:file -- scripts/verify-local-config.test.js');
+    const command = 'npm run test:file -- scripts/verify-local-config.test.js';
+    const guard = 'test collection collects every test file in a check, save the listed exceptions';
+    const collection = checkNamed('test-collection');
+    expect(collection.command).toBe(`${command} -t '^${guard}$'`);
+    expect(check.command).toBe(`${command} -t '^(?!${guard}$)'`);
+    // Both halves must be present for PRs and for every release target.
+    for (const part of [collection, check]) {
+      expect(part.kinds).toBeUndefined();
+      expect(part.targets).toBeUndefined();
+    }
     expect(outside(check.when, ['verify-local.config.mjs', 'scripts/verify-local.mjs', '.gitattributes'])).toEqual([]);
   });
 
@@ -1109,7 +1118,7 @@ describe('test collection', () => {
     // added anywhere, or a command that stops naming one, fails here.
     const name = expect.getState().currentTestName;
     const check = checkNamed('test-collection');
-    expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '${name}'`);
+    expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '^${name}$'`);
     expect({ when: check.when, inputs: check.inputs }).toEqual({ when: undefined, inputs: undefined });
 
     const { tests, collected, kinds } = await testCollection(config.checks);

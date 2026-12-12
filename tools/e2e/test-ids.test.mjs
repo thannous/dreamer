@@ -14,7 +14,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
+// The native tsc checks the journeys. The AST walker needs the compiler API.
+import ts from '@typescript/typescript6';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -92,12 +93,25 @@ export function appText(sources, registries) {
 const SEPARATORS = '.-_:';
 
 /**
+ * Index the exact strings sourceWrites looks for, including both the shorter
+ * literal and its concatenation. Leave the closing quote available to start
+ * the next match. Punctuation outside this alphabet uses the original scan.
+ */
+export function indexTestIds(source) {
+  const fragments = new Set();
+  for (const [head, end] of source.matchAll(/['"`}][\w.:/-]+(?=(['"`](?: \+)?|\$\{))/g)) {
+    fragments.add(head + end);
+    if (end.endsWith(' +')) fragments.add(head + end[0]);
+  }
+  const indexed = { includes: fragment => fragments.has(fragment) };
+  return id => sourceWrites(/^[\w.:/-]+$/.test(id) ? indexed : source, id);
+}
+
+/**
  * Whether a template writes the end of `id` from `at` after a variable: `${x}-toggle` ends
  * there, or `${x}.option.${y}` goes on with another variable after a separator.
  */
 function composedAfter(source, id, at) {
-  const segment = id.slice(at).match(/^.[^.\-_:]*/)[0];
-  if (!source.includes(`}${segment}`)) return false;
   if (source.includes(`}${id.slice(at)}\``)) return true;
   for (let end = at + 2; end < id.length; end++) {
     if (SEPARATORS.includes(id[end - 1]) && source.includes(`}${id.slice(at, end)}\${`)) return true;
@@ -357,6 +371,20 @@ test("an ID handed to a helper that calls getByTestId is expected, at that helpe
   ]);
 });
 
+test('indexed lookups agree with the text scan for literals, composed IDs and missing controls', () => {
+  const source = [
+    "'btn.save' \"btn.home\" `btn.new` 'dream.' + id \"row:\" + key",
+    "`step/${number}` `${testID}.option.${value}` `${testID}-toggle`",
+    "`${prefix}-timer` 'sleep' 'écran' 'choice[0]' 'a'b' 'broken\"",
+  ].join('\n');
+  const written = indexTestIds(source);
+  for (const id of [
+    'btn.save', 'btn.home', 'btn.new', 'btn.gone', 'btn', 'dream.', 'dream.42', 'row:7', 'step/1',
+    'btn.save.option.fr', 'btn.save.option', 'btn.missing.option.fr', 'btn.home-toggle-extra',
+    'sleep-timer-toggle', 'other-timer-toggle', 'écran', 'choice[0]', 'a', 'b', 'broken',
+  ]) assert.equal(written(id), sourceWrites(source, id), id);
+});
+
 test('every test ID a journey asks for is still written in the app', () => {
   const sources = APP_SOURCES.flatMap(dir => files(join(root, dir), isSource))
     .map(file => ({ file: relative(root, file).split('\\').join('/'), text: readFileSync(file, 'utf8') }));
@@ -364,9 +392,8 @@ test('every test ID a journey asks for is still written in the app', () => {
   const source = appText(sources, registries);
   const asked = journeyTestIds();
   assert.ok(asked.size > 300, 'the journeys were not read');
-  // Most IDs are written in full: look those up at once, and search the text only for the rest.
-  const written = new Set([...source.matchAll(/['"`]([\w.:/-]+)['"`]/g)].map(([, literal]) => literal));
-  const gone = [...asked].filter(([id]) => !OUTSIDE_THE_APP.has(id) && !written.has(id) && !sourceWrites(source, id))
+  const written = indexTestIds(source);
+  const gone = [...asked].filter(([id]) => !OUTSIDE_THE_APP.has(id) && !written(id))
     .map(([id, from]) => `${id} (${[...new Set(from)].join(', ')})`);
   assert.deepEqual(gone, [], 'These test IDs are no longer written in the app. Rename them in the journeys too, or restore them in the app.');
 });

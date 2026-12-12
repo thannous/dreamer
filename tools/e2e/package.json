@@ -6,22 +6,23 @@
     "node": ">=26.13.1 <27"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
     "browsers:install": "node install-browsers.mjs",
     "diagnostic:settings": "node run.mjs diagnostic-settings"
   },
   "devDependencies": {
-    "@ai-sdk/openai": "4.0.133",
+    "@ai-sdk/openai": "4.0.134",
     "@e2e-dev/core": "0.26.1",
     "@e2e-dev/decision": "0.3.4",
     "@e2e-dev/mobile": "0.13.1",
     "@e2e-dev/web": "0.17.2",
     "@types/node": "^26.6.12",
+    "@typescript/typescript6": "6.0.2",
     "agent-device": "0.21.45",
-    "ai": "7.1.4",
+    "ai": "7.1.5",
     "e2e": "0.26.1",
     "playwright": "1.66.0",
-    "typescript": "~6.0.3",
+    "typescript": "7.0.2",
     "zod": "4.6.7"
   },
   "overrides": {
