@@ -54,15 +54,48 @@ function startupCachePatterns(html) {
   return [
     'index.html', 'manifest.json', 'favicon.ico',
     ...new Set(Array.from(links, match => match[1])),
-    // The first screen and locale chunks load after the entry script runs.
-    '_expo/static/js/web/{onboarding,OnboardingFeatureSheet,??}-*.js',
+    // Intro, returning users' capture screen and locales load after the entry script runs.
+    '_expo/static/js/web/{onboarding,OnboardingFeatureSheet,recording,??}-*.js',
     'assets/assets/fonts/MaterialIconsSubset.*.ttf',
-    'assets/assets/images/onboarding-reverie-background.*.webp',
+    // The first guest capture can be saved and reopened while disconnected.
+    'assets/assets/images/dreamer/journal*-v1.*.webp',
+    'assets/assets/images/{journal-first-page,journal-paper,dream-seal-*}.*.webp',
+    'assets/assets/images/onboarding-*-background.*.webp',
   ];
 }
 
+async function writeWebWorker(output, dreamer) {
+  const { generateSW, getManifest } = require('workbox-build');
+  const swDest = path.join(output, 'sw.js');
+  if (!dreamer) return generateSW({ ...require('../workbox-config'), globDirectory: output, swDest });
+
+  const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+  const { manifestEntries, count, size, warnings } = await getManifest({
+    globDirectory: output,
+    globPatterns: startupCachePatterns(html),
+    // Workbox's 2 MiB default silently drops the shared startup chunk.
+    maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+  });
+  const scripts = manifestEntries.filter(entry => entry.url.endsWith('.js'));
+  if (warnings.length || !scripts.some(entry => entry.url.includes('/__common-')) ||
+      !scripts.some(entry => entry.url.includes('/recording-'))) {
+    throw new Error(['Incomplete Dreamer offline startup', ...warnings].join('\n'));
+  }
+  // An older worker must never serve the encoded cache entry as plain JS.
+  for (const script of scripts) script.revision = 'gzip-v1-' + script.revision;
+  await require('esbuild').build({
+    entryPoints: [path.join(__dirname, 'web-worker.mjs')],
+    outfile: swDest,
+    bundle: true,
+    minify: true,
+    legalComments: 'inline',
+    define: { 'self.__WB_MANIFEST': JSON.stringify(manifestEntries), 'process.env.NODE_ENV': '"production"' },
+  });
+  return { count, size, warnings };
+}
+
 if (require.main === module) {
-  const output = process.argv[2] || 'dist';
+  const [output = 'dist'] = process.argv.slice(2).filter(arg => arg !== '--worker');
   const data = process.env.NOCTALIA_APP_VARIANT === 'lucid' ? null : require('../data/app/dream-symbols-extended.json');
   execFileSync(process.execPath, [
     require.resolve('expo/bin/cli'), 'export', '-p', 'web', '--output-dir', output,
@@ -74,6 +107,15 @@ if (require.main === module) {
     writeReadings(output, data);
     preloadStartupFiles(output);
   }
+  if (process.argv.includes('--worker')) {
+    writeWebWorker(output, Boolean(data)).then(({ count, size, warnings }) => {
+      for (const warning of warnings) console.warn(warning);
+      console.log('Offline startup:', count, 'files,', size, 'uncompressed bytes');
+    }).catch(error => {
+      console.error(error);
+      process.exitCode = 1;
+    });
+  }
 }
 
-module.exports = { readingVersion, writeReadings, preloadStartupFiles, startupCachePatterns };
+module.exports = { readingVersion, writeReadings, preloadStartupFiles, startupCachePatterns, writeWebWorker };

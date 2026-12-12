@@ -23,11 +23,10 @@
 //   EXPO_PUBLIC_MOCK_PERSISTENCE=true node -e 'require("./scripts/expo-safe-runner").loadEnvProfile(".env.mock");
 //     require("node:child_process").execFileSync(process.execPath, ["./scripts/export-web.js", "dist/mock"], {stdio:"inherit"})'
 
-import { createServer } from 'node:http';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { brotliCompressSync, constants } from 'node:zlib';
 import { chromium } from 'playwright';
+import { serveExport } from './export-server.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 // --url targets an already running server (for example the mock dev server) instead.
@@ -65,49 +64,6 @@ function parseArgs(argv) {
 function required(values, key) {
   if (!values[key]) throw new Error(`--${key} is required`);
   return values[key];
-}
-
-const MIME = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
-  '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2',
-  '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wasm': 'application/wasm', '.txt': 'text/plain',
-};
-
-// Single-page export: unknown paths fall back to index.html, as on the hosted app.
-function serve(root, listenPort) {
-  const compressed = new Map();
-  const server = createServer(async (request, response) => {
-    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    let file = path.join(root, pathname);
-    const inside = path.relative(root, file);
-    if (inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside)) {
-      response.writeHead(403).end();
-      return;
-    }
-    try {
-      if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
-    } catch {
-      file = path.join(root, 'index.html');
-    }
-    try {
-      const ext = path.extname(file);
-      const headers = { 'content-type': MIME[ext] ?? 'application/octet-stream' };
-      let body = compressed.get(file) ?? await readFile(file);
-      if (resources && ['.html', '.js', '.css', '.txt', '.json', '.svg'].includes(ext)) {
-        if (!compressed.has(file)) {
-          body = brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } });
-          compressed.set(file, body);
-        }
-        headers['content-encoding'] = 'br';
-      }
-      response.writeHead(200, headers);
-      response.end(body);
-    } catch {
-      response.writeHead(404).end();
-    }
-  });
-  return new Promise((resolve) => server.listen(listenPort, '127.0.0.1', () => resolve(server)));
 }
 
 // Installed before the app: React reports each commit to the DevTools hook, production
@@ -486,7 +442,7 @@ if (baseline) builds.push({ name: label + '-baseline', root: baseline, port: 0, 
 const browser = await chromium.launch(args.chromium ? { executablePath: args.chromium } : {});
 try {
   for (const build of builds) {
-    if (build.root) build.server = await serve(build.root, build.port);
+    if (build.root) build.server = await serveExport(build.root, build.port, { compress: resources });
     build.url = args.url ?? `http://127.0.0.1:${build.server.address().port}/`;
     // Warm the compression cache only. Each timed visitor still gets a cold page.
     if (resources) await run(browser, build.url, 0);
