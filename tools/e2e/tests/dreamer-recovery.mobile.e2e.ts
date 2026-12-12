@@ -136,6 +136,7 @@ test('Dreamer queued real analysis survives process restart and completes once w
       request_payload: { analysisTranscriptSha256: analysis.request_payload.transcript_sha256 },
       result_payload: { imageUrl: await publishedImage() },
     });
+    await expect.poll(async () => (await control(token)).pendingWorkers, { timeout: 30_000 }).toBe(0);
     const state = await control(token);
     expect(state.analysisProviderCalls).toBe(1);
     expect(state.imageProviderCalls).toBe(1);
