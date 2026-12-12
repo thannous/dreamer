@@ -740,58 +740,79 @@ const ATLAS_LANGUAGES = [
   },
 ] as const;
 
-// The page's language, its atlas words and the chosen scene's reading against its own card.
-function readLocalizedAtlas() {
+// Read the same text and links from the live page or the generated translation.
+// In detached HTML the checked radio identifies the initial scene before CSS runs.
+async function readLocalizedAtlas(path?: string) {
+  let doc = document;
+  if (path) {
+    const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
+    if (!response.ok) throw new Error(`Atlas ${path}: HTTP ${response.status}`);
+    doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  }
   const words = (node: Element | null | undefined) => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
   const flat = (node: Element | null | undefined) => (node?.textContent ?? '').replace(/\s+/g, '');
   const box = (selector: string) => {
+    if (path) return null;
     const node = document.querySelector(selector);
     if (!node || getComputedStyle(node).display === 'none') return null;
     const r = node.getBoundingClientRect();
     return { left: r.left, top: r.top + window.scrollY, right: r.right, bottom: r.bottom + window.scrollY, width: r.width, height: r.height };
   };
-  const shown = Array.from(document.querySelectorAll<HTMLElement>('.atlas-scene-result')).filter(node => getComputedStyle(node).display !== 'none');
+  const checked = doc.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
+  const shown = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-scene-result')).filter(node =>
+    path ? node.dataset.scene === checked?.value : getComputedStyle(node).display !== 'none');
   const link = shown[0]?.querySelector<HTMLAnchorElement>('.atlas-link') ?? null;
-  const card = link ? document.getElementById(link.hash.slice(1)) : null;
-  const checked = document.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
+  const card = link ? doc.getElementById(link.hash.slice(1)) : null;
   return {
-    path: location.pathname,
-    lang: document.documentElement.lang,
-    title: words(document.querySelector('h1')),
-    radios: document.querySelectorAll('.atlas-scene-input').length,
-    index: Array.from(document.querySelectorAll('.atlas-rail a')).map(words),
-    ids: Array.from(document.querySelectorAll('article.atlas :is(section, aside, .atlas-related)[id]')).map(node => node.id),
-    railTargets: Array.from(document.querySelectorAll<HTMLAnchorElement>('.atlas-rail a')).every(link => document.getElementById(link.hash.slice(1))),
+    path: path ?? location.pathname,
+    lang: doc.documentElement.lang,
+    title: words(doc.querySelector('h1')),
+    radios: doc.querySelectorAll('.atlas-scene-input').length,
+    index: Array.from(doc.querySelectorAll('.atlas-rail a')).map(words),
+    ids: Array.from(doc.querySelectorAll('article.atlas :is(section, aside, .atlas-related)[id]')).map(node => node.id),
+    railTargets: Array.from(doc.querySelectorAll<HTMLAnchorElement>('.atlas-rail a')).every(link => doc.getElementById(link.hash.slice(1))),
     checked: checked?.value ?? null,
-    label: checked ? words(document.querySelector(`label[for="${checked.id}"] .atlas-scene-label`)) : null,
+    label: checked ? words(doc.querySelector(`label[for="${checked.id}"] .atlas-scene-label`)) : null,
     chosen: words(shown[0]?.querySelector('.atlas-scene-chosen')),
     shown: flat(shown[0]?.querySelector('.atlas-scene-question')) + flat(shown[0]?.querySelector('.atlas-scene-excerpt')),
     card: flat(card?.querySelector('p')),
     cardTitle: words(card?.querySelector('h3')),
     cardSection: card?.closest('section')?.id ?? null,
     source: words(link),
-    hash: location.hash,
-    faqSchema: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).some(node => /"FAQPage"/.test(node.textContent ?? '')),
-    hreflangs: Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]')).map(node => node.getAttribute('hreflang')),
-    article: words(document.querySelector('article.atlas')),
-    viewport: { width: document.documentElement.clientWidth, height: innerHeight },
-    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    hash: path ? '' : location.hash,
+    faqSchema: Array.from(doc.querySelectorAll('script[type="application/ld+json"]')).some(node => /"FAQPage"/.test(node.textContent ?? '')),
+    hreflangs: Array.from(doc.querySelectorAll('link[rel="alternate"][hreflang]')).map(node => node.getAttribute('hreflang')),
+    article: words(doc.querySelector('article.atlas')),
+    viewport: path ? null : { width: document.documentElement.clientWidth, height: innerHeight },
+    overflow: path ? null : document.documentElement.scrollWidth > document.documentElement.clientWidth,
     layout: { article: box('article.atlas'), rail: box('.atlas-rail'), list: box('.atlas-scene-list'), reflection: box('.atlas-reflection'), reading: box('.atlas-reading'), decor: box('.atlas-decor'), hero: box('.symbol-hero') },
-    heroFit: getComputedStyle(document.querySelector('.symbol-hero-media img')!).objectFit,
+    heroFit: path ? null : getComputedStyle(document.querySelector('.symbol-hero-media img')!).objectFit,
   };
 }
 
-// The site shards schedule one language per browser context. Keep both layouts
-// of every page together and check its words against all six languages.
+// Keep the last phone capture in each language and exercise both structural
+// variants when some entries have no FAQ, including pt-BR whose last has none.
 const atlasWords = ATLAS_LANGUAGES.map(language => [language.tag, language.chosen.trim(), language.source.trim()] as const);
 for (const language of ATLAS_LANGUAGES) {
   test(`the thirty-seven atlas pages read in ${language.tag}, with the French layout at 2560 and on a phone`, { timeout: 900_000 }, async ({ app, browser, screen }) => {
-    for (const [path, title] of language.pages) {
-      const faq = !(language.withoutFaq as readonly string[]).includes(path);
-      await browser.setViewport({ width: 2560, height: 1440 });
-      await app.open(path + '.html');
-      await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-      const wide = await browser.evaluate(readLocalizedAtlas);
+    const withoutFaq = new Set<string>(language.withoutFaq);
+    const last = language.pages.at(-1)![0];
+    const otherVariant = language.pages.find(([path]) => withoutFaq.has(path) !== withoutFaq.has(last))?.[0];
+    const renderAll = language.tag === 'fr' || process.env.E2E_SITE_ALL_LOCALES === '1';
+    const render = (path: string) => renderAll || path === last || path === otherVariant;
+    // Load the live examples first so fetch has the local origin. Detached
+    // reads leave the final example visible for the phone screenshot.
+    const pages = [...language.pages].sort(([a], [b]) => Number(render(b)) - Number(render(a)));
+    for (const [path, title] of pages) {
+      const faq = !withoutFaq.has(path);
+      if (render(path)) {
+        await browser.setViewport({ width: 2560, height: 1440 });
+        await app.open(path + '.html');
+        await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+      }
+      const wide = render(path)
+        ? await browser.evaluate(readLocalizedAtlas)
+        : await browser.evaluate(readLocalizedAtlas, path + '.html');
       expect([wide.lang, wide.title, wide.radios], path).toEqual([language.tag, title, 3]);
       expect(wide.index, path).toEqual(language.sections.filter(section => faq || section !== language.sections[5]));
       expect(wide.ids, path).toEqual(language.ids.filter(id => faq || id !== 'faq'));
@@ -807,9 +828,10 @@ for (const language of ATLAS_LANGUAGES) {
       for (const [tag, chosen, source] of atlasWords) {
         if (tag !== language.tag) expect([wide.article.includes(chosen), wide.article.includes(source)], `${path} has no ${tag} atlas words`).toEqual([false, false]);
       }
+      if (!render(path)) continue;
       // The French composition at 2560: the index beside the plate, the art beside the reading, the reading beside the list.
       expect(wide.overflow, path).toBe(false);
-      expect(wide.layout.article!.width).toBeGreaterThanOrEqual(wide.viewport.width * 0.88);
+      expect(wide.layout.article!.width).toBeGreaterThanOrEqual(wide.viewport!.width * 0.88);
       expect(wide.layout.rail!.right).toBeLessThanOrEqual(wide.layout.list!.left);
       expect(wide.layout.decor!.left).toBeGreaterThanOrEqual(wide.layout.reading!.right);
       expect(wide.layout.reflection!.left).toBeGreaterThanOrEqual(wide.layout.list!.right);

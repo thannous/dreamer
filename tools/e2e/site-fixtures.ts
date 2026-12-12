@@ -463,17 +463,57 @@ const SAMPLE_PACKS: ReadonlySet<string> = new Set(NEW_SYMBOL_PACKS.slice(0, PACK
 
 // Build this index on the first pack in a worker. Listing the journeys does
 // not need the catalogue, and each browser still receives a fresh document.
+const PACK_ROUTES = [['en', 'symbols'], ['es', 'simbolos'], ['de', 'traumsymbole'], ['it', 'simboli'], ['pt-br', 'simbolos']] as const;
 type PackContent = Record<'en' | 'es' | 'de' | 'it' | 'pt', { slug: string; name: string }>;
 let translations: Map<string, PackContent> | undefined;
+const longestTitle = new Map<string, string>();
 function packTranslations(id: string) {
   if (!translations) {
     const catalog: { symbols: (PackContent & { id: string })[] } =
       JSON.parse(readFileSync(new URL('../../data/dream-symbols.json', import.meta.url), 'utf8'));
-    translations = new Map(catalog.symbols.map(symbol => [symbol.id, symbol]));
+    const byId = new Map(catalog.symbols.map(symbol => [symbol.id, symbol]));
+    const packs = NEW_SYMBOL_PACKS.map(pack => {
+      const symbol = byId.get(pack.id);
+      if (!symbol) throw new Error('Missing symbol in dream-symbols.json: ' + pack.id);
+      return symbol;
+    });
+    for (const [lang] of PACK_ROUTES) {
+      const key = lang === 'pt-br' ? 'pt' : lang;
+      const longest = packs.reduce((a, b) => a[key].name.length >= b[key].name.length ? a : b);
+      longestTitle.set(lang, longest.id);
+    }
+    translations = byId;
   }
   const match = translations.get(id);
   if (!match) throw new Error('Missing symbol in dream-symbols.json: ' + id);
   return match;
+}
+
+// Inspect the actual pages served by the site without starting five more
+// copies of its animations. This checks translations, not the rendered layout.
+async function readPackTranslations(paths: string[]) {
+  const words = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  const flat = (node: Element | null) => words(node).replace(/\s+/g, '');
+  return Promise.all(paths.map(async path => {
+    const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
+    if (!response.ok) throw new Error(path + ' returned ' + response.status);
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const checked = doc.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
+    const label = checked && doc.querySelector('label[for="' + checked.id + '"] .atlas-scene-label');
+    const card = Array.from(doc.querySelectorAll('#variations .variation-card'))
+      .find(node => words(node.querySelector('h3')) === words(label));
+    const results = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-reflection .atlas-scene-result'))
+      .filter(node => node.dataset.scene === checked?.value);
+    const sources = Array.from(doc.querySelectorAll<HTMLSourceElement>('.symbol-hero-media source'));
+    return {
+      lang: doc.documentElement.lang, title: words(doc.querySelector('h1')),
+      radios: doc.querySelectorAll('.atlas-scene-input').length, scene: checked?.value ?? null,
+      readings: results.map(node => flat(node.querySelector('.atlas-scene-question')) + flat(node.querySelector('.atlas-scene-excerpt'))),
+      card: card ? flat(card.querySelector('p')) : '',
+      portrait: sources.find(node => node.media.includes('portrait'))?.srcset ?? '',
+      wide: sources.find(node => !node.media)?.srcset ?? '',
+    };
+  }));
 }
 
 export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number], { app, browser, screen }: { app: App; browser: Browser; screen: Screen }) {
@@ -550,15 +590,29 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   await sample('pack-' + page.id + '-390-scenes');
 
   const catalog = packTranslations(page.id);
-  const paths = [['en', 'symbols'], ['es', 'simbolos'], ['de', 'traumsymbole'], ['it', 'simboli'], ['pt-br', 'simbolos']] as const;
-  // Resize twice instead of ten times. Each language must still boot at both
-  // widths: resizing an already loaded hero would miss initial image selection.
+  const pages = PACK_ROUTES.map(([lang, route]) => {
+    const content = catalog[lang === 'pt-br' ? 'pt' : lang];
+    return { lang, title: content.name, path: '/' + lang + '/' + route + '/' + content.slug + '.html' };
+  });
+  const translations = await browser.evaluate(readPackTranslations, pages.map(p => p.path));
+  for (const [index, { lang, title, path }] of pages.entries()) {
+    const text = translations[index];
+    expect([text.lang.toLowerCase(), text.title, text.radios, text.scene], path).toEqual([lang, title, 3, page.scenes[0]]);
+    expect(text.card.length, path).toBeGreaterThan(0);
+    expect(text.readings, path).toEqual([text.card]);
+    expect(text.portrait, path).toContain('/' + page.id + '/portrait-');
+    expect(text.wide, path).toContain('/' + page.id + '/hero-');
+  }
+
+  // French exercises the shared layout above. Keep the longest heading in
+  // each translation as an overflow probe, plus the exhaustive opt-in sweep.
+  const render = pages.filter(({ lang }) => longestTitle.get(lang) === page.id || process.env.E2E_SITE_ALL_LOCALES === '1');
+  if (!render.length) return;
   for (const viewport of [{ width: 2560, height: 1440 }, { width: 390, height: 844 }]) {
     await browser.setViewport(viewport);
-    for (const [lang, route] of paths) {
-      const content = catalog[lang === 'pt-br' ? 'pt' : lang];
-      await app.open('/' + lang + '/' + route + '/' + content.slug + '.html');
-      await expect(screen.getByRole('heading', { level: 1 })).toHaveText(content.name);
+    for (const { path, title } of render) {
+      await app.open(path);
+      await expect(screen.getByRole('heading', { level: 1 })).toHaveText(title);
       await expect.poll(() => browser.evaluate(() => {
         const img = document.querySelector<HTMLImageElement>('.symbol-hero img');
         return Boolean(img?.complete && img.naturalWidth && document.querySelectorAll('.atlas-scene-input').length === 3);
