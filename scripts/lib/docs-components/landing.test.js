@@ -20,6 +20,13 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   expect(text(hero.querySelector('.oh-kicker'))).toBe(copy.eyebrow);
   expect(text(hero.querySelector('.oh-hero-lede'))).toBe(copy.lede);
   expect(page.querySelector('.oh-manifesto-visual img').alt).toBe(meta.landingScreens.journal);
+  const journal = page.querySelector('.oh-manifesto');
+  expect(journal.querySelectorAll('p, li')).toHaveLength(0);
+  expect(text(journal.querySelector('h2 em'))).toBeTruthy();
+  const scene = journal.querySelector('.oh-landscape img');
+  expect(scene.getAttribute('src')).toBe('/screenshot/journal-v1.webp');
+  expect(scene.alt).toBe('');
+  expect(scene.getAttribute('loading')).toBe('lazy');
   const horizon = page.querySelector('#oh-horizon').content;
   expect(page.querySelector('.oh-horizon')).toBeNull();
   for (const plane of ['.oh-clouds', '.oh-galaxy']) {

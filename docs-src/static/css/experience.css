@@ -284,14 +284,6 @@ html.exp-words .oh-hero-title.is-revealed .oh-char {
   }
 }
 
-html.exp-motion .oh-promise::before {
-  transition: transform 1100ms var(--oh-ease-film) 120ms;
-}
-
-html.exp-motion .oh-promise:not(.active)::before {
-  transform: scaleX(0);
-}
-
 /* The open accordion entry brings its object up. */
 html.exp-motion .oh-feature[open] .oh-feature-object {
   animation: oh-feature-in 600ms var(--oh-ease-out);
@@ -348,11 +340,6 @@ html.exp-static .reveal {
 @media (prefers-reduced-motion: reduce) {
   html[data-exp-tier="static"] .reveal {
     animation: none;
-  }
-
-  html.exp-motion .oh-promise::before {
-    transform: none;
-    transition: none;
   }
 
   html.exp-words .oh-char {

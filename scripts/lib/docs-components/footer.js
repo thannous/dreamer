@@ -313,7 +313,7 @@ function renderFooter(context) {
     '        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-10 mb-16">',
     '            <div class="xl:col-span-2">',
     `                <a href="${homeHref}" class="flex items-center gap-2 mb-4">`,
-    '                    <i data-lucide="moon" class="w-6 h-6 text-dream-salmon"></i>',
+    '                    <span class="noctalia-brand-mark" aria-hidden="true"></span>',
     '                    <h4 class="font-serif text-2xl text-dream-cream">Noctalia</h4>',
     '                </a>',
     `                <p class="text-sm text-gray-500 max-w-xs mb-6">${escapeHtml(locale.footerTagline)}</p>`,

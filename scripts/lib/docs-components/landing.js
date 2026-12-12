@@ -123,12 +123,11 @@ function renderLanding(body, context) {
   </header>`;
 
   const journal = renderScreen(context, 'journal');
-  const icons = ['mic', 'sparkles', 'network', 'lock-keyhole'];
-  const promise = /<li class="oh-promise reveal">/g;
-  if (body.match(promise)?.length !== icons.length) throw new Error(`Missing landing feature in ${lang}`);
   return body.replace('<!-- landing:hero -->', () => hero)
-    .replace(promise, (tag) => `${tag}<i data-lucide="${icons.shift()}"></i>`)
-    .replace('<!-- landing:journal -->', `<div class="oh-manifesto-visual reveal"><div class="phone-frame">${journal}</div></div>`)
+    .replace('<!-- landing:journal -->', () => `<div class="oh-manifesto-visual reveal"><div class="phone-frame">${journal}</div></div>
+        <div class="oh-scene" aria-hidden="true">
+            <picture class="oh-landscape"><img src="/screenshot/journal-v1.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" fetchpriority="low"></picture>
+        </div>`)
     .replace('<!-- landing:voice -->', () => renderVoice(meta.landingDreams))
     .replace(/<!-- landing:screen:(\w+) -->/g, (_, name) => `<div class="phone-frame">${renderScreen(context, name)}</div>`)
     .replace('<!-- landing:dreams -->', () => renderDreams(meta))

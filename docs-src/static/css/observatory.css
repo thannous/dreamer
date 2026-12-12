@@ -101,7 +101,7 @@
   background: linear-gradient(90deg, transparent, var(--oh-champagne));
 }
 
-.oh-pricing-head .oh-index::after {
+:is(.oh-pricing-head, .oh-manifesto-head) .oh-index::after {
   content: '';
   width: 2.25rem;
   height: 1px;
@@ -363,103 +363,68 @@
 }
 
 /* ---------------------------------------------------------------- */
-/* Saved dreams and the journal. */
+/* One saved page between the dictation and the dream gallery. */
 .noctalia-observatory .oh-manifesto {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-areas: 'visual head' 'visual promises';
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
   align-items: center;
-  gap: var(--oh-space-10) var(--oh-space-12);
-  padding-block: clamp(var(--oh-space-16), 9vw, 8rem);
+  padding-block: clamp(var(--oh-space-12), 6vw, 6rem);
   padding-inline: max(var(--oh-gutter), (100% - var(--oh-content)) / 2);
-  background: linear-gradient(180deg, var(--oh-ink-raised), var(--oh-glass) 72%, transparent);
+  background: linear-gradient(var(--oh-ink-raised), var(--oh-ink) 70%, transparent);
   scroll-margin-top: var(--oh-nav-height);
 }
 
-.oh-manifesto-head { grid-area: head; align-self: end; }
-
-.oh-manifesto-title {
-  max-width: 17ch;
-  margin: 0;
-  font: 330 var(--oh-title) / 1.06 var(--oh-font-display);
-  font-variation-settings: 'opsz' 144;
-  letter-spacing: -.03em;
-  color: var(--oh-ivory);
-  text-wrap: balance;
+.oh-manifesto-head {
+  justify-self: center;
 }
 
-.oh-manifesto-head .oh-lede {
-  margin: var(--oh-space-5) 0 0;
-  max-width: 30rem;
-  color: var(--oh-ivory-80);
+.oh-manifesto-title {
+  max-width: 16ch;
+  margin: 0;
+}
+
+.oh-manifesto-title em {
+  display: block;
+  color: var(--oh-champagne);
 }
 
 .oh-manifesto-visual {
-  grid-area: visual;
   display: grid;
   justify-items: center;
-  background: radial-gradient(ellipse closest-side, var(--oh-noir), transparent);
 }
 
 .oh-manifesto-visual .phone-frame {
-  width: min(94%, 18rem);
+  width: min(100%, 24vw, 31svh, 15.5rem);
 }
 
-.oh-promises {
-  grid-area: promises;
-  align-self: start;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--oh-space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Keep the crescent and the notebook in frame. Feather the sides of the
+ * painting into the same sky on both sides of this chapter. */
+.oh-manifesto .oh-scene {
+  background: transparent;
+  mask-image: linear-gradient(transparent 6%, black 20% 82%, transparent 94%);
+}
+.oh-manifesto .oh-scene .oh-landscape {
+  inset: 0 0 0 auto;
+  aspect-ratio: 3 / 2;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, black 54%);
 }
 
-.oh-promise {
-  position: relative;
-  padding-top: var(--oh-space-5);
-}
-
-.oh-promise::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, var(--oh-star-glow), var(--oh-line));
-  transform-origin: left center;
-}
-
-.oh-promise svg {
-  color: var(--oh-champagne);
-  margin-bottom: var(--oh-space-3);
-  stroke-width: 1.5;
-}
-.oh-promise h3 {
-  margin: 0 0 var(--oh-space-2);
-  font: 400 var(--oh-text-xl) / 1.25 var(--oh-font-display);
-  color: var(--oh-ivory);
-  text-wrap: balance;
-}
-
-.oh-promise p {
-  margin: 0;
-  font: 350 var(--oh-text-base) / 1.6 var(--oh-font-body);
-  color: var(--oh-ivory-80);
-}
-
-@media (max-width: 60rem) {
-  .noctalia-observatory .oh-manifesto {
-    grid-template-areas: 'head head' 'visual promises';
-    gap: var(--oh-space-8);
-  }
-  .oh-promises { grid-template-columns: 1fr; gap: var(--oh-space-5); }
-  .oh-promise { padding-left: var(--oh-space-10); }
-  .oh-promise svg { position: absolute; left: 0; }
-}
 @media (max-width: 42rem) {
-  .noctalia-observatory .oh-manifesto { grid-template-areas: 'head' 'visual' 'promises'; grid-template-columns: 1fr; }
-  .oh-manifesto-visual .phone-frame { width: min(70vw, 30svh, 17rem); }
+  .noctalia-observatory .oh-manifesto {
+    grid-template-columns: 1fr;
+    gap: var(--oh-space-8);
+    padding-block: var(--oh-space-6) var(--oh-space-16);
+  }
+  .oh-manifesto-head { text-align: center; }
+  .oh-manifesto-visual { justify-self: start; margin-left: 4%; }
+  .oh-manifesto-visual .phone-frame { width: min(47vw, 30svh, 14rem); }
+  .oh-manifesto .oh-scene {
+    top: auto;
+    height: min(84%, 116vw);
+  }
 }
 
 /* Editorial phone frame (overrides the compiled 4px border). */

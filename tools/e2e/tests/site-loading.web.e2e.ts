@@ -27,7 +27,9 @@ test('the mobile landing lets visitors read a dream and return to the same entry
   await expect.poll(() => browser.evaluate(() => {
     const frame = document.querySelector('.oh-manifesto-visual')!;
     const image = frame.querySelector('img')!;
-    return image.naturalWidth > 0 && image.src.includes('/fr/journal.webp')
+    const room = document.querySelector<HTMLImageElement>('.oh-manifesto .oh-landscape img')!;
+    return room.naturalWidth > 0 && room.alt === ''
+      && image.naturalWidth > 0 && image.src.includes('/fr/journal.webp')
       && frame.clientHeight >= image.clientHeight;
   })).toBe(true);
   await browser.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); return true; });
@@ -316,6 +318,15 @@ test('tablet navigation stays usable across the desktop breakpoint and with redu
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport({ width: 768, height: 640 });
   await app.open('/fr/');
+  const marks = await browser.evaluate(() => Array.from(
+    document.querySelectorAll<HTMLElement>('#navbar .noctalia-brand-mark, footer .noctalia-brand-mark'),
+    mark => ({
+      shape: getComputedStyle(mark).maskImage.includes('icon-transparent.webp'),
+      size: mark.offsetWidth >= 30 && mark.offsetHeight === mark.offsetWidth,
+      link: mark.closest('a')?.getAttribute('href') ?? '',
+    })
+  ));
+  expect(marks).toEqual(Array(2).fill({ shape: true, size: true, link: '/fr/' }));
   const menu = screen.getByRole('button', { name: 'Menu de navigation' });
   await menu.tap();
   const panel = browser.locator('#mobileMenuPanel');

@@ -29,6 +29,16 @@
   margin-inline: auto;
   padding-inline: var(--oh-gutter);
 }
+/* Preserve the app mark’s transparent silhouette on every night sky. */
+.noctalia-brand-mark {
+  --mark: url('/logo/icon-transparent.webp') center / contain no-repeat;
+  width: clamp(var(--oh-space-8), 3vw, var(--oh-space-10));
+  aspect-ratio: 1;
+  flex: none;
+  background: linear-gradient(155deg, var(--oh-ivory-80), var(--oh-star-glow)), var(--mark);
+  -webkit-mask: var(--mark);
+  mask: var(--mark);
+}
 .noctalia-premium-brand-text {
   font: 520 clamp(1.375rem, 2vw, 1.625rem) / 1 var(--oh-font-display);
   letter-spacing: -0.02em;

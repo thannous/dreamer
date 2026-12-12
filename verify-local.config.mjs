@@ -164,6 +164,7 @@ const SITE_LIBS = [
   'site-media', 'symbol-image-assets', 'symbol-locales',
 ].map((name) => `scripts/lib/${name}.js`);
 const SITE = [
+  'assets/images/icon-transparent.webp',
   'assets/images/dreamer/journal-v1.webp',
   'assets/images/dreamer/observatory-v1.webp',
   'assets/images/onboarding-reverie-background.webp',
