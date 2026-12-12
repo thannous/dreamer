@@ -402,6 +402,54 @@ describe('verify:release and the deploy guard', () => {
     assert.ok(!rerun.proof.checks.some((check) => check.reused), 'another engine: rerun');
   });
 
+  test('a weaker rerun of the same commit never replaces its passed run beside a release proof, and the proof block names what is open', async () => {
+    const repo = makeRepository();
+    repo.git(['checkout', '--quiet', '-b', 'feature']);
+    const released = repo.commit('migration', { 'db/1.sql': 'select 1;\n' });
+    const withDb = { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '1' } };
+    assert.equal((await verify('release', [], withDb)).status, 0);
+    const tree = repo.git(['rev-parse', `${released}^{tree}`]);
+    const head = repo.git(['commit-tree', tree, '-p', released, '-m', 'same tree']);
+    repo.git(['checkout', '--quiet', '-b', 'pr', head]);
+    assert.equal((await verify('pr', [], withDb)).status, 0);
+    const proofs = path.join(repo.work, '.git', 'verify-proofs');
+    const block = async () => {
+      repo.lines.length = 0;
+      await proofBlock([], repo.options);
+      return repo.lines.join('\n');
+    };
+    // Rerun without the database: incomplete. The passed run stays, and the
+    // proof block shows what is open on this commit.
+    assert.equal((await verify('pr', ['--force'], repo.options)).status, 2);
+    assert.ok(repo.lines.some((line) => line.includes('the passed pr run of this commit is kept')), repo.lines.join('\n'));
+    assert.equal(JSON.parse(readFileSync(path.join(proofs, attemptName(tree, 'pr', head)), 'utf8')).result, 'passed');
+    let shown = await block();
+    assert.match(shown, new RegExp(`^- Commit SHA: \`${head}\`$`, 'm'));
+    assert.match(shown, /^- Result: not passed \(checks open on this commit\), pr proof/m);
+    assert.match(shown, /^- Open on this commit: db \(pr unavailable at /m);
+    repo.lines.length = 0;
+    await status([], repo.options);
+    assert.ok(repo.lines.some((line) => line.includes('open on this commit: db (pr unavailable at')), repo.lines.join('\n'));
+    repo.lines.length = 0;
+    await status(['--json'], repo.options);
+    assert.deepEqual(JSON.parse(repo.lines.join('\n')).openChecks.map((item) => item.check), ['db']);
+    // A rerun that really runs the database check closes it.
+    assert.equal((await verify('pr', ['--force'], withDb)).status, 0);
+    shown = await block();
+    assert.match(shown, /^- Result: passed, pr proof/m);
+    assert.doesNotMatch(shown, /Open on/);
+    // A release run of the same commit that fails in a release-only check shows too.
+    assert.equal((await verify('release', [], { ...withDb, env: { ...withDb.env, FAIL_BUILD: '1' } })).status, 1);
+    shown = await block();
+    assert.match(shown, /^- Result: not passed \(checks open on this commit\), pr proof/m);
+    assert.match(shown, /^- Open on this commit: build \(release failed at /m);
+    // A PR pass does not run that check, so it stays open; a release pass closes it.
+    assert.equal((await verify('pr', ['--force'], withDb)).status, 0);
+    assert.match(await block(), /^- Open on this commit: build \(release failed at /m);
+    assert.equal((await verify('release', [], withDb)).status, 0);
+    assert.doesNotMatch(await block(), /Open on/);
+  });
+
   test('only a pass logged by the pinned engine closes a check; a failure of any engine opens one', async () => {
     const other = 'f'.repeat(64);
     const fail = (engine) => ({ kind: 'pr', result: 'failed', finishedAt: 't', engine, checks: [{ name: 'a', result: 'failed' }] });

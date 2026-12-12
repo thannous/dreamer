@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { SITE_PUBLISH_PROOF_CHECKS, checkSitePublishProof } from '../check-site-publish-proof.mjs';
 import { ENGINE_FILE_SHA256, verify } from '../verify-local.mjs';
+import { fixtureLock } from './fixture-lock.mjs';
 
 export const guardScript = fileURLToPath(new URL('../check-site-publish-proof.mjs', import.meta.url));
 
@@ -94,9 +95,7 @@ export async function withRepository(run) {
       GIT_CONFIG_GLOBAL: globalConfig,
       GIT_CONFIG_NOSYSTEM: '1',
       RUN_LOG: runLog,
-      // Each scratch repository takes its own heavy-check lock, never the
-      // machine-wide /tmp/fleet-verify-heavy.lock of scripts/verify-local.mjs.
-      VERIFY_LOCAL_HEAVY_LOCK: path.join(root, 'heavy.lock'),
+      VERIFY_LOCAL_HEAVY_LOCK: fixtureLock(root),
     };
     delete env.SITE_E2E_UNAVAILABLE;
     delete env.APP_E2E_AVAILABLE;
