@@ -5,13 +5,6 @@ import { BookProse } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { ReadMoreToggle } from '@/apps/dreamer/core/ui/ReadMoreToggle';
 import { previewText } from '@/apps/dreamer/core/lib/textPreview';
 
-/** When the generated heading is a long copy of the opening words, a date
- * identifies the entry without repeating the paragraph right below it. */
-export function repeatsOpening(title: string, story: string): boolean {
-  const opening = title.trim().replace(/…$/, '');
-  return opening.length >= 24 && story.trimStart().startsWith(opening);
-}
-
 /** Keep a short excerpt on the page even when the dream is a long dictation.
  * Preserve paragraph boundaries and never change the text in the editor. */
 const STORY_PREVIEW_CHARS = 140;

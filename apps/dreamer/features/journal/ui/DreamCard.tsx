@@ -9,6 +9,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { formatLocaleDate } from '@/apps/dreamer/core/lib/dateUtils';
+import { repeatsOpening } from '@/apps/dreamer/core/lib/textPreview';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { areDreamMemoryMetadataEqual, getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
 import { getShownDreamType, isRememberedDream, isRecurringDream } from '@/apps/dreamer/features/journal/filters';
@@ -357,7 +358,7 @@ export const DreamCard = memo(function DreamCard({
   const hyphenateTitle = shouldHyphenateTitle(dream.title);
   const readingText = (
     <>
-      <Text
+      {repeatsOpening(dream.title, dream.transcript) ? null : <Text
         key={`title-${fontScale}`}
         allowFontScaling={false}
         {...(hyphenateTitle ? { lang: currentLang ?? 'en' } : null)}
@@ -367,7 +368,7 @@ export const DreamCard = memo(function DreamCard({
       >
         {/* A dream saved without a name still has a heading the card can be found by. */}
         {dream.title.trim() || t('journal.detail.untitled_dream')}
-      </Text>
+      </Text>}
       {/* The arrow's column is kept even when the dream fits, so the text never rewraps once measured. */}
       <View className="flex-row items-end gap-1">
       <View className="relative min-w-0 flex-1">

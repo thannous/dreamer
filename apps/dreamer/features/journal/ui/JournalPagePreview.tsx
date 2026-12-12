@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
 import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
-import { CollapsibleStory, repeatsOpening } from './CollapsibleStory';
+import { repeatsOpening } from '@/apps/dreamer/core/lib/textPreview';
+import { CollapsibleStory } from './CollapsibleStory';
 import { JournalCoverPlate } from '@/apps/dreamer/features/journal/ui/JournalCoverPlate';
 import { JournalEditLink } from '@/apps/dreamer/features/journal/ui/JournalEditLink';
 import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';

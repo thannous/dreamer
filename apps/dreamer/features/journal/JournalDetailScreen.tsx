@@ -20,7 +20,8 @@ import { DreamRecallAssistantCard } from '@/apps/dreamer/features/capture/recall
 import { DreamPersonalNotes } from '@/apps/dreamer/features/journal/ui/DreamPersonalNotes';
 import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { MetadataChoice } from '@/apps/dreamer/features/journal/ui/MetadataChoice';
-import { CollapsibleStory, repeatsOpening } from '@/apps/dreamer/features/journal/ui/CollapsibleStory';
+import { repeatsOpening } from '@/apps/dreamer/core/lib/textPreview';
+import { CollapsibleStory } from '@/apps/dreamer/features/journal/ui/CollapsibleStory';
 import { JournalCoverPlate } from '@/apps/dreamer/features/journal/ui/JournalCoverPlate';
 import { JournalEditLink } from '@/apps/dreamer/features/journal/ui/JournalEditLink';
 import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';

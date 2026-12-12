@@ -9,6 +9,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { repeatsOpening } from '@/apps/dreamer/core/lib/textPreview';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getJournalBadgeStatus } from '@/apps/dreamer/features/journal/usage';
 import { getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
@@ -176,10 +177,12 @@ export const JournalCompactRow = memo(function JournalCompactRow({
       : noctalia.text.secondary;
 
   const searching = searchExcerpt !== undefined;
+  const matchText = searchExcerpt && searchExcerpt.before + searchExcerpt.match + searchExcerpt.after;
+  const duplicateTitle = repeatsOpening(dream.title, matchText || dream.transcript || excerpt);
   const accessibilityLabel = [
     dream.title || t('journal.card.accessibility.open'),
     dateLabel,
-    searchExcerpt && searchExcerpt.before + searchExcerpt.match + searchExcerpt.after,
+    !duplicateTitle && matchText,
     isFavorite ? t('journal.badge.favorite') : undefined,
     themeLabel,
     stateLabel,
@@ -232,11 +235,11 @@ export const JournalCompactRow = memo(function JournalCompactRow({
           </View>
 
           <View className="min-w-0 flex-1 gap-0.5" accessible={false} importantForAccessibility="no-hide-descendants">
-            <Text className="font-serif-bold text-[18px] leading-6 text-ivory" numberOfLines={searching ? 2 : 1}
+            {duplicateTitle ? null : <Text className="font-serif-bold text-[18px] leading-6 text-ivory" numberOfLines={searching ? 2 : 1}
               testID={testID && `journal.compact.title.${testID}`}>
               {dream.title || t('journal.detail.untitled_dream')}
-            </Text>
-            <Text className="font-sans text-[13px] leading-[18px] text-ivory-muted" numberOfLines={2}>
+            </Text>}
+            <Text className={duplicateTitle ? 'font-serif-bold text-[18px] leading-6 text-ivory' : 'font-sans text-[13px] leading-[18px] text-ivory-muted'} numberOfLines={2}>
               {searchExcerpt ? <>{searchExcerpt.before}<Text
                 testID={testID && `journal.match.${testID}`}
                 className="bg-champagne font-sans-bold text-on-champagne"

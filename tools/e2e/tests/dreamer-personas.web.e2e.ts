@@ -187,7 +187,10 @@ if (process.env.E2E_PERSONAS === '1') {
       // A guest's first dream is read unasked.
       await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
       await expect(screen.getByTestId('component.dreamDetail.readingZone')).toContainText(/\S[\s\S]{80}/);
-      const card = screen.getByTestId('component.dreamDetail.actionCard');
+      // The dock first offers a return to the journal. Only enter the
+      // discussion once the reading has handed over to the chat button.
+      const card = screen.getByTestId('component.dreamDetail.actionCard', { visible: true });
+      await expect(card).toContainText('Discuter de ce rêve');
       await card.scrollIntoView();
       await card.tap();
       await screen.getByTestId('btn.dreamCategory.freeChat').tap();

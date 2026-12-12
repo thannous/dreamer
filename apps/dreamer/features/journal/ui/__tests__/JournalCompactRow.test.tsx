@@ -98,6 +98,16 @@ describe('JournalCompactRow', () => {
     jest.useRealTimers();
   });
 
+  it('keeps the highlighted passage without repeating the title or announcing it twice', () => {
+    const text = 'Un verger de verre chante quand le vent passe.';
+    const item = { ...dream, title: text, transcript: text };
+    render(<JournalCompactRow dream={item} dateLabel="14 nov." onPress={onPress}
+      searchExcerpt={findDreamExcerpt(item, 'verger')} testID="row" />);
+    expect(screen.queryByTestId('journal.compact.title.row', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId('journal.match.row', { includeHiddenElements: true }).props.children).toBe('verger');
+    expect(screen.getByRole('button', { name: /^Un verger/ }).props.accessibilityLabel.split('verger')).toHaveLength(2);
+  });
+
   it('shows all three light matches inside the results, well past their opening lines', () => {
     const results = filterBySearch(PREDEFINED_DREAMS.map((item, id) => ({ ...item, id })), 'light');
     expect(results.map(item => item.title)).toEqual(['Ocean of Stars', 'The Shadowy Pursuer', 'Garden in the Clouds']);
