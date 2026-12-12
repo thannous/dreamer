@@ -84,7 +84,7 @@ const COPY = {
     timeZone: 'Time zone',
     useDeviceZone: 'Use device time zone',
     saveSchedule: 'Save sleep window',
-    invalidTime: 'Enter valid 24-hour times, for example 22:30 and 07:00.',
+    invalidTime: 'Enter different, valid 24-hour times, for example 22:30 and 07:00.',
     saved: 'Sleep window saved.',
     saveError: 'This preference could not be saved. Your previous settings remain available.',
     accessibility: 'Accessibility',
@@ -157,7 +157,7 @@ const COPY = {
     timeZone: 'Fuseau horaire',
     useDeviceZone: 'Utiliser le fuseau de l’appareil',
     saveSchedule: 'Enregistrer la fenêtre',
-    invalidTime: 'Saisissez des heures valides sur 24 h, par exemple 22:30 et 07:00.',
+    invalidTime: 'Choisissez deux heures différentes au format 24 h, par exemple 22:30 et 07:00.',
     saved: 'Fenêtre de sommeil enregistrée.',
     saveError: 'Cette préférence n’a pas pu être enregistrée. Vos réglages précédents restent disponibles.',
     accessibility: 'Accessibilité',
@@ -230,7 +230,7 @@ const COPY = {
     timeZone: 'Zona horaria',
     useDeviceZone: 'Usar zona del dispositivo',
     saveSchedule: 'Guardar horario',
-    invalidTime: 'Introduce horas válidas de 24 horas, por ejemplo 22:30 y 07:00.',
+    invalidTime: 'Introduce dos horas distintas en formato de 24 horas, por ejemplo 22:30 y 07:00.',
     saved: 'Horario de sueño guardado.',
     saveError: 'No se ha podido guardar esta preferencia. Tus ajustes anteriores siguen disponibles.',
     accessibility: 'Accesibilidad',
@@ -303,7 +303,7 @@ const COPY = {
     timeZone: 'Zeitzone',
     useDeviceZone: 'Gerätezeitzone verwenden',
     saveSchedule: 'Schlaffenster speichern',
-    invalidTime: 'Gib gültige 24-Stunden-Zeiten ein, zum Beispiel 22:30 und 07:00.',
+    invalidTime: 'Gib zwei unterschiedliche Uhrzeiten im 24-Stunden-Format ein, zum Beispiel 22:30 und 07:00.',
     saved: 'Schlaffenster gespeichert.',
     saveError: 'Diese Einstellung konnte nicht gespeichert werden. Deine bisherigen Einstellungen bleiben verfügbar.',
     accessibility: 'Barrierefreiheit',
@@ -376,7 +376,7 @@ const COPY = {
     timeZone: 'Fuso orario',
     useDeviceZone: 'Usa il fuso del dispositivo',
     saveSchedule: 'Salva finestra di sonno',
-    invalidTime: 'Inserisci orari validi di 24 ore, per esempio 22:30 e 07:00.',
+    invalidTime: 'Inserisci due orari diversi nel formato 24 ore, per esempio 22:30 e 07:00.',
     saved: 'Finestra di sonno salvata.',
     saveError: 'Impossibile salvare questa preferenza. Le impostazioni precedenti restano disponibili.',
     accessibility: 'Accessibilità',
@@ -597,7 +597,7 @@ export default function LucidSettingsScreen() {
     { label: copy.help, icon: 'help-circle', route: '/lucid/help' },
     { label: copy.about, icon: 'information-circle', route: '/lucid/about' },
   ];
-  const scheduleIsValid = isLucidLocalTime(bedtime) && isLucidLocalTime(wakeTime);
+  const scheduleIsValid = isLucidLocalTime(bedtime) && isLucidLocalTime(wakeTime) && bedtime !== wakeTime;
   const syncNeedsRecovery =
     syncStatus === 'offline' ||
     syncStatus === 'error' ||

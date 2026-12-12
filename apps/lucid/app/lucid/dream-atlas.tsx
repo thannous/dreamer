@@ -1,11 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import {
   LucidButton,
   LucidCard,
+  LucidDisclosure,
   LucidIconAction,
   LucidPill,
   LucidScreen,
@@ -14,7 +16,9 @@ import {
 import {
   getLucidPalette,
   LucidIcon,
+  LucidPress,
   LucidRadius,
+  LucidScene,
   LucidSpace,
   LucidType,
 } from '@/apps/lucid/core/theme';
@@ -22,15 +26,14 @@ import { useLucidObservations, useLucidTrainer } from '@/apps/lucid/core/context
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidDreamAtlas } from '@/apps/lucid/features/dream-atlas/useLucidDreamAtlas';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
-import { resolveLucidDreamAtlasRehearsalSignId } from '@/apps/lucid/features/dream-atlas/model';
+import { LucidAtlasConstellation } from '@/apps/lucid/features/dream-atlas/LucidAtlasConstellation';
+import { resolveLucidDreamAtlasRehearsalSignId, type LucidDreamAtlasNode } from '@/apps/lucid/features/dream-atlas/model';
 import { reconcileLucidDreamSignDecisions } from '@/apps/lucid/core/lib/dreamSigns';
 import { closeLucidRoute } from '@/apps/lucid/core/lib/routes';
 
 const COPY = {
   en: {
-    eyebrow: 'Your dream memory',
     title: 'Dream atlas',
-    subtitle: 'A local map of confirmed signs. Hidden signs stay in the list.',
     close: 'Close',
     retry: 'Try again',
     empty: 'Confirm a recurring dream sign to start this atlas.',
@@ -57,9 +60,16 @@ const COPY = {
     deleteConfirmBody: 'Source dreams are not deleted. Only this atlas entry is removed.',
     cancel: 'Cancel',
     pause: 'Mindful pause',
-    pauseHint: 'Open a reality check from this sign.',
     repeatScene: (title: string) => `Rehearse this scene: ${title}`,
-    privacy: 'This atlas stays on this device by default. Dream text remains local. Optional sync shares only atlas organization.',
+    first: 'Your first sign',
+    linked: 'Your signs are linked',
+    starting: 'Your sky awaits',
+    allHidden: 'All signs are hidden',
+    chosen: 'Selected sign',
+    manage: 'Manage this sign',
+    rehearse: 'Rehearse',
+    privacy: 'These signs and their names stay on this device.',
+    sharedCount: (count: number) => `${count} shared ${count === 1 ? 'dream' : 'dreams'}`,
     persistenceFailed: 'The atlas could not be saved on this device. Try again.',
     storageFull: 'This device is out of storage for the atlas.',
     invalidScope: 'This atlas is not available for the current account.',
@@ -76,9 +86,7 @@ const COPY = {
       `${label}. ${category}. ${visibility}. ${frequency}. ${lastSeen}.`,
   },
   fr: {
-    eyebrow: 'Votre mémoire onirique',
     title: 'Atlas des rêves',
-    subtitle: 'Une carte locale des signes confirmés. Les signes masqués restent dans la liste.',
     close: 'Fermer',
     retry: 'Réessayer',
     empty: 'Confirmez un signe onirique récurrent pour commencer cet atlas.',
@@ -105,9 +113,16 @@ const COPY = {
     deleteConfirmBody: 'Les rêves sources ne sont pas supprimés. Seule cette entrée d’atlas disparaît.',
     cancel: 'Annuler',
     pause: 'Pause attentive',
-    pauseHint: 'Ouvrez un test de réalité à partir de ce signe.',
     repeatScene: (title: string) => `Répéter cette scène : ${title}`,
-    privacy: 'Cet atlas reste local par défaut. Le texte des rêves reste sur cet appareil. Avec la sync optionnelle, seule l’organisation de l’atlas est partagée.',
+    first: 'Votre premier signe',
+    linked: 'Vos signes reliés',
+    starting: 'Votre ciel se dessine',
+    allHidden: 'Tous les signes sont masqués',
+    chosen: 'Signe choisi',
+    manage: 'Gérer ce signe',
+    rehearse: 'Répéter',
+    privacy: 'Les signes et leurs noms restent sur cet appareil.',
+    sharedCount: (count: number) => `${count} rêve${count === 1 ? '' : 's'} en commun`,
     persistenceFailed: 'L’atlas n’a pas pu être enregistré sur cet appareil. Réessayez.',
     storageFull: 'Cet appareil n’a plus assez d’espace pour l’atlas.',
     invalidScope: 'Cet atlas n’est pas disponible pour le compte actuel.',
@@ -124,9 +139,7 @@ const COPY = {
       `${label}. ${category}. ${visibility}. ${frequency}. ${lastSeen}.`,
   },
   es: {
-    eyebrow: 'Tu memoria onírica',
     title: 'Atlas de sueños',
-    subtitle: 'Un mapa local de señales confirmadas. Las ocultas siguen en la lista.',
     close: 'Cerrar',
     retry: 'Reintentar',
     empty: 'Confirma una señal onírica recurrente para empezar este atlas.',
@@ -153,9 +166,16 @@ const COPY = {
     deleteConfirmBody: 'Los sueños de origen no se eliminan. Solo desaparece esta entrada del atlas.',
     cancel: 'Cancelar',
     pause: 'Pausa atenta',
-    pauseHint: 'Abre una prueba de realidad desde esta señal.',
     repeatScene: (title: string) => `Repetir esta escena: ${title}`,
-    privacy: 'Este atlas permanece local de forma predeterminada. El texto de los sueños se queda en este dispositivo. Con la sincronización opcional, solo se comparte la organización del atlas.',
+    first: 'Tu primera señal',
+    linked: 'Tus señales conectadas',
+    starting: 'Tu cielo toma forma',
+    allHidden: 'Todas las señales están ocultas',
+    chosen: 'Señal elegida',
+    manage: 'Gestionar esta señal',
+    rehearse: 'Repetir',
+    privacy: 'Las señales y sus nombres se quedan en este dispositivo.',
+    sharedCount: (count: number) => `${count} ${count === 1 ? 'sueño compartido' : 'sueños compartidos'}`,
     persistenceFailed: 'No se pudo guardar el atlas en este dispositivo. Inténtalo de nuevo.',
     storageFull: 'Este dispositivo no tiene espacio para el atlas.',
     invalidScope: 'Este atlas no está disponible para la cuenta actual.',
@@ -172,9 +192,7 @@ const COPY = {
       `${label}. ${category}. ${visibility}. ${frequency}. ${lastSeen}.`,
   },
   de: {
-    eyebrow: 'Deine Traumerinnerung',
     title: 'Traumatlas',
-    subtitle: 'Eine lokale Karte bestätigter Zeichen. Ausgeblendete bleiben in der Liste.',
     close: 'Schließen',
     retry: 'Erneut versuchen',
     empty: 'Bestätige ein wiederkehrendes Traumzeichen, um diesen Atlas zu starten.',
@@ -201,9 +219,16 @@ const COPY = {
     deleteConfirmBody: 'Quellträume werden nicht gelöscht. Nur dieser Atlas-Eintrag verschwindet.',
     cancel: 'Abbrechen',
     pause: 'Achtsame Pause',
-    pauseHint: 'Öffne einen Reality Check von diesem Zeichen.',
     repeatScene: (title: string) => `Diese Szene wiederholen: ${title}`,
-    privacy: 'Dieser Atlas bleibt standardmäßig lokal. Traumtext bleibt auf diesem Gerät. Bei optionaler Synchronisierung wird nur die Atlas-Organisation geteilt.',
+    first: 'Dein erstes Zeichen',
+    linked: 'Deine Zeichen im Zusammenhang',
+    starting: 'Dein Himmel entsteht',
+    allHidden: 'Alle Zeichen sind ausgeblendet',
+    chosen: 'Gewähltes Zeichen',
+    manage: 'Zeichen verwalten',
+    rehearse: 'Üben',
+    privacy: 'Die Zeichen und ihre Namen bleiben auf diesem Gerät.',
+    sharedCount: (count: number) => `${count} ${count === 1 ? 'gemeinsamer Traum' : 'gemeinsame Träume'}`,
     persistenceFailed: 'Der Atlas konnte auf diesem Gerät nicht gespeichert werden. Versuche es erneut.',
     storageFull: 'Auf diesem Gerät ist kein Speicher mehr für den Atlas frei.',
     invalidScope: 'Dieser Atlas ist für das aktuelle Konto nicht verfügbar.',
@@ -220,9 +245,7 @@ const COPY = {
       `${label}. ${category}. ${visibility}. ${frequency}. ${lastSeen}.`,
   },
   it: {
-    eyebrow: 'La tua memoria onirica',
     title: 'Atlante dei sogni',
-    subtitle: 'Una mappa locale dei segnali confermati. Quelli nascosti restano nell’elenco.',
     close: 'Chiudi',
     retry: 'Riprova',
     empty: 'Conferma un segnale onirico ricorrente per iniziare questo atlante.',
@@ -249,9 +272,16 @@ const COPY = {
     deleteConfirmBody: 'I sogni di origine non vengono eliminati. Scompare solo questa voce dell’atlante.',
     cancel: 'Annulla',
     pause: 'Pausa consapevole',
-    pauseHint: 'Apri un reality check da questo segnale.',
     repeatScene: (title: string) => `Ripeti questa scena: ${title}`,
-    privacy: 'Questo atlante resta locale per impostazione predefinita. Il testo dei sogni resta su questo dispositivo. Con la sync opzionale si condivide solo l’organizzazione dell’atlante.',
+    first: 'Il tuo primo segnale',
+    linked: 'I tuoi segnali collegati',
+    starting: 'Il tuo cielo prende forma',
+    allHidden: 'Tutti i segnali sono nascosti',
+    chosen: 'Segnale scelto',
+    manage: 'Gestisci questo segnale',
+    rehearse: 'Ripeti',
+    privacy: 'I segnali e i loro nomi restano su questo dispositivo.',
+    sharedCount: (count: number) => `${count} ${count === 1 ? 'sogno in comune' : 'sogni in comune'}`,
     persistenceFailed: 'L’atlante non è stato salvato su questo dispositivo. Riprova.',
     storageFull: 'Questo dispositivo non ha spazio per l’atlante.',
     invalidScope: 'Questo atlante non è disponibile per l’account attuale.',
@@ -297,33 +327,23 @@ function formatCategory(
 
 const MAX_VISIBLE_GRAPH_NODES = 12;
 
-function sharedSourceIds(left: readonly string[], right: readonly string[]): string[] {
-  if (left.length === 0 || right.length === 0) return [];
-  const rightSet = new Set(right);
-  return left.filter((id) => rightSet.has(id));
-}
+const SCENES = {
+  mild: require('@/assets/images/lucid/program-mild-destination.webp'),
+  ssild: require('@/assets/images/lucid/program-ssild-destination.webp'),
+  wbtb: require('@/assets/images/lucid/program-wbtb-destination.webp'),
+  journal: require('@/assets/images/lucid/today-dream-atlas.webp'),
+};
 
-function buildVisibleGraph<T extends { id: string; label: string; sourceDreamIds: readonly string[] }>(
-  nodes: readonly T[]
-) {
-  const graphNodes = nodes.slice(0, MAX_VISIBLE_GRAPH_NODES);
-  const relations: { id: string; left: string; right: string; count: number }[] = [];
-  for (let i = 0; i < graphNodes.length; i += 1) {
-    for (let j = i + 1; j < graphNodes.length; j += 1) {
-      const leftNode = graphNodes[i];
-      const rightNode = graphNodes[j];
-      if (!leftNode || !rightNode) continue;
-      const count = sharedSourceIds(leftNode.sourceDreamIds, rightNode.sourceDreamIds).length;
-      if (count === 0) continue;
-      relations.push({
-        id: `${leftNode.id}::${rightNode.id}`,
-        left: leftNode.label,
-        right: rightNode.label,
-        count,
-      });
-    }
+function confirmAtlasChange(title: string, message: string, cancel: string, action: string, perform: () => void) {
+  // React Native Web does not implement Alert.
+  if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined' && window.confirm?.(`${title}\n\n${message}`)) perform();
+    return;
   }
-  return { graphNodes, relations };
+  Alert.alert(title, message, [
+    { text: cancel, style: 'cancel' },
+    { text: action, style: 'destructive', onPress: perform },
+  ]);
 }
 
 export default function LucidDreamAtlasScreen() {
@@ -335,7 +355,9 @@ export default function LucidDreamAtlasScreen() {
   const copy = COPY[content.locale];
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ nodeId: string; value: string } | null>(null);
-  const [mergeTargetId, setMergeTargetId] = useState<string | null>(null);
+  const [linkedId, setLinkedId] = useState<string | null>(null);
+  const [fromList, setFromList] = useState(false);
+  const { fontScale } = useWindowDimensions();
 
   const signs = useMemo(() => {
     const candidates = dreamSignCandidates;
@@ -347,7 +369,8 @@ export default function LucidDreamAtlasScreen() {
   });
 
   const nodes = atlas.snapshot?.nodes ?? [];
-  const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0] ?? null;
+  const visible = nodes.filter((node) => !node.hidden);
+  const selected = nodes.find((node) => node.id === selectedId) ?? visible[0] ?? nodes[0];
   const draftName = selected
     ? draft?.nodeId === selected.id
       ? draft.value
@@ -358,11 +381,27 @@ export default function LucidDreamAtlasScreen() {
     [dreams]
   );
 
-  const visibleNodes = nodes.filter((node) => !node.hidden);
-  const graph = buildVisibleGraph(visibleNodes);
-  const showMap = !reduceMotion && visibleNodes.length > 0;
-  const busy = atlas.isMutating;
+  const techniques = useMemo(
+    () => new Map((state?.experiments ?? []).map(({ id, technique }) => [id, technique] as const)),
+    [state?.experiments]
+  );
+
+  // The list always contains every sign. Keep a sign chosen there on the bounded map, too.
+  const graphNodes = visible.slice(0, MAX_VISIBLE_GRAPH_NODES);
+  if (selected && !selected.hidden && !graphNodes.includes(selected)) {
+    graphNodes[graphNodes.length - 1] = selected;
+  }
   const loading = !loaded || atlas.isLoading;
+  const showMap = !loading && !atlas.error && !reduceMotion && fontScale < 1.3 && visible.length > 0;
+  const inlineDetail = fromList || !showMap;
+  const sourceIds = new Set(selected?.sourceDreamIds);
+  const relations = !selected || selected.hidden ? [] : graphNodes
+    .filter((node) => node.id !== selected.id)
+    .map((node) => ({ node, shared: node.sourceDreamIds.filter((id) => sourceIds.has(id)) }))
+    .filter(({ shared }) => shared.length > 0);
+  const linked = relations.find(({ node }) => node.id === linkedId);
+  const pair = showMap && visible.length === 2;
+  const busy = atlas.isMutating;
   const canSaveName = Boolean(
     selected && draftName.trim().length > 0 && draftName.trim() !== selected.label
   );
@@ -371,398 +410,321 @@ export default function LucidDreamAtlasScreen() {
     void Promise.resolve(work()).catch(() => undefined);
   };
 
-  const selectNode = (nodeId: string) => {
+  const selectNode = (nodeId: string | null, list = false) => {
     setSelectedId(nodeId);
+    setLinkedId(null);
     setDraft(null);
-    setMergeTargetId(null);
+    setFromList(list);
   };
 
-  const confirmMerge = (fromId: string, intoId: string) => {
-    Alert.alert(copy.mergeConfirmTitle, copy.mergeConfirmBody, [
-      { text: copy.cancel, style: 'cancel' },
-      {
-        text: copy.merge,
-        onPress: () => {
-          runAtlasAction(() => atlas.mergeNodes(fromId, intoId));
-          setMergeTargetId(null);
-          setSelectedId(intoId);
-          setDraft(null);
-        },
-      },
-    ]);
-  };
+  const lastSeen = (node: LucidDreamAtlasNode) =>
+    `${copy.lastSeen}: ${formatDate(node.lastAppearanceAt, content.locale)}`;
+  const summary = (node: LucidDreamAtlasNode) => copy.nodeSummary(
+    node.label,
+    formatCategory(copy, node.category),
+    node.hidden ? copy.hidden : copy.visible,
+    copy.frequency(node.distinctDreamCount),
+    lastSeen(node)
+  );
+  const close = () => closeLucidRoute(router, '/lucid/(tabs)/journal');
+  const heading = !nodes.length ? copy.starting : !visible.length ? copy.allHidden :
+    nodes.length === 1 ? copy.first : relations.length ? copy.linked : copy.map;
 
-  const confirmDelete = (nodeId: string) => {
-    Alert.alert(copy.deleteConfirmTitle, copy.deleteConfirmBody, [
-      { text: copy.cancel, style: 'cancel' },
-      {
-        text: copy.delete,
-        style: 'destructive',
-        onPress: () => {
-          runAtlasAction(() => atlas.deleteNode(nodeId));
-          if (selectedId === nodeId) {
-            setSelectedId(null);
-            setDraft(null);
-          }
-        },
-      },
-    ]);
-  };
-
-  return (
-    <LucidScreen
-      eyebrow={copy.eyebrow}
-      subtitle={copy.subtitle}
-      testID="lucid-dream-atlas"
-      title={copy.title}
-      trailing={<LucidIconAction icon="close" label={copy.close} onPress={() => closeLucidRoute(router, '/lucid/(tabs)/journal')} />}
-    >
-      <LucidCard accent="accent" style={styles.privacyCard}>
-        <Ionicons color={palette.accent} name="phone-portrait-outline" size={LucidIcon.md} />
-        <Text style={[styles.body, { color: palette.textSecondary }]}>{copy.privacy}</Text>
-      </LucidCard>
-
-      {loading ? (
-        <Text accessibilityLiveRegion="polite" style={[styles.empty, { color: palette.textSecondary }]}>
-          {content.chrome.common.loading}
-        </Text>
-      ) : null}
-
-      {atlas.error ? (
-        <LucidCard style={styles.signCard}>
-          <Text style={[styles.body, { color: palette.textSecondary }]}>
-            {persistenceCopy(copy, atlas.error)}
-          </Text>
-          <LucidButton label={copy.retry} onPress={() => runAtlasAction(atlas.refresh)} />
-        </LucidCard>
-      ) : null}
-
-      {!loading && !atlas.error && nodes.length === 0 ? (
-        <LucidCard style={styles.signCard}>
-          <Text style={[styles.empty, { color: palette.textSecondary }]}>{copy.empty}</Text>
-          <LucidButton label={copy.emptyCta} onPress={() => router.push('/lucid/dream-signs' as Href)} />
-        </LucidCard>
-      ) : null}
-
-      {showMap ? (
-        <View
-          style={[styles.map, { borderColor: palette.borderInteractive, backgroundColor: palette.surfaceRaised }]}
-          testID="lucid-dream-atlas-map"
-        >
-          <Text style={[styles.mapLabel, { color: palette.textMuted }]}>{copy.map}</Text>
-          <View style={styles.mapRow}>
-            {graph.graphNodes.map((node) => {
-              const active = selected?.id === node.id;
-              const category = formatCategory(copy, node.category);
-              const summary = copy.nodeSummary(
-                node.label,
-                category,
-                copy.visible,
-                copy.frequency(node.distinctDreamCount),
-                `${copy.lastSeen}: ${formatDate(node.lastAppearanceAt, content.locale)}`
-              );
-              return (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={summary}
-                  accessibilityState={{ selected: active }}
-                  key={node.id}
-                  onPress={() => selectNode(node.id)}
-                  style={({ pressed }) => [
-                    styles.mapNode,
-                    {
-                      backgroundColor: active ? palette.accentSoft : palette.surfaceRaised,
-                      borderColor: active ? palette.accent : palette.borderInteractive,
-                    },
-                    pressed && styles.pressed,
-                  ]}
-                  testID={`lucid-dream-atlas-map-node-${node.id}`}
-                >
-                  <Text numberOfLines={1} style={[styles.mapNodeLabel, { color: palette.text }]}>
-                    {node.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          {graph.relations.length > 0 ? (
-            <View style={styles.mapRelations} testID="lucid-dream-atlas-map-relations">
-              {graph.relations.map((relation) => (
-                <Text
-                  key={relation.id}
-                  style={[styles.mapRelation, { color: palette.textSecondary }]}
-                  testID={`lucid-dream-atlas-map-relation-${relation.id}`}
-                >
-                  {copy.sharedDreams(relation.left, relation.right, relation.count)}
-                </Text>
-              ))}
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-
-      {nodes.length > 0 ? (
-        <LucidSectionHeader
-          action={<LucidPill label={String(nodes.length)} tone="neutral" />}
-          title={copy.nodes}
-        />
-      ) : null}
-
-      {nodes.map((node) => {
-        const active = selected?.id === node.id;
-        const category = formatCategory(copy, node.category);
-        const lastSeen = `${copy.lastSeen}: ${formatDate(node.lastAppearanceAt, content.locale)}`;
-        const summary = copy.nodeSummary(
-          node.label,
-          category,
-          node.hidden ? copy.hidden : copy.visible,
-          copy.frequency(node.distinctDreamCount),
-          lastSeen
-        );
+  const links = selected && relations.length > 0 ? (
+    <View style={styles.relations} testID="lucid-dream-atlas-map-relations">
+      {relations.map(({ node, shared }) => {
+        const active = linkedId === node.id;
+        const label = copy.sharedDreams(selected.label, node.label, shared.length);
         return (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={summary}
-            accessibilityState={{ selected: active, expanded: active }}
+            accessibilityLabel={label}
+            aria-pressed={active}
+              accessibilityState={{ selected: active }}
             key={node.id}
             onPress={() => {
-              selectNode(node.id);
+              setLinkedId(active ? null : node.id);
+              if (pair) setFromList(false);
             }}
-            style={({ pressed }) => [pressed && styles.pressed]}
-            testID={`lucid-dream-atlas-node-${node.id}`}
+            style={({ pressed }) => [
+              styles.relation, {
+                backgroundColor: pair ? LucidScene.surface : palette.surfaceRaised,
+                borderColor: pair ? LucidScene.accent : palette.borderInteractive,
+              },
+              pressed && styles.pressed,
+            ]}
+            testID={`lucid-dream-atlas-map-relation-${node.id}`}
           >
-            <LucidCard style={active ? { ...styles.signCard, borderColor: palette.accent } : styles.signCard}>
-              <Text testID={`lucid-dream-atlas-node-summary-${node.id}`} style={styles.srOnly}>
-                {summary}
-              </Text>
-              <View style={styles.signHeader}>
-                <View style={styles.signTitleBlock}>
-                  <Text style={[styles.signTitle, { color: palette.text }]}>{node.label}</Text>
-                  <Text style={[styles.body, { color: palette.textSecondary }]}>
-                    {copy.frequency(node.distinctDreamCount)}
-                  </Text>
+            <Text style={[styles.meta, { color: pair ? LucidScene.text : palette.text }]}>
+              {pair ? copy.sharedCount(shared.length) : label}
+            </Text>
+            <Ionicons name={active ? 'close' : 'filter-outline'} color={pair ? LucidScene.accent : palette.accent} size={LucidIcon.sm} />
+          </Pressable>
+        );
+      })}
+    </View>
+  ) : null;
+
+  const detail = selected ? (
+    <View style={styles.detail} key={selected.id} testID={`lucid-dream-atlas-detail-${selected.id}`}>
+      {!inlineDetail ? (
+        <View accessibilityLiveRegion="polite">
+          <Text style={[styles.label, { color: palette.accent }]}>{copy.chosen}</Text>
+          <Text accessibilityRole="header" style={[styles.signTitle, { color: palette.text }]}>{selected.label}</Text>
+        </View>
+      ) : null}
+      {!pair ? links : null}
+      <Text style={[styles.label, { color: palette.textMuted }]}>{copy.sources}</Text>
+      {(linked?.shared ?? selected.sourceDreamIds).map((sourceId) => {
+        const dream = dreamsById.get(sourceId);
+        const sourceTitle = dream?.title?.trim() || copy.sourceFallback;
+        const technique = dream ? techniques.get(dream.provenance.experimentId) : null;
+        const rehearsalSignId = dream
+          ? resolveLucidDreamAtlasRehearsalSignId({
+              nodeId: selected.id,
+              sourceDreamId: sourceId,
+              signs,
+              preferences: atlas.snapshot?.preferences,
+            })
+          : null;
+        return (
+          <View
+            key={sourceId}
+            style={[styles.row, { borderColor: palette.border }]}
+            testID={`lucid-dream-atlas-source-row-${sourceId}`}
+          >
+            <Pressable
+              accessibilityRole="link"
+              accessibilityState={{ disabled: !dream }}
+              disabled={!dream}
+              onPress={() => router.push(`/lucid/observation?id=${encodeURIComponent(sourceId)}` as Href)}
+              style={({ pressed }) => [styles.source, pressed && styles.pressed]}
+              testID={`lucid-dream-atlas-source-${sourceId}`}
+            >
+              <Image accessible={false} style={styles.thumb} source={SCENES[technique ?? 'journal']} />
+              <View style={styles.sourceText}>
+                <Text numberOfLines={2} style={[styles.body, { color: palette.text }]}>{sourceTitle}</Text>
+                {dream ? (
+                  <Text style={[styles.meta, { color: palette.textMuted }]}>{formatDate(dream.occurredAt, content.locale)}{technique ? ` · ${technique.toUpperCase()}` : ''}</Text>
+                ) : null}
+              </View>
+            </Pressable>
+            {rehearsalSignId ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={copy.repeatScene(sourceTitle)}
+                onPress={() =>
+                  router.push(
+                    `/lucid/dream-rehearsal?dreamId=${encodeURIComponent(sourceId)}&signId=${encodeURIComponent(rehearsalSignId)}` as Href
+                  )}
+                style={({ pressed }) => [styles.repeat, pressed && styles.pressed]}
+                testID={`lucid-dream-atlas-rehearse-${sourceId}`}
+              >
+                <Ionicons name="repeat" color={palette.accent} size={LucidIcon.md} />
+                <Text style={[styles.meta, { color: palette.accent }]}>{copy.rehearse}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        );
+      })}
+      <LucidButton
+        label={copy.pause}
+        icon="eye-outline"
+        onPress={() => router.push(`/lucid/reality-check?signId=${encodeURIComponent(selected.id)}` as Href)}
+      />
+      <LucidDisclosure title={copy.manage} testID="lucid-dream-atlas-manage">
+        <TextInput
+          accessibilityLabel={copy.rename}
+          editable={!busy}
+          maxLength={80}
+          onChangeText={(value) => setDraft({ nodeId: selected.id, value })}
+          placeholder={copy.rename}
+          placeholderTextColor={palette.textMuted}
+          style={[
+            styles.input,
+            { backgroundColor: palette.surfaceRaised, borderColor: palette.borderInteractive, color: palette.text },
+          ]}
+          testID="lucid-dream-atlas-rename"
+          value={draftName}
+        />
+        <LucidButton
+          label={copy.save}
+          loading={busy}
+          disabled={!canSaveName}
+          onPress={() => runAtlasAction(() => atlas.renameNode(selected.id, draftName.trim()))}
+        />
+        <LucidButton
+          label={selected.hidden ? copy.unhide : copy.hide}
+          loading={busy}
+          onPress={() =>
+            runAtlasAction(() => (selected.hidden ? atlas.unhideNode(selected.id) : atlas.hideNode(selected.id)))
+          }
+          variant="secondary"
+        />
+        {nodes.length > 1 ? (
+          <LucidDisclosure title={copy.merge} testID="lucid-dream-atlas-merge">
+            {nodes.filter((node) => node.id !== selected.id).map((node) => (
+              <LucidButton
+                key={node.id}
+                label={node.label}
+                loading={busy}
+                onPress={() => confirmAtlasChange(copy.mergeConfirmTitle, copy.mergeConfirmBody, copy.cancel, copy.merge, () => {
+                  runAtlasAction(async () => {
+                    await atlas.mergeNodes(selected.id, node.id);
+                    selectNode(node.id);
+                  });
+                })}
+                variant="secondary"
+              />
+            ))}
+          </LucidDisclosure>
+        ) : null}
+        <LucidButton
+          label={copy.delete}
+          loading={busy}
+          onPress={() => confirmAtlasChange(copy.deleteConfirmTitle, copy.deleteConfirmBody, copy.cancel, copy.delete, () => {
+            runAtlasAction(async () => {
+              await atlas.deleteNode(selected.id);
+              selectNode(null);
+            });
+          })}
+          variant="danger"
+        />
+      </LucidDisclosure>
+    </View>
+  ) : null;
+
+  const sky = !loading && !atlas.error && (showMap || !visible.length);
+  return (
+    <LucidScreen
+      contentStyle={sky ? styles.fullBleed : undefined}
+      darkTop={sky ? 180 : undefined}
+      testID="lucid-dream-atlas"
+      title={sky ? undefined : copy.title}
+      trailing={sky ? undefined : <LucidIconAction icon="close" label={copy.close} onPress={close} />}
+    >
+      {sky ? (
+        <LucidAtlasConstellation
+          nodes={graphNodes}
+          linkedIds={new Set(relations.map(({ node }) => node.id))}
+          selectedId={selected?.id}
+          title={copy.title}
+          heading={heading}
+          onClose={close}
+          close={copy.close}
+          selectNode={selectNode}
+          summary={summary}
+          fadeColor={palette.background}
+          pairAction={pair ? links : null}
+        />
+      ) : null}
+
+      <View style={[styles.content, sky && styles.inset]}>
+        {loading ? (
+          <Text accessibilityLiveRegion="polite" style={[styles.body, { color: palette.textSecondary }]}>
+            {content.chrome.common.loading}
+          </Text>
+        ) : null}
+        {atlas.error ? (
+          <LucidCard style={styles.detail}>
+            <Text style={[styles.body, { color: palette.textSecondary }]}>
+              {persistenceCopy(copy, atlas.error)}
+            </Text>
+            <LucidButton label={copy.retry} onPress={() => runAtlasAction(atlas.refresh)} />
+          </LucidCard>
+        ) : null}
+        {!loading && !atlas.error && nodes.length === 0 ? (
+          <View style={styles.detail}>
+            <Text style={[styles.body, { color: palette.textSecondary }]}>{copy.empty}</Text>
+            <LucidButton label={copy.emptyCta} onPress={() => router.push('/lucid/dream-signs' as Href)} />
+          </View>
+        ) : null}
+
+        {!inlineDetail ? detail : null}
+        {nodes.length > 0 ? (
+          <LucidSectionHeader action={<LucidPill label={String(nodes.length)} tone="neutral" />} title={copy.nodes} />
+        ) : null}
+        {nodes.map((node) => {
+          const active = selected?.id === node.id;
+          const label = summary(node);
+          return (
+            <View key={node.id}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                aria-pressed={active}
+                aria-expanded={active && inlineDetail}
+                accessibilityState={{ selected: active, expanded: active && inlineDetail }}
+                onPress={() => selectNode(node.id, true)}
+                style={({ pressed }) => [
+                  styles.row,
+                  { borderColor: active ? palette.accent : palette.border },
+                  pressed && styles.pressed,
+                ]}
+                testID={`lucid-dream-atlas-node-${node.id}`}
+              >
+                <Text testID={`lucid-dream-atlas-node-summary-${node.id}`} style={styles.srOnly}>
+                  {label}
+                </Text>
+                <View style={styles.sourceText}>
+                  <Text style={[styles.body, { color: palette.text }]}>{node.label}</Text>
+                  <Text style={[styles.meta, { color: palette.textSecondary }]}>{copy.frequency(node.distinctDreamCount)}</Text>
                   <Text
                     testID={`lucid-dream-atlas-node-meta-${node.id}`}
                     style={[styles.meta, { color: palette.textMuted }]}
                   >
-                    {category} · {lastSeen}
+                    {formatCategory(copy, node.category)} · {lastSeen(node)}
                   </Text>
                 </View>
-                <LucidPill label={node.hidden ? copy.hidden : copy.visible} tone={node.hidden ? 'neutral' : 'accent'} />
-              </View>
-            </LucidCard>
-          </Pressable>
-        );
-      })}
-
-      {selected ? (
-        <LucidCard style={styles.signCard} testID={`lucid-dream-atlas-detail-${selected.id}`}>
-          <Text style={[styles.signTitle, { color: palette.text }]}>{selected.label}</Text>
-          <Text style={[styles.label, { color: palette.textMuted }]}>{copy.sources}</Text>
-          <View style={styles.sources}>
-            {selected.sourceDreamIds.map((sourceId) => {
-              const dream = dreamsById.get(sourceId);
-              const sourceTitle = dream?.title?.trim() || copy.sourceFallback;
-              const rehearsalSignId = dream
-                ? resolveLucidDreamAtlasRehearsalSignId({
-                    nodeId: selected.id,
-                    sourceDreamId: sourceId,
-                    signs,
-                    preferences: atlas.snapshot?.preferences,
-                  })
-                : null;
-              return (
-                <View key={sourceId} style={styles.sourceBlock} testID={`lucid-dream-atlas-source-row-${sourceId}`}>
-                  <Pressable
-                    accessibilityRole="link"
-                    disabled={!dream}
-                    onPress={() => router.push(`/lucid/observation?id=${encodeURIComponent(sourceId)}` as Href)}
-                    style={({ pressed }) => [
-                      styles.source,
-                      { backgroundColor: palette.surfaceRaised, borderColor: palette.borderInteractive },
-                      pressed && styles.pressed,
-                    ]}
-                    testID={`lucid-dream-atlas-source-${sourceId}`}
-                  >
-                    <Ionicons color={palette.accent} name="book-outline" size={LucidIcon.sm} />
-                    <Text numberOfLines={1} style={[styles.sourceText, { color: palette.text }]}>
-                      {sourceTitle}
-                    </Text>
-                  </Pressable>
-                  {rehearsalSignId ? (
-                    <LucidButton
-                      label={copy.repeatScene(sourceTitle)}
-                      onPress={() =>
-                        router.push(
-                          `/lucid/dream-rehearsal?dreamId=${encodeURIComponent(sourceId)}&signId=${encodeURIComponent(rehearsalSignId)}` as Href
-                        )
-                      }
-                      testID={`lucid-dream-atlas-rehearse-${sourceId}`}
-                      variant="secondary"
-                    />
-                  ) : null}
-                </View>
-              );
-            })}
-          </View>
-
-          <TextInput
-            accessibilityLabel={copy.rename}
-            editable={!busy}
-            maxLength={80}
-            onChangeText={(value) => {
-              if (!selected) return;
-              setDraft({ nodeId: selected.id, value });
-            }}
-            placeholder={copy.rename}
-            placeholderTextColor={palette.textMuted}
-            style={[
-              styles.input,
-              { backgroundColor: palette.surfaceRaised, borderColor: palette.borderInteractive, color: palette.text },
-            ]}
-            testID="lucid-dream-atlas-rename"
-            value={draftName}
-          />
-          <LucidButton
-            label={copy.save}
-            loading={busy}
-            disabled={!canSaveName}
-            onPress={() => runAtlasAction(() => atlas.renameNode(selected.id, draftName.trim()))}
-          />
-
-          <View style={styles.actions}>
-            <LucidButton
-              label={selected.hidden ? copy.unhide : copy.hide}
-              loading={busy}
-              onPress={() =>
-                runAtlasAction(() => (selected.hidden ? atlas.unhideNode(selected.id) : atlas.hideNode(selected.id)))
-              }
-              variant="secondary"
-            />
-            <LucidButton
-              label={copy.delete}
-              loading={busy}
-              onPress={() => confirmDelete(selected.id)}
-              variant="secondary"
-            />
-          </View>
-
-          {nodes.filter((node) => node.id !== selected.id).length > 0 ? (
-            <>
-              <Text style={[styles.label, { color: palette.textMuted }]}>{copy.merge}</Text>
-              {nodes
-                .filter((node) => node.id !== selected.id)
-                .map((node) => (
-                  <LucidButton
-                    key={node.id}
-                    label={node.label}
-                    loading={busy}
-                    onPress={() => {
-                      setMergeTargetId(node.id);
-                      confirmMerge(selected.id, node.id);
-                    }}
-                    variant={mergeTargetId === node.id ? 'primary' : 'secondary'}
-                  />
-                ))}
-            </>
-          ) : null}
-
-          <LucidButton
-            label={copy.pause}
-            onPress={() =>
-              router.push(
-                `/lucid/reality-check?signId=${encodeURIComponent(selected.id)}` as Href
-              )
-            }
-            variant="secondary"
-          />
-          <Text style={[styles.body, { color: palette.textSecondary }]}>{copy.pauseHint}</Text>
-        </LucidCard>
-      ) : null}
+                {node.hidden ? <LucidPill label={copy.hidden} tone="neutral" /> : null}
+                <Ionicons name={active ? 'checkmark-circle-outline' : 'chevron-forward'} size={LucidIcon.md} color={palette.accent} />
+              </Pressable>
+              {active && inlineDetail ? detail : null}
+            </View>
+          );
+        })}
+        <View style={styles.privacy}>
+          <Ionicons color={palette.accent} name="phone-portrait-outline" size={LucidIcon.md} />
+          <Text style={[styles.meta, styles.sourceText, { color: palette.textSecondary }]}>{copy.privacy}</Text>
+        </View>
+      </View>
     </LucidScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  privacyCard: { flexDirection: 'row', gap: LucidSpace.sm, alignItems: 'center' },
-  body: {
-    flex: 1,
-    fontFamily: 'Outfit_400Regular',
-    fontSize: LucidType.body[0],
-    lineHeight: LucidType.body[1],
+  fullBleed: { paddingTop: 0, paddingHorizontal: 0 },
+  content: { gap: LucidSpace.md },
+  inset: { paddingHorizontal: LucidSpace.gutter },
+  privacy: { flexDirection: 'row', gap: LucidSpace.sm, alignItems: 'center', marginTop: LucidSpace.md },
+  body: { fontFamily: 'Outfit_500Medium', fontSize: LucidType.body[0], lineHeight: LucidType.body[1] },
+  detail: { gap: LucidSpace.md, paddingBottom: LucidSpace.lg },
+  relations: { gap: LucidSpace.xs, maxWidth: '100%' },
+  relation: {
+    minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderRadius: LucidRadius.xl, gap: LucidSpace.sm, paddingHorizontal: LucidSpace.md,
   },
-  empty: {
-    marginBottom: LucidSpace.md,
-    fontFamily: 'Outfit_400Regular',
-    fontSize: LucidType.body[0],
-    lineHeight: LucidType.body[1],
-  },
-  map: {
-    borderWidth: 1,
-    borderRadius: LucidRadius.lg,
-    padding: LucidSpace.md,
-    marginBottom: LucidSpace.md,
-    gap: LucidSpace.sm,
-  },
-  mapLabel: {
-    fontFamily: 'Outfit_400Regular',
-    fontSize: LucidType.caption[0],
-    lineHeight: LucidType.caption[1],
-  },
-  mapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: LucidSpace.sm },
-  mapNode: {
-    borderWidth: 1,
-    borderRadius: LucidRadius.full,
-    paddingHorizontal: LucidSpace.md,
-    paddingVertical: LucidSpace.xs,
-    maxWidth: 160,
-  },
-  mapNodeLabel: {
-    fontFamily: 'Outfit_500Medium',
-    fontSize: LucidType.caption[0],
-    lineHeight: LucidType.caption[1],
-  },
-  mapRelations: { gap: LucidSpace.xs },
-  mapRelation: {
-    fontFamily: 'Outfit_400Regular',
-    fontSize: LucidType.caption[0],
-    lineHeight: LucidType.caption[1],
-  },
-  signCard: { gap: LucidSpace.sm, marginBottom: LucidSpace.md },
-  signHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: LucidSpace.sm },
-  signTitleBlock: { flex: 1, gap: 4 },
   signTitle: {
-    fontFamily: 'Outfit_700Bold',
-    fontSize: LucidType.h3[0],
-    lineHeight: LucidType.h3[1],
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: LucidType.h1[0],
+    lineHeight: LucidType.h1[1],
+    marginTop: LucidSpace.xs,
   },
   meta: {
-    fontFamily: 'Outfit_400Regular',
-    fontSize: LucidType.caption[0],
-    lineHeight: LucidType.caption[1],
+    flexShrink: 1, fontFamily: 'Outfit_400Regular',
+    fontSize: LucidType.caption[0], lineHeight: LucidType.caption[1],
   },
   label: {
-    fontFamily: 'Outfit_700Bold',
-    fontSize: LucidType.caption[0],
-    lineHeight: LucidType.caption[1],
-    textTransform: 'uppercase',
+    fontFamily: 'Outfit_700Bold', fontSize: LucidType.overline[0], lineHeight: LucidType.overline[1],
+    textTransform: 'uppercase', letterSpacing: 1.3,
   },
-  sources: { gap: LucidSpace.xs },
-  sourceBlock: { gap: LucidSpace.sm },
-  source: {
-    borderWidth: 1,
-    borderRadius: LucidRadius.md,
-    padding: LucidSpace.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: LucidSpace.xs,
+  row: {
+    borderTopWidth: 1, paddingVertical: LucidSpace.sm, flexDirection: 'row', alignItems: 'center', gap: LucidSpace.sm,
   },
-  sourceText: {
-    flex: 1,
-    fontFamily: 'Outfit_500Medium',
-    fontSize: LucidType.caption[0],
-    lineHeight: LucidType.caption[1],
-  },
+  source: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: LucidSpace.md, minHeight: 52 },
+  thumb: { width: 48, height: 56, borderRadius: LucidRadius.sm },
+  sourceText: { flex: 1, gap: LucidSpace.xs },
+  repeat: { minWidth: 56, minHeight: 52, maxWidth: '32%', alignItems: 'center', justifyContent: 'center' },
   input: {
     borderWidth: 1,
     borderRadius: LucidRadius.md,
@@ -772,7 +734,6 @@ const styles = StyleSheet.create({
     fontSize: LucidType.body[0],
     lineHeight: LucidType.body[1],
   },
-  actions: { gap: LucidSpace.sm },
-  pressed: { opacity: 0.88 },
+  pressed: { opacity: LucidPress.opacity },
   srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
 });

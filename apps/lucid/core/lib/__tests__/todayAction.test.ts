@@ -3,6 +3,7 @@ import { resolveLucidTodayAction } from '@/apps/lucid/core/lib/todayAction';
 const plan = {
   primaryAction: 'practice_mild' as const,
   intensity: 'normal' as const,
+  allowWbtb: true,
 };
 
 const policy = { mode: 'normal' as const };
@@ -34,6 +35,13 @@ describe('resolveLucidTodayAction', () => {
       kind: 'guided_ritual', copyKey: 'ritual', route: '/lucid/session/mild/3',
       technique: 'mild', sessionNumber: 3,
     });
+  });
+
+  it.each(['active', 'paused'] as const)('does not send an %s WBTB program into a protected night', status => {
+    expect(resolveLucidTodayAction({
+      phase: 'bedtime', plan: { ...plan, allowWbtb: false }, policy,
+      program: { ...active, technique: 'wbtb', status }, sessionCount: 7, sessionId: 'wbtb-03',
+    }).route).toBe('/lucid/(tabs)/programs');
   });
 
   it('keeps paused-program resume explicit at bedtime and never opens its session', () => {

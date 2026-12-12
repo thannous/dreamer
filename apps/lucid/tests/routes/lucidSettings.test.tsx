@@ -297,6 +297,15 @@ describe('Lucid Trainer settings', () => {
     expect(experienceUpdater(state).onboarding.experience).toBe('experienced');
   });
 
+  it('rejects equal sleep times before changing the schedule', () => {
+    render(<LucidSettingsScreen />);
+    fireEvent.change(screen.getByTestId('lucid-bedtime-input'), { target: { value: '07:00' } });
+    const save = screen.getByTestId('lucid-save-schedule') as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.click(save);
+    expect(mockUpdateLucidTrainerState).not.toHaveBeenCalled();
+  });
+
   it('validates and persists the sleep window without changing the journal', async () => {
     render(<LucidSettingsScreen />);
 

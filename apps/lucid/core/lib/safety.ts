@@ -1,7 +1,13 @@
 import type { LucidProgramCalendarStatus } from '@/apps/lucid/core/lib/calendar';
-import type { LucidProgramProgress, LucidWakeSensitivity } from '@/apps/lucid/core/lib/model';
+import type {
+  LucidNightProtection,
+  LucidProgramProgress,
+  LucidSleepSchedule,
+  LucidWakeSensitivity,
+} from '@/apps/lucid/core/lib/model';
 import {
   deriveLucidSafetyObservationFacts,
+  getLucidNightWakeDate,
   type LucidPlanObservation,
 } from '@/apps/lucid/core/lib/personalization';
 
@@ -92,11 +98,11 @@ export const LUCID_SAFETY_MODES = [
 ] as const;
 export type LucidSafetyMode = (typeof LUCID_SAFETY_MODES)[number];
 
-/** Most restrictive applicable mode wins. */
+/** Determine practice intensity before audio access. All three restrictions block night cues. */
 export const LUCID_SAFETY_MODE_PRECEDENCE: readonly LucidSafetyMode[] = [
-  'nightFeaturesBlocked',
   'recovery',
   'reducedIntensity',
+  'nightFeaturesBlocked',
   'normal',
 ];
 
@@ -107,6 +113,7 @@ export const LUCID_SAFETY_REASON_CODES = [
   'fragile_sleep',
   'recent_sleep_degraded',
   'repeated_signal_wakeups',
+  'invalid_sleep_window',
 ] as const;
 export type LucidSafetyReasonCode = (typeof LUCID_SAFETY_REASON_CODES)[number];
 
@@ -125,6 +132,7 @@ export type LucidSafetyFacts = {
   audioConsented: boolean;
   /** Optional on public input; `readLucidSafetyFacts` normalizes a missing value to false. */
   repeatedSignalWakeups?: boolean;
+  invalidSleepWindow?: boolean;
 };
 
 /** Fail-closed: audio stays unconsented until a caller supplies an explicit yes. */
@@ -135,23 +143,25 @@ export const DEFAULT_LUCID_SAFETY_FACTS: LucidSafetyFacts = {
   hearingConcern: false,
   audioConsented: false,
   repeatedSignalWakeups: false,
+  invalidSleepWindow: false,
 };
 
 /**
  * Persisted slice the adapter may read. Callers pass current facts to force
  * recovery, sleep degradation, fragility, hearing, audio consent, or repeated
- * signal wakeups. Experiments already on state can derive sleep and cue facts.
- * No extra schema or dead preference is required.
+ * signal wakeups. A local nightly protection can only add to the habitual one.
  */
 export type LucidSafetyPersistedState = {
   onboarding?: {
     audioSafetyAccepted?: boolean;
     wakeSensitivity?: LucidWakeSensitivity | null;
+    sleepSchedule?: LucidSleepSchedule;
   } | null;
+  localNightProtection?: LucidNightProtection;
   experiments?: readonly LucidPlanObservation[] | null;
 };
 
-/** Explicit values override persisted/default facts, including `false`. */
+/** A current concern can add protection, never erase an existing protection. */
 export type LucidSafetyCurrentFacts = Partial<LucidSafetyFacts>;
 
 export type LucidSafetyPolicy = {
@@ -170,6 +180,7 @@ const REASON_WHEN: Readonly<Record<LucidSafetyReasonCode, (facts: LucidSafetyFac
   fragile_sleep: (facts) => facts.sleepIsFragile === true,
   recent_sleep_degraded: (facts) => facts.recentSleepDegraded === true,
   repeated_signal_wakeups: (facts) => facts.repeatedSignalWakeups === true,
+  invalid_sleep_window: (facts) => facts.invalidSleepWindow === true,
 };
 
 function readLucidSafetyFacts(facts: LucidSafetyFacts): LucidSafetyFacts {
@@ -180,6 +191,7 @@ function readLucidSafetyFacts(facts: LucidSafetyFacts): LucidSafetyFacts {
     hearingConcern: facts.hearingConcern === true,
     audioConsented: facts.audioConsented === true,
     repeatedSignalWakeups: facts.repeatedSignalWakeups === true,
+    invalidSleepWindow: facts.invalidSleepWindow === true,
   };
 }
 
@@ -188,9 +200,9 @@ function collectLucidSafetyReasons(facts: LucidSafetyFacts): LucidSafetyReasonCo
 }
 
 function resolveLucidSafetyMode(facts: LucidSafetyFacts): LucidSafetyMode {
-  if (!facts.audioConsented || facts.hearingConcern) return 'nightFeaturesBlocked';
   if (facts.recoveryRequested || facts.recentSleepDegraded) return 'recovery';
   if (facts.sleepIsFragile || facts.repeatedSignalWakeups) return 'reducedIntensity';
+  if (!facts.audioConsented || facts.hearingConcern || facts.invalidSleepWindow) return 'nightFeaturesBlocked';
   return 'normal';
 }
 
@@ -211,6 +223,7 @@ export function evaluateLucidSafetyPolicy(facts: LucidSafetyFacts): LucidSafetyP
   const allowWbtb = mode === 'normal';
   const allowNightSignals =
     resolved.audioConsented &&
+    !resolved.invalidSleepWindow &&
     !resolved.hearingConcern &&
     !resolved.sleepIsFragile &&
     !resolved.recoveryRequested &&
@@ -268,29 +281,35 @@ function policyFrom(input: LucidSafetyFacts | LucidSafetyPolicy): LucidSafetyPol
   return isLucidSafetyPolicy(input) ? input : evaluateLucidSafetyPolicy(input);
 }
 
-/**
- * Maps available persisted state plus optional current facts onto
- * `LucidSafetyFacts`. `audioSafetyAccepted` is read from onboarding. A stored
- * `wakeSensitivity` of `sensitive` maps to fragile sleep; absent or
- * `not_sensitive` does not invent fragility. Recent sleep degradation and
- * repeated cue-wakeups can be derived from experiments already on state.
- * Explicit current values, including `false`, always win.
- */
+export function getLucidNightProtection(
+  state?: LucidSafetyPersistedState | null,
+  now = Date.now()
+): LucidNightProtection | undefined {
+  const protection = state?.localNightProtection;
+  const schedule = state?.onboarding?.sleepSchedule;
+  return protection && schedule && protection.wakeDate === getLucidNightWakeDate(now, schedule)
+    ? protection
+    : undefined;
+}
+
 export function resolveLucidSafetyFacts(
   state?: LucidSafetyPersistedState | null,
   current?: LucidSafetyCurrentFacts | null
 ): LucidSafetyFacts {
   const derived = deriveLucidSafetyObservationFacts(state?.experiments ?? []);
+  const tonight = getLucidNightProtection(state);
+  const schedule = state?.onboarding?.sleepSchedule;
   return readLucidSafetyFacts({
     recoveryRequested: current?.recoveryRequested ?? DEFAULT_LUCID_SAFETY_FACTS.recoveryRequested,
     recentSleepDegraded: current?.recentSleepDegraded ?? derived.recentSleepDegraded,
-    sleepIsFragile:
-      current?.sleepIsFragile ??
-      (state?.onboarding?.wakeSensitivity === 'sensitive'),
-    hearingConcern: current?.hearingConcern ?? DEFAULT_LUCID_SAFETY_FACTS.hearingConcern,
+    sleepIsFragile: state?.onboarding?.wakeSensitivity === 'sensitive' ||
+      tonight?.sleepIsFragile === true || current?.sleepIsFragile === true,
+    hearingConcern: tonight?.hearingConcern === true || current?.hearingConcern === true,
     audioConsented:
       current?.audioConsented ?? state?.onboarding?.audioSafetyAccepted === true,
     repeatedSignalWakeups: current?.repeatedSignalWakeups ?? derived.repeatedSignalWakeups,
+    invalidSleepWindow: current?.invalidSleepWindow === true ||
+      (!!schedule && schedule.wakeTime === schedule.bedtime),
   });
 }
 

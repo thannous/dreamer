@@ -104,14 +104,12 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/apps/lucid/core/ui/LucidOnboardingBackdrop', () => ({
-  LucidOnboardingBackdrop: ({ step, reduceMotion }: { step: number; reduceMotion?: boolean }) => (
-    <div data-reduce-motion={reduceMotion ? 'true' : 'false'} data-testid={`lucid-onboarding-background-${step + 1}`} />
+  LucidOnboardingBackdrop: ({ step }: { step: number }) => (
+    <div data-testid={`lucid-onboarding-background-${step + 1}`} />
   ),
-  LucidOnboardingStage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-
-jest.mock('@/apps/lucid/core/ui/LucidOnboardingChoices', () => ({
-  LucidSegmentedProgress: ({ label }: { label: string }) => <div aria-label={label} role="progressbar" />,
+  LucidOnboardingStage: ({ children, reduceMotion }: { children: React.ReactNode; reduceMotion?: boolean }) => (
+    <div data-reduce-motion={reduceMotion ? 'true' : 'false'} data-testid="stage">{children}</div>
+  ),
 }));
 
 jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
@@ -119,14 +117,15 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
     <button aria-label={label} onClick={onPress} />
   ),
   LucidOverline: ({ text }: { text: string }) => <span>{text}</span>,
-  LucidButton: ({ disabled, label, loading, onPress, testID }: {
+  LucidButton: ({ disabled, disabledReason, label, loading, onPress, testID }: {
     disabled?: boolean;
+    disabledReason?: string;
     label: string;
     loading?: boolean;
     onPress: () => void;
     testID?: string;
   }) => (
-    <button aria-label={label} data-testid={testID} disabled={disabled || loading} onClick={onPress}>
+    <button aria-label={label} aria-description={disabledReason} data-testid={testID} disabled={disabled || loading} onClick={onPress}>
       {label}
     </button>
   ),
@@ -167,7 +166,7 @@ jest.mock('@/apps/lucid/core/theme', () => ({
 }));
 
 jest.mock('@/shared/design/ThemeContext', () => ({
-  ThemeAmbienceScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  ThemeModeScope: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useTheme: () => ({ ambience: 'light', colors: {}, mode: 'light' }),
 }));
 
@@ -258,15 +257,88 @@ describe('Lucid Trainer onboarding', () => {
     jest.restoreAllMocks();
   });
 
+  it.each([
+    ['en', 'Reveal the detail'], ['fr', 'Révéler le détail'], ['es', 'Revelar el detalle'],
+    ['de', 'Detail zeigen'], ['it', 'Mostra il dettaglio'],
+  ] as const)('offers a text alternative to the scene and a replay in %s', (locale, reveal) => {
+    mockLocale = locale;
+    render(<LucidOnboardingScreen />);
+    expect(screen.queryByTestId('lucid-onboarding')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: reveal }));
+    fireEvent.click(screen.getByTestId('lucid-intro-replay'));
+    fireEvent.click(screen.getByTestId('lucid-intro-skip'));
+    expect(screen.getAllByRole('radio')).toHaveLength(7);
+    expect(mockSaveOnboardingDraft).not.toHaveBeenCalled();
+    expect(mockCompleteOnboarding).not.toHaveBeenCalled();
+  });
+
+  it.each(['left', 'right'])('recognizes the %s moon before the first question', (side) => {
+    render(<LucidOnboardingScreen />);
+    fireEvent.click(screen.getByTestId(`lucid-intro-moon-${side}`));
+    expect(screen.getByText(/Two moons in the sky/)).toBeTruthy();
+    fireEvent.click(screen.getByTestId('lucid-intro-continue'));
+    expect(screen.getByText('Choose your intention')).toBeTruthy();
+    expect(mockSaveOnboardingDraft).not.toHaveBeenCalled();
+  });
+
+  it('skips the intro for an existing intention and only expands the selected answer', () => {
+    mockState.onboarding.status = 'in_progress';
+    mockState.onboarding.goal = 'improve_recall';
+    render(<LucidOnboardingScreen />);
+    const selected = screen.getByTestId('lucid-goal-improve_recall');
+    const other = screen.getByTestId('lucid-goal-first_lucid_dream');
+    expect(selected.textContent).toContain(selected.getAttribute('aria-description'));
+    expect(other.textContent).not.toContain(other.getAttribute('aria-description'));
+    expect(screen.queryByTestId('lucid-onboarding-intro')).toBeNull();
+  });
+
+  it('rejects equal sleep times in either order and recovers after editing', async () => {
+    mockState.onboarding.status = 'in_progress';
+    mockState.onboarding.draftStep = 1;
+    mockState.onboarding.goal = 'improve_recall';
+    mockState.onboarding.experience = 'beginner';
+    mockState.onboarding.wakeSensitivity = 'sensitive';
+    render(<LucidOnboardingScreen />);
+    const button = screen.getByTestId('lucid-onboarding-continue') as HTMLButtonElement;
+    setSleepTime('bedtime', '07:45');
+    setSleepTime('wake-time', '07:45');
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-description')).toMatch(/different/);
+    await waitFor(() => expect(mockSaveOnboardingDraft).toHaveBeenLastCalledWith({
+      draftStep: 1, sleepScheduleConfirmed: false, sleepScheduleDraft: { bedtime: '07:45', wakeTime: '07:45' },
+    }));
+    setSleepTime('wake-time', '08:30');
+    expect(button.disabled).toBe(false);
+    setSleepTime('bedtime', '08:30');
+    expect(button.disabled).toBe(true);
+    await waitFor(() => expect(mockSaveOnboardingDraft).toHaveBeenLastCalledWith({
+      draftStep: 1, sleepScheduleConfirmed: false, sleepScheduleDraft: { bedtime: '08:30', wakeTime: '08:30' },
+    }));
+    setSleepTime('bedtime', '23:30');
+    continueOnboarding();
+    await screen.findByTestId('lucid-onboarding-plan');
+  });
+
+  it('restores a legacy draft with identical hours on the sleep step', () => {
+    restoreCompletedSleepDraft(3);
+    mockState.onboarding.sleepSchedule.bedtime = mockState.onboarding.sleepSchedule.wakeTime;
+    render(<LucidOnboardingScreen />);
+    expect(screen.getByText('Step 2 / 4')).toBeTruthy();
+    expect(screen.getByTestId('lucid-onboarding-continue').getAttribute('aria-description')).toMatch(/different/);
+  });
+
   it('uses four screens and leaves real answers and sleep times unselected', async () => {
     render(<LucidOnboardingScreen />);
+    fireEvent.click(screen.getByTestId('lucid-intro-skip'));
     expect(screen.getByTestId('lucid-onboarding').getAttribute('data-scroll')).toBe('true');
     expect(screen.getByText('Step 1 / 4')).toBeTruthy();
     expect(screen.getByTestId('lucid-goal-improve_recall').getAttribute('aria-checked')).toBe('false');
     expect(screen.getByTestId('lucid-experience-beginner').getAttribute('aria-checked')).toBe('false');
     expect((screen.getByTestId('lucid-onboarding-continue') as HTMLButtonElement).disabled).toBe(true);
 
+    const firstPage = screen.getByTestId('lucid-onboarding');
     await chooseIntention();
+    expect(screen.getByTestId('lucid-onboarding')).not.toBe(firstPage);
     expect(screen.getByText('Step 2 / 4')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Bedtime' }).getAttribute('aria-valuetext')).toBe('Not set');
     expect(screen.getByRole('button', { name: 'Wake time' }).getAttribute('aria-valuetext')).toBe('Not set');
@@ -291,6 +363,7 @@ describe('Lucid Trainer onboarding', () => {
 
   it('waits for draft persistence before advancing and reports a save failure', async () => {
     render(<LucidOnboardingScreen />);
+    fireEvent.click(screen.getByTestId('lucid-intro-skip'));
     fireEvent.click(screen.getByTestId('lucid-goal-improve_recall'));
     fireEvent.click(screen.getByTestId('lucid-experience-beginner'));
     await waitFor(() => expect(mockSaveOnboardingDraft).toHaveBeenCalledTimes(2));
@@ -350,6 +423,7 @@ describe('Lucid Trainer onboarding', () => {
 
   it('completes locally with the exact confirmed answers and no imperative redirect', async () => {
     render(<LucidOnboardingScreen />);
+    fireEvent.click(screen.getByTestId('lucid-intro-skip'));
     await reachLocalFirst();
     continueOnboarding();
     await waitFor(() => expect(mockCompleteOnboarding).toHaveBeenCalledTimes(1));
@@ -375,12 +449,13 @@ describe('Lucid Trainer onboarding', () => {
     expect(screen.getByText(title)).toBeTruthy();
   });
 
-  it('keeps large text scrollable and passes Reduce Motion to the backdrop', () => {
+  it('keeps large text scrollable and passes Reduce Motion to the step transition', () => {
     mockDimensions = { fontScale: 1.5, height: 700, scale: 2, width: 360 };
     mockState.onboarding.accessibility.reduceMotion = true;
     render(<LucidOnboardingScreen />);
+    fireEvent.click(screen.getByTestId('lucid-intro-skip'));
     expect(screen.getByTestId('lucid-onboarding').getAttribute('data-scroll')).toBe('true');
-    expect(screen.getByTestId('lucid-onboarding-background-1').getAttribute('data-reduce-motion')).toBe('true');
+    expect(screen.getByTestId('stage').getAttribute('data-reduce-motion')).toBe('true');
     expect(screen.getAllByRole('radio').length).toBe(7);
   });
 

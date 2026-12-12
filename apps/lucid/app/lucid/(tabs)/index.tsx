@@ -3,7 +3,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LUCID_HERO_DARK_SHARE, LUCID_TAB_BAR_INSET, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
@@ -12,6 +13,7 @@ import {
   getLucidPalette,
   LucidIcon,
   LucidRadius,
+  LucidScene,
   LucidSpace,
   LucidType,
 } from '@/apps/lucid/core/theme';
@@ -31,7 +33,12 @@ import {
 import { evaluateLucidSafetyPolicyFromState } from '@/apps/lucid/core/lib/safety';
 import { resolveLucidTodayAction } from '@/apps/lucid/core/lib/todayAction';
 
-const DREAM_ATLAS = require('@/assets/images/lucid/today-dream-atlas.webp');
+const SCENES = {
+  morning: require('@/assets/images/lucid/program-wbtb-destination.webp'),
+  day: require('@/assets/images/lucid/today-dream-atlas.webp'),
+  bedtime: require('@/assets/images/lucid/program-ssild-destination.webp'),
+  sleep: require('@/assets/images/lucid/night-ritual-sanctuary.webp'),
+} as const;
 
 const COPY = {
   en: {
@@ -53,13 +60,17 @@ const COPY = {
     rhythm: (nights: number) => `${nights} nights / week`,
     now: 'Now',
     morning: 'Morning review',
-    morningHint: 'Capture what remains from last night',
+    dayTitle: 'What feels unusual?',
+    morningTitle: 'What remains of your dream?',
+    nightTitle: 'Time to rest',
+    gentleHint: 'Let your sleep come first. Keep night signals off tonight.',
+    morningHint: 'A word, an image or a feeling is enough.',
     log: 'Log last night',
     reality: 'Reality check',
-    realityHint: 'Pause and observe your surroundings',
+    realityHint: 'Look around you. Which detail draws your eye?',
     doCheck: 'Do a mindful check',
     prepareNight: 'Prepare for tonight',
-    sleepHint: 'Protect sleep; open night tools only when useful',
+    sleepHint: 'Keep the night quiet. You can review your settings here.',
     recallNow: 'Strengthen recall',
     recallHint: 'Capture what remains before training tonight.',
     recallAction: 'Capture this morning',
@@ -81,7 +92,7 @@ const COPY = {
       sleep_recovery: 'Recent sleep looks strained, so interruptions stay paused.',
       repeated_signal_wakeups: 'Night signals woke you twice recently, so cues are reduced or paused.',
       policy_recovery: 'Safety recovery is active, so night interruptions stay off.',
-      policy_reduced: 'Safety reduced intensity is active for night practice.',
+      policy_reduced: 'A quieter night fits your sleep settings.',
     },
   },
   fr: {
@@ -103,15 +114,19 @@ const COPY = {
     rhythm: (nights: number) => `${nights} nuits / semaine`,
     now: 'Maintenant',
     morning: 'Bilan du matin',
-    morningHint: 'Notez ce qui reste de la nuit',
+    dayTitle: 'Le détail inattendu',
+    morningTitle: 'Que reste-t-il du rêve ?',
+    nightTitle: 'Place au repos',
+    gentleHint: 'Sommeil sensible. Gardez les signaux désactivés cette nuit.',
+    morningHint: 'Une image, un mot ou une sensation suffisent.',
     log: 'Noter la nuit passée',
     reality: 'Test de réalité',
-    realityHint: 'Faites une pause et observez autour de vous',
+    realityHint: 'Levez les yeux. Qu’est-ce qui vous surprend autour de vous ?',
     doCheck: 'Faire un test conscient',
     prepareNight: 'Préparer cette nuit',
-    sleepHint: 'Protégez le sommeil ; ouvrez Nuit seulement si utile',
+    sleepHint: 'Gardez la nuit au calme. Vos réglages restent accessibles ici.',
     recallNow: 'Renforcer le rappel',
-    recallHint: 'Notez ce qui reste avant d’entraîner cette nuit.',
+    recallHint: 'Un fragment au réveil suffit pour commencer.',
     recallAction: 'Faire le bilan du matin',
     protectNow: 'Protéger le sommeil',
     protectHint: 'Suspendez les interruptions le temps de récupérer.',
@@ -131,7 +146,7 @@ const COPY = {
       sleep_recovery: 'Le sommeil récent paraît fragile, donc les interruptions restent en pause.',
       repeated_signal_wakeups: 'Les signaux vous ont réveillé deux fois récemment, donc ils sont réduits ou en pause.',
       policy_recovery: 'Le mode récupération de sécurité est actif, donc les interruptions restent coupées.',
-      policy_reduced: 'L’intensité réduite de sécurité s’applique à la pratique de nuit.',
+      policy_reduced: 'Vous avez indiqué que votre sommeil était fragile.',
     },
   },
   es: {
@@ -153,13 +168,17 @@ const COPY = {
     rhythm: (nights: number) => `${nights} noches / semana`,
     now: 'Ahora',
     morning: 'Revisión matinal',
-    morningHint: 'Anota lo que queda de anoche',
+    dayTitle: 'Un detalle inesperado',
+    morningTitle: '¿Qué queda de tu sueño?',
+    nightTitle: 'Hora de descansar',
+    gentleHint: 'Cuida tu descanso. Deja las señales apagadas esta noche.',
+    morningHint: 'Basta una imagen, una palabra o una sensación.',
     log: 'Registrar anoche',
     reality: 'Prueba de realidad',
-    realityHint: 'Pausa y observa tu entorno',
+    realityHint: 'Mira a tu alrededor. ¿Qué te sorprende?',
     doCheck: 'Hacer una prueba consciente',
     prepareNight: 'Preparar esta noche',
-    sleepHint: 'Protege el sueño; abre Noche solo si te ayuda',
+    sleepHint: 'Mantén la noche tranquila. Puedes revisar tus ajustes aquí.',
     recallNow: 'Reforzar el recuerdo',
     recallHint: 'Anota lo que queda antes de entrenar esta noche.',
     recallAction: 'Hacer la revisión matinal',
@@ -181,7 +200,7 @@ const COPY = {
       sleep_recovery: 'El sueño reciente parece frágil, así que las interrupciones siguen en pausa.',
       repeated_signal_wakeups: 'Las señales te despertaron dos veces recientemente, así que se reducen o pausan.',
       policy_recovery: 'La recuperación de seguridad está activa, así que las interrupciones siguen apagadas.',
-      policy_reduced: 'La intensidad reducida de seguridad se aplica a la práctica nocturna.',
+      policy_reduced: 'Elegiste proteger tu descanso.',
     },
   },
   de: {
@@ -203,13 +222,17 @@ const COPY = {
     rhythm: (nights: number) => `${nights} Nächte / Woche`,
     now: 'Jetzt',
     morning: 'Morgenrückblick',
-    morningHint: 'Halte fest, was von der Nacht bleibt',
+    dayTitle: 'Ein unerwartetes Detail',
+    morningTitle: 'Was bleibt vom Traum?',
+    nightTitle: 'Zeit zum Ausruhen',
+    gentleHint: 'Schone deinen Schlaf. Lass die Signale heute Nacht aus.',
+    morningHint: 'Ein Bild, ein Wort oder ein Gefühl reicht.',
     log: 'Letzte Nacht notieren',
     reality: 'Realitätscheck',
-    realityHint: 'Halte inne und beobachte deine Umgebung',
+    realityHint: 'Schau dich um. Was fällt dir auf?',
     doCheck: 'Bewusst prüfen',
     prepareNight: 'Für diese Nacht vorbereiten',
-    sleepHint: 'Schütze deinen Schlaf; öffne Nacht nur bei Bedarf',
+    sleepHint: 'Lass die Nacht ruhig ausklingen. Hier findest du deine Einstellungen.',
     recallNow: 'Erinnerung stärken',
     recallHint: 'Halte fest, was bleibt, bevor du heute Nacht übst.',
     recallAction: 'Morgenrückblick starten',
@@ -231,7 +254,7 @@ const COPY = {
       sleep_recovery: 'Der letzte Schlaf wirkt belastet, deshalb bleiben Unterbrechungen pausiert.',
       repeated_signal_wakeups: 'Nachtsignale haben dich kürzlich zweimal geweckt, deshalb werden sie reduziert oder pausiert.',
       policy_recovery: 'Die Sicherheits-Erholung ist aktiv, deshalb bleiben Unterbrechungen aus.',
-      policy_reduced: 'Die reduzierte Sicherheitsintensität gilt für die Nachtpraxis.',
+      policy_reduced: 'Deine Angaben sprechen für eine ruhige Nacht.',
     },
   },
   it: {
@@ -253,13 +276,17 @@ const COPY = {
     rhythm: (nights: number) => `${nights} notti / settimana`,
     now: 'Adesso',
     morning: 'Bilancio mattutino',
-    morningHint: 'Annota ciò che resta della notte',
+    dayTitle: 'Un dettaglio inatteso',
+    morningTitle: 'Cosa resta del sogno?',
+    nightTitle: 'È ora di riposare',
+    gentleHint: 'Proteggi il sonno. Lascia spenti i segnali stanotte.',
+    morningHint: 'Basta un’immagine, una parola o una sensazione.',
     log: 'Registra la notte',
     reality: 'Test di realtà',
-    realityHint: 'Fermati e osserva ciò che ti circonda',
+    realityHint: 'Guardati intorno. Che cosa ti sorprende?',
     doCheck: 'Fare un test consapevole',
     prepareNight: 'Preparati per stanotte',
-    sleepHint: 'Proteggi il sonno; apri Notte solo se utile',
+    sleepHint: 'Goditi la quiete. Puoi controllare qui le impostazioni.',
     recallNow: 'Rafforzare il ricordo',
     recallHint: 'Annota ciò che resta prima di allenarti stanotte.',
     recallAction: 'Fai il bilancio mattutino',
@@ -281,17 +308,16 @@ const COPY = {
       sleep_recovery: 'Il sonno recente sembra affaticato, quindi le interruzioni restano in pausa.',
       repeated_signal_wakeups: 'I segnali ti hanno svegliato due volte di recente, quindi sono ridotti o in pausa.',
       policy_recovery: 'Il recupero di sicurezza è attivo, quindi le interruzioni restano spente.',
-      policy_reduced: 'L’intensità ridotta di sicurezza si applica alla pratica notturna.',
+      policy_reduced: 'Hai scelto di proteggere il sonno.',
     },
   },
 } as const;
 
 type ContextAction = {
-  key: 'morning' | 'reality' | 'night';
-  route: '/lucid/morning' | '/lucid/reality-check' | '/lucid/(tabs)/night';
-  testID: 'lucid-today-morning' | 'lucid-today-reality' | 'lucid-tab-night';
-  icon: 'sunny-outline' | 'eye-outline' | 'moon-outline';
-  label: string;
+  phase: LucidDayPhase;
+  route: ReturnType<typeof resolveLucidTodayAction>['route'];
+  testID: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
   badge?: string;
   accessibilityLabel: string;
 };
@@ -352,7 +378,8 @@ function getPlanRecommendedTechnique(
 
 function getPlanPrimaryCopy(
   copy: LucidTodayCopy,
-  action: LucidPlanPrimaryAction
+  action: LucidPlanPrimaryAction,
+  reason: LucidPersonalizedPlan['reasonCode'],
 ): { overline: string; title: string; hint: string; action: string } | null {
   if (action === 'strengthen_recall') {
     return {
@@ -374,70 +401,66 @@ function getPlanPrimaryCopy(
     return {
       overline: copy.reduceNow,
       title: copy.focusTitle.stability,
-      hint: copy.reduceHint,
+      hint: reason === 'policy_reduced' ? copy.gentleHint : copy.reduceHint,
       action: copy.reduceAction,
     };
   }
   return null;
 }
 
-// The day read as one thread, like Noctalia's onboarding steps: the moment
-// the trainer is in sits filled, the others wait on the line. Night means
-// sleep, so its mark is the moon, never an exercise. The fill is
-// `accentStrong`, which holds 3:1 under `backgroundDeep` in every palette,
-// the morning one included (`accent` does not there).
-const DAY_THREAD: readonly { phase: LucidDayPhase; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [
-  { phase: 'day', icon: 'eye-outline' },
-  { phase: 'bedtime', icon: 'sparkles-outline' },
-  { phase: 'sleep', icon: 'moon-outline' },
-  { phase: 'morning', icon: 'sunny-outline' },
-];
-
+// The four moments are also direct shortcuts. Night has no tab of its own.
 function LucidDayThread({
-  current,
-  label,
-  names,
-  palette,
+  current, actions, copy, palette,
 }: {
   current: LucidDayPhase;
-  label: string;
-  names: Record<LucidDayPhase, string>;
+  actions: ContextAction[];
+  copy: LucidTodayCopy;
   palette: ReturnType<typeof getLucidPalette>;
 }) {
   return (
-    <View
-      accessible
-      accessibilityLabel={label}
-      style={styles.dayThread}
-      testID="lucid-today-day-thread"
-    >
-      <View style={[styles.dayThreadLine, { backgroundColor: palette.border }]} />
-      <View style={styles.dayThreadSteps}>
-        {DAY_THREAD.map(({ phase, icon }) => {
-          const now = phase === current;
+    <View testID="lucid-today-shortcuts">
+      <View
+        accessibilityLabel={copy.phaseLabel(copy.phases[current])}
+        style={styles.dayThread}
+        testID="lucid-today-day-thread"
+      >
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Svg width="100%" height={64} viewBox="0 0 320 64" preserveAspectRatio="none">
+            <Path d="M12 49 Q160 -1 308 49" stroke={palette.borderInteractive} opacity={0.55} fill="none" />
+          </Svg>
+        </View>
+        {actions.map(({ phase, icon, testID, accessibilityLabel, route, badge }) => {
+          const selected = current === phase;
+          const raised = phase === 'day' || phase === 'bedtime';
           return (
-            <View key={phase} style={styles.dayThreadStep} testID={`lucid-today-day-thread-${phase}`}>
+            <PressableScale
+              key={phase}
+              accessibilityLabel={accessibilityLabel}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => router.push(route)}
+              testID={testID}
+              style={[styles.dayThreadStep, !raised && styles.lowerStep]}
+            >
               <View
+                testID={`lucid-today-day-thread-${phase}`}
                 style={[
                   styles.dayThreadMark,
-                  now
-                    ? { backgroundColor: palette.accentStrong, borderColor: palette.accentStrong }
-                    : { backgroundColor: palette.background, borderColor: palette.border },
+                  { backgroundColor: selected ? palette.accentStrong : palette.background,
+                    borderColor: selected ? palette.accentStrong : palette.borderInteractive },
                 ]}
               >
-                <Ionicons
-                  color={now ? palette.onAccent : palette.textMuted}
-                  name={icon}
-                  size={LucidIcon.sm}
-                />
+                <Ionicons color={selected ? palette.onAccent : palette.text} name={icon} size={LucidIcon.md} />
               </View>
-              <Text
-                maxFontSizeMultiplier={1.3}
-                style={[styles.dayThreadName, { color: now ? palette.text : palette.textMuted }]}
-              >
-                {names[phase]}
+              <Text style={[styles.dayThreadName, { color: selected ? palette.accent : palette.textSecondary }]}>
+                {copy.phases[phase]}
               </Text>
-            </View>
+              {badge ? (
+                <Text testID={`${testID}-count`} style={[styles.contextBadge, { color: palette.accent }]}>
+                  {badge}
+                </Text>
+              ) : null}
+            </PressableScale>
           );
         })}
       </View>
@@ -448,6 +471,9 @@ function LucidDayThread({
 export default function LucidTodayScreen() {
   const [heroHeight, setHeroHeight] = React.useState<number>();
   const insets = useSafeAreaInsets();
+  const { width, height, fontScale } = useWindowDimensions();
+  const compact = width < 360 || height < 740 || fontScale > 1.15;
+  const artworkHeight = Math.max(168, Math.min(440, width * 1.1, height - (compact ? 414 : 458)));
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
   const { state, content } = useLucidTrainer();
@@ -464,9 +490,10 @@ export default function LucidTodayScreen() {
   const recommendedTechnique = getPlanRecommendedTechnique(plan);
   const recommendedProgram = content.programs[recommendedTechnique];
   const dayPhase = getLucidDayPhase(now, state!.onboarding.sleepSchedule);
+  const availableProgress = plan.allowWbtb ? state!.progress : state!.progress.filter((item) => item.technique !== 'wbtb');
   const active =
-    state!.progress.find((item) => item.status === 'active') ??
-    state!.progress.find((item) => item.status === 'paused');
+    availableProgress.find((item) => item.status === 'active') ??
+    availableProgress.find((item) => item.status === 'paused');
   const program = active ? content.programs[active.technique] : null;
   const sessionIndex = active && program
     ? Math.min(program.sessions.length - 1, Math.max(0, active.currentDay - 1))
@@ -476,19 +503,23 @@ export default function LucidTodayScreen() {
   const completedDays = active && program
     ? Math.min(active.completedExerciseIds.length, program.sessions.length)
     : 0;
-  const planCopy = getPlanPrimaryCopy(copy, plan.primaryAction);
-  const showPlanSummary = !active || isPlanOverrideAction(plan.primaryAction);
+  const planCopy = getPlanPrimaryCopy(copy, plan.primaryAction, plan.reasonCode);
+  const protection = plan.primaryAction === 'protect_sleep' || plan.primaryAction === 'reduce_night_signals';
+  const showPlanSummary = dayPhase === 'sleep'
+    ? protection
+    : !active || isPlanOverrideAction(plan.primaryAction);
   const progressText = program
     ? `${currentDay}/${program.sessions.length} ${copy.today}`
     : null;
-  const todayAction = resolveLucidTodayAction({
-    phase: dayPhase,
+  const actionFor = (phase: LucidDayPhase) => resolveLucidTodayAction({
+    phase,
     plan,
     policy: safetyPolicy,
     program: active,
     sessionCount: program?.sessions.length,
     sessionId: session?.id,
   });
+  const todayAction = actionFor(dayPhase);
   const primaryPresentation: {
     overline: string;
     title: string;
@@ -497,16 +528,19 @@ export default function LucidTodayScreen() {
     icon: 'sunny-outline' | 'eye-outline' | 'moon-outline' | 'arrow-forward' | 'refresh-outline' | 'map-outline';
   } = (() => {
     if (todayAction.kind === 'morning_capture') {
-      return { overline: copy.now, title: copy.morning, hint: copy.morningHint, label: copy.log, icon: 'sunny-outline' };
+      return { overline: copy.morning, title: copy.morningTitle, hint: copy.morningHint, label: copy.log, icon: 'sunny-outline' };
     }
     if (todayAction.kind === 'reality_check') {
-      return { overline: copy.now, title: copy.reality, hint: copy.realityHint, label: copy.doCheck, icon: 'eye-outline' };
+      return { overline: copy.reality, title: copy.dayTitle, hint: copy.realityHint, label: copy.doCheck, icon: 'eye-outline' };
     }
     if (todayAction.kind === 'night_tools') {
-      return { overline: copy.now, title: content.chrome.tabs.night, hint: copy.sleepHint, label: copy.prepareNight, icon: 'moon-outline' };
+      return { overline: content.chrome.tabs.night, title: copy.nightTitle, hint: plan.reasonCode === 'policy_reduced' ? copy.gentleHint : copy.sleepHint, label: copy.prepareNight, icon: 'moon-outline' };
     }
     if (todayAction.kind === 'sleep_recovery') {
       return { overline: copy.protectNow, title: copy.focusTitle.stability, hint: copy.protectHint, label: copy.protectAction, icon: 'sunny-outline' };
+    }
+    if (todayAction.kind === 'guided_ritual' && plan.intensity === 'recovery') {
+      return { overline: copy.protectNow, title: copy.nightTitle, hint: copy.protectHint, label: copy.guided, icon: 'moon-outline' };
     }
     if (todayAction.kind === 'guided_ritual' && active && program && session) {
       return {
@@ -539,11 +573,11 @@ export default function LucidTodayScreen() {
     title: planCopy?.title ?? copy.focusTitle[plan.focus],
     hint: planCopy?.hint ?? copy.focusHint[plan.focus],
   };
-  // The fallback primary action already shows the suggested plan; don't print it twice.
+  // The primary may already explain the recommendation. Keep its reason available.
   const planSummaryRepeatsPrimary =
-    planSummary.overline === primaryPresentation.overline &&
-    planSummary.title === primaryPresentation.title &&
-    planSummary.hint === primaryPresentation.hint;
+    planSummary.title === primaryPresentation.title ||
+    planSummary.hint === primaryPresentation.hint ||
+    (dayPhase === 'morning' && plan.primaryAction === 'strengthen_recall');
   const extraCopy = TODAY_EXTRA[content.locale];
   const timeZone = state!.preferences?.timeZone ?? state!.onboarding?.sleepSchedule?.timeZone;
   const toDateKey = (timestamp: number) =>
@@ -563,39 +597,44 @@ export default function LucidTodayScreen() {
   ).length;
   // Reminders are scheduled natively only: web cannot honour this card's action.
   const showRemindersOptIn =
+    dayPhase !== 'sleep' &&
     Platform.OS !== 'web' &&
     state?.preferences?.notificationsEnabled === false &&
     state?.onboarding?.notificationsPermission !== 'denied';
   const contextActions: ContextAction[] = [
     {
-      key: 'morning',
+      phase: 'morning',
       route: '/lucid/morning',
       testID: 'lucid-today-morning',
       icon: 'sunny-outline',
-      label: copy.morning,
       badge: morningTodayCount > 0 ? extraCopy.todayCount(morningTodayCount) : undefined,
       accessibilityLabel: morningTodayCount > 0
         ? `${copy.log} · ${extraCopy.todayCount(morningTodayCount)}`
-        : copy.log,
+        : copy.phases.morning + ' · ' + copy.log,
     },
     {
-      key: 'reality',
+      phase: 'day',
       route: '/lucid/reality-check',
       testID: 'lucid-today-reality',
       icon: 'eye-outline',
-      label: copy.reality,
       badge: realityChecksTodayCount > 0 ? extraCopy.todayCount(realityChecksTodayCount) : undefined,
       accessibilityLabel: realityChecksTodayCount > 0
         ? `${copy.doCheck} · ${extraCopy.todayCount(realityChecksTodayCount)}`
-        : copy.doCheck,
+        : copy.phases.day + ' · ' + copy.reality,
     },
     {
-      key: 'night',
+      phase: 'bedtime',
+      route: actionFor('bedtime').route,
+      testID: 'lucid-today-evening',
+      icon: 'sparkles-outline',
+      accessibilityLabel: `${copy.phases.bedtime} · ${copy.guided}`,
+    },
+    {
+      phase: 'sleep',
       route: '/lucid/(tabs)/night',
       testID: 'lucid-tab-night',
       icon: 'moon-outline',
-      label: content.chrome.tabs.night,
-      accessibilityLabel: copy.prepareNight,
+      accessibilityLabel: content.chrome.tabs.night,
     },
   ];
 
@@ -608,14 +647,15 @@ export default function LucidTodayScreen() {
     >
       <Reveal
         distance={0}
-        style={styles.hero}
+        style={[styles.hero, { height: artworkHeight }]}
         onLayout={({ nativeEvent }) => setHeroHeight(nativeEvent.layout.height)}
       >
         <Image
           accessible={false}
           contentFit="cover"
-          contentPosition="center"
-          source={DREAM_ATLAS}
+          contentPosition={dayPhase === 'day' ? 'center' : { top: '25%' }}
+          source={SCENES[dayPhase]}
+          testID={`lucid-today-artwork-${dayPhase}`}
           style={StyleSheet.absoluteFill}
         />
         <LinearGradient
@@ -624,6 +664,10 @@ export default function LucidTodayScreen() {
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
+        <View pointerEvents="none" style={[styles.brand, { top: Math.max(insets.top, LucidSpace.md) + LucidSpace.sm }]}>
+          <Ionicons color={LucidScene.accent} name="sparkles-outline" size={LucidIcon.lg} />
+          <Text style={styles.brandLabel}>Lucid</Text>
+        </View>
         <PressableScale
           accessibilityLabel={content.chrome.tabs.settings}
           accessibilityRole="button"
@@ -634,7 +678,7 @@ export default function LucidTodayScreen() {
             {
               // Keep the contextual action clear of Android's dev-client
               // diagnostics bubble while retaining a discreet hero placement.
-              top: Math.max(insets.top, LucidSpace.md) + 64,
+              top: Math.max(insets.top, LucidSpace.md) + (Platform.OS === 'android' && __DEV__ ? 64 : LucidSpace.sm),
               backgroundColor: palette.surface,
               borderColor: palette.borderInteractive,
             },
@@ -644,18 +688,19 @@ export default function LucidTodayScreen() {
         </PressableScale>
       </Reveal>
 
-      <Reveal index={1} distance={LucidSpace.sm} style={styles.mainContent}>
+      <Reveal index={1} distance={LucidSpace.sm} style={[styles.mainContent, compact && styles.compactContent]}>
         <View style={styles.practiceCopy}>
           <View style={styles.eyebrow}>
             <View style={[styles.eyebrowRule, { backgroundColor: palette.accent }]} />
             <Text style={[styles.overline, { color: palette.accent }]}>
               {primaryPresentation.overline}
             </Text>
+            <View style={[styles.eyebrowRule, { backgroundColor: palette.accent }]} />
           </View>
           <Text
             accessibilityRole="header"
             maxFontSizeMultiplier={1.4}
-            style={[styles.title, { color: palette.text }]}
+            style={[styles.title, compact && styles.compactTitle, { color: palette.text }]}
           >
             {primaryPresentation.title}
           </Text>
@@ -678,64 +723,13 @@ export default function LucidTodayScreen() {
             start={{ x: 0, y: 0.5 }}
             style={StyleSheet.absoluteFill}
           />
-          <View style={[styles.primaryIcon, { backgroundColor: palette.backgroundDeep }]}>
-            <Ionicons
-              color={mode === 'dark' ? palette.accent : palette.accentStrong}
-              name={primaryPresentation.icon}
-              size={LucidIcon.lg}
-            />
-          </View>
+          <Ionicons color={palette.onAccent} name={primaryPresentation.icon} size={LucidIcon.md} />
           <Text style={[styles.primaryLabel, { color: palette.onAccent }]}>
             {primaryPresentation.label}
           </Text>
         </PressableScale>
 
-        {/* Right under the main action: Night has no tab, so this row is its only entry,
-            and lower down it sat under the floating tab bar on a first look (iPhone 17). */}
-        <View style={styles.contextActions} testID="lucid-today-shortcuts">
-          <View style={styles.secondaryContexts}>
-            {contextActions.map((action) => (
-              <PressableScale
-                key={action.key}
-                accessibilityLabel={action.accessibilityLabel}
-                accessibilityRole="button"
-                onPress={() => router.push(action.route)}
-                testID={action.testID}
-                style={[
-                  styles.contextAction,
-                  { backgroundColor: palette.surface, borderColor: palette.borderInteractive },
-                ]}
-              >
-                <Ionicons
-                  color={action.key === 'morning' ? palette.amber : palette.accent}
-                  name={action.icon}
-                  size={LucidIcon.md}
-                />
-                <Text style={[styles.contextLabel, { color: palette.text }]}>
-                  {action.label}
-                </Text>
-                {action.badge ? (
-                  <Text
-                    testID={`${action.testID}-count`}
-                    style={[
-                      styles.contextBadge,
-                      { color: action.key === 'morning' ? palette.amber : palette.accent },
-                    ]}
-                  >
-                    {action.badge}
-                  </Text>
-                ) : null}
-              </PressableScale>
-            ))}
-          </View>
-        </View>
-
-        <LucidDayThread
-          current={dayPhase}
-          label={copy.phaseLabel(copy.phases[dayPhase])}
-          names={copy.phases}
-          palette={palette}
-        />
+        <LucidDayThread current={dayPhase} actions={contextActions} copy={copy} palette={palette} />
 
         {showPlanSummary && !planSummaryRepeatsPrimary ? (
           <View style={styles.planSummary} testID="lucid-today-plan">
@@ -929,8 +923,15 @@ const styles = StyleSheet.create({
   },
   hero: {
     width: '100%',
-    aspectRatio: 1.06,
     overflow: 'hidden',
+  },
+  brand: {
+    position: 'absolute', left: LucidSpace.gutter, minHeight: 44,
+    flexDirection: 'row', alignItems: 'center', gap: LucidSpace.sm,
+  },
+  brandLabel: {
+    color: LucidScene.text, textShadowColor: LucidScene.shadow, textShadowRadius: 6,
+    fontFamily: 'Fraunces_500Medium', fontSize: LucidType.h2[0], lineHeight: LucidType.h2[1],
   },
   settingsAction: {
     position: 'absolute',
@@ -943,44 +944,46 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   mainContent: {
-    marginTop: -LucidSpace.xl * 2,
+    marginTop: -LucidSpace.xl,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 520,
     paddingHorizontal: LucidSpace.gutter,
     gap: LucidSpace.md,
   },
-  practiceCopy: { gap: LucidSpace.sm },
+  compactContent: { gap: LucidSpace.sm },
+  practiceCopy: { gap: LucidSpace.sm, alignItems: 'center' },
   overline: {
     fontFamily: 'Outfit_700Bold',
     fontSize: LucidType.overline[0],
     lineHeight: LucidType.overline[1],
+    flexShrink: 1,
+    textAlign: 'center',
     letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
-  eyebrow: { flexDirection: 'row', alignItems: 'center', gap: LucidSpace.sm },
+  eyebrow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: LucidSpace.sm },
   eyebrowRule: { width: 20, height: StyleSheet.hairlineWidth * 2 },
   title: {
-    fontFamily: 'Fraunces_400Regular',
-    fontSize: LucidType.saga[0],
-    lineHeight: LucidType.saga[1],
+    fontFamily: 'Fraunces_500Medium',
+    fontSize: LucidType.display[0],
+    lineHeight: LucidType.display[1],
+    textAlign: 'center',
     letterSpacing: -1,
   },
+  compactTitle: { fontSize: LucidType.h1[0], lineHeight: LucidType.h1[1] },
   objective: {
-    fontFamily: 'Lora_400Regular_Italic',
+    fontFamily: 'Outfit_400Regular',
     fontSize: LucidType.body[0],
     lineHeight: LucidType.body[1],
+    textAlign: 'center',
   },
-  dayThread: { paddingTop: LucidSpace.sm },
-  dayThreadLine: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    top: LucidSpace.sm + 16,
-    height: StyleSheet.hairlineWidth,
-  },
-  dayThreadSteps: { flexDirection: 'row', justifyContent: 'space-between' },
-  dayThreadStep: { alignItems: 'center', gap: LucidSpace.xs, minWidth: 56 },
+  dayThread: { flexDirection: 'row', alignItems: 'flex-start', marginTop: LucidSpace.sm },
+  dayThreadStep: { flex: 1, minWidth: 0, alignItems: 'center', gap: LucidSpace.xs },
+  lowerStep: { marginTop: LucidSpace.lg },
   dayThreadMark: {
-    width: 32,
-    height: 32,
+    width: 44,
+    height: 44,
     borderRadius: LucidRadius.full,
     borderWidth: 1,
     alignItems: 'center',
@@ -988,42 +991,38 @@ const styles = StyleSheet.create({
   },
   dayThreadName: {
     fontFamily: 'Outfit_500Medium',
-    fontSize: LucidType.overline[0],
-    lineHeight: LucidType.overline[1],
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: LucidType.bodySm[0],
+    lineHeight: LucidType.bodySm[1],
+    textAlign: 'center',
   },
   primaryAction: {
-    minHeight: 64,
-    borderRadius: LucidRadius.full,
+    minHeight: 56,
+    marginTop: LucidSpace.sm,
+    marginBottom: LucidSpace.sm,
+    borderRadius: LucidRadius.lg,
     overflow: 'hidden',
-    padding: LucidSpace.sm,
+    padding: LucidSpace.md,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: LucidSpace.md,
-  },
-  primaryIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: LucidRadius.full,
-    alignItems: 'center',
     justifyContent: 'center',
+    gap: LucidSpace.sm,
   },
   primaryLabel: {
-    flex: 1,
-    paddingRight: 48 + LucidSpace.md,
+    flexShrink: 1,
     fontFamily: 'Outfit_700Bold',
     fontSize: LucidType.body[0],
     lineHeight: LucidType.body[1],
     textAlign: 'center',
   },
-  planSummary: { gap: LucidSpace.xs, paddingTop: LucidSpace.sm },
+  planSummary: { gap: LucidSpace.xs, paddingTop: LucidSpace.xl, alignItems: 'center' },
   planSummaryTitle: {
+    textAlign: 'center',
     fontFamily: 'Outfit_700Bold',
     fontSize: LucidType.bodySm[0],
     lineHeight: LucidType.bodySm[1],
   },
   planSummaryHint: {
+    textAlign: 'center',
     fontFamily: 'Outfit_400Regular',
     fontSize: LucidType.caption[0],
     lineHeight: LucidType.caption[1],
@@ -1035,7 +1034,7 @@ const styles = StyleSheet.create({
     minWidth: 44,
     minHeight: 44,
     justifyContent: 'center',
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     paddingVertical: LucidSpace.xs,
   },
   whyLabel: {
@@ -1044,6 +1043,7 @@ const styles = StyleSheet.create({
     lineHeight: LucidType.caption[1],
   },
   whyReason: {
+    textAlign: 'center',
     fontFamily: 'Outfit_400Regular',
     fontSize: LucidType.caption[0],
     lineHeight: LucidType.caption[1],
@@ -1112,31 +1112,6 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: LucidRadius.full,
-  },
-  contextActions: { gap: LucidSpace.sm },
-  secondaryContexts: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    gap: LucidSpace.sm,
-  },
-  contextAction: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 72,
-    borderRadius: LucidRadius.lg,
-    borderWidth: 1,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: LucidSpace.xs,
-    paddingHorizontal: LucidSpace.sm,
-    paddingVertical: LucidSpace.sm,
-  },
-  contextLabel: {
-    fontFamily: 'Outfit_500Medium',
-    fontSize: LucidType.caption[0],
-    lineHeight: LucidType.caption[1],
-    textAlign: 'center',
   },
   contextBadge: {
     fontFamily: 'Outfit_700Bold',

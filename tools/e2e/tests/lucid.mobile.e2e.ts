@@ -72,6 +72,8 @@ test('Lucid release refuses a beginner wake-back-to-bed session even through a d
 test('Lucid release requires both intention and experience', async ({ app, screen }) => {
   await app.open();
   await app.clearState();
+  await screen.getByTestId('lucid-intro-moon-right', { visible: true }).tap();
+  await screen.getByTestId('lucid-intro-continue', { visible: true }).tap();
   await expect(screen.getByTestId('lucid-onboarding-continue')).toBeDisabled();
   await screen.getByTestId('lucid-goal-improve_recall').tap();
   await screen.scrollUntilVisible(screen.getByTestId('lucid-experience-beginner', { visible: true }));

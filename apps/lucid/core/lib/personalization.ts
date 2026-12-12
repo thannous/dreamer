@@ -137,6 +137,20 @@ function minuteOfInstant(now: number | Date, timeZone: string): number {
   return hour * 60 + minute;
 }
 
+/** A nightly answer follows the next local wake, even after midnight or a DST change. */
+export function getLucidNightWakeDate(now: number, schedule: LucidSleepSchedule): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: schedule.timeZone,
+    year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(now));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((item) => item.type === type)?.value);
+  const afterWake = part('hour') * 60 + part('minute') >= minuteOfClock(schedule.wakeTime);
+  const date = Date.UTC(part('year'), part('month') - 1, part('day') + Number(afterWake));
+  return new Date(date).toISOString().slice(0, 10);
+}
+
 export function getLucidGuidanceProfile(
   input: LucidGuidanceProfileInput
 ): LucidGuidanceProfile {
@@ -319,7 +333,6 @@ export function getLucidPersonalizedPlan(
   const policyReasons = policy?.reasons ?? [];
   const policyHas = (code: string) => policyReasons.includes(code);
   const observationRecovery = sleepDegraded;
-  const observationReduced = repeatedWakeups && !sleepDegraded;
   const policyRecovery =
     policy?.mode === 'recovery' ||
     policyHas('recent_sleep_degraded') ||
@@ -335,9 +348,9 @@ export function getLucidPersonalizedPlan(
     planAllowNightSignals: boolean;
   };
 
-  if (observationRecovery) {
+  if (observationRecovery || policyRecovery) {
     draft = {
-      reasonCode: 'sleep_recovery',
+      reasonCode: observationRecovery ? 'sleep_recovery' : 'policy_recovery',
       primaryAction: 'protect_sleep',
       intensity: 'recovery',
       recommendedTechnique: null,
@@ -347,24 +360,12 @@ export function getLucidPersonalizedPlan(
       planAllowWbtb: false,
       planAllowNightSignals: false,
     };
-  } else if (observationReduced) {
+  } else if (repeatedWakeups) {
     draft = {
       reasonCode: 'repeated_signal_wakeups',
       primaryAction: 'reduce_night_signals',
       intensity: 'reduced',
       recommendedTechnique: technique.recommendedTechnique,
-      focus: technique.focus,
-      guidance: technique.guidance,
-      cautionWbtb: true,
-      planAllowWbtb: false,
-      planAllowNightSignals: false,
-    };
-  } else if (policyRecovery) {
-    draft = {
-      reasonCode: 'policy_recovery',
-      primaryAction: 'protect_sleep',
-      intensity: 'recovery',
-      recommendedTechnique: null,
       focus: technique.focus,
       guidance: technique.guidance,
       cautionWbtb: true,
