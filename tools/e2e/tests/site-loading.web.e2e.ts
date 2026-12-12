@@ -68,6 +68,19 @@ test('the landing gallery keeps the selected dream through analysis and reading'
   await steps.nth(2).tap();
   await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap-step')?.textContent ?? null)).toBe('2');
 
+  // Moving the constellation between entries must keep the same star focused.
+  const star = browser.locator('.oh-starmap .oh-star').nth(0);
+  await expect.poll(() => browser.evaluate(() => getComputedStyle(document.querySelector('.oh-starmap')!).opacity)).toBe('1');
+  await star.focus();
+  const onStar = () => browser.evaluate(() => document.activeElement === document.querySelector('.oh-starmap .oh-star'));
+  expect(await onStar()).toBe(true);
+  await browser.keyboard.press('ArrowRight');
+  expect(await selected()).not.toBe(title);
+  expect(await onStar()).toBe(true);
+  await browser.keyboard.press('ArrowLeft');
+  expect(await selected()).toBe(title);
+  expect(await onStar()).toBe(true);
+
   await steps.nth(0).tap();
   const open = browser.locator('.oh-dream-slot:not([hidden]) .oh-dream-open');
   await expect(open).toBeVisible();

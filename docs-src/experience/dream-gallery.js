@@ -62,24 +62,30 @@ export function createDreamGallery(stage, map) {
   };
   const render = () => {
     const { caption, analysis, open } = entries[selected];
+    const active = document.activeElement;
     caption.inert = phase !== 0;
     analysis.inert = phase !== 1;
     prev.disabled = phase === 2 && selected === 0;
     next.disabled = phase === 2 && selected === entries.length - 1;
-    if (phase !== 0 && open === document.activeElement) next.focus({ preventScroll: true });
+    if ((phase !== 0 && open === active) || (active === prev && prev.disabled) || (active === next && next.disabled)) {
+      (next.disabled ? prev : next).focus({ preventScroll: true });
+    }
   };
   const show = index => {
     if (selected === index) return;
     const prev = entries[selected];
     const next = entries[index];
-    const focused = prev?.open === document.activeElement;
+    // Moving the map into a different article detaches its focused star.
+    const active = document.activeElement;
+    const restoreStar = phase === 2 && map.contains(active);
     entries.forEach(({ slot }, i) => { slot.hidden = i !== index; });
     selected = index;
     approach(next);
     next.card.append(map);
     render();
     position.textContent = String(index + 1).padStart(2, '0') + ' / ' + entries.length;
-    if (focused && phase === 0) next.open.focus({ preventScroll: true });
+    if (restoreStar) active.focus({ preventScroll: true });
+    else if (active === prev?.open && phase === 0) next.open.focus({ preventScroll: true });
   };
   const move = (direction, event) => {
     const target = selected + direction;
