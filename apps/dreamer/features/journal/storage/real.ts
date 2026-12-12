@@ -194,7 +194,8 @@ export async function getServerDreamCheckpoint(userScope: string): Promise<Dream
     const key = `server-checkpoint-v1:${userScope}`;
     const values = Platform.OS === 'web'
       ? JSON.parse(await getItem(key, { strict: true }) ?? '[]') as unknown
-      : await nativeJournalRecords.read(key, async () => null) ?? [];
+      : await nativeJournalRecords.read(key, async () => null, undefined,
+        scopedStorageKey(storageKeys.remoteDreamsCache, userScope)) ?? [];
     if (!Array.isArray(values) || values.some(value => !Number.isSafeInteger(value?.remoteId) ||
       !value?.revisionId || !Number.isSafeInteger(value?.id) || typeof value?.transcript !== 'string')) return [];
     return values;

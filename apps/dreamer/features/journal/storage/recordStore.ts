@@ -9,7 +9,7 @@ export type RecordDatabase = RecordTransaction & {
 };
 type Scope = { version: number; revision: number; present: number; record_count: number };
 type Row = { identity: string; position: number; value: string };
-type Snapshot<T> = { revision: number; values: T[]; positions?: Uint32Array };
+type Snapshot<T> = { revision: number; values: T[]; positions?: Uint32Array; decoded?: boolean };
 
 export function createJournalRecordStore<T extends object>({ database, keyOf, encode, validate, orderKey, onWriteProgress }: {
   database: () => Promise<RecordDatabase>;
@@ -194,10 +194,54 @@ export function createJournalRecordStore<T extends object>({ database, keyOf, en
     return fromDisk(scope, revision, physical);
   };
 
+  // A fresh start reads an account twice, first for the UI, then for revision
+  // checks. Compare the entire JSON in SQLite. An identity or revision alone
+  // would let local edits or device-only transcripts leak into the checkpoint.
+  const readSharedRows = async (
+    tx: RecordTransaction, scope: string, reuseScope: string, decode: (row: Row) => T,
+  ): Promise<T[] | undefined> => {
+    const source = snapshots.get(reuseScope);
+    if (!source?.decoded || !source.values.length) return;
+    const current = await getScope(tx, reuseScope);
+    if (current?.revision !== source.revision || current.record_count !== source.values.length) return;
+
+    // Send compact slot numbers over the native bridge. A null slot means
+    // this row needs its own decode. Keep the existing dense-position check.
+    const [index] = await tx.getAllAsync<{ positions: string; slots: string }>(
+      `SELECT json_group_array(position) AS positions, json_group_array(slot) AS slots FROM (
+         SELECT r.position, c.position AS slot
+         FROM journal_records r LEFT JOIN journal_records c
+         ON c.scope=? AND c.identity=r.identity AND c.value=r.value
+         WHERE r.scope=? ORDER BY r.position)`, reuseScope, scope);
+    const positions: number[] = JSON.parse(index.positions);
+    const slots: (number | null)[] = JSON.parse(index.slots);
+    let known = source.values;
+    if (source.positions) {
+      known = new Array<T>(source.values.length);
+      for (let i = 0; i < known.length; i++) known[source.positions[i]] = source.values[i];
+    }
+    const rows = new Array<T>(slots.length);
+    const missing: number[] = [];
+    for (let i = 0; i < slots.length; i++) {
+      if (positions[i] !== i) throw new Error('Invalid journal positions');
+      const slot = slots[i];
+      if (slot === null) missing.push(i);
+      else rows[i] = known[slot];
+    }
+    for (let i = 0; i < missing.length; i += batchSize) {
+      const batch = missing.slice(i, i + batchSize);
+      const fresh = await tx.getAllAsync<Row>(
+        `SELECT identity, position, value FROM journal_records WHERE scope=? AND position IN (${batch.map(() => '?').join(',')})`, scope, ...batch);
+      if (fresh.length !== batch.length) throw new Error('Incomplete journal records');
+      for (const row of fresh) rows[row.position] = decode(row);
+    }
+    return rows;
+  };
+
   return {
     read: (scope: string, legacy: () => Promise<T[] | null>, firstPage?: {
       size: number; publish: (values: T[]) => void;
-    }): Promise<T[] | null> => serial(async () => {
+    }, reuseScope?: string): Promise<T[] | null> => serial(async () => {
       const db = await open();
       let snapshot: Snapshot<T> | undefined;
       await db.withExclusiveTransactionAsync(async tx => {
@@ -244,14 +288,18 @@ export function createJournalRecordStore<T extends object>({ database, keyOf, en
           snapshot = fromDisk(scope, info.revision, values);
           return;
         }
-        const rows = await tx.getAllAsync<Row>('SELECT identity, position, value FROM journal_records WHERE scope=? ORDER BY position', scope);
-        if (rows.length !== info.record_count) throw new Error('Incomplete journal records');
-        const values = rows.map((row, index) => {
-          if (row.position !== index) throw new Error('Invalid journal positions');
-          return decode(row);
-        });
+        let values = reuseScope ? await readSharedRows(tx, scope, reuseScope, decode) : undefined;
+        if (!values) {
+          const rows = await tx.getAllAsync<Row>('SELECT identity, position, value FROM journal_records WHERE scope=? ORDER BY position', scope);
+          values = rows.map((row, i) => {
+            if (row.position !== i) throw new Error('Invalid journal positions');
+            return decode(row);
+          });
+        }
+        if (values.length !== info.record_count) throw new Error('Incomplete journal records');
         check(values);
         snapshot = fromDisk(scope, info.revision, values);
+        snapshot.decoded = true;
       });
       if (snapshot) remember(scope, snapshot);
       return snapshot?.values ?? null;

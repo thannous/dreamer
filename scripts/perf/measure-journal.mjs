@@ -51,7 +51,7 @@ const results = {};
 async function measure(name, task, check, before = () => {}) {
   const rows = [];
   for (let i = -3; i < samples; i++) {
-    before();
+    await before();
     global.gc?.();
     const heap = process.memoryUsage().heapUsed;
     const cpu = process.threadCpuUsage();
@@ -113,6 +113,24 @@ try {
   }, () => ({
     rowsWritten: changed() - previous, walBytes: statSync(path + '-wal').size,
   }), () => {
+    db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+    previous = changed();
+  });
+  // A fresh app has already put the account cache on screen. Even if every
+  // revision matches, the checkpoint is a separate set of SQLite rows.
+  await makeStore().write('account', remote, legacy);
+  await makeStore().write('checkpoint', remote, legacy);
+  let reader;
+  await measure('unchangedAfterRestart', async () => {
+    const checkpoint = await reader.read('checkpoint', legacy, undefined, 'account');
+    await reader.write('account', checkpoint.slice(), legacy);
+    return checkpoint;
+  }, checkpoint => {
+    assert.deepEqual(checkpoint, remote);
+    return { rowsWritten: changed() - previous, walBytes: statSync(path + '-wal').size };
+  }, async () => {
+    reader = makeStore();
+    assert.deepEqual(await reader.read('account', legacy), remote);
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
     previous = changed();
   });

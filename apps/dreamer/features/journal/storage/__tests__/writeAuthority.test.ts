@@ -252,6 +252,22 @@ describe('Journal primary storage write authority', () => {
       expect(persisted).toMatchObject({ status: 'loaded', value: [
         { id: 2, chatHistory: history.slice(-200) }, ...changed,
       ] });
+      if (target === 'account-cache') {
+        const server = [{ ...originalDream, remoteId: 31, revisionId: 'v1', chatHistory: [] }];
+        await cold.saveServerDreamCheckpoint(server, scope);
+        await cold.saveCachedRemoteDreams(server, scope);
+        const accountB = 'user:other';
+        await cold.saveCachedRemoteDreams([{ ...server[0], captureOriginalTranscript: 'private' }], accountB);
+        jest.resetModules();
+        const refreshed: typeof import('../real') = require('../real');
+        await refreshed.getCachedRemoteDreams(scope);
+        await refreshed.getCachedRemoteDreams(accountB);
+        const checkpoint = await refreshed.getServerDreamCheckpoint(scope);
+        expect(checkpoint).toEqual(server);
+        const start = changes();
+        await refreshed.saveCachedRemoteDreams(checkpoint.slice(), scope);
+        expect(changes() - start).toBe(0);
+      }
       db.close();
     }
   );

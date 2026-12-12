@@ -103,6 +103,43 @@ describe('journal records on real SQLite', () => {
     expect(db.prepare('SELECT position FROM journal_records ORDER BY position').all().map(row => row.position))
       .toEqual(retained.map((_, i) => i));
   });
+  it('reuses only identical account rows for a cold checkpoint read, including shifted and sparse slots', async () => {
+    db.close(); open(newest);
+    const server = Array.from({ length: 500 }, (_, i) => ({ key: String(i), id: 500 - i, text: 'server' }));
+    const cache = server.map((row, i) => i % 4 ? row : { ...row, original: 'device only' });
+    // The UI and checkpoint have independently assigned physical positions.
+    await store.write('account', cache.slice(1).reverse(), legacy);
+    await store.write('server', server, legacy);
+    db.close(); open(newest);
+    const account = await store.read('account', legacy);
+    const checkpoint = await store.read('server', legacy, undefined, 'account');
+    expect(checkpoint).toEqual(server);
+    expect(checkpoint[1]).toBe(account[0]);
+    expect(checkpoint[4]).not.toBe(account[3]);
+    const before = changes();
+    await store.write('account', checkpoint, legacy);
+    expect(changes() - before).toBe(126); // 124 changed rows, one new row, scope revision
+    db.close(); open(newest);
+    await store.read('account', legacy);
+    const unchanged = await store.read('server', legacy, undefined, 'account');
+    const refreshed = changes();
+    await store.write('account', unchanged.slice(), legacy);
+    expect(changes() - refreshed).toBe(0);
+    expect(encode).not.toHaveBeenCalled();
+  });
+  it('ignores a stale account snapshot and still checks checkpoint positions', async () => {
+    await store.write('account', [{ key: 'a', text: 'unsynced' }], legacy);
+    await store.write('server', await legacy(), legacy);
+    db.close(); open(newest);
+    await store.read('account', legacy);
+    db.exec(`UPDATE journal_records SET value=(SELECT value FROM journal_records WHERE scope='server' AND identity='a')
+      WHERE scope='account'; UPDATE journal_scopes SET revision=revision+1 WHERE scope='account'`);
+    expect(await store.read('server', legacy, undefined, 'account')).toEqual(await legacy());
+    db.close(); open(newest);
+    await store.read('account', legacy);
+    db.exec("UPDATE journal_records SET position=4 WHERE scope='server' AND identity='a'");
+    await expect(store.read('server', legacy, undefined, 'account')).rejects.toThrow('Invalid journal positions');
+  });
   it('does not apply an append plan against an externally replaced revision', async () => {
     db.close(); open(newest);
     const original = [{ key: 'b', id: 2 }, { key: 'a', id: 1 }];
