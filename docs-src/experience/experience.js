@@ -3,6 +3,7 @@ import { initDreamJourney } from './dream-journey.js';
 import { initDreamHeadings } from './dream-headings.js';
 import { attachDreamDrag } from './dream-drag.js';
 import { initSharedSky } from './shared-sky.js';
+import { initDreamPreview } from './dream-preview.js';
 
 /**
  * Noctalia experience layer — adaptive orchestrator for the landing pages.
@@ -300,7 +301,8 @@ const initGsapScenes = (gsapLib, ScrollTrigger, lenis) => {
   // heads also pull focus. `.active` drives the CSS hairline draws.
   const isHead = (el) => el.matches('.oh-section-head, .oh-pricing-head');
   const revealItems = gsapLib.utils.toArray('.reveal');
-  gsapLib.set(revealItems, { autoAlpha: 0, y: 24 });
+  // Keep links and summaries reachable by keyboard before they scroll into view.
+  gsapLib.set(revealItems, { opacity: 0, y: 24 });
   ScrollTrigger.batch(revealItems, {
     start: 'top 86%',
     once: true,
@@ -308,9 +310,9 @@ const initGsapScenes = (gsapLib, ScrollTrigger, lenis) => {
       batch.forEach((el) => el.classList.add('active'));
       gsapLib.fromTo(
         batch,
-        { autoAlpha: 0, y: 24, filter: (i, el) => (isHead(el) ? 'blur(6px)' : 'blur(0px)') },
+        { opacity: 0, y: 24, filter: (i, el) => (isHead(el) ? 'blur(6px)' : 'blur(0px)') },
         {
-          autoAlpha: 1,
+          opacity: 1,
           y: 0,
           filter: 'blur(0px)',
           duration: 1,
@@ -610,7 +612,7 @@ const initDreamSpace = (journey) => {
 
 /* FLIP lightbox: an entry grows from its card into the full page the app
  * would show. Transform and opacity only; Escape or the backdrop closes. */
-const initLightbox = (space) => {
+const initLightbox = (space, enhanced = true) => {
   const section = document.querySelector('.oh-dreams');
   if (!section) return;
   let labels = {};
@@ -619,13 +621,14 @@ const initLightbox = (space) => {
   } catch {
     labels = {};
   }
-  const buttons = Array.from(section.querySelectorAll('.oh-dream-open'));
+  const buttons = enhanced ? section.querySelectorAll('.oh-dream-open') : [];
   buttons.forEach((button) => {
     button.hidden = false;
     button.addEventListener('click', () => open(button.closest('.oh-dream'), button));
   });
 
-  const open = (card, trigger) => {
+  const open = (card, trigger, origin = card) => {
+    const reduced = !enhanced || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const img = card.querySelector('.oh-dream-img');
     const overlay = document.createElement('div');
     overlay.className = 'oh-lightbox';
@@ -648,11 +651,13 @@ const initLightbox = (space) => {
     const panel = overlay.querySelector('.oh-lightbox-panel');
     const full = overlay.querySelector('.oh-lightbox-img');
     full.src = img.currentSrc || img.src;
-    const upgrade = new Image();
-    upgrade.onload = () => {
-      full.src = upgrade.src;
-    };
-    upgrade.src = img.dataset.full;
+    if (!window.navigator.connection?.saveData) {
+      const upgrade = new Image();
+      upgrade.onload = () => {
+        full.src = upgrade.src;
+      };
+      upgrade.src = img.dataset.full;
+    }
     overlay.querySelector('.oh-dream-meta').innerHTML = card.querySelector('.oh-dream-meta').innerHTML;
     overlay.querySelector('.oh-lightbox-title').textContent = card.querySelector('.oh-dream-title').textContent;
     overlay.querySelector('.oh-lightbox-label').textContent = labels.transcript || '';
@@ -675,17 +680,17 @@ const initLightbox = (space) => {
     document.dispatchEvent(new Event('dream-dialog-change'));
     document.body.append(overlay);
 
-    const first = card.getBoundingClientRect();
+    const first = origin.getBoundingClientRect();
     const lastRect = panel.getBoundingClientRect();
     const invert = () =>
       `translate(${first.left - lastRect.left}px, ${first.top - lastRect.top}px) scale(${first.width / lastRect.width}, ${first.height / lastRect.height})`;
     panel.style.transformOrigin = '0 0';
     panel.style.transform = invert();
     panel.style.opacity = '0.4';
-    card.style.visibility = 'hidden';
+    origin.style.visibility = 'hidden';
     panel.getBoundingClientRect();
     overlay.classList.add('is-open');
-    panel.style.transition = `transform 280ms ${EASE_FILM}, opacity 200ms ease`;
+    panel.style.transition = reduced ? 'none' : `transform 280ms ${EASE_FILM}, opacity 200ms ease`;
     panel.style.transform = 'none';
     panel.style.opacity = '1';
     close.focus({ preventScroll: true });
@@ -696,23 +701,23 @@ const initLightbox = (space) => {
       closing = true;
       document.removeEventListener('keydown', onKey);
       overlay.classList.remove('is-open');
-      const back = card.getBoundingClientRect();
+      const back = origin.getBoundingClientRect();
       const now = panel.getBoundingClientRect();
       const visible = back.bottom > 0 && back.top < window.innerHeight && back.width > 0;
-      panel.style.transition = `transform 180ms ${EASE_FILM}, opacity 180ms ease`;
+      panel.style.transition = reduced ? 'none' : `transform 180ms ${EASE_FILM}, opacity 180ms ease`;
       panel.style.transform = visible
         ? `translate(${back.left - now.left}px, ${back.top - now.top}px) scale(${back.width / now.width}, ${back.height / now.height})`
         : 'scale(0.94)';
       panel.style.opacity = visible ? '0.6' : '0';
       window.setTimeout(() => {
-        card.style.visibility = '';
+        origin.style.visibility = '';
         overlay.remove();
         document.documentElement.classList.remove('oh-lightbox-open');
         document.dispatchEvent(new Event('dream-dialog-change'));
         activeLenis?.start();
         space?.resume();
         trigger.focus({ preventScroll: true });
-      }, 190);
+      }, reduced ? 0 : 190);
     };
     const onKey = (event) => {
       if (event.key === 'Escape') dismiss();
@@ -725,6 +730,7 @@ const initLightbox = (space) => {
     close.addEventListener('click', dismiss);
     overlay.querySelector('.oh-lightbox-backdrop').addEventListener('click', dismiss);
   };
+  return open;
 };
 
 /* Step 1: while the capture screen is on view the waveform breathes, the
@@ -1524,8 +1530,7 @@ const bootEnhanced = async (currentTier, heroReady) => {
     await yieldToMain();
     html.classList.add('exp-motion');
     initDawn();
-    const space = initDreamSpace(journey);
-    initLightbox(space);
+    dreamSpace = initDreamSpace(journey);
     await yieldToMain();
     initCapture();
     initStarmap(journey);
@@ -1537,6 +1542,7 @@ const bootEnhanced = async (currentTier, heroReady) => {
     const { default: Lenis } = await import('lenis');
     const lenis = new Lenis({ autoRaf: true, anchors: true });
     activeLenis = lenis;
+    if (html.classList.contains('oh-lightbox-open')) lenis.stop();
 
     if (!isFull) {
       initLightMotion();
@@ -1578,9 +1584,16 @@ if (tier !== 'static' && typeof window.matchMedia === 'function') {
   }
 }
 
-initSharedSky();
+const addHorizon = initSharedSky();
 initFeatures();
 initReadout();
+// The cover is interactive before the optional scroll scenes load. The
+// static tier keeps native details for the entries further down the page.
+let dreamSpace;
+initDreamPreview(initLightbox({
+  pause: () => dreamSpace?.pause(),
+  resume: () => dreamSpace?.resume(),
+}, tier !== 'static'));
 // Start the lightweight video immediately; defer the heavier 3D scenes to idle.
 const heroReady = tier === 'static' ? Promise.resolve() : initFilm(tier === 'full');
 
@@ -1588,6 +1601,7 @@ if (tier === 'static') {
   bootStatic();
 } else {
   afterLcp(() => {
+    addHorizon?.();
     bootEnhanced(tier, heroReady).catch(() => showStaticState());
   });
 }

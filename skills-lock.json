@@ -1,6 +1,13 @@
 {
   "version": 1,
   "skills": {
+    "gpt-image-parallax": {
+      "source": "hqman/gpt-image-parallax",
+      "sourceType": "github",
+      "skillPath": "skills/gpt-image-parallax/SKILL.md",
+      "commit": "b2c56f61af679d6b3cdee6902d90903a063e21f3",
+      "computedHash": "4d1ef49fb04d191857f963b6f2928a210fb72031eeb77697fcd23a6c4bf2ca4f"
+    },
     "higgsfield-brandkit": {
       "source": "higgsfield-ai/skills",
       "sourceType": "github",

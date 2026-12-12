@@ -31,43 +31,36 @@
   "jsonLd": [
     "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"How does dream analysis work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia reads the dream account and suggests themes, symbols, and questions to consider. These are prompts for reflection, not a diagnosis or a single correct meaning.\"}},{\"@type\":\"Question\",\"name\":\"Are my dreams private?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Your transcripts and notes are encrypted in transit and stored securely. Voice audio is used only for transcription and is not persistently stored by Noctalia. Noctalia does not sell personal data or use targeted advertising; access is limited to you and the service providers needed to deliver the app.\"}},{\"@type\":\"Question\",\"name\":\"Can I type my dreams instead of speaking?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. If you prefer not to wake your partner or simply enjoy writing, a full text editor is available alongside voice capture.\"}},{\"@type\":\"Question\",\"name\":\"Does the app work offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You can type and save a dream without a connection. Voice transcription works offline on Android 13 or later when a compatible speech model is installed. Analysis, image generation, and server sync require a connection and resume after you reconnect.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Noctalia develops an Android dream journal for voice or text capture and guided reflection.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"en\",\"fr\",\"es\",\"de\",\"it\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Record dreams by voice or text, review possible symbols and emotions, generate an optional image, and compare saved entries.\",\"operatingSystem\":\"Android\",\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Voice dream recording\",\"Text dream entry\",\"Guided reflection questions\",\"Optional dream image generation\",\"Saved-entry comparison\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"description\":\"The Android app is free to install. Google Play shows optional Noctalia Plus monthly or annual purchases available for the user's country and account.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
   ],
+  "landingHero": {
+    "journalAlt": "The Noctalia dream journal",
+    "eyebrow": "Dream journal",
+    "title": "Hold on to",
+    "accent": "your dreams.",
+    "lede": "Speak or write down a dream when you wake up. Noctalia illustrates it and helps you spot the symbols that keep coming back.",
+    "download": "Download for Android",
+    "dictionary": "Browse dream symbols",
+    "how": "How it works",
+    "excerpt": "From the journal",
+    "read": "Read the dream",
+    "previous": "Previous entry",
+    "next": "Next entry"
+  },
   "activeNav": "resources"
 }
 ---
 
 <main class="noctalia-observatory overflow-x-hidden w-full max-w-full">
 
-    <!-- 1. Falling asleep: the opening film closes the eye onto the title -->
-    <header>
-        <div class="oh-hero-inner">
-            <h1 class="oh-hero-title hero-anim">
-                <span class="oh-hero-line">Dream</span>
-                <span class="oh-hero-line oh-accent-line">journal</span>
-            </h1>
-            <div class="oh-hero-foot">
-                <div class="oh-hero-intro hero-anim">
-                    <p class="oh-hero-lede">When you wake, there is often only a scene left. Noctalia keeps it and helps you come back to it.</p>
-                    <div class="oh-hero-cta hero-cta">
-                        <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" class="oh-btn-primary">
-                            Download for Android <i data-lucide="play"></i>
-                        </a>
-                        <a href="/en/guides/dream-symbols-dictionary" class="oh-btn-quiet" aria-label="Browse the dream symbols dictionary">
-                            <i data-lucide="book-open"></i> Browse dream symbols
-                        </a>
-                    </div>
-                </div>
-                <p class="oh-hero-scroll hero-anim" aria-hidden="true">Scroll to fall asleep</p>
-            </div>
-        </div>
-    </header>
+    <!-- landing:hero -->
 
-    <!-- 2. Manifesto: one sentence over the sky, then four promises -->
+    <!-- The journal, with four ways to use it. -->
     <section id="how-it-works" class="oh-manifesto" data-chapter="manifesto">
         <div class="oh-manifesto-head reveal">
             <span class="oh-index" aria-hidden="true">11 pm</span>
-            <h2 class="oh-manifesto-title">From a fading scene to an entry you can return to</h2>
-            <p class="oh-lede">Capture first, while it is still vivid. Make sense of it later, once you are fully awake.</p>
+            <h2 class="oh-manifesto-title">Your nights, page by page.</h2>
+            <p class="oh-lede">A word, a picture, a feeling. A few details are enough to start your journal.</p>
         </div>
+        <!-- landing:journal -->
         <ul class="oh-promises" role="list">
             <li class="oh-promise reveal">
                 <h3>Voice or text</h3>
@@ -115,7 +108,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="2,14" data-emotion="joy">
+                    <article class="oh-dream" id="dream-harbour" data-symbols="2,14" data-emotion="joy">
                         <img class="oh-dream-img" src="/img/dreams/harbour-480w.webp" data-full="/img/dreams/harbour-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 21</time><span class="oh-emotion" data-emotion="joy">Joy</span></p>
@@ -147,7 +140,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="13,15,10" data-emotion="fear">
+                    <article class="oh-dream" id="dream-doors" data-symbols="13,15,10" data-emotion="fear">
                         <img class="oh-dream-img" src="/img/dreams/doors-480w.webp" data-full="/img/dreams/doors-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 15</time><span class="oh-emotion" data-emotion="fear">Fear</span></p>
@@ -227,7 +220,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="1,2" data-emotion="serenity">
+                    <article class="oh-dream" id="dream-floating" data-symbols="1,2" data-emotion="serenity">
                         <img class="oh-dream-img" src="/img/dreams/floating-480w.webp" data-full="/img/dreams/floating-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Aug 24</time><span class="oh-emotion" data-emotion="serenity">Serenity</span></p>
@@ -770,11 +763,7 @@
     <section class="oh-ending" data-chapter="ending">
         <div class="oh-ending-portal reveal">
             <div class="phone-frame oh-ending-phone">
-                <picture>
-                    <source type="image/webp" srcset="/img/app/en/journal-480w.webp 480w, /img/app/en/journal-800w.webp 800w" sizes="(min-width: 768px) 300px, 78vw">
-                    <source type="image/jpeg" srcset="/img/app/en/journal-800w.jpg 800w" sizes="(min-width: 768px) 300px, 78vw">
-                    <img src="/img/app/en/journal-800w.jpg" alt="The Noctalia dream journal" class="w-full h-full object-cover" width="800" height="1639" loading="lazy" decoding="async">
-                </picture>
+                <!-- landing:phone -->
             </div>
         </div>
         <div class="oh-ending-copy reveal">

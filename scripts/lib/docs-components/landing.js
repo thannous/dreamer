@@ -1,0 +1,122 @@
+const { escapeHtml } = require('../docs-source-utils');
+const { getAndroidStoreUrl } = require('../docs-site-config');
+const { night } = require('../../../docs-src/config/symbol-atlas-six-assets.json');
+
+// The preview links to the very same entries as the night journey. Their
+// translations, artwork, transcription and symbols all live in page.home.
+const SAMPLES = ['dream-floating', 'dream-doors', 'dream-harbour'];
+
+// Both transparent planes are already published with the night atlas.
+// The template stays inert on slow connections and in the static layout.
+function skyPlane(name, { avif, webp, width, height }) {
+  return `<picture class="oh-${name}">
+    <source type="image/avif" media="(max-width: 42rem)" srcset="${avif[480]}">
+    <source type="image/avif" srcset="${avif[960]}">
+    <source type="image/webp" media="(max-width: 42rem)" srcset="${webp[480]}">
+    <img src="${webp[960]}" width="${width}" height="${height}" alt="" decoding="async" fetchpriority="low">
+  </picture>`;
+}
+
+const horizon = `<template id="oh-horizon">
+  <div class="oh-horizon" aria-hidden="true">
+    ${skyPlane('galaxy', night.layer)}
+    ${skyPlane('clouds', night.accent)}
+  </div>
+</template>`;
+
+function renderSamples(body, copy) {
+  const entries = new Map(Array.from(
+    body.matchAll(/<article\b[^>]*\bid="(dream-[\w-]+)"[^>]*>([\s\S]*?)<\/article>/g),
+    ([, id, entry]) => [id, entry]
+  ));
+  return SAMPLES.map((id, index) => {
+    const entry = entries.get(id);
+    const title = entry?.match(/<h3 class="oh-dream-title">([^<]+)<\/h3>/)?.[1];
+    const image = entry?.match(/<img class="oh-dream-img" src="([^"]+)"/)?.[1];
+    if (!title || !image) throw new Error(`Missing illustrated landing entry #${id}`);
+    return `<a class="oh-sample" href="#${id}"${index ? ' hidden' : ''}>
+      <img src="${image}" alt="" width="480" height="600" decoding="async" loading="${index ? 'lazy' : 'eager'}">
+      <span class="oh-sample-copy">
+        <span class="oh-sample-label">${copy.excerpt}</span>
+        <span class="oh-sample-title">${title}</span>
+        <span class="oh-sample-read">${copy.read} <i data-lucide="arrow-up-right"></i></span>
+      </span>
+    </a>`;
+  }).join('\n');
+}
+
+// Fine engraved orbit around the journal. Keep the artwork inline and inert.
+const orbit = `<svg class="oh-orbit" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="currentColor">
+  <defs><path id="oh-star" d="M0 -15 Q1 -1 11 0 Q1 1 0 15 Q-1 1 -11 0 Q-1 -1 0 -15Z" stroke="none" fill="currentColor"/></defs>
+  <g stroke-width=".8">
+    <circle cx="300" cy="300" r="272" opacity=".27"/>
+    <circle cx="300" cy="300" r="281" opacity=".35" stroke-dasharray="1 9" stroke-linecap="round"/>
+    <path d="M92 124 A272 272 0 0 1 196 49 M508 476 A272 272 0 0 1 417 546" opacity=".65"/>
+    <path d="M45 394 9 316 64 303 45 260 M527 181 581 201 559 235 592 310" opacity=".42"/>
+  </g>
+  <g fill="currentColor" stroke="none">
+    <circle cx="9" cy="316" r="2"/><circle cx="64" cy="303" r="3"/><circle cx="45" cy="260" r="1.8"/>
+    <circle cx="527" cy="181" r="2"/><circle cx="559" cy="235" r="3"/><circle cx="592" cy="310" r="1.8"/>
+    <circle cx="92" cy="124" r="3"/><circle cx="508" cy="476" r="3"/>
+  </g>
+  <g class="oh-stars">
+    <use href="#oh-star" x="581" y="201"/><use href="#oh-star" x="45" y="394"/>
+    <use href="#oh-star" x="300" y="28"/>
+  </g>
+</svg>`;
+
+function renderLanding(body, { meta, lang, routePath }) {
+  if (!body.includes('<!-- landing:hero -->')) return body;
+  const copy = Object.fromEntries(Object.entries(meta.landingHero).map(([key, text]) => [key, escapeHtml(text)]));
+  const how = body.match(/<section id="([^"]+)" class="oh-manifesto"/)?.[1];
+  if (!how) throw new Error(`Missing landing chapter in ${lang}`);
+  const store = escapeHtml(getAndroidStoreUrl(lang));
+  const dictionary = escapeHtml(routePath('guide.dictionary', lang));
+  const hero = `<header>
+    <div class="oh-hero-inner">
+      <div class="oh-hero-foot">
+        <p class="oh-kicker hero-anim"><i data-lucide="moon-star"></i> ${copy.eyebrow}</p>
+        <h1 class="oh-hero-title hero-anim">
+          <span class="oh-hero-line">${copy.title}</span>
+          <span class="oh-hero-line oh-accent-line">${copy.accent}</span>
+        </h1>
+        <div class="oh-hero-intro hero-anim">
+          <p class="oh-hero-lede">${copy.lede}</p>
+          <div class="oh-hero-cta hero-cta">
+            <a href="${store}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
+            <a href="${dictionary}" class="oh-btn-quiet"><i data-lucide="book-open"></i> ${copy.dictionary}</a>
+          </div>
+        </div>
+      </div>
+      <div class="oh-preview hero-anim" role="group" aria-label="${copy.excerpt}">
+        <div class="oh-preview-art">
+          ${orbit}
+          <div class="oh-preview-window" aria-live="polite" aria-atomic="true">
+            ${renderSamples(body, copy)}
+          </div>
+        </div>
+        <div class="oh-preview-controls" hidden>
+          <button type="button" aria-label="${copy.previous}" data-step="-1"><i data-lucide="arrow-left"></i></button>
+          <span class="oh-preview-dots" aria-hidden="true">${SAMPLES.map((_, i) => `<span${i ? '' : ' class="is-current"'}></span>`).join('')}</span>
+          <button type="button" aria-label="${copy.next}" data-step="1"><i data-lucide="arrow-right"></i></button>
+        </div>
+      </div>
+      <a class="oh-hero-scroll hero-anim" href="#${how}"><i data-lucide="arrow-down"></i> ${copy.how}</a>
+    </div>
+  </header>`;
+
+  const src = `/img/app/${lang === 'fr' ? 'fr' : 'en'}/journal`;
+  const phone = `<picture>
+    <source type="image/webp" srcset="${src}-480w.webp 480w, ${src}-800w.webp 800w" sizes="(min-width: 768px) 300px, 78vw">
+    <img src="${src}-800w.jpg" alt="${copy.journalAlt}" class="w-full h-full object-cover" width="800" height="1639" loading="lazy" decoding="async">
+  </picture>`;
+  const icons = ['mic', 'sparkles', 'network', 'lock-keyhole'];
+  const promise = /<li class="oh-promise reveal">/g;
+  if (body.match(promise)?.length !== icons.length) throw new Error(`Missing landing feature in ${lang}`);
+  return body.replace('<!-- landing:hero -->', hero)
+    .replace(promise, (tag) => `${tag}<i data-lucide="${icons.shift()}"></i>`)
+    .replace('<!-- landing:journal -->', `${horizon}<div class="oh-manifesto-visual reveal"><div class="phone-frame">${phone}</div></div>`)
+    .replace('<!-- landing:phone -->', phone);
+}
+
+module.exports = { renderLanding };

@@ -52,3 +52,22 @@ test('scroll and parallax frames reuse layout measurements; at rest the sky keep
   expect(s.main.getBoundingClientRect).toHaveBeenCalledTimes(1);
   s.motion.refresh(); expect(s.dreams.getBoundingClientRect).toHaveBeenCalledTimes(2);
 });
+
+test('the opening traverses the same planes in reverse and stops for the reader', () => {
+  const s = setup();
+  const draw = jest.fn();
+  s.motion.setHorizon(draw);
+  const settle = (y) => {
+    s.scroll(y);
+    for (let i = 0; i < 50; i++) s.frame(i * 50 + 1);
+    return draw.mock.lastCall[0];
+  };
+  expect(settle(422)).toBeCloseTo(.5);
+  expect(settle(1500)).toBe(1);
+  s.classes.add('oh-lightbox-open');
+  expect(settle(300)).toBe(1);
+  s.classes.delete('oh-lightbox-open');
+  expect(settle(422)).toBeCloseTo(.5);
+  expect(settle(0)).toBe(0);
+  expect(s.main.getBoundingClientRect).toHaveBeenCalledTimes(1);
+});

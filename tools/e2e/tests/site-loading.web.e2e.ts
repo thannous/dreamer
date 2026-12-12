@@ -4,6 +4,25 @@ import { answerAnalytics } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
+test('the mobile landing lets visitors read a dream and return to the same entry without motion', async ({ app, browser, screen }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open('/fr/');
+  const cover = () => browser.evaluate(() => document.querySelector('.oh-sample:not([hidden])')?.getAttribute('href') ?? null);
+  expect(await cover()).toBe('#dream-floating');
+  await screen.getByRole('button', { name: 'Extrait suivant' }).tap();
+  await expect.poll(cover).toBe('#dream-doors');
+  const title = 'Poursuivie dans une forêt de portes';
+  await screen.getByRole('link', { name: new RegExp(title) }).tap();
+  await expect(screen.getByRole('dialog', { name: title })).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.getAttribute('href') ?? null)).toBe('#dream-doors');
+  await browser.keyboard.press('ArrowLeft');
+  await expect.poll(cover).toBe('#dream-floating');
+  await screen.getByRole('button', { name: 'Extrait précédent' }).tap();
+  await expect.poll(cover).toBe('#dream-harbour');
+});
+
 test('on 3G the landing opens without video and the visitor can start and skip the intro', async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 390, height: 844 });
   await browser.addInitScript(() => {
