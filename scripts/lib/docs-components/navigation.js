@@ -143,7 +143,7 @@ function renderNavigation(context) {
     `    <nav class="${navClasses}" id="navbar" data-shrink-on-scroll="true" data-expanded-class="py-4" data-compact-class="py-2">`,
     '        <div class="noctalia-premium-nav-inner px-4 sm:px-8">',
     `            <a href="${homeHref}" class="flex items-center gap-2 min-w-max">`,
-    '                <i data-lucide="moon" class="w-6 h-6 text-dream-salmon"></i>',
+    '                <span class="noctalia-brand-mark" aria-hidden="true"></span>',
     '                <span class="noctalia-premium-brand-text font-serif text-2xl font-semibold tracking-wide text-dream-cream">Noctalia</span>',
     '            </a>',
     '            <div id="navDesktopLinks" class="noctalia-premium-links flex items-center text-sm font-sans text-purple-100/80">',

@@ -270,38 +270,19 @@
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
                 <p class="oh-wake-sentence">Erzähl deinen Traum, bevor er verblasst.</p>
-                <p class="oh-lede">Sprich oder schreib auf, was dir geblieben ist. Auch ein einziges Bild reicht, um deinen Traum festzuhalten.</p>
+                <p class="oh-lede">Diktiere deinen Traum oder schreibe ein paar Worte auf. Du kannst die Abschrift korrigieren.</p>
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="oh-btn-quiet">Beim nächsten Aufwachen ausprobieren <i data-lucide="arrow-right"></i></a>
             </div>
         </div>
     </section>
 
-    <!-- The journal, with four ways to use it. -->
+    <!-- The saved dream. -->
     <section id="so-funktioniert-es" class="oh-manifesto" data-chapter="manifesto">
-        <div class="oh-manifesto-head reveal">
+        <div class="oh-manifesto-head">
             <span class="oh-index" aria-hidden="true">7:12 Uhr</span>
-            <h2 class="oh-manifesto-title">Deine Nächte, Seite für Seite.</h2>
-            <p class="oh-lede">Dein Traum ist gespeichert. Im Tagebuch findest du den Hafen, die Boote und den Mondschein auf dem Wasser wieder.</p>
+            <h2 class="oh-h2 oh-manifesto-title">Dein Traum steht jetzt <em>im Tagebuch.</em></h2>
         </div>
         <!-- landing:journal -->
-        <ul class="oh-promises" role="list">
-            <li class="oh-promise reveal">
-                <h3>Per Sprache oder Text</h3>
-                <p>Sag, was übrig ist: ein Ort, ein Gesicht, ein Gefühl. Das Transkript kannst du später korrigieren.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Hinweise statt Urteile</h3>
-                <p>Noctalia zeigt mögliche Symbole, Gefühle und Themen in deiner Erzählung. Es sind Fragen an dich, keine Diagnose.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Was wiederkehrt, wird sichtbar</h3>
-                <p>Jeder Traum landet in deinem Journal. Über die Wochen zeigen sich die Gefühle und Bilder, die wiederkehren.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Deine Träume bleiben deine</h3>
-                <p>Die Sprachaufnahme dient nur der Transkription und wird nicht dauerhaft gespeichert. Noctalia verkauft keine personenbezogenen Daten und nutzt keine zielgerichtete Werbung.</p>
-            </li>
-        </ul>
     </section>
 
     <!-- landing:dreams -->

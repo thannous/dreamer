@@ -34,11 +34,18 @@ const {
   markDocsBuildSucceeded,
 } = require('./lib/docs-check-helpers');
 
+// Publish the transparent signature and the journal painting from Dreamer.
+const dreamerArt = [
+  ['assets/images/icon-transparent.webp', 'logo/icon-transparent.webp'],
+  ['assets/images/dreamer/journal-v1.webp', 'screenshot/journal-v1.webp'],
+];
+
 function hashAssetFiles() {
   const hash = crypto.createHash('sha256');
   const assetInputs = [
     ...reverieInputs(ROOT_DIR),
     ...firstStarInputs(ROOT_DIR),
+    ...dreamerArt.map(([source]) => path.join(ROOT_DIR, source)),
     path.join(DOCS_SRC_DIR, 'static', 'css'),
     path.join(DOCS_SRC_DIR, 'static', 'js'),
     path.join(DOCS_SRC_DIR, 'static', 'img', 'seo'),
@@ -220,6 +227,9 @@ function copyStaticFiles() {
   // archived or removed maintenance tools cannot survive as stale output.
   fs.rmSync(path.join(DOCS_DIR, 'scripts'), { recursive: true, force: true });
   copyDir(path.join(DOCS_SRC_DIR, 'static'), DOCS_DIR);
+  for (const [source, target] of dreamerArt) {
+    copyFile(path.join(ROOT_DIR, source), path.join(DOCS_DIR, target));
+  }
   writeLandingStylesheet(path.join(DOCS_SRC_DIR, 'static'), DOCS_DIR);
   minifyStaticStylesheets(DOCS_DIR);
   buildReverie(ROOT_DIR, DOCS_DIR);
