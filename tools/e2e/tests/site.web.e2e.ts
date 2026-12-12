@@ -1242,14 +1242,14 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   }, async ({ app, browser, screen }) => {
     await browser.setViewport({ width, height });
     await app.open('/fr/');
-    const consent = screen.getByRole('button', 'Continuer sans mesure', { visible: true });
-    if (await consent.count()) await consent.tap();
     await expect.poll(() => browser.evaluate(() => Boolean(document.querySelector('.oh-intro-skip'))
       || !document.documentElement.classList.contains('exp-intro-pending'))).toBe(true);
     const skip = browser.locator('.oh-intro-skip');
     if (await skip.count()) await skip.tap();
     await expect.poll(() => browser.evaluate(() => document.documentElement.classList.contains('exp-journey')
       && !document.documentElement.classList.contains('exp-intro-pending'))).toBe(true);
+    // The consent prompt is deferred during the film and can cover the controls.
+    await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
     // Enter the actual pinned scene before using its visible navigation.
     await browser.evaluate(() => {
       const track = document.querySelector('.oh-dreamspace')!;
@@ -1260,6 +1260,8 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await expect(map).toBeVisible();
     await app.screenshot('landing-gallery');
     await map.tap();
+    // The same buttons span all three steps. Wait for the map itself.
+    await expect(browser.locator('.oh-starmap:not([inert])')).toBeVisible();
     const next = screen.getByRole('button', 'Rêve suivant', { visible: true });
     await expect(next).toBeEnabled();
     await next.tap();

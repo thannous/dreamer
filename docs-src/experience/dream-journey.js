@@ -15,6 +15,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   // Three equal beats. The next section enters as soon as the symbols land.
   // Native vertical scrolling always owns the playhead.
   const beat = 0.75;
+  const flightEnd = 0.85;
   const labels = {
     en: 'What connects them', fr: 'Ce qui les relie',
     de: 'Was sie verbindet', es: 'Lo que los conecta',
@@ -42,7 +43,9 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
     dot.style.top = `${i * 100 / 3}%`;
     dot.setAttribute('aria-label', copy[i]);
     dot.addEventListener('click', () => {
-      const position = i === 2 ? 2.85 : i + 0.25;
+      // Land inside the final hold. Rounding the very last flight pixel can
+      // otherwise cancel a replay when the browser scrolls a control into view.
+      const position = i === 2 ? i + (1 + flightEnd) / 2 : i + 0.25;
       seek(window.scrollY + track.getBoundingClientRect().top + position * beat * pin.clientHeight);
     });
     progress.append(dot);
@@ -95,7 +98,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
       });
     }
     gallery.update(index, clamp(position / 2));
-    const mapProgress = clamp((position - 2) / 0.85);
+    const mapProgress = clamp((position - 2) / flightEnd);
     if (state.mapActive !== (index === 2) || mapProgress !== state.mapProgress) {
       state.mapActive = index === 2;
       state.mapProgress = mapProgress;
