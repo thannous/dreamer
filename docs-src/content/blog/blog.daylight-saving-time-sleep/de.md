@@ -4,8 +4,8 @@
   "layout": "blogArticle",
   "lang": "de",
   "slug": "zeitumstellung-schlaf-traeume",
-  "title": "Zeitumstellung: Folgen für Schlaf und Träume | Noctalia",
-  "description": "Zeitumstellung und Schlaf: Warum die Umstellung im Frühjahr schwerer fällt, was sie mit REM-Schlaf und Träumen macht und wie du dich anpasst.",
+  "title": "Zeitumstellung und Schlaf im Frühling und Herbst | Noctalia",
+  "description": "Wie verändert die Zeitumstellung deinen Schlaf und woran erinnerst du dich morgens? Vergleiche Frühling und Herbst mit einem Beispiel fürs Traumtagebuch.",
   "robots": "max-image-preview:large",
   "themeColor": "#0a0514",
   "htmlClass": "scroll-smooth blog-article",
@@ -13,23 +13,23 @@
   "bodyStyle": "background-color: #0a0514;",
   "mainClass": "pt-32 pb-20 px-4",
   "ogType": "article",
-  "ogTitle": "Zeitumstellung: Folgen für Schlaf und Träume | Noctalia",
-  "ogDescription": "Warum die Umstellung auf Sommerzeit den Schlaf stärker trifft, was sie mit deinen Träumen macht und wie du dich in wenigen Tagen anpasst.",
+  "ogTitle": "Zeitumstellung und Schlaf im Frühling und Herbst | Noctalia",
+  "ogDescription": "Wie verändert die Zeitumstellung deinen Schlaf und woran erinnerst du dich morgens? Vergleiche Frühling und Herbst mit einem Beispiel fürs Traumtagebuch.",
   "ogImage": "https://noctalia.app/img/blog/daylight-saving-time-sleep-dreams.webp",
   "ogImageAlt": "Uhr umgeben von gestörten Schlafzyklen und Traumsymbolen in Violett- und Bernsteintönen",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Zeitumstellung: Folgen für Schlaf und Träume | Noctalia",
-  "twitterDescription": "Warum die Umstellung auf Sommerzeit den Schlaf stärker trifft, was sie mit deinen Träumen macht und wie du dich in wenigen Tagen anpasst.",
+  "twitterTitle": "Zeitumstellung und Schlaf im Frühling und Herbst | Noctalia",
+  "twitterDescription": "Wie verändert die Zeitumstellung deinen Schlaf und woran erinnerst du dich morgens? Vergleiche Frühling und Herbst mit einem Beispiel fürs Traumtagebuch.",
   "twitterImage": "https://noctalia.app/img/blog/daylight-saving-time-sleep-dreams.webp",
   "twitterImageAlt": "Uhr umgeben von gestörten Schlafzyklen und Traumsymbolen in Violett- und Bernsteintönen",
   "publishedTime": "2026-03-17",
-  "modifiedTime": "2026-10-09",
+  "modifiedTime": "2026-12-12",
   "author": "Thanh Chau",
   "prevPath": "/de/blog/traumkontrolle-problemloesung",
   "nextPath": "/de/blog/schlafschuld-gesundheit-traeume",
   "preloadImage": "/img/blog/daylight-saving-time-sleep-dreams.webp",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BlogPosting\",\n    \"headline\": \"Zeitumstellung und Schlaf: Was die Sommerzeit mit deinen Nächten und Träumen macht\",\n    \"description\": \"Zeitumstellung und Schlaf: Warum die Umstellung im Frühjahr schwerer fällt, was sie mit REM-Schlaf und Träumen macht und wie du dich anpasst.\",\n    \"image\": {\n        \"@type\": \"ImageObject\",\n        \"url\": \"https://noctalia.app/img/blog/daylight-saving-time-sleep-dreams.webp\",\n        \"width\": 1200,\n        \"height\": 630\n    },\n    \"author\": [\n        {\n            \"@type\": \"Person\",\n            \"@id\": \"https://noctalia.app/de/ueber-uns#person\",\n            \"name\": \"Thanh Chau\",\n            \"jobTitle\": \"Gründer & Publikationsleiter\",\n            \"url\": \"https://noctalia.app/de/ueber-uns\",\n            \"worksFor\": {\n                \"@type\": \"Organization\",\n                \"@id\": \"https://noctalia.app/#organization\",\n                \"name\": \"Noctalia\",\n                \"url\": \"https://noctalia.app\"\n            }\n        },\n        {\n            \"@type\": \"Organization\",\n            \"@id\": \"https://noctalia.app/#organization\",\n            \"name\": \"Noctalia\",\n            \"url\": \"https://noctalia.app\",\n            \"logo\": {\n                \"@type\": \"ImageObject\",\n                \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n            }\n        }\n    ],\n    \"publisher\": {\n        \"@type\": \"Organization\",\n        \"name\": \"Noctalia\",\n        \"url\": \"https://noctalia.app\",\n        \"logo\": {\n            \"@type\": \"ImageObject\",\n            \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n        }\n    },\n    \"datePublished\": \"2026-03-17\",\n    \"dateModified\": \"2026-10-09\",\n    \"mainEntityOfPage\": {\n        \"@type\": \"WebPage\",\n        \"@id\": \"https://noctalia.app/de/blog/zeitumstellung-schlaf-traeume\"\n    },\n    \"inLanguage\": \"de\",\n    \"isAccessibleForFree\": true,\n    \"wordCount\": 2079,\n    \"timeRequired\": \"PT10M\",\n    \"url\": \"https://noctalia.app/de/blog/zeitumstellung-schlaf-traeume\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BlogPosting\",\n    \"headline\": \"Zeitumstellung und Schlaf – was sich im Frühling und Herbst für deine Träume ändern kann\",\n    \"description\": \"Wie verändert die Zeitumstellung deinen Schlaf und woran erinnerst du dich morgens? Vergleiche Frühling und Herbst mit einem Beispiel fürs Traumtagebuch.\",\n    \"image\": {\n        \"@type\": \"ImageObject\",\n        \"url\": \"https://noctalia.app/img/blog/daylight-saving-time-sleep-dreams.webp\",\n        \"width\": 1200,\n        \"height\": 630\n    },\n    \"author\": [\n        {\n            \"@type\": \"Person\",\n            \"@id\": \"https://noctalia.app/de/ueber-uns#person\",\n            \"name\": \"Thanh Chau\",\n            \"jobTitle\": \"Gründer & Publikationsleiter\",\n            \"url\": \"https://noctalia.app/de/ueber-uns\",\n            \"worksFor\": {\n                \"@type\": \"Organization\",\n                \"@id\": \"https://noctalia.app/#organization\",\n                \"name\": \"Noctalia\",\n                \"url\": \"https://noctalia.app\"\n            }\n        },\n        {\n            \"@type\": \"Organization\",\n            \"@id\": \"https://noctalia.app/#organization\",\n            \"name\": \"Noctalia\",\n            \"url\": \"https://noctalia.app\",\n            \"logo\": {\n                \"@type\": \"ImageObject\",\n                \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n            }\n        }\n    ],\n    \"publisher\": {\n        \"@type\": \"Organization\",\n        \"name\": \"Noctalia\",\n        \"url\": \"https://noctalia.app\",\n        \"logo\": {\n            \"@type\": \"ImageObject\",\n            \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n        }\n    },\n    \"datePublished\": \"2026-03-17\",\n    \"dateModified\": \"2026-12-12\",\n    \"mainEntityOfPage\": {\n        \"@type\": \"WebPage\",\n        \"@id\": \"https://noctalia.app/de/blog/zeitumstellung-schlaf-traeume\"\n    },\n    \"inLanguage\": \"de\",\n    \"isAccessibleForFree\": true,\n    \"wordCount\": 2079,\n    \"timeRequired\": \"PT10M\",\n    \"url\": \"https://noctalia.app/de/blog/zeitumstellung-schlaf-traeume\"\n}",
     "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebPage\",\n  \"@id\": \"https://noctalia.app/de/blog/zeitumstellung-schlaf-traeume\",\n  \"url\": \"https://noctalia.app/de/blog/zeitumstellung-schlaf-traeume\",\n  \"name\": \"Zeitumstellung und Schlaf: Wie der Uhrzeitwechsel deine Träume stört | Noctalia\",\n  \"inLanguage\": \"de\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"FAQPage\",\n    \"mainEntity\": [\n        {\n            \"@type\": \"Question\",\n            \"name\": \"Beeinflusst die Zeitumstellung wirklich den Schlaf?\",\n            \"acceptedAnswer\": {\n                \"@type\": \"Answer\",\n                \"text\": \"Ja, vor allem im Frühjahr. Übersichtsarbeiten zeigen über mehrere Tage kürzeren und stärker zerstückelten Schlaf, nicht nur in der Nacht der Umstellung. Der Wecker kappt zudem das Ende der Nacht, wenn die Phasen des REM-Schlafs am längsten sind.\"\n            }\n        },\n        {\n            \"@type\": \"Question\",\n            \"name\": \"Wie lange dauert es, sich an die Zeitumstellung anzupassen?\",\n            \"acceptedAnswer\": {\n                \"@type\": \"Answer\",\n                \"text\": \"Die meisten fühlen sich nach einigen Tagen bis einer Woche besser. Nachteulen passen sich schlechter an die Umstellung im Frühjahr an: In einer Studie hatten sich ihre Aktivitätszeiten auch Wochen später noch nicht vollständig eingestellt. Wenn du mehrere Wochen schlecht schläfst, sprich mit deiner Ärztin oder deinem Arzt.\"\n            }\n        },\n        {\n            \"@type\": \"Question\",\n            \"name\": \"Kann die Zeitumstellung meine Träume beeinflussen?\",\n            \"acceptedAnswer\": {\n                \"@type\": \"Answer\",\n                \"text\": \"Indirekt, ja. Ein kürzeres Nachtende kann zunächst weniger erinnerte Träume bedeuten und danach, wenn der REM-Schlaf nachgeholt wird, intensivere. Für die Zeitumstellung ist das eher plausibel als belegt. Themen wie Zuspätkommen oder Uhren können außerdem die Woche widerspiegeln.\"\n            }\n        },\n        {\n            \"@type\": \"Question\",\n            \"name\": \"Wie bereitet man sich am besten auf die Sommerzeit vor?\",\n            \"acceptedAnswer\": {\n                \"@type\": \"Answer\",\n                \"text\": \"Geh in den drei bis vier Tagen davor jeden Tag 15 bis 20 Minuten früher ins Bett und steh früher auf. Nach der Umstellung: kurz nach dem Aufwachen ins Tageslicht, abends das Licht dimmen und ab dem frühen Nachmittag auf Koffein verzichten.\"\n            }\n        }\n    ]\n}",
     "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"BreadcrumbList\",\n  \"itemListElement\": [\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 1,\n      \"name\": \"Startseite\",\n      \"item\": \"https://noctalia.app/de/\"\n    },\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 2,\n      \"name\": \"Ressourcen\",\n      \"item\": \"https://noctalia.app/de/blog/\"\n    },\n    {\n      \"@type\": \"ListItem\",\n      \"position\": 3,\n      \"name\": \"Zeitumstellung\",\n      \"item\": \"https://noctalia.app/de/blog/zeitumstellung-schlaf-traeume\"\n    }\n  ]\n}"
@@ -67,7 +67,7 @@
 <span class="text-sm text-purple-300/60">10 Min. Lesezeit</span>
 </div>
 <h1 class="font-serif text-3xl md:text-5xl mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white via-dream-lavender to-purple-400/50 leading-tight">
-Zeitumstellung und Schlaf: Was die Sommerzeit mit deinen Nächten und Träumen macht
+Zeitumstellung und Schlaf – was sich im Frühling und Herbst für deine Träume ändern kann
 </h1>
 <p class="text-lg text-purple-200/80 leading-relaxed">
 Montagmorgen, der erste nach der Umstellung auf Sommerzeit. Der Wecker zeigt 7 Uhr, dein Körper besteht darauf, dass es 6 ist, und der Traum, in dem du gerade warst, ein Zug, den du nicht verpassen durftest, ist weg, sobald du dich aufsetzt. Die Zeitumstellung verschiebt die Uhr in einer Nacht um eine Stunde; Deine innere Uhr braucht mehrere Tage, um nachzuziehen. Hier liest du, was diese Stunde mit deinem Schlaf und deinen Träumen macht, was gemessen ist und was noch Hypothese bleibt, und wie du die Umstellung sanfter überstehst.
@@ -173,6 +173,13 @@ Träume greifen oft auf, was uns tagsüber beschäftigt. Eine Woche, in der du s
 <p>
 Ein einzelner Eintrag beweist nichts. Erst der Vergleich der Umstellungswoche mit den folgenden Wochen macht ein Muster sichtbar.
 </p>
+<h3 id="traumprotokoll">Vergleich im Herbst bei gleicher Uhrzeit</h3>
+<p>Was ändert sich, wenn im Herbst die Uhren zurückgestellt werden? Notiere auch den Anlass fürs Aufwachen. So könnte der Vergleich aussehen.</p>
+<ul>
+<li><strong>Vorher, Samstag um 7 Uhr.</strong> Von selbst wach geworden. Auf einem Markt sehe ich eine Freundin in der <a class="text-dream-salmon hover:underline" href="/de/traumsymbole/menschenmenge">Menschenmenge</a>. Ich bin erleichtert.</li>
+<li><strong>Nachher, Montag um 7 Uhr.</strong> Der Wecker klingelt. Ich sehe noch die Marktstände, aber ich weiß nicht mehr, wen ich dort gesucht habe. Ich fühle mich unruhig.</li>
+</ul>
+<p>Beide Szenen spielen auf dem Markt. Geändert haben sich der Weckmoment und die Stimmung. Vergleiche als Nächstes zwei Arbeitstage mit Wecker. So kannst du prüfen, ob der Unterschied auch an ähnlichen Tagen auftaucht. Aus zwei Einträgen allein lässt sich keine Ursache ableiten. Im <a class="text-dream-salmon hover:underline" href="/de/guides/traumsymbole-lexikon">Traumlexikon von A bis Z</a> kannst du anschließend nach der Szene suchen, die dir besonders in Erinnerung geblieben ist.</p>
 <h2 id="health-risks">Ist die Zeitumstellung schlecht für die Gesundheit?</h2>
 <h3>Herzinfarkte: eher zeitlich verschoben als häufiger</h3>
 <p>
@@ -293,7 +300,7 @@ Geh in den drei bis vier Tagen davor jeden Tag 15 bis 20 Minuten früher ins Bet
 <li><a href="https://www.europarl.europa.eu/news/en/press-room/20190321IPR32107/parliament-backs-proposal-to-end-switch-between-summer-and-winter-time-in-2021" rel="nofollow noopener noreferrer" target="_blank">Europäisches Parlament (2019): Abstimmung für ein Ende der saisonalen Zeitumstellung (auf Englisch)</a></li>
 <li><a href="https://www.congress.gov/bill/119th-congress/house-bill/139/all-actions" rel="nofollow noopener noreferrer" target="_blank">Congress.gov: H.R.139 – Sunshine Protection Act of 2025, Gesetzgebungsschritte (auf Englisch)</a></li>
 </ul>
-<p class="mt-6 text-xs text-purple-200/60">Zuletzt aktualisiert: 9. Oktober 2026</p>
+<p class="mt-6 text-xs text-purple-200/60">Zuletzt aktualisiert: 12. Dezember 2026</p>
 </section>
 <!-- Related Symbols Start -->
 <section aria-label="Verwandte Traumsymbole" class="mt-12 mb-8">

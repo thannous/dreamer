@@ -1052,6 +1052,35 @@ test('the French homepage names Android before sending mobile visitors to Google
   await app.screenshot('homepage-fr-android-390');
 });
 
+test('GA4 loads once per page after consent and stays absent after withdrawal', async ({ app, browser }) => {
+  // Exercise the real consent UI without ever loading the third-party libraries.
+  await browser.route(/^https:\/\/(?:www\.googletagmanager\.com|www\.clarity\.ms)\//,
+    route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  const state = () => browser.evaluate(() => {
+    const queue = (window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer || [];
+    return {
+      choice: JSON.parse(localStorage.getItem('noctalia.analytics-consent.v1') || '{}').analytics || 'unset',
+      scripts: document.querySelectorAll('script[src*="googletagmanager.com/gtag/js"]').length,
+      configs: queue.filter(args => args[0] === 'config').length,
+    };
+  });
+  const choose = async (choice: string) => {
+    await browser.locator('#noctalia-analytics-preferences').tap();
+    await browser.locator(`[data-consent="${choice}"]`).tap();
+  };
+  await app.open('/de/guides/traumsymbole-lexikon.html');
+  await expect.poll(state).toEqual({ choice: 'unset', scripts: 0, configs: 0 });
+  await browser.locator('[data-consent="denied"]').tap();
+  await app.open('/en/symbols/crowd.html');
+  await expect.poll(state).toEqual({ choice: 'denied', scripts: 0, configs: 0 });
+  await choose('granted');
+  await expect.poll(state).toEqual({ choice: 'granted', scripts: 1, configs: 1 });
+  await app.open('/en/blog/dream-interpretation-history.html');
+  await expect.poll(state).toEqual({ choice: 'granted', scripts: 1, configs: 1 });
+  await choose('denied');
+  await expect.poll(state).toEqual({ choice: 'denied', scripts: 0, configs: 0 });
+});
+
 test('the German dictionary keeps mobile typing and clearing usable', { timeout: 180_000 }, async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 390, height: 844 });
   await app.open('/de/guides/traumsymbole-lexikon.html');
@@ -1077,6 +1106,18 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
   await screen.getByRole('button', { name: 'Suche löschen', exact: true }).first().tap();
   await expect.poll(results).toMatchObject({ hero: '', sticky: '', emptyShown: false });
   expect((await results()).shown).toHaveLength(240);
+
+  // The intended entry appears first even if other descriptions contain all the words.
+  for (const [query, slug] of [['Zahnausfall', 'zaehne'], ['verfolgt werden', 'verfolgung'], ['freier Fall', 'fallen'], ['Wasser im Haus', 'ueberschwemmung']]) {
+    await search.tap();
+    await browser.keyboard.type(query);
+    await expect.poll(() => browser.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.symbol-card[data-search-score]'))
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]?.dataset.symbol,
+    )).toBe(slug);
+    await screen.getByRole('button', { name: 'Suche löschen', exact: true }).last().tap();
+    await expect.poll(() => results().then(state => state.shown.length)).toBe(240);
+  }
 
   // A subsequent search can reach the empty state and be cleared too.
   await search.tap();

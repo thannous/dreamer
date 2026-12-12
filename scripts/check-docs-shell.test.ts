@@ -10,6 +10,23 @@ describe('docs shell check', () => {
     return filePath;
   }
 
+  it('rejects crawlable image fragments, missing paintings and inline GA configuration', () => {
+    const { auditDocsShell } = require('./check-docs-shell');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-shell-'));
+    const surfaces = ['hero-', '/img/symbols/example/hero-', 'missing-'].map((match, index) => ({
+      name: `painting-${index}`, scenes: { landscape: { match } },
+    }));
+    writeFile(root, 'en/symbols/example.html', `
+      <img src="/img/symbols/example/hero-480.webp">
+      <script type="application/json" id="symbol-living-config">${JSON.stringify({ surfaces })}</script>
+      <script>gtag('config', 'G-EXAMPLE');</script>`);
+    const errors = auditDocsShell(root).errors.join('\n');
+    expect(errors).not.toContain('painting-0');
+    expect(errors).toContain('invalid animation filename prefix on painting-1');
+    expect(errors).toContain('invalid animation filename prefix on painting-2');
+    expect(errors).toContain('Google Analytics must not load before analytics consent');
+  });
+
   it('fails indexable pages that bypass the shared shell', () => {
     const { auditDocsShell } = require('./check-docs-shell');
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-shell-'));

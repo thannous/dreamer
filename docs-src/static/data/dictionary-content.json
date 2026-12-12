@@ -1,13 +1,13 @@
 {
   "en": {
-    "page_title": "Dream dictionary: {symbolCount} dream symbols A-Z | Noctalia",
-    "meta_description": "An A-Z dream dictionary of {symbolCount} symbols, from water, teeth and falling to snakes, houses and death, with possible meanings and questions to reread your dream.",
-    "og_title": "Dream dictionary: {symbolCount} dream symbols A-Z",
-    "og_description": "Find clear meanings, reflection prompts and related symbols for common dreams.",
-    "twitter_title": "Dream dictionary A-Z",
-    "twitter_description": "{symbolCount} dream symbols with meanings, examples and personal prompts.",
-    "h1_text": "Dream dictionary A‑Z",
-    "intro_paragraph": "Search the dream symbol that stayed with you after waking: water, teeth, a door, a hospital, a wolf, a house or a repeated action. This A-Z dream dictionary covers {symbolCount} symbols, each with a short meaning, questions to ask yourself and related themes, so you can go from a general definition back to your own dream.",
+    "page_title": "Free Dream Dictionary A–Z – {symbolCount} Symbols | Noctalia",
+    "meta_description": "Look up {symbolCount} dream symbols for free. Search by scene, from losing teeth to being chased, and compare possible meanings with how you felt in the dream.",
+    "og_title": "Free Dream Dictionary A–Z | {symbolCount} Dream Symbols",
+    "og_description": "Look up {symbolCount} dream symbols for free. Search by scene, from losing teeth to being chased, and compare possible meanings with how you felt in the dream.",
+    "twitter_title": "Free Dream Dictionary A–Z | {symbolCount} Dream Symbols",
+    "twitter_description": "Look up {symbolCount} dream symbols for free. Search by scene, from losing teeth to being chased, and compare possible meanings with how you felt in the dream.",
+    "h1_text": "Dream dictionary A–Z",
+    "intro_paragraph": "Search {symbolCount} symbols for free. Try a scene like “losing teeth” or “being chased”.",
     "hero_search_placeholder": "Search a symbol (water, snake, falling…)",
     "sticky_search_placeholder": "Search a symbol (water, snake, falling…)",
     "no_results_text": "No symbols found for",
@@ -68,10 +68,10 @@
         "href": "../blog/how-to-remember-dreams"
       },
       {
-        "tag": "Practice",
-        "title": "How to Start a Dream Journal",
-        "desc": "Build a lasting dream journaling habit tonight.",
-        "href": "../blog/dream-journal-guide"
+        "tag": "Reference",
+        "title": "Inside the dream dictionary",
+        "desc": "Explore the categories, compare translations and check the source data.",
+        "href": "/en/dream-content-methodology#symbol-index"
       }
     ],
     "reflection_guide": {
@@ -101,6 +101,43 @@
         }
       ],
       "footer": "No dream symbol has one universal meaning."
+    },
+    "search_aliases": {
+      "teeth": [
+        "losing teeth",
+        "teeth falling out",
+        "broken tooth"
+      ],
+      "falling": [
+        "falling off a cliff",
+        "free fall"
+      ],
+      "chase": [
+        "being chased",
+        "running away"
+      ],
+      "snake": [
+        "snake bite",
+        "bitten by a snake"
+      ],
+      "crowd": [
+        "surrounded by people"
+      ],
+      "royalty": [
+        "king and queen"
+      ],
+      "neighbor": [
+        "neighbour"
+      ],
+      "fighting": [
+        "getting into a fight"
+      ],
+      "nudity": [
+        "naked in public"
+      ],
+      "flood": [
+        "water in the house"
+      ]
     }
   },
   "fr": {
@@ -293,35 +330,45 @@
     }
   },
   "de": {
-    "page_title": "Traumdeutung: Lexikon A–Z mit {symbolCount} Traumsymbolen | Noctalia",
-    "meta_description": "Traumdeutungslexikon A–Z: Durchsuche {symbolCount} Traumsymbole und vergleiche mögliche Lesarten mit der Szene, deinen Gefühlen und persönlichen Erlebnissen.",
-    "og_title": "Traumdeutung: Lexikon A–Z mit {symbolCount} Traumsymbolen",
-    "og_description": "Nutze das Noctalia-Traumsymbole-Lexikon für mögliche Lesarten, häufig gesuchte Motive und persönliche Kontextfragen.",
-    "twitter_title": "Traumdeutung: Lexikon A–Z",
-    "twitter_description": "{symbolCount} Traumsymbole mit möglichen Lesarten, Beispielen und persönlichen Fragen.",
-    "h1_text": "Traumdeutung: Lexikon A–Z",
-    "intro_paragraph": "Finde Traumsymbole von A bis Z: Suche nach Wasser, Tür, Hund, Fallen, Haus oder einem anderen Motiv. Jede der {symbolCount} Kurzdeutungen zeigt mögliche Bedeutungen, passende Kontextfragen und verwandte Symbole. Nutze sie als Ausgangspunkt und gleiche sie mit deinen Gefühlen und Erlebnissen im Traum ab.",
+    "page_title": "Traumdeutung kostenlos – Lexikon A–Z mit {symbolCount} Symbolen | Noctalia",
+    "meta_description": "Was bedeutet dein Traum? Durchsuche {symbolCount} Traumsymbole von A bis Z ohne Anmeldung. Vergleiche etwa Zahnausfall, Verfolgung oder Fallen mit deiner eigenen Szene.",
+    "og_title": "Traumdeutung kostenlos – Lexikon A–Z mit {symbolCount} Symbolen",
+    "og_description": "Was bedeutet dein Traum? Durchsuche {symbolCount} Traumsymbole von A bis Z ohne Anmeldung. Vergleiche etwa Zahnausfall, Verfolgung oder Fallen mit deiner eigenen Szene.",
+    "twitter_title": "Traumdeutung kostenlos – Lexikon A–Z mit {symbolCount} Symbolen",
+    "twitter_description": "Was bedeutet dein Traum? Durchsuche {symbolCount} Traumsymbole von A bis Z ohne Anmeldung. Vergleiche etwa Zahnausfall, Verfolgung oder Fallen mit deiner eigenen Szene.",
+    "h1_text": "Traumdeutung – Lexikon A–Z",
+    "intro_paragraph": "Durchsuche {symbolCount} Traumsymbole ohne Anmeldung. Probiere „Zähne verlieren“ oder „verfolgt werden“.",
     "hero_search_placeholder": "Traumsymbol suchen (Wasser, Tür, Wolf…)",
     "sticky_search_placeholder": "Traumsymbol suchen (Wasser, Tür, Wolf…)",
     "no_results_text": "Keine Symbole gefunden für",
     "browse_by_category": "Nach Kategorie durchsuchen",
-    "priority_links_heading": "Häufig gesucht",
-    "priority_links_intro": "Starte mit drei häufig gesuchten Traumsymbolen und wähle die Situation, die deinem Traum am nächsten kommt.",
+    "priority_links_heading": "Welche Szene hast du geträumt?",
+    "priority_links_intro": "Schlag dein Traumsymbol von A bis Z nach oder wähle ein Beispiel. Achte darauf, was du im Traum gefühlt hast.",
     "priority_links": [
       {
-        "label": "Hund im Traum",
-        "href": "/de/traumsymbole/hund",
-        "desc": "Aggressiver Hund, Hundebiss, Schutz, Vertrauen und Loyalität im Kontext deuten."
+        "label": "Zähne verlieren",
+        "href": "/de/traumsymbole/zaehne",
+        "desc": "Ein Zahn wackelt oder alle fallen aus. Hast du versucht, es vor jemandem zu verbergen?"
       },
       {
-        "label": "Tür im Traum",
-        "href": "/de/traumsymbole/tuer",
-        "desc": "Tür öffnen, schließen, blockierte Tür, Türklingel und Grenzen zwischen zwei Phasen."
+        "label": "Verfolgt werden",
+        "href": "/de/traumsymbole/verfolgung",
+        "desc": "Wer war hinter dir her? Vergleiche die Flucht vor einem Fremden mit der vor jemandem, den du kennst."
       },
       {
         "label": "Fallen im Traum",
         "href": "/de/traumsymbole/fallen",
-        "desc": "Falltraum, Aufwachen beim Fallen, Kontrollverlust und Fragen für dein Traumtagebuch."
+        "desc": "Wann bist du aufgewacht? Lies nach, welche Rolle der Absprung und das Gefühl beim Fallen spielen können."
+      },
+      {
+        "label": "Hund im Traum",
+        "href": "/de/traumsymbole/hund",
+        "desc": "Hat der Hund dich begleitet, beschützt oder gebissen? Was hat sich dadurch für dich verändert?"
+      },
+      {
+        "label": "Tür im Traum",
+        "href": "/de/traumsymbole/tuer",
+        "desc": "Wer hat den Schlüssel? Vergleiche eine verschlossene Tür mit einer, die du selbst zumachst."
       }
     ],
     "section_heading": "Symbole mit",
@@ -331,6 +378,10 @@
     "cta_button": "Traum mit Noctalia analysieren",
     "faq_title": "Häufig gestellte Fragen",
     "faq": [
+      {
+        "q": "Wie nutze ich das Traumlexikon kostenlos und ohne Anmeldung?",
+        "a": "Gib eine Szene in die Suche ein oder wähle den Anfangsbuchstaben des Symbols. Öffne den Eintrag und vergleiche die Beispiele. Eine Tür, die du vor jemandem schließt, kann sich ganz anders anfühlen als eine, vor der du ausgeschlossen bleibst. Für das Lexikon brauchst du weder ein Konto noch die App."
+      },
       {
         "q": "Wie interpretiert man Traumsymbole?",
         "a": "Beginne mit der Traumszene, nicht mit einer festen Wörterbuchbedeutung: Welche Gefühle hattest du, was geschah mit dem Symbol und womit verbindest du es persönlich? Vergleiche danach mehrere mögliche Deutungen und behalte nur, was zu deinem aktuellen Kontext passt."
@@ -394,17 +445,79 @@
         }
       ],
       "footer": "Kein Traumsymbol hat eine einzige universelle Bedeutung."
+    },
+    "search_aliases": {
+      "teeth": [
+        "Zahnausfall",
+        "Zähne verlieren",
+        "Zähne fallen aus",
+        "Zahn bricht ab"
+      ],
+      "chase": [
+        "verfolgt werden",
+        "jemand verfolgt mich",
+        "weglaufen"
+      ],
+      "falling": [
+        "freier Fall",
+        "in die Tiefe stürzen",
+        "Falltraum"
+      ],
+      "snake": [
+        "Schlangenbiss",
+        "Schlange beißt mich",
+        "Schlange beisst mich"
+      ],
+      "door": [
+        "Tür geht nicht auf",
+        "verschlossene Tür"
+      ],
+      "dog": [
+        "Hundebiss",
+        "Hund beißt mich"
+      ],
+      "flood": [
+        "Wasser im Haus",
+        "Überschwemmung"
+      ],
+      "nudity": [
+        "nackt in der Öffentlichkeit"
+      ],
+      "royalty": [
+        "König und Königin",
+        "gekrönt werden"
+      ],
+      "octopus": [
+        "Oktopus",
+        "Tintenfisch"
+      ],
+      "crowd": [
+        "viele Menschen",
+        "Gedränge"
+      ],
+      "fighting": [
+        "sich prügeln",
+        "Schlägerei"
+      ],
+      "neighbor": [
+        "Nachbarin",
+        "Nachbarn"
+      ],
+      "ex-partner": [
+        "Exfreund",
+        "Exfreundin"
+      ]
     }
   },
   "it": {
-    "page_title": "Dizionario dei simboli dei sogni: {symbolCount} significati A-Z | Noctalia",
-    "meta_description": "Cerca {symbolCount} simboli dei sogni A-Z: acqua, denti, cadere, animali, morte, casa, ospedale, lupo e temi ricorrenti.",
-    "og_title": "Dizionario dei simboli dei sogni: {symbolCount} significati",
-    "og_description": "Trova significati chiari, domande di riflessione e simboli collegati.",
-    "twitter_title": "Dizionario dei simboli dei sogni A-Z",
-    "twitter_description": "{symbolCount} simboli dei sogni con significati, esempi e domande personali.",
-    "h1_text": "Dizionario dei simboli dei sogni A-Z",
-    "intro_paragraph": "Cerca il simbolo che ti è rimasto al risveglio: acqua, denti, porta, ospedale, lupo, casa o un’azione ripetuta. Questo dizionario A-Z include {symbolCount} simboli con significati rapidi, domande di riflessione e temi collegati per passare da una definizione generale al contesto del tuo sogno.",
+    "page_title": "Dizionario dei sogni dalla A alla Z gratis | Noctalia",
+    "meta_description": "Cerca tra {symbolCount} simboli dei sogni senza registrarti. Dai denti che cadono al mare agitato, confronta le scene e scopri come cambia il significato.",
+    "og_title": "Dizionario dei sogni dalla A alla Z gratis",
+    "og_description": "Cerca tra {symbolCount} simboli dei sogni senza registrarti. Dai denti che cadono al mare agitato, confronta le scene e scopri come cambia il significato.",
+    "twitter_title": "Dizionario dei sogni dalla A alla Z gratis",
+    "twitter_description": "Cerca tra {symbolCount} simboli dei sogni senza registrarti. Dai denti che cadono al mare agitato, confronta le scene e scopri come cambia il significato.",
+    "h1_text": "Dizionario dei sogni dalla A alla Z",
+    "intro_paragraph": "Cerca gratis tra {symbolCount} simboli. Prova con “perdere i denti” o “mare agitato”.",
     "hero_search_placeholder": "Cerca un simbolo (acqua, serpente, caduta…)",
     "sticky_search_placeholder": "Cerca un simbolo (acqua, serpente, caduta…)",
     "no_results_text": "Nessun simbolo trovato per",
@@ -508,6 +621,24 @@
         }
       ],
       "footer": "Nessun simbolo dei sogni ha un unico significato universale."
+    },
+    "search_aliases": {
+      "teeth": [
+        "perdere i denti",
+        "denti che cadono"
+      ],
+      "ocean": [
+        "mare agitato"
+      ],
+      "snake": [
+        "morso di serpente"
+      ],
+      "chase": [
+        "essere inseguiti"
+      ],
+      "falling": [
+        "cadere nel vuoto"
+      ]
     }
   },
   "pt-br": {
@@ -564,8 +695,27 @@
     ],
     "analyze_heading": "Do significado no dicionário ao contexto do seu sonho",
     "analyze_text": "Um dicionário diz o que um símbolo pode significar. O Noctalia ajuda com a pergunta seguinte: o que ele estava fazendo no seu sonho, com as emoções, as pessoas e o cenário de que você se lembra?",
-    "related_heading": "Artigos relacionados",
-    "related_articles": [],
+    "related_heading": "Como explorar seu sonho",
+    "related_articles": [
+      {
+        "tag": "Perguntas frequentes",
+        "title": "E se o sonho tiver vários símbolos?",
+        "desc": "Veja como um rosto conhecido no meio da multidão pode mudar a leitura do sonho.",
+        "href": "/pt-br/perguntas-frequentes#varios-simbolos"
+      },
+      {
+        "tag": "Diário",
+        "title": "Conte o sonho em voz alta",
+        "desc": "Registre a cena e a emoção que você sentiu antes de esquecer os detalhes.",
+        "href": "/pt-br/diario-de-sonhos-por-voz"
+      },
+      {
+        "tag": "Dicionário",
+        "title": "Compare duas cenas com uma casa",
+        "desc": "Explore como o contexto muda o sentido de uma mesma imagem.",
+        "href": "/pt-br/app-dicionario-de-sonhos"
+      }
+    ],
     "reflection_guide": {
       "kicker": "Símbolos dos sonhos · Guia de reflexão",
       "title": "Um símbolo é uma pergunta, não uma resposta",

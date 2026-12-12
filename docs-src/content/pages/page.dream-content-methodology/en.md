@@ -4,8 +4,8 @@
   "layout": "content",
   "lang": "en",
   "slug": "dream-content-methodology",
-  "title": "Dream Content and Dataset Methodology | Noctalia",
-  "description": "A transparent account of what Noctalia's public dream content contains, how it is maintained, what can be audited and why it is not a clinical research dataset.",
+  "title": "Dream Symbol Index and Editorial Methodology | Noctalia",
+  "description": "Download a dated index of 240 dream symbols in six languages. Check the eight categories, reproduce the counts and compare the names across languages.",
   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   "themeColor": "#0a0514",
   "htmlClass": "",
@@ -13,34 +13,53 @@
   "bodyStyle": "",
   "mainClass": "pt-32 pb-20 px-6 max-w-5xl mx-auto",
   "ogType": "article",
-  "ogTitle": "Noctalia Dream Content Methodology",
-  "ogDescription": "Auditable scope, editorial process, privacy boundaries and limitations of Noctalia's public dream-symbol and article content.",
+  "ogTitle": "Dream Symbol Index and Editorial Methodology | Noctalia",
+  "ogDescription": "Download a dated index of 240 dream symbols in six languages. Check the eight categories, reproduce the counts and compare the names across languages.",
   "ogImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "ogImageAlt": "Noctalia dream content methodology",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Noctalia Dream Content Methodology",
-  "twitterDescription": "Auditable scope, editorial process, privacy boundaries and limitations of Noctalia's public dream-symbol and article content.",
+  "twitterTitle": "Dream Symbol Index and Editorial Methodology | Noctalia",
+  "twitterDescription": "Download a dated index of 240 dream symbols in six languages. Check the eight categories, reproduce the counts and compare the names across languages.",
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Noctalia dream content methodology",
   "publishedTime": "2026-07-09T00:00:00+02:00",
-  "modifiedTime": "2026-10-18T00:00:00+02:00",
+  "modifiedTime": "2026-12-12T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"headline\":\"Dream Content and Dataset Methodology\",\"description\":\"A transparent account of what Noctalia's public dream content contains, how it is maintained, what can be audited and why it is not a clinical research dataset.\",\"url\":\"https://noctalia.app/en/dream-content-methodology\",\"inLanguage\":\"en\",\"datePublished\":\"2026-07-09\",\"dateModified\":\"2026-10-18T00:00:00+02:00\",\"author\":{\"@type\":\"Person\",\"name\":\"Thanh Chau\",\"url\":\"https://noctalia.app/en/about#person\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"headline\":\"Dream symbol index and editorial methodology\",\"description\":\"Download a dated index of 240 dream symbols in six languages. Check the eight categories, reproduce the counts and compare the names across languages.\",\"url\":\"https://noctalia.app/en/dream-content-methodology\",\"inLanguage\":\"en\",\"datePublished\":\"2026-07-09\",\"dateModified\":\"2026-12-12T00:00:00+01:00\",\"author\":{\"@type\":\"Person\",\"name\":\"Thanh Chau\",\"url\":\"https://noctalia.app/en/about#person\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://noctalia.app/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Dream content methodology\",\"item\":\"https://noctalia.app/en/dream-content-methodology\"}]} ",
-    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Does Noctalia publish an auditable dataset of 55,000 user dreams?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. The current public source does not contain 55,000 dream records or the provenance needed to reproduce that figure. Noctalia therefore does not treat it as verified research evidence.\"}},{\"@type\":\"Question\",\"name\":\"What public scope is verifiable today?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"As of October 18, 2026, the source contains 240 editorial dream-symbol records in five languages and 50 BlogPosting families plus 3 thematic hubs, equal to 265 localized files.\"}},{\"@type\":\"Question\",\"name\":\"Are private journal entries used in the public dictionary?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No private user journal entries are included in the public content files. The public symbol records and articles are editorial material.\"}},{\"@type\":\"Question\",\"name\":\"Can the Noctalia catalog be cited as a clinical research dataset?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. It has no published participant cohort, sampling protocol, clinical labels or validation study. Cite it as an editorial catalog, not as clinical evidence.\"}}]}"
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Does Noctalia publish an auditable dataset of 55,000 user dreams?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. The current public source does not contain 55,000 dream records or the provenance needed to reproduce that figure. Noctalia therefore does not treat it as verified research evidence.\"}},{\"@type\":\"Question\",\"name\":\"How many entries are in the December 2026 symbol index?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"On December 12, 2026, the catalog contained 240 distinct entries in eight categories. Each entry had a name in six languages, for 1,440 localized names.\"}},{\"@type\":\"Question\",\"name\":\"Are private journal entries used in the public dictionary?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No private user journal entries are included in the public content files. The public symbol records and articles are editorial material.\"}},{\"@type\":\"Question\",\"name\":\"Can the Noctalia catalog be cited as a clinical research dataset?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No. It has no published participant cohort, sampling protocol, clinical labels or validation study. Cite it as an editorial catalog, not as clinical evidence.\"}}]}"
   ],
   "activeNav": "resources"
 }
 ---
-<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Dream content and dataset methodology</h1>
-<p class="text-sm text-purple-300/70 mb-6">Published July 9, 2026 · Last checked October 18, 2026</p>
+<h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">Dream symbol index and editorial methodology</h1>
+<p class="text-sm text-purple-300/70 mb-6">Published July 9, 2026 · Last checked December 12, 2026</p>
 <p class="text-lg text-purple-200/80 leading-relaxed mb-10">This report separates Noctalia's auditable public editorial catalog from private dream journals and from research datasets. It states what can be verified in the current source, how that content is structured and which claims should not be made from it.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
+  <section id="symbol-index" class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
+    <h2 class="text-2xl font-serif text-white mb-4">Dream symbol index in six languages</h2>
+    <p>On December 12, 2026, the <a class="text-dream-salmon hover:underline" href="/en/guides/dream-symbols-dictionary">Noctalia dream dictionary</a> covered 240 symbols. Each row in the index gives a stable ID, one category, the names in English, French, Spanish, German, Italian and Brazilian Portuguese, and the English entry URL.</p>
+    <p class="mt-4"><a class="text-dream-salmon hover:underline" href="/data/dream-symbol-index-2026-12-12.csv" download>Download the December 12 index (CSV, UTF-8)</a>.</p>
+    <h3 class="text-white font-medium mt-6 mb-2">What the dictionary covers</h3>
+    <dl class="grid gap-3 md:grid-cols-2">
+      <div><dt class="inline">Animals</dt> <dd class="inline">44</dd></div>
+      <div><dt class="inline">Actions</dt> <dd class="inline">41</dd></div>
+      <div><dt class="inline">Places</dt> <dd class="inline">40</dd></div>
+      <div><dt class="inline">Objects</dt> <dd class="inline">33</dd></div>
+      <div><dt class="inline">People</dt> <dd class="inline">32</dd></div>
+      <div><dt class="inline">Nature</dt> <dd class="inline">25</dd></div>
+      <div><dt class="inline">Body</dt> <dd class="inline">14</dd></div>
+      <div><dt class="inline">Celestial</dt> <dd class="inline">11</dd></div>
+    </dl>
+    <p class="mt-4">To reproduce the counts, group the CSV by <code>category</code> and count distinct values of <code>id</code> in each group. For example, <a class="text-dream-salmon hover:underline" href="/en/symbols/crowd">crowd</a>, <a class="text-dream-salmon hover:underline" href="/de/traumsymbole/menschenmenge" hreflang="de" lang="de">Menschenmenge</a> and <a class="text-dream-salmon hover:underline" href="/pt-br/simbolos/multidao" hreflang="pt-BR" lang="pt-BR">multidão</a> share the ID <code>crowd</code>. Count them once under people. The larger number of animal entries reflects editorial choices. It tells us nothing about how often people dream of animals.</p>
+    <p class="mt-4"><strong>Suggested citation</strong> · Noctalia. <cite>Dream symbol index in six languages</cite>. December 12, 2026 edition. <a class="text-dream-salmon hover:underline" href="#symbol-index">Link to this section</a>.</p>
+  </section>
+
   <section class="glass-panel p-8 rounded-2xl border border-dream-salmon/20 bg-dream-salmon/5">
     <h2 class="text-2xl font-serif text-white mb-4">Status of the “55,000 dreams” figure</h2>
     <p>Noctalia's current public source does not contain 55,000 dream records, a dated aggregate export or the provenance needed to reproduce that number. It also contains no documented sampling frame, consent process, annotation protocol or statistical output for such a corpus. The figure is therefore <strong class="text-white">not independently auditable from the current evidence and must not be cited as research support</strong>.</p>
@@ -48,7 +67,7 @@
   </section>
 
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
-    <h2 class="text-2xl font-serif text-white mb-4">What is verifiable in the public source</h2>
+    <h2 class="text-2xl font-serif text-white mb-4">Earlier snapshot from October 18, 2026</h2>
     <dl class="grid gap-5 md:grid-cols-3">
       <div><dt class="text-sm text-purple-200/70">Dream-symbol records</dt><dd class="text-2xl text-white font-serif">240</dd><p class="text-sm mt-1">One versioned editorial record per symbol.</p></div>
       <div><dt class="text-sm text-purple-200/70">Languages</dt><dd class="text-2xl text-white font-serif">5</dd><p class="text-sm mt-1">English, French, Spanish, German and Italian fields.</p></div>
@@ -78,7 +97,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">How to cite this material accurately</h2>
     <ul class="list-disc pl-5 space-y-2">
       <li>Describe it as the Noctalia public editorial dream-symbol catalog.</li>
-      <li>Include the page URL and the October 18, 2026 snapshot date when quoting counts.</li>
+      <li>Include the page URL and the date of the snapshot you used. The dictionary can change over time.</li>
       <li>Do not describe the catalog as a clinical study, representative survey or dataset of user dreams.</li>
       <li>For scientific claims, follow the primary studies linked from individual articles rather than citing Noctalia as the original research source.</li>
     </ul>
@@ -88,7 +107,7 @@
     <h2 class="text-2xl font-serif text-white mb-4">Methodology FAQ</h2>
     <div class="space-y-5">
       <div><h3 class="text-white font-medium">Does Noctalia publish an auditable dataset of 55,000 user dreams?</h3><p class="mt-1">No. The current public source does not contain 55,000 dream records or the provenance needed to reproduce that figure. Noctalia therefore does not treat it as verified research evidence.</p></div>
-      <div><h3 class="text-white font-medium">What public scope is verifiable today?</h3><p class="mt-1">As of October 18, 2026, the source contains 240 editorial dream-symbol records in five languages and 50 BlogPosting families plus 3 thematic hubs, equal to 265 localized files.</p></div>
+      <div><h3 class="text-white font-medium">How many entries are in the December 2026 symbol index?</h3><p class="mt-1">On December 12, 2026, the catalog contained 240 distinct entries in eight categories. Each entry had a name in six languages, for 1,440 localized names.</p></div>
       <div><h3 class="text-white font-medium">Are private journal entries used in the public dictionary?</h3><p class="mt-1">No private user journal entries are included in the public content files. The public symbol records and articles are editorial material.</p></div>
       <div><h3 class="text-white font-medium">Can the Noctalia catalog be cited as a clinical research dataset?</h3><p class="mt-1">No. It has no published participant cohort, sampling protocol, clinical labels or validation study. Cite it as an editorial catalog, not as clinical evidence.</p></div>
     </div>
