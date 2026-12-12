@@ -364,6 +364,8 @@ for (const mode of ['light', 'dark'] as const) {
     await readable(page, info, `reflection-${mode}`);
     await page.getByTestId('btn.dreamCategory.symbols').click();
     await artwork(page, 'dialogue', mode);
+    await expect(page.getByTestId('chat.suggestion')).toBeVisible();
+    await page.getByTestId('chat.button.send').click();
     await expect(page.getByTestId('btn.exploration360.synthesis').filter({ visible: true })).toBeEnabled();
     await readable(page, info, `dialogue-${mode}`);
     await page.getByRole('button', { name: 'Retour', exact: true }).click();

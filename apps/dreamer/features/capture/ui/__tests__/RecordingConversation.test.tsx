@@ -1,6 +1,9 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native-legacy';
 import { RecordingConversation } from '../RecordingConversation';
+import { DoorQuestionNote } from '../DoorQuestionNote';
+import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
+import { useTheme } from '@/shared/design/ThemeContext';
 import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('react-native/Libraries/Components/Keyboard/Keyboard', () => ({
@@ -39,6 +42,32 @@ function props() {
     onAnswerChange: jest.fn(), onAnswerSubmit: jest.fn(),
   };
 }
+
+it('keeps the door prompt out of the voice transcript, questions and replies', () => {
+  const callbacks = { ...props(), transcript: '', storyTranscript: '', question: null };
+  function FirstDream() {
+    const [folded, setFolded] = React.useState(false);
+    const { colors, mode } = useTheme();
+    return <RecordingConversation {...callbacks} marginNote={
+      <DoorQuestionNote association="start" tokens={getNoctaliaDesignTokens(colors, mode)}
+        folded={folded} onToggle={() => setFolded(!folded)} />
+    } />;
+  }
+  const view = render(<FirstDream />);
+  const question = 'onboarding.story.explore.followup_start';
+  expect(view.getByText(question)).toBeTruthy();
+  expect(view.queryByTestId('recording-conversation-question')).toBeNull();
+  expect(view.getByTestId('recording-conversation-answer').props.value).toBe('');
+  fireEvent.press(view.getByLabelText('recording.door_question.hide'));
+  expect(view.queryByText(question)).toBeNull();
+  fireEvent.press(view.getByLabelText('recording.door_question.show'));
+  expect(view.getByText(question)).toBeTruthy();
+  expect(callbacks.onAnswerChange).not.toHaveBeenCalled();
+  expect(callbacks.onAnswerSubmit).not.toHaveBeenCalled();
+  expect(callbacks.onVoice).not.toHaveBeenCalled();
+  fireEvent.changeText(view.getByTestId('recording-conversation-answer'), 'Un jardin.');
+  expect(callbacks.onAnswerChange).toHaveBeenCalledWith('Un jardin.');
+});
 
 it('keeps permission preparation distinct from an actually listening microphone', async () => {
   const callbacks = props();

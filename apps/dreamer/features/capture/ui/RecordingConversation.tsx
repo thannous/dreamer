@@ -18,6 +18,8 @@ import { CaptureWeaving } from './CaptureWeaving';
 import { ListeningHalo } from './ListeningHalo';
 
 type Props = {
+  /** A note at the top of the scrollable thread, outside the question and answer model. */
+  marginNote?: React.ReactNode;
   compact?: boolean;
   finishDisabled?: boolean;
   review?: { source: string; text: string; woven?: boolean };
@@ -112,6 +114,7 @@ export function RecordingConversation(props: Props) {
       // When the thread gets shorter (the listening halo, the keyboard), keep the question being
       // answered in view. Not once the woven page shows: it is read from its top.
       onLayout={() => { if (!reviewShown && nearBottom.current) thread.current?.scrollToEnd({ animated: false }); }}>
+      {props.marginNote}
       {sections.map((section, index) => section.text.trim() ? <React.Fragment key={index}>
         {section.question ? <MarkdownText style={[styles.question, { color: tokens.text.primary }]}>{section.question}</MarkdownText> : null}
         <Pressable onPress={props.onReview} disabled={locked || !!props.review} accessibilityRole="button" accessibilityLabel={t('recording.tell.edit')}

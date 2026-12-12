@@ -63,23 +63,25 @@ export type SkyStoryLink = { label: string; onPress: () => void; testID: string 
  * hears the story as it changes, not the hint: it opens dreams on the sky itself. Last, the
  * way to the letter of the latest full moon the sky spans.
  */
-export const TrendsSkyStory = memo(function TrendsSkyStory({ story, idle, link, t, moonLetter }: {
+export const TrendsSkyStory = memo(function TrendsSkyStory({ story, idle, link, t, moonLetter, hintAbove }: {
   /** The chosen constellation's or facet's story, if one is chosen. */
   story: string | null;
   /** Said instead of a story while the lens has nothing to choose. */
   idle: string | null;
   link: SkyStoryLink | null;
+  hintAbove?: boolean;
   t: Translate;
   /** The link to a full moon's letter, when the sky spans one whose letter can be asked for. */
   moonLetter?: { label: string; onPress: () => void } | null;
 }) {
   const caption = story ?? idle;
+  if (!caption && hintAbove && !moonLetter) return null;
   return (
     <View className="gap-1">
       <Text className="text-body-sm leading-[21px] font-sans text-ivory-muted" accessibilityLiveRegion="polite" testID="trends.sky.caption"
         accessibilityLabel={caption ?? undefined} accessibilityElementsHidden={!caption}
         importantForAccessibility={caption ? 'auto' : 'no-hide-descendants'}>
-        {[caption, t('trends.sky.hint')].filter(Boolean).join(' ')}
+        {[caption, hintAbove ? null : t('trends.sky.hint')].filter(Boolean).join(' ')}
       </Text>
       {story && link ? (
         <PressableScale testID={link.testID} onPress={link.onPress} accessibilityRole="button"

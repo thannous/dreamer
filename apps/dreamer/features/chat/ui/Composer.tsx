@@ -8,6 +8,7 @@ import { useKeyboardUp } from '@/apps/dreamer/features/chat/useChatList';
 import { usePrefersReducedMotion } from '@/shared/design/usePrefersReducedMotion';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
 import { useTranslation } from '@/shared/i18n/useTranslation';
+import { whileHeld } from '@/shared/platform/attempt';
 import { useDictationAvailability } from '@/apps/dreamer/core/speech/useDictationAvailability';
 import {
   openGoogleVoiceSettingsBestEffort,
@@ -39,6 +40,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TypeScale } from '@/shared/design/typeScale';
 import { EASING } from '@/shared/ui/motion';
+import { CHAT_TEXT_LIMIT } from '../suggestions';
 
 // Try to import KeyboardStickyView if the native module exists.
 // Guard with NativeModules so Expo Go (no native module) doesn't throw during require.
@@ -100,6 +102,8 @@ interface ComposerRootProps {
   placeholder?: string;
   isLoading?: boolean;
   isDisabled?: boolean;
+  sendDisabled?: boolean;
+  onRecordingChange?: (recording: boolean) => void;
   transcriptionLocale?: string;
   testID?: string;
   micTestID?: string;
@@ -116,6 +120,8 @@ function Root({
   placeholder,
   isLoading = false,
   isDisabled = false,
+  sendDisabled = false,
+  onRecordingChange,
   transcriptionLocale = 'en-US',
   testID,
   micTestID,
@@ -135,6 +141,8 @@ function Root({
   const containerRef = useRef<ViewInstance>(null);
   const textInputRef = useRef<TextInputInstance>(null);
   const localHeight = useSharedValue(0);
+  const [finishingDictation, setFinishingDictation] = useState(false);
+  const stoppingRef = useRef(false);
 
   const handleLanguagePackMissingClose = useCallback(() => {
     setLanguagePackMissingInfo(null);
@@ -190,6 +198,10 @@ function Root({
   } = recordingSession;
 
   useEffect(() => {
+    onRecordingChange?.(isRecording || finishingDictation);
+  }, [finishingDictation, isRecording, onRecordingChange]);
+
+  useEffect(() => {
     const cleanup = setupAppStateListener();
     return () => {
       cleanup();
@@ -210,11 +222,21 @@ function Root({
   }, [startSessionRecording, t, value]);
 
   const stopRecording = useCallback(async (): Promise<string | undefined> => {
-    const result = await stopSessionRecording();
+    // The native hook leaves recording mode before the last words arrive. Keep
+    // the field and the send button locked through that final transition.
+    if (stoppingRef.current) return;
+    setFinishingDictation(true);
+    const result = await whileHeld(stoppingRef, stopSessionRecording, {
+      catch: () => {
+        Alert.alert(t('common.error_title'), t('recording.alert.stop_failed'));
+        return { transcript: '', error: 'stop_failed' };
+      },
+      finally: () => setFinishingDictation(false),
+    });
 
     const base = baseTranscriptRef.current.trim();
     const transcript = result.transcript?.trim();
-    if (transcript) {
+    if (transcript && !result.error) {
       const finalText = base ? `${base} ${transcript}` : transcript;
       onChangeText(finalText);
       return finalText;
@@ -225,10 +247,6 @@ function Root({
       return;
     }
 
-    if (result.error === 'language_pack_missing') {
-      return base;
-    }
-
     if (result.error === 'no_speech') {
       Alert.alert(
         t('recording.alert.no_speech.title'),
@@ -236,7 +254,8 @@ function Root({
       );
     }
 
-    return base;
+    // Leave the draft visible for review. A failed dictation authorizes no send.
+    return undefined;
   }, [baseTranscriptRef, onChangeText, stopSessionRecording, t]);
 
   const handleTextInputPress = useCallback(async () => {
@@ -259,15 +278,18 @@ function Root({
     }
   }, [isRecording, startRecording, stopRecording]);
 
-  const canSend = value.trim().length > 0 && !isLoading && !isDisabled;
+  const disabled = isDisabled || finishingDictation;
+  const canSend = value.trim().length > 0 && value.length <= CHAT_TEXT_LIMIT && !sendDisabled && !isLoading && !disabled;
 
   const handleSend = useCallback(async () => {
+    if (!canSend || stoppingRef.current) return;
     let textOverride: string | undefined;
     if (isRecording) {
       textOverride = await stopRecording();
+      if (!textOverride) return;
     }
     onSend(textOverride?.trim());
-  }, [isRecording, onSend, stopRecording]);
+  }, [canSend, isRecording, onSend, stopRecording]);
 
   const contextValue = useMemo<ComposerContextValue>(() => ({
     value,
@@ -275,7 +297,7 @@ function Root({
     onSend,
     placeholder,
     isLoading,
-    isDisabled,
+    isDisabled: disabled,
     transcriptionLocale,
     testID,
     micTestID,
@@ -293,7 +315,7 @@ function Root({
     onSend,
     placeholder,
     isLoading,
-    isDisabled,
+    disabled,
     transcriptionLocale,
     testID,
     micTestID,
@@ -446,11 +468,12 @@ function Input() {
           : placeholder || t('dream_chat.input.placeholder')
       }
       placeholderTextColor={noctalia.text.secondary}
+      accessibilityLabel={t('dream_chat.input.placeholder')}
       value={value}
       onChangeText={onChangeText}
       onPressIn={handleTextInputPress}
       multiline
-      maxLength={500}
+      maxLength={CHAT_TEXT_LIMIT}
       editable={!isLoading && !isDisabled && !isRecording}
     />
   );
@@ -567,9 +590,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

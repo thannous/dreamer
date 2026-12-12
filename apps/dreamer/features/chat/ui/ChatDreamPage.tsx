@@ -79,6 +79,7 @@ export function ChatDreamPage({ dream, imageUri, onAskAboutSymbol, disabled = fa
                 disabled={disabled}
                 accessibilityRole="button"
                 accessibilityLabel={t('dream_chat.ask_about_symbol', { symbol })}
+                accessibilityHint={t('dream_chat.draft.hint')}
                 style={[styles.chip, {
                   backgroundColor: noctalia.surface.raised,
                   borderColor: noctalia.surface.border,
@@ -105,6 +106,6 @@ const styles = StyleSheet.create({
   symbols: { gap: 8, marginTop: 8 },
   hint: { fontFamily: Fonts.outfit.medium, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 40, justifyContent: 'center', borderRadius: 20, borderWidth: 1, paddingHorizontal: 14 },
+  chip: { minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1, paddingHorizontal: 14 },
   chipLabel: { fontFamily: Fonts.outfit.regular, fontSize: TypeScale.bodySm.fontSize, lineHeight: 20 },
 });

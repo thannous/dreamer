@@ -116,7 +116,7 @@ function DreamCategoriesScreen() {
               return <React.Fragment key={axis.id}>
                 {index > 0 ? <View style={[styles.separator, { backgroundColor: tokens.surface.border }]} /> : null}
                 <Pressable testID={TID.Button.DreamCategory(axis.id)} accessibilityRole="button" accessibilityLabel={t(axis.titleKey)}
-                  accessibilityHint={axis.completed ? t('dream_categories.resume_hint') : t(axis.descriptionKey)}
+                  accessibilityHint={axis.completed ? t('dream_categories.resume_hint') : `${t(axis.promptKey)} ${t('dream_chat.draft.hint')}`}
                   onPress={() => axis.completed ? openChat() : router.push({ pathname: '/dream-chat/[id]', params: { ...getDreamRouteParams(dream), category: axis.id } })}
                   style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
                   <IconSymbol name={CATEGORY_ICONS[axis.id]} size={24} color={iconColor} />
@@ -125,7 +125,7 @@ function DreamCategoriesScreen() {
                       <Text style={[styles.rowTitle, { color: tokens.text.primary }]}>{t(axis.titleKey)}</Text>
                       {axis.completed ? <Text style={[styles.resume, { color: tokens.accent.text }]}>{t('dream_categories.resume')}</Text> : null}
                     </View>
-                    <Text style={[styles.description, { color: tokens.text.secondary }]}>{t(axis.descriptionKey)}</Text>
+                    <Text style={[styles.description, { color: tokens.text.secondary }]}>{t(axis.completed ? axis.descriptionKey : axis.promptKey)}</Text>
                   </View>
                   <IconSymbol name="chevron.right" size={18} color={tokens.accent.text} />
                 </Pressable>

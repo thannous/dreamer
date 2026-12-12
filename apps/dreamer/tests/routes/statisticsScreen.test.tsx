@@ -8,6 +8,8 @@ import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
 
 const mockPush = jest.fn();
 const mockNavigate = jest.fn();
+const mockSetParams = jest.fn();
+let mockParams: Record<string, string> = {};
 const mockSealProps = jest.fn();
 const mockFiguresProps = jest.fn();
 const mockUseDreams = jest.fn();
@@ -46,6 +48,7 @@ afterEach(() => {
   mockPlatformOS = 'web';
   mockUser = null;
   mockSessionGeneration = 0;
+  mockParams = {};
   mockQuota = { tier: 'guest', loading: false, error: null };
 });
 
@@ -68,7 +71,8 @@ const analyzed = (
 });
 
 jest.mock('expo-router', () => ({
-  router: { push: mockPush, navigate: mockNavigate },
+  router: { push: mockPush, navigate: mockNavigate, setParams: mockSetParams },
+  useLocalSearchParams: () => mockParams,
 }));
 
 jest.mock('react-native', () => {
@@ -158,17 +162,19 @@ jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
 jest.mock('@/shared/ui/StandardBottomSheet', () => ({
   StandardBottomSheet: ({ children, actions }: {
     children: React.ReactNode;
-    actions: { primaryTestID: string; onPrimary: () => void };
+    actions?: { primaryTestID: string; onPrimary: () => void };
   }) => (
     <div>
       {children}
-      <button type="button" data-testid={actions.primaryTestID} onClick={actions.onPrimary} />
+      {actions ? <button type="button" data-testid={actions.primaryTestID} onClick={actions.onPrimary} /> : null}
     </div>
   ),
 }));
 jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null }));
 jest.mock('@/shared/ui/icon-symbol', () => ({ IconSymbol: () => null }));
+jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
 jest.mock('@/shared/ui/motion', () => ({
+  Reveal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   PressableScale: ({ children, onPress, testID, accessibilityLabel }: any) => (
     <button type="button" data-testid={testID} aria-label={accessibilityLabel} onClick={onPress}>{children}</button>
   ),
@@ -209,9 +215,13 @@ jest.mock('@/apps/dreamer/features/trends/TrendsReturns', () => ({
   ),
 }));
 jest.mock('@/apps/dreamer/features/trends/TrendsSky', () => ({
-  TrendsSky: ({ sky, onOpenDream }: any) => (
-    <div data-testid="trends.section.sky" data-stars={sky.stars.length}>
+  TrendsSky: ({ sky, onOpenDream, focusIndex, onReadTogether, pair, firstDream, periodUnread, period, onChangePage }: any) => (
+    <div data-testid="trends.section.sky" data-stars={sky.stars.length} data-selected={sky.stars[focusIndex]?.dream.title}
+      data-first={firstDream} data-unread={periodUnread} data-period={period}>
+      <button type="button" data-testid="sky.older" onClick={() => onChangePage(1)} />
       <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
+      {pair ? <button type="button" data-testid="sky.pair"
+        onClick={() => onReadTogether(...pair.stars.map((i: number) => sky.stars[i].dream))} /> : null}
     </div>
   ),
 }));
@@ -464,6 +474,90 @@ describe('Tendances screen', () => {
     mockSessionGeneration++;
     view.rerender(<StatisticsScreen />);
     expect(screen.queryByTestId('trends.preview.dreamTitle')).toBeNull();
+  });
+
+  it('leads with the first star, even without an analysis or a theme', () => {
+    renderJournal([analyzed(nightsAgo(0), { theme: undefined, analysisStatus: 'none', isAnalyzed: false, interpretation: '' })]);
+    const sky = screen.getByTestId('trends.section.sky');
+    expect(sky.getAttribute('data-stars')).toBe('1');
+    expect(sky.getAttribute('data-first')).toBe('true');
+    expect(screen.getByText('trends.sky.header')).toBeTruthy();
+    expect(sky.compareDocumentPosition(screen.getByTestId('trends.section.period')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(sky.compareDocumentPosition(screen.getByTestId('figures')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByTestId('trends.preview.open')).toBeNull();
+    fireEvent.click(screen.getByTestId('sky.newest'));
+    expect(screen.getByTestId('trends.preview.transcript').textContent).toBe('I walked through a quiet hallway.');
+  });
+
+  it('reads the original words once when the title is the transcript itself', () => {
+    const transcript = 'I woke up on the shore.';
+    renderJournal([analyzed(nightsAgo(0), {
+      title: transcript, transcript, theme: undefined, analysisStatus: 'none', isAnalyzed: false, interpretation: '',
+    })]);
+    fireEvent.click(screen.getByTestId('sky.newest'));
+    expect(screen.queryByTestId('trends.preview.dreamTitle')).toBeNull();
+    expect(screen.getByText(transcript)).toBe(screen.getByTestId('trends.preview.transcript'));
+  });
+
+  it('moves a single sky above the dates without calling a filtered dream the first', () => {
+    renderJournal([0, 8, 10, 12, 16, 19].map(days => analyzed(nightsAgo(days))));
+    expect(screen.getByText('trends.title')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('trends.period.7'));
+    expect(screen.getByText('trends.sky.header')).toBeTruthy();
+    const sky = screen.getByTestId('trends.section.sky');
+    expect(sky.getAttribute('data-first')).toBe('false');
+    expect(sky.getAttribute('data-stars')).toBe('1');
+    expect(sky.compareDocumentPosition(screen.getByTestId('trends.section.period')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(screen.getByTestId('trends.period.all'));
+    expect(screen.getByText('trends.title')).toBeTruthy();
+    expect(screen.getByTestId('trends.section.sky').getAttribute('data-stars')).toBe('6');
+  });
+
+  it('uses the sky page dates on the poster while keeping the journal unread count for the entire period', () => {
+    const entries = Array.from({ length: 366 }, (_, i) => analyzed(nightsAgo(i ? 0 : 1) + i, {
+      analysisStatus: 'none', isAnalyzed: false, interpretation: '',
+    }));
+    renderJournal(entries);
+    const firstRange = screen.getByTestId('trends.section.sky').getAttribute('data-period');
+    fireEvent.click(screen.getByTestId('sky.older'));
+    const page = screen.getByTestId('trends.section.sky');
+    expect(page.getAttribute('data-stars')).toBe('1');
+    expect(page.getAttribute('data-period')).not.toBe(firstRange);
+    expect(page.getAttribute('data-unread')).toBe('366');
+  });
+
+  it('arrives from the seal outside the previous period and distinguishes two entries with the same date', () => {
+    const old = nightsAgo(42);
+    const view = renderJournal([analyzed(nightsAgo(0)), analyzed(old, { remoteId: 7, title: 'The other entry' }),
+      analyzed(old, { remoteId: 8, title: 'The requested entry' })]);
+    fireEvent.click(screen.getByTestId('trends.period.7'));
+    fireEvent.click(screen.getByTestId('sky.newest'));
+    mockParams = { star: String(old), remoteId: '8' };
+    view.rerender(<StatisticsScreen />);
+    expect(screen.getByTestId('trends.section.sky').getAttribute('data-selected')).toBe('The requested entry');
+    expect(screen.getByTestId('trends.section.sky').getAttribute('data-stars')).toBe('3');
+    expect(screen.queryByTestId('trends.preview.open')).toBeNull();
+    expect(mockSetParams).toHaveBeenCalledWith({ star: undefined, remoteId: undefined, clientRequestId: undefined });
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('leaves an ambiguous legacy star unselected', () => {
+    mockParams = { star: String(nightsAgo(0)) };
+    renderJournal([analyzed(nightsAgo(0), { remoteId: 1 }), analyzed(nightsAgo(0), { remoteId: 2 })]);
+    expect(screen.getByTestId('trends.section.sky').getAttribute('data-selected')).toBeNull();
+    expect(screen.queryByTestId('trends.preview.open')).toBeNull();
+  });
+
+  it('shows both complete original texts only on request, then opens the chosen entry', () => {
+    const a = analyzed(nightsAgo(2), { transcript: 'I came home to a blue house.' });
+    const b = analyzed(nightsAgo(1), { transcript: 'The same house by the sea.', remoteId: 55 });
+    renderJournal([a, b]);
+    expect(screen.queryByTestId('trends.preview.story.0')).toBeNull();
+    fireEvent.click(screen.getByTestId('sky.pair'));
+    expect(screen.getByTestId('trends.preview.story.0').textContent).toBe(a.transcript);
+    expect(screen.getByTestId('trends.preview.story.1').textContent).toBe(b.transcript);
+    fireEvent.click(screen.getByTestId('trends.preview.open.1'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: { id: String(b.id), remoteId: '55' } });
   });
 
   it('reads on the new day once midnight passes with the page open', () => {

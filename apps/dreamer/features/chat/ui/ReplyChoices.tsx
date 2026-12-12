@@ -6,6 +6,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { Fonts } from '@/shared/design/theme';
 import { TypeScale } from '@/shared/design/typeScale';
 import { PressableScale } from '@/shared/ui/motion';
+import { useTranslation } from '@/shared/i18n/useTranslation';
 
 type ReplyChoicesProps = {
   choices: string[];
@@ -15,8 +16,9 @@ type ReplyChoicesProps = {
   maxWidth?: number;
 };
 
-/** The names a reply offers to choose from, answered with a tap instead of typed back. */
+/** A tap offers this name to the composer, ready to put into the writer's own words. */
 export function ReplyChoices({ choices, onChoose, disabled = false, maxWidth }: ReplyChoicesProps) {
+  const { t } = useTranslation();
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const column: ViewStyle | undefined = maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : undefined;
@@ -30,6 +32,7 @@ export function ReplyChoices({ choices, onChoose, disabled = false, maxWidth }: 
           disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={choice}
+          accessibilityHint={t('dream_chat.draft.hint')}
           accessibilityState={{ disabled }}
           style={[styles.chip, {
             borderColor: noctalia.accent.base,
@@ -46,6 +49,6 @@ export function ReplyChoices({ choices, onChoose, disabled = false, maxWidth }: 
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 16 },
-  chip: { minHeight: 40, justifyContent: 'center', borderRadius: 20, borderWidth: 1, paddingHorizontal: 16 },
+  chip: { minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1, paddingHorizontal: 16 },
   label: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, lineHeight: 20 },
 });

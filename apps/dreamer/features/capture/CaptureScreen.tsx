@@ -12,6 +12,8 @@ import { parseCaptureEditableDraft, serializeCaptureEditableDraft, updateCapture
 import { CaptureReviewPanel } from '@/apps/dreamer/features/capture/ui/CaptureReviewPanel';
 import { buildCaptureNarrative, decodeCaptureDraft, encodeCaptureReview, type CaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { RecordingConversation } from '@/apps/dreamer/features/capture/ui/RecordingConversation';
+import { DoorQuestionNote } from './ui/DoorQuestionNote';
+import type { DoorAssociation } from '@/apps/dreamer/features/onboarding/doorQuestion';
 import { useCaptureConversation } from '@/apps/dreamer/features/capture/conversation/useCaptureConversation';
 import { useCaptureSave } from '@/apps/dreamer/features/capture/useCaptureSave';
 import { useCaptureReviewPreparation } from '@/apps/dreamer/features/capture/useCaptureReviewPreparation';
@@ -157,6 +159,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const {
     state: onboardingState,
     scope: onboardingScope,
+    doorQuestion,
     transition: transitionOnboarding,
   } = useOnboarding();
   const insets = useSafeAreaInsets();
@@ -296,6 +299,18 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const [appliedEntry, setAppliedEntry] = useState<{
     intent: NonNullable<typeof resolvedRecordingEntryIntent>; clearParams: boolean;
   } | null>(null);
+  const [doorNote, setDoorNote] = useState<{ entryId: string; association: DoorAssociation; folded: boolean }>();
+  const toggleDoorNote = useCallback(() => {
+    setDoorNote(current => current && { ...current, folded: !current.folded });
+  }, []);
+  useLayoutEffect(() => {
+    if (!appliedEntry || !isHydrated) return;
+    const association = doorQuestion?.take(onboardingScope, appliedEntry.intent);
+    // A restored draft already belongs to a different story.
+    if (association && !transcriptRef.current.trim()) {
+      setDoorNote({ entryId: appliedEntry.intent.entryId, association, folded: false });
+    }
+  }, [appliedEntry, doorQuestion, isHydrated, onboardingScope]);
   const activePostSaveRef = useRef<'confirm_analysis' | 'journal_first' | null>(null);
   const captureStartedTrackedRef = useRef(false);
   const restoredPendingIntentRef = useRef<string | null>(null);
@@ -571,6 +586,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   );
 
   const resetComposer = useCallback(() => {
+    setDoorNote(undefined);
     captureReviewRef.current = null;
     setCaptureReview(null);
     setReviewExitStep(null);
@@ -1242,6 +1258,11 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 
 
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
+  const marginNote = doorNote && doorNote.entryId === appliedEntry?.intent.entryId
+    && !editableCapture && !captureReview && !isFormatting
+    ? <DoorQuestionNote association={doorNote.association} tokens={noctalia} folded={doorNote.folded}
+        onToggle={toggleDoorNote} />
+    : null;
   const gradientColors = noctalia.screen.gradient;
   const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= DESKTOP_BREAKPOINT;
   // On the iPhone Duo the navigation stands in the side column, beside the screen.
@@ -1960,6 +1981,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                   }}
                 />
 
+                {inputMode !== 'voice' ? marginNote : null}
                 {editableCapture ? <CaptureDraftEditor draft={editableCapture} disabled={interactionDisabled}
                   onChange={handleCaptureSectionChange} onClose={closeCaptureEditor} /> : captureReview && inputMode !== 'voice' ? <CaptureReviewPanel
                   text={captureReview.text} source={captureReview.source} disabled={interactionDisabled} onExit={openReviewExit}
@@ -1971,6 +1993,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                 /> : inputMode === 'voice' ? (
                   <RecordingConversation
                     key={captureRestartCount}
+                    marginNote={marginNote}
                     compact={isCompactLandscape}
                     finishDisabled={isSaveDisabled}
                     review={captureReview ?? undefined}

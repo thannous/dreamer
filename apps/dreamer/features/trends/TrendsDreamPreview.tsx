@@ -4,22 +4,36 @@ import { Image as NativeImage, ScrollView, Text, View, useWindowDimensions } fro
 
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { DreamStar } from '@/apps/dreamer/core/ui/DreamStar';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
 import { SEAL_EMBLEMS, SEAL_GOLD } from '@/apps/dreamer/features/journal/story/sealEmblems';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { PressableScale } from '@/shared/ui/motion';
+import { PressableScale, Reveal } from '@/shared/ui/motion';
+import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 
 const SEAL_WINDOW = getNoctaliaPalette('dark').background;
 
-function DreamPreviewSeal({ theme }: { theme: DreamTheme }) {
+// A provisional title often repeats the first line, sometimes cut in mid-word.
+function repeatsStory(dream: DreamAnalysis) {
+  const story = dream.transcript?.trim();
+  const title = dream.title?.trim();
+  if (!story || !title) return false;
+  const start = title.replace(/(?:\.\.\.|…)$/u, '').trimEnd();
+  return title === story || (start !== title && start.length > 0 && story.startsWith(start));
+}
+
+function DreamPreviewSeal({ theme }: { theme?: DreamTheme }) {
   return (
     <View testID="trends.preview.seal" className="h-[88px] w-[88px] items-center justify-center self-center rounded-full border border-champagne-soft"
       style={{ backgroundColor: SEAL_WINDOW }} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <NativeImage source={SEAL_EMBLEMS[theme]} tintColor={SEAL_GOLD} resizeMode="contain" style={{ width: 54, height: 54 }} />
+      {theme ? (
+        <NativeImage source={SEAL_EMBLEMS[theme]} tintColor={SEAL_GOLD} resizeMode="contain" style={{ width: 54, height: 54 }} />
+      ) : <Reveal distance={-10}><DreamStar size={84} /></Reveal>}
     </View>
   );
 }
@@ -34,7 +48,7 @@ function DreamPreviewMedia({ dream, label, inline }: { dream: DreamAnalysis; lab
   ].find((candidate) => candidate?.uri && !unavailable.includes(candidate.uri));
   const uri = source?.uri;
   if (!uri && !media.loading) {
-    return dream.theme && DREAM_THEMES.includes(dream.theme) ? <DreamPreviewSeal theme={dream.theme} /> : null;
+    return <DreamPreviewSeal theme={dream.theme && DREAM_THEMES.includes(dream.theme) ? dream.theme : undefined} />;
   }
 
   return (
@@ -55,8 +69,9 @@ function DreamPreviewMedia({ dream, label, inline }: { dream: DreamAnalysis; lab
   );
 }
 
-export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek }: {
+export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek, together = false }: {
   dreams: readonly DreamAnalysis[];
+  together?: boolean;
   onClose: () => void;
   onOpenDream: (dream: DreamAnalysis) => void;
   onOpenWeek?: () => void;
@@ -70,7 +85,36 @@ export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek }:
 
   const titleOf = (item: DreamAnalysis) => item.title?.trim() || t('trends.nights.untitled');
   const transcript = dream.transcript?.trim();
+  const showTitle = !repeatsStory(dream);
   const inlineIllustration = width >= 375 && fontScale < 1.4;
+
+  // Both original stories in one scroll. No media request or generated commentary
+  // is needed to read the words together. Each date leads to its own journal page.
+  if (together) return (
+    <StandardBottomSheet visible onClose={onClose} title={t('trends.sky.pair.read')}
+      closeButton={{ label: t('journal.detail.share_modal.close'), testID: 'trends.preview.close' }}
+      testID="trends.preview.together">
+      <View className="gap-5 pb-2">
+        {dreams.map((item, index) => (
+          <View key={getDreamIdentityKey(item)} className={index ? 'gap-2 border-t border-line pt-5' : 'gap-2'}>
+            <Text className="font-sans text-caption text-champagne-on">{formatDreamDate(item.id)}</Text>
+            {!repeatsStory(item) ? (
+              <Text accessibilityRole="header" className="font-display-semibold text-h3 text-ivory">{titleOf(item)}</Text>
+            ) : null}
+            <Text testID={`trends.preview.story.${index}`} className="font-serif text-[18px] leading-7 text-ivory">
+              {item.transcript}
+            </Text>
+            <PressableScale testID={`trends.preview.open.${index}`} accessibilityRole="button"
+              accessibilityLabel={`${t('trends.preview.open')}, ${titleOf(item)}, ${formatDreamDate(item.id)}`}
+              onPress={() => { onClose(); onOpenDream(item); }}
+              className="min-h-[48px] self-start justify-center">
+              <Text className="font-sans-medium text-body-sm text-champagne-on">{t('trends.preview.open')}</Text>
+            </PressableScale>
+          </View>
+        ))}
+      </View>
+    </StandardBottomSheet>
+  );
 
   return (
     <StandardBottomSheet
@@ -102,7 +146,7 @@ export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek }:
               const active = selectedIndex === index;
               const date = formatDate(item.id, { day: 'numeric', month: 'short' });
               return (
-                <PressableScale key={item.id} onPress={() => setSelectedIndex(index)} accessibilityRole="button"
+                <PressableScale key={getDreamIdentityKey(item)} onPress={() => setSelectedIndex(index)} accessibilityRole="button"
                   accessibilityState={{ selected: active }} accessibilityLabel={`${titleOf(item)}, ${date}`}
                   testID={`trends.preview.dream.${index}`}
                   className={`min-h-[44px] max-w-[174px] justify-center rounded-xl border px-3 py-2 ${active ? 'border-champagne-soft bg-champagne-dim' : 'border-line bg-ink-card'}`}>
@@ -113,20 +157,23 @@ export function TrendsDreamPreview({ dreams, onClose, onOpenDream, onOpenWeek }:
             })}
           </ScrollView>
         ) : null}
-        <View className={`gap-3 rounded-2xl border border-line bg-ink-card p-4 ${inlineIllustration ? 'flex-row items-center' : ''}`}>
+        <View className={`overflow-hidden gap-3 rounded-2xl border border-line bg-ink-card p-4 ${inlineIllustration ? 'flex-row items-center' : ''}`}>
+          <JournalPaper />
           <DreamPreviewMedia key={dream.id} dream={dream} inline={inlineIllustration}
             label={t('analysis.reading.image_alt', { title: titleOf(dream) })} />
-          <View className={`min-w-0 gap-1.5 ${inlineIllustration ? 'flex-1' : ''}`}>
+          <Reveal key={getDreamIdentityKey(dream)} delay={110} distance={7} className={`min-w-0 gap-1.5 ${inlineIllustration ? 'flex-1' : ''}`}>
             <Text className="font-sans text-caption text-ivory-muted">{formatDreamDate(dream.id)}</Text>
-            <Text accessibilityRole="header" testID="trends.preview.dreamTitle" className="font-display-semibold text-h3 text-ivory">
-              {titleOf(dream)}
-            </Text>
+            {showTitle ? (
+              <Text accessibilityRole="header" testID="trends.preview.dreamTitle" className="font-display-semibold text-h3 text-ivory">
+                {titleOf(dream)}
+              </Text>
+            ) : null}
             {transcript ? (
-              <Text numberOfLines={4} testID="trends.preview.transcript" className="mt-1 font-sans text-body leading-6 text-ivory">
+              <Text numberOfLines={showTitle ? 4 : 6} testID="trends.preview.transcript" className="mt-1 font-serif text-[18px] leading-7 text-ivory">
                 {transcript}
               </Text>
             ) : null}
-          </View>
+          </Reveal>
         </View>
       </View>
     </StandardBottomSheet>

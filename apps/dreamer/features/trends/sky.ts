@@ -1,12 +1,13 @@
 import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { emotionFamilies } from '@/apps/dreamer/features/trends/model';
 import { fullMoonMorningKey, fullMoonsBetween, isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import type { EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
-/** Beyond a year of nightly dreams, the oldest stars give way to the newest. */
+/** Keep the cost of drawing and spacing stars bounded, even in a journal spanning years. */
 export const MAX_SKY_STARS = 365;
 
 /** A dream's star: across the sky by the hour it was noted, at a height of its own. */
@@ -41,9 +42,11 @@ export type DreamSky = {
   constellations: SkyConstellation[];
   /** Every dream of the period, drawn or not: more than `stars` once the cap applies. */
   total: number;
+  /** Pages count back from the newest dreams. Omitted while the sky fits on one page. */
+  page?: number;
   /** Local midnight of the first night drawn: the period's start, or later once the cap applies. */
   start: number;
-  /** Local midnight of the last night drawn: the period's last day, today. */
+  /** Local midnight of the last night drawn. Today only on the latest page. */
   end: number;
   /** Local midnight of the night at the middle of the sky. */
   middle: number;
@@ -105,6 +108,7 @@ export function buildDreamSky(
   dreams: readonly DreamAnalysis[],
   range: { start: number; end: number },
   symbols: readonly PeriodSymbol[],
+  pageOrDream: number | DreamAnalysis = 0,
 ): DreamSky {
   const inPeriod = dreams
     .filter((dream) => Number.isFinite(dream.id))
@@ -113,11 +117,17 @@ export function buildDreamSky(
       return day >= range.start && day <= range.end;
     })
     .sort((a, b) => a.id - b.id);
-  const shown = inPeriod.slice(-MAX_SKY_STARS);
+  const index = typeof pageOrDream === 'number' ? -1 : inPeriod.indexOf(pageOrDream);
+  const requested = typeof pageOrDream === 'number' ? pageOrDream
+    : index < 0 ? 0 : Math.floor((inPeriod.length - 1 - index) / MAX_SKY_STARS);
+  const page = Math.max(0, Math.min(requested, Math.ceil(inPeriod.length / MAX_SKY_STARS) - 1));
+  const past = inPeriod.length - page * MAX_SKY_STARS;
+  const shown = inPeriod.slice(Math.max(0, past - MAX_SKY_STARS), past);
   // Once the oldest dreams give way, the sky opens on the first night it still draws:
   // measured from the period's start, the newest stars would crowd into its last part.
   const start = shown.length < inPeriod.length ? startOfLocalDay(shown[0].id) : range.start;
-  const span = Math.max(1, endOfLocalDay(range.end) - start);
+  const end = startOfLocalDay(page > 0 ? shown[shown.length - 1].id : range.end);
+  const span = Math.max(1, endOfLocalDay(end) - start);
   const stars = shown.map((dream) => ({
     dream,
     x: Math.min(1, Math.max(0, (dream.id - start) / span)),
@@ -125,18 +135,17 @@ export function buildDreamSky(
     analyzed: isDreamAnalyzed(dream),
     fullMoon: isFullMoonDream(dream.id),
   }));
-  const at = new Map(stars.map((star, index) => [star.dream.id, index]));
+  const at = new Map(stars.map((star, index) => [getDreamIdentityKey(star.dream), index]));
   const constellations = symbols
     .map(({ symbol }) => ({
       symbol,
       // Only analyzed dreams, as Tendances counts a symbol's returns: a dream read again
       // keeps its symbols in the index while its new reading is on its way.
       stars: symbol.appearances
-        .map(({ dream }) => at.get(dream.id))
+        .map(({ dream }) => at.get(getDreamIdentityKey(dream)))
         .filter((index): index is number => index !== undefined && stars[index].analyzed),
     }))
     .filter((constellation) => constellation.stars.length >= 2);
-  const end = startOfLocalDay(range.end);
   // Rounded: a night the clocks change lasts 23 or 25 hours.
   const nightCount = Math.max(1, Math.round((end - start) / DAY) + 1);
   const dreamt = new Set(inPeriod.map((dream) => startOfLocalDay(dream.id)));
@@ -158,6 +167,7 @@ export function buildDreamSky(
     stars,
     constellations,
     total: inPeriod.length,
+    ...(inPeriod.length > MAX_SKY_STARS ? { page } : {}),
     start,
     end,
     middle: startOfLocalDay(start + span / 2),

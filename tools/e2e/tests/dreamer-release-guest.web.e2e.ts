@@ -5,6 +5,27 @@ import { isolateWeb } from '../web-fixtures';
 import { webEngine } from '../web-engine';
 import { MOCK_PAINTING, answerAiConsent, imageShown, journal, leaveGuidedStories, openQuickSettings, startGuest } from '../dreamer-release-fixtures';
 
+test('a guest follows the first star back to the original words without AI', async ({ app, screen, browser }) => {
+  await isolateWeb(browser, app);
+  await startGuest(app, screen, browser);
+  const story = 'I opened a blue door and found the sea inside my childhood home.';
+  await screen.getByTestId('input.dreamTranscript', { visible: true }).fill(story);
+  await screen.getByTestId('btn.saveDream', { visible: true }).tap();
+  await expect(screen.getByTestId('component.dreamCaptureSeal.inkStar')).toHaveCount(1);
+  await answerAiConsent(screen, 'decline');
+  await screen.getByTestId('btn.savedDream.star', { visible: true }).tap();
+  await expect(screen.getByTestId('trends.sky.arrival')).toHaveCount(1);
+  await expect(screen.getByTestId('trends.sky.ring')).toHaveCount(1);
+  await app.screenshot('first-star-without-reading');
+  await screen.getByTestId('trends.sky.focus', { visible: true }).tap();
+  await expect(screen.getByTestId('trends.preview.transcript')).toContainText(story);
+  await screen.getByTestId('trends.preview.open', { visible: true }).tap();
+  await expect(screen.getByTestId('component.transcriptCard', { visible: true })).toContainText(story);
+  await expect(screen.getByTestId('component.dreamDetail.readingZone')).toHaveCount(0);
+  await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
+  expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBeNull();
+});
+
 // Owner rule (2026-10-25): only a guest's first dream is read and illustrated unasked, once
 // the AI is allowed; each later dream waits for the guest, the seal offering its reading.
 test('guest reads and sees its first dream illustrated unasked, then is offered the next reading', async ({ app, screen, browser }) => {

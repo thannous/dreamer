@@ -11,6 +11,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
+import { DreamStar } from '@/apps/dreamer/core/ui/DreamStar';
 import { useLiveTestID } from './DecorativeCopy';
 import { DreamSealMedallion } from './DreamSealMedallion';
 import { DreamSealHalo, DreamSealOrbit } from './DreamSealOrbit';
@@ -117,6 +118,40 @@ export type SavedDreamAction = {
   emphasis?: 'primary' | 'secondary';
 };
 
+/** The seal and the quiet link at the end of a reopened page share one destination. */
+export function DreamStarLink({ onPress, children, details }: {
+  onPress: () => void;
+  children?: React.ReactNode;
+  details?: string;
+}) {
+  const { t } = useTranslation();
+  const tid = useLiveTestID();
+  const { colors, mode } = useTheme();
+  const { accent, atmosphere } = getNoctaliaDesignTokens(colors, mode);
+  const label = t('journal.detail.saved.star');
+  return (
+    <PressableScale testID={tid(TID.Button.SavedDreamStar)} onPress={onPress} haptic="light"
+      accessibilityRole="button" accessibilityLabel={label} accessibilityHint={t('journal.detail.saved.star_hint')}
+      accessibilityValue={details ? { text: details } : undefined} className="self-center items-center">
+      {children}
+      <View className="min-h-[48px] flex-row items-center justify-center gap-2 px-3 py-2">
+        {children ? (
+          <GlintedWords light={atmosphere.sheen} glow={mode === 'dark' ? `${accent.text}73` : 'transparent'}
+            className="shrink text-center font-display-medium text-[22px] leading-[28px] text-champagne-on">
+            {label}
+          </GlintedWords>
+        ) : (
+          <>
+            <DreamStar size={30} />
+            <Text className="shrink font-serif-italic text-[17px] leading-6 text-champagne-on">{label}</Text>
+          </>
+        )}
+        <IconSymbol name="chevron.right" size={14} color={accent.text} />
+      </View>
+    </PressableScale>
+  );
+}
+
 /**
  * The moment a captured dream lands in the journal: a window onto the night sky held
  * in an astrolabe, which settles into alignment once. It appears only on the arrival
@@ -128,14 +163,14 @@ export type SavedDreamAction = {
  * looping stars and light hold still. Arriving from the capture seal, which ends on this
  * window already open, the window stays put and only the astrolabe settles around it.
  * The struck seal says the dream is saved, so the words under it offer the next step
- * instead (`action`), and the seal itself takes it; the save is still announced to
+ * instead (`action`). The star takes its own path to the sky. The save is still announced to
  * assistive technologies (`announce`). Its rim carries the dream's details: what it is
  * along the top, its date along the foot. On a dream page opened again it is drawn at
  * rest (`still`), at the head of the reading; only its material catches the light on reopening.
  */
 export function SavedDreamMoment({
   phase = 'saved', painting = false, handedOver = false, sealing = null, artwork = null, landArtwork = true,
-  onOpenArtwork, onArtworkError, onArtworkDisplay, action = null, date = null, still = false, announce = false, wordsLine = true,
+  onOpenStar, onOpenArtwork, onArtworkError, onArtworkDisplay, action = null, date = null, still = false, announce = false, wordsLine = true,
   artworkAway = false, surfaceLight, artworkScale = 1, sealRef, sealStyle, pinnedSealTestID,
 }: {
   phase?: SavedDreamPhase;
@@ -155,6 +190,7 @@ export function SavedDreamMoment({
   /** The illustration has just landed: it settles once. Later mounts show it at rest. */
   landArtwork?: boolean;
   onOpenArtwork?: () => void;
+  onOpenStar?: () => void;
   /** The illustration could not be shown in the window. */
   onArtworkError?: () => void;
   onArtworkDisplay?: () => void;
@@ -240,6 +276,7 @@ export function SavedDreamMoment({
 
   const medallion = (
     <DreamSealMedallion testID={tid('component.savedDream.sealWindow')}
+      dreamLight={phase === 'saved' && !canvas && !artwork}
       theme={seal?.theme} lightPhase={surfaceLight} rimInk={accent} showEmblem={!canvas && (!artwork || artworkAway)}
       style={motion.medallion as StyleProp<ViewStyle>} emblemTestID={tid('component.savedDream.sealEmblem')}
       emblemStyle={settled ? undefined : strike.emblem as StyleProp<ViewStyle>}
@@ -357,10 +394,15 @@ export function SavedDreamMoment({
   // a long step wraps); keyed, so the words enter afresh when the step they offer appears or
   // changes.
   const primaryStep = action?.emphasis === 'primary';
-  const words = !wordsLine && !action ? null : (
-    <View className="mt-3 items-center justify-center"
+  const words = (!wordsLine || onOpenStar) && !action ? null : (
+    <View className={onOpenStar ? 'items-center justify-center' : 'mt-3 items-center justify-center'}
       style={{ minHeight: wordsLine || action?.emphasis ? STEP_LINE : WORDS_LINE }}>
-      {primaryStep && action ? (
+      {onOpenStar && primaryStep && action ? (
+        <Text testID={tid(TID.Text.DreamDetailActionTitle)} accessibilityLiveRegion="polite"
+          className="px-3 text-center font-serif-italic text-[16px] leading-[22px] text-ivory-muted">
+          {action.label}
+        </Text>
+      ) : primaryStep && action ? (
         // The page's next step: its words in the book's type, catching the light.
         <Animated.View key={action.label} style={labelMotion as StyleProp<ViewStyle>}
           className={`flex-row items-center justify-center gap-2 px-2 py-2.5 ${action.disabled ? 'opacity-60' : ''}`}>
@@ -403,18 +445,19 @@ export function SavedDreamMoment({
 
   return (
     <View testID={tid(TID.Component.SavedDreamMoment)} className="mb-6 items-center">
+      {onOpenStar ? <DreamStarLink onPress={onOpenStar} details={details || undefined}>{sealVisual}</DreamStarLink> : null}
       {action?.onPress ? (
         <PressableScale testID={tid(action.testID)} onPress={takeStep} disabled={!takeStep} haptic="light"
           accessibilityRole="button" accessibilityLabel={action.label} accessibilityHint={action.hint ?? undefined}
-          accessibilityValue={details ? { text: details } : undefined}
+          accessibilityValue={!onOpenStar && details ? { text: details } : undefined}
           accessibilityState={{ disabled: !takeStep }} className="items-center">
-          {sealVisual}
+          {onOpenStar ? null : sealVisual}
           {words}
         </PressableScale>
       ) : (
         <>
           {/* Grouped only while the window holds no button of its own to press. */}
-          {details && !(artwork && onOpenArtwork)
+          {onOpenStar ? null : details && !(artwork && onOpenArtwork)
             ? <View accessible accessibilityRole="text" accessibilityLabel={details}>{sealVisual}</View>
             : sealVisual}
           {words}

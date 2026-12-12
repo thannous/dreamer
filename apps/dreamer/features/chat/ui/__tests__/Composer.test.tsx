@@ -382,18 +382,43 @@ describe('Composer', () => {
     });
   });
 
-  it('keeps the typed message when the recognizer hears no speech', async () => {
+  it('keeps the typed message for review without sending when the recognizer hears no speech', async () => {
     mockIsRecording = true;
     mockBaseTranscriptRef.current = 'A blue room';
     mockStopRecording.mockResolvedValueOnce({ transcript: '', error: 'no_speech' });
-    const { onSend } = await renderComposer();
+    const { onSend, onChangeText } = await renderComposer();
 
     fireEvent.click(screen.getByTestId('composer-send'));
 
     await waitFor(() => {
       expect(mockAlert).toHaveBeenCalledWith('recording.alert.no_speech.title', 'recording.alert.no_speech.message');
-      expect(onSend).toHaveBeenCalledWith('A blue room');
     });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(onChangeText).not.toHaveBeenCalled();
+  });
+
+  it.each(['language_pack_missing', 'rate_limited', 'stop_failed', undefined])(
+    'does not fall back to the partial or base text after an empty dictation (%s)', async (error: string | undefined) => {
+      mockIsRecording = true;
+      mockBaseTranscriptRef.current = '“Which image?”';
+      mockStopRecording.mockResolvedValueOnce({ transcript: ' ', error });
+      const { onSend } = await renderComposer({ value: '“Which image?” The sea' });
+      await act(async () => { fireEvent.click(screen.getByTestId('composer-send')); });
+      expect(mockStopRecording).toHaveBeenCalledTimes(1);
+      expect(onSend).not.toHaveBeenCalled();
+    }
+  );
+
+  it('ignores a second tap while waiting for the final transcript', async () => {
+    mockIsRecording = true;
+    mockStopRecording.mockResolvedValue({ transcript: 'The sea.' });
+    const { onSend } = await renderComposer();
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('composer-send'));
+      fireEvent.click(screen.getByTestId('composer-send'));
+    });
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(mockStopRecording).toHaveBeenCalledTimes(1);
   });
 
   it('hides the mic when the device cannot capture speech at all', async () => {

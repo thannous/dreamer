@@ -221,6 +221,7 @@ export const TID = {
     DreamDelete: 'btn.dream.delete',
     DreamReport: 'btn.dream.report',
     SavedDreamArtworkOpen: 'btn.dreamDetail.savedMoment.open',
+    SavedDreamStar: 'btn.savedDream.star',
     DreamDetailPrimaryCta: 'btn.dream.primaryCta',
     AnalysisStaleCta: 'btn.dream.staleCta',
     AnalysisStaleDismiss: 'btn.dream.staleDismiss',

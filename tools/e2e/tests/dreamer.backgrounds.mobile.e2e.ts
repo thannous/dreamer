@@ -126,9 +126,10 @@ for (const mode of ['light', 'dark'] as const) {
     await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
     await app.screenshot(`native-reflection-${mode}`);
     await screen.getByTestId('btn.dreamCategory.symbols', { visible: true }).tap();
+    await expect(screen.getByTestId('chat.suggestion', { visible: true })).toBeVisible();
+    await screen.getByTestId('chat.button.send', { visible: true }).tap();
     await acceptAiConsent(screen, platform);
-    // Native first-use consent (iOS) precedes the composer. An initial conversation
-    // has no synthesis yet; that action is outside this background inspection.
+    // The question is sent only after confirmation, then the field becomes editable again.
     await expect(screen.getByTestId('chat.input.message', { visible: true })).toBeEnabled();
     await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
     await app.screenshot(`native-dialogue-${mode}`);

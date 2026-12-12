@@ -1,4 +1,4 @@
-import { clearUnsentDrafts, getUnsentDraft, setUnsentDraft } from '../unsentDrafts';
+import { clearUnsentDrafts, confirmedChatDraft, getChatDraft, getUnsentDraft, setUnsentDraft } from '../unsentDrafts';
 
 describe('unsent chat drafts', () => {
   beforeEach(() => clearUnsentDrafts());
@@ -15,6 +15,21 @@ describe('unsent chat drafts', () => {
     setUnsentDraft('guest:client:dream-a', 'brouillon');
     setUnsentDraft('guest:client:dream-a', '');
     expect(getUnsentDraft('guest:client:dream-a')).toBe('');
+  });
+
+  it('reconciles only a committed question and answer with the same request id', () => {
+    const key = 'user-1:client:dream-a';
+    const question = { role: 'user' as const, id: 'turn-one', text: 'What else?' };
+    const answer = { role: 'model' as const, id: 'reply-one', text: 'The moon.' };
+    setUnsentDraft(key, question.text, undefined, question.id);
+    expect(confirmedChatDraft(key, undefined)).toBeUndefined();
+    expect(confirmedChatDraft(key, [question])).toBeUndefined();
+    expect(confirmedChatDraft(key, [question, { ...answer, meta: { isError: true } }])).toBeUndefined();
+    expect(confirmedChatDraft(key, [{ ...question, id: 'older' }, answer])).toBeUndefined();
+    expect(confirmedChatDraft('user-2:client:dream-a', [question, answer])).toBeUndefined();
+    expect(confirmedChatDraft(key, [question, answer])).toEqual(getChatDraft(key));
+    setUnsentDraft(key, 'An edited question');
+    expect(confirmedChatDraft(key, [question, answer])).toBeUndefined();
   });
 
   it('clears every draft at once', () => {

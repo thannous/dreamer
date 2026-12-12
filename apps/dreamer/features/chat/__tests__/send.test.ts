@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import type { DreamAnalysis } from '@/apps/dreamer/core/types';
-import { createDreamChatSend, type DreamChatSendRequest } from '../send';
+import type { ChatMessage, DreamAnalysis } from '@/apps/dreamer/core/types';
+import { chatTurnAllowance, createDreamChatSend, type DreamChatSendRequest } from '../send';
 
 type Ports = Parameters<ReturnType<typeof createDreamChatSend>['send']>[1];
 const deferred = <T,>() => {
@@ -33,6 +33,31 @@ function setup() {
   };
   return { operation: createDreamChatSend(), request, ports };
 }
+
+describe('chat message allowance', () => {
+  const history: ChatMessage[] = [
+    { id: 'existing', role: 'user', text: 'Which image?' },
+    { id: 'answer', role: 'model', text: 'The moon.' },
+    { id: 'last', role: 'user', text: 'What else?' },
+    { id: 'failure', role: 'model', text: 'Connection lost', meta: { isError: true } },
+  ];
+
+  it('can retry the last slot with the same id but cannot send another question', () => {
+    expect(chatTurnAllowance(history, 2, 1).remaining).toBe(0);
+    expect(chatTurnAllowance(history, 2, 1, { clientRequestId: 'other' }).remaining).toBe(0);
+    expect(chatTurnAllowance(history, 2, 1, { clientRequestId: 'existing' }).remaining).toBe(0);
+    expect(chatTurnAllowance(history, 2, 1, { clientRequestId: 'last', errorId: 'failure' }))
+      .toEqual({ baseMessages: history.slice(0, 2), used: 1, remaining: 1 });
+    expect(chatTurnAllowance(history, 2, null, { clientRequestId: 'last' }).baseMessages)
+      .toEqual(history.slice(0, 2));
+  });
+
+  it('keeps the authoritative quota even with an optimistic row removed', () => {
+    expect(chatTurnAllowance(history, 2, 0, { clientRequestId: 'last' }).remaining).toBe(0);
+    expect(chatTurnAllowance(history, 1, 2, { clientRequestId: 'last' }).remaining).toBe(0);
+    expect(chatTurnAllowance(history, null, null).remaining).toBe(Number.POSITIVE_INFINITY);
+  });
+});
 
 describe('dream chat transaction', () => {
   // These controlled boundaries cover late sync/network acknowledgements that

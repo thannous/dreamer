@@ -4,25 +4,21 @@ type CategoryPromptOptions = {
   scopeKey: string;
   promptKey: string | null;
   enabled: boolean;
-  onSend: () => void;
+  onPrepare: () => void;
 };
 
-/** Send one category question after its current dream/history/quota inputs settle. */
-export function useChatCategoryPrompt({ scopeKey, promptKey, enabled, onSend }: CategoryPromptOptions) {
-  const lastSentKey = useRef<string | null>(null);
+/** Consume a route suggestion once, even if the quota, history or translation refreshes. */
+export function useChatCategoryPrompt({ scopeKey, promptKey, enabled, onPrepare }: CategoryPromptOptions) {
+  const prepared = useRef<string | null>(null);
 
   useEffect(() => {
-    lastSentKey.current = null;
-  }, [scopeKey]);
-
-  useEffect(() => {
-    if (!enabled || !promptKey || lastSentKey.current === promptKey) return;
-    // A cancelled timer has not sent anything. Reserve the key only when dispatch
-    // starts, so refreshed dream/history/quota inputs can schedule their question.
-    const timer = setTimeout(() => {
-      lastSentKey.current = promptKey;
-      onSend();
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [scopeKey, enabled, promptKey, onSend]);
+    if (!promptKey) {
+      prepared.current = null;
+      return;
+    }
+    const key = JSON.stringify([scopeKey, promptKey]);
+    if (!enabled || prepared.current === key) return;
+    prepared.current = key;
+    onPrepare();
+  }, [scopeKey, enabled, promptKey, onPrepare]);
 }

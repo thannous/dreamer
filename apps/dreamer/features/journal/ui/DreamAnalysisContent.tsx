@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Text, View, type ViewProps } from 'react-native';
+import { Pressable, Text, View, type ViewProps } from 'react-native';
+import { router } from 'expo-router';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import { chatSuggestion } from '@/apps/dreamer/features/chat/suggestions';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -8,7 +11,7 @@ import { markPerformance, markPerformanceAfterFrames, performanceTraceId } from 
 import { getSymbolIndex, isNewPersonalSymbol, readingSymbols } from '@/apps/dreamer/features/symbols/links';
 import { TID } from '@/shared/platform/testIDs';
 import { useIsDecorativeCopy, useLiveTestID } from './DecorativeCopy';
-import { BookOrnament, BookSectionMark, BookSubheading, useBookBody } from './JournalBook';
+import { BookOrnament, BookSectionMark, BookStar, BookSubheading, useBookBody } from './JournalBook';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { DreamReadingWait } from '@/apps/dreamer/features/journal/story/DreamReadingWait';
 import { DreamSymbolConstellation } from '@/apps/dreamer/features/journal/story/DreamSymbolConstellation';
@@ -134,9 +137,26 @@ export function DreamAnalysisContent({ dream, pending, reveal = false, withQuote
             <Chapter className="mt-3">
               <View testID={tid(TID.Component.DreamDetailReflectionZone)} className="gap-3">
                 <BookSubheading>{t('journal.detail.reflection_header')}</BookSubheading>
-                {dream.reflectionQuestions.map((item, index) => (
-                  <MarkdownText key={`${index}-${item}`} variant="reading" style={question}>{`${index + 1}. ${item}`}</MarkdownText>
-                ))}
+                {dream.reflectionQuestions.map((item, index) => {
+                  const mode = `reflection-${index}`;
+                  return (
+                    <View key={index} className="gap-1">
+                      <MarkdownText variant="reading" style={question}>{`${index + 1}. ${item}`}</MarkdownText>
+                      {chatSuggestion(undefined, mode, dream.reflectionQuestions, t) ? (
+                        <Pressable testID={tid(`btn.dreamDetail.reflect.${index}`)} disabled={decorative}
+                          onPress={decorative ? undefined : () => router.push({
+                            pathname: '/dream-chat/[id]', params: { ...getDreamRouteParams(dream), mode },
+                          })}
+                          accessibilityRole="button" accessibilityLabel={`${t('dream_chat.draft.respond')} · ${item}`}
+                          accessibilityHint={t('dream_chat.draft.hint')}
+                          className="min-h-11 flex-row items-center gap-2 self-start rounded-full border border-champagne-soft px-4 py-2 active:bg-champagne-soft">
+                          <BookStar size={6} />
+                          <Text className="shrink font-sans-medium text-[15px] leading-5 text-champagne-on">{t('dream_chat.draft.respond')}</Text>
+                        </Pressable>
+                      ) : null}
+                    </View>
+                  );
+                })}
               </View>
             </Chapter>
           ) : null}

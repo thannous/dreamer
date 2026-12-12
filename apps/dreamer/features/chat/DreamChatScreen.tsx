@@ -27,10 +27,13 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useChatSendLock } from '@/apps/dreamer/features/chat/useChatSendLock';
 import { useDreamChatSend } from '@/apps/dreamer/features/chat/useDreamChatSend';
 import { useChatCategoryPrompt } from '@/apps/dreamer/features/chat/useChatCategoryPrompt';
+import { chatSuggestion, type ChatSuggestion } from '@/apps/dreamer/features/chat/suggestions';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { restoreUnsentChatText } from '@/apps/dreamer/features/chat/unsentText';
+import { confirmedChatDraft, setUnsentDraft } from '@/apps/dreamer/features/chat/unsentDrafts';
+import { chatTurnAllowance } from '@/apps/dreamer/features/chat/send';
 import { createStreamingReplyChannel } from '@/apps/dreamer/features/chat/streamingReplyChannel';
 import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { getDreamAnalysisState } from '@/apps/dreamer/features/journal/usage';
@@ -75,24 +78,15 @@ import { TypeScale } from '@/shared/design/typeScale';
 
 type CategoryType = DreamChatCategory;
 type SendMessageOptions = {
-  baseMessages?: ChatMessage[];
+  retryErrorId?: string;
   userText?: string;
+  suggestion?: ChatSuggestion;
   category?: Exclude<CategoryType, 'general'>;
   clientRequestId?: string;
   meta?: ChatMessage['meta'];
 };
 
 const LEGACY_DRAFT_PREFIXES = ['Here is my dream:'];
-
-const getCategoryQuestion = (category: CategoryType, t: (key: string) => string): string => {
-  const categoryQuestions: Record<CategoryType, string> = {
-    symbols: t('dream_chat.prompt.symbols'),
-    emotions: t('dream_chat.prompt.emotions'),
-    growth: t('dream_chat.prompt.growth'),
-    general: '',
-  };
-  return categoryQuestions[category];
-};
 
 const QUICK_CATEGORIES = [
   { id: 'symbols', labelKey: 'dream_chat.quick.symbols', icon: 'sparkles' as const },
@@ -241,12 +235,6 @@ function DreamChatContent() {
     return true;
   }, [networkState.isConnected, networkState.isInternetReachable]);
 
-  const [messages, setMessages] = useState<ChatMessage[]>(() => initialChatMessages(dream, dreamIdentity, t));
-  const [messageScope, setMessageScope] = useState({ dreamIdentity, t });
-  if (messageScope.dreamIdentity !== dreamIdentity || messageScope.t !== t) {
-    setMessageScope({ dreamIdentity, t });
-    setMessages(() => initialChatMessages(dream, dreamIdentity, t));
-  }
   const composerRef = useRef<ChatComposerHandle>(null);
   const { isSending: isLoading, send: sendChat } = useDreamChatSend();
   const {
@@ -256,6 +244,22 @@ function DreamChatContent() {
     release: releaseSendLock,
   } = useChatSendLock();
   const isInteractionLocked = isLoading || isSendStarting;
+  // A dismissed request may already have committed. Accept that exact turn
+  // when its history loads, without replacing an active stream or a newer draft.
+  const history = dream?.chatHistory;
+  const confirmed = isInteractionLocked ? undefined : confirmedChatDraft(draftKey, history);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => initialChatMessages(dream, dreamIdentity, t));
+  const [messageScope, setMessageScope] = useState({ dreamIdentity, t, history });
+  if (messageScope.dreamIdentity !== dreamIdentity || messageScope.t !== t || (confirmed && messageScope.history !== history)) {
+    setMessageScope({ dreamIdentity, t, history });
+    setMessages(() => initialChatMessages(dream, dreamIdentity, t));
+  }
+  useEffect(() => {
+    if (!confirmed) return;
+    if (composerRef.current) composerRef.current.clearSentText(confirmed.text.trim(), confirmed.clientRequestId);
+    else setUnsentDraft(draftKey, '');
+  }, [confirmed, draftKey]);
+
   // Partial model reply for the active send. Identity is the user message request id.
   const streamingRequestIdRef = useRef<string | null>(null);
   // The list shows the partial reply as a virtual trailing model message, read from this
@@ -278,7 +282,6 @@ function DreamChatContent() {
   const quotaRequestRef = useRef(0);
   const quotaCheckTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMountedRef = useRef(true);
-  const lastSynthesisSentKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -319,11 +322,6 @@ function DreamChatContent() {
   // Use full-resolution image config for chat view
   const imageConfig = useMemo(() => getImageConfig('full'), []);
 
-  // Count user messages for quota display
-  const userMessageCount = useMemo(() => {
-    return messages.filter((msg) => msg.role === 'user').length;
-  }, [messages]);
-
   const quotaMessages = quotaStatus?.usage.messages;
   const rawMessageLimit = quotaMessages?.limit;
   const fallbackMessageLimit =
@@ -335,12 +333,10 @@ function DreamChatContent() {
       : fallbackMessageLimit;
 
   const quotaRemaining = typeof quotaMessages?.remaining === 'number' ? quotaMessages.remaining : null;
-  const localRemaining = messageLimit === null
-    ? Number.POSITIVE_INFINITY
-    : Math.max(messageLimit - userMessageCount, 0);
-  const messagesRemaining = messageLimit === null
-    ? Number.POSITIVE_INFINITY
-    : Math.max(Math.min(localRemaining, quotaRemaining ?? localRemaining), 0);
+  const { used: userMessageCount, remaining: messagesRemaining } = useMemo(
+    () => chatTurnAllowance(messages, messageLimit, quotaRemaining),
+    [messageLimit, messages, quotaRemaining],
+  );
   const messageLimitReached = messageLimit !== null && messagesRemaining <= 0;
   const messageCounterLabel = typeof messageLimit === 'number'
     ? t('dream_chat.message_counter', { used: userMessageCount, limit: messageLimit })
@@ -461,7 +457,6 @@ function DreamChatContent() {
     ) => {
       const textToSend = messageText;
       if (!textToSend || !dream) return;
-      if (!(await requestAiConsent(t)) || !isMountedRef.current) return;
       const resolvedDisplayText = displayText ?? textToSend;
       const messageMeta = resolveChatMessageMeta({
         category: options?.category,
@@ -469,14 +464,22 @@ function DreamChatContent() {
       });
       const chatRequestId = options?.clientRequestId ?? generateUUID();
 
-      // Guard against concurrent sends (double taps, quick topics during streaming, etc.)
+      // Take the lock before the first await: two taps must not queue two consent continuations.
       if (isLoading || !tryAcquireSendLock(options?.category ?? 'general')) {
         return;
       }
 
       await attempt(async () => {
+      if (messageMeta?.exploration360Synthesis && !canUseExploration360Synthesis(tier)) {
+        router.push(buildPaywallHref('exploration_limit'));
+        return;
+      }
+      if (!(await requestAiConsent(t)) || !isMountedRef.current) return;
+      const { baseMessages, used, remaining } = chatTurnAllowance(messages, messageLimit, quotaRemaining,
+        options?.retryErrorId || options?.clientRequestId
+          ? { clientRequestId: options.clientRequestId, errorId: options.retryErrorId }
+          : undefined);
       if (debugChat) {
-        const baseMessages = options?.baseMessages ?? messages;
         console.debug('[DreamChat] sendMessage start', {
           dreamId: dream.id,
           baseMessageCount: baseMessages.length,
@@ -485,7 +488,7 @@ function DreamChatContent() {
         });
       }
 
-      if (messageLimit !== null && messagesRemaining <= 0) {
+      if (remaining <= 0) {
         // Only show alert for new explorations; existing explorations have the banner
         if (!isExistingExploration) {
           showMessageLimitAlert();
@@ -508,8 +511,7 @@ function DreamChatContent() {
       }
 
       // Check exploration quota for first message (new exploration)
-      const baseMessages = options?.baseMessages ?? messages;
-      const isFirstUserMessage = baseMessages.filter((msg) => msg.role === 'user').length === 0;
+      const isFirstUserMessage = used === 0;
 
       if (isFirstUserMessage && !isExistingExploration) {
         // Block if exploration is already blocked
@@ -574,14 +576,17 @@ function DreamChatContent() {
           displayText: resolvedDisplayText, language, requestId: chatRequestId,
           meta: messageMeta, baseMessages,
           onAccepted: pendingMessages => {
+            if (!options?.retryErrorId) composerRef.current?.markSubmitting(textToSend, chatRequestId);
             if (pendingMessages) {
               updatedMessages = pendingMessages;
               setMessages(pendingMessages);
             }
-            composerRef.current?.clearSentText(textToSend);
             streamingRequestIdRef.current = chatRequestId;
           },
           onReply: (finalMessages, replyId) => {
+            // Until the reply, leaving this screen can still cancel the request. A retry
+            // owns the turn in history, never a new draft the writer has started since.
+            composerRef.current?.clearSentText(textToSend, chatRequestId);
             setMessages(finalMessages);
             finishStreaming(replyId);
           },
@@ -613,11 +618,12 @@ function DreamChatContent() {
           if (!isMountedRef.current) return;
           if (error instanceof AiConsentWithdrawnError) {
             if (!syncing) setMessages(baseMessages);
-            restoreUnsentChatText(composerRef.current, options?.userText);
+            restoreUnsentChatText(composerRef.current, options?.userText, options?.suggestion);
             return;
           }
           if (messageMeta?.exploration360Synthesis && isExploration360SynthesisUpgradeError(error)) {
             if (!syncing) setMessages(baseMessages);
+            restoreUnsentChatText(composerRef.current, options?.userText, options?.suggestion);
             router.push(buildPaywallHref('exploration_limit'));
             return;
           }
@@ -661,7 +667,7 @@ function DreamChatContent() {
       language,
       messageLimit,
       messages,
-      messagesRemaining,
+      quotaRemaining,
       releaseSendLock,
       showMessageLimitAlert,
       shouldGateOnQuotaCheck,
@@ -674,21 +680,19 @@ function DreamChatContent() {
     ]
   );
 
-  const categoryQuestion = category ? getCategoryQuestion(category as CategoryType, t) : '';
-  const sendCategoryQuestion = useCallback(() => {
-    if (!dream || !category || category === 'general') return;
-    void sendMessage(categoryQuestion, undefined, {
-      baseMessages: messages.length > 0 ? messages : dream.chatHistory ?? [],
-      category: category as Exclude<CategoryType, 'general'>,
-    });
-  }, [category, categoryQuestion, dream, messages, sendMessage]);
-
+  const routeSuggestion = chatSuggestion(category, routeMode, dream?.reflectionQuestions, t);
+  const allowSuggestions = hasQuotaCheckClearance && !isQuotaGateBlocked && !messageLimitReached
+    && !isInteractionLocked && !(shouldGateOnQuotaCheck && quotaCheckError);
   useChatCategoryPrompt({
-    scopeKey: `${dreamIdentity}:${language}`,
-    promptKey: categoryQuestion ? `${dreamIdentity}:${category}` : null,
-    enabled: hasQuotaCheckClearance && !isQuotaGateBlocked && Boolean(dream) && !targetMessageId
-      && (messages.length > 0 || !dream?.chatHistory?.length),
-    onSend: sendCategoryQuestion,
+    scopeKey: draftKey,
+    promptKey: routeSuggestion ? JSON.stringify([category, routeMode]) : null,
+    enabled: isFocused && allowSuggestions && !!dream && !targetMessageId
+      && (!routeSuggestion?.synthesis || (exploration360Status.canGenerateSynthesis && canUseExploration360Synthesis(tier))),
+    onPrepare: () => {
+      if (!routeSuggestion || !composerRef.current) return;
+      composerRef.current.prepare(routeSuggestion);
+      router.setParams({ category: undefined, mode: undefined });
+    },
   });
 
   const handleRetryMessage = useCallback(
@@ -699,13 +703,13 @@ function DreamChatContent() {
       if (!retry) return;
       // The question and its error stay on screen until the send is accepted, which puts
       // the same question back in place: the list never drops a message it shows again.
-      const baseMessages = messages.filter(
-        (msg) => msg.id !== message.id && msg.id !== retry.clientRequestId
-      );
+      const metadata = messages.find(msg => msg.id === retry.clientRequestId && msg.role === 'user')?.meta;
       sendMessage(retry.messageText, retry.displayText, {
-        baseMessages,
+        retryErrorId: message.id,
         clientRequestId: retry.clientRequestId,
         userText: retry.userText,
+        category: metadata?.category === 'general' ? undefined : metadata?.category,
+        meta: metadata?.exploration360Synthesis ? { exploration360Synthesis: true } : undefined,
       });
     },
     [messages, sendMessage]
@@ -727,90 +731,19 @@ function DreamChatContent() {
     return () => handle.cancel();
   }, [targetFailedMessage]);
 
-  const sendSynthesisRequest = useCallback(
-    (baseMessages?: ChatMessage[]) => {
-      if (!dream || !exploration360Status.canGenerateSynthesis || isInteractionLocked) {
-        return;
-      }
-
-      if (!canUseExploration360Synthesis(tier)) {
-        router.push(buildPaywallHref('exploration_limit'));
-        return;
-      }
-
-      sendMessage(
-        t('dream_chat.prompt.synthesis_360'),
-        t('dream_chat.exploration360.synthesis.display'),
-        {
-          baseMessages,
-          meta: { exploration360Synthesis: true },
-        },
-      );
-    },
-    [dream, exploration360Status.canGenerateSynthesis, isInteractionLocked, sendMessage, t, tier],
-  );
-
-  const handleSynthesisPress = useCallback(() => {
-    sendSynthesisRequest();
-  }, [sendSynthesisRequest]);
-
-  useEffect(() => {
-    if (routeMode !== 'synthesis' || !dream || !exploration360Status.canGenerateSynthesis || targetMessageId) {
+  const handleSynthesisPress = () => {
+    if (!allowSuggestions || !exploration360Status.canGenerateSynthesis) return;
+    if (!canUseExploration360Synthesis(tier)) {
+      router.push(buildPaywallHref('exploration_limit'));
       return;
     }
-    if (!hasQuotaCheckClearance || isQuotaGateBlocked || isInteractionLocked) {
-      return;
-    }
-
-    const hasStoredHistory = Boolean(dream.chatHistory?.length);
-    const messagesReady = messages.length > 0 || !hasStoredHistory;
-    if (!messagesReady) {
-      return;
-    }
-
-    const synthesisKey = `${dreamIdentity}:synthesis`;
-    if (lastSynthesisSentKeyRef.current === synthesisKey) {
-      return;
-    }
-
-    lastSynthesisSentKeyRef.current = synthesisKey;
-    const timeoutId = setTimeout(() => {
-      const baseMessages = messages.length > 0 ? messages : dream.chatHistory ?? [];
-      sendSynthesisRequest(baseMessages);
-    }, 500);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, [
-    dream,
-    dreamIdentity,
-    exploration360Status.canGenerateSynthesis,
-    hasQuotaCheckClearance,
-    isInteractionLocked,
-    isQuotaGateBlocked,
-    messages,
-    routeMode,
-    sendSynthesisRequest,
-    targetMessageId,
-  ]);
+    composerRef.current?.prepare({ text: t('dream_chat.prompt.synthesis_360'), synthesis: true });
+  };
 
   const handleQuickCategory = (categoryId: string) => {
-    if (isInteractionLocked) return;
-    // Block if quota check not complete or exploration blocked
-    if (!hasQuotaCheckClearance || isQuotaGateBlocked) return;
-    if (messageLimitReached) {
-      // Only show alert for new explorations; existing explorations have the banner
-      if (!isExistingExploration) {
-        showMessageLimitAlert();
-      }
-      return;
-    }
-    if (!dream) return;
-    const question = getCategoryQuestion(categoryId as CategoryType, t);
-    if (question) {
-      sendMessage(question, undefined, { category: categoryId as Exclude<CategoryType, 'general'> });
-    }
+    if (!allowSuggestions) return;
+    const suggestion = chatSuggestion(categoryId, undefined, undefined, t);
+    if (suggestion) composerRef.current?.prepare(suggestion);
   };
 
   const gradientColors = noctalia.screen.gradient;
@@ -1010,7 +943,7 @@ function DreamChatContent() {
         canGenerateSynthesis={exploration360Status.canGenerateSynthesis}
         hasSynthesis={exploration360Status.hasSynthesis}
         onSynthesisPress={handleSynthesisPress}
-        synthesisDisabled={isInteractionLocked || !hasQuotaCheckClearance || isQuotaGateBlocked}
+        synthesisDisabled={!allowSuggestions}
         requiresPlus={!canUseExploration360Synthesis(tier)}
         style={styles.exploration360Panel}
       />
@@ -1068,7 +1001,7 @@ function DreamChatContent() {
             {QUICK_CATEGORIES.map((cat, index) => {
               const catColor = getQuickCategoryColor(cat.id);
               const isActiveQuickCategory = activeSendCategory === cat.id;
-              const isQuickDisabled = isInteractionLocked || !hasQuotaCheckClearance || isQuotaGateBlocked || messageLimitReached;
+              const isQuickDisabled = !allowSuggestions;
               return (
                 <Reveal key={cat.id} index={index}>
                   {/* The dim lives on an inner view: Reveal's keyframes hold the outer opacity. */}
@@ -1151,8 +1084,8 @@ function DreamChatContent() {
           <ReplyChoices
             choices={replyChoices}
             maxWidth={readingWidth}
-            disabled={!hasQuotaCheckClearance}
-            onChoose={(choice) => { void sendMessage(choice, undefined, { userText: choice }); }}
+            disabled={!allowSuggestions}
+            onChoose={(choice) => composerRef.current?.prepare({ text: choice })}
           />
         ) : undefined}
         readingWidth={readingWidth}
@@ -1166,9 +1099,16 @@ function DreamChatContent() {
       <ChatComposer
         ref={composerRef}
         draftKey={draftKey}
-        onSendText={(text) => { void sendMessage(text, undefined, { userText: text }); }}
+        retryRequestId={lastMessage?.meta?.retry?.clientRequestId}
+        onSendText={(text, suggestion, requestId) => {
+          void sendMessage(text, undefined, {
+            userText: text, suggestion, category: suggestion?.category, clientRequestId: requestId,
+            meta: suggestion?.synthesis ? { exploration360Synthesis: true } : undefined,
+          });
+        }}
         placeholder={composerPlaceholder}
         isLoading={isInteractionLocked}
+        submitting={isLoading}
         isDisabled={messageLimitReached}
         hideInput={messageLimitReached}
         contentMaxWidth={readingWidth}
@@ -1187,8 +1127,8 @@ function DreamChatContent() {
             <View style={styles.spread}>
               <View style={{ width: `${DREAM_PAGE_SHARE * 100}%` }}>
                 <ChatDreamPage dream={dream} imageUri={dreamImageUri}
-                  onAskAboutSymbol={(symbol) => composerRef.current?.prepareText(t('dream_chat.ask_about_symbol', { symbol }))}
-                  disabled={messageLimitReached} />
+                  onAskAboutSymbol={(symbol) => composerRef.current?.prepare({ text: t('dream_chat.ask_about_symbol', { symbol }) })}
+                  disabled={!allowSuggestions} />
               </View>
               <View style={styles.spreadConversation}>
                 {conversation}
