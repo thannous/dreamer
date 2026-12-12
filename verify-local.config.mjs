@@ -153,7 +153,7 @@ const SITE_SCRIPTS = [
   'validate-i18n-seo',
 ].map((name) => `scripts/${name}.js`);
 const SITE_LIBS = [
-  'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-covers', 'blog-title-lookup',
+  'ahrefs-analytics', 'alternatives-table', 'article-date-contract', 'atlas-motion', 'blog-covers', 'blog-title-lookup', 'build-reverie',
   'canonical-organization', 'content-hub-registry', 'docs-check-helpers', 'docs-deploy-staging', 'docs-link-targets',
   'docs-renderer', 'docs-seo-utils', 'docs-site-config', 'docs-source-utils', 'docs-view-transitions',
   'educational-diagram-v2', 'experience-tier', 'generated-page-writer', 'guide-dictionary-model',
@@ -162,6 +162,9 @@ const SITE_LIBS = [
   'site-media', 'symbol-image-assets', 'symbol-locales',
 ].map((name) => `scripts/lib/${name}.js`);
 const SITE = [
+  'assets/images/dreamer/sleep-v1.webp',
+  'assets/images/dreamer/ritual-v1.webp',
+  'assets/images/dreamer/discover/guides-v2.webp',
   'docs-src/',
   'data/',
   ...SITE_SCRIPTS,

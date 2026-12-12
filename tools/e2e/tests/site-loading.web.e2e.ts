@@ -23,6 +23,56 @@ test('the mobile landing lets visitors read a dream and return to the same entry
   await expect.poll(cover).toBe('#dream-harbour');
 });
 
+test('a reverie follows the French water atlas from its cover to a scene and the dream journal', async ({ app, browser, screen }) => {
+  await browser.setViewport({ width: 1280, height: 900 });
+  await app.open('/fr/symboles/eau.html');
+  const scene = await browser.evaluate(() => ({
+    label: document.querySelector('.atlas-scene-label')!.textContent!.trim(),
+    question: document.querySelector('.atlas-scene-question')!.textContent!.trim().replace(/\s+/g, ' '),
+    image: document.querySelector<HTMLImageElement>('.atlas-scene-art > img')!.src,
+  }));
+  const extract = () => browser.evaluate(() => document.querySelector('.rv-extract')!.textContent);
+  await screen.getByRole('button', { name: 'Rêver', exact: true }).tap();
+  await expect(screen.getByRole('dialog', { name: 'Eau' })).toBeVisible();
+  expect(await browser.evaluate(() => document.querySelectorAll('.rv-picks button').length)).toBe(4);
+  await expect(browser.locator('.rv-picks button:first-child[aria-current="true"]')).toBeVisible();
+  await browser.locator('.rv-next').tap();
+  await expect.poll(extract).toBe(scene.label);
+  await expect.poll(() => browser.evaluate(() =>
+    document.querySelector<HTMLImageElement>('.rv-land img.rv-current')?.src ?? null)).toBe(scene.image);
+  await screen.getByRole('button', { name: 'Lire la scène' }).tap();
+  expect(await extract()).toContain(scene.question);
+  await screen.getByRole('button', { name: 'Retour', exact: true }).tap();
+  await expect.poll(extract).toBe(scene.label);
+  await screen.getByRole('button', { name: 'Carnet des rêves' }).tap();
+  await expect(screen.getByRole('button', { name: 'Lire le rêve' })).toBeVisible();
+  expect(await browser.evaluate(() => document.querySelectorAll('.rv-picks button').length)).toBe(3);
+  await browser.locator('.rv-close').tap();
+  await expect.poll(() => browser.evaluate(() =>
+    !document.querySelector('.rv-reader') && document.activeElement?.matches('.rv-open') === true)).toBe(true);
+});
+
+test('a mobile reverie opens the Portuguese journal directly and respects reduced motion', async ({ app, browser, screen }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open('/pt-br/guides/');
+  await screen.getByRole('button', { name: 'Sonhar', exact: true }).tap();
+  await expect(browser.locator('.rv-reader[open]')).toBeVisible();
+  await screen.getByRole('button', { name: 'Próximo sonho' }).tap();
+  await expect(browser.locator('.rv-picks button:nth-child(2)[aria-current="true"]')).toBeVisible();
+  expect(await browser.evaluate(() => ({
+    paused: document.querySelector('.rv-pause')!.getAttribute('aria-pressed'),
+    animations: document.querySelector('.rv-reader')!.getAnimations({ subtree: true }).length,
+    hero: !!document.querySelector('.rv-light'),
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  }))).toEqual({ paused: 'true', animations: 0, hero: false, overflow: false });
+  await screen.getByRole('button', { name: 'Ler o sonho' }).tap();
+  await expect(screen.getByRole('button', { name: 'Voltar' })).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect.poll(() => browser.evaluate(() =>
+    !document.querySelector('.rv-reader') && document.activeElement?.matches('.rv-open') === true)).toBe(true);
+});
+
 test('on 3G the landing opens without video and the visitor can start and skip the intro', async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 390, height: 844 });
   await browser.addInitScript(() => {

@@ -1204,7 +1204,8 @@ const initFilm = (isFull) => {
   let filmVisible = true;
   const sync = () => {
     if (!film.isConnected || !started || introPlaying) return;
-    if (filmVisible && !document.hidden && !html.classList.contains('oh-lightbox-open') && document.querySelector('.oh-shared-sky')?.style?.visibility !== 'hidden') {
+    const reading = html.classList.contains('oh-lightbox-open') || html.classList.contains('rv-active');
+    if (filmVisible && !document.hidden && !reading && document.querySelector('.oh-shared-sky')?.style?.visibility !== 'hidden') {
       video.play().catch(remove);
     } else {
       video.pause();
@@ -1347,7 +1348,12 @@ const bootEnhanced = async (heroReady) => {
     const { default: Lenis } = await import('lenis');
     const lenis = new Lenis({ autoRaf: true, anchors: true });
     activeLenis = lenis;
-    if (html.classList.contains('oh-lightbox-open')) lenis.stop();
+    const syncReader = () => {
+      if (html.classList.contains('rv-active')) lenis.stop();
+      else if (!html.classList.contains('oh-lightbox-open')) lenis.start();
+    };
+    if (html.classList.contains('oh-lightbox-open') || html.classList.contains('rv-active')) lenis.stop();
+    document.addEventListener('dream-dialog-change', syncReader);
   } catch {
     journey?.restore();
     showStaticState();

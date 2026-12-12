@@ -2,11 +2,9 @@
 html.blog-article {
   min-height: 100%;
   scroll-padding-top: 6rem;
-  background: var(--oh-ink);
 }
 
-.blog-article body,
-.blog-article main {
+html.blog-article, .blog-article main {
   background: var(--oh-ink);
 }
 
@@ -25,7 +23,6 @@ html.blog-article {
   font-family: var(--oh-font-body);
   color: var(--oh-ivory-80);
   overflow-wrap: anywhere;
-  background: radial-gradient(ellipse 75rem 50rem at top right, var(--oh-champagne-06), transparent), var(--oh-ink);
 }
 
 .blog-article main > article {
@@ -46,9 +43,11 @@ html.blog-article {
 
 .blog-article main :is(h1, h2, h3) {
   font-family: var(--oh-font-display);
+  font-weight: 350;
   color: var(--oh-ivory);
   text-wrap: balance;
   line-height: 1.15;
+  letter-spacing: -0.025em;
 }
 
 .blog-article main :is(.text-gray-400, .text-purple-300\/60, .text-purple-200\/70) {
@@ -65,7 +64,7 @@ html.blog-article {
   position: absolute;
   top: clamp(5.75rem, 8vw, 8rem);
   inset-inline: 0;
-  z-index: 1;
+  z-index: 2;
   color: var(--oh-ivory-80);
   text-shadow: 0 1px 5px var(--oh-ink);
 }
@@ -74,7 +73,7 @@ html.blog-article {
   gap: var(--oh-space-2);
   flex-wrap: nowrap;
   font-size: var(--oh-text-xs);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -88,7 +87,8 @@ html.blog-article {
 /* The illustration and copy share a grid cell. Long titles can grow the row
    without covering the navigation or overflowing into the introduction. */
 .blog-article main > article > header[data-image-seo-hero] {
-  --article-cover: clamp(34rem, 74svh, 58rem);
+  --article-cover: clamp(36rem, 78svh, 58rem);
+  position: relative;
   display: grid;
   isolation: isolate;
   grid-template-columns: minmax(0, 1fr);
@@ -97,6 +97,7 @@ html.blog-article {
 }
 
 .blog-article header > figure[data-image-seo-role='editorial'],
+.blog-article header[data-image-seo-hero] > canvas,
 .blog-article header[data-image-seo-hero]::after,
 .blog-article .article-hero-copy {
   grid-area: 1 / 1;
@@ -128,59 +129,73 @@ html.blog-article {
   content: '';
   z-index: 1;
   background:
-    linear-gradient(180deg, rgba(3, 4, 13, 0.42), transparent 32%, rgba(3, 4, 13, 0.56) 65%, var(--oh-ink)),
-    linear-gradient(90deg, rgba(3, 4, 13, 0.64), transparent 80%);
+    linear-gradient(var(--oh-glass), transparent 30%, transparent 42%, var(--oh-ink) 100%),
+    linear-gradient(75deg, var(--oh-glass), var(--oh-veil) 53%, transparent 80%);
   pointer-events: none;
 }
 
 .blog-article .article-hero-copy {
+  position: relative;
   align-self: end;
   z-index: 2;
   width: var(--article-wide);
   margin-inline: auto;
-  padding-block: 10rem clamp(var(--oh-space-6), 5svh, var(--oh-space-16));
+  padding-block: clamp(11rem, 30svh, 22rem) clamp(var(--oh-space-8), 6svh, var(--oh-space-16));
+  text-shadow: 0 2px var(--oh-space-5) var(--oh-ink);
 }
 
 .blog-article .article-hero-taxonomy {
-  gap: var(--oh-space-2);
-  margin-bottom: var(--oh-space-4);
+  gap: var(--oh-space-2) var(--oh-space-4);
+  margin-bottom: var(--oh-space-5);
 }
 
 .blog-article .article-hero-taxonomy > :is(span, a) {
-  padding: var(--oh-space-1) var(--oh-space-3);
-  border: 1px solid var(--oh-line-strong);
-  border-radius: var(--oh-radius-pill);
-  background: rgba(3, 4, 13, 0.8);
+  padding: 0;
+  border: 0;
   color: var(--oh-champagne);
-  font-family: var(--oh-font-body);
-  font-size: var(--oh-text-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font: 500 var(--oh-text-xs) / 1.55 var(--oh-font-body);
+}
+
+.blog-article .article-hero-taxonomy > span {
+  display: inline-flex;
+  gap: var(--oh-space-3);
+  align-items: center;
+  letter-spacing: 0.17em;
+}
+
+.blog-article .article-hero-taxonomy > span::before {
+  content: '';
+  width: var(--oh-space-8);
+  height: 1px;
+  background: linear-gradient(90deg, var(--oh-line), currentColor);
 }
 
 .blog-article .article-hero-taxonomy > a {
   color: var(--oh-ivory);
-  letter-spacing: normal;
+  font-size: var(--oh-text-sm);
+  text-decoration: underline var(--oh-line-strong);
+  text-underline-offset: var(--oh-space-1);
 }
 
 .blog-article .article-hero-taxonomy > a:is(:hover, :focus-visible) {
-  border-color: var(--oh-champagne);
+  text-decoration-color: var(--oh-champagne);
 }
 
 .blog-article main .article-hero-copy h1 {
-  width: min(100%, 20ch);
+  width: min(100%, 22ch);
   margin: 0;
   background: none;
-  font-size: clamp(1.7rem, 4.35vw, 4.75rem);
-  line-height: 1.06;
-  text-shadow: 0 2px 22px rgba(3, 4, 13, 0.72);
+  font-size: clamp(2.25rem, 4.65vw, 5rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
 }
 
 .blog-article .article-hero-details {
   display: flex;
   flex-wrap: wrap;
   gap: var(--oh-space-2);
-  margin-top: var(--oh-space-4);
+  margin-top: var(--oh-space-5);
 }
 
 .blog-article main .article-hero-details > span {
@@ -202,15 +217,25 @@ html.blog-article {
   grid-column: 1;
   width: var(--article-measure);
   margin: 0 auto;
-  padding-top: var(--oh-space-4);
+  padding-top: var(--oh-space-2);
   color: var(--oh-ivory);
-  font-size: clamp(var(--oh-text-lg), 1.4vw, var(--oh-text-xl));
-  line-height: 1.62;
+  font: 350 clamp(var(--oh-text-lg), 1.6vw, 1.5rem) / 1.55 var(--oh-font-display);
   text-wrap: pretty;
+}
+
+.blog-article main > article > header > p:first-of-type::before {
+  content: '';
+  display: block;
+  margin-bottom: var(--oh-space-6);
+  width: var(--oh-space-16);
+  height: 1px;
+  background: linear-gradient(90deg, var(--oh-champagne), var(--oh-line));
 }
 
 .blog-article main > article > .flex.items-center.gap-3 {
   margin-bottom: var(--article-gap);
+  color: var(--oh-ivory-80);
+  line-height: 1.62;
 }
 
 /* Reading rhythm and illustrations. */
@@ -223,7 +248,8 @@ html.blog-article {
 
 .blog-article .prose h2 {
   margin-block: clamp(var(--oh-space-10), 6vw, 4.75rem) var(--oh-space-4);
-  border-color: var(--oh-line);
+  border: 0;
+  padding-bottom: 0;
   font-size: clamp(1.6rem, 3.2vw, 2.75rem);
 }
 
@@ -247,12 +273,13 @@ html.blog-article {
 
 .blog-article .prose blockquote {
   margin: var(--article-gap) 0;
-  padding: var(--oh-space-5);
-  color: var(--oh-ivory);
-  border-left: 3px solid var(--oh-champagne);
-  border-radius: 0 var(--oh-radius-sm) var(--oh-radius-sm) 0;
-  background: var(--oh-champagne-06);
+  padding-left: var(--article-inset);
+  color: var(--oh-champagne-light);
+  font: oblique 350 clamp(var(--oh-text-lg), 2vw, 1.75rem) / 1.5 var(--oh-font-display);
+  border-left: 1px solid var(--oh-champagne);
 }
+
+.blog-article .prose blockquote p { line-height: inherit; }
 
 .blog-article main figure[data-image-seo-role='educational'] {
   margin: var(--article-gap) auto;
@@ -378,17 +405,29 @@ html.blog-article {
 
 @media (max-width: 45rem) {
   .blog-article main > article > header[data-image-seo-hero] {
-    --article-cover: clamp(28rem, 115vw, 38rem);
+    --article-cover: clamp(31rem, 65svh, 42rem);
+    --article-painting: min(94vw, 48svh);
   }
 
-  .blog-article .article-hero-copy {
-    padding-bottom: var(--oh-space-5);
+  .blog-article header > figure[data-image-seo-role='editorial'],
+  .blog-article header[data-image-seo-hero] > canvas {
+    max-height: var(--article-painting);
+    mask-image: linear-gradient(black 58%, transparent);
+  }
+
+  .blog-article header[data-image-seo-hero]::after {
+    background: linear-gradient(var(--oh-glass), transparent var(--oh-nav-height),
+      transparent calc(var(--article-painting) * .48), var(--oh-ink) var(--article-painting));
+  }
+
+  .blog-article .article-hero-taxonomy > span::before {
+    width: var(--oh-space-4);
   }
 
   .blog-article main .article-hero-copy h1 {
     width: 100%;
-    font-size: clamp(1.65rem, 6.5vw, 2.5rem);
-    line-height: 1.1;
+    font-size: clamp(1.85rem, 7.5vw, 2.75rem);
+    line-height: 1.08;
   }
 
   .blog-article main > article > section[aria-labelledby='quick-answer-title'] {
@@ -404,10 +443,6 @@ html.blog-article {
 @media (max-width: 32.5rem) {
   .blog-article main > article > nav:first-child:not(.glass-panel) {
     display: none;
-  }
-
-  .blog-article .article-hero-copy {
-    padding-top: 7rem;
   }
 }
 

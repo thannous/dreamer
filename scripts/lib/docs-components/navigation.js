@@ -1,5 +1,6 @@
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
 const { getAndroidStoreUrl, getLanguageTag, getWebAppUrl, siteConfig } = require('../docs-site-config');
+const { renderReverie } = require('./reverie');
 const { escapeHtml } = require('../docs-source-utils');
 
 function downloadAppLabel(lang) {
@@ -149,6 +150,7 @@ function renderNavigation(context) {
     desktopLinks,
     '            </div>',
     '            <div class="noctalia-premium-nav-actions flex items-center gap-3">',
+    renderReverie(context),
     '                <div id="navDesktopLangDropdown" class="language-dropdown-wrapper relative">',
     `                    <button type="button" class="px-3 py-2 rounded-full text-sm text-purple-100/80 hover:text-white transition-colors flex items-center gap-2" aria-haspopup="true" aria-expanded="false" aria-label="${escapeHtml(languageLabel)}" id="languageDropdownButton">`,
     '                        <i data-lucide="languages" class="w-4 h-4"></i>',

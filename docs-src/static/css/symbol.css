@@ -114,32 +114,45 @@ html, body { overflow-x: hidden; }
     min-width: 0;
     margin-top: auto;
 }
+.symbol-hero-chips { margin-bottom: var(--oh-space-2); }
 .symbol-chip {
     display: inline-flex;
     align-items: center;
     min-height: var(--oh-control);
-    padding: var(--oh-space-2) var(--oh-space-4);
-    border: 1px solid var(--oh-line-strong);
-    border-radius: var(--oh-radius-pill);
-    background: rgba(3, 4, 13, 0.4);
+    gap: var(--oh-space-4);
+    text-shadow: 0 1px 5px var(--oh-ink);
     font-size: var(--oh-text-xs);
     font-weight: 500;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--oh-ivory);
-    transition: border-color var(--oh-normal) ease, color var(--oh-normal) ease;
+    color: var(--oh-champagne);
+    transition: color var(--oh-normal);
 }
-a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-champagne-on); }
+.symbol-chip::before {
+    content: '';
+    width: var(--oh-space-3);
+    aspect-ratio: 1;
+    background: currentColor;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.symbol-chip::after {
+    content: '';
+    width: var(--oh-space-16);
+    height: 1px;
+    background: linear-gradient(90deg, currentColor, transparent);
+}
+a.symbol-chip:hover { color: var(--oh-ivory); text-decoration: underline; text-underline-offset: var(--oh-space-1); }
 .symbol-heading {
-    width: min(100%, 14ch);
+    width: min(100%, 19ch);
     max-width: 100%;
-    color: var(--oh-ivory);
+    color: var(--oh-champagne-light);
     font-family: var(--oh-font-display);
+    font-style: oblique;
     font-variation-settings: 'opsz' 144;
-    font-weight: 400;
-    font-size: clamp(3rem, 7.5vw, 6rem) !important;
-    line-height: 0.94 !important;
-    letter-spacing: -0.015em;
+    font-weight: 300;
+    font-size: clamp(3rem, min(8vw, 13svh), 7rem) !important;
+    line-height: 1 !important;
+    letter-spacing: -0.045em;
     overflow-wrap: anywhere;
     hyphens: auto;
     text-wrap: balance;
@@ -176,19 +189,19 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
 }
 .symbol-h2 {
     font-family: var(--oh-font-display);
-    font-weight: 480;
-    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    font-weight: 360;
+    font-size: clamp(1.6rem, 2.65vw, 2.25rem);
     line-height: 1.15;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.028em;
     color: var(--oh-ivory);
     margin-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 .symbol-h2::before {
     content: '';
     display: block;
-    width: 2rem;
-    height: 2px;
-    background: var(--oh-champagne-on);
+    width: var(--oh-space-16);
+    height: 1px;
+    background: linear-gradient(90deg, var(--oh-champagne), transparent);
     margin-bottom: var(--oh-space-4);
 }
 .symbol-meaning,
@@ -342,12 +355,10 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
     .symbol-hero-overlay {
         padding: 5rem var(--oh-gutter) var(--oh-space-5);
     }
-    .symbol-hero-chips { display: none !important; }
+    .symbol-hero-chips { margin-bottom: 0; }
     .symbol-heading {
         margin-bottom: 0 !important;
-        font-size: clamp(2rem, 9.5vw, 2.9rem) !important;
-        line-height: 0.98 !important;
-        letter-spacing: -0.01em !important;
+        font-size: clamp(2.15rem, min(14vw, 10svh), 4.5rem) !important;
     }
     .symbol-summary {
         font-size: 1.15rem !important;
@@ -451,14 +462,17 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
     gap: var(--oh-space-4);
     padding: 0 1rem 0 0;
     min-height: 4.5rem;
-    border: 1px solid rgba(255, 247, 237, 0.16);
-    background: rgba(10, 5, 18, 0.92);
+    border: 1px solid var(--oh-line);
+    border-radius: var(--oh-radius-md);
+    background: var(--oh-ink);
+    overflow: hidden;
     cursor: pointer;
     transition: border-color var(--oh-normal) ease, background-color var(--oh-normal) ease, transform var(--oh-fast) var(--oh-ease-out);
 }
 .atlas-scene:active { transform: scale(0.99); }
 /* Preserve the landscape painting and its effects when a scene label wraps. */
 .atlas-scene-thumb, .atlas-scene-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.atlas-scene-thumb { border-radius: var(--oh-radius-sm); }
 .atlas-scene-thumb img { aspect-ratio: 16 / 9; object-fit: cover; }
 .atlas-scene-text { display: grid; gap: 0.2rem; padding: 0.75rem 0; min-width: 0; }
 .atlas-scene-label { font-family: var(--oh-font-display); font-size: 1.1rem; color: var(--oh-ivory); }
@@ -469,7 +483,7 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
     justify-content: center;
     width: 2.1rem;
     height: 2.1rem;
-    border: 1px solid rgba(255, 247, 237, 0.55);
+    border: 1px solid var(--oh-line-strong);
     border-radius: var(--oh-radius-pill);
     color: var(--oh-ivory);
     transition: background-color var(--oh-normal) ease, color var(--oh-normal) ease, border-color var(--oh-normal) ease;
@@ -477,11 +491,19 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
 @media (hover: hover) and (pointer: fine) {
     .atlas-scene:hover { border-color: rgba(234, 212, 180, 0.5); }
 }
-.atlas-scene-input:checked + .atlas-scene { border-color: var(--oh-champagne-on); background: rgba(28, 18, 40, 0.88); }
+.atlas-scene-input:checked + .atlas-scene {
+    border-color: var(--oh-champagne);
+    background: linear-gradient(110deg, var(--oh-veil), var(--oh-champagne-06));
+    box-shadow: 0 0 var(--oh-space-8) var(--oh-champagne-06);
+}
 .atlas-scene-input:checked + .atlas-scene .atlas-scene-mark { background: var(--oh-champagne); border-color: var(--oh-champagne-on); color: var(--oh-on-champagne); }
 .atlas-scene-input:focus-visible + .atlas-scene { outline: 2px solid var(--oh-champagne-on); outline-offset: 3px; }
 .atlas-scene-result { display: none; }
-.atlas-scene-art { display: block; position: relative; overflow: hidden; width: 100%; max-width: 40rem; aspect-ratio: 16 / 9; background: rgba(10, 5, 18, 0.92); }
+.atlas-scene-art { display: block; position: relative; overflow: hidden; border-radius: var(--oh-radius-md); width: 100%; max-width: 40rem; aspect-ratio: 16 / 9; background: var(--oh-ink-raised); }
+@media (prefers-reduced-motion: no-preference) {
+    .atlas-scene-result { animation: atlas-appear var(--oh-reveal) var(--oh-ease-film); }
+    @keyframes atlas-appear { from { opacity: .48; transform: translateY(var(--oh-space-2)); } }
+}
 .atlas-scene-art > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .atlas-scene-art + .atlas-scene-reading { padding-top: clamp(1.25rem, 2vw, 2rem); }
 .atlas-scene-reading { max-width: 46rem; }
@@ -489,7 +511,7 @@ a.symbol-chip:hover { border-color: var(--oh-champagne-on); color: var(--oh-cham
     position: relative;
     padding-left: var(--oh-space-8);
     font-family: var(--oh-font-display);
-    font-weight: 550;
+    font-weight: 400;
     font-size: clamp(1.3rem, 1.7vw, 1.65rem);
     line-height: 1.25;
     color: var(--oh-ivory);

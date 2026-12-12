@@ -12,9 +12,9 @@
   overflow-wrap: anywhere;
 }
 
-.dictionary-main :is(h1, h2, h3) {
+.dictionary-main :is(h2, h3) {
   font-family: var(--oh-font-display);
-  font-weight: 550;
+  font-weight: 430;
   color: var(--oh-ivory);
   text-wrap: balance;
   line-height: 1.12;
@@ -50,58 +50,24 @@
   color: var(--oh-ivory-80);
 }
 
-/* Illustrated title and search */
+/* Let the atlas and search share the same left edge. Keep enough room for
+ * the alphabet and the first category links below the field. */
 .dictionary-header {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: end;
-  min-height: clamp(32rem, 74svh, 64rem);
-  padding: 7rem var(--dictionary-edge) clamp(2rem, 3vw, 3rem);
-}
-
-.dictionary-header::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, rgba(3, 4, 13, 0.88), rgba(3, 4, 13, 0.6) 35%, transparent 76%),
-    linear-gradient(180deg, rgba(3, 4, 13, 0.26), transparent 35%, var(--oh-ink));
-}
-
-.dictionary-hero-image {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  z-index: -2;
-  overflow: hidden;
-}
-
-.dictionary-hero-image :is(picture, img) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.dictionary-hero-image figcaption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
+  --scene-edge: var(--dictionary-edge);
+  --scene-title: clamp(2.25rem, 4.35vw, 4.75rem);
+  --scene-height: clamp(27rem, 64svh, 53rem);
+  --scene-foot: clamp(var(--oh-space-6), 3vw, var(--oh-space-12));
+  --scene-intro: clamp(var(--oh-text-base), 1.28vw, var(--oh-text-lg));
 }
 
 .dictionary-hero-copy {
   display: grid;
   gap: var(--oh-space-4);
   grid-template-columns: minmax(0, 1fr);
-  width: min(100%, var(--oh-reading));
 }
 
-.dictionary-hero-kicker,
+.dictionary-hero-copy .dictionary-hero-intro { margin: 0; }
+
 .dictionary-conversion-kicker,
 .reflection-kicker,
 .search-feedback-label {
@@ -111,22 +77,6 @@
   line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.dictionary-header h1 {
-  margin: 0;
-  max-width: 18ch;
-  font-size: clamp(2.15rem, 5vw, 5.25rem);
-  line-height: 1.02;
-  background: none;
-}
-
-.dictionary-hero-intro {
-  max-width: 40rem;
-  color: var(--oh-ivory-80);
-  font-size: clamp(1rem, 1.3vw, 1.125rem);
-  line-height: 1.55;
-  text-wrap: pretty;
 }
 
 #heroSearchShell {
@@ -166,7 +116,15 @@
 
 .dictionary-main .hero-search {
   min-height: 3.625rem;
-  border-radius: var(--oh-radius-md);
+  padding-inline-start: calc(var(--oh-space-12) + var(--oh-space-1));
+  border-radius: var(--oh-radius-pill);
+  background: var(--oh-glass);
+}
+
+.dictionary-hero-search-input .dictionary-search-icon { left: var(--oh-space-5); }
+.dictionary-main .hero-search:focus {
+  border-color: var(--oh-champagne);
+  box-shadow: 0 0 var(--oh-space-8) var(--oh-champagne-12);
 }
 
 .dictionary-main :is(.hero-search, .search-input)::placeholder {
@@ -669,19 +627,19 @@ span.symbol-card-image {
   .category-browse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+@media (min-width: 768px) and (max-aspect-ratio: 11/10) {
+  .dictionary-header { --scene-headroom: clamp(14rem, 30svh, 24rem); }
+}
+
 @media (max-width: 767px) {
   .dictionary-header {
-    min-height: clamp(21rem, 62svh, 42rem);
-    padding-block: 6rem var(--oh-space-4);
+    --scene-height: clamp(20rem, 57svh, 40rem);
+    --scene-headroom: clamp(9rem, 28svh, 22rem);
+    --scene-foot: var(--oh-space-4);
+    --scene-title: clamp(1.95rem, 8.6vw, 2.85rem);
   }
-
-  .dictionary-header::after {
-    background: linear-gradient(180deg, rgba(3, 4, 13, 0.32), transparent 28%, rgba(3, 4, 13, 0.52) 57%, var(--oh-ink));
-  }
-
   .dictionary-hero-copy { gap: var(--oh-space-3); }
   .dictionary-hero-intro { display: none; }
-  .dictionary-header h1 { font-size: clamp(2rem, 8.5vw, 2.85rem); }
   .dictionary-main .hero-search { min-height: 3.25rem; }
   .dictionary-main input::placeholder { font-size: var(--oh-text-sm); }
   #stickyBar { width: calc(100% - 1rem); }

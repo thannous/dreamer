@@ -1,0 +1,66 @@
+/* The star opens the same reader from every published page. */
+.rv-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oh-space-2);
+  min-height: var(--oh-control);
+  min-width: var(--oh-control);
+  padding-inline: var(--oh-space-3);
+  border-radius: var(--oh-radius-pill);
+  color: var(--oh-champagne-light);
+  font: 400 var(--oh-text-sm)/1 var(--oh-font-body);
+  background: radial-gradient(ellipse at 23% 60%, var(--oh-champagne-12), transparent 76%);
+  text-shadow: 0 1px 5px var(--oh-ink);
+  transition: background-color var(--oh-normal);
+}
+.rv-open[hidden] { display: none; }
+.rv-notice {
+  position: fixed;
+  z-index: 100;
+  top: var(--oh-nav-height);
+  right: var(--oh-gutter);
+  max-width: min(24rem, 90vw);
+  padding: var(--oh-space-4);
+  background: var(--oh-panel);
+  color: var(--oh-ivory);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-md);
+}
+@media (scripting: enabled) {
+  .rv-open[hidden] { display: inline-flex; visibility: hidden; }
+}
+.rv-open svg { color: var(--oh-champagne); filter: drop-shadow(0 0 .45rem var(--oh-star-glow)); }
+.rv-open:is(:hover, :focus-visible) { background-color: var(--oh-champagne-12); }
+@media (prefers-reduced-motion: no-preference) {
+  .rv-open svg { transition: transform var(--oh-reveal) var(--oh-ease-out); }
+  .rv-open:is(:hover, :focus-visible) svg { transform: rotate(20deg) scale(1.09); }
+  .rv-open[aria-busy] svg { animation: rv-turn 1.5s linear infinite; }
+  @keyframes rv-turn { to { transform: rotate(1turn); } }
+}
+@media (min-width: 60.001rem) and (max-width: 71rem), (max-width: 22.5rem) {
+  .rv-open { padding-inline: 0; }
+  .rv-open span { display: none; }
+}
+@media (min-width: 60.001rem) and (max-width: 68rem) {
+  .noctalia-premium-nav-inner, .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
+  .noctalia-premium-links { gap: var(--oh-space-3); font-size: .8125rem; }
+}
+@media (max-width: 24rem) {
+  .noctalia-premium-nav-actions, .noctalia-premium-nav-inner { gap: var(--oh-space-1); }
+}
+.rv-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: .8;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 18% 63%, transparent 92%);
+}
+.rv-light-header { height: min(60svh, 32rem); z-index: 0; }
+html.rv-active { overflow: hidden; }
+html.rv-active :is(.slp-t, .tlp-t, .slp-s) { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .rv-light { display: none; } }
+@media print { .rv-open, .rv-light { display: none !important; } }

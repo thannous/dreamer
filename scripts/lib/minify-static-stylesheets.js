@@ -27,6 +27,7 @@ const SHARED_STYLESHEETS = [
   'css/system/consent.css',
   'css/system/footer.css',
   'css/system/illustrated-hero.css',
+  'css/system/reverie.css',
 ];
 
 function minifyStaticStylesheets(outputDir) {

@@ -1,0 +1,228 @@
+/* Top layer. Keep the typography independent of the page behind the reader. */
+dialog.rv-reader {
+  --edge: clamp(var(--oh-space-6), 6.6vw, 9rem);
+  --title: clamp(3.2rem, min(7.5vw, 12svh), 8.8rem);
+  --mid: var(--oh-champagne);
+  --veil: rgb(3 4 13 / 72%);
+  --pick: 3.4rem;
+  --fade: 640ms;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  text-align: left;
+  background: var(--oh-ink);
+  color: var(--oh-ivory);
+  font: 300 var(--oh-text-base)/1.6 var(--oh-font-body);
+  color-scheme: dark;
+}
+.rv-reader::backdrop { background: var(--oh-ink); }
+.rv-reader [hidden] { display: none; }
+.rv-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100%;
+  grid-template-rows: auto 1fr auto;
+  position: relative;
+  isolation: isolate;
+}
+.rv-reader :where(p,h2) { margin: 0; color: inherit; }
+.rv-head, .rv-controls, .rv-reader button, .rv-actions, .rv-brand, .rv-line, .rv-picks, .rv-time {
+  display: flex;
+  align-items: center;
+}
+.rv-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: var(--oh-space-3);
+  padding: max(env(safe-area-inset-top), var(--oh-space-5)) var(--edge) var(--oh-space-2);
+  background: linear-gradient(var(--veil), transparent);
+}
+.rv-reader .rv-brand {
+  font: 490 1.53rem var(--oh-font-display);
+  gap: var(--oh-space-2);
+  letter-spacing: -.03em;
+  margin-right: auto;
+}
+.rv-brand svg, .rv-read svg { color: var(--mid); }
+.rv-reader svg { width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.rv-reader button {
+  position: relative;
+  padding: 0;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: var(--oh-radius-pill);
+  color: inherit;
+  font: 400 .94rem var(--oh-font-body);
+  min-height: var(--oh-control);
+  min-width: var(--oh-control);
+  cursor: pointer;
+  transition: background-color var(--oh-normal), color var(--oh-normal);
+}
+.rv-reader :is(.rv-close, .rv-pause, .rv-read) { border: 1px solid var(--oh-line-strong); background: var(--oh-veil); }
+.rv-reader :is(.rv-read, .rv-audio, .rv-switch) { gap: var(--oh-space-3); padding-inline: var(--oh-space-4); }
+.rv-reader .rv-read { padding: .8rem 1.5rem; }
+.rv-reader .rv-switch { color: var(--mid); }
+.rv-audio[aria-pressed=false] svg { opacity: .7; }
+.rv-pause[aria-pressed=false] svg+svg, .rv-pause[aria-pressed=true] svg:first-child { display: none; }
+.rv-reader button:is(:hover, :focus-visible) { color: var(--mid); background-color: var(--oh-champagne-12); }
+.rv-reader :focus-visible { outline: 2px solid var(--mid); outline-offset: var(--oh-space-1); }
+.rv-land, .rv-land::after, .rv-land img, .rv-land canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rv-land { overflow: clip; z-index: -1; }
+.rv-land img { opacity: 0; object-fit: cover; object-position: right 35%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rv-land canvas { transition: opacity var(--fade) var(--oh-ease-film); }
+  .rv-land.rv-waiting canvas { opacity: 0; transition-duration: var(--oh-fast); }
+  .rv-land img { transition: opacity var(--fade) ease-in-out; }
+}
+.rv-land img.rv-current { opacity: 1; }
+.rv-land img[data-scene="book"] {
+  left: auto;
+  width: 56%;
+  object-position: center 21%;
+  mask-image: linear-gradient(90deg, transparent, black 24%);
+}
+.rv-land img[data-scene="symbol"] { object-position: 50% 32%; }
+.rv-land::after {
+  content: '';
+  background: linear-gradient(90deg, var(--veil), rgb(3 4 13 / 58%) 27%, transparent 68%),
+    linear-gradient(0deg, var(--oh-glass), transparent 25%, transparent 90%, var(--oh-veil));
+}
+.rv-atlas .rv-land::after {
+  background: linear-gradient(90deg, var(--oh-glass), var(--veil) 26%, transparent 74%),
+    linear-gradient(0deg, var(--oh-glass), transparent 26%, transparent 85%, var(--veil));
+}
+.rv-copy {
+  align-self: center;
+  max-width: min(46vw, 52rem);
+  margin: var(--oh-space-8) 0 var(--oh-space-8) calc(var(--edge)*1.32);
+}
+.rv-reader p.rv-line {
+  color: var(--mid);
+  font: 400 var(--oh-text-xs)/1.4 var(--oh-font-body);
+  letter-spacing: .19em;
+  text-transform: uppercase;
+  gap: var(--oh-space-4);
+  margin-bottom: var(--oh-space-6);
+}
+.rv-time { gap: var(--oh-space-4); white-space: nowrap; }
+.rv-time::after { content: ''; width: var(--oh-space-12); height: 1px; background: linear-gradient(90deg, var(--mid), var(--oh-line)); }
+.rv-reader h2.rv-title {
+  color: var(--oh-ivory);
+  font: 310 var(--title)/.99 var(--oh-font-display);
+  letter-spacing: -.049em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.rv-reader:not(.rv-atlas) .rv-title { min-height: calc(var(--title)*1.98); }
+.rv-reader h2.rv-title em { display: block; color: var(--mid); font-weight: 270; font-style: oblique; letter-spacing: -.045em; }
+.rv-long h2.rv-title { font-size: calc(var(--title)*.74); }
+.rv-atlas h2.rv-title { font-style: oblique; color: var(--oh-champagne-light); }
+.rv-reader p.rv-extract {
+  font-size: clamp(1.125rem,1.56vw,1.4rem);
+  line-height: 1.53;
+  max-width: min(37vw,27rem);
+  margin-block: clamp(1.45rem,4svh,2.4rem) var(--oh-space-6);
+  white-space: pre-line;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.rv-reader:not(.rv-atlas,.rv-reading) .rv-extract { min-height: 3lh; }
+.rv-reader.rv-reading .rv-land::after { background: linear-gradient(90deg, var(--oh-glass) 30%, var(--veil), transparent); }
+.rv-reader.rv-reading h2.rv-title { min-height: 0; font-size: calc(var(--title)*.6); }
+.rv-reader.rv-reading p.rv-extract {
+  max-width: var(--oh-reading);
+  max-height: 42svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--mid) transparent;
+  padding-right: var(--oh-space-4);
+  font: 340 clamp(1.1rem, 1.48vw, 1.3rem)/1.65 var(--oh-font-display);
+}
+.rv-actions { flex-wrap: wrap; gap: var(--oh-space-2); }
+.rv-controls { justify-self: center; gap: var(--oh-space-6); padding: 0 0 max(env(safe-area-inset-bottom), var(--oh-space-8)); }
+.rv-prev svg { transform: rotate(180deg); }
+.rv-controls svg { width: 1.7rem; stroke-width: 1.2; }
+.rv-picks { gap: var(--oh-space-5); }
+.rv-picks button { width: var(--pick); height: var(--pick); }
+.rv-picks img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  border-radius: 50%;
+  opacity: .68;
+  border: 1px solid var(--oh-line-strong);
+}
+.rv-picks img[data-scene="symbol"] { object-position: center; }
+.rv-picks :is([aria-current], :hover) img { opacity: 1; }
+.rv-picks [aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: -.28rem;
+  border: 1px solid var(--mid);
+  border-radius: 50%;
+  box-shadow: 0 0 1.5rem var(--oh-champagne-12);
+}
+@media (max-aspect-ratio: 11/10), (max-width: 700px) and (min-height: 32rem) {
+  dialog.rv-reader { --title: clamp(3rem, min(13.9vw,7.8svh), 5rem); --pick: 2.85rem; }
+  .rv-head { padding-top: max(.85rem,env(safe-area-inset-top)); gap: var(--oh-space-2); }
+  .rv-reader .rv-brand { font-size: 1.3rem; }
+  .rv-reader .rv-audio { padding-inline: 0; }
+  .rv-audio span { display: none; }
+  .rv-land { height: min(61%, 65svh); }
+  .rv-land img { object-position: right center; }
+  .rv-land img[data-scene="book"] {
+    width: 100%;
+    object-position: center 30%;
+    object-fit: contain;
+    mask-image: linear-gradient(90deg, transparent, black 9% 91%, transparent);
+  }
+  .rv-reader .rv-land::after {
+    background: linear-gradient(0deg,var(--oh-ink),var(--oh-glass) 9%,transparent 38% 80%,var(--veil));
+  }
+  .rv-copy { align-self: end; margin: min(34svh, 31rem) var(--edge) var(--oh-space-8); max-width: none; }
+  .rv-reader p.rv-line { margin-bottom: var(--oh-space-4); font-size: .66rem; }
+  .rv-reader p.rv-extract { font-size: clamp(1rem,2.3svh,1.2rem); line-height: 1.4; max-width: 28rem; margin-block: 1.1rem 1.4rem; }
+  .rv-reader .rv-read { padding: .69rem 1.1rem; }
+  .rv-reader .rv-switch { padding-inline: var(--oh-space-2); }
+  .rv-controls { gap: var(--oh-space-3); }
+  .rv-picks { gap: var(--oh-space-4); }
+  .rv-reader.rv-reading .rv-land { height: 39svh; }
+  .rv-reading .rv-copy { margin-top: 21svh; }
+}
+@media (max-width: 380px) {
+  dialog.rv-reader { --edge: var(--oh-space-4); --pick: var(--oh-control); }
+  .rv-controls { gap: var(--oh-space-2); padding-bottom: max(env(safe-area-inset-bottom), var(--oh-space-4)); }
+  .rv-picks { gap: .65rem; }
+  .rv-copy { margin-block: 30svh var(--oh-space-4); }
+  .rv-reader .rv-brand { font-size: 1.1rem; }
+}
+@media (max-height: 32rem) and (orientation: landscape) {
+  dialog.rv-reader { --title: clamp(2rem, 9.5svh, 3rem); --pick: var(--oh-control); }
+  .rv-head { padding-top: max(env(safe-area-inset-top), var(--oh-space-2)); }
+  .rv-copy { margin: var(--oh-space-2) 0 var(--oh-space-4) var(--edge); }
+  .rv-reader p.rv-line { margin-bottom: var(--oh-space-2); font-size: .64rem; }
+  .rv-reader p.rv-extract { font-size: var(--oh-text-base); line-height: 1.35; margin-block: var(--oh-space-3); max-width: 44vw; }
+  .rv-reader:not(.rv-atlas,.rv-reading) .rv-extract { min-height: 0; }
+  .rv-reader .rv-read { padding: 0 var(--oh-space-4); }
+  .rv-reader .rv-switch { padding-inline: var(--oh-space-1); }
+  .rv-controls { gap: var(--oh-space-3); padding-bottom: max(env(safe-area-inset-bottom), var(--oh-space-3)); }
+  .rv-picks { gap: var(--oh-space-4); }
+}
