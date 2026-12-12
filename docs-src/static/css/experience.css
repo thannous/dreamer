@@ -3,45 +3,10 @@
  * Tier hooks (set by the inline detection script + experience.js):
  * - `html[data-exp-tier="static"]`: no JS motion at all, content always
  *   visible, CSS scroll-driven effects where supported.
- * - `html.exp-sky-on`: the canvas sky is rendering inside the hero.
  * - `html.exp-static`: JS-level static fallback (same rules as the tier).
  *
- * Only transform/opacity are animated here.
+ * Decorative motion keeps text and interactive targets in place.
  */
-
-/* ---------------------------------------------------------------- */
-/* Canvas sky (full & light tiers).                                  */
-/* ---------------------------------------------------------------- */
-
-/* Inserted by experience.js as first child of the hero header, between the
- * hero background image (::before) and the content wrapper (z-10). */
-.sky-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.4s ease;
-}
-
-/* The observatory sizes direct-child divs of the hero header to the content
- * column (`width: min(100%, 1240px)`), which used to pin the stage — and the
- * canvas — narrower than the hero on wide screens. Specificity (0,2,1) beats
- * that (0,1,2) rule so `inset: 0` alone drives the stage box. */
-.noctalia-observatory > header > .sky-stage {
-  width: auto;
-  max-width: none;
-}
-
-html.exp-sky-on .sky-stage {
-  opacity: 1;
-}
-
-.sky-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 
 /* ---------------------------------------------------------------- */
 /* Hero film (full & light tiers).                                   */
@@ -301,8 +266,23 @@ html.exp-words .oh-hero-title.is-revealed .oh-char {
 }
 
 /* ---------------------------------------------------------------- */
-/* Hairlines draw in with their promise (enhanced tiers).            */
+/* Bring the illustrations into focus without moving their captions. */
 /* ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.exp-motion :is(.oh-manifesto-visual, .oh-wake-object, .oh-ending-portal) .phone-frame {
+    transition: translate var(--oh-reveal) var(--oh-ease-film), scale var(--oh-reveal) var(--oh-ease-film);
+  }
+
+  html.exp-motion :is(.oh-manifesto-visual, .oh-wake-object, .oh-ending-portal):not(.active) .phone-frame {
+    translate: 0 var(--oh-space-5);
+    scale: .96;
+  }
+
+  html.exp-motion .oh-symbol-featured:not(.active, :focus-within) img {
+    transform: scale(1.13);
+  }
+}
 
 html.exp-motion .oh-promise::before {
   transition: transform 1100ms var(--oh-ease-film) 120ms;
@@ -1173,7 +1153,6 @@ html.exp-starmap .oh-link-tip.is-running {
 @media (prefers-reduced-motion: reduce) {
   .oh-sky-media { transform: none !important; will-change: auto; }
 }
-.sky-stage { display: none; }
 .oh-sky-media > .oh-hero-film { inset: 0; width: 100%; height: 100%; }
 .oh-sky-media > .oh-hero-film::after,
 .oh-intro-overlay::after {

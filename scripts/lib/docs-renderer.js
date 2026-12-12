@@ -659,8 +659,6 @@ function renderScripts(meta, assetVersion) {
         '      type="module"',
         `      src="${assets.experienceJs}?v=${assetVersion}"`,
         '      data-animation-module="experience"',
-        `      data-gsap-src="${assets.gsapJs}?v=${assetVersion}"`,
-        `      data-scroll-trigger-src="${assets.scrollTriggerJs}?v=${assetVersion}"`,
         '    ></script>',
       ].join('\n')
     );

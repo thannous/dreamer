@@ -19,14 +19,6 @@
   --oh-line: var(--oh-champagne-12);
   --oh-line-strong: rgba(234, 212, 180, 0.26);
 
-  /* Light-mode palette for the single inverted (ivory) surface. */
-  --oh-light-text: var(--oh-on-champagne);
-  --oh-light-muted: #64514f;
-  --oh-light-accent: #7c4c2b;
-  --oh-light-line: rgba(56, 45, 53, 0.14);
-  /* Resting labels on ivory: 4.9:1, quieter than the text but still AA. */
-  --oh-light-quiet: #7a6a68;
-
   --oh-star-glow: rgb(234 212 180 / 42%);
   --oh-shadow: 0 1rem 3rem rgb(0 0 0 / 40%);
   --oh-glass: rgb(3 4 13 / 88%);

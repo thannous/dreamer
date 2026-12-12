@@ -75,6 +75,7 @@ function addHorizon(doc, header, motion) {
   for (const layer of doc.querySelectorAll('template.oh-foreground')) layer.replaceWith(layer.content);
   const galaxy = template.content.querySelector('.oh-galaxy');
   const clouds = template.content.querySelector('.oh-clouds');
+  const star = template.content.querySelector('.oh-guiding-star');
   const orbit = header.querySelector('.oh-orbit');
   const illustrations = header.querySelectorAll('.oh-sample img');
   template.replaceWith(template.content);
@@ -84,6 +85,9 @@ function addHorizon(doc, header, motion) {
     previous = progress;
     galaxy.style.transform = `translate3d(${8 - progress * 18}%, ${progress * 24 - 12}%, 0) rotate(-12deg)`;
     clouds.style.transform = `translate3d(0, ${7 - progress * 30}%, 0) scale(${1 + progress * 0.14})`;
+    // Let the star leave the arch and disappear into the journal's clouds.
+    star.style.transform = `translate3d(${86 - progress * 80}vw, ${progress * 140}%, 0) rotate(-8deg)`;
+    star.style.opacity = String(Math.sin(Math.PI * progress));
     orbit.style.transform = `translateY(-50%) rotate(${progress * 36}deg)`;
     for (const image of illustrations) image.style.scale = String(1 + progress * 0.12);
   });

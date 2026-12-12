@@ -29,7 +29,17 @@ function renderSamples(body, copy) {
 
 // Fine engraved orbit around the journal. Keep the artwork inline and inert.
 const orbit = `<svg class="oh-orbit" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="currentColor">
-  <defs><path id="oh-star" d="M0 -15 Q1 -1 11 0 Q1 1 0 15 Q-1 1 -11 0 Q-1 -1 0 -15Z" stroke="none" fill="currentColor"/></defs>
+  <defs>
+    <path id="oh-star" d="M0 -15 Q1 -1 11 0 Q1 1 0 15 Q-1 1 -11 0 Q-1 -1 0 -15Z" stroke="none" fill="currentColor"/>
+    <linearGradient id="oh-trail">
+      <stop stop-color="currentColor" stop-opacity="0"/>
+      <stop offset="1" stop-color="currentColor"/>
+    </linearGradient>
+    <radialGradient id="oh-halo">
+      <stop stop-color="currentColor" stop-opacity=".85"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
   <g stroke-width=".8">
     <circle cx="300" cy="300" r="272" opacity=".27"/>
     <circle cx="300" cy="300" r="281" opacity=".35" stroke-dasharray="1 9" stroke-linecap="round"/>
@@ -44,6 +54,11 @@ const orbit = `<svg class="oh-orbit" viewBox="0 0 600 600" aria-hidden="true" fi
   <g class="oh-stars">
     <use href="#oh-star" x="581" y="201"/><use href="#oh-star" x="45" y="394"/>
     <use href="#oh-star" x="300" y="28"/>
+    <g class="oh-spark" opacity="0">
+      <path d="M164 64.44 A272 272 0 0 1 300 28" stroke="url(#oh-trail)" stroke-width="2.5"/>
+      <circle cx="300" cy="28" r="28" fill="url(#oh-halo)" stroke="none"/>
+      <use href="#oh-star" x="300" y="28"/>
+    </g>
   </g>
 </svg>`;
 
@@ -65,7 +80,7 @@ function renderLanding(body, context) {
         </h1>
         <div class="oh-hero-intro hero-anim">
           <p class="oh-hero-lede">${copy.lede}</p>
-          <div class="oh-hero-cta hero-cta">
+          <div class="oh-hero-cta">
             <a href="${store}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
             <a href="${dictionary}" class="oh-btn-quiet"><i data-lucide="book-open"></i> ${copy.dictionary}</a>
           </div>

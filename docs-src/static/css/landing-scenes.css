@@ -145,10 +145,12 @@
   background: var(--oh-noir);
 }
 
-.oh-scene picture, .oh-scene::after {
+.oh-scene picture, .oh-scene canvas, .oh-scene::after {
   position: absolute;
   inset: 0;
 }
+
+.oh-scene canvas { width: 100%; height: 100%; }
 
 .oh-scene .oh-landscape { inset-block: -8%; }
 .oh-scene .oh-stardust {
@@ -180,16 +182,17 @@
 }
 
 .oh-wake-head .oh-scene::after {
+  --sky-end: 38%;
+  --title-shade: ellipse 42% 34% at 50% 31%;
   background:
-    linear-gradient(var(--oh-ink), transparent 38%, transparent 79%, var(--oh-ivory)),
-    radial-gradient(ellipse 42% 34% at 50% 31%, var(--oh-glass), transparent);
+    linear-gradient(var(--oh-ink), transparent var(--sky-end), transparent 75%, var(--hillside)),
+    radial-gradient(var(--title-shade), var(--oh-glass), transparent);
 }
 
 .oh-wake-head .oh-mist { inset-block: 34% -22%; }
 
-.oh-day .oh-wake-head .oh-index { color: var(--oh-champagne-on); }
-.oh-day .oh-wake-head .oh-index::before,
-.oh-day .oh-wake-head .oh-index::after {
+.oh-wake-head .oh-index::before,
+.oh-wake-head .oh-index::after {
   content: '';
   width: var(--oh-space-10);
   height: 1px;
@@ -211,6 +214,27 @@
   font-style: italic;
 }
 
+/* The recording emerges from the same foreground as the figure. */
+.oh-wake-signature {
+  position: relative;
+  isolation: isolate;
+}
+
+.oh-wake-object { position: relative; }
+.oh-wake-object::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -36% -75%;
+  background: radial-gradient(ellipse, var(--oh-on-champagne), transparent 70%);
+}
+
+@media (min-width: 42rem) {
+  .oh-wake-signature { padding-top: 0; }
+  .oh-wake-object { margin-top: max(-7vw, -6rem); }
+}
+
 /* Return to the journal. Keep the moon clear of the phone and the
  * download link on a dark part of the landscape. */
 .noctalia-observatory .oh-ending {
@@ -224,7 +248,7 @@
 
 .oh-ending .oh-scene::after {
   background:
-    linear-gradient(var(--oh-ivory), transparent 14%, transparent 76%, var(--oh-ink)),
+    linear-gradient(var(--oh-ink), transparent 14%, transparent 76%, var(--oh-ink)),
     linear-gradient(90deg, var(--oh-glass) 0%, rgb(3 4 13 / 68%) 48%, transparent 73%);
 }
 
@@ -250,9 +274,8 @@
   }
   .oh-wake-title { font-size: clamp(2.5rem, 10vw, 4.5rem); }
   .oh-wake-head .oh-scene::after {
-    background:
-      linear-gradient(var(--oh-ink), transparent 42%, transparent 75%, var(--oh-ivory)),
-      radial-gradient(ellipse 72% 24% at 50% 27%, var(--oh-glass), transparent);
+    --sky-end: 42%;
+    --title-shade: ellipse 72% 24% at 50% 27%;
   }
   .noctalia-observatory .oh-ending {
     grid-template-columns: minmax(0, 1fr);
@@ -270,6 +293,6 @@
   }
   .oh-ending-portal .phone-frame { width: min(39vw, 11rem); }
   .oh-ending .oh-scene::after {
-    background: linear-gradient(var(--oh-ivory), transparent 13%, transparent 27%, var(--oh-glass) 57%, var(--oh-ink));
+    background: linear-gradient(var(--oh-ink), transparent 13%, transparent 27%, var(--oh-glass) 57%, var(--oh-ink));
   }
 }

@@ -558,7 +558,7 @@
         <!-- landing:symbols -->
     </section>
 
-    <!-- 5. Waking: an ivory dawn, the capture screen, then the app in five parts -->
+    <!-- 5. Waking, capture screen and five app features -->
     <div class="oh-day">
     <section id="funzionalita" class="oh-wake" data-chapter="waking">
         <div class="oh-wake-head">
@@ -690,7 +690,7 @@
         </p>
     </section>
 
-    <!-- 6. Plans, on the ivory ground -->
+    <!-- 6. Plans -->
     <section class="oh-section oh-day-section">
         <div class="oh-pricing-head reveal">
             <h2 class="oh-h2">Inizia gratis. Vai più a fondo con Plus.</h2>

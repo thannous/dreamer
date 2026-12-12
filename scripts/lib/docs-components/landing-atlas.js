@@ -21,6 +21,15 @@ const horizon = `<template id="oh-horizon">
   <div class="oh-horizon" aria-hidden="true">
     ${skyPlane('galaxy', atlas.night.layer)}
     ${skyPlane('clouds', atlas.night.accent)}
+    <svg class="oh-guiding-star" viewBox="0 0 320 60" fill="currentColor">
+      <g transform="translate(30 30)">
+        <path transform="scale(-1 1)" fill="url(#oh-trail)" d="M0 -1.3 Q-145 0 -282 -20 Q-145 3 0 1.3Z"/>
+        <circle r="30" fill="url(#oh-halo)"/>
+        <use href="#oh-star" transform="scale(.68)"/>
+        <circle cx="19" cy="3" r="1.2"/><circle cx="50" cy="-7" r=".9"/>
+        <circle cx="78" cy="1" r="1"/><circle cx="104" cy="-3" r=".7"/>
+      </g>
+    </svg>
   </div>
 </template>`;
 

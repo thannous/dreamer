@@ -162,6 +162,16 @@
 .oh-galaxy { opacity: .46; }
 .oh-clouds { opacity: .72; }
 
+.oh-guiding-star {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  width: clamp(10rem, 24vw, 24rem);
+  color: var(--oh-champagne-light);
+  transform-origin: 9.375% 50%;
+  opacity: 0;
+}
+
 @media (max-width: 42rem) {
   .oh-horizon { height: min(94vw, 30rem); }
   .oh-galaxy { opacity: .36; }
@@ -200,6 +210,8 @@
   object-fit: cover;
   transition: transform var(--oh-reveal) var(--oh-ease-film);
 }
+
+.oh-sample.is-waiting img:last-of-type { opacity: 0; }
 
 .oh-sample-copy {
   position: absolute;
@@ -294,25 +306,40 @@
 
 @media (hover: hover) and (pointer: fine) {
   .oh-hero-scroll:hover { color: var(--oh-ivory); }
-  .oh-hero-scroll:hover svg { transform: translateY(var(--oh-space-1)); }
   .oh-preview-controls button:hover { background-color: var(--oh-champagne-12); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .oh-hero-scroll:hover svg { transform: translateY(var(--oh-space-1)); }
   .oh-sample:hover img { transform: scale(1.035); }
   .oh-sample:hover .oh-sample-read svg { transform: translate(2px, -2px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html.exp-motion .oh-sample.is-arriving { animation: oh-hero-arrive var(--oh-reveal) var(--oh-ease-film); }
-  html.exp-motion .oh-orbit use { animation: oh-glint 3s ease-in-out; }
-  html.exp-motion .oh-orbit use:nth-of-type(2) { animation-delay: 1s; }
+  html.exp-motion .oh-sample.is-arriving img:last-of-type {
+    animation: oh-cover-in var(--oh-reveal) var(--oh-ease-film);
+  }
+  @keyframes oh-cover-in {
+    from { opacity: 0; transform: translateX(calc(var(--oh-step) * 6%)) scale(1.14); }
+  }
+
+  html.exp-motion .oh-stars > use { animation: oh-glint 3s ease-in-out; }
+  html.exp-motion .oh-stars > use:nth-of-type(2) { animation-delay: 1s; }
   @keyframes oh-glint { 45% { opacity: .25; } }
 
-  /* The stars move along the rim only when the reader turns a page. */
-  html.exp-motion .oh-orbit .oh-stars {
+  /* The outer orbit follows the scroll. The inner stars follow the cover. */
+  html.exp-motion .oh-stars {
     transform-origin: center;
-    transition: transform calc(2 * var(--oh-reveal)) var(--oh-ease-film);
+    transform: rotate(var(--oh-turn, 0turn));
+    transition: transform calc(var(--oh-reveal) + var(--oh-normal)) var(--oh-ease-film);
   }
-  html.exp-motion .oh-preview:has(.oh-sample:nth-child(2):not([hidden])) .oh-stars { transform: rotate(32deg); }
-  html.exp-motion .oh-preview:has(.oh-sample:nth-child(3):not([hidden])) .oh-stars { transform: rotate(-32deg); }
+  html.exp-motion .oh-spark {
+    color: var(--oh-champagne-light);
+    transform-origin: center;
+    transform: scaleX(var(--oh-step, 1));
+    transition: opacity var(--oh-normal);
+  }
+  html.exp-motion .oh-stars.is-turning .oh-spark { opacity: 1; }
 }
 
 @media (min-width: 48rem) and (max-width: 68rem) {

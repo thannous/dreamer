@@ -1289,6 +1289,11 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     });
     await visit('.oh-wake-head');
     await expect.poll(landscape).toBeLessThan(0);
+    await expect.poll(() => browser.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('.oh-wake-head .oh-scene canvas');
+      const title = document.querySelector('.oh-wake-title')!;
+      return !!canvas?.width && getComputedStyle(title).opacity === '1';
+    })).toBe(true);
     const start = await landscape();
     await visit('.oh-ending .oh-btn-primary');
     await expect.poll(landscape).toBeGreaterThan(start);
@@ -1299,12 +1304,17 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     })).toBe(true);
     await visit('.oh-wake-head');
     await expect.poll(landscape).toBe(start);
+    expect(await browser.evaluate(() => ({
+      scenes: document.querySelectorAll('.oh-scene canvas').length,
+      extraScripts: performance.getEntriesByType('resource').filter(entry =>
+        /\/(gsap\.min|ScrollTrigger\.min|mini-[A-Z0-9]+)\.js/.test(entry.name)).length,
+    }))).toEqual({ scenes: 2, extraScripts: 0 });
 
     await browser.emulateMedia({ reducedMotion: 'reduce' });
     await app.open('/fr/');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');
-    expect(await browser.evaluate(() => document.querySelectorAll('.oh-symbol-comet').length)).toBe(0);
+    expect(await browser.evaluate(() => document.querySelectorAll('.oh-symbol-comet, .oh-scene canvas, .oh-guiding-star').length)).toBe(0);
     await app.screenshot('landing-reduced-motion');
   });
 }
