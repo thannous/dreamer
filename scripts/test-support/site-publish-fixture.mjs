@@ -1,9 +1,10 @@
 // Each guard test owns its remote, worktree, Git configuration, run log and lock.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { SITE_PUBLISH_PROOF_CHECKS, checkSitePublishProof } from '../check-site-publish-proof.mjs';
@@ -49,6 +50,34 @@ export function withoutGitVariables() {
   return Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
 }
 
+// Copy only the initial commit and its bare remote, before any proof, log or
+// worktree exists. Every test still pushes and fetches against its own origin.
+let template;
+after(() => {
+  if (template) rmSync(template, { recursive: true, force: true });
+});
+
+function initialRepository(env) {
+  if (template) return template;
+  template = mkdtempSync(path.join(tmpdir(), 'site-publish-template-'));
+  const remote = path.join(template, 'remote.git');
+  const work = path.join(template, 'work');
+  const git = args => execFileSync('git', args, { cwd: work, env });
+  execFileSync('git', ['init', '-q', '--bare', '-b', 'master', remote], { env });
+  execFileSync('git', ['init', '-q', '-b', 'master', work], { env });
+  // The unpinned npm probe has a dedicated case in test-verify-local-release.
+  writeFileSync(path.join(work, 'package.json'), '{ "name": "fixture", "packageManager": "npm@11.0.0" }\n');
+  writeFileSync(path.join(work, 'verify-local.config.mjs'), SCRATCH_CONFIG);
+  writeFileSync(path.join(work, '.gitignore'), 'docs/\n');
+  writeFileSync(path.join(work, 'tracked.txt'), 'one\n');
+  git(['add', '.']);
+  git(['commit', '-q', '-m', 'base']);
+  git(['remote', 'add', 'origin', remote]);
+  git(['push', '-q', 'origin', 'master']);
+  git(['fetch', '-q', 'origin']);
+  return template;
+}
+
 /** A work clone whose `master` is pushed to a bare `origin`, with helpers that run the real engine on it. */
 export async function withRepository(run) {
   const root = mkdtempSync(path.join(tmpdir(), 'dreamer-site-publish-proof-'));
@@ -74,17 +103,9 @@ export async function withRepository(run) {
     delete env.SUITE_FAILS;
     const remote = path.join(root, 'remote.git');
     const work = path.join(root, 'work');
-    execFileSync('git', ['init', '-q', '--bare', '-b', 'master', remote], { env });
-    execFileSync('git', ['init', '-q', '-b', 'master', work], { env });
     const git = (args, cwd = work) => execFileSync('git', args, { cwd, encoding: 'utf8', env }).trim();
-    writeFileSync(path.join(work, 'verify-local.config.mjs'), SCRATCH_CONFIG);
-    writeFileSync(path.join(work, '.gitignore'), 'docs/\n');
-    writeFileSync(path.join(work, 'tracked.txt'), 'one\n');
-    git(['add', '.']);
-    git(['commit', '-q', '-m', 'base']);
-    git(['remote', 'add', 'origin', remote]);
-    git(['push', '-q', 'origin', 'master']);
-    git(['fetch', '-q', 'origin']);
+    cpSync(initialRepository(env), root, { recursive: true });
+    git(['remote', 'set-url', 'origin', remote]);
 
     const engine = (kind, args = [], { extraEnv = {} } = {}) =>
       verify(kind, args, { cwd: work, env: { ...env, ...extraEnv }, log: () => {}, worktreeRoot: path.join(root, 'copies') });
