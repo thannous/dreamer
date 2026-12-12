@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { inventory, readMedia, hydrate, mediaCacheDir, sha256, localPath, cdnRedirect, publishedMediaPaths, mediaUrl, rewriteMediaReferences, rewriteWebMedia, mediaCorsHtml } = require('./lib/site-media');
+const { inventory, entriesDigest, readMedia, hydrate, verifyLocal, mediaCacheDir, sha256, localPath, cdnRedirect, publishedMediaPaths, mediaUrl, rewriteMediaReferences, rewriteWebMedia, mediaCorsHtml } = require('./lib/site-media');
 const { detach, verifyRemote } = require('./site-media');
 const { createDeployStaging } = require('./lib/docs-deploy-staging');
 
@@ -172,6 +172,59 @@ describe('media preservation and recovery', () => {
     await expect(hydrate(root, { fetcher, log: () => {} })).rejects.toThrow('Local media changed');
     expect(fetcher).not.toHaveBeenCalled();
     expect(fs.readFileSync(localPath(root, relative))).toEqual(edit);
+  });
+
+  it('reads each CDN asset once per verification and detects same-size changes on the next pass', () => {
+    setup({ delivery: 'cdn' });
+    const file = localPath(root, relative);
+    const reads = jest.spyOn(fs, 'readFileSync');
+    try {
+      verifyLocal(root);
+      expect(reads.mock.calls.filter(([name]) => name === file)).toHaveLength(1);
+    } finally {
+      reads.mockRestore();
+    }
+    fs.writeFileSync(file, Buffer.alloc(original.length));
+    expect(() => verifyLocal(root)).toThrow(`Media missing or changed: ${relative}`);
+    fs.writeFileSync(file, 'shorter');
+    expect(() => verifyLocal(root)).toThrow(`Media missing or changed: ${relative}`);
+    fs.unlinkSync(file);
+    expect(() => verifyLocal(root)).toThrow(`Media missing or changed: ${relative}`);
+  });
+
+  it('detects an extra CDN path even when another illustration has exactly the same bytes', () => {
+    setup({ delivery: 'cdn' });
+    fs.writeFileSync(localPath(root, 'img/symbols/copy.webp'), original);
+    expect(() => verifyLocal(root)).toThrow('Media inventory changed');
+  });
+
+  it('requires canonical CDN inventory order even when the manifest digest is internally consistent', () => {
+    setup({ delivery: 'cdn' });
+    fs.writeFileSync(localPath(root, 'img/symbols/copy.webp'), original);
+    const manifest = inventory(root);
+    manifest.files.reverse();
+    manifest.release = entriesDigest(manifest.files);
+    fs.writeFileSync(path.join(root, 'docs-src/config/site-media.json'), JSON.stringify(manifest));
+    expect(() => verifyLocal(root)).toThrow('Media inventory changed');
+  });
+
+  it('rejects a static directory replaced by a symlink after a valid pass', async () => {
+    setup({ delivery: 'cdn' });
+    verifyLocal(root);
+    const dir = path.join(root, 'docs-src/static');
+    const moved = path.join(root, 'moved');
+    fs.renameSync(dir, moved);
+    fs.symlinkSync(moved, dir, process.platform === 'win32' ? 'junction' : 'dir');
+    expect(() => verifyLocal(root)).toThrow('Static directory cannot use symlinks');
+    await expect(hydrate(root)).rejects.toThrow('Static directory cannot use symlinks');
+  });
+
+  it('allows extra local media but still checks every named image', () => {
+    setup();
+    fs.writeFileSync(localPath(root, 'img/symbols/extra.webp'), original);
+    verifyLocal(root);
+    fs.unlinkSync(localPath(root, relative));
+    expect(() => verifyLocal(root)).toThrow(`Media missing or changed: ${relative}`);
   });
 
   it('rejects paths outside media and production r2.dev origins', () => {

@@ -618,13 +618,37 @@ describe('verify-local.config.mjs', () => {
     });
   });
 
+  it('typechecks TesterArmy before the heavy batch on E2E PRs and on both release targets', () => {
+    const check = checkNamed('testerarmy-typecheck');
+    expect(config.checks.slice(0, 2).map((entry) => entry.name)).toEqual(['node-runtime', check.name]);
+    expect(check.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
+    expect(check.targets).toBeUndefined();
+    expect(check.parallel).toBeFalsy();
+    expect(check.specialised).toBe(true);
+    expect(check.requires).toEqual(checkNamed('test-collection').requires);
+    expect(check.requires.installHere).toBe(true);
+    expect(check.command).toBe('npm run test:testerarmy:typecheck');
+    expect(checkNamed('testerarmy-tooling')).toMatchObject({
+      command: 'npm run test:testerarmy:guards', kinds: ['release'], specialised: true, requires: check.requires,
+    });
+    // The fingerprint covers imports outside the E2E project too.
+    expect(check.inputs).toBeUndefined();
+    expect(check.exclude).toBeUndefined();
+    expect(outside(check.when, [
+      'tools/e2e/tests/site.web.e2e.ts', 'tools/e2e/tests/nested/new.ts', 'tools/e2e/manual/probe.ts',
+      'tools/e2e/site-fixtures.ts', 'tools/e2e/tsconfig.json', 'tools/e2e/package.json', 'tools/e2e/package-lock.json',
+      'package.json', 'package-lock.json', '.nvmrc', 'mise.toml', 'verify-local.config.mjs',
+      'tools/e2e/README.md', 'docs-src/static/css/theme.css',
+    ])).toEqual(['tools/e2e/README.md', 'docs-src/static/css/theme.css']);
+  });
+
   it('runs the independent checks in one parallel step, and the writers, Jest and the browsers serially after it', () => {
     const pr = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr'));
     const parallel = pr.filter((check) => check.parallel).map((check) => check.name);
     // The Node check runs first and alone: under another Node nothing else starts.
     expect({ name: pr[0].name, parallel: Boolean(pr[0].parallel), when: pr[0].when }).toEqual({ name: 'node-runtime', parallel: false, when: undefined });
-    // The engine overlaps consecutive parallel checks only: one step, right after it.
-    expect(pr.slice(1, 1 + parallel.length).map((check) => check.name)).toEqual(parallel);
+    // The engine overlaps consecutive parallel checks only, after the two early checks.
+    expect(pr.slice(2, 2 + parallel.length).map((check) => check.name)).toEqual(parallel);
     expect(parallel).toEqual(expect.arrayContaining(['verify-local-engine', 'site-publish-guard', 'typecheck-app', 'lint-scripts', 'db-contracts', 'verify-config', 'parcours-contracts']));
     const parcours = checkNamed('parcours-touches');
     expect(checkNamed('parcours-contracts')).toEqual(expect.objectContaining({

@@ -311,6 +311,21 @@ source and generated assets, and the complete unfiltered SDK inventory.
 A missing, repeated, failed or skipped case prevents a passing verdict.
 Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
 
+The symbol journeys read the generated HTML for every translation. They
+exercise the shared layout at desktop and phone widths in French, then check
+the longest translated heading in each other language. The 37-page Atlas
+series also renders a sample of each FAQ variant per language. A translation
+with missing or different styles, script tags, body or article tags, or hero
+picture markup (except translated alt text) gets both real visits. Language
+switching, search and other locale-specific interactions still use the browser.
+Detached HTML checks cannot detect a layout problem specific to one translation.
+For changes to localized styles or font metrics, render every translation at
+both widths after building the docs:
+
+```sh
+E2E_SITE_ALL_LOCALES=1 npm run test:testerarmy:site -- run
+```
+
 `npm run test:testerarmy:guards` exercises observed failure modes with public
 synthetic fixtures, without starting an engine or device. These controls supplement
 real journeys and never establish application or physical qualification.
