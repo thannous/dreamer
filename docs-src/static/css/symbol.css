@@ -110,9 +110,21 @@ html, body { overflow-x: hidden; }
     padding: 6.5rem 1rem clamp(3rem, 7vh, 5rem);
 }
 .symbol-hero-copy {
+    position: relative;
+    isolation: isolate;
     width: 100%;
     min-width: 0;
     margin-top: auto;
+}
+.symbol-hero-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: calc(-1 * var(--oh-space-16)) auto auto -10rem;
+    width: 38rem;
+    height: 15rem;
+    background: radial-gradient(ellipse, var(--oh-reading-shade) 8%, transparent 70%);
 }
 .symbol-hero-chips { margin-bottom: var(--oh-space-2); }
 .symbol-chip {

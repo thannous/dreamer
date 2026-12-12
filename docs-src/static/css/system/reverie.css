@@ -10,7 +10,7 @@
   border-radius: var(--oh-radius-pill);
   color: var(--oh-champagne-light);
   font: 400 var(--oh-text-sm)/1 var(--oh-font-body);
-  background: radial-gradient(ellipse at 23% 60%, var(--oh-champagne-12), transparent 76%);
+  background: radial-gradient(ellipse at 23% 60%, var(--oh-champagne-12), transparent 76%), var(--oh-reading-shade);
   text-shadow: 0 1px 5px var(--oh-ink);
   transition: background-color var(--oh-normal);
 }
@@ -31,7 +31,7 @@
   .rv-open[hidden] { display: inline-flex; visibility: hidden; }
 }
 .rv-open svg { color: var(--oh-champagne); filter: drop-shadow(0 0 .45rem var(--oh-star-glow)); }
-.rv-open:is(:hover, :focus-visible) { background-color: var(--oh-champagne-12); }
+.rv-open:is(:hover, :focus-visible) { background-color: var(--oh-glass); }
 @media (prefers-reduced-motion: no-preference) {
   .rv-open svg { transition: transform var(--oh-reveal) var(--oh-ease-out); }
   .rv-open:is(:hover, :focus-visible) svg { transform: rotate(20deg) scale(1.09); }

@@ -69,13 +69,15 @@ dialog.rv-reader {
   cursor: pointer;
   transition: background-color var(--oh-normal), color var(--oh-normal);
 }
-.rv-reader :is(.rv-close, .rv-pause, .rv-read) { border: 1px solid var(--oh-line-strong); background: var(--oh-veil); }
+.rv-reader :is(.rv-close, .rv-pause, .rv-audio) { background: var(--oh-reading-shade); }
+.rv-reader :is(.rv-close, .rv-pause, .rv-read) { border: 1px solid var(--oh-line-strong); }
+.rv-reader .rv-read { background: var(--oh-veil); }
 .rv-reader :is(.rv-read, .rv-audio, .rv-switch) { gap: var(--oh-space-3); padding-inline: var(--oh-space-4); }
 .rv-reader .rv-read { padding: .8rem 1.5rem; }
 .rv-reader .rv-switch { color: var(--mid); }
 .rv-audio[aria-pressed=false] svg { opacity: .7; }
 .rv-pause[aria-pressed=false] svg+svg, .rv-pause[aria-pressed=true] svg:first-child { display: none; }
-.rv-reader button:is(:hover, :focus-visible) { color: var(--mid); background-color: var(--oh-champagne-12); }
+.rv-reader button:is(:hover, :focus-visible) { color: var(--mid); background-color: var(--oh-glass); }
 .rv-reader :focus-visible { outline: 2px solid var(--mid); outline-offset: var(--oh-space-1); }
 .rv-land, .rv-land::after, .rv-land img, .rv-land canvas {
   position: absolute;
