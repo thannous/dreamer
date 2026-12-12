@@ -43,6 +43,8 @@ async function tellAndRead(screen: Screen, story: string, firstReading = false) 
   if (firstReading) await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
   await expect(screen.getByTestId('component.dreamDetail.readingZone', { visible: true })).toContainText('Symbols');
   await expect(screen.getByTestId('component.dreamDetail.readingWait')).toHaveCount(0);
+  await expect(screen.getByTestId('dream.symbol.d.water', { visible: true })).toHaveCount(0);
+  await screen.getByTestId('btn.dreamDetail.symbolList', { visible: true }).tap();
 }
 
 async function newDream(screen: Screen) {
@@ -64,7 +66,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     const light = screen.getByTestId('dream.symbol.p.guiding-light', { visible: true });
     await light.scrollIntoView();
     await expect(water).toHaveAttribute('aria-label', 'Water, First appearance');
-    await expect(light).toHaveAttribute('aria-label', 'Light, New, First appearance');
+    await expect(light).toHaveAttribute('aria-label', 'Light, New');
     await settledMotion(browser);
     await light.scrollIntoView();
     await app.screenshot('first-reading-symbols');
@@ -133,6 +135,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(screen.getByTestId('component.transcriptCard', { visible: true })).toContainText(first);
 
     // From that reading, the journal opens on every dream of the thread, filtered on the symbol.
+    await screen.getByTestId('btn.dreamDetail.symbolList', { visible: true }).tap();
     const firstLight = screen.getByTestId('dream.symbol.p.guiding-light', { visible: true });
     await firstLight.scrollIntoView();
     await firstLight.tap();
@@ -213,6 +216,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(screen.getByTestId('component.transcriptCard', { visible: true })).toContainText(first);
 
     // From there, the dictionary's full entry.
+    await screen.getByTestId('btn.dreamDetail.symbolList', { visible: true }).tap();
     await screen.getByTestId('dream.symbol.d.water', { visible: true }).tap();
     await screen.getByTestId('btn.dreamSymbol.readMore', { visible: true }).tap();
     await expect(screen.getByTestId('screen.symbolDetail', { visible: true })).toBeVisible();

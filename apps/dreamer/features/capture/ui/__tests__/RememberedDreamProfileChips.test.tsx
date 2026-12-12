@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { RememberedDreamProfileChips } from '@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips';
+import { RememberedDreamProfileChips, RememberedDreamSummary } from '@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips';
 import { TID } from '@/shared/platform/testIDs';
 
 jest.mock('react-native', () => {
@@ -97,6 +97,20 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
 }));
 
 describe('RememberedDreamProfileChips', () => {
+  it('offers details before typing and makes each selected value independently removable', () => {
+    const handlers = { onOpen: jest.fn(), onRememberedKindChange: jest.fn(), onApproximatePeriodChange: jest.fn(), onStrongestFragmentChange: jest.fn() };
+    const view = render(<RememberedDreamSummary {...handlers} />);
+    fireEvent.click(screen.getByTestId(TID.Button.RememberedDreamMetadataToggle));
+    expect(handlers.onOpen).toHaveBeenCalledTimes(1);
+    view.rerender(<RememberedDreamSummary {...handlers} rememberedKind="recurring" approximatePeriod="childhood" strongestFragment="person" />);
+    fireEvent.click(screen.getByText('Récurrent'));
+    fireEvent.click(screen.getByText('L’enfance'));
+    fireEvent.click(screen.getByText('Une personne'));
+    expect(handlers.onRememberedKindChange).toHaveBeenCalledWith(undefined);
+    expect(handlers.onApproximatePeriodChange).toHaveBeenCalledWith(undefined);
+    expect(handlers.onStrongestFragmentChange).toHaveBeenCalledWith(undefined);
+    expect(handlers.onOpen).toHaveBeenCalledTimes(1);
+  });
   it('renders remembered dream qualifiers and emits selected profile signals', () => {
     const onRememberedKindChange = jest.fn();
     const onApproximatePeriodChange = jest.fn();

@@ -23,6 +23,7 @@ export type UseRecordingDraftPersistenceResult = {
   hydrationStatus: 'loading' | 'ready' | 'error';
   retryHydration: () => void;
   noteInput: (value: string) => boolean;
+  flushPending: () => void;
   clearAfterSuccessfulSave: () => void;
   persistBeforeExit: (value: string) => Promise<boolean>;
   lastPersistedValue: string | null;
@@ -285,6 +286,7 @@ export function useRecordingDraftPersistence({
     hydrationStatus,
     retryHydration,
     noteInput,
+    flushPending,
     clearAfterSuccessfulSave,
     persistBeforeExit,
     lastPersistedValue,

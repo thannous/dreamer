@@ -10,6 +10,14 @@ defaultFeatureTest.use({ timezoneId: 'Europe/Paris' });
 
 test.beforeEach(openOnboarding);
 defaultFeatureTest.beforeEach(openOnboarding);
+
+test('the opening screen leads directly to writing without a story or path selection', async ({ page }) => {
+  const write = page.getByTestId('btn.onboarding.intro.write');
+  await expect(write).toContainText('Write my dream');
+  await write.click();
+  await expect(page.getByTestId('input.dreamTranscript')).toHaveAttribute('placeholder', 'Tell me about your dream…');
+  await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
+});
 // This OFF-only case is excluded during collection before an ON bundle opens.
 defaultFeatureTest.skip(process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true', 'The feature flag is enabled for this bundle.');
 defaultFeatureTest('feature sheets stay disabled when switched off while onboarding and privacy remain usable', async ({ page }, testInfo) => {
@@ -277,11 +285,10 @@ test.describe('feature sheet previews', () => {
   });
 });
 
-// The call to action floats over each step. On a short window, the folded iPhone Duo (its
-// window less the status bar column) or the smallest iPhone, the step's last element must
-// still end above it instead of hiding under it.
+// The call to action has its own area. Even the shortest window must keep the last
+// element above it, without having to scroll at the default text size.
 const shortWindowTest = createParityTest({ timezoneId: 'Europe/Paris' });
-for (const viewport of [{ width: 382, height: 678 }, { width: 375, height: 667 }]) {
+for (const viewport of [{ width: 382, height: 678 }, { width: 375, height: 667 }, { width: 320, height: 568 }]) {
   shortWindowTest.use({ viewport });
   shortWindowTest(`at ${viewport.width}x${viewport.height} the call to action covers neither the privacy link nor the last path`, async ({ page }, testInfo) => {
     const gap = (above: string, below: string) => page.evaluate(([aboveId, belowId]) => {
@@ -294,13 +301,20 @@ for (const viewport of [{ width: 382, height: 678 }, { width: 375, height: 667 }
     await page.goto('/');
     await expect(page.getByTestId('btn.onboarding.privacy')).toBeVisible();
     await expect(page.getByText('NOCTALIA', { exact: true })).toHaveCount(0);
-    await expect.poll(() => gap('btn.onboarding.privacy', 'btn.onboarding.intro.next')).toBeGreaterThanOrEqual(16);
+    await expect.poll(() => gap('btn.onboarding.privacy', 'btn.onboarding.intro.write')).toBeGreaterThanOrEqual(16);
     await page.screenshot({ path: testInfo.outputPath('short-window-welcome.png') });
     await page.getByTestId('btn.onboarding.intro.next').click();
     // With feature sheets, "Commencer" first tells the three stories; leaving them by the cross is confirmed.
     if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') await leaveStories(page);
     await expect(page.getByTestId('component.onboarding.path')).toBeVisible();
     await expect.poll(() => gap('btn.onboarding.path.dictionary', 'btn.onboarding.primary')).toBeGreaterThanOrEqual(16);
+    for (const path of ['analyze', 'memory', 'dictionary']) {
+      const option = page.getByTestId(`btn.onboarding.path.${path}`);
+      await expect(option).toBeInViewport({ ratio: 0.99 });
+      await option.click();
+      await expect(option).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByTestId('btn.onboarding.primary')).toContainText('Continue');
+    }
     await page.screenshot({ path: testInfo.outputPath('short-window-path.png') });
   });
 }

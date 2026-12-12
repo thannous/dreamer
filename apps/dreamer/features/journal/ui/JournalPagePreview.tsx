@@ -4,7 +4,8 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DreamAnalysisContent, DreamQuote } from '@/apps/dreamer/features/journal/ui/DreamAnalysisContent';
-import { BOOK_MEASURE, BookOrnament, BookProse, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { BOOK_MEASURE, BookOrnament, BookSectionMark, BookStar } from '@/apps/dreamer/features/journal/ui/JournalBook';
+import { CollapsibleStory, repeatsOpening } from './CollapsibleStory';
 import { JournalCoverPlate } from '@/apps/dreamer/features/journal/ui/JournalCoverPlate';
 import { JournalEditLink } from '@/apps/dreamer/features/journal/ui/JournalEditLink';
 import { JournalSealShare } from '@/apps/dreamer/features/journal/share/JournalSealShare';
@@ -13,8 +14,8 @@ import { JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPage
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { DecorativeCopy } from '@/apps/dreamer/features/journal/ui/DecorativeCopy';
-import { SavedDreamMoment } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
-import { SEAL_EMBLEMS, SEAL_HEADING_GAP, SEAL_NAME_TOP, sealTextScales, sealTitleBlockHeight } from '@/apps/dreamer/features/journal/story/sealMarks';
+import { READING_SEAL_SCALE, SavedDreamMoment } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
+import { SEAL_EMBLEMS, SEAL_HEADING_GAP, SEAL_NAME_TOP, sealTextScales } from '@/apps/dreamer/features/journal/story/sealMarks';
 import { useJournalSpread } from '@/apps/dreamer/features/journal/ui/useJournalSpread';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PaintingAtRest } from '@/apps/dreamer/core/ui/PaintingTilt';
@@ -80,20 +81,23 @@ export function JournalPagePreview({ dream, folio, height, side }: {
 
   // On two facing pages the journal's name heads the right-hand page instead.
   const head = <JournalRunningHead label={plated || spread ? undefined : t('nav.sidebar_tagline')} />;
-  // A read dream's seal heads its reading, between its name and its story, and carries its details.
+  // An analysed dream's seal follows its story and carries the details.
   const sealMark = showReading && dream.theme && dream.theme in SEAL_EMBLEMS ? {
     theme: dream.theme,
     legend: [typeShown ? typeLabel : null, themeLabel]
       .filter(Boolean).join(' · '),
   } : null;
+  const entryTitle = dream.title || t('journal.detail.untitled_dream');
+  const headingText = showReading && !spread && !plated && repeatsOpening(entryTitle, dream.transcript)
+    ? formatDreamDate(dream.id) : entryTitle;
   const heading = (
     <View className="w-full self-center" style={{ maxWidth: BOOK_MEASURE - 32 }}
       onLayout={({ nativeEvent: { layout } }) => setIntroHeight(layout.height)}>
       <View className="mx-2" style={{ marginBottom: showReading ? SEAL_HEADING_GAP : 28 }}>
-        <View style={showReading && !plated && !spread ? { minHeight: sealTitleBlockHeight(window.fontScale) } : undefined}>
+        <View>
           <Text allowFontScaling={false} style={{ fontSize: 26 * titleTextScale, lineHeight: 32 * titleTextScale }}
             className="mb-2 font-display-semibold text-[26px] leading-8 text-ivory">
-            {dream.title || t('journal.detail.untitled_dream')}
+            {headingText}
           </Text>
         </View>
         {showReading ? null : (
@@ -120,24 +124,24 @@ export function JournalPagePreview({ dream, folio, height, side }: {
     </View>
   );
 
-  // What follows the name: once read, its seal and reading, then its story and its actions.
+  // Match the reading order and sizes on the live page during a page turn.
   const body = (
     <>
-      {showReading ? (
-        <>
-          <SavedDreamMoment phase="read" still wordsLine={false} sealing={sealMark ? { mark: sealMark, settled: true } : null}
-            date={formatDreamStamp(dream.id)} />
-          <JournalSealShare />
-          <DreamAnalysisContent dream={dream} pending={false} withQuote={!spread} />
-        </>
-      ) : null}
-
       <View className="mt-2 mb-5">
-        <View className="px-2 pb-4">
+        <View className="px-2">
           <BookSectionMark label={t('journal.original_transcript')} scale={compactTextScale} className="mb-5" />
-          <BookProse text={dream.transcript} />
+          <CollapsibleStory text={dream.transcript} />
         </View>
       </View>
+
+      {showReading ? (
+        <>
+          <SavedDreamMoment phase="read" artworkScale={READING_SEAL_SCALE} still wordsLine={false} sealing={sealMark ? { mark: sealMark, settled: true } : null}
+            date={formatDreamStamp(dream.id)} />
+          <JournalSealShare />
+          <DreamAnalysisContent dream={dream} withQuote={!spread} />
+        </>
+      ) : null}
 
       <BookOrnament className="mt-3 mb-4" />
       <View className="mb-1 flex-row flex-wrap items-center justify-center">

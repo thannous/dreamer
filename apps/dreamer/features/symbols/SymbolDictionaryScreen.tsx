@@ -28,6 +28,7 @@ import type {
 } from "@/apps/dreamer/features/symbols/types";
 import {
   createSymbolIndex,
+  type SymbolSearchGroup,
   getCategoryList,
   getCategoryName,
   getPopularSymbols,
@@ -44,6 +45,7 @@ import { useSymbolListAnchor } from "./useSymbolListAnchor";
 type BrowseMode = "theme" | "alphabetical";
 
 type Section =
+  | SymbolSearchGroup
   | {
       type: "category";
       category: SymbolCategory;
@@ -56,6 +58,7 @@ type Section =
     };
 
 type Row =
+  | { type: "description-header"; id: string }
   | {
       type: "category-header";
       id: string;
@@ -72,6 +75,7 @@ type Row =
       type: "item";
       id: string;
       symbol: DreamSymbol;
+      featured?: boolean;
       next?: DreamSymbol;
     };
 
@@ -127,14 +131,14 @@ export function SymbolDictionaryScreen() {
   // Search also reads the descriptions once they are loaded; names match right away.
   const symbolContent = useSymbolContent(lang);
 
-  const filteredSymbols = useMemo(
-    () => index.search(deferredSearchQuery, symbolContent),
+  const searchGroups = useMemo(
+    () => index.searchGroups(deferredSearchQuery, symbolContent),
     [index, deferredSearchQuery, symbolContent],
   );
 
   const letterGroups = useMemo(
-    () => browseMode === "alphabetical" ? index.byLetter(filteredSymbols) : null,
-    [browseMode, index, filteredSymbols],
+    () => browseMode === "alphabetical" ? index.byLetter(searchGroups.flatMap(group => group.data)) : null,
+    [browseMode, index, searchGroups],
   );
 
   // Clear an unavailable selection before committing the filtered list. Keeping
@@ -144,6 +148,15 @@ export function SymbolDictionaryScreen() {
   }
 
   const sections: Section[] = useMemo(() => {
+    if (deferredSearchQuery) {
+      // The A–Z strip and categories filter matches without reordering them.
+      const selected = selectedLetter ? new Set(letterGroups?.get(selectedLetter)) : null;
+      return searchGroups.map(({ type, data }) => ({
+        type,
+        data: data.filter(symbol => (!selected || selected.has(symbol))
+          && (!selectedCategory || symbol.category === selectedCategory)),
+      })).filter(section => section.data.length > 0);
+    }
     if (letterGroups) {
       if (selectedLetter) {
         const data = letterGroups.get(selectedLetter);
@@ -154,28 +167,6 @@ export function SymbolDictionaryScreen() {
         letter,
         data,
       }));
-    }
-
-    if (deferredSearchQuery) {
-      if (filteredSymbols.length === 0) return [];
-
-      if (selectedCategory) {
-        const filtered = filteredSymbols.filter(
-          (s) => s.category === selectedCategory,
-        );
-        if (filtered.length === 0) return [];
-        return [{ type: "category", category: selectedCategory, data: filtered }];
-      }
-
-      const grouped = new Map<SymbolCategory, DreamSymbol[]>();
-      for (const s of filteredSymbols) {
-        const list = grouped.get(s.category) ?? [];
-        list.push(s);
-        grouped.set(s.category, list);
-      }
-      return categories
-        .filter((c) => grouped.has(c))
-        .map((c) => ({ type: "category", category: c, data: grouped.get(c)! }));
     }
 
     if (selectedCategory) {
@@ -193,7 +184,7 @@ export function SymbolDictionaryScreen() {
       category: c,
       data: getSymbolsByCategory(c),
     }));
-  }, [letterGroups, deferredSearchQuery, selectedCategory, categories, selectedLetter, filteredSymbols]);
+  }, [letterGroups, deferredSearchQuery, selectedCategory, categories, selectedLetter, searchGroups]);
 
   const listData: Row[] = useMemo(() => {
     const rows: Row[] = [];
@@ -205,21 +196,26 @@ export function SymbolDictionaryScreen() {
           category: section.category,
           count: section.data.length,
         });
-      } else {
+      } else if (section.type === "letter") {
         rows.push({
           type: "letter-header",
           id: `header-${section.letter}`,
           letter: section.letter,
           count: section.data.length,
         });
+      } else if (section.type === "description") {
+        rows.push({ type: "description-header", id: "header-descriptions" });
       }
-      for (let index = 0; index < section.data.length; index += columns) {
+      const featured = section.type === "exact";
+      const step = featured ? 1 : columns;
+      for (let index = 0; index < section.data.length; index += step) {
         const symbol = section.data[index];
         rows.push({
           type: "item",
           id: symbol.id,
           symbol,
-          next: columns === 2 ? section.data[index + 1] : undefined,
+          featured,
+          next: step === 2 ? section.data[index + 1] : undefined,
         });
       }
     });
@@ -248,6 +244,20 @@ export function SymbolDictionaryScreen() {
       if (item.type === "letter-header") {
         return <LetterHeader letter={item.letter} count={item.count} countLabel={guideCopy.symbolCount(item.count)} />;
       }
+      if (item.type === "description-header") {
+        return (
+          <Text accessibilityRole="header" className="mx-5 mb-2 mt-4 font-sans-medium text-body-sm text-ivory-muted">
+            {t("symbols.search_descriptions")}
+          </Text>
+        );
+      }
+      if (item.featured) {
+        return (
+          <View className="mx-5 mb-3 mt-2" testID="symbol-search-exact">
+            <SymbolCard symbol={item.symbol} language={lang} source={detailSource} variant="illustrated" />
+          </View>
+        );
+      }
       if (grid) {
         return (
           <View style={styles.gridRow}>
@@ -269,7 +279,7 @@ export function SymbolDictionaryScreen() {
         />
       );
     },
-    [lang, guideCopy, detailSource, grid],
+    [lang, guideCopy, detailSource, grid, t],
   );
 
   const renderEmptyComponent = useCallback(
@@ -348,7 +358,7 @@ export function SymbolDictionaryScreen() {
         testID="symbol-search"
       />
 
-      <View style={styles.popularBlock} testID="symbol-popular">
+      {!searchQuery.trim() && <View style={styles.popularBlock} testID="symbol-popular">
         <View style={styles.eyebrowRow}>
           <View style={[styles.eyebrowRule, { backgroundColor: noctalia.accent.text }]} />
           <Text accessibilityRole="header" style={[styles.eyebrow, { color: noctalia.accent.text }]}>
@@ -391,7 +401,7 @@ export function SymbolDictionaryScreen() {
             );
           })}
         </ScrollView>
-      </View>
+      </View>}
 
       <View style={[styles.modeSwitch, { borderColor: noctalia.surface.border }]} testID="symbol-browse-modes">
         {(["alphabetical", "theme"] as const).map((value) => {

@@ -20,6 +20,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
+import { getGuestQuotaSummary, guestBalanceText } from '@/apps/dreamer/features/quota/guestSummary';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { whileHeld } from '@/shared/platform/attempt';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
@@ -447,12 +448,14 @@ export function PaywallScreen() {
     : isPreparedOffer ? t('subscription.paywall.prepared.title')
     : isDreamAnalysisOffer ? t('recording.saved_analysis.title')
       : translateWithFallback(paywallVariant.headerTitleKey);
+  const guestBalance = !user && paywallVariant.trigger === 'analysis_limit'
+    ? guestBalanceText(getGuestQuotaSummary(quotaStatus, locale), t)
+    : null;
   const headerSubtitle = isActive && !awaitingServerAccess
     ? t(`subscription.paywall.header.subtitle.${activeTierKey}` as const)
     : isDreamAnalysisOffer ? t('subscription.paywall.saved_dream.message')
-      // A guest's two analyses never come back: only an account brings more.
       : !user && paywallVariant.trigger === 'analysis_limit'
-        ? t('subscription.paywall.variant.analysis_limit.subtitle_guest', QUOTA_COPY)
+        ? (guestBalance ? `${guestBalance}. ` : '') + t('subscription.paywall.variant.analysis_limit.subtitle_guest', QUOTA_COPY)
         : t(paywallVariant.headerSubtitleKey, { ...QUOTA_COPY, date: resetDate });
 
   const formattedExpiryDate = useMemo(() => {

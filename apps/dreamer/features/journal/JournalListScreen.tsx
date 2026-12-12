@@ -43,7 +43,7 @@ import { useJournalLayoutPreference } from '@/apps/dreamer/features/journal/useJ
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { blurActiveElement } from '@/shared/platform/accessibility';
-import { createNarrowingFilter, getUniqueDreamTypes, getUniqueThemes, sortDreamsByDate, type JournalAnalysisStatusFilter, type JournalQuickFilter } from '@/apps/dreamer/features/journal/filters';
+import { createNarrowingFilter, findDreamExcerpt, getUniqueDreamTypes, getUniqueThemes, sortDreamsByDate, type JournalAnalysisStatusFilter, type JournalQuickFilter } from '@/apps/dreamer/features/journal/filters';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { parseJournalFilterParams, type JournalFilterRouteParams } from '@/apps/dreamer/features/journal/filterLink';
 import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
@@ -131,7 +131,6 @@ export function JournalListScreen() {
   const { formatShortDate: formatDreamListDate, formatDate } = useLocaleFormatting();
   // Settings › Journal display: illustrated cards, or a dense list to reread quickly.
   const { preference: journalLayout } = useJournalLayoutPreference();
-  const isCompactLayout = journalLayout === 'compact';
   const firstUsefulList = useRef(false);
   const firstUsefulContent = useRef(false);
   const flatListRef = useRef<FlashListRef<DreamAnalysis>>(null);
@@ -238,6 +237,8 @@ export function JournalListScreen() {
   // Filter states
   const [searchQuery, setSearchQuery] = useState('');
   const deferredSearchQuery = useDeferredValue(searchQuery);
+  const resultQuery = deferredSearchQuery.trim();
+  const isCompactLayout = journalLayout === 'compact' || Boolean(resultQuery);
   const [selectedTheme, setSelectedTheme] = useState<DreamTheme | null>(null);
   const [selectedDreamType, setSelectedDreamType] = useState<DreamType | null>(null);
   const [dateRange, setDateRange] = useState<{ start: Date | null; end: Date | null }>({
@@ -547,7 +548,7 @@ export function JournalListScreen() {
     setSortOrder('newest');
   }, []);
 
-  // Keep the quick actions stable while the search chip changes on every key.
+  // Keep the quick actions stable while the search changes.
   const toggleFavorites = useCallback(() => {
     setQuickFilter(current => current === 'favorites' ? 'all' : 'favorites');
   }, []);
@@ -810,6 +811,15 @@ export function JournalListScreen() {
     (id: number) => formatDate(id, { month: 'long', year: 'numeric' }),
     [formatDate],
   );
+  // Reserve the toolbar, both margins and the floating tabs on the first phone screen.
+  const featuredMaxHeight = Math.max(300, height - mobileSearchHeaderHeight - navigationClearance - 44 - 3 * ThemeLayout.spacing.md);
+  const resultProps = useCallback((dream: DreamAnalysis) => !resultQuery ? {} : {
+    searchExcerpt: findDreamExcerpt(dream, resultQuery, {
+      dreamTypeLabelResolver: (type) => getDreamTypeLabel(type, t),
+      dreamMemoryLabelResolver: resolveDreamMemorySearchLabel,
+    }),
+    onShare: handleDreamShare,
+  }, [handleDreamShare, resolveDreamMemorySearchLabel, resultQuery, t]);
   const renderDreamItem = useCallback(({ item, index }: ListRenderItemInfo<DreamAnalysis>) => {
     if (!item) return null;
     const dateStr = formatDreamListDate(item.id);
@@ -820,13 +830,14 @@ export function JournalListScreen() {
       const previous = index > 0 ? visibleItems[index - 1] : undefined;
       return (
         <JournalCompactRow
+          {...resultProps(item)}
           dream={item}
           onPress={handleDreamPress}
           onEdit={handleDreamEdit}
           onToggleFavorite={handleDreamFavorite}
           testID={TID.List.DreamItem(item.id)}
           dateLabel={dateStr}
-          sectionLabel={!previous || compactMonthLabel(previous.id) !== monthLabel ? monthLabel : null}
+          sectionLabel={!resultQuery && (!previous || compactMonthLabel(previous.id) !== monthLabel) ? monthLabel : null}
         />
       );
     }
@@ -842,13 +853,14 @@ export function JournalListScreen() {
           testID={TID.List.DreamItem(item.id)}
           dateLabel={dateStr}
           variant={isFirstItem ? 'featured' : 'standard'}
+          maxHeight={isFirstItem ? featuredMaxHeight : undefined}
           glow={storyGlowKey === getDreamIdentityKey(item)}
           onGlowDone={clearStoryGlow}
         />
       </View>
     );
   }, [clearStoryGlow, compactMonthLabel, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare,
-    isCompactLayout, storyGlowKey, visibleItems]);
+    isCompactLayout, storyGlowKey, visibleItems, featuredMaxHeight, resultProps, resultQuery]);
 
   const renderDreamItemTablet = useCallback(({ item }: ListRenderItemInfo<DreamAnalysis>) => {
     if (!item) return null;
@@ -859,6 +871,7 @@ export function JournalListScreen() {
       return (
         <View className="flex-1 px-2">
           <JournalCompactRow
+            {...resultProps(item)}
             dream={item}
             onPress={handleDreamPress}
             onEdit={handleDreamEdit}
@@ -888,7 +901,7 @@ export function JournalListScreen() {
       </View>
     );
   }, [clearStoryGlow, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout,
-    storyGlowKey, tabletCardMaxHeight]);
+    storyGlowKey, tabletCardMaxHeight, resultProps]);
 
   const renderDreamItemDesktop = useCallback(({ item, index }: ListRenderItemInfo<DreamAnalysis>) => {
     // Recycling can briefly retain an index after a filter shrinks the data array.
@@ -897,6 +910,7 @@ export function JournalListScreen() {
       return (
         <View className="min-w-0 flex-1 px-3">
           <JournalCompactRow
+            {...resultProps(item)}
             dream={item}
             onPress={handleDreamPress}
             onEdit={handleDreamEdit}
@@ -923,7 +937,7 @@ export function JournalListScreen() {
         />
       </View>
     );
-  }, [clearStoryGlow, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout, storyGlowKey]);
+  }, [clearStoryGlow, formatDreamListDate, handleDreamEdit, handleDreamFavorite, handleDreamPress, handleDreamShare, isCompactLayout, storyGlowKey, resultProps]);
 
   const hasNonDefaultSort = sortOrder !== 'newest';
   // A search or a filter narrows the list; a sort only orders it. Blank search words narrow nothing.
@@ -964,6 +978,17 @@ export function JournalListScreen() {
     });
   }, []);
   const advancedFiltersMaxHeight = Math.min(760, Math.max(420, Math.round(height * 0.86)));
+  const selectedThemeLabel = selectedTheme ? getDreamThemeLabel(selectedTheme, t) ?? selectedTheme : '';
+  const dateRangeLabel = useMemo(() => {
+    const { start, end } = dateRange;
+    if (!start && !end) return '';
+    const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
+    const year = new Date().getFullYear();
+    if ((start && start.getFullYear() !== year) || (end && end.getFullYear() !== year)) options.year = 'numeric';
+    const from = start ? formatDate(start, options) : '…';
+    const to = end ? formatDate(end, options) : '…';
+    return from === to ? from : `${from} – ${to}`;
+  }, [dateRange, formatDate]);
   const journalFilterItems = useMemo(() => [
     // The symbol a sheet opened the journal on comes first: it is why the list is short, and
     // after the quick filters it would start past the edge of a phone.
@@ -1001,10 +1026,10 @@ export function JournalListScreen() {
     },
     ...(selectedTheme ? [{
       id: 'theme' as const,
-      label: getDreamThemeLabel(selectedTheme, t) ?? t('journal.filter.theme'),
+      label: selectedThemeLabel,
       active: true,
       onPress: () => toggleThemeFilter(selectedTheme),
-      accessibilityLabel: t('journal.filter.accessibility.theme'),
+      accessibilityLabel: t('journal.filter.accessibility.remove_theme', { theme: selectedThemeLabel }),
       testID: TID.Button.FilterTheme,
     }] : []),
     ...(selectedDreamType ? [{
@@ -1012,14 +1037,14 @@ export function JournalListScreen() {
       label: getDreamTypeLabel(selectedDreamType, t) ?? selectedDreamType,
       active: true,
       onPress: () => toggleDreamTypeFilter(selectedDreamType),
-      accessibilityLabel: t('journal.filter.accessibility.theme'),
+      accessibilityLabel: t('journal.filter.accessibility.remove_type', { type: getDreamTypeLabel(selectedDreamType, t) ?? selectedDreamType }),
     }] : []),
     ...(dateRange.start || dateRange.end ? [{
       id: 'date' as const,
-      label: t('journal.filter.date'),
+      label: dateRangeLabel,
       active: true,
       onPress: () => handleDateRangeChange(null, null),
-      accessibilityLabel: t('journal.filter.accessibility.date'),
+      accessibilityLabel: t('journal.filter.accessibility.remove_range', { range: dateRangeLabel }),
       testID: TID.Button.FilterDate,
     }] : []),
     ...(showRememberedOnly ? [{
@@ -1037,14 +1062,6 @@ export function JournalListScreen() {
       onPress: handleRecurringToggle,
       accessibilityLabel: t('journal.filter.accessibility.recurring'),
       testID: TID.Button.FilterRecurring,
-    }] : []),
-    ...(searchQuery.trim() ? [{
-      id: 'search' as const,
-      label: searchQuery.trim(),
-      active: true,
-      onPress: () => setSearchQuery(''),
-      accessibilityLabel: t('journal.search_placeholder'),
-      testID: TID.Button.FilterSearch,
     }] : []),
     ...(hasNonDefaultSort ? [{
       id: 'sort' as const,
@@ -1081,6 +1098,8 @@ export function JournalListScreen() {
     analysisStatus,
     dateRange.end,
     dateRange.start,
+    dateRangeLabel,
+    selectedThemeLabel,
     handleAnalysisStatusChange,
     handleDateRangeChange,
     handleClearFilters,
@@ -1109,6 +1128,7 @@ export function JournalListScreen() {
       hasActiveFilter={hasActiveFilter}
       compact={isKeyboardVisible}
       onClearFilters={handleClearFilters}
+      onStartDream={canStartRememberedDreamFromEmpty ? () => router.push('/recording') : undefined}
       onStartRememberedDream={
         canStartRememberedDreamFromEmpty ? handleStartRememberedDreamFromEmpty : undefined
       }
@@ -1196,9 +1216,6 @@ export function JournalListScreen() {
             <FilterBar
               items={journalFilterItems}
               onClear={handleClearFilters}
-              dateRange={dateRange}
-              selectedTheme={selectedTheme}
-              selectedDreamType={selectedDreamType}
               clearTestID={TID.Button.ClearFilters}
             />
           </View>
@@ -1258,7 +1275,8 @@ export function JournalListScreen() {
       <View className="flex-1 bg-ink" testID={TID.Screen.Journal}>
         <JournalFirstPage
           bottomInset={overlayNavClearance}
-          onStartDream={handleStartRememberedDreamFromEmpty}
+          onStartDream={() => router.push('/recording')}
+          onStartRememberedDream={handleStartRememberedDreamFromEmpty}
           onSettings={openQuickSettings}
         />
       </View>
@@ -1344,7 +1362,7 @@ export function JournalListScreen() {
         ListFooterComponent={listFooter}
         keyExtractor={keyExtractor}
         renderItem={renderDreamItemDesktop}
-        extraData={storyGlowKey ?? undefined}
+        extraData={resultQuery || storyGlowKey || undefined}
         // Perf: helps FlashList recycle views by layout type to reduce scroll-time layout work.
         getItemType={getDreamItemType}
         numColumns={listColumns}
@@ -1373,7 +1391,7 @@ export function JournalListScreen() {
         ListFooterComponent={listFooter}
         keyExtractor={keyExtractor}
         renderItem={listColumns > 1 ? renderDreamItemTablet : renderDreamItem}
-        extraData={storyGlowKey ?? undefined}
+        extraData={resultQuery || storyGlowKey || undefined}
         numColumns={listColumns}
         // Perf: helps FlashList recycle views by layout type to reduce scroll-time layout work.
         getItemType={getDreamItemType}
@@ -1405,24 +1423,22 @@ export function JournalListScreen() {
     <AdvancedFilterSheet
       visible={showAdvancedFilters}
       onClose={() => setShowAdvancedFilters(false)}
-      onClear={handleClearFilters}
       maxHeight={advancedFiltersMaxHeight}
       availableThemes={availableThemes}
       availableDreamTypes={availableDreamTypes}
-      selectedTheme={selectedTheme}
-      selectedDreamType={selectedDreamType}
-      dateRange={dateRange}
-      rememberedOnly={showRememberedOnly}
-      recurringOnly={showRecurringOnly}
-      analysisStatus={analysisStatus}
-      onThemeSelect={toggleThemeFilter}
-      onDreamTypeSelect={toggleDreamTypeFilter}
-      onDateRangeChange={handleDateRangeChange}
-      onRememberedToggle={handleRememberedToggle}
-      onRecurringToggle={handleRecurringToggle}
-      onAnalysisStatusChange={handleAnalysisStatusChange}
-      sortOrder={sortOrder}
-      onSortOrderChange={setSortOrder}
+      value={{
+        selectedTheme, selectedDreamType, dateRange, analysisStatus, sortOrder,
+        rememberedOnly: showRememberedOnly, recurringOnly: showRecurringOnly,
+      }}
+      onApply={(filters) => {
+        setSelectedTheme(filters.selectedTheme);
+        setSelectedDreamType(filters.selectedDreamType);
+        setDateRange(filters.dateRange);
+        setShowRememberedOnly(filters.rememberedOnly);
+        setShowRecurringOnly(filters.recurringOnly);
+        setAnalysisStatus(filters.analysisStatus);
+        setSortOrder(filters.sortOrder ?? 'newest');
+      }}
     />
     {sharedDream ? (
       <DreamShareComposer dream={sharedDream} visible={shareTarget?.open ?? false} onClose={closeDreamShare} />

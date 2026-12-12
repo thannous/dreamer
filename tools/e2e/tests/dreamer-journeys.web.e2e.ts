@@ -279,7 +279,7 @@ test('Plus user continues a reflection and sees the conversation on revisit', { 
   await reading.scrollIntoView();
   await reading.hover();
   await browser.mouse.wheel(0, 200);
-  await expect(screen.getByTestId('component.dreamDetail.actionCard')).toContainText('Continue my reflection');
+  await expect(screen.getByTestId('component.dreamDetail.actionCard')).toContainText('Continue the chat');
 });
 
 test('exhausted free account can keep a dream and decline the analysis offer', { tags: ['zone-consentement-quota'] }, async ({ screen, browser }) => {
@@ -332,6 +332,9 @@ recapTest('reflection offers an optional recap after one angle and updates it af
   await screen.getByTestId('analysis.reading.close').tap();
   await app.screenshot('reflection-before-exchange');
   await screen.getByTestId('btn.dreamCategory.symbols').tap();
+  const topicDraft = screen.getByTestId('chat.input.message', { visible: true });
+  await expect(topicDraft).toHaveValue(/symbolic meanings/);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
   const recap = screen.getByTestId('btn.exploration360.synthesis', { visible: true });
   const recapTitle = screen.getByText('Take stock of my dream', { visible: true });
   await expect(recap).toBeEnabled();
@@ -340,7 +343,12 @@ recapTest('reflection offers an optional recap after one angle and updates it af
   await expect(recapTitle).toBeVisible();
   await expect(screen.getByTestId('text.reflection.recapCurrent', { visible: true })).toBeVisible();
   await expect(recap).toHaveCount(0);
+  await expect(screen.getByTestId('quick-category-emotions')).toHaveCount(0);
+  await screen.getByTestId('btn.chat.quickTopics').tap();
   await screen.getByTestId('quick-category-emotions').tap();
+  await expect(topicDraft).toHaveValue(/emotional landscape/);
+  await expect(recap).toHaveCount(0);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(recap).toBeEnabled();
   await expect(recap).toHaveText(/Update recap/);
   await recap.tap();
@@ -365,7 +373,23 @@ test('free reflection opens Plus directly and declining returns to reflection wi
   await openDream(screen, 'The Infinite Library');
   await screen.getByTestId('component.dreamDetail.actionCard').tap();
   await screen.getByTestId('btn.dreamCategory.symbols').tap();
+  const draft = screen.getByTestId('chat.input.message', { visible: true });
+  const counter = screen.getByTestId('text.chat.messageCounter', { visible: true });
+  await expect(draft).toHaveValue(/symbolic meanings/);
+  await expect(counter).toContainText('0/10');
+  await draft.fill('Which symbol matters most in the library?');
+  await expect(counter).toContainText('0/10');
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
+  await expect(counter).toContainText('1/10');
+  await expect(screen.getByText('Which symbol matters most in the library?', { exact: true })).toHaveCount(1);
+  await expect.poll(() => browser.evaluate(() => {
+    const box = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+    const messages = box('component.chat.viewport');
+    const input = box('chat.input.message');
+    const meter = box('text.chat.messageCounter');
+    return !!(messages && input && meter && messages.bottom <= input.top && input.bottom <= meter.top);
+  })).toBe(true);
   await screen.getByRole('button', 'Back').tap();
   const reflection = screen.getByTestId('screen.dreamCategories', { visible: true });
   await expect(reflection).toBeVisible();

@@ -264,7 +264,7 @@ jest.mock('@/apps/dreamer/features/journal/share/DreamShareComposer', () => ({
     </div>
   ),
 }));
-jest.mock('@/apps/dreamer/features/journal/ui/JournalFirstPage', () => ({ JournalFirstPage: ({ onStartDream, onSettings }: any) => <div data-testid="journal-first-page"><button onClick={onStartDream}>Start first dream</button><button onClick={onSettings}>Settings</button></div> }));
+jest.mock('@/apps/dreamer/features/journal/ui/JournalFirstPage', () => ({ JournalFirstPage: ({ onStartDream, onStartRememberedDream, onSettings }: any) => <div data-testid="journal-first-page"><button onClick={onStartDream}>Start first dream</button><button onClick={onStartRememberedDream}>Old dream</button><button onClick={onSettings}>Settings</button></div> }));
 jest.mock('@/apps/dreamer/features/journal/ui/EmptyState', () => ({ EmptyState: () => <div data-testid="journal-empty" /> }));
 jest.mock('@/shared/ui/motion', () => ({ PressableScale: ({ children, onPress, testID }: any) => <button data-testid={testID} onClick={onPress}>{children}</button> }));
 jest.mock('@/apps/dreamer/features/journal/ui/AdvancedFilterSheet', () => ({
@@ -1149,11 +1149,13 @@ it('carries stable identity from a cold remote preview into the detail route', a
 });
 
 describe('Journal first page', () => {
-  it('offers the remembered-dream flow and settings after an empty successful read', () => {
+  it('opens the standard editor first and offers older dreams separately after an empty read', () => {
     render(<JournalScreen />);
     expect(screen.getByTestId('journal-first-page')).toBeTruthy();
     expect(screen.queryByTestId(TID.Input.SearchDreams)).toBeNull();
     fireEvent.click(screen.getByText('Start first dream'));
+    expect(mockPush).toHaveBeenLastCalledWith('/recording');
+    fireEvent.click(screen.getByText('Old dream'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/recording', params: { intent: 'remembered', source: 'journal' } });
     fireEvent.click(screen.getByText('Settings'));
     expect(mockPush).toHaveBeenCalledWith('/settings');

@@ -225,12 +225,12 @@ if (process.env.E2E_PERSONAS === '1') {
       // The page it lands on names the spent allowance and the account that opens new analyses.
       await expect(screen.getByText('Tes analyses offertes sont utilisées. Un compte gratuit t’ouvre de nouvelles analyses.', { visible: true })).toBeVisible();
       await expect(screen.getByTestId('btn.dream.primaryCta', { visible: true })).toContainText('Créer un compte');
-      // Plus stays one quiet step away, and never promises the guest's analyses back:
-      // they are two in all, and only an account brings more.
+      // The local guest fixture has no server-confirmed date. Only the free account has a known cadence here.
       await screen.getByTestId('btn.savedDream.discoverPlus', { visible: true }).tap();
       const offer = screen.getByTestId('screen.paywall', { visible: true });
-      await expect(offer).toContainText('Sans compte, tes analyses offertes ne reviennent pas.');
-      await expect(offer).not.toContainText('reviennent le');
+      await expect(offer).toContainText('Analyses restantes · 0 sur 2. Un compte gratuit inclut 3 analyses par mois.');
+      await expect(offer).not.toContainText('ne reviennent pas');
+      await expect(offer).not.toContainText('Renouvellement le');
       await screen.getByTestId('btn.paywall.close', { visible: true }).tap();
       await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
       await expect(screen.getByTestId('component.dreamDetail.readingZone')).toBeHidden();

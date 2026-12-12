@@ -37,7 +37,7 @@ export function DreamSymbolEntry({ insight, symbol, index, body, onOpen }: {
   const { colors, mode } = useTheme();
   const ink = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const fresh = symbol ? isNewPersonalSymbol(symbol) : false;
-  const status = symbol ? symbolStatusLabel(t, symbol, index) : null;
+  const status = symbol && !fresh ? symbolStatusLabel(t, symbol, index) : null;
   const newLabel = t('journal.symbols.badge.new');
 
   const heading = (
@@ -50,14 +50,14 @@ export function DreamSymbolEntry({ insight, symbol, index, body, onOpen }: {
       ) : <BookStar size={4} />}
       <View className="flex-1 gap-0.5">
         <Text className="font-serif-bold-italic text-[17px] leading-6 text-ivory">{insight.name}</Text>
-        {status ? (
+        {fresh || status ? (
           <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
             {fresh ? (
               <View className="rounded-full bg-champagne-soft px-2 py-px">
                 <Text className="font-sans-medium text-[11px] uppercase leading-4 tracking-[1.2px] text-champagne-on">{newLabel}</Text>
               </View>
             ) : null}
-            <Text className="font-sans text-[13px] leading-[18px] text-ivory-muted">{status}</Text>
+            {status ? <Text className="font-sans text-[13px] leading-[18px] text-ivory-muted">{status}</Text> : null}
           </View>
         ) : null}
       </View>

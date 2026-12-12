@@ -160,6 +160,46 @@ function getDreamMemorySearchFields(
   return fields;
 }
 
+/** Short fragment for the results list. Keep the original accents and punctuation. */
+export function findDreamExcerpt(dream: DreamAnalysis, query: string, options: FilterBySearchOptions = {}) {
+  const needle = foldSearchText(query.trim());
+  if (!needle) return null;
+  const type = getShownDreamType(dream);
+  const fields = [
+    dream.transcript, dream.interpretation, ...(dream.symbols ?? []).map(symbol => symbol.name),
+    options.dreamTypeLabelResolver?.(type), type, ...getDreamMemorySearchFields(dream, options),
+    dream.title,
+  ];
+  for (const field of fields) {
+    if (!field) continue;
+    const folded = foldSearchText(field);
+    const index = folded.indexOf(needle);
+    if (index < 0) continue;
+    // Combining marks and letter expansions can shift an index in the folded string.
+    let start = index;
+    let end = index + needle.length;
+    if (folded.length !== field.length) {
+      let count = 0;
+      start = end = 0;
+      for (const char of field) {
+        const length = foldSearchText(char).length;
+        if (count >= index + needle.length && length) break;
+        if (count < index) start += char.length;
+        end += char.length;
+        count += length;
+      }
+    }
+    const before = field.slice(Math.max(0, start - 12), start).replace(/^[\uDC00-\uDFFF]/u, '');
+    const after = field.slice(end, end + 120).replace(/[\uD800-\uDBFF]$/u, '');
+    return {
+      before: (start > 12 ? '…' : '') + before.replace(/\s+/g, ' '),
+      match: field.slice(start, end),
+      after: after.replace(/\s+/g, ' ') + (end + 120 < field.length ? '…' : ''),
+    };
+  }
+  return null;
+}
+
 /**
  * Filter dreams by theme
  */

@@ -2,6 +2,10 @@ import { router } from 'expo-router';
 import React from 'react';
 
 import { NudgeRow } from '@/apps/dreamer/core/ui/NudgeRow';
+import type { QuotaStatus } from '@/apps/dreamer/core/types';
+import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
+import { getGuestQuotaSummary, guestBalanceText } from '@/apps/dreamer/features/quota/guestSummary';
+import { SIGN_UP_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
@@ -11,39 +15,35 @@ import { isSupabaseConfigured } from '@/shared/network/supabase';
 import { TID } from '@/shared/platform/testIDs';
 
 /** The screen asking, which decides what a free account is offered for there. */
-export type GuestAccountReason = 'journal' | 'trends' | 'explore';
+export type GuestAccountReason = 'journal' | 'trends';
 
 const ROWS: Record<GuestAccountReason, { icon: React.ComponentProps<typeof NudgeRow>['icon']; testID: string }> = {
   journal: { icon: 'lock.shield', testID: TID.Button.GuestAccountJournal },
   trends: { icon: 'sparkles', testID: TID.Button.GuestAccountTrends },
-  explore: { icon: 'rectangle.stack.fill', testID: TID.Button.GuestAccountExplore },
 };
 
-/** Account creation, as the dream page's invitation and the capture limit open it. */
-export const SIGN_UP_ROUTE = '/settings?section=account&auth=signup';
-
-/**
- * A guest with a dream reads, on each screen, what happens there without an account,
- * then what a free account changes: a journal kept beyond this phone, monthly
- * analyses after the guest's lifetime ones, a collection that is not lost. It leaves
- * once signed in, and never shows where this build cannot create an account.
- */
-export function GuestAccountRow({ reason, divider, className }: {
+/** Once a guest has a dream, show what a free account adds on this screen. */
+export function GuestAccountRow({ reason, quotaStatus, divider, className }: {
   reason: GuestAccountReason;
+  quotaStatus?: QuotaStatus | null;
   divider?: boolean;
   className?: string;
 }) {
   const { user } = useAuth();
   const { dreams, loaded } = useDreamsData();
-  const { t } = useTranslation();
+  const { t, currentLang } = useTranslation();
   if (user || (!isSupabaseConfigured && !isMockModeEnabled())) return null;
   // Before a first dream there is nothing yet for an account to keep.
   if (!loaded || dreams.length === 0) return null;
 
+  const balance = reason === 'trends'
+    ? guestBalanceText(getGuestQuotaSummary(quotaStatus, getFormattingLocale(currentLang)), t)
+    : null;
+  const message = t(`guest.account.${reason}`, { count: QUOTAS.free.analysis ?? 0 });
   return (
     <NudgeRow
       icon={ROWS[reason].icon}
-      message={t(`guest.account.${reason}`, { count: QUOTAS.free.analysis ?? 0, guestCount: QUOTAS.guest.analysis ?? 0 })}
+      message={balance ? `${balance}. ${message}` : message}
       cta={t('guest.account.cta')}
       onPress={() => router.push(SIGN_UP_ROUTE)}
       testID={ROWS[reason].testID}

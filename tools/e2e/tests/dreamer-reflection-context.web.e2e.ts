@@ -117,6 +117,8 @@ test('reflection preserves the artwork across themes and offers a recap after on
   await expect(screen.getByTestId('analysis.reading.body')).toBeVisible();
   await screen.getByTestId('analysis.reading.close').tap();
   await screen.getByTestId('btn.dreamCategory.symbols').tap();
+  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue(/symboliques/);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
   await screen.getByRole('button', { name: 'Retour', exact: true }).tap();
   await expect(categories).toBeVisible();
@@ -141,6 +143,8 @@ test('reflection stays usable with failed artwork on a narrow screen', options, 
     await expect.poll(() => viewportRatio(browser, `btn.dreamCategory.${angle}`)).toBeGreaterThan(0);
   }
   await screen.getByTestId('btn.dreamCategory.emotions').tap();
+  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue(/emotional landscape/);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
   await screen.getByRole('button', { name: 'Back', exact: true }).tap();
   await expect(screen.getByTestId('text.reflection.exchangeSaved')).toBeVisible();
@@ -174,6 +178,8 @@ test('reflection shows the completed exchange and original artwork in explicit d
   await browser.emulateMedia({ colorScheme: 'light' });
   await appearance(fixtures, 'dark');
   await screen.getByTestId('btn.dreamCategory.symbols').tap();
+  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue(/symboliques/);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
   await screen.getByRole('button', { name: 'Retour', exact: true }).tap();
   await expect(screen.getByTestId('text.reflection.exchangeSaved')).toBeVisible();

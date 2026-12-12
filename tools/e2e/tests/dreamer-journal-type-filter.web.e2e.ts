@@ -38,7 +38,7 @@ test('the Symbolic dream filter lists only dreams the journal labels Symbolic dr
   const symbolic = sheet.getByRole('button', 'Symbolic dream', { exact: true });
   await symbolic.tap();
   await expect(symbolic).toHaveAttribute('aria-pressed', 'true');
-  await sheet.getByRole('button', 'Done').tap();
+  await sheet.getByRole('button', 'Show results').tap();
   await expect(screen.getByTestId('modal.advancedFilters', { visible: true })).toHaveCount(0);
   await expect(cards.filter({ hasText: 'The Infinite Library' })).toHaveCount(1);
 

@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
-import { encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
+import { decodeCaptureDraft, encodeCaptureDraft, encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { isInitialDreamCategorizationPending } from '@/apps/dreamer/features/capture/initialDreamCategorization';
 import { TID } from '@/shared/platform/testIDs';
@@ -443,15 +443,19 @@ jest.doMock('@/apps/dreamer/features/capture/ui/CaptureDraftEditor', () => ({
 jest.doMock('@/apps/dreamer/features/capture/ui/RecordingFooter', () => ({
   RecordingFooter: ({
     isSaveDisabled,
+    saveButtonLabel,
+    saveNotice,
     onSave,
     onCompleteWithHelp,
   }: {
     isSaveDisabled: boolean;
+    saveButtonLabel: string;
+    saveNotice?: string;
     onSave: () => void;
     onCompleteWithHelp?: () => void;
   }) => (
-    <><button data-testid="recording-save" disabled={isSaveDisabled} onClick={onSave}>
-      Save
+    <>{saveNotice}<button data-testid="recording-save" disabled={isSaveDisabled} onClick={onSave}>
+      {saveButtonLabel}
     </button>
     {onCompleteWithHelp ? <button data-testid="recording-complete-with-help" disabled={isSaveDisabled} onClick={onCompleteWithHelp}>Help</button> : null}</>
   ),
@@ -501,6 +505,10 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingSheets', () => ({
 
 jest.doMock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', () => ({
   RememberedDreamProfileChips: () => null,
+  RememberedDreamSummary: ({ rememberedKind, approximatePeriod, strongestFragment, onApproximatePeriodChange }: any) =>
+    <button data-testid="summary" onClick={() => onApproximatePeriodChange(approximatePeriod ? undefined : 'childhood')}>
+      {[rememberedKind, approximatePeriod, strongestFragment].filter(Boolean).join(' ')}
+    </button>,
 }));
 
 jest.doMock('@/apps/dreamer/core/ui/Toast', () => ({
@@ -665,7 +673,7 @@ jest.doMock('@/shared/analytics/analytics', () => ({
 
 jest.doMock('@/apps/dreamer/core/dream/utils', () => ({
   buildDraftDream: (transcript: string) => buildDream(transcript, 1),
-  buildRememberedDream: (transcript: string) => buildDream(transcript, 1),
+  buildRememberedDream: (transcript: string, memory: unknown) => ({ ...buildDream(transcript, 1), memory }),
 }));
 
 jest.doMock('@/shared/platform/env', () => ({
@@ -1280,6 +1288,8 @@ describe('Recording screen', () => {
     await waitFor(() => expect(mockStartRecording).toHaveBeenCalledTimes(1));
     await act(async () => { mockOnPartialTranscript?.('Ancien rêve.'); });
     await tap(TID.Button.ClearDream);
+    expect(mockStopRecording).not.toHaveBeenCalled();
+    await tap('capture-clear-confirm');
     expect(mockStopRecording).toHaveBeenCalledTimes(1);
     await act(async () => { mockOnPartialTranscript?.('Ancien rêve revenu.'); });
     expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe('');
@@ -2027,6 +2037,49 @@ describe('Recording screen', () => {
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: { id: '42', saved: '1' } });
   });
 
+  it('restores memory details with edits across cancelled deletion, remount and journal save', async () => {
+    mockCurrentUser = null;
+    const memory = { createdFrom: 'journal', rememberedKind: 'nightmare', approximatePeriod: 'childhood', strongestFragment: 'color' } as const;
+    mockDraftStore = new Map([['guest', encodeCaptureDraft('Une porte.', memory)]]);
+    const view = render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.getByTestId('summary').textContent).toBe('nightmare childhood color');
+    const story = 'Une porte.\n\nUn lac bleu.';
+    fireEvent.change(screen.getByTestId(TID.Input.DreamTranscript), { target: { value: story } });
+    await tap(TID.Button.ClearDream);
+    await tap('capture-clear-cancel');
+    expect(decodeCaptureDraft(mockDraftStore.get('guest')!)).toEqual({ transcript: story, review: null, memory });
+    view.unmount();
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.getByTestId('summary').textContent).toBe('nightmare childhood color');
+    expect(getCaptureSaveAction().textContent).toBe('recording.remembered.save_button');
+    await tap('summary');
+    await advancePastAutosaveWindow();
+    expect(decodeCaptureDraft(mockDraftStore.get('guest')!).memory).toEqual({ ...memory, approximatePeriod: undefined });
+    fireEvent.click(getCaptureSaveAction());
+    await waitFor(() => expect(mockAddDream).toHaveBeenCalledWith(expect.objectContaining({
+      transcript: story, memory: expect.objectContaining({ ...memory, approximatePeriod: undefined }),
+    })));
+    await waitFor(() => expect(mockDraftStore?.get('guest')).toBe(''));
+  });
+
+  it('does not bring the last detail back after removing it before typing any text', async () => {
+    mockCurrentUser = null;
+    mockDraftStore = new Map([['guest', encodeCaptureDraft('', { createdFrom: 'journal', approximatePeriod: 'childhood' })]]);
+    const view = render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.getByTestId('summary').textContent).toBe('childhood');
+    await tap('summary');
+    await advancePastAutosaveWindow();
+    expect(mockDraftStore.get('guest')).toBe('');
+    view.unmount();
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.queryByTestId('summary')).toBeNull();
+    expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe('');
+  });
+
   it('restores a saved draft into the editor after remount', async () => {
     let stored = 'a remembered dream';
     mockGetSavedTranscript.mockImplementation(async () => stored);
@@ -2294,6 +2347,7 @@ describe('Recording screen', () => {
     render(<RecordingScreen />);
     await awaitEditorReady();
     fireEvent.change(screen.getByTestId(TID.Input.DreamTranscript), { target: { value: 'A first dream of a guest' } });
+    expect(getCaptureSaveAction().textContent).toBe('recording.button.save_and_analyze');
     fireEvent.click(getCaptureSaveAction());
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/journal/[id]', params: { id: '42', saved: '1', autoAnalyze: 'firstGuest' },
@@ -2325,6 +2379,7 @@ describe('Recording screen', () => {
     fireEvent.change(screen.getByTestId(TID.Input.DreamTranscript), {
       target: { value: 'A new capture after deleting an earlier dream' },
     });
+    expect(getCaptureSaveAction().textContent).toBe('recording.button.save_dream');
     fireEvent.click(getCaptureSaveAction());
     await answerTheJournal('later');
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({

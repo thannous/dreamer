@@ -1,6 +1,6 @@
 import React, { useState, type ComponentProps } from 'react';
 import { Image } from 'expo-image';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { DURATION, EASE } from '@/shared/ui/motion/motion';
 
@@ -38,8 +38,9 @@ const BUBBLE_IN = 140;
 /** The reader's answer on the second slide, written word by word. */
 const ANSWER = { delay: 450, stagger: 130 } as const;
 
-/** Noctalia's follow-up is all its page says: no sentence under it competes with the question. */
-export const EXPLORE_FOLLOWUP = { step: 2, key: 'onboarding.story.explore.followup_start' } as const;
+/** The example reflects the narrator's own words. Questions come after a personal choice. */
+export const EXPLORE_FOLLOWUP = { step: 2, key: 'onboarding.story.explore.observation' } as const;
+export const compactDialogue = (stageHeight: number, fontScale: number) => stageHeight < 300 || fontScale > 1.2;
 
 /**
  * When each dialogue scene has written its last word, in milliseconds from the slide's
@@ -49,7 +50,7 @@ export function exploreSceneEnd(step: number, t: (key: string) => string): numbe
   const typed = (key: string) => afterTyping(EXPLORE_BEATS.typing) + wordRevealDuration(t(key), REPLY_STAGGER);
   if (step === 0) return typed('onboarding.feature.explore.question');
   if (step === 1) return ANSWER.delay + wordRevealDuration(t('onboarding.feature.explore.answer'), ANSWER.stagger);
-  if (step === 2) return typed('onboarding.story.explore.followup_start');
+  if (step === EXPLORE_FOLLOWUP.step) return typed(EXPLORE_FOLLOWUP.key);
   return 0;
 }
 /** Below this height the answered door would be a sliver: it leaves instead. */
@@ -69,6 +70,8 @@ function DialogueExample({ tokens, stageHeight, onAnswer }: {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const [association, setAssociation] = useState<Association | null>(null);
+  const { fontScale } = useWindowDimensions();
+  const compact = compactDialogue(stageHeight, fontScale);
   const followup = association ? t(`onboarding.story.explore.followup_${association}`) : '';
   const replyEnd = afterTyping(EXPLORE_BEATS.typing) + wordRevealDuration(followup, REPLY_STAGGER);
   const choose = (next: Association) => {
@@ -82,7 +85,7 @@ function DialogueExample({ tokens, stageHeight, onAnswer }: {
   };
   // As large as the stage allows, the door is what the question is about; on a small
   // phone it gives way so both answers stay above the button.
-  const doorHeight = Math.round(Math.max(96, Math.min(188, stageHeight * 0.45)));
+  const doorHeight = compact ? 48 : Math.round(Math.max(96, Math.min(188, stageHeight * 0.45)));
   const doorWidth = Math.round(doorHeight * 0.8);
   const answered = association !== null;
   // The stage's height is kept before and after the answer, so the footer never moves. The
@@ -96,7 +99,8 @@ function DialogueExample({ tokens, stageHeight, onAnswer }: {
   const [dialogueHeight, setDialogueHeight] = useState(0);
   const roomForDoor = exampleHeight - EXAMPLE_BOTTOM - GAP - dialogueHeight;
   const answeredDoor = roomForDoor >= DOOR_MIN ? Math.min(doorHeight, Math.floor(roomForDoor)) : 0;
-  const shownDoor = answered && dialogueHeight > 0 ? answeredDoor : doorHeight;
+  const shownDoor = compact && answered ? 0 : answered && dialogueHeight > 0 ? answeredDoor : doorHeight;
+  const questionSize = answered || compact ? TypeScale.h3 : TypeScale.h1;
   const resize = { transitionDuration: DURATION.slow, transitionTimingFunction: EASE.inOut } as const;
   return <View style={[styles.example, { minHeight: exampleHeight }]}>
     <StoryScene delay={EXAMPLE_BEATS.question} style={styles.doorSlot}>
@@ -117,25 +121,27 @@ function DialogueExample({ tokens, stageHeight, onAnswer }: {
         </Animated.View>
       </Animated.View>
     </StoryScene>
-    <View style={styles.dialogue} onLayout={(event) => setDialogueHeight(event.nativeEvent.layout.height)}>
+    <View style={[styles.dialogue, compact && styles.compactDialogue]} onLayout={(event) => setDialogueHeight(event.nativeEvent.layout.height)}>
       <StoryScene delay={EXAMPLE_BEATS.question} style={styles.prompt}>
         <Animated.Text accessibilityRole="header" maxFontSizeMultiplier={1.4} lineBreakStrategyIOS="standard" style={[styles.question, {
           color: tokens.text.primary, textShadowColor: tokens.illustration.scrim,
-          fontSize: (answered ? TypeScale.h3 : TypeScale.h1).fontSize, lineHeight: (answered ? TypeScale.h3 : TypeScale.h1).lineHeight,
+          fontSize: questionSize.fontSize, lineHeight: questionSize.lineHeight,
           ...(reduced ? {} : { transitionProperty: ['fontSize', 'lineHeight'], ...resize }),
         }]} testID="text.onboarding.dialogue.question">
           {t('onboarding.narrative.explore.demo.body')}
         </Animated.Text>
       </StoryScene>
-      <View accessibilityRole="radiogroup" accessibilityLabel={t('onboarding.narrative.explore.demo.body')} style={styles.choices}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('onboarding.narrative.explore.demo.body')}
+        style={compact ? styles.compactDialogue : styles.choices}>
         {ASSOCIATIONS.map((option, index) => {
           const selected = association === option;
-          return <StoryScene key={option} delay={EXAMPLE_BEATS.choices + index * EXAMPLE_BEATS.choiceStagger} style={styles.choiceSlot}>
+          return <StoryScene key={option} delay={compact ? 0 : EXAMPLE_BEATS.choices + index * EXAMPLE_BEATS.choiceStagger}
+            style={compact ? styles.compactSlot : styles.choiceSlot}>
             <PressableScale accessibilityRole="radio" accessibilityState={{ checked: selected }} aria-checked={selected}
               onPress={() => choose(option)}
               // The chosen answer lights up and the other steps back, rather than both being redrawn.
               transitionProperties={['borderColor', 'backgroundColor']}
-              style={[styles.choice, {
+              style={[styles.choice, compact && styles.compactChoice, {
                 borderColor: selected ? tokens.accent.text : tokens.surface.border,
                 backgroundColor: selected ? tokens.surface.active : tokens.surface.soft,
                 opacity: answered && !selected ? 0.7 : 1,
@@ -227,7 +233,7 @@ export function DialogueStory({ step, tokens, onAnswer, stageHeight }: {
     </Bubble> : <Bubble speaker="noctalia" delay={BUBBLE_IN} style={[styles.bubble, { backgroundColor: tokens.surface.raised, borderColor: tokens.surface.border }]}>
       <Text style={[styles.speaker, { color: tokens.accent.text }]}>Noctalia</Text>
       <TypingDots color={tokens.accent.text} hideAt={EXPLORE_BEATS.typing} style={styles.typing} />
-      <WordReveal text={t('onboarding.story.explore.followup_start')} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
+      <WordReveal text={t(EXPLORE_FOLLOWUP.key)} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
         style={[styles.message, { color: tokens.text.primary }]} />
     </Bubble>} />
   </View>;
@@ -245,6 +251,9 @@ const styles = StyleSheet.create({
   example: { gap: GAP, paddingBottom: EXAMPLE_BOTTOM },
   doorSlot: { alignItems: 'center' },
   dialogue: { gap: GAP },
+  compactDialogue: { gap: 8 },
+  compactSlot: { width: '100%' },
+  compactChoice: { flex: 0, minHeight: 48, paddingVertical: 8 },
   prompt: { alignItems: 'center' },
   arch: { borderBottomLeftRadius: 14, borderBottomRightRadius: 14, borderWidth: 1, overflow: 'hidden' },
   // The 800 × 1000 painting, enlarged so the arch (same 4:5 proportions) frames its door.

@@ -13,6 +13,7 @@ interface RecordingFooterProps {
   onSave: () => void;
   isSaveDisabled: boolean;
   saveButtonLabel: string;
+  saveNotice?: string;
   saveButtonAccessibilityLabel?: string;
   onCompleteWithHelp?: () => void;
   helpLabel?: string;
@@ -23,6 +24,7 @@ export function RecordingFooter({
   onSave,
   isSaveDisabled,
   saveButtonLabel,
+  saveNotice,
   saveButtonAccessibilityLabel,
   onCompleteWithHelp,
   helpLabel,
@@ -40,6 +42,9 @@ export function RecordingFooter({
       style={styles.footerActions}
       onLayout={({ nativeEvent }) => setAvailableWidth(nativeEvent.layout.width)}
     >
+      {saveNotice ? <Text testID="recording-save-notice" style={[styles.saveNotice, { color: noctalia.text.secondary }]}>
+        {saveNotice}
+      </Text> : null}
       <PressableScale
         onPress={onSave}
         disabled={isSaveDisabled}
@@ -63,6 +68,7 @@ export function RecordingFooter({
         testID={TID.Button.SaveDream}
         accessibilityRole="button"
         accessibilityLabel={saveButtonAccessibilityLabel ?? saveButtonLabel}
+        accessibilityHint={saveNotice}
       >
         <Text
           key={fontScale}
@@ -102,6 +108,7 @@ export function RecordingFooter({
 }
 
 const styles = StyleSheet.create({
+  saveNotice: { fontFamily: Fonts.outfit.medium, fontSize: 13, lineHeight: 18, textAlign: 'center', marginBottom: 6 },
   footerActions: {
     width: '100%',
     alignItems: 'center',

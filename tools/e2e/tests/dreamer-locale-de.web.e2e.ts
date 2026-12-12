@@ -33,7 +33,10 @@ async function expectNoSidewaysScroll(app: App, browser: Browser, name: string) 
 test('German onboarding, offer and settings keep every action readable at 320px', async ({ app, screen, browser }) => {
   expect(await browser.evaluate(() => navigator.language)).toBe('de-DE');
   await expect(screen.getByTestId('component.onboarding.intro')).toContainText('Deine Träume erzählen');
-  await expect(screen.getByTestId('btn.onboarding.intro.next')).toContainText('Starten');
+  await expect(screen.getByTestId('btn.onboarding.intro.write')).toContainText('Meinen Traum aufschreiben');
+  await expectReadable(screen, browser, 'btn.onboarding.intro.write');
+  await expect(screen.getByTestId('btn.onboarding.intro.next')).toContainText(
+    process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true' ? 'Demo ansehen' : 'Aktivität wählen');
   await expectReadable(screen, browser, 'btn.onboarding.intro.next');
   await startGuest(screen, browser);
 

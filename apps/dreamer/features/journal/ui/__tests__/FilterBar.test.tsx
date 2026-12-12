@@ -116,11 +116,10 @@ describe('FilterBar', () => {
           { id: 'all', active: false, onPress: jest.fn(), label: 'All', testID: TID.Button.FilterAll },
           { id: 'favorites', active: true, onPress: jest.fn(), label: 'Favorites', testID: TID.Button.FilterFavorites },
           { id: 'to_deepen', active: false, onPress: jest.fn(), label: 'To deepen', testID: TID.Button.FilterToDeepen },
-          { id: 'theme', active: true, onPress: jest.fn(), label: 'Theme', testID: TID.Button.FilterTheme },
+          { id: 'theme', active: true, onPress: jest.fn(), label: 'dream.theme.mystical', testID: TID.Button.FilterTheme },
           { id: 'remembered', active: true, onPress: jest.fn(), label: 'Remembered', testID: TID.Button.FilterRemembered },
         ]}
         onClear={onClear}
-        selectedTheme={'mystical' as never}
         clearTestID={TID.Button.ClearFilters}
       />
     );
@@ -143,19 +142,16 @@ describe('FilterBar', () => {
           { id: 'all', active: false, onPress: jest.fn(), label: 'All', testID: TID.Button.FilterAll },
           { id: 'favorites', active: false, onPress: jest.fn(), label: 'Favorites', testID: TID.Button.FilterFavorites },
           { id: 'to_deepen', active: false, onPress: jest.fn(), label: 'To deepen', testID: TID.Button.FilterToDeepen },
-          { id: 'theme', active: true, onPress: jest.fn(), label: 'Theme', testID: TID.Button.FilterTheme },
+          { id: 'theme', active: true, onPress: jest.fn(), label: 'dream.theme.mystical', testID: TID.Button.FilterTheme },
           { id: 'type', active: true, onPress: jest.fn(), label: 'dream.type.symbolic' },
         ]}
         onClear={jest.fn()}
-        selectedTheme={'mystical' as never}
-        selectedDreamType={'Symbolic Dream' as never}
         clearTestID={TID.Button.ClearFilters}
       />
     );
 
     const themeChip = screen.getByTestId(TID.Button.FilterTheme);
-    expect(themeChip.textContent).toContain('Theme');
-    expect(themeChip.textContent).toContain('dream.theme.mystical');
+    expect(themeChip.textContent).toBe('dream.theme.mystical');
     expect(themeChip.textContent).not.toContain('dream.type.symbolic');
     expect(themeChip.textContent).not.toContain('Symbolic Dream');
     expect(screen.getByText('dream.type.symbolic')).toBeTruthy();
@@ -200,7 +196,6 @@ describe('FilterBar', () => {
           { id: 'recurring', active: true, onPress: jest.fn(), label: 'journal.filter.recurring', testID: TID.Button.FilterRecurring },
         ]}
         onClear={jest.fn()}
-        selectedDreamType={'Symbolic Dream' as never}
         clearTestID={TID.Button.ClearFilters}
       />
     );

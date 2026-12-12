@@ -328,6 +328,25 @@ describe('SettingsFieldGroup', () => {
     expect(toggleWeekday).toHaveBeenCalledWith(false);
   });
 
+  it('keeps weekday reminders off when only the weekend is active', () => {
+    notificationsUnsupported = false;
+    notificationsHasPermissions = true;
+    weekendEnabled = true;
+    const { rerender } = render(<SettingsFieldGroup {...baseProps} />);
+    const weekdays = screen.getByTestId('settings-notifications-reminder-toggle');
+    const weekend = screen.getByTestId('settings-notifications-weekend-toggle');
+    expect(weekdays.getAttribute('aria-checked')).toBe('false');
+    expect(weekend.getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('text.settings.nextReminder')).toBeTruthy();
+    fireEvent.click(weekend);
+    expect(toggleWeekend).toHaveBeenCalledWith(false);
+    expect(toggleWeekday).not.toHaveBeenCalled();
+    weekendEnabled = false;
+    rerender(<SettingsFieldGroup {...baseProps} />);
+    expect(weekdays.getAttribute('aria-checked')).toBe('false');
+    expect(screen.queryByTestId('text.settings.nextReminder')).toBeNull();
+  });
+
   it('exposes weekend reminders, the next reminder hint and the test button', () => {
     notificationsUnsupported = false;
     notificationsHasPermissions = true;
@@ -336,6 +355,7 @@ describe('SettingsFieldGroup', () => {
     const { rerender } = render(<SettingsFieldGroup {...baseProps} />);
 
     expect(screen.queryByTestId('settings-notifications-weekend-time')).toBeNull();
+    expect(screen.getByText('· 10:00')).toBeTruthy();
     expect(screen.getByTestId('text.settings.nextReminder').textContent).toBe('notifications.next');
     fireEvent.click(screen.getByTestId('settings-notifications-weekend-toggle'));
     expect(toggleWeekend).toHaveBeenCalledWith(true);

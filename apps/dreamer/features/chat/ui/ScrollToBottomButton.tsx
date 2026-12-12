@@ -5,7 +5,7 @@
 
 import { Fonts } from '@/shared/design/theme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
-import { useComposerHeightContext, useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
+import { useKeyboardStateContext } from '@/apps/dreamer/features/chat/ChatContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { composerBottomOffset, useScrollToBottomButton } from '@/apps/dreamer/features/chat/useChatList';
 import { useTranslation } from '@/shared/i18n/useTranslation';
@@ -30,7 +30,6 @@ export function ScrollToBottomButton() {
   const { shouldShowButton, scrollToBottom } = useScrollToBottomButton();
   const { t } = useTranslation();
   const label = t('dream_chat.jump_to_latest');
-  const { composerHeight } = useComposerHeightContext();
   const { keyboardHeight } = useKeyboardStateContext();
   const insets = useSafeAreaInsets();
   const { colors, mode, shadows } = useTheme();
@@ -52,7 +51,7 @@ export function ScrollToBottomButton() {
     const translateY = interpolate(visibility.value, [0, 1], [8, 0]);
 
     return {
-      bottom: composerHeight.get() + composerBottomOffset(keyboardHeight.get(), insets.bottom) + 12,
+      bottom: Math.max(0, composerBottomOffset(keyboardHeight.get(), insets.bottom) - insets.bottom) + 12,
       opacity: visibility.value,
       transform: [{ translateY }, { scale }],
     };

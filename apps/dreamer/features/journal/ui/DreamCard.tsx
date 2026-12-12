@@ -583,7 +583,7 @@ export const DreamCard = memo(function DreamCard({
   if (prev.onToggleFavorite !== next.onToggleFavorite) return false;
   if (prev.testID !== next.testID) return false;
   if (prev.dateLabel !== next.dateLabel) return false;
-  if (prev.variant !== next.variant) return false;
+  if (prev.variant !== next.variant || prev.maxHeight !== next.maxHeight) return false;
   if (prev.glow !== next.glow) return false;
   if (prev.onGlowDone !== next.onGlowDone) return false;
 

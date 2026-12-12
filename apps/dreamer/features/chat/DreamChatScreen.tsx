@@ -26,7 +26,7 @@ import { createScrollActivity, ScrollPerfProvider } from '@/apps/dreamer/core/ui
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useChatSendLock } from '@/apps/dreamer/features/chat/useChatSendLock';
 import { useDreamChatSend } from '@/apps/dreamer/features/chat/useDreamChatSend';
-import { useChatCategoryPrompt } from '@/apps/dreamer/features/chat/useChatCategoryPrompt';
+import type { Topic } from '@/apps/dreamer/features/chat/useChatCategoryPrompt';
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { requestAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
@@ -98,7 +98,7 @@ const QUICK_CATEGORIES = [
   { id: 'symbols', labelKey: 'dream_chat.quick.symbols', icon: 'sparkles' as const },
   { id: 'emotions', labelKey: 'dream_chat.quick.emotions', icon: 'heart.fill' as const },
   { id: 'growth', labelKey: 'dream_chat.quick.growth', icon: 'leaf.fill' as const },
-];
+] as const;
 
 const QUOTA_CHECK_TIMEOUT_MS = 12000; // Fail gracefully if quota check hangs
 /** The conversation's reading column on a wide window: about seventy characters a line. */
@@ -674,22 +674,12 @@ function DreamChatContent() {
     ]
   );
 
-  const categoryQuestion = category ? getCategoryQuestion(category as CategoryType, t) : '';
-  const sendCategoryQuestion = useCallback(() => {
-    if (!dream || !category || category === 'general') return;
-    void sendMessage(categoryQuestion, undefined, {
-      baseMessages: messages.length > 0 ? messages : dream.chatHistory ?? [],
-      category: category as Exclude<CategoryType, 'general'>,
-    });
-  }, [category, categoryQuestion, dream, messages, sendMessage]);
-
-  useChatCategoryPrompt({
-    scopeKey: `${dreamIdentity}:${language}`,
-    promptKey: categoryQuestion ? `${dreamIdentity}:${category}` : null,
-    enabled: hasQuotaCheckClearance && !isQuotaGateBlocked && Boolean(dream) && !targetMessageId
-      && (messages.length > 0 || !dream?.chatHistory?.length),
-    onSend: sendCategoryQuestion,
-  });
+  const initialTopic = !targetMessageId && !messageLimitReached && routeMode !== 'synthesis'
+    ? QUICK_CATEGORIES.find(topic => topic.id === category)?.id
+    : undefined;
+  const [quickTopicsOpen, setQuickTopicsOpen] = useState<boolean | null>(null);
+  const [hasPersonalDraft, setHasPersonalDraft] = useState(false);
+  const showTopics = quickTopicsOpen ?? (!initialTopic && userMessageCount === 0);
 
   const handleRetryMessage = useCallback(
     (message: ChatMessage) => {
@@ -795,7 +785,7 @@ function DreamChatContent() {
     targetMessageId,
   ]);
 
-  const handleQuickCategory = (categoryId: string) => {
+  const handleQuickCategory = (categoryId: Topic) => {
     if (isInteractionLocked) return;
     // Block if quota check not complete or exploration blocked
     if (!hasQuotaCheckClearance || isQuotaGateBlocked) return;
@@ -807,10 +797,8 @@ function DreamChatContent() {
       return;
     }
     if (!dream) return;
-    const question = getCategoryQuestion(categoryId as CategoryType, t);
-    if (question) {
-      sendMessage(question, undefined, { category: categoryId as Exclude<CategoryType, 'general'> });
-    }
+    composerRef.current?.prepareText(getCategoryQuestion(categoryId, t), categoryId);
+    setQuickTopicsOpen(false);
   };
 
   const gradientColors = noctalia.screen.gradient;
@@ -1054,17 +1042,26 @@ function DreamChatContent() {
           ) : null}
         </View>
       ) : null}
-      {(
+      {!messageLimitReached && !hasPersonalDraft && (
         <View style={styles.quickCategoriesContainer}>
-          <Text
-            accessibilityLiveRegion="polite"
-            style={[styles.quickCategoriesLabel, { color: noctalia.text.secondary }]}
+          <PressableScale
+            testID="btn.chat.quickTopics"
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showTopics }}
+            onPress={() => setQuickTopicsOpen(!showTopics)}
+            style={styles.quickTopicsToggle}
           >
-            {activeSendCategory && activeSendCategory !== 'general'
-              ? t('dream_chat.quick_topics_loading')
-              : t('dream_chat.quick_topics')}
-          </Text>
-          <View style={styles.quickCategories}>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[styles.quickCategoriesLabel, { color: noctalia.text.secondary }]}
+            >
+              {activeSendCategory && activeSendCategory !== 'general'
+                ? t('dream_chat.quick_topics_loading')
+                : t('dream_chat.quick_topics')}
+            </Text>
+            <IconSymbol name={showTopics ? 'chevron.up' : 'chevron.down'} size={16} color={noctalia.text.secondary} />
+          </PressableScale>
+          {showTopics && <View style={styles.quickCategories}>
             {QUICK_CATEGORIES.map((cat, index) => {
               const catColor = getQuickCategoryColor(cat.id);
               const isActiveQuickCategory = activeSendCategory === cat.id;
@@ -1104,7 +1101,7 @@ function DreamChatContent() {
                 </Reveal>
               );
             })}
-          </View>
+          </View>}
         </View>
       )}
       </View>
@@ -1166,7 +1163,12 @@ function DreamChatContent() {
       <ChatComposer
         ref={composerRef}
         draftKey={draftKey}
-        onSendText={(text) => { void sendMessage(text, undefined, { userText: text }); }}
+        onPersonalDraftChange={setHasPersonalDraft}
+        initialPrompt={initialTopic ? { category: initialTopic, text: getCategoryQuestion(initialTopic, t) } : undefined}
+        onSendText={(text, topic) => {
+          setQuickTopicsOpen(false);
+          void sendMessage(text, undefined, { userText: text, category: topic });
+        }}
         placeholder={composerPlaceholder}
         isLoading={isInteractionLocked}
         isDisabled={messageLimitReached}
@@ -1188,7 +1190,7 @@ function DreamChatContent() {
               <View style={{ width: `${DREAM_PAGE_SHARE * 100}%` }}>
                 <ChatDreamPage dream={dream} imageUri={dreamImageUri}
                   onAskAboutSymbol={(symbol) => composerRef.current?.prepareText(t('dream_chat.ask_about_symbol', { symbol }))}
-                  disabled={messageLimitReached} />
+                  disabled={messageLimitReached || hasPersonalDraft} />
               </View>
               <View style={styles.spreadConversation}>
                 {conversation}
@@ -1487,6 +1489,13 @@ const styles = StyleSheet.create({
     fontSize: TypeScale.bodySm.fontSize,
     fontFamily: Fonts.outfit.bold,
   },
+  quickTopicsToggle: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+  },
   quickCategoriesLabel: {
     fontSize: TypeScale.caption.fontSize,
     fontFamily: Fonts.lora.regularItalic,
@@ -1579,8 +1588,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
+    maxWidth: '100%',
   },
   messageCounter: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontFamily: Fonts.outfit.medium,
     fontSize: TypeScale.caption.fontSize,
   },
@@ -1654,8 +1666,6 @@ const styles = StyleSheet.create({
   },
   footerWrapper: {
     width: '100%',
-    paddingTop: 4,
-    paddingBottom: 6,
     alignItems: 'center',
   },
   footerWrapperHidden: {

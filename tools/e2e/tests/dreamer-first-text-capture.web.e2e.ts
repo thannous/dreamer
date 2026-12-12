@@ -81,7 +81,8 @@ test('first French text capture opens directly, saves on one press and can be re
   const fixtures = { app, screen, browser };
   const editor = await firstEditor(fixtures);
   await editor.fill(story);
-  const save = screen.getByRole('button', 'Ajouter au journal', { exact: true, visible: true });
+  const save = screen.getByRole('button', 'Enregistrer et analyser', { exact: true, visible: true });
+  await expect(screen.getByTestId('recording-save-notice', { visible: true })).toContainText('Analyse et illustration automatiques offertes');
   await expect(save).toBeEnabled();
   await app.screenshot('direct-first-text-before-save');
   await markObservation(browser, 'before-save');
@@ -107,6 +108,53 @@ test('first French text capture opens directly, saves on one press and can be re
   const reopened = await readRecords();
   expect(reopened).toHaveLength(1);
   expect(reopened[0]).toMatchObject({ transcript: story, clientRequestId: records[0].clientRequestId });
+});
+
+test('a guest can cancel a deletion and recover the memory with its three details after reload', options, async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open();
+  const button = (id: string) => screen.getByTestId(id, { visible: true });
+  await button('btn.onboarding.skip').tap();
+  await expect(button('btn.journal.empty.start-dream')).toContainText('Écrire mon premier rêve');
+  await button('btn.empty.startRememberedDream').tap();
+  const editor = button('input.dreamTranscript');
+  await expect(editor).toHaveAttribute('placeholder', 'Raconte ce rêve que tu n’as jamais oublié...');
+  const details = button('btn.recording.remembered.metadata.toggle');
+  await expect(details).toContainText('Préciser');
+  await editor.fill(story);
+  await details.tap();
+  for (const choice of ['kind.nightmare', 'period.childhood', 'fragment.color']) {
+    const option = button(`btn.recording.remembered.${choice}`);
+    await option.scrollIntoView();
+    await option.tap();
+  }
+  await button('btn.recording.remembered.details.done').tap();
+  const assertMemory = async () => {
+    await expect(editor).toHaveValue(story);
+    await expect(button('btn.saveDream')).toContainText('Enregistrer ce souvenir');
+    await expect(button('recording-save-notice')).toContainText('Analyse et illustration automatiques offertes');
+    for (const [field, selection] of [['kind', 'Cauchemar'], ['period', 'L’enfance'], ['fragment', 'Une couleur']]) {
+      await expect(button(`btn.recording.remembered.remove.${field}`)).toContainText(selection);
+    }
+  };
+  await assertMemory();
+  await button('btn.recording.clearDream').tap();
+  await button('capture-clear-cancel').tap();
+  await browser.reload();
+  await assertMemory();
+  await app.screenshot('memory-recovered-after-cancel');
+  await button('btn.recording.remembered.remove.period').tap();
+  await expect(button('btn.recording.remembered.remove.period')).toHaveCount(0);
+  await button('btn.saveDream').tap();
+  await button('btn.aiConsent.decline').tap();
+  await readStory({ app, browser, screen });
+  const records = await browser.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '[]') as
+    { transcript: string; memory: { approximatePeriod?: string } }[], journalKey);
+  expect(records).toHaveLength(1);
+  expect(records[0]).toMatchObject({ transcript: story, memory: {
+    origin: 'remembered', rememberedKind: 'nightmare', strongestFragment: 'color', createdFrom: 'journal',
+  } });
+  expect(records[0].memory.approximatePeriod).toBeUndefined();
 });
 
 test('first French text capture recovers the last paragraph across an immediate reload and a failed save', options, async ({ app, screen, browser }) => {

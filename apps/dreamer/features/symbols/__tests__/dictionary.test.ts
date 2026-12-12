@@ -2,6 +2,44 @@ import { createSymbolIndex, getAllSymbols, searchSymbols } from '@/apps/dreamer/
 import { loadSymbolContent } from '../content';
 
 describe('symbolDictionaryService', () => {
+  it('keeps every full French name first with descriptions loaded, without duplicates', async () => {
+    const index = createSymbolIndex('fr');
+    const content = await loadSymbolContent('fr');
+    expect(getAllSymbols()).toHaveLength(240);
+    for (const symbol of getAllSymbols()) {
+      const groups = index.searchGroups(symbol.names.fr, content);
+      expect(groups[0].type).toBe('exact');
+      expect(groups[0].data[0]?.id).toBe(symbol.id);
+      const ids = groups.flatMap(group => group.data.map(item => item.id));
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(index.search(symbol.names.fr, content)[0]?.id).toBe(symbol.id);
+    }
+  });
+
+  it('shows real mentions of Vent without including souvent or ventre', async () => {
+    const index = createSymbolIndex('fr');
+    const content = await loadSymbolContent('fr');
+    const [exact, , descriptions] = index.searchGroups('vent', content);
+    expect(exact.data.map(item => item.id)).toEqual(['wind']);
+    expect(descriptions.data.map(item => item.id)).toEqual(expect.arrayContaining(['storm', 'tornado']));
+    expect(descriptions.data.every(item => /\bvent\b/i.test(content[item.id].shortDescription))).toBe(true);
+    expect(index.search('poursuiv', content).map(item => item.id)).toContain('police');
+  });
+
+  it('matches ligatures in names and descriptions in both directions', () => {
+    const index = createSymbolIndex('fr');
+    const content = {
+      water: { shortDescription: 'Un cœur bleu', askYourself: [] },
+      police: { shortDescription: 'Un coeur rouge', askYourself: [] },
+    };
+    for (const query of ['coeur', 'cœur', ' CŒUR ']) {
+      const [exact, , descriptions] = index.searchGroups(query, content);
+      expect(exact.data[0]?.names.fr).toBe('Cœur');
+      expect(descriptions.data.map(({ id }) => id).sort()).toEqual(['police', 'water']);
+      expect(searchSymbols(query, 'fr', content)[0]?.id).toBe('heart');
+    }
+  });
+
   it.each(['en', 'fr', 'es', 'de', 'it', 'pt'] as const)('preserves %s search results and alphabetical grouping', async lang => {
     const index = createSymbolIndex(lang);
     const content = await loadSymbolContent(lang);

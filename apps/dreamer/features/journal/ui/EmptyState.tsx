@@ -33,6 +33,7 @@ interface EmptyStateProps {
   hasActiveFilter: boolean;
   compact?: boolean;
   onClearFilters?: () => void;
+  onStartDream?: () => void;
   onStartRememberedDream?: () => void;
 }
 
@@ -40,6 +41,7 @@ export function EmptyState({
   hasActiveFilter,
   compact = false,
   onClearFilters,
+  onStartDream,
   onStartRememberedDream,
 }: EmptyStateProps) {
   const { colors, mode } = useTheme();
@@ -58,16 +60,30 @@ export function EmptyState({
             {hasActiveFilter ? t('journal.empty.filtered') : t('journal.empty.default')}
           </Text>
         </View>
-        {showRememberedAction ? (
+        {!hasActiveFilter && onStartDream ? (
           <PressableScale
             className="mt-2 min-h-[48px] flex-row items-center justify-center gap-2 rounded-full border border-continuous border-champagne-soft bg-champagne px-[18px] py-3"
+            onPress={onStartDream}
+            accessibilityRole="button"
+            accessibilityLabel={t('journal.first_page.cta')}
+            testID={TID.Button.EmptyStartDream}
+          >
+            <IconSymbol name="pencil" size={18} color={noctalia.action.primaryText} />
+            <Text className="shrink text-center font-sans-bold text-[15px] text-on-champagne">
+              {t('journal.first_page.cta')}
+            </Text>
+          </PressableScale>
+        ) : null}
+        {showRememberedAction ? (
+          <PressableScale
+            className="min-h-11 flex-row items-center justify-center gap-2"
             onPress={onStartRememberedDream}
             accessibilityRole="button"
             accessibilityLabel={t('journal.empty.remembered_cta')}
             testID={TID.Button.EmptyStartRememberedDream}
           >
-            <IconSymbol name="pencil" size={18} color={noctalia.action.primaryText} />
-            <Text className="text-center font-sans-bold text-[15px] text-on-champagne">
+            <IconSymbol name="clock" size={18} color={noctalia.accent.text} />
+            <Text className="shrink text-center font-sans-medium text-[15px] text-champagne-on">
               {t('journal.empty.remembered_cta')}
             </Text>
           </PressableScale>

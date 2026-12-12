@@ -4,12 +4,19 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native-le
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { JournalCompactRow } from '@/apps/dreamer/features/journal/ui/JournalCompactRow';
+import { PREDEFINED_DREAMS } from '@/apps/dreamer/core/mock-data/predefinedDreams';
+import { filterBySearch, findDreamExcerpt } from '../../filters';
 import { getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 // Like the real hook in thumbnail mode: the original resolves only once a row asks for it.
 const mockLoadOriginal = jest.fn();
+jest.mock('@/apps/dreamer/core/mock-data/assets', () => ({
+  getMockDreamArt: () => '',
+  getMockDreamImage: () => '',
+  getMockDreamThumbnail: () => '',
+}));
 let mockOriginalUrl = '';
 let mockThumbnailUrl = '';
 jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({
@@ -89,6 +96,20 @@ describe('JournalCompactRow', () => {
   });
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('shows all three light matches inside the results, well past their opening lines', () => {
+    const results = filterBySearch(PREDEFINED_DREAMS.map((item, id) => ({ ...item, id })), 'light');
+    expect(results.map(item => item.title)).toEqual(['Ocean of Stars', 'The Shadowy Pursuer', 'Garden in the Clouds']);
+    render(<View>{results.map(item => (
+      <JournalCompactRow key={item.id} dream={item} dateLabel="14 nov." onPress={onPress}
+        searchExcerpt={findDreamExcerpt(item, 'light')} testID={`dream.item.${item.id}`} />
+    ))}</View>);
+    for (const result of results) {
+      const match = screen.getByTestId(`journal.match.dream.item.${result.id}`, { includeHiddenElements: true });
+      expect(match.props.children).toBe('light');
+      expect(screen.getByRole('button', { name: new RegExp(`^${result.title},.*light`) })).toBeTruthy();
+    }
   });
 
   it('opens the dream and toggles the favourite from two separate buttons, each named', () => {

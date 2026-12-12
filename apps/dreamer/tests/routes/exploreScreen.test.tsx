@@ -108,8 +108,7 @@ jest.mock('@/apps/dreamer/core/ui/NoctaliaScreenHeader', () => ({
 jest.mock('@/apps/dreamer/features/badges/CollectionEntry', () => ({
   CollectionEntryCard: ({ testID }: { testID?: string }) => <button data-testid={testID} />,
 }));
-// The guest's account row needs auth and dreams providers this screen test does not mount.
-jest.mock('@/apps/dreamer/features/settings/GuestAccountRow', () => ({ GuestAccountRow: () => null }));
+jest.mock('expo-image', () => ({ Image: ({ source }: any) => <span data-testid="sleep-art" data-source={source} /> }));
 
 jest.mock('@/shared/ui/ScreenContainer', () => ({
   ScreenContainer: ({ children }: any) => <div>{children}</div>,
@@ -137,6 +136,7 @@ jest.mock('@/shared/design/ThemeContext', () => ({
 
 jest.mock('@/shared/i18n/useTranslation', () => ({
   useTranslation: () => ({
+    currentLang: 'fr',
     t: (key: string, params?: Record<string, string>) =>
       params?.ritual ? `${key}:${params.ritual}` : key,
   }),
@@ -350,6 +350,8 @@ describe('ExploreScreen', () => {
     mockSleepSoundsAvailable = true;
     render(<ExploreScreen />);
     const entry = await screen.findByTestId(TID.Button.ExplorerSleepSounds);
+    expect(entry.textContent).toContain('Ambiances du soir');
+    expect(screen.getByTestId('sleep-art').getAttribute('data-source')).toBe(String(require('@/assets/images/dreamer/discover/sleep-v2.webp')));
     fireEvent.click(entry);
     expect(mockPush).toHaveBeenCalledWith('/sleep-sounds');
   });
