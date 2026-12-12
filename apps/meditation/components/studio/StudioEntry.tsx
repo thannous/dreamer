@@ -8,7 +8,7 @@ import { NightTheme, OnboardingScrim } from '@/constants/theme';
 import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { useTranslation } from '@/context/LanguageContext';
 
-export function StudioEntry() {
+export function StudioEntry({ origin = 'home' }: { origin?: 'home' | 'search' }) {
   const router = useRouter();
   const { t } = useTranslation();
   const { width, fontScale } = useWindowDimensions();
@@ -19,7 +19,7 @@ export function StudioEntry() {
         const timer = route === 'studio';
         const title = t(timer ? 'studio.timer' : 'studio.stories');
         return (
-          <Pressable key={route} accessibilityRole="button" testID={`btn.${route}.open`}
+          <Pressable key={route} accessibilityRole="button" testID={`btn.${origin}.${route}.open`}
             accessibilityLabel={title} onPress={() => router.push(timer ? '/studio' : '/stories')}
             className={`overflow-hidden rounded-3xl border border-hairline active:opacity-80 ${stacked ? '' : 'flex-1'}`}>
             <Image accessible={false} source={getSessionArtwork(timer ? 'free-10' : 'story-forest')}

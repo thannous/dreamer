@@ -230,7 +230,7 @@ test('Meditation free timer previews and edits a mix without resuming paused pla
   await app.open();
   await meditationJourney(app, screen);
   const control = (id: string) => screen.getByTestId(id, { visible: true });
-  await control('btn.studio.open').tap();
+  await control('btn.home.studio.open').tap();
   await control('btn.studio.minutes.5').tap();
   await control('btn.studio.more').tap();
   await expect(control('studio.minutes')).toHaveText('6');
@@ -269,7 +269,7 @@ test('Meditation discovers guidance, reads a bedtime story and resumes a seven-d
   await control('btn.search.guided').tap();
   await expect(screen.getByText('12 sessions', { exact: true })).toBeVisible();
   await control('btn.search.clear').tap();
-  await control('btn.stories.open').tap();
+  await control('btn.search.stories.open').tap();
   await control('btn.stories.story-tide').tap();
   await control('btn.session.play').tap();
   await expect(control('narration.text')).toBeVisible();

@@ -93,7 +93,8 @@ describe('WorldScene', () => {
     view.rerender(scene());
     await waitFor(() => expect(player.play).toHaveBeenCalledTimes(1));
     const decoration = view.root.findByProps({ testID: 'background.video.home' });
-    expect(StyleSheet.flatten(decoration.props.style)).toMatchObject({ opacity: 0.13, pointerEvents: 'none' });
+    expect(StyleSheet.flatten(decoration.props.style)).toMatchObject({ opacity: 1, pointerEvents: 'none' });
+    expect(StyleSheet.flatten(view.root.findAllByType(Image)[0].props.style).opacity).toBe(0.87);
     expect(decoration.props.importantForAccessibility).toBe('no-hide-descendants');
     expect(view.root.findByProps({ surfaceType: 'textureView' }).props).toMatchObject({
       player, nativeControls: false, playsInline: true, allowsPictureInPicture: false,

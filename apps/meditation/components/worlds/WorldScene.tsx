@@ -246,6 +246,9 @@ export function WorldScene({
       style={{ backgroundColor: world.atmosphere.scrimColor }}
       testID={testID}>
       {isFocused ? <StatusBar style={world.appearance === 'dark' ? 'light' : 'dark'} /> : null}
+      {/* Android can composite a video surface at full opacity. Keep it
+          behind the illustration and control the blend on the image. */}
+      {video && !ambientMotionPaused ? <ForegroundVideo name={video} opacity={1} /> : null}
       <Animated.View
         testID={`world-scene-motion.${world.motion}`}
         accessibilityElementsHidden
@@ -259,11 +262,9 @@ export function WorldScene({
           contentPosition={isPurchaseArtwork ? 'top' : 'center'}
           recyclingKey={`${world.id}-${artwork}`}
           transition={ambientMotionPaused ? 0 : Duration.slow}
-          style={StyleSheet.absoluteFill}
+          style={[StyleSheet.absoluteFill, { opacity: video && !ambientMotionPaused ? 0.87 : 1 }]}
         />
       </Animated.View>
-
-      {video && !ambientMotionPaused ? <ForegroundVideo name={video} /> : null}
 
       <Animated.View
         accessibilityElementsHidden

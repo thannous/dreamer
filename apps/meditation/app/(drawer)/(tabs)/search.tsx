@@ -206,7 +206,7 @@ export default function SearchTab() {
           </View>
         ) : null}
 
-        {!isFiltered ? <StudioEntry /> : null}
+        {!isFiltered ? <StudioEntry origin="search" /> : null}
         <View className="gap-3">
           {results.length > 0 ? (
             <Text variant="h2">{isFiltered ? countLabel : t('search.all')}</Text>

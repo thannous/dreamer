@@ -5,7 +5,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { VideoBackground } from '@/components/atmosphere/VideoBackground';
+import { ForegroundVideo, useBackgroundMotion } from '@/components/atmosphere/VideoBackground';
 import { Beat } from '@/components/atmosphere/Beat';
 import { GrainOverlay } from '@/components/atmosphere/GrainOverlay';
 import { NightStatusBar } from '@/components/atmosphere/NightStatusBar';
@@ -37,20 +37,21 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
+  const { enabled } = useBackgroundMotion();
 
   return (
     <ThemeScope mode="dark">
       <View className="flex-1 bg-ink">
         <NightStatusBar />
+        {enabled ? <ForegroundVideo name="welcome" opacity={1} /> : null}
         <Image
           accessible={false}
           source={WELCOME_PORTAL}
           contentFit="cover"
           contentPosition="center"
           transition={reducedMotion ? 0 : Duration.slow}
-          style={StyleSheet.absoluteFill}
+          style={[StyleSheet.absoluteFill, { opacity: enabled ? 0.87 : 1 }]}
         />
-        <VideoBackground name="welcome" opacity={0.14} />
         <LinearGradient
           pointerEvents="none"
           colors={[...OnboardingScrim.welcome]}
