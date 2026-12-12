@@ -270,38 +270,19 @@
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
                 <p class="oh-wake-sentence">Tell it before it fades.</p>
-                <p class="oh-lede">Speak or write, even if all you remember is one image. Save the dream in your own words.</p>
+                <p class="oh-lede">Dictate your dream or write a few words. You can edit the transcript.</p>
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" class="oh-btn-quiet">Try it next time you wake <i data-lucide="arrow-right"></i></a>
             </div>
         </div>
     </section>
 
-    <!-- The journal, with four ways to use it. -->
+    <!-- The saved dream. -->
     <section id="how-it-works" class="oh-manifesto" data-chapter="manifesto">
-        <div class="oh-manifesto-head reveal">
+        <div class="oh-manifesto-head">
             <span class="oh-index" aria-hidden="true">7:12 am</span>
-            <h2 class="oh-manifesto-title">Your nights, page by page.</h2>
-            <p class="oh-lede">Your dream is saved. Open your journal and there it is again, the harbor, the boats and the moonlight on the water.</p>
+            <h2 class="oh-h2 oh-manifesto-title">Your dream joins <em>your journal.</em></h2>
         </div>
         <!-- landing:journal -->
-        <ul class="oh-promises" role="list">
-            <li class="oh-promise reveal">
-                <h3>Voice or text</h3>
-                <p>Say whatever is left: a place, a face, a feeling. You can fix the transcript afterwards.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Leads, not verdicts</h3>
-                <p>Noctalia points out possible symbols, emotions and themes in your account. They are questions to consider, not a diagnosis.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>What returns becomes visible</h3>
-                <p>Every dream joins your journal. Over the weeks, the emotions and images that keep coming back start to show.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Your dreams stay yours</h3>
-                <p>Voice audio is used only for transcription and is not persistently stored. Noctalia does not sell personal data or use targeted advertising.</p>
-            </li>
-        </ul>
     </section>
 
     <!-- landing:dreams -->

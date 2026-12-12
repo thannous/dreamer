@@ -270,38 +270,19 @@
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
                 <p class="oh-wake-sentence">Racontez votre rêve avant qu’il ne s’efface.</p>
-                <p class="oh-lede">Dites à voix haute ce dont vous vous souvenez ou écrivez quelques mots. Une seule image suffit pour enregistrer votre rêve.</p>
+                <p class="oh-lede">Dictez votre rêve ou écrivez quelques mots. Vous pouvez corriger la transcription.</p>
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="oh-btn-quiet">Essayer au prochain réveil <i data-lucide="arrow-right"></i></a>
             </div>
         </div>
     </section>
 
-    <!-- The journal, with four ways to use it. -->
+    <!-- The saved dream. -->
     <section id="comment-ca-marche" class="oh-manifesto" data-chapter="manifesto">
-        <div class="oh-manifesto-head reveal">
+        <div class="oh-manifesto-head">
             <span class="oh-index" aria-hidden="true">7 h 12</span>
-            <h2 class="oh-manifesto-title">Vos nuits, page après page.</h2>
-            <p class="oh-lede">Votre rêve est enregistré. Dans le journal, vous retrouvez le port, les bateaux et le reflet de la lune, tels que vous les avez racontés.</p>
+            <h2 class="oh-h2 oh-manifesto-title">Votre rêve rejoint <em>le journal.</em></h2>
         </div>
         <!-- landing:journal -->
-        <ul class="oh-promises" role="list">
-            <li class="oh-promise reveal">
-                <h3>À la voix ou par écrit</h3>
-                <p>Dites ce qu’il en reste : un lieu, un visage, une sensation. Vous pourrez corriger la transcription ensuite.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Des pistes plutôt que des verdicts</h3>
-                <p>Noctalia relève les symboles, les émotions et les thèmes de votre récit. Ce sont des questions à vous poser, pas un diagnostic.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Ce qui revient finit par se voir</h3>
-                <p>Chaque rêve rejoint votre journal. Au fil des semaines, les émotions et les images qui reviennent apparaissent.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Vos rêves restent à vous</h3>
-                <p>L’audio sert uniquement à la transcription et n’est pas conservé durablement. Noctalia ne revend pas vos données et n’utilise pas de publicité ciblée.</p>
-            </li>
-        </ul>
     </section>
 
     <!-- landing:dreams -->

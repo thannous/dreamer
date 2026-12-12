@@ -269,38 +269,19 @@
             <!-- landing:voice -->
             <div class="oh-wake-pitch reveal">
                 <p class="oh-wake-sentence">Raccontalo prima che svanisca.</p>
-                <p class="oh-lede">Racconta o scrivi ciò che ricordi, anche se è una sola immagine. Salva il sogno con le tue parole.</p>
+                <p class="oh-lede">Detta il tuo sogno o scrivi qualche parola. Puoi correggere la trascrizione.</p>
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" class="oh-btn-quiet">Provalo al prossimo risveglio <i data-lucide="arrow-right"></i></a>
             </div>
         </div>
     </section>
 
-    <!-- The journal, with four ways to use it. -->
+    <!-- The saved dream. -->
     <section id="come-funziona" class="oh-manifesto" data-chapter="manifesto">
-        <div class="oh-manifesto-head reveal">
+        <div class="oh-manifesto-head">
             <span class="oh-index" aria-hidden="true">7:12</span>
-            <h2 class="oh-manifesto-title">Le tue notti, pagina dopo pagina.</h2>
-            <p class="oh-lede">Hai salvato il sogno. Nel diario ritrovi il porto, le barche e il riflesso della luna sull’acqua.</p>
+            <h2 class="oh-h2 oh-manifesto-title">Il tuo sogno entra <em>nel diario.</em></h2>
         </div>
         <!-- landing:journal -->
-        <ul class="oh-promises" role="list">
-            <li class="oh-promise reveal">
-                <h3>A voce o per iscritto</h3>
-                <p>Di’ quello che resta: un luogo, un volto, una sensazione. Potrai correggere la trascrizione in seguito.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Spunti, non verdetti</h3>
-                <p>Noctalia mette in luce possibili simboli, emozioni e temi nel tuo racconto. Sono domande da porti, non una diagnosi.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>Ciò che ritorna diventa visibile</h3>
-                <p>Ogni sogno entra nel tuo diario. Con le settimane emergono le emozioni e le immagini che ritornano.</p>
-            </li>
-            <li class="oh-promise reveal">
-                <h3>I tuoi sogni restano tuoi</h3>
-                <p>L’audio serve solo per la trascrizione e non viene conservato in modo permanente. Noctalia non vende dati personali né usa pubblicità mirata.</p>
-            </li>
-        </ul>
     </section>
 
     <!-- landing:dreams -->
