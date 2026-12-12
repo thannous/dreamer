@@ -16,6 +16,16 @@ const options = {
 
 type Fixtures = { app: App; screen: Screen; browser: Browser };
 
+async function expectCaptureActions(screen: Screen, mode: 'dream' | 'memory') {
+  // The automatic reading is still announced as a hint. It has no row above Save.
+  await expect(screen.getByTestId('recording-save-notice')).toHaveCount(0);
+  await expect(screen.getByTestId('component.recording.remembered.metadata')).toHaveCount(0);
+  await expect(screen.getByTestId(/^btn\.recording\.remembered\.remove\./)).toHaveCount(0);
+  await expect(screen.getByTestId('component.recording.rememberedProfileChips', { visible: true })).toHaveCount(0);
+  await expect(screen.getByTestId('btn.recording.remembered.metadata.toggle', { visible: true }))
+    .toHaveCount(mode === 'memory' ? 1 : 0);
+}
+
 async function markObservation(browser: Browser, name: string) {
   if (process.env.EXPO_PUBLIC_PERFORMANCE_TRACING !== 'true') return;
   await browser.evaluate(label => {
@@ -82,8 +92,8 @@ test('first French text capture opens directly, saves on one press and can be re
   const editor = await firstEditor(fixtures);
   await editor.fill(story);
   const save = screen.getByRole('button', 'Enregistrer et analyser', { exact: true, visible: true });
-  await expect(screen.getByTestId('recording-save-notice', { visible: true })).toContainText('Analyse et illustration automatiques offertes');
   await expect(save).toBeEnabled();
+  await expectCaptureActions(screen, 'dream');
   await app.screenshot('direct-first-text-before-save');
   await markObservation(browser, 'before-save');
   await save.tap();
@@ -119,23 +129,37 @@ test('a guest can cancel a deletion and recover the memory with its three detail
   await button('btn.empty.startRememberedDream').tap();
   const editor = button('input.dreamTranscript');
   await expect(editor).toHaveAttribute('placeholder', 'Raconte ce rêve que tu n’as jamais oublié...');
-  const details = button('btn.recording.remembered.metadata.toggle');
-  await expect(details).toContainText('Préciser');
+  const details = button('recording-composer').getByTestId('btn.recording.remembered.metadata.toggle');
+  await expect(details).toHaveAccessibleName('Préciser ce souvenir');
+  const sheet = button('sheet.recording.remembered.details');
+  const openDetails = async () => {
+    await details.tap();
+    await expect(sheet).toBeVisible();
+  };
+  const closeDetails = async () => {
+    await button('btn.recording.remembered.details.done').tap();
+    await expect(sheet).toHaveCount(0);
+  };
+  const choices = [
+    ['kind.nightmare', 'Cauchemar'], ['period.childhood', 'L’enfance'], ['fragment.color', 'Une couleur'],
+  ] as const;
+  const option = (choice: string) => button(`btn.recording.remembered.${choice}`);
+  await expectCaptureActions(screen, 'memory');
   await editor.fill(story);
-  await details.tap();
-  for (const choice of ['kind.nightmare', 'period.childhood', 'fragment.color']) {
-    const option = button(`btn.recording.remembered.${choice}`);
-    await option.scrollIntoView();
-    await option.tap();
+  await openDetails();
+  for (const [choice, label] of choices) {
+    const field = option(choice);
+    await field.scrollIntoView();
+    await expect(field).toContainText(label);
+    await expect(field).toHaveAttribute('aria-pressed', 'false');
+    await field.tap();
+    await expect(field).toHaveAttribute('aria-pressed', 'true');
   }
-  await button('btn.recording.remembered.details.done').tap();
+  await closeDetails();
   const assertMemory = async () => {
     await expect(editor).toHaveValue(story);
     await expect(button('btn.saveDream')).toContainText('Enregistrer ce souvenir');
-    await expect(button('recording-save-notice')).toContainText('Analyse et illustration automatiques offertes');
-    for (const [field, selection] of [['kind', 'Cauchemar'], ['period', 'L’enfance'], ['fragment', 'Une couleur']]) {
-      await expect(button(`btn.recording.remembered.remove.${field}`)).toContainText(selection);
-    }
+    await expectCaptureActions(screen, 'memory');
   };
   await assertMemory();
   await button('btn.recording.clearDream').tap();
@@ -143,8 +167,17 @@ test('a guest can cancel a deletion and recover the memory with its three detail
   await browser.reload();
   await assertMemory();
   await app.screenshot('memory-recovered-after-cancel');
-  await button('btn.recording.remembered.remove.period').tap();
-  await expect(button('btn.recording.remembered.remove.period')).toHaveCount(0);
+  await openDetails();
+  for (const [choice] of choices) {
+    await option(choice).scrollIntoView();
+    await expect(option(choice)).toHaveAttribute('aria-pressed', 'true');
+  }
+  const period = option('period.childhood');
+  await period.scrollIntoView();
+  await period.tap();
+  await expect(period).toHaveAttribute('aria-pressed', 'false');
+  await closeDetails();
+  await assertMemory();
   await button('btn.saveDream').tap();
   await button('btn.aiConsent.decline').tap();
   await readStory({ app, browser, screen });

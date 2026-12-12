@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { DURATION, Reveal } from '@/shared/ui/motion';
@@ -56,48 +56,6 @@ type RememberedDreamProfileChipsProps = {
   onStrongestFragmentChange: (value: DreamStrongestFragment | undefined) => void;
 };
 
-export function RememberedDreamSummary({
-  rememberedKind, approximatePeriod, strongestFragment, disabled, onOpen, singleRow,
-  onRememberedKindChange, onApproximatePeriodChange, onStrongestFragmentChange,
-}: RememberedDreamProfileChipsProps & { onOpen: () => void; singleRow?: boolean }) {
-  const { colors, mode } = useTheme();
-  const tokens = getNoctaliaDesignTokens(colors, mode);
-  const { t } = useTranslation();
-  const choices = [
-    { field: 'kind', option: KIND_OPTIONS.find(item => item.value === rememberedKind), remove: () => onRememberedKindChange(undefined) },
-    { field: 'period', option: PERIOD_OPTIONS.find(item => item.value === approximatePeriod), remove: () => onApproximatePeriodChange(undefined) },
-    { field: 'fragment', option: FRAGMENT_OPTIONS.find(item => item.value === strongestFragment), remove: () => onStrongestFragmentChange(undefined) },
-  ];
-  const controls = (
-    <View style={[styles.chipRow, styles.summary, singleRow && styles.singleRow]} testID={TID.Component.RememberedDreamMetadata}>
-      <Pressable accessibilityRole="button" disabled={disabled} onPress={onOpen}
-        accessibilityLabel={t('recording.remembered_profile.accordion_title')}
-        accessibilityHint={t('recording.remembered_profile.expand_hint')}
-        testID={TID.Button.RememberedDreamMetadataToggle}
-        style={[styles.summaryButton, { borderColor: tokens.surface.borderStrong }]}>
-        <IconSymbol name="slider.horizontal.3" size={18} color={tokens.accent.text} />
-        {!choices.some(({ option }) => option) ? (
-          <Text style={[styles.chipText, { color: tokens.accent.text }]}>{t('recording.remembered_profile.edit')}</Text>
-        ) : null}
-      </Pressable>
-      {choices.map(({ field, option, remove }) => option ? (
-        <Pressable key={field} disabled={disabled} accessibilityRole="button" onPress={remove}
-          accessibilityLabel={t('recording.remembered_profile.remove', { detail: t(option.labelKey) })}
-          testID={`btn.recording.remembered.remove.${field}`}
-          style={[styles.summaryButton, singleRow && styles.compactButton, { backgroundColor: tokens.surface.active, borderColor: tokens.surface.border }]}>
-          <Text style={[styles.chipText, singleRow && styles.compactLabel, { color: tokens.text.primary, flexShrink: 1 }]}>{t(option.labelKey)}</Text>
-          <IconSymbol name="xmark" size={12} color={tokens.text.secondary} />
-        </Pressable>
-      ) : null)}
-    </View>
-  );
-  return singleRow ? (
-    <ScrollView horizontal keyboardShouldPersistTaps="handled" style={styles.summaryScroll}>
-      {controls}
-    </ScrollView>
-  ) : controls;
-}
-
 export function RememberedDreamProfileChips({
   presentation = 'accordion',
   rememberedKind,
@@ -130,6 +88,7 @@ export function RememberedDreamProfileChips({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
+      aria-pressed={selected}
       style={({ pressed }) => [
         styles.chip,
         {
@@ -263,15 +222,6 @@ function ChipGroup({ label, children }: { label: string; children: React.ReactNo
 }
 
 const styles = StyleSheet.create({
-  summary: { width: '100%', maxWidth: 512, alignSelf: 'center', paddingBottom: 8, gap: 4 },
-  summaryScroll: { flexGrow: 0, flexShrink: 0, maxWidth: 512, marginHorizontal: -8 },
-  singleRow: { flexWrap: 'nowrap', width: 'auto', maxWidth: undefined, gap: 2 },
-  compactButton: { paddingHorizontal: 3, gap: 2 },
-  compactLabel: { fontSize: 12 },
-  summaryButton: {
-    flexDirection: 'row', gap: 3, maxWidth: '100%', minHeight: 44, minWidth: 44, paddingHorizontal: 6,
-    justifyContent: 'center', alignItems: 'center', borderRadius: 22, borderWidth: StyleSheet.hairlineWidth,
-  },
   card: {
     width: '100%',
     maxWidth: 512,

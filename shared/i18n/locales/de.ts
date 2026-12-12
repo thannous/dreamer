@@ -745,8 +745,6 @@ const translations: Record<string, string> = {
     'recording.remembered.placeholder': 'Erzähle den Traum, den du nie vergessen hast...',
     'recording.remembered.save_button': 'Diese Erinnerung speichern',
     'recording.remembered_profile.accordion_title': 'Diese Erinnerung einordnen',
-    'recording.remembered_profile.edit': 'Details ergänzen',
-    'recording.remembered_profile.remove': '„{detail}“ entfernen',
     'recording.remembered_profile.expand_hint': 'Optionale Erinnerungsdetails anzeigen',
     'recording.remembered_profile.collapse_hint': 'Optionale Erinnerungsdetails ausblenden',
     'recording.remembered_profile.optional_badge': 'Optional',

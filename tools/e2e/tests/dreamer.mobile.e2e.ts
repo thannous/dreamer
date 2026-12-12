@@ -352,7 +352,12 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   await expect.poll(keyboardShown).toBe(true);
   const save = screen.getByTestId('btn.saveDream', { visible: true });
   await expect(save).toBeEnabled();
-  await expect(screen.getByTestId('recording-save-notice', { visible: true })).toContainText('Analyse et illustration automatiques offertes');
+  await expect(save).toHaveAccessibleName(/Enregistrer et analyser/);
+  await expect(screen.getByTestId('recording-save-notice')).toHaveCount(0);
+  await expect(screen.getByTestId('component.recording.remembered.metadata')).toHaveCount(0);
+  await expect(screen.getByTestId('btn.recording.remembered.metadata.toggle')).toHaveCount(0);
+  await expect(screen.getByTestId(/^btn\.recording\.remembered\.remove\./)).toHaveCount(0);
+  await expect(screen.getByTestId('component.recording.rememberedProfileChips', { visible: true })).toHaveCount(0);
   await app.screenshot('french-first-text-ime-open');
   await save.tap();
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });

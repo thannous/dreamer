@@ -44,6 +44,7 @@ export interface RecordingTextInputProps {
   footerActions?: React.ReactNode;
   onSwitchToVoice: () => void;
   onEditTranscript?: () => void;
+  onOpenDetails?: () => void;
   onClear?: () => void;
 }
 
@@ -75,6 +76,7 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
       footerActions,
       onSwitchToVoice,
       onEditTranscript,
+      onOpenDetails,
       onClear,
     },
     ref
@@ -99,8 +101,9 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
       : voiceStatus === 'recording'
         ? t('recording.status.recording.title')
         : null;
+    const showDetails = onOpenDetails && voiceStatus === 'idle';
     const showInlineActions =
-      Boolean(footerActions) || (!isVoiceFirst && voiceSupported) || Boolean(onClear && hasValue);
+      showDetails || Boolean(footerActions) || (!isVoiceFirst && voiceSupported) || Boolean(onClear && hasValue);
 
     const textEditor = (
       <View style={[styles.editor, expanded && styles.editorExpanded, chat && styles.chatEditor]}>
@@ -209,6 +212,22 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
                   accessibilityLabel={voiceLabel}
                 />
               ) : null)}
+              {showDetails ? (
+                <Pressable
+                  onPress={onOpenDetails}
+                  disabled={disabled}
+                  style={[styles.inlineUtilityButton, styles.detailsButton, {
+                    borderColor: noctalia.surface.borderStrong,
+                    opacity: disabled ? 0.55 : 1,
+                  }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('recording.remembered_profile.accordion_title')}
+                  accessibilityHint={t('recording.remembered_profile.expand_hint')}
+                  testID={TID.Button.RememberedDreamMetadataToggle}
+                >
+                  <IconSymbol name="slider.horizontal.3" size={18} color={noctalia.accent.text} />
+                </Pressable>
+              ) : null}
               {onClear && hasValue ? (
                 <Pressable
                   onPress={onClear}
@@ -472,6 +491,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingLeft: 9,
   },
+  detailsButton: { width: 44, height: 44 },
   inlineUtilityButton: {
     width: 40,
     height: 40,

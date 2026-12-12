@@ -98,8 +98,6 @@ const firstRunOnboardingKeys = [
   'onboarding.story.explore.observation',
   'recording.button.save_and_analyze',
   'recording.button.first_reading',
-  'recording.remembered_profile.edit',
-  'recording.remembered_profile.remove',
   'onboarding.intro.signal.capture.title',
   'onboarding.intro.signal.capture.body',
   'onboarding.intro.signal.decode.title',

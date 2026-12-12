@@ -327,7 +327,20 @@ describe('RecordingTextInput', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the discard control apart from the microphone and the memory details', () => {
+  it('opens the optional memory sheet inside the editor even before typing', () => {
+    const onOpenDetails = jest.fn();
+    const props = { value: '', onChange: jest.fn(), disabled: false, onSwitchToVoice: jest.fn(), onOpenDetails, onClear: jest.fn() };
+    const { rerender } = render(<RecordingTextInput {...props} />);
+    const details = screen.getByTestId(TID.Button.RememberedDreamMetadataToggle);
+    fireEvent.click(details);
+    expect(onOpenDetails).toHaveBeenCalledTimes(1);
+    rerender(<RecordingTextInput {...props} value="Un lac bleu" />);
+    expect(screen.getByTestId(TID.Button.RememberedDreamMetadataToggle).parentElement).toBe(screen.getByTestId(TID.Button.ClearDream).parentElement);
+    rerender(<RecordingTextInput {...props} voiceStatus="recording" />);
+    expect(screen.queryByTestId(TID.Button.RememberedDreamMetadataToggle)).toBeNull();
+  });
+
+  it('keeps the discard control apart from the microphone in a regular draft', () => {
     render(
       <RecordingTextInput
         layout="textFirst"

@@ -19,7 +19,7 @@ import { useRecordingDraftScope } from '@/apps/dreamer/features/capture/draft/us
 import { RecordingTextInput } from '@/apps/dreamer/features/capture/ui/RecordingTextInput';
 import { RecordingDraftProgress } from '@/apps/dreamer/features/capture/ui/RecordingDraftProgress';
 import { RecordingDraftHydrationNotice } from '@/apps/dreamer/features/capture/ui/RecordingDraftHydrationNotice';
-import { RememberedDreamProfileChips, RememberedDreamSummary } from '@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips';
+import { RememberedDreamProfileChips } from '@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips';
 import { Toast } from '@/apps/dreamer/core/ui/Toast';
 import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { DESKTOP_BREAKPOINT } from '@/shared/design/layout';
@@ -160,7 +160,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     transition: transitionOnboarding,
   } = useOnboarding();
   const insets = useSafeAreaInsets();
-  const { width: viewportWidth, height: viewportHeight, fontScale } = useContentWindow();
+  const { width: viewportWidth, height: viewportHeight } = useContentWindow();
   const recordingParams = useLocalSearchParams<RecordingRouteParams>();
   const parsedRecordingParams = useMemo(
     () => parseRecordingRouteParams(recordingParams),
@@ -1897,21 +1897,13 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     setShowRememberedDetailsSheet(false);
   };
   const saveFooter = (
-    <>
-    {memory && !editableCapture ? (
-      <RememberedDreamSummary {...memoryControls} singleRow={shortPortrait || keyboardVisible || fontScale > 1.2} onOpen={() => {
-        Keyboard.dismiss();
-        setShowRememberedDetailsSheet(true);
-      }} />
-    ) : null}
     <RecordingFooter
       onSave={() => { void ((inputMode === 'voice' || editableCapture) && !captureReview ? handleValidateCapture() : handleSaveDream()); }}
       isSaveDisabled={isSaveDisabled}
       saveButtonLabel={saveButtonLabel}
       saveButtonAccessibilityLabel={saveButtonLabel}
-      saveNotice={saveNotice}
+      saveHint={saveNotice}
     />
-    </>
   );
 
   // Named here rather than in the JSX: written there, each would be built again on every
@@ -2111,6 +2103,10 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                   autoFocus={false}
                   onSwitchToVoice={handleVoiceCapturePress}
                   onEditTranscript={switchToTextMode}
+                  onOpenDetails={memory ? () => {
+                    Keyboard.dismiss();
+                    setShowRememberedDetailsSheet(true);
+                  } : undefined}
                   onClear={() => {
                     flushPending();
                     Keyboard.dismiss();
