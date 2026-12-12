@@ -71,7 +71,10 @@ test.describe('feature sheet previews', () => {
     // Noctalia is still answering: the button waits for the reply and its closing line.
     await expect(continueButton).toBeDisabled();
     await expect(reply(followup, 'What do you miss about that house?')).toBeVisible();
-    await expect(page.getByTestId('text.onboarding.dialogue.closing')).toBeVisible();
+    const keep = page.getByTestId('text.onboarding.dialogue.closing');
+    await expect(keep).toBeVisible();
+    await keep.click();
+    await expect(keep).toHaveAttribute('aria-checked', 'true');
     await expect(continueButton).toBeEnabled();
     await expect(page.getByTestId('btn.onboarding.story.skip')).toHaveCount(0);
     await page.getByTestId('btn.onboarding.story.back').click();
@@ -79,6 +82,10 @@ test.describe('feature sheet previews', () => {
     // A page already read keeps its button when the reader comes back to it.
     await page.getByTestId('btn.onboarding.story.next').click();
     await expectUnanswered();
+    // Choosing the same answer again starts a fresh reply and a fresh opt-in.
+    await home.click();
+    await expect(keep).toHaveAttribute('aria-checked', 'false');
+    await expect(continueButton).toBeEnabled();
     await leaveStories(page);
   });
 

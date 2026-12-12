@@ -68,10 +68,15 @@ function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHe
   const act = useMemo<Act>(() => ({ feature, step }), [feature, step]);
   // Where the page sits in the whole story, to know which way it was turned.
   const order = CHAPTERS.indexOf(feature) * (STORY_DEMO_STEP + 1) + step;
-  const [turn, setTurn] = useState<{ order: number; direction: 1 | -1 }>({ order, direction: 1 });
-  if (turn.order !== order) setTurn({ order, direction: order > turn.order ? 1 : -1 });
+  const [turn, setTurn] = useState<{ order: number; direction: 1 | -1; visit: number }>({ order, direction: 1, visit: 0 });
+  if (turn.order !== order) setTurn({ order, direction: order > turn.order ? 1 : -1, visit: turn.visit + 1 });
   const direction = turn.order === order ? turn.direction : order > turn.order ? 1 : -1;
-  return <StorySwap swapKey={`${feature}-${step === STORY_DEMO_STEP ? 'example' : 'story'}`} value={act}
+  // Going back and forward during the 240 ms crossfade must not revive the
+  // outgoing door's selected answer after its footer has already reset.
+  const actKey = feature === 'explore' && step === STORY_DEMO_STEP
+    ? `explore-example-${turn.visit}`
+    : `${feature}-${step === STORY_DEMO_STEP ? 'example' : 'story'}`;
+  return <StorySwap swapKey={actKey} value={act}
     // The room around an act is its own, so the one leaving keeps its place to the point.
     // The told dream recedes further: the camera pulls back from its door to the example.
     itemStyle={styles.narrative} leave={{ scale: feature === 'capture' && step === STORY_DEMO_STEP ? 0.9 : 0.98 }}
