@@ -26,7 +26,7 @@ const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup')
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
-const { symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
+const { focusHero, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
 const { inlineLucideIcons } = require('../../scripts/lib/lucide-inline');
 const { canonicalOrganization } = require('../../scripts/lib/canonical-organization');
 // Texture boxes and sizes, shared with the app's copy of the atlas.
@@ -1038,7 +1038,7 @@ function renderSceneStyles(choices) {
 // sentence or an asset file disappears.
 // Motion: every painting carries two distinct raster effects, channel a (layer) and
 // channel b (accent); boxes are fractions of the painting shown (see js/symbol-living).
-const SYMBOL_LIVING_DIR = '/js/symbol-living/5ad023637f60';
+const SYMBOL_LIVING_DIR = '/js/symbol-living/845626ee71dd';
 const ATLAS_SIX_ASSETS_PATH = path.join(DOCS_SRC_DIR, 'config', 'symbol-atlas-six-assets.json');
 const ATLAS_SIX_PORTRAIT_MEDIA = TIGER_LIVING.media;
 // The six pages, an explicit allowlist read from docs-src/config/symbol-atlas-pilots.json: per
@@ -1293,6 +1293,7 @@ function loadAtlasSixAssets() {
   return manifest;
 }
 const ATLAS_SIX_ASSETS = loadAtlasSixAssets();
+const SHARED_TEXTURES = sharedTextures(ATLAS_SIX_ASSETS);
 
 // The shared motion script is served from a folder named after its hash (immutable /js/* cache).
 function checkSymbolLivingScript() {
@@ -1453,7 +1454,8 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
       : null;
   if (livingConfig) {
     checkSymbolLivingScript();
-    livingConfig.atmosphere = symbolAtmosphere(symbol);
+    livingConfig.atmosphere = symbolAtmosphere(symbol, atlasSixAssets, SHARED_TEXTURES);
+    if (atlasSix) focusHero(livingConfig);
     livingPaintingScriptHtml = `
     <script type="application/json" id="symbol-living-config">${JSON.stringify(livingConfig).replace(/</g, '\\u003c')}</script>
     <script src="${SYMBOL_LIVING_DIR}/symbol-living.js" defer></script>`;

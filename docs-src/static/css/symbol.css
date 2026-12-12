@@ -12,19 +12,13 @@ html, body { overflow-x: hidden; }
     outline: 2px solid var(--oh-champagne-on);
     outline-offset: 3px;
 }
-/* Static night backdrop + film grain (no animated aurora, no orbs) */
+/* Keep the sky behind the page. A fixed full-screen grain layer would composite over each frame. */
 .aurora-bg {
     position: fixed; inset: 0; z-index: -1;
     background:
         radial-gradient(58rem 38rem at 88% -12%, rgba(234, 212, 180, 0.07), transparent 62%),
         radial-gradient(46rem 34rem at -8% -6%, var(--oh-veil), transparent 58%),
         var(--oh-ink);
-}
-.symbol-page::after {
-    content: '';
-    position: fixed; inset: 0; z-index: 90;
-    pointer-events: none; opacity: 0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
 }
 .symbol-page-main {
     position: relative;
@@ -724,142 +718,85 @@ a.symbol-chip:hover { color: var(--oh-ivory); text-decoration: underline; text-u
     .symbol-hero--pack + .atlas .atlas-scenes { scroll-margin-top: 9.75rem; }
 }
 
-/* A third, near plane floats over the two transparent textures. The art
-   itself never scales. Motion is owned by the painting's visibility state. */
+/* Two anchored textures and a single luminous engraving. The drawing is
+   sized against the full painting (including the crop), never the viewport. */
 .symbol-hero.symbol-living--running .slp-l {
     transform: translate3d(calc(var(--slp-u, 0) * var(--near, 0%)), calc(var(--slp-v, 0) * var(--near, 0%)), 0);
     transition: transform 620ms var(--oh-ease-out);
 }
 .slp-air {
-    --tone: #ffe6b4;
-    --float: -4svh;
-    --travel: slp-lift;
-    --period-base: 9s;
-    --diameter: clamp(2px, 0.26vw, 4px);
+    position: absolute;
+    top: var(--wide-y);
+    left: var(--wide-x);
+    width: var(--wide-width);
+    aspect-ratio: 5 / 3;
+    translate: -50% -50%;
+    transform: translate3d(calc(var(--slp-u, 0) * -7%), calc(var(--slp-v, 0) * -6%), 0);
+}
+.symbol-hero[data-living-scene="portrait"] .slp-air {
+    top: var(--tall-y);
+    left: var(--tall-x);
+    width: var(--tall-width);
+}
+.symbol-living--running .slp-air { transition: transform 620ms var(--oh-ease-out); }
+.slp-mote, .slp-mote svg, .slp-flash {
     position: absolute;
     inset: 0;
-    color: var(--tone);
-    transform: translate3d(calc(var(--slp-u, 0) * -4%), calc(var(--slp-v, 0) * -3%), 0);
+    width: 100%;
+    height: 100%;
+    overflow: visible;
 }
-.symbol-living--running .slp-air {
-    transition: transform 720ms var(--oh-ease-out);
+.slp-mote { translate: 0 calc(-8svh * var(--slp-p, 0)); }
+.slp-mote svg {
+    fill: none;
+    stroke: url(#slp-ink);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1;
+    animation: slp-illuminate var(--cycle) ease-in-out var(--lag) infinite paused;
 }
-.symbol-hero .slp-air { --float: -22svh; }
-.slp-mote {
-    position: absolute;
-    width: calc(var(--diameter) * var(--size));
-    aspect-ratio: 1;
-    border-radius: 50%;
-    color: inherit;
-    background: currentColor;
-    box-shadow: 0 0 .35em currentColor, 0 0 .85em currentColor;
-    translate: 0 calc(var(--float) * var(--slp-p, 0));
-    animation: var(--travel) calc(var(--period-base) * var(--period)) ease-in-out infinite paused;
+.slp-mote circle { fill: var(--oh-ivory); stroke: currentColor; }
+.slp-flash {
+    --flare: clamp(20px, 2.4vw, 46px);
+    opacity: 0;
 }
-.symbol-living--running .slp-mote { animation-play-state: running; }
-.slp-mote:nth-child(3n) { --diameter: clamp(7px, 1.15vw, 20px); }
-.slp-mote:nth-child(3n), .slp-air[data-material="mist"] .slp-mote {
-    background: radial-gradient(closest-side, currentColor, transparent);
-    box-shadow: none;
-    translate: 0 calc(var(--float) * .55 * var(--slp-p, 0));
-}
-.slp-air[data-material="mist"] { --diameter: clamp(10px, 3vw, 52px); --tone: #acbde2; --travel: slp-haze; --period-base: 16s; }
-.slp-air[data-material="silk"] { --tone: #f9b9ae; --period-base: 13s; }
-.slp-air[data-material="pollen"] { --tone: #ffcd67; --period-base: 6s; }
-.slp-air[data-material="ember"] { --tone: #ff9351; --period-base: 4.5s; }
-.slp-air[data-material="ember"] .slp-mote:not(:nth-child(3n)) { aspect-ratio: .48; rotate: 24deg; }
-.slp-air[data-material="stars"] { --tone: #fff4d1; --travel: slp-flare; --period-base: 6s; }
-.slp-air[data-material="stars"] .slp-mote:nth-child(3n)::after {
+.slp-flash::before, .slp-flash::after {
     content: "";
     position: absolute;
-    inset: -20%;
+    width: var(--flare);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, var(--oh-ivory) 6%, currentColor 12%, transparent 85%);
+}
+.slp-flash::after {
+    width: calc(var(--flare) * .68);
     background: var(--oh-ivory);
-    clip-path: polygon(50% 0, 57% 42%, 90% 50%, 57% 58%, 50% 100%, 43% 58%, 10% 50%, 43% 42%);
+    clip-path: polygon(50% 0, 55% 40%, 60% 45%, 100% 50%, 60% 55%, 55% 60%, 50% 100%, 45% 60%, 40% 55%, 0 50%, 40% 45%, 45% 40%);
 }
-.slp-air[data-material="crystal"] { --tone: #b7dcf8; --travel: slp-flare; --period-base: 8s; }
-.slp-air[data-material="crystal"] .slp-mote:nth-child(3n) {
-    background: linear-gradient(120deg, transparent, var(--oh-ivory) 45%, currentColor 50%, transparent);
-    clip-path: polygon(0 56%, 42% 42%, 46% 0, 55% 40%, 100% 44%, 58% 55%, 54% 100%, 44% 59%);
-    rotate: 28deg;
+.slp-air[data-material="water"] .slp-flash::before { aspect-ratio: 4; width: calc(var(--flare) * 1.6); }
+.slp-air:is([data-material="water"], [data-material="wind"]) .slp-flash::after { aspect-ratio: 3; }
+.slp-air:is([data-material="blossom"], [data-material="leaf"]) .slp-flash::after {
+    width: calc(var(--flare) * .32);
+    background: linear-gradient(45deg, currentColor, var(--oh-ivory));
+    clip-path: none;
+    border-radius: 100% 0 90% 15%;
+    rotate: 14deg;
 }
-.slp-air[data-material="water"] { --tone: #ffe4ac; --travel: slp-ripple; --period-base: 5s; }
-.slp-air[data-material="water"] .slp-mote {
-    width: calc(var(--size) * clamp(12px, 2.2vw, 40px));
-    aspect-ratio: 12;
-    background: radial-gradient(ellipse, var(--oh-ivory), currentColor 20%, transparent 70%);
-    box-shadow: none;
-    translate: 0 calc(var(--float) * .34 * var(--slp-p, 0));
+.slp-air:is([data-material="pollen"], [data-material="silk"], [data-material="dust"], [data-material="mist"]) .slp-flash::after {
+    width: calc(var(--flare) * .16);
+    border-radius: 50%;
+    clip-path: none;
 }
-.slp-air[data-material="rain"], .slp-air[data-material="wind"] {
-    --tone: #bbcfe9;
-    --travel: slp-rain;
-    --period-base: 2.4s;
+.slp-air:is([data-material="ember"], [data-material="rain"]) .slp-flash::after { aspect-ratio: .42; rotate: 18deg; }
+.slp-air[data-material="crystal"] .slp-flash::after { rotate: 35deg; }
+.symbol-living--running .slp-mote svg { animation-play-state: running; }
+@keyframes slp-illuminate {
+    0%, 100% { opacity: .06; }
+    19% { opacity: .43; }
+    54% { opacity: .66; }
+    76% { opacity: .24; }
 }
-.slp-air[data-material="rain"] .slp-mote, .slp-air[data-material="wind"] .slp-mote {
-    width: 1px;
-    height: calc(var(--size) * clamp(1.25rem, 3vw, 4rem));
-    background: linear-gradient(transparent, currentColor);
-    box-shadow: none;
-    rotate: 16deg;
-    animation-timing-function: linear;
-}
-.slp-air[data-material="wind"] { --period-base: 7s; }
-.slp-air[data-material="wind"] .slp-mote { rotate: 76deg; }
-.slp-air[data-material="leaf"], .slp-air[data-material="blossom"], .slp-air[data-material="snow"] {
-    --travel: slp-fall;
-    --period-base: 11s;
-    --tone: #e6f4ff;
-}
-.slp-air[data-material="leaf"] { --tone: #d6bd7f; }
-.slp-air[data-material="blossom"] { --tone: #fbbac2; }
-.slp-air:is([data-material="leaf"], [data-material="blossom"]) .slp-mote:nth-child(odd) {
-    --diameter: clamp(6px, .7vw, 12px);
-    aspect-ratio: .54;
-    rotate: 34deg;
-    border-radius: 90% 8% 85% 12%;
-    background: linear-gradient(122deg, currentColor 48%, transparent 50%), linear-gradient(32deg, transparent, currentColor);
-    box-shadow: none;
-}
-.slp-air[data-material="blossom"] .slp-mote:nth-child(odd) { border-radius: 90% 55% 55% 35%; aspect-ratio: .76; }
-.slp-air:is([data-material="dust"], [data-material="silk"], [data-material="pollen"], [data-material="water"]) .slp-mote:nth-child(4n+1) { animation-direction: reverse; }
-@keyframes slp-lift {
-    0% { opacity: 0; transform: translate3d(-210%, 520%, 0); }
-    30% { opacity: .8; }
-    54% { opacity: .38; transform: translate3d(300%, -70%, 0); }
-    70% { opacity: .68; }
-    100% { opacity: 0; transform: translate3d(210%, -520%, 0); }
-}
-@keyframes slp-fall {
-    0% { opacity: 0; transform: translate3d(340%, -650%, 0); }
-    25% { opacity: .6; }
-    55% { opacity: .36; transform: translate3d(-90%, 50%, 0) rotate(72deg); }
-    76% { opacity: .52; }
-    100% { opacity: 0; transform: translate3d(-340%, 650%, 0); }
-}
-@keyframes slp-haze {
-    0% { opacity: 0; transform: translate3d(-40%, 18%, 0); }
-    55% { opacity: .24; }
-    100% { opacity: 0; transform: translate3d(40%, -18%, 0); }
-}
-@keyframes slp-rain {
-    0% { opacity: 0; transform: translate3d(20%, -400%, 0); }
-    43% { opacity: .48; }
-    100% { opacity: 0; transform: translate3d(-20%, 400%, 0); }
-}
-@keyframes slp-ripple {
-    0% { opacity: 0; transform: translate3d(-85%, 120%, 0); }
-    45% { opacity: .9; transform: translate3d(0%, -100%, 0) scaleX(.48); }
-    100% { opacity: 0; transform: translate3d(85%, -120%, 0); }
-}
-@keyframes slp-flare {
-    0%, 100% { opacity: .1; }
-    48% { opacity: .46; }
-    65% { opacity: .94; }
-}
-.symbol-hero:not(.symbol-living--running) :is(.slp-air, .slp-l, .slp-stage) {
-    transition: none;
-}
-/* A static fallback should not create a second field of competing lights. */
+.symbol-hero:not(.symbol-living--running) :is(.slp-air, .slp-l, .slp-stage) { transition: none; }
 .symbol-living--reduced .slp-air { display: none; }
 @media (prefers-reduced-motion: reduce) {
     .slp-air { display: none; }
