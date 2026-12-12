@@ -229,7 +229,7 @@ function readMovingFrames(names: string[]) {
       .filter(scene => getComputedStyle(scene).display !== 'none')
       .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l'), layer => {
         const style = getComputedStyle(layer.querySelector('.slp-t')!);
-        return { channel: layer.dataset.livingChannel, frame: style.opacity + ' ' + style.transform };
+        return { channel: layer.dataset.livingChannel ?? '', frame: style.opacity + ' ' + style.transform };
       }));
   });
 }
