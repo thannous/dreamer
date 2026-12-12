@@ -694,7 +694,7 @@ describe('journal detail saved confirmation route', () => {
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
   });
 
-  it.each(['saved', 'reopened'])('keeps the star of a %s dream when the weekly preview holds the Plus offer', async (visit) => {
+  it.each(['saved', 'reopened'])('keeps the star of a %s dream when the weekly preview holds the Plus offer', async (visit: string) => {
     mockDreams = [buildDream({ remoteId: 31, syncState: 'clean' })];
     if (visit === 'reopened') mockSearchParams = { id: '42' };
     mockQuotaStatus = {};
