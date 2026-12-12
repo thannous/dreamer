@@ -307,6 +307,10 @@ describe('verify-local.config.mjs', () => {
     const names = config.checks.map((check) => check.name);
     expect(names.indexOf('site')).toBeLessThan(names.indexOf('testerarmy-site'));
     expect(checkNamed('testerarmy-site')).toMatchObject({ command: 'npm run test:testerarmy:site', e2eShards: 4 });
+    // The verifier calls this entry point directly for collection after the last shard.
+    expect(scripts['test:testerarmy:site']).toBe('node tools/e2e/run.mjs site web');
+    expect(scripts['pretest:testerarmy:site']).toBeUndefined();
+    expect(scripts['posttest:testerarmy:site']).toBeUndefined();
     // targets apply on release only. A target here would drop the PR gates.
     // A missing browser on a touched zone must be incomplete, not a green pass.
     for (const [name, probe] of [['parcours-touches', 'probe parcours'], ['smoke-journeys', 'probe smoke']]) {

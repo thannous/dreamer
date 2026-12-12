@@ -303,6 +303,11 @@ Each batch gets the exclusive machine lock and returns it after teardown.
 The verifier can give a live PR in the same verification directory up to two
 minutes of priority across the release. A running test is never suspended.
 A long test or a job using the previous verifier can still hold up a PR.
+After the final browser group exits, the verifier runs
+`node tools/e2e/run.mjs site web collect` in the same isolated copy. This
+step lists tests and validates evidence without requesting the heavy lock
+or another PR turn. It can overlap another job's CPU and disk use. The
+verifier still waits for collection and rejects a failed or interrupted run.
 
 The site uses the same worker limit, with an isolated browser context per
 journey even within one file. Keep site tests independent of worker-local

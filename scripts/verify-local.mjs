@@ -82,7 +82,7 @@
 // verbatim, listed by name, never reused, and checked again by the deploy
 // guard against the same config.
 //
-// Installs, setup and checks take the machine-wide lock HEAVY_LOCK (flock),
+// Installs, setup and test runs take the machine-wide lock HEAVY_LOCK (flock),
 // so verify runs on one machine wait for each other ("waiting for lock").
 // A step killed by a signal counts as failed.
 // Consecutive checks with parallel: true share a single supervised/locked
@@ -1150,6 +1150,10 @@ export function runShell(command, { cwd, env, log, shell = posixShell(env), plat
     if (free.error || free.status !== 0) log(`${PREFIX} waiting for lock ${lock} (another heavy check runs on this machine)...`);
     result = supervise(lock, shell, ['-c', command], { cwd, env: { ...env, [HEAVY_LOCK_HELD]: lock } });
   }
+  return stepResult(result, started, log);
+}
+
+function stepResult(result, started, log) {
   // A step killed by a signal (directly, or through flock as 128 + signal) failed.
   const killed = result.signal ?? (result.status > 128 ? `signal ${result.status - 128}` : null);
   if (killed) log(`${PREFIX} the step was killed (${killed}): it counts as failed.`);
@@ -1187,8 +1191,21 @@ export function releaseTurn(kind, env, log, budgetMs = 120_000) {
   };
 }
 
-// A sharded SDK campaign owns one proof. Every invocation, including
-// collection, acquires the normal machine lock and has its own supervisor.
+// The site collector only inventories tests and validates files in this copy.
+// Invoke that fixed entry point directly after the last browser group exits.
+// No config command or npm lifecycle hook gets an unlocked shell.
+function collectSite({ cwd, env, log, platform = process.platform, execute = spawnSync, supervise = supervised }) {
+  const args = ['tools/e2e/run.mjs', 'site', 'web', 'collect'];
+  log(PREFIX + ' $ node ' + args.join(' '));
+  const started = Date.now();
+  const result = platform === 'win32'
+    ? execute(process.execPath, args, { cwd, env, stdio: 'inherit' })
+    : supervise(null, process.execPath, args, { cwd, env });
+  return stepResult(result, started, log);
+}
+
+// Each shard yields to queued PRs and takes the machine lock. The campaign
+// still needs its own successful collection before it can earn one proof.
 export function runSerial(check, options, giveWay, execute = runShell) {
   const count = check.e2eShards;
   if (!count) {
@@ -1197,14 +1214,16 @@ export function runSerial(check, options, giveWay, execute = runShell) {
   }
   const env = { ...options.env, E2E_CAMPAIGN_ID: randomBytes(16).toString('hex'), E2E_SITE_SHARDS: String(count) };
   let durationMs = 0;
-  for (let i = 1; i <= count + 1; i++) {
+  for (let i = 1; i <= count; i++) {
     giveWay(options.cwd);
-    const args = i > count ? 'collect' : 'run --shard ' + i + '/' + count;
-    const result = execute(check.command + ' -- ' + args, { ...options, env });
+    const result = execute(check.command + ' -- run --shard ' + i + '/' + count, { ...options, env });
     durationMs += result.durationMs;
     if (result.status !== 0 || result.killed) return { ...result, status: result.status || 1, durationMs };
   }
-  return { status: 0, durationMs };
+  const site = check.name === 'testerarmy-site' && check.command === 'npm run test:testerarmy:site';
+  if (!site) giveWay(options.cwd);
+  const collection = site ? collectSite({ ...options, env }) : execute(check.command + ' -- collect', { ...options, env });
+  return { ...collection, status: collection.killed ? collection.status || 1 : collection.status, durationMs: durationMs + collection.durationMs };
 }
 
 // One supervised step owns the lock for the entire batch. Its children inherit
