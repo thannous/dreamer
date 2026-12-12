@@ -82,6 +82,23 @@ describe('metro native stubs', () => {
     expect(resolveNativeStub('./browser/nativeModule', 'ios', {}, from('other/dist/purchases.js'))).toBeNull();
   });
 
+  it('omits the SQLite web worker only for Dreamer imports guarded by native platform checks', () => {
+    for (const [moduleName, origin] of [
+      ['expo-sqlite/kv-store', 'shared/storage/deviceStore.ts'],
+      ['expo-sqlite/kv-store', 'shared/storage/keyValueStorage.ts'],
+      ['expo-sqlite/kv-store', 'shared/platform/qaEnvironmentBootstrap.ts'],
+      ['expo-sqlite', 'apps/dreamer/features/journal/storage/real.ts'],
+    ]) {
+      const context = { originModulePath: path.join(ROOT, origin), dev: false };
+      expect(resolveNativeStub(moduleName, 'web', {}, context)).toEqual(EMPTY);
+      expect(resolveNativeStub(moduleName, 'web', { NOCTALIA_APP_VARIANT: 'lucid' }, context)).toBeNull();
+      expect(resolveNativeStub(moduleName, 'web', { EXPO_PUBLIC_APP_VARIANT: 'lucid' }, context)).toBeNull();
+      expect(resolveNativeStub(moduleName, 'web', {}, { ...context, dev: true })).toBeNull();
+      expect(resolveNativeStub(moduleName, 'web', {}, { ...context, originModulePath: 'another/file.ts' })).toBeNull();
+      for (const platform of NATIVE) expect(resolveNativeStub(moduleName, platform, {}, context)).toBeNull();
+    }
+  });
+
   it('loads Framer Motion’s actual presence exports for Moti without its DOM bundle', () => {
     const shim = SHIMS.framerMotionPresence;
     const origin = from('moti/build/core/motify.js');

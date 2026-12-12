@@ -86,6 +86,20 @@ function resolveReanimatedPresetStub(moduleName, originModulePath) {
   return null;
 }
 
+function isDreamerWebRelease(env, context) {
+  return context.dev === false
+    && (!env.NOCTALIA_APP_VARIANT || env.NOCTALIA_APP_VARIANT === 'noctalia')
+    && (!env.EXPO_PUBLIC_APP_VARIANT || env.EXPO_PUBLIC_APP_VARIANT === 'noctalia');
+}
+
+// Only these native branches refer to SQLite. Browser storage uses IndexedDB
+// or localStorage. Keep any future SQLite web import and its WASM worker intact.
+const NATIVE_SQLITE_KV_IMPORTERS = new Set([
+  'shared/storage/deviceStore.ts',
+  'shared/storage/keyValueStorage.ts',
+  'shared/platform/qaEnvironmentBootstrap.ts',
+]);
+
 /**
  * @param {string} moduleName
  * @param {string} platform
@@ -128,6 +142,11 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
     return sourceFile(path.resolve(path.dirname(manifest), moduleName.slice('framer-motion/'.length)));
   }
   if (!isNative) {
+    if ((moduleName === 'expo-sqlite' || moduleName === 'expo-sqlite/kv-store') && isDreamerWebRelease(env, context)) {
+      const importer = toPosix(path.relative(path.dirname(__dirname), originModulePath));
+      if (moduleName === 'expo-sqlite/kv-store' && NATIVE_SQLITE_KV_IMPORTERS.has(importer)) return EMPTY;
+      if (moduleName === 'expo-sqlite' && importer === 'apps/dreamer/features/journal/storage/real.ts') return EMPTY;
+    }
     if (moduleName === './EnrichedMarkdownTextInput.web.js' &&
         originIn(originModulePath, 'react-native-enriched-markdown/lib/module/index.web.js')) return EMPTY;
     return null;
@@ -238,10 +257,8 @@ function resolveBuildFlagStub(projectRoot, resolution, platform, env = process.e
   if (env.NOCTALIA_APP_VARIANT === 'lucid' && DREAMER_ONLY_FILES.includes(relative)) return EMPTY;
   // shared/subscription/store/index.ts always selects the simulated store on
   // mock and keyless Dreamer web builds. Keep the purchase guards and selector.
-  if (relative === 'shared/subscription/store/real.ts' && platform === 'web' && context.dev === false
-    && (isMockModeBuild(env) || !env.EXPO_PUBLIC_REVENUECAT_WEB_KEY)
-    && (!env.NOCTALIA_APP_VARIANT || env.NOCTALIA_APP_VARIANT === 'noctalia')
-    && (!env.EXPO_PUBLIC_APP_VARIANT || env.EXPO_PUBLIC_APP_VARIANT === 'noctalia')) {
+  if (relative === 'shared/subscription/store/real.ts' && platform === 'web' && isDreamerWebRelease(env, context)
+    && (isMockModeBuild(env) || !env.EXPO_PUBLIC_REVENUECAT_WEB_KEY)) {
     return EMPTY;
   }
   const qaEnvironmentPicker = isQaEnvironmentPickerBuild(env, context);
