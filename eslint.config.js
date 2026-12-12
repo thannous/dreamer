@@ -4,7 +4,7 @@ const expoConfig = require('eslint-config-expo/flat');
 const { REANIMATED_STUBBED_EXPORTS } = require('./scripts/metro-native-stubs');
 const sharedRules = require('./scripts/eslint-noctalia-rules.cjs');
 
-// Native bundles resolve these modules to empty stubs or a shim
+// Some native profiles resolve these modules to empty stubs or a shim
 // (scripts/metro-native-stubs.js), so a value import would be undefined at
 // runtime. Remove the stub before adopting one of them.
 const stubbedImportPaths = [
@@ -26,7 +26,7 @@ const stubbedImportPaths = [
       'RealtimePresence',
       'WebSocketFactory',
     ],
-    message: 'Supabase Realtime is shimmed out of native bundles (scripts/metro-native-stubs.js).',
+    message: 'Lucid and mock-only native bundles use a Supabase Realtime shim (scripts/metro-native-stubs.js).',
   },
   {
     name: 'react-native-enriched-markdown',
@@ -35,7 +35,7 @@ const stubbedImportPaths = [
   },
   {
     name: '@supabase/realtime-js',
-    message: 'Supabase Realtime is shimmed out of native bundles (scripts/metro-native-stubs.js).',
+    message: 'Lucid and mock-only native bundles use a Supabase Realtime shim (scripts/metro-native-stubs.js).',
   },
 ];
 // Files React Compiler still leaves unoptimized, or that suppress a hook rule it relies on.
