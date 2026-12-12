@@ -1,10 +1,13 @@
 'use strict';
 
-const { symbols } = require('../../../data/dream-symbols.json');
+const manifest = require('../../../data/site-manifest.json');
 const packs = require('../../../docs-src/config/symbol-atlas-six-assets.json');
 const { atlasSixLayerSrc } = require('../atlas-motion');
 const { focusHero, sharedTextures, symbolAtmosphere } = require('./symbol-atmosphere');
 
+const symbols = Object.values(manifest.collections.symbols.entries)
+  .filter(entry => entry.type === 'symbol')
+  .map(entry => ({ id: entry.id.slice('symbol.'.length) }));
 const shared = sharedTextures(packs);
 const drawings = symbols.map(symbol => symbolAtmosphere(symbol, packs[symbol.id], shared));
 
@@ -48,4 +51,19 @@ it('bounds large moving surfaces without stretching or moving a registered light
   expect(flow.box[2]).toBeLessThanOrEqual(0.5);
   expect(flow.box[3] / flow.box[2]).toBeCloseTo(0.75);
   expect(flow.copies).toBe(1);
+});
+
+it('separates moving planes with matching bounds and preserves explicit depth', () => {
+  const flow = { motion: 'flow', box: [0, 0, 1, 1] };
+  const drift = { motion: 'drift', box: [0, 0, 1, 1] };
+  const fixed = { ...flow, depth: [0, -0.5] };
+  const scenes = {
+    landscape: { layers: [flow, drift] },
+    portrait: { layers: [fixed, { ...drift }] },
+  };
+  focusHero({ atmosphere: drawings[0], surfaces: [{ name: 'hero', scenes }] });
+  expect(flow.box).toEqual(drift.box);
+  expect(flow.depth[0] * drift.depth[0]).toBeLessThan(0);
+  expect(Math.abs(flow.depth[1])).toBeGreaterThan(Math.abs(drift.depth[1]));
+  expect(fixed.depth).toEqual([0, -0.5]);
 });

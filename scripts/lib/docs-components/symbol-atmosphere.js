@@ -96,6 +96,14 @@ function focusHero(config) {
       if (layer.motion === 'flow') layer.copies = 1;
       delete layer.blend;
     }
+    // When both textures travel, give the finer accent a slower, opposing
+    // drift. Identical boxes would otherwise erase the parallax between them.
+    const [main, accent] = scene.layers;
+    if ([main, accent].every(layer => !layer.depth && layer.motion !== 'pulse')) {
+      const direction = atmosphere.seed % 2 === 0 ? 1 : -1;
+      main.depth = [direction * 0.021, -0.084];
+      accent.depth = [direction * -0.012, -0.032];
+    }
   }
 }
 
