@@ -162,7 +162,7 @@ describe('AiConsentModal', () => {
 
     expect(view.getByText('Donner vie à ton rêve ?')).toBeTruthy();
     // The shipped French message must name where the dream goes.
-    expect(view.getByText('Pour analyser et illustrer ton rêve, Noctalia utilise l’IA. Elle peut envoyer ton récit à ses partenaires IA (Anthropic pour le texte, Google pour les images).')).toBeTruthy();
+    expect(view.getByText('Pour analyser et illustrer ton rêve, Noctalia utilise l’IA. Elle peut envoyer ton récit ou tes messages à ses partenaires IA (Anthropic pour le texte, Google pour les images).')).toBeTruthy();
     expect(view.queryByText(/de façon chiffrée/)).toBeNull();
 
     fireEvent.press(view.getByTestId(TID.Button.AiConsentPrivacyPolicy));

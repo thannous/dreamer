@@ -45,7 +45,7 @@ const translations: Record<string, string> = {
     'common.clear': 'Löschen',
     'common.cancel': 'Abbrechen',
     'ai_consent.title': "Deinen Traum zum Leben erwecken?",
-    'ai_consent.message': "Noctalia nutzt KI, um deinen Traum zu deuten und zu illustrieren. Dazu kann Noctalia deinen Traumtext an seine KI-Partner senden (Anthropic für Text, Google für Bilder).",
+    'ai_consent.message': "Noctalia nutzt KI, um deinen Traum zu deuten und zu illustrieren. Dazu kann Noctalia deinen Traumtext oder deine Nachrichten an seine KI-Partner senden (Anthropic für Text, Google für Bilder).",
     'ai_consent.accept': "Zustimmen und fortfahren",
     'ai_consent.decline': "Nicht jetzt",
     'ai_consent.details_show': "Details anzeigen",

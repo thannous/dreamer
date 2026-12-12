@@ -45,7 +45,7 @@ const translations: Record<string, string> = {
     'common.clear': 'Effacer',
     'common.cancel': 'Annuler',
     'ai_consent.title': "Donner vie à ton rêve ?",
-    'ai_consent.message': "Pour analyser et illustrer ton rêve, Noctalia utilise l’IA. Elle peut envoyer ton récit à ses partenaires IA (Anthropic pour le texte, Google pour les images).",
+    'ai_consent.message': "Pour analyser et illustrer ton rêve, Noctalia utilise l’IA. Elle peut envoyer ton récit ou tes messages à ses partenaires IA (Anthropic pour le texte, Google pour les images).",
     'ai_consent.accept': "Accepter et continuer",
     'ai_consent.decline': "Pas maintenant",
     'ai_consent.details_show': "Voir les détails",
