@@ -47,6 +47,20 @@ function preloadStartupFiles(output) {
   fs.writeFileSync(index, html.replace('</head>', links.join('\n') + '</head>'));
 }
 
+// Include Expo's exact entry scripts, styles and preloads. Matching every
+// index-*.js would also cache unrelated route bundles with the same basename.
+function startupCachePatterns(html) {
+  const links = html.matchAll(/\b(?:src|href)="\/((?:_expo\/static|assets)\/[\w./-]+\.(?:js|css|woff2))"/g);
+  return [
+    'index.html', 'manifest.json', 'favicon.ico',
+    ...new Set(Array.from(links, match => match[1])),
+    // The first screen and locale chunks load after the entry script runs.
+    '_expo/static/js/web/{onboarding,OnboardingFeatureSheet,??}-*.js',
+    'assets/assets/fonts/MaterialIconsSubset.*.ttf',
+    'assets/assets/images/onboarding-reverie-background.*.webp',
+  ];
+}
+
 if (require.main === module) {
   const output = process.argv[2] || 'dist';
   const data = process.env.NOCTALIA_APP_VARIANT === 'lucid' ? null : require('../data/app/dream-symbols-extended.json');
@@ -62,4 +76,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { readingVersion, writeReadings, preloadStartupFiles };
+module.exports = { readingVersion, writeReadings, preloadStartupFiles, startupCachePatterns };
