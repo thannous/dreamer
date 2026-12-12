@@ -31,43 +31,103 @@
   "jsonLd": [
     "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Como funciona a análise dos sonhos?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"O Noctalia lê o relato do sonho e sugere temas, símbolos e perguntas para considerar. São pontos de partida para a reflexão, não um diagnóstico nem um significado único e correto.\"}},{\"@type\":\"Question\",\"name\":\"Meus sonhos são privados?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sim. Suas transcrições e textos são criptografados em trânsito e armazenados com segurança. O áudio de voz serve apenas para a transcrição e não é guardado de forma permanente pelo Noctalia. O Noctalia não revende seus dados e não usa publicidade direcionada; o acesso é limitado a você e aos prestadores necessários ao serviço.\"}},{\"@type\":\"Question\",\"name\":\"Posso escrever meus sonhos em vez de falar?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sim. Se você prefere não acordar quem dorme ao seu lado, ou simplesmente gosta de escrever, há um editor de texto completo junto com a captura por voz.\"}},{\"@type\":\"Question\",\"name\":\"O aplicativo funciona offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Você pode escrever e salvar um sonho sem conexão. A transcrição por voz funciona offline no Android 13 ou superior quando um modelo de voz compatível está instalado. A análise, a geração de imagens e a sincronização precisam de conexão e são retomadas assim que você se reconectar.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Aplicativo inteligente de diário de sonhos para capturar e explorar seus sonhos.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"pt-BR\",\"en\",\"fr\",\"es\",\"de\",\"it\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Aplicativo de diário de sonhos Noctalia. Capture seus sonhos por voz, explore-os com uma análise personalizada e entenda melhor suas noites.\",\"operatingSystem\":\"Android\",\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"pt-BR\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Registro de sonhos por voz\",\"Análise de sonhos Noctalia\",\"Geração de imagens de sonhos\",\"Diário de sonhos\",\"Acompanhamento emocional\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"BRL\",\"url\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"description\":\"Instalação gratuita; as compras opcionais do Noctalia Plus são exibidas no Google Play.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
   ],
-  "activeNav": "resources"
+  "landingHero": {
+    "journalAlt": "O diário de sonhos do Noctalia",
+    "eyebrow": "Diário de sonhos",
+    "title": "Guarde",
+    "accent": "seus sonhos.",
+    "lede": "Ao acordar, conte seu sonho em voz alta ou por escrito. A Noctalia cria uma ilustração e ajuda você a perceber os símbolos que se repetem.",
+    "download": "Baixar para Android",
+    "dictionary": "Conhecer o dicionário",
+    "how": "Como funciona",
+    "excerpt": "Trecho do diário",
+    "read": "Ler o sonho",
+    "previous": "Entrada anterior",
+    "next": "Próxima entrada"
+  },
+  "activeNav": "resources",
+  "landingSymbols": {
+    "water": {
+      "name": "Água",
+      "question": "Água calma, enchente ou profundidade?"
+    },
+    "falling": {
+      "name": "Queda",
+      "question": "Medo, alívio ou uma sensação no corpo?"
+    },
+    "flying": {
+      "name": "Voar",
+      "question": "Você conduzia o voo ou estava à deriva?"
+    },
+    "teeth": {
+      "name": "Dentes",
+      "question": "Dor, aparência ou perda?"
+    },
+    "snake": {
+      "name": "Cobra",
+      "question": "Ameaça, curiosidade ou familiaridade?"
+    },
+    "spider": {
+      "name": "Aranha",
+      "question": "Teia, picada ou observadora silenciosa?"
+    },
+    "dog": {
+      "name": "Cachorro",
+      "question": "Um companheiro conhecido ou um cão desconhecido?"
+    },
+    "cat": {
+      "name": "Gato",
+      "question": "Carinhoso, distante ou agressivo?"
+    },
+    "house": {
+      "name": "Casa",
+      "question": "Em qual cômodo você entrou?"
+    },
+    "car": {
+      "name": "Carro",
+      "question": "Quem dirigia, e para onde?"
+    },
+    "door": {
+      "name": "Porta",
+      "question": "Aberta, trancada ou desconhecida?"
+    },
+    "fire": {
+      "name": "Fogo",
+      "question": "Calor, perigo ou o que restou depois?"
+    },
+    "death": {
+      "name": "Morte",
+      "question": "Quem ou o que estava chegando ao fim?"
+    },
+    "chase": {
+      "name": "Perseguição",
+      "question": "Quem perseguia você, e onde?"
+    },
+    "ocean": {
+      "name": "Mar",
+      "question": "Praia, mar aberto ou tempestade?"
+    },
+    "forest": {
+      "name": "Floresta",
+      "question": "Perdido, protegido ou explorando?"
+    }
+  },
+  "landingAllSymbols": "Explorar os 240 símbolos"
 }
 ---
 
 <main class="noctalia-observatory overflow-x-hidden w-full max-w-full">
 
-    <!-- 1. Falling asleep: the opening film closes the eye onto the title -->
-    <header>
-        <div class="oh-hero-inner">
-            <h1 class="oh-hero-title hero-anim">
-                <span class="oh-hero-line">Diário de</span>
-                <span class="oh-hero-line oh-accent-line">sonhos</span>
-            </h1>
-            <div class="oh-hero-foot">
-                <div class="oh-hero-intro hero-anim">
-                    <p class="oh-hero-lede">Ao acordar, muitas vezes sobra só uma cena. O Noctalia guarda essa cena e ajuda você a voltar a ela.</p>
-                    <div class="oh-hero-cta hero-cta">
-                        <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=pt-BR" class="oh-btn-primary">
-                            Baixar para Android <i data-lucide="play"></i>
-                        </a>
-                        <a href="/pt-br/app-dicionario-de-sonhos" class="oh-btn-quiet" aria-label="Conhecer o app dicionário de sonhos">
-                            <i data-lucide="book-open"></i> Conhecer o dicionário
-                        </a>
-                    </div>
-                </div>
-                <p class="oh-hero-scroll hero-anim" aria-hidden="true">Role para adormecer</p>
-            </div>
-        </div>
-    </header>
+    <!-- landing:hero -->
 
-    <!-- 2. Manifesto: one sentence over the sky, then four promises -->
+    <!-- The journal, with four ways to use it. -->
     <section id="como-funciona" class="oh-manifesto" data-chapter="manifesto">
         <div class="oh-manifesto-head reveal">
             <span class="oh-index" aria-hidden="true">23h</span>
-            <h2 class="oh-manifesto-title">De uma cena que se apaga a um relato para reler</h2>
-            <p class="oh-lede">Primeiro, anote enquanto ainda está vivo. Depois, dê sentido, quando estiver bem acordado.</p>
+            <h2 class="oh-manifesto-title">Suas noites, página por página.</h2>
+            <p class="oh-lede">Uma palavra, uma imagem, uma emoção. Bastam alguns detalhes para começar seu diário.</p>
         </div>
+        <!-- landing:journal -->
         <ul class="oh-promises" role="list">
             <li class="oh-promise reveal">
                 <h3>Por voz ou por texto</h3>
@@ -115,7 +175,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="2,14" data-emotion="joy">
+                    <article class="oh-dream" id="dream-harbour" data-symbols="2,14" data-emotion="joy">
                         <img class="oh-dream-img" src="/img/dreams/harbour-480w.webp" data-full="/img/dreams/harbour-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>21 de set.</time><span class="oh-emotion" data-emotion="joy">Alegria</span></p>
@@ -147,7 +207,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="13,15,10" data-emotion="fear">
+                    <article class="oh-dream" id="dream-doors" data-symbols="13,15,10" data-emotion="fear">
                         <img class="oh-dream-img" src="/img/dreams/doors-480w.webp" data-full="/img/dreams/doors-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>15 de set.</time><span class="oh-emotion" data-emotion="fear">Medo</span></p>
@@ -227,7 +287,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="1,2" data-emotion="serenity">
+                    <article class="oh-dream" id="dream-floating" data-symbols="1,2" data-emotion="serenity">
                         <img class="oh-dream-img" src="/img/dreams/floating-480w.webp" data-full="/img/dreams/floating-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>24 de ago.</time><span class="oh-emotion" data-emotion="serenity">Serenidade</span></p>
@@ -482,11 +542,11 @@
                 </div>
             </div>
         </div>
-        <p class="oh-starmap-stat reveal"><span>Casa aparece em 3 de 10 sonhos.</span> <a href="/pt-br/app-dicionario-de-sonhos">Explorar o que pode significar <span aria-hidden="true">→</span></a></p>
+        <p class="oh-starmap-stat reveal"><span>Casa aparece em 3 de 10 sonhos.</span> <a href="/pt-br/simbolos/casa">Explorar o que pode significar <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <!-- 4. Symbols: a typographic index -->
-    <section id="symboles">
+    <!-- 4. Illustrated symbol dictionary -->
+    <section id="symboles" class="oh-dictionary">
         <div class="oh-section-head reveal">
             <div>
                 <span class="oh-index" aria-hidden="true">5h</span>
@@ -495,68 +555,14 @@
             <p class="oh-lede">Alguns símbolos comuns, cada um com uma pergunta de contexto para começar. O que conta é a cena e o que você sentiu nela, mais do que qualquer definição fixa.</p>
         </div>
 
-        <div class="oh-symbols reveal">
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Água</span><span class="oh-symbol-q">Água calma, enchente ou profundidade?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Queda</span><span class="oh-symbol-q">Medo, alívio ou uma sensação no corpo?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Voar</span><span class="oh-symbol-q">Você conduzia o voo ou estava à deriva?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Dentes</span><span class="oh-symbol-q">Dor, aparência ou perda?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Cobra</span><span class="oh-symbol-q">Ameaça, curiosidade ou familiaridade?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Aranha</span><span class="oh-symbol-q">Teia, picada ou observadora silenciosa?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Cachorro</span><span class="oh-symbol-q">Um companheiro conhecido ou um cão desconhecido?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Gato</span><span class="oh-symbol-q">Carinhoso, distante ou agressivo?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Casa</span><span class="oh-symbol-q">Em qual cômodo você entrou?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Carro</span><span class="oh-symbol-q">Quem dirigia, e para onde?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Porta</span><span class="oh-symbol-q">Aberta, trancada ou desconhecida?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Fogo</span><span class="oh-symbol-q">Calor, perigo ou o que restou depois?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Morte</span><span class="oh-symbol-q">Quem ou o que estava chegando ao fim?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Perseguição</span><span class="oh-symbol-q">Quem perseguia você, e onde?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Mar</span><span class="oh-symbol-q">Praia, mar aberto ou tempestade?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Floresta</span><span class="oh-symbol-q">Perdido, protegido ou explorando?</span></span>
-            </div>
-        </div>
-
-        <div class="oh-symbols-cta reveal">
-            <a href="/pt-br/app-dicionario-de-sonhos" class="oh-btn-quiet">
-                <i data-lucide="book-open"></i> Conhecer o app dicionário de sonhos <i data-lucide="arrow-right"></i>
-            </a>
-        </div>
+        <!-- landing:symbols -->
     </section>
 
-    <!-- 5. Waking: an ivory dawn, the capture screen, then the app in five parts -->
+    <!-- 5. Waking, capture screen and five app features -->
     <div class="oh-day">
     <section id="funcionalidades" class="oh-wake" data-chapter="waking">
         <div class="oh-wake-head">
+            <!-- landing:sunrise -->
             <span class="oh-index reveal" aria-hidden="true">7h10</span>
             <h2 class="oh-wake-title reveal"><span>Ao</span> <span>acordar</span></h2>
         </div>
@@ -684,7 +690,7 @@
         </p>
     </section>
 
-    <!-- 6. Plans, on the ivory ground -->
+    <!-- 6. Plans -->
     <section class="oh-section oh-day-section">
         <div class="oh-pricing-head reveal">
             <h2 class="oh-h2">Comece grátis. Vá mais fundo com o Plus.</h2>
@@ -752,13 +758,10 @@
 
     <!-- 8. Opening the eyes: back to night, the eyes reopen onto the app -->
     <section class="oh-ending" data-chapter="ending">
+        <!-- landing:moonrise -->
         <div class="oh-ending-portal reveal">
             <div class="phone-frame oh-ending-phone">
-                <picture>
-                    <source type="image/webp" srcset="/img/app/en/journal-480w.webp 480w, /img/app/en/journal-800w.webp 800w" sizes="(min-width: 768px) 300px, 78vw">
-                    <source type="image/jpeg" srcset="/img/app/en/journal-800w.jpg 800w" sizes="(min-width: 768px) 300px, 78vw">
-                    <img src="/img/app/en/journal-800w.jpg" alt="O diário de sonhos do Noctalia" class="w-full h-full object-cover" width="800" height="1639" loading="lazy" decoding="async">
-                </picture>
+                <!-- landing:phone -->
             </div>
         </div>
         <div class="oh-ending-copy reveal">

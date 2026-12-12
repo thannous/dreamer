@@ -1024,6 +1024,29 @@ test('the French dictionary keeps a long query editable and its summary inside t
   }))).toEqual([0, 0]);
 });
 
+test('the Portuguese landing opens the illustrated symbol on a phone with reduced motion', async ({ app, browser, screen }) => {
+  await serveCleanUrls(browser);
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport(phone);
+  await app.open('/pt-br/');
+  await browser.evaluate(() => {
+    document.querySelector('.oh-symbol-featured')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return true;
+  });
+  await expect.poll(() => browser.evaluate(() => {
+    const covers = Array.from(document.querySelectorAll<HTMLImageElement>('.oh-symbol-featured img'));
+    return {
+      links: document.querySelectorAll('a.oh-symbol[href^="/pt-br/simbolos/"]').length,
+      decoded: covers.filter(image => image.naturalWidth > 0).length,
+      columns: covers.filter(image => image.getBoundingClientRect().top === covers[0].getBoundingClientRect().top).length,
+      mist: document.querySelectorAll('.oh-mist').length,
+    };
+  })).toEqual({ links: 16, decoded: 4, columns: 2, mist: 0 });
+  await browser.locator('.oh-symbol[href="/pt-br/simbolos/voar"]').tap();
+  await expect(screen.getByRole('heading', { level: 1, name: 'Voar' })).toBeVisible();
+  expect(await browser.evaluate(() => location.pathname)).toBe('/pt-br/simbolos/voar');
+});
+
 test('the French homepage names Android before sending mobile visitors to Google Play', async ({ app, browser }) => {
   await browser.setViewport(phone);
   await app.open('/fr/');
@@ -1253,11 +1276,45 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap-step')?.textContent ?? null)).toBe('1');
     await expect(previous).toBeDisabled();
     await app.screenshot('landing-reversed');
+
+    // Both horizons must follow the return trip. A decorative layer must
+    // never intercept the final download, including after a resize.
+    const visit = (selector: string) => browser.evaluate((target) => {
+      document.querySelector(target)!.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return true;
+    }, selector);
+    const landscape = () => browser.evaluate(() => {
+      const picture = document.querySelector<HTMLElement>('.oh-ending .oh-landscape')!;
+      return new DOMMatrixReadOnly(getComputedStyle(picture).transform).m42;
+    });
+    await visit('.oh-wake-head');
+    await expect.poll(landscape).toBeLessThan(0);
+    await expect.poll(() => browser.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('.oh-wake-head .oh-scene canvas');
+      const title = document.querySelector('.oh-wake-title')!;
+      return !!canvas?.width && getComputedStyle(title).opacity === '1';
+    })).toBe(true);
+    const start = await landscape();
+    await visit('.oh-ending .oh-btn-primary');
+    await expect.poll(landscape).toBeGreaterThan(start);
+    await expect.poll(() => browser.evaluate(() => {
+      const link = document.querySelector('.oh-ending .oh-btn-primary')!;
+      const box = link.getBoundingClientRect();
+      return link.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+    })).toBe(true);
+    await visit('.oh-wake-head');
+    await expect.poll(landscape).toBe(start);
+    expect(await browser.evaluate(() => ({
+      scenes: document.querySelectorAll('.oh-scene canvas').length,
+      extraScripts: performance.getEntriesByType('resource').filter(entry =>
+        /\/(gsap\.min|ScrollTrigger\.min|mini-[A-Z0-9]+)\.js/.test(entry.name)).length,
+    }))).toEqual({ scenes: 2, extraScripts: 0 });
+
     await browser.emulateMedia({ reducedMotion: 'reduce' });
     await app.open('/fr/');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');
-    expect(await browser.evaluate(() => document.querySelectorAll('.oh-symbol-comet').length)).toBe(0);
+    expect(await browser.evaluate(() => document.querySelectorAll('.oh-symbol-comet, .oh-scene canvas, .oh-guiding-star').length)).toBe(0);
     await app.screenshot('landing-reduced-motion');
   });
 }

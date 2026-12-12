@@ -1,0 +1,402 @@
+/* A page of the journal in the night sky. The still and film share the
+ * observatory backdrop. This layer stays readable over either one. */
+.noctalia-observatory > header {
+  --hero-edge: clamp(var(--oh-space-6), 5svh, var(--oh-space-12));
+  --hero-measure: 31rem;
+  --hero-sky: linear-gradient(90deg, rgb(3 4 13 / 69%), transparent 78%);
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--oh-nav-height) + var(--hero-edge)) var(--oh-gutter) var(--hero-edge);
+  overflow: clip;
+  background: var(--hero-sky), linear-gradient(0deg, var(--oh-ink) 0%, transparent 36%);
+}
+
+.oh-hero-inner {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  margin-inline: auto;
+  padding-block: var(--oh-space-8) var(--oh-space-16);
+}
+
+.oh-hero-foot { z-index: 1; }
+
+.oh-kicker,
+.oh-sample-label {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-3);
+  font: 500 var(--oh-text-xs) / 1.5 var(--oh-font-body);
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+  color: var(--oh-champagne-on);
+}
+
+.oh-kicker { margin: 0 0 var(--oh-space-6); }
+.oh-kicker svg { width: var(--oh-space-5); height: auto; stroke-width: 1.5; }
+
+.oh-kicker::after {
+  content: '';
+  width: var(--oh-space-16);
+  height: 1px;
+  background: linear-gradient(90deg, currentColor, transparent);
+  opacity: .65;
+}
+
+.oh-hero-title {
+  margin: 0;
+  font: 330 clamp(3rem, min(7.7vw, 12.5svh), 6.9rem) / 1.02 var(--oh-font-display);
+  font-variation-settings: 'opsz' 144;
+  letter-spacing: -.045em;
+  color: var(--oh-ivory);
+  text-wrap: balance;
+}
+
+.oh-hero-line { display: block; }
+
+.oh-hero-title .oh-accent-line {
+  color: var(--oh-champagne-on);
+  font-weight: 310;
+  font-style: italic;
+}
+
+.oh-hero-lede {
+  max-width: var(--hero-measure);
+  margin: var(--oh-space-6) 0 var(--oh-space-8);
+  font: 350 clamp(var(--oh-text-base), 1.35vw, var(--oh-text-xl)) / 1.6 var(--oh-font-body);
+  color: var(--oh-ivory-80);
+  text-wrap: pretty;
+}
+
+.oh-hero-intro .oh-hero-cta {
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.oh-hero-intro .oh-btn-primary svg { fill: currentColor; }
+
+.oh-hero-scroll {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oh-space-3);
+  min-height: var(--oh-control);
+  font: 400 var(--oh-text-sm) / 1.5 var(--oh-font-body);
+  color: var(--oh-ivory-80);
+  transition: color var(--oh-normal);
+}
+
+.oh-hero-scroll svg {
+  color: var(--oh-champagne);
+  width: var(--oh-space-4);
+  transition: transform var(--oh-normal) var(--oh-ease-out);
+}
+
+/* The inner hairline follows the silhouette of the arch, independent of
+ * viewport size. Its dimensions also reserve the art before it loads. */
+.oh-preview {
+  --arch-radius: 50% 50% var(--oh-radius-lg) var(--oh-radius-lg) / 40% 40% var(--oh-radius-lg) var(--oh-radius-lg);
+  --arch-inset: clamp(5px, .7vw, 10px);
+  position: relative;
+  justify-self: center;
+  width: min(68%, 49svh, 26rem);
+  margin-top: var(--oh-space-10);
+}
+
+.oh-preview-art {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--arch-radius);
+  background: var(--oh-ink-raised);
+  box-shadow: var(--oh-shadow), 0 0 6rem var(--oh-champagne-12);
+}
+
+.oh-preview-art::before,
+.oh-preview-art::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid var(--oh-line-strong);
+  border-radius: inherit;
+  z-index: 2;
+}
+
+.oh-preview-art::before { inset: calc(-1 * var(--arch-inset)); }
+.oh-preview-art::after { inset: 0; border-color: var(--oh-star-glow); }
+
+/* The planes share a horizon at the chapter boundary. They may extend
+ * behind either chapter, while controls and headings stay in front. */
+.oh-manifesto {
+  position: relative;
+  isolation: isolate;
+}
+
+.oh-horizon {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: clamp(24rem, 55vw, 52rem);
+  transform: translateY(-50%);
+}
+
+.oh-horizon picture {
+  position: absolute;
+  inset: 0 -12%;
+}
+
+.oh-horizon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, black 24% 76%, transparent);
+}
+
+.oh-galaxy { opacity: .46; }
+.oh-clouds { opacity: .72; }
+
+.oh-guiding-star {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  width: clamp(10rem, 24vw, 24rem);
+  color: var(--oh-champagne-light);
+  transform-origin: 9.375% 50%;
+  opacity: 0;
+}
+
+@media (max-width: 42rem) {
+  .oh-horizon { height: min(94vw, 30rem); }
+  .oh-galaxy { opacity: .36; }
+}
+
+.oh-orbit {
+  position: absolute;
+  z-index: -1;
+  width: 154%;
+  max-width: none;
+  height: auto;
+  left: -27%;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--oh-champagne);
+  pointer-events: none;
+}
+
+.oh-preview-window,
+.oh-sample,
+.oh-sample img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.oh-sample {
+  color: var(--oh-ivory);
+  text-align: center;
+}
+
+.oh-sample img {
+  object-fit: cover;
+  transition: transform var(--oh-reveal) var(--oh-ease-film);
+}
+
+.oh-sample.is-waiting img:last-of-type { opacity: 0; }
+
+.oh-sample-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--oh-space-2);
+  padding: 0 var(--oh-space-4) var(--oh-space-6);
+  background: linear-gradient(0deg, var(--oh-ink), rgb(3 4 13 / 76%) 21%, transparent 53%);
+}
+
+.oh-sample-label { font-size: .65rem; }
+.oh-sample-title {
+  font: 380 clamp(1.35rem, 2.2vw, 2rem) / 1.1 var(--oh-font-display);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.oh-sample-read {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-1);
+  font: 450 var(--oh-text-sm) / 1.5 var(--oh-font-body);
+  color: var(--oh-champagne-on);
+}
+
+.oh-sample-read svg {
+  width: 1em;
+  height: 1em;
+  transition: transform var(--oh-normal) var(--oh-ease-out);
+}
+
+.oh-preview-controls {
+  position: absolute;
+  inset: calc(100% + var(--oh-space-5)) 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oh-space-4);
+}
+.oh-preview-controls[hidden],
+.oh-sample[hidden] { display: none; }
+
+.oh-preview-controls button {
+  display: grid;
+  place-items: center;
+  width: var(--oh-control);
+  height: var(--oh-control);
+  color: var(--oh-ivory);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: 50%;
+  background: var(--oh-veil);
+  transition: background-color var(--oh-normal), transform var(--oh-fast) var(--oh-ease-out);
+}
+
+.oh-preview-controls button svg { width: var(--oh-space-5); stroke-width: 1.5; }
+.oh-preview-controls button:active { transform: scale(.94); }
+.oh-preview-dots {
+  display: flex;
+  gap: var(--oh-space-3);
+  align-items: center;
+  background: radial-gradient(ellipse, var(--oh-glass), transparent 70%);
+  padding: var(--oh-space-3);
+  margin: calc(-1 * var(--oh-space-3));
+}
+.oh-preview-dots span {
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: var(--oh-champagne);
+  opacity: .65;
+  transition: opacity var(--oh-normal), transform var(--oh-normal);
+}
+
+.oh-preview-dots .is-current {
+  opacity: 1;
+  border-radius: 0;
+  transform: scale(1.3) rotate(45deg);
+  box-shadow: 0 0 var(--oh-space-3) var(--oh-star-glow);
+}
+
+.oh-preview :focus-visible,
+.oh-hero-foot a:focus-visible,
+.oh-hero-scroll:focus-visible {
+  outline: 2px solid var(--oh-ivory);
+  outline-offset: var(--oh-space-1);
+}
+
+.oh-sample:focus-visible { outline-offset: -4px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .oh-hero-scroll:hover { color: var(--oh-ivory); }
+  .oh-preview-controls button:hover { background-color: var(--oh-champagne-12); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .oh-hero-scroll:hover svg { transform: translateY(var(--oh-space-1)); }
+  .oh-sample:hover img { transform: scale(1.035); }
+  .oh-sample:hover .oh-sample-read svg { transform: translate(2px, -2px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.exp-motion .oh-sample.is-arriving img:last-of-type {
+    animation: oh-cover-in var(--oh-reveal) var(--oh-ease-film);
+  }
+  @keyframes oh-cover-in {
+    from { opacity: 0; transform: translateX(calc(var(--oh-step) * 6%)) scale(1.14); }
+  }
+
+  html.exp-motion .oh-stars > use { animation: oh-glint 3s ease-in-out; }
+  html.exp-motion .oh-stars > use:nth-of-type(2) { animation-delay: 1s; }
+  @keyframes oh-glint { 45% { opacity: .25; } }
+
+  /* The outer orbit follows the scroll. The inner stars follow the cover. */
+  html.exp-motion .oh-stars {
+    transform-origin: center;
+    transform: rotate(var(--oh-turn, 0turn));
+    transition: transform calc(var(--oh-reveal) + var(--oh-normal)) var(--oh-ease-film);
+  }
+  html.exp-motion .oh-spark {
+    color: var(--oh-champagne-light);
+    transform-origin: center;
+    transform: scaleX(var(--oh-step, 1));
+    transition: opacity var(--oh-normal);
+  }
+  html.exp-motion .oh-stars.is-turning .oh-spark { opacity: 1; }
+}
+
+@media (min-width: 48rem) and (max-width: 68rem) {
+  .oh-hero-intro .oh-hero-cta { flex-direction: column; align-items: flex-start; gap: 0; }
+  .oh-preview { width: 73%; }
+}
+
+@media (max-width: 47.999rem) {
+  .noctalia-observatory > header {
+    --hero-sky: linear-gradient(180deg, rgb(3 4 13 / 24%), rgb(3 4 13 / 45%) 46%, transparent 80%);
+    --hero-edge: var(--oh-space-6);
+  }
+  .oh-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: var(--oh-space-6);
+    text-align: center;
+    padding-block: var(--oh-space-4) var(--oh-space-16);
+  }
+  .oh-kicker {
+    min-height: var(--oh-space-5);
+    margin-bottom: var(--oh-space-4);
+    justify-content: center;
+    font-size: .68rem;
+  }
+  .oh-kicker::after, .oh-hero-scroll { display: none; }
+  .oh-hero-title { font-size: clamp(2.5rem, 13.2vw, 4.65rem); }
+  .oh-hero-lede {
+    margin: var(--oh-space-4) auto var(--oh-space-5);
+    line-height: 1.5;
+    max-width: 26rem;
+    color: var(--oh-ivory);
+    text-wrap: balance;
+  }
+  .oh-hero-intro .oh-hero-cta {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--oh-space-1);
+  }
+  .oh-hero-intro .oh-btn-primary { width: min(100%, 22rem); padding-block: var(--oh-space-3); }
+  .oh-preview { width: min(70%, 20rem); margin-top: var(--oh-space-4); }
+  .oh-preview-controls {
+    inset: 0 calc(-1 * (var(--oh-control) + var(--oh-space-2)));
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .oh-preview-controls button { pointer-events: auto; background-color: var(--oh-glass); }
+  .oh-preview-dots {
+    position: absolute;
+    left: 50%;
+    margin-inline: 0;
+    bottom: calc(-1 * var(--oh-space-8));
+    transform: translateX(-50%);
+  }
+  .oh-sample-copy { gap: var(--oh-space-1); padding-bottom: var(--oh-space-4); }
+  .oh-sample-title { font-size: var(--oh-text-xl); }
+  .oh-sample-label { font-size: .6rem; letter-spacing: .15em; }
+  .oh-sample-read { font-size: var(--oh-text-xs); }
+}

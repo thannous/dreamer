@@ -1,5 +1,5 @@
 /**
- * Landing pages load one render-blocking bundle instead of two separate
+ * Landing pages load one render-blocking bundle instead of separate
  * landing-only stylesheets. The shared `styles.min.css` stays separate so it
  * remains cached across the rest of the site.
  *
@@ -16,6 +16,8 @@ const esbuild = require('../../apps/site/dependencies')('esbuild');
 const LANDING_CSS_HREF = '/css/landing.css';
 const LANDING_CSS_SOURCES = [
   'css/observatory.css',
+  'css/landing-hero.css',
+  'css/landing-scenes.css',
   'css/experience.css',
 ];
 

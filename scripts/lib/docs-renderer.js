@@ -14,6 +14,7 @@ const { renderViewTransitionHeadStyles } = require('./docs-view-transitions');
 const { createRenderContext } = require('./docs-components/context');
 const { renderFooter: renderSharedFooter } = require('./docs-components/footer');
 const { renderPageHero } = require('./docs-components/hero');
+const { renderLanding } = require('./docs-components/landing');
 const { renderNavigation } = require('./docs-components/navigation');
 const { renderContentHubModule } = require('./docs-components/content-hubs');
 const { renderBlogWebAppCtaModule } = require('./docs-components/web-app-cta');
@@ -658,8 +659,6 @@ function renderScripts(meta, assetVersion) {
         '      type="module"',
         `      src="${assets.experienceJs}?v=${assetVersion}"`,
         '      data-animation-module="experience"',
-        `      data-gsap-src="${assets.gsapJs}?v=${assetVersion}"`,
-        `      data-scroll-trigger-src="${assets.scrollTriggerJs}?v=${assetVersion}"`,
         '    ></script>',
       ].join('\n')
     );
@@ -1094,6 +1093,7 @@ function renderManagedPage({
       : meta;
   const navHtml = renderNavigation(context);
   let renderedBodyHtml = synchronizeVisibleArticleDate(bodyHtml, renderMeta);
+  if (renderMeta.layout === 'landing') renderedBodyHtml = renderLanding(renderedBodyHtml, context);
   renderedBodyHtml = protectMailtoLinksFromCloudflareObfuscation(renderedBodyHtml);
   if (renderMeta.layout === 'blogIndex') {
     renderedBodyHtml = optimizeBlogIndexImages(renderedBodyHtml, createBlogCoverLookup(context));

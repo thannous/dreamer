@@ -2,7 +2,9 @@ import { initStarmapSteps } from './starmap-steps.js';
 import { initDreamJourney } from './dream-journey.js';
 import { initDreamHeadings } from './dream-headings.js';
 import { attachDreamDrag } from './dream-drag.js';
+import { createLandscapeLight } from './dream-landscapes.js';
 import { initSharedSky } from './shared-sky.js';
+import { initDreamPreview } from './dream-preview.js';
 
 /**
  * Noctalia experience layer — adaptive orchestrator for the landing pages.
@@ -11,15 +13,12 @@ import { initSharedSky } from './shared-sky.js';
  * scripts/lib/experience-tier.js) and exposed as `window.__EXP_TIER__`:
  * - "static": do nothing. CSS makes the content visible and provides
  *   scroll-driven reveals where supported. Zero libraries downloaded.
- * - "light": Lenis smooth scroll, IntersectionObserver reveals, simplified
- *   canvas sky (fewer stars, pixel ratio 1).
- * - "full": everything above plus GSAP/ScrollTrigger scenes (vendored,
- *   loaded on demand), Lenis driven by the GSAP ticker, magnetic buttons,
- *   orb pointer parallax, and the full canvas sky.
+ * - "light" and "full" share the same reveals and reversible landscapes.
+ *   The full tier can play the larger film.
  *
  * Hard rules enforced here:
  * - nothing heavy loads before the LCP (load event + idle callback);
- * - the sky pauses when the hero leaves the viewport or the tab is hidden;
+ * - landscape light is drawn only when the scene moves on screen;
  * - any failure silently falls back to the static CSS experience.
  */
 
@@ -28,7 +27,6 @@ const tier = window.__EXP_TIER__ || html.dataset.expTier || 'static';
 
 const HERO_SELECTOR = '.noctalia-observatory > header';
 
-const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 // easeOutCubic: the restrained curve for the cinematic hero sequence.
 const EASE_FILM = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
 
@@ -124,8 +122,7 @@ const yieldToMain = () =>
     : new Promise((resolve) => window.setTimeout(resolve, 0));
 
 /**
- * Runs `callback` only after the largest contentful paint: the WebGL layer
- * must never sit in the critical rendering path.
+ * Defer the extra image planes and scroll controllers until after first paint.
  */
 const afterLcp = (callback) => {
   let fired = false;
@@ -153,36 +150,6 @@ const afterLcp = (callback) => {
     window.addEventListener('load', () => window.setTimeout(fire, 0), { once: true });
   }
   window.setTimeout(fire, 4000);
-};
-
-const loadScript = (src) => {
-  const absoluteSrc = new URL(src, window.location.href).href;
-  const existing = Array.from(document.scripts).find((script) => script.src === absoluteSrc);
-
-  if (existing) {
-    if (existing.dataset.loaded === 'true') return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      existing.addEventListener('load', resolve, { once: true });
-      existing.addEventListener('error', reject, { once: true });
-    });
-  }
-
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.defer = true;
-    script.dataset.dynamicAnimation = 'true';
-    script.addEventListener(
-      'load',
-      () => {
-        script.dataset.loaded = 'true';
-        resolve();
-      },
-      { once: true }
-    );
-    script.addEventListener('error', reject, { once: true });
-    document.head.appendChild(script);
-  });
 };
 
 /* ------------------------------------------------------------------ */
@@ -242,202 +209,20 @@ const revealHeadline = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Light tier: IO reveals (no GSAP).                                   */
+/* Settle each illustration as it enters. The copy and controls are   */
+/* readable even when a visitor jumps across several chapters.         */
 /* ------------------------------------------------------------------ */
-
-const initLightMotion = () => {
-  const revealItems = getRevealItems();
-  if (!revealItems.length) return;
-
-  if (!('IntersectionObserver' in window)) {
-    showStaticState();
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries, activeObserver) => {
-      let batchIndex = 0;
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        // Siblings entering together cascade instead of landing at once.
-        entry.target.style.transitionDelay = `${Math.min(batchIndex * 80, 320)}ms`;
-        batchIndex += 1;
-        entry.target.classList.add('active');
-        entry.target.style.opacity = '1';
-        entry.target.style.visibility = 'visible';
-        entry.target.style.transform = 'translate3d(0, 0, 0)';
-        activeObserver.unobserve(entry.target);
-      });
-    },
-    { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
-  );
-
-  revealItems.forEach((el) => {
-    if (el.classList.contains('active')) return;
-    el.style.opacity = '0';
-    el.style.visibility = 'visible';
-    el.style.transform = 'translate3d(0, 18px, 0)';
-    el.style.transition = `opacity 650ms ${EASE_OUT}, transform 650ms ${EASE_OUT}`;
-    observer.observe(el);
-  });
-};
-
-/* ------------------------------------------------------------------ */
-/* Full tier: GSAP scenes (ported from landing-animations.js).         */
-/* ------------------------------------------------------------------ */
-
-const initGsapScenes = (gsapLib, ScrollTrigger, lenis) => {
-  gsapLib.registerPlugin(ScrollTrigger);
-  ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-
-  if (lenis) {
-    lenis.on('scroll', ScrollTrigger.update);
-
-    gsapLib.ticker.lagSmoothing(0);
-  }
-
-  // Section reveals: elements entering together cascade 80ms apart; section
-  // heads also pull focus. `.active` drives the CSS hairline draws.
-  const isHead = (el) => el.matches('.oh-section-head, .oh-pricing-head');
-  const revealItems = gsapLib.utils.toArray('.reveal');
-  gsapLib.set(revealItems, { autoAlpha: 0, y: 24 });
-  ScrollTrigger.batch(revealItems, {
-    start: 'top 86%',
-    once: true,
-    onEnter: (batch) => {
-      batch.forEach((el) => el.classList.add('active'));
-      gsapLib.fromTo(
-        batch,
-        { autoAlpha: 0, y: 24, filter: (i, el) => (isHead(el) ? 'blur(6px)' : 'blur(0px)') },
-        {
-          autoAlpha: 1,
-          y: 0,
-          filter: 'blur(0px)',
-          duration: 1,
-          ease: 'power2.out',
-          stagger: 0.08,
-          clearProps: 'filter',
-        }
-      );
-    },
-  });
-
-  // Media scrub: the capture phone and the closing phone settle as they
-  // arrive. Accordion screenshots are excluded: closed entries have no box.
-  gsapLib.utils
-    .toArray('.oh-wake-object [data-phone], .oh-ending-portal .phone-frame')
-    .forEach((item) => {
-      gsapLib.fromTo(
-        item,
-        { scale: 0.94, opacity: 0.72 },
-        {
-          scale: 1,
-          opacity: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: item,
-            start: 'top 92%',
-            end: 'center 48%',
-            scrub: true,
-          },
-        }
-      );
-    });
-
-  window.requestAnimationFrame(() => ScrollTrigger.refresh());
-};
-
-/* ------------------------------------------------------------------ */
-/* Full tier: magnetic buttons and orb parallax (pointer: fine only).  */
-/* ------------------------------------------------------------------ */
-
-const initMagneticButtons = async () => {
-  if (!window.matchMedia('(pointer: fine)').matches) return;
-  const buttons = Array.from(document.querySelectorAll('.hero-cta a'));
-  if (!buttons.length) return;
-
-  const { animate } = await import('motion/mini');
-  const strength = 14;
-
-  buttons.forEach((button) => {
-    button.addEventListener('pointermove', (event) => {
-      const rect = button.getBoundingClientRect();
-      const x = ((event.clientX - rect.left) / rect.width - 0.5) * strength;
-      const y = ((event.clientY - rect.top) / rect.height - 0.5) * strength;
-      animate(button, { x, y }, { type: 'spring', stiffness: 250, damping: 18 });
-    });
-    button.addEventListener('pointerleave', () => {
-      animate(button, { x: 0, y: 0 }, { type: 'spring', stiffness: 250, damping: 18 });
-    });
-  });
-};
-
-/* ------------------------------------------------------------------ */
-/* Canvas sky (dynamic import, guarded).                               */
-/* ------------------------------------------------------------------ */
-
-const initSky = async (quality) => {
-  const heroHeader = document.querySelector(HERO_SELECTOR);
-  if (!heroHeader) return null;
-
-  const stage = document.createElement('div');
-  stage.className = 'sky-stage';
-  stage.setAttribute('aria-hidden', 'true');
-
-  let sky = null;
-  try {
-    const { createSky } = await import('./sky.js');
-    sky = createSky({
-      container: stage,
-      quality,
-      onKill: () => {
-        html.classList.remove('exp-sky-on');
-        html.classList.add('exp-sky-off');
-        stage.remove();
-      },
-    });
-  } catch {
-    sky = null;
-  }
-
-  if (!sky) {
-    stage.remove();
-    return null;
-  }
-
-  heroHeader.prepend(stage);
-  // The stage was detached when the sky measured it: measure again now that
-  // it fills the hero.
-  sky.resize();
-  html.classList.add('exp-sky-on');
-
-  // Pause when the hero leaves the viewport or the tab is hidden.
-  if ('IntersectionObserver' in window) {
-    const heroObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (document.hidden) return;
-          if (entry.isIntersecting) {
-            sky.resume();
-          } else {
-            sky.pause();
-          }
-        });
-      },
-      { threshold: 0.02 }
-    );
-    heroObserver.observe(heroHeader);
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      sky.pause();
-    } else {
-      sky.resume();
+const initReveals = () => {
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add('active');
+      observer.unobserve(target);
     }
   });
-
-  return sky;
+  for (const item of getRevealItems()) {
+    if (!item.classList.contains('active')) observer.observe(item);
+  }
 };
 
 /* ------------------------------------------------------------------ */
@@ -448,9 +233,28 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = (t) => t * t * (3 - 2 * t);
 let activeLenis = null;
 
-/* Dawn: one fixed layer whose opacity follows the night's progress, from
- * ink in the dream to a champagne glow before the ivory chapter, then a
- * faint morning light at the end. Opacity only. */
+// The two landscapes share the dawn tint's scroll measurements. The
+// stars reuse the transparent sky from the opening scene.
+const initLandscape = (chapter) => {
+  const picture = chapter.querySelector('.oh-landscape');
+  if (!picture) return null;
+  const stars = chapter.querySelector('.oh-stardust');
+  const mist = chapter.querySelector('.oh-mist');
+  const light = mist && createLandscapeLight(mist.parentElement, chapter.matches('.oh-wake-head'));
+  let last;
+  return (rect, viewport) => {
+    const progress = clamp((viewport - rect.top) / (viewport + rect.height), 0, 1);
+    light?.(rect, progress);
+    if (progress === last) return;
+    last = progress;
+    const offset = progress - 0.5;
+    picture.style.transform = `translate3d(0, ${offset * 12}%, 0)`;
+    if (stars) stars.style.transform = `translate3d(${offset * -8}%, ${offset * 24}%, 0)`;
+    if (mist) mist.style.transform = `translate3d(${offset * 15}%, ${offset * -26}%, 0)`;
+  };
+};
+
+/* Dawn: one fixed layer whose opacity follows the night's progress. */
 const initDawn = () => {
   const main = document.querySelector('.noctalia-observatory');
   if (!main) return;
@@ -462,20 +266,23 @@ const initDawn = () => {
     ['.oh-dreams', 0, 0.55],
     ['.oh-understand', 0.55, 0.5],
     ['.oh-symbols', 0.7, 0.5],
-    ['.oh-day', 1, 0.1],
+    ['.oh-wake-head', 1, 0.5],
     ['.oh-ending', 0.35, 0.5],
   ]
     .map(([selector, value, anchor]) => ({ el: document.querySelector(selector), value, anchor }))
-    .filter((stop) => stop.el && !stop.el.classList.contains('oh-journey-source'));
+    .filter((stop) => stop.el && !stop.el.classList.contains('oh-journey-source'))
+    .map((stop) => ({ ...stop, draw: initLandscape(stop.el) }));
   if (!stops.length) return;
   let frame = 0;
   const update = () => {
     frame = 0;
-    const mid = window.innerHeight * 0.5;
-    const points = stops.map(({ el, value, anchor }) => {
+    const viewport = window.innerHeight;
+    const mid = viewport * 0.5;
+    const points = stops.map(({ el, value, anchor, draw }) => {
       const rect = el.getBoundingClientRect();
-      return { y: rect.top + rect.height * anchor - mid, value };
+      return { rect, draw, y: rect.top + rect.height * anchor - mid, value };
     });
+    for (const point of points) point.draw?.(point.rect, viewport);
     let value = points[0].y > 0 ? 0 : points[points.length - 1].value;
     for (let i = 0; i < points.length - 1; i += 1) {
       const a = points[i];
@@ -492,6 +299,8 @@ const initDawn = () => {
   };
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', request);
+  // Opening a feature or an FAQ moves the lake even without a scroll.
+  if ('ResizeObserver' in window) new ResizeObserver(request).observe(main);
   update();
 };
 
@@ -610,7 +419,7 @@ const initDreamSpace = (journey) => {
 
 /* FLIP lightbox: an entry grows from its card into the full page the app
  * would show. Transform and opacity only; Escape or the backdrop closes. */
-const initLightbox = (space) => {
+const initLightbox = (space, enhanced = true) => {
   const section = document.querySelector('.oh-dreams');
   if (!section) return;
   let labels = {};
@@ -619,13 +428,14 @@ const initLightbox = (space) => {
   } catch {
     labels = {};
   }
-  const buttons = Array.from(section.querySelectorAll('.oh-dream-open'));
+  const buttons = enhanced ? section.querySelectorAll('.oh-dream-open') : [];
   buttons.forEach((button) => {
     button.hidden = false;
     button.addEventListener('click', () => open(button.closest('.oh-dream'), button));
   });
 
-  const open = (card, trigger) => {
+  const open = (card, trigger, origin = card) => {
+    const reduced = !enhanced || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const img = card.querySelector('.oh-dream-img');
     const overlay = document.createElement('div');
     overlay.className = 'oh-lightbox';
@@ -648,11 +458,13 @@ const initLightbox = (space) => {
     const panel = overlay.querySelector('.oh-lightbox-panel');
     const full = overlay.querySelector('.oh-lightbox-img');
     full.src = img.currentSrc || img.src;
-    const upgrade = new Image();
-    upgrade.onload = () => {
-      full.src = upgrade.src;
-    };
-    upgrade.src = img.dataset.full;
+    if (!window.navigator.connection?.saveData) {
+      const upgrade = new Image();
+      upgrade.onload = () => {
+        full.src = upgrade.src;
+      };
+      upgrade.src = img.dataset.full;
+    }
     overlay.querySelector('.oh-dream-meta').innerHTML = card.querySelector('.oh-dream-meta').innerHTML;
     overlay.querySelector('.oh-lightbox-title').textContent = card.querySelector('.oh-dream-title').textContent;
     overlay.querySelector('.oh-lightbox-label').textContent = labels.transcript || '';
@@ -675,17 +487,17 @@ const initLightbox = (space) => {
     document.dispatchEvent(new Event('dream-dialog-change'));
     document.body.append(overlay);
 
-    const first = card.getBoundingClientRect();
+    const first = origin.getBoundingClientRect();
     const lastRect = panel.getBoundingClientRect();
     const invert = () =>
       `translate(${first.left - lastRect.left}px, ${first.top - lastRect.top}px) scale(${first.width / lastRect.width}, ${first.height / lastRect.height})`;
     panel.style.transformOrigin = '0 0';
     panel.style.transform = invert();
     panel.style.opacity = '0.4';
-    card.style.visibility = 'hidden';
+    origin.style.visibility = 'hidden';
     panel.getBoundingClientRect();
     overlay.classList.add('is-open');
-    panel.style.transition = `transform 280ms ${EASE_FILM}, opacity 200ms ease`;
+    panel.style.transition = reduced ? 'none' : `transform 280ms ${EASE_FILM}, opacity 200ms ease`;
     panel.style.transform = 'none';
     panel.style.opacity = '1';
     close.focus({ preventScroll: true });
@@ -696,23 +508,23 @@ const initLightbox = (space) => {
       closing = true;
       document.removeEventListener('keydown', onKey);
       overlay.classList.remove('is-open');
-      const back = card.getBoundingClientRect();
+      const back = origin.getBoundingClientRect();
       const now = panel.getBoundingClientRect();
       const visible = back.bottom > 0 && back.top < window.innerHeight && back.width > 0;
-      panel.style.transition = `transform 180ms ${EASE_FILM}, opacity 180ms ease`;
+      panel.style.transition = reduced ? 'none' : `transform 180ms ${EASE_FILM}, opacity 180ms ease`;
       panel.style.transform = visible
         ? `translate(${back.left - now.left}px, ${back.top - now.top}px) scale(${back.width / now.width}, ${back.height / now.height})`
         : 'scale(0.94)';
       panel.style.opacity = visible ? '0.6' : '0';
       window.setTimeout(() => {
-        card.style.visibility = '';
+        origin.style.visibility = '';
         overlay.remove();
         document.documentElement.classList.remove('oh-lightbox-open');
         document.dispatchEvent(new Event('dream-dialog-change'));
         activeLenis?.start();
         space?.resume();
         trigger.focus({ preventScroll: true });
-      }, 190);
+      }, reduced ? 0 : 190);
     };
     const onKey = (event) => {
       if (event.key === 'Escape') dismiss();
@@ -725,6 +537,7 @@ const initLightbox = (space) => {
     close.addEventListener('click', dismiss);
     overlay.querySelector('.oh-lightbox-backdrop').addEventListener('click', dismiss);
   };
+  return open;
 };
 
 /* Step 1: while the capture screen is on view the waveform breathes, the
@@ -1507,13 +1320,10 @@ const bootStatic = () => {
   window.setTimeout(showStaticState, 1200);
 };
 
-const bootEnhanced = async (currentTier, heroReady) => {
-  const isFull = currentTier === 'full';
-  const moduleScript = document.querySelector('script[data-animation-module="experience"]');
+const bootEnhanced = async (heroReady) => {
   let journey;
 
   try {
-    const skyPromise = Promise.resolve();
     journey = initDreamJourney(heroReady, (top, options = { immediate: true }) => {
       if (activeLenis) activeLenis.scrollTo(top, options);
       else window.scrollTo({ top, behavior: options.immediate ? 'instant' : 'smooth' });
@@ -1523,9 +1333,9 @@ const bootEnhanced = async (currentTier, heroReady) => {
     // for hundreds of milliseconds on mid-range phones.
     await yieldToMain();
     html.classList.add('exp-motion');
+    initReveals();
     initDawn();
-    const space = initDreamSpace(journey);
-    initLightbox(space);
+    dreamSpace = initDreamSpace(journey);
     await yieldToMain();
     initCapture();
     initStarmap(journey);
@@ -1537,24 +1347,7 @@ const bootEnhanced = async (currentTier, heroReady) => {
     const { default: Lenis } = await import('lenis');
     const lenis = new Lenis({ autoRaf: true, anchors: true });
     activeLenis = lenis;
-
-    if (!isFull) {
-      initLightMotion();
-      await skyPromise;
-      return;
-    }
-
-    const gsapSrc = moduleScript?.dataset.gsapSrc || '/js/gsap.min.js';
-    const scrollTriggerSrc = moduleScript?.dataset.scrollTriggerSrc || '/js/ScrollTrigger.min.js';
-    await loadScript(gsapSrc);
-    await loadScript(scrollTriggerSrc);
-    if (!window.gsap || !window.ScrollTrigger) {
-      throw new Error('GSAP failed to load');
-    }
-
-    initGsapScenes(window.gsap, window.ScrollTrigger, lenis);
-    initMagneticButtons();
-    await skyPromise;
+    if (html.classList.contains('oh-lightbox-open')) lenis.stop();
   } catch {
     journey?.restore();
     showStaticState();
@@ -1562,7 +1355,7 @@ const bootEnhanced = async (currentTier, heroReady) => {
 };
 
 // Re-enter the static tier if the OS preference changes while this page is
-// open. Reloading disposes every active controller, including Lenis, GSAP,
+// open. Reloading disposes every active controller, including Lenis,
 // canvas, and requestAnimationFrame loops, then the head script selects static.
 if (tier !== 'static' && typeof window.matchMedia === 'function') {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1578,9 +1371,16 @@ if (tier !== 'static' && typeof window.matchMedia === 'function') {
   }
 }
 
-initSharedSky();
+const addHorizon = initSharedSky();
 initFeatures();
 initReadout();
+// The cover is interactive before the optional scroll scenes load. The
+// static tier keeps native details for the entries further down the page.
+let dreamSpace;
+initDreamPreview(initLightbox({
+  pause: () => dreamSpace?.pause(),
+  resume: () => dreamSpace?.resume(),
+}, tier !== 'static'));
 // Start the lightweight video immediately; defer the heavier 3D scenes to idle.
 const heroReady = tier === 'static' ? Promise.resolve() : initFilm(tier === 'full');
 
@@ -1588,12 +1388,12 @@ if (tier === 'static') {
   bootStatic();
 } else {
   afterLcp(() => {
-    bootEnhanced(tier, heroReady).catch(() => showStaticState());
+    addHorizon?.();
+    bootEnhanced(heroReady).catch(() => showStaticState());
   });
 }
 
-// BFCache: replay the opening film when returning via browser Back, then
-// refresh scroll-driven scenes without booting duplicate controllers.
+// Replay the opening film on browser Back without booting duplicate controllers.
 window.addEventListener('pageshow', (event) => {
   if (!event.persisted) return;
   if (tier === 'static') {
@@ -1601,7 +1401,4 @@ window.addEventListener('pageshow', (event) => {
     return;
   }
   replayIntroOnReturn?.();
-  if (window.ScrollTrigger) {
-    window.ScrollTrigger.refresh(true);
-  }
 });

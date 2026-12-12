@@ -230,16 +230,6 @@
 /* 1. Hero                                                           */
 /* ---------------------------------------------------------------- */
 
-.noctalia-observatory > header {
-  position: relative;
-  display: flex;
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: 7.5rem var(--oh-gutter) clamp(1.75rem, 4.5vh, var(--oh-space-12));
-  overflow: hidden;
-}
-
 /* The purple-toned photograph is desaturated and veiled in ink so it reads
  * as part of the palette rather than a new hue. */
 .noctalia-observatory > header::before {
@@ -264,87 +254,6 @@
   max-width: none;
 }
 
-.oh-hero-inner {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  margin: 0 auto;
-  text-align: left;
-}
-
-/* The title is the image of the first screen: two offset lines at poster
- * scale, the second in champagne. */
-.oh-hero-title {
-  max-width: none;
-  margin: auto 0;
-  padding: var(--oh-space-12) 0;
-  font-family: var(--oh-font-display);
-  font-variation-settings: 'opsz' 144;
-  font-weight: 300;
-  font-size: clamp(3rem, min(15vw, 12svh + 2.75vw), 9.5rem);
-  line-height: 0.94;
-  letter-spacing: -0.035em;
-  color: var(--oh-ivory);
-}
-
-.oh-hero-line {
-  display: block;
-}
-
-.oh-hero-line + .oh-hero-line {
-  --offset: clamp(3rem, 14vw, 12rem);
-  position: relative;
-  padding-left: var(--offset);
-}
-
-/* The champagne rule follows the indentation of the second line. */
-.oh-hero-line + .oh-hero-line::before {
-  content: '';
-  position: absolute;
-  top: 57%;
-  left: 0.05em;
-  width: calc(var(--offset) - 0.25em);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, currentColor);
-  opacity: 0.72;
-}
-
-/* One compound word over two lines: the hyphen is visual only. */
-.oh-hero-line--joined::after {
-  content: '-' / '';
-}
-
-.oh-hero-title .oh-accent-line {
-  font-weight: 360;
-  color: var(--oh-champagne-on);
-  text-shadow: 0 0 48px rgba(234, 212, 180, 0.22);
-  letter-spacing: -0.045em;
-}
-
-.oh-hero-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--oh-space-8) var(--oh-space-12);
-}
-
-.oh-hero-intro {
-  max-width: 38rem;
-}
-
-.oh-hero-lede {
-  margin: 0 0 var(--oh-space-6);
-  font-family: var(--oh-font-body);
-  font-weight: 300;
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  line-height: 1.65;
-  max-width: 32rem;
-  color: var(--oh-ivory);
-  text-wrap: balance;
-}
-
 .oh-hero-cta {
   display: flex;
   flex-wrap: wrap;
@@ -352,33 +261,6 @@
   justify-content: center;
   gap: var(--oh-space-3) var(--oh-space-6);
   margin-bottom: 1.1rem;
-}
-
-.oh-hero-intro .oh-hero-cta {
-  justify-content: flex-start;
-  margin: 0;
-}
-
-.oh-hero-scroll {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--oh-space-4);
-  margin: 0;
-  font-family: var(--oh-font-body);
-  font-weight: 500;
-  font-size: 0.7rem;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--oh-ivory-muted);
-}
-
-.oh-hero-scroll::after {
-  content: '';
-  width: 1px;
-  height: 4.5rem;
-  background: linear-gradient(180deg, var(--oh-champagne), transparent);
-  transform-origin: top center;
 }
 
 .oh-hero-note {
@@ -480,100 +362,111 @@
   height: 1.05rem;
 }
 
-.oh-symbol svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.oh-symbols-cta {
-  text-align: center;
-}
-
 /* ---------------------------------------------------------------- */
-/* 2. Manifesto: one sentence over the sky, then four promises       */
-/* ---------------------------------------------------------------- */
-
-.noctalia-observatory :is(#how-it-works, #comment-ca-marche, #como-funciona, #so-funktioniert-es, #come-funziona) {
-  padding: clamp(7rem, 16vh, 12rem) var(--oh-gutter) clamp(6rem, 12vh, 9rem);
+/* 2. The journal and four ways to use it. */
+.noctalia-observatory .oh-manifesto {
+  display: grid;
+  grid-template-areas: 'visual head' 'visual promises';
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: var(--oh-space-10) var(--oh-space-12);
+  padding-block: clamp(var(--oh-space-16), 9vw, 8rem);
+  padding-inline: max(var(--oh-gutter), (100% - var(--oh-content)) / 2);
+  background: linear-gradient(180deg, var(--oh-ink), var(--oh-glass) 72%, transparent);
+  scroll-margin-top: var(--oh-nav-height);
 }
 
-.oh-manifesto-head {
-  max-width: 1240px;
-  margin: 0 auto clamp(var(--oh-space-16), 9vw, 7.5rem);
-}
+.oh-manifesto-head { grid-area: head; align-self: end; }
 
 .oh-manifesto-title {
   max-width: 17ch;
   margin: 0;
-  font-family: var(--oh-font-display);
+  font: 330 var(--oh-title) / 1.06 var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
-  font-weight: 300;
-  font-size: clamp(2.5rem, 5.8vw, 5.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  letter-spacing: -.03em;
   color: var(--oh-ivory);
   text-wrap: balance;
 }
 
 .oh-manifesto-head .oh-lede {
-  margin: var(--oh-space-8) 0 0;
+  margin: var(--oh-space-5) 0 0;
   max-width: 30rem;
   color: var(--oh-ivory-80);
 }
 
-.oh-promises {
+.oh-manifesto-visual {
+  grid-area: visual;
   display: grid;
-  gap: 2.75rem var(--oh-space-10);
-  max-width: 1240px;
-  margin: 0 auto;
+  justify-items: center;
+  background: radial-gradient(ellipse closest-side, var(--oh-noir), transparent);
+}
+
+.oh-manifesto-visual .phone-frame {
+  width: min(94%, 18rem);
+  aspect-ratio: 800 / 1639;
+  overflow: hidden;
+}
+
+.oh-promises {
+  grid-area: promises;
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--oh-space-8);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .oh-promise {
   position: relative;
-  padding-top: var(--oh-space-6);
+  padding-top: var(--oh-space-5);
 }
 
 .oh-promise::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0 0 auto;
   height: 1px;
-  background: linear-gradient(90deg, var(--oh-champagne), var(--oh-champagne-12));
+  background: linear-gradient(90deg, var(--oh-star-glow), var(--oh-line));
   transform-origin: left center;
 }
 
+.oh-promise svg {
+  color: var(--oh-champagne);
+  margin-bottom: var(--oh-space-3);
+  stroke-width: 1.5;
+}
 .oh-promise h3 {
-  margin: 0 0 0.8rem;
-  font-family: var(--oh-font-display);
-  font-weight: 400;
-  font-size: 1.3rem;
-  line-height: 1.2;
+  margin: 0 0 var(--oh-space-2);
+  font: 400 var(--oh-text-xl) / 1.25 var(--oh-font-display);
   color: var(--oh-ivory);
+  text-wrap: balance;
 }
 
 .oh-promise p {
   margin: 0;
-  font-family: var(--oh-font-body);
-  font-weight: 300;
-  font-size: 0.98rem;
-  line-height: 1.7;
-  color: var(--oh-ivory-muted);
+  font: 350 var(--oh-text-base) / 1.6 var(--oh-font-body);
+  color: var(--oh-ivory-80);
 }
 
-@media (min-width: 640px) {
-  .oh-promises {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 60rem) {
+  .noctalia-observatory .oh-manifesto {
+    grid-template-areas: 'head head' 'visual promises';
+    gap: var(--oh-space-8);
   }
+  .oh-promises { grid-template-columns: 1fr; gap: var(--oh-space-5); }
+  .oh-promise { padding-left: var(--oh-space-10); }
+  .oh-promise svg { position: absolute; left: 0; }
 }
-
-@media (min-width: 1040px) {
-  .oh-promises {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (max-width: 42rem) {
+  .noctalia-observatory .oh-manifesto { grid-template-areas: 'head' 'visual' 'promises'; grid-template-columns: 1fr; }
+  .oh-manifesto-visual {
+    height: min(75vw, 21rem);
+    overflow: hidden;
+    mask-image: linear-gradient(black 74%, transparent);
   }
+  .oh-manifesto-visual .phone-frame { width: min(70vw, 17rem); }
 }
 
 /* Editorial phone frame (overrides the compiled 4px border). */
@@ -589,105 +482,111 @@
 }
 
 /* ---------------------------------------------------------------- */
-/* 6. Plans, on the ivory ground: hairlines instead of panels        */
+/* 6. Plans, separated by hairlines                                 */
 /* ---------------------------------------------------------------- */
 
 .oh-pricing {
   display: grid;
-  max-width: 1040px;
+  max-width: 65rem;
   margin: 0 auto;
-  border-top: 1px solid var(--oh-light-line);
+  border-block: 1px solid var(--oh-line);
 }
 
 .oh-plan {
-  display: flex;
-  flex-direction: column;
-  padding: 2.25rem 0 var(--oh-space-10);
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-width: 0;
+  padding-block: clamp(var(--oh-space-6), 3vw, var(--oh-space-10));
+  font-family: var(--oh-font-body);
+  font-size: var(--oh-text-base);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .oh-plan + .oh-plan {
-  border-top: 1px solid var(--oh-light-line);
+  border-top: 1px solid var(--oh-line);
 }
 
 .oh-plan-head {
-  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: var(--oh-space-2) var(--oh-space-3);
+  margin-bottom: var(--oh-space-5);
 }
 
 .oh-plan-tag {
-  display: block;
-  margin-bottom: var(--oh-space-3);
-  font-family: var(--oh-font-body);
-  font-weight: 500;
-  font-size: 0.66rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--oh-light-accent);
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 9em;
+  text-align: right;
+  text-wrap: balance;
 }
 
 .oh-plan h3 {
-  margin: 0 0 0.4rem;
+  margin: 0;
   font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
-  font-weight: 300;
-  font-size: 2.2rem;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  color: var(--oh-light-text);
+  font-weight: 350;
+  font-size: clamp(1.75rem, 3.45vw, 2.625rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.oh-plan-price,
+.oh-plan-desc {
+  grid-column: 1 / -1;
 }
 
 .oh-plan-price {
-  margin-bottom: 0.9rem;
-  font-family: var(--oh-font-body);
   font-weight: 500;
-  font-size: var(--oh-text-base);
-  color: var(--oh-light-accent);
+  color: var(--oh-champagne-on);
 }
 
 .oh-plan-desc {
-  margin: 0;
-  font-family: var(--oh-font-body);
-  font-weight: 300;
-  font-size: 0.98rem;
-  line-height: 1.65;
-  color: var(--oh-light-muted);
+  margin: var(--oh-space-1) 0 0;
+  color: var(--oh-ivory-80);
 }
 
 .oh-plan ul {
   display: grid;
+  align-content: start;
   gap: var(--oh-space-3);
-  margin: 0 0 2.2rem;
+  margin: 0 0 var(--oh-space-6);
   padding: 0;
   list-style: none;
 }
 
 .oh-plan ul li {
   position: relative;
-  padding-left: var(--oh-space-6);
-  font-family: var(--oh-font-body);
-  font-size: 0.97rem;
-  line-height: 1.55;
-  color: var(--oh-light-text);
+  padding-left: var(--oh-space-5);
+}
+
+.oh-plan ul li::before,
+.oh-ending-mentions span::before {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
 }
 
 .oh-plan ul li::before {
-  content: '';
   position: absolute;
-  top: 0.75em;
+  top: 0.45em;
   left: 0;
-  width: 0.7rem;
-  height: 1px;
-  background: var(--oh-light-accent);
+  background: var(--oh-champagne-on);
 }
 
 .oh-plan .oh-plan-cta {
-  align-self: flex-start;
   display: inline-flex;
-  margin-top: auto;
-  padding: 0.9rem 1.6rem;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--oh-control);
+  padding: var(--oh-space-3) var(--oh-space-6);
   border-radius: var(--oh-radius-pill);
-  font-family: var(--oh-font-body);
   font-weight: 600;
-  font-size: 0.95rem;
+  text-align: center;
   transition:
     border-color var(--oh-normal) ease,
     background-color var(--oh-normal) ease,
@@ -695,23 +594,24 @@
 }
 
 .oh-plan--free .oh-plan-cta {
-  border: 1px solid rgba(56, 45, 53, 0.32);
-  color: var(--oh-light-text);
+  border: 1px solid var(--oh-line-strong);
+  color: var(--oh-ivory);
 }
 
 .oh-plan--plus .oh-plan-cta {
-  border: 1px solid var(--oh-light-text);
-  background: var(--oh-light-text);
-  color: var(--oh-ivory);
+  border: 1px solid var(--oh-champagne);
+  background: var(--oh-champagne);
+  color: var(--oh-on-champagne);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .oh-plan--free .oh-plan-cta:hover {
-    border-color: var(--oh-light-text);
+    border-color: var(--oh-ivory);
+    background: var(--oh-champagne-12);
   }
 
   .oh-plan--plus .oh-plan-cta:hover {
-    background: #2a2128;
+    background: var(--oh-ivory);
   }
 }
 
@@ -720,71 +620,88 @@
 }
 
 .oh-plan-note {
-  margin: var(--oh-space-4) 0 0;
-  font-family: var(--oh-font-body);
-  font-size: 0.8rem;
-  line-height: 1.55;
-  color: var(--oh-light-muted);
+  margin: var(--oh-space-3) 0 0;
+  font-size: var(--oh-text-sm);
+  color: var(--oh-ivory-80);
 }
 
-@media (min-width: 860px) {
+@media (min-width: 48rem) {
   .oh-pricing {
+    --plan-gutter: clamp(var(--oh-space-6), 3vw, var(--oh-space-12));
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Match the two heads, lists and buttons even when the Plus note wraps. */
   .oh-plan {
-    padding: var(--oh-space-10) clamp(var(--oh-space-6), 3vw, var(--oh-space-12)) 2.75rem 0;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    padding-right: var(--plan-gutter);
   }
 
   .oh-plan + .oh-plan {
-    padding-left: clamp(var(--oh-space-6), 3vw, var(--oh-space-12));
+    padding-inline: var(--plan-gutter) 0;
     border-top: 0;
-    border-left: 1px solid var(--oh-light-line);
+    border-left: 1px solid var(--oh-line);
+  }
+
+  .oh-plan .oh-plan-cta {
+    justify-self: start;
   }
 }
 
 /* ---------------------------------------------------------------- */
-/* 7. FAQ, on the ivory ground                                       */
+/* 7. FAQ                                                            */
 /* ---------------------------------------------------------------- */
 
 .oh-faq {
-  max-width: 52rem;
+  max-width: var(--oh-reading);
   margin: 0 auto;
-  border-top: 1px solid var(--oh-light-line);
+  border-top: 1px solid var(--oh-line);
 }
 
 .oh-faq details {
-  border-bottom: 1px solid var(--oh-light-line);
+  border-bottom: 1px solid var(--oh-line);
 }
 
 .oh-faq summary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--oh-space-6);
-  padding: 1.35rem 0;
+  gap: var(--oh-space-4);
+  min-height: var(--oh-control);
+  padding-block: clamp(var(--oh-space-4), 2vw, var(--oh-space-6));
   cursor: pointer;
   list-style: none;
   font-family: var(--oh-font-display);
   font-weight: 400;
-  font-size: 1.22rem;
+  font-size: clamp(var(--oh-text-lg), 1rem + 0.6vw, 1.5rem);
   line-height: 1.3;
-  color: var(--oh-light-text);
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  color: var(--oh-ivory);
+  transition: color var(--oh-normal) ease;
 }
 
-.oh-faq summary::-webkit-details-marker {
-  display: none;
+.oh-faq details[open] summary {
+  color: var(--oh-champagne-on);
 }
 
-/* The same "+" rotates into a "×" so the state change reads as one object. */
+@media (hover: hover) and (pointer: fine) {
+  .oh-faq summary:hover {
+    color: var(--oh-champagne-on);
+  }
+}
+
+/* A drawn plus rotates into a cross without adding text to the question. */
 .oh-faq summary::after {
-  content: '+';
+  content: '';
   flex: none;
-  font-family: var(--oh-font-body);
-  font-weight: 300;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--oh-light-accent);
+  width: var(--oh-space-5);
+  height: var(--oh-space-5);
+  color: var(--oh-champagne-on);
+  background:
+    linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
   transition: transform var(--oh-normal) var(--oh-ease-out);
 }
 
@@ -792,25 +709,25 @@
   transform: rotate(45deg);
 }
 
-.oh-faq summary:focus-visible {
-  outline: 2px solid var(--oh-light-accent);
-  outline-offset: 4px;
-  border-radius: 4px;
+@media (forced-colors: active) {
+  .oh-faq summary::after {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
 }
 
 .oh-faq details p {
-  max-width: 44rem;
+  max-width: 68ch;
   margin: 0 0 var(--oh-space-6);
   font-family: var(--oh-font-body);
-  font-weight: 300;
   font-size: var(--oh-text-base);
-  line-height: 1.75;
-  color: var(--oh-light-muted);
+  line-height: 1.65;
+  color: var(--oh-ivory-80);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .oh-faq details[open] p {
-    animation: oh-faq-in 240ms var(--oh-ease-out);
+    animation: oh-faq-in var(--oh-normal) var(--oh-ease-out);
   }
 }
 
@@ -822,137 +739,14 @@
 }
 
 /* ---------------------------------------------------------------- */
-/* 4. Symbols: a typographic index, every question kept visible      */
-/* ---------------------------------------------------------------- */
-
-.noctalia-observatory :is(#symboles, #symbols, #simbolos, #traumsymbole, #simboli) {
-  padding: clamp(6rem, 10vw, 9rem) var(--oh-gutter) clamp(var(--oh-space-16), 7vw, 6rem);
-}
-
-:is(#symboles, #symbols, #simbolos, #traumsymbole, #simboli) > .oh-section-head {
-  max-width: 1240px;
-}
-
-.oh-symbols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(var(--oh-space-4), 3vw, var(--oh-space-10));
-  max-width: 1240px;
-  margin: 0 auto var(--oh-space-12);
-  border-top: 1px solid var(--oh-line);
-  counter-reset: oh-symbol;
-}
-
-.oh-symbol {
-  position: relative;
-  display: block;
-  padding: var(--oh-space-6) var(--oh-space-8) 1.6rem 0;
-  border-bottom: 1px solid var(--oh-line);
-  color: inherit;
-  text-decoration: none;
-  counter-increment: oh-symbol;
-}
-
-.oh-symbol::before {
-  content: counter(oh-symbol, decimal-leading-zero);
-  position: absolute;
-  top: 1.85rem;
-  right: 0;
-  font-family: var(--oh-font-body);
-  font-weight: 500;
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
-  color: var(--oh-ivory-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.oh-symbol-name {
-  display: block;
-  font-family: var(--oh-font-display);
-  font-variation-settings: 'opsz' 144;
-  font-weight: 300;
-  font-size: clamp(1.8rem, 3.3vw, 3.1rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  color: var(--oh-ivory);
-  transition:
-    color var(--oh-normal) ease,
-    transform 300ms var(--oh-ease-out);
-}
-
-.oh-symbol-q {
-  display: block;
-  margin-top: 0.65rem;
-  font-family: var(--oh-font-body);
-  font-weight: 300;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  color: var(--oh-ivory-muted);
-  text-wrap: pretty;
-}
-
-.oh-symbol svg {
-  position: absolute;
-  right: 0;
-  bottom: 1.7rem;
-  color: var(--oh-champagne);
-  opacity: 0;
-  transform: translate3d(-4px, 4px, 0);
-  transition:
-    opacity var(--oh-normal) ease,
-    transform 300ms var(--oh-ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a.oh-symbol:hover .oh-symbol-name {
-    color: var(--oh-champagne-on);
-    transform: translate3d(0.25rem, 0, 0);
-  }
-
-  a.oh-symbol:hover svg {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-a.oh-symbol:focus-visible {
-  outline: 2px solid var(--oh-champagne);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-a.oh-symbol:focus-visible svg {
-  opacity: 1;
-  transform: none;
-}
-
-@media (min-width: 900px) {
-  .oh-symbols {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* ---------------------------------------------------------------- */
 /* 8. Opening the eyes: back to night, the eyes reopen onto the app  */
 /* ---------------------------------------------------------------- */
-
-.noctalia-observatory .oh-ending {
-  display: grid;
-  gap: var(--oh-space-12);
-  align-items: center;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: clamp(var(--oh-space-12), 6vw, 5rem) var(--oh-gutter) clamp(5rem, 8vw, 8rem);
-}
 
 .oh-ending-portal {
   position: relative;
   display: flex;
   justify-content: center;
-}
-
-.oh-ending-portal .phone-frame {
-  width: min(70%, 290px);
+  background: radial-gradient(ellipse closest-side, var(--oh-champagne-12), transparent);
 }
 
 .oh-ending-copy {
@@ -963,25 +757,20 @@ a.oh-symbol:focus-visible svg {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--oh-space-2) 1.75rem;
-  margin: 0 0 1.75rem;
+  gap: var(--oh-space-2) var(--oh-space-5);
+  margin: 0 0 var(--oh-space-5);
   font-family: var(--oh-font-body);
   font-weight: 500;
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
+  font-size: var(--oh-text-xs);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--oh-ivory-muted);
 }
 
 .oh-ending-mentions span::before {
-  content: '';
   display: inline-block;
-  width: 0.35rem;
-  height: 0.35rem;
-  margin-right: 0.6rem;
-  border-radius: 50%;
+  margin-right: var(--oh-space-2);
   background: var(--oh-champagne);
-  vertical-align: 0.12em;
 }
 
 .oh-ending-title {
@@ -989,8 +778,8 @@ a.oh-symbol:focus-visible svg {
   font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
-  font-size: clamp(2.6rem, 6vw, 5.4rem);
-  line-height: 0.98;
+  font-size: clamp(2.25rem, 5.4vw, 4.875rem);
+  line-height: 1.04;
   letter-spacing: -0.03em;
   color: var(--oh-ivory);
   text-wrap: balance;
@@ -1002,20 +791,16 @@ a.oh-symbol:focus-visible svg {
 
 .oh-ending-title .oh-accent-line {
   color: var(--oh-champagne-on);
-  text-shadow: 0 0 48px rgba(234, 212, 180, 0.22);
+  font-style: italic;
   letter-spacing: -0.045em;
 }
 
 .oh-ending-copy .oh-lede {
-  margin: var(--oh-space-6) auto 2.2rem;
+  max-width: 44ch;
+  margin: var(--oh-space-5) auto var(--oh-space-6);
 }
 
-@media (min-width: 900px) {
-  .noctalia-observatory .oh-ending {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 5rem;
-  }
-
+@media (min-width: 48rem) {
   .oh-ending-copy {
     text-align: left;
   }
@@ -1036,27 +821,11 @@ a.oh-symbol:focus-visible svg {
 /* ---------------------------------------------------------------- */
 /* Responsive */
 @media (max-width: 899px) {
-  .noctalia-observatory > header { padding-top: 6rem; }
   .oh-dreams { padding-top: var(--oh-space-16); }
   .oh-section-head { margin-bottom: var(--oh-space-12); }
 }
 
-@media (max-width: 64rem) {
-  .oh-hero-scroll { display: none; }
-}
 @media (max-width: 42rem) {
-  .oh-hero-inner {
-    justify-content: center;
-    padding-bottom: clamp(0rem, 20svh - 5rem, 8rem);
-  }
-  .oh-hero-title { font-size: clamp(3rem, 16.75vw, 6rem); margin: 0; }
-  .oh-hero-intro { width: 100%; text-shadow: 0 2px 8px var(--oh-ink); }
-  .oh-btn-primary { text-shadow: none; }
-  .oh-hero-intro .oh-hero-cta {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--oh-space-2);
-  }
   .oh-hero-cta > a {
     min-height: var(--oh-control);
     justify-content: center;
@@ -1064,12 +833,6 @@ a.oh-symbol:focus-visible svg {
     text-align: center;
   }
   .oh-hero-cta .oh-btn-quiet { align-self: center; padding-block: var(--oh-space-2); }
-  .oh-hero-lede { line-height: 1.5; }
-}
-@media (max-height: 40rem) {
-  .noctalia-observatory > header { padding-block: 5rem var(--oh-space-5); }
-  .oh-hero-title { font-size: clamp(3rem, 10svh, 4rem); padding-block: var(--oh-space-12) var(--oh-space-6); }
-  .oh-hero-lede { margin-bottom: var(--oh-space-4); }
 }
 
 /* ---------------------------------------------------------------- */
@@ -1375,118 +1138,52 @@ a.oh-symbol:focus-visible svg {
   opacity: 0;
 }
 
-/* 05 Waking: the single ivory chapter, in the palette's light mode.
- * A CSS dawn opens it, a dusk closes it; champagne is never text here. */
+/* The warmth of the hillside fades into the ink of the lake. */
 .oh-day {
-  position: relative;
-  isolation: isolate;
-  padding-bottom: 30svh;
-  color: var(--oh-light-text);
-}
-
-.oh-day::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(3, 4, 13, 0) 0,
-    #0b0e1f 14svh,
-    #252a45 32svh,
-    #574a5c 48svh,
-    #a48d88 62svh,
-    #e2cdb4 76svh,
-    #f8eedf 88svh,
-    var(--oh-ivory) 100svh,
-    var(--oh-ivory) calc(100% - 34svh),
-    #efe0cb calc(100% - 27svh),
-    #8f7a7c calc(100% - 18svh),
-    #2b2c45 calc(100% - 9svh),
-    rgba(3, 4, 13, 0) 100%
-  );
-}
-
-.oh-day .oh-index {
-  color: var(--oh-light-accent);
-}
-
-.oh-day .oh-index::before {
-  background: linear-gradient(90deg, transparent, var(--oh-light-accent));
-}
-
-.oh-day .oh-h2 {
-  color: var(--oh-light-text);
-}
-
-.oh-day .oh-lede {
-  color: var(--oh-light-muted);
-}
-
-.oh-day .oh-btn-quiet {
-  color: var(--oh-light-text);
-}
-
-.oh-day .oh-btn-quiet svg {
-  color: var(--oh-light-accent);
+  --hillside: var(--oh-ink-raised);
+  padding-bottom: var(--oh-space-12);
+  background: linear-gradient(var(--hillside) 32%, var(--oh-ink) 90%);
 }
 
 .oh-day .oh-btn-quiet::after {
-  background: linear-gradient(90deg, var(--oh-light-accent), rgba(124, 76, 43, 0.2));
+  background: linear-gradient(90deg, var(--oh-champagne), var(--oh-line));
   transform: scaleX(1);
 }
 
-.oh-day .oh-btn-quiet:hover {
-  color: var(--oh-light-accent);
+.oh-day summary::-webkit-details-marker {
+  display: none;
 }
 
-.oh-day .oh-section {
-  padding-left: var(--oh-gutter);
-  padding-right: var(--oh-gutter);
+.oh-day :is(a, summary):focus-visible {
+  outline: 2px solid var(--oh-champagne-on);
+  outline-offset: var(--oh-space-1);
 }
 
-.noctalia-observatory .oh-wake {
-  padding: 0 var(--oh-gutter);
+.oh-day .oh-day-section {
+  padding-block: clamp(var(--oh-space-12), 6vw, 6rem) var(--oh-space-4);
 }
 
-.oh-wake-head {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 100vh;
-  min-height: 100svh;
-  max-width: 1240px;
+.oh-day-section .oh-pricing-head {
+  max-width: var(--oh-reading);
+  margin-bottom: clamp(var(--oh-space-6), 3vw, var(--oh-space-10));
+}
+
+.oh-wake {
+  scroll-margin-top: var(--oh-nav-height);
+}
+
+.oh-wake-signature,
+.oh-features,
+.oh-readout {
+  max-width: var(--oh-content);
   margin: 0 auto;
-  padding-bottom: clamp(var(--oh-space-6), 5vh, 3.5rem);
-}
-
-.oh-wake-title {
-  margin: 0;
-  font-family: var(--oh-font-display);
-  font-variation-settings: 'opsz' 144;
-  font-weight: 300;
-  font-size: clamp(3.6rem, 13.5vw, 12.5rem);
-  line-height: 0.86;
-  letter-spacing: -0.045em;
-  color: var(--oh-light-text);
-}
-
-.oh-wake-title span {
-  display: block;
-}
-
-.oh-wake-title span + span {
-  padding-left: clamp(var(--oh-space-6), 16vw, 18rem);
 }
 
 .oh-wake-signature {
   display: grid;
-  gap: var(--oh-space-12);
+  gap: clamp(var(--oh-space-6), 4vw, var(--oh-space-12));
   align-items: center;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: clamp(var(--oh-space-12), 7vw, 6rem) 0;
+  padding-block: clamp(var(--oh-space-8), 5vw, var(--oh-space-16));
 }
 
 .oh-wake-object {
@@ -1495,42 +1192,43 @@ a.oh-symbol:focus-visible svg {
 }
 
 .oh-wake-object .phone-frame {
-  width: min(72vw, 18rem);
-  box-shadow:
-    0 50px 90px -40px rgba(56, 45, 53, 0.55),
-    0 30px 70px -40px rgba(124, 76, 43, 0.45);
+  width: min(100%, 18rem);
+  box-shadow: var(--oh-shadow), 0 0 6rem var(--oh-champagne-12);
 }
 
 .oh-specs {
   margin: 0;
-  border-bottom: 1px solid var(--oh-light-line);
+  border-bottom: 1px solid var(--oh-line);
 }
 
 .oh-specs > div {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: var(--oh-space-4);
-  padding: 0.95rem 0;
-  border-top: 1px solid var(--oh-light-line);
+  grid-template-columns: minmax(6.5rem, 32%) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--oh-space-3);
+  padding-block: var(--oh-space-3);
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--oh-line);
 }
 
-.oh-specs dt {
-  padding-top: 0.2rem;
+.oh-specs dt,
+.oh-feature-num,
+.oh-plan-tag,
+.oh-readout-label {
   font-family: var(--oh-font-body);
   font-weight: 500;
-  font-size: 0.66rem;
-  line-height: 1.6;
-  letter-spacing: 0.22em;
+  font-size: var(--oh-text-xs);
+  line-height: 1.45;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--oh-light-accent);
+  color: var(--oh-champagne-on);
 }
 
 .oh-specs dd {
   margin: 0;
   font-family: var(--oh-font-body);
-  font-size: 0.98rem;
+  font-size: var(--oh-text-base);
   line-height: 1.45;
-  color: var(--oh-light-text);
 }
 
 .oh-wake-sentence {
@@ -1541,74 +1239,67 @@ a.oh-symbol:focus-visible svg {
   font-size: clamp(1.8rem, 2.7vw, 2.6rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--oh-light-text);
+  color: var(--oh-ivory);
   text-wrap: balance;
 }
 
 .oh-wake-pitch .oh-lede {
-  margin: 0 0 var(--oh-space-5);
+  margin: 0 0 var(--oh-space-2);
 }
 
 @media (max-width: 999px) {
-  .oh-wake-object {
+  .oh-wake-pitch {
     order: -1;
   }
 
   .oh-specs {
-    order: 2;
+    order: 1;
+  }
+}
+
+@media (min-width: 42rem) and (max-width: 999px) {
+  .oh-wake-signature {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+
+  .oh-wake-object {
+    grid-column: 1;
+    grid-row: 1 / span 2;
   }
 }
 
 @media (min-width: 1000px) {
   .oh-wake-signature {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem) minmax(0, 1fr);
-    gap: clamp(var(--oh-space-10), 5vw, 5rem);
+    grid-template-columns: minmax(0, 1fr) 18rem minmax(0, 1fr);
   }
 }
 
-/* The app in five parts: an accordion whose open entry shows its object,
- * kept dark on the ivory ground like the app itself. */
+/* The open accordion entry shows its illustration. */
 .oh-features {
+  --feature-gap: clamp(var(--oh-space-8), 5vw, var(--oh-space-16));
+  --feature-indent: clamp(var(--oh-space-8), 4vw, var(--oh-space-12));
   position: relative;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: clamp(var(--oh-space-8), 5vw, var(--oh-space-16)) 0;
+  padding-block: var(--oh-space-4) var(--feature-gap);
 }
 
 .oh-feature {
-  border-top: 1px solid var(--oh-light-line);
+  border-top: 1px solid var(--oh-line);
 }
 
 .oh-feature:last-of-type {
-  border-bottom: 1px solid var(--oh-light-line);
+  border-bottom: 1px solid var(--oh-line);
 }
 
 .oh-feature > summary {
   display: flex;
   align-items: baseline;
-  gap: var(--oh-space-5);
-  padding: 1.1rem 0;
+  padding-block: var(--oh-space-4);
   cursor: pointer;
   list-style: none;
 }
 
-.oh-feature > summary::-webkit-details-marker {
-  display: none;
-}
-
-.oh-feature > summary:focus-visible {
-  outline: 2px solid var(--oh-light-accent);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
 .oh-feature-num {
-  min-width: 1.6rem;
-  font-family: var(--oh-font-body);
-  font-weight: 500;
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
-  color: var(--oh-light-accent);
+  flex: 0 0 var(--feature-indent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1617,68 +1308,70 @@ a.oh-symbol:focus-visible svg {
   font-family: var(--oh-font-display);
   font-variation-settings: 'opsz' 144;
   font-weight: 300;
-  font-size: clamp(1.9rem, 3.6vw, 3.3rem);
-  line-height: 1.02;
+  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  line-height: 1.1;
   letter-spacing: -0.025em;
-  color: var(--oh-light-quiet);
+  overflow-wrap: anywhere;
+  color: var(--oh-ivory-muted);
   transition: color var(--oh-normal) ease;
 }
 
 .oh-feature[open] .oh-feature-title {
-  color: var(--oh-light-text);
+  color: var(--oh-ivory);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .oh-feature > summary:hover .oh-feature-title {
-    color: var(--oh-light-text);
+    color: var(--oh-ivory);
   }
 }
 
 .oh-feature-body {
   max-width: 31rem;
-  padding: 0 0 1.75rem 2.85rem;
+  padding: 0 0 var(--oh-space-5) var(--feature-indent);
 }
 
 .oh-feature-body p {
   margin: 0;
   font-family: var(--oh-font-body);
-  font-weight: 300;
   font-size: var(--oh-text-base);
-  line-height: 1.7;
-  color: var(--oh-light-muted);
+  line-height: 1.6;
+  color: var(--oh-ivory-80);
 }
 
 .oh-feature-body .oh-feature-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem var(--oh-space-6);
-  margin-top: var(--oh-space-4);
+  gap: var(--oh-space-1) var(--oh-space-5);
+  margin-top: var(--oh-space-2);
 }
 
 .oh-feature-links a {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding-bottom: 0.15rem;
-  border-bottom: 1px solid rgba(124, 76, 43, 0.35);
-  font-family: var(--oh-font-body);
+  gap: var(--oh-space-2);
+  min-height: var(--oh-control);
+  padding-block: var(--oh-space-2);
+  border-bottom: 1px solid var(--oh-line-strong);
   font-weight: 500;
-  font-size: 0.92rem;
-  color: var(--oh-light-text);
+  font-size: var(--oh-text-sm);
+  line-height: 1.4;
+  color: var(--oh-ivory);
   transition:
     color var(--oh-normal) ease,
     border-color var(--oh-normal) ease;
 }
 
 .oh-feature-links a:hover {
-  border-color: var(--oh-light-accent);
-  color: var(--oh-light-accent);
+  border-color: var(--oh-champagne-on);
+  color: var(--oh-champagne-on);
 }
 
 .oh-feature-links svg {
-  width: 0.9rem;
-  height: 0.9rem;
-  color: var(--oh-light-accent);
+  flex: none;
+  width: var(--oh-space-4);
+  height: var(--oh-space-4);
+  color: var(--oh-champagne-on);
 }
 
 .oh-feature-object {
@@ -1686,15 +1379,15 @@ a.oh-symbol:focus-visible svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 0 1.75rem;
-  padding: var(--oh-space-6);
-  border-radius: 24px;
+  margin: 0 0 var(--oh-space-6);
+  padding: clamp(var(--oh-space-4), 4vw, var(--oh-space-6));
+  border-radius: var(--oh-radius-lg);
   overflow: hidden;
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(49, 53, 79, 0.6), transparent 70%),
     var(--oh-ink);
   color: var(--oh-ivory);
-  box-shadow: 0 40px 80px -50px rgba(56, 45, 53, 0.65);
+  box-shadow: var(--oh-shadow);
 }
 
 .oh-feature-object :is(.oh-journal, .oh-chart, .oh-streak) {
@@ -1729,9 +1422,9 @@ a.oh-symbol:focus-visible svg {
   .oh-features {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    column-gap: clamp(var(--oh-space-12), 6vw, 6rem);
+    column-gap: var(--feature-gap);
     align-content: start;
-    min-height: 42rem;
+    min-height: 39rem;
   }
 
   .oh-feature {
@@ -1740,10 +1433,10 @@ a.oh-symbol:focus-visible svg {
 
   .oh-feature-object {
     position: absolute;
-    top: clamp(2rem, 5vw, 4rem);
+    top: var(--oh-space-4);
     right: 0;
-    bottom: clamp(2rem, 5vw, 4rem);
-    width: calc((100% - clamp(3rem, 6vw, 6rem)) * 6 / 11);
+    bottom: var(--feature-gap);
+    width: calc((100% - var(--feature-gap)) * 6 / 11);
     margin: 0;
     padding: var(--oh-space-10);
   }
@@ -1770,39 +1463,41 @@ a.oh-symbol:focus-visible svg {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--oh-space-5) var(--oh-space-12);
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 1.75rem 0 0;
+  gap: var(--oh-space-4) var(--oh-space-8);
   font-family: var(--oh-font-body);
-  font-size: 0.95rem;
-  color: var(--oh-light-text);
+  font-size: var(--oh-text-base);
 }
 
 .oh-readout-item {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--oh-space-1);
 }
 
 .oh-readout-item[hidden] {
   display: none;
 }
 
-.oh-readout-label {
-  font-weight: 500;
-  font-size: 0.66rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--oh-light-accent);
-}
-
 .oh-readout-value {
   font-variant-numeric: tabular-nums;
 }
 
-.oh-day-section .oh-pricing-head {
-  margin-bottom: var(--oh-space-12);
+@media (max-width: 42rem) {
+  .oh-readout {
+    flex-direction: column;
+    gap: var(--oh-space-3);
+  }
+
+  .oh-readout-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--oh-space-4);
+  }
+
+  .oh-readout-value {
+    text-align: right;
+  }
 }
 
 /* 04 Remembering: the objects inside the waking accordion. */

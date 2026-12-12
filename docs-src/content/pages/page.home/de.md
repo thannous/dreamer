@@ -31,42 +31,103 @@
   "jsonLd": [
     "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Wie funktioniert die Traumanalyse?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Noctalia liest deine Traumerzählung und schlägt Themen, Symbole und Fragen zum Nachdenken vor. Das sind Denkanstöße, keine Diagnose und keine einzig richtige Bedeutung.\"}},{\"@type\":\"Question\",\"name\":\"Sind meine Träume privat?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Deine Transkripte und Notizen werden bei der Übertragung verschlüsselt und sicher gespeichert. Sprachaudio wird nur für die Transkription verwendet und von Noctalia nicht dauerhaft gespeichert. Noctalia verkauft keine personenbezogenen Daten und nutzt keine zielgerichtete Werbung; Zugriff haben nur du und die für den App-Betrieb nötigen Dienstleister.\"}},{\"@type\":\"Question\",\"name\":\"Kann ich meine Träume tippen statt zu sprechen?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Ja. Wenn du niemanden neben dir wecken möchtest oder einfach gern schreibst, steht neben der Spracheingabe ein vollständiger Texteditor bereit.\"}},{\"@type\":\"Question\",\"name\":\"Funktioniert die App offline?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Du kannst einen Traum ohne Verbindung schreiben und speichern. Die Sprachtranskription funktioniert offline ab Android 13, wenn ein kompatibles Sprachmodell installiert ist. Analyse, Bilderzeugung und Synchronisierung brauchen eine Verbindung und laufen weiter, sobald du wieder online bist.\"}}]},{\"@type\":\"Organization\",\"@id\":\"https://noctalia.app/#organization\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://noctalia.app/logo/logo_noctalia.png\",\"width\":512,\"height\":512},\"description\":\"Traumtagebuch-App zum Erfassen und Erkunden deiner Träume.\",\"sameAs\":[\"https://www.instagram.com/noctaliadreams/\",\"https://x.com/NoctaliaDreams\",\"https://www.tiktok.com/@noctaliadreams\"],\"alternateName\":[\"Noctalia Dream Journal\"]},{\"@type\":\"WebSite\",\"@id\":\"https://noctalia.app/#website\",\"name\":\"Noctalia\",\"url\":\"https://noctalia.app\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"inLanguage\":[\"de\",\"en\",\"fr\",\"es\",\"it\"],\"alternateName\":[\"Noctalia dream journal\",\"Noctalia app\"]},{\"@type\":\"MobileApplication\",\"name\":\"Noctalia\",\"description\":\"Traumtagebuch-App. Erfasse Träume per Sprache, erkunde sie mit Noctalia-Insights und verstehe deine Nächte besser.\",\"operatingSystem\":\"Android\",\"applicationCategory\":\"LifestyleApplication\",\"inLanguage\":\"de\",\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"},\"downloadUrl\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"screenshot\":[\"https://noctalia.app/img/en/recording-800w.jpg\",\"https://noctalia.app/img/en/analizing-800w.jpg\",\"https://noctalia.app/img/en/exploring-800w.jpg\"],\"featureList\":[\"Sprachaufnahme von Träumen\",\"Traum-Insights\",\"Traumbild-Generierung\",\"Traumtagebuch\",\"Emotionales Tracking\"],\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"EUR\",\"url\":\"https://play.google.com/store/apps/details?id=com.tanuki75.noctalia\",\"description\":\"Kostenlose Installation; optionale Noctalia-Plus-Käufe werden in Google Play angezeigt.\"},\"@id\":\"https://noctalia.app/#mobile-application\",\"url\":\"https://noctalia.app/\"}]}"
   ],
-  "activeNav": "resources"
+  "landingHero": {
+    "journalAlt": "Das Noctalia-Traumtagebuch",
+    "eyebrow": "Traumtagebuch",
+    "title": "Halte deine",
+    "accent": "Träume fest.",
+    "lede": "Erzähle deinen Traum gleich nach dem Aufwachen oder schreib ihn auf. Noctalia illustriert ihn und hilft dir, wiederkehrende Symbole zu erkennen.",
+    "download": "Für Android herunterladen",
+    "dictionary": "Symbole nachschlagen",
+    "how": "So funktioniert es",
+    "excerpt": "Aus dem Tagebuch",
+    "read": "Traum lesen",
+    "previous": "Voriger Eintrag",
+    "next": "Nächster Eintrag"
+  },
+  "activeNav": "resources",
+  "landingSymbols": {
+    "water": {
+      "name": "Wasser",
+      "question": "Ruhiges Wasser, Flut oder Tiefe?"
+    },
+    "falling": {
+      "name": "Fallen",
+      "question": "Angst, Loslassen oder ein Körpergefühl?"
+    },
+    "flying": {
+      "name": "Fliegen",
+      "question": "Hast du gesteuert oder dich treiben lassen?"
+    },
+    "teeth": {
+      "name": "Zähne",
+      "question": "Schmerz, Aussehen oder Verlust?"
+    },
+    "snake": {
+      "name": "Schlange",
+      "question": "Bedrohung, Neugier oder Vertrautheit?"
+    },
+    "spider": {
+      "name": "Spinne",
+      "question": "Netz, Biss oder stille Beobachterin?"
+    },
+    "dog": {
+      "name": "Hund",
+      "question": "Vertrauter Begleiter oder fremder Hund?"
+    },
+    "cat": {
+      "name": "Katze",
+      "question": "Anhänglich, distanziert oder aggressiv?"
+    },
+    "house": {
+      "name": "Haus",
+      "question": "Welches Zimmer hast du betreten?"
+    },
+    "car": {
+      "name": "Auto",
+      "question": "Wer fuhr, und wohin?"
+    },
+    "door": {
+      "name": "Tür",
+      "question": "Offen, verschlossen oder unbekannt?"
+    },
+    "fire": {
+      "name": "Feuer",
+      "question": "Wärme, Gefahr oder die Folgen?"
+    },
+    "death": {
+      "name": "Tod",
+      "question": "Wer oder was ging zu Ende?"
+    },
+    "chase": {
+      "name": "Verfolgt werden",
+      "question": "Wer hat dich verfolgt, und wo?"
+    },
+    "ocean": {
+      "name": "Ozean",
+      "question": "Ufer, offenes Meer oder Sturm?"
+    },
+    "forest": {
+      "name": "Wald",
+      "question": "Verirrt, geborgen oder auf Erkundung?"
+    }
+  },
+  "landingAllSymbols": "Alle 240 Symbole ansehen"
 }
 ---
 
 <main class="noctalia-observatory overflow-x-hidden w-full max-w-full">
 
-    <!-- 1. Falling asleep: the opening film closes the eye onto the title -->
-    <header>
-        <div class="oh-hero-inner">
-            <h1 class="oh-hero-title hero-anim">
-                <span class="oh-hero-line oh-hero-line--joined">Traum</span><span class="oh-hero-line oh-accent-line">tagebuch</span>
-            </h1>
-            <div class="oh-hero-foot">
-                <div class="oh-hero-intro hero-anim">
-                    <p class="oh-hero-lede">Beim Aufwachen bleibt oft nur eine Szene. Noctalia hält sie fest und hilft dir, zu ihr zurückzukehren.</p>
-                    <div class="oh-hero-cta hero-cta">
-                        <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="oh-btn-primary">
-                            Für Android herunterladen <i data-lucide="play"></i>
-                        </a>
-                        <a href="/de/guides/traumsymbole-lexikon" class="oh-btn-quiet" aria-label="Im Traumsymbol-Lexikon nachschlagen">
-                            <i data-lucide="book-open"></i> Symbole nachschlagen
-                        </a>
-                    </div>
-                </div>
-                <p class="oh-hero-scroll hero-anim" aria-hidden="true">Scrolle, um einzuschlafen</p>
-            </div>
-        </div>
-    </header>
+    <!-- landing:hero -->
 
-    <!-- 2. Manifesto: one sentence over the sky, then four promises -->
+    <!-- The journal, with four ways to use it. -->
     <section id="so-funktioniert-es" class="oh-manifesto" data-chapter="manifesto">
         <div class="oh-manifesto-head reveal">
             <span class="oh-index" aria-hidden="true">23 Uhr</span>
-            <h2 class="oh-manifesto-title">Von einer verblassenden Szene zu einem Eintrag, zu dem du zurückkehrst</h2>
-            <p class="oh-lede">Erst festhalten, solange es noch lebendig ist. Später verstehen, wenn du richtig wach bist.</p>
+            <h2 class="oh-manifesto-title">Deine Nächte, Seite für Seite.</h2>
+            <p class="oh-lede">Ein Wort, ein Bild, ein Gefühl. Schon wenige Details reichen für deinen ersten Eintrag.</p>
         </div>
+        <!-- landing:journal -->
         <ul class="oh-promises" role="list">
             <li class="oh-promise reveal">
                 <h3>Per Sprache oder Text</h3>
@@ -114,7 +175,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="2,14" data-emotion="joy">
+                    <article class="oh-dream" id="dream-harbour" data-symbols="2,14" data-emotion="joy">
                         <img class="oh-dream-img" src="/img/dreams/harbour-480w.webp" data-full="/img/dreams/harbour-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>21. Sept.</time><span class="oh-emotion" data-emotion="joy">Freude</span></p>
@@ -146,7 +207,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="13,15,10" data-emotion="fear">
+                    <article class="oh-dream" id="dream-doors" data-symbols="13,15,10" data-emotion="fear">
                         <img class="oh-dream-img" src="/img/dreams/doors-480w.webp" data-full="/img/dreams/doors-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>15. Sept.</time><span class="oh-emotion" data-emotion="fear">Angst</span></p>
@@ -226,7 +287,7 @@
                     </article>
                 </li>
                 <li class="oh-dream-slot">
-                    <article class="oh-dream" data-symbols="1,2" data-emotion="serenity">
+                    <article class="oh-dream" id="dream-floating" data-symbols="1,2" data-emotion="serenity">
                         <img class="oh-dream-img" src="/img/dreams/floating-480w.webp" data-full="/img/dreams/floating-800w.webp" width="480" height="600" loading="lazy" decoding="async" alt="">
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>24. Aug.</time><span class="oh-emotion" data-emotion="serenity">Gelassenheit</span></p>
@@ -484,8 +545,8 @@
         <p class="oh-starmap-stat reveal"><span>Haus kommt in 3 von 10 Träumen vor.</span> <a href="traumsymbole/haus">Erkunden, was es bedeuten könnte <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <!-- 4. Symbols: a typographic index -->
-    <section id="traumsymbole">
+    <!-- 4. Illustrated symbol dictionary -->
+    <section id="traumsymbole" class="oh-dictionary">
         <div class="oh-section-head reveal">
             <div>
                 <span class="oh-index" aria-hidden="true">5 Uhr</span>
@@ -494,84 +555,14 @@
             <p class="oh-lede">Blättere durch 240 häufige Symbole, jeweils mit Kontextfragen und möglichen Assoziationen. Was zählt, ist die Szene und wie du dich darin gefühlt hast, mehr als jede feste Definition.</p>
         </div>
 
-        <div class="oh-symbols reveal">
-            <a href="traumsymbole/wasser" class="oh-symbol">
-                <span><span class="oh-symbol-name">Wasser</span><span class="oh-symbol-q">Ruhiges Wasser, Flut oder Tiefe?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/fallen" class="oh-symbol">
-                <span><span class="oh-symbol-name">Fallen</span><span class="oh-symbol-q">Angst, Loslassen oder ein Körpergefühl?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/fliegen" class="oh-symbol">
-                <span><span class="oh-symbol-name">Fliegen</span><span class="oh-symbol-q">Hast du gesteuert oder dich treiben lassen?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/zaehne" class="oh-symbol">
-                <span><span class="oh-symbol-name">Zähne</span><span class="oh-symbol-q">Schmerz, Aussehen oder Verlust?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/schlange" class="oh-symbol">
-                <span><span class="oh-symbol-name">Schlange</span><span class="oh-symbol-q">Bedrohung, Neugier oder Vertrautheit?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/spinne" class="oh-symbol">
-                <span><span class="oh-symbol-name">Spinne</span><span class="oh-symbol-q">Netz, Biss oder stille Beobachterin?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/hund" class="oh-symbol">
-                <span><span class="oh-symbol-name">Hund</span><span class="oh-symbol-q">Vertrauter Begleiter oder fremder Hund?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/katze" class="oh-symbol">
-                <span><span class="oh-symbol-name">Katze</span><span class="oh-symbol-q">Anhänglich, distanziert oder aggressiv?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/haus" class="oh-symbol">
-                <span><span class="oh-symbol-name">Haus</span><span class="oh-symbol-q">Welches Zimmer hast du betreten?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/auto" class="oh-symbol">
-                <span><span class="oh-symbol-name">Auto</span><span class="oh-symbol-q">Wer fuhr, und wohin?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/tuer" class="oh-symbol">
-                <span><span class="oh-symbol-name">Tür</span><span class="oh-symbol-q">Offen, verschlossen oder unbekannt?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/feuer" class="oh-symbol">
-                <span><span class="oh-symbol-name">Feuer</span><span class="oh-symbol-q">Wärme, Gefahr oder die Folgen?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/tod" class="oh-symbol">
-                <span><span class="oh-symbol-name">Tod</span><span class="oh-symbol-q">Wer oder was ging zu Ende?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/verfolgung" class="oh-symbol">
-                <span><span class="oh-symbol-name">Verfolgt werden</span><span class="oh-symbol-q">Wer hat dich verfolgt, und wo?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/meer" class="oh-symbol">
-                <span><span class="oh-symbol-name">Ozean</span><span class="oh-symbol-q">Ufer, offenes Meer oder Sturm?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/wald" class="oh-symbol">
-                <span><span class="oh-symbol-name">Wald</span><span class="oh-symbol-q">Verirrt, geborgen oder auf Erkundung?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-        </div>
-
-        <div class="oh-symbols-cta reveal">
-            <a href="guides/traumsymbole-lexikon" class="oh-btn-quiet">
-                <i data-lucide="book-open"></i> Alle 240 Symbole ansehen <i data-lucide="arrow-right"></i>
-            </a>
-        </div>
+        <!-- landing:symbols -->
     </section>
 
-    <!-- 5. Waking: an ivory dawn, the capture screen, then the app in five parts -->
+    <!-- 5. Waking, capture screen and five app features -->
     <div class="oh-day">
     <section id="funktionen" class="oh-wake" data-chapter="waking">
         <div class="oh-wake-head">
+            <!-- landing:sunrise -->
             <span class="oh-index reveal" aria-hidden="true">7:10 Uhr</span>
             <h2 class="oh-wake-title reveal"><span>Beim</span> <span>Aufwachen</span></h2>
         </div>
@@ -699,7 +690,7 @@
         </p>
     </section>
 
-    <!-- 6. Plans, on the ivory ground -->
+    <!-- 6. Plans -->
     <section class="oh-section oh-day-section">
         <div class="oh-pricing-head reveal">
             <h2 class="oh-h2">Kostenlos starten. Mit Plus tiefer gehen.</h2>
@@ -767,13 +758,10 @@
 
     <!-- 8. Opening the eyes: back to night, the eyes reopen onto the app -->
     <section class="oh-ending" data-chapter="ending">
+        <!-- landing:moonrise -->
         <div class="oh-ending-portal reveal">
             <div class="phone-frame oh-ending-phone">
-                <picture>
-                    <source type="image/webp" srcset="/img/app/en/journal-480w.webp 480w, /img/app/en/journal-800w.webp 800w" sizes="(min-width: 768px) 300px, 78vw">
-                    <source type="image/jpeg" srcset="/img/app/en/journal-800w.jpg 800w" sizes="(min-width: 768px) 300px, 78vw">
-                    <img src="/img/app/en/journal-800w.jpg" alt="Das Noctalia-Traumtagebuch" class="w-full h-full object-cover" width="800" height="1639" loading="lazy" decoding="async">
-                </picture>
+                <!-- landing:phone -->
             </div>
         </div>
         <div class="oh-ending-copy reveal">

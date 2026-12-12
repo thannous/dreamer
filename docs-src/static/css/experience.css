@@ -3,45 +3,10 @@
  * Tier hooks (set by the inline detection script + experience.js):
  * - `html[data-exp-tier="static"]`: no JS motion at all, content always
  *   visible, CSS scroll-driven effects where supported.
- * - `html.exp-sky-on`: the canvas sky is rendering inside the hero.
  * - `html.exp-static`: JS-level static fallback (same rules as the tier).
  *
- * Only transform/opacity are animated here.
+ * Decorative motion keeps text and interactive targets in place.
  */
-
-/* ---------------------------------------------------------------- */
-/* Canvas sky (full & light tiers).                                  */
-/* ---------------------------------------------------------------- */
-
-/* Inserted by experience.js as first child of the hero header, between the
- * hero background image (::before) and the content wrapper (z-10). */
-.sky-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.4s ease;
-}
-
-/* The observatory sizes direct-child divs of the hero header to the content
- * column (`width: min(100%, 1240px)`), which used to pin the stage — and the
- * canvas — narrower than the hero on wide screens. Specificity (0,2,1) beats
- * that (0,1,2) rule so `inset: 0` alone drives the stage box. */
-.noctalia-observatory > header > .sky-stage {
-  width: auto;
-  max-width: none;
-}
-
-html.exp-sky-on .sky-stage {
-  opacity: 1;
-}
-
-.sky-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 
 /* ---------------------------------------------------------------- */
 /* Hero film (full & light tiers).                                   */
@@ -273,12 +238,8 @@ html.exp-intro-pending:not(.exp-words) .hero-anim {
   visibility: hidden;
 }
 
-html.exp-words .oh-hero-foot .hero-anim {
+html.exp-words :is(.oh-hero-intro, .oh-kicker, .oh-preview, .oh-hero-scroll) {
   animation: oh-hero-arrive var(--oh-reveal) var(--oh-ease-film) var(--oh-fast) backwards;
-}
-
-html.exp-words .oh-hero-foot .oh-hero-scroll {
-  animation-delay: var(--oh-normal);
 }
 
 @keyframes oh-hero-arrive {
@@ -304,29 +265,24 @@ html.exp-words .oh-hero-title.is-revealed .oh-char {
   opacity: 1;
 }
 
-/* The scroll cue's line keeps descending, slowly. */
-html.exp-motion .oh-hero-scroll::after {
-  animation: oh-scroll-cue 2.8s var(--oh-ease-film) infinite;
-}
-
-@keyframes oh-scroll-cue {
-  0% {
-    opacity: 0;
-    transform: scaleY(0);
-  }
-  35% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 1.5rem, 0) scaleY(1);
-  }
-}
-
 /* ---------------------------------------------------------------- */
-/* Hairlines draw in with their promise (enhanced tiers).            */
+/* Bring the illustrations into focus without moving their captions. */
 /* ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.exp-motion :is(.oh-manifesto-visual, .oh-wake-object, .oh-ending-portal) .phone-frame {
+    transition: translate var(--oh-reveal) var(--oh-ease-film), scale var(--oh-reveal) var(--oh-ease-film);
+  }
+
+  html.exp-motion :is(.oh-manifesto-visual, .oh-wake-object, .oh-ending-portal):not(.active) .phone-frame {
+    translate: 0 var(--oh-space-5);
+    scale: .96;
+  }
+
+  html.exp-motion .oh-symbol-featured:not(.active, :focus-within) img {
+    transform: scale(1.13);
+  }
+}
 
 html.exp-motion .oh-promise::before {
   transition: transform 1100ms var(--oh-ease-film) 120ms;
@@ -405,7 +361,6 @@ html.exp-static .reveal {
     transition: none;
   }
 
-  html.exp-motion .oh-hero-scroll::after,
   html.exp-motion .oh-feature[open] .oh-feature-object {
     animation: none;
   }
@@ -574,6 +529,13 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
 }
 
 /* Lightbox (FLIP from the card). */
+.noctalia-observatory .reveal:focus-within {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+html[data-exp-tier="static"] .oh-lightbox-backdrop { transition: none; }
+
 .oh-lightbox {
   position: fixed;
   inset: 0;
@@ -598,6 +560,7 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
 .oh-lightbox-panel {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 920px);
   max-height: calc(100svh - 2rem);
   overflow: auto;
@@ -612,6 +575,7 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
 
 .oh-lightbox-img {
   display: block;
+  grid-area: 1 / 1;
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
@@ -665,12 +629,14 @@ html.exp-3d .oh-dreamspace-stage.is-dragging {
 }
 
 .oh-lightbox-close {
-  position: absolute;
-  top: 0.8rem;
-  right: 0.8rem;
+  position: sticky;
+  grid-area: 1 / 1 / 2 / -1;
+  place-self: start end;
+  top: var(--oh-space-3);
+  margin: var(--oh-space-3);
   display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--oh-control);
+  height: var(--oh-control);
   place-items: center;
   border: 1px solid rgba(234, 212, 180, 0.4);
   border-radius: 50%;
@@ -702,6 +668,8 @@ html.oh-lightbox-open body {
   .oh-lightbox-panel {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
+
+  .oh-lightbox-body { grid-area: 1 / 2; }
 
   .oh-lightbox-img {
     height: 100%;
@@ -1185,7 +1153,6 @@ html.exp-starmap .oh-link-tip.is-running {
 @media (prefers-reduced-motion: reduce) {
   .oh-sky-media { transform: none !important; will-change: auto; }
 }
-.sky-stage { display: none; }
 .oh-sky-media > .oh-hero-film { inset: 0; width: 100%; height: 100%; }
 .oh-sky-media > .oh-hero-film::after,
 .oh-intro-overlay::after {
@@ -1200,6 +1167,7 @@ html.exp-starmap .oh-link-tip.is-running {
  * headline's flow so it never moves the reading or download targets. */
 .oh-intro-retry {
   position: absolute;
+  z-index: 2;
   top: 0;
   right: 0;
   min-height: var(--oh-control);
@@ -1218,6 +1186,22 @@ html.exp-starmap .oh-link-tip.is-running {
   content: '';
   border-block: 0.35em solid transparent;
   border-left: 0.55em solid var(--oh-champagne);
+}
+@media (max-width: 47.999rem) {
+  .oh-intro-retry {
+    grid-area: 1 / 1;
+    top: calc((var(--oh-space-5) - var(--oh-control)) / 2);
+    padding-inline: var(--oh-space-3);
+    font-size: var(--oh-text-xs);
+  }
+  .oh-hero-inner:has(.oh-intro-retry) .oh-kicker {
+    justify-content: flex-start;
+    gap: var(--oh-space-2);
+    letter-spacing: .12em;
+  }
+}
+@media (max-width: 22.5rem) {
+  .oh-hero-inner:has(.oh-intro-retry) .oh-kicker svg { display: none; }
 }
 @media (hover: hover) and (pointer: fine) {
   .oh-intro-retry:hover { background-color: var(--oh-noir); }
