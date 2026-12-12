@@ -10,7 +10,7 @@ const recoveryOptions = { platforms: ['ios', 'android'], tags: ['native-recovery
 const analysisText = 'A lighthouse can be a point of orientation. What does this particular lighthouse bring to mind for you?';
 const chatText = 'The blue door is the detail you chose. What association does that door have for you?';
 type RecoveryState = {
-  analysisProviderCalls: number; chatProviderCalls: number; droppedChatCompletions: number; analysisDispatches: number;
+  analysisProviderCalls: number; imageProviderCalls: number; chatProviderCalls: number; droppedChatCompletions: number; analysisDispatches: number;
   analysisRequests: string[]; chatRequests: string[]; blockedExternalRequests: number; workerFailures: number; pendingWorkers: number;
 };
 
@@ -81,11 +81,11 @@ test('Dreamer queued real analysis survives process restart and completes once w
     await tap(screen, 'btn.dream.primaryCta');
     await acceptAi(screen, platform);
     await expect.poll(async () => (await control(token)).analysisDispatches, { timeout: 30_000 }).toBeGreaterThan(0);
-    const pending = await admin.from('ai_jobs').select('id,status,client_request_id,quota_claimed').eq('dream_id', dreamId);
+    const pending = await admin.from('ai_jobs').select('id,job_type,status,client_request_id,quota_claimed').eq('dream_id', dreamId);
     expect(pending.error).toBeNull();
     expect(pending.data).toHaveLength(1);
-    expect(pending.data![0]).toMatchObject({ status: 'queued', quota_claimed: true });
-    expect((await control(token)).analysisProviderCalls).toBe(0);
+    expect(pending.data![0]).toMatchObject({ job_type: 'analyze_dream', status: 'queued', quota_claimed: true });
+    expect(await control(token)).toMatchObject({ analysisProviderCalls: 0, imageProviderCalls: 0 });
     // A process restart is the interruption. No simulated React reload, storage
     // injection or completed-result fixture substitutes for it.
     await app.restart();
@@ -114,13 +114,31 @@ test('Dreamer queued real analysis survives process restart and completes once w
     const after = await backend.owner.rpc('get_authenticated_quota_snapshot', { p_target_dream_id: dreamId });
     expect(after.error).toBeNull();
     expect(after.data.usage.analysis.used).toBe(before.data.usage.analysis.used + 1);
-    const completed = await admin.from('ai_jobs').select('id,status,client_request_id,attempt_count').eq('dream_id', dreamId);
+    // Either worker can finish first. Check the image published on the dream,
+    // then the complete job pair, including any duplicates across restarts.
+    const publishedImage = async () => {
+      const result = await backend.owner.from('dreams').select('image_url').eq('id', dreamId).single();
+      expect(result.error).toBeNull();
+      return result.data?.image_url;
+    };
+    await expect.poll(publishedImage, { timeout: 45_000 }).toContain('/dream-images/');
+    const completed = await admin.from('ai_jobs')
+      .select('id,job_type,status,client_request_id,attempt_count,request_payload,result_payload')
+      .eq('dream_id', dreamId).order('job_type');
     expect(completed.error).toBeNull();
-    expect(completed.data).toEqual([{
-      id: pending.data![0].id, status: 'succeeded', client_request_id: pending.data![0].client_request_id, attempt_count: 1,
-    }]);
+    expect(completed.data).toHaveLength(2);
+    const [analysis, image] = completed.data!;
+    const once = { status: 'succeeded', client_request_id: pending.data![0].client_request_id, attempt_count: 1 };
+    expect(analysis).toMatchObject({ ...once, id: pending.data![0].id, job_type: 'analyze_dream' });
+    expect(analysis.request_payload.transcript_sha256).toBeTruthy();
+    expect(image).toMatchObject({
+      ...once, job_type: 'generate_image',
+      request_payload: { analysisTranscriptSha256: analysis.request_payload.transcript_sha256 },
+      result_payload: { imageUrl: await publishedImage() },
+    });
     const state = await control(token);
     expect(state.analysisProviderCalls).toBe(1);
+    expect(state.imageProviderCalls).toBe(1);
     expect(new Set(state.analysisRequests).size).toBe(1);
     expect(state.blockedExternalRequests).toBe(0);
     expect(state.workerFailures).toBe(0);
