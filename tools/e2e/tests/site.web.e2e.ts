@@ -1113,7 +1113,7 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
     await browser.keyboard.type(query);
     await expect.poll(() => browser.evaluate(() =>
       Array.from(document.querySelectorAll<HTMLElement>('.symbol-card[data-search-score]'))
-        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]?.dataset.symbol,
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]?.dataset.symbol ?? null,
     )).toBe(slug);
     await screen.getByRole('button', { name: 'Suche löschen', exact: true }).last().tap();
     await expect.poll(() => results().then(state => state.shown.length)).toBe(240);
