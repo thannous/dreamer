@@ -270,7 +270,16 @@ jest.mock('@/shared/ui/AtmosphericBackground', () => ({
 // The page's paper grain is decorative art; these journeys only need the page.
 jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
 // The prepared analysis has its own tests; this page's saved moment never shows it.
-jest.mock('@/apps/dreamer/features/journal/ui/AnalysisPreviewCard', () => ({ AnalysisPreviewCard: () => null }));
+jest.mock('@/apps/dreamer/features/journal/ui/AnalysisPreviewCard', () => ({
+  AnalysisPreviewCard: function Preview({ onOfferChange }: { onOfferChange: (holds: boolean) => void }) {
+    const { useEffect } = require('react') as typeof import('react');
+    useEffect(() => {
+      onOfferChange(true);
+      return () => onOfferChange(false);
+    }, [onOfferChange]);
+    return <div data-testid="component.analysisPreview" />;
+  },
+}));
 // Leafing through the journal is a gesture around the page; these journeys only need the page.
 jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   JournalPageTurner: ({ children, newer, older, onTurn }: {
@@ -683,6 +692,23 @@ describe('journal detail saved confirmation route', () => {
     fireEvent.click(screen.getByTestId(TID.Button.SavedDreamStar));
     expect(require('expo-router').router.dismissTo).toHaveBeenCalledTimes(1);
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
+  });
+
+  it.each(['saved', 'reopened'])('keeps the star of a %s dream when the weekly preview holds the Plus offer', async (visit) => {
+    mockDreams = [buildDream({ remoteId: 31, syncState: 'clean' })];
+    if (visit === 'reopened') mockSearchParams = { id: '42' };
+    mockQuotaStatus = {};
+    mockQuotaUsage = { analysis: { used: 3, limit: 3, remaining: 0 } };
+    render(<JournalDetailScreen />);
+    expect(screen.getByTestId('component.analysisPreview')).toBeTruthy();
+    const star = screen.getByTestId(TID.Button.SavedDreamStar);
+    expect(Boolean(screen.queryByTestId(TID.Component.SavedDreamMoment)?.contains(star))).toBe(visit === 'saved');
+    await act(async () => { fireEvent.click(star); });
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: '/(tabs)/statistics', params: expect.objectContaining({ star: '42' }) }),
+    );
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+    expect(mockRequestAiConsent).not.toHaveBeenCalled();
   });
 
   it('offers analysis after save without launching it until accepted', async () => {

@@ -131,6 +131,9 @@ test('the chat message limit opens the Plus offer for a free account', async ({ 
   await page.getByTestId('btn.dreamCategory.freeChat').click();
   const input = page.getByTestId('chat.input.message');
   const banner = page.getByTestId('text.chat.limit');
+  // Complete one angle so the recap is offered alongside the message limit.
+  await page.getByTestId('quick-category-symbols').click();
+  await expect(input).not.toHaveValue('');
   // A free account has 10 messages per dream; send until the limit banner replaces the counter.
   const counter = page.getByTestId('text.chat.messageCounter');
   for (let sent = 0; sent < 10 && !(await banner.isVisible()); sent += 1) {
@@ -153,6 +156,12 @@ test('the chat message limit opens the Plus offer for a free account', async ({ 
   await expect(upgrade).toHaveText('Continue with Plus');
   await upgrade.click();
   await expectOffer(page, 'Noctalia Plus', 'Keep this conversation going');
+  await expect(banner).toBeVisible();
+  const recap = page.getByTestId('btn.exploration360.synthesis').filter({ visible: true });
+  await expect(recap).toBeEnabled();
+  await recap.click();
+  await expectOffer(page, 'Reflection limit reached');
+  await expect(input).toHaveCount(0);
   await expect(banner).toBeVisible();
 });
 

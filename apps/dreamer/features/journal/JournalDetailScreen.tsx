@@ -3250,7 +3250,8 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const facingHead = (
     <JournalRunningHead arrow={false} label={fullMoonSeal ? undefined : t('nav.sidebar_tagline')} aside={fullMoonSeal} />
   );
-  const starOnSeal = sealVisible && savedMomentPhase === 'saved' && !sealPainting && !sealArtwork && !previewHoldsStep;
+  // The weekly preview owns the Plus offer. Visiting a star never uses an analysis.
+  const starOnSeal = sealVisible && savedMomentPhase === 'saved' && !sealPainting && !sealArtwork;
   const sealBlock = (
     <SavedDreamMoment phase={savedMomentPhase} painting={sealPainting} artworkScale={sealScale} sealRef={sealWindowRef}
       sealStyle={stickySealMotion}
@@ -3463,7 +3464,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
             <ArrivalReveal play={!isEditing && opensOnSavedMoment && !windowHandedOver} index={1} className="mt-2 mb-5">
               <View className="px-2 pb-4">{renderTranscriptBody()}</View>
-              {!isEditing && !starOnSeal && !readingInFlight && !sealPainting && !previewHoldsStep && !recallRequested ? (
+              {!isEditing && !starOnSeal && !readingInFlight && !sealPainting && !recallRequested ? (
                 <DreamStarLink onPress={openStar} />
               ) : null}
             </ArrivalReveal>

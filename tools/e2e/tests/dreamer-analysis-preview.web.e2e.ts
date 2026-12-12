@@ -48,6 +48,7 @@ test('a free account past its analyses previews one dream, then opens its prepar
   await card.scrollIntoViewIfNeeded();
   await expect(card).toContainText(INVITE);
   await expect(card.getByTestId('btn.analysisPreview.prepare')).toHaveText('See this dream’s preview');
+  await expect(page.getByTestId('btn.savedDream.star')).toBeVisible();
 
   // Plus right away: the offer analyzes the dream, nothing is prepared.
   await card.getByTestId('btn.analysisPreview.plusNow').click();
@@ -75,6 +76,8 @@ test('a free account past its analyses previews one dream, then opens its prepar
   // Back on the dream, its preview is still read, not prepared again.
   await expect(preview(page).getByTestId('text.analysisPreview.opening')).toHaveText(OPENING);
   await expect(preview(page).getByTestId('btn.analysisPreview.prepare')).toHaveCount(0);
+  await page.getByTestId('btn.savedDream.star').click();
+  await expect(page.getByTestId('trends.sky.ring')).toBeVisible();
 });
 
 test('a prepared preview reads again when its dream reopens; an interrupted analysis keeps its retry', async ({ page }) => {

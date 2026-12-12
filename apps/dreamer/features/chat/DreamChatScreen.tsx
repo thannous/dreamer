@@ -681,13 +681,17 @@ function DreamChatContent() {
   );
 
   const routeSuggestion = chatSuggestion(category, routeMode, dream?.reflectionQuestions, t);
-  const allowSuggestions = hasQuotaCheckClearance && !isQuotaGateBlocked && !messageLimitReached
+  const canInteract = hasQuotaCheckClearance && !isQuotaGateBlocked
     && !isInteractionLocked && !(shouldGateOnQuotaCheck && quotaCheckError);
+  const allowSuggestions = canInteract && !messageLimitReached;
+  const synthesisRequiresPlus = !canUseExploration360Synthesis(tier);
+  // The Plus offer is still available after the last exchange. Drafting a recap requires room to send it.
+  const allowSynthesisAction = synthesisRequiresPlus ? canInteract : allowSuggestions;
   useChatCategoryPrompt({
     scopeKey: draftKey,
     promptKey: routeSuggestion ? JSON.stringify([category, routeMode]) : null,
     enabled: isFocused && allowSuggestions && !!dream && !targetMessageId
-      && (!routeSuggestion?.synthesis || (exploration360Status.canGenerateSynthesis && canUseExploration360Synthesis(tier))),
+      && (!routeSuggestion?.synthesis || (exploration360Status.canGenerateSynthesis && !synthesisRequiresPlus)),
     onPrepare: () => {
       if (!routeSuggestion || !composerRef.current) return;
       composerRef.current.prepare(routeSuggestion);
@@ -732,8 +736,8 @@ function DreamChatContent() {
   }, [targetFailedMessage]);
 
   const handleSynthesisPress = () => {
-    if (!allowSuggestions || !exploration360Status.canGenerateSynthesis) return;
-    if (!canUseExploration360Synthesis(tier)) {
+    if (!allowSynthesisAction || !exploration360Status.canGenerateSynthesis) return;
+    if (synthesisRequiresPlus) {
       router.push(buildPaywallHref('exploration_limit'));
       return;
     }
@@ -943,8 +947,8 @@ function DreamChatContent() {
         canGenerateSynthesis={exploration360Status.canGenerateSynthesis}
         hasSynthesis={exploration360Status.hasSynthesis}
         onSynthesisPress={handleSynthesisPress}
-        synthesisDisabled={!allowSuggestions}
-        requiresPlus={!canUseExploration360Synthesis(tier)}
+        synthesisDisabled={!allowSynthesisAction}
+        requiresPlus={synthesisRequiresPlus}
         style={styles.exploration360Panel}
       />
       {targetFailedMessage ? (
