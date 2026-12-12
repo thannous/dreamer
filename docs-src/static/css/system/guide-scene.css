@@ -1,6 +1,6 @@
-/* Shared only by the two guide layouts. The base illustrated hero still owns
+/* Shared by the guides, dictionary and blog. The base illustrated hero still owns
    the image crop, safe area and text contrast. */
-:is(.guides-page, .dictionary-page) {
+:is(.guides-page, .dictionary-page, .blog-index) {
   --art-veil: linear-gradient(0deg, var(--oh-ink) 0%, var(--oh-glass) 21%, transparent 76%);
   --art-focus: color-mix(in srgb, var(--oh-champagne) 70%, transparent);
   --art-zoom: 1.055;
@@ -9,11 +9,11 @@
   --art-spacing: clamp(var(--oh-space-4), 2vw, var(--oh-space-6));
 }
 
-:is(.guides-hero, .dictionary-header) {
+:is(.guides-hero, .dictionary-header, .blog-premium-hero) {
   overflow: clip;
 }
 
-:is(.guides-hero, .dictionary-header) h1 em {
+:is(.guides-hero, .dictionary-header, .blog-premium-hero) h1 em {
   color: var(--oh-champagne);
   font-style: italic;
   font-weight: 340;
@@ -36,7 +36,7 @@
 .dictionary-header .guide-orbit { width: min(54%, 62rem); top: 49%; }
 
 @media (max-width: 48rem), (max-aspect-ratio: 11/10) {
-  :is(.guides-hero, .dictionary-header) .guide-orbit {
+  :is(.guides-hero, .dictionary-header, .blog-premium-hero) .guide-orbit {
     width: 100%;
     right: 0;
     top: calc(var(--scene-headroom) * .63);

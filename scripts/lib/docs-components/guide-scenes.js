@@ -1,3 +1,4 @@
+const { landscapePicture } = require('./landing-atlas');
 const atlas = require('../../../docs-src/config/symbol-atlas-six-assets.json');
 const { siteConfig } = require('../docs-site-config');
 const { escapeHtml } = require('../docs-source-utils');
@@ -65,12 +66,30 @@ function guideOrbit(dictionary = false) {
   const line = dictionary
     ? 'M0 334Q143 227 273 146C436 45 594 178 502 242C435 291 424 127 708 132'
     : 'M-25 168Q76 211 214 270C430 351 568 136 600 38';
+  const track = dictionary
+    ? '<path d="M66 303Q278 211 379 167Q491 119 621 200T770 183" stroke-dasharray="1 9" stroke-linecap="round"/>'
+    : '<ellipse cx="288" cy="174" rx="227" ry="99" transform="rotate(-13 288 174)" stroke-dasharray="1 8" stroke-linecap="round"/>';
+  return orbit(points, line, track);
+}
+
+// The first spark rises from the open book into a trail of ink.
+function blogScene() {
+  const trail = orbit(
+    [[474, 259, 4], [379, 195, 6], [463, 149, 3], [520, 99, 7], [314, 75, 4]],
+    'M474 259C460 218 402 229 379 195C324 114 524 179 520 99C517 28 298 57 194 108',
+    '<path d="M474 259Q426 219 479 188C589 121 489 16 226 109" stroke-dasharray="1 8" stroke-linecap="round"/>'
+  );
+  return `<figure class="page-hero-illustration" aria-hidden="true">
+    ${landscapePicture('library', { priority: true })}
+  </figure>
+  ${trail}`;
+}
+
+function orbit(points, line, track) {
   return `<svg class="guide-orbit" aria-hidden="true" focusable="false" viewBox="0 0 720 380" fill="none">
     <g class="guide-arc" stroke="currentColor">
       <path pathLength="1" d="${line}"/>
-      ${dictionary
-        ? '<path d="M66 303Q278 211 379 167Q491 119 621 200T770 183" stroke-dasharray="1 9" stroke-linecap="round"/>'
-        : '<ellipse cx="288" cy="174" rx="227" ry="99" transform="rotate(-13 288 174)" stroke-dasharray="1 8" stroke-linecap="round"/>'}
+      ${track}
     </g>
     ${points.map(([x, y, r], i) => `<g transform="translate(${x} ${y}) scale(${r / 8})">
       <path class="guide-glint" style="--star:${i}" fill="currentColor" d="M0 -13Q1 -1 9 0Q1 1 0 13Q-1 1 -9 0Q-1 -1 0 -13"/>
@@ -78,4 +97,4 @@ function guideOrbit(dictionary = false) {
   </svg>`;
 }
 
-module.exports = { guideArt, priorityArt, guideOrbit, illuminatedTitle };
+module.exports = { guideArt, priorityArt, guideOrbit, blogScene, illuminatedTitle };

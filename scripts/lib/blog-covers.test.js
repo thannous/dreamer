@@ -55,7 +55,8 @@ describe('blog covers', () => {
       const { src, avifSrcset, srcset } = getBlogCover(id, lang);
       const alt = `alt="${escapeHtml(config.alt[lang])}"`;
       const matching = cards.filter((card) => card.includes(`href="${slug}"`));
-      expect(matching.length).toBeGreaterThan(0);
+      // Every featured article must also be reachable via search and filters.
+      expect(matching.filter(card => card.includes('class="article-card '))).toHaveLength(1);
       const article = render(id, lang);
       const hero = article.match(/<figure[^>]*data-image-seo-role="editorial"[\s\S]*?<\/figure>/)?.[0];
       for (const fragment of [...matching, hero]) {

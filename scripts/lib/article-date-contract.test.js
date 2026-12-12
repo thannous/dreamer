@@ -198,7 +198,7 @@ describe('article date and content release contracts', () => {
     expect(html).toContain('<time datetime="2026-07-06">July 6, 2026</time>');
   });
 
-  it('loads only the first blog-index image eagerly and adds stable dimensions', () => {
+  it('reserves priority for the blog hero and gives every lazy cover stable dimensions', () => {
     const imagesDir = path.join(DOCS_SRC_DIR, 'static', 'img', 'blog');
     const variants = new Set([480, 800, 1200].map(
       (width) => path.join(imagesDir, `first-${width}w.webp`)
@@ -208,15 +208,15 @@ describe('article date and content release contracts', () => {
     let html;
     try {
       html = optimizeBlogIndexImages(
-        '<img src="../../img/blog/first.webp" alt="First">' +
+        '<img src="../../img/blog/first.webp" alt="First" fetchpriority="high">' +
           '<img src="../../img/blog/second.webp" alt="Second" loading="eager">'
       );
     } finally {
       exists.mockRestore();
     }
     const images = html.match(/<img\b[^>]*>/g);
-    expect(images[0]).toContain('loading="eager"');
-    expect(images[0]).toContain('fetchpriority="high"');
+    expect(images[0]).toContain('loading="lazy"');
+    expect(images[0]).not.toContain('fetchpriority=');
     expect(images[0]).toContain('width="800"');
     expect(images[0]).toContain('height="450"');
     expect(images[0]).toContain('srcset="../../img/blog/first-480w.webp 480w, ../../img/blog/first-800w.webp 800w, ../../img/blog/first-1200w.webp 1200w"');

@@ -263,7 +263,15 @@ test('the blog carousel, search and reading-time sort work without animation lib
   const initial = await articles();
   await screen.getByRole('button', { name: 'Article suivant' }).tap();
   await expect.poll(() => browser.evaluate(() => document.querySelector('[data-blog-carousel]')!.scrollLeft > 0)).toBe(true);
-  await browser.locator('#blogSearch').fill('reve');
+  const search = browser.locator('.blog-premium-hero #blogSearch');
+  await search.fill('comment se souvenir');
+  expect(await browser.evaluate(() =>
+    !!document.querySelector('#articlesGrid .article-card:not(.is-hidden) a[href="comment-se-souvenir-de-ses-reves"]')
+    && !!document.querySelector('.blog-premium-carousel[hidden]'))).toBe(true);
+  await search.fill('zzzz123');
+  expect(await articles()).toHaveLength(0);
+  expect(await browser.evaluate(() => document.querySelector('#emptySearch')!.hasAttribute('hidden'))).toBe(false);
+  await search.fill('reve');
   const results = await articles();
   expect(results.length).toBeGreaterThan(0);
   expect(results.length).toBeLessThan(initial.length);
@@ -274,7 +282,8 @@ test('the blog carousel, search and reading-time sort work without animation lib
   await browser.locator('#sortButton').tap();
   await browser.locator('[data-sort="reading-time-asc"]').tap();
   expect(await articles()).toEqual([...science].sort((a, b) => a.minutes - b.minutes));
-  await browser.locator('#blogSearch').fill('');
+  await search.fill('');
+  expect(await browser.evaluate(() => document.querySelector('.blog-premium-carousel')!.hasAttribute('hidden'))).toBe(false);
   await browser.locator('[data-testid="filter-all"]').tap();
   await browser.locator('#sortButton').tap();
   await browser.locator('[data-sort="recent"]').tap();
