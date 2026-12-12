@@ -1078,6 +1078,8 @@ test('GA4 loads once per page after consent and stays absent after withdrawal', 
   await app.open('/en/blog/dream-interpretation-history.html');
   await expect.poll(state).toEqual({ choice: 'granted', scripts: 1, configs: 1 });
   await choose('denied');
+  // Withdrawal reloads the document. Wait for the new consent UI before evaluating page state.
+  await expect(browser.locator('html:not(:has(#noctalia-ga)) #noctalia-analytics-preferences')).toBeVisible();
   await expect.poll(state).toEqual({ choice: 'denied', scripts: 0, configs: 0 });
 });
 
