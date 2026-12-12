@@ -1608,14 +1608,14 @@ describe('journal detail saved confirmation route', () => {
     expect(screen.getByTestId(TID.Button.DreamDelete)).toBeTruthy();
   });
 
-  it('opens the editor once after a dream selected for editing finishes loading', () => {
+  it('opens the editor once after a dream selected for editing finishes loading', async () => {
     mockSearchParams = { id: '42', edit: '1' };
     mockDreams = [];
     const view = render(<JournalDetailScreen />);
     mockDreams = [buildDream()];
     view.rerender(<JournalDetailScreen />);
 
-    const title = screen.getByTestId(TID.Input.DreamTitle);
+    const title = await screen.findByTestId(TID.Input.DreamTitle);
     expect(screen.getByTestId(TID.Component.MetadataCard).contains(title)).toBe(true);
     const story = screen.getByTestId(TID.Input.DreamTranscript);
     expect(screen.getByTestId(TID.Component.TranscriptCard).contains(story)).toBe(true);

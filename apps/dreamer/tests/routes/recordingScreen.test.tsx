@@ -57,6 +57,7 @@ let mockQuotaState = { tier: 'free' as 'guest' | 'free' | 'plus', loading: false
 
 let mockCurrentUser: { id: string } | null = { id: 'user-1' };
 let mockDreams: DreamAnalysis[] = [];
+let mockMemoryEntry = false;
 let mockPendingRecordingIntent: {
   entryId: string;
   savedDreamId: number;
@@ -704,7 +705,9 @@ jest.doMock('@/apps/dreamer/features/onboarding/state', () => ({
     source: null,
   }),
   resolvePendingAnalysisRestart: () => 'none',
-  resolveRecordingEntryIntent: () => null,
+  resolveRecordingEntryIntent: () => mockMemoryEntry ? {
+    entryId: 'memory-entry', source: 'journal', origin: 'route', intent: 'remembered', mode: 'text',
+  } : null,
 }));
 
 jest.doMock('@/apps/dreamer/features/capture/activation', () => ({
@@ -982,6 +985,7 @@ describe('Recording screen', () => {
     mockGetGuestRecordedDreamCount.mockResolvedValue(0);
     mockQuotaState = { tier: 'free', loading: false, error: null, usage: { analysis: { used: 0, limit: 3, remaining: 3 } } };
     mockDreams = [];
+    mockMemoryEntry = false;
     mockPendingRecordingIntent = null;
     mockTransitionOnboarding = jest.fn().mockResolvedValue(undefined);
     mockPlatformOS = 'web';
@@ -2035,6 +2039,20 @@ describe('Recording screen', () => {
     await answerTheJournal();
     await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/journal/[id]', params: { id: '42', saved: '1' } });
+  });
+
+  it('keeps an existing plain draft fresh when a memory link opens before hydration', async () => {
+    mockCurrentUser = null;
+    mockMemoryEntry = true;
+    mockDraftStore = new Map([['guest', 'A new dream']]);
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.queryByTestId('summary')).toBeNull();
+    const editor = screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement;
+    expect(editor.value).toBe('A new dream');
+    fireEvent.change(editor, { target: { value: 'A new dream beside the sea' } });
+    await advancePastAutosaveWindow();
+    expect(mockDraftStore.get('guest')).toBe('A new dream beside the sea');
   });
 
   it('restores memory details with edits across cancelled deletion, remount and journal save', async () => {

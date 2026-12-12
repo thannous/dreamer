@@ -247,6 +247,13 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       setRememberedKind(restored.rememberedKind);
       setRememberedApproximatePeriod(restored.approximatePeriod);
       setRememberedStrongestFragment(restored.strongestFragment);
+    } else {
+      // A route may have selected memory mode before storage finished loading.
+      // An existing ordinary draft keeps its own intent, including on the next edit.
+      setCaptureIntent('fresh');
+      setRememberedKind(undefined);
+      setRememberedApproximatePeriod(undefined);
+      setRememberedStrongestFragment(undefined);
     }
     captureReviewRef.current = review;
     setCaptureReview(review);

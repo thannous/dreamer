@@ -1246,10 +1246,14 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
   const openedEditorFromRoute = useRef(false);
   useEffect(() => {
-    if (editParam !== '1' || !dream || openedEditorFromRoute.current) return;
-    if (isAnalysisLocked) return;
-    openedEditorFromRoute.current = true;
-    startEditing();
+    if (editParam !== '1' || !dream || isAnalysisLocked || openedEditorFromRoute.current) return;
+    // The edit route scrolls to the top once the restored page has been laid out.
+    // A lock or navigation change before that frame cancels the pending scroll.
+    const frame = requestAnimationFrame(() => {
+      openedEditorFromRoute.current = true;
+      startEditing();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [dream, editParam, isAnalysisLocked, startEditing]);
 
   const finishEditing = useCallback(() => {
