@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { expect } from 'e2e';
+import { tapWhenStill, waitForNativeDismissal } from '../native-settle';
 import { test, nativeLogin, nativeSignOut, nativeJournal, nativeCapture, nativeDismissCaptureKeyboard, nativeSave, nativeTap, nativeTranscript,
   nativeRecordingAfterAuth, nativeSettings, type NativeFixtures } from '../native-backend-fixtures';
 
@@ -242,13 +243,15 @@ test('Dreamer native account deletion asks twice, then removes the new account a
       const row = screen.getByTestId('settings-delete-account', { visible: true });
       await screen.scrollUntilVisible(row);
       const confirm = screen.getByText(/^This action is irreversible\./, { visible: true });
-      await row.tap();
+      await tapWhenStill(row);
       await expect(confirm).toBeVisible();
       await answerAlert(fixtures, /^Cancel$/i, 'dismiss');
       await expect(confirm).toHaveCount(0);
+      // The dismissed iOS alert can still absorb the next tap after leaving the tree.
+      if (platform === 'ios') await waitForNativeDismissal(confirm);
       expect((await admin.auth.admin.getUserById(userId)).data.user?.id).toBe(userId);
 
-      await row.tap();
+      await tapWhenStill(row);
       await expect(confirm).toBeVisible();
       await answerAlert(fixtures, /^Delete permanently$/i, 'accept');
       // The second question warns that a Store subscription goes on until cancelled there; each platform names its own store.

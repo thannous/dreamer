@@ -7,6 +7,7 @@
  */
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { assertBackendTarget } from '../../../scripts/lib/backend-e2e-local.cjs';
+import { answerProviderRequest } from '../../dev-local/deterministic-ai.ts';
 import type { ApiContext } from '../../../supabase/functions/api/types.ts';
 import { handleCreateAnalysisJob, handleGetAnalysisJobStatus } from '../../../supabase/functions/api/routes/analysisJobs.ts';
 import { handleChat } from '../../../supabase/functions/api/routes/chat.ts';
@@ -15,6 +16,7 @@ import { handleCategorizeDream } from '../../../supabase/functions/api/routes/dr
 import { handleDeleteAccount } from '../../../supabase/functions/api/routes/account.ts';
 import { claudeProviderCircuit } from '../../../supabase/functions/api/services/claude.ts';
 import { processAnalysisJob } from '../../../supabase/functions/analysis-job-worker/index.ts';
+import { handleImageJobWorkerRequest } from '../../../supabase/functions/image-job-worker/index.ts';
 
 await Deno.permissions.revoke({ name: 'net', host: 'deno.land:443' });
 
@@ -48,6 +50,20 @@ if (!Number.isSafeInteger(port) || port < 20000 || port > 32767) throw new Error
 // non-stack request except this deterministic, in-process provider response.
 Deno.env.set('GEMINI_API_KEY', 'native-e2e-no-network-provider');
 Deno.env.set('ANTHROPIC_API_KEY', 'native-e2e-no-network-provider');
+// The image worker reads its own configuration. Bind it to the validated
+// disposable stack, including the private bucket where it publishes the image.
+Deno.env.set('SUPABASE_URL', backend.origin);
+Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', serviceRoleKey);
+Deno.env.set('SUPABASE_STORAGE_BUCKET', 'dream-images');
+if (!webRecovery) {
+  const { storage } = createClient(backend.origin, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  if ((await storage.getBucket('dream-images')).error) {
+    const created = await storage.createBucket('dream-images', { public: false });
+    if (created.error) throw created.error;
+  }
+}
 const originalFetch = globalThis.fetch;
 let analysisHold = false;
 let analysisOutage = false;
@@ -55,7 +71,7 @@ let releaseAnalysis: (() => void) | undefined;
 let analysisGate = Promise.resolve();
 let chatDropDone = false;
 const state = {
-  analysisProviderCalls: 0, chatProviderCalls: 0, categorizationProviderCalls: 0, analysisDispatches: 0,
+  analysisProviderCalls: 0, imageProviderCalls: 0, chatProviderCalls: 0, categorizationProviderCalls: 0, analysisDispatches: 0,
   droppedChatCompletions: 0, analysisRequests: [] as string[], chatRequests: [] as string[],
   blockedExternalRequests: 0, workerFailures: 0,
   backendFailures: [] as { route: string; status: number; code?: string; message?: string }[],
@@ -90,6 +106,14 @@ globalThis.fetch = async (input, init) => {
     jobs.add(task);
     return json({ ok: true, status: 'accepted' }, 202);
   }
+  if (url.origin === backend.origin && url.pathname === '/functions/v1/image-job-worker') {
+    const response = handleImageJobWorkerRequest(request);
+    const task = response.then(result => {
+      if (!result.ok) state.workerFailures += 1;
+    }).catch(() => { state.workerFailures += 1; }).finally(() => jobs.delete(task));
+    jobs.add(task);
+    return response;
+  }
   if (url.origin === backend.origin && /^\/(?:auth|rest|storage)\/v1\//.test(url.pathname)) {
     const response = await originalFetch(request);
     if (!response.ok) {
@@ -97,6 +121,12 @@ globalThis.fetch = async (input, init) => {
       state.backendFailures.push({ route: url.pathname, status: response.status, code: failure.code, message: failure.message });
     }
     return response;
+  }
+  if (request.method === 'POST' && url.origin === 'https://generativelanguage.googleapis.com'
+    && url.pathname === '/v1beta/interactions') {
+    state.imageProviderCalls += 1;
+    const response = await answerProviderRequest(request);
+    if (response) return response;
   }
   if (url.origin === 'https://api.anthropic.com' && url.pathname === '/v1/messages') {
     const body = await request.json();
@@ -159,7 +189,7 @@ Deno.serve({ hostname: '127.0.0.1', port, onListen: () => console.log(`Native re
     const command = await req.json();
     if (command.reset === true) {
       if (jobs.size) return json({ error: 'Cannot reset while a real worker is active' }, 409);
-      state.analysisProviderCalls = state.chatProviderCalls = state.categorizationProviderCalls = 0;
+      state.analysisProviderCalls = state.imageProviderCalls = state.chatProviderCalls = state.categorizationProviderCalls = 0;
       state.analysisDispatches = 0;
       state.droppedChatCompletions = state.blockedExternalRequests = state.workerFailures = 0;
       state.analysisRequests = []; state.chatRequests = [];
