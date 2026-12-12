@@ -59,8 +59,17 @@ async function persistDataUriImage(imageUrl: string, dreamId: number): Promise<s
 
 const normalizedRecordCache = new WeakMap<DreamAnalysis, DreamAnalysis>();
 
-async function normalizeDreamForStorage(dream: DreamAnalysis): Promise<DreamAnalysis> {
+function storedRecord(dream: DreamAnalysis): DreamAnalysis | undefined {
   const cached = normalizedRecordCache.get(dream);
+  if (cached) return cached;
+  // Journal updates replace records. A complete row with ordinary image
+  // references can be shared by the UI and the storage snapshot as-is.
+  return Array.isArray(dream.chatHistory) && dream.chatHistory.length <= MAX_CHAT_HISTORY_FOR_STORAGE &&
+    !isDataUriImage(dream.imageUrl) && !isDataUriImage(dream.thumbnailUrl) ? dream : undefined;
+}
+
+async function normalizeDreamForStorage(dream: DreamAnalysis): Promise<DreamAnalysis> {
+  const cached = storedRecord(dream);
   if (cached) return cached;
   const trimmedChatHistory = Array.isArray(dream.chatHistory)
     ? dream.chatHistory.slice(-MAX_CHAT_HISTORY_FOR_STORAGE)
@@ -87,7 +96,17 @@ async function normalizeDreamForStorage(dream: DreamAnalysis): Promise<DreamAnal
 }
 
 async function normalizeDreamsForStorage(dreams: DreamAnalysis[]): Promise<DreamAnalysis[]> {
-  return Promise.all(dreams.map((dream) => normalizeDreamForStorage(dream)));
+  // Own the list but allocate promises only for records that need work.
+  const rows = new Array<DreamAnalysis>(dreams.length);
+  const pending: Promise<void>[] = [];
+  for (let i = 0; i < dreams.length; i++) {
+    const dream = dreams[i];
+    const stored = storedRecord(dream);
+    if (stored) rows[i] = stored;
+    else pending.push(normalizeDreamForStorage(dream).then(value => { rows[i] = value; }));
+  }
+  if (pending.length) await Promise.all(pending);
+  return rows;
 }
 
 async function normalizeMutationsForStorage(mutations: DreamMutation[]): Promise<DreamMutation[]> {
@@ -146,6 +165,7 @@ const nativeJournalRecords = createJournalRecordStore<DreamAnalysis>({
     return openDatabaseAsync('dreamer-journal-v1.db');
   },
   keyOf: getDreamIdentityKey,
+  orderKey: (scope, value) => scope.startsWith('server-checkpoint-v1:') ? value.remoteId ?? 0 : value.id,
   validate: (value) => typeof value === 'object' && value !== null &&
     Number.isSafeInteger((value as DreamAnalysis).id) &&
     typeof (value as DreamAnalysis).transcript === 'string',
@@ -192,7 +212,7 @@ export async function getSavedDreams(firstPage?: { size: number; publish: (dream
   try {
     if (Platform.OS !== 'web') {
       const value = await readNativeDreamRecords(storageKeys.dreams, firstPage);
-      return value === null ? { status: 'absent' } : { status: 'loaded', value: [...value].sort((a, b) => b.id - a.id) };
+      return value === null ? { status: 'absent' } : { status: 'loaded', value: [...value] };
     }
     const savedDreams = await getItem(storageKeys.dreams, { strict: true });
     if (savedDreams == null) return { status: 'absent' };

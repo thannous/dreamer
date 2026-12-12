@@ -27,3 +27,52 @@ export const getDreamIdentityKey = (target: DreamTarget): string => {
   if (target.clientRequestId) return `client:${target.clientRequestId}`;
   return `local:${target.id}`;
 };
+
+/**
+ * The first position matching matchesDreamTarget(row, target), or -1. Receipts
+ * match by remote ID; a pending capture can also match a receipt by client ID.
+ * Keep these namespaces separate even if two receipts share a client ID.
+ */
+export function indexDreamTargets(rows: readonly DreamAnalysis[]) {
+  const receipts = new Map<number, number>();
+  const pending = new Map<string, number>();
+  const legacy = new Map<number, number>();
+  const aliases = new Map<number, number>();
+  let clients: Map<string, number> | undefined;
+  let scannedClients = false;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const { remoteId, clientRequestId, id } = rows[i];
+    if (remoteId != null) {
+      receipts.set(remoteId, i);
+    } else if (clientRequestId) {
+      pending.set(clientRequestId, i);
+      if (clientRequestId === `dream-${id}`) aliases.set(id, i);
+    } else {
+      legacy.set(id, i);
+    }
+  }
+  const first = (a?: number, b?: number) => a == null ? b ?? -1 : b == null ? a : Math.min(a, b);
+  return (target: Exclude<DreamTarget, number>): number => {
+    const { remoteId, clientRequestId, id } = target;
+    if (remoteId != null) {
+      return first(Number.isNaN(remoteId) ? undefined : receipts.get(remoteId),
+        clientRequestId && pending.size ? pending.get(clientRequestId) : undefined);
+    }
+    const local = Number.isNaN(id) ? undefined : legacy.get(id);
+    if (!clientRequestId) return first(local, Number.isNaN(id) ? undefined : aliases.get(id));
+    // The usual single pending capture needs one scan. Allocate the client
+    // index only when another pending capture also needs the server aliases.
+    if (!scannedClients) {
+      scannedClients = true;
+      return rows.findIndex(row => matchesDreamTarget(row, target));
+    }
+    if (!clients) {
+      clients = new Map();
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const key = rows[i].clientRequestId;
+        if (key) clients.set(key, i);
+      }
+    }
+    return first(clients.get(clientRequestId), clientRequestId === `dream-${id}` ? local : undefined);
+  };
+}

@@ -11,14 +11,11 @@ describe('retainCaptureSources', () => {
   it('does not rescan the cache for every server receipt', () => {
     const remote = Array.from({ length: 100 }, (_, id) => dream(id, id));
     let identityReads = 0;
-    const local = remote.map(row => ({
-      ...row,
-      get remoteId() {
-        identityReads++;
-        return row.remoteId;
-      },
-      captureOriginalTranscript: String(row.id),
-    })).reverse();
+    // The Expo test transform turns object spread into Object.assign, which
+    // evaluates a getter during setup. Install the probe on the final object.
+    const local = remote.map(row => Object.defineProperty({
+      ...row, captureOriginalTranscript: String(row.id),
+    }, 'remoteId', { get() { identityReads++; return row.remoteId; } })).reverse();
 
     const merged = retainCaptureSources(remote, local);
     expect(merged.map(row => row.captureOriginalTranscript)).toEqual(remote.map(row => String(row.id)));
@@ -62,12 +59,28 @@ describe('retainCaptureSources', () => {
 });
 
 describe('mergeDreamSnapshot', () => {
+  it('does not rescan the journal when a capture awaits its receipt during refresh', () => {
+    let reads = 0;
+    const baseline = Array.from({ length: 500 }, (_, id) => Object.defineProperty({
+      ...dream(id), clientRequestId: 'entry-' + id,
+    }, 'remoteId', { get() { reads++; return id + 1; } }));
+    const pending = { ...dream(600), clientRequestId: 'new' };
+    const receipt = { ...pending, remoteId: 800, id: 650 };
+    const changed = { ...baseline[3], title: 'server edit' };
+    const edited = { ...baseline[1], title: 'new edit' };
+    const remote: DreamAnalysis[] = [receipt, ...baseline];
+    remote[4] = changed;
+    const local = [pending, edited, ...baseline.slice(2)];
+    reads = 0;
+    const merged = mergeDreamSnapshot(baseline, local, remote);
+    expect(reads).toBeLessThan(30 * baseline.length);
+    expect(merged).toEqual([baseline[2], changed, ...baseline.slice(4), edited, pending]);
+  });
+
   it('merges synced journals in order without rescanning unchanged references', () => {
     let reads = 0;
-    const baseline = Array.from({ length: 200 }, (_, id) => ({
-      ...dream(id),
-      get remoteId() { reads++; return id; },
-    }));
+    const baseline = Array.from({ length: 200 }, (_, id) =>
+      Object.defineProperty(dream(id), 'remoteId', { get() { reads++; return id; } }));
     const first = { ...baseline[3], title: 'first edit' };
     const second = { ...baseline[8], title: 'second edit' };
     const added = dream(90, 300);

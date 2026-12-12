@@ -1,6 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 
-import { buildDreamTrends } from '../model';
+import { buildDreamTrends, defaultDreamTrendsCalendar } from '../model';
+import * as emotions from '@/apps/dreamer/core/dream/emotions';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 // Thursday 29 October 2026, evening.
@@ -193,6 +194,30 @@ describe('buildDreamTrends', () => {
     expect(trends.nights).toHaveLength(7);
   });
 
+  it('shares each calendar walk across streak, pace and month calculations', () => {
+    let increments = 0;
+    let keys = 0;
+    const journal = Array.from({ length: 800 }, (_, offset) => analyzed(nightsAgo(offset)));
+    const result = buildDreamTrends(journal, {
+      now: NOW, period: 'all',
+      calendar: {
+        addLocalDays(day, offset) {
+          increments++;
+          return defaultDreamTrendsCalendar.addLocalDays(day, offset);
+        },
+        localDateKey(id) {
+          keys++;
+          return defaultDreamTrendsCalendar.localDateKey(id);
+        },
+      },
+    });
+    expect(result.streak).toEqual({ current: 800, longest: 800, dreamedToday: true });
+    expect(result.averagePerWeek).toBeCloseTo(7);
+    expect(result.months).toHaveLength(12);
+    expect(increments).toBeLessThanOrEqual(1600);
+    expect(keys).toBeLessThanOrEqual(802);
+  });
+
   it('reads days from an injected calendar rather than the device clock', () => {
     const now = Date.UTC(2026, 9, 29, 23);
     const trends = buildDreamTrends([analyzed(Date.UTC(2026, 9, 29, 22))], {
@@ -231,6 +256,20 @@ describe('buildDreamTrends', () => {
       analyzed(nightsAgo(13)), analyzed(nightsAgo(6)), analyzed(nightsAgo(1)),
     ], { now: NOW });
     expect(settled.averagePerWeek).toBeCloseTo(3 / 2, 5);
+  });
+
+  it('matches repeated labels once per aggregation and counts each family once per dream', () => {
+    const matcher = jest.spyOn(emotions, 'matchEmotionFamily');
+    try {
+      const entries = Array.from({ length: 200 }, (_, i) => analyzed(nightsAgo(i), {
+        emotions: [' fear ', 'afraid', 'fear', 'xyzzy'].map(name => ({ name, insight: '' })),
+      }));
+      const trends = buildDreamTrends(entries, { now: NOW, period: 'all' });
+      expect(trends.patterns.emotions).toEqual([{ family: 'fear', count: 200, share: 1, trend: null }]);
+      expect(matcher).toHaveBeenCalledTimes(3);
+    } finally {
+      matcher.mockRestore();
+    }
   });
 
   it('says what returns only from three analyzed dreams, with shares of those dreams', () => {

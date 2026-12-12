@@ -237,6 +237,21 @@ describe('Journal primary storage write authority', () => {
         : await restarted.getCachedRemoteDreams(scope);
       expect(result).toMatchObject({ status: 'loaded', value: changed });
       expect(JSON.parse(primaryValues.get(key)!)).toEqual([originalDream]);
+      if (result.status !== 'loaded') throw new Error('Expected the committed journal');
+      const history = Array.from({ length: 205 }, (_, i) => ({ id: String(i), role: 'user' as const, text: String(i) }));
+      const next = [{ ...originalDream, id: 2, chatHistory: history }, ...result.value];
+      const changes = () => Number(db.prepare('SELECT total_changes() AS n').get()!.n);
+      const before = changes();
+      if (target === 'journal') await restarted.saveDreams(next);
+      else await restarted.saveCachedRemoteDreams(next, scope);
+      expect(changes() - before).toBe(2);
+      expect(history).toHaveLength(205);
+      jest.resetModules();
+      const cold: typeof import('../real') = require('../real');
+      const persisted = target === 'journal' ? await cold.getSavedDreams() : await cold.getCachedRemoteDreams(scope);
+      expect(persisted).toMatchObject({ status: 'loaded', value: [
+        { id: 2, chatHistory: history.slice(-200) }, ...changed,
+      ] });
       db.close();
     }
   );

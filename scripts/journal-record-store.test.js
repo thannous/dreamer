@@ -13,7 +13,7 @@ function loadStore() {
 }
 describe('journal records on real SQLite', () => {
   let dir, db, store, fail, encode;
-  function open() {
+  function open(orderKey) {
     db = new DatabaseSync(path.join(dir, 'journal.db'));
     const adapter = {
       execAsync: async sql => db.exec(sql),
@@ -29,12 +29,90 @@ describe('journal records on real SQLite', () => {
       },
     };
     encode = jest.fn(async value => JSON.stringify(value));
-    store = loadStore()({ database: async () => adapter, keyOf: row => row.key, encode,
+    store = loadStore()({ database: async () => adapter, keyOf: row => row.key, encode, orderKey,
       validate: row => typeof row?.key === 'string' });
   }
   beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dreamer-records-')); fail = false; open(); });
   afterEach(() => { db.close(); fs.rmSync(dir, { recursive: true, force: true }); });
   const legacy = async () => [{ key: 'a', text: 'original' }, { key: 'b', text: 'retained' }];
+  const newest = (_scope, row) => row.id;
+  const changes = () => db.prepare('SELECT total_changes() AS n').get().n;
+  it('adds a dream to an existing newest-first journal without rewriting older rows', async () => {
+    const seed = Array.from({ length: 1000 }, (_, i) => ({ key: String(i), id: 1000 - i }));
+    await store.write('A', seed, legacy);
+    db.close(); open(newest);
+    let rows = await store.read('A', legacy);
+    for (const id of [1001, 1002, 1003]) {
+      const before = changes();
+      rows = [{ key: 'new-' + id, id }, ...rows];
+      await store.write('A', rows, legacy);
+      expect(changes() - before).toBe(2); // one record and the atomic scope revision
+      expect(await store.read('A', legacy)).toEqual(rows);
+    }
+    db.close(); open(newest);
+    const publish = jest.fn();
+    const reopened = await store.read('A', legacy, { size: 40, publish });
+    expect(publish.mock.calls[0][0]).toEqual(rows.slice(0, 40));
+    expect(reopened).toEqual(rows);
+    const favorite = [...reopened];
+    favorite[1] = { ...favorite[1], isFavorite: true };
+    const before = changes();
+    await store.write('A', favorite, legacy);
+    expect(changes() - before).toBe(2);
+    db.close(); open(newest);
+    expect(await store.read('A', legacy)).toEqual(favorite);
+  });
+  it('preserves tied timestamps, replacements, deletions and failed writes after appends', async () => {
+    db.close(); open(newest);
+    const original = [{ key: 'b', id: 2 }, { key: 'a', id: 1 }];
+    await store.write('A', original, legacy);
+    const rows = [{ key: 'c', id: 3 }, ...original];
+    await store.write('A', rows, legacy);
+    await expect(store.write('A', [{ key: 'a', id: 5 }, ...rows], legacy)).rejects.toThrow();
+    fail = true;
+    await expect(store.write('A', [{ key: 'd', id: 6 }, ...rows], legacy)).rejects.toThrow();
+    fail = false;
+    expect(await store.read('A', legacy)).toEqual(rows);
+    const tied = [{ key: 'd', id: 3 }, ...rows];
+    await store.write('A', tied, legacy);
+    db.close(); open(newest);
+    expect(await store.read('A', legacy)).toEqual(tied);
+    const edited = [tied[1], tied[0], { key: 'replacement', id: 2 }];
+    await store.write('A', edited, legacy);
+    db.close(); open(newest);
+    expect(await store.read('A', legacy)).toEqual(edited);
+    expect(Object.values(db.prepare('PRAGMA integrity_check').get())).toEqual(['ok']);
+  });
+  it('keeps dense slots on receipt replacement and deletion, and skips unchanged checkpoint writes', async () => {
+    db.close(); open(newest);
+    const original = Array.from({ length: 250 }, (_, i) => ({ key: String(i), id: 250 - i }));
+    await store.write('A', original, legacy);
+    await store.write('A', [{ key: 'local', id: 300 }, ...original], legacy);
+    const ack = [{ key: 'server', id: 300 }, ...original];
+    let before = changes();
+    await store.write('A', ack, legacy);
+    expect(changes() - before).toBe(3);
+    before = changes();
+    await store.write('A', [...ack], legacy);
+    expect(changes() - before).toBe(0);
+    const retained = ack.filter((_, i) => i !== 4);
+    await store.write('A', retained, legacy);
+    expect(changes() - before).toBeLessThanOrEqual(3);
+    db.close(); open(newest);
+    expect(await store.read('A', legacy)).toEqual(retained);
+    expect(db.prepare('SELECT position FROM journal_records ORDER BY position').all().map(row => row.position))
+      .toEqual(retained.map((_, i) => i));
+  });
+  it('does not apply an append plan against an externally replaced revision', async () => {
+    db.close(); open(newest);
+    const original = [{ key: 'b', id: 2 }, { key: 'a', id: 1 }];
+    await store.write('A', original, legacy);
+    db.exec("DELETE FROM journal_records WHERE scope='A'; UPDATE journal_scopes SET record_count=0, revision=revision+1 WHERE scope='A'");
+    const next = [{ key: 'c', id: 3 }, ...original];
+    await store.write('A', next, legacy);
+    db.close(); open(newest);
+    expect(await store.read('A', legacy)).toEqual(next);
+  });
   it('rolls back interrupted migration and retries without consuming legacy data', async () => {
     fail = true;
     await expect(store.read('A', legacy)).rejects.toThrow('disk failure');

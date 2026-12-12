@@ -192,6 +192,16 @@ describe('dreamFilters', () => {
       expect(result[0].title).toBe('Hello');
     });
 
+    it('folds a translated type once per search and still matches across the label boundary', () => {
+      const journal = Array.from({ length: 100 }, () =>
+        buildDream({ dreamType: 'Nightmare', symbols: [{ name: 'Étoiles', meaning: 'Sky' }] }));
+      const resolver = jest.fn(() => 'Cauchemar récurrent');
+      expect(filterBySearch(journal, 'etoiles cauchemar', { dreamTypeLabelResolver: resolver })).toEqual(journal);
+      expect(resolver).toHaveBeenCalledTimes(1);
+      resolver.mockReturnValue('Pesadilla');
+      expect(filterBySearch(journal, 'cauchemar', { dreamTypeLabelResolver: resolver })).toEqual([]);
+    });
+
     it('given a resolver when title already matches then does not resolve localized labels', () => {
       const resolver = jest.fn(() => 'Should not be called');
       const dreams: DreamAnalysis[] = [

@@ -284,7 +284,7 @@ export function useDreamPersistence({
   const [remoteSnapshot, setRemoteSnapshot] = useState<{ userScope: string | null; dreams: DreamAnalysis[] } | null>(null);
   // Only complete server reads are reusable. Durable caches may contain local
   // edits or truncated chat histories and must never masquerade as server data.
-  const serverSnapshotRef = useRef<{ scopeKey: string; dreams: DreamAnalysis[] } | null>(null);
+  const serverSnapshotRef = useRef<{ scopeKey: string; dreams: DreamAnalysis[]; persisted: boolean } | null>(null);
   const mountedRef = useRef(true);
   useLayoutEffect(() => {
     mountedRef.current = true;
@@ -1209,11 +1209,13 @@ export function useDreamPersistence({
             ? traversalRef.current
             : { scopeKey, sequence: scope.sequence, cursor: null, items: [] };
           traversalRef.current = traversal;
-          const previousServerDreams = serverSnapshotRef.current?.scopeKey === scopeKey
-            ? serverSnapshotRef.current.dreams : await getServerDreamCheckpoint(userScope!);
+          const previous = serverSnapshotRef.current?.scopeKey === scopeKey ? serverSnapshotRef.current : null;
+          const previousServerDreams = previous?.dreams ?? await getServerDreamCheckpoint(userScope!);
           if (!isCurrent()) return { pendingMutations };
-          const cachedDreams = new Map(previousServerDreams.flatMap((dream) =>
-            dream.remoteId && dream.revisionId ? [[dream.remoteId, dream] as const] : []));
+          const cachedDreams = new Map<number, DreamAnalysis>();
+          for (const dream of previousServerDreams) {
+            if (dream.remoteId && dream.revisionId) cachedDreams.set(dream.remoteId, dream);
+          }
           while (true) {
             const page = await fetchDreamFullPage(userId!, { cursor: traversal.cursor, cachedDreams });
             if (!isCurrent()) return { pendingMutations };
@@ -1225,13 +1227,22 @@ export function useDreamPersistence({
           const remoteDreams = traversal.items;
           traversalRef.current = null;
           if (!isCurrent()) return { pendingMutations };
-          serverSnapshotRef.current = { scopeKey, dreams: remoteDreams };
+          // Only a successful save or a nonempty checkpoint read proves the
+          // same immutable server rows are already durable. Retry failed saves.
+          const persisted = (previous?.persisted ?? previousServerDreams.length > 0)
+            && previousServerDreams.length === remoteDreams.length
+            && remoteDreams.every((row, i) => row === previousServerDreams[i]);
+          const snapshot = { scopeKey, dreams: remoteDreams, persisted };
+          serverSnapshotRef.current = snapshot;
           markPerformance('journal.sync_complete', { count: remoteDreams.length });
           // Never serialize local overlays as server authority. Only a completed
           // traversal can replace this checkpoint; cache failure leaves sync usable.
-          void saveServerDreamCheckpoint(remoteDreams, userScope!).catch(() => {
-            logger.warn('Server journal checkpoint could not be persisted');
-          });
+          if (!persisted) {
+            void saveServerDreamCheckpoint(remoteDreams, userScope!).then(
+              () => { snapshot.persisted = true; },
+              () => { logger.warn('Server journal checkpoint could not be persisted'); },
+            );
+          }
           setRefreshState({ status: 'idle' });
           setRemoteSnapshot({ userScope, dreams: remoteDreams });
           const normalizedRemote = normalizeDreamList(retainCaptureSources(remoteDreams, dreamsRef.current));
