@@ -26,10 +26,8 @@
 // A check without `when` runs on every PR unless a run with identical inputs
 // already passed in this clone; only node-runtime, repository-hygiene, boundaries,
 // source-contracts, migration-grants and test-collection are in that case. A release reuses nothing. A `when` check runs only
-// when the commit changes those paths since origin/master; on the published
-// master commit nothing changed, so a
-// surface a release always needs carries releaseAlways, and the release-only
-// checks at the end carry the rest of the full portfolio.
+// when the commit changes those paths since origin/master. A release runs
+// every check for its target, including those with `when` on a clean master.
 
 // Markdown and planning documents feed no compiler and no linter.
 const DOCS = ['**/*.md', '**/*.mdx', 'doc_web_interne/**', 'marketing/**', 'specs/**'];
@@ -621,6 +619,16 @@ export default {
         'mise.toml', '.circleci/config.yml', 'eas.json', 'apps/meditation/eas.json',
         'package.json', 'apps/meditation/package.json', 'apps/site/package.json', 'tools/e2e/package.json', 'tools/expo-agent/package.json'],
     },
+    // The app tsconfigs exclude TesterArmy. Catch a broken journey before
+    // starting the heavy batch on an E2E PR and on every release. Keep a
+    // whole-tree fingerprint: these tests also import app and backend types.
+    {
+      name: 'testerarmy-typecheck',
+      command: 'npm run test:testerarmy:typecheck',
+      when: ['tools/e2e/', ...TOOLING_ENVIRONMENT, ...APP_DOCUMENTS],
+      specialised: true,
+      requires: TESTERARMY,
+    },
     // The checks up to mobile-versions write no file another one reads (their
     // scratch repositories and caches are their own), so they run as one
     // parallel step: one supervised step and machine lock, each check with its
@@ -1050,7 +1058,7 @@ export default {
     },
     {
       name: 'testerarmy-tooling',
-      command: 'npm run test:testerarmy:typecheck && npm run test:testerarmy:guards',
+      command: 'npm run test:testerarmy:guards',
       kinds: ['release'],
       specialised: true,
       requires: TESTERARMY,

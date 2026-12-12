@@ -11,20 +11,23 @@ const STATIC = 'docs-src/static';
 const MIME = { '.avif': 'image/avif', '.webp': 'image/webp', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+// On macOS let realpath(3) resolve the deep verification paths in one call.
+// Never cache a directory's identity across files or restore attempts.
+const realPath = process.platform === 'darwin' ? fs.realpathSync.native : fs.realpathSync;
 
 function localPath(root, relative) {
   // A media manifest can never name application data, a credential or an arbitrary URL.
   if (!/^img\/[a-zA-Z0-9._/-]+$/.test(relative) || relative.split('/').some(p => !p || p === '.' || p === '..')) {
     throw new Error(`Invalid media path: ${relative}`);
   }
-  const base = path.resolve(fs.realpathSync(root), STATIC);
+  const base = path.resolve(realPath(root), STATIC);
   const target = path.join(base, relative);
   let current = base;
   for (const part of relative.split('/')) {
     current = path.join(current, part);
-    if (fs.existsSync(current) && fs.lstatSync(current).isSymbolicLink()) throw new Error('Media paths cannot use symlinks');
+    if (fs.lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error('Media paths cannot use symlinks');
   }
-  if (fs.existsSync(base) && fs.realpathSync(base) !== base) throw new Error('Static directory cannot use symlinks');
+  if (fs.existsSync(base) && realPath(base) !== base) throw new Error('Static directory cannot use symlinks');
   return target;
 }
 
@@ -58,15 +61,23 @@ function readMedia(root) {
   return { config, manifest, paths: seen };
 }
 
-function inventory(root) {
+function inventoryEntries(root, expected) {
   const base = path.join(root, STATIC);
-  const files = walkFiles(path.join(base, 'img')).map(file => {
+  return walkFiles(path.join(base, 'img')).map(file => {
     const relative = path.relative(base, file).split(path.sep).join('/');
-    localPath(root, relative);
+    const target = localPath(root, relative);
     if (!MIME[path.extname(file)]) throw new Error(`Unexpected file in media: ${relative}`);
-    const data = fs.readFileSync(file);
-    return [relative, data.length, sha256(data)];
+    const entry = expected?.get(relative);
+    if (entry && fs.statSync(target).size !== entry[1]) throw new Error(`Media missing or changed: ${relative}`);
+    const data = fs.readFileSync(target);
+    const hash = sha256(data);
+    if (entry && hash !== entry[2]) throw new Error(`Media missing or changed: ${relative}`);
+    return [relative, data.length, hash];
   }).sort((a, b) => a[0].localeCompare(b[0], 'en'));
+}
+
+function inventory(root) {
+  const files = inventoryEntries(root);
   if (!files.length) throw new Error('No media to inventory');
   return { schema: 1, release: entriesDigest(files), files };
 }
@@ -117,9 +128,11 @@ function rewriteWebMedia(root, docsDir, siteOrigin = 'https://noctalia.app') {
 }
 
 function validLocal(root, entry) {
-  const file = localPath(root, entry[0]);
-  if (!fs.existsSync(file)) return false;
-  return fs.statSync(file).size === entry[1] && sha256(fs.readFileSync(file)) === entry[2];
+  return matchesEntry(localPath(root, entry[0]), entry);
+}
+
+function matchesEntry(file, entry) {
+  return fs.statSync(file, { throwIfNoEntry: false })?.size === entry[1] && sha256(fs.readFileSync(file)) === entry[2];
 }
 
 async function parallel(items, run, count = 8) {
@@ -215,8 +228,9 @@ async function hydrate(root, { fetcher = fetch, log = console.log, cacheDir = nu
   // A changed local illustration must be explicitly inventoried/published. Never overwrite it.
   const missing = [];
   for (const entry of media.manifest.files) {
-    if (validLocal(root, entry)) continue;
-    if (fs.existsSync(localPath(root, entry[0]))) throw new Error(`Local media changed; publish a new inventory: ${entry[0]}`);
+    const file = localPath(root, entry[0]);
+    if (matchesEntry(file, entry)) continue;
+    if (fs.existsSync(file)) throw new Error(`Local media changed; publish a new inventory: ${entry[0]}`);
     missing.push(entry);
   }
   let cached = 0;
@@ -243,9 +257,17 @@ async function hydrate(root, { fetcher = fetch, log = console.log, cacheDir = nu
 function verifyLocal(root) {
   const media = readMedia(root);
   if (!media) return;
-  for (const entry of media.manifest.files) if (!validLocal(root, entry)) throw new Error(`Media missing or changed: ${entry[0]}`);
-  // Otherwise a new local asset would disappear when /img/* goes to the CDN.
-  if (media.config.delivery === 'cdn' && inventory(root).release !== media.manifest.release) {
+  if (media.config.delivery !== 'cdn') {
+    for (const entry of media.manifest.files) if (!validLocal(root, entry)) throw new Error(`Media missing or changed: ${entry[0]}`);
+    return;
+  }
+  // Compare bytes while rebuilding the complete inventory. An extra asset
+  // would disappear behind the CDN redirect, even if all expected files match.
+  const expected = new Map(media.manifest.files.map(entry => [entry[0], entry]));
+  const files = inventoryEntries(root, expected);
+  if (entriesDigest(files) !== media.manifest.release) {
+    for (const [relative] of files) expected.delete(relative);
+    if (expected.size) throw new Error(`Media missing or changed: ${expected.keys().next().value}`);
     throw new Error('Media inventory changed; upload and verify the new release before CDN delivery');
   }
 }

@@ -134,8 +134,11 @@ export const ATLAS_SIX_PAUSE = 'Pause des animations des illustrations';
 // Every painting of the page (hero, side illustration, thumbnails): its state, and for each
 // effect of the scene it shows, its channel, its texture (decoded, with visible pixels where the
 // page shows it) and its current opacity and transform.
-export function readSurfaces() {
-  return Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]')).map(node => {
+export function readSurfaces(only?: string) {
+  // Canvas readback is expensive. Poll only the painting under test. Callers
+  // checking reduced motion or the whole composition still inspect every one.
+  const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
+  return surfaces.filter(node => only === undefined || (node.dataset.livingSurface ?? 'hero') === only).map(node => {
     const layers = Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
       .filter(scene => getComputedStyle(scene).display !== 'none')
       .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l')));
@@ -458,6 +461,21 @@ export const packsOfFile = (file: number) => NEW_SYMBOL_PACKS.filter((_, index) 
 // file keeps its five as a sample to look at. A failing pack still gets the runner's own capture.
 const SAMPLE_PACKS: ReadonlySet<string> = new Set(NEW_SYMBOL_PACKS.slice(0, PACK_FILES).map(pack => pack.id));
 
+// Build this index on the first pack in a worker. Listing the journeys does
+// not need the catalogue, and each browser still receives a fresh document.
+type PackContent = Record<'en' | 'es' | 'de' | 'it' | 'pt', { slug: string; name: string }>;
+let translations: Map<string, PackContent> | undefined;
+function packTranslations(id: string) {
+  if (!translations) {
+    const catalog: { symbols: (PackContent & { id: string })[] } =
+      JSON.parse(readFileSync(new URL('../../data/dream-symbols.json', import.meta.url), 'utf8'));
+    translations = new Map(catalog.symbols.map(symbol => [symbol.id, symbol]));
+  }
+  const match = translations.get(id);
+  if (!match) throw new Error('Missing symbol in dream-symbols.json: ' + id);
+  return match;
+}
+
 export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number], { app, browser, screen }: { app: App; browser: Browser; screen: Screen }) {
   const sample = async (label: string) => { if (SAMPLE_PACKS.has(page.id)) await app.screenshot(label); };
   await browser.setViewport({ width: 2560, height: 1440 });
@@ -469,16 +487,18 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
     await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
   }
   const moving = async (name: string) => {
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => {
-      const s = surfaceNamed(all, name);
-      return s && [s.living, s.state];
-    })).toEqual(['ready', 'running']);
-    const start = surfaceNamed(await browser.evaluate(readSurfaces), name);
+    // Keep the exact frame that met the readiness condition, including both
+    // textures and their visible pixels. The motion check takes a new sample.
+    let start!: ReturnType<typeof readSurfaces>[number];
+    await expect.poll(async () => {
+      [start] = await browser.evaluate(readSurfaces, name);
+      return start && [start.living, start.state];
+    }).toEqual(['ready', 'running']);
     expect(start.channels).toEqual(['a', 'b']);
     expect(start.textures[0]).not.toBe(start.textures[1]);
     expect(start.opaque.every(count => count > 0)).toBe(true);
     expect(start.stretch.every(gap => gap < 0.01)).toBe(true);
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, name).frames.map((frame, i) => frame !== start.frames[i]))).toEqual([true, true]);
+    await expect.poll(() => browser.evaluate(readSurfaces, name).then(([current]) => current.frames.map((frame, i) => frame !== start.frames[i]))).toEqual([true, true]);
   };
   await moving('hero');
   const wide = await browser.evaluate(readAtlasSix);
@@ -529,12 +549,14 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   for (const scene of page.scenes) await moving('scene-' + scene);
   await sample('pack-' + page.id + '-390-scenes');
 
-  const catalog = JSON.parse(readFileSync(new URL('../../data/dream-symbols.json', import.meta.url), 'utf8')).symbols.find((s: {id: string}) => s.id === page.id);
-  const paths: Record<string,string> = { en: 'symbols', es: 'simbolos', de: 'traumsymbole', it: 'simboli', 'pt-br': 'simbolos' };
-  for (const [lang, route] of Object.entries(paths)) {
-    const content = catalog[lang === 'pt-br' ? 'pt' : lang];
-    for (const viewport of [{ width: 2560, height: 1440 }, { width: 390, height: 844 }]) {
-      await browser.setViewport(viewport);
+  const catalog = packTranslations(page.id);
+  const paths = [['en', 'symbols'], ['es', 'simbolos'], ['de', 'traumsymbole'], ['it', 'simboli'], ['pt-br', 'simbolos']] as const;
+  // Resize twice instead of ten times. Each language must still boot at both
+  // widths: resizing an already loaded hero would miss initial image selection.
+  for (const viewport of [{ width: 2560, height: 1440 }, { width: 390, height: 844 }]) {
+    await browser.setViewport(viewport);
+    for (const [lang, route] of paths) {
+      const content = catalog[lang === 'pt-br' ? 'pt' : lang];
       await app.open('/' + lang + '/' + route + '/' + content.slug + '.html');
       await expect(screen.getByRole('heading', { level: 1 })).toHaveText(content.name);
       await expect.poll(() => browser.evaluate(() => {

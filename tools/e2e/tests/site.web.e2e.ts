@@ -781,9 +781,11 @@ function readLocalizedAtlas() {
   };
 }
 
-test('the thirty-seven atlas pages read in each of the six languages, with the French layout at 2560 and on a phone', { timeout: 900_000 }, async ({ app, browser, screen }) => {
-  const words = ATLAS_LANGUAGES.map(language => [language.tag, language.chosen.trim(), language.source.trim()] as const);
-  for (const language of ATLAS_LANGUAGES) {
+// The site shards schedule one language per browser context. Keep both layouts
+// of every page together and check its words against all six languages.
+const atlasWords = ATLAS_LANGUAGES.map(language => [language.tag, language.chosen.trim(), language.source.trim()] as const);
+for (const language of ATLAS_LANGUAGES) {
+  test(`the thirty-seven atlas pages read in ${language.tag}, with the French layout at 2560 and on a phone`, { timeout: 900_000 }, async ({ app, browser, screen }) => {
     for (const [path, title] of language.pages) {
       const faq = !(language.withoutFaq as readonly string[]).includes(path);
       await browser.setViewport({ width: 2560, height: 1440 });
@@ -802,7 +804,7 @@ test('the thirty-seven atlas pages read in each of the six languages, with the F
       if (path.endsWith('/tiger') || path.endsWith('/tigre')) expect(wide.card.startsWith(wide.shown) && wide.shown.length > 0, path).toBe(true);
       else expect(wide.shown, path).toBe(wide.card);
       // No word of another language's atlas.
-      for (const [tag, chosen, source] of words) {
+      for (const [tag, chosen, source] of atlasWords) {
         if (tag !== language.tag) expect([wide.article.includes(chosen), wide.article.includes(source)], `${path} has no ${tag} atlas words`).toEqual([false, false]);
       }
       // The French composition at 2560: the index beside the plate, the art beside the reading, the reading beside the list.
@@ -823,8 +825,8 @@ test('the thirty-seven atlas pages read in each of the six languages, with the F
       expect(phone.layout.reflection!.top).toBeGreaterThanOrEqual(phone.layout.list!.bottom);
     }
     await app.screenshot('atlas-' + language.tag + '-390');
-  }
-});
+  });
+}
 
 test('the language menu leads from the French moon atlas to the pt-br and the English one, where a scene and the phone anchors work in pt-br', { timeout: 180_000 }, async ({ app, browser, screen }) => {
   await serveCleanUrls(browser);
