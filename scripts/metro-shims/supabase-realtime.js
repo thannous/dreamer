@@ -1,7 +1,7 @@
 // Native-only stand-in for @supabase/realtime-js inside supabase-js (see
 // scripts/metro-native-stubs.js). supabase-js always constructs a
-// RealtimeClient and keeps its token in sync; the app opens no channel.
-// Remove the stub before adopting Realtime.
+// RealtimeClient and keeps its token in sync. Only for builds without
+// subscriptions (Lucid and the fixed mock profile).
 export class RealtimeClient {
   constructor() {
     this.channels = [];
@@ -12,7 +12,7 @@ export class RealtimeClient {
   }
 
   channel() {
-    throw new Error('Supabase Realtime is not bundled in the native app.');
+    throw new Error('Supabase Realtime is not bundled in this profile.');
   }
 
   getChannels() {

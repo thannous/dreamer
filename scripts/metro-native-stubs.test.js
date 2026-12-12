@@ -158,11 +158,20 @@ describe('metro native stubs', () => {
     });
   });
 
-  it('shims Supabase Realtime and stubs iceberg-js on native only', () => {
+  it('keeps private job updates in native Dreamer and the real environment of the QA client', () => {
     const supabase = from('@supabase/supabase-js/dist/index.mjs');
     const storage = from('@supabase/storage-js/dist/index.mjs');
     for (const platform of NATIVE) {
-      expect(resolveNativeStub('@supabase/realtime-js', platform, {}, supabase)).toEqual({ type: 'sourceFile', filePath: SHIMS.supabaseRealtime });
+      for (const env of [{}, { NOCTALIA_APP_VARIANT: 'noctalia', EXPO_PUBLIC_MOCK_MODE: 'false' }]) {
+        expect(resolveNativeStub('@supabase/realtime-js', platform, env, supabase)).toBeNull();
+      }
+      const mock = { EXPO_PUBLIC_MOCK_MODE: 'true' };
+      expect(resolveNativeStub('@supabase/realtime-js', platform,
+        { ...mock, NOCTALIA_DREAMER_QA_BUILD: '1' }, { ...supabase, dev: true })).toBeNull();
+      for (const env of [mock, { NOCTALIA_APP_VARIANT: 'lucid' }]) {
+        expect(resolveNativeStub('@supabase/realtime-js', platform, env, supabase))
+          .toEqual({ type: 'sourceFile', filePath: SHIMS.supabaseRealtime });
+      }
       expect(resolveNativeStub('iceberg-js', platform, {}, storage)).toEqual(EMPTY);
     }
     expect(resolveNativeStub('@supabase/realtime-js', 'web', {}, supabase)).toBeNull();

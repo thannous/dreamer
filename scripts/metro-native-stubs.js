@@ -136,12 +136,13 @@ function resolveNativeStub(moduleName, platform, env = process.env, context = {}
   const reanimated = resolveReanimatedPresetStub(moduleName, originModulePath);
   if (reanimated) return reanimated;
 
-  // supabase-js always constructs a RealtimeClient; the app subscribes to no
-  // channel. The shim keeps the methods the client calls. storage-js only
-  // touches iceberg-js inside its analytics-bucket method.
-  if (moduleName === '@supabase/realtime-js' && originInsidePackage(originModulePath, '@supabase/supabase-js')) {
+  // Signed-in Dreamer uses private broadcasts to wake job status reads. Lucid
+  // and a fixed mock build never subscribe. The QA picker can switch to real.
+  if (moduleName === '@supabase/realtime-js' && originInsidePackage(originModulePath, '@supabase/supabase-js')
+    && (env.NOCTALIA_APP_VARIANT === 'lucid' || (isMockModeBuild(env) && !isQaEnvironmentPickerBuild(env, context)))) {
     return sourceFile(SHIMS.supabaseRealtime);
   }
+  // storage-js only touches iceberg-js inside its analytics-bucket method.
   if (moduleName === 'iceberg-js' && originInsidePackage(originModulePath, '@supabase/storage-js')) {
     return EMPTY;
   }

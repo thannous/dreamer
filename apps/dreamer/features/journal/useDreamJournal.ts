@@ -30,7 +30,9 @@ import { DreamPersistenceError, requireReadableDreams } from '@/apps/dreamer/fea
 import { IncompleteJournalAckError } from '@/apps/dreamer/features/journal/remote/errors';
 import {
   getAnalysisJobPollDelay,
+  liveJobFallbackDelay,
   MAX_ANALYSIS_JOB_POLL_ATTEMPTS,
+  waitForAnalysisResult,
 } from '@/apps/dreamer/features/analysis/jobPolling';
 import { getDeviceFingerprint } from '@/shared/auth/deviceFingerprint';
 import { isAnalysisJobsEnabled, isMockModeEnabled } from '@/shared/platform/env';
@@ -122,9 +124,6 @@ export enum AnalysisStep {
 const isActiveImageJobStatus = (
   status: DreamAnalysis['imageJobStatus'] | 'succeeded' | 'failed' | undefined
 ): status is 'queued' | 'running' => status === 'queued' || status === 'running';
-
-// With an open subscription, the poll is only a fallback for a missed update.
-const liveJobFallbackDelay = (delay: number, connected: boolean) => connected ? Math.max(8000, delay) : delay;
 
 const legacyJobLookup = (error: unknown) => {
   const status = (error as { status?: number } | null)?.status;
@@ -501,40 +500,6 @@ export const useDreamJournal = () => {
     },
     [registerPendingImageJob, resolveCurrentDream]
   );
-
-  const waitForAnalysisJob = useCallback(async (jobId: string, remoteId: number, requestId: string) => {
-    for (let attempt = 0; attempt < MAX_ANALYSIS_JOB_POLL_ATTEMPTS; attempt += 1) {
-      if (attempt > 0) {
-        await new Promise<void>((resolve) => {
-          const finishWait = () => {
-            clearTimeout(timer);
-            unsubscribe();
-            resolve();
-          };
-          const timer = setTimeout(finishWait, liveJobFallbackDelay(getAnalysisJobPollDelay(attempt - 1), hasLiveUpdates()));
-          const unsubscribe = subscribeToJobUpdates((update) => {
-            if (update.jobType === 'analyze_dream' && update.dreamId === remoteId
-              && update.requestId === requestId) finishWait();
-          });
-        });
-      }
-
-      // Avoid spending radio/battery while backgrounded. The server-owned job
-      // keeps running and the same idempotency key can resume observation.
-      // Stop this foreground wait immediately instead of consuming poll slots
-      // on timers that cannot issue a useful status request.
-      if (!isAppActiveRef.current) {
-        return null;
-      }
-
-      const status = await getDreamAnalysisJobStatus(jobId);
-      if (status.status === 'succeeded' || status.status === 'failed') {
-        return status;
-      }
-    }
-
-    return null;
-  }, [hasLiveUpdates, subscribeToJobUpdates]);
 
   const markDreamConflict = useCallback(
     async (dream: DreamAnalysis, remoteDream?: DreamAnalysis, message?: string) => {
@@ -1916,7 +1881,12 @@ export const useDreamJournal = () => {
           submission = 'accepted';
           markPerformance('analysis.job_accepted', { trace: analysisTrace });
 
-          const status = await waitForAnalysisJob(command.jobId, syncedDream.remoteId!, requestId);
+          const status = await waitForAnalysisResult({
+            remoteId: syncedDream.remoteId!, requestId,
+            subscribe: subscribeToJobUpdates, hasLiveUpdates,
+            isCurrent: () => isAppActiveRef.current && analysisEpochRef.current === epoch,
+            read: () => getDreamAnalysisJobStatus(command.jobId),
+          });
           assertAnalysisScope();
           markPerformance('analysis.result_observed', { trace: analysisTrace, terminal: Boolean(status) });
           if (!status) {
@@ -2129,7 +2099,8 @@ export const useDreamJournal = () => {
       userScope,
       tier,
       livePendingMutationsRef,
-      waitForAnalysisJob,
+      subscribeToJobUpdates,
+      hasLiveUpdates,
     ]
   );
 
