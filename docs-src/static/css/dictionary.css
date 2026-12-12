@@ -55,7 +55,7 @@
 .dictionary-header {
   --scene-edge: var(--dictionary-edge);
   --scene-title: clamp(2.25rem, 4.35vw, 4.75rem);
-  --scene-height: clamp(27rem, 64svh, 53rem);
+  --scene-height: clamp(30rem, 62svh, 50rem);
   --scene-foot: clamp(var(--oh-space-6), 3vw, var(--oh-space-12));
   --scene-intro: clamp(var(--oh-text-base), 1.28vw, var(--oh-text-lg));
 }
@@ -66,11 +66,41 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.dictionary-hero-copy .dictionary-hero-intro { margin: 0; }
+.dictionary-hero-copy .dictionary-hero-intro { margin: 0; max-width: 39ch; }
+.dictionary-suggestions {
+  display: flex;
+  gap: var(--oh-space-2);
+  flex-wrap: wrap;
+}
+/* Hold the row in place until the dictionary is ready for input. */
+@media (scripting: enabled) {
+  .dictionary-main .dictionary-suggestions[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
+}
+.dictionary-suggestion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oh-space-2);
+  background: var(--oh-veil);
+  color: var(--oh-champagne-light);
+  padding: var(--oh-space-2) var(--oh-space-4);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-pill);
+  min-height: var(--oh-control);
+  font-size: var(--oh-text-sm);
+  transition: background-color var(--oh-normal), border-color var(--oh-normal);
+}
+.dictionary-suggestion svg { width: 1rem; height: 1rem; color: var(--oh-champagne); }
+.dictionary-suggestion:is(:focus-visible, :hover) {
+  border-color: var(--art-focus);
+  background: var(--oh-ink-raised);
+}
 
 .dictionary-conversion-kicker,
-.reflection-kicker,
-.search-feedback-label {
+.reflection-kicker {
   color: var(--oh-champagne);
   font-weight: 600;
   font-size: var(--oh-text-xs);
@@ -119,6 +149,9 @@
   padding-inline-start: calc(var(--oh-space-12) + var(--oh-space-1));
   border-radius: var(--oh-radius-pill);
   background: var(--oh-glass);
+  border-color: var(--oh-star-glow);
+  box-shadow: 0 0 var(--oh-space-8) var(--oh-champagne-06);
+  transition: border-color var(--oh-normal), box-shadow var(--oh-normal);
 }
 
 .dictionary-hero-search-input .dictionary-search-icon { left: var(--oh-space-5); }
@@ -208,7 +241,7 @@
   border-bottom: 1px solid var(--oh-line);
 }
 
-.search-feedback-text { color: var(--oh-ivory-80); }
+.search-feedback-text { color: var(--oh-ivory); overflow-wrap: anywhere; }
 .search-feedback-clear {
   min-height: var(--oh-control);
   border: 1px solid var(--oh-line-strong);
@@ -223,8 +256,9 @@
 #mainContentArea { min-width: 0; }
 
 .dictionary-main .quick-browse-panel {
-  padding: clamp(1rem, 1.6vw, 1.5rem);
-  margin: 0 0 var(--oh-space-5);
+  padding: 0;
+  border: none;
+  margin: 0 0 var(--oh-space-10);
   background: transparent;
 }
 
@@ -284,46 +318,76 @@
 .category-browse-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--oh-space-2);
-}
-
-.category-browse-card {
-  display: flex;
   gap: var(--oh-space-3);
+}
+.category-browse-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
   align-items: center;
-  min-height: var(--oh-control);
-  padding: var(--oh-space-3);
+  min-height: clamp(6rem, 7.5vw, 9rem);
+  padding: var(--oh-space-4);
   background: var(--oh-ink-raised);
-  border: 1px solid var(--oh-line);
-  border-radius: var(--oh-radius-sm);
+  border: var(--art-border);
+  border-radius: var(--oh-radius-md);
 }
 
-.category-browse-icon {
-  color: var(--oh-champagne);
-  flex: none;
+.category-browse-card .guide-art,
+.category-browse-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
 }
-
+.category-browse-card .guide-art {
+  left: 18%;
+  mask-image: linear-gradient(90deg, transparent, black 44%);
+}
+.category-browse-card[data-scene="animals"] img { object-position: center 32%; }
+.category-browse-card::after {
+  content: '';
+  background: linear-gradient(95deg, var(--oh-ink), var(--oh-glass) 30%, transparent 85%);
+}
 .category-browse-meta {
   display: grid;
+  max-width: 72%;
   min-width: 0;
   gap: var(--oh-space-1);
+  text-shadow: 0 1px 5px var(--oh-ink);
 }
-
 .category-browse-title {
   color: var(--oh-ivory);
-  font-size: var(--oh-text-base);
-  font-family: var(--oh-font-display);
-  font-weight: 550;
-  line-height: 1.2;
+  font: 430 var(--oh-text-xl)/1.2 var(--oh-font-display);
 }
-
-.category-browse-count {
-  color: var(--oh-ivory-muted);
-  font-size: var(--oh-text-xs);
+.category-browse-count { color: var(--oh-champagne-light); font-size: var(--oh-text-sm); }
+.guide-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--oh-space-3);
 }
-
-#priorityLinksSection .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-#priorityLinksSection a { padding: var(--oh-space-4); }
+.guide-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-4);
+  padding: var(--oh-space-3);
+  background: linear-gradient(105deg, var(--oh-champagne-06), transparent);
+  border: var(--art-border);
+  border-radius: var(--oh-radius-md);
+}
+.guide-pick .guide-art {
+  width: clamp(4.5rem, 20%, 7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex: none;
+}
+.guide-pick-copy { min-width: 0; }
+.guide-pick-copy .font-serif { font-family: var(--oh-font-display); line-height: 1.2; margin-bottom: var(--oh-space-1); }
+.guide-pick-copy .text-sm { display: block; line-height: 1.45; }
+#dictionary-grid,
+.dictionary-conversion {
+  width: min(calc(100% - var(--oh-gutter) * 2), var(--oh-content));
+  margin: var(--oh-space-10) auto 0;
+}
 
 /* App links, editorial guidance and illustration */
 .dictionary-conversion,
@@ -513,7 +577,7 @@
 }
 
 .symbol-card {
-  --art-width: min(32%, 14rem);
+  --art-width: min(34%, 14rem);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -522,7 +586,7 @@
   padding-left: calc(var(--art-width) + var(--oh-space-3));
   border: 1px solid var(--oh-line);
   border-radius: var(--oh-radius-md);
-  background: var(--oh-ink-raised);
+  background: linear-gradient(135deg, var(--oh-champagne-06), transparent 80%), var(--oh-ink);
 }
 
 .symbol-card-image-layer {
@@ -686,18 +750,35 @@ span.symbol-card-image {
 
   .quick-browse-copy { margin-bottom: var(--oh-space-3); }
   .quick-browse-copy h2 { font-size: var(--oh-text-lg); }
-  .category-browse-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .category-browse-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--oh-space-4) var(--oh-space-1);
+  }
   .category-browse-card {
-    justify-content: center;
     flex-direction: column;
     text-align: center;
-    padding: var(--oh-space-2) var(--oh-space-1);
-    gap: var(--oh-space-1);
+    gap: var(--oh-space-2);
+    min-height: var(--oh-control);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
   }
+  .category-browse-card .guide-art {
+    position: static;
+    width: min(90%, 5rem);
+    aspect-ratio: 1;
+    border: 1px solid var(--oh-line-strong);
+    border-radius: 50%;
+    mask-image: none;
+  }
+  .category-browse-card[data-scene="actions"] img { object-position: 70% center; }
+  .category-browse-card::after, .category-browse-count { display: none; }
   .category-browse-meta { max-width: 100%; }
-  .category-browse-title { font-family: var(--oh-font-body); font-size: var(--oh-text-xs); }
-  .category-browse-count { display: none; }
-  .category-browse-icon svg { width: 1rem; height: 1rem; }
+  .category-browse-title {
+    font: 450 clamp(var(--oh-text-xs), 3.4vw, var(--oh-text-sm))/1.2 var(--oh-font-body);
+  }
+  .dictionary-suggestion { padding: var(--oh-space-2) var(--oh-space-3); }
   .dictionary-proof-list { grid-template-columns: minmax(0, 1fr); }
   .dictionary-proof-item { display: flex; gap: var(--oh-space-3); }
   .dictionary-proof-item strong { margin-top: 0; }
@@ -729,9 +810,9 @@ span.symbol-card-image {
 }
 
 @media (max-width: 23rem) {
-  .category-browse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .category-browse-card { flex-direction: row; }
-  .category-browse-title { font-size: var(--oh-text-sm); }
+  .dictionary-suggestion { padding-inline: var(--oh-space-2); gap: var(--oh-space-1); }
+  .dictionary-suggestion svg { display: none; }
+  .category-browse-grid { column-gap: 0; }
 }
 
 /* Only animate interactive elements. The hero and results paint immediately. */

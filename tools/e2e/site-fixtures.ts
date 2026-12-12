@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import type { App, Screen } from 'e2e';
@@ -10,6 +11,14 @@ import type { App, Screen } from 'e2e';
 // answer it with an empty script so local runs send it nothing, without logging an
 // aborted request on each page. scripts/check-docs-shell.js still checks the tag.
 export const answerAnalytics = ({ browser }: { browser: Browser }) => browser.route(/^https:\/\/analytics\.ahrefs\.com\//, route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+
+// Production serves /x as /x.html; the local server (python's http.server) does not. Links followed
+// by a journey are answered with the generated page they name.
+export const serveCleanUrls = (browser: Browser) =>
+  browser.route(/^http:\/\/127\.0\.0\.1:\d+\/(?:en|fr|es|de|it|pt-br)\/[^?#.]*[^/?#.]$/, route => route.fulfill({
+    path: fileURLToPath(new URL('../../docs' + new URL(route.request.url).pathname + '.html', import.meta.url)),
+    contentType: 'text/html; charset=utf-8',
+  }));
 
 export const mediaPathname = (url: string) => new URL(url, 'https://noctalia.app').pathname.replace(/^\/releases\/[a-f0-9]{64}(?=\/img\/)/, '');
 

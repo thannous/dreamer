@@ -18,7 +18,7 @@
   text-wrap: balance;
 }
 
-.guides-section :is(p, .guides-card-desc, .guides-dictionary-desc) {
+.guides-section :is(p, .guides-card-desc) {
   color: var(--oh-ivory-80);
   line-height: 1.55;
   text-wrap: pretty;
@@ -29,162 +29,131 @@
   outline-offset: 4px;
 }
 
-/* The shared editorial scene keeps the first reading path in view. */
+/* One clear choice in the sky, then room for each painting. */
 .guides-hero {
   --scene-edge: var(--guide-edge);
-  --scene-height: clamp(29rem, 71svh, 58rem);
+  --scene-height: clamp(29rem, 67svh, 58rem);
   --scene-title: clamp(3rem, 6vw, 6.25rem);
+  --scene-measure: min(52vw, 48rem);
 }
 
-/* Featured dictionary and reading paths. */
-.guides-section {
-  padding: var(--oh-space-6) var(--guide-edge) var(--oh-space-16);
-}
-
-.guides-entry-layout,
-.guides-entry-left,
-.guides-bento,
-.guides-trust,
-.guides-depth-copy {
-  display: grid;
-  gap: var(--oh-space-4);
-}
-
-.guides-entry-layout {
-  grid-template-columns: minmax(21rem, 0.54fr) minmax(0, 1fr);
-  gap: var(--oh-space-6);
-}
-
-.guides-entry-left {
-  grid-template-rows: auto 1fr;
-  gap: var(--oh-space-5);
-}
-
-.guides-section h2 {
-  font-size: clamp(1.6rem, 2.3vw, 2.5rem);
-}
-
-.guides-section-copy {
-  margin-top: var(--oh-space-2);
-  max-width: 45ch;
-}
-
-.guides-bento {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-}
-
-/* The Portuguese collection has two paths and no localized blog. */
-.guides-bento:has(> :nth-child(2):last-child) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.guides-card,
-.guides-dictionary-card {
-  position: relative;
-  isolation: isolate;
+.guides-hero .guides-lede { max-width: 40ch; }
+.guide-actions {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--oh-space-4);
-  min-height: 13.5rem;
-  min-width: 0;
-  padding: clamp(1rem, 1.35vw, 1.5rem);
-  border: 1px solid var(--oh-line);
-  border-radius: var(--oh-radius-md);
-  overflow: hidden;
-  background: var(--oh-ink-raised);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--oh-space-3) var(--oh-space-6);
+  margin-top: var(--oh-space-6);
 }
 
-.guides-card::before,
-.guides-dictionary-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse at 100% 0, var(--guide-tone, var(--oh-champagne-12)), transparent 55%),
-    linear-gradient(105deg, rgba(3, 4, 13, 0.93), rgba(3, 4, 13, 0.76) 54%, rgba(3, 4, 13, 0.34)),
-    var(--guide-image) center / cover no-repeat;
-}
-
-.guides-card[data-tone="violet"] { --guide-tone: rgba(178, 129, 255, 0.23); }
-.guides-card[data-tone="gold"] { --guide-tone: rgba(251, 191, 36, 0.18); }
-.guides-card[data-tone="green"] { --guide-tone: rgba(74, 222, 128, 0.16); }
-.guides-card[data-tone="cyan"] { --guide-tone: rgba(96, 200, 255, 0.18); }
-.guides-card:is([data-tone="rose"], [data-tone="pink"]) { --guide-tone: rgba(244, 114, 182, 0.2); }
-.guides-card[data-tone="blue"] { --guide-tone: rgba(96, 165, 250, 0.2); }
-
-.guides-dictionary-card {
-  min-height: 18rem;
-  padding: clamp(1.25rem, 2vw, 2rem);
-  border-color: var(--oh-line-strong);
-}
-
-.guides-feature-label,
-.guides-card-kicker {
-  display: block;
-  font-size: var(--oh-text-xs);
-  line-height: 1.4;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--oh-champagne);
-  font-weight: 500;
-}
-
-.guides-card-title,
-.guides-dictionary-title {
-  margin: var(--oh-space-3) 0 var(--oh-space-2);
-  font-size: clamp(1.25rem, 1.45vw, 1.6rem);
-}
-
-.guides-dictionary-title {
-  max-width: 18ch;
-  font-size: clamp(1.65rem, 2.45vw, 2.75rem);
-}
-
-.guides-card-desc,
-.guides-dictionary-desc {
-  display: block;
-  max-width: 40ch;
-  font-size: var(--oh-text-sm);
-}
-
-.guides-dictionary-desc {
-  font-size: var(--oh-text-base);
-}
-
-.guides-card-meta {
-  align-self: flex-end;
-  color: var(--oh-champagne);
-}
-
-.guides-dictionary-cta {
+.guide-actions a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--oh-space-2);
   min-height: var(--oh-control);
-  padding: var(--oh-space-2) var(--oh-space-4);
+  font-weight: 500;
+  text-shadow: none;
   border-radius: var(--oh-radius-pill);
-  color: var(--oh-on-champagne);
-  background: var(--oh-champagne);
-  font-weight: 600;
-  font-size: var(--oh-text-sm);
   line-height: 1.35;
+  text-align: center;
 }
 
-.guides-dictionary-cta svg {
-  flex: none;
+.guide-actions svg, .guides-card-meta svg { width: 1.15em; height: 1.15em; flex: none; }
+.guides-dictionary-cta {
+  padding: var(--oh-space-4) var(--oh-space-6);
+  background: linear-gradient(115deg, var(--oh-champagne-light), var(--oh-champagne));
+  color: var(--oh-on-champagne);
+  box-shadow: 0 0 var(--oh-space-8) var(--oh-champagne-12);
+}
+.guides-jump { color: var(--oh-champagne-light); }
+.guides-section {
+  padding: var(--oh-space-6) var(--guide-edge) var(--oh-space-16);
+  scroll-margin-top: var(--oh-nav-height);
 }
 
-/* Supporting editorial material. */
-.guides-trust,
-.guides-depth-copy {
+.guides-shell .guides-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-5);
+  margin-bottom: var(--art-spacing);
+  font-size: clamp(1.75rem, 2.8vw, 3rem);
+}
+.guides-section-title::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--oh-line-strong), transparent);
+}
+.guides-bento, .guides-trust, .guides-depth-copy {
+  display: grid;
+  gap: var(--art-spacing);
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--oh-space-6);
 }
+.guides-bento:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.guides-card {
+  position: relative;
+  display: flex;
+  align-items: end;
+  isolation: isolate;
+  min-height: clamp(18rem, 24vw, 25rem);
+  overflow: hidden;
+  padding: clamp(1.25rem, 2vw, 2rem);
+  padding-top: clamp(9rem, 12vw, 13rem);
+  border: var(--art-border);
+  border-radius: var(--oh-radius-lg);
+  background: var(--oh-ink-raised);
+  color: var(--oh-ivory);
+}
+
+.guides-card .guide-art,
+.guides-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.guides-card .guide-art { bottom: 12%; }
+.guides-card .guide-art img { object-position: 50% 40%; }
+.guides-card[data-scene="understand"] .guide-art img { object-position: right 40%; }
+.guides-card::after {
+  content: '';
+  background: var(--art-veil), linear-gradient(0deg, var(--oh-reading-shade) 32%, transparent 65%);
+}
+.guides-card-copy { text-shadow: 0 1px var(--oh-space-3) var(--oh-ink); }
+.guides-card-kicker {
+  display: block;
+  font-size: var(--oh-text-xs);
+  line-height: 1.45;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--oh-champagne);
+  font-weight: 500;
+}
+
+.guides-card-title {
+  margin: var(--oh-space-2) 0;
+  font-size: clamp(1.55rem, 2.1vw, 2.5rem);
+}
+.guides-card-desc {
+  display: block;
+  min-block-size: 2lh;
+  max-width: 44ch;
+  font-size: clamp(var(--oh-text-sm), 1.1vw, var(--oh-text-base));
+}
+.guides-card-meta {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: var(--oh-space-4);
+  right: var(--oh-space-4);
+  color: var(--oh-champagne-light);
+  width: var(--oh-control);
+  height: var(--oh-control);
+  border-radius: 50%;
+  border: 1px solid var(--oh-line-strong);
+  background: var(--oh-reading-shade);
+}
+.guides-card-meta svg { transform: rotate(-35deg); }
 
 .guides-trust {
   margin: var(--oh-space-8) 0;
@@ -219,50 +188,44 @@
   max-width: 66ch;
 }
 
-@media (max-width: 74rem) {
-  .guides-entry-layout { grid-template-columns: minmax(0, 1fr); }
-  .guides-dictionary-card { min-height: 15rem; }
-  .guides-section-copy { max-width: none; }
-}
 
 @media (max-width: 60rem) {
   .guides-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .guides-depth-copy { grid-template-columns: minmax(0, 1fr); gap: var(--oh-space-4); }
+  .guides-depth-copy { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 48rem), (max-aspect-ratio: 11/10) {
   .guides-hero {
-    --scene-height: clamp(24rem, 66svh, 45rem);
-    --scene-title: clamp(2.5rem, 10.5vw, 4.75rem);
-    --scene-foot: var(--oh-space-6);
+    --scene-height: auto;
+    --scene-measure: var(--oh-reading);
+    --scene-title: clamp(2.35rem, 10.5vw, 4.75rem);
+    --scene-headroom: clamp(13rem, 35svh, 28rem);
+    --scene-foot: var(--oh-space-4);
   }
   .guides-hero .guides-lede { margin-top: var(--oh-space-3); }
+  .guide-actions { margin-top: var(--oh-space-4); gap: var(--oh-space-2) var(--oh-space-4); }
 }
 
 @media (max-width: 42rem) {
   .guides-section { padding-top: var(--oh-space-3); }
-  .guides-entry-layout { gap: var(--oh-space-4); }
-  .guides-bento,
-  .guides-bento:has(> :nth-child(2):last-child),
-  .guides-trust {
+  .guides-bento, .guides-bento:has(> :nth-child(2):last-child), .guides-trust {
     grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: auto;
   }
-  .guides-card { min-height: 11rem; }
-  .guides-card-desc { font-size: var(--oh-text-base); }
+  .guide-actions { flex-direction: column; align-items: stretch; gap: var(--oh-space-1); }
+  .guides-card { min-height: 17rem; }
+  .guides-card-desc { min-block-size: auto; font-size: var(--oh-text-base); }
 }
 
 @media (hover: hover) {
-  .guides-shell a:hover { border-color: var(--oh-champagne); }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .guides-shell a { transition: border-color var(--oh-normal) ease; }
-  .guides-card-meta { transition: transform var(--oh-normal) var(--oh-ease-out); }
-  .guides-card::before,
-  .guides-dictionary-card::before {
-    transition: transform var(--oh-reveal) var(--oh-ease-out);
+  .guides-dictionary-cta:hover { box-shadow: 0 0 var(--oh-space-8) var(--oh-star-glow); }
+  .guides-card:hover .guides-card-meta {
+    color: var(--oh-on-champagne);
+    background-color: var(--oh-champagne);
   }
-  .guides-shell a:hover::before { transform: scale(1.035); }
-  .guides-card:hover .guides-card-meta { transform: translateX(0.25rem); }
+  .guides-card:hover .guides-card-meta svg { transform: none; }
+  .guides-jump:hover svg { transform: translateY(3px); }
+  .guides-card, .guides-card-meta, .guide-actions a, .guide-actions svg, .guides-card-meta svg {
+    transition: border-color var(--oh-normal), color var(--oh-normal), background-color var(--oh-normal),
+      box-shadow var(--oh-normal), transform var(--oh-normal) var(--oh-ease-out);
+  }
 }

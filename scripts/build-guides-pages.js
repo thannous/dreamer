@@ -31,6 +31,7 @@ const {
   readImageAssetRegistry,
   renderResponsivePicture,
 } = require('./lib/image-seo-assets');
+const { guideArt, priorityArt, guideOrbit, illuminatedTitle } = require('./lib/docs-components/guide-scenes');
 const { getPageIllustration } = require('./lib/page-illustrations');
 const {
   SYMBOL_CARD_IMAGE_SIZES,
@@ -180,10 +181,10 @@ const COPY = {
 const GUIDE_HUB_UI = {
   en: {
     eyebrow: 'Dream guides',
-    heroIntro: 'Practical guides, accessible science, and keys to understand, interpret, and work with your dreams.',
+    heroIntro: 'A door, a feeling, a familiar face. Explore the images that stayed with you when you woke up.',
     primaryCta: 'Explore the guides',
     secondaryCta: 'Open dictionary',
-    chooseTitle: 'Choose your entry point',
+    chooseTitle: 'Where would you like to start?',
     chooseIntro: 'Start with the dictionary or explore practical guides by theme.',
     featuredLabel: 'Dream dictionary',
     dictionarySummary: 'Access our dictionary of {symbolCount} dream symbols with meanings and reflection prompts.',
@@ -204,10 +205,10 @@ const GUIDE_HUB_UI = {
   },
   fr: {
     eyebrow: 'Guides des rêves',
-    heroIntro: 'Des guides pratiques, une science accessible et des clés pour comprendre, interpréter et travailler avec vos rêves.',
+    heroIntro: 'Une porte, une émotion, un visage familier… Explorez ce qui vous reste de la nuit.',
     primaryCta: 'Explorer les guides',
     secondaryCta: 'Dictionnaire',
-    chooseTitle: "Choisissez votre point d'entrée",
+    chooseTitle: 'Par où commencer ?',
     chooseIntro: 'Commencez par le dictionnaire ou explorez nos guides pratiques par thématique.',
     featuredLabel: 'Dictionnaire des rêves',
     dictionarySummary: 'Accédez à notre dictionnaire de {symbolCount} symboles de rêves avec significations et questions de réflexion.',
@@ -228,10 +229,10 @@ const GUIDE_HUB_UI = {
   },
   es: {
     eyebrow: 'Guías de sueños',
-    heroIntro: 'Guías prácticas, ciencia accesible y claves para comprender, interpretar y trabajar con tus sueños.',
+    heroIntro: 'Una puerta, una emoción, una cara conocida… Explora lo que recuerdas de la noche.',
     primaryCta: 'Explorar guías',
     secondaryCta: 'Diccionario',
-    chooseTitle: 'Elige tu punto de entrada',
+    chooseTitle: '¿Por dónde empezar?',
     chooseIntro: 'Empieza por el diccionario o explora nuestras guías prácticas por tema.',
     featuredLabel: 'Diccionario de sueños',
     dictionarySummary: 'Accede a nuestro diccionario de {symbolCount} símbolos de sueños con significados y preguntas de reflexión.',
@@ -252,10 +253,10 @@ const GUIDE_HUB_UI = {
   },
   de: {
     eyebrow: 'Traumratgeber',
-    heroIntro: 'Praktische Ratgeber, verständliche Wissenschaft und Schlüssel, um deine Träume zu verstehen und zu deuten.',
+    heroIntro: 'Eine Tür, ein Gefühl, ein vertrautes Gesicht. Entdecke die Bilder, die dir nach dem Aufwachen bleiben.',
     primaryCta: 'Ratgeber erkunden',
     secondaryCta: 'Lexikon',
-    chooseTitle: 'Wähle deinen Einstieg',
+    chooseTitle: 'Wo möchtest du beginnen?',
     chooseIntro: 'Starte im Lexikon oder erkunde praktische Ratgeber nach Thema.',
     featuredLabel: 'Traumlexikon',
     dictionarySummary: 'Öffne unser Lexikon mit {symbolCount} Traumsymbolen, Bedeutungen und Reflexionsfragen.',
@@ -276,10 +277,10 @@ const GUIDE_HUB_UI = {
   },
   it: {
     eyebrow: 'Guide ai sogni',
-    heroIntro: 'Guide pratiche, scienza accessibile e chiavi per comprendere, interpretare e lavorare con i tuoi sogni.',
+    heroIntro: 'Una porta, un’emozione, un volto familiare… Esplora quello che ricordi della notte.',
     primaryCta: 'Esplora le guide',
     secondaryCta: 'Dizionario',
-    chooseTitle: 'Scegli il tuo punto di partenza',
+    chooseTitle: 'Da dove cominciare?',
     chooseIntro: 'Inizia dal dizionario o esplora le guide pratiche per tema.',
     featuredLabel: 'Dizionario dei sogni',
     dictionarySummary: 'Accedi al dizionario con {symbolCount} simboli dei sogni, significati e domande di riflessione.',
@@ -300,10 +301,10 @@ const GUIDE_HUB_UI = {
   },
   'pt-br': {
     eyebrow: 'Guias dos sonhos',
-    heroIntro: 'Guias práticos, ciência acessível e chaves para entender, interpretar e trabalhar com os seus sonhos.',
+    heroIntro: 'Uma porta, uma emoção, um rosto familiar… Explore o que ficou na memória ao acordar.',
     primaryCta: 'Explorar os guias',
     secondaryCta: 'Dicionário',
-    chooseTitle: 'Escolha por onde começar',
+    chooseTitle: 'Por onde começar?',
     chooseIntro: 'Comece pelo dicionário ou explore os nossos guias práticos por tema.',
     featuredLabel: 'Dicionário dos sonhos',
     dictionarySummary: 'Acesse o nosso dicionário de {symbolCount} símbolos dos sonhos, com significados e perguntas para refletir.',
@@ -350,52 +351,52 @@ const GUIDE_HUB_BLOG_SLUGS = {
 
 const GUIDE_HUB_BENTO_COPY = {
   en: [
-    { key: 'understand', label: 'Practical guide', title: 'Understand your dreams', desc: 'The fundamentals for decoding the language of your unconscious.', tone: 'salmon' },
-    { key: 'science', label: 'Science', title: 'Sleep and dreams', desc: 'What science reveals about your nights and dreams.', tone: 'violet' },
-    { key: 'interpretation', label: 'Interpretation', title: 'Interpretation methods', desc: 'Concrete techniques to analyze your dreams with more accuracy.', tone: 'rose' },
-    { key: 'journal', label: 'Practice', title: 'Dream journal', desc: 'Methods and advice for keeping an effective journal.', tone: 'gold' },
-    { key: 'emotions', label: 'Therapies', title: 'Dreams and emotions', desc: 'Use your dreams as a tool for self-knowledge and transformation.', tone: 'green' },
-    { key: 'spirituality', label: 'Spirituality', title: 'Dreams and spirituality', desc: 'Explore the spiritual and symbolic dimension of your dreams.', tone: 'blue' }
+    { key: 'understand', label: 'Practical guide', title: 'Understand your dreams', desc: 'The fundamentals for decoding the language of your unconscious.' },
+    { key: 'science', label: 'Science', title: 'Sleep and dreams', desc: 'What science reveals about your nights and dreams.' },
+    { key: 'interpretation', label: 'Interpretation', title: 'Interpretation methods', desc: 'Concrete techniques to analyze your dreams with more accuracy.' },
+    { key: 'journal', label: 'Practice', title: 'Dream journal', desc: 'Methods and advice for keeping an effective journal.' },
+    { key: 'emotions', label: 'Therapies', title: 'Dreams and emotions', desc: 'Use your dreams as a tool for self-knowledge and transformation.' },
+    { key: 'spirituality', label: 'Spirituality', title: 'Dreams and spirituality', desc: 'Explore the spiritual and symbolic dimension of your dreams.' }
   ],
   fr: [
-    { key: 'understand', label: 'Guide pratique', title: 'Comprendre ses rêves', desc: 'Les fondamentaux pour décrypter le langage de votre inconscient.', tone: 'salmon' },
-    { key: 'science', label: 'Science', title: 'Le sommeil et les rêves', desc: 'Ce que la science révèle sur vos nuits et vos rêves.', tone: 'violet' },
-    { key: 'interpretation', label: 'Interprétation', title: "Méthodes d'interprétation", desc: 'Techniques concrètes pour analyser vos rêves avec justesse.', tone: 'rose' },
-    { key: 'journal', label: 'Pratique', title: 'Journal de rêves', desc: 'Méthodes et conseils pour tenir un journal efficace.', tone: 'gold' },
-    { key: 'emotions', label: 'Thérapies', title: 'Rêves et émotions', desc: 'Utiliser vos rêves comme outil de connaissance et de transformation.', tone: 'green' },
-    { key: 'spirituality', label: 'Spiritualité', title: 'Rêves et spiritualité', desc: 'Explorer la dimension spirituelle et symbolique de vos rêves.', tone: 'blue' }
+    { key: 'understand', label: 'Guide pratique', title: 'Comprendre ses rêves', desc: 'Que racontent les symboles qui reviennent dans vos rêves ?' },
+    { key: 'science', label: 'Science', title: 'Le sommeil et les rêves', desc: 'Pourquoi rêve-t-on ? Suivez le cerveau au fil de la nuit.' },
+    { key: 'interpretation', label: 'Interprétation', title: 'Interpréter un rêve', desc: 'Reliez les détails de votre rêve aux moments de la veille.' },
+    { key: 'journal', label: 'Pratique', title: 'Journal de rêves', desc: 'Au réveil, par où commencer pour retenir un rêve ?' },
+    { key: 'emotions', label: 'Psychologie', title: 'Rêves et émotions', desc: 'Comment le stress et les émotions se glissent-ils dans nos nuits ?' },
+    { key: 'spirituality', label: 'Spiritualité', title: 'Rêves de transformation', desc: 'Quand un rêve de fin évoque un nouveau départ.' }
   ],
   es: [
-    { key: 'understand', label: 'Guía práctica', title: 'Comprender tus sueños', desc: 'Los fundamentos para descifrar el lenguaje de tu inconsciente.', tone: 'salmon' },
-    { key: 'science', label: 'Ciencia', title: 'El sueño y los sueños', desc: 'Lo que la ciencia revela sobre tus noches y tus sueños.', tone: 'violet' },
-    { key: 'interpretation', label: 'Interpretación', title: 'Métodos de interpretación', desc: 'Técnicas concretas para analizar tus sueños con precisión.', tone: 'rose' },
-    { key: 'journal', label: 'Práctica', title: 'Diario de sueños', desc: 'Métodos y consejos para llevar un diario eficaz.', tone: 'gold' },
-    { key: 'emotions', label: 'Terapias', title: 'Sueños y emociones', desc: 'Usa tus sueños como herramienta de conocimiento y transformación.', tone: 'green' },
-    { key: 'spirituality', label: 'Espiritualidad', title: 'Sueños y espiritualidad', desc: 'Explora la dimensión espiritual y simbólica de tus sueños.', tone: 'blue' }
+    { key: 'understand', label: 'Guía práctica', title: 'Comprender tus sueños', desc: 'Los fundamentos para descifrar el lenguaje de tu inconsciente.' },
+    { key: 'science', label: 'Ciencia', title: 'El sueño y los sueños', desc: 'Lo que la ciencia revela sobre tus noches y tus sueños.' },
+    { key: 'interpretation', label: 'Interpretación', title: 'Métodos de interpretación', desc: 'Técnicas concretas para analizar tus sueños con precisión.' },
+    { key: 'journal', label: 'Práctica', title: 'Diario de sueños', desc: 'Métodos y consejos para llevar un diario eficaz.' },
+    { key: 'emotions', label: 'Terapias', title: 'Sueños y emociones', desc: 'Usa tus sueños como herramienta de conocimiento y transformación.' },
+    { key: 'spirituality', label: 'Espiritualidad', title: 'Sueños y espiritualidad', desc: 'Explora la dimensión espiritual y simbólica de tus sueños.' }
   ],
   de: [
-    { key: 'understand', label: 'Praxisratgeber', title: 'Träume verstehen', desc: 'Die Grundlagen, um die Sprache deines Unbewussten zu entschlüsseln.', tone: 'salmon' },
-    { key: 'science', label: 'Wissenschaft', title: 'Schlaf und Träume', desc: 'Was die Wissenschaft über deine Nächte und Träume zeigt.', tone: 'violet' },
-    { key: 'interpretation', label: 'Deutung', title: 'Deutungsmethoden', desc: 'Konkrete Techniken, um Träume genauer zu analysieren.', tone: 'rose' },
-    { key: 'journal', label: 'Praxis', title: 'Traumtagebuch', desc: 'Methoden und Tipps für ein wirksames Traumtagebuch.', tone: 'gold' },
-    { key: 'emotions', label: 'Therapie', title: 'Träume und Gefühle', desc: 'Nutze Träume als Werkzeug für Erkenntnis und Wandel.', tone: 'green' },
-    { key: 'spirituality', label: 'Spiritualität', title: 'Träume und Spiritualität', desc: 'Erkunde die spirituelle und symbolische Dimension deiner Träume.', tone: 'blue' }
+    { key: 'understand', label: 'Praxisratgeber', title: 'Träume verstehen', desc: 'Die Grundlagen, um die Sprache deines Unbewussten zu entschlüsseln.' },
+    { key: 'science', label: 'Wissenschaft', title: 'Schlaf und Träume', desc: 'Was die Wissenschaft über deine Nächte und Träume zeigt.' },
+    { key: 'interpretation', label: 'Deutung', title: 'Deutungsmethoden', desc: 'Konkrete Techniken, um Träume genauer zu analysieren.' },
+    { key: 'journal', label: 'Praxis', title: 'Traumtagebuch', desc: 'Methoden und Tipps für ein wirksames Traumtagebuch.' },
+    { key: 'emotions', label: 'Therapie', title: 'Träume und Gefühle', desc: 'Nutze Träume als Werkzeug für Erkenntnis und Wandel.' },
+    { key: 'spirituality', label: 'Spiritualität', title: 'Träume und Spiritualität', desc: 'Erkunde die spirituelle und symbolische Dimension deiner Träume.' }
   ],
   it: [
-    { key: 'understand', label: 'Guida pratica', title: 'Comprendere i sogni', desc: "Le basi per decifrare il linguaggio dell'inconscio.", tone: 'salmon' },
-    { key: 'science', label: 'Scienza', title: 'Sonno e sogni', desc: 'Cosa rivela la scienza sulle tue notti e sui tuoi sogni.', tone: 'violet' },
-    { key: 'interpretation', label: 'Interpretazione', title: 'Metodi di interpretazione', desc: 'Tecniche concrete per analizzare i sogni con precisione.', tone: 'rose' },
-    { key: 'journal', label: 'Pratica', title: 'Diario dei sogni', desc: 'Metodi e consigli per tenere un diario efficace.', tone: 'gold' },
-    { key: 'emotions', label: 'Terapie', title: 'Sogni ed emozioni', desc: 'Usa i sogni come strumento di conoscenza e trasformazione.', tone: 'green' },
-    { key: 'spirituality', label: 'Spiritualità', title: 'Sogni e spiritualità', desc: 'Esplora la dimensione spirituale e simbolica dei tuoi sogni.', tone: 'blue' }
+    { key: 'understand', label: 'Guida pratica', title: 'Comprendere i sogni', desc: "Le basi per decifrare il linguaggio dell'inconscio." },
+    { key: 'science', label: 'Scienza', title: 'Sonno e sogni', desc: 'Cosa rivela la scienza sulle tue notti e sui tuoi sogni.' },
+    { key: 'interpretation', label: 'Interpretazione', title: 'Metodi di interpretazione', desc: 'Tecniche concrete per analizzare i sogni con precisione.' },
+    { key: 'journal', label: 'Pratica', title: 'Diario dei sogni', desc: 'Metodi e consigli per tenere un diario efficace.' },
+    { key: 'emotions', label: 'Terapie', title: 'Sogni ed emozioni', desc: 'Usa i sogni come strumento di conoscenza e trasformazione.' },
+    { key: 'spirituality', label: 'Spiritualità', title: 'Sogni e spiritualità', desc: 'Esplora la dimensione spirituale e simbolica dei tuoi sogni.' }
   ],
   'pt-br': [
-    { key: 'understand', label: 'Guia prático', title: 'Entender seus sonhos', desc: 'Os fundamentos para decifrar a linguagem do seu inconsciente.', tone: 'salmon' },
-    { key: 'science', label: 'Ciência', title: 'O sono e os sonhos', desc: 'O que a ciência revela sobre suas noites e seus sonhos.', tone: 'violet' },
-    { key: 'interpretation', label: 'Interpretação', title: 'Métodos de interpretação', desc: 'Técnicas concretas para analisar seus sonhos com mais precisão.', tone: 'rose' },
-    { key: 'journal', label: 'Prática', title: 'Diário de sonhos', desc: 'Métodos e dicas para manter um diário eficaz.', tone: 'gold' },
-    { key: 'emotions', label: 'Terapias', title: 'Sonhos e emoções', desc: 'Use seus sonhos como ferramenta de autoconhecimento e transformação.', tone: 'green' },
-    { key: 'spirituality', label: 'Espiritualidade', title: 'Sonhos e espiritualidade', desc: 'Explore a dimensão espiritual e simbólica dos seus sonhos.', tone: 'blue' }
+    { key: 'understand', label: 'Guia prático', title: 'Entender seus sonhos', desc: 'Os fundamentos para decifrar a linguagem do seu inconsciente.' },
+    { key: 'science', label: 'Ciência', title: 'O sono e os sonhos', desc: 'O que a ciência revela sobre suas noites e seus sonhos.' },
+    { key: 'interpretation', label: 'Interpretação', title: 'Métodos de interpretação', desc: 'Técnicas concretas para analisar seus sonhos com mais precisão.' },
+    { key: 'journal', label: 'Prática', title: 'Diário de sonhos', desc: 'Métodos e dicas para manter um diário eficaz.' },
+    { key: 'emotions', label: 'Terapias', title: 'Sonhos e emoções', desc: 'Use seus sonhos como ferramenta de autoconhecimento e transformação.' },
+    { key: 'spirituality', label: 'Espiritualidade', title: 'Sonhos e espiritualidade', desc: 'Explore a dimensão espiritual e simbólica dos seus sonhos.' }
   ]
 };
 
@@ -461,7 +462,7 @@ const DICTIONARY_UI_COPY = {
     categoriesShort: 'categories',
     quickBrowseHelp: 'Choose a category or use A-Z to jump straight to the right symbol.',
     clearSearch: 'Clear search',
-    activeSearchLabel: 'Active search',
+    resultNames: ['result', 'results'],
     backToTop: 'Back to top',
     methodologyLink: 'How this catalog is maintained',
     storeCta: 'Install Noctalia free',
@@ -481,7 +482,7 @@ const DICTIONARY_UI_COPY = {
     categoriesShort: 'catégories',
     quickBrowseHelp: 'Choisissez une catégorie ou utilisez A-Z pour aller droit au bon symbole.',
     clearSearch: 'Vider la recherche',
-    activeSearchLabel: 'Recherche active',
+    resultNames: ['résultat', 'résultats'],
     backToTop: 'Revenir en haut',
     methodologyLink: 'Comment ce catalogue est maintenu',
     storeCta: 'Installer Noctalia gratuitement',
@@ -501,7 +502,7 @@ const DICTIONARY_UI_COPY = {
     categoriesShort: 'categorías',
     quickBrowseHelp: 'Elige una categoría o usa A-Z para ir directamente al símbolo adecuado.',
     clearSearch: 'Borrar búsqueda',
-    activeSearchLabel: 'Búsqueda activa',
+    resultNames: ['resultado', 'resultados'],
     backToTop: 'Volver arriba',
     methodologyLink: 'Cómo se mantiene este catálogo',
     storeCta: 'Instalar Noctalia gratis',
@@ -521,7 +522,7 @@ const DICTIONARY_UI_COPY = {
     categoriesShort: 'Kategorien',
     quickBrowseHelp: 'Wähle eine Kategorie oder nutze A-Z, um direkt zum richtigen Symbol zu springen.',
     clearSearch: 'Suche löschen',
-    activeSearchLabel: 'Aktive Suche',
+    resultNames: ['Treffer', 'Treffer'],
     backToTop: 'Nach oben',
     methodologyLink: 'So wird dieser Katalog gepflegt',
     storeCta: 'Bei Google Play installieren',
@@ -541,7 +542,7 @@ const DICTIONARY_UI_COPY = {
     categoriesShort: 'categorie',
     quickBrowseHelp: 'Scegli una categoria oppure usa A-Z per arrivare subito al simbolo giusto.',
     clearSearch: 'Cancella ricerca',
-    activeSearchLabel: 'Ricerca attiva',
+    resultNames: ['risultato', 'risultati'],
     backToTop: 'Torna su',
     methodologyLink: 'Come viene mantenuto questo catalogo',
     storeCta: 'Installa Noctalia gratis',
@@ -561,7 +562,7 @@ const DICTIONARY_UI_COPY = {
     categoriesShort: 'categorias',
     quickBrowseHelp: 'Escolha uma categoria ou use o A-Z para ir direto ao símbolo certo.',
     clearSearch: 'Limpar a busca',
-    activeSearchLabel: 'Busca ativa',
+    resultNames: ['resultado', 'resultados'],
     backToTop: 'Voltar ao topo',
     methodologyLink: 'Como este catálogo é mantido',
     storeCta: 'Instalar o Noctalia grátis',
@@ -704,32 +705,12 @@ function resolveGuideHubCardHref(lang, pages, card) {
   return `/${lang}/guides/${page.slugs[lang]}`;
 }
 
-function guideHubCardImage(card) {
-  const images = {
-    understand: '/img/blog/why-we-forget-dreams.webp',
-    science: '/img/blog/why-we-dream-science.webp',
-    interpretation: '/img/blog/recurring-dreams-meaning.webp',
-    journal: '/img/blog/dream-journal-guide.webp',
-    emotions: '/img/blog/dreams-mental-health.webp',
-    spirituality: '/img/blog/dream-interpretation-history.webp'
-  };
-  return cardBackgroundVariant(images[card.key] || '/img/guides/noctalia-guides-hub-bg.webp');
-}
-
-// Hub cards show these photos behind a dark gradient at about 400px wide, so
-// the 800w variant is enough; the full 1200w files made this page ~1 MB.
-function cardBackgroundVariant(src) {
-  const variant = src.replace(/\.webp$/, '-800w.webp');
-  return fs.existsSync(path.join(DOCS_SRC_DIR, 'static', variant.replace(/^\/+/, '')))
-    ? variant
-    : src;
-}
-
 function renderHubBentoCard(lang, pages, card) {
   const href = resolveGuideHubCardHref(lang, pages, card);
   if (!href) return null;
-  return `                <a href="${href}" class="guides-card" data-tone="${card.tone}" style="--guide-image: url('${guideHubCardImage(card)}')">
-                    <div>
+  return `                <a href="${href}" class="guides-card" data-scene="${escapeHtml(card.key)}">
+                    ${guideArt(card.key)}
+                    <div class="guides-card-copy">
                         <span class="guides-card-kicker">${escapeHtml(card.label)}</span>
                         <h3 class="guides-card-title">${escapeHtml(card.title)}</h3>
                         <span class="guides-card-desc">${escapeHtml(card.desc)}</span>
@@ -833,32 +814,20 @@ ${pageIllustration ? `            <figure class="guides-hero-illustration" data-
                 ${heroPicture}
                 <figcaption>${escapeHtml(pageIllustration.ref.caption)}</figcaption>
             </figure>` : ''}
-            <div>
-                <h1 id="guidesTitle" class="guides-title">${escapeHtml(copy.label)}</h1>
+            ${guideOrbit()}
+            <div class="guides-hero-copy">
+                <h1 id="guidesTitle" class="guides-title">${illuminatedTitle(copy.label)}</h1>
                 <p class="guides-lede">${escapeHtml(ui.heroIntro)}</p>
+                <div class="guide-actions">
+                    <a href="/${lang}/guides/${t.dictionary_slug}" class="guides-dictionary-cta"><i data-lucide="book-open"></i>${escapeHtml(copy.openDictionary)}</a>
+                    <a href="#guidesBento" class="guides-jump">${escapeHtml(ui.primaryCta)}<i data-lucide="arrow-down"></i></a>
+                </div>
             </div>
         </section>
         <section id="guidesBento" class="guides-section">
-            <div class="guides-entry-layout">
-                <div class="guides-entry-left">
-                    <div class="guides-section-head">
-                        <h2>${escapeHtml(ui.chooseTitle)}</h2>
-                        <p class="guides-section-copy">${escapeHtml(ui.chooseIntro)}</p>
-                    </div>
-                    <a href="/${lang}/guides/${t.dictionary_slug}" class="guides-dictionary-card" style="--guide-image: url('${cardBackgroundVariant('/img/blog/dream-symbols-dictionary.webp')}')">
-                        <div>
-                            <span class="guides-feature-label">${escapeHtml(ui.featuredLabel)}</span>
-                            <h3 class="guides-dictionary-title">${escapeHtml(lang === 'fr' ? 'Le sens de vos rêves' : copy.dictionary)}</h3>
-                            <span class="guides-dictionary-desc">${escapeHtml(ui.dictionarySummary)}</span>
-                        </div>
-                        <span>
-                            <span class="guides-dictionary-cta"><i data-lucide="book-open" class="w-4 h-4"></i>${escapeHtml(ui.dictionaryCta)}</span>
-                        </span>
-                    </a>
-                </div>
-                <div class="guides-bento">
+            <h2 class="guides-section-title">${escapeHtml(ui.chooseTitle)}</h2>
+            <div class="guides-bento">
 ${cards}
-                </div>
             </div>
             <div class="guides-trust" aria-label="${escapeHtml(ui.trustVerified)}">
                 <div class="guides-trust-item">
@@ -975,7 +944,7 @@ function renderAlphaItem(letter, presentLetters, cls, indent) {
 }
 
 const OG_LOCALES = siteConfig.localeCodes;
-const CATEGORY_ICONS = { nature: 'leaf', animals: 'paw-print', body: 'user', places: 'home', objects: 'package', actions: 'zap', people: 'users', celestial: 'star' };
+
 
 function generateDictionaryPage(lang, t) {
   const copy = COPY[lang];
@@ -1087,12 +1056,9 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
   const catGridCards = CATEGORY_ORDER.map((cat) => {
     const catName = (t.category_names || {})[cat] || cat;
     const catSlug = (t.category_slugs || {})[cat] || cat;
-    const icon = CATEGORY_ICONS[cat] || 'circle';
     const count = counts[cat] || 0;
-    return `                    <a href="/${lang}/${symbolPath}/${catSlug}" class="category-browse-card">
-                        <span class="category-browse-icon">
-                            <i data-lucide="${icon}" class="w-5 h-5"></i>
-                        </span>
+    return `                    <a href="/${lang}/${symbolPath}/${catSlug}" class="category-browse-card" data-scene="${escapeHtml(cat)}">
+                        ${guideArt(cat, '(max-width: 48rem) 80px, (max-width: 64rem) 24vw, 14vw')}
                         <span class="category-browse-meta">
                             <span class="category-browse-title">${escapeHtml(catName)}</span>
                             <span class="category-browse-count">${count} ${escapeHtml(t.symbols_in_category || 'symbols')}</span>
@@ -1206,13 +1172,18 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
   ).join('\n');
 
   const heroCopy = {
-    en: { atlas: 'Dream atlas', guide: 'Search, filter, then open the symbol that matches your dream.' },
-    fr: { atlas: 'Atlas onirique', guide: 'Recherchez, filtrez, puis ouvrez le symbole qui correspond à votre rêve.' },
-    es: { atlas: 'Atlas onírico', guide: 'Busca, filtra y abre el símbolo que coincide con tu sueño.' },
-    de: { atlas: 'Traumatlas', guide: 'Suche, filtere und öffne das Symbol, das zu deinem Traum passt.' },
-    it: { atlas: 'Atlante onirico', guide: 'Cerca, filtra e apri il simbolo che corrisponde al tuo sogno.' },
-    'pt-br': { atlas: 'Atlas onírico', guide: 'Busque, filtre e abra o símbolo que corresponde ao seu sonho.' },
+    en: { atlas: 'Dream atlas', guide: 'What do you remember? Explore {symbolCount} symbols from the world of dreams.' },
+    fr: { atlas: 'Atlas onirique', guide: 'Quelle image vous reste au réveil ? Retrouvez-la parmi {symbolCount} symboles.' },
+    es: { atlas: 'Atlas onírico', guide: '¿Qué imagen recuerdas al despertar? Búscala entre {symbolCount} símbolos.' },
+    de: { atlas: 'Traumatlas', guide: 'Welches Bild ist dir geblieben? Entdecke {symbolCount} Traumsymbole.' },
+    it: { atlas: 'Atlante onirico', guide: 'Quale immagine ricordi al risveglio? Cercala tra {symbolCount} simboli.' },
+    'pt-br': { atlas: 'Atlas onírico', guide: 'Que imagem ficou ao acordar? Encontre-a entre {symbolCount} símbolos.' },
   }[lang] || {};
+
+  const suggestions = [['moon', 'moon'], ['key', 'key'], ['forest', 'trees']].map(([id, icon]) => {
+    const name = symbolsById.get(id)[lang].name;
+    return `<button class="dictionary-suggestion" type="button" aria-controls="symbolsList"><i data-lucide="${icon}" aria-hidden="true"></i>${escapeHtml(name)}</button>`;
+  }).join('');
 
   // ── Build FAQ HTML ───────────────────────────────────────────────────
   const faqHtml = (dc.faq || []).map((item) =>
@@ -1248,10 +1219,13 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
                     </div>
                     <p>${escapeHtml(dc.priority_links_intro || '')}</p>
                 </div>
-                <div class="grid md:grid-cols-3 gap-4">
-${priorityLinks.map((item) => `                    <a href="${escapeHtml(item.href)}" class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 border border-transparent transition-colors">
-                        <span class="text-dream-cream font-serif text-lg block mb-2">${escapeHtml(item.label)}</span>
-                        <span class="text-sm text-purple-200/70 leading-relaxed">${escapeHtml(item.desc || '')}</span>
+                <div class="guide-picks">
+${priorityLinks.map((item) => `                    <a href="${escapeHtml(item.href)}" class="guide-pick">
+                        ${priorityArt(item.href, lang, allSymbols)}
+                        <span class="guide-pick-copy">
+                            <span class="text-dream-cream font-serif text-lg block mb-2">${escapeHtml(item.label)}</span>
+                            <span class="text-sm text-purple-200/70 leading-relaxed">${escapeHtml(item.desc || '')}</span>
+                        </span>
                     </a>`).join('\n')}
                 </div>
             </section>` : '';
@@ -1417,10 +1391,8 @@ ${renderNavigation(shellContext)}
             <header class="dictionary-header" data-image-seo-hero="true">
                 <div class="dictionary-hero-copy">
                     <span class="dictionary-hero-kicker">${escapeHtml(heroCopy.atlas)}</span>
-                    <h1 class="mb-0 max-w-4xl">
-                        ${escapeHtml(dc.h1_text)}
-                    </h1>
-                    <p class="dictionary-hero-intro">${escapeHtml(dc.intro_paragraph || heroCopy.guide)}</p>
+                    <h1>${illuminatedTitle(dc.h1_text)}</h1>
+                    <p class="dictionary-hero-intro">${escapeHtml(withSymbolCount(heroCopy.guide, allSymbols.length))}</p>
 
                     <!-- Hero search -->
                     <div id="heroSearchShell" class="relative w-full">
@@ -1434,8 +1406,10 @@ ${renderNavigation(shellContext)}
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
+                    <div class="dictionary-suggestions" hidden>${suggestions}</div>
                 </div>
 ${dictionaryHeroFigure}
+                ${guideOrbit(true)}
             </header>
 
             <!-- dict-no-results -->
@@ -1493,21 +1467,12 @@ ${catGridCards}
                 </div>
             </section>
 ${priorityLinksHtml}
-${conversionPanelHtml}
-
             <div id="searchFeedback" class="search-feedback" hidden>
-                <div class="search-feedback-copy">
-                    <span class="search-feedback-label">${escapeHtml(uiCopy.activeSearchLabel)}</span>
-                    <span id="searchFeedbackText" class="search-feedback-text" role="status" aria-live="polite" aria-atomic="true"></span>
-                </div>
+                <span id="searchFeedbackText" class="search-feedback-text" role="status" aria-live="polite" aria-atomic="true"></span>
                 <button type="button" id="searchFeedbackClear" class="search-feedback-clear">${escapeHtml(uiCopy.clearSearch)}</button>
             </div>
 
             <!-- Symbols Dictionary -->
-            <div id="dictionary-grid" class="dictionary-discovery-only">
-${reflectionSection}
-${educationalFigure}
-            </div>
             <div id="symbolsList">
 ${symbolSectionsHtml}
 
@@ -1517,6 +1482,11 @@ ${symbolSectionsHtml}
             </div><!-- /dictionaryLayout -->
             <!-- /dict-layout-close -->
 
+            <div id="dictionary-grid" class="dictionary-discovery-only">
+${reflectionSection}
+${educationalFigure}
+            </div>
+${conversionPanelHtml}
             <!-- FAQ Section (before CTA to address objections first) -->
             <section class="dictionary-faq-section mt-16 mx-auto">
                 <h2 class="font-serif text-2xl text-dream-cream mb-8">${escapeHtml(dc.faq_title)}</h2>
@@ -1684,17 +1654,11 @@ ${renderSharedFooter(shellContext)}
             const symbolsListEl = document.getElementById('symbolsList');
             let revealSearchAreaTimer = null;
             let letterNavigationTimer = null;
-            const searchResultWord = ${JSON.stringify(
-              lang === 'fr' ? 'résultat(s)' :
-              lang === 'es' ? 'resultado(s)' :
-              lang === 'de' ? 'Treffer' :
-              lang === 'it' ? 'risultato/i' :
-              lang === 'pt-br' ? 'resultado(s)' :
-              'result(s)'
-            )};
-
+            const resultNames = ${JSON.stringify(uiCopy.resultNames)};
+            const plurals = new Intl.PluralRules(document.documentElement.lang);
             function buildSearchStatus(query, count) {
-                return \`${escapeHtml(uiCopy.activeSearchLabel)} «\${query}» · \${count} \${searchResultWord}\`;
+                const word = resultNames[plurals.select(count) === 'one' ? 0 : 1];
+                return \`« \${query} » · \${count} \${word}\`;
             }
 
             function revealSearchArea() {
@@ -1772,6 +1736,16 @@ ${renderSharedFooter(shellContext)}
                 updateSectionScrollOffset();
             }
 
+            const suggestions = document.querySelector('.dictionary-suggestions');
+            suggestions.hidden = false;
+            suggestions.addEventListener('click', event => {
+                const button = event.target.closest('.dictionary-suggestion');
+                if (!button) return;
+                setSearchValue(button.textContent.trim(), 'suggestion');
+                // The mobile header collapses on search. Keep focus in the
+                // results without summoning the keyboard for a preset.
+                if (mobile.matches) searchFeedbackClear.focus({ preventScroll: true });
+            });
             heroSearch.addEventListener('focus', prepareSearchIndex, { once: true });
             stickySearch.addEventListener('focus', prepareSearchIndex, { once: true });
             heroSearch.addEventListener('input', (e) => {
