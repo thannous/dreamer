@@ -39,6 +39,9 @@
   --oh-reading: 47.5rem;
   --oh-gutter: clamp(1.25rem, 4vw, 4.75rem);
   --oh-control: 2.75rem;
+  /* Shared edge between the sandboxed journal and its host close button. */
+  --oh-journal-top: clamp(.375rem, 5dvh - .875rem, 2.5rem);
+  --oh-journal-side: clamp(.5rem, 6vw - .5rem, 6rem);
   --oh-nav-height: calc(var(--oh-control) + 2 * var(--oh-space-4));
   --oh-space-1: 0.25rem;
   --oh-space-2: 0.5rem;

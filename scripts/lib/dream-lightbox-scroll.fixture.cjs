@@ -46,7 +46,7 @@ test('an open dream preserves native touch and wheel scrolling while the backgro
     const init = new Function('document', 'window', 'Image', 'Event', 'activeLenis', 'EASE_FILM', `${lightbox}; return initLightbox;`)(
       dom.window.document, dom.window, dom.window.Image, dom.window.Event, lenis, 'ease'
     );
-    init({ pause() {}, resume() {} });
+    init();
     dom.window.document.querySelector('.oh-dream-open').click();
     const panel = dom.window.document.querySelector('.oh-lightbox-panel');
     assert(panel);

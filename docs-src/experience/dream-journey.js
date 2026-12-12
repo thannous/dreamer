@@ -1,8 +1,8 @@
-import { createDreamAnalysisDemo } from './dream-analysis-demo.js';
+import { createDreamGallery } from './dream-gallery.js';
 
 /** One pinned scene: illustrated dreams, meaning, then their shared symbols. */
 export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top, behavior: 'instant' })) {
-  if (!('IntersectionObserver' in window) || !CSS.supports('transform-style', 'preserve-3d')) return null;
+  if (!('IntersectionObserver' in window) || !('ResizeObserver' in window)) return null;
   const section = document.querySelector('.oh-dreams');
   const track = section?.querySelector('.oh-dreamspace');
   const pin = track?.querySelector('.oh-dreamspace-pin');
@@ -12,23 +12,13 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   const understanding = document.querySelector('.oh-understand');
   const map = understanding?.querySelector('.oh-starmap');
   if (!cards || !head || !map || !closing) return null;
-  // A tighter night: the gallery and analysis share 2.4 screens, then each
-  // account gets half a screen of reading on the map.
-  const dreamCount = map.querySelectorAll('.oh-starmap-dream').length;
-  track.style.height = `${100 + 240 + dreamCount * 50}svh`;
-  const distances = () => ({ prelude: pin.clientHeight * 2.4, map: pin.clientHeight * dreamCount * 0.5 });
-  const seekProgress = (p, options) => {
-    const d = distances();
-    const offset = p <= 0.56 ? p / 0.56 * d.prelude : d.prelude + (p - 0.56) / 0.44 * d.map;
-    seek(window.scrollY + track.getBoundingClientRect().top + offset, options);
-  };
-  const labels = {
-    en: 'What connects them', fr: 'Ce qui les relie',
-    de: 'Was sie verbindet', es: 'Lo que los conecta',
-    it: 'Cosa li collega', pt: 'O que os conecta',
-  };
+  // Three equal beats. The next section enters as soon as the symbols land.
+  // Native vertical scrolling always owns the playhead.
+  const beat = 0.75;
+  const flightEnd = 0.85;
   const copy = [head.querySelector('h2').textContent, closing.textContent,
-    labels[document.documentElement.lang.slice(0, 2)] || labels.en];
+    understanding.querySelector('h2').textContent];
+  track.style.height = `${100 * (1 + copy.length * beat)}svh`;
   const progressLabels = {
     en: 'Scroll to explore', fr: 'Faites défiler pour explorer', de: 'Scrollen zum Entdecken',
     es: 'Desliza para explorar', it: 'Scorri per esplorare', pt: 'Role para explorar',
@@ -48,7 +38,10 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
     dot.style.top = `${i * 100 / 3}%`;
     dot.setAttribute('aria-label', copy[i]);
     dot.addEventListener('click', () => {
-      seekProgress([0.015, 0.255, 0.565][i]);
+      // Land inside the final hold. Rounding the very last flight pixel can
+      // otherwise cancel a replay when the browser scrolls a control into view.
+      const position = i === 2 ? i + (1 + flightEnd) / 2 : i + 0.25;
+      seek(window.scrollY + track.getBoundingClientRect().top + position * beat * pin.clientHeight);
     });
     progress.append(dot);
     return dot;
@@ -57,51 +50,37 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   title.className = 'oh-h2 oh-journey-title';
   const phrases = copy.map((text) => {
     const phrase = document.createElement('span');
-    phrase.className = 'oh-journey-phrase oh-word-reveal';
+    phrase.className = 'oh-journey-phrase';
     phrase.setAttribute('aria-hidden', 'true');
-    text.trim().split(/(\s+)/).forEach((word, index) => {
-      if (!word.trim()) { phrase.append(document.createTextNode(word)); return; }
-      const span = document.createElement('span');
-      span.className = 'oh-dream-heading-word';
-      span.textContent = word;
-      span.style.setProperty('--word-delay', `${Math.floor(index / 2) * 70}ms`);
-      phrase.append(span);
-    });
+    phrase.textContent = text;
     title.append(phrase);
     return phrase;
   });
   const marker = document.createComment('constellation position for static fallback');
   map.before(marker);
-  pin.prepend(title);
-  // The account card is placed from this height, so it never covers a wrapped heading.
-  new ResizeObserver(() => pin.style.setProperty('--oh-journey-title-height', `${title.offsetHeight}px`)).observe(title);
-  pin.append(map, progress);
-  const analysis = createDreamAnalysisDemo(pin, cards);
+  pin.append(progress);
+  const gallery = createDreamGallery(cards, map, title);
   head.classList.add('oh-journey-source');
   closing.classList.add('oh-journey-source');
   understanding.classList.add('oh-journey-source');
   document.documentElement.classList.add('exp-journey');
   let ready = false, active = -1, frame = 0, seen = false;
-  const state = { cardsProgress: 0, mapProgress: 0, mapActive: false, cardsActive: true };
+  const state = { gallery, mapProgress: 0, mapActive: false };
   const clamp = (x) => Math.max(0, Math.min(1, x));
-  const setStyle = (el, name, value) => { if (el.style[name] !== value) el.style[name] = value; };
   let lastIndex = -1, lastPercent = -1;
   const update = () => {
     frame = 0;
-    const rect = track.getBoundingClientRect();
-    const d = distances();
-    const offset = -rect.top;
-    const p = clamp(offset <= d.prelude ? offset / d.prelude * 0.56 : 0.56 + (offset - d.prelude) / d.map * 0.44);
-    const blend = clamp((p - 0.48) / 0.08);
-    const galleryFade = clamp((p - 0.18) / 0.055);
-    analysis.update(p);
-    const index = p < 0.18 ? 0 : p < 0.48 ? 1 : 2;
-    const sectionProgress = index === 0 ? p / 0.18 : index === 1 ? 1 + (p - 0.18) / 0.30 : 2 + (p - 0.48) / 0.52;
-    fill.style.transform = `scaleY(${clamp(sectionProgress / 3)})`;
+    const position = -track.getBoundingClientRect().top / (beat * pin.clientHeight);
+    const index = position < 1 ? 0 : position < 2 ? 1 : 2;
+    const p = clamp(position / copy.length);
+    fill.style.transform = `scaleY(${p})`;
     const percent = Math.round(p * 100);
     if (percent !== lastPercent) { lastPercent = percent; meter.setAttribute('aria-valuenow', String(percent)); }
     if (index !== lastIndex) {
       lastIndex = index;
+      if (index !== 2 && map.contains(document.activeElement)) dots[index].focus({ preventScroll: true });
+      map.inert = index !== 2;
+      pin.classList.toggle('is-map', index === 2);
       meter.setAttribute('aria-valuetext', `${index + 1}/3, ${copy[index]}`);
       dots.forEach((dot, i) => {
         dot.classList.toggle('is-current', i === index);
@@ -110,18 +89,13 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
         else dot.removeAttribute('aria-current');
       });
     }
-    state.cardsProgress = Math.min(0.68, p / 0.235 * 0.68);
-    state.mapProgress = clamp((p - 0.56) / 0.44);
-    state.mapActive = blend >= 0.5;
-    const wasActive = state.cardsActive;
-    state.cardsActive = galleryFade < 1;
-    if (wasActive !== state.cardsActive) document.dispatchEvent(new Event('dream-journey-change'));
-    setStyle(cards, 'opacity', String(1 - galleryFade));
-    if (cards.inert !== !state.cardsActive) cards.inert = !state.cardsActive;
-    setStyle(cards, 'visibility', state.cardsActive ? '' : 'hidden');
-    setStyle(map, 'opacity', String(blend));
-    setStyle(map, 'visibility', blend > 0 ? 'visible' : 'hidden');
-    if (map.inert !== !state.mapActive) map.inert = !state.mapActive;
+    gallery.update(index, p);
+    const mapProgress = clamp((position - 2) / flightEnd);
+    if (state.mapActive !== (index === 2) || mapProgress !== state.mapProgress) {
+      state.mapActive = index === 2;
+      state.mapProgress = mapProgress;
+      state.paintMap?.();
+    }
     const visible = ready && seen && !document.documentElement.classList.contains('exp-intro-pending');
     if (progress.hidden !== !visible) progress.hidden = !visible;
     if (!visible) return;
@@ -129,7 +103,6 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
     active = index;
     phrases.forEach((phrase, i) => {
       phrase.classList.toggle('is-current', i === index);
-      phrase.classList.toggle('is-reading', i === index);
       phrase.setAttribute('aria-hidden', String(i !== index));
     });
   };
@@ -138,7 +111,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
     seen = entry.isIntersecting && entry.intersectionRatio >= 0.5;
     schedule();
   }, { threshold: [0, 0.5] });
-  observer.observe(title);
+  observer.observe(pin);
   const gates = new MutationObserver(schedule);
   gates.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('scroll', schedule, { passive: true });
@@ -146,17 +119,17 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   heroReady.then(() => { ready = true; schedule(); });
   update();
   return Object.assign(state, {
-    seekMap(p, options) { seekProgress(0.56 + clamp(p) * 0.44, options); },
     restore() {
       state.mapCleanup?.();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       observer.disconnect(); gates.disconnect();
+      pin.classList.remove('is-map');
       track.style.height = '';
-      marker.replaceWith(map); title.remove(); progress.remove(); analysis.destroy();
+      marker.replaceWith(map); title.remove(); progress.remove(); gallery.destroy();
       [head, closing, understanding].forEach(el => el.classList.remove('oh-journey-source'));
-      [map, cards].forEach(el => { el.style.opacity = ''; el.style.visibility = ''; el.inert = false; });
+      map.inert = false;
       document.documentElement.classList.remove('exp-journey');
     },
   });
