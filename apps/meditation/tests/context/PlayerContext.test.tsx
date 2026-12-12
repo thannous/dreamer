@@ -161,6 +161,26 @@ describe('PlayerContext world continuity', () => {
     expect(audio.play).toHaveBeenCalled();
   });
 
+  it('keeps the live position, listening and timer when resuming in a different world', async () => {
+    const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+    act(() => result.current.open('sleep-descent', 80, 'constellation', { id: 'listening', seconds: 17 }));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
+    act(() => playbackListener?.({ currentTime: 80, duration: 600, playing: true }));
+    act(() => result.current.toggle());
+    act(() => result.current.seekTo(92));
+    act(() => result.current.setFadeTimer(5));
+    act(() => result.current.open('sleep-descent', 'current', 'dawn'));
+    await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalledTimes(2));
+    expect(result.current.positionSec).toBe(92);
+    expect(result.current.worldId).toBe('dawn');
+    expect(result.current.fadeMinutes).toBe(5);
+    expect(audio.seekTo).toHaveBeenLastCalledWith(expect.anything(), 92);
+    act(() => result.current.seekTo(120));
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 120, false, {
+      id: 'listening', seconds: 17,
+    });
+  });
+
   it('ignores malformed seeks without persisting or stalling the active track', async () => {
     const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
     act(() => result.current.open('gratitude-three', 0, 'dawn'));

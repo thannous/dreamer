@@ -51,7 +51,7 @@ type PlayerContextValue = {
   fadeMinutes: FadeTimerMinutes | null;
   /** Seconds left on the fade timer, or null when none is running. */
   fadeRemainingSec: number | null;
-  open: (sessionId: SessionId, startAtSec?: number, worldId?: WorldId, listening?: ListeningProgress) => void;
+  open: (sessionId: SessionId, startAtSec?: number | 'current', worldId?: WorldId, listening?: ListeningProgress) => void;
   toggle: () => void;
   seekTo: (seconds: number) => void;
   skip: (deltaSec: number) => void;
@@ -203,43 +203,52 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
   );
 
   const open = useCallback(
-    (sessionId: SessionId, startAtSec = 0, openedWorldId?: WorldId, listening?: ListeningProgress) => {
+    (sessionId: SessionId, startAtSec: number | 'current' = 0, openedWorldId?: WorldId, listening?: ListeningProgress) => {
       const next = SESSION_BY_ID[sessionId];
       if (!next) return;
 
+      // A world change replaces the soundscape for this listening. The
+      // active position and time heard are fresher than the persisted copy.
+      const outgoing = sessionRef.current;
+      const resolvedWorldId = openedWorldId ?? DEFAULT_WORLD_ID;
+      const switchingWorld = startAtSec === 'current' && outgoing?.id === sessionId &&
+        (statusRef.current === 'paused' || statusRef.current === 'playing');
+
       // Replay must start at 0. A finished session still stores its last
       // second, and that saved position would otherwise reopen a dead loop.
-      const requestedStart = Number.isFinite(startAtSec) ? Math.max(0, startAtSec) : 0;
-      const startAt =
-        next.durationSec > 0 && requestedStart / next.durationSec > RESUME_MAX_RATIO
-          ? 0
-          : requestedStart;
+      const requestedStart = typeof startAtSec === 'number' && Number.isFinite(startAtSec) ? Math.max(0, startAtSec) : 0;
+      const replay = next.durationSec > 0 && requestedStart / next.durationSec > RESUME_MAX_RATIO;
+      const startAt = switchingWorld ? positionSecRef.current : replay ? 0 : requestedStart;
 
-      const outgoing = sessionRef.current;
       if (outgoing) persistRef.current(outgoing.id, positionSecRef.current);
       const generation = ++openGenerationRef.current;
       seekRequestRef.current += 1;
       teardown();
-      const previous = startAt > 0 ? listening : undefined;
-      listeningRef.current = {
-        id: previous?.id ?? `${Date.now()}-${generation}`,
-        clock: createListeningClock(previous?.seconds),
-      };
+      if (switchingWorld) {
+        listeningRef.current.clock.reset(startAt, false);
+      } else {
+        const previous = startAt > 0 ? listening : undefined;
+        listeningRef.current = {
+          id: previous?.id ?? `${Date.now()}-${generation}`,
+          clock: createListeningClock(previous?.seconds),
+        };
+      }
       pendingSeekRef.current = null;
       lastPersistedRef.current = startAt;
       setSession(next);
       sessionRef.current = next;
-      const resolvedWorldId = openedWorldId ?? DEFAULT_WORLD_ID;
       const sound = WORLD_SOUND_BY_ID[resolvedWorldId];
 
       setWorldId(resolvedWorldId);
       setPositionSec(startAt);
       positionSecRef.current = startAt;
       setLoadedDuration(0);
-      setFadeMinutes(null);
-      fadeRemainingRef.current = null;
-      fadeEndsAtRef.current = null;
-      setFadeRemaining(null);
+      if (!switchingWorld) {
+        setFadeMinutes(null);
+        fadeRemainingRef.current = null;
+        fadeEndsAtRef.current = null;
+        setFadeRemaining(null);
+      }
       statusRef.current = 'loading';
       setStatus('loading');
       primaryVolumeRef.current = sound.primary.volume;
@@ -264,14 +273,19 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
               albumTitle: t(`world.${resolvedWorldId}.name` as TranslationKey),
             }
           );
-          audio.setVolume(player, soundEnabledRef.current ? sound.primary.volume : 0);
+          const initialVolume = (volume: number) => {
+            if (!soundEnabledRef.current) return 0;
+            const remaining = fadeRemainingRef.current;
+            return remaining === null ? volume : fadeVolume(remaining, volume);
+          };
+          audio.setVolume(player, initialVolume(sound.primary.volume));
 
           let texture = null;
           if (textureSource && sound.secondary) {
             texture = audio.createPlayer(textureSource, 1_000);
             audio.setLoop(texture, true);
             audio.setRate(texture, sound.secondary.rate);
-            audio.setVolume(texture, sound.secondary.volume);
+            audio.setVolume(texture, initialVolume(sound.secondary.volume));
           }
 
           if (generation !== openGenerationRef.current) {

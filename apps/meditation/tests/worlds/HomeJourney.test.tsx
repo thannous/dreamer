@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import React from 'react';
 import { useWindowDimensions } from 'react-native';
 
+import JourneyScreen from '@/app/journey';
 import HomeTab, { WORLD_INDEX_TOGGLE_TEST_ID } from '@/app/(drawer)/(tabs)/index';
 import { ACTIVE_JOURNEY_CTA_TEST_ID } from '@/components/journey/WorldJourneyPicker';
 import { LibraryProvider } from '@/context/LibraryContext';
@@ -34,9 +35,11 @@ let mockOffersStatus: 'loading' | 'ready' | 'error' = 'ready';
 let mockOffersAvailable = true;
 
 let mockIsFocused = true;
+let mockJourneySuggestion: string | undefined;
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
+  useLocalSearchParams: () => ({ worldId: 'constellation', suggestion: mockJourneySuggestion }),
   useIsFocused: () => mockIsFocused,
 }));
 
@@ -123,6 +126,23 @@ function renderHome({ openWorldIndex = true }: { openWorldIndex?: boolean } = {}
 }
 
 describe('immersive home journey', () => {
+  it('keeps a personal suggestion outside the three editorial steps without duplicating a chapter', async () => {
+    const view = renderHome({ openWorldIndex: false });
+    await act(async () => { await Promise.resolve(); });
+    mockJourneySuggestion = 'focus-one-thing';
+    view.rerender(<JourneyScreen />);
+    expect(screen.getAllByTestId(/^journey\.step\./)).toHaveLength(3);
+    expect(within(screen.getByTestId('journey.invitation')).getByText(mockEn['journey.suggestion'])).toBeTruthy();
+    fireEvent.press(screen.getByTestId('journey.invitation'));
+    expect(mockPush).toHaveBeenCalledWith('/session/focus-one-thing?worldId=constellation');
+
+    mockJourneySuggestion = 'sleep-descent';
+    view.rerender(<JourneyScreen />);
+    expect(screen.queryByTestId('journey.invitation')).toBeNull();
+    expect(within(screen.getByTestId('journey.step.sleep-descent')).getByText(mockEn['journey.suggestion'])).toBeTruthy();
+    expect(screen.getAllByText(mockEn['journey.suggestion'])).toHaveLength(1);
+  });
+
   it('opens on the practice, with the six worlds folded behind one row', async () => {
     renderHome({ openWorldIndex: false });
 
@@ -155,6 +175,7 @@ describe('immersive home journey', () => {
     mockDimensions.height = 800;
     mockDimensions.fontScale = 1;
     mockIsFocused = true;
+    mockJourneySuggestion = undefined;
     mockPush.mockClear();
     mockOpenPaywall.mockClear();
     mockSessionGate = { allowed: true };

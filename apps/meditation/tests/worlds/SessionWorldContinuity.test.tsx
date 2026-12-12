@@ -263,7 +263,7 @@ jest.mock('@/context/SubscriptionContext', () => ({
 jest.mock('@/context/PlayerContext', () => {
   const usePlayer = () => ({
     session: mockOpenSession ? { id: mockRouteSessionId } : null,
-    worldId: null,
+    worldId: mockOpenSession ? 'constellation' : null,
     status: mockPlayerStatus,
     positionSec: mockPosition,
     durationSec: 600,
@@ -321,9 +321,22 @@ describe('world continuity from journey into practice', () => {
     expect(mockPlayerOpen).not.toHaveBeenCalled();
   });
 
+  it('honours the world of the explicit resume action on the same paused session', () => {
+    mockOpenSession = true;
+    mockIntent = 'resume';
+    mockRouteWorldId = 'dawn';
+    mockLibraryProgress = { 'sleep-descent': { positionSec: 83 } };
+    render(<PlayerScreen />);
+    expect(screen.getByTestId('world-scene').props.worldId).toBe('dawn');
+    expect(mockPlayerOpen).toHaveBeenCalledWith('sleep-descent', 'current', 'dawn', undefined);
+    expect(mockPlayerToggle).not.toHaveBeenCalled();
+  });
+
   it('opens the paused mini-player without starting playback', () => {
     mockOpenSession = true;
+    mockWorldId = 'dawn';
     render(<PlayerScreen />);
+    expect(screen.getByTestId('world-scene').props.worldId).toBe('constellation');
     expect(mockPlayerToggle).not.toHaveBeenCalled();
     expect(mockPlayerOpen).not.toHaveBeenCalled();
   });

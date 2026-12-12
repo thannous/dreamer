@@ -43,12 +43,19 @@ export default function PlayerScreen() {
   const { world: selectedWorld } = useWorld();
   const { loaded: worldPurchasesLoaded, isWorldOwned } = useWorldPurchases();
   const requestedWorld = resolveAccessibleWorld([worldParam, selectedWorld.id], isWorldOwned);
-  const world = resolveAccessibleWorld([player.worldId, requestedWorld.id], isWorldOwned);
+  const sameSession = player.session?.id === id;
+  // The mini-player reopens its own controls. A deliberate start from a
+  // different world must switch both the artwork and the underlying tracks.
+  const switchingWorld = sameSession && intent === 'resume' && worldParam != null &&
+    player.worldId != null && player.worldId !== requestedWorld.id;
+  const world = sameSession && !switchingWorld
+    ? resolveAccessibleWorld([player.worldId, requestedWorld.id], isWorldOwned)
+    : requestedWorld;
   const worldColors = Themes[world.appearance];
   const worldAtmosphere = Atmosphere[world.appearance];
 
   const session = id ? SESSION_BY_ID[id] : undefined;
-  const alreadyOpen = player.session?.id === id;
+  const alreadyOpen = sameSession && !switchingWorld;
   const startedSessionIdRef = useRef<string | null>(null);
 
   // Opening the screen starts the session; coming back to it from the mini
@@ -62,6 +69,7 @@ export default function PlayerScreen() {
   // gate and paywall.
   useEffect(() => {
     if (!id || !session || startedSessionIdRef.current === id) return;
+    if (intent === 'resume' && !worldPurchasesLoaded) return;
     if (alreadyOpen) {
       startedSessionIdRef.current = id;
       // Only a deliberate Resume command should start a paused handle.
@@ -79,7 +87,7 @@ export default function PlayerScreen() {
     }
     startedSessionIdRef.current = id;
     const saved = progress[id];
-    commands.open(id, saved?.positionSec ?? 0, requestedWorld.id, saved?.listening);
+    commands.open(id, switchingWorld ? 'current' : saved?.positionSec ?? 0, requestedWorld.id, saved?.listening);
   }, [
     alreadyOpen,
     commands,
@@ -93,6 +101,7 @@ export default function PlayerScreen() {
     requestedWorld.id,
     session,
     state.status,
+    switchingWorld,
     worldPurchasesLoaded,
   ]);
 
