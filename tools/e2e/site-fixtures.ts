@@ -217,21 +217,40 @@ export const surfaceNamed = <T extends { name: string }>(all: T[], name: string)
 // and 350 ms polls. Keep the existing deadlines even on a busy machine.
 export const motionIntervals = [34, 66, 100, 150, 500, 1000];
 
+// Observe short changes of media preference, intersection and scrolling
+// more closely during the first quarter second. Keep the slow fallback.
+const paintIntervals = [16, 16, 32, 32, 32, 50, 50, 50, 100, 150, 500, 1000];
+
 // The first observation checks the decoded pixels, masks and geometry.
-// Subsequent polls only compare the two channels' computed frames. Avoid
-// drawing each texture to another canvas on every animation frame.
-function readMovingFrames(names: string[]) {
-  const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
-  return names.map(name => {
-    const node = surfaces.find(surface => (surface.dataset.livingSurface ?? 'hero') === name);
-    if (!node) return [];
-    return Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
-      .filter(scene => getComputedStyle(scene).display !== 'none')
-      .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l'), layer => {
-        const style = getComputedStyle(layer.querySelector('.slp-t')!);
-        return { channel: layer.dataset.livingChannel ?? '', frame: style.opacity + ' ' + style.transform };
-      }));
-  });
+// Sample both channels together on the browser's own frames. Never add up
+// partial successes across frames. The outer poll owns the assertion and
+// its deadline, even when a hidden tab stops receiving animation frames.
+async function readMovingFrames(start: { name: string; channels: string[]; frames: string[] }[]) {
+  const read = () => {
+    const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
+    return start.map(({ name, channels, frames }) => {
+      const node = surfaces.find(surface => (surface.dataset.livingSurface ?? 'hero') === name);
+      if (!node) return [];
+      return Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
+        .filter(scene => getComputedStyle(scene).display !== 'none')
+        .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l')))
+        .map((layer, i) => {
+          const style = getComputedStyle(layer.querySelector('.slp-t')!);
+          return layer.dataset.livingChannel === channels[i] && style.opacity + ' ' + style.transform !== frames[i];
+        });
+    });
+  };
+  const until = performance.now() + 250;
+  let observed = read();
+  while (performance.now() < until && !observed.every(row => row.length === 2 && row.every(Boolean))) {
+    const painted = await new Promise<boolean>(resolve => {
+      const frame = requestAnimationFrame(() => { clearTimeout(timer); resolve(true); });
+      const timer = setTimeout(() => { cancelAnimationFrame(frame); resolve(false); }, until - performance.now());
+    });
+    if (!painted) break;
+    observed = read();
+  }
+  return observed;
 }
 
 export async function expectMovingPaintings(browser: Browser, page: string, names: string[], timeout?: number) {
@@ -247,7 +266,7 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
       const surface = surfaceNamed(start, name);
       return surface && [surface.living, surface.state];
     });
-  }, { intervals: motionIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running']));
+  }, { intervals: paintIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running']));
   for (const name of names) {
     const first = surfaceNamed(start, name);
     expect(first.channels, `${page} ${name}`).toEqual(['a', 'b']);
@@ -255,13 +274,12 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
     expect(first.opaque.every(count => count > 0), `${page} ${name}: both textures have visible pixels`).toBe(true);
     expect(first.stretch.every(gap => gap < 0.01), `${page} ${name}: both textures keep their ratio`).toBe(true);
   }
-  await expect.poll(async () => {
-    const next = await browser.evaluate(readMovingFrames, names);
-    return names.map((name, index) => {
-      const first = surfaceNamed(start, name);
-      return next[index].map(({ channel, frame }, i) => channel === first.channels[i] && frame !== first.frames[i]);
-    });
-  }, { intervals: motionIntervals, message }).toEqual(names.map(() => [true, true]));
+  const initial = names.map(name => {
+    const { channels, frames } = surfaceNamed(start, name);
+    return { name, channels, frames };
+  });
+  await expect.poll(() => browser.evaluate(readMovingFrames, initial),
+    { intervals: motionIntervals, message }).toEqual(names.map(() => [true, true]));
 }
 
 export async function expectReducedSurfaces(browser: Browser) {
@@ -270,7 +288,7 @@ export async function expectReducedSurfaces(browser: Browser) {
   await expect.poll(() => browser.evaluate(readSurfaces).then(all => all.every(surface =>
     surface.animationStates.length === 0 && (surface.state === 'reduced'
       || (surface.name.endsWith('-expanded') && surface.state === null && surface.channels.length === 0))
-  ))).toBe(true);
+  )), { intervals: paintIntervals }).toBe(true);
 }
 
 // Missing-symbol work package: the literal list stays independent of the activation config.
@@ -665,7 +683,7 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
     const title = document.querySelector('#atlas-scenes-title')!.getBoundingClientRect();
     const hit = document.elementFromPoint(title.left + 8, title.top + title.height / 2);
     return title.top >= Math.max(0, ...covers) && title.bottom <= innerHeight && Boolean(hit?.closest('#atlas-scenes-title'));
-  }), { timeout: 15_000, intervals: motionIntervals }).toBe(true);
+  }), { timeout: 15_000, intervals: paintIntervals }).toBe(true);
   await expectMovingPaintings(browser, page.id, page.scenes.map(scene => 'scene-' + scene));
   await sample('pack-' + page.id + '-390-scenes');
 
