@@ -1,6 +1,6 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { answerAnalytics, serveCleanUrls } from '../site-fixtures';
+import { answerAnalytics, scrollToY, serveCleanUrls } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -320,6 +320,47 @@ test('a blog cover follows the reader from the mobile grid to the article and sh
   })).toEqual({ src, alt, share: src, overflow: false });
 });
 
+test('the bee follows the scroll in separate planes and respects reduced motion', async ({ app, browser }) => {
+  await browser.setViewport({ width: 1440, height: 900 });
+  await app.open('/fr/symboles/abeille.html');
+  const planes = () => browser.evaluate(() => {
+    const hero = document.querySelector('.symbol-hero[data-living="ready"]');
+    const air = hero?.querySelector<HTMLElement>('.slp-air[data-material="pollen"]');
+    const pollen = air?.querySelector('.slp-mote');
+    if (!hero || !air || !pollen) return null;
+    const offsets = Array.from(hero.querySelectorAll<HTMLElement>('.slp-s'))
+      .filter(el => el.offsetWidth)
+      .map(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
+    return {
+      state: hero.getAttribute('data-living-motion-state'),
+      separate: offsets.length === 2 && offsets[0] !== offsets[1],
+      raised: parseFloat(getComputedStyle(pollen).translate.split(' ')[1]) < 0,
+      visible: air.offsetWidth > 0,
+      playing: air.getAnimations({ subtree: true }).some(a => a.playState === 'running'),
+    };
+  });
+  const start = { state: 'running', separate: false, raised: false, visible: true, playing: true };
+  await expect.poll(planes).toEqual(start);
+  await browser.evaluate(scrollToY, 190);
+  await expect.poll(planes).toEqual({ ...start, separate: true, raised: true });
+  await browser.evaluate(scrollToY, 0);
+  await expect.poll(planes).toEqual(start);
+  await browser.evaluate(() => {
+    const hero = document.querySelector('.symbol-hero')!;
+    return hero.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 1200, clientY: 210 }));
+  });
+  await expect.poll(() => browser.evaluate(() => {
+    const air = document.querySelector('.symbol-hero .slp-air')!;
+    return new DOMMatrixReadOnly(getComputedStyle(air).transform).m41 < -1;
+  })).toBe(true);
+  await browser.evaluate(scrollToY, 1800);
+  await expect.poll(planes).toMatchObject({ state: 'paused', playing: false });
+  await browser.evaluate(scrollToY, 190);
+  await expect.poll(planes).toEqual({ ...start, separate: true, raised: true });
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(planes).toEqual({ state: 'reduced', separate: false, raised: false, visible: false, playing: false });
+});
+
 test('tablet navigation stays usable across the desktop breakpoint and with reduced motion', async ({ app, browser, screen }) => {
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport({ width: 768, height: 640 });
@@ -327,8 +368,8 @@ test('tablet navigation stays usable across the desktop breakpoint and with redu
   const marks = await browser.evaluate(() => Array.from(
     document.querySelectorAll<HTMLElement>('#navbar .noctalia-brand-mark, footer .noctalia-brand-mark'),
     mark => ({
-      shape: getComputedStyle(mark).maskImage.includes('icon-transparent.webp'),
-      size: mark.offsetWidth >= 30 && mark.offsetHeight === mark.offsetWidth,
+      shape: getComputedStyle(mark).maskImage.includes('/logo/dreamer-mark-v1.svg'),
+      size: mark.offsetWidth >= 36 && mark.offsetHeight === mark.offsetWidth,
       link: mark.closest('a')?.getAttribute('href') ?? '',
     })
   ));
