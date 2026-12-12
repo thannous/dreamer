@@ -17,6 +17,7 @@ const LANDING_CSS_HREF = '/css/landing.css';
 const LANDING_CSS_SOURCES = [
   'css/observatory.css',
   'css/landing-hero.css',
+  'css/landing-scenes.css',
   'css/experience.css',
 ];
 

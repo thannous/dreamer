@@ -70,6 +70,9 @@ function addHorizon(doc, header, motion) {
   const template = doc.querySelector('#oh-horizon');
   const connection = doc.defaultView.navigator.connection;
   if (!template || connection?.saveData || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType)) return;
+  // Later chapters use native lazy loading, with the same data-saving
+  // policy as the opening sky.
+  for (const layer of doc.querySelectorAll('template.oh-foreground')) layer.replaceWith(layer.content);
   const galaxy = template.content.querySelector('.oh-galaxy');
   const clouds = template.content.querySelector('.oh-clouds');
   const orbit = header.querySelector('.oh-orbit');

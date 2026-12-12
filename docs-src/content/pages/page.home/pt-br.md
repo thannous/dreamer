@@ -45,7 +45,74 @@
     "previous": "Entrada anterior",
     "next": "Próxima entrada"
   },
-  "activeNav": "resources"
+  "activeNav": "resources",
+  "landingSymbols": {
+    "water": {
+      "name": "Água",
+      "question": "Água calma, enchente ou profundidade?"
+    },
+    "falling": {
+      "name": "Queda",
+      "question": "Medo, alívio ou uma sensação no corpo?"
+    },
+    "flying": {
+      "name": "Voar",
+      "question": "Você conduzia o voo ou estava à deriva?"
+    },
+    "teeth": {
+      "name": "Dentes",
+      "question": "Dor, aparência ou perda?"
+    },
+    "snake": {
+      "name": "Cobra",
+      "question": "Ameaça, curiosidade ou familiaridade?"
+    },
+    "spider": {
+      "name": "Aranha",
+      "question": "Teia, picada ou observadora silenciosa?"
+    },
+    "dog": {
+      "name": "Cachorro",
+      "question": "Um companheiro conhecido ou um cão desconhecido?"
+    },
+    "cat": {
+      "name": "Gato",
+      "question": "Carinhoso, distante ou agressivo?"
+    },
+    "house": {
+      "name": "Casa",
+      "question": "Em qual cômodo você entrou?"
+    },
+    "car": {
+      "name": "Carro",
+      "question": "Quem dirigia, e para onde?"
+    },
+    "door": {
+      "name": "Porta",
+      "question": "Aberta, trancada ou desconhecida?"
+    },
+    "fire": {
+      "name": "Fogo",
+      "question": "Calor, perigo ou o que restou depois?"
+    },
+    "death": {
+      "name": "Morte",
+      "question": "Quem ou o que estava chegando ao fim?"
+    },
+    "chase": {
+      "name": "Perseguição",
+      "question": "Quem perseguia você, e onde?"
+    },
+    "ocean": {
+      "name": "Mar",
+      "question": "Praia, mar aberto ou tempestade?"
+    },
+    "forest": {
+      "name": "Floresta",
+      "question": "Perdido, protegido ou explorando?"
+    }
+  },
+  "landingAllSymbols": "Explorar os 240 símbolos"
 }
 ---
 
@@ -475,11 +542,11 @@
                 </div>
             </div>
         </div>
-        <p class="oh-starmap-stat reveal"><span>Casa aparece em 3 de 10 sonhos.</span> <a href="/pt-br/app-dicionario-de-sonhos">Explorar o que pode significar <span aria-hidden="true">→</span></a></p>
+        <p class="oh-starmap-stat reveal"><span>Casa aparece em 3 de 10 sonhos.</span> <a href="/pt-br/simbolos/casa">Explorar o que pode significar <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <!-- 4. Symbols: a typographic index -->
-    <section id="symboles">
+    <!-- 4. Illustrated symbol dictionary -->
+    <section id="symboles" class="oh-dictionary">
         <div class="oh-section-head reveal">
             <div>
                 <span class="oh-index" aria-hidden="true">5h</span>
@@ -488,68 +555,14 @@
             <p class="oh-lede">Alguns símbolos comuns, cada um com uma pergunta de contexto para começar. O que conta é a cena e o que você sentiu nela, mais do que qualquer definição fixa.</p>
         </div>
 
-        <div class="oh-symbols reveal">
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Água</span><span class="oh-symbol-q">Água calma, enchente ou profundidade?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Queda</span><span class="oh-symbol-q">Medo, alívio ou uma sensação no corpo?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Voar</span><span class="oh-symbol-q">Você conduzia o voo ou estava à deriva?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Dentes</span><span class="oh-symbol-q">Dor, aparência ou perda?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Cobra</span><span class="oh-symbol-q">Ameaça, curiosidade ou familiaridade?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Aranha</span><span class="oh-symbol-q">Teia, picada ou observadora silenciosa?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Cachorro</span><span class="oh-symbol-q">Um companheiro conhecido ou um cão desconhecido?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Gato</span><span class="oh-symbol-q">Carinhoso, distante ou agressivo?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Casa</span><span class="oh-symbol-q">Em qual cômodo você entrou?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Carro</span><span class="oh-symbol-q">Quem dirigia, e para onde?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Porta</span><span class="oh-symbol-q">Aberta, trancada ou desconhecida?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Fogo</span><span class="oh-symbol-q">Calor, perigo ou o que restou depois?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Morte</span><span class="oh-symbol-q">Quem ou o que estava chegando ao fim?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Perseguição</span><span class="oh-symbol-q">Quem perseguia você, e onde?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Mar</span><span class="oh-symbol-q">Praia, mar aberto ou tempestade?</span></span>
-            </div>
-            <div class="oh-symbol">
-                <span><span class="oh-symbol-name">Floresta</span><span class="oh-symbol-q">Perdido, protegido ou explorando?</span></span>
-            </div>
-        </div>
-
-        <div class="oh-symbols-cta reveal">
-            <a href="/pt-br/app-dicionario-de-sonhos" class="oh-btn-quiet">
-                <i data-lucide="book-open"></i> Conhecer o app dicionário de sonhos <i data-lucide="arrow-right"></i>
-            </a>
-        </div>
+        <!-- landing:symbols -->
     </section>
 
     <!-- 5. Waking: an ivory dawn, the capture screen, then the app in five parts -->
     <div class="oh-day">
     <section id="funcionalidades" class="oh-wake" data-chapter="waking">
         <div class="oh-wake-head">
+            <!-- landing:sunrise -->
             <span class="oh-index reveal" aria-hidden="true">7h10</span>
             <h2 class="oh-wake-title reveal"><span>Ao</span> <span>acordar</span></h2>
         </div>
@@ -745,6 +758,7 @@
 
     <!-- 8. Opening the eyes: back to night, the eyes reopen onto the app -->
     <section class="oh-ending" data-chapter="ending">
+        <!-- landing:moonrise -->
         <div class="oh-ending-portal reveal">
             <div class="phone-frame oh-ending-phone">
                 <!-- landing:phone -->

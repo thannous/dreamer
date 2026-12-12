@@ -45,7 +45,74 @@
     "previous": "Voriger Eintrag",
     "next": "Nächster Eintrag"
   },
-  "activeNav": "resources"
+  "activeNav": "resources",
+  "landingSymbols": {
+    "water": {
+      "name": "Wasser",
+      "question": "Ruhiges Wasser, Flut oder Tiefe?"
+    },
+    "falling": {
+      "name": "Fallen",
+      "question": "Angst, Loslassen oder ein Körpergefühl?"
+    },
+    "flying": {
+      "name": "Fliegen",
+      "question": "Hast du gesteuert oder dich treiben lassen?"
+    },
+    "teeth": {
+      "name": "Zähne",
+      "question": "Schmerz, Aussehen oder Verlust?"
+    },
+    "snake": {
+      "name": "Schlange",
+      "question": "Bedrohung, Neugier oder Vertrautheit?"
+    },
+    "spider": {
+      "name": "Spinne",
+      "question": "Netz, Biss oder stille Beobachterin?"
+    },
+    "dog": {
+      "name": "Hund",
+      "question": "Vertrauter Begleiter oder fremder Hund?"
+    },
+    "cat": {
+      "name": "Katze",
+      "question": "Anhänglich, distanziert oder aggressiv?"
+    },
+    "house": {
+      "name": "Haus",
+      "question": "Welches Zimmer hast du betreten?"
+    },
+    "car": {
+      "name": "Auto",
+      "question": "Wer fuhr, und wohin?"
+    },
+    "door": {
+      "name": "Tür",
+      "question": "Offen, verschlossen oder unbekannt?"
+    },
+    "fire": {
+      "name": "Feuer",
+      "question": "Wärme, Gefahr oder die Folgen?"
+    },
+    "death": {
+      "name": "Tod",
+      "question": "Wer oder was ging zu Ende?"
+    },
+    "chase": {
+      "name": "Verfolgt werden",
+      "question": "Wer hat dich verfolgt, und wo?"
+    },
+    "ocean": {
+      "name": "Ozean",
+      "question": "Ufer, offenes Meer oder Sturm?"
+    },
+    "forest": {
+      "name": "Wald",
+      "question": "Verirrt, geborgen oder auf Erkundung?"
+    }
+  },
+  "landingAllSymbols": "Alle 240 Symbole ansehen"
 }
 ---
 
@@ -478,8 +545,8 @@
         <p class="oh-starmap-stat reveal"><span>Haus kommt in 3 von 10 Träumen vor.</span> <a href="traumsymbole/haus">Erkunden, was es bedeuten könnte <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <!-- 4. Symbols: a typographic index -->
-    <section id="traumsymbole">
+    <!-- 4. Illustrated symbol dictionary -->
+    <section id="traumsymbole" class="oh-dictionary">
         <div class="oh-section-head reveal">
             <div>
                 <span class="oh-index" aria-hidden="true">5 Uhr</span>
@@ -488,84 +555,14 @@
             <p class="oh-lede">Blättere durch 240 häufige Symbole, jeweils mit Kontextfragen und möglichen Assoziationen. Was zählt, ist die Szene und wie du dich darin gefühlt hast, mehr als jede feste Definition.</p>
         </div>
 
-        <div class="oh-symbols reveal">
-            <a href="traumsymbole/wasser" class="oh-symbol">
-                <span><span class="oh-symbol-name">Wasser</span><span class="oh-symbol-q">Ruhiges Wasser, Flut oder Tiefe?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/fallen" class="oh-symbol">
-                <span><span class="oh-symbol-name">Fallen</span><span class="oh-symbol-q">Angst, Loslassen oder ein Körpergefühl?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/fliegen" class="oh-symbol">
-                <span><span class="oh-symbol-name">Fliegen</span><span class="oh-symbol-q">Hast du gesteuert oder dich treiben lassen?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/zaehne" class="oh-symbol">
-                <span><span class="oh-symbol-name">Zähne</span><span class="oh-symbol-q">Schmerz, Aussehen oder Verlust?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/schlange" class="oh-symbol">
-                <span><span class="oh-symbol-name">Schlange</span><span class="oh-symbol-q">Bedrohung, Neugier oder Vertrautheit?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/spinne" class="oh-symbol">
-                <span><span class="oh-symbol-name">Spinne</span><span class="oh-symbol-q">Netz, Biss oder stille Beobachterin?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/hund" class="oh-symbol">
-                <span><span class="oh-symbol-name">Hund</span><span class="oh-symbol-q">Vertrauter Begleiter oder fremder Hund?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/katze" class="oh-symbol">
-                <span><span class="oh-symbol-name">Katze</span><span class="oh-symbol-q">Anhänglich, distanziert oder aggressiv?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/haus" class="oh-symbol">
-                <span><span class="oh-symbol-name">Haus</span><span class="oh-symbol-q">Welches Zimmer hast du betreten?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/auto" class="oh-symbol">
-                <span><span class="oh-symbol-name">Auto</span><span class="oh-symbol-q">Wer fuhr, und wohin?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/tuer" class="oh-symbol">
-                <span><span class="oh-symbol-name">Tür</span><span class="oh-symbol-q">Offen, verschlossen oder unbekannt?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/feuer" class="oh-symbol">
-                <span><span class="oh-symbol-name">Feuer</span><span class="oh-symbol-q">Wärme, Gefahr oder die Folgen?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/tod" class="oh-symbol">
-                <span><span class="oh-symbol-name">Tod</span><span class="oh-symbol-q">Wer oder was ging zu Ende?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/verfolgung" class="oh-symbol">
-                <span><span class="oh-symbol-name">Verfolgt werden</span><span class="oh-symbol-q">Wer hat dich verfolgt, und wo?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/meer" class="oh-symbol">
-                <span><span class="oh-symbol-name">Ozean</span><span class="oh-symbol-q">Ufer, offenes Meer oder Sturm?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="traumsymbole/wald" class="oh-symbol">
-                <span><span class="oh-symbol-name">Wald</span><span class="oh-symbol-q">Verirrt, geborgen oder auf Erkundung?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-        </div>
-
-        <div class="oh-symbols-cta reveal">
-            <a href="guides/traumsymbole-lexikon" class="oh-btn-quiet">
-                <i data-lucide="book-open"></i> Alle 240 Symbole ansehen <i data-lucide="arrow-right"></i>
-            </a>
-        </div>
+        <!-- landing:symbols -->
     </section>
 
     <!-- 5. Waking: an ivory dawn, the capture screen, then the app in five parts -->
     <div class="oh-day">
     <section id="funktionen" class="oh-wake" data-chapter="waking">
         <div class="oh-wake-head">
+            <!-- landing:sunrise -->
             <span class="oh-index reveal" aria-hidden="true">7:10 Uhr</span>
             <h2 class="oh-wake-title reveal"><span>Beim</span> <span>Aufwachen</span></h2>
         </div>
@@ -761,6 +758,7 @@
 
     <!-- 8. Opening the eyes: back to night, the eyes reopen onto the app -->
     <section class="oh-ending" data-chapter="ending">
+        <!-- landing:moonrise -->
         <div class="oh-ending-portal reveal">
             <div class="phone-frame oh-ending-phone">
                 <!-- landing:phone -->

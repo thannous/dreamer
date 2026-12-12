@@ -1,0 +1,90 @@
+const { escapeHtml } = require('../docs-source-utils');
+const atlas = require('../../../docs-src/config/symbol-atlas-six-assets.json');
+
+// Ordering belongs to the layout, not to the translators' object keys.
+const paintings = ['water', 'falling', 'flying', 'teeth'];
+const thumbnails = ['snake', 'spider'];
+const medallions = ['dog', 'cat', 'house', 'car', 'door', 'fire', 'death', 'chase', 'ocean', 'forest'];
+const symbols = [...paintings, ...thumbnails, ...medallions];
+
+// Transparent planes stay in templates on slow connections and in the static layout.
+function skyPlane(name, { avif, webp, width, height }) {
+  return `<picture class="oh-${name}">
+    <source type="image/avif" media="(max-width: 42rem)" srcset="${avif[480]}">
+    <source type="image/avif" srcset="${avif[960]}">
+    <source type="image/webp" media="(max-width: 42rem)" srcset="${webp[480]}">
+    <img src="${webp[960]}" width="${width}" height="${height}" alt="" decoding="async" fetchpriority="low" loading="lazy">
+  </picture>`;
+}
+
+const horizon = `<template id="oh-horizon">
+  <div class="oh-horizon" aria-hidden="true">
+    ${skyPlane('galaxy', atlas.night.layer)}
+    ${skyPlane('clouds', atlas.night.accent)}
+  </div>
+</template>`;
+
+function srcset(files) {
+  return Object.entries(files).map(([size, path]) => `${path} ${size}w`).join(', ');
+}
+
+// The portrait and landscape paintings have different compositions. Each
+// keeps its own focal point. These images never compete with the hero.
+function renderLandscape(id) {
+  const { hero, portrait, accent } = atlas[id];
+  const mobile = 'media="(max-width: 47.999rem)"';
+  return `<div class="oh-scene" aria-hidden="true">
+    <picture class="oh-landscape">
+      <source ${mobile} type="image/avif" srcset="${srcset(portrait.avif)}" sizes="100vw">
+      <source ${mobile} type="image/webp" srcset="${srcset(portrait.webp)}" sizes="100vw">
+      <source type="image/avif" srcset="${srcset(hero.avif)}" sizes="100vw">
+      <img src="${hero.webp[800]}" srcset="${srcset(hero.webp)}" sizes="100vw" width="${hero.width}" height="${hero.height}"
+        alt="" loading="lazy" decoding="async" fetchpriority="low">
+    </picture>
+    <template class="oh-foreground">
+      ${skyPlane('stardust', atlas.night.layer)}
+      ${skyPlane('mist', accent)}
+    </template>
+  </div>`;
+}
+
+// Reuse the medallions from the preceding star map. Two symbols only
+// appear here and use the smallest thumbnail from the dictionary.
+function symbolArt(id, featured) {
+  const lazy = 'alt="" loading="lazy" decoding="async" fetchpriority="low"';
+  if (featured) {
+    const { hero } = atlas[id];
+    return `<source type="image/avif" srcset="${hero.avif[400]}">
+      <img src="${hero.webp[400]}" width="${hero.width}" height="${hero.height}" ${lazy}>`;
+  }
+  const src = thumbnails.includes(id)
+    ? `/img/seo/symbols-v2/${id}-240w.webp`
+    : `/img/starmap/${id === 'chase' ? 'chased' : id}-160w.webp`;
+  return `<img src="${src}" width="64" height="64" ${lazy}>`;
+}
+
+function renderSymbolIndex({ meta, lang, routePath, hasRoute }) {
+  const links = symbols.map((id) => {
+    const route = `symbol.${id}`;
+    if (!hasRoute(route, lang)) throw new Error(`Missing landing symbol ${route} for ${lang}`);
+    const { name, question } = meta.landingSymbols[id] ?? {};
+    if (!name || !question) throw new Error(`Missing landing copy for ${route} in ${lang}`);
+    const featured = paintings.includes(id);
+    return `<a href="${escapeHtml(routePath(route, lang))}" class="oh-symbol reveal${featured ? ' oh-symbol-featured' : ''}">
+      <picture aria-hidden="true" data-symbol="${escapeHtml(id)}">${symbolArt(id, featured)}</picture>
+      <span class="oh-symbol-label">
+        <span class="oh-symbol-name">${escapeHtml(name)}</span>
+        <span class="oh-symbol-q">${escapeHtml(question)}</span>
+      </span>
+      <i data-lucide="arrow-up-right"></i>
+    </a>`;
+  });
+  return `<div class="oh-symbols">${links.join('\n')}</div>
+    <div class="oh-symbols-cta reveal">
+      <a href="${escapeHtml(routePath('guide.dictionary', lang))}" class="oh-btn-quiet">
+        <i data-lucide="book-open"></i> ${escapeHtml(meta.landingAllSymbols)} <i data-lucide="arrow-right"></i>
+      </a>
+    </div>`;
+}
+
+module.exports = { horizon, renderLandscape, renderSymbolIndex };

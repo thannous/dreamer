@@ -2,6 +2,7 @@
 
 const path = require('node:path');
 const manifest = require('../../../data/site-manifest.json');
+const atlas = require('../../../docs-src/config/symbol-atlas-six-assets.json');
 const { DOCS_SRC_DIR, getAndroidStoreUrl, siteConfig } = require('../docs-site-config');
 const { readSourceDocument } = require('../docs-source-utils');
 const { createRenderContext } = require('./context');
@@ -46,4 +47,44 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   expect(links.get(copy.download)).toBe(getAndroidStoreUrl(lang));
   expect(links.get(copy.dictionary)).toBe(manifest.collections.guides.entries['guide.dictionary'].locales[lang].path);
   expect(links.get(copy.how)).toBe('#' + page.querySelector('[data-chapter="manifesto"]').id);
+});
+
+it.each(siteConfig.languages)('pairs the %s symbol links and landscapes with their atlas paintings', (lang) => {
+  const { meta, body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages/page.home', lang + '.md'));
+  // Translators may reorder the keys independently of the art direction.
+  meta.landingSymbols = Object.fromEntries(Object.entries(meta.landingSymbols).reverse());
+  const page = document.createElement('div');
+  page.innerHTML = renderLanding(body, createRenderContext({ manifest, entryId: 'page.home', meta }));
+  const symbols = [
+    'water', 'falling', 'flying', 'teeth', 'snake', 'spider', 'dog', 'cat',
+    'house', 'car', 'door', 'fire', 'death', 'chase', 'ocean', 'forest',
+  ];
+  expect(Array.from(page.querySelectorAll('a.oh-symbol picture'), el => el.dataset.symbol)).toEqual(symbols);
+  const mapImages = Array.from(page.querySelectorAll('.oh-starmap img'), img => img.getAttribute('src'));
+  for (const id of symbols) {
+    const href = manifest.collections.symbols.entries[`symbol.${id}`].locales[lang].path;
+    const link = page.querySelector(`a.oh-symbol[href="${href}"]`);
+    expect(link.querySelector('.oh-symbol-name').textContent.trim()).not.toBe('');
+    expect(link.querySelector('.oh-symbol-q').textContent.trim()).not.toBe('');
+    const image = link.querySelector('picture img[alt=""][loading="lazy"]');
+    if (symbols.indexOf(id) < 4) {
+      expect(image.getAttribute('src')).toBe(atlas[id].hero.webp[400]);
+      expect(link.querySelector('picture source[type="image/avif"]').srcset).toContain(atlas[id].hero.avif[400]);
+    } else if (['spider', 'snake'].includes(id)) {
+      expect(image.getAttribute('src')).toBe(`/img/seo/symbols-v2/${id}-240w.webp`);
+    } else {
+      expect(mapImages).toContain(image.getAttribute('src'));
+      expect(image.getAttribute('src')).toContain(`/${id === 'chase' ? 'chased' : id}-160w.webp`);
+    }
+  }
+
+  for (const [section, id] of [['.oh-wake-head', 'sky'], ['.oh-ending', 'moon']]) {
+    const picture = page.querySelector(`${section} picture.oh-landscape`);
+    const image = picture.querySelector('img[alt=""][loading="lazy"]');
+    expect(Object.values(atlas[id].hero.webp)).toContain(image.getAttribute('src'));
+    expect(picture.querySelector('source[media]').srcset).toContain(`/${id}/portrait-`);
+    const layers = page.querySelector(`${section} .oh-foreground`).content;
+    expect(layers.querySelector('.oh-stardust img').getAttribute('src')).toBe(atlas.night.layer.webp[960]);
+    expect(layers.querySelector('.oh-mist img').getAttribute('src')).toBe(atlas[id].accent.webp[960]);
+  }
 });

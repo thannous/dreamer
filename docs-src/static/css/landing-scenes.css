@@ -1,0 +1,275 @@
+/* The first four paintings open the atlas. The remaining links share a
+ * compact index and keep the question visible without a hover gesture. */
+.noctalia-observatory .oh-dictionary {
+  background: linear-gradient(transparent, var(--oh-ink) 88%);
+  padding-block: clamp(var(--oh-space-16), 10vw, 9rem) var(--oh-space-8);
+}
+
+.oh-symbols {
+  --medallion: clamp(var(--oh-space-12), 5vw, var(--oh-space-16));
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(var(--oh-space-4), 2.5vw, var(--oh-space-8));
+  max-width: var(--oh-content);
+  margin: 0 auto var(--oh-space-10);
+}
+
+.oh-symbol {
+  grid-column: span 4;
+  display: grid;
+  grid-template-columns: var(--medallion) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--oh-space-4);
+  padding-block: var(--oh-space-5);
+  border-bottom: 1px solid var(--oh-line);
+  text-decoration: none;
+  color: var(--oh-ivory);
+}
+
+.oh-symbol picture {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--oh-noir);
+  outline: 1px solid var(--oh-line-strong);
+  outline-offset: -1px;
+}
+
+.oh-symbol img, .oh-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.oh-symbol img {
+  transition: transform var(--oh-reveal) var(--oh-ease-film);
+}
+.oh-symbol [data-symbol="flying"] img { object-position: 94% center; }
+.oh-symbol [data-symbol="falling"] img { object-position: 72% center; }
+.oh-symbol [data-symbol="snake"] img { object-position: 24% center; }
+
+.oh-symbol :is([data-symbol="snake"], [data-symbol="spider"]) {
+  outline: 1px solid var(--oh-champagne);
+  outline-offset: -5px;
+}
+
+.oh-symbol-name {
+  display: block;
+  font: 380 clamp(1.35rem, 2vw, 1.65rem) / 1.12 var(--oh-font-display);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  transition: color var(--oh-normal);
+}
+
+.oh-symbol-q {
+  display: block;
+  margin-top: var(--oh-space-1);
+  font: 350 var(--oh-text-sm) / 1.45 var(--oh-font-body);
+  color: var(--oh-ivory-muted);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.oh-symbol svg {
+  color: var(--oh-champagne);
+  width: var(--oh-space-4);
+  height: var(--oh-space-4);
+  transition: transform var(--oh-normal) var(--oh-ease-out);
+}
+
+.oh-symbol-featured {
+  grid-column: span 3;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: start;
+  gap: var(--oh-space-4) var(--oh-space-2);
+  padding-block: 0 var(--oh-space-8);
+}
+
+.oh-symbol-featured picture {
+  grid-column: 1 / -1;
+  aspect-ratio: 5 / 4;
+  border-radius: 50% 50% var(--oh-radius-sm) var(--oh-radius-sm) / 62.5% 62.5% var(--oh-radius-sm) var(--oh-radius-sm);
+}
+
+.oh-symbol-featured .oh-symbol-name {
+  font-size: clamp(1.6rem, 3vw, 2.65rem);
+  font-weight: 330;
+}
+
+.oh-symbol-featured svg { margin-top: var(--oh-space-2); }
+.oh-symbols-cta { text-align: center; }
+
+.oh-symbol:focus-visible {
+  outline: 2px solid var(--oh-champagne);
+  outline-offset: var(--oh-space-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .oh-symbol:hover .oh-symbol-name { color: var(--oh-champagne); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .oh-symbol:hover svg { transform: translate(2px, -2px); }
+  .oh-symbol:hover img { transform: scale(1.08); }
+}
+
+@media (max-width: 62rem) {
+  .oh-symbol:not(.oh-symbol-featured) { grid-column: span 6; }
+}
+
+@media (max-width: 47.999rem) {
+  .oh-symbol-featured { grid-column: span 6; padding-block: var(--oh-space-5); }
+  .oh-dictionary .oh-section-head { margin-bottom: var(--oh-space-4); }
+}
+
+@media (max-width: 38rem) {
+  .oh-symbol:not(.oh-symbol-featured) { grid-column: 1 / -1; padding-block: var(--oh-space-4); }
+}
+
+/* Two full-width horizons. Art stays behind all controls. The 8% bleed
+ * absorbs the maximum 6% drift, including when a viewport resizes. */
+.oh-wake-head, .oh-ending {
+  position: relative;
+  isolation: isolate;
+}
+
+.oh-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--oh-noir);
+}
+
+.oh-scene picture, .oh-scene::after {
+  position: absolute;
+  inset: 0;
+}
+
+.oh-scene .oh-landscape { inset-block: -8%; }
+.oh-scene .oh-stardust {
+  inset: -10% auto auto -8%;
+  width: 68%;
+  height: 58%;
+  opacity: .46;
+  mask-image: radial-gradient(ellipse, black 12%, transparent 72%);
+}
+
+.oh-ending .oh-stardust {
+  inset-inline: auto -8%;
+  opacity: .35;
+}
+
+.oh-scene .oh-mist {
+  inset: 0 -12%;
+  opacity: .44;
+  mask-image: linear-gradient(transparent, black 30% 74%, transparent);
+}
+.oh-scene::after { content: ''; }
+
+/* Sunrise. Leave the path and the figure below the title unobstructed. */
+.oh-wake-head {
+  margin-inline: calc(-1 * var(--oh-gutter));
+  padding: clamp(5rem, 9vw, 10rem) var(--oh-gutter) var(--oh-space-16);
+  min-height: clamp(30rem, 53vw, 60rem);
+  text-align: center;
+}
+
+.oh-wake-head .oh-scene::after {
+  background:
+    linear-gradient(var(--oh-ink), transparent 38%, transparent 79%, var(--oh-ivory)),
+    radial-gradient(ellipse 42% 34% at 50% 31%, var(--oh-glass), transparent);
+}
+
+.oh-wake-head .oh-mist { inset-block: 34% -22%; }
+
+.oh-day .oh-wake-head .oh-index { color: var(--oh-champagne-on); }
+.oh-day .oh-wake-head .oh-index::before,
+.oh-day .oh-wake-head .oh-index::after {
+  content: '';
+  width: var(--oh-space-10);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.oh-wake-head .oh-index::after { transform: rotate(180deg); }
+
+.oh-wake-title {
+  color: var(--oh-ivory);
+  margin: 0;
+  font: 320 clamp(3rem, 7.8vw, 8rem) / 1.04 var(--oh-font-display);
+  font-variation-settings: 'opsz' 144;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.oh-wake-title span + span {
+  color: var(--oh-champagne-on);
+  font-style: italic;
+}
+
+/* Return to the journal. Keep the moon clear of the phone and the
+ * download link on a dark part of the landscape. */
+.noctalia-observatory .oh-ending {
+  --ending-edge: max(var(--oh-gutter), (100% - var(--oh-content)) / 2);
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--oh-space-8);
+  padding: clamp(9rem, 15vw, 17rem) var(--ending-edge) clamp(var(--oh-space-16), 9vw, 10rem);
+}
+
+.oh-ending .oh-scene::after {
+  background:
+    linear-gradient(var(--oh-ivory), transparent 14%, transparent 76%, var(--oh-ink)),
+    linear-gradient(90deg, var(--oh-glass) 0%, rgb(3 4 13 / 68%) 48%, transparent 73%);
+}
+
+.oh-ending .oh-landscape img { object-position: 90% 23%; }
+.oh-ending-portal {
+  grid-area: 1 / 2;
+  justify-self: end;
+  width: min(100%, 22rem);
+  /* The moon stays at two thirds of the viewport, even on wide screens. */
+  margin-right: min(0px, (var(--oh-content) - 100vw) / 4);
+}
+.oh-ending-portal .phone-frame { width: min(80%, 16rem); }
+.oh-ending .oh-lede { color: var(--oh-ivory-80); }
+
+@media (min-width: 48rem) and (max-width: 64rem) {
+  .oh-ending .oh-lede { max-width: 90%; }
+}
+
+@media (max-width: 47.999rem) {
+  .oh-wake-head {
+    min-height: clamp(26rem, 140vw, 45rem);
+    padding-top: clamp(5rem, 24vw, 10rem);
+  }
+  .oh-wake-title { font-size: clamp(2.5rem, 10vw, 4.5rem); }
+  .oh-wake-head .oh-scene::after {
+    background:
+      linear-gradient(var(--oh-ink), transparent 42%, transparent 75%, var(--oh-ivory)),
+      radial-gradient(ellipse 72% 24% at 50% 27%, var(--oh-glass), transparent);
+  }
+  .noctalia-observatory .oh-ending {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--oh-space-6);
+    padding-block: clamp(6rem, 24vw, 10rem) var(--oh-space-10);
+  }
+  .oh-ending .oh-landscape img { object-position: 50% 20%; }
+  .oh-ending-portal {
+    --phone-offset: 31vw;
+    grid-area: auto;
+    justify-self: center;
+    margin-right: var(--phone-offset);
+    width: min(calc(100% - var(--phone-offset)), 22rem);
+  }
+  .oh-ending-portal .phone-frame { width: min(39vw, 11rem); }
+  .oh-ending .oh-scene::after {
+    background: linear-gradient(var(--oh-ivory), transparent 13%, transparent 27%, var(--oh-glass) 57%, var(--oh-ink));
+  }
+}

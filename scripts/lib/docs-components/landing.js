@@ -1,28 +1,10 @@
 const { escapeHtml } = require('../docs-source-utils');
 const { getAndroidStoreUrl } = require('../docs-site-config');
-const { night } = require('../../../docs-src/config/symbol-atlas-six-assets.json');
+const { horizon, renderLandscape, renderSymbolIndex } = require('./landing-atlas');
 
 // The preview links to the very same entries as the night journey. Their
 // translations, artwork, transcription and symbols all live in page.home.
 const SAMPLES = ['dream-floating', 'dream-doors', 'dream-harbour'];
-
-// Both transparent planes are already published with the night atlas.
-// The template stays inert on slow connections and in the static layout.
-function skyPlane(name, { avif, webp, width, height }) {
-  return `<picture class="oh-${name}">
-    <source type="image/avif" media="(max-width: 42rem)" srcset="${avif[480]}">
-    <source type="image/avif" srcset="${avif[960]}">
-    <source type="image/webp" media="(max-width: 42rem)" srcset="${webp[480]}">
-    <img src="${webp[960]}" width="${width}" height="${height}" alt="" decoding="async" fetchpriority="low">
-  </picture>`;
-}
-
-const horizon = `<template id="oh-horizon">
-  <div class="oh-horizon" aria-hidden="true">
-    ${skyPlane('galaxy', night.layer)}
-    ${skyPlane('clouds', night.accent)}
-  </div>
-</template>`;
 
 function renderSamples(body, copy) {
   const entries = new Map(Array.from(
@@ -65,7 +47,8 @@ const orbit = `<svg class="oh-orbit" viewBox="0 0 600 600" aria-hidden="true" fi
   </g>
 </svg>`;
 
-function renderLanding(body, { meta, lang, routePath }) {
+function renderLanding(body, context) {
+  const { meta, lang, routePath } = context;
   if (!body.includes('<!-- landing:hero -->')) return body;
   const copy = Object.fromEntries(Object.entries(meta.landingHero).map(([key, text]) => [key, escapeHtml(text)]));
   const how = body.match(/<section id="([^"]+)" class="oh-manifesto"/)?.[1];
@@ -116,6 +99,9 @@ function renderLanding(body, { meta, lang, routePath }) {
   return body.replace('<!-- landing:hero -->', hero)
     .replace(promise, (tag) => `${tag}<i data-lucide="${icons.shift()}"></i>`)
     .replace('<!-- landing:journal -->', `${horizon}<div class="oh-manifesto-visual reveal"><div class="phone-frame">${phone}</div></div>`)
+    .replace('<!-- landing:symbols -->', renderSymbolIndex(context))
+    .replace('<!-- landing:sunrise -->', renderLandscape('sky'))
+    .replace('<!-- landing:moonrise -->', renderLandscape('moon'))
     .replace('<!-- landing:phone -->', phone);
 }
 

@@ -362,15 +362,6 @@
   height: 1.05rem;
 }
 
-.oh-symbol svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.oh-symbols-cta {
-  text-align: center;
-}
-
 /* ---------------------------------------------------------------- */
 /* 2. The journal and four ways to use it. */
 .noctalia-observatory .oh-manifesto {
@@ -748,138 +739,14 @@
 }
 
 /* ---------------------------------------------------------------- */
-/* 4. Symbols: a typographic index, every question kept visible      */
-/* ---------------------------------------------------------------- */
-
-.noctalia-observatory :is(#symboles, #symbols, #simbolos, #traumsymbole, #simboli) {
-  padding: clamp(6rem, 10vw, 9rem) var(--oh-gutter) clamp(var(--oh-space-16), 7vw, 6rem);
-}
-
-:is(#symboles, #symbols, #simbolos, #traumsymbole, #simboli) > .oh-section-head {
-  max-width: 1240px;
-}
-
-.oh-symbols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(var(--oh-space-4), 3vw, var(--oh-space-10));
-  max-width: 1240px;
-  margin: 0 auto var(--oh-space-12);
-  border-top: 1px solid var(--oh-line);
-  counter-reset: oh-symbol;
-}
-
-.oh-symbol {
-  position: relative;
-  display: block;
-  padding: var(--oh-space-6) var(--oh-space-8) 1.6rem 0;
-  border-bottom: 1px solid var(--oh-line);
-  color: inherit;
-  text-decoration: none;
-  counter-increment: oh-symbol;
-}
-
-.oh-symbol::before {
-  content: counter(oh-symbol, decimal-leading-zero);
-  position: absolute;
-  top: 1.85rem;
-  right: 0;
-  font-family: var(--oh-font-body);
-  font-weight: 500;
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
-  color: var(--oh-ivory-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.oh-symbol-name {
-  display: block;
-  font-family: var(--oh-font-display);
-  font-variation-settings: 'opsz' 144;
-  font-weight: 300;
-  font-size: clamp(1.8rem, 3.3vw, 3.1rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  color: var(--oh-ivory);
-  transition:
-    color var(--oh-normal) ease,
-    transform 300ms var(--oh-ease-out);
-}
-
-.oh-symbol-q {
-  display: block;
-  margin-top: 0.65rem;
-  font-family: var(--oh-font-body);
-  font-weight: 300;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  color: var(--oh-ivory-muted);
-  text-wrap: pretty;
-}
-
-.oh-symbol svg {
-  position: absolute;
-  right: 0;
-  bottom: 1.7rem;
-  color: var(--oh-champagne);
-  opacity: 0;
-  transform: translate3d(-4px, 4px, 0);
-  transition:
-    opacity var(--oh-normal) ease,
-    transform 300ms var(--oh-ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a.oh-symbol:hover .oh-symbol-name {
-    color: var(--oh-champagne-on);
-    transform: translate3d(0.25rem, 0, 0);
-  }
-
-  a.oh-symbol:hover svg {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-a.oh-symbol:focus-visible {
-  outline: 2px solid var(--oh-champagne);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-a.oh-symbol:focus-visible svg {
-  opacity: 1;
-  transform: none;
-}
-
-@media (min-width: 900px) {
-  .oh-symbols {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* ---------------------------------------------------------------- */
 /* 8. Opening the eyes: back to night, the eyes reopen onto the app  */
 /* ---------------------------------------------------------------- */
-
-.noctalia-observatory .oh-ending {
-  display: grid;
-  gap: clamp(var(--oh-space-8), 5vw, var(--oh-space-16));
-  align-items: center;
-  max-width: var(--oh-content);
-  margin: 0 auto;
-  padding-block: var(--oh-space-8) clamp(var(--oh-space-12), 6vw, 6rem);
-}
 
 .oh-ending-portal {
   position: relative;
   display: flex;
   justify-content: center;
   background: radial-gradient(ellipse closest-side, var(--oh-champagne-12), transparent);
-}
-
-.oh-ending-portal .phone-frame {
-  width: min(64%, 15rem);
 }
 
 .oh-ending-copy {
@@ -924,7 +791,7 @@ a.oh-symbol:focus-visible svg {
 
 .oh-ending-title .oh-accent-line {
   color: var(--oh-champagne-on);
-  text-shadow: 0 0 48px rgba(234, 212, 180, 0.22);
+  font-style: italic;
   letter-spacing: -0.045em;
 }
 
@@ -934,14 +801,6 @@ a.oh-symbol:focus-visible svg {
 }
 
 @media (min-width: 48rem) {
-  .noctalia-observatory .oh-ending {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  }
-
-  .oh-ending-portal .phone-frame {
-    width: min(85%, 18rem);
-  }
-
   .oh-ending-copy {
     text-align: left;
   }
@@ -1279,40 +1138,11 @@ a.oh-symbol:focus-visible svg {
   opacity: 0;
 }
 
-/* 05 Waking: the single ivory chapter, in the palette's light mode.
- * A CSS dawn opens it, a dusk closes it; champagne is never text here. */
+/* The capture screen and the plans share an ivory surface. */
 .oh-day {
-  --dawn: clamp(8rem, 24svh, 15rem);
-  --dusk: clamp(7rem, 18svh, 12rem);
-  position: relative;
-  isolation: isolate;
-  padding-block: var(--dawn) var(--dusk);
   color: var(--oh-light-text);
-}
-
-/* Keep the title and the last answer entirely on ivory at every text size. */
-.oh-day::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(3, 4, 13, 0) 0,
-    #0b0e1f calc(var(--dawn) * 0.14),
-    #252a45 calc(var(--dawn) * 0.32),
-    #574a5c calc(var(--dawn) * 0.48),
-    #a48d88 calc(var(--dawn) * 0.62),
-    #e2cdb4 calc(var(--dawn) * 0.76),
-    #f8eedf calc(var(--dawn) * 0.88),
-    var(--oh-ivory) var(--dawn),
-    var(--oh-ivory) calc(100% - var(--dusk)),
-    #efe0cb calc(100% - var(--dusk) * 0.8),
-    #8f7a7c calc(100% - var(--dusk) * 0.55),
-    #2b2c45 calc(100% - var(--dusk) * 0.25),
-    rgba(3, 4, 13, 0) 100%
-  );
+  background: var(--oh-ivory);
+  padding-bottom: var(--oh-space-12);
 }
 
 .oh-day .oh-index,
@@ -1361,35 +1191,11 @@ a.oh-symbol:focus-visible svg {
   scroll-margin-top: var(--oh-nav-height);
 }
 
-.oh-wake-head,
 .oh-wake-signature,
 .oh-features,
 .oh-readout {
   max-width: var(--oh-content);
   margin: 0 auto;
-}
-
-.oh-wake-head {
-  padding-top: var(--oh-space-6);
-}
-
-.oh-wake-title {
-  margin: 0;
-  font-family: var(--oh-font-display);
-  font-variation-settings: 'opsz' 144;
-  font-weight: 300;
-  font-size: clamp(2.5rem, 14vw, 10rem);
-  line-height: 0.93;
-  letter-spacing: -0.045em;
-  color: var(--oh-light-text);
-}
-
-.oh-wake-title span {
-  display: block;
-}
-
-.oh-wake-title span + span {
-  padding-left: min(14vw, 14rem);
 }
 
 .oh-wake-signature {

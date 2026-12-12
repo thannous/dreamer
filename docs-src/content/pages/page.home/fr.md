@@ -45,7 +45,74 @@
     "previous": "Extrait précédent",
     "next": "Extrait suivant"
   },
-  "activeNav": "resources"
+  "activeNav": "resources",
+  "landingSymbols": {
+    "water": {
+      "name": "Eau",
+      "question": "Eau calme, inondation ou profondeur ?"
+    },
+    "falling": {
+      "name": "Chute",
+      "question": "Peur, lâcher-prise ou sensation physique ?"
+    },
+    "flying": {
+      "name": "Voler",
+      "question": "Vous dirigiez-vous ou dériviez-vous ?"
+    },
+    "teeth": {
+      "name": "Dents",
+      "question": "Douleur, apparence ou perte ?"
+    },
+    "snake": {
+      "name": "Serpent",
+      "question": "Menace, curiosité ou familiarité ?"
+    },
+    "spider": {
+      "name": "Araignée",
+      "question": "Toile, morsure ou observatrice silencieuse ?"
+    },
+    "dog": {
+      "name": "Chien",
+      "question": "Compagnon connu ou chien inconnu ?"
+    },
+    "cat": {
+      "name": "Chat",
+      "question": "Affectueux, distant ou agressif ?"
+    },
+    "house": {
+      "name": "Maison",
+      "question": "Dans quelle pièce êtes-vous entré ?"
+    },
+    "car": {
+      "name": "Voiture",
+      "question": "Qui conduisait, et vers où ?"
+    },
+    "door": {
+      "name": "Porte",
+      "question": "Ouverte, verrouillée ou inconnue ?"
+    },
+    "fire": {
+      "name": "Feu",
+      "question": "Chaleur, danger ou après-coup ?"
+    },
+    "death": {
+      "name": "Mort",
+      "question": "Qui ou quoi prenait fin ?"
+    },
+    "chase": {
+      "name": "Poursuite",
+      "question": "Qui vous poursuivait, et où ?"
+    },
+    "ocean": {
+      "name": "Mer",
+      "question": "Rivage, large ou tempête ?"
+    },
+    "forest": {
+      "name": "Forêt",
+      "question": "Perdu, à l’abri ou en exploration ?"
+    }
+  },
+  "landingAllSymbols": "Explorer les 240 symboles"
 }
 ---
 
@@ -478,8 +545,8 @@
         <p class="oh-starmap-stat reveal"><span>Maison apparaît dans 3 rêves sur 10.</span> <a href="symboles/maison">Explorer ce que cela peut signifier <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <!-- 4. Symbols: a typographic index -->
-    <section id="symboles">
+    <!-- 4. Illustrated symbol dictionary -->
+    <section id="symboles" class="oh-dictionary">
         <div class="oh-section-head reveal">
             <div>
                 <span class="oh-index" aria-hidden="true">5 h</span>
@@ -488,84 +555,14 @@
             <p class="oh-lede">Parcourez 240 symboles fréquents, chacun avec des questions de contexte et des associations possibles. Ce qui compte, c’est la scène et ce que vous y avez ressenti, plus qu’une définition figée.</p>
         </div>
 
-        <div class="oh-symbols reveal">
-            <a href="symboles/eau" class="oh-symbol">
-                <span><span class="oh-symbol-name">Eau</span><span class="oh-symbol-q">Eau calme, inondation ou profondeur ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/chute" class="oh-symbol">
-                <span><span class="oh-symbol-name">Chute</span><span class="oh-symbol-q">Peur, lâcher-prise ou sensation physique ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/voler" class="oh-symbol">
-                <span><span class="oh-symbol-name">Voler</span><span class="oh-symbol-q">Vous dirigiez-vous ou dériviez-vous ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/dents" class="oh-symbol">
-                <span><span class="oh-symbol-name">Dents</span><span class="oh-symbol-q">Douleur, apparence ou perte ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/serpent" class="oh-symbol">
-                <span><span class="oh-symbol-name">Serpent</span><span class="oh-symbol-q">Menace, curiosité ou familiarité ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/araignee" class="oh-symbol">
-                <span><span class="oh-symbol-name">Araignée</span><span class="oh-symbol-q">Toile, morsure ou observatrice silencieuse ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/chien" class="oh-symbol">
-                <span><span class="oh-symbol-name">Chien</span><span class="oh-symbol-q">Compagnon connu ou chien inconnu ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/chat" class="oh-symbol">
-                <span><span class="oh-symbol-name">Chat</span><span class="oh-symbol-q">Affectueux, distant ou agressif ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/maison" class="oh-symbol">
-                <span><span class="oh-symbol-name">Maison</span><span class="oh-symbol-q">Dans quelle pièce êtes-vous entré ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/voiture" class="oh-symbol">
-                <span><span class="oh-symbol-name">Voiture</span><span class="oh-symbol-q">Qui conduisait, et vers où ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/porte" class="oh-symbol">
-                <span><span class="oh-symbol-name">Porte</span><span class="oh-symbol-q">Ouverte, verrouillée ou inconnue ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/feu" class="oh-symbol">
-                <span><span class="oh-symbol-name">Feu</span><span class="oh-symbol-q">Chaleur, danger ou après-coup ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/mort" class="oh-symbol">
-                <span><span class="oh-symbol-name">Mort</span><span class="oh-symbol-q">Qui ou quoi prenait fin ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/poursuite" class="oh-symbol">
-                <span><span class="oh-symbol-name">Poursuite</span><span class="oh-symbol-q">Qui vous poursuivait, et où ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/mer" class="oh-symbol">
-                <span><span class="oh-symbol-name">Mer</span><span class="oh-symbol-q">Rivage, large ou tempête ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-            <a href="symboles/foret" class="oh-symbol">
-                <span><span class="oh-symbol-name">Forêt</span><span class="oh-symbol-q">Perdu, à l’abri ou en exploration ?</span></span>
-                <i data-lucide="arrow-up-right"></i>
-            </a>
-        </div>
-
-        <div class="oh-symbols-cta reveal">
-            <a href="guides/dictionnaire-symboles-reves" class="oh-btn-quiet">
-                <i data-lucide="book-open"></i> Explorer les 240 symboles <i data-lucide="arrow-right"></i>
-            </a>
-        </div>
+        <!-- landing:symbols -->
     </section>
 
     <!-- 5. Waking: an ivory dawn, the capture screen, then the app in five parts -->
     <div class="oh-day">
     <section id="fonctionnalites" class="oh-wake" data-chapter="waking">
         <div class="oh-wake-head">
+            <!-- landing:sunrise -->
             <span class="oh-index reveal" aria-hidden="true">7 h 10</span>
             <h2 class="oh-wake-title reveal"><span>Au</span> <span>réveil</span></h2>
         </div>
@@ -761,6 +758,7 @@
 
     <!-- 8. Opening the eyes: back to night, the eyes reopen onto the app -->
     <section class="oh-ending" data-chapter="ending">
+        <!-- landing:moonrise -->
         <div class="oh-ending-portal reveal">
             <div class="phone-frame oh-ending-phone">
                 <!-- landing:phone -->

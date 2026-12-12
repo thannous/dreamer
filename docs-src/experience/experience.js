@@ -450,9 +450,26 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = (t) => t * t * (3 - 2 * t);
 let activeLenis = null;
 
-/* Dawn: one fixed layer whose opacity follows the night's progress, from
- * ink in the dream to a champagne glow before the ivory chapter, then a
- * faint morning light at the end. Opacity only. */
+// The two landscapes share the dawn tint's scroll measurements. The
+// stars reuse the transparent sky from the opening scene.
+const initLandscape = (chapter) => {
+  const picture = chapter.querySelector('.oh-landscape');
+  if (!picture) return null;
+  const stars = chapter.querySelector('.oh-stardust');
+  const mist = chapter.querySelector('.oh-mist');
+  let last;
+  return (rect, viewport) => {
+    const progress = clamp((viewport - rect.top) / (viewport + rect.height), 0, 1);
+    if (progress === last) return;
+    last = progress;
+    const offset = progress - 0.5;
+    picture.style.transform = `translate3d(0, ${offset * 12}%, 0)`;
+    if (stars) stars.style.transform = `translate3d(${offset * -8}%, ${offset * 24}%, 0)`;
+    if (mist) mist.style.transform = `translate3d(${offset * 15}%, ${offset * -26}%, 0)`;
+  };
+};
+
+/* Dawn: one fixed layer whose opacity follows the night's progress. */
 const initDawn = () => {
   const main = document.querySelector('.noctalia-observatory');
   if (!main) return;
@@ -464,20 +481,23 @@ const initDawn = () => {
     ['.oh-dreams', 0, 0.55],
     ['.oh-understand', 0.55, 0.5],
     ['.oh-symbols', 0.7, 0.5],
-    ['.oh-day', 1, 0.1],
+    ['.oh-wake-head', 1, 0.5],
     ['.oh-ending', 0.35, 0.5],
   ]
     .map(([selector, value, anchor]) => ({ el: document.querySelector(selector), value, anchor }))
-    .filter((stop) => stop.el && !stop.el.classList.contains('oh-journey-source'));
+    .filter((stop) => stop.el && !stop.el.classList.contains('oh-journey-source'))
+    .map((stop) => ({ ...stop, draw: initLandscape(stop.el) }));
   if (!stops.length) return;
   let frame = 0;
   const update = () => {
     frame = 0;
-    const mid = window.innerHeight * 0.5;
-    const points = stops.map(({ el, value, anchor }) => {
+    const viewport = window.innerHeight;
+    const mid = viewport * 0.5;
+    const points = stops.map(({ el, value, anchor, draw }) => {
       const rect = el.getBoundingClientRect();
-      return { y: rect.top + rect.height * anchor - mid, value };
+      return { rect, draw, y: rect.top + rect.height * anchor - mid, value };
     });
+    for (const point of points) point.draw?.(point.rect, viewport);
     let value = points[0].y > 0 ? 0 : points[points.length - 1].value;
     for (let i = 0; i < points.length - 1; i += 1) {
       const a = points[i];
@@ -494,6 +514,8 @@ const initDawn = () => {
   };
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', request);
+  // Opening a feature or an FAQ moves the lake even without a scroll.
+  if ('ResizeObserver' in window) new ResizeObserver(request).observe(main);
   update();
 };
 
