@@ -1,3 +1,4 @@
+import { createDreamOrbit } from './dream-orbit.js';
 import { attachDreamDrag } from './dream-drag.js';
 
 function dreamArrows(move) {
@@ -20,7 +21,9 @@ function dreamArrows(move) {
 
 // Keep the original article and its reader. Only the caption changes at the
 // second stop, so the painting, title and focus stay put on a round trip.
-export function createDreamGallery(stage, map) {
+export function createDreamGallery(stage, map, title) {
+  const write = stage.querySelector('.oh-dream-write');
+  const orbit = createDreamOrbit(stage);
   const slots = [...stage.querySelectorAll('.oh-dream-slot')];
   const entries = slots.map(slot => {
     const card = slot.querySelector('.oh-dream');
@@ -45,21 +48,17 @@ export function createDreamGallery(stage, map) {
     analysis.firstElementChild.textContent = excerpt.dataset.insight;
     analysis.lastElementChild.textContent = excerpt.dataset.question;
     caption.after(analysis);
-    return { slot, card, image, portrait, caption, excerpt, open, analysis };
+    return { slot, card, body: excerpt.closest('.oh-dream-body'), image, portrait, lens: frame, caption, excerpt, open, analysis };
   });
   const controls = document.createElement('div');
   controls.className = 'oh-gallery-controls';
   const position = document.createElement('span');
+  position.className = 'sr-only';
   position.setAttribute('aria-live', 'polite');
   position.setAttribute('aria-atomic', 'true');
   let selected = -1;
   let phase = 0;
   let onMapSelection;
-  let progress = 0;
-  const approach = ({ image, portrait }) => {
-    image.style.transform = `scale(${1 + progress * 0.075})`;
-    portrait.style.setProperty('--oh-glide', `${progress * 24}%`);
-  };
   const render = () => {
     const { caption, analysis, open } = entries[selected];
     const active = document.activeElement;
@@ -80,11 +79,13 @@ export function createDreamGallery(stage, map) {
     const restoreStar = phase === 2 && map.contains(active);
     entries.forEach(({ slot }, i) => { slot.hidden = i !== index; });
     selected = index;
-    approach(next);
+    orbit.select(next);
+    next.body.prepend(title);
+    next.body.append(write);
     next.card.append(map);
     render();
-    position.textContent = String(index + 1).padStart(2, '0') + ' / ' + entries.length;
-    if (restoreStar) active.focus({ preventScroll: true });
+    position.textContent = next.body.querySelector('.oh-dream-title').textContent;
+    if (restoreStar || active === write) active.focus({ preventScroll: true });
     else if (active === prev?.open && phase === 0) next.open.focus({ preventScroll: true });
   };
   const move = (direction, event) => {
@@ -113,12 +114,12 @@ export function createDreamGallery(stage, map) {
         phase = step;
         render();
       }
-      if (progress === position) return;
-      progress = position;
-      approach(entries[selected]);
+      orbit.update(position, step === 2);
     },
     destroy() {
       detach();
+      orbit.destroy();
+      stage.prepend(write);
       stage.removeEventListener('keydown', onKey);
       controls.remove();
       entries.forEach(({ slot, card, image, portrait, caption, excerpt, open, analysis }) => {

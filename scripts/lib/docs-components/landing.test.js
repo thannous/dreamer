@@ -30,7 +30,7 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   }
 
   const excerpts = [...page.querySelectorAll('.oh-dream-excerpt')];
-  expect(excerpts).toHaveLength(10);
+  expect(excerpts).toHaveLength(3);
   expect(page.querySelectorAll('.oh-starmap-dream')).toHaveLength(excerpts.length);
   for (const key of ['insight', 'question']) {
     const readings = excerpts.map(node => node.dataset[key]?.trim());
@@ -58,6 +58,55 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   expect(links.get(copy.how)).toBe('#' + page.querySelector('[data-chapter="manifesto"]').id);
 });
 
+it.each(siteConfig.languages)('connects each %s story to its own words, symbols and local writer', (lang) => {
+  const { meta, body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages/page.home', lang + '.md'));
+  const page = document.createElement('div');
+  page.innerHTML = renderLanding(body, createRenderContext({ manifest, entryId: 'page.home', meta }));
+  const entries = [...page.querySelectorAll('.oh-dream-slot .oh-dream')];
+  const stories = [...page.querySelectorAll('.oh-starmap-dream')];
+  const stars = [...page.querySelectorAll('.oh-star-item')];
+  expect(entries.map(entry => entry.id)).toEqual(['dream-floating', 'dream-harbour', 'dream-doors']);
+  expect(entries.map(entry => entry.dataset.symbols)).toEqual(['1,2', '2,14', '13,15,10']);
+  expect(stars.map(star => Number(star.dataset.sym))).toEqual([1, 2, 14, 13, 10, 15]);
+  expect(page.querySelector('.oh-starmap-progress, .oh-starmap-step, .oh-starmap-stat')).toBeNull();
+  for (const [index, story] of stories.entries()) {
+    const entry = entries[index];
+    const ids = entry.dataset.symbols.split(',');
+    expect(story.dataset.symbols).toBe(entry.dataset.symbols);
+    expect(story.querySelector('h3').textContent).toBe(entry.querySelector('h3').textContent);
+    expect(story.querySelector('.oh-starmap-text').textContent).toBe(entry.querySelector('.oh-dream-excerpt').textContent);
+    expect(Array.from(story.querySelectorAll('mark.oh-sym-word'), word => word.dataset.sym).sort()).toEqual([...ids].sort());
+    const links = [...page.querySelectorAll(`.oh-link[data-dream="${index}"]`)];
+    expect(links).toHaveLength(ids.length * (ids.length - 1) / 2);
+    for (const link of links) {
+      expect(ids).toContain(link.dataset.a);
+      expect(ids).toContain(link.dataset.b);
+      expect(link.nextElementSibling.classList.contains('oh-link-tip')).toBe(true);
+      expect(link.nextElementSibling.getAttribute('d')).toBe(link.getAttribute('d'));
+    }
+  }
+  for (const star of stars) {
+    const tooltip = star.querySelector('[role="tooltip"]');
+    expect(star.querySelector('button').getAttribute('aria-describedby')).toBe(tooltip.id);
+    const related = entries.filter(entry => entry.dataset.symbols.split(',').includes(star.dataset.sym));
+    const lines = [...tooltip.querySelectorAll('li')];
+    expect(lines).toHaveLength(related.length);
+    related.forEach((entry, i) => expect(lines[i].textContent).toContain(entry.querySelector('h3').textContent));
+  }
+  expect(page.querySelectorAll('button.oh-dream-write')).toHaveLength(1);
+  const write = page.querySelector('.oh-dreamspace-stage > button.oh-dream-write');
+  expect(write.textContent.trim()).toBe(meta.landingDreams.write);
+  expect(write.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  expect(write.hidden).toBe(true);
+  expect(write.getAttribute('aria-haspopup')).toBe('dialog');
+  const dialog = page.querySelector('dialog.oh-writer');
+  expect(dialog.querySelector('h2').textContent).toBe(meta.landingDreams.writer.heading);
+  expect(dialog.querySelector('iframe').getAttribute('sandbox')).toBe('allow-scripts allow-downloads');
+  const sheet = dialog.querySelector('template').content;
+  expect(sheet.querySelector('textarea').placeholder).toBe(meta.landingDreams.writer.prompt);
+  expect(sheet.querySelector('button').textContent).toBe(meta.landingDreams.writer.save);
+});
+
 it.each(siteConfig.languages)('pairs the %s symbol links and landscapes with their atlas paintings', (lang) => {
   const { meta, body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages/page.home', lang + '.md'));
   // Translators may reorder the keys independently of the art direction.
@@ -82,7 +131,7 @@ it.each(siteConfig.languages)('pairs the %s symbol links and landscapes with the
     } else if (['spider', 'snake'].includes(id)) {
       expect(image.getAttribute('src')).toBe(`/img/seo/symbols-v2/${id}-240w.webp`);
     } else {
-      expect(mapImages).toContain(image.getAttribute('src'));
+      if (['door', 'chase', 'ocean', 'forest'].includes(id)) expect(mapImages).toContain(image.getAttribute('src'));
       expect(image.getAttribute('src')).toContain(`/${id === 'chase' ? 'chased' : id}-160w.webp`);
     }
   }

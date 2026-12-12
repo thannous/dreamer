@@ -16,13 +16,8 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   // Native vertical scrolling always owns the playhead.
   const beat = 0.75;
   const flightEnd = 0.85;
-  const labels = {
-    en: 'What connects them', fr: 'Ce qui les relie',
-    de: 'Was sie verbindet', es: 'Lo que los conecta',
-    it: 'Cosa li collega', pt: 'O que os conecta',
-  };
   const copy = [head.querySelector('h2').textContent, closing.textContent,
-    labels[document.documentElement.lang.slice(0, 2)] || labels.en];
+    understanding.querySelector('h2').textContent];
   track.style.height = `${100 * (1 + copy.length * beat)}svh`;
   const progressLabels = {
     en: 'Scroll to explore', fr: 'Faites défiler pour explorer', de: 'Scrollen zum Entdecken',
@@ -63,12 +58,8 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
   });
   const marker = document.createComment('constellation position for static fallback');
   map.before(marker);
-  pin.prepend(title);
-  // The account card is placed from this height, so it never covers a wrapped heading.
-  const sizing = new ResizeObserver(() => pin.style.setProperty('--oh-journey-title-height', `${title.offsetHeight}px`));
-  sizing.observe(title);
   pin.append(progress);
-  const gallery = createDreamGallery(cards, map);
+  const gallery = createDreamGallery(cards, map, title);
   head.classList.add('oh-journey-source');
   closing.classList.add('oh-journey-source');
   understanding.classList.add('oh-journey-source');
@@ -87,6 +78,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
     if (percent !== lastPercent) { lastPercent = percent; meter.setAttribute('aria-valuenow', String(percent)); }
     if (index !== lastIndex) {
       lastIndex = index;
+      if (index !== 2 && map.contains(document.activeElement)) dots[index].focus({ preventScroll: true });
       map.inert = index !== 2;
       pin.classList.toggle('is-map', index === 2);
       meter.setAttribute('aria-valuetext', `${index + 1}/3, ${copy[index]}`);
@@ -97,7 +89,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
         else dot.removeAttribute('aria-current');
       });
     }
-    gallery.update(index, clamp(position / 2));
+    gallery.update(index, p);
     const mapProgress = clamp((position - 2) / flightEnd);
     if (state.mapActive !== (index === 2) || mapProgress !== state.mapProgress) {
       state.mapActive = index === 2;
@@ -119,7 +111,7 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
     seen = entry.isIntersecting && entry.intersectionRatio >= 0.5;
     schedule();
   }, { threshold: [0, 0.5] });
-  observer.observe(title);
+  observer.observe(pin);
   const gates = new MutationObserver(schedule);
   gates.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('scroll', schedule, { passive: true });
@@ -132,9 +124,8 @@ export function initDreamJourney(heroReady, seek = top => window.scrollTo({ top,
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      observer.disconnect(); gates.disconnect(); sizing.disconnect();
+      observer.disconnect(); gates.disconnect();
       pin.classList.remove('is-map');
-      pin.style.removeProperty('--oh-journey-title-height');
       track.style.height = '';
       marker.replaceWith(map); title.remove(); progress.remove(); gallery.destroy();
       [head, closing, understanding].forEach(el => el.classList.remove('oh-journey-source'));

@@ -7,7 +7,7 @@ function createSkyMotion(doc, shared, media, main, dreams, header) {
   let onScreen = true;
   let drawHorizon, openingHeight;
   const clamp = value => Math.max(0, Math.min(1, value));
-  const blocked = () => !onScreen || win.__EXP_TIER__ === 'static' || reduced.matches || doc.hidden || doc.documentElement.classList.contains('oh-lightbox-open') || doc.querySelector('.oh-intro-overlay') || doc.documentElement.classList.contains('exp-intro-pending');
+  const blocked = () => !onScreen || win.__EXP_TIER__ === 'static' || reduced.matches || doc.hidden || doc.documentElement.classList.contains('oh-lightbox-open') || doc.documentElement.classList.contains('oh-writing') || doc.querySelector('.oh-intro-overlay') || doc.documentElement.classList.contains('exp-intro-pending');
   const schedule = () => { if (!raf && !blocked()) raf = win.requestAnimationFrame(tick); };
   function tick(now) {
     raf = 0;

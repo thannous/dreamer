@@ -1,0 +1,629 @@
+/* A single sky for the painting, the reading and the constellation. */
+.oh-dream-write {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: var(--oh-space-3);
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--oh-control);
+  margin: var(--oh-space-4) auto;
+  padding: var(--oh-space-3) var(--oh-space-6);
+  border: 1px solid var(--oh-champagne-light);
+  border-radius: var(--oh-radius-pill);
+  background: linear-gradient(115deg, var(--oh-ivory), var(--oh-champagne));
+  box-shadow: 0 0 var(--oh-space-8) var(--oh-champagne-12), var(--oh-shadow);
+  color: var(--oh-on-champagne);
+  font: 500 var(--oh-text-base)/1.3 var(--oh-font-body);
+  cursor: pointer;
+  text-decoration: none;
+  text-shadow: none;
+  transition: transform var(--oh-normal) var(--oh-ease-out);
+}
+.oh-dreamspace-stage > .oh-dream-write { display: flex; }
+.oh-dream-write[hidden] { display: none; }
+.oh-dream-write svg { flex: none; }
+.oh-dream-write:focus-visible, .oh-dream-nav:focus-visible {
+  outline: 2px solid var(--oh-champagne-light);
+  outline-offset: var(--oh-space-1);
+}
+.oh-dream-write:active { transform: scale(.98); }
+.oh-journey-source { display: none !important; }
+.exp-journey .oh-dreams { padding-top: var(--oh-space-4); }
+.exp-journey .oh-dreamspace-pin {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+}
+.exp-journey .oh-dreamspace-stage {
+  --art-width: min(36vw, 55svh, 31rem);
+  --column-gap: clamp(var(--oh-space-12), 9vw, 9rem);
+  --story-gap: clamp(var(--oh-space-3), 2svh, var(--oh-space-6));
+  --circle: 50%;
+  --sky-shadow: 0 2px var(--oh-space-3) var(--oh-ink);
+  position: absolute;
+  inset: var(--oh-nav-height) 0 var(--oh-space-8);
+  width: min(90%, calc(var(--art-width) + var(--column-gap) + 28rem));
+  margin-inline: auto;
+  display: grid;
+  align-content: center;
+  touch-action: pan-y pinch-zoom;
+}
+
+.exp-journey .oh-dream-list {
+  grid-area: 1 / 1;
+  display: block;
+  min-width: 0;
+}
+.exp-journey .oh-dream {
+  display: grid;
+  grid-template-columns: var(--art-width) minmax(0, 1fr);
+  column-gap: var(--column-gap);
+  align-items: center;
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.exp-journey .oh-dream-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--story-gap);
+  padding: 0;
+  color: var(--oh-ivory);
+  text-shadow: var(--sky-shadow);
+}
+.exp-journey .oh-dream-body::before {
+  content: '';
+  position: absolute;
+  inset: -35% -12% -35% 31%;
+  z-index: -1;
+  background: radial-gradient(ellipse, var(--oh-glass), transparent 70%);
+  pointer-events: none;
+}
+.exp-journey .oh-dream-write { grid-row: 4; margin: 0; }
+.exp-journey .oh-dream-body > :is(.oh-dream-meta, .oh-dream-symbols, .oh-dream-more) { display: none; }
+.exp-journey .oh-dream-title {
+  grid-row: 2;
+  font: 350 clamp(2.15rem, min(5vw, 7.8svh), 4.65rem)/1.02 var(--oh-font-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  animation: oh-dream-arrive var(--oh-reveal) var(--oh-ease-out);
+}
+@keyframes oh-dream-arrive {
+  from { opacity: 0; transform: translateY(var(--oh-space-2)); }
+}
+
+.oh-journey-title {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--oh-space-3);
+  margin: 0;
+  color: var(--oh-champagne);
+  font: 500 var(--oh-text-xs)/1.4 var(--oh-font-body);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+}
+.oh-journey-title::before {
+  content: '✦';
+  font-size: var(--oh-text-lg);
+  text-shadow: 0 0 var(--oh-space-3) var(--oh-champagne);
+}
+.oh-journey-phrase {
+  grid-area: 1 / 2;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--oh-normal) ease, visibility var(--oh-normal);
+}
+.oh-journey-phrase.is-current { opacity: 1; visibility: visible; }
+
+/* All three captions share a row. Inactive captions reserve their lines so
+ * even a long translation cannot move the painting during a dissolve. */
+.exp-journey .oh-dream-body > :is(.oh-gallery-caption, .oh-analysis-demo, .oh-starmap-text) {
+  grid-area: 3 / 1;
+  /* Visibility must return immediately for focus restoration after Escape. */
+  transition: opacity var(--oh-normal) ease var(--oh-fast);
+}
+.exp-journey .oh-dream-body > [inert],
+.exp-journey .oh-dreamspace-pin:not(.is-map) .oh-starmap-text {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--oh-fast) ease, visibility 0s var(--oh-fast);
+}
+.oh-dream-body > .oh-starmap-text, .oh-gallery-caption .oh-dream-excerpt,
+.oh-analysis-insight, .oh-analysis-question {
+  margin: 0;
+  color: var(--oh-ivory);
+  font-size: clamp(var(--oh-text-base), 1.52vw, var(--oh-text-xl));
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.oh-analysis-question {
+  margin-top: var(--oh-space-3);
+  color: var(--oh-champagne-light);
+  font: italic 400 var(--oh-text-xl)/1.35 var(--oh-font-display);
+}
+.exp-journey .oh-dream-open {
+  position: static;
+  min-height: var(--oh-control);
+  margin-top: var(--oh-space-1);
+  padding: 0;
+  color: var(--oh-champagne);
+  font-size: var(--oh-text-sm);
+  text-shadow: inherit;
+}
+.exp-journey .oh-dream-open::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.exp-journey .oh-dream-open::after {
+  content: '↗';
+  display: inline-block;
+  margin-left: var(--oh-space-2);
+  transition: transform var(--oh-normal) var(--oh-ease-out);
+}
+.exp-journey .oh-dream-open:is(:hover, :focus-visible)::after { transform: translate(15%, -15%); }
+
+/* Three planes at one focal point. The rim stays sharp as the painting
+ * tilts, and the orbital dust persists while the stars become interactive. */
+.oh-portrait {
+  position: relative;
+  grid-area: 1 / 1;
+  width: var(--art-width);
+  aspect-ratio: 1;
+  perspective: calc(var(--art-width) * 2.3);
+  pointer-events: none;
+}
+.oh-portrait::before, .oh-portrait::after {
+  content: '';
+  position: absolute;
+  border-radius: var(--circle);
+  transition: opacity var(--oh-reveal) var(--oh-ease-film);
+}
+.oh-portrait::before {
+  inset: -3%;
+  border: 1px solid var(--oh-line-strong);
+  outline: 1px dotted var(--oh-star-glow);
+  outline-offset: var(--oh-space-2);
+  box-shadow: 0 0 var(--oh-space-16) var(--oh-star-glow);
+}
+.oh-portrait::after {
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, transparent 52%, var(--oh-reading-shade) 81%);
+  box-shadow: inset 0 0 var(--oh-space-8) var(--oh-star-glow), inset 0 0 0 1px var(--oh-champagne);
+}
+.oh-portrait-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--circle);
+  background-color: var(--oh-ink-raised);
+  animation: oh-appear var(--oh-reveal) var(--oh-ease-film);
+  transition: opacity var(--oh-reveal) ease;
+}
+@keyframes oh-appear { from { opacity: 0; } }
+.oh-portrait .oh-dream-img {
+  position: absolute;
+  height: 100%;
+  aspect-ratio: auto;
+  object-position: center 42%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.oh-orbit-dust {
+  position: absolute;
+  z-index: 1;
+  inset: -40%;
+  width: 180%;
+  height: 180%;
+  max-width: none;
+  transition: opacity var(--oh-reveal) var(--oh-ease-film);
+}
+.is-map .oh-portrait-frame { opacity: .14; }
+.is-map .oh-portrait::after, .is-map .oh-orbit-dust { opacity: .25; }
+.is-map .oh-portrait::before { opacity: .54; }
+.oh-gallery-controls {
+  grid-area: 1 / 1;
+  position: relative;
+  align-self: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--oh-space-4);
+  width: var(--art-width);
+  z-index: 4;
+  transform: translateY(calc(var(--art-width) / 2 + var(--oh-space-12)));
+  pointer-events: none;
+}
+.oh-gallery-controls::before {
+  content: '✧';
+  color: var(--oh-champagne);
+}
+.oh-gallery-prev { order: -1; }
+.oh-dream-nav {
+  width: var(--oh-control);
+  height: var(--oh-control);
+  padding: 0;
+  border-radius: var(--circle);
+  border: 1px solid var(--oh-line-strong);
+  color: var(--oh-champagne);
+  background: var(--oh-reading-shade);
+  font-size: 1.35rem;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: opacity var(--oh-fast) ease, background-color var(--oh-fast) ease;
+}
+.oh-dream-nav:disabled { opacity: .3; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .oh-dream-nav:enabled:hover { background-color: var(--oh-champagne-12); }
+  .oh-dream-write:hover { transform: translateY(-2px); }
+}
+
+.oh-journey-progress {
+  position: absolute; z-index: 5; right: 0; top: 50%; transform: translateY(-50%);
+  width: 10px; height: clamp(calc(3 * var(--oh-control)), 16svh, 150px);
+  pointer-events: none; color: var(--oh-champagne);
+}
+.oh-journey-progress-track, .oh-journey-progress-fill {
+  position: absolute; inset: 0; width: 1px; margin: 0 auto;
+  background: var(--oh-line-strong);
+}
+.oh-journey-progress-fill {
+  background: var(--oh-champagne); transform-origin: top;
+}
+.oh-journey-progress-dot {
+  position: absolute; left: 50%; width: var(--oh-control); height: var(--oh-control);
+  transform: translate(-50%, -50%); padding: 0; border: 0; background: transparent;
+  pointer-events: auto; cursor: pointer; touch-action: manipulation;
+}
+.oh-journey-progress-dot::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 6px; height: 6px;
+  border: 1px solid rgba(234, 212, 180, 0.7); border-radius: 50%; background: #201d30;
+}
+.oh-journey-progress-dot.is-past::after { background: var(--oh-champagne); }
+.oh-journey-progress-dot.is-current::after {
+  background: #fff5df; box-shadow: 0 0 0 3px var(--oh-champagne-12), 0 0 9px var(--oh-star-glow);
+}
+.oh-journey-progress-dot:focus-visible { outline: 1px solid var(--oh-champagne); border-radius: 50%; }
+.oh-journey-progress::after {
+  content: ''; position: absolute; bottom: 0; left: 2px;
+  width: 6px; height: 6px; border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor; transform: rotate(45deg);
+}
+
+html.exp-journey.exp-starmap .oh-starmap {
+  --star-size: clamp(var(--oh-space-8), 4.5vw, var(--oh-space-16));
+  position: relative;
+  justify-self: center;
+  grid-area: 1 / 1;
+  transition: opacity var(--oh-reveal) var(--oh-ease-film), visibility var(--oh-reveal);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  z-index: 1;
+}
+
+html.exp-journey.exp-starmap .oh-starmap-stage,
+html.exp-journey.exp-starmap .oh-starmap-map {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.exp-journey .oh-starmap-story { display: none; }
+.exp-journey .oh-starmap-sky { mask-image: radial-gradient(ellipse, black, transparent 70%); }
+.exp-journey .oh-starmap-map::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  background: radial-gradient(ellipse, var(--oh-reading-shade), transparent 70%);
+}
+
+.exp-journey .oh-star-item { transform: translate(-50%, calc(-.5 * var(--star-size))); }
+.exp-journey .oh-star img {
+  width: var(--star-size);
+  height: var(--star-size);
+}
+.exp-journey .oh-star-name { margin-top: 0; font-size: clamp(.68rem, 1.15vw, var(--oh-text-sm)); }
+.exp-journey .oh-star-item:not(.is-glow, :hover, :focus-within, .is-pinned) img { opacity: .7; }
+
+html.exp-starmap .oh-sym-word::after {
+  transform: scaleX(0);
+  transition: transform 450ms var(--oh-ease-film);
+}
+
+html.exp-starmap .oh-sym-word.is-marked {
+  color: var(--oh-champagne-on);
+}
+
+html.exp-starmap .oh-sym-word.is-marked::after {
+  transform: none;
+}
+
+.oh-sym-ghost {
+  position: fixed;
+  z-index: 130;
+  margin: 0;
+  color: var(--oh-champagne-on);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  pointer-events: none;
+  text-shadow: 0 0 12px rgba(234, 212, 180, 0.9);
+  will-change: transform, opacity;
+}
+
+.oh-sym-ghost::after {
+  display: none;
+}
+
+/* Scroll-driven symbol comet: a readable word carried by a champagne light. */
+.oh-symbol-comet {
+  top: 0;
+  left: 0;
+  padding: 0.2em 0.65em;
+  border: 1px solid rgba(255, 231, 190, 0.65);
+  border-radius: var(--oh-radius-pill);
+  background: radial-gradient(ellipse, #544335 0%, #242032 75%);
+  color: #fff5df;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  box-shadow: 0 0 10px var(--oh-star-glow), 0 0 28px var(--oh-line-strong);
+  text-shadow: 0 0 8px var(--oh-star-glow);
+}
+
+.oh-symbol-comet::before {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff9eb;
+  box-shadow: 0 0 8px #fff1cd, 0 0 18px var(--oh-champagne);
+}
+
+.oh-comet-trail, .oh-comet-arrival {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 129;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.oh-comet-trail {
+  width: 30px;
+  height: 3px;
+  border-radius: 50%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, #fff0ce);
+  box-shadow: 0 0 8px var(--oh-star-glow);
+}
+
+.oh-comet-arrival {
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--oh-champagne);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff5df55, transparent 65%);
+  box-shadow: 0 0 18px var(--oh-star-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oh-symbol-comet, .oh-comet-trail, .oh-comet-arrival { display: none; }
+}
+
+html.exp-starmap .oh-star-item {
+  transition: opacity 500ms ease, visibility 0s;
+}
+
+html.exp-starmap .oh-star-item:not(.is-born) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--oh-normal) ease, visibility 0s linear var(--oh-normal);
+}
+
+html.exp-starmap .oh-star-item:not(.is-born) img {
+  transform: scale(0.3);
+}
+
+html.exp-starmap .oh-star::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--star-size);
+  height: var(--star-size);
+  margin-left: calc(-.5 * var(--star-size));
+  border-radius: 50%;
+  box-shadow: 0 0 26px 10px rgba(234, 212, 180, 0.5);
+  transform: scale(calc(0.82 + var(--c, 1) * 0.14));
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+html.exp-starmap .oh-star-item.is-glow .oh-star::before {
+  opacity: 1;
+}
+
+html.exp-starmap .oh-link {
+  vector-effect: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1100ms var(--oh-ease-film), stroke-width 600ms ease, opacity var(--oh-normal) ease;
+}
+
+html.exp-starmap .oh-link.is-drawn {
+  stroke-dashoffset: 0;
+}
+
+html.exp-starmap .oh-link-tip {
+  stroke: var(--oh-ivory);
+  stroke-width: 5px;
+  stroke-linecap: round;
+  stroke-dasharray: 0.02 2;
+  stroke-dashoffset: 0.02;
+  vector-effect: none;
+  opacity: 0;
+}
+
+html.exp-starmap .oh-link-tip.is-running {
+  animation: oh-tip 1100ms var(--oh-ease-film) forwards;
+}
+
+@keyframes oh-tip {
+  from {
+    stroke-dashoffset: 0.02;
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    stroke-dashoffset: -0.98;
+    opacity: 0;
+  }
+}
+
+
+.exp-journey .oh-starmap[inert] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.exp-journey .oh-star-item:not(.is-related, :hover, :focus-within, .is-pinned) { opacity: .63; }
+.exp-journey .oh-star-item.is-related img { box-shadow: 0 0 0 1px var(--oh-champagne), 0 0 var(--oh-space-6) var(--oh-star-glow); }
+.exp-journey .oh-star-card { width: min(12rem, 52vw); }
+
+@media (max-width: 720px) and (min-height: 551px) {
+  .exp-journey .oh-dreamspace-stage {
+    --art-width: min(56vw, 29svh, 17rem);
+    --story-gap: var(--oh-space-3);
+    width: calc(100% - var(--oh-space-5));
+    bottom: var(--oh-space-4);
+  }
+  .exp-journey .oh-dream {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: var(--oh-space-8);
+    text-align: center;
+  }
+  .exp-journey .oh-dream-body { max-width: 25rem; }
+  .exp-journey .oh-dream-body::before { inset: 20% -10% -16%; }
+  .exp-journey .oh-dream-title { font-size: clamp(1.7rem, 4.2svh, 2.4rem); }
+  .oh-journey-title { justify-self: center; grid-template-columns: auto auto; font-size: .68rem; }
+  .oh-journey-title::before { display: none; }
+  .exp-journey .oh-dream-write { justify-self: center; }
+  .oh-gallery-controls {
+    width: min(100%, calc(var(--art-width) + 10rem));
+    align-self: start;
+    justify-self: center;
+    justify-content: space-between;
+    transform: translateY(calc((var(--art-width) - var(--oh-control)) / 2));
+  }
+  .oh-gallery-controls::before { display: none; }
+  .oh-journey-progress { right: calc(-1 * var(--oh-space-2)); top: 64%; }
+  .oh-dream-body > .oh-starmap-text, .oh-gallery-caption .oh-dream-excerpt, .oh-analysis-insight { line-height: 1.42; }
+  .oh-analysis-question { margin-top: var(--oh-space-2); font-size: var(--oh-text-lg); }
+  html.exp-journey.exp-starmap .oh-starmap { width: var(--art-width); }
+}
+@media (max-height: 720px) {
+  .exp-journey .oh-dreamspace-stage { --story-gap: var(--oh-space-2); bottom: var(--oh-space-2); }
+  .oh-dream-body > .oh-starmap-text, .oh-gallery-caption .oh-dream-excerpt, .oh-analysis-insight { font-size: var(--oh-text-sm); line-height: 1.4; }
+  .exp-journey .oh-dream-open, .oh-analysis-question { margin-top: 0; }
+  .oh-analysis-question { font-size: var(--oh-text-base); }
+}
+@media (max-width: 720px) and (min-height: 551px) and (max-height: 720px) {
+  .exp-journey .oh-dreamspace-stage { --art-width: 25svh; }
+  .exp-journey .oh-dream { row-gap: var(--oh-space-5); }
+  .exp-journey .oh-dream-title { font-size: clamp(1.4rem, 4svh, 1.75rem); }
+}
+@media (max-height: 550px) {
+  .exp-journey .oh-dreamspace-stage {
+    --art-width: min(28vw, 40svh);
+    --column-gap: var(--oh-space-10);
+    top: var(--oh-space-16);
+  }
+  .exp-journey .oh-dream-title { font-size: clamp(1.15rem, 5svh, 1.75rem); }
+  .oh-gallery-controls { transform: translateY(calc(var(--art-width) / 2 + var(--oh-space-8))); }
+  .oh-journey-title { font-size: .68rem; }
+}
+@media (max-height: 720px), (min-width: 721px) and (max-width: 900px) {
+  html.exp-journey.exp-starmap .oh-starmap { --star-size: var(--oh-space-6); }
+  .exp-journey .oh-star-item:not(.is-related, :hover, :focus-within, .is-pinned) .oh-star-name { opacity: 0; }
+  .exp-journey .oh-star-card { font-size: var(--oh-text-xs); padding: var(--oh-space-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oh-dream-write { transition: none; }
+  .oh-dream-write:hover, .oh-dream-write:active { transform: none; }
+}
+
+html.oh-writing { overflow: hidden; }
+.oh-writer {
+  width: min(36rem, 92vw);
+  --sheet-height: 100dvh;
+  --sheet-size: min(36rem, var(--sheet-height) * .86);
+  height: var(--sheet-size);
+  inset: calc(var(--sheet-top, 0px) + (var(--sheet-height) - var(--sheet-size)) / 2) 0 auto;
+  margin: 0 auto;
+  padding: clamp(var(--oh-space-4), 4vw, var(--oh-space-10));
+  color: var(--oh-ivory);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-lg);
+  background: radial-gradient(ellipse at top, var(--oh-ink-raised), var(--oh-ink));
+  box-shadow: var(--oh-shadow);
+}
+.oh-writer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oh-space-4);
+}
+.oh-writer::backdrop { background: var(--oh-reading-shade); backdrop-filter: blur(6px); }
+.oh-writer-close {
+  position: absolute;
+  top: var(--oh-space-2);
+  right: var(--oh-space-2);
+  width: var(--oh-control);
+  height: var(--oh-control);
+  border: 0;
+  background: none;
+  color: var(--oh-champagne);
+  font-size: var(--oh-text-xl);
+  cursor: pointer;
+}
+.oh-writer h2 {
+  margin: 0;
+  padding-right: var(--oh-control);
+  font: 400 clamp(1.75rem, 5vw, 2.75rem)/1.1 var(--oh-font-display);
+}
+.oh-writer h2::before { content: '✦'; margin-right: var(--oh-space-3); font-size: .6em; color: var(--oh-champagne); }
+.oh-writer p { margin: 0; font-size: var(--oh-text-sm); line-height: 1.45; }
+.oh-writer-page { width: 100%; min-height: 7rem; flex: 1; border: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .oh-writer[open] { animation: oh-dream-arrive var(--oh-normal) var(--oh-ease-out); }
+}
+@media (max-height: 520px) {
+  .oh-writer[open] { padding: var(--oh-space-3); gap: var(--oh-space-2); --sheet-size: calc(var(--sheet-height) * .94); }
+  .oh-writer h2 { font-size: var(--oh-text-xl); }
+}

@@ -1258,7 +1258,15 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     });
     const map = screen.getByRole('button', 'Ce qui les relie', { visible: true });
     await expect(map).toBeVisible();
+    expect(await browser.locator('.oh-dream-slot').count()).toBe(3);
+    expect(await browser.locator('.oh-starmap-progress').count()).toBe(0);
+    expect(await browser.locator('.oh-star').count()).toBe(6);
     await app.screenshot('landing-gallery');
+    const write = screen.getByRole('button', 'Raconter mon rêve', { visible: true });
+    await write.tap();
+    await expect(browser.locator('dialog.oh-writer[open]')).toBeVisible();
+    await browser.locator('.oh-writer-close').tap();
+    await expect.poll(() => browser.evaluate(() => document.activeElement === document.querySelector('.oh-dream-write'))).toBe(true);
     await map.tap();
     // The same buttons span all three steps. Wait for the map itself.
     await expect(browser.locator('.oh-starmap:not([inert])')).toBeVisible();
@@ -1270,12 +1278,12 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await app.screenshot('landing-comets');
     // Resizing during a flight must remeasure its endpoints, even at the same progress.
     await browser.setViewport({ width: width === 390 ? 320 : 1100, height });
-    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap-step')?.textContent ?? null)).toBe('2');
+    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-harbour');
     expect(await browser.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     const previous = screen.getByRole('button', 'Rêve précédent', { visible: true });
     await previous.focus();
     await browser.keyboard.press('Enter');
-    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap-step')?.textContent ?? null)).toBe('1');
+    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-floating');
     await expect(previous).toBeDisabled();
     await app.screenshot('landing-reversed');
 
@@ -1313,6 +1321,10 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     }))).toEqual({ scenes: 2, extraScripts: 0 });
 
     await browser.emulateMedia({ reducedMotion: 'reduce' });
+    // Changing the OS preference must not reload the local writing sheet.
+    await expect.poll(() => browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');
+    expect(await browser.locator('.oh-writer-page[srcdoc]').count()).toBe(1);
+    expect(await browser.locator('.oh-orbit-dust').count()).toBe(0);
     await app.open('/fr/');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');
