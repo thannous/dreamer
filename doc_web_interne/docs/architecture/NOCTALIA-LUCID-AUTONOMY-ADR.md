@@ -14,33 +14,15 @@ interprété les sources absentes comme des suppressions.
 
 ## Décision
 
-Lucid utilise les expériences déjà persistées dans son propre état, par scope
-invité ou utilisateur. `lib/lucid/observations.ts` projette texte de rappel,
-notes et liaison de capture vocale en observations de lecture. La projection
-n'est pas un second store ni un nouveau format de synchronisation. Les routines,
-la capture matinale, l'export et la suppression restent propriétaires de l'état
-Lucid existant.
-
-Le contrat de source d'entraînement est étroit : identifiant, titre et texte,
-avec informations facultatives utiles aux algorithmes. Il ne requiert ni
-`DreamAnalysis`, ni image, ni interprétation IA. Les nouveaux identifiants portent
-le préfixe `lucid:` et la provenance de l'expérience ; ils ne peuvent pas être
-confondus avec les anciens identifiants numériques du Journal. Les nouvelles
-suggestions doivent encore être confirmées avant de guider l'entraînement.
+Lucid tire ses observations de ses propres expériences. La provenance reste
+essentielle pour respecter les choix de l’utilisateur. Un droit commercial
+partagé ne vaut jamais consentement au partage des récits.
 
 Les références historiques du Journal sont conservées dans le scope qui les
 possédait, sans lecture implicite de leur récit. Une source devenue inaccessible
 par séparation produit ne constitue pas une suppression demandée. Les décisions
 de signes et préférences Atlas correspondantes ne doivent pas être effacées ou
 réassociées silencieusement à une observation portant un texte similaire.
-
-La composition racine monte le provider et les hosts Journal dans la variante
-Journal. Les routes Journal sont protégées dans la variante Lucid. La capture et
-la consultation depuis Lucid restent sous `/lucid/`. La déconnexion Lucid ne
-nettoie plus le cache Journal. Les fonctions communes d'identité restent
-disponibles ; le service d'abonnement existant ne devient pas un mécanisme
-d'import. Le partage d'un droit commercial ne vaut jamais consentement au partage
-des récits.
 
 ## Limites et alternatives
 
@@ -54,13 +36,9 @@ des récits.
   le bundle ni une baisse mesurée du temps de démarrage. Ces preuves restent
   distinctes des tests d'absence d'appels au runtime.
 
-## Acceptation
-
-Tests comportementaux de montage par variante, absence de lecture Journal même
-connecté, capture et relecture locales, scopes invités/comptes, conservation des
-références historiques et règles d'import TI-527. Types et tests de régression
-Journal sont vérifiés sur l'arbre final. La preuve native exige un binaire ou
-update JS attribué au SHA testé ; le Play installé antérieurement ne suffit pas.
+Les [tests d’observations](../../../apps/lucid/core/lib/__tests__/observations.test.ts)
+et de [composition](../../../apps/lucid/tests/routes/lucidRootLayout.test.tsx)
+couvrent ces frontières.
 
 Le [contrat de marque](../../../specs/noctalia-brand-contract.md) définit les
 promesses utilisateur ; ce document décrit la décision technique correspondante.

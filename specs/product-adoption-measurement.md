@@ -19,63 +19,17 @@ Imports, pre-existing journals, failed writes and updates to an existing dream d
 Clearing a journal/storage or resetting consent can change cohort membership; this is not a
 cross-device lifetime-user metric.
 
-## Existing and new events
+[Collection and consent](../shared/analytics/productAnalytics.ts) ·
+[Reporting thresholds and sample inputs](../scripts/product-funnel.test.js) ·
+[Privacy assessment](../doc_web_interne/docs/product-analytics-privacy-assessment.md)
 
-| Event | Trigger | Properties used |
-|---|---|---|
-| `onboarding_completed` (existing) | Onboarding completed | Existing categorical contract |
-| `recording_saved` (existing) | Durable save succeeds | Existing categorical contract |
-| `analysis_completed` (existing) | Result completes | Existing categorical contract |
-| `dream_save_milestone` (new) | First save / first qualifying return | `stage: first / return_7d`, `cohort_day: integer UTC day since Unix epoch` |
+## Operating limits
 
-The milestone's local state contains only first-save time and a returned boolean. It expires after
-seven days and is pruned on startup, foreground and save, and cleared on opt-out/remote disable.
-The existing journey ID still rotates after seven days. No additional identity is introduced;
-cohort aggregation uses the day/platform, so a return across journey rotation remains countable.
-The event ID retains existing retry deduplication. Consent withdrawal/queue loss may reduce
-observed counts, which are not estimates of all users.
-
-## Collection and privacy boundaries
-
-- Missing preference defaults to disabled on every platform. Existing explicit choices persist.
-- Existing onboarding/settings toggles enable or disable optional measurement. No new consent
-  is inferred from visiting a page, recording a dream or the operator's implementation request.
-- `EXPO_PUBLIC_PRODUCT_ANALYTICS_QA=true` disables collection for test builds, including queued
-  delivery. Use it before starting QA; never identify QA by inspecting dream text.
-- Client and server kill switches remain unchanged. This PR does not activate production collection.
-- Web uses the same first-party transport after opt-in, **with authenticated delivery only**.
-  Guest web events remain local until sign-in and expire after seven days; do not describe web
-  counts as representative of all guest usage. Android keeps its Play Integrity guest flow.
-- API/schema allowlists accept the new milestone and web platform. No RLS/grant/retention change.
-- Report outputs suppress product cohorts below 10, including outcomes/complements below 10.
-  No individual IDs, content, account data or raw event export are needed.
-
-The existing `doc_web_interne/docs/product-analytics-privacy-assessment.md` remains the source of
-release/privacy requirements. Opt-in implementation is technical preparation, not legal certification
-or proof that Store declarations are current. Its activation checklist remains unqualified here.
-
-## Reusable baseline
-
-Generate a bounded, SELECT-only query:
-
-```sh
-npm run analytics:baseline -- --from 2026-09-13 --to 2026-09-19 --as-of 2026-09-21 --sql
-```
-
-Run that query with the operator's authorized read-only SQL connection. Save **only the resulting
-aggregate JSON array** to a local untracked file, then:
-
-```sh
-npm run analytics:baseline -- --from 2026-09-13 --to 2026-09-19 --as-of 2026-09-21 \
-  --product /absolute/path/product-counts.json --web /absolute/path/website-counts.json \
-  --out /absolute/path/baseline
-```
-
-Omit `--web` when unavailable. The command writes Markdown and JSON with explicit unknowns.
-Dates are UTC; `--to` is inclusive and `--as-of` is an exclusive midnight cutoff. A cohort day
-matures after the whole day has had seven days of observation. Results remain provisional for
-another seven days to allow offline queues. Counts are observed, not a guarantee of completeness.
-Do not compare immature and mature return rates. Windows outside retained raw coverage are rejected.
+Use `npm run analytics:baseline -- --help` for aggregate inputs and SQL generation.
+Run queries only on an authorized read-only connection. Keep aggregate exports
+local and untracked. Observe cohort maturity and allow for late offline delivery.
+Guest web events require sign-in for delivery. Opt-out and queue expiry can lower
+observed counts.
 
 ## Website source
 
@@ -88,37 +42,10 @@ numerator with identical date/page scope. Clics par emplacement supplies diagnos
 Never sum per-link or daily unique-session rows into a deduplicated overall numerator, and never
 use GSC search clicks as the denominator. Play and web click sessions can overlap.
 
-Input contract (illustrative values, not production data):
+Verify processing and QA exclusion at the source. The partial September 20 test
+day cannot establish a clean baseline. The production event table was empty at
+the original audit. Exclude future QA traffic before testing. Dream text cannot
+identify a tester.
 
-```json
-{
-  "from": "2026-09-13",
-  "to": "2026-09-19",
-  "scope": "four_priority_pages",
-  "metric": "distinct_sessions_with_product_click",
-  "sessions": 100,
-  "click_sessions": 12,
-  "play_click_sessions": 8,
-  "web_app_click_sessions": 5,
-  "processing_complete": true,
-  "qa_excluded": true
-}
-```
-
-Only set `qa_excluded`/`processing_complete` after verification. Incompatible windows, incomplete
-processing and unqualified QA suppress the rate. Do not reuse the partial September 20 test day
-as a clean baseline. API access requires `analytics.readonly`; the report can also use verified
-aggregate exports from the existing exploration, without granting a new credential.
-
-## Delivery order
-
-1. Validate client, API and migration locally. Keep production switches off.
-2. Obtain explicit publication intent and complete the existing privacy/Store activation review.
-3. Apply the single additive allowlist/platform migration, then deploy the matching API.
-4. Deliver the client through the approved web/mobile path; enable collection only in the
-   authorized release after end-to-end consent/opt-out/QA validation.
-5. Re-run baseline. Verify event delivery, without private payloads. Wait for cohort maturity.
-
-The earlier synthetic Play dream cannot contaminate the current baseline: the production event
-table was empty when audited. Future manual production tests must be separately excluded before
-claiming a clean baseline; there is deliberately no private-content-based retrospective filter.
+Production collection requires a separate privacy and Store review, release
+authorization and end-to-end checks of consent, opt-out and QA exclusion.

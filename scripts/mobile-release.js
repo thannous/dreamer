@@ -10,7 +10,7 @@ const { requireBuildRuntimeEnvironment } = require('./lib/ios-build-environment'
 
 const ROOT = path.resolve(__dirname, '..');
 const STATE = 'release/mobile-versions.json';
-const APPS = ['noctalia', 'lucid', 'meditation'];
+const { APPS, countsAsPublished } = require('./lib/mobile-publication.cjs');
 const LEVELS = ['none', 'patch', 'minor', 'major'];
 // Commits about the tooling around the app (tests, CI, release scripts) never make it a
 // feature or a breaking release, whatever their type says: at most a patch.
@@ -294,7 +294,7 @@ function prepare(root, apps, allowMajor = false) {
 
 // Once a build of a version goes to App Review or past Play internal testing, that number is
 // spent: record the commit that build came from, so every later commit counts toward the next.
-function markPublished(root, app, ref) {
+function markPublished(root, app, ref, { evidence, dryRun = false } = {}) {
   if (!APPS.includes(app)) throw new Error('release:published takes one app: --app noctalia|lucid|meditation');
   const entry = verify(root, app);
   if (!/^[a-f0-9]{40}$/.test(ref ?? '')) throw new Error('release:published needs --ref <full commit SHA of the published build> (EAS gitCommitHash)');
@@ -302,6 +302,18 @@ function markPublished(root, app, ref) {
   catch { throw new Error(`Published build commit ${ref} is not in this history; fetch it first.`); }
   const shipped = JSON.parse(contents(root, ref, STATE) ?? 'null')?.apps?.[app]?.version;
   if (shipped !== entry.version) throw new Error(`The build at ${ref.slice(0, 12)} carries ${app} ${shipped ?? 'no version'}, not ${entry.version}.`);
+  if (dryRun || evidence !== undefined) {
+    if (!evidence) throw new Error('Publication preflight needs --evidence <JSON file with candidate and receipt>');
+    const data = fs.readFileSync(path.resolve(root, evidence), 'utf8');
+    let input;
+    try { input = JSON.parse(data); }
+    catch { throw new Error('Invalid publication evidence JSON'); }
+    if (!countsAsPublished(input?.candidate, input?.receipt)
+      || input.candidate.app !== app || input.candidate.version !== entry.version || input.candidate.sourceRef !== ref) {
+      throw new Error('No matching publication receipt for this build');
+    }
+    if (dryRun) return { app, version: entry.version, sourceRef: ref, eligible: true, dryRun: true };
+  }
   const state = readJson(root, STATE);
   state.apps[app] = { version: entry.version, sourceRef: ref, published: true, baseline: 'Published build source' };
   fs.writeFileSync(path.join(root, STATE), `${JSON.stringify(state, null, 2)}\n`);
@@ -311,17 +323,24 @@ function markPublished(root, app, ref) {
 function parseArgs(args) {
   const options = { action: args[0], app: process.env.NOCTALIA_APP_VARIANT === 'lucid' ? 'lucid' : 'noctalia', platform: null, id: null, dryRun: false, allowMajor: false };
   for (let i = 1; i < args.length; i++) {
+    if (options.action === 'published' && !['--app', '--ref', '--evidence', '--dry-run'].includes(args[i])) {
+      throw new Error('Use published --app APP --ref SHA [--evidence FILE] [--dry-run]');
+    }
     if (args[i] === '--app') options.app = args[++i];
     else if (args[i] === '--platform') options.platform = args[++i];
     else if (args[i] === '--id') options.id = args[++i];
     else if (args[i] === '--dry-run') options.dryRun = true;
     else if (args[i] === '--allow-major') options.allowMajor = true;
+    else if (args[i] === '--evidence') {
+      if (options.action !== 'published' || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Use published --evidence <file>');
+      options.evidence = args[++i];
+    }
     else if (args[i] === '--ref') options.ref = args[++i];
     else if (args[i] === '--message') options.message = args[++i];
     else throw new Error(`Unknown option: ${args[i]}`);
   }
   if (![...APPS, 'all'].includes(options.app)) throw new Error('Choose --app noctalia|lucid|meditation|all');
-  if (options.dryRun && !['submit-internal', 'update'].includes(options.action)) throw new Error('--dry-run is only available for submit-internal and update');
+  if (options.dryRun && !['submit-internal', 'update', 'published'].includes(options.action)) throw new Error('--dry-run is only available for submit-internal, update and published');
   if (options.message !== undefined && options.action !== 'update') throw new Error('--message is only available for update');
   if (options.ref !== undefined && options.action !== 'published') throw new Error('--ref is only available for published');
   return options;
@@ -455,7 +474,7 @@ function main(args = process.argv.slice(2), root = ROOT) {
     return;
   }
   if (options.action === 'published') {
-    console.log(JSON.stringify(markPublished(root, options.app, options.ref), null, 2));
+    console.log(JSON.stringify(markPublished(root, options.app, options.ref, options), null, 2));
     return;
   }
   if (options.action === 'update') {
@@ -501,7 +520,7 @@ function main(args = process.argv.slice(2), root = ROOT) {
     if (published.error || published.status !== 0) throw new Error(`EAS update failed: ${published.error?.message || published.status}`);
     return;
   }
-  if (!['plan', 'check', 'build', 'submit-internal'].includes(options.action)) throw new Error('Usage: mobile-release.js plan|prepare|published|check|verify|build|submit-internal|update|sync-versions|check-versions --app APP [--platform android|ios|all] [--id EAS_BUILD_ID] [--message TEXT] [--dry-run] [--allow-major]');
+  if (!['plan', 'check', 'build', 'submit-internal'].includes(options.action)) throw new Error('Usage: mobile-release.js plan|prepare|published|check|verify|build|submit-internal|update|sync-versions|check-versions --app APP [--platform android|ios|all] [--id EAS_BUILD_ID] [--message TEXT] [--dry-run] [--allow-major] [--ref SHA] [--evidence FILE]');
   const plans = apps.map(app => plan(root, app));
   if (options.action === 'plan') {
     console.log(JSON.stringify(plans, null, 2));

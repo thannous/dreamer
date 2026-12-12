@@ -8,49 +8,31 @@ La commande intégrée utilise la stack Supabase native jetable du lanceur backe
 mise exec -- npm run test:e2e:backend -- --runtime native --qualify-ti528
 ```
 
-Elle exécute sept parcours navigateur, le contrat de base, puis les quatre suites
-TI528 et leurs six cas, séquentiellement sur la même stack possédée. L'option
-`--qualify-ti528` s'exécute toujours sur une stack native possédée ; les anciennes
-options `--status-file` et `--prepare-only` (mode VM fourni) ont été supprimées avec
-Docker et sont refusées avant tout démarrage. Le service TesterArmy `backend` lance
-TI528 après des parcours tous réussis, sur sa propre stack et avec son propre statut
-privé, puis détruit cette stack exacte, y compris après un échec. Un échec de TI528,
-ou une campagne sans parcours réussi ni échoué, fait échouer l'arrêt du service
-(`SERVICE_STOP_FAILED`, sortie 3 du SDK) et `npm run test:e2e:backend` sort en 1 ;
-`--pass-with-no-tests` est refusé avec `--qualify-ti528`. Depuis le 4 décembre 2026,
-le contrôle `e2e-backend` de `verify:release` passe `--qualify-ti528` : TI528 fait
-partie de la preuve de release. La commande de reproduction
-conserve l'option.
+Le [guide backend](../e2e-backend-qualification.md) décrit le prérequis
+de stack locale. Le [lecteur de statut](../../../scripts/ti528/local-config.cjs)
+et ses [tests](../../../scripts/ti528/local-config.test.js) font autorité pour
+les cibles admises. Depuis le 4 décembre 2026, TI528 fait partie de la preuve
+de release. Une exécution Jest ordinaire peut ignorer les cas d’intégration.
 
-Les six cas couvrent pagination/synchronisation et isolation des propriétaires,
-admission concurrente, quotas invités et mensuels, idempotence des jobs, reprise
-des leases de dialogue et remboursement unique des jobs image expirés. Ils
-n'appellent aucun fournisseur IA ni service de paiement.
+Les six cas se répartissent entre [journal](../../../scripts/ti528/journal-local.test.ts),
+[admissions](../../../scripts/ti528/admission-local.test.ts),
+[travaux asynchrones](../../../scripts/ti528/jobs-local.test.ts) et
+[baux](../../../scripts/ti528/leases-local.test.ts).
+
+## Reproduction historique avec ports fixes
+
+Le [préparateur historique](../../../scripts/ti528/prepare-local.cjs) utilisait
+les ports 55321 et 55322. Après démarrage, le chemin du statut privé passait
+par `TI528_LOCAL_STATUS` à [db:qualify:local](../../../scripts/ti528/qualify-local.cjs).
+La commande native gère sa propre instance.
+
+## Résultat historique — 19 octobre 2026
 
 Le 19 octobre 2026, la source `967fe81f` avec les changements locaux du lot d'audit
 a passé les sept parcours, les 56 contrats DB et les six cas TI528 (quatre suites,
 aucun cas ignoré), avec sortie 0. Le journal privé est
 `/private/tmp/noctalia-backend-native-updated-20261019.log`. Cette preuve locale
 ne qualifie ni une application mobile, ni les Stores, ni la production.
-
-Le lecteur de statut accepte deux contrats explicites :
-
-- Stack gérée : reçu identifié par un ID de stack et un runtime reconnu, clés
-  locales présentes, API et PostgreSQL strictement sur `127.0.0.1`, ports distincts
-  entre 20000 et 32767, sans chemin API détourné, query ou fragment. Le même garde
-  de cible que le lanceur backend est appliqué avant tout client privilégié.
-- Ancien environnement TI528 : API exactement `http://127.0.0.1:55321` et base
-  PostgreSQL `127.0.0.1:55322/postgres`, sans query ni fragment ; ce contrat reste
-  inchangé. Une cible hébergée ou un port local arbitraire sans reçu géré n'est pas accepté.
-
-L'URL DB validée est transmise au vérificateur par `SUPABASE_DB_URL`, sans exposer
-son mot de passe dans les arguments affichés par npm. Les clés privilégiées
-restent dans le statut temporaire privé et ne vont ni dans Git ni dans le profil
-public Expo. Voir le [guide backend](../e2e-backend-qualification.md) pour les
-prérequis, les copies de migrations sans tâches HTTP externes actives et les
-artefacts. Sans `TI528_LOCAL_STATUS`, les quatre suites restent explicitement
-ignorées dans Jest ordinaire ; `db:qualify:local` refuse ce manque et ne peut pas
-le présenter comme une qualification réussie.
 
 ## Résultat historique — 8 septembre 2026
 
@@ -84,27 +66,6 @@ Le premier replay inchangé échouait dans `20260723143132_remove_location_subsy
 La correction versionnée ne change aucune vérification destructive : elle ajoute un retour anticipé uniquement lorsque toutes les huit relations nommées, quelle que soit leur nature, et toutes les 27 fonctions nommées sont absentes. Toute présence partielle conserve les contrôles historiques, empreintes et `DROP ... RESTRICT`.
 
 La copie temporaire de configuration conserve les migrations versionnées; seul le nom de projet, les ports et la liste de seed sont adaptés. `seed.sql` est référencé mais absent du dépôt : la liste devient vide dans la copie. Le bucket privé `dream-images`, absent des migrations, est provisionné explicitement comme infrastructure de fixture locale avant le scénario Storage.
-
-## Reproduction historique avec ports fixes
-
-Cette procédure conserve le mode TI528 d’origine ; elle n’est pas un prérequis
-pour la commande native intégrée ci-dessus.
-
-Le script de préparation copie exactement les migrations versionnées dans le projet dédié et adapte seulement nom, ports et seed absent. Il refuse un répertoire non reconnu, les liens symboliques et les migrations supplémentaires; il ne démarre, n'arrête et ne réinitialise aucun conteneur. Pour prouver un replay depuis zéro, utiliser ce répertoire uniquement lorsqu'aucun volume antérieur de ce projet n'existe. Une relance sur un volume existant ne constitue pas une nouvelle preuve de reconstruction.
-
-```sh
-npm run db:qualify:prepare
-node_modules/.bin/supabase start --help
-node_modules/.bin/supabase start --workdir /private/tmp/noctalia-ti528-db --exclude analytics,vector,studio,meta,edge-runtime,realtime,imgproxy
-umask 077
-node_modules/.bin/supabase status --workdir /private/tmp/noctalia-ti528-db -o json > /private/tmp/ti528-local-status.json
-TI528_LOCAL_STATUS=/private/tmp/ti528-local-status.json npm run db:qualify:local
-node scripts/ti528/seed-local.cjs /private/tmp/ti528-local-status.json /private/tmp/ti528-client-fixture.json
-```
-
-La commande `db:qualify:local` valide explicitement le fichier local, puis lance le contrat DB existant et les quatre suites d'intégration via `test:file`. Elle échoue en l'absence de fichier; elle ne peut pas présenter une suite ignorée comme une qualification réussie. Le script de seed crée de nouveaux comptes à chaque exécution : conserver le fichier existant pendant une session Android en cours.
-
-Dans ce mode historique sans reçu de stack gérée, le lecteur de statut et le script de seed refusent les ports autres que 55321/55322. Le statut contient une clé privilégiée exclusivement locale : garder ce fichier temporaire privé, ne jamais le committer ni le transmettre à l'application. Le fichier client ne contient que les paramètres publics et les identifiants synthétiques nécessaires à Android. Sans `TI528_LOCAL_STATUS`, le test est explicitement ignoré et n'accède à aucune base.
 
 Sources : [développement local Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started), [changelog vérifié](https://supabase.com/changelog), configuration et migrations versionnées. La limite de production n'est pas déduite de cette qualification locale.
 

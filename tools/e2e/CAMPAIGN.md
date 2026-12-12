@@ -16,16 +16,11 @@ mise exec -- npm run test:testerarmy:login
 mise exec -- npm run test:testerarmy:all
 ```
 
-The complete command builds the site, runs Dreamer with English/French/German
-and feature sheets enabled plus English with sheets disabled, verifies their
-coverage union, runs Lucid, Meditation and the site, executes the personas of
-the three apps through the saved ChatGPT Pro login, and qualifies the real local
-backend. Missing login, failed assertions, missing evidence or changing source fail
-the campaign. Authentication stays outside Git.
-
-One compact `tools/e2e/.e2e/full/<campaign>/report.json` references each immutable
-child report, command and environment. A failed step keeps the full result red;
-the runner continues independent steps so their evidence is still available.
+The [campaign runner](full-campaign.mjs) includes the built site, all three web apps,
+Dreamer’s [locale and feature contexts](campaign-contexts.mjs), personas using
+the saved ChatGPT login, and the owned local backend. Keep login data outside Git.
+Check each step in `tools/e2e/.e2e/full/<campaign>/report.json`. Independent steps
+can succeed after another step has failed.
 
 ## Focused commands
 
@@ -38,7 +33,7 @@ the runner continues independent steps so their evidence is still available.
 | Marketing site | `test:testerarmy:site -- run` | Generated multilingual pages and interactions; run `docs:build` first. |
 | Real local backend | `test:e2e:backend` | Owned disposable Supabase Auth/Postgres/PostgREST: durability, account isolation, offline recovery, server quotas, theme compatibility and Apple-token privacy. |
 | Optional hosted test branch | `test:e2e:branch` | Saved free/premium sessions; production and unlisted targets fail before network access. |
-| Native Release | `test:testerarmy:mobile -- <dreamer\|lucid\|meditation> <android\|ios> run` | One identified Release and one owned emulator/Simulator: automatically leased with Simlock when `E2E_DEVICE` is unset, or explicitly selected. |
+| Native Release | `test:testerarmy:mobile -- <dreamer\|lucid\|meditation> <android\|ios> run` | One identified Release on an [owned target](README.md#automatic-simlock-reservation). Use `E2E_SIMLOCK_PHYSICAL=never` for virtual devices only. |
 
 Use `--grep` or `--tag` to select a focused journey, for example:
 
@@ -53,18 +48,10 @@ cover failures a UI journey cannot safely reproduce.
 
 ## Evidence boundaries
 
-Mock UI passes prove the exercised interface and its local state transitions.
-The owned backend separately proves real local persistence/Auth/RLS; it blocks
-external AI, OAuth, analytics and billing. See the
-[backend qualification](../../doc_web_interne/docs/e2e-backend-qualification.md).
-Each backend test keeps a trace.md, but backend bodies drive the raw Playwright
-page and Supabase clients, which the trace does not record; the evidence is the
-assertion result, the outcome screenshot and the logs. No HTTP token payload is
-recorded.
+Mock UI, [local backend](../../doc_web_interne/docs/e2e-backend-qualification.md)
+and native Release results have different scopes. Backend traces omit raw Playwright
+and Supabase calls. Review the assertions, outcome screenshots and logs.
 
-The persistent Supabase branch is optional and excluded from the complete command:
-its committed allowlist is empty, so it remains refused until an owned test branch
-exists. No account is created to bypass that guard. Native Release runs require
-their own compiled candidate and device evidence and are not represented as web
-passes. Real microphone/OS permissions, background audio, Store purchase/restore,
-production services and deployment remain separate qualification boundaries.
+The optional hosted branch needs an allowlisted test target. Do not create a
+replacement account. Physical capture, real billing, production and deployment
+each need separate evidence.

@@ -11,15 +11,9 @@ Copy the localized text to the **Noctalia Meditation** records (`com.noctalia.me
 | Italiano | [it](it.json) | it | it-IT |
 | Português (Brasil) | [pt](pt.json) | pt-BR | pt-BR |
 
-| JSON field | App Store Connect | Google Play Console |
-| --- | --- | --- |
-| `name` | Name (30 characters) | App name (30 characters) |
-| `description` | Description (4,000 characters) | Full description (4,000 characters) |
-| `releaseNotes` | What's New, if available (4,000 characters); not used for the first App Store version | Release notes (500 characters per language), under the release rather than the listing |
-| `appStore.subtitle` | Subtitle (30 characters) | — |
-| `appStore.keywords` | Keywords (100 UTF-8 bytes) | — |
-| `appStore.promotionalText` | Promotional text (170 characters) | — |
-| `googlePlay.shortDescription` | — | Short description (80 characters) |
+[Listing tests](../tests/release/storeListings.test.ts) cover locale files and field limits.
+For the first App Store version, omit What’s New. Google Play release notes belong
+to the release. Keywords and promotional text are Apple-specific.
 
 Google Play has no separate keyword or promotional-text field on the main listing. See [Apple's app information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/), [Apple's platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/), [Google's listing instructions](https://support.google.com/googleplay/android-developer/answer/9859152), and [Google's release instructions](https://support.google.com/googleplay/android-developer/answer/9859348).
 

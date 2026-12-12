@@ -12,7 +12,8 @@ const localRoots = [
 const retiredDiagnostics = new Set(['response.json', 'sample.wav', 'sample.flac', 'sample.b64']);
 // AGENTS.md is the only instruction file. A tool that finds its own file reads
 // that one instead: Claude Code stops reading AGENTS.md once a CLAUDE.md exists.
-const otherInstructionFiles = new Set(['CLAUDE.md', 'GEMINI.md', '.cursorrules']);
+const otherInstructionFiles = new Set(['CLAUDE.md', 'GEMINI.md', '.cursorrules', 'AGENTS.override.md']);
+const toolRules = /(?:^|\/)(?:\.cursor\/rules\/.+\.(?:mdc|md)|\.github\/(?:copilot-instructions\.md|instructions\/.+\.instructions\.md))$/i;
 // ADR-003 emptied these root folders, and the lint, Jest, e2e zone, boundary and
 // security lists no longer name them: a file added there would escape those checks.
 const retiredSourceRoots = ['components/', 'constants/', 'context/', 'hooks/', 'lib/', 'mock-data/', 'services/'];
@@ -29,7 +30,7 @@ function ruleFor(file) {
   if (name === 'settings.local.json' || name === 'CLAUDE.local.md' || name.endsWith('.local.json')
     || name === '.env' || /^\.env.*\.local$/.test(name)
     || ['.env.real', '.env.supabase', 'credentials.json'].includes(name)) return 'private-local-configuration';
-  if (otherInstructionFiles.has(name)) return 'second-instruction-file';
+  if (otherInstructionFiles.has(name) || toolRules.test(file)) return 'second-instruction-file';
   if (retiredSourceRoots.some(prefix => file.startsWith(prefix))) return 'retired-source-folder';
   if (retiredConfiguration.test(file)) return 'retired-configuration';
   if (retiredTestRunner.test(file)) return 'retired-test-runner';

@@ -42,7 +42,7 @@ config.resolver.blockList = [
 // unused Reanimated presets, Supabase Realtime, release-only dev tooling...)
 // and the mock/QA-lab stubs keyed on build flags live in
 // scripts/metro-native-stubs.js. Local Expo Go can opt out of the RevenueCat
-// stub with NOCTALIA_DISABLE_RC_WEB_STUB=1 (see AGENTS.md).
+// stub with NOCTALIA_DISABLE_RC_WEB_STUB=1 (see doc_web_interne/docs/repository-operations.md).
 const upstreamResolveRequest = config.resolver.resolveRequest;
 if (isRevenueCatWebStubDisabled()) {
   console.warn(`[metro] ${RC_WEB_STUB_OPT_OUT}=1: bundling the real RevenueCat web SDK for native (Expo Go only).`);

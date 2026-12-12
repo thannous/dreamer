@@ -67,6 +67,30 @@ describe('synchronized build counters', () => {
 });
 
 describe('semantic release policy', () => {
+  it('preflights the exact build without writing and refuses mismatched evidence before any write', () => {
+    const root = fixture();
+    const ref = git(root, 'rev-parse', 'HEAD');
+    const file = path.join(root, 'release/mobile-versions.json');
+    const before = fs.readFileSync(file, 'utf8');
+    const candidate = { app: 'noctalia', platform: 'ios', version: '3.1.0', build: '7', sourceRef: ref };
+    const receipt = { ...candidate, channel: 'app-store', state: 'in-review' };
+    const args = ['published', '--app', 'noctalia', '--ref', ref, '--evidence', 'receipt.json'];
+    write(root, 'receipt.json', { candidate, receipt });
+    expect(markPublished(root, 'noctalia', ref, parseArgs([...args, '--dry-run']))).toMatchObject({ eligible: true, dryRun: true });
+    expect(() => main(['published', '--ref', ref, '--dry-run'], root)).toThrow('--evidence');
+    expect(() => main([...args, '--platform', '--dry-run'], root)).toThrow('Use published');
+    expect(() => main([...args, '--evidence'], root)).toThrow('--evidence');
+    expect(() => main(['verify', '--evidence', 'receipt.json'], root)).toThrow('--evidence');
+    expect(() => main([...args, '--app', 'lucid'], root)).toThrow('matching publication');
+    for (const change of [{ build: '8' }, { channel: 'testflight' }, { state: 'uploaded' }]) {
+      write(root, 'receipt.json', { candidate, receipt: { ...receipt, ...change } });
+      expect(() => main(args, root)).toThrow('matching publication');
+    }
+    write(root, 'receipt.json', '{invalid sensitive input');
+    expect(() => main(args, root)).toThrow('Invalid publication evidence JSON');
+    expect(fs.readFileSync(file, 'utf8')).toBe(before);
+  });
+
   it('uses explicit features and breaking markers, with a patch fallback', () => {
     expect(changeLevel('fix(audio): resume')).toBe('patch');
     expect(changeLevel('feat(lucid): new practice')).toBe('minor');

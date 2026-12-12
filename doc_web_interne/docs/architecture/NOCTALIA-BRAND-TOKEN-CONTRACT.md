@@ -1,57 +1,20 @@
 # Contrat de cohérence des couleurs Noctalia
 
-## Direction actuelle — 6 novembre 2026
+La direction du 6 novembre 2026 unifie les couleurs de Dreamer, Lucid et
+Meditation. Les peintures, la navigation et les contenus restent propres à
+chaque produit. Les rôles typographiques restent Fraunces pour les titres,
+Outfit pour l’interface et Lora pour les passages éditoriaux.
 
-Le propriétaire a validé la direction artistique de Noctalia et demandé son
-application exacte à Lucid et Meditation. `constants/noctaliaPalette.ts` devient
-la référence commune pour les fonds, textes, accents, états et matériaux de verre.
-Lucid utilise cette palette directement via son adaptateur ; Meditation garde
-son package autonome et reçoit des valeurs générées dans `constants/theme.ts`
-et `global.css` par `npm run theme:generate` à la racine. Ne pas éditer ces blocs
-à la main. `npm run theme:check` vérifie que les trois sorties sont à jour.
+Le [générateur](../../../scripts/generate-theme-css.mjs) et les
+[correspondances de couleurs](../../../scripts/check-brand-tokens.js)
+conservent le sens propre à chaque application de `champagne-on`.
 
-Les trois apps emploient Fraunces regular pour les titres, Outfit pour
-l'interface et Lora pour les passages éditoriaux. Les peintures et contenus
-propres aux pratiques restent en place. La navigation utilise les mêmes teintes,
-reflets et contours ; son organisation et ses destinations restent propres au produit.
-
-## Sémantique explicite
-
-- Journal : `champagne-on` correspond à `accentText`, pour le texte accentué sur
-  les surfaces de lecture.
-- Meditation : `champagne-text` correspond à `accentText` ; `champagne-on`
-  correspond à `textOnAccent`, pour le texte sur un remplissage accentué.
-- Les fonds de cartes Journal peuvent venir de `noctaliaDesign.surface` plutôt
-  que de la palette opaque `journalTheme`. Les mappings ne confondent pas ces
-  deux usages.
-
-Ces conventions existantes sont contrôlées, pas renommées dans ce lot. Un futur
-package doit exposer des rôles non ambigus et conserver des adaptateurs produit.
-Le contrat fonctionnel reste `specs/noctalia-brand-contract.md`.
-
-## Périmètre des contrôles
-
-Le contrôle porte sur les couleurs des palettes Journal dark/light/morning/
-afterglow et Meditation dark/light. Les surfaces calculées par
-`getNoctaliaDesignTokens` sont contrôlées pour les quatre combinaisons réelles :
-Dark/dark, Light/light, Morning/light et Afterglow/dark. Les variantes Morning et Afterglow reprennent respectivement les surfaces
-Paper et Night ; elles ne créent plus de palettes indépendantes.
-
-Chaque déclaration `--color-*` des palettes doit être enregistrée dans le
-mapping approprié. Le parseur limite ces palettes à `@layer theme > :root` ;
-un `@variant dark` dans une autre règle CSS ne crée pas une palette supplémentaire.
+Le [contrat de marque](../../../specs/noctalia-brand-contract.md) décrit les
+responsabilités de chaque produit.
 
 Le contrôle ne certifie ni les contrastes de chaque écran, ni les thèmes des
 univers Meditation, ni les animations, ni le rendu sur appareil. Les tests de
 contraste existants et la qualification native restent distincts.
-
-## Exécution
-
-Les commandes canoniques sont `npm run brand:check` depuis la racine et depuis
-`apps/meditation`. Le contrôle est exécuté avant le lint de chaque produit afin
-que les jobs qualité existants le vérifient sans modifier les pipelines.
-Les divergences doivent être corrigées depuis la palette canonique, puis
-régénérées. Les mappings préservent les rôles sémantiques de chaque produit.
 
 ## Preuves du lot initial (PR #118)
 

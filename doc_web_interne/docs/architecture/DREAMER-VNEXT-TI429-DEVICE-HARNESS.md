@@ -1,23 +1,9 @@
 # Dreamer VNext TI-429 device harness
 
-**Retired on 2026-10-14.** The harness (`maestro/dreamer-vnext-ti429-matrix.json`,
-`scripts/run-dreamer-vnext-ti429-harness.js`, the `test:e2e:release:ti429:*` scripts and
-their Maestro flows) was removed with Maestro, by owner decision. It drove the base app on
-a physical Motorola, which TesterArmy's owned emulator/Simulator targets deliberately
-exclude, so it has no TesterArmy counterpart. The commands below no longer exist; this
-page stays as the record of the measurement contract. The data-preservation rules for a
-personal or Play-installed base app remain in [AGENTS](../../../AGENTS.md) (rule 5).
-
-Scope notice, owner policy updated 2026-10-06: this document records the TI-429
-base-app harness and its original data-preservation contract. Its base-only and
-retired-QA statements apply to that measurement package, not every future native
-QA task. A separate current QA profile may be used through an appropriate owned
-runner without claiming TI-429/base/Play equivalence. Follow current [AGENTS](../../../AGENTS.md) for authorization,
-isolated generation and changed functional expectations. This notice changes no
-historical result or executable guard below.
-
-Executable matrix for TI-429. This file is a contract, not device proof.
-Unexecuted automated rows stay **blocked**. Human rows stay **manual**.
+Retired with Maestro on 2026-10-14. This record describes the historical
+measurement of the installed base app on a physical Motorola. TesterArmy
+uses owned virtual targets, so its results cannot establish equivalence to
+that binary. Current [authorization](../../../AGENTS.md) applies.
 
 ## Runtimes
 
@@ -25,35 +11,6 @@ Unexecuted automated rows stay **blocked**. Human rows stay **manual**.
 - `mock-native`: mock fixtures. Failed analysis, quota and Plus/guest switching live here. They do not prove the installed Release binary.
 - `manual`: TalkBack, contrast, large text, reduce motion, localization, mobile and tablet formats.
 - `web`: applicable web format. Outside `:local`.
-
-`npm run test:e2e:release:ti429:local` runs **only** the `release-ti429` suite. Every other automated row keeps the command written in the matrix.
-Device commands run with no flag against the base package: defaults stay `com.tanuki75.noctalia` / `noctalia`.
-Release YAML uses Maestro JS fallbacks (`${APP_ID || "com.tanuki75.noctalia"}`, `${DEEP_LINK_SCHEME || "noctalia"}://...`) so EAS can still execute `release-smoke.yml` without `-e`. The runner injects `APP_ID` / `DEEP_LINK_SCHEME` for the target package (historique : l'injection specifique QA est anterieure).
-
-## Base binary (side-by-side QA : anterieur)
-
-Build-only réellement supporté sur la base, jamais de second package QA :
-
-```bash
-npm run android:release:local -- --profile production-apk --abi arm64-v8a
-```
-
-Installation compatible à vérifier : le script de build local ne constitue pas une autorisation d'écraser la base Play ; la signature/version et la source doivent être contrôlées par la QA indépendante. La piste Google Play interne est autorisée par l'utilisateur, mais cette autorisation ne prouve ni upload ni installation. Ne jamais désinstaller ni effacer les données pour forcer. Do not run purchase or Test Store flows against a local binary. Auth-credential evidence stays separately blocked when credentials are missing.
-
-Historique anterieur (ne plus utiliser) : side-by-side `com.tanuki75.noctalia.qa` / `noctalia-qa` avec `--side-by-side-qa`.
-
-Validation statique, sans appareil :
-
-```bash
-npm run test:e2e:release:ti429:validate
-```
-
-Sélectionner ensuite **un scénario** après contrôle du binaire, du verrou et de
-ses prérequis. Ne pas lancer la suite complète par défaut : elle inclut l'analyse
-réelle et exige une session invitée pour le scénario guest-unlimited.
-Les autres suites Release (offline, auth, permissions notamment) contiennent
-encore des resets ; le garde physique les refuse. Leur présence dans la matrice
-ne les rend pas exécutables sur la base.
 
 ## Préservation des données — huit scénarios TI-429
 
@@ -81,32 +38,11 @@ ne les rend pas exécutables sur la base.
   sans mutation. Les captures et rapports d'échec Maestro peuvent contenir des
   données personnelles : inspection locale, pas de publication brute.
 
-Le validateur analyse les YAML et leurs dépendances pour empêcher la régression
-de ce contrat. Ce contrôle statique ne remplace pas le garde d'exécution physique,
-ni une validation de l'accessibilité réelle sur le binaire installé.
-
-Gated (restent bloquées malgré le retrait du flag, ne pas exécuter sans déblocage explicite) :
-
-```bash
-npm run test:e2e:release:analysis:local -- --device <serial>
-npm run test:e2e:release:voice-analysis:local -- --device <serial>
-```
-
 `analysis-success` reste `blocked` sans commande ; les rows voice-live TI-428 restent manuelles ou bloquées.
-
-## Commands that never launch Maestro
-
-```bash
-npm run test:e2e:release:ti429:plan
-npm run test:e2e:release:ti429:validate
-npm run test:e2e:release:ti429:record
-```
 
 ## Coverage
 
-Machine-readable source: [`maestro/dreamer-vnext-ti429-matrix.json`](../../../maestro/dreamer-vnext-ti429-matrix.json).
-
-| Criterion | Runtime | Mode | Source / command |
+| Criterion | Runtime | Mode | Retired source / command |
 | --- | --- | --- | --- |
 | Write <-> Tell | release-native | automated | `release-ti429` / `maestro/release-write-tell.yml` |
 | Kill / relaunch draft | release-native | automated | `release-ti429` / `maestro/release-draft-kill-relaunch.yml` |
@@ -127,9 +63,5 @@ Machine-readable source: [`maestro/dreamer-vnext-ti429-matrix.json`](../../../ma
 | TalkBack, contrast, large text, reduce motion | manual | manual | human device checks |
 | Localization | manual | manual | FR/EN screenshots, unproven |
 | Mobile / tablet / web formats | manual or web | manual | separate screenshots, unproven |
-
-## Evidence
-
-`npm run test:e2e:release:ti429:record` writes `maestro-results/android/ti429/<stamp>/{automated,manual,blocked}` plus `doc_web_interne/docs/android-ti429-evidence.local.json`. Le receipt initialise seulement un plan non exécuté : il ne contient ni `binary_source`, ni version, ni signature. Chaque preuve appareil collectée ensuite doit être accompagnée d'un relevé d'identité/signature (binaire local vs Play, version, signature) ; un sideload n'est jamais présumé integrity-valide par son package name.
 
 A planned `blocked` row means the check has not been executed. It is not a pass, a fail, or Store/Linear proof.

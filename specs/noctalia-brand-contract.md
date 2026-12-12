@@ -23,24 +23,6 @@ supprimer du Journal. Les Atlas, laboratoires et univers existants restent
 accessibles par découverte progressive. Ce cadrage ne retire aucune de ces
 capacités et ne crée pas un nouvel onboarding général.
 
-## Matrice de capacités et preuves
-
-« Codé » signifie présent dans les sources citées. « Testé localement » exige un
-résultat associé à un arbre ou SHA ; la présence d'un fichier de test seule
-n'est pas ce résultat. « Publié » exige une preuve distincte du binaire, de la
-version et du canal distribué. Aucune publication native n'est attestée ici.
-
-| Capacité / besoin | App et source | Sans compte / hors ligne | Permission / accès commercial | Preuve et suite |
-| --- | --- | --- | --- | --- |
-| Capturer et retrouver son récit | Journal : [enregistrement](../app/recording.tsx), [persistance](../apps/dreamer/features/journal/useDreamPersistence.ts) | Invité local ; synchronisation distante distincte. Une erreur d'écriture doit rester visible et retentable | Texte sans micro ; voix selon autorisation. Les accès d'analyse ne conditionnent pas une sauvegarde réussie | TI-514/515 fusionnés ; lot Journal TI-531 qualifié sur émulateur Android debug, sans preuve Play ni panne disque native injectée |
-| Réflexion facultative et associations personnelles | Journal : [détail](../app/journal/[id].tsx), [lecture personnelle](../apps/dreamer/features/home/personalReading.ts) | Récit local disponible ; analyse distante dépend du réseau et des droits Journal | Micro non requis pour lire ; aucune analyse imposée | Codé, TI-421/426 ; calibration des hypothèses à poursuivre dans TI-559 |
-| Prochaine action, plan explicable et récupération | Lucid : [action](../lib/lucid/todayAction.ts), [personnalisation](../lib/lucid/personalization.ts), [sécurité](../lib/lucid/safety.ts) | Calcul local sur les observations ; compte non requis | Refus notifications compatible avec la pratique manuelle ; pas d'achat Journal requis | Codé, TI-381/383/384 ; qualification TI-531 |
-| Observation matinale texte et voix | Lucid : [matin](../routes/lucid/lucid/morning.tsx), [voix](../routes/lucid/lucid/morning-voice.tsx), [stockage](../services/lucidMorningVoiceNoteStorage.ts) | État propre au scope invité ou compte ; fichiers voix locaux, sans transcription distante | Micro demandé pour enregistrer, jamais pour le texte | Codé ; autonomie runtime livrée dans TI-518, smoke natif Lucid et permissions TI-529 encore à qualifier |
-| Signes confirmés, Atlas et laboratoires | Lucid : [signes](../lib/lucid/dreamSigns.ts), [Atlas](../lib/lucid/dreamAtlas.ts), [répétition](../lib/lucid/dreamRehearsal.ts) | Algorithmes locaux alimentés par les observations Lucid et les notes vocales locales ; scope invité/compte propre, sans lecture implicite du Journal | Suggestions à confirmer ; aucun diagnostic ou accès commercial interproduits déduit | Codé, TI-399/400/518 ; projection locale et conservation des références historiques couvertes par les tests du lot B ; preuve native distincte |
-| Choisir une intention et une séance adaptée | Meditation : [parcours d'univers](../apps/meditation/lib/worldJourneys.ts), [accueil](<../apps/meditation/app/(drawer)/(tabs)/index.tsx>) | Préférences et catalogue locaux ; pistes distantes non déjà disponibles nécessitent réseau | Compte désactivé par défaut ; ancien accès Plus gratuit tant que les abonnements restent désactivés | Codé, TI-388/396/398 ; ne pas promettre tout le catalogue audio hors ligne |
-| Écouter, reprendre, minuterie et sortie calme | Meditation : [lecteur](../apps/meditation/context/PlayerContext.tsx), [audio](../apps/meditation/services/audioService.ts) | Reprise dépend de la disponibilité réelle de la piste ; historique local | Aucun micro requis ; commandes et interruptions à vérifier écran verrouillé | Codé ; qualification native TI-531, séparation état/progression TI-525 |
-| Conserver un univers acheté | Meditation : [droits](../apps/meditation/context/WorldPurchaseContext.tsx), [configuration](../apps/meditation/lib/env.ts) | Droits connus distincts des offres ; état inconnu ne vaut pas refus. Achat/restauration dépend du store | Achat unique d'univers distinct d'un abonnement ; prix/offres uniquement ceux du store courant | Correctif TI-516 fusionné ; démarrage natif et preuve d'achat/restauration réelle encore à qualifier |
-
 ## Trois parcours d'acceptation
 
 | Produit | Première utilisation | Retour | Refus de permission | Réseau absent |
@@ -55,55 +37,28 @@ interruption inattendue. Aucun objectif de temps passé maximal, score
 psychologique ou garantie de rêve lucide. Ces indicateurs sont des critères de
 qualification ; ce document n'affirme pas qu'une instrumentation existe déjà.
 
-## Ton, accessibilité et règles de preuve
+## Ton et présentation
 
-- Distinguer « tu as rapporté » (observation), « une possibilité serait »
-  (hypothèse IA), « cela m'évoque » (association personnelle), et une information
-  éducative sourcée. Ne pas présenter une déduction comme un souvenir vécu.
-- En français, tutoiement calme partout dans Journal (plus aucun vouvoiement
-  depuis la passe de vocabulaire). Registre familier équivalent dans les autres
-  langues : du, tú, tu ; portugais du Brésil avec « você ». Garder le même sens
-  prudent dans les langues effectivement prises en charge : six dans
-  Journal/Meditation, cinq dans Lucid (portugais non pris en charge).
-- Un seul mot pour l'analyse : « analyse » (analysis, Analyse, análisis, analisi,
-  análise) nomme l'action, la section et le quota (« analyses offertes »).
-  « Interprétation » désigne seulement le texte interprétatif d'une analyse ou
-  d'une fiche symbole ; « réflexion » la conversation guidée.
-- Messages d'erreur : dire ce qui s'est passé en mots simples, sans jargon
-  (« requête », « serveur », code) ni titre réduit à « Erreur » ; rassurer sur le
-  rêve seulement quand c'est vrai dans ce contexte ; proposer une seule prochaine
-  étape ; ne jamais culpabiliser ni crier en capitales.
-  `lib/__tests__/i18nVocabulary.test.ts` garde ces règles sur les catalogues.
-- Écarter les promesses de diagnostic, vérité cachée, guérison ou résultat lucide
-  garanti de l'interface et du site eux-mêmes. Une mention légale en bas de page
-  ne corrige pas une promesse excessive dans un titre.
-- Appliquer aux trois apps la direction artistique Noctalia validée (décision
-  propriétaire du 6 novembre 2026) : palette encre/champagne et papier ivoire,
-  titres Fraunces regular, interface Outfit, cartes et navigation en verre.
-  `constants/noctaliaPalette.ts` est la source chromatique commune ; Lucid
-  l'adapte directement et Meditation en reçoit des tokens générés dans son
-  package autonome. Les contenus, illustrations de pratique et compositions
-  fonctionnelles restent propres aux apps. Champagne est un accent de surface ;
-  employer le token de texte accessible prévu par chaque thème. Aucun store applicatif ou tarif partagé
-  n'est déduit de ces primitives visuelles.
+Distinguer ce que la personne a rapporté, ses associations, les hypothèses
+d’analyse et les informations éducatives sourcées. Le Journal tutoie en
+français et conserve le même registre familier dans ses autres langues.
+Une erreur doit nommer le problème et proposer une prochaine étape sans
+culpabiliser. Une promesse de diagnostic, de guérison ou de résultat garanti
+reste excessive même si une mention légale l’accompagne.
 
-## Écarts documentaires et décisions restantes
+La direction artistique commune validée le 6 novembre 2026 associe l’encre
+et le champagne au papier ivoire, Fraunces aux titres et Outfit à l’interface.
+Les illustrations et les compositions restent propres à chaque application.
 
-Les spécifications [Lucid](noctalia-lucid-trainer.md) et
-[Meditation](noctalia-meditation.md) décrivent les contrats propres aux apps.
-Leurs corrections ciblées remplacent l'interdiction historique du microphone
-Lucid, les sept étapes d'entrée et la parité normative avec Zen ; les anciennes
-offres Plus ne constituent plus la politique active de Meditation.
-
-Les chaînes commerciales historiques (par exemple
-`world.purchase.notPlus.detail` dans le catalogue Meditation) et les formulations
-d'analyse/site nécessitent une revue des surfaces réellement affichées et de
-toutes leurs traductions, rattachée à TI-559 et aux tickets de parcours existants.
-Le présent cadrage ne certifie pas un audit exhaustif des textes publics et ne
-réactive aucun tarif. TI-522/560 doivent établir consentement et autorisation
-interapps avant tout import ; TI-561 traitera les surfaces de build après TI-518/527.
+[Vocabulaire](../shared/i18n/__tests__/i18nVocabulary.test.ts) ·
+[Contraste et palette](../scripts/check-brand-tokens.js) ·
+[Lucid](noctalia-lucid-trainer.md) · [Meditation](noctalia-meditation.md)
 
 ## Registre des preuves au 8 septembre 2026
+
+La [matrice de qualification initiale](https://github.com/thannous/dreamer/blob/23a1e4f5cec3bc9f007155bb634b568cf1e9fe69/specs/noctalia-brand-contract.md#L26-L43) et
+les [décisions en attente à cette date](https://github.com/thannous/dreamer/blob/23a1e4f5cec3bc9f007155bb634b568cf1e9fe69/specs/noctalia-brand-contract.md#L90-L104) décrivent
+l’état observé lors de la revue. Les parcours actuels peuvent avoir évolué.
 
 Le [lot B](../doc_web_interne/docs/architecture/NOCTALIA-LOT-B-VALIDATION.md) documente l'autonomie runtime Lucid et les frontières testées ; son absence de preuve native reste explicite. Le [lot Journal TI-531](https://github.com/thannous/dreamer/blob/ee591ed5e1d8224164ad56489f664e0087a1b65a/doc_web_interne/docs/architecture/NOCTALIA-TI531-JOURNAL-QUALIFICATION.md) qualifie le jeu initial de 2 501 rêves, la pagination, la suppression hors ligne et les changements de compte sur émulateur Android API 36. Après la suppression volontaire, 2 500 rêves restent dans le compte A et un dans B.
 

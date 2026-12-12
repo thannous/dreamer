@@ -101,3 +101,19 @@ test('the guide every session loads is refused past its byte budget, counted in 
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('skills and their references are checked from the index without a second catalog', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'named-skills-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    const skill = '.agents/skills/release';
+    fs.mkdirSync(path.join(root, skill), { recursive: true });
+    fs.writeFileSync(path.join(root, skill, 'SKILL.md'), '[gates](gates.md)');
+    fs.writeFileSync(path.join(root, skill, 'gates.md'), '[run](gone.md)');
+    execFileSync('git', ['add', '-f', skill], { cwd: root });
+    const problems = checkNamedPaths(root, { guides: [], configs: [] });
+    assert.deepEqual(problems.map(p => p.named), ['gone.md']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

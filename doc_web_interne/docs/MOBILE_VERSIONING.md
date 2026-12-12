@@ -1,35 +1,26 @@
 # Versions mobiles
 
-La version visible et le numéro technique ont des responsabilités différentes.
-
-- **Version visible** : préparée une fois par release depuis les changements Git. `fix` → patch, `feat` → mineure, `!` ou `BREAKING CHANGE:` → majeure. Le niveau le plus élevé gagne. Un changement de runtime sans titre conventionnel compte comme un patch ; le script ne prétend pas comprendre sémantiquement le code. Un commit d'outillage (portées `e2e`, `test`, `tests`, `ci`, `verify`, `tooling`, `docs`) compte au plus comme un patch, et un changement des `scripts` de `package.json` ne compte pas, sauf ceux qui tournent à l'installation (`preinstall`, `install`, `postinstall`, `prepublish`, `preprepare`, `prepare`, `postprepare`, `dependencies`) et les hooks `eas-build-*`.
-- **Numéro technique** : EAS distant et `autoIncrement: true` sur les profils `production` et `lucid-production`. Chaque build distribué reçoit son propre code Android/build iOS. Ne pas utiliser le numéro du SDK Expo comme code de build.
-- **Trois versions indépendantes** : Noctalia, Lucid et Méditation. Le code partagé du runtime peut faire évoluer Noctalia et Lucid ensemble. Les docs et tests seuls ne déclenchent rien.
-
 ## Préparer une release
 
-Depuis un checkout propre basé sur le dernier `origin/master`, créer une branche de travail puis :
+Sur une branche issue du dernier `origin/master`, lire le plan avant de préparer
+la version. Choisir `noctalia`, `lucid`, `meditation` ou `all`.
 
 ```bash
 npm run release:plan -- --app noctalia
 npm run release:prepare -- --app noctalia
 ```
 
-`plan` analyse les **changements commités**. `prepare` calcule la nouvelle version, met à jour les manifests et lockfiles ensemble, puis mémorise le commit source dans `release/mobile-versions.json`. Aucun commit, tag, build, compteur EAS ou Store n'est modifié automatiquement. Relire et commiter les fichiers produits, puis faire valider/fusionner la PR de préparation.
+Le contrôle de publication compare le candidat au reçu du Store. Le [contrat
+exécutable](../../scripts/lib/mobile-publication.test.cjs) donne les champs du JSON
+local `{ candidate, receipt }` et les cas qui figent le numéro.
 
-Utiliser `--app lucid`, `--app meditation` ou `--app all` pour les autres périmètres. Une majeure exige `--allow-major` après lecture du plan. Un historique absent, un checkout sale ou une préparation depuis un commit différent du dernier `origin/master` connu sont refusés. Exécuter `git fetch origin master` avant la préparation ; le script ne devine pas un historique manquant et ne fait pas de fetch implicite.
-
-Un second passage après commit/fusion ne remonte pas la version : les changements de version seuls sont exclus du calcul.
-
-**La version suit le dernier master jusqu'à sa publication.** Tant que la version préparée n'est pas publiée (`"published": false` dans `release/mobile-versions.json`), relancer `release:prepare` sur le dernier `origin/master` la garde et déplace seulement son `sourceRef` sur ce commit : la PR ne touche que `release/mobile-versions.json`. Elle ne monte que si un nouveau changement demande plus que son numéro : une nouveauté (`feat`) sur une version de correctif (`x.y.z` avec `z > 0`), ou un changement cassant sur une version qui n'est pas `x.0.0`. `release:plan` l'annonce avec `"action": "pin"` (même numéro) ou `"bump"` (nouveau numéro).
-
-Une version est publiée dès qu'un de ses builds part en review App Store, ou sur une piste Google Play autre que le test interne. Ce jour-là, avec le commit de ce build (le `gitCommitHash` du build EAS) :
-
-```bash
-npm run release:published -- --app noctalia --ref <SHA complet du build>
+```sh
+npm run release:published -- --app noctalia --ref <SHA-du-build> --evidence <fichier-JSON> --dry-run
 ```
 
-puis commiter le fichier. Le script refuse un commit dont le fichier d'état porte un autre numéro. Il enregistre ce commit comme base : tout ce qui est arrivé après, même déjà couvert par un ré-épinglage, compte pour le numéro suivant. Une entrée sans `published` est traitée comme publiée (chaque changement monte la version). Un envoi TestFlight ou en test interne Google Play ne compte pas comme une publication. Comme le numéro ne change plus à chaque commit, `submit-internal` compare aussi le commit du build Android au checkout, comme sur iOS. La préparation désigne une version de release, pas la preuve de sa publication sur un Store. Conserver le commit référencé par `sourceRef` dans l'historique fusionné ; si une correction de release a ajouté ce commit sur la branche, utiliser un merge commit plutôt qu'un squash qui le rendrait introuvable.
+Vérifier la provenance du reçu auprès du Store. Retirer `--dry-run` pour enregistrer
+le commit de référence dans le dépôt. Conserver ce commit dans l’historique
+fusionné. La commande historique sans fichier reste une déclaration manuelle.
 
 ## Tester le candidat sur simulateurs
 
@@ -37,7 +28,8 @@ Avant les builds Store, lancer sur le Mac mini `mise exec -- npm run release:sim
 
 ## Construire la release préparée
 
-Depuis le checkout propre de la release validée (validation complète locale réussie sur ce SHA exact, contrôles spécialisés compris ; voir le [guide CircleCI](circleci-migration.md#validation-complète-locale)), installer les dépendances **dans ce checkout** puis :
+Le build EAS nécessite une autorisation distincte. Installer aussi les dépendances
+de Méditation dans son dossier pour construire cette application.
 
 ```bash
 npm ci
@@ -46,23 +38,16 @@ npm run release:build -- --app noctalia --platform android
 # ou --platform ios ; ou --app lucid / --app meditation
 ```
 
-Pour Méditation, exécuter aussi `npm ci` dans `apps/meditation/` : ce sous-projet possède son propre lockfile et ses dépendances.
-
-`release:build` vérifie que les changements mobiles ont une version préparée, puis refuse de continuer si `npm run verify:release` n'a pas réussi sur ce commit exact (preuve de release de la cible `app`, sans contournement possible). Avant de lancer EAS, il calcule le fingerprint de la plateforme et refuse toute source native résolue hors du checkout. Pour Noctalia/Lucid, il vérifie aussi l'identité du package Android ou du bundle iOS ; sur iOS, il contrôle les deux mentions HealthKit dans l'`Info.plist` résolu par Expo. Une dépendance liée à un autre dossier ou un plugin qui retire une mention bloque ainsi le build localement. Cette commande requiert l'autorisation habituelle de build EAS. Elle n'effectue aucune soumission aux Stores. `release:plan`, `release:check` et `verify` ne lancent aucun build.
-
-Le hook `eas-build-pre-install` et `node scripts/mobile-release.js verify --app all` (inclus dans la validation complète locale et dans une pipeline CircleCI manuelle) contrôlent la cohérence des versions entre registre, Expo, package et lockfile. Il refuse aussi une configuration HealthKit sans les deux mentions de base. Le hook fonctionne sans dossier `.git` ni dépendances installées sur le builder : il ne peut vérifier ni l'historique, ni le fingerprint de la machine qui a lancé EAS, ni l'`Info.plist` final. Passer directement par `eas build` contourne ces contrôles locaux ; utiliser `release:build` comme entrée de release.
-
 ## Envoyer en test interne
 
-Utiliser un build **terminé**, de profil `production` et de distribution `STORE` : IPA pour TestFlight, AAB pour Google Play. Les profils `preview` et `development` servent à l'installation directe et ne produisent pas les artefacts attendus par ces Stores. Relever l'ID exact du build EAS ; ne pas utiliser « le dernier build » implicitement.
+Choisir le build EAS exact. Pour inspecter la cible avant tout envoi, utiliser
+l’une de ces commandes.
 
 ```bash
 node scripts/mobile-release.js submit-internal --app noctalia --platform ios --id <ID_BUILD_IOS> --dry-run
 node scripts/mobile-release.js submit-internal --app noctalia --platform android --id <ID_BUILD_ANDROID> --dry-run
 # Retirer --dry-run pour effectuer l'envoi après vérification.
 ```
-
-La commande inspecte le build distant et refuse un statut autre que `FINISHED`, une mauvaise plateforme, un autre projet/version, un profil `preview`, une distribution non `STORE` ou un artefact absent. Sur les deux plateformes, elle refuse aussi un build antérieur à des changements mobiles toujours présents dans le checkout. Elle choisit `submit.production` pour iOS (TestFlight) et **`submit.internal` pour Android** (track Play Internal). Elle n'ajoute pas `--what-to-test` : ce paramètre a été refusé par le plan Expo Starter du compte le 24 septembre 2026. `submit.production.android` pointe vers le track **production** et ne doit pas servir aux tests internes.
 
 Après l'envoi iOS, vérifier l'upload dans **App Store Connect → TestFlight → Build Uploads**, puis le traitement du build et son accès dans le groupe interne. Une commande EAS Submit `ERRORED` sans détail n'établit pas à elle seule si Apple a reçu le fichier : lire le statut Apple avant toute nouvelle tentative. Après l'envoi Android, vérifier la release sur le track **Test interne** de Google Play. `FINISHED` côté EAS atteste l'envoi, pas l'installation ni la validation sur appareil.
 
@@ -91,16 +76,10 @@ node scripts/mobile-release.js update --app noctalia --platform android --id <ID
 # Retirer --dry-run pour publier après vérification.
 ```
 
-La commande refuse de publier tant que :
-- `HEAD` n'est pas `origin/master` après fetch, le checkout n'est pas propre, ou `npm run verify:release` n'a pas réussi sur ce commit exact (même garde qu'un déploiement web : une branche, même prouvée, ne publie pas) ;
-- le build visé n'est pas un build `production` `STORE` terminé du projet, de la version d'`app.json` et du canal `production` ;
-- le fingerprint calculé localement (avec le profil `production`) diffère de celui du build (`runtime.version` dans `eas build:view --json`) : le changement demande alors un nouveau build ;
-- le commit du build n'est pas un ancêtre de `HEAD` (la mise à jour retirerait ce que le build contient) ;
-- une clé de l'`env` du profil `production` d'`eas.json` a, dans l'environnement EAS `production`, une autre valeur ou une valeur masquée qu'on ne peut pas comparer : EAS Update y prendrait la valeur distante, un build la valeur d'`eas.json`. La commande lit cet environnement avec `--include-sensitive` et ne compare les valeurs qu'en mémoire ; ses messages ne nomment que les clés. Au 18 novembre 2026, six clés sont aux deux endroits avec la même valeur, ce qui est accepté.
-
 La commande n'a volontairement pas de script `npm run` : `@expo/fingerprint` hache les `scripts` de `package.json`, si bien qu'ajouter ou modifier un script change l'empreinte et coupe les builds installés des mises à jour (constaté sur cette commande le 18 novembre 2026).
 
-Elle publie avec `eas update --channel production --environment production`, et passe au bundle les variables `env` du profil `production` d'`eas.json`, qu'EAS Update n'applique pas de lui-même. Elle ne change ni la version ni `release/mobile-versions.json` : le prochain build de store reprend ces changements avec `release:plan` comme d'habitude. Le téléphone télécharge la mise à jour à l'ouverture et l'applique à l'ouverture suivante. Pour revenir en arrière, republier la mise à jour précédente du canal avec `eas update:republish` ou `eas update:rollback`. Vérifier une première mise à jour sur les builds de test avant de compter dessus pour des utilisateurs.
+Valider une première mise à jour sur un appareil de test. L’installation peut
+demander deux ouvertures. Un retour arrière demande une décision distincte.
 
 ## Risques de distribution interne constatés le 24 septembre 2026
 
@@ -113,10 +92,6 @@ Le build iOS 3.4.4 (9) a compilé ; trois transferts ont ensuite été rejetés 
 Les champs locaux `android.versionCode` servent de miroirs/bootstrap pour les builds de développement. Le miroir local Noctalia a été initialement aligné sur **68** le 17 septembre 2026. Les builds distants ultérieurs ont fait évoluer ce compteur ; lire le code attribué à chaque build EAS avant un envoi au Store, sans déduire le prochain code du miroir local. EAS est l'autorité pour la distribution, pas ce miroir local. Le profil historique `release` (AAB) incrémente lui aussi le compteur ; le wrapper utilise les profils production.
 
 Méditation passe de la source locale à la source distante, avec incrémentation sur `production`. Au moment de la migration, son compteur Android distant n'était pas initialisé (`build:version:get` renvoyait `{}`). Son code local **3** sert de valeur initiale ; vérifier le code attribué au premier build avant soumission. Aucune valeur de Store Méditation n'a été inventée ou déduite de Noctalia.
-
-Les APK locaux directs ne réservent pas de code EAS et ne sont pas des artefacts de mise à jour Play. Le runner synchronise les versions depuis la variante Expo résolue et refuse de réécrire un projet natif qui porte l'identité d'une autre app. Régénérer le projet natif lors d'un changement de variante.
-
-Pour comparer un binaire distribué à un build EAS précis, le garde `check-android-release-ref.js` utilise `BUILT_ANDROID_VERSION_CODE` et `EXPECTED_ANDROID_VERSION_CODE` (valeur tirée des métadonnées de **ce build**, et non du compteur global après d'autres builds). Un code attendu distant manquant ou incohérent bloque la vérification.
 
 ## Point de départ
 

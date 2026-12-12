@@ -2,12 +2,9 @@
 
 ## Native commit safety
 
-Keep `reanimated.staticFeatureFlags.DISABLE_COMMIT_PAUSING_MECHANISM` set to
-`false` in `package.json` while using the stable, prebuilt React Native runtime.
-Setting it to `true` requires React Native's `preventShadowTreeCommitExhaustion`
-to be active in the compiled runtime. Without that protection, animated updates
-can starve React commits: the debug runtime can abort at
-`ShadowTree.cpp` with `attempts < 1024`. See the
+Animated updates can starve React commits and trip `attempts < 1024` in
+`ShadowTree.cpp`. Before changing the [stable runtime check](../architecture-contract.test.mjs),
+verify that the compiled runtime enables `preventShadowTreeCommitExhaustion`. See the
 [Reanimated feature flag contract](https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags/#disable_commit_pausing_mechanism).
 
 This is a native compile-time setting. Rebuild the app after changing it; Metro

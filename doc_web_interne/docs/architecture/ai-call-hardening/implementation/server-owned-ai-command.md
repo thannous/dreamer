@@ -10,65 +10,19 @@ The selected design is Option 2 from the hardening proposal: one idempotent serv
 - Evidence digest: `b00837e3c7968f3bf46eca3353eecda08aa2db4c5612a153f9bf7dc7028c1c6c`
 - Initial drift: unrelated user-owned speech changes only
 
-Relevant drift must be rechecked before every migration or worker change.
-
-## Affected Components
-
-- `app/recording.tsx`
-- `hooks/useDreamSaving.ts`
-- `hooks/useDreamJournal.ts`
-- `services/geminiServiceReal.ts`
-- `services/supabaseDreamService.ts`
-- `services/quota/SupabaseQuotaProvider.ts`
-- `supabase/functions/api/routes/dreams.ts`
-- `supabase/functions/api/routes/imageJobs.ts`
-- `supabase/functions/api/services/imageJobs.ts`
-- `supabase/functions/analysis-job-worker/index.ts`
-- additive admission, quota snapshot, analysis job, and normalized-chat migrations
-
-## Ordered Work Packages
-
-1. Add shared server request bounds, strict request identifiers, conservative retry policy, and focused tests.
-2. Persist dreams before optional categorization; prevent enrichment from overwriting pending or completed analysis.
-3. Return or fetch only the affected dream after image completion and add foreground-aware exponential polling.
-4. Add an additive `analyze_dream` job type plus an atomic service-role command RPC that enforces idempotency, per-actor active limits, burst limits, global backlog cutoff, quota claim, and pending state.
-5. Add an analysis worker that claims one job, calls the structured analysis model, persists the result, and inserts an image job using the returned `imagePrompt`.
-6. Switch authenticated clients to analysis commands behind a compatibility flag; retain synchronous guest analysis until equivalent guest result storage is proven.
-7. Evaluate private Realtime completion events; retain targeted status polling as the mandatory recovery path.
-8. Consolidate quota status into one snapshot RPC and remove mandatory client preflight from the paid action path.
-9. Store new authenticated chat turns in append-only rows with atomic begin/complete RPCs; retain `dreams.chat_history` as a compatibility projection. Retire legacy synchronous image/full-analysis endpoints only after production usage evidence.
-
 ## Compatibility And Migration
 
 All schema changes are additive first. Existing `generate_image` jobs keep their current worker. The client accepts both synchronous analysis results and `202` job acknowledgements during rollout. Old endpoints remain until telemetry proves no supported build calls them.
 
-The authenticated analysis client path is guarded by `EXPO_PUBLIC_ANALYSIS_JOBS_ENABLED=true` and defaults off. Deployment order is migrations, API function, analysis worker, then a client build with the flag enabled. Disabling the flag restores the synchronous compatibility path without deleting queued data.
-
 Realtime is deliberately deferred in this implementation. `ai_jobs` has no client-readable RLS policy and is intentionally service-only; exposing it merely to save a handful of bounded, backoff-controlled status reads would enlarge the privacy boundary. Foreground-aware polling reads one job and then one dream. A private, user-scoped completion channel can be added later if measured polling volume justifies that boundary.
 
-Quota status follows the same authority boundary. Authenticated reads use one snapshot RPC scoped by `auth.uid()`. Guest reads fail closed unless the request includes a valid backend-signed guest session bound to the submitted fingerprint and platform. Account-upgrade marking additionally requires the signed guest proof captured before sign-in, so an authenticated caller cannot mark an arbitrary fingerprint as upgraded.
-
-Authenticated chat keeps the synchronous provider call for compatibility, but its command lifecycle is now durable and idempotent. A stable request UUID returns an in-progress response or the cached completed turn; a three-minute lease permits recovery, and the incremented attempt token prevents a late response from an older provider attempt from winning. Direct table access is revoked and only scoped RPCs may begin, complete, or fail a turn.
-
-## Tactical Protections During Migration
-
-- Enforce transcript, prompt, message, request-id, URL, and payload limits before provider work.
-- Require a server-validated actor and an idempotency key for every paid command.
-- Keep claim-before-cost and fail closed when quota or subscription authority is unavailable.
-- Bound per-actor active jobs and request bursts, and reject new work when the global queue is above its configured ceiling.
-- Never log transcript, prompt, audio, fingerprint, bearer tokens, or model response bodies.
-- Persist only hashed actors in synchronous rate buckets; use job status and aggregate bucket counts as content-free operational metrics.
+The [admission](../../../../../scripts/ti528/admission-local.test.ts),
+[job](../../../../../scripts/ti528/jobs-local.test.ts) and
+[lease](../../../../../scripts/ti528/leases-local.test.ts) suites exercise
+the database. The [route tests](../../../../../supabase/functions/api/routes/analysisJobs.test.ts)
+exercise the command boundary.
 
 ## Tests And Security Validation
-
-- Duplicate commands return the existing job and never consume quota twice.
-- Concurrent distinct commands above the actor limit are rejected before provider work.
-- Oversized or malformed inputs fail before quota or provider calls.
-- Worker retries cannot run the same queued attempt concurrently.
-- A failed pre-provider attempt releases only reservations that are safe to release.
-- A stale categorization result cannot overwrite pending or completed analysis.
-- Guests without a valid signed session cannot reach provider work.
-- Native speech recognition and Android-only server fallback behavior remain unchanged.
 
 Database validation now covers both the full repository history and focused behavior:
 
@@ -94,16 +48,6 @@ Record command acknowledgement latency, provider latency, queue age, attempts, t
 ## Rollout And Rollback
 
 The backend rollout completed in production on 2026-07-22: the service-only grant correction and five additive migrations were applied, followed by the API function, analysis worker, and updated image worker. Android build 3.0.0 (41) was then built from commit `2b0b8c9de` with the isolated `ai-internal` profile and `EXPO_PUBLIC_ANALYSIS_JOBS_ENABLED=true`, and submitted to Google Play Internal Testing. The public production profile remains unchanged. Disable the flag to return a flagged client to synchronous analysis. Keep new rows readable and drain queued jobs before removing worker code. Database rollback is forward-compatible: stop creating the new job type before removing any additive object.
-
-## Acceptance Criteria
-
-- Saving a valid dream does not await any AI request.
-- One client command owns each analysis request and is idempotent across retries and restarts.
-- Analysis and its initial image use one shared `imagePrompt` generation.
-- The server, not cached client state, authorizes quota and concurrent paid work.
-- Image completion updates one dream without reloading the full collection.
-- Costly routes reject malformed, oversized, burst, concurrent, duplicate, and backlog-exceeding work before provider invocation.
-- Focused tests, app typecheck, test typecheck, and relevant Deno route/worker tests pass. Database contract validation requires an initialized local or configured validation database; an empty database is not a valid contract target.
 
 ## Production Rollout Evidence And Remaining Gates
 

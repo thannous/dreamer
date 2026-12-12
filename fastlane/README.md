@@ -83,5 +83,3 @@ la lane `testflight_check`.
 
 Les rapports Fastlane restent dans `outputs/fastlane/`, ignoré par Git.
 `FL_REPORT_PATH` permet de les diriger vers le dossier canonique d'une campagne.
-Pour un build ou une campagne QA, appliquer les consignes de stockage
-d'[AGENTS.md](../AGENTS.md) avant de produire les artefacts.

@@ -241,6 +241,9 @@ describe('pre-push hook', () => {
     const known = await hookRun(repo, `refs/heads/copy ${head} refs/heads/copy ${ZERO}\n`);
     assert.equal(known.status, 0);
     assert.match(known.output, /nothing new/);
+    const same = await hookRun(repo, `refs/heads/main ${head} refs/heads/main ${head}\n`);
+    assert.equal(same.status, 0);
+    assert.match(same.output, /nothing new/);
   });
 
   test('blocks forbidden files, secrets and oversized files, allows examples', async () => {
@@ -250,6 +253,8 @@ describe('pre-push hook', () => {
     const sha = repo.commit('bad', {
       'apps/web/.env': 'TOKEN=1\n',
       'apps/web/.env.example': 'TOKEN=\n',
+      'CLAUDE.local.md': 'local instructions\n',
+      'apps/web/.claude/settings.local.json': '{}\n',
       'public/cert.pem': 'public certificate\n',
       'src/config.js': `const key = "${fake}";\n`,
       'assets/big.bin': Buffer.alloc(2 * 1024 * 1024, 1),
@@ -257,6 +262,8 @@ describe('pre-push hook', () => {
     const result = await hookRun(repo, `refs/heads/feature ${sha} refs/heads/feature ${ZERO}\n`);
     assert.equal(result.status, 1);
     assert.match(result.output, /apps\/web\/\.env: forbidden/);
+    assert.match(result.output, /CLAUDE\.local\.md: forbidden/);
+    assert.match(result.output, /apps\/web\/\.claude\/settings\.local\.json: forbidden/);
     assert.doesNotMatch(result.output, /\.env\.example/);
     assert.doesNotMatch(result.output, /cert\.pem/);
     assert.match(result.output, /src\/config\.js: looks like a AWS access key/);
@@ -287,25 +294,71 @@ describe('pre-push hook', () => {
     assert.equal(readBlobSizes('.', cleanGitEnv(), ['b'.repeat(40)], () => ({ status: 0, stdout: `${'b'.repeat(40)} missing\n` })), null);
   });
 
-  test('a clean push reports the proof state and an open check on the hook line', async () => {
+  test('a feature push requires a passed proof and no open check', async () => {
     const repo = makeRepository();
     repo.git(['checkout', '--quiet', '-b', 'feature']);
     const sha = repo.commit('feature', { 'src/b.js': '1\n' });
     const line = `refs/heads/feature ${sha} refs/heads/feature ${ZERO}\n`;
     const before = await hookRun(repo, line);
-    assert.equal(before.status, 0);
+    assert.equal(before.status, 1, before.output);
     assert.match(before.output, /no proof yet; run npm run verify:pr before pushing\./);
     await verify('pr', [], repo.options);
     const afterProof = await hookRun(repo, line);
+    assert.equal(afterProof.status, 0, afterProof.output);
     assert.match(afterProof.output, /pr proof passed/);
     assert.doesNotMatch(afterProof.output, /open/);
     // A check of the same commit that is open shows on the hook line.
     assert.equal((await verify('release', [], { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '1', FAIL_BUILD: '1' } })).status, 1);
     const afterFailure = await hookRun(repo, line);
+    assert.equal(afterFailure.status, 1, afterFailure.output);
     assert.match(afterFailure.output, /pr proof passed .*; open on this commit: build \(release failed at /);
   });
 
-  test('a push to the main branch needs a passed proof and no open check; other branches are only told', async () => {
+  test('a multi-ref push checks each new tip even when another ref passed', async () => {
+    const repo = makeRepository();
+    const first = repo.commit('first', { 'src/b.js': '1\n' });
+    const second = repo.commit('second', { 'src/c.js': '1\n' });
+    const refs = `HEAD ${second} refs/heads/feature ${ZERO}\nHEAD~ ${first} refs/heads/draft ${ZERO}\n`;
+    assert.equal((await verify('pr', [], repo.options)).status, 0);
+    const blocked = await hookRun(repo, refs);
+    assert.equal(blocked.status, 1, blocked.output);
+    assert.match(blocked.output, /goes to draft without a proof/);
+    assert.equal((await verify('pr', ['--rev', first], repo.options)).status, 0);
+    const passed = await hookRun(repo, refs);
+    assert.equal(passed.status, 0, passed.output);
+  });
+
+  test('an incomplete proof blocks a draft until a full check passes', async () => {
+    const repo = makeRepository();
+    const sha = repo.commit('database', { 'db/change.sql': 'select 1;\n' });
+    const refs = `HEAD ${sha} refs/heads/draft ${ZERO}\n`;
+    assert.equal((await verify('pr', [], { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '' } })).status, 2);
+    const blocked = await hookRun(repo, refs);
+    assert.equal(blocked.status, 1, blocked.output);
+    assert.match(blocked.output, /proof that is incomplete/);
+    assert.equal((await verify('pr', [], { ...repo.options, env: { ...repo.env, DB_AVAILABLE: '1' } })).status, 0);
+    assert.equal((await hookRun(repo, refs)).status, 0);
+  });
+
+  test('an amended commit with the same tree needs its own run and intact evidence', async () => {
+    const repo = makeRepository();
+    const first = repo.commit('first', { 'src/b.js': '1\n' });
+    assert.equal((await verify('pr', [], repo.options)).status, 0);
+    repo.git(['commit', '--amend', '--quiet', '-m', 'amended']);
+    const sha = repo.git(['rev-parse', 'HEAD']);
+    const refs = `HEAD ${sha} refs/heads/feature ${ZERO}\n`;
+    const blocked = await hookRun(repo, refs);
+    assert.equal(blocked.status, 1, blocked.output);
+    assert.equal((await verify('pr', [], repo.options)).status, 0);
+    assert.equal((await hookRun(repo, refs)).status, 0);
+    // Both tips were verified. The second verification must not evict the first.
+    const both = await hookRun(repo, refs + `other ${first} refs/heads/other ${ZERO}\n`);
+    assert.equal(both.status, 0, both.output);
+    rmSync(path.join(repo.work, '.git', 'verify-proofs', runLogName(sha)));
+    assert.equal((await hookRun(repo, refs)).status, 1);
+  });
+
+  test('a push to the main branch needs a passed proof and no open check', async () => {
     const repo = makeRepository();
     repo.git(['checkout', '--quiet', '-b', 'feature']);
     const sha = repo.commit('feature', { 'src/b.js': '1\n' });
@@ -314,8 +367,6 @@ describe('pre-push hook', () => {
     const unproven = await hookRun(repo, toMain);
     assert.equal(unproven.status, 1, unproven.output);
     assert.match(unproven.output, /goes to main without a proof; run npm run verify:pr on it first/);
-    // The same commit to any other branch is work in progress.
-    assert.equal((await hookRun(repo, `refs/heads/feature ${sha} refs/heads/feature ${ZERO}\n`)).status, 0);
 
     assert.equal((await verify('pr', [], { ...repo.options, env: { ...repo.env, FAIL_TEST: '1' } })).status, 1);
     const failed = await hookRun(repo, toMain);
@@ -356,7 +407,7 @@ describe('pre-push hook', () => {
     });
   }
 
-  test('a real git push runs the hook in under 10 seconds, or ten no-op hook pushes on a loaded machine', () => {
+  test('a real git push runs the hook in under 10 seconds, or ten no-op hook pushes on a loaded machine', async () => {
     const repo = makeRepository();
     // Outside the work tree, so switching branches never touches the hook being swapped.
     const hooks = path.join(path.dirname(repo.work), 'hooks');
@@ -366,19 +417,20 @@ describe('pre-push hook', () => {
     // The same push with a hook that only starts Node measures what this machine needs right
     // now for a push and one Node process, so a loaded machine stretches the budget instead
     // of failing the test.
-    const timedPush = (branch) => {
+    const timedPush = async (branch) => {
       repo.git(['checkout', '--quiet', '-b', branch, 'main']);
       repo.commit(branch, { [`src/${branch}.js`]: '1\n' });
+      assert.equal((await verify('pr', [], repo.options)).status, 0);
       const started = Date.now();
       const result = spawnSync('git', ['push', '--quiet', 'origin', branch], { cwd: repo.work, env: repo.env, encoding: 'utf8' });
       return { result, elapsed: Date.now() - started };
     };
     writeFileSync(hook, `#!/bin/sh\nexec "${process.execPath}" -e ""\n`, { mode: 0o755 });
-    const baseline = timedPush('baseline');
+    const baseline = await timedPush('baseline');
     assert.equal(baseline.result.status, 0, baseline.result.stderr);
 
     writeFileSync(hook, `#!/bin/sh\nexec "${process.execPath}" "${ENGINE}" hook "$@"\n`, { mode: 0o755 });
-    const { result, elapsed } = timedPush('feature');
+    const { result, elapsed } = await timedPush('feature');
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout + result.stderr, /fast checks passed/);
     // 10 s on an idle machine; on a loaded one, ten times what the no-op hook push took.
