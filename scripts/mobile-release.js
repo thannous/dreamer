@@ -323,8 +323,11 @@ function markPublished(root, app, ref, { evidence, dryRun = false } = {}) {
 function parseArgs(args) {
   const options = { action: args[0], app: process.env.NOCTALIA_APP_VARIANT === 'lucid' ? 'lucid' : 'noctalia', platform: null, id: null, dryRun: false, allowMajor: false };
   for (let i = 1; i < args.length; i++) {
-    if (options.action === 'published' && !['--app', '--ref', '--evidence', '--dry-run'].includes(args[i])) {
-      throw new Error('Use published --app APP --ref SHA [--evidence FILE] [--dry-run]');
+    if (options.action === 'published' && args[i] !== '--dry-run') {
+      if (!['--app', '--ref', '--evidence'].includes(args[i])) {
+        throw new Error('Use published --app APP --ref SHA [--evidence FILE] [--dry-run]');
+      }
+      if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error(`Missing value for ${args[i]}`);
     }
     if (args[i] === '--app') options.app = args[++i];
     else if (args[i] === '--platform') options.platform = args[++i];
@@ -332,7 +335,7 @@ function parseArgs(args) {
     else if (args[i] === '--dry-run') options.dryRun = true;
     else if (args[i] === '--allow-major') options.allowMajor = true;
     else if (args[i] === '--evidence') {
-      if (options.action !== 'published' || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Use published --evidence <file>');
+      if (options.action !== 'published') throw new Error('Use published --evidence <file>');
       options.evidence = args[++i];
     }
     else if (args[i] === '--ref') options.ref = args[++i];

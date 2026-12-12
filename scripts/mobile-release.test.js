@@ -80,6 +80,10 @@ describe('semantic release policy', () => {
     expect(() => main(['published', '--ref', ref, '--dry-run'], root)).toThrow('--evidence');
     expect(() => main([...args, '--platform', '--dry-run'], root)).toThrow('Use published');
     expect(() => main([...args, '--evidence'], root)).toThrow('--evidence');
+    for (const flag of ['--ref', '--app', '--evidence']) {
+      expect(() => main(['published', flag, '--dry-run', ...args.slice(1)], root)).toThrow(flag);
+      expect(() => main([...args, flag], root)).toThrow(flag);
+    }
     expect(() => main(['verify', '--evidence', 'receipt.json'], root)).toThrow('--evidence');
     expect(() => main([...args, '--app', 'lucid'], root)).toThrow('matching publication');
     for (const change of [{ build: '8' }, { channel: 'testflight' }, { state: 'uploaded' }]) {
