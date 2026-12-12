@@ -80,7 +80,7 @@ const orbit = `<svg class="oh-orbit" viewBox="0 0 600 600" aria-hidden="true" fi
 </svg>`;
 
 function renderLanding(body, context) {
-  const { meta, lang, routePath } = context;
+  const { meta, lang } = context;
   if (!body.includes('<!-- landing:hero -->')) return body;
   const copy = Object.fromEntries(Object.entries(meta.landingHero).map(([key, text]) => [key, escapeHtml(text)]));
   const how = body.match(/<section id="([^"]+)" class="oh-wake"/)?.[1];
