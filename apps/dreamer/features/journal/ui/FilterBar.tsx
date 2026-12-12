@@ -237,18 +237,22 @@ const PILL_CLASSNAME =
  * background on every toggle, which is animation the user pays for on every tap. The
  * fill and the checkmark already say "active".
  */
-function FilterPill({
-  isActive,
+const FilterPill = memo(function FilterPill({
+  id,
+  active: isActive,
   onPress,
   accessibilityLabel,
   testID,
-  children,
-}: {
-  isActive: boolean;
-  onPress: () => void;
-  accessibilityLabel?: string;
-  testID?: string;
-  children: React.ReactNode;
+  label,
+  color,
+  activeIconColor,
+  fontScale,
+  labelStyle,
+}: FilterBarItem & {
+  color: string;
+  activeIconColor: string;
+  fontScale: number;
+  labelStyle: { fontSize: number; lineHeight: number };
 }) {
   return (
     <PressableScale
@@ -261,10 +265,23 @@ function FilterPill({
       accessibilityLabel={accessibilityLabel}
       testID={testID}
     >
-      {children}
+      {!['all', 'favorites', 'to_deepen'].includes(id) && renderIcon(id, color)}
+      {label ? (
+        <Text
+          key={fontScale}
+          allowFontScaling={false}
+          style={labelStyle}
+          className={`web:whitespace-nowrap shrink-0 grow-0 font-sans-medium text-[14px] leading-5 ${
+            isActive ? 'text-on-champagne' : 'text-ivory'
+          }`}
+        >
+          {label}
+        </Text>
+      ) : null}
+      <ActiveCheck visible={isActive} color={activeIconColor} />
     </PressableScale>
   );
-}
+});
 
 export const FilterBar = memo(function FilterBar({
   items,
@@ -275,7 +292,10 @@ export const FilterBar = memo(function FilterBar({
 }: FilterBarProps) {
   const { colors, mode } = useTheme();
   const { fontScale } = useWindowDimensions();
-  const labelStyle = { fontSize: 14 * Math.min(1.15, Math.max(1, fontScale)), lineHeight: 20 * Math.min(1.15, Math.max(1, fontScale)) };
+  const labelStyle = useMemo(() => {
+    const scale = Math.min(1.15, Math.max(1, fontScale));
+    return { fontSize: 14 * scale, lineHeight: 20 * scale };
+  }, [fontScale]);
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t } = useTranslation();
   const scrollMetrics = useRef({ viewport: 0, content: 0, offset: 0 });
@@ -322,26 +342,14 @@ export const FilterBar = memo(function FilterBar({
           return (
             <FilterPill
               key={item.id}
-              isActive={isActive}
-              onPress={item.onPress}
+              {...item}
+              label={item.label ? label : undefined}
+              color={color}
+              activeIconColor={activeIconColor}
+              fontScale={fontScale}
+              labelStyle={labelStyle}
               accessibilityLabel={getAccessibilityLabel(item.id, t, item.accessibilityLabel)}
-              testID={item.testID}
-            >
-              {!['all', 'favorites', 'to_deepen'].includes(item.id) && renderIcon(item.id, color)}
-              {item.label ? (
-                <Text
-                  key={fontScale}
-                  allowFontScaling={false}
-                  style={labelStyle}
-                  className={`web:whitespace-nowrap shrink-0 grow-0 font-sans-medium text-[14px] leading-5 ${
-                    isActive ? 'text-on-champagne' : 'text-ivory'
-                  }`}
-                >
-                  {label}
-                </Text>
-              ) : null}
-              <ActiveCheck visible={isActive} color={activeIconColor} />
-            </FilterPill>
+            />
           );
         })}
 

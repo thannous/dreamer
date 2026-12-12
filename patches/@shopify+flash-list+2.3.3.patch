@@ -1,0 +1,43 @@
+diff --git a/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js b/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
+--- a/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
++++ b/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
+@@ -3,7 +3,7 @@
+  * It's designed to handle large lists with optimal memory usage and smooth scrolling.
+  */
+ import React, { useCallback, useLayoutEffect, useMemo, useRef, forwardRef, useState, useId, } from "react";
+-import { Animated, I18nManager, } from "react-native";
++import { Animated, I18nManager, Platform, } from "react-native";
+ import { ErrorMessages } from "../errors/ErrorMessages";
+ import { WarningMessages } from "../errors/WarningMessages";
+ import { areDimensionsNotEqual, measureFirstChildLayout, measureItemLayout, measureParentSize, } from "./utils/measureLayout";
+@@ -67,6 +67,10 @@
+     // Hook to detect when scrolling reaches list bounds
+     const { checkBounds } = useBoundDetection(recyclerViewManager, scrollViewRef);
+     const isHorizontalRTL = I18nManager.isRTL && horizontal;
++    // A retained web route can be display:none. Preserve the last measured rows
++    // while it has no box, but remember 0x0 so onLayout fires on reveal or resize.
++    const isHidden = () => Platform.OS === "web" && containerViewSizeRef.current?.width === 0 &&
++        containerViewSizeRef.current?.height === 0 && recyclerViewManager.hasLayout();
+     /**
+      * Initialize the RecyclerView by measuring and setting up the window size
+      * This effect runs when the component mounts or when layout changes
+@@ -75,8 +79,9 @@
+         if (internalViewRef.current && firstChildViewRef.current) {
+             // Measure the outer container size and inner container layout
+             const outerViewSize = measureParentSize(internalViewRef.current);
++            containerViewSizeRef.current = outerViewSize;
++            if (isHidden()) return;
+             const firstChildViewLayout = measureFirstChildLayout(firstChildViewRef.current, internalViewRef.current);
+-            containerViewSizeRef.current = outerViewSize;
+             // firstChildViewLayout is already relative to the outer container,
+             // so its x/y directly gives the first item offset.
+             const firstItemOffset = horizontal
+@@ -101,7 +106,7 @@
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+     useLayoutEffect(() => {
+         var _a, _b;
+-        if (pendingChildIds.size > 0) {
++        if (pendingChildIds.size > 0 || isHidden()) {
+             return;
+         }
+         const layoutInfo = Array.from(refHolder, ([index, viewHolderRef]) => {

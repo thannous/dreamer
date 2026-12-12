@@ -5,10 +5,13 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import { TID } from '@/shared/platform/testIDs';
 
+const mockFilterRender = jest.fn();
+
 jest.mock('react-native', () => {
   const React = require('react');
   const toDomProps = (props: Record<string, unknown>) => {
     const { testID, onPress, accessibilityRole, accessibilityLabel, accessibilityState, className, children, ...rest } = props;
+    if (testID) mockFilterRender(testID);
     return {
       ...rest,
       ...(className ? { className } : {}),
@@ -64,6 +67,28 @@ describe('FilterBar', () => {
   afterEach(() => {
     cleanup();
     jest.clearAllMocks();
+  });
+
+  it('updates the search chip without rendering unrelated controls again, and picks up a changed action', () => {
+    const clear = jest.fn();
+    const favorite = jest.fn();
+    const replacement = jest.fn();
+    const bar = (label: string, onPress = favorite) => (
+      <FilterBar items={[
+        { id: 'favorites', active: false, onPress, label: 'Favorites', testID: TID.Button.FilterFavorites },
+        { id: 'search', active: true, onPress: clear, label, testID: TID.Button.FilterSearch },
+      ]} onClear={clear} />
+    );
+    const { rerender } = render(bar('f'));
+    mockFilterRender.mockClear();
+    for (const word of ['fo', 'for', 'fore', 'fores', 'forest']) rerender(bar(word));
+    expect(screen.getByTestId(TID.Button.FilterSearch).textContent).toContain('forest');
+    expect(mockFilterRender).toHaveBeenCalledWith(TID.Button.FilterSearch);
+    expect(mockFilterRender).not.toHaveBeenCalledWith(TID.Button.FilterFavorites);
+    rerender(bar('forest', replacement));
+    fireEvent.click(screen.getByTestId(TID.Button.FilterFavorites));
+    expect(replacement).toHaveBeenCalledTimes(1);
+    expect(favorite).not.toHaveBeenCalled();
   });
 
   it('does not show Clear when only the All chip is active', () => {

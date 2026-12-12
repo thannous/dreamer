@@ -109,6 +109,39 @@ describe('journal repository', () => {
     expect(mock.auth.getSession).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps unchanged histories off the wire when sparse edits need two batches', async () => {
+    const rows = Array.from({ length: 500 }, (_, i) => row(500 - i, { revision_id: 'v1-' + i }));
+    const cached = rows.slice(110).map(value => mapRowToDream(value));
+    const mock = makeClient([
+      { data: rows.map(({ id, revision_id }) => ({ id, revision_id })), error: null },
+      { data: rows.slice(0, 100).reverse(), error: null },
+      { data: rows.slice(100, 110).reverse(), error: null },
+    ], []);
+    const repository = createJournalRepository({ getClient: () => mock.client });
+    const page = await repository.fetchDreamFullPage('user-a', {
+      cachedDreams: new Map(cached.map(dream => [dream.remoteId!, dream])),
+    });
+    expect(page.items.map(dream => dream.remoteId)).toEqual(rows.map(value => value.id));
+    expect(page.items[110]).toBe(cached[0]);
+    expect(mock.selectedColumns).toEqual(['id,revision_id', '*', '*']);
+    expect(mock.auth.getSession).toHaveBeenCalledTimes(6);
+  });
+
+  it('discards both batches on an account change during the second detail request', async () => {
+    const rows = Array.from({ length: 250 }, (_, i) => row(250 - i, { revision_id: 'v1-' + i }));
+    const cached = rows.slice(110).map(value => mapRowToDream(value));
+    const mock = makeClient([
+      { data: rows.map(({ id, revision_id }) => ({ id, revision_id })), error: null },
+      { data: rows.slice(0, 100), error: null },
+      { data: rows.slice(100, 110), error: null },
+    ], [...Array.from({ length: 5 }, () => ({ id: 'user-a' })), { id: 'user-b' }]);
+    const repository = createJournalRepository({ getClient: () => mock.client });
+    await expect(repository.fetchDreamFullPage('user-a', {
+      cachedDreams: new Map(cached.map(dream => [dream.remoteId!, dream])),
+    })).rejects.toThrow('Journal account changed');
+    expect(mock.selectedColumns).toEqual(['id,revision_id', '*', '*']);
+  });
+
   it('falls back to one full page when a bulk edit would require many detail requests', async () => {
     const rows = Array.from({ length: 101 }, (_, index) => row(101 - index, { revision_id: 'new' }));
     const mock = makeClient([

@@ -27,12 +27,11 @@ import type {
   SymbolLanguage,
 } from "@/apps/dreamer/features/symbols/types";
 import {
-  getAllSymbols,
+  createSymbolIndex,
   getCategoryList,
   getCategoryName,
   getPopularSymbols,
   getSymbolsByCategory,
-  searchSymbols,
 } from "@/apps/dreamer/features/symbols/dictionary";
 import { TypeScale } from '@/shared/design/typeScale';
 
@@ -76,21 +75,8 @@ type Row =
       next?: DreamSymbol;
     };
 
-const normalizeValue = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-
 const getSymbolName = (symbol: DreamSymbol, language: SymbolLanguage) =>
   symbol.names[language] ?? symbol.names.en;
-
-const getSymbolLetter = (name: string) => {
-  const normalized = normalizeValue(name);
-  if (!normalized) return "#";
-  const firstChar = normalized[0]?.toUpperCase() ?? "#";
-  return /[A-Z]/.test(firstChar) ? firstChar : "#";
-};
 
 // Text that sits on artwork stays ivory in both app themes.
 const ART_TEXT = getNoctaliaDesignTokens(DarkTheme, "dark").text.primary;
@@ -136,66 +122,34 @@ export function SymbolDictionaryScreen() {
 
   const categories = useMemo(() => getCategoryList(), []);
   const popularSymbols = useMemo(() => getPopularSymbols(), []);
-  const allSymbols = useMemo(() => getAllSymbols(), []);
+  const index = useMemo(() => createSymbolIndex(lang), [lang]);
   const deferredSearchQuery = useDeferredValue(searchQuery.trim());
   // Search also reads the descriptions once they are loaded; names match right away.
   const symbolContent = useSymbolContent(lang);
 
   const filteredSymbols = useMemo(
-    () =>
-      deferredSearchQuery
-        ? searchSymbols(deferredSearchQuery, lang, symbolContent)
-        : allSymbols,
-    [allSymbols, deferredSearchQuery, lang, symbolContent],
+    () => index.search(deferredSearchQuery, symbolContent),
+    [index, deferredSearchQuery, symbolContent],
   );
 
-  const availableLetters = useMemo(() => {
-    if (browseMode !== "alphabetical") return [];
-    const letters = new Set<string>();
-    filteredSymbols.forEach((symbol) => {
-      letters.add(getSymbolLetter(getSymbolName(symbol, lang)));
-    });
-    return Array.from(letters).sort((a, b) => a.localeCompare(b, lang));
-  }, [browseMode, filteredSymbols, lang]);
-  const availableLetterSet = useMemo(
-    () => new Set(availableLetters),
-    [availableLetters],
+  const letterGroups = useMemo(
+    () => browseMode === "alphabetical" ? index.byLetter(filteredSymbols) : null,
+    [browseMode, index, filteredSymbols],
   );
 
   // Clear an unavailable selection before committing the filtered list. Keeping
   // the old letter behind a derived fallback would resurrect it after search.
-  if (browseMode === "alphabetical" && selectedLetter && !availableLetterSet.has(selectedLetter)) {
+  if (letterGroups && selectedLetter && !letterGroups.has(selectedLetter)) {
     setSelectedLetter(null);
   }
 
-  // Sorted once per list and language, not again on each letter: names are normalized
-  // once per symbol and compared by a single collator (same order as localeCompare
-  // with these options, which builds a collator on every comparison).
-  const alphabeticalSymbols = useMemo(() => {
-    if (browseMode !== "alphabetical" || filteredSymbols.length === 0) return [];
-    const collator = new Intl.Collator(lang, { sensitivity: "base" });
-    return filteredSymbols
-      .map((symbol) => ({ symbol, key: normalizeValue(getSymbolName(symbol, lang)) }))
-      .sort((a, b) => collator.compare(a.key, b.key))
-      .map(({ symbol }) => symbol);
-  }, [browseMode, filteredSymbols, lang]);
-
   const sections: Section[] = useMemo(() => {
-    if (browseMode === "alphabetical") {
-      if (alphabeticalSymbols.length === 0) return [];
-
-      const grouped = new Map<string, DreamSymbol[]>();
-      for (const symbol of alphabeticalSymbols) {
-        const letter = getSymbolLetter(getSymbolName(symbol, lang));
-        if (selectedLetter && letter !== selectedLetter) {
-          continue;
-        }
-        const list = grouped.get(letter) ?? [];
-        list.push(symbol);
-        grouped.set(letter, list);
+    if (letterGroups) {
+      if (selectedLetter) {
+        const data = letterGroups.get(selectedLetter);
+        return data ? [{ type: "letter", letter: selectedLetter, data }] : [];
       }
-
-      return Array.from(grouped.entries()).map(([letter, data]) => ({
+      return Array.from(letterGroups, ([letter, data]) => ({
         type: "letter",
         letter,
         data,
@@ -239,7 +193,7 @@ export function SymbolDictionaryScreen() {
       category: c,
       data: getSymbolsByCategory(c),
     }));
-  }, [alphabeticalSymbols, browseMode, deferredSearchQuery, selectedCategory, lang, categories, selectedLetter, filteredSymbols]);
+  }, [letterGroups, deferredSearchQuery, selectedCategory, categories, selectedLetter, filteredSymbols]);
 
   const listData: Row[] = useMemo(() => {
     const rows: Row[] = [];
@@ -413,6 +367,7 @@ export function SymbolDictionaryScreen() {
               <SymbolLink
                 key={symbol.id}
                 symbolId={symbol.id}
+                language={lang}
                 source={detailSource}
                 accessibilityLabel={name}
                 testID={`symbol.popular.${symbol.id}`}
@@ -484,7 +439,7 @@ export function SymbolDictionaryScreen() {
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
           {FULL_ALPHABET.map((letter) => {
-            const available = availableLetterSet.has(letter);
+            const available = letterGroups?.has(letter) ?? false;
             const selected = selectedLetter === letter;
             return (
               <Pressable

@@ -11,6 +11,7 @@ import {
   type AtlasPicture,
   type SymbolAtlas,
 } from '@/apps/dreamer/features/symbols/atlas';
+import { PortraitPainting } from './SymbolArtwork';
 
 /** How long a painting lives once it is there, then it settles. */
 export const LIVING_MS = 9000;
@@ -103,6 +104,15 @@ function Layer({ uri, layer, frame, state, onLoad }: {
   );
 }
 
+export interface PortraitPaintingProps {
+  symbolId: string;
+  width: number;
+  placeholder?: ImageSource;
+  transition?: number;
+  onLoad: () => void;
+  children: React.ReactElement;
+}
+
 interface LivingPaintingProps {
   atlas: SymbolAtlas;
   /** The symbol whose folder holds the files. */
@@ -136,17 +146,18 @@ export function LivingPainting({ atlas, symbolId, picture, position, layers, fra
   const ready = loaded.has(PAINTING) && layers.every((layer) => loaded.has(atlasFileUri(atlas, symbolId, layer.file)));
   const state: LayerState = !ready ? 'waiting' : arrive && !reducedMotion ? 'living' : 'rest';
 
+  const onLoad = () => markLoaded(PAINTING);
+  const image = (
+    <Image source={sources} placeholder={placeholder} placeholderContentFit="cover"
+      contentFit="fill" transition={transition} style={StyleSheet.absoluteFill} onLoad={onLoad} />
+  );
   return (
     <View pointerEvents="none" style={[styles.stage, rect]}>
-      <Image
-        source={sources}
-        placeholder={placeholder}
-        placeholderContentFit="cover"
-        contentFit="fill"
-        transition={transition}
-        style={StyleSheet.absoluteFill}
-        onLoad={() => markLoaded(PAINTING)}
-      />
+      {position ? (
+        <PortraitPainting symbolId={symbolId} width={rect.width} placeholder={placeholder} transition={transition} onLoad={onLoad}>
+          {image}
+        </PortraitPainting>
+      ) : image}
       {layers.map((layer, index) => (
         <Layer
           key={`${layer.file}-${index}`}

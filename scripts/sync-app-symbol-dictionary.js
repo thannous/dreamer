@@ -11,7 +11,7 @@
  * and questions are one bundled asset per language, `data/app/symbol-content/<lang>.txt`
  * (JSON under an asset extension, so Metro copies it instead of compiling it into the
  * JavaScript bundle), read on first use by apps/dreamer/features/symbols/content.ts. The extended
- * file is bundled on web only, and the native app downloads the same content per
+ * file is split per reading by scripts/export-web.js, and native downloads the same content per
  * language from the site (see buildSymbolContentByLanguage). The atlas (living paintings
  * and painted scenes of the symbols that have them) is read the same way, from
  * data/app/symbol-atlas.json on web and from the site on native (see buildSymbolAtlas).
@@ -39,6 +39,7 @@ const OUTPUTS = {
   ...Object.fromEntries(LANGUAGES.map((language) => [`content:${language}`, path.join(CONTENT_DIR, `${language}.txt`)])),
   extended: path.join(OUT_DIR, 'dream-symbols-extended.json'),
   atlas: path.join(OUT_DIR, 'symbol-atlas.json'),
+  portraits: path.join(OUT_DIR, 'symbol-portraits.json'),
   // The analysis links each symbol it names to one of these ids (supabase/functions).
   symbolIds: path.join(ROOT, 'supabase', 'functions', 'api', 'lib', 'dreamSymbolIds.ts'),
 };
@@ -166,6 +167,23 @@ function buildSymbolAtlas(extended = buildExtendedMap()) {
   return { version: 1, base: ATLAS_SIX_IMAGES, symbols };
 }
 
+// Directory cards do not need the per-scene motion geometry and translated
+// contexts. Keep that part of the atlas in the detail route on the web.
+function buildWebPortraits(atlas) {
+  const assets = readJson('docs-src/config/symbol-atlas-six-assets.json');
+  const symbols = {};
+  for (const [id, { portrait }] of Object.entries(atlas.symbols)) {
+    const avif = {};
+    for (const [width, url] of Object.entries(assets[id].portrait.avif)) {
+      const prefix = `${atlas.base}/${id}/`;
+      if (!url.startsWith(prefix)) throw new Error(`Invalid portrait path for ${id}`);
+      avif[width] = url.slice(prefix.length);
+    }
+    symbols[id] = { position: portrait.position, webp: portrait.files, avif };
+  }
+  return { base: atlas.base, symbols };
+}
+
 /**
  * The symbol guides the app shows (apps/dreamer/features/guides/service.ts): the site's featured
  * guides, in the same order, with only the fields the app reads.
@@ -217,12 +235,14 @@ function buildAppDictionary() {
   ]));
 
   const extended = buildExtendedMap();
+  const atlas = buildSymbolAtlas(extended);
   return {
     symbols: `${JSON.stringify(symbols)}\n`,
     guides: `${JSON.stringify(buildAppGuides())}\n`,
     ...content,
     extended: `${JSON.stringify(extended)}\n`,
-    atlas: `${JSON.stringify(buildSymbolAtlas(extended))}\n`,
+    atlas: `${JSON.stringify(atlas)}\n`,
+    portraits: `${JSON.stringify(buildWebPortraits(atlas))}\n`,
     symbolIds: buildSymbolIdsModule(source.symbols.map((symbol) => symbol.id)),
   };
 }

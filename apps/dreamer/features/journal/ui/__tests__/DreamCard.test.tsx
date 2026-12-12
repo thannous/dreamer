@@ -8,6 +8,7 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 let mockMediaPending = false;
 let mockTranscriptHeight = 0;
+let mockCardWidth = 240;
 const mockIsMockModeEnabled = jest.fn(() => false);
 
 jest.mock('@/apps/dreamer/features/journal/media/useDreamMedia', () => ({ useDreamMedia: (dream: any) => ({ imageUrl: mockMediaPending ? undefined : dream.imageUrl, thumbnailUrl: mockMediaPending ? undefined : dream.thumbnailUrl, loadOriginal: () => {}, loading: mockMediaPending, error: false }) }));
@@ -47,14 +48,14 @@ jest.mock('react-native', () => {
     useWindowDimensions: () => ({ width: 390, height: 844, scale: 1, fontScale: 1 }),
     Text: ({ children, testID, onLayout, numberOfLines }: { children?: React.ReactNode; testID?: string; onLayout?: (event: unknown) => void; numberOfLines?: number }) => {
       React.useLayoutEffect(() => {
-        if (testID?.startsWith('journal.measure.')) onLayout?.({ nativeEvent: { layout: { height: mockTranscriptHeight } } });
+        if (testID?.startsWith('journal.measure.')) onLayout?.({ nativeEvent: { layout: { width: mockCardWidth, height: mockTranscriptHeight } } });
       }, [onLayout, testID]);
       return <span data-testid={testID} data-visible-lines={numberOfLines}>{children}</span>;
     },
     View: ({ children, testID, onLayout }: { children?: React.ReactNode; testID?: string; onLayout?: (event: unknown) => void }) => {
       // The arrow beside the dream's last line waits for the height of the labels below it.
       React.useLayoutEffect(() => {
-        onLayout?.({ nativeEvent: { layout: { x: 16, y: 60, width: 240, height: 66 } } });
+        onLayout?.({ nativeEvent: { layout: { x: 16, y: 60, width: mockCardWidth, height: 66 } } });
       }, [onLayout]);
       return <div data-testid={testID}>{children}</div>;
     },
@@ -239,8 +240,15 @@ it('unfolds short text that wraps past three lines and collapses a recycled drea
     title: 'First dream', dreamType: 'Symbolic Dream', interpretation: '', shareableQuote: '', imageUrl: '', chatHistory: [] };
   const props = { onPress: jest.fn(), testID: 'reading' };
   const { rerender } = render(<DreamCard {...props} dream={dream} />);
-  const expand = screen.getByRole('button', { name: 'journal.card.expand' });
-  fireEvent.click(expand);
+  // A covered card gets a zero-width measurement while the detail route is open.
+  mockCardWidth = 0;
+  mockTranscriptHeight = 22;
+  rerender(<DreamCard {...props} dream={{ ...dream, title: 'Covered' }} />);
+  expect(screen.getByRole('button', { name: 'journal.card.expand' })).toBeTruthy();
+  mockCardWidth = 240;
+  mockTranscriptHeight = 88;
+  rerender(<DreamCard {...props} dream={dream} />);
+  fireEvent.click(screen.getByRole('button', { name: 'journal.card.expand' }));
   expect(screen.getByRole('button', { name: 'journal.card.collapse' }).getAttribute('aria-expanded')).toBe('true');
   expect(screen.getByTestId('journal.preview.reading').getAttribute('data-visible-lines')).toBeNull();
   rerender(<DreamCard {...props} dream={{ ...dream, id: 1457, title: 'Second dream' }} />);

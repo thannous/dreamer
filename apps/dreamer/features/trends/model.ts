@@ -187,40 +187,26 @@ function inclusiveLocalDayCount(
 
 /** Consecutive local days, newest first, as the run that ends today or yesterday and the longest run. */
 function calculateCalendarStreaks(
-  dayStarts: number[],
+  days: Set<number>,
   todayStart: number,
   calendar: DreamTrendsCalendar,
-): { current: number; longest: number; currentDays: number[] } {
-  const uniqueDays = Array.from(new Set(dayStarts)).sort((a, b) => b - a);
-  if (uniqueDays.length === 0) return { current: 0, longest: 0, currentDays: [] };
-
-  const follows = (newer: number, older: number) => calendar.addLocalDays(older, 1) === newer;
-  const mostRecent = uniqueDays[0];
-  const currentDays: number[] = [];
-  if (mostRecent === todayStart || mostRecent === calendar.addLocalDays(todayStart, -1)) {
-    currentDays.push(mostRecent);
-    for (let index = 1; index < uniqueDays.length; index += 1) {
-      if (!follows(uniqueDays[index - 1], uniqueDays[index])) break;
-      currentDays.push(uniqueDays[index]);
-    }
-  }
-
-  let longest = 1;
-  let run = 1;
-  for (let index = 1; index < uniqueDays.length; index += 1) {
-    if (follows(uniqueDays[index - 1], uniqueDays[index])) {
-      run += 1;
-    } else {
+) {
+  const uniqueDays = Array.from(days).sort((a, b) => b - a);
+  const recent = uniqueDays[0];
+  const active = days.size && (recent === todayStart || recent === calendar.addLocalDays(todayStart, -1));
+  let current = active ? 1 : 0;
+  let run = days.size ? 1 : 0;
+  let longest = run;
+  for (let i = 1; i < uniqueDays.length; i++) {
+    if (calendar.addLocalDays(uniqueDays[i], 1) === uniqueDays[i - 1]) {
+      run++;
+      if (current === i) current++;
       longest = Math.max(longest, run);
+    } else {
       run = 1;
     }
   }
-
-  return {
-    current: currentDays.length,
-    longest: Math.max(longest, run, currentDays.length),
-    currentDays,
-  };
+  return { current, longest, currentStart: current ? uniqueDays[current - 1] : Infinity };
 }
 
 function emptyThemeCounts(): Record<DreamTheme, number> {
@@ -258,11 +244,22 @@ function dominantTheme(counts: Record<DreamTheme, number>, total: number): Dream
 
 /** The emotion families a dream's reading names, in the order it names them. */
 export function emotionFamilies(dream: DreamAnalysis): Set<EmotionFamilyId> {
-  const families = new Set<EmotionFamilyId>();
+  return collectFamilies(dream, new Set());
+}
+
+function collectFamilies(
+  dream: DreamAnalysis,
+  families: Set<EmotionFamilyId>,
+  labels?: Map<string, EmotionFamilyId | null>,
+) {
   for (const emotion of dream.emotions ?? []) {
     const name = typeof emotion?.name === 'string' ? emotion.name.trim() : '';
     if (!name) continue;
-    const family = matchEmotionFamily(name);
+    let family = labels?.get(name);
+    if (family === undefined) {
+      family = matchEmotionFamily(name);
+      if (labels && labels.size < 128) labels.set(name, family);
+    }
     if (family) families.add(family);
   }
   return families;
@@ -270,8 +267,14 @@ export function emotionFamilies(dream: DreamAnalysis): Set<EmotionFamilyId> {
 
 function emotionCounts(dreams: DreamAnalysis[]): Map<EmotionFamilyId, number> {
   const counts = new Map<EmotionFamilyId, number>();
+  // Tokenize recurring labels once, including unrecognized names. Keep the
+  // vocabulary bounded and local to this period, even for long journals.
+  const labels = new Map<string, EmotionFamilyId | null>();
+  const families = new Set<EmotionFamilyId>();
   for (const dream of dreams) {
-    for (const family of emotionFamilies(dream)) {
+    if (!dream.emotions?.length) continue;
+    families.clear();
+    for (const family of collectFamilies(dream, families, labels)) {
       counts.set(family, (counts.get(family) ?? 0) + 1);
     }
   }
@@ -306,44 +309,56 @@ export function buildDreamTrends(
   const calendar = resolveCalendar(options.calendar);
   const todayStart = calendar.startOfLocalDay(now);
 
-  const valid: { dream: DreamAnalysis; dayStart: number }[] = [];
+  const nightsInPeriod = period === 'all' ? null : PERIOD_NIGHTS[period];
+  const windowStart = nightsInPeriod === null ? -Infinity : calendar.addLocalDays(todayStart, -(nightsInPeriod - 1));
+  const previous = nightsInPeriod === null
+    ? null
+    : { start: calendar.addLocalDays(windowStart, -nightsInPeriod), end: calendar.addLocalDays(windowStart, -1) };
+
+  // Keep the full journal only as distinct local midnights. The charts need
+  // dream objects from the two visible periods and one date key per reading.
+  const days = new Set<number>();
+  const periodDreams: DreamAnalysis[] = [];
+  const previousDreams: DreamAnalysis[] = [];
+  const activeKeys = new Set<string>();
+  const previousActiveKeys = new Set<string>();
+  const byDay = new Map<number, DreamAnalysis[]>();
+  const monthCounts = new Map<string, number>();
+  let total = 0;
+  let firstDay: number | null = null;
+  let lastActivityAt: number | null = null;
   for (const dream of dreams) {
     if (!dream || !isFiniteTimestamp(dream.id) || dream.id > now) continue;
     const dayStart = calendar.startOfLocalDay(dream.id);
     if (!Number.isFinite(dayStart)) continue;
-    valid.push({ dream, dayStart });
-  }
-
-  let firstDay: number | null = null;
-  let lastActivityAt: number | null = null;
-  for (const { dream, dayStart } of valid) {
+    total++;
+    days.add(dayStart);
     if (firstDay === null || dayStart < firstDay) firstDay = dayStart;
     if (lastActivityAt === null || dream.id > lastActivityAt) lastActivityAt = dream.id;
+    if (dayStart >= windowStart && dayStart <= todayStart) {
+      periodDreams.push(dream);
+      const key = calendar.localDateKey(dream.id);
+      activeKeys.add(key);
+      if (period === 'all') {
+        const month = key.slice(0, 7);
+        monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
+      } else {
+        const list = byDay.get(dayStart);
+        if (list) list.push(dream);
+        else byDay.set(dayStart, [dream]);
+      }
+    }
+    if (previous && dayStart >= previous.start && dayStart <= previous.end) {
+      previousDreams.push(dream);
+      previousActiveKeys.add(calendar.localDateKey(dream.id));
+    }
   }
-
-  const nightsInPeriod = period === 'all' ? null : PERIOD_NIGHTS[period];
-  const rangeStart = nightsInPeriod === null
-    ? Math.min(firstDay ?? todayStart, todayStart)
-    : calendar.addLocalDays(todayStart, -(nightsInPeriod - 1));
-  const rangeNights = nightsInPeriod ?? inclusiveLocalDayCount(rangeStart, todayStart, calendar) ?? 1;
-  const previous = nightsInPeriod === null
-    ? null
-    : { start: calendar.addLocalDays(rangeStart, -nightsInPeriod), end: calendar.addLocalDays(rangeStart, -1) };
-
-  const inRange = valid.filter(({ dayStart }) => dayStart >= rangeStart && dayStart <= todayStart);
-  const inPrevious = previous
-    ? valid.filter(({ dayStart }) => dayStart >= previous.start && dayStart <= previous.end)
-    : [];
-  const periodDreams = inRange.map(({ dream }) => dream);
-  const previousDreams = inPrevious.map(({ dream }) => dream);
-
-  const activeKeys = new Set(inRange.map(({ dream }) => calendar.localDateKey(dream.id)));
-  const previousActiveKeys = new Set(inPrevious.map(({ dream }) => calendar.localDateKey(dream.id)));
+  const rangeStart = nightsInPeriod === null ? Math.min(firstDay ?? todayStart, todayStart) : windowStart;
+  const span = nightsInPeriod ?? inclusiveLocalDayCount(rangeStart, todayStart, calendar);
+  const rangeNights = span ?? 1;
   const comparable = previousDreams.length > 0;
-
-  const streak = calculateCalendarStreaks(valid.map(({ dayStart }) => dayStart), todayStart, calendar);
-  const streakDays = new Set(streak.currentDays);
-  const dreamedToday = valid.some(({ dayStart }) => dayStart === todayStart);
+  const streak = calculateCalendarStreaks(days, todayStart, calendar);
+  const dreamedToday = days.has(todayStart);
 
   const themes = countThemes(periodDreams);
   const previousThemes = countThemes(previousDreams);
@@ -351,12 +366,7 @@ export function buildDreamTrends(
   // The calendar: 7 nights in a row, or 30 laid out in whole weeks from Monday.
   const nights: DreamTrendsNight[] = [];
   if (nightsInPeriod !== null) {
-    const byDay = new Map<number, DreamAnalysis[]>();
-    for (const { dream, dayStart } of [...inRange].sort((a, b) => a.dream.id - b.dream.id)) {
-      const list = byDay.get(dayStart) ?? [];
-      list.push(dream);
-      byDay.set(dayStart, list);
-    }
+    for (const list of byDay.values()) list.sort((a, b) => a.id - b.id);
     let first = rangeStart;
     let last = todayStart;
     if (nightsInPeriod > WEEK_DAYS) {
@@ -371,7 +381,7 @@ export function buildDreamTrends(
         weekday: calendar.weekday(cursor),
         inRange: within,
         isToday: cursor === todayStart,
-        inStreak: within && streakDays.has(cursor),
+        inStreak: within && cursor >= streak.currentStart && days.has(cursor),
         dreams: within ? byDay.get(cursor) ?? [] : [],
       });
       const next = calendar.addLocalDays(cursor, 1);
@@ -382,22 +392,14 @@ export function buildDreamTrends(
 
   const months: DreamTrendsMonth[] = [];
   if (period === 'all' && firstDay !== null) {
-    const counts = new Map<string, number>();
-    for (const { dream } of inRange) {
-      const key = calendar.localDateKey(dream.id).slice(0, 7);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
     const currentKey = calendar.localDateKey(todayStart).slice(0, 7);
     const [firstYear, firstMonth] = calendar.localDateKey(firstDay).slice(0, 7).split('-').map(Number);
     const [lastYear, lastMonth] = currentKey.split('-').map(Number);
-    for (let year = firstYear, month = firstMonth; year < lastYear || (year === lastYear && month <= lastMonth);) {
-      const key = `${year}-${`${month}`.padStart(2, '0')}`;
-      months.push({ key, count: counts.get(key) ?? 0, current: key === currentKey });
-      month += 1;
-      if (month > 12) {
-        month = 1;
-        year += 1;
-      }
+    const last = lastYear * 12 + lastMonth - 1;
+    const first = Math.max(firstYear * 12 + firstMonth - 1, last - MAX_MONTHS + 1);
+    for (let i = first; i <= last; i++) {
+      const key = `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
+      months.push({ key, count: monthCounts.get(key) ?? 0, current: key === currentKey });
     }
   }
 
@@ -405,15 +407,15 @@ export function buildDreamTrends(
   // 7 nights, which would only repeat its count, and for the whole journal, the journal's.
   let averagePerWeek: number | null = null;
   const averageOver = (count: number, from: number) => {
-    const span = inclusiveLocalDayCount(from, todayStart, calendar);
-    if (count <= 0 || span == null || span < WEEK_DAYS) return null;
-    const average = count / (span / WEEK_DAYS);
+    const length = period === 'all' && from === rangeStart ? span : inclusiveLocalDayCount(from, todayStart, calendar);
+    if (count <= 0 || length == null || length < WEEK_DAYS) return null;
+    const average = count / (length / WEEK_DAYS);
     return Number.isFinite(average) ? average : null;
   };
   if (firstDay !== null) {
     averagePerWeek = period === '30'
       ? averageOver(periodDreams.length, Math.max(rangeStart, firstDay))
-      : averageOver(valid.length, firstDay);
+      : averageOver(total, firstDay);
   }
 
   let richestWeekday: number | null = null;
@@ -460,7 +462,7 @@ export function buildDreamTrends(
 
   return {
     period,
-    empty: valid.length === 0,
+    empty: total === 0,
     range: { start: rangeStart, end: todayStart, nights: rangeNights },
     previous,
     count: periodDreams.length,
@@ -475,7 +477,7 @@ export function buildDreamTrends(
       previousCounts: previousThemes.total > 0 ? previousThemes.counts : null,
     },
     nights,
-    months: months.slice(-MAX_MONTHS),
+    months,
     averagePerWeek,
     richestWeekday,
     lastActivityAt,

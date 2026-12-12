@@ -16,13 +16,6 @@ type PlaceholderPatterns = {
   singleBracePattern: RegExp;
 };
 
-type TranslationModule = { default?: Translations } | Translations;
-
-type LanguageModuleLoader = {
-  importModule: () => Promise<TranslationModule>;
-  requireModule: () => TranslationModule;
-};
-
 const placeholderPatternCache = new Map<string, PlaceholderPatterns>();
 
 function getPlaceholderPatterns(key: string): PlaceholderPatterns {
@@ -65,60 +58,19 @@ const resolveLanguage = (lang?: string): AppLanguage => {
 };
 
 async function importLanguagePack(language: AppLanguage): Promise<Translations> {
-  const getTranslations = (module: TranslationModule): Translations =>
-    (module as { default?: Translations }).default ?? (module as Translations);
-
-  const resolveModule = async (loader: LanguageModuleLoader): Promise<Translations> => {
-    try {
-      return getTranslations(await loader.importModule());
-    } catch (dynamicImportError) {
-      try {
-        // Jest in CJS mode cannot evaluate dynamic import without vm modules.
-        // Fallback to require keeps unit tests deterministic while preserving runtime behavior.
-        return getTranslations(loader.requireModule());
-      } catch {
-        throw dynamicImportError;
-      }
-    }
-  };
-
-  const loaders: Partial<Record<AppLanguage, LanguageModuleLoader>> = {
-    fr: {
-      importModule: () => import('./locales/fr'),
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./locales/fr') as TranslationModule,
-    },
-    es: {
-      importModule: () => import('./locales/es'),
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./locales/es') as TranslationModule,
-    },
-    de: {
-      importModule: () => import('./locales/de'),
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./locales/de') as TranslationModule,
-    },
-    it: {
-      importModule: () => import('./locales/it'),
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./locales/it') as TranslationModule,
-    },
-    pt: {
-      importModule: () => import('./locales/pt'),
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      requireModule: () => require('./locales/pt') as TranslationModule,
-    },
-  };
-
+  // A static require, even in an error fallback, adds that locale to every
+  // web launch. babel.config.js handles dynamic imports in Jest.
   switch (language) {
-    case 'en':
-      return en;
     case 'fr':
+      return (await import('./locales/fr')).default;
     case 'es':
+      return (await import('./locales/es')).default;
     case 'de':
+      return (await import('./locales/de')).default;
     case 'it':
+      return (await import('./locales/it')).default;
     case 'pt':
-      return resolveModule(loaders[language]!);
+      return (await import('./locales/pt')).default;
     default:
       return en;
   }

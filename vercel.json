@@ -13,11 +13,38 @@
           "value": "<https://dream.noctalia.app/>; rel=\"canonical\""
         }
       ]
+    },
+    {
+      "source": "/_expo/static/(.*-[a-f0-9]{32}\\.(?:js|css))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*\\.[a-f0-9]{32}(?:@[1-9][0-9]*x)?\\.(?:woff2|ttf|webp|png|svg|txt))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/symbol-readings/([a-f0-9]{16}/[a-z]{2}/[a-z0-9-]+\\.json)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!_expo/static/|assets/|symbol-readings/).*)",
       "destination": "/index.html"
     }
   ]

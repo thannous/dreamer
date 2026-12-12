@@ -97,6 +97,32 @@ test('the bar keeps the favorite dreams or those left to deepen, and a second ta
   await expectPressed(toDeepen, false);
 });
 
+test('the filtered journal keeps its cards in order after resizing a reading and returning', async ({ screen, browser }) => {
+  await openJournal(screen, browser);
+  const favorites = journal(screen).getByTestId('btn.filterFavorites');
+  const titles = ['The Infinite Library', 'Ocean of Stars', 'Meeting My Future Self'];
+  await favorites.tap();
+  await expectShown(browser, titles);
+  // Return once to the same grid, then resize while the journal is hidden.
+  for (const width of [1280, 390, 1280]) {
+    await card(screen, titles[0]).tap();
+    await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
+    await browser.setViewport({ width, height: width < 600 ? 2400 : 4800 });
+    await screen.getByTestId('btn.navigateJournal', { visible: true }).tap();
+    await expectPressed(favorites, true);
+    await expectShown(browser, titles);
+    await expect.poll(() => browser.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll('[data-testid^="dream.item."]'))
+        .map(row => row.getBoundingClientRect()).filter(box => box.width && box.height);
+      return cards.length === 3 && cards.every((box, i) => box.left >= 0 && box.right <= innerWidth + 1
+        && cards.slice(i + 1).every(other => box.right <= other.left || other.right <= box.left
+          || box.bottom <= other.top || other.bottom <= box.top));
+    })).toBe(true);
+  }
+  await favorites.tap();
+  await expectEveryDream(screen, browser);
+});
+
 test('the analysis status keeps the dreams not yet read, those read, or those already deepened', async ({ screen, browser }) => {
   await openJournal(screen, browser);
   const more = journal(screen).getByTestId('btn.filterMore');
