@@ -26,7 +26,7 @@ const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup')
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
-const { focusHero, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
+const { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
 const { inlineLucideIcons } = require('../../scripts/lib/lucide-inline');
 const { canonicalOrganization } = require('../../scripts/lib/canonical-organization');
 // Texture boxes and sizes, shared with the app's copy of the atlas.
@@ -1455,7 +1455,10 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   if (livingConfig) {
     checkSymbolLivingScript();
     livingConfig.atmosphere = symbolAtmosphere(symbol, atlasSixAssets, SHARED_TEXTURES);
-    if (atlasSix) focusHero(livingConfig);
+    if (atlasSix) {
+      focusHero(livingConfig);
+      frameSceneLights(livingConfig);
+    }
     livingPaintingScriptHtml = `
     <script type="application/json" id="symbol-living-config">${JSON.stringify(livingConfig).replace(/</g, '\\u003c')}</script>
     <script src="${SYMBOL_LIVING_DIR}/symbol-living.js" defer></script>`;
