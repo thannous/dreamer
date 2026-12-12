@@ -28,8 +28,14 @@ test('the mobile landing lets visitors read a dream and return to the same entry
     const frame = document.querySelector('.oh-manifesto-visual')!;
     const image = frame.querySelector('img')!;
     const room = document.querySelector<HTMLImageElement>('.oh-manifesto .oh-landscape img')!;
+    // Measure the visible rows in the source capture, not just its CSS box.
+    const style = getComputedStyle(image);
+    const { width, height } = image.getBoundingClientRect();
+    const cropped = image.naturalHeight - height * image.naturalWidth / width;
+    const top = cropped * parseFloat(style.objectPosition.split(' ')[1]) / 100;
     return room.naturalWidth > 0 && room.alt === ''
-      && image.naturalWidth > 0 && image.src.includes('/fr/journal.webp')
+      && image.naturalWidth === 648 && image.naturalHeight === 1152 && image.src.includes('/fr/journal.webp')
+      && style.objectFit === 'cover' && Math.round(top) === 40 && Math.round(cropped - top) === 32
       && frame.clientHeight >= image.clientHeight;
   })).toBe(true);
   await browser.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); return true; });
