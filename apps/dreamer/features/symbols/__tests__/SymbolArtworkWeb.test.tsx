@@ -3,7 +3,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, jest } from '@jest/globals';
 
-import { SymbolArtwork, SymbolBackdrop } from '../ui/SymbolArtwork.web';
+import { PortraitPainting, SymbolArtwork, SymbolBackdrop } from '../ui/SymbolArtwork.web';
 
 jest.mock('expo-image', () => ({ Image: () => null }));
 
@@ -59,4 +59,23 @@ it('still shows a painting without observer support', () => {
   expect(backdrop.container.querySelector('source')?.srcset).toEqual(container.querySelector('source')?.srcset.split(' ')[0]);
   expect(backdrop.container.querySelector('img')?.src).toEqual(container.querySelector('img')?.src);
   expect(backdrop.container.querySelector('img')?.style.filter).toBe('blur(40px)');
+});
+
+it('matches the painting width, waits for load and keeps the original fallback on errors', () => {
+  const onLoad = jest.fn();
+  const { container } = render(
+    <PortraitPainting symbolId="water" width={412.6} transition={200} onLoad={onLoad}>
+      <span>fallback</span>
+    </PortraitPainting>
+  );
+  expect(container.querySelector('source')?.srcset).toContain('.avif 800w');
+  const image = container.querySelector('img')!;
+  expect(image.sizes).toBe('413px');
+  expect(image.srcset).toContain('.webp 800w');
+  expect(onLoad).not.toHaveBeenCalled();
+  fireEvent.load(image);
+  expect(onLoad).toHaveBeenCalledTimes(1);
+  expect(image.style.opacity).toBe('1');
+  fireEvent.error(image);
+  expect(container.textContent).toBe('fallback');
 });

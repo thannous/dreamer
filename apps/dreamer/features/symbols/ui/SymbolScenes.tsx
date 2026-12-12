@@ -12,6 +12,7 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { atlasPictureSources, type AtlasScene, type SymbolAtlas } from '@/apps/dreamer/features/symbols/atlas';
 import type { SymbolLanguage, SymbolVariation } from '@/apps/dreamer/features/symbols/types';
 import { TypeScale } from '@/shared/design/typeScale';
+import { useArtworkVisibility } from './SymbolArtwork';
 
 type Tokens = ReturnType<typeof getNoctaliaDesignTokens>;
 
@@ -77,6 +78,7 @@ interface SymbolScenesProps {
 export function SymbolScenes({ atlas, symbolId, readings, width, noctalia }: SymbolScenesProps) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
+  const { anchor, visible } = useArtworkVisibility<React.ComponentRef<typeof View>>();
   const tileSources = useMemo(
     () => readings.map(({ scene }) => atlasPictureSources(atlas, symbolId, scene.image)),
     [atlas, readings, symbolId],
@@ -104,7 +106,7 @@ export function SymbolScenes({ atlas, symbolId, readings, width, noctalia }: Sym
   const frame = { width, height: Math.round((width * picture.height) / picture.width) };
 
   return (
-    <View style={styles.root}>
+    <View ref={anchor} style={styles.root}>
       <Text style={[styles.hint, { color: noctalia.text.secondary }]}>{t('symbols.scenes_hint')}</Text>
 
       {/* Toggle buttons, like the dictionary's own choices, so every platform's keys work. */}
@@ -123,11 +125,11 @@ export function SymbolScenes({ atlas, symbolId, readings, width, noctalia }: Sym
               style={({ pressed }) => [{ width: tileWidth }, pressed && styles.pressed]}
             >
               <View style={[styles.tileArt, { height: (tileWidth * scene.image.height) / scene.image.width, backgroundColor: noctalia.surface.soft }]}>
-                <Image
+                {visible && <Image
                   source={tileSources[index]}
                   contentFit="cover"
                   style={StyleSheet.absoluteFill}
-                />
+                />}
                 <View
                   pointerEvents="none"
                   style={[
@@ -166,7 +168,7 @@ export function SymbolScenes({ atlas, symbolId, readings, width, noctalia }: Sym
         accessible={false}
         importantForAccessibility="no-hide-descendants"
       >
-        {shown.map((entry) => {
+        {visible && shown.map((entry) => {
           const scene = readings[entry.index]?.scene;
           if (!scene) return null;
           return (

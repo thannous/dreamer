@@ -5,6 +5,16 @@ import { StyleSheet } from 'react-native';
 import { getSymbolIllustration } from '@/apps/dreamer/features/symbols/illustrations';
 import { useSymbolAtlasEntry } from '@/apps/dreamer/features/symbols/useSymbolAtlas';
 import { atlasContentPosition, atlasPictureSources } from '@/apps/dreamer/features/symbols/atlas';
+import type { PortraitPaintingProps } from './LivingPainting';
+
+export function PortraitPainting({ children }: PortraitPaintingProps) {
+  return children;
+}
+
+// On native, expo-image manages loading. Only the web layout observes the viewport.
+export function useArtworkVisibility<T>(): { anchor?: React.Ref<T>; visible: boolean } {
+  return { visible: true };
+}
 
 export function SymbolBackdrop({ source }: { symbolId: string; source: ImageProps['source'] }) {
   return <Image source={source} contentFit="cover" blurRadius={40}
