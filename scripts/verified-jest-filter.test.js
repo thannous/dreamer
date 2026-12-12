@@ -61,3 +61,20 @@ it.each([
   change();
   expect(await filter(paths)).toEqual({ filtered: paths });
 });
+
+it('requires both publication suites in full and never removes another related file', async () => {
+  const files = ['docs-deploy.test.ts', 'web-deploy.test.ts'].map(name => path.join(__dirname, name));
+  const publish = {
+    success: true, wasInterrupted: false, numPassedTestSuites: 2, numFailedTests: 0, numPassedTests: 2, numTotalTests: 2,
+    testResults: files.map(name => ({ name, status: 'passed', assertionResults: [{ status: 'passed' }] })),
+  };
+  readFileSync.mockImplementation(() => JSON.stringify(publish));
+  expect(await filter([...files, other])).toEqual({ filtered: [other] });
+  expect(await filter([files[0], other])).toEqual({ filtered: [other] });
+  publish.testResults[0].assertionResults[0].status = 'pending';
+  expect(await filter(files)).toEqual({ filtered: files });
+  publish.testResults[0] = publish.testResults[1];
+  expect(await filter(files)).toEqual({ filtered: files });
+  publish.testResults.pop();
+  expect(await filter(files)).toEqual({ filtered: files });
+});

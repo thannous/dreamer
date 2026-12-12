@@ -622,7 +622,7 @@ export default {
     // release targets against this file.
     {
       name: 'site-publish-guard',
-      command: 'node --test scripts/test-check-site-publish-proof.mjs && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts',
+      command: 'node --test scripts/test-check-site-publish-proof.mjs && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts --json --outputFile="$TMPDIR/publish-$VERIFY_LOCAL_RUN_ID.json"',
       parallel: true,
       ...scoped([
         'scripts/check-site-publish-proof.mjs',
@@ -877,8 +877,8 @@ export default {
     // run keeps Jest's cache in the shared git directory (the copy's path stays
     // the same from one run to the next): 24 s cold, 8 s warm on components/.
     // A PR changing no file Jest can relate a test to (JEST) skips it.
-    // The filter accepts the configuration suite only from both fresh Jest
-    // reports in this PR's copy. In every other case Jest runs it as usual.
+    // Only fresh full coverage in this PR's copy can remove duplicate
+    // configuration or publication suites. All other tests remain selected.
     {
       name: 'jest-changed',
       perBase: true,
