@@ -298,6 +298,19 @@ Use `--shard <index>/<total>` to split one context. Use the resulting
 do not establish coverage. Start and end snapshots detect persistent changes
 but can miss a mutation restored between them.
 
+The site's release check uses four sequential [SDK shards](https://e2e.com/docs/ci).
+Each batch gets the exclusive machine lock and returns it after teardown.
+The verifier can give a live PR in the same verification directory up to two
+minutes of priority across the release. A running test is never suspended.
+A long test or a job using the previous verifier can still hold up a PR.
+
+The site uses the same worker limit, with an isolated browser context per
+journey even within one file. Keep site tests independent of worker-local
+state and shared hooks. Collection checks the four shard identities, the
+source and generated assets, and the complete unfiltered SDK inventory.
+A missing, repeated, failed or skipped case prevents a passing verdict.
+Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
+
 `npm run test:testerarmy:guards` exercises observed failure modes with public
 synthetic fixtures, without starting an engine or device. These controls supplement
 real journeys and never establish application or physical qualification.

@@ -228,6 +228,7 @@ export function normaliseConfig(raw) {
       requires: check.requires ?? null,
       install: Boolean(check.install),
       parallel: check.parallel === true,
+      e2eShards: check.e2eShards,
       env: check.env ?? {},
     };
   });
@@ -243,6 +244,10 @@ export function normaliseConfig(raw) {
   const names = new Set();
   for (const check of checks) {
     if (check.parallel && check.install) throw new UsageError(`check ${check.name}: parallel checks cannot install dependencies.`);
+    if (check.e2eShards !== undefined && (!Number.isInteger(check.e2eShards) || check.e2eShards < 2 || check.e2eShards > 32
+        || check.parallel || check.kinds.length !== 1 || check.kinds[0] !== 'release')) {
+      throw new UsageError('e2eShards requires a serial release check and 2 to 32 shards.');
+    }
     if (names.has(check.name)) throw new UsageError(`check ${check.name} is declared twice.`);
     for (const field of ['inputs', 'exclude', 'when']) {
       // A leading `!` has nothing to take back: the list would take no file.
@@ -757,6 +762,7 @@ function packageManagerOf(git, rev, config, env, shell = posixShell(env)) {
 export function checkFingerprint({ check, files, tree, sha, environment, baseTree = null }) {
   const hash = createHash('sha256');
   hash.update(JSON.stringify({ engine: ENGINE_VERSION, engineSha256: ENGINE_FILE_SHA256, name: check.name, command: check.command, env: check.env, environment }));
+  if (check.e2eShards) hash.update('shards=' + check.e2eShards);
   if (check.perCommit) hash.update(`\ncommit ${sha}`);
   // A check that picks its work from the diff against the base (affected
   // packages, changed files) is reused only against a merge base with the
@@ -1083,10 +1089,18 @@ const start = () => {
 };
 if (lock === null) start();
 else {
+  const requested = Date.now();
   holder = spawn('flock', ['-o', lock, '/bin/sh', '-c', 'echo locked; exec cat >/dev/null'], { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
   holder.on('error', (error) => { process.stderr.write(String(error.message) + '\\n'); process.exit(127); });
   let said = '';
-  holder.stdout.on('data', (data) => { said += data; if (said.includes('locked\\n') && !group) start(); });
+  holder.stdout.on('data', data => {
+    said += data;
+    if (said.includes('locked\\n') && !group) {
+      const elapsed = Date.now() - requested;
+      if (elapsed >= 100) process.stderr.write('[verify-local] heavy lock acquired after ' + elapsed + ' ms.\\n');
+      start();
+    }
+  });
   holder.on('exit', (code, signal) => {
     // The holder ended before the step started: the lock could not be taken.
     if (!group && !stopping) { process.stderr.write('could not take the lock ' + lock + '\\n'); process.exit(1); }
@@ -1141,6 +1155,56 @@ export function runShell(command, { cwd, env, log, shell = posixShell(env), plat
   if (killed) log(`${PREFIX} the step was killed (${killed}): it counts as failed.`);
   const status = result.error || result.signal ? 1 : (result.status ?? 1);
   return { status: status === 0 && killed ? 1 : status, durationMs: Date.now() - started, killed };
+}
+
+// Give a PR already sharing this verification directory a turn between
+// release steps. The machine lock remains exclusive. A bounded budget for
+// the whole release prevents starvation or a stale marker blocking a run.
+export function releaseTurn(kind, env, log, budgetMs = 120_000) {
+  const nested = env[HEAVY_LOCK_HELD] === (env.VERIFY_LOCAL_HEAVY_LOCK || HEAVY_LOCK);
+  return cwd => {
+    if (kind !== 'release' || nested || budgetMs <= 0) return;
+    const base = path.dirname(cwd);
+    const started = performance.now();
+    const waiting = readdirSync(base, { withFileTypes: true })
+      .filter(entry => entry.isFile() && entry.name.endsWith('.owner')).map(entry => path.join(base, entry.name));
+    const active = file => {
+      try {
+        const [pid, host, , tag] = readFileSync(file, 'utf8').split(' ');
+        return tag === 'pr' && host === os.hostname() && /^[1-9][0-9]*$/.test(pid)
+          && Date.now() - statSync(file).mtimeMs < RUN_MAX_MS && processAlive(Number(pid));
+      } catch { return false; } // The copy finished or is unreadable. flock still applies.
+    };
+    if (!waiting.some(active)) return;
+    log(PREFIX + ' yielding to a PR before requesting the heavy lock.');
+    const pause = new Int32Array(new SharedArrayBuffer(4));
+    while (waiting.some(active) && performance.now() - started < budgetMs) {
+      Atomics.wait(pause, 0, 0, Math.min(100, budgetMs - (performance.now() - started)));
+    }
+    const elapsed = Math.round(performance.now() - started);
+    budgetMs -= elapsed;
+    log(PREFIX + ' yielded ' + elapsed + ' ms outside the heavy lock.');
+  };
+}
+
+// A sharded SDK campaign owns one proof. Every invocation, including
+// collection, acquires the normal machine lock and has its own supervisor.
+export function runSerial(check, options, giveWay, execute = runShell) {
+  const count = check.e2eShards;
+  if (!count) {
+    giveWay(options.cwd);
+    return execute(check.command, options);
+  }
+  const env = { ...options.env, E2E_CAMPAIGN_ID: randomBytes(16).toString('hex'), E2E_SITE_SHARDS: String(count) };
+  let durationMs = 0;
+  for (let i = 1; i <= count + 1; i++) {
+    giveWay(options.cwd);
+    const args = i > count ? 'collect' : 'run --shard ' + i + '/' + count;
+    const result = execute(check.command + ' -- ' + args, { ...options, env });
+    durationMs += result.durationMs;
+    if (result.status !== 0 || result.killed) return { ...result, status: result.status || 1, durationMs };
+  }
+  return { status: 0, durationMs };
 }
 
 // One supervised step owns the lock for the entire batch. Its children inherit
@@ -1280,13 +1344,13 @@ export function linkNodeModules(from, to, root, copy) {
   }
 }
 
-export function prepareWorktree({ git, root, sha, files, config, env, log, worktreeRoot, shell = posixShell(env) }) {
+export function prepareWorktree({ git, root, sha, files, config, env, log, worktreeRoot, kind, shell = posixShell(env) }) {
   const base = worktreeRoot ?? path.join(os.tmpdir(), 'verify-local');
   mkdirSync(base, { recursive: true });
   sweepStaleCopies(base, log);
   // The owner file names this run; a later run removes the copy once its
   // owner is gone (a SIGKILLed engine and supervisor cannot clean up).
-  const dir = claimCopy(base, path.basename(root));
+  const dir = claimCopy(base, path.basename(root), lockToken() + (kind === 'pr' ? ' pr' : ''));
   currentCopy = dir;
   git(['worktree', 'prune'], { allowFailure: true });
   git(['worktree', 'add', '--detach', '--quiet', dir, sha]);
@@ -1940,6 +2004,9 @@ async function runVerify(kind, argv = [], {
   // A start entry first: a run that never ends (killed, OOM) counts as an
   // interrupted run of every check it selected, so it is never a pass.
   const runId = randomBytes(8).toString('hex');
+  // Fresh names for the two Jest reports in this copy's private temporary directory.
+  scopeEnv.VERIFY_LOCAL_RUN_ID = runId;
+  const giveWay = releaseTurn(kind, env, log);
   mkdirSync(proofsDir(commonDir), { recursive: true });
   closeUnended(commonDir, sha, startedAt, proofLock);
   appendRun(commonDir, sha, {
@@ -1955,6 +2022,7 @@ async function runVerify(kind, argv = [], {
     if (pending.length === 0) return;
     const fixedEnv = { ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree };
     log(`${PREFIX} parallel: ${pending.map(({ check }) => check.name).join(', ')} (one heavy step).`);
+    giveWay(worktree.dir);
     const runs = runParallel(pending.map(({ check }) => ({ command: check.command, env: check.env })), {
       cwd: worktree.dir, tmp: worktree.tmp, env: { ...env, ...fixedEnv }, fixedEnv, log, shell,
     });
@@ -2002,7 +2070,7 @@ async function runVerify(kind, argv = [], {
       if (!worktree) {
         // Checks may keep caches (Turbo, ESLint) in the shared git directory.
         const shared = { VERIFY_LOCAL_COMMON_DIR: commonDir, VERIFY_LOCAL_ROOT: root };
-        worktree = prepareWorktree({ git, root, sha, files, config, env: { ...env, ...shared }, log, worktreeRoot, shell });
+        worktree = prepareWorktree({ git, root, sha, files, config, kind, env: { ...env, ...shared }, log, worktreeRoot, shell });
         worktree.env = { ...shared, TMPDIR: worktree.tmp, TMP: worktree.tmp, TEMP: worktree.tmp };
         if (worktree.error) {
           failed = true;
@@ -2026,12 +2094,12 @@ async function runVerify(kind, argv = [], {
         pending.push({ check, entry: resultEntry });
         continue;
       }
-      const run = runShell(check.command, {
+      const run = runSerial(check, {
         cwd: worktree.dir,
         env: { ...env, ...check.env, ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree },
         log,
         shell,
-      });
+      }, giveWay);
       const passed = run.status === 0;
       results.push({ ...entry, result: passed ? 'passed' : 'failed', durationMs: run.durationMs, ...(run.killed ? { reason: `killed (${run.killed})` } : {}) });
       log(`${PREFIX} ${check.name}: ${passed ? 'passed' : `failed (exit ${run.status})`} in ${Math.round(run.durationMs / 1000)} s.`);

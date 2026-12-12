@@ -186,8 +186,10 @@ const SITE = [
 // The test that keeps SITE covering the site's require graph, and what it reads.
 const SITE_SCOPE_TEST = 'scopes the site check to every script the site build and check load';
 const SITE_SCOPE_TEST_READS = ['scripts/verify-local-config.test.js', 'verify-local.config.mjs', 'scripts/verify-local.mjs', 'jest.config.js'];
-// The guard that every test file is collected by a check (test-collection).
+// The collection guard has its own mandatory check. Use complementary
+// patterns so both run together without listing every runner twice.
 const TEST_COLLECTION_TEST = 'test collection collects every test file in a check, save the listed exceptions';
+const CONFIG_TESTS = 'npm run test:file -- scripts/verify-local-config.test.js';
 
 // apps/meditation and the shared files it builds and runs with.
 const MEDITATION = [
@@ -454,7 +456,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  '6e93ee457eabb14ac00dbe7091cac46c47b9d159b057c501cc8107e441acc3d3';
+  '78140c107699a4807dee1736e197f32cbdb546c2c293ce07d4b3bb01d7b1591a';
 
 export default {
   mainBranch: 'master',
@@ -503,6 +505,7 @@ export default {
     'scripts/check-node-runtime.mjs',
     'scripts/check-node-runtime.test.mjs',
     'scripts/run-jest-changed.js',
+    'scripts/verified-jest-filter.cjs',
     // What a verify:pr run carries over from the previous one (tsc build info).
     'scripts/verify-cache.mjs',
     'scripts/verify-cache.test.js',
@@ -624,7 +627,7 @@ export default {
     // release targets against this file.
     {
       name: 'site-publish-guard',
-      command: 'node --test scripts/test-check-site-publish-proof.mjs && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts',
+      command: 'node --test scripts/test-check-site-publish-proof.mjs && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts --json --outputFile="$TMPDIR/publish-$VERIFY_LOCAL_RUN_ID.json"',
       parallel: true,
       ...scoped([
         'scripts/check-site-publish-proof.mjs',
@@ -758,7 +761,7 @@ export default {
     // listings need the TesterArmy install.
     {
       name: 'test-collection',
-      command: `npm run test:file -- scripts/verify-local-config.test.js -t '${TEST_COLLECTION_TEST}'`,
+      command: `${CONFIG_TESTS} -t '^${TEST_COLLECTION_TEST}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
       requires: TESTERARMY,
     },
@@ -793,10 +796,11 @@ export default {
     // The tests of this configuration, scope guards and the engine pin
     // included, read it and the engine through a child process: Jest relates no
     // change of either to them, so jest-changed never runs them for a PR that
-    // only edits a scope. 21 s.
+    // only edits a scope. Only the exact case already in test-collection
+    // runs separately. Jest still runs the entire file outside these checks.
     {
       name: 'verify-config',
-      command: 'npm run test:file -- scripts/verify-local-config.test.js',
+      command: `${CONFIG_TESTS} -t '^(?!${TEST_COLLECTION_TEST}$)' --json --outputFile="$TMPDIR/config-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
       // scripts/: the scope guards walk the quoted specifiers of every script and script test, so
       // an edit there can break them (a test example naming a real module did, unseen, in #824).
@@ -878,11 +882,13 @@ export default {
     // run keeps Jest's cache in the shared git directory (the copy's path stays
     // the same from one run to the next): 24 s cold, 8 s warm on components/.
     // A PR changing no file Jest can relate a test to (JEST) skips it.
+    // Only fresh full coverage in this PR's copy can remove duplicate
+    // configuration or publication suites. All other tests remain selected.
     {
       name: 'jest-changed',
       perBase: true,
       when: JEST,
-      command: 'npm run test:changed -- --watchman=false',
+      command: 'npm run test:changed -- --watchman=false --filter=./scripts/verified-jest-filter.cjs',
       env: { JEST_CHANGED_SINCE: '' },
     },
     // The two time budgets (the journal's combined filters, Lucid's dream atlas), in a PR that
@@ -1035,6 +1041,8 @@ export default {
     {
       name: 'testerarmy-site',
       command: 'npm run test:testerarmy:site',
+      // Release the machine lock between SDK shards. Only the complete union qualifies.
+      e2eShards: 4,
       kinds: ['release'],
       targets: ['site'],
       specialised: true,
