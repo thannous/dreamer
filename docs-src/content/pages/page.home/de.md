@@ -48,7 +48,7 @@
                     <p class="oh-hero-lede">Beim Aufwachen bleibt oft nur eine Szene. Noctalia hält sie fest und hilft dir, zu ihr zurückzukehren.</p>
                     <div class="oh-hero-cta hero-cta">
                         <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="oh-btn-primary">
-                            Ersten Traum aufnehmen <i data-lucide="play"></i>
+                            Für Android herunterladen <i data-lucide="play"></i>
                         </a>
                         <a href="/de/guides/traumsymbole-lexikon" class="oh-btn-quiet" aria-label="Im Traumsymbol-Lexikon nachschlagen">
                             <i data-lucide="book-open"></i> Symbole nachschlagen
@@ -783,7 +783,7 @@
             <p class="oh-lede">Halte ihn gleich nach dem Aufwachen fest, in deinen Worten, auf deinem Handy, bevor er verblasst.</p>
             <div class="oh-hero-cta">
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de" class="oh-btn-primary">
-                    Ersten Traum aufnehmen <i data-lucide="play"></i>
+                    Für Android herunterladen <i data-lucide="play"></i>
                 </a>
             </div>
             <p class="oh-hero-note">

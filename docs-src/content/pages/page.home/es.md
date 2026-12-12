@@ -49,7 +49,7 @@
                     <p class="oh-hero-lede">Al despertar, a menudo solo queda una escena. Noctalia la guarda y te ayuda a volver a ella.</p>
                     <div class="oh-hero-cta hero-cta">
                         <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es" class="oh-btn-primary">
-                            Grabar mi primer sueño <i data-lucide="play"></i>
+                            Descargar para Android <i data-lucide="play"></i>
                         </a>
                         <a href="/es/guides/diccionario-simbolos-suenos" class="oh-btn-quiet" aria-label="Explorar el diccionario de símbolos de los sueños">
                             <i data-lucide="book-open"></i> Explorar los símbolos
@@ -784,7 +784,7 @@
             <p class="oh-lede">Grábalo antes de que se desvanezca: con tus palabras, en tu móvil, nada más despertar.</p>
             <div class="oh-hero-cta">
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es" class="oh-btn-primary">
-                    Grabar mi primer sueño <i data-lucide="play"></i>
+                    Descargar para Android <i data-lucide="play"></i>
                 </a>
             </div>
             <p class="oh-hero-note">

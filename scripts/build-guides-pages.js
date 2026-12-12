@@ -1656,7 +1656,6 @@ ${renderSharedFooter(shellContext)}
                     updateRank(section, prepared.text ? bestScore : null, sectionIndex);
                 });
                 noResults.style.display = visibleCount ? 'none' : 'block';
-                if (!visibleCount) noResultsQuery.textContent = query;
                 return visibleCount;
             }
 
@@ -1740,7 +1739,11 @@ ${renderSharedFooter(shellContext)}
                     stickyBar.classList.toggle('search-active', hasValue);
                 }
                 document.body.classList.toggle('dictionary-search-active', mobileSearch);
-                const status = hasValue ? buildSearchStatus(nextValue, visibleCount) : '';
+                // Keep the full query in both inputs and the filter, not in the two summaries.
+                const characters = Array.from(nextValue);
+                const preview = characters.length > 48 ? characters.slice(0, 48).join('') + '…' : nextValue;
+                if (!visibleCount) noResultsQuery.textContent = preview;
+                const status = hasValue ? buildSearchStatus(preview, visibleCount) : '';
                 if (searchFeedbackText) searchFeedbackText.textContent = status;
                 if (stickySearchStatusText) stickySearchStatusText.textContent = status;
 
@@ -1750,7 +1753,7 @@ ${renderSharedFooter(shellContext)}
                 // synchronous layout of the results during the input event.
                 if (mobileSearch !== wasMobileSearch) window.requestAnimationFrame(syncStickyBarVisibility);
                 window.clearTimeout(revealSearchAreaTimer);
-                if (mobileSearch) revealSearchAreaTimer = window.setTimeout(revealSearchArea, 180);
+                if (mobileSearch && source !== 'restore') revealSearchAreaTimer = window.setTimeout(revealSearchArea, 180);
             }
 
             function syncStickyBarVisibility() {
@@ -1794,7 +1797,14 @@ ${renderSharedFooter(shellContext)}
                 setSearchValue('', 'hero');
                 heroSearch.focus({ preventScroll: true });
             });
-            if (heroSearch.value || stickySearch.value) setSearchValue(heroSearch.value);
+            // Back can restore form values after DOMContentLoaded without firing input.
+            // Read them after the history traversal and leave the browser's scroll position alone.
+            window.addEventListener('pageshow', () => {
+                window.requestAnimationFrame(() => {
+                    const value = heroSearch.value || stickySearch.value;
+                    if (value && !stickyBar.classList.contains('search-active')) setSearchValue(value, 'restore');
+                });
+            });
 
             // Letter sections use content-visibility: auto, so the ones the
             // scroll passes take their real height only once rendered and the

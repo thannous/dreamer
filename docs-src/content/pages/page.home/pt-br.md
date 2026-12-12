@@ -49,7 +49,7 @@
                     <p class="oh-hero-lede">Ao acordar, muitas vezes sobra só uma cena. O Noctalia guarda essa cena e ajuda você a voltar a ela.</p>
                     <div class="oh-hero-cta hero-cta">
                         <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=pt-BR" class="oh-btn-primary">
-                            Registrar meu primeiro sonho <i data-lucide="play"></i>
+                            Baixar para Android <i data-lucide="play"></i>
                         </a>
                         <a href="/pt-br/app-dicionario-de-sonhos" class="oh-btn-quiet" aria-label="Conhecer o app dicionário de sonhos">
                             <i data-lucide="book-open"></i> Conhecer o dicionário
@@ -768,7 +768,7 @@
             <p class="oh-lede">Registre o sonho assim que acordar, com suas palavras, no celular, antes que ele se apague.</p>
             <div class="oh-hero-cta">
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=pt-BR" class="oh-btn-primary">
-                    Registrar meu primeiro sonho <i data-lucide="play"></i>
+                    Baixar para Android <i data-lucide="play"></i>
                 </a>
             </div>
             <p class="oh-hero-note">

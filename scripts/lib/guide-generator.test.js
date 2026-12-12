@@ -104,6 +104,9 @@ describe('guide generator contracts', () => {
     expect(score('na')).toBe(5);
     expect(score('nau')).toBe(Infinity);
     expect(score('na')).toBe(5);
+    expect(score('🦄🌙')).toBe(Infinity);
+    expect(score('!!!')).toBe(Infinity);
+    expect(score('!!!mer')).toBe(3);
     expect(score('   ')).toBe(0);
   });
 

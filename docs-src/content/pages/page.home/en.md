@@ -49,7 +49,7 @@
                     <p class="oh-hero-lede">When you wake, there is often only a scene left. Noctalia keeps it and helps you come back to it.</p>
                     <div class="oh-hero-cta hero-cta">
                         <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" class="oh-btn-primary">
-                            Record my first dream <i data-lucide="play"></i>
+                            Download for Android <i data-lucide="play"></i>
                         </a>
                         <a href="/en/guides/dream-symbols-dictionary" class="oh-btn-quiet" aria-label="Browse the dream symbols dictionary">
                             <i data-lucide="book-open"></i> Browse dream symbols
@@ -784,7 +784,7 @@
             <p class="oh-lede">Record it the moment you wake, in your own words, on your phone, before it fades.</p>
             <div class="oh-hero-cta">
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en" class="oh-btn-primary">
-                    Record my first dream <i data-lucide="play"></i>
+                    Download for Android <i data-lucide="play"></i>
                 </a>
             </div>
             <p class="oh-hero-note">
