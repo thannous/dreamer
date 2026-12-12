@@ -1,19 +1,12 @@
 #!/usr/bin/env node
 // Local verification engine of the common delivery rule (regle-commune-livraison v4).
-// The rule is this repository's own copy of the common text, at the path its
-// AGENTS.md links to (and its section 13.1 names).
-//
-// The same engine file in every repository is recommended. Each repository
-// keeps its own copy, pins and verifies only that copy (ENGINE_SHA256 in its
-// verify-local.config.mjs), and describes its checks in verify-local.config.mjs
-// at its root. Nothing here reads or compares another repository.
+// Each repository pins its own copy in verify-local.config.mjs (ENGINE_SHA256).
 //
 //   node scripts/verify-local.mjs pr       [--rev <rev>] [--base <rev>] [--force] [--keep] [--external <check>=<evidence>] [--plan [--json]] [--post-status]
 //   node scripts/verify-local.mjs release  [--rev <rev>] [--target <name>]... [--force] [--keep] [--external ...] [--plan [--json]]
 //   node scripts/verify-local.mjs status   [--rev <rev>] [--json]
 //   node scripts/verify-local.mjs proof-block [--rev <rev>]
-//   node scripts/verify-local.mjs hook <remote> [<url>]       (pre-push hook; refs on stdin;
-//                                                             a push to the main branch needs a passed proof)
+//   node scripts/verify-local.mjs hook <remote> [<url>]       (pre-push hook; refs on stdin)
 //
 // pr / release check the commit <rev> (default HEAD) in an isolated git
 // worktree, so work in progress is never checked nor disturbed. The proof is
@@ -515,8 +508,7 @@ function describeOpen(open) {
 }
 
 /** The open-check note for status and the hook, or "". */
-function openSuffix(commonDir, sha) {
-  const open = openChecks(readRunLog(commonDir, sha));
+function openSuffix(open) {
   return open.length ? `; open on this commit: ${describeOpen(open)}` : '';
 }
 
@@ -2130,6 +2122,12 @@ async function runVerify(kind, argv = [], {
       log(`${PREFIX} every check had already passed on this tree; the proof is unchanged.`);
       return { proofFile: path.join(dir, `${tree}.json`), kept: existing };
     }
+    // Two tips can share a tree. Keep the displaced tip's proof for pushes.
+    // A deploy still reads only the current release proof for the tree.
+    if (existingPassed && existing.engine === ENGINE_FILE_SHA256 && existing.tree === tree
+      && existing.sha !== sha && /^[a-f0-9]{40}$/.test(existing.sha) && ['pr', 'release'].includes(existing.kind)) {
+      writeProof(commonDir, existing, attemptName(tree, existing.kind, existing.sha));
+    }
     if (kind === 'release' && existing?.kind === 'release' && existingPassed && existing.sha === sha && result === 'passed') {
       proof.targets = [...new Set([...existing.targets, ...targets])].sort();
       const names = new Set(results.map((check) => check.name));
@@ -2271,10 +2269,7 @@ export async function status(argv = [], { cwd = process.cwd(), env = cleanGitEnv
   const proof = readProofFor(commonDir, tree, sha);
   const open = openChecks(readRunLog(commonDir, sha));
   if (options.json) log(JSON.stringify(proof ? { ...proof, openChecks: open } : null, null, 2));
-  else if (!proof) log(`${PREFIX} tree ${tree.slice(0, 12)}: no proof yet${open.length ? `; open on this commit: ${describeOpen(open)}` : ''}.`);
-  else {
-    log(`${PREFIX} tree ${tree.slice(0, 12)}: ${describeProof(proof)}${openSuffix(commonDir, sha)}.`);
-  }
+  else log(`${PREFIX} tree ${tree.slice(0, 12)}: ${proof ? describeProof(proof) : 'no proof yet'}${openSuffix(open)}.`);
   return { status: 0, proof };
 }
 
@@ -2433,6 +2428,8 @@ export const SCOPE_ENV = ['JEST_CHANGED_SINCE', 'TURBO_SCM_BASE', 'TURBO_SCM_HEA
 export const DEFAULT_FORBIDDEN = [
   '**/.env',
   '**/.env.*',
+  '**/CLAUDE.local.md',
+  '**/settings.local.json',
   '**/*.pem',
   '**/*.p12',
   '**/*.pfx',
@@ -2613,18 +2610,22 @@ export async function prePush(remote, stdinText, {
 
   for (const push of pushes) {
     const tree = git(['rev-parse', `${push.sha}^{tree}`]);
-    const proof = readProofFor(commonDir, tree, push.sha);
+    // readProofFor can fall back to another commit on the same tree for display.
+    // Rerunning verify:pr can reuse that work and establish this tip's own proof.
+    const candidate = readProofFor(commonDir, tree, push.sha);
+    const proof = candidate?.sha === push.sha && candidate.tree === tree && !candidate.stacked ? candidate : null;
+    const runs = readRunLog(commonDir, push.sha);
+    const open = openChecks(runs);
+    const latest = runs.findLast((run) => !run.stacked);
+    const destination = `${push.sha.slice(0, 12)} goes to ${push.remoteRef.replace(/^refs\/heads\//, '')}`;
     log(proof
-      ? `${PREFIX} pre-push: ${push.localRef} ${push.sha.slice(0, 12)}: ${describeProof(proof)}${openSuffix(commonDir, push.sha)}.`
+      ? `${PREFIX} pre-push: ${push.localRef} ${push.sha.slice(0, 12)}: ${describeProof(proof)}${openSuffix(open)}.`
       : `${PREFIX} pre-push: ${push.localRef} ${push.sha.slice(0, 12)}: no proof yet; run ${config.commands.pr} before pushing.`);
-    // The main branch is what gets delivered: a commit reaches it only with a
-    // passed proof of its tree and no check left open on it. Other branches
-    // are work in progress and are only told.
-    if (push.remoteRef === `refs/heads/${config.mainBranch}`) {
-      const open = openChecks(readRunLog(commonDir, push.sha));
-      if (!proof) problems.push(`${push.sha.slice(0, 12)} goes to ${config.mainBranch} without a proof; run ${config.commands.pr} on it first`);
-      else if (proof.result !== 'passed') problems.push(`${push.sha.slice(0, 12)} goes to ${config.mainBranch} with a proof that is ${proof.result}; ${config.commands.pr} must pass on it first`);
-      else if (open.length) problems.push(`${push.sha.slice(0, 12)} goes to ${config.mainBranch} with a check still open (${describeOpen(open)}); a run that really reruns it must pass first`);
+    if (!proof) problems.push(`${destination} without a proof; run ${config.commands.pr} on it first`);
+    else if (proof.result !== 'passed') problems.push(`${destination} with a proof that is ${proof.result}; ${config.commands.pr} must pass on it first`);
+    else if (open.length) problems.push(`${destination} with a check still open (${describeOpen(open)}); a run that really reruns it must pass first`);
+    else if (latest?.engine !== ENGINE_FILE_SHA256 || latest.tree !== tree || latest.result !== 'passed') {
+      problems.push(`${destination} without a current passed run in its log; rerun ${config.commands.pr}`);
     }
   }
 

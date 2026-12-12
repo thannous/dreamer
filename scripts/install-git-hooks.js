@@ -44,7 +44,7 @@ function installGitHooks() {
     return;
   }
   console.log(`Git hooks: core.hooksPath=${HOOKS_PATH}; each push runs the fast pre-push checks ` +
-    '(forbidden files, secrets, size, proof). Run `npm run verify:pr` before asking for a merge.');
+    '(forbidden files, secrets, size, proof). Run `npm run verify:pr` before pushing.');
   if (legacy.length) {
     console.warn(`Git hooks: ${legacyDir} (${legacy.join(', ')}) no longer runs; move needed hooks to ${HOOKS_PATH}/.`);
   }

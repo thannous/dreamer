@@ -34,16 +34,6 @@ Promesse principale : **un journal de rêves vivant**. La dictée reste une opti
 npm run aso:google-play:check
 ```
 
-Le contrôle échoue si :
-
-- le titre dépasse 30 caractères, la description courte 80 ou la description longue 4 000 ;
-- la promesse ne contient plus « journal de rêves vivant » ;
-- la publication n’est plus déclarée manuelle et non autorisée ;
-- les trois premières captures deviennent centrées sur la voix ou le microphone ;
-- le brief ne contient plus entre 2 et 8 captures ordonnées.
-
-Le brief suivi dans le même JSON contient 7 captures. Les trois premières prouvent successivement le journal vivant, les symboles récurrents et l’évolution au fil des nuits. Tous les visuels doivent utiliser une interface Android, sans Dynamic Island.
-
 ## 2. Familles de métriques : ne pas les fusionner
 
 | Famille | Source | Automatisation | Usage |
@@ -89,14 +79,8 @@ cp doc_web_interne/docs/google-play-aso-console-observation.example.json \
   doc_web_interne/docs/google-play-aso-console-observation.local.json
 ```
 
-Puis remplacer les valeurs par un export ou un relevé de Play Console, avec :
-
-- une période courante et la période de comparaison affichée ;
-- une entrée par `family`, `id` et `segment` ;
-- l’unité `count`, `percent` ou `ratio` ;
-- `change_percent_vs_previous_period` uniquement quand Play Console le fournit.
-
-Le snapshot conserve ces variations comme `reported_period_comparison`. Il ne reconstruit pas artificiellement les volumes précédents à partir de pourcentages arrondis.
+Utiliser les périodes et variations fournies par Play Console. Laisser absente
+toute donnée masquée.
 
 ## 5. Android Vitals via l’API officielle
 

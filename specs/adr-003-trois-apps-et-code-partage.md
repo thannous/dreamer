@@ -92,23 +92,9 @@ et l'exclusion manuelle des modules natifs.
 
 ## Conséquences
 
-- Tant que les étapes 2 à 5 ne sont pas finies, la racine mélange encore code partagé et code de
-  Dreamer ; l'inventaire se recalcule à partir du graphe d'imports avant chaque étape.
-  Les dossiers racine `components/`, `constants/`, `context/`, `hooks/`, `lib/`, `mock-data/` et
-  `services/` sont désormais vides : les listes de contrôle (lint, Jest, zones e2e, frontières,
-  audit de sécurité, `global.css`) ne les nomment plus, et le contrôle d'hygiène du dépôt
-  (`scripts/check-repository-hygiene.cjs`) refuse un nouveau fichier suivi sous l'un d'eux.
-- La seule exception à la règle « la racine n'importe pas Lucid » reste la feuille
-  d'authentification (`scripts/check-monorepo-boundaries.js`).
-- `global.css` n'exclut plus tout `./apps` de la détection des classes Uniwind : depuis le
-  déplacement du paywall (premier composant Uniwind sous `apps/dreamer/`), seuls `apps/meditation`
-  et `apps/site` sont exclus, et `apps/dreamer` est une racine de détection déclarée.
-- Le point d'entrée `index.ts` est commun aux deux apps. Ce que Dreamer y charge pour lui seul
-  (sa tâche de réponse aux rappels) est remplacé par un module vide dans le build Lucid
-  (`DREAMER_ONLY_FILES`, `scripts/metro-native-stubs.js`). Le contrôle de frontière part d'`index.ts`
-  et des fichiers de Lucid : le bundle de Lucid ne contient aucun fichier de `apps/dreamer/`.
-  `verify:pr` lance ce contrôle à chaque PR (décision de Thanh, 28 novembre 2026) ; c'est ce qui
-  permet à un changement sous `apps/dreamer/` de ne faire monter que la version de Dreamer
-  (`scripts/mobile-release.js`).
-- Les contrôles de livraison (portées de `verify:pr`, zones e2e, lint, Jest) suivent chaque
-  déplacement dans la même PR, avec la justification écrite.
+Le graphe d’imports justifie le placement de chaque module. Les contrôles
+de livraison suivent le déplacement dans la même PR, avec sa justification.
+
+[Frontières des applications](../scripts/check-monorepo-boundaries.js) ·
+[Hygiène de la racine](../scripts/check-repository-hygiene.cjs) ·
+[Portées de vérification](../verify-local.config.mjs)

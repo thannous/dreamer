@@ -13,7 +13,7 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { ENGINE_FILE_SHA256, closeUnended, checkReleaseProof, proofBlock, readProof, PROOF_LOCK_STALE_MS, PROOF_LOCK_WAIT_MS, readRunLog, posixShell, absolutePathEntry, repositoryDirs, createGit, probeShell, takeOverStale, lockIsStale, RUN_MAX_MS, openChecks, withProofLock, runLogName, status, verify } from './verify-local.mjs';
+import { ENGINE_FILE_SHA256, attemptName, closeUnended, checkReleaseProof, proofBlock, readProof, PROOF_LOCK_STALE_MS, PROOF_LOCK_WAIT_MS, readRunLog, posixShell, absolutePathEntry, repositoryDirs, createGit, probeShell, takeOverStale, lockIsStale, RUN_MAX_MS, openChecks, withProofLock, runLogName, status, verify } from './verify-local.mjs';
 
 import { ENGINE, scratch, makeRepository } from './test-support/verify-fixture.mjs';
 
@@ -386,7 +386,10 @@ describe('verify:release and the deploy guard', () => {
     assert.equal((await verify('pr', ['--rev', squash('same engine')], repo.options)).status, 0);
     assert.deepEqual(repo.runs(), [], 'same engine: reused');
     // ...and nothing from a proof another engine wrote.
-    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), engine: 'f'.repeat(64) }));
+    // Both commits now have proofs. Simulate an engine change for both.
+    for (const saved of [file, path.join(commonDir, 'verify-proofs', attemptName(tree, 'pr', head))]) {
+      writeFileSync(saved, JSON.stringify({ ...JSON.parse(readFileSync(saved, 'utf8')), engine: 'f'.repeat(64) }));
+    }
     // Status and the proof block do not trust it either.
     const lines = [];
     assert.equal((await proofBlock(['--rev', head], { cwd: repo.work, env: repo.env, log: (line) => lines.push(line) })).status, 1);

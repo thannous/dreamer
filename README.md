@@ -6,30 +6,6 @@ Noctalia is an AI-powered dream journal app for capturing, interpreting, and exp
 - Google Play: https://play.google.com/store/apps/details?id=com.tanuki75.noctalia
 - Contact: contact@noctalia.app
 
-For development, start with [AGENTS.md](AGENTS.md); `npm run scripts:list` prints the
-command catalog.
-
-## Where things are
-
-Three apps: Dreamer, Lucid and Meditation.
-[ADR-003](specs/adr-003-trois-apps-et-code-partage.md) fixes what goes where.
-
-| Folder | What it holds |
-| --- | --- |
-| `app/` | Dreamer's screens, one file per route (Expo Router). |
-| `apps/` | Each app's own code: `dreamer/`, `lucid/`, `meditation/` (a separate package), and `site/` (the website's build tools). |
-| `shared/` | Code that at least two apps use: sign-in, storage, network, design, translations. |
-| `supabase/` | The backend: server functions and database migrations ([guide](supabase/README.md)). |
-| `assets/` | App icons, images, fonts and sounds. |
-| `widgets/`, `app-intents/`, `plugins/` | Home screen widgets, Siri shortcuts, and the Expo config plugins that adjust the native projects. |
-| `docs-src/`, `data/` | The website's source pages, and the symbol and guide catalogs that the website and the app read. |
-| `scripts/` | Build, check, release and publishing commands, the agent session setup and the desktop run script. |
-| `tools/` | The end-to-end test runner (`e2e/`), the local backend (`dev-local/`), the Expo agent CLI and patched copies of a few npm packages. |
-| `tests/` | Shared test setup and stubs, and tests that span several folders or both apps (`app-routes/` keeps the reset-password route test of Dreamer and Lucid). Dreamer's route tests are in `apps/dreamer/tests/routes/`. |
-| `doc_web_interne/docs/` | Guides and runbooks. |
-| `specs/`, `marketing/` | Product specifications and decision records (ADRs); dated SEO and store-listing reports. |
-| `release/`, `fastlane/`, `patches/`, `public/` | Mobile version pins and the app identity matrix (`release/identity/`: bundle ids, URL schemes, hosts) that tests check, iOS build lanes, fixes applied to npm packages, and files the web app serves as they are. |
-
 ## What It Does
 
 Noctalia helps people record dreams by voice or text, then turns those entries into structured dream insights:
@@ -55,4 +31,6 @@ Voice recordings are used for transcription and are not stored. Journal data is 
 
 ## Development
 
-See [AGENTS.md](AGENTS.md) for the repository rules and commands.
+[Repository rules](AGENTS.md) · [Setup and operations](doc_web_interne/docs/repository-operations.md) · [App boundaries](specs/adr-003-trois-apps-et-code-partage.md) · [Backend](supabase/README.md)
+
+Run `npm run scripts:list` for the command catalog.

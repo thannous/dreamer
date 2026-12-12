@@ -1,16 +1,9 @@
 # TI-519 — Journal disponible depuis le cache
 
-Le journal publie le cache du compte et ses mutations locales dès que ces deux lectures ont réussi. La récupération du jeton, la migration des rêves invités et le chargement Supabase ne bloquent plus ce premier contenu. Un rafraîchissement conserve le contenu déjà affiché.
-
-## Contrat fonctionnel
-
-- L’état d’actualisation distante est distinct de l’état de lecture/écriture sur l’appareil. Un échec distant propose une nouvelle tentative sans déclarer les rêves perdus.
-- Le passage de la session à l’état prêt est coordonné par un seul effet de chargement.
-- Chaque opération appartient à une génération et à un compte. Une réponse obsolète ne publie pas de données ni de nouvelles écritures pour le compte actif.
-- Une modification locale pendant une requête garde la priorité. Les migrations différées ne remplacent pas une édition ou une suppression plus récente.
-- La suppression d’un rêve dont l’envoi n’a pas encore fourni d’identifiant distant doit conserver une intention durable, masquée lors des lectures suivantes, puis être confirmée sur le serveur du compte concerné.
-
-Le cache n’est pas paginé dans ce lot. Les espaces de stockage et les contrats backend restent inchangés. L’optimisation générale de la CI appartient à une autre tâche.
+Le journal doit être lisible avant le retour du réseau. Les
+[tests de persistance](../../../apps/dreamer/features/journal/__tests__/useDreamPersistence.test.tsx)
+et du [moteur de synchronisation](../../../apps/dreamer/features/journal/sync/__tests__/engine.test.ts)
+couvrent les changements de compte et les modifications locales concurrentes.
 
 ## Validation
 
@@ -32,15 +25,6 @@ Baseline : `77f49c0b4`. Comparaison dans le même Jest Expo/JSDOM, mêmes mocks,
 Premier contenu : `[2000, 2000, 2000]` avant, `[0, 0, 0]` après. Transition concurrente : `[2, 2, 2]` appels avant, `[1, 1, 1]` après. Chaque exécution a passé six scénarios de mesure. Les 0 ms signifient qu’aucune avance de l’horloge simulée n’est nécessaire après la lecture du cache ; ce n’est pas un temps de rendu réel de 0 ms. Le gain correspond exclusivement aux délais injectés.
 
 Le harness de mesure temporaire et le rapport sont conservés localement dans `/private/tmp/ti519-benchmark-harness/` et `/private/tmp/ti519-measurement.md`, hors de la suite permanente. Les tests de régression permanents couvrent séparément l’ordre de publication et le nombre d’appels. Une mesure native contrôlée reste nécessaire pour qualifier la latence réelle.
-
-Commandes de validation :
-
-```sh
-npm run test:file -- hooks/__tests__/useDreamPersistence.test.tsx hooks/__tests__/useDreamJournal.test.tsx hooks/__tests__/useOfflineSyncQueue.test.tsx services/__tests__/supabaseDreamService.test.ts components/journal/__tests__/JournalPersistenceNotice.test.tsx --watchman=false
-npm run typecheck:app
-npm run typecheck:tests
-git diff --check
-```
 
 La mesure contrôlée a été rejouée après le dernier correctif : six scénarios passent avec les mêmes résultats. Les intentions de suppression sans identité distante restent conservées si le serveur ne renvoie pas encore le rêve ; une réponse vide ne prouve pas qu’un upload en cours n’aboutira jamais.
 

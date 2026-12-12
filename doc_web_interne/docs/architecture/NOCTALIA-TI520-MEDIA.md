@@ -2,15 +2,8 @@
 
 Base : TI-519 (`9182972c4`, PR #121). Ce lot conserve les références média stables dans les données. Les lectures du journal, du détail et les acquittements de synchronisation ne demandent plus de signature d’image. Les cartes montées par FlashList, le détail et le partage résolvent leurs médias séparément ; le préchargement voisin est limité à huit rêves par passage.
 
-## Contrat et bornes
-
-- API installée : `@supabase/supabase-js` et `storage-js` 2.89.0. `createSignedUrls(paths, expiresIn)` renvoie un état par chemin. Documentation vérifiée : https://supabase.com/docs/reference/javascript/file-buckets-createsignedurls ; changelog consulté : https://supabase.com/changelog.md.
-- Lots de 50 chemins, au plus deux requêtes actives. Ce sont des choix applicatifs conservateurs, pas une limite serveur annoncée.
-- Image et miniature partageant un chemin utilisent une seule signature. Une miniature distincte reste une ressource distincte.
-- Cache mémoire LRU limité à 256 ressources, compte actif uniquement. TTL existant de 24 heures conservé avec marge de 60 secondes, mesurée depuis le départ de la requête. Les composants montés renouvellent leurs URL à l’expiration.
-- Changement de compte/déconnexion, remplacement ou version d’image invalident les résultats concernés. Les gardes sont vérifiées avant la signature et avant publication. Aucune URL signée ne devient une identité durable.
-- Les erreurs partielles conservent le cadre visuel et la lecture du texte. La résolution reprend au retour de connectivité. Les compteurs ne contiennent que des nombres : lots, chemins, cache, déduplications, erreurs, occupation.
-- Les références stables utilisées pour supprimer l’ancienne image sont traduites en URL canonique au point d’envoi des demandes de génération. Le contrat serveur et son contrôle du propriétaire restent applicables, même avant résolution visuelle.
+Les bornes choisies pour le [résolveur de médias](../../../apps/dreamer/features/journal/media/__tests__/dreamMediaService.test.ts)
+sont des choix applicatifs. Le fournisseur ne les garantit pas.
 
 ## Mesures contrôlées
 

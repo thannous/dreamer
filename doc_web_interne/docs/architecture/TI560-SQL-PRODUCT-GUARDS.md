@@ -1,37 +1,12 @@
 # TI-560: bounded SQL product guards
 
-The migration resolves a signed JWT `client_id` through an empty, private,
-server-owned registry. Only `journal` and `lucid` are recognized products. A
-missing claim returns `legacy`; a present null, non-string, blank or unregistered
-claim returns `unknown`. Request headers, app variants, user metadata and claimed
-product names are never authority. The no-argument resolver exposes only the
-current token's classification, not registry contents.
+[SQL source checks](../../../scripts/ti560/sql-guards.test.cjs) enforce
+the product restrictions. The [runtime matrix](../../../scripts/ti560/qualify-scopes-local.cjs)
+exercises signed tokens, table operations, RPCs and Storage.
 
 Legacy remains deliberately compatible with both products. This is **not** an
 isolation guarantee for existing unscoped sessions. No OAuth provider is enabled,
 no client registration is populated, and no production rollout occurs here.
-
-Restrictive policies add product scope to existing owner policies on dreams,
-Lucid entities/reset fences and the private dream-images bucket. They do not
-replace ownership or permit another user's data. Other Storage buckets retain
-existing policy behavior. Existing service-role workers retain BYPASSRLS.
-
-Eight SECURITY DEFINER RPCs receive a leading product check because they bypass
-table RLS. The ninth RPC, `get_lucid_trainer_entities`, remains unchanged: it is
-SECURITY INVOKER and reads the two Lucid tables through their restrictive product
-policies and existing owner policies. It has no explicit procedural guard. Their final signatures, defaults, search paths, algorithmic
-bodies and grants remain unchanged except for the explicit ownership-error correction below. The subscription helper explicitly permits
-trusted service-role calls. Lucid's two subsequent entity allow-list migrations
-are incorporated into the copied final definition.
-
-Run `node --test scripts/ti560/sql-guards.test.cjs`. The eleven source checks
-include exact definition comparison for eight actual guard insertions (a missing
-insertion point fails), plus unchanged invoker definition and protected-table
-source assertions. Runtime RLS enforcement still requires database tests.
-They are mechanical regression evidence, **not** database authorization proof.
-A disposable-database owner must apply the migration and test actual signed
-legacy/Journal/Lucid/unknown tokens against table reads/writes, RPCs and Storage.
-Existing-client and worker regression cases remain necessary.
 
 ## Additional surfaces to verify
 

@@ -16,7 +16,9 @@ test('new local configuration, raw run output and temporary paths are refused', 
     'tools/e2e/.e2e/dreamer-web/run/report.json', 'apps/meditation/.expo/settings.json',
     'docs/en/index.html', 'android/app/build/app.apk', 'apps/meditation/ios/project.pbxproj',
     'tmp-stage/new.png', 'tmp-stage-index/new.tsx', '.tmp/new.json', 'metro.log', '.tmp-memo-ref.tsx', 'sample.wav',
-    'CLAUDE.md', 'apps/meditation/GEMINI.md', '.cursorrules',
+    'CLAUDE.md', 'apps/meditation/GEMINI.md', '.cursorrules', 'AGENTS.override.md',
+    '.cursor/rules/theme.mdc', 'apps/lucid/.cursor/rules/ui/RULE.md',
+    '.github/copilot-instructions.md', '.github/instructions/ios.instructions.md',
   ];
   assert.equal(inspectPaths(paths).length, paths.length);
   assert.ok(inspectPaths(paths).every(row => row.rule));

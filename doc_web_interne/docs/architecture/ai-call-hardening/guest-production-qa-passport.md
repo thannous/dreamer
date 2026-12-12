@@ -10,32 +10,11 @@ Le passeport crée un sujet de quota temporaire `qa:<uuid>` signé dans le jeton
 invité. Le fingerprint réel reste lié à l'appareil et continue d'être vérifié
 par Play Integrity.
 
-## Limites
-
-Depuis le 28 octobre 2026, les testeurs n'ont plus de plafond quotidien
-(`20261028090000_lift_guest_qa_daily_caps.sql`) :
-
-- un appareil actif par opérateur ;
-- validité de 24 heures ;
-- créations et réinitialisations sans plafond quotidien ;
-- admissions IA payantes sans plafond quotidien. Chacune reste inscrite au
-  journal d'audit, et une requête répétée avec la même clé n'est comptée
-  qu'une fois ;
-- aucune désactivation des quotas produit, du plafond du chat, de l'anti-rafale,
-  de l'idempotence ou de Play Integrity. Quand le quota invité d'un passeport
-  est épuisé, le testeur en crée un nouveau.
-
-Une limite nulle en base signifie « sans plafond ». Les fonctions acceptent
-encore une limite explicite si un plafond doit être rétabli.
-
-## Autorisation serveur
-
-L'adresse email n'est jamais utilisée comme autorisation. L'Edge Function lit
-uniquement la liste d'UUID Supabase Auth présente dans le secret
-`GUEST_QA_OPERATOR_USER_IDS` (UUID séparés par des virgules).
-
-Le flag client `EXPO_PUBLIC_GUEST_QA_LAB=true` affiche seulement l'interface
-dans le profil EAS `ai-internal`. Il ne donne aucun droit serveur.
+Les [tests de migration](../../../../scripts/verify-guest-qa-passports.mjs)
+couvrent la levée des plafonds quotidiens du 28 octobre 2026. Le
+[profil de test](../../../../scripts/architecture-contract.test.mjs)
+affiche l’interface. Seule l’autorisation serveur accorde le droit de créer
+un passeport.
 
 ## Ordre de mise en production
 
@@ -47,9 +26,6 @@ dans le profil EAS `ai-internal`. Il ne donne aucun droit serveur.
 4. Déployer l'Edge Function `api`.
 5. Construire et distribuer le profil Android `ai-internal` via Google Play
    Internal Testing afin que Play Integrity retourne `PLAY_RECOGNIZED`.
-
-Ne pas activer `EXPO_PUBLIC_GUEST_QA_LAB` dans les profils `production`,
-`release` ou `release-smoke`.
 
 ## Parcours opérateur
 
@@ -70,7 +46,3 @@ Ne pas activer `EXPO_PUBLIC_GUEST_QA_LAB` dans les profils `production`,
 - les requêtes répétées avec la même clé restent idempotentes ;
 - après expiration ou révocation, le fingerprint réel retrouve son état normal ;
 - aucune table `qa_private` n'est exposée dans le Data API.
-
-La migration et les fonctions ne stockent aucun texte, titre, interprétation ou
-image de rêve. Le journal d'audit contient uniquement l'opérateur, le passeport,
-la capacité IA, une clé de requête et les horodatages.

@@ -13,15 +13,10 @@ const GUIDES = [
   'AGENTS.md', 'README.md', 'scripts/README.md', 'supabase/README.md',
   'doc_web_interne/docs/repository-operations.md',
   'tools/e2e/README.md', 'tools/e2e/CAMPAIGN.md', 'tools/e2e/SDK-NOTES.md',
-  '.agents/skills/app-release-readiness/SKILL.md', '.agents/skills/app-release-readiness/references/release-gates.md',
 ];
 
-// Every session pays for each byte of AGENTS.md. On 2026-12-05 eighteen blind runs
-// of two real tasks scored the same with 2,964 bytes as with 8,503 plus every
-// guide, and the longer text cost a third more time. A rule a lint, a type or a
-// test can hold goes there; what is added here has to show it changes outcomes.
 const INSTRUCTION_FILE = 'AGENTS.md';
-const INSTRUCTION_BUDGET = 4096;
+const INSTRUCTION_BUDGET = 1280;
 const overBudget = (markdown) => Buffer.byteLength(markdown, 'utf8') > INSTRUCTION_BUDGET;
 
 // Build and test configuration that names repository files in string literals.
@@ -44,7 +39,7 @@ const UNTRACKED_ON_PURPOSE = [
   /(^|\/)node_modules(\/|$)/, /(^|\/)\.e2e(\/|$)/, /(^|\/)\.expo(\/|$)/, /(^|\/)\.auth(\/|$)/,
   /^(docs|outputs|screenshots|test-results|dist|web-build|android|ios)(\/|$)/,
   /^apps\/meditation\/(android|ios|dist|web-build)(\/|$)/,
-  /^\.agents\/skills\/[^/]+(\/|$)/, /(^|\/)uniwind-types\.d\.ts$/, /(^|\/)\.env(\.[\w.-]+)?$/,
+  /(^|\/)uniwind-types\.d\.ts$/, /(^|\/)\.env(\.[\w.-]+)?$/,
   /^\.(git|cache|vercel|codex)\//,
 ];
 
@@ -113,7 +108,7 @@ function anchorsOf(markdown) {
     .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-')));
 }
 
-function guidePaths(guide, markdown, index, read) {
+function guidePaths(guide, markdown, index, read, { linksOnly = false } = {}) {
   const base = path.posix.dirname(guide);
   const fromGuide = (target) => normalize(path.posix.join(base, target));
   const problems = [];
@@ -127,6 +122,7 @@ function guidePaths(guide, markdown, index, read) {
       problems.push({ file: guide, named: link, reason: 'no such heading' });
     }
   }
+  if (linksOnly) return problems;
   const topLevel = new Set(index.list.map((file) => file.split('/')[0]));
   const besideGuide = new Set(index.list.filter((file) => base !== '.' && file.startsWith(`${base}/`)).map((file) => file.slice(base.length + 1).split('/')[0]));
   for (const match of markdown.matchAll(/`([^`\s]+)`/g)) {
@@ -171,7 +167,8 @@ function checkNamedPaths(root, { guides = GUIDES, configs = CONFIGS } = {}) {
   const index = trackedIndex(root);
   const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
   const problems = [];
-  for (const guide of guides) {
+  const skills = index.list.filter(file => /(?:^|\/)\.agents\/skills\/.+\.md$/.test(file));
+  for (const guide of new Set([...guides, ...skills])) {
     if (!index.files.has(guide)) {
       problems.push({ file: guide, named: guide, reason: 'guide not tracked: update GUIDES in scripts/check-named-paths.cjs' });
       continue;
@@ -183,6 +180,13 @@ function checkNamedPaths(root, { guides = GUIDES, configs = CONFIGS } = {}) {
         file: guide, named: `${Buffer.byteLength(markdown, 'utf8')} bytes`,
         reason: `over its ${INSTRUCTION_BUDGET}-byte budget: it is loaded into every agent session, so move the rule into a lint, a type or a test, or remove text of the same size`,
       });
+    }
+  }
+  // Architecture records can mention retired paths in examples. Their links still need to resolve.
+  for (const file of index.list) {
+    if (!file.endsWith('.md') || guides.includes(file)) continue;
+    if (/^(specs\/|doc_web_interne\/docs\/(?:architecture\/|MOBILE_VERSIONING|LUCID_TRAINER)|apps\/.*README\.md|tools\/e2e\/)/.test(file)) {
+      problems.push(...guidePaths(file, read(file), index, read, { linksOnly: true }));
     }
   }
   for (const { file, ...options } of configs) {
@@ -202,7 +206,7 @@ function main(root = path.resolve(__dirname, '..')) {
     return;
   }
   if (problems.length === 0) {
-    console.log(`Named paths passed (${GUIDES.length} guides, ${CONFIGS.length} configuration files).`);
+    console.log(`Named paths passed (guides, skills and ${CONFIGS.length} configuration files).`);
     return;
   }
   console.error('These guides and configuration files need attention:');

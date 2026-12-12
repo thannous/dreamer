@@ -5,40 +5,8 @@
 // of a store build (`npm run release:build`): the same proof checks for the
 // `app` target on the commit that is checked out, wherever its branch is.
 //
-// A production publish uploads only the exact commit of origin/master on which
-// `npm run verify:release:site` (`release --target site`: the shared checks and
-// the TesterArmy site campaign) passed. The checks are those of the common delivery
-// rule (doc_web_interne/docs/regle-commune-livraison.md), run by
-// checkReleaseProof of scripts/verify-local.mjs. The guard fetches master and
-// refuses to continue when:
-//   - HEAD is not origin/master after the fetch (head-is-origin-main),
-//   - the checkout is dirty: modified, staged, or untracked files that are not
-//     ignored (clean-tree),
-//   - no proof exists for the tree of HEAD, or it has an older format
-//     (proof-present),
-//   - the proof is a `pr` proof (proof-kind): only a release proof unlocks a
-//     publish,
-//   - the release did not pass, or is incomplete because a specialised check
-//     could not run and has no --external owner-machine evidence (proof-passed),
-//   - the proof was written for another commit with the same tree, such as a
-//     branch before its squash (proof-matches-head),
-//   - an external entry is not a specialised check, or its evidence does not
-//     name this commit, or cites an https source outside externalSources
-//     (proof-external),
-//   - the commit's run log has no release run, or its latest release run did
-//     not pass on fresh results (proof-latest-release); a latest run whose
-//     only unpassed checks belong to a target this publish does not ask for
-//     is left out,
-//   - a check is still open: its latest real result did not pass and no later
-//     run reran it and passed (proof-open-check); a check of a target this
-//     publish does not ask for is left out,
-//   - the proof does not cover the release target the publish asks for: `site`
-//     here, `app` for web:deploy:prod (proof-target).
-// The site publish asks for the `site` target, so the checks of the `app`
-// target (the web app build, its native backend journey, the TesterArmy app
-// campaigns) do not hold it back, and an app release alone does not unlock it.
-// There is no override of any kind: a refused publish is fixed by publishing
-// the right commit after verify:release, never by a flag or a variable.
+// Keep the app and site release targets independent so a failure confined
+// to one surface cannot block the other.
 // Preview uploads (`npm run docs:deploy:preview`) are not guarded.
 
 import path from 'node:path';

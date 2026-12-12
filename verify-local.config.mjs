@@ -1,10 +1,4 @@
-// Checks of the common delivery rule for this repository, read by
-// scripts/verify-local.mjs. The rule is this repository's own copy,
-// doc_web_interne/docs/regle-commune-livraison.md; what is specific to dreamer
-// is in this file. The engine and its tests are this repository's own
-// copy: each repository pins its own ENGINE_SHA256 (below) and verifies it
-// locally; an engine fix is worth porting to the others, but nothing checks
-// that across repositories. This file is standalone data; the verifier copies it outside the checkout.
+// Keep this module standalone. The verifier loads it outside the checkout.
 //
 //   npm run verify:pr       before every push: the former pre-push `verify:fast`, split
 //                           into checks, plus the surfaces the PR changed.
@@ -110,6 +104,15 @@ const LINT = ['**', ...not(DOCS), ...not(SITE_ONLY), ...not(AGENT_META), '!supab
 // settings and packages. The same test checks the import graph against this
 // list; that graph keys app.json and app/index.tsx alike, hence the latter.
 const LINT_SCRIPTS = [
+  // Product modules imported by the source contracts.
+  'apps/dreamer/core/speech/capability.ts', 'apps/dreamer/features/badges/catalog.ts',
+  'apps/dreamer/features/quota/limits.ts', 'apps/lucid/core/lib/audio.ts',
+  'apps/meditation/eas.json', 'apps/meditation/lib/env.ts',
+  'data/app/dream-guides.json', 'data/app/dream-symbols.json',
+  'data/practicalDreamGuides.ts', 'shared/i18n/language.ts',
+  'supabase/functions/api/lib/aiLanguage.ts', 'supabase/functions/api/lib/aiRequestPolicy.ts',
+  'supabase/functions/api/lib/constants.ts', 'supabase/functions/api/lib/prompts.ts',
+
   'scripts/', 'eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'jest.config.js',
   'app.config.ts', 'app.json', 'eas.json', 'apps/meditation/app.json', 'apps/meditation/app/index.tsx', 'apps/site/dependencies.js',
   'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'apps/dreamer/core/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
@@ -186,6 +189,7 @@ const MEDITATION = [
   '.nvmrc',
   'release/mobile-versions.json',
   'scripts/mobile-release.js',
+  'scripts/lib/mobile-publication.cjs',
   'scripts/android-device-lock.js',
   'scripts/check-monorepo-boundaries*.js',
   'scripts/check-brand-tokens.js',
@@ -200,6 +204,7 @@ const MEDITATION = [
 const MOBILE_VERSIONS = [
   'release/',
   'scripts/mobile-release.js',
+  'scripts/lib/mobile-publication.cjs',
   'app.json',
   'package.json',
   'package-lock.json',
@@ -443,7 +448,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  'b25f559aab9c8bf29078104696263feb7421328fb5329c1576e58e3b1b3601c5';
+  '6e93ee457eabb14ac00dbe7091cac46c47b9d159b057c501cc8107e441acc3d3';
 
 export default {
   mainBranch: 'master',
@@ -503,6 +508,10 @@ export default {
     'scripts/check-monorepo-boundaries*.js',
     'scripts/docs-check.js',
     'scripts/mobile-release.js',
+    'scripts/lib/mobile-publication.cjs',
+    'scripts/lib/mobile-publication.test.cjs',
+    'scripts/architecture-contract.test.mjs',
+    'scripts/spec-contracts.test.mjs',
     'scripts/verify-analysis-authorization.mjs',
     'scripts/run-backend-e2e.cjs',
     'scripts/lib/backend-e2e-local.cjs',
@@ -704,7 +713,7 @@ export default {
     // on the code each sentence forbade.
     {
       name: 'source-contracts',
-      command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts && node --test scripts/eslint-noctalia-rules.test.cjs',
+      command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts && node --test scripts/eslint-noctalia-rules.test.cjs scripts/architecture-contract.test.mjs scripts/spec-contracts.test.mjs scripts/lib/mobile-publication.test.cjs',
       parallel: true,
     },
     // A new public table gets no Data API grant (Supabase from 2026-10-30, and
