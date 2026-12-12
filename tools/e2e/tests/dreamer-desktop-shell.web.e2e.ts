@@ -58,3 +58,20 @@ test('desktop sidebar leads to every destination and Capture saves under its edi
   await expect(page.getByTestId('tab.journal').filter({ visible: true })).toHaveCount(1);
   await page.screenshot({ path: info.outputPath('mobile-after-resize.png') });
 });
+
+test('desktop sidebar returns to the journal list from a dream', async ({ page }, info) => {
+  await startGuest(page);
+  const story = 'A lantern floating above a frozen lake.';
+  await page.getByTestId('input.dreamTranscript').fill(story);
+  await page.getByTestId('btn.saveDream').click();
+  await page.getByTestId('btn.navigateJournal').click();
+  const entry = page.getByTestId(/^dream\.item\./).filter({ visible: true });
+  await entry.click();
+  await expect(page.getByTestId('component.transcriptCard')).toContainText(story);
+
+  await sidebar(page).getByTestId('tab.journal').click();
+  await expect(page).toHaveURL(/\/journal$/);
+  await expect(entry).toBeVisible();
+  await expect(page.getByTestId('screen.dreamDetail')).toBeHidden();
+  await page.screenshot({ path: info.outputPath('desktop-journal-return.png') });
+});

@@ -146,11 +146,8 @@ export function DesktopSidebar() {
   };
 
   const isActive = (href: Href) => {
-    const path = typeof href === 'string' ? href : String(href);
-    if (path === '/') {
-      return pathname === '/' || pathname === '/index';
-    }
-    return pathname.startsWith(path);
+    // Only the current page is inert. A dream detail still needs a way back to /journal.
+    return pathname === href || (href === '/' && pathname === '/index');
   };
 
   return (

@@ -956,6 +956,88 @@ test('the symbol article, a missing FAQ or a thumbnail that fails stays in the p
   await app.screenshot('atlas-pt-br-moon-broken-thumbnail-390');
 });
 
+const frenchDictionary = '/fr/guides/dictionnaire-symboles-reves.html';
+const phone = { width: 390, height: 844 };
+
+function readFrenchSearch() {
+  const feedback = document.querySelector<HTMLElement>('#searchFeedback')!;
+  return {
+    hero: document.querySelector<HTMLInputElement>('#heroSearch')!.value,
+    sticky: document.querySelector<HTMLInputElement>('#stickySearch')!.value,
+    status: feedback.hidden ? '' : feedback.querySelector('#searchFeedbackText')!.textContent,
+    shown: Array.from(document.querySelectorAll<HTMLElement>('.symbol-card'))
+      .filter(card => getComputedStyle(card).display !== 'none').map(card => card.dataset.symbol ?? ''),
+    empty: getComputedStyle(document.querySelector('#noResults')!).display !== 'none',
+  };
+}
+
+test('the French dictionary restores filtered results on browser back', async ({ app, browser, screen }) => {
+  await serveCleanUrls(browser);
+  await browser.setViewport(phone);
+  await app.open(frenchDictionary);
+  await browser.locator('#heroSearch').fill('étoile');
+  const before = await browser.evaluate(readFrenchSearch);
+  expect(before.shown).toContain('ciel');
+  expect(before.status).toContain(before.shown.length + ' résultat');
+  await screen.getByRole('link', { name: 'Ciel', exact: true }).first().tap();
+  await expect(screen.getByRole('heading', { level: 1, name: 'Ciel' })).toBeVisible();
+  await browser.back();
+  await expect(browser.locator('#searchFeedback')).toBeVisible();
+  expect(await browser.evaluate(readFrenchSearch)).toEqual(before);
+  await app.screenshot('dictionary-fr-back-390');
+});
+
+test('the French dictionary rejects punctuation and emoji alone and accepts a word after them', async ({ app, browser }) => {
+  await browser.setViewport(phone);
+  await app.open(frenchDictionary);
+  const read = () => browser.evaluate(readFrenchSearch);
+  const all = await read();
+  await browser.locator('#heroSearch').fill('🦄🌙');
+  const sticky = browser.locator('#stickySearch');
+  const emoji = await read();
+  await sticky.fill('!!!');
+  const punctuation = await read();
+  expect([emoji, punctuation].map(state => [state.shown.length, state.empty])).toEqual([[0, true], [0, true]]);
+  await sticky.fill('!!!étoile');
+  expect((await read()).shown).toContain('ciel');
+  await sticky.fill('');
+  expect(await read()).toEqual(all);
+  await app.screenshot('dictionary-fr-cleared-390');
+});
+
+test('the French dictionary keeps a long query editable and its summary inside the card', async ({ app, browser }) => {
+  await browser.setViewport(phone);
+  await app.open(frenchDictionary);
+  const query = 'é'.repeat(4000);
+  await browser.locator('#heroSearch').fill(query);
+  await app.screenshot('dictionary-fr-long-390');
+  const state = await browser.evaluate(readFrenchSearch);
+  expect(state.sticky).toBe(query);
+  expect(state.status).toContain('0 résultat');
+  // Neither copy of the query should push the count or the clear action a screen away.
+  expect(await browser.evaluate(() => ['#searchFeedback', '#noResults'].every(selector =>
+    document.querySelector(selector)!.getBoundingClientRect().height <= window.innerHeight,
+  ))).toBe(true);
+  expect(await browser.evaluate(() => ['#searchFeedback', '#noResults'].map(selector => {
+    const box = document.querySelector<HTMLElement>(selector)!;
+    return Math.max(0, box.scrollWidth - box.clientWidth);
+  }))).toEqual([0, 0]);
+});
+
+test('the French homepage names Android before sending mobile visitors to Google Play', async ({ app, browser }) => {
+  await browser.setViewport(phone);
+  await app.open('/fr/');
+  const primary = browser.locator('.oh-hero-cta .oh-btn-primary');
+  await expect(primary.first()).toBeVisible();
+  await expect(primary.first()).toContainText('Android');
+  // The ending is animated into view only when the visitor reaches it.
+  const labels = await browser.evaluate(() => Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.oh-hero-cta a[href*="play.google.com"]'), link => link.textContent.trim(),
+  ));
+  expect(labels).toEqual(['Télécharger pour Android', 'Télécharger pour Android']);
+  await app.screenshot('homepage-fr-android-390');
+});
+
 test('the German dictionary keeps mobile typing and clearing usable', { timeout: 180_000 }, async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 390, height: 844 });
   await app.open('/de/guides/traumsymbole-lexikon.html');
@@ -1055,10 +1137,11 @@ test('the pt-br dictionary links every pt-br symbol, searches and filters in Por
   await expect(screen.getByRole('heading', { level: 1, name: 'Cemitério' })).toBeVisible();
   expect(await browser.evaluate(() => [location.pathname, document.documentElement.lang])).toEqual(['/pt-br/simbolos/cemiterio', 'pt-BR']);
 
-  // Back on the dictionary, the search cleared, the Places category leads to its pt-br page and symbols.
+  // Back restores the filtered list. Clearing it brings back the heading and Places category.
   await browser.back();
-  await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect.poll(results).toMatchObject({ sticky: 'cemiterio', shown: ['caixao', 'cemiterio', 'igreja'] });
   await search.fill('');
+  await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
   await expect.poll(() => results().then(read => read.shown.length)).toBe(240);
   await screen.getByRole('link', { name: /^Lugares/ }).tap();
   await expect(screen.getByRole('heading', { level: 1, name: 'Símbolos dos sonhos: Lugares' })).toBeVisible();

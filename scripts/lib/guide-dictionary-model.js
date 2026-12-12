@@ -31,13 +31,16 @@ function prepareDictionaryQuery(query, previousText = '') {
   const text = normalizeDictionarySearchText(query);
   const prefixes = (text.match(/[\p{L}\p{N}]+/gu) || []).map((word) => ' ' + word);
   // Extending a prefix or adding another word cannot introduce a new match.
-  const narrows = previousText !== '' && text.startsWith(previousText);
+  // The first word after punctuation starts a search from scratch.
+  const narrows = text.startsWith(previousText) && /[\p{L}\p{N}]/u.test(previousText);
   return { text, prefixes, narrows };
 }
 
 function scoreIndexedDictionaryEntry({ text, prefixes, narrows }, entry, previousScore) {
   if (narrows && previousScore === Infinity) return Infinity;
-  if (!text || entry.title === text) return 0;
+  if (!text) return 0;
+  if (!prefixes.length) return Infinity;
+  if (entry.title === text) return 0;
   if (entry.slug === text) return 1;
   if (entry.title.startsWith(text)) return 2;
 
