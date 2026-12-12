@@ -2010,6 +2010,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
               <NoctaliaScreenHeader
                 includeTopInset={false}
                 backdrop={false}
+                overArtwork={shortPortrait && mode === 'dark'}
                 brand={!shortPortrait}
                 prominentTitle={!isCompactLandscape}
                 variant={isCompactLandscape || shortPortrait ? 'standard' : 'tab'}
@@ -2251,7 +2252,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 
 const styles = StyleSheet.create({
   skyFrame: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
-  compactNight: { ...StyleSheet.absoluteFill, transformOrigin: 'left 64px', transform: [{ scale: 1.65 }] },
+  compactNight: { ...StyleSheet.absoluteFill, transformOrigin: 'left 144px', transform: [{ scale: 1.65 }] },
   chatScrollContent: { flex: 1, minHeight: 0 },
   chatMainContent: { minHeight: 0 },
   chatBody: { minHeight: 0 },

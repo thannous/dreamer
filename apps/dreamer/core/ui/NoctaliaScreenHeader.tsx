@@ -68,8 +68,8 @@ interface NoctaliaScreenHeaderProps {
   /** `immersive` only: a taller opening than the top third, for a screen that paints a bigger image. */
   immersiveHeight?: number;
   /**
-   * `tab` only: the screen paints an image the theme never changes (the day's dream), so the
-   * wordmark and actions keep the night's light ink whatever the theme.
+   * The screen paints the artwork behind the controls. On tabs with an image the theme
+   * never changes (the day's dream), the wordmark and actions also keep the night's ink.
    */
   overArtwork?: boolean;
   /** `tab` only: the screen's own headline in place of the page title. */
@@ -247,7 +247,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
 
   // Over its painting the header reads like the tab header: full ink, and buttons on a scrim
   // of the page's ground with a hairline, legible wherever the painting is bright.
-  const painted = Boolean(scene && backdrop);
+  const painted = overArtwork || Boolean(scene && backdrop);
 
   return (
     <Animated.View onLayout={(event) => setMeasuredHeight(event.nativeEvent.layout.height)}
