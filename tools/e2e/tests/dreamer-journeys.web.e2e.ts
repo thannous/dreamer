@@ -133,7 +133,12 @@ test('free user edits a story, cancels deletion, then deletes only that dream', 
   await journal(screen);
   await search(screen, 'The Infinite Library');
   const library = screen.getByTestId(/^dream\.item\./).filter({ hasText: 'The Infinite Library' });
-  await library.getByRole('button', 'Edit this dream').tap();
+  // Compact search rows keep their actions beside the open button.
+  await expect(library).toHaveCount(1);
+  const libraryId = await library.getAttribute('data-testid');
+  const edit = screen.getByTestId(`journal.edit.${libraryId}`, { visible: true });
+  await expect(edit).toHaveAttribute('aria-label', 'Edit this dream');
+  await edit.tap();
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
   const title = detail.getByTestId('component.metadataCard').getByTestId('input.dreamTitle');
   const story = detail.getByTestId('component.transcriptCard').getByTestId('input.dreamTranscript');
