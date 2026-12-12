@@ -164,6 +164,15 @@ const SITE_LIBS = [
   'site-media', 'symbol-image-assets', 'symbol-locales',
 ].map((name) => `scripts/lib/${name}.js`);
 const SITE = [
+  'assets/images/dreamer/journal-v1.webp',
+  'assets/images/dreamer/observatory-v1.webp',
+  'assets/images/onboarding-reverie-background.webp',
+  'assets/images/dreamer/dream-sky-orbit.webp',
+  'assets/images/journal-paper.webp',
+  'assets/fonts/Lora_400Regular_Italic.ttf',
+  'assets/fonts/OFL-Lora.txt',
+  'assets/fonts/OFL-Outfit.txt',
+  'assets/fonts/OFL-Fraunces.txt',
   'assets/images/dreamer/sleep-v1.webp',
   'assets/images/dreamer/ritual-v1.webp',
   'assets/images/dreamer/discover/guides-v2.webp',

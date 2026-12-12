@@ -89,6 +89,10 @@ function renderLanding(body, context) {
             ${renderSamples(meta.landingDreams, copy)}
           </div>
         </div>
+        <button type="button" class="oh-dream-play" aria-haspopup="dialog" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 1C9 10 8 11 1 12c7 1 8 2 9 11 1-9 2-10 9-11-7-1-8-2-9-11Zm9 0-1 4-3 1 3 1 1 4 1-4 3-1-3-1Z"/></svg>
+          ${escapeHtml(meta.landingDreams.firstStar.launch)}
+        </button>
         <div class="oh-preview-controls" hidden>
           <button type="button" aria-label="${copy.previous}" data-step="-1"><i data-lucide="arrow-left"></i></button>
           <span class="oh-preview-dots" aria-hidden="true">${SAMPLES.map((_, i) => `<span${i ? '' : ' class="is-current"'}></span>`).join('')}</span>

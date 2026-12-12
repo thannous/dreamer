@@ -1250,6 +1250,22 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       && !document.documentElement.classList.contains('exp-intro-pending'))).toBe(true);
     // The consent prompt is deferred during the film and can cover the controls.
     await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
+    const play = screen.getByRole('button', 'Vivre un rêve', { visible: true });
+    const writer = browser.locator('dialog.oh-writer[open]');
+    const closeWriter = browser.locator('.oh-writer-close');
+    await expect(play).toBeVisible();
+    expect(await play.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(await browser.locator('.oh-writer-page[srcdoc]').count()).toBe(0);
+    if (width === 390) await play.tap();
+    else await play.press('Enter');
+    await expect(writer).toBeVisible();
+    // Check lazy loading and isolation without inspecting the visitor's writing.
+    const frame = browser.locator('iframe.oh-writer-page[srcdoc]:not([srcdoc=""])');
+    await expect(frame).toBeVisible();
+    expect(await frame.getAttribute('sandbox')).toBe('allow-scripts allow-downloads');
+    await closeWriter.tap();
+    await expect.poll(() => browser.evaluate(() => document.activeElement === document.querySelector('.oh-preview button.oh-dream-play'))).toBe(true);
+
     // Enter the actual pinned scene before using its visible navigation.
     await browser.evaluate(() => {
       const track = document.querySelector('.oh-dreamspace')!;
@@ -1264,8 +1280,8 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await app.screenshot('landing-gallery');
     const write = screen.getByRole('button', 'Raconter mon rêve', { visible: true });
     await write.tap();
-    await expect(browser.locator('dialog.oh-writer[open]')).toBeVisible();
-    await browser.locator('.oh-writer-close').tap();
+    await expect(writer).toBeVisible();
+    await closeWriter.tap();
     await expect.poll(() => browser.evaluate(() => document.activeElement === document.querySelector('.oh-dream-write'))).toBe(true);
     await map.tap();
     // The same buttons span all three steps. Wait for the map itself.

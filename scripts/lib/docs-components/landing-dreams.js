@@ -113,7 +113,7 @@ function renderDreams({ landingDreams: copy, landingSymbols: names }) {
         <p class="oh-h2 oh-dreams-closing reveal">${understand}</p>
       </div>
     </div>
-    <dialog class="oh-writer" aria-labelledby="oh-writer-title" aria-describedby="oh-writer-note" data-lenis-prevent>
+    <dialog class="oh-writer" data-first-star="${escapeHtml(JSON.stringify(copy.firstStar))}" aria-labelledby="oh-writer-title" aria-describedby="oh-writer-note" data-lenis-prevent>
       <button class="oh-writer-close" type="button" aria-label="${escapeHtml(copy.labels.close)}">×</button>
       <h2 id="oh-writer-title">${escapeHtml(writer.heading)}</h2>
       <p id="oh-writer-note">${escapeHtml(writer.note)}</p>

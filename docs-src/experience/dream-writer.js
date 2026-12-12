@@ -46,13 +46,36 @@ function sheetMarkup(template) {
     </script></html>`;
 }
 
+// Use the landing bundle's own asset version. No illustrations, fonts or
+// renderer are fetched until someone opens the journal or chooses the story.
+async function loadFirstStar() {
+  const url = new URL('../first-star.json', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  const response = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout?.(12000) });
+  if (!response.ok) throw new Error('Unavailable journal');
+  const { html } = await response.json();
+  if (!html?.startsWith('<!doctype html>')) throw new Error('Invalid journal');
+  return html;
+}
+
+function localize(html, words, mode) {
+  const values = { ...JSON.parse(words), words, mode, lang: document.documentElement.lang };
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  return html.replace(/{{(\w+)}}/g, (_, key) => values[key].replace(/[&<>"]/g, c => entities[c]));
+}
+
 export function initDreamWriter() {
   const button = document.querySelector('.oh-dream-write');
+  const play = document.querySelector('.oh-dream-play');
   const dialog = document.querySelector('.oh-writer');
-  if (!button || !dialog?.showModal) return;
+  if (!button || !play || !dialog?.showModal) return;
   const frame = dialog.querySelector('iframe');
-  // A phone keyboard can shrink the visible viewport without changing dvh.
+  const close = dialog.querySelector('.oh-writer-close');
   const viewport = window.visualViewport;
+  let opener;
+  let pending;
+  let revision = 0;
+  const post = action => frame.contentWindow?.postMessage('noctalia:' + action, '*');
   const fit = () => {
     if (!viewport || viewport.scale !== 1) return;
     dialog.style.setProperty('--sheet-height', viewport.height + 'px');
@@ -62,25 +85,61 @@ export function initDreamWriter() {
     document.documentElement.classList.toggle('oh-writing', dialog.open);
     document.dispatchEvent(new Event('dream-dialog-change'));
   };
-  button.addEventListener('click', () => {
+  async function show(trigger) {
+    const id = ++revision;
+    opener = trigger;
+    const mode = trigger === play ? 'story' : 'personal';
+    const title = trigger.textContent.trim();
+    dialog.removeAttribute('aria-labelledby');
+    dialog.setAttribute('aria-label', title);
+    frame.title = title;
     fit();
     viewport?.addEventListener('resize', fit);
     viewport?.addEventListener('scroll', fit);
     dialog.showModal();
     sync();
-    // Keep the frame mounted between visits, without persisting the text.
-    if (!frame.srcdoc) frame.srcdoc = sheetMarkup(dialog.querySelector('template'));
+    // Never replace a live sheet. The draft stays inside its opaque origin.
+    if (frame.hasAttribute('srcdoc')) {
+      post(mode);
+      frame.focus();
+      return;
+    }
+
+    dialog.setAttribute('aria-busy', 'true');
+    try {
+      pending ??= loadFirstStar();
+      const html = await pending;
+      if (id !== revision || !dialog.open) return;
+      pending = null;
+      dialog.classList.add('is-immersive');
+      frame.srcdoc = localize(html, dialog.dataset.firstStar, mode);
+    } catch {
+      pending = null;
+      if (id !== revision || !dialog.open) return;
+      // The basic writing sheet works even if the scene can't be downloaded.
+      dialog.classList.remove('is-immersive');
+      frame.srcdoc = sheetMarkup(dialog.querySelector('template'));
+      play.hidden = true;
+    } finally {
+      if (id === revision) dialog.removeAttribute('aria-busy');
+    }
     frame.focus();
-  });
+  }
+  play.addEventListener('click', () => show(play));
+  button.addEventListener('click', () => show(button));
   window.addEventListener('message', event => {
     if (dialog.open && event.source === frame.contentWindow && event.data === 'noctalia:close-writer') dialog.close();
   });
-  dialog.querySelector('.oh-writer-close').addEventListener('click', () => dialog.close());
+  close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    revision++;
+    dialog.removeAttribute('aria-busy');
+    post('suspend');
     viewport?.removeEventListener('resize', fit);
     viewport?.removeEventListener('scroll', fit);
     sync();
-    button.focus({ preventScroll: true });
+    (opener?.hidden ? button : opener)?.focus({ preventScroll: true });
   });
-  button.hidden = false;
+  play.hidden = button.hidden = false;
 }

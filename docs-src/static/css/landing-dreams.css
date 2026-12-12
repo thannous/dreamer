@@ -627,3 +627,28 @@ html.oh-writing { overflow: hidden; }
   .oh-writer[open] { padding: var(--oh-space-3); gap: var(--oh-space-2); --sheet-size: calc(var(--sheet-height) * .94); }
   .oh-writer h2 { font-size: var(--oh-text-xl); }
 }
+
+/* The isolated journal fills the visual viewport, including above a mobile keyboard. */
+.oh-writer.is-immersive[open] {
+  --sheet-size: var(--sheet-height);
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--oh-ink);
+}
+.oh-writer.is-immersive :is(h2, p) { display: none; }
+.oh-writer.is-immersive .oh-writer-close {
+  z-index: 1;
+  inset: var(--oh-journal-top) var(--oh-journal-side) auto auto;
+  width: var(--oh-control);
+  height: var(--oh-control);
+  background: var(--oh-veil);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: 50%;
+}
+.oh-writer[aria-busy=true] iframe { visibility: hidden; }
+.oh-writer[aria-busy=true] h2::before { color: var(--oh-ivory); }

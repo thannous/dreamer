@@ -100,6 +100,16 @@ it.each(siteConfig.languages)('connects each %s story to its own words, symbols 
   expect(write.hidden).toBe(true);
   expect(write.getAttribute('aria-haspopup')).toBe('dialog');
   const dialog = page.querySelector('dialog.oh-writer');
+  const play = page.querySelector('.oh-preview .oh-dream-play');
+  const words = JSON.parse(dialog.dataset.firstStar);
+  expect(play.getAttribute('aria-haspopup')).toBe('dialog');
+  expect(play.textContent.trim()).toBe(words.launch);
+  expect(play.hidden).toBe(true);
+  expect(dialog.querySelector('iframe').hasAttribute('srcdoc')).toBe(false);
+  expect(Object.values(words).every(value => value.trim())).toBe(true);
+  for (const key of ['heading', 'ownHint', 'myStar', 'ownTitle', 'seaTitle', 'forestTitle']) {
+    expect(words[key].split('|').filter(Boolean)).toHaveLength(2);
+  }
   expect(dialog.querySelector('h2').textContent).toBe(meta.landingDreams.writer.heading);
   expect(dialog.querySelector('iframe').getAttribute('sandbox')).toBe('allow-scripts allow-downloads');
   const sheet = dialog.querySelector('template').content;
