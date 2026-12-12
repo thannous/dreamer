@@ -301,6 +301,26 @@ export function verifiedPasses(document, options) {
   }
   return passed;
 }
+// The SDK cuts contiguous slices, often within one file. Seen reports alone
+// cannot establish the expected inventory if a shard was lost altogether.
+export function verifySiteShards(shards, count, inventory) {
+  const key = pair => JSON.stringify([pair.id, pair.file, pair.titlePath, pair.target, pair.agent]);
+  const pending = new Set(inventory.map(key));
+  if (!Number.isInteger(count) || count < 2 || count !== shards.length || !pending.size
+    || pending.size !== inventory.length || inventory.some(pair => pair.disposition !== 'run' || pair.target !== 'site-web')) fail('SITE_INVENTORY');
+  const indices = new Set();
+  for (const { shard, command, pairs } of shards) {
+    if (shard?.total !== count || !Number.isInteger(shard.index) || shard.index < 1 || shard.index > count
+      || indices.has(shard.index) || !pairs.length
+      || !same(command, ['node', 'tools/e2e/run.mjs', 'site', 'web', 'run', '--shard', shard.index + '/' + count])) fail('SITE_SHARD_IDENTITY');
+    indices.add(shard.index);
+    for (const pair of pairs) {
+      if (pair.disposition !== 'run' || !pending.delete(key(pair))) fail('SITE_SHARD_COVERAGE');
+    }
+  }
+  if (pending.size) fail('SITE_SHARD_COVERAGE');
+}
+
 export function aggregateReports(proofs, required) {
   const key = row => JSON.stringify([row.targetId, row.testId, row.agent]);
   const union = new Map();

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { delimiter, join, resolve, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectInstalledSdk, digest, trackedDiffSha256, sourceSnapshot, compareSnapshots, verifyReport, verifiedPasses, aggregateReports, writeOnce, preserveStatus, qualifyingSdkEnvironment, directoryFiles, hashFiles, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { inspectInstalledSdk, digest, trackedDiffSha256, sourceSnapshot, compareSnapshots, verifyReport, verifiedPasses, aggregateReports, verifySiteShards, writeOnce, preserveStatus, qualifyingSdkEnvironment, directoryFiles, hashFiles, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 import { normalizeAvdName, appInputs, nativeInputs, binaryInputs, releaseMetadata, verifyLocalBackendBinaryConfig, validateReleaseReceipt, verifyInstalledRelease, runWithInstallDiagnostics, validateBuildCommand, archiveReleaseBinary, agentSession, simulatorIdentity } from './native-release.mjs';
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { personaContracts } from './persona-contract.mjs';
@@ -372,6 +372,8 @@ function collectCampaign() {
   if (!campaignId || !/^[a-zA-Z0-9_-]{8,128}$/.test(campaignId)) throw new Error('A unique E2E_CAMPAIGN_ID is required for collection.');
   const base = join(cwd, '.e2e', `${product}-web`);
   const reports = [];
+  const shards = [];
+  const siteShards = product === 'site' && env.E2E_SITE_SHARDS !== undefined;
   const required = new Map();
   const diagnostics = [];
   for (const name of readdirSync(base)) {
@@ -384,6 +386,12 @@ function collectCampaign() {
       const runStart = JSON.parse(readFileSync(join(path, 'source-start.json'), 'utf8'));
       const runEnd = JSON.parse(readFileSync(join(path, 'source-end.json'), 'utf8'));
       if (!compareSnapshots(runStart, runEnd).sourceStable || !compareSnapshots(runStart, sourceBefore).sourceStable) throw new Error('CAMPAIGN_INPUTS_CHANGED');
+      if (siteShards && (!compareSnapshots(runStart, sourceBefore).outputsStable
+        || !compareSnapshots(runStart, runEnd).outputsStable
+        || JSON.stringify(evidence.context) !== JSON.stringify(context())
+        || JSON.stringify(evidence.pins) !== JSON.stringify(pins)
+        || evidence.rerunEnvironment?.E2E_SITE_SHARDS !== env.E2E_SITE_SHARDS
+        || evidence.requestedMedia.trace !== true || evidence.repeatCount !== 1)) throw new Error('SITE_SHARD_INPUTS_CHANGED');
       if (evidence.origin !== expectedOrigin) throw new Error('CAMPAIGN_ORIGIN_CHANGED');
       if (evidence.revision !== sourceBefore.revision || !existsSync(join(path, 'end.json'))) throw new Error('Campaign provenance incomplete.');
       const end = JSON.parse(readFileSync(join(path, 'end.json'), 'utf8'));
@@ -391,11 +399,16 @@ function collectCampaign() {
       const proof = JSON.parse(readFileSync(join(path, 'qualification.json'), 'utf8'));
       if (proof.revision !== evidence.revision || !proof.passed) throw new Error('Campaign qualification missing.');
       const report = JSON.parse(readFileSync(join(path, 'report.json'), 'utf8'));
+      const collection = JSON.parse(readFileSync(join(path, 'collection.json'), 'utf8'));
+      // Compare only runnable pairs here, exactly as runSdk did. The full
+      // site inventory is independently collected below, without --shard.
+      if (siteShards) collection.pairs = collection.pairs.filter(pair => pair.disposition !== 'filtered');
       const checked = verifyReport(report, { target: `${product}-web`, platform: 'web', revision: sourceBefore.revision,
         startedAt: Date.parse(evidence.startedAt), output: path, context: evidence.context, origin: evidence.origin,
         video: evidence.requestedMedia.video, trace: evidence.requestedMedia.trace,
-        collection: JSON.parse(readFileSync(join(path, 'collection.json'), 'utf8')), repeatCount: evidence.repeatCount });
+        collection, repeatCount: evidence.repeatCount });
       if (JSON.stringify(checked) !== JSON.stringify(proof)) throw new Error('Campaign proof differs from report.');
+      if (siteShards) shards.push({ shard: report.run.shard, command: evidence.command, pairs: collection.pairs });
       reports.push(checked);
       for (const row of report.run.results) required.set(JSON.stringify([row.targetId, row.testId, row.agent]), { targetId: row.targetId, testId: row.testId, agent: row.agent });
     } catch (error) { diagnostics.push(campaignFailureRecord(path, error)); }
@@ -405,6 +418,12 @@ function collectCampaign() {
     for (const { locale, featureSheets } of dreamerCampaignContexts) {
       if (!reports.some(proof => proof.context?.locale === locale && proof.context?.featureSheets === featureSheets)) diagnostics.push({ qualified: false, code: 'CAMPAIGN_CONTEXT_MISSING', context: { locale, featureSheets } });
     }
+  }
+  if (siteShards && !diagnostics.length) {
+    const inventory = JSON.parse(read(process.execPath, [...webNodeArgs, cli, 'list', '--reporter', 'json'],
+      { cwd, env: qualifyingSdkEnvironment(cliEnvironment()) }));
+    verifySiteShards(shards, Number(env.E2E_SITE_SHARDS), inventory.pairs);
+    console.log('Site campaign: ' + shards.length + ' shards, ' + inventory.pairs.length + ' journeys covered exactly once.');
   }
   let aggregate;
   if (!diagnostics.length) {
@@ -594,6 +613,7 @@ try {
     trackedDiffSha256: diffSha256,
     command: ['node', 'tools/e2e/run.mjs', product, platform, command, ...args, ...(releaseFile ? ['--release-receipt', resolve(releaseFile)] : []), ...(installRelease ? ['--install-release'] : [])],
     rerunEnvironment: platform === 'web' ? { E2E_WEB_LOCALE: context().locale, EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: String(context().featureSheets), E2E_WEB_PORT: new URL(expectedOrigin).port, E2E_WORKERS: env.E2E_WORKERS, E2E_FULLY_PARALLEL: env.E2E_FULLY_PARALLEL === '1' ? '1' : null, E2E_KEEP_METRO_CACHE: env.E2E_KEEP_METRO_CACHE === '1' ? '1' : null,
+      ...(product === 'site' && env.E2E_SITE_SHARDS ? { E2E_SITE_SHARDS: env.E2E_SITE_SHARDS } : {}),
       ...(env.E2E_PERSONAS === '1' ? personaEnvironment(env) : {}) } : { ...(simlock
         ? { E2E_SIMLOCK_BIN: env.E2E_SIMLOCK_BIN, E2E_SIMLOCK_MODEL: env.E2E_SIMLOCK_MODEL ?? null,
           E2E_SIMLOCK_OS: env.E2E_SIMLOCK_OS ?? null, E2E_SIMLOCK_TIMEOUT_SECONDS: env.E2E_SIMLOCK_TIMEOUT_SECONDS ?? null,

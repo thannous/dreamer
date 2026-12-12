@@ -73,7 +73,11 @@ if (requestedWorkers !== undefined && (native || !/^[1-9]\d?$/.test(requestedWor
 const workers = branch ? 1 : Number(requestedWorkers ?? 1);
 if (personas && workers !== 1) throw new Error('Bound the persona pilot with E2E_WORKERS=1.');
 // The PR gate runs a file's journeys side by side (run.mjs validates the switch).
-const fullyParallel = process.env.E2E_FULLY_PARALLEL === '1' && !native && !personas && ['dreamer', 'lucid', 'meditation'].includes(product);
+// The site's contiguous shards can mostly consist of a single file.
+// Each journey owns its browser context. Keep the existing worker budget.
+const fullyParallel = !native && !personas && (product === 'site'
+  ? process.env.E2E_SITE_SHARDS !== undefined
+  : process.env.E2E_FULLY_PARALLEL === '1' && ['dreamer', 'lucid', 'meditation'].includes(product));
 const appRoot = product === 'meditation' ? `${root}apps/meditation` : root;
 const managedCommand = !native && product !== 'site'
   ? managedAppCommand(appRoot, branch ? 'start:branch-e2e' : backend ? 'start:backend-e2e' : product === 'meditation' ? 'web' : product === 'lucid' ? 'start:lucid:mock' : 'start:mock') : null;
@@ -111,7 +115,7 @@ export default defineConfig({
     : process.env.E2E_BUGBASH === '1' && product === 'dreamer' && !native
       ? ['tests/dreamer*.web.e2e.ts', 'tests/bugbash/**/*.e2e.ts']
       : product === 'dreamer' && !native ? 'tests/dreamer*.web.e2e.ts'
-      // Each file runs on one worker: the site's journeys are split into files that run side by side.
+      // Unsharded site runs still use one worker per file.
       : product === 'site' ? 'tests/site*.web.e2e.ts'
       // Lucid's web journeys sit in several files so the web workers run them side by side.
       : product === 'lucid' && !native ? 'tests/lucid.*web.e2e.ts'

@@ -306,7 +306,7 @@ describe('verify-local.config.mjs', () => {
     ]);
     const names = config.checks.map((check) => check.name);
     expect(names.indexOf('site')).toBeLessThan(names.indexOf('testerarmy-site'));
-    expect(checkNamed('testerarmy-site').command).toBe('npm run test:testerarmy:site');
+    expect(checkNamed('testerarmy-site')).toMatchObject({ command: 'npm run test:testerarmy:site', e2eShards: 4 });
     // targets apply on release only. A target here would drop the PR gates.
     // A missing browser on a touched zone must be incomplete, not a green pass.
     for (const [name, probe] of [['parcours-touches', 'probe parcours'], ['smoke-journeys', 'probe smoke']]) {
@@ -543,8 +543,8 @@ describe('verify-local.config.mjs', () => {
     const command = 'npm run test:file -- scripts/verify-local-config.test.js';
     const guard = 'test collection collects every test file in a check, save the listed exceptions';
     const collection = checkNamed('test-collection');
-    expect(collection.command).toBe(`${command} -t '^${guard}$'`);
-    expect(check.command).toBe(`${command} -t '^(?!${guard}$)'`);
+    expect(collection.command).toBe(`${command} -t '^${guard}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`);
+    expect(check.command).toBe(`${command} -t '^(?!${guard}$)' --json --outputFile="$TMPDIR/config-$VERIFY_LOCAL_RUN_ID.json"`);
     // Both halves must be present for PRs and for every release target.
     for (const part of [collection, check]) {
       expect(part.kinds).toBeUndefined();
@@ -1118,7 +1118,7 @@ describe('test collection', () => {
     // added anywhere, or a command that stops naming one, fails here.
     const name = expect.getState().currentTestName;
     const check = checkNamed('test-collection');
-    expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '^${name}$'`);
+    expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '^${name}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`);
     expect({ when: check.when, inputs: check.inputs }).toEqual({ when: undefined, inputs: undefined });
 
     const { tests, collected, kinds } = await testCollection(config.checks);

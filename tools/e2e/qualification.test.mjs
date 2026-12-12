@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
 test('the device driver matches the version required by the TesterArmy mobile engine', () => {
   const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
@@ -515,3 +515,23 @@ test('the host stall monitor reports a frozen host and never a busy-but-running 
   assert.equal(stalls[0].resumedAt, new Date(Date.parse('2026-10-19T22:50:43Z') + 121_000 + HOST_STALL_MS - 1 + 279_000).toISOString());
 });
 
+
+test('site shards prove the independent SDK inventory exactly once, in any completion order', () => {
+  const cases = ['alpha', 'beta'].map(id => ({
+    id, file: 'site.web.e2e.ts', titlePath: [id], target: 'site-web', agent: 'default', disposition: 'run',
+  }));
+  const [a, b] = cases.map((pair, i) => ({
+    shard: { index: i + 1, total: 2 },
+    command: ['node', 'tools/e2e/run.mjs', 'site', 'web', 'run', '--shard', (i + 1) + '/2'],
+    pairs: [pair],
+  }));
+  verifySiteShards([b, a], 2, cases);
+  for (const shards of [
+    [a], [b, b], [a, { ...b, shard: { index: 2, total: 3 } }], [a, { ...b, command: a.command }],
+    [a, { ...b, pairs: [] }], [a, { ...b, pairs: a.pairs }],
+    [a, { ...b, pairs: [{ ...cases[1], disposition: 'skip' }] }],
+    [a, { ...b, pairs: [{ ...cases[1], target: 'other' }] }],
+    [a, { ...b, pairs: [{ ...cases[1], id: 'foreign' }] }],
+  ]) assert.throws(() => verifySiteShards(shards, 2, cases), /SITE_/);
+  assert.throws(() => verifySiteShards([a, b], 2, [...cases, { ...cases[0], id: 'missing' }]), /SITE_SHARD_COVERAGE/);
+});

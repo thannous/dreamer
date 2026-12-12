@@ -175,7 +175,7 @@ test('no web journey of the gate imports another journey, keeps state in its fil
       assert.ok(!/\.e2e(\.ts)?$/.test(specifier) && !specifier.startsWith('./'), `${name} imports ${specifier}: a journey file is an input of itself only`);
     }
   }
-  for (const name of gate) {
+  for (const name of [...gate, ...journeys.filter(file => /^site.*\.web\.e2e\.ts$/.test(file))]) {
     const source = readFileSync(join(directory, name), 'utf8');
     assert.doesNotMatch(source, /\b(beforeAll|afterAll)\s*\(/, `${name}: a beforeAll/afterAll hook runs once per worker batch under E2E_FULLY_PARALLEL`);
     assert.doesNotMatch(source, /\.serial\b|mode:\s*['"]serial['"]/, `${name}: a serial group`);
@@ -221,6 +221,7 @@ export default config;
   for (const product of ['dreamer', 'lucid', 'meditation']) assert.equal(resolved({ E2E_PRODUCT: product, E2E_FULLY_PARALLEL: '1' }), true, product);
   assert.equal(resolved({ E2E_PRODUCT: 'dreamer' }), false, 'without the switch');
   assert.equal(resolved({ E2E_PRODUCT: 'site', E2E_FULLY_PARALLEL: '1' }), false, 'site');
+  assert.equal(resolved({ E2E_PRODUCT: 'site', E2E_SITE_SHARDS: '4' }), true, 'sharded site');
   assert.equal(resolved({ E2E_PRODUCT: 'dreamer', E2E_FULLY_PARALLEL: '1', E2E_PERSONAS: '1' }), false, 'personas');
   assert.equal(resolved({ E2E_PRODUCT: 'dreamer', E2E_FULLY_PARALLEL: '1', E2E_PLATFORM: 'android', E2E_DEVICE: 'emulator-5554' }), false, 'native');
 });
