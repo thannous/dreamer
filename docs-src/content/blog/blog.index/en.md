@@ -36,50 +36,23 @@
   "activeNav": "resources"
 }
 ---
-<div class="blog-premium-shell max-w-6xl mx-auto">
-<!-- Header -->
-<header class="blog-premium-hero mb-12">
-<div class="blog-premium-hero-inner">
-<div class="blog-premium-hero-copy">
-<p class="blog-premium-eyebrow">Noctalia Resources</p>
-<h1 class="font-serif text-4xl md:text-6xl mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white via-dream-lavender to-purple-400/50 leading-normal md:leading-normal pb-2">
-	                    Understand your dreams
-	                </h1>
-<p class="text-lg text-purple-200/70 max-w-2xl">
-	                    Practical guides to record, understand and analyze the dreams that keep returning at night.
-	                </p>
+<header class="blog-premium-hero page-hero-illustrated">
+<!-- blog-scene -->
+<div class="page-hero-copy">
+<span class="blog-premium-eyebrow">The Noctalia library</span>
+<h1>Understand <em>your dreams</em></h1>
+<p>Sometimes a single image stays with you when you wake. Follow it into stories about symbols, memory and sleep.</p>
+<div class="blog-search">
+<i class="w-5 h-5" data-lucide="search"></i>
+<input data-testid="blog-search-input" id="blogSearch" type="search" aria-label="Search dreams and topics" aria-controls="articlesGrid" placeholder="Search dreams and topics…">
 </div>
 </div>
 </header>
-<!-- Topic Hubs -->
-<section class="glass-panel rounded-2xl p-6 md:p-8 mb-12 border border-dream-salmon/10" aria-labelledby="explore-by-topic">
-<div class="mb-6">
-<h2 id="explore-by-topic" class="font-serif text-2xl md:text-3xl text-dream-cream mb-2">Explore by topic</h2>
-<p class="text-sm text-purple-200/70">Follow a focused path through dream recall, meanings, or lucid-dreaming practice.</p>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/en/blog/dream-journal">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Dream journal templates</h3>
-<p class="text-sm text-gray-400">Five formats to copy, plus our guides on recall and journal habits.</p>
-</a>
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/en/blog/dream-meanings">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Dream meanings</h3>
-<p class="text-sm text-gray-400">Symbols, recurring themes, and context-led interpretation.</p>
-</a>
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/en/blog/lucid-dreaming">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Lucid dreaming</h3>
-<p class="text-sm text-gray-400">Beginner techniques, practice, and safety guidance.</p>
-</a>
-</div>
-</section>
+<div class="blog-premium-shell">
 <!-- Editorial Carousel -->
 <section class="blog-premium-carousel" aria-label="Read now">
 <div class="blog-premium-carousel-header">
-<div>
-<h2 class="font-serif text-3xl md:text-5xl text-dream-cream">Read now</h2>
-<span>Editor selection</span>
-<p>The guides that help fastest to record, retrieve and interpret your dreams.</p>
-</div>
+<h2>Read tonight</h2>
 <div class="blog-premium-carousel-controls">
 <button class="blog-carousel-button" type="button" data-carousel-prev aria-label="Previous article">
 <i class="w-5 h-5" data-lucide="arrow-left"></i>
@@ -93,7 +66,7 @@
 <div class="blog-premium-carousel-track" data-blog-carousel>
 <article class="blog-carousel-card blog-carousel-card-large">
 <a href="exam-dreams-meaning">
-<img src="../../img/blog/anxiety-dreams-meaning.webp" alt="Exam dream and performance anxiety" loading="eager">
+<img src="../../img/blog/anxiety-dreams-meaning.webp" alt="Exam dream and performance anxiety" loading="lazy">
 <div>
 <span>Seasonal guide · 5 min</span>
 <h3>Exam dreams during finals season</h3>
@@ -103,9 +76,9 @@
 </article>
 <article class="blog-carousel-card">
 <a href="how-to-remember-dreams">
-<img src="../../img/blog/why-we-forget-dreams.webp" alt="Dream journal on a bed" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="Dream journal on a bed" loading="lazy">
 <div>
-<span>Guide · 4 min</span>
+<span>Guide · 9 min</span>
 <h3>How to remember your dreams</h3>
 </div>
 </a>
@@ -121,7 +94,7 @@
 </article>
 <article class="blog-carousel-card">
 <a href="recurring-dreams-meaning">
-<img src="../../img/blog/recurring-dreams-meaning.webp" alt="Recurring dreams" loading="eager">
+<img src="../../img/blog/recurring-dreams-meaning.webp" alt="Recurring dreams" loading="lazy">
 <div>
 <span>Interpretation · 3 min</span>
 <h3>Understand recurring dreams</h3>
@@ -132,7 +105,7 @@
 <a href="lucid-dreaming-beginners-guide">
 <img src="../../img/blog/lucid-dreaming-beginners-guide.webp" alt="Lucid dreaming beginner guide" loading="lazy">
 <div>
-<span>Lucid dreaming · 4 min</span>
+<span>Lucid dreaming · 9 min</span>
 <h3>Start lucid dreaming</h3>
 </div>
 </a>
@@ -151,16 +124,11 @@
 <div class="blog-premium-latest-heading" aria-hidden="false">
 <div>
 <h2 class="font-serif text-3xl md:text-5xl text-dream-cream">Latest articles</h2>
-<p>Practical guides, sleep science and dream symbols organized in a readable bento grid.</p>
+<p>A recurring dream, a detail that slips away… What do you remember from last night?</p>
 </div>
 </div>
 <!-- Search and Filters -->
 <div class="blog-premium-filters mb-10">
-<!-- Search Bar -->
-<div class="relative max-w-md mx-auto">
-<i class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-purple-300/50" data-lucide="search"></i>
-<input class="w-full pl-12 pr-4 py-3 glass-panel rounded-full text-sm text-white placeholder-purple-300/50 focus:outline-none focus:border-dream-salmon/50 transition-colors" data-testid="blog-search-input" id="blogSearch" placeholder="Search resources..." type="text">
-</div>
 <!-- Filters and Sort Row -->
 <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
 <!-- Category Filters -->
@@ -204,10 +172,7 @@
 </div>
 </div>
 </div>
-<!-- Results count -->
-<p class="text-sm text-purple-300/60 text-center hidden" id="resultsCount">
-<span id="resultsNumber">10</span> resource(s) found
-                </p>
+<p id="resultsCount" role="status" hidden>Results <span id="resultsNumber">0</span><span id="emptySearch" hidden> · Try another word or choose a different topic.</span></p>
 </div>
 <!-- Articles Grid -->
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="articles-grid" id="articlesGrid">
@@ -534,6 +499,22 @@
 <p class="text-sm text-gray-400 line-clamp-2">
                                 Why dreams fade within minutes of waking, what REM sleep and memory have to do with it, and simple habits to keep more of them.
                             </p>
+</div>
+</a>
+</article>
+<!-- Article - blog.how-to-remember-dreams -->
+<article class="article-card glass-panel rounded-2xl overflow-hidden group" data-category="guide" data-reading-time="9" data-title="How to remember dreams: 10 practical recall techniques">
+<a class="block" href="how-to-remember-dreams">
+<div class="aspect-video overflow-hidden bg-dream-purple/30">
+<img alt="A woman records her dream as images rise from her notebook." class="article-image w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500" height="450" loading="lazy" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" src="../../img/blog/how-to-remember-dreams.webp" srcset="../../img/blog/how-to-remember-dreams-480w.webp 480w, ../../img/blog/how-to-remember-dreams-800w.webp 800w, ../../img/blog/how-to-remember-dreams-1200w.webp 1200w" width="800">
+</div>
+<div class="p-6">
+<div class="flex items-center gap-3 mb-3">
+<span class="text-xs font-mono text-dream-salmon border border-dream-salmon/30 rounded-full px-2 py-1 uppercase">Guide</span>
+<span class="text-xs text-purple-300/60">9 min read</span>
+</div>
+<h2 class="font-serif text-xl md:text-2xl mb-3 text-dream-cream group-hover:text-white transition-colors">How to remember dreams: 10 practical recall techniques</h2>
+<p class="text-sm text-gray-400 line-clamp-2">Start with the last image you remember and trace the dream backwards before jotting down a few words.</p>
 </div>
 </a>
 </article>
@@ -1210,30 +1191,32 @@
 </div>
 </a>
 </article>
-<!-- CTA Card -->
-<article class="glass-panel rounded-2xl p-8 flex flex-col justify-center items-center text-center border border-dream-salmon/20 md:col-span-2">
-<div class="w-16 h-16 bg-dream-salmon/10 rounded-full flex items-center justify-center mb-6">
-<i class="w-8 h-8 text-dream-salmon" data-lucide="sparkles"></i>
-</div>
-<h2 class="font-serif text-2xl mb-4 text-dream-cream">Analyze Your Dreams with Noctalia</h2>
-<p class="text-sm text-gray-400 mb-6 max-w-lg">
-                        Noctalia transforms your dream stories into personalized insights. Capture your dreams by voice
-                        and discover their meaning.
-                    </p>
-<a class="inline-flex items-center gap-2 px-6 py-3 bg-dream-salmon text-dream-dark rounded-full font-semibold hover:bg-dream-salmon/90 transition-colors" href="/">
-                        Discover Noctalia <i class="w-4 h-4" data-lucide="arrow-right"></i>
-</a>
-</article>
 </section>
-<!-- Newsletter / CTA Section -->
-<section class="mt-20 glass-panel rounded-3xl p-8 md:p-12 text-center">
-<h2 class="font-serif text-2xl md:text-3xl mb-4 text-dream-cream">Stay Informed</h2>
-<p class="text-purple-200/70 mb-6 max-w-lg mx-auto">
-                    New articles, exclusive guides and tips to better understand your nights. Join our community of
-                    dreamers.
-                </p>
-<a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="/">
-                    Join the Waitlist <i class="w-5 h-5" data-lucide="mail"></i>
+<!-- Topic Hubs -->
+<section class="blog-premium-hubs" aria-labelledby="explore-by-topic">
+<div class="mb-6">
+<h2 id="explore-by-topic" class="font-serif text-2xl md:text-3xl text-dream-cream mb-2">Explore by topic</h2>
+<p class="text-sm text-purple-200/70">Follow a focused path through dream recall, meanings, or lucid-dreaming practice.</p>
+</div>
+<div class="blog-premium-hub-grid">
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/en/blog/dream-journal">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Dream journal templates</h3>
+<p class="text-sm text-gray-400">Five formats to copy, plus our guides on recall and journal habits.</p>
 </a>
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/en/blog/dream-meanings">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Dream meanings</h3>
+<p class="text-sm text-gray-400">Symbols, recurring themes, and context-led interpretation.</p>
+</a>
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/en/blog/lucid-dreaming">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Lucid dreaming</h3>
+<p class="text-sm text-gray-400">Beginner techniques, practice, and safety guidance.</p>
+</a>
+</div>
+</section>
+<!-- Noctalia -->
+<section class="blog-epilogue glass-panel text-center">
+<h2>What did you dream last night?</h2>
+<p>A few words can preserve a memory and help you notice which images keep returning.</p>
+<a href="/">Discover Noctalia <i class="w-5 h-5" data-lucide="arrow-right"></i></a>
 </section>
 </div>

@@ -36,29 +36,23 @@
   "activeNav": "resources"
 }
 ---
-<div class="blog-premium-shell max-w-6xl mx-auto">
-<!-- Header -->
-<header class="blog-premium-hero mb-12">
-<div class="blog-premium-hero-inner">
-<div class="blog-premium-hero-copy">
-<p class="blog-premium-eyebrow">Ressources Noctalia</p>
-<h1 class="font-serif text-4xl md:text-6xl mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white via-dream-lavender to-purple-400/50 leading-normal md:leading-normal pb-2">
-	                    Comprendre vos rêves
-	                </h1>
-<p class="text-lg text-purple-200/70 max-w-2xl">
-	                    Des guides pour les noter, les analyser et relier vos symboles aux motifs qui reviennent dans vos nuits.
-	                </p>
+<header class="blog-premium-hero page-hero-illustrated">
+<!-- blog-scene -->
+<div class="page-hero-copy">
+<span class="blog-premium-eyebrow">La bibliothèque de Noctalia</span>
+<h1>Comprendre <em>vos rêves</em></h1>
+<p>Au réveil, il reste parfois une image. Explorez les symboles, la mémoire et le sommeil à partir de ce souvenir.</p>
+<div class="blog-search">
+<i class="w-5 h-5" data-lucide="search"></i>
+<input data-testid="blog-search-input" id="blogSearch" type="search" aria-label="Rechercher un rêve, un thème" aria-controls="articlesGrid" placeholder="Rechercher un rêve, un thème…">
 </div>
 </div>
 </header>
+<div class="blog-premium-shell">
 <!-- Editorial Carousel -->
 <section class="blog-premium-carousel" aria-label="Articles à lire en priorité">
 <div class="blog-premium-carousel-header">
-<div>
-<h2 class="font-serif text-3xl md:text-5xl text-dream-cream">À lire maintenant</h2>
-<span>Sélection éditoriale</span>
-<p>Les guides qui aident le plus vite à enregistrer, retrouver et interpréter vos rêves.</p>
-</div>
+<h2>À lire ce soir</h2>
 <div class="blog-premium-carousel-controls">
 <button class="blog-carousel-button" type="button" data-carousel-prev aria-label="Article précédent">
 <i class="w-5 h-5" data-lucide="arrow-left"></i>
@@ -72,7 +66,7 @@
 <div class="blog-premium-carousel-track" data-blog-carousel>
 <article class="blog-carousel-card blog-carousel-card-large">
 <a href="rever-examen-signification">
-<img src="../../img/blog/anxiety-dreams-meaning.webp" alt="Rêve d'examen et anxiété d'évaluation" loading="eager">
+<img src="../../img/blog/anxiety-dreams-meaning.webp" alt="Rêve d'examen et anxiété d'évaluation" loading="lazy">
 <div>
 <span>Guide de saison · 5 min</span>
 <h3>Rêver d'examen en période de révisions</h3>
@@ -82,9 +76,9 @@
 </article>
 <article class="blog-carousel-card">
 <a href="comment-se-souvenir-de-ses-reves">
-<img src="../../img/blog/why-we-forget-dreams.webp" alt="Journal de rêves sur le lit" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="Journal de rêves sur le lit" loading="lazy">
 <div>
-<span>Guide · 4 min</span>
+<span>Guide · 10 min</span>
 <h3>Comment se souvenir de ses rêves</h3>
 </div>
 </a>
@@ -100,7 +94,7 @@
 </article>
 <article class="blog-carousel-card">
 <a href="signification-reves-recurrents">
-<img src="../../img/blog/recurring-dreams-meaning.webp" alt="Rêves récurrents" loading="eager">
+<img src="../../img/blog/recurring-dreams-meaning.webp" alt="Rêves récurrents" loading="lazy">
 <div>
 <span>Interprétation · 3 min</span>
 <h3>Comprendre les rêves récurrents</h3>
@@ -120,7 +114,7 @@
 <a href="guide-journal-reves">
 <img src="../../img/blog/dream-journal-guide.webp" alt="Journal de rêves" loading="lazy">
 <div>
-<span>Routine · 6 min</span>
+<span>Routine · 5 min</span>
 <h3>Créer un journal de rêves utile</h3>
 </div>
 </a>
@@ -130,16 +124,11 @@
 <div class="blog-premium-latest-heading" aria-hidden="false">
 <div>
 <h2 class="font-serif text-3xl md:text-5xl text-dream-cream">Derniers articles</h2>
-<p>Guides pratiques, science du sommeil et symboles oniriques organisés dans une grille bento lisible.</p>
+<p>Un rêve qui revient, un détail qui s’efface… Qu’avez-vous gardé de cette nuit ?</p>
 </div>
 </div>
 <!-- Search and Filters -->
 <div class="blog-premium-filters mb-10">
-<!-- Search Bar -->
-<div class="relative max-w-md mx-auto">
-<i class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-purple-300/50" data-lucide="search"></i>
-<input class="w-full pl-12 pr-4 py-3 glass-panel rounded-full text-sm text-white placeholder-purple-300/50 focus:outline-none focus:border-dream-salmon/50 transition-colors" data-testid="blog-search-input" id="blogSearch" placeholder="Rechercher une ressource..." type="text">
-</div>
 <!-- Filters and Sort Row -->
 <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
 <!-- Category Filters -->
@@ -179,10 +168,7 @@
 </div>
 </div>
 </div>
-<!-- Results count -->
-<p class="text-sm text-purple-300/60 text-center hidden" id="resultsCount">
-<span id="resultsNumber">10</span> ressource(s) trouvée(s)
-</p>
+<p id="resultsCount" role="status" hidden>Résultats <span id="resultsNumber">0</span><span id="emptySearch" hidden> · Essayez un autre mot ou changez de thème.</span></p>
 </div>
 <!-- Articles Grid -->
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="articles-grid" id="articlesGrid">
@@ -509,6 +495,22 @@
 <p class="text-sm text-gray-400 line-clamp-2">
                                 Pourquoi les rêves s'effacent quelques minutes après le réveil, le rôle du sommeil paradoxal et de la mémoire, et des gestes simples pour en garder plus.
                             </p>
+</div>
+</a>
+</article>
+<!-- Article - blog.how-to-remember-dreams -->
+<article class="article-card glass-panel rounded-2xl overflow-hidden group" data-category="guide" data-reading-time="10" data-title="Comment se souvenir de ses rêves au réveil : 10 techniques simples">
+<a class="block" href="comment-se-souvenir-de-ses-reves">
+<div class="aspect-video overflow-hidden bg-dream-purple/30">
+<img alt="Une femme dicte son rêve tandis que des images s’élèvent de son carnet." class="article-image w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500" height="450" loading="lazy" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" src="../../img/blog/how-to-remember-dreams.webp" srcset="../../img/blog/how-to-remember-dreams-480w.webp 480w, ../../img/blog/how-to-remember-dreams-800w.webp 800w, ../../img/blog/how-to-remember-dreams-1200w.webp 1200w" width="800">
+</div>
+<div class="p-6">
+<div class="flex items-center gap-3 mb-3">
+<span class="text-xs font-mono text-dream-salmon border border-dream-salmon/30 rounded-full px-2 py-1 uppercase">Guide</span>
+<span class="text-xs text-purple-300/60">10 min de lecture</span>
+</div>
+<h2 class="font-serif text-xl md:text-2xl mb-3 text-dream-cream group-hover:text-white transition-colors">Comment se souvenir de ses rêves au réveil : 10 techniques simples</h2>
+<p class="text-sm text-gray-400 line-clamp-2">Au réveil, partez de la dernière image et remontez le fil du rêve avant d’en noter quelques mots.</p>
 </div>
 </a>
 </article>
@@ -1185,20 +1187,6 @@
 </div>
 </a>
 </article>
-<!-- CTA Card -->
-<article class="glass-panel rounded-2xl p-8 flex flex-col justify-center items-center text-center border border-dream-salmon/20 md:col-span-2">
-<div class="w-16 h-16 bg-dream-salmon/10 rounded-full flex items-center justify-center mb-6">
-<i class="w-8 h-8 text-dream-salmon" data-lucide="sparkles"></i>
-</div>
-<h2 class="font-serif text-2xl mb-4 text-dream-cream">Analysez vos rêves avec Noctalia</h2>
-<p class="text-sm text-gray-400 mb-6 max-w-lg">
-                        Noctalia transforme vos récits oniriques en pistes de réflexion personnalisées. Décrivez vos rêves
-                        et découvrez leurs motifs, symboles et résonances.
-                    </p>
-<a class="inline-flex items-center gap-2 px-6 py-3 bg-dream-salmon text-dream-dark rounded-full font-semibold hover:bg-dream-salmon/90 transition-colors" href="/fr/">
-                        Découvrir Noctalia <i class="w-4 h-4" data-lucide="arrow-right"></i>
-</a>
-</article>
 </section>
 <!-- Topic Hubs -->
 <section class="blog-premium-hubs" aria-label="Explorer les ressources Noctalia">
@@ -1281,15 +1269,10 @@ Ouvrir le dictionnaire <i data-lucide="arrow-right" class="w-4 h-4"></i>
 </div>
 </section>
 <!-- Dream Symbols Module End -->
-<!-- Newsletter / CTA Section -->
-<section class="mt-20 glass-panel rounded-3xl p-8 md:p-12 text-center">
-<h2 class="font-serif text-2xl md:text-3xl mb-4 text-dream-cream">Transformez vos rêves en journal vivant</h2>
-<p class="text-purple-200/70 mb-6 max-w-lg mx-auto">
-                    Décrivez vos rêves, retrouvez vos motifs récurrents et laissez Noctalia vous aider à mieux comprendre
-                    ce qui traverse vos nuits.
-                </p>
-<a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" rel="nofollow noopener noreferrer" target="_blank">
-	                    Téléchargez l'application <i class="w-5 h-5" data-lucide="play"></i>
-</a>
+<!-- Noctalia -->
+<section class="blog-epilogue glass-panel text-center">
+<h2>Et votre rêve de cette nuit ?</h2>
+<p>Quelques mots suffisent pour en garder une trace et retrouver, au fil des nuits, les images qui reviennent.</p>
+<a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" rel="nofollow noopener noreferrer" target="_blank">Télécharger Noctalia <i class="w-5 h-5" data-lucide="arrow-right"></i></a>
 </section>
 </div>

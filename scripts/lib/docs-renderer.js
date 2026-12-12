@@ -14,6 +14,7 @@ const { renderViewTransitionHeadStyles } = require('./docs-view-transitions');
 const { createRenderContext } = require('./docs-components/context');
 const { renderFooter: renderSharedFooter } = require('./docs-components/footer');
 const { renderPageHero } = require('./docs-components/hero');
+const { blogScene } = require('./docs-components/guide-scenes');
 const { renderLanding } = require('./docs-components/landing');
 const { renderNavigation } = require('./docs-components/navigation');
 const { renderContentHubModule } = require('./docs-components/content-hubs');
@@ -998,7 +999,6 @@ function protectMailtoLinksFromCloudflareObfuscation(bodyHtml) {
 }
 
 function optimizeBlogIndexImages(bodyHtml, lookupCover) {
-  let localBlogImageIndex = 0;
   let cover;
   return String(bodyHtml || '').replace(/<\/?a\b[^>]*>|<img\b[^>]*>/gi, (tag) => {
     if (!/^<img\b/i.test(tag)) {
@@ -1009,15 +1009,12 @@ function optimizeBlogIndexImages(bodyHtml, lookupCover) {
     const src = tag.match(/\bsrc=(['"])([^"']+)\1/i)?.[2];
     if (!cover && (!src || !/\/img\/blog\//i.test(src) || /^https?:/i.test(src))) return tag;
 
-    const isPriorityImage = localBlogImageIndex === 0;
-    localBlogImageIndex += 1;
-
     let next = tag;
     if (cover) {
       next = upsertHtmlAttribute(next, 'src', cover.src);
       next = upsertHtmlAttribute(next, 'alt', cover.alt);
     }
-    next = upsertHtmlAttribute(next, 'loading', isPriorityImage ? 'eager' : 'lazy');
+    next = upsertHtmlAttribute(next, 'loading', 'lazy');
     next = upsertHtmlAttribute(next, 'decoding', 'async');
     next = upsertHtmlAttribute(next, 'width', String(cover?.width ?? 800));
     next = upsertHtmlAttribute(next, 'height', String(cover?.height ?? 450));
@@ -1030,11 +1027,7 @@ function optimizeBlogIndexImages(bodyHtml, lookupCover) {
     const srcset = cover?.srcset || responsiveBlogImageSrcset(src);
     if (srcset) next = upsertHtmlAttribute(next, 'srcset', srcset);
 
-    if (isPriorityImage) {
-      next = upsertHtmlAttribute(next, 'fetchpriority', 'high');
-    } else {
-      next = removeHtmlAttribute(next, 'fetchpriority');
-    }
+    next = removeHtmlAttribute(next, 'fetchpriority');
     const avifSrcset = cover?.avifSrcset || responsiveBlogAvifSrcset(src);
     if (!avifSrcset) return next;
     // display: contents keeps the card layout that targets the bare <img>.
@@ -1096,7 +1089,8 @@ function renderManagedPage({
   if (renderMeta.layout === 'landing') renderedBodyHtml = renderLanding(renderedBodyHtml, context);
   renderedBodyHtml = protectMailtoLinksFromCloudflareObfuscation(renderedBodyHtml);
   if (renderMeta.layout === 'blogIndex') {
-    renderedBodyHtml = optimizeBlogIndexImages(renderedBodyHtml, createBlogCoverLookup(context));
+    renderedBodyHtml = optimizeBlogIndexImages(renderedBodyHtml, createBlogCoverLookup(context))
+      .replace('<!-- blog-scene -->', blogScene);
   }
   if (renderMeta.layout === 'blogArticle') {
     renderedBodyHtml = optimizeBlogArticleImages(renderedBodyHtml, renderMeta, imageContext, cover);

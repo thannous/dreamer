@@ -1,7 +1,6 @@
 // The painting, the existing field of light and the engraved orbit move
 // independently. The heading and the search input stay in the document flow.
 export function guideDepth(hero, canvas, schedule) {
-  if (!hero.matches('.guides-hero, .dictionary-header')) return null;
   const figure = hero.querySelector('figure');
   const picture = figure?.querySelector('picture');
   const orbit = hero.querySelector('.guide-orbit');

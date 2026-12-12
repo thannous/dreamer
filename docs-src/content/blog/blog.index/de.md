@@ -36,50 +36,23 @@
   "activeNav": "resources"
 }
 ---
-<div class="blog-premium-shell max-w-6xl mx-auto">
-<!-- Header -->
-<header class="blog-premium-hero mb-12">
-<div class="blog-premium-hero-inner">
-<div class="blog-premium-hero-copy">
-<p class="blog-premium-eyebrow">Noctalia-Ressourcen</p>
-<h1 class="font-serif text-4xl md:text-6xl mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white via-dream-lavender to-purple-400/50 leading-normal md:leading-normal pb-2">
-                    Ratgeber zu Tr&auml;umen und Schlaf
-	                </h1>
-<p class="text-lg text-purple-200/70 max-w-2xl">
-                    Lies nach, wie du Tr&auml;ume festhalten, den Schlafkontext einordnen und Symbole ohne feste Universaldeutung betrachten kannst.
-	                </p>
+<header class="blog-premium-hero page-hero-illustrated">
+<!-- blog-scene -->
+<div class="page-hero-copy">
+<span class="blog-premium-eyebrow">Die Noctalia-Bibliothek</span>
+<h1>Deine Träume <em>verstehen</em></h1>
+<p>Manchmal bleibt beim Aufwachen nur ein Bild. Folge dieser Spur und erfahre mehr über Traumsymbole, Erinnerung und Schlaf.</p>
+<div class="blog-search">
+<i class="w-5 h-5" data-lucide="search"></i>
+<input data-testid="blog-search-input" id="blogSearch" type="search" aria-label="Traum oder Thema suchen" aria-controls="articlesGrid" placeholder="Traum oder Thema suchen…">
 </div>
 </div>
 </header>
-<!-- Nach Thema erkunden -->
-<section class="glass-panel rounded-2xl p-6 md:p-8 mb-12 border border-dream-salmon/10" aria-labelledby="nach-thema-erkunden">
-<div class="mb-6">
-<h2 id="nach-thema-erkunden" class="font-serif text-2xl md:text-3xl text-dream-cream mb-2">Nach Thema erkunden</h2>
-<p class="text-sm text-purple-200/70">Beginne mit dem Thema, das zu deiner aktuellen Frage passt: Erinnern, Deuten oder Klartr&auml;umen.</p>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/de/blog/traumtagebuch-erinnerung-methoden-und-routinen">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Traumtagebuch</h3>
-<p class="text-sm text-gray-400">Erinnerung, Aufzeichnungsroutinen und hilfreiche Tagebuchgewohnheiten.</p>
-</a>
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/de/blog/traumbedeutungen-interpretation-symbole">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Traumbedeutungen</h3>
-<p class="text-sm text-gray-400">Symbole, wiederkehrende Themen und kontextbezogene Deutung.</p>
-</a>
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/de/blog/klares-traeumen-anleitungen-und-techniken">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Klarträumen</h3>
-<p class="text-sm text-gray-400">Techniken für Einsteiger, Praxis und Sicherheitshinweise.</p>
-</a>
-</div>
-</section>
+<div class="blog-premium-shell">
 <!-- Editorial Carousel -->
 <section class="blog-premium-carousel" aria-label="Jetzt lesen">
 <div class="blog-premium-carousel-header">
-<div>
-<h2 class="font-serif text-3xl md:text-5xl text-dream-cream">Jetzt lesen</h2>
-<span>Redaktionelle Auswahl</span>
-<p>Eine redaktionelle Auswahl f&uuml;r den Einstieg, von der ersten Notiz bis zur vorsichtigen Einordnung.</p>
-</div>
+<h2>Für heute Abend</h2>
 <div class="blog-premium-carousel-controls">
 <button class="blog-carousel-button" type="button" data-carousel-prev aria-label="Vorheriger Artikel">
 <i class="w-5 h-5" data-lucide="arrow-left"></i>
@@ -93,7 +66,7 @@
 <div class="blog-premium-carousel-track" data-blog-carousel>
 <article class="blog-carousel-card blog-carousel-card-large">
 <a href="pruefungstraum-bedeutung">
-<img src="../../img/blog/anxiety-dreams-meaning.webp" alt="Angespannte Person in einer Prüfungssituation" loading="eager">
+<img src="../../img/blog/anxiety-dreams-meaning.webp" alt="Angespannte Person in einer Prüfungssituation" loading="lazy">
 <div>
 <span>Saisonaler Ratgeber · 5 min</span>
 <h3>Prüfungsträume in der Prüfungszeit</h3>
@@ -103,9 +76,9 @@
 </article>
 <article class="blog-carousel-card">
 <a href="so-erinnern-sie-sich-an-ihre-traeume-10-effektive-techniken">
-<img src="../../img/blog/why-we-forget-dreams.webp" alt="Offenes Traumtagebuch auf einer Bettdecke im Morgenlicht" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="Offenes Traumtagebuch auf einer Bettdecke im Morgenlicht" loading="lazy">
 <div>
-<span>Ratgeber · 4 min</span>
+<span>Ratgeber · 8 min</span>
 <h3>So erinnerst du dich an deine Träume</h3>
 </div>
 </a>
@@ -121,7 +94,7 @@
 </article>
 <article class="blog-carousel-card">
 <a href="wiederkehrende-traeume-bedeuten-ihre-verborgenen-botschaften-verstehen">
-<img src="../../img/blog/recurring-dreams-meaning.webp" alt="Wiederkehrende Traumsymbole in einer nächtlichen Szene" loading="eager">
+<img src="../../img/blog/recurring-dreams-meaning.webp" alt="Wiederkehrende Traumsymbole in einer nächtlichen Szene" loading="lazy">
 <div>
 <span>Deutung · 3 min</span>
 <h3>Wiederkehrende Träume verstehen</h3>
@@ -151,16 +124,11 @@
 <div class="blog-premium-latest-heading" aria-hidden="false">
 <div>
 <h2 class="font-serif text-3xl md:text-5xl text-dream-cream">Neueste Artikel</h2>
-<p>Praktische Ratgeber, Schlafwissenschaft und Traumsymbole in einer übersichtlichen Artikelansicht.</p>
+<p>Ein wiederkehrender Traum, ein flüchtiges Bild … Woran erinnerst du dich von letzter Nacht?</p>
 </div>
 </div>
 <!-- Search and Filters -->
 <div class="blog-premium-filters mb-10">
-<!-- Search Bar -->
-<div class="relative max-w-md mx-auto">
-<i class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-purple-300/50" data-lucide="search"></i>
-<input class="w-full pl-12 pr-4 py-3 glass-panel rounded-full text-sm text-white placeholder-purple-300/50 focus:outline-none focus:border-dream-salmon/50 transition-colors" data-testid="blog-search-input" id="blogSearch" placeholder="Ressourcen durchsuchen..." type="text">
-</div>
 <!-- Filters and Sort Row -->
 <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
 <!-- Category Filters -->
@@ -204,18 +172,8 @@
 </div>
 </div>
 </div>
-<!-- Results count -->
-<p class="text-sm text-purple-300/60 text-center hidden" id="resultsCount">
-<span id="resultsNumber">10</span> Ressource(n) gefunden
-                </p>
+<p id="resultsCount" role="status" hidden>Ergebnisse <span id="resultsNumber">0</span><span id="emptySearch" hidden> · Versuche es mit einem anderen Wort oder Thema.</span></p>
 </div>
-<section class="glass-panel rounded-2xl p-6 mb-10 border border-dream-salmon/15" aria-label="Schnelle Einstiege zu Traumsymbolen">
-<h2 class="font-serif text-xl text-dream-cream mb-3">Häufige Traummuster</h2>
-<p class="text-sm text-purple-200/70 mb-4">Ein schneller Einstieg, wenn ein Traum immer wieder mit Flucht, Angst oder Verfolgung beginnt.</p>
-<div class="flex flex-wrap gap-3">
-<a class="inline-flex items-center gap-2 px-4 py-2 glass-button rounded-full text-sm text-dream-salmon hover:text-dream-salmonLight transition-colors" href="../traumsymbole/verfolgung">Verfolgungsträume deuten</a>
-</div>
-</section>
 <!-- Articles Grid -->
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="articles-grid" id="articlesGrid">
 <!-- Article - blog.false-awakening-dreams -->
@@ -541,6 +499,22 @@
 <p class="text-sm text-gray-400 line-clamp-2">
                                 Welche Prozesse dazu beitragen können, dass Traumerinnerungen nach dem Aufwachen rasch verblassen.
                             </p>
+</div>
+</a>
+</article>
+<!-- Article - blog.how-to-remember-dreams -->
+<article class="article-card glass-panel rounded-2xl overflow-hidden group" data-category="guide" data-reading-time="8" data-title="So erinnerst du dich an Träume: 10 praktische Techniken">
+<a class="block" href="so-erinnern-sie-sich-an-ihre-traeume-10-effektive-techniken">
+<div class="aspect-video overflow-hidden bg-dream-purple/30">
+<img alt="Eine Frau spricht ihren Traum ein, während Bilder aus ihrem Notizbuch aufsteigen." class="article-image w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500" height="450" loading="lazy" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" src="../../img/blog/how-to-remember-dreams.webp" srcset="../../img/blog/how-to-remember-dreams-480w.webp 480w, ../../img/blog/how-to-remember-dreams-800w.webp 800w, ../../img/blog/how-to-remember-dreams-1200w.webp 1200w" width="800">
+</div>
+<div class="p-6">
+<div class="flex items-center gap-3 mb-3">
+<span class="text-xs font-mono text-dream-salmon border border-dream-salmon/30 rounded-full px-2 py-1 uppercase">Leitfaden</span>
+<span class="text-xs text-purple-300/60">8 Min. Lesezeit</span>
+</div>
+<h2 class="font-serif text-xl md:text-2xl mb-3 text-dream-cream group-hover:text-white transition-colors">So erinnerst du dich an Träume: 10 praktische Techniken</h2>
+<p class="text-sm text-gray-400 line-clamp-2">Geh vom letzten Bild aus in Gedanken zurück und halte die ersten Erinnerungen in ein paar Worten fest.</p>
 </div>
 </a>
 </article>
@@ -1216,28 +1190,39 @@
 </div>
 </a>
 </article>
-<!-- CTA Card -->
-<article class="glass-panel rounded-2xl p-8 flex flex-col justify-center items-center text-center border border-dream-salmon/20 md:col-span-2">
-<div class="w-16 h-16 bg-dream-salmon/10 rounded-full flex items-center justify-center mb-6">
-<i class="w-8 h-8 text-dream-salmon" data-lucide="sparkles"></i>
-</div>
-<h2 class="font-serif text-2xl mb-4 text-dream-cream">Einen eigenen Traum festhalten</h2>
-<p class="text-sm text-gray-400 mb-6 max-w-lg">
-                        Sprich oder tippe den Traum, solange die Erinnerung frisch ist. Noctalia speichert den Bericht und bietet Fragen zur sp&auml;teren Reflexion.
-                    </p>
-<a class="inline-flex items-center gap-2 px-6 py-3 bg-dream-salmon text-dream-dark rounded-full font-semibold hover:bg-dream-salmon/90 transition-colors" href="/de/">
-                        Noctalia entdecken <i class="w-4 h-4" data-lucide="arrow-right"></i>
-</a>
-</article>
 </section>
-<!-- Newsletter / CTA Section -->
-<section class="mt-20 glass-panel rounded-3xl p-8 md:p-12 text-center">
-<h2 class="font-serif text-2xl md:text-3xl mb-4 text-dream-cream">Lieber zuerst selbst notieren?</h2>
-<p class="text-purple-200/70 mb-6 max-w-lg mx-auto">
-                    Ein kurzer eigener Bericht liefert mehr Kontext als jede allgemeine Symbolbeschreibung. Noctalia nimmt Text- und Sprachnotizen auf Android entgegen.
-                </p>
-<a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="/de/">
-                    Noctalia f&uuml;r Android ansehen <i class="w-5 h-5" data-lucide="arrow-right"></i>
+<section class="glass-panel rounded-2xl p-6 mb-10 border border-dream-salmon/15" aria-label="Schnelle Einstiege zu Traumsymbolen">
+<h2 class="font-serif text-xl text-dream-cream mb-3">Häufige Traummuster</h2>
+<p class="text-sm text-purple-200/70 mb-4">Ein schneller Einstieg, wenn ein Traum immer wieder mit Flucht, Angst oder Verfolgung beginnt.</p>
+<div class="flex flex-wrap gap-3">
+<a class="inline-flex items-center gap-2 px-4 py-2 glass-button rounded-full text-sm text-dream-salmon hover:text-dream-salmonLight transition-colors" href="../traumsymbole/verfolgung">Verfolgungsträume deuten</a>
+</div>
+</section>
+<!-- Nach Thema erkunden -->
+<section class="blog-premium-hubs" aria-labelledby="nach-thema-erkunden">
+<div class="mb-6">
+<h2 id="nach-thema-erkunden" class="font-serif text-2xl md:text-3xl text-dream-cream mb-2">Nach Thema erkunden</h2>
+<p class="text-sm text-purple-200/70">Beginne mit dem Thema, das zu deiner aktuellen Frage passt: Erinnern, Deuten oder Klartr&auml;umen.</p>
+</div>
+<div class="blog-premium-hub-grid">
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/de/blog/traumtagebuch-erinnerung-methoden-und-routinen">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Traumtagebuch</h3>
+<p class="text-sm text-gray-400">Erinnerung, Aufzeichnungsroutinen und hilfreiche Tagebuchgewohnheiten.</p>
 </a>
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/de/blog/traumbedeutungen-interpretation-symbole">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Traumbedeutungen</h3>
+<p class="text-sm text-gray-400">Symbole, wiederkehrende Themen und kontextbezogene Deutung.</p>
+</a>
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/de/blog/klares-traeumen-anleitungen-und-techniken">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Klarträumen</h3>
+<p class="text-sm text-gray-400">Techniken für Einsteiger, Praxis und Sicherheitshinweise.</p>
+</a>
+</div>
+</section>
+<!-- Noctalia -->
+<section class="blog-epilogue glass-panel text-center">
+<h2>Was hast du letzte Nacht geträumt?</h2>
+<p>Ein paar Worte halten die Erinnerung fest. Mit der Zeit erkennst du, welche Bilder immer wieder auftauchen.</p>
+<a href="/de/">Noctalia entdecken <i class="w-5 h-5" data-lucide="arrow-right"></i></a>
 </section>
 </div>

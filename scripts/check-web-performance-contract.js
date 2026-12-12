@@ -8,6 +8,7 @@ const path = require('path');
 const { DOCS_DIR, ROOT_DIR, getCollectionLanguages, siteConfig } = require('./lib/docs-site-config');
 const { MAX_OUTPUT_BYTES } = require('./optimize-homepage-hero');
 const { readMedia, mediaUrl, mediaRelativePath, sha256 } = require('./lib/site-media');
+const { library } = require('../docs-src/config/symbol-atlas-six-assets.json');
 const media = readMedia(ROOT_DIR);
 const heroUrl = mediaUrl(media, '/img/hero/noctalia-observatory-bg.webp');
 
@@ -25,11 +26,8 @@ function checkBlogPremiumHeroCss(cssPath = BLOG_PREMIUM_CSS_PATH) {
   }
 
   const css = fs.readFileSync(cssPath, 'utf8');
-  if (!["'", '"', ''].some(quote => css.includes(`url(${quote}${heroUrl}${quote})`))) {
-    errors.push('[blog index LCP] blog-premium.css must use the optimized WebP hero');
-  }
-  if (css.includes('/img/hero/noctalia-observatory-bg.png')) {
-    errors.push('[blog index LCP] blog-premium.css still requests the 1.8 MB PNG hero');
+  if (css.includes('noctalia-observatory-bg.')) {
+    errors.push('[blog index LCP] blog-premium.css must not request the old observatory background');
   }
 
   return errors;
@@ -43,6 +41,38 @@ function parseAttributes(tag) {
   return attributes;
 }
 
+function checkBlogIndexHero(html, lang, docsDir = DOCS_DIR) {
+  const label = `[blog index LCP] /${lang}/blog/`;
+  const header = html.match(/<header\b[^>]*\bblog-premium-hero\b[^>]*>([\s\S]*?)<\/header>/i)?.[1];
+  const picture = header?.match(/<picture\b[^>]*>([\s\S]*?)<\/picture>/i)?.[1] || '';
+  const sources = (picture.match(/<source\b[^>]*>/gi) || []).map(parseAttributes);
+  const image = parseAttributes(picture.match(/<img\b[^>]*>/i)?.[0] || '');
+  const priority = (html.match(/<img\b[^>]*>/gi) || []).map(parseAttributes).filter(img => img.fetchpriority === 'high');
+  if (sources.length !== 3 || image.fetchpriority !== 'high' || image.loading !== 'eager' || priority.length !== 1 ||
+      image.src !== mediaUrl(media, library.hero.webp[800]) || !image.width || !image.height) {
+    return [`${label} expected one responsive, eager, high-priority library illustration with dimensions`];
+  }
+
+  // Source order matters: a landscape AVIF must never win over the mobile painting.
+  const errors = [];
+  for (const [i, source] of [...sources, image].entries()) {
+    const portrait = i < 2;
+    const format = i % 2 ? 'webp' : 'avif';
+    const files = (portrait ? library.portrait : library.hero)[format];
+    const variants = Object.entries(files).map(([width, file]) => `${mediaUrl(media, file)} ${width}w`);
+    if (source.sizes !== '100vw' || (i < 3 && source.type !== 'image/' + format) ||
+        (portrait ? !source.media?.includes('max-width') || source.media !== sources[0].media : source.media) ||
+        source.srcset?.split(/\s*,\s*/).join(',') !== variants.join(',')) {
+      errors.push(`${label} invalid ${portrait ? 'portrait' : 'landscape'} ${format} source`);
+    }
+    for (const file of Object.values(files)) {
+      const size = fs.statSync(path.join(docsDir, file), { throwIfNoEntry: false })?.size;
+      if (!size || size > MAX_OUTPUT_BYTES) errors.push(`${label} missing or oversized rendition ${file}`);
+    }
+  }
+  return errors;
+}
+
 function checkBlogIndexImages(html, lang, docsDir = DOCS_DIR) {
   const errors = [];
   const base = new URL(`/${lang}/blog/`, siteConfig.domain);
@@ -52,7 +82,7 @@ function checkBlogIndexImages(html, lang, docsDir = DOCS_DIR) {
   let count = 0;
   for (const [, attrs, body] of html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/gi)) {
     if (!/(?:^|\s)(?:blog-carousel-card|article-card)(?:\s|$)/.test(parseAttributes(attrs).class)) continue;
-    const first = count++ === 0;
+    count += 1;
     const href = parseAttributes(body.match(/<a\b[^>]*>/i)?.[0] || '').href;
     const images = body.match(/<img\b[^>]*>/gi) || [];
     if (!href || images.length !== 1) {
@@ -62,8 +92,8 @@ function checkBlogIndexImages(html, lang, docsDir = DOCS_DIR) {
     const page = new URL(href, base).pathname.replace(/\.html$/, '');
     const image = parseAttributes(images[0]);
     if (!image.width || !image.height) errors.push(`${label} ${page} lacks dimensions`);
-    if (image.loading !== (first ? 'eager' : 'lazy') || (image.fetchpriority === 'high') !== first) {
-      errors.push(`${label} only the first cover must be eager and high-priority, all others lazy (${page})`);
+    if (image.loading !== 'lazy' || image.fetchpriority === 'high') {
+      errors.push(`${label} covers must stay lazy without high priority (${page})`);
     }
     if (!image.src) errors.push(`${label} ${page} lacks a fallback src`);
     const avif = (body.match(/<source\b[^>]*>/gi) || [])
@@ -155,7 +185,8 @@ function checkWebPerformanceContract() {
       errors.push(`[blog index images] missing ${path.relative(ROOT_DIR, indexPath)}`);
       continue;
     }
-    errors.push(...checkBlogIndexImages(fs.readFileSync(indexPath, 'utf8'), lang));
+    const html = fs.readFileSync(indexPath, 'utf8');
+    errors.push(...checkBlogIndexHero(html, lang), ...checkBlogIndexImages(html, lang));
   }
 
 
@@ -208,6 +239,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  checkBlogIndexHero,
   checkBlogIndexImages,
   checkBlogPremiumHeroCss,
   checkWebPerformanceContract,

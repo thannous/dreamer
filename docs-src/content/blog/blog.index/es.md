@@ -36,50 +36,23 @@
   "activeNav": "resources"
 }
 ---
-<div class="blog-premium-shell max-w-6xl mx-auto">
-<!-- Header -->
-<header class="blog-premium-hero mb-12">
-<div class="blog-premium-hero-inner">
-<div class="blog-premium-hero-copy">
-<p class="blog-premium-eyebrow">Noctalia Recursos</p>
-<h1 class="font-serif text-4xl md:text-6xl mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white via-dream-lavender to-purple-400/50 leading-normal md:leading-normal pb-2">
-	                    Comprende tus sueños
-	                </h1>
-<p class="text-lg text-purple-200/70 max-w-2xl">
-	                    Guías prácticas para registrar, comprender y analizar los sueños que vuelven por la noche.
-	                </p>
+<header class="blog-premium-hero page-hero-illustrated">
+<!-- blog-scene -->
+<div class="page-hero-copy">
+<span class="blog-premium-eyebrow">La biblioteca de Noctalia</span>
+<h1>Comprende <em>tus sueños</em></h1>
+<p>A veces, al despertar, solo queda una imagen. Sigue ese recuerdo para explorar los símbolos, la memoria y el sueño.</p>
+<div class="blog-search">
+<i class="w-5 h-5" data-lucide="search"></i>
+<input data-testid="blog-search-input" id="blogSearch" type="search" aria-label="Buscar un sueño o un tema" aria-controls="articlesGrid" placeholder="Buscar un sueño o un tema…">
 </div>
 </div>
 </header>
-<!-- Explorar por tema -->
-<section class="glass-panel rounded-2xl p-6 md:p-8 mb-12 border border-dream-salmon/10" aria-labelledby="explorar-por-tema">
-<div class="mb-6">
-<h2 id="explorar-por-tema" class="font-serif text-2xl md:text-3xl text-dream-cream mb-2">Explora por tema</h2>
-<p class="text-sm text-purple-200/70">Sigue un recorrido centrado en el recuerdo de los sueños, sus significados o la práctica de los sueños lúcidos.</p>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/es/blog/diario-de-suenos">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Diario de sueños</h3>
-<p class="text-sm text-gray-400">Recuerdo, rutinas de registro y hábitos útiles para tu diario.</p>
-</a>
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/es/blog/significado-de-suenos">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Significado de sueños</h3>
-<p class="text-sm text-gray-400">Símbolos, temas recurrentes e interpretación basada en el contexto.</p>
-</a>
-<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/es/blog/suenos-lucidos">
-<h3 class="font-serif text-lg text-dream-cream mb-2">Sueños lúcidos</h3>
-<p class="text-sm text-gray-400">Técnicas para principiantes, práctica y recomendaciones de seguridad.</p>
-</a>
-</div>
-</section>
+<div class="blog-premium-shell">
 <!-- Editorial Carousel -->
 <section class="blog-premium-carousel" aria-label="Leer ahora">
 <div class="blog-premium-carousel-header">
-<div>
-<h2 class="font-serif text-3xl md:text-5xl text-dream-cream">Leer ahora</h2>
-<span>Selección editorial</span>
-<p>Las guías que ayudan más rápido a registrar, recuperar e interpretar tus sueños.</p>
-</div>
+<h2>Para leer esta noche</h2>
 <div class="blog-premium-carousel-controls">
 <button class="blog-carousel-button" type="button" data-carousel-prev aria-label="Artículo anterior">
 <i class="w-5 h-5" data-lucide="arrow-left"></i>
@@ -93,7 +66,7 @@
 <div class="blog-premium-carousel-track" data-blog-carousel>
 <article class="blog-carousel-card blog-carousel-card-large">
 <a href="sonar-con-examen-significado">
-<img src="../../img/blog/anxiety-dreams-meaning.webp" alt="Soñar con examen y ansiedad de evaluación" loading="eager">
+<img src="../../img/blog/anxiety-dreams-meaning.webp" alt="Soñar con examen y ansiedad de evaluación" loading="lazy">
 <div>
 <span>Guía de temporada · 5 min</span>
 <h3>Soñar con un examen en época de finales</h3>
@@ -103,9 +76,9 @@
 </article>
 <article class="blog-carousel-card">
 <a href="como-recordar-suenos">
-<img src="../../img/blog/why-we-forget-dreams.webp" alt="Diario de sueños en la cama" loading="eager">
+<img src="../../img/blog/why-we-forget-dreams.webp" alt="Diario de sueños en la cama" loading="lazy">
 <div>
-<span>Guía · 4 min</span>
+<span>Guía · 9 min</span>
 <h3>Cómo recordar tus sueños</h3>
 </div>
 </a>
@@ -114,14 +87,14 @@
 <a href="por-que-olvidamos-suenos">
 <img src="../../img/blog/why-we-forget-dreams.webp" alt="Una persona sentada en la cama mira cómo las hojas vuelan hacia la luna." loading="lazy">
 <div>
-<span>Ciencia · 6 min</span>
+<span>Ciencia · 7 min</span>
 <h3>Por qué olvidamos los sueños</h3>
 </div>
 </a>
 </article>
 <article class="blog-carousel-card">
 <a href="significado-suenos-recurrentes">
-<img src="../../img/blog/recurring-dreams-meaning.webp" alt="Sueños recurrentes" loading="eager">
+<img src="../../img/blog/recurring-dreams-meaning.webp" alt="Sueños recurrentes" loading="lazy">
 <div>
 <span>Interpretación · 3 min</span>
 <h3>Comprender los sueños recurrentes</h3>
@@ -132,7 +105,7 @@
 <a href="guia-suenos-lucidos-principiantes">
 <img src="../../img/blog/lucid-dreaming-beginners-guide.webp" alt="Sueño lúcido para principiantes" loading="lazy">
 <div>
-<span>Sueño lúcido · 4 min</span>
+<span>Sueño lúcido · 10 min</span>
 <h3>Empezar el sueño lúcido</h3>
 </div>
 </a>
@@ -141,7 +114,7 @@
 <a href="guia-diario-suenos">
 <img src="../../img/blog/dream-journal-guide.webp" alt="Diario de sueños" loading="lazy">
 <div>
-<span>Rutina · 4 min</span>
+<span>Rutina · 5 min</span>
 <h3>Crear un diario de sueños útil</h3>
 </div>
 </a>
@@ -151,16 +124,11 @@
 <div class="blog-premium-latest-heading" aria-hidden="false">
 <div>
 <h2 class="font-serif text-3xl md:text-5xl text-dream-cream">Últimos artículos</h2>
-<p>Guías prácticas, ciencia del sueño y símbolos oníricos organizados en una grilla bento legible.</p>
+<p>Un sueño que vuelve, un detalle que se borra… ¿Qué recuerdas de anoche?</p>
 </div>
 </div>
 <!-- Search and Filters -->
 <div class="blog-premium-filters mb-10">
-<!-- Search Bar -->
-<div class="relative max-w-md mx-auto">
-<i class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-purple-300/50" data-lucide="search"></i>
-<input class="w-full pl-12 pr-4 py-3 glass-panel rounded-full text-sm text-white placeholder-purple-300/50 focus:outline-none focus:border-dream-salmon/50 transition-colors" data-testid="blog-search-input" id="blogSearch" placeholder="Buscar un recurso..." type="text">
-</div>
 <!-- Filters and Sort Row -->
 <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
 <!-- Category Filters -->
@@ -204,19 +172,8 @@
 </div>
 </div>
 </div>
-<!-- Results count -->
-<p class="text-sm text-purple-300/60 text-center hidden" id="resultsCount">
-<span id="resultsNumber">10</span> recurso(s) encontrado(s)
-                </p>
+<p id="resultsCount" role="status" hidden>Resultados <span id="resultsNumber">0</span><span id="emptySearch" hidden> · Prueba con otra palabra o cambia de tema.</span></p>
 </div>
-<section class="glass-panel rounded-2xl p-6 mb-10 border border-dream-salmon/15" aria-label="Rutas rápidas sobre sueños de volar">
-<h2 class="font-serif text-xl text-dream-cream mb-3">Sueños de volar</h2>
-<p class="text-sm text-purple-200/70 mb-4">Dos accesos rápidos para entender mejor qué significa volar en sueños.</p>
-<div class="flex flex-wrap gap-3">
-<a class="inline-flex items-center gap-2 px-4 py-2 glass-button rounded-full text-sm text-dream-salmon hover:text-dream-salmonLight transition-colors" href="suenos-de-volar#why">Qué significa volar en sueños</a>
-<a class="inline-flex items-center gap-2 px-4 py-2 glass-button rounded-full text-sm text-dream-salmon hover:text-dream-salmonLight transition-colors" href="suenos-de-volar#types">Tipos de sueños de volar</a>
-</div>
-</section>
 <!-- Articles Grid -->
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="articles-grid" id="articlesGrid">
 <!-- Article - blog.false-awakening-dreams -->
@@ -542,6 +499,22 @@
 <p class="text-sm text-gray-400 line-clamp-2">
                                 Por qué los sueños se borran a los pocos minutos de despertar, qué papel tienen el sueño REM y la memoria, y hábitos sencillos para recordar más.
                             </p>
+</div>
+</a>
+</article>
+<!-- Article - blog.how-to-remember-dreams -->
+<article class="article-card glass-panel rounded-2xl overflow-hidden group" data-category="guia" data-reading-time="9" data-title="Cómo recordar tus sueños: 10 técnicas prácticas">
+<a class="block" href="como-recordar-suenos">
+<div class="aspect-video overflow-hidden bg-dream-purple/30">
+<img alt="Una mujer graba su sueño mientras surgen imágenes de su cuaderno." class="article-image w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500" height="450" loading="lazy" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" src="../../img/blog/how-to-remember-dreams.webp" srcset="../../img/blog/how-to-remember-dreams-480w.webp 480w, ../../img/blog/how-to-remember-dreams-800w.webp 800w, ../../img/blog/how-to-remember-dreams-1200w.webp 1200w" width="800">
+</div>
+<div class="p-6">
+<div class="flex items-center gap-3 mb-3">
+<span class="text-xs font-mono text-dream-salmon border border-dream-salmon/30 rounded-full px-2 py-1 uppercase">Guía</span>
+<span class="text-xs text-purple-300/60">9 min de lectura</span>
+</div>
+<h2 class="font-serif text-xl md:text-2xl mb-3 text-dream-cream group-hover:text-white transition-colors">Cómo recordar tus sueños: 10 técnicas prácticas</h2>
+<p class="text-sm text-gray-400 line-clamp-2">Al despertar, parte de la última imagen y recorre el sueño hacia atrás antes de anotar unas palabras.</p>
 </div>
 </a>
 </article>
@@ -1218,30 +1191,40 @@
 </div>
 </a>
 </article>
-<!-- CTA Card -->
-<article class="glass-panel rounded-2xl p-8 flex flex-col justify-center items-center text-center border border-dream-salmon/20 md:col-span-2">
-<div class="w-16 h-16 bg-dream-salmon/10 rounded-full flex items-center justify-center mb-6">
-<i class="w-8 h-8 text-dream-salmon" data-lucide="sparkles"></i>
-</div>
-<h2 class="font-serif text-2xl mb-4 text-dream-cream">Analiza tus Sueños con Noctalia</h2>
-<p class="text-sm text-gray-400 mb-6 max-w-lg">
-                        Noctalia transforma tus historias de sueños en conocimientos personalizados. Captura tus sueños
-                        por voz y descubre su significado.
-                    </p>
-<a class="inline-flex items-center gap-2 px-6 py-3 bg-dream-salmon text-dream-dark rounded-full font-semibold hover:bg-dream-salmon/90 transition-colors" href="/es/">
-                        Descubre Noctalia <i class="w-4 h-4" data-lucide="arrow-right"></i>
-</a>
-</article>
 </section>
-<!-- Newsletter / CTA Section -->
-<section class="mt-20 glass-panel rounded-3xl p-8 md:p-12 text-center">
-<h2 class="font-serif text-2xl md:text-3xl mb-4 text-dream-cream">Mantente Informado</h2>
-<p class="text-purple-200/70 mb-6 max-w-lg mx-auto">
-                    Nuevos artículos, guías exclusivas y consejos para entender mejor tus noches. Únete a nuestra
-                    comunidad de soñadores.
-                </p>
-<a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="/es/">
-                    Únete a la Lista de Espera <i class="w-5 h-5" data-lucide="mail"></i>
+<section class="glass-panel rounded-2xl p-6 mb-10 border border-dream-salmon/15" aria-label="Rutas rápidas sobre sueños de volar">
+<h2 class="font-serif text-xl text-dream-cream mb-3">Sueños de volar</h2>
+<p class="text-sm text-purple-200/70 mb-4">Dos accesos rápidos para entender mejor qué significa volar en sueños.</p>
+<div class="flex flex-wrap gap-3">
+<a class="inline-flex items-center gap-2 px-4 py-2 glass-button rounded-full text-sm text-dream-salmon hover:text-dream-salmonLight transition-colors" href="suenos-de-volar#why">Qué significa volar en sueños</a>
+<a class="inline-flex items-center gap-2 px-4 py-2 glass-button rounded-full text-sm text-dream-salmon hover:text-dream-salmonLight transition-colors" href="suenos-de-volar#types">Tipos de sueños de volar</a>
+</div>
+</section>
+<!-- Explorar por tema -->
+<section class="blog-premium-hubs" aria-labelledby="explorar-por-tema">
+<div class="mb-6">
+<h2 id="explorar-por-tema" class="font-serif text-2xl md:text-3xl text-dream-cream mb-2">Explora por tema</h2>
+<p class="text-sm text-purple-200/70">Sigue un recorrido centrado en el recuerdo de los sueños, sus significados o la práctica de los sueños lúcidos.</p>
+</div>
+<div class="blog-premium-hub-grid">
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/es/blog/diario-de-suenos">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Diario de sueños</h3>
+<p class="text-sm text-gray-400">Recuerdo, rutinas de registro y hábitos útiles para tu diario.</p>
 </a>
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/es/blog/significado-de-suenos">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Significado de sueños</h3>
+<p class="text-sm text-gray-400">Símbolos, temas recurrentes e interpretación basada en el contexto.</p>
+</a>
+<a class="glass-panel rounded-xl p-5 block hover:border-dream-salmon/30 transition-colors" href="/es/blog/suenos-lucidos">
+<h3 class="font-serif text-lg text-dream-cream mb-2">Sueños lúcidos</h3>
+<p class="text-sm text-gray-400">Técnicas para principiantes, práctica y recomendaciones de seguridad.</p>
+</a>
+</div>
+</section>
+<!-- Noctalia -->
+<section class="blog-epilogue glass-panel text-center">
+<h2>¿Qué soñaste anoche?</h2>
+<p>Bastan unas palabras para guardar un recuerdo y descubrir qué imágenes vuelven noche tras noche.</p>
+<a href="/es/">Descubre Noctalia <i class="w-5 h-5" data-lucide="arrow-right"></i></a>
 </section>
 </div>

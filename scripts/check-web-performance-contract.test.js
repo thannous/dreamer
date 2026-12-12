@@ -2,11 +2,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { publicUrl, readMedia } = require('./lib/site-media');
+const { publicUrl, readMedia, rewriteMediaReferences } = require('./lib/site-media');
+const { blogScene } = require('./lib/docs-components/guide-scenes');
+const { library } = require('../docs-src/config/symbol-atlas-six-assets.json');
+const { MAX_OUTPUT_BYTES } = require('./optimize-homepage-hero');
 const media = readMedia(path.resolve(__dirname, '..'));
 const heroUrl = publicUrl(media, 'img/hero/noctalia-observatory-bg.webp');
 
-const { checkBlogIndexImages, checkBlogPremiumHeroCss } = require('./check-web-performance-contract');
+const { checkBlogIndexHero, checkBlogIndexImages, checkBlogPremiumHeroCss } = require('./check-web-performance-contract');
 
 describe('web performance contract', () => {
   let tmpRoot;
@@ -26,8 +29,7 @@ describe('web performance contract', () => {
         <a href="${href}"><picture>
           <source type="image/avif" srcset="${src.replace('.webp', '.avif')} 800w" sizes="50vw">
           <img src="/fallback.webp" srcset="/small.webp 480w, ${src} 800w, /large.webp 1200w"
-            sizes="50vw" width="800" height="450" loading="${featured ? 'eager' : 'lazy'}"
-            ${featured ? 'fetchpriority="high"' : ''}>
+            sizes="50vw" width="800" height="450" loading="lazy">
         </picture></a>
       </article>`;
     const first = card('nuit', cdn, true);
@@ -68,44 +70,48 @@ describe('web performance contract', () => {
       expect(check(first + second.replace(before, after))).toEqual([expect.stringContaining(issue)]);
     });
 
-    it('requires a first high-priority cover and detects a missing image inside a picture', () => {
-      expect(check(second)).toEqual([expect.stringContaining('high-priority')]);
+    it('also defers the first cover and detects a missing image inside a picture', () => {
+      expect(check(first.replace('lazy', 'eager'))).toEqual([expect.stringContaining('lazy')]);
       expect(check(first.replace(/<img[^>]+>/, ''))).toEqual([expect.stringContaining('one cover image')]);
       expect(check('')).toEqual([expect.stringContaining('no blog cards')]);
     });
   });
 
-  it.each(["'", '"', ''])('accepts the optimized WebP background on blog indexes with %j quotes', (quote) => {
-    const cssPath = path.join(tmpRoot, 'blog-premium.css');
-    fs.writeFileSync(
-      cssPath,
-      `.blog-premium::before { background-image: url(${quote}${heroUrl}${quote}); }`,
-      'utf8'
-    );
+  describe('blog index illustration', () => {
+    const { hero, portrait } = library;
+    const html = rewriteMediaReferences(`<header class="blog-premium-hero">${blogScene()}</header>`, media);
+    const check = value => checkBlogIndexHero(value, 'fr', tmpRoot);
 
-    expect(checkBlogPremiumHeroCss(cssPath)).toEqual([]);
+    beforeEach(() => {
+      for (const files of [hero.webp, hero.avif, portrait.webp, portrait.avif]) {
+        for (const file of Object.values(files)) {
+          fs.mkdirSync(path.join(tmpRoot, path.dirname(file)), { recursive: true });
+          fs.writeFileSync(path.join(tmpRoot, file), 'image');
+        }
+      }
+    });
+
+    it('reserves priority for the responsive header', () => {
+      expect(check(html)).toEqual([]);
+      expect(check(html + '<img fetchpriority="high">')).toEqual([expect.stringContaining('one responsive')]);
+      expect(check(html.replace('eager', 'lazy'))).toEqual([expect.stringContaining('eager')]);
+      expect(check(html.replace(/<source[^>]*>/, ''))).toEqual([expect.stringContaining('responsive')]);
+      expect(check(html.replace('100vw', '10vw'))).toEqual([expect.stringContaining('portrait avif')]);
+      expect(check(html.replace('800w', '700w'))).toEqual([expect.stringContaining('portrait avif')]);
+    });
+
+    it('checks asset availability and budgets across both formats and crops', () => {
+      fs.unlinkSync(path.join(tmpRoot, hero.avif[800]));
+      fs.truncateSync(path.join(tmpRoot, portrait.webp[800]), MAX_OUTPUT_BYTES + 1);
+      expect(check(html)).toHaveLength(2);
+    });
   });
 
-  it('rejects a legacy WebP alias in generated CSS', () => {
-    const cssPath = path.join(tmpRoot, 'blog-premium.css');
-    fs.writeFileSync(cssPath, ".blog-premium::before { background-image: url('/img/hero/noctalia-observatory-bg.webp'); }", 'utf8');
-
-    expect(checkBlogPremiumHeroCss(cssPath)).toEqual([
-      '[blog index LCP] blog-premium.css must use the optimized WebP hero',
-    ]);
-  });
-
-  it('rejects the 1.8 MB PNG background on blog indexes', () => {
-    const cssPath = path.join(tmpRoot, 'blog-premium.css');
-    fs.writeFileSync(
-      cssPath,
-      ".blog-premium::before { background-image: url('/img/hero/noctalia-observatory-bg.png'); }",
-      'utf8'
-    );
-
-    expect(checkBlogPremiumHeroCss(cssPath)).toEqual([
-      '[blog index LCP] blog-premium.css must use the optimized WebP hero',
-      '[blog index LCP] blog-premium.css still requests the 1.8 MB PNG hero',
-    ]);
-  });
+  it.each([heroUrl, '/img/hero/noctalia-observatory-bg.webp', '/img/hero/noctalia-observatory-bg.png'])(
+    'rejects a competing blog background at %s', url => {
+      const cssPath = path.join(tmpRoot, 'blog-premium.css');
+      fs.writeFileSync(cssPath, `.blog-premium::before { background-image: url('${url}'); }`);
+      expect(checkBlogPremiumHeroCss(cssPath)).toEqual([expect.stringContaining('observatory')]);
+    }
+  );
 });
