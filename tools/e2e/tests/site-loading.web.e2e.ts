@@ -132,9 +132,14 @@ test('a reverie follows the French water atlas from its cover to a scene and the
     question: document.querySelector('.atlas-scene-question')!.textContent!.trim().replace(/\s+/g, ' '),
     image: document.querySelector<HTMLImageElement>('.atlas-scene-art > img')!.src,
   }));
+  const lightState = () => browser.evaluate(() =>
+    document.querySelector('.symbol-hero .slp-flash')?.getAnimations()[0]?.playState ?? null);
+  await expect.poll(lightState).toBe('running');
   const extract = () => browser.evaluate(() => document.querySelector('.rv-extract')!.textContent);
   await screen.getByRole('button', { name: 'Rêver', exact: true }).tap();
   await expect(screen.getByRole('dialog', { name: 'Eau' })).toBeVisible();
+  await expect.poll(lightState).toBe('paused');
+  expect(await browser.evaluate(() => !!document.querySelector('.symbol-hero .rv-light'))).toBe(false);
   expect(await browser.evaluate(() => document.querySelectorAll('.rv-picks button').length)).toBe(4);
   await expect(browser.locator('.rv-picks button:first-child[aria-current="true"]')).toBeVisible();
   await browser.locator('.rv-next').tap();
@@ -149,6 +154,7 @@ test('a reverie follows the French water atlas from its cover to a scene and the
   await expect(screen.getByRole('button', { name: 'Lire le rêve' })).toBeVisible();
   expect(await browser.evaluate(() => document.querySelectorAll('.rv-picks button').length)).toBe(3);
   await browser.locator('.rv-close').tap();
+  await expect.poll(lightState).toBe('running');
   await expect.poll(() => browser.evaluate(() =>
     !document.querySelector('.rv-reader') && document.activeElement?.matches('.rv-open') === true)).toBe(true);
 });
@@ -341,6 +347,16 @@ test('the bee follows the scroll in separate planes and respects reduced motion'
   });
   const start = { state: 'running', separate: false, raised: false, visible: true, playing: true };
   await expect.poll(planes).toEqual(start);
+  // Both of the former bee textures were shared with other symbols. Check
+  // the images actually decoded, not just the two fallback URLs in the JSON.
+  await expect.poll(() => browser.evaluate(() => {
+    const hero = document.querySelector('.symbol-hero')!;
+    const sources = Array.from(hero.querySelectorAll<HTMLImageElement>('.slp-t'))
+      .filter(img => img.offsetWidth && img.naturalWidth && img.currentSrc.startsWith('data:image/svg+xml,'))
+      .map(img => img.currentSrc);
+    const flight = hero.querySelector('.slp-flash')!.getAnimations()[0];
+    return [new Set(sources).size, flight?.playState, (flight?.effect as KeyframeEffect)?.getKeyframes().length > 20];
+  })).toEqual([2, 'running', true]);
   await browser.evaluate(scrollToY, 190);
   await expect.poll(planes).toEqual({ ...start, separate: true, raised: true });
   await browser.evaluate(scrollToY, 0);
