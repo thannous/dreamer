@@ -130,7 +130,11 @@ html, body { overflow-x: hidden; }
     inset: calc(-1 * var(--oh-space-16)) auto auto -10rem;
     width: 38rem;
     height: 15rem;
-    background: radial-gradient(ellipse, var(--oh-reading-shade) 8%, transparent 70%);
+    /* Shield the small category label even when a light crosses behind it. */
+    background:
+        radial-gradient(ellipse 10rem 4rem at 15rem calc(var(--oh-space-16) + var(--oh-control) / 2),
+            var(--oh-reading-shade) 22%, transparent),
+        radial-gradient(ellipse, var(--oh-reading-shade) 8%, transparent 70%);
 }
 .symbol-hero-chips { margin-bottom: var(--oh-space-2); }
 .symbol-chip {
