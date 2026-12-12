@@ -232,11 +232,15 @@ if (process.env.E2E_PERSONAS === '1') {
       await screen.getByTestId('btn.savedDream.discoverPlus', { visible: true }).tap();
       const offer = screen.getByTestId('screen.paywall', { visible: true });
       await expect(offer).toContainText('Analyses restantes · 0 sur 2. Un compte gratuit inclut 3 analyses par mois.');
+      await expect(offer).not.toContainText('Analyses offertes utilisées');
       await expect(offer).not.toContainText('ne reviennent pas');
       await expect(offer).not.toContainText('Renouvellement le');
       await screen.getByTestId('btn.paywall.close', { visible: true }).tap();
+      await expect(offer).toBeHidden();
       await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
       await expect(screen.getByTestId('component.dreamDetail.readingZone')).toBeHidden();
+      await expect(screen.getByTestId('component.metadataCard')).not.toContainText('une horloge de sable');
+      await expect(screen.getByText('Analyses offertes utilisées', { visible: true })).toHaveCount(0);
       await agent.assert('The screen says once that the offered analyses are used and invites the guest to create a free account; no other text on screen repeats that.');
       await app.screenshot('guest-analyses-spent');
       await agent.act('Create a free account as the app invites you to. Stop at the first form; do not fill it in.');

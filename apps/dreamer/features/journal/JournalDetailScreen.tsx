@@ -2351,7 +2351,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   };
 
   const entryTitle = heldTitle ?? (dream.title || t('journal.detail.untitled_dream'));
-  const headingText = storyFirst && sealVisible && !spreadOpen && !hasIllustratedCover
+  const headingText = (storyFirst || guestNeedsAccount) && sealVisible && !spreadOpen && !hasIllustratedCover
     && repeatsOpening(entryTitle, dream.transcript) ? formatDreamDate(dream.id) : entryTitle;
 
   const renderMetadataCard = () => (
@@ -2382,7 +2382,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
           {namingOn && !windowHandedOver ? (
             <View className="mb-2">
               <WrittenTitle key={`dream-heading-${windowSize.fontScale}`}
-                text={storyFirst ? headingText : naming.title ?? entryTitle}
+                text={storyFirst || guestNeedsAccount ? headingText : naming.title ?? entryTitle}
                 writing={naming.stage === 'writing'} onWritten={finishNaming} lineHeight={32 * titleTextScale}
                 style={{ fontSize: 26 * titleTextScale, lineHeight: 32 * titleTextScale }}
                 className="font-display-semibold text-[26px] leading-8 text-ivory" />

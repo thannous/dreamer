@@ -638,7 +638,7 @@ export function PaywallScreen() {
               price, and the price a beat before the button. This is the one surface where
               a staggered entrance is the point rather than decoration. */}
           <Reveal key={activationRevealed ? 'activated' : 'offer'} index={0} distance={activationRevealed ? 6 : undefined}>
-            {!isActive ? (
+            {!isActive && !guestBalance ? (
               <View style={styles.kickerRow}>
                 <IconSymbol name="sparkles" size={13} color={noctalia.accent.text} />
                 <Text style={[styles.kickerText, { color: noctalia.accent.text }]}>
