@@ -207,18 +207,23 @@ const SKELETON_LINES = [0.8, 0.74, 0.8, 0.66, 0.78, 0.5] as const;
 const pct = (value: number) => `${Math.round(value * 100) / 100}%`;
 
 // React Native Web doesn't emit onTextLayout. Measure the actual glyph runs
-// once at layout so the nib doesn't write past a short last line. Bidi runs
-// can share a line, so only use the rectangles if there is exactly one per line.
+// once at layout so the nib doesn't write past a short last line. Spaces at
+// line breaks and mixed scripts can generate multiple fragments on the same row.
 function webLineWidths(event: LayoutChangeEvent, lineHeight: number) {
   if (Platform.OS !== 'web' || !('target' in event.nativeEvent)) return;
   const node = event.nativeEvent.target;
   if (typeof Element === 'undefined' || !(node instanceof Element)) return;
   const range = node.ownerDocument.createRange();
   range.selectNodeContents(node);
-  const lines = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
   const { width, height } = event.nativeEvent.layout;
-  if (lines.length !== Math.round(height / lineHeight)) return;
-  return lines.map(rect => Math.min(width, Math.ceil(rect.width) + 1));
+  const bounds = node.getBoundingClientRect();
+  const lines = new Array<number>(Math.round(height / lineHeight)).fill(0);
+  for (const rect of Array.from(range.getClientRects())) {
+    const row = Math.floor((rect.top + rect.height / 2 - bounds.top) / lineHeight);
+    if (row >= 0 && row < lines.length) lines[row] = Math.max(lines[row], rect.right - bounds.left);
+  }
+  if (lines.some(length => length <= 0)) return;
+  return lines.map(length => Math.min(width, Math.ceil(length) + 1));
 }
 
 // A drop of light leaves the last stroke. Three afterimages follow the same bowed
