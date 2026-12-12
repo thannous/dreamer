@@ -301,6 +301,18 @@ export function verifiedPasses(document, options) {
   }
   return passed;
 }
+// Both rendering modes list the same journeys. Neither the inventory nor a
+// successful run alone can prove that every translated layout was rendered.
+export function siteLocaleMode(value = '0') {
+  if (value !== '0' && value !== '1') throw new Error('E2E_SITE_ALL_LOCALES takes 0 or 1.');
+  return value;
+}
+
+export function verifySiteLocaleMode(evidence, mode) {
+  if (evidence.context?.siteAllLocales !== (mode === '1')
+    || evidence.rerunEnvironment?.E2E_SITE_ALL_LOCALES !== mode) fail('SITE_LOCALE_MODE_CHANGED');
+}
+
 // The SDK cuts contiguous slices, often within one file. Seen reports alone
 // cannot establish the expected inventory if a shard was lost altogether.
 export function verifySiteShards(shards, count, inventory) {

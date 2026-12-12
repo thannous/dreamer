@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
 test('the device driver matches the version required by the TesterArmy mobile engine', () => {
   const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
@@ -515,6 +515,31 @@ test('the host stall monitor reports a frozen host and never a busy-but-running 
   assert.equal(stalls[0].resumedAt, new Date(Date.parse('2026-10-19T22:50:43Z') + 121_000 + HOST_STALL_MS - 1 + 279_000).toISOString());
 });
 
+
+test('site locale coverage defaults to sampled rendering and rejects invalid flags', () => {
+  assert.equal(siteLocaleMode(), '0');
+  for (const value of ['0', '1']) assert.equal(siteLocaleMode(value), value);
+  for (const value of ['', 'true', '01', 'all', '2', null]) {
+    assert.throws(() => siteLocaleMode(value), /E2E_SITE_ALL_LOCALES/);
+  }
+});
+
+test('site collection requires matching locale coverage in every proof and rerun, with or without shards', () => {
+  for (const shards of [{}, { E2E_SITE_SHARDS: '4' }]) {
+    for (const mode of ['0', '1']) {
+      const context = { siteAllLocales: mode === '1' };
+      const rerunEnvironment = { ...shards, E2E_SITE_ALL_LOCALES: mode };
+      verifySiteLocaleMode({ context, rerunEnvironment }, mode);
+      assert.throws(() => verifySiteLocaleMode({ context, rerunEnvironment }, mode === '1' ? '0' : '1'), /SITE_LOCALE_MODE_CHANGED/);
+      for (const evidence of [
+        { context, rerunEnvironment: shards },
+        { context, rerunEnvironment: { ...shards, E2E_SITE_ALL_LOCALES: mode === '1' ? '0' : '1' } },
+        { rerunEnvironment },
+        { context: { siteAllLocales: mode !== '1' }, rerunEnvironment },
+      ]) assert.throws(() => verifySiteLocaleMode(evidence, mode), /SITE_LOCALE_MODE_CHANGED/);
+    }
+  }
+});
 
 test('site shards prove the independent SDK inventory exactly once, in any completion order', () => {
   const cases = ['alpha', 'beta'].map(id => ({

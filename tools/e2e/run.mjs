@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { delimiter, join, resolve, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectInstalledSdk, digest, trackedDiffSha256, sourceSnapshot, compareSnapshots, verifyReport, verifiedPasses, aggregateReports, verifySiteShards, writeOnce, preserveStatus, qualifyingSdkEnvironment, directoryFiles, hashFiles, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { inspectInstalledSdk, digest, trackedDiffSha256, sourceSnapshot, compareSnapshots, verifyReport, verifiedPasses, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, preserveStatus, qualifyingSdkEnvironment, directoryFiles, hashFiles, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 import { normalizeAvdName, appInputs, nativeInputs, binaryInputs, releaseMetadata, verifyLocalBackendBinaryConfig, validateReleaseReceipt, verifyInstalledRelease, runWithInstallDiagnostics, validateBuildCommand, archiveReleaseBinary, agentSession, simulatorIdentity } from './native-release.mjs';
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { personaContracts } from './persona-contract.mjs';
@@ -95,6 +95,7 @@ if (!existsSync(cli)) throw new Error('Install with npm run test:testerarmy:setu
 const matcherPreload = new URL('./preload-web-matchers.mjs', import.meta.url).href;
 const webNodeArgs = platform === 'web' ? ['--import', matcherPreload] : [];
 const env = { ...process.env, E2E_PRODUCT: product, E2E_PLATFORM: platform, E2E_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1' };
+if (product === 'site') env.E2E_SITE_ALL_LOCALES = siteLocaleMode(env.E2E_SITE_ALL_LOCALES);
 const nativeJourneys = env.E2E_NATIVE_JOURNEYS === '1' || env.E2E_BUILD_PROFILE === 'local-backend';
 if (diagnostic) {
   if (nativeJourneys || env.E2E_PERSONAS === '1' || env.E2E_WEB_CDP_ENDPOINT !== undefined)
@@ -253,6 +254,7 @@ const expectedOrigin = platform === 'web' ? `http://127.0.0.1:${webPort(product,
 const pins = installedPins();
 const campaignId = env.E2E_CAMPAIGN_ID ?? env.CIRCLE_WORKFLOW_JOB_ID ?? null;
 const context = () => ({ locale: platform !== 'web' && env.E2E_PERSONAS === '1' ? 'fr-FR' : env.E2E_WEB_LOCALE ?? (product === 'lucid' ? 'fr-FR' : 'en-US'), featureSheets: env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true',
+  ...(product === 'site' ? { siteAllLocales: env.E2E_SITE_ALL_LOCALES === '1' } : {}),
   ...(env.E2E_PERSONAS === '1' ? { personas: true, ...personaModels(env) } : {}) });
 async function execute(executable, argv, logName, childEnv = env, workdir = cwd) {
   // After an interrupt on a leased device, no further SDK child starts.
@@ -383,6 +385,7 @@ function collectCampaign() {
     if (evidence.campaignId !== campaignId || evidence.command[4] !== 'run') continue;
     try {
       verifyEvidenceFiles(path);
+      if (product === 'site') verifySiteLocaleMode(evidence, env.E2E_SITE_ALL_LOCALES);
       const runStart = JSON.parse(readFileSync(join(path, 'source-start.json'), 'utf8'));
       const runEnd = JSON.parse(readFileSync(join(path, 'source-end.json'), 'utf8'));
       if (!compareSnapshots(runStart, runEnd).sourceStable || !compareSnapshots(runStart, sourceBefore).sourceStable) throw new Error('CAMPAIGN_INPUTS_CHANGED');
@@ -613,6 +616,7 @@ try {
     trackedDiffSha256: diffSha256,
     command: ['node', 'tools/e2e/run.mjs', product, platform, command, ...args, ...(releaseFile ? ['--release-receipt', resolve(releaseFile)] : []), ...(installRelease ? ['--install-release'] : [])],
     rerunEnvironment: platform === 'web' ? { E2E_WEB_LOCALE: context().locale, EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED: String(context().featureSheets), E2E_WEB_PORT: new URL(expectedOrigin).port, E2E_WORKERS: env.E2E_WORKERS, E2E_FULLY_PARALLEL: env.E2E_FULLY_PARALLEL === '1' ? '1' : null, E2E_KEEP_METRO_CACHE: env.E2E_KEEP_METRO_CACHE === '1' ? '1' : null,
+      ...(product === 'site' ? { E2E_SITE_ALL_LOCALES: env.E2E_SITE_ALL_LOCALES } : {}),
       ...(product === 'site' && env.E2E_SITE_SHARDS ? { E2E_SITE_SHARDS: env.E2E_SITE_SHARDS } : {}),
       ...(env.E2E_PERSONAS === '1' ? personaEnvironment(env) : {}) } : { ...(simlock
         ? { E2E_SIMLOCK_BIN: env.E2E_SIMLOCK_BIN, E2E_SIMLOCK_MODEL: env.E2E_SIMLOCK_MODEL ?? null,
