@@ -49,7 +49,7 @@
                     <p class="oh-hero-lede">Al risveglio spesso resta solo una scena. Noctalia la conserva e ti aiuta a tornarci.</p>
                     <div class="oh-hero-cta hero-cta">
                         <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" class="oh-btn-primary">
-                            Registra il primo sogno <i data-lucide="play"></i>
+                            Scarica per Android <i data-lucide="play"></i>
                         </a>
                         <a href="/it/guides/dizionario-simboli-sogni" class="oh-btn-quiet" aria-label="Esplora il dizionario dei simboli dei sogni">
                             <i data-lucide="book-open"></i> Esplora i simboli
@@ -784,7 +784,7 @@
             <p class="oh-lede">Registralo prima che svanisca: con parole tue, sul telefono, appena sveglio.</p>
             <div class="oh-hero-cta">
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it" class="oh-btn-primary">
-                    Registra il primo sogno <i data-lucide="play"></i>
+                    Scarica per Android <i data-lucide="play"></i>
                 </a>
             </div>
             <p class="oh-hero-note">

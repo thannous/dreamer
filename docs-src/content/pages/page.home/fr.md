@@ -49,7 +49,7 @@
                     <p class="oh-hero-lede">Au réveil, il ne reste souvent qu’une scène. Noctalia la garde, puis vous aide à la relire.</p>
                     <div class="oh-hero-cta hero-cta">
                         <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="oh-btn-primary">
-                            Enregistrer mon premier rêve <i data-lucide="play"></i>
+                            Télécharger pour Android <i data-lucide="play"></i>
                         </a>
                         <a href="/fr/guides/dictionnaire-symboles-reves" class="oh-btn-quiet" aria-label="Parcourir le dictionnaire des symboles de rêves">
                             <i data-lucide="book-open"></i> Parcourir les symboles
@@ -784,7 +784,7 @@
             <p class="oh-lede">Enregistrez-le dès le réveil, avec vos mots, sur votre téléphone, avant qu’il ne s’efface.</p>
             <div class="oh-hero-cta">
                 <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="oh-btn-primary">
-                    Enregistrer mon premier rêve <i data-lucide="play"></i>
+                    Télécharger pour Android <i data-lucide="play"></i>
                 </a>
             </div>
             <p class="oh-hero-note">
