@@ -164,7 +164,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>23 sept.</time><span class="oh-emotion" data-emotion="disorientation">Désorientation</span></p>
                             <h3 class="oh-dream-title">L’escalier qui n’existait pas</h3>
-                            <p class="oh-dream-excerpt">J’étais dans la maison de ma grand-mère, mais il y avait un escalier que je n’avais jamais vu. En haut, une porte bleue bourdonnait.</p>
+                            <p class="oh-dream-excerpt" data-insight="Cet escalier inconnu pourrait mener à une part encore inexplorée de votre histoire familiale." data-question="Quelle voix aimeriez-vous entendre derrière la porte bleue ?">J’étais dans la maison de ma grand-mère, mais il y avait un escalier que je n’avais jamais vu. En haut, une porte bleue bourdonnait.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">Je connais cette maison par cœur, et pourtant chaque marche allongeait le couloir. Quand j’ai touché la porte, elle était tiède, comme si quelqu’un respirait derrière. Je me suis réveillée avant de l’ouvrir, et je veux encore savoir ce qu’il y avait.</p>
@@ -180,7 +180,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>21 sept.</time><span class="oh-emotion" data-emotion="joy">Joie</span></p>
                             <h3 class="oh-dream-title">Voler au-dessus du port</h3>
-                            <p class="oh-dream-excerpt">J’ai quitté la jetée et je n’ai plus cessé de monter. En bas, les bateaux ressemblaient à des lanternes de papier sur l’eau.</p>
+                            <p class="oh-dream-excerpt" data-insight="Le rire de votre sœur semble vous garder près d’elle, même si haut au-dessus du port." data-question="Quel poids avez-vous laissé sur la jetée ?">J’ai quitté la jetée et je n’ai plus cessé de monter. En bas, les bateaux ressemblaient à des lanternes de papier sur l’eau.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">Aucun effort, juste un vent tiède sous les bras. J’entendais ma sœur rire quelque part en dessous. Pour la première fois depuis des semaines, je me suis réveillé léger.</p>
@@ -196,7 +196,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>18 sept.</time><span class="oh-emotion" data-emotion="serenity">Sérénité</span></p>
                             <h3 class="oh-dream-title">La marée est entrée dans la cuisine</h3>
-                            <p class="oh-dream-excerpt">L’eau est montée par le carrelage de la cuisine, claire et tiède. Personne ne paniquait ; on continuait à mettre la table.</p>
+                            <p class="oh-dream-excerpt" data-insight="Le thé que sert votre père semble faire une place à l’imprévu dans la douceur du quotidien." data-question="Qui aimeriez-vous voir à table au milieu des poissons ?">L’eau est montée par le carrelage de la cuisine, claire et tiède. Personne ne paniquait ; on continuait à mettre la table.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">Des poissons passaient devant le frigo et la lumière traversait l’eau en longs rubans. Mon père servait le thé comme si de rien n’était. C’était calme, presque une bénédiction.</p>
@@ -212,7 +212,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>15 sept.</time><span class="oh-emotion" data-emotion="fear">Peur</span></p>
                             <h3 class="oh-dream-title">Poursuivie dans une forêt de portes</h3>
-                            <p class="oh-dream-excerpt">Quelque chose me suivait entre les arbres. Chaque tronc avait une porte, et chaque porte ouvrait sur la même forêt.</p>
+                            <p class="oh-dream-excerpt" data-insight="Ces portes qui ramènent aux mêmes arbres évoquent le vertige de devoir choisir dans l’urgence." data-question="Quel paysage aimeriez-vous voir derrière la prochaine porte ?">Quelque chose me suivait entre les arbres. Chaque tronc avait une porte, et chaque porte ouvrait sur la même forêt.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">Je n’ai jamais vu ce qui me suivait, j’entendais seulement les branches craquer de plus en plus près. Je choisissais des portes, de plus en plus vite. Je me suis réveillée le cœur battant et je l’ai enregistré avant qu’il ne m’échappe.</p>
@@ -228,7 +228,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>12 sept.</time><span class="oh-emotion" data-emotion="helplessness">Impuissance</span></p>
                             <h3 class="oh-dream-title">Mes dents étaient en verre</h3>
-                            <p class="oh-dream-excerpt">J’allais faire une présentation et je sentais mes dents se changer en verre. Je n’osais plus dire un mot.</p>
+                            <p class="oh-dream-excerpt" data-insight="Ces arcs-en-ciel laissent peut-être entrevoir une beauté fragile que personne d’autre ne voit." data-question="Quels mots reteniez-vous derrière ce sourire de verre ?">J’allais faire une présentation et je sentais mes dents se changer en verre. Je n’osais plus dire un mot.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">Tout le monde attendait. Quand j’ai enfin souri, la lumière les a traversées et a dessiné de petits arcs-en-ciel sur le mur. Bizarrement, personne ne l’a remarqué à part moi.</p>
@@ -244,7 +244,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>9 sept.</time><span class="oh-emotion" data-emotion="urgency">Urgence</span></p>
                             <h3 class="oh-dream-title">La voiture sans conducteur</h3>
-                            <p class="oh-dream-excerpt">J’étais assis à l’arrière et le siège du conducteur était vide. La route s’arrêtait à une falaise et on continuait tout droit.</p>
+                            <p class="oh-dream-excerpt" data-insight="Ce volant qui s’éloigne évoque la peur de ne plus pouvoir choisir la direction à prendre." data-question="Que devient l’urgence quand la chute ralentit ?">J’étais assis à l’arrière et le siège du conducteur était vide. La route s’arrêtait à une falaise et on continuait tout droit.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">J’essayais de passer à l’avant, mais la voiture s’allongeait sans fin. Puis on est tombés, lentement, comme dans du miel. Je me suis réveillé juste avant le sol.</p>
@@ -260,7 +260,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>5 sept.</time><span class="oh-emotion" data-emotion="tenderness">Tendresse</span></p>
                             <h3 class="oh-dream-title">Un chat qui connaissait mon prénom</h3>
-                            <p class="oh-dream-excerpt">Un chat gris était assis sur le rebord de mon ancien appartement et a prononcé mon prénom, tout doucement, comme s’il m’attendait.</p>
+                            <p class="oh-dream-excerpt" data-insight="La voix douce du chat semble offrir un peu de tendresse à la personne que vous étiez alors." data-question="Que reste-t-il dans les poches du manteau perdu ?">Un chat gris était assis sur le rebord de mon ancien appartement et a prononcé mon prénom, tout doucement, comme s’il m’attendait.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">Il m’a guidée à travers des pièces que j’avais oubliées : mon premier bureau, un manteau perdu il y a des années. À la fin, il s’est lové dans la lumière et je me suis sentie pardonnée pour quelque chose que je ne savais pas nommer.</p>
@@ -276,7 +276,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>30 août</time><span class="oh-emotion" data-emotion="loneliness">Solitude</span></p>
                             <h3 class="oh-dream-title">Un feu sur le lac gelé</h3>
-                            <p class="oh-dream-excerpt">Un feu de camp brûlait au milieu d’un lac gelé. J’ai marché vers lui pendant des heures sans jamais m’en approcher.</p>
+                            <p class="oh-dream-excerpt" data-insight="Ce feu hors d’atteinte évoque le désir de retrouver la chaleur de ceux que vous aimez." data-question="Quelle voix aimeriez-vous entendre en écho sur la glace ?">Un feu de camp brûlait au milieu d’un lac gelé. J’ai marché vers lui pendant des heures sans jamais m’en approcher.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">La glace chantait sous mes pas. Je voyais des gens que j’aime assis autour du feu, mais ils ne m’entendaient pas les appeler. Je me suis réveillé glacé, et très silencieux.</p>
@@ -292,7 +292,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>24 août</time><span class="oh-emotion" data-emotion="serenity">Sérénité</span></p>
                             <h3 class="oh-dream-title">Tomber, puis flotter</h3>
-                            <p class="oh-dream-excerpt">J’ai glissé d’un toit et je suis tombée longtemps. À mi-chemin, la chute s’est changée en flottement.</p>
+                            <p class="oh-dream-excerpt" data-insight="La peur semble se dissiper dès que votre regard fait une place aux lumières de la ville." data-question="Laquelle de ces lumières vous attire le plus ?">J’ai glissé d’un toit et je suis tombée longtemps. À mi-chemin, la chute s’est changée en flottement.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">Les lumières de la ville s’étalaient sous moi comme une galaxie lente. J’ai cessé d’avoir peur au moment où j’ai décidé de regarder autour de moi. C’est la troisième fois cet été que la chute se transforme en vol.</p>
@@ -308,7 +308,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>17 août</time><span class="oh-emotion" data-emotion="grief">Chagrin</span></p>
                             <h3 class="oh-dream-title">La chienne qui attendait à la gare</h3>
-                            <p class="oh-dream-excerpt">Notre vieille chienne attendait sur le quai, comme elle attendait autrefois derrière la porte. Elle est partie il y a deux ans.</p>
+                            <p class="oh-dream-excerpt" data-insight="Ces quelques pas sur le quai vous offrent peut-être un dernier instant à ses côtés pour lui dire adieu." data-question="Quel geste de votre chienne emporteriez-vous dans le train ?">Notre vieille chienne attendait sur le quai, comme elle attendait autrefois derrière la porte. Elle est partie il y a deux ans.</p>
                             <details class="oh-dream-more">
                                 <summary>Ouvrir l’entrée</summary>
                                 <p class="oh-dream-rest">Elle remuait la queue et marchait à côté de moi jusqu’à l’arrivée du train. Je savais que je ne pouvais pas l’emmener. J’ai pleuré au réveil, mais c’étaient de bonnes larmes.</p>

@@ -23,6 +23,63 @@ test('the mobile landing lets visitors read a dream and return to the same entry
   await expect.poll(cover).toBe('#dream-harbour');
 });
 
+test('the landing gallery keeps the selected dream through analysis and reading', async ({ app, browser, screen }) => {
+  await browser.setViewport({ width: 1198, height: 1099 });
+  await app.open('/fr/');
+  await expect.poll(() => browser.evaluate(() => Boolean(document.querySelector('.oh-intro-skip'))
+    || !document.documentElement.classList.contains('exp-intro-pending'))).toBe(true);
+  const skip = browser.locator('.oh-intro-skip');
+  if (await skip.count()) await skip.tap();
+  await expect.poll(() => browser.evaluate(() => document.documentElement.classList.contains('exp-journey')
+    && !document.documentElement.classList.contains('exp-intro-pending'))).toBe(true);
+  await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
+  await browser.evaluate(() => {
+    const track = document.querySelector('.oh-dreamspace')!;
+    window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + 80, behavior: 'instant' });
+    return true;
+  });
+
+  const selected = () => browser.evaluate(() => {
+    const slots = document.querySelectorAll('.oh-dream-slot:not([hidden])');
+    return slots.length === 1 ? slots[0].querySelector('.oh-dream-title')!.textContent!.trim() : '';
+  });
+  await expect(browser.locator('.oh-gallery-prev')).toBeVisible();
+  await expect(browser.locator('.oh-gallery-next')).toBeVisible();
+  await expect.poll(async () => (await selected()).length).toBeGreaterThan(0);
+  const first = await selected();
+  await browser.locator('.oh-gallery-next').tap();
+  await expect.poll(async () => {
+    const title = await selected();
+    return title.length > 0 && title !== first;
+  }).toBe(true);
+  const title = await selected();
+
+  const steps = browser.locator('.oh-journey-progress-dot');
+  await steps.nth(1).tap();
+  await expect(browser.locator('.oh-dream-slot:not([hidden]) .oh-analysis-demo:not([inert])')).toBeVisible();
+  await expect.poll(() => browser.evaluate(() => {
+    const demo = document.querySelector('.oh-dream-slot:not([hidden]) .oh-analysis-demo:not([inert])');
+    const insight = demo?.querySelector('.oh-analysis-insight');
+    if (!insight?.textContent?.trim() || !demo?.querySelector('.oh-analysis-question')?.textContent?.trim()) return null;
+    const visible = insight.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    return { title: demo.closest('.oh-dream')!.querySelector('h3')!.textContent!.trim(), visible };
+  })).toEqual({ title, visible: true });
+
+  await steps.nth(2).tap();
+  await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap-step')?.textContent ?? null)).toBe('2');
+
+  await steps.nth(0).tap();
+  const open = browser.locator('.oh-dream-slot:not([hidden]) .oh-dream-open');
+  await expect(open).toBeVisible();
+  await expect.poll(selected).toBe(title);
+  await open.tap();
+  await expect(screen.getByRole('dialog', { name: title })).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect.poll(() => browser.evaluate(() => !document.querySelector('.oh-lightbox')
+    && Boolean(document.activeElement?.matches('.oh-dream-slot:not([hidden]) .oh-dream-open')))).toBe(true);
+  expect(await selected()).toBe(title);
+});
+
 test('a reverie follows the French water atlas from its cover to a scene and the dream journal', async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 1280, height: 900 });
   await app.open('/fr/symboles/eau.html');

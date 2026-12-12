@@ -29,6 +29,15 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
     expect(picture.querySelector('img').alt).toBe('');
   }
 
+  const excerpts = [...page.querySelectorAll('.oh-dream-excerpt')];
+  expect(excerpts).toHaveLength(10);
+  expect(page.querySelectorAll('.oh-starmap-dream')).toHaveLength(excerpts.length);
+  for (const key of ['insight', 'question']) {
+    const readings = excerpts.map(node => node.dataset[key]?.trim());
+    expect(readings.every(Boolean)).toBe(true);
+    expect(new Set(readings).size).toBe(excerpts.length);
+  }
+
   const samples = [...hero.querySelectorAll('a[href^="#dream-"]')];
   expect(samples.map(link => link.hash)).toEqual(['#dream-floating', '#dream-doors', '#dream-harbour']);
   expect(samples.map(link => link.hidden)).toEqual([false, true, true]);

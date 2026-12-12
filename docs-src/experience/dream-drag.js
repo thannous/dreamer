@@ -1,54 +1,55 @@
-/** Horizontal touch gestures rotate the gallery; vertical gestures scroll. */
-export function attachDreamDrag(stage, state, clamp) {
-  let pointer = null, originX = 0, originY = 0, lastX = 0, lastY = 0;
-  let touch = false, dragged = false;
-  const end = () => {
-    const id = pointer;
-    pointer = null;
-    state.dragging = false;
-    stage.classList.remove('is-dragging');
-    if (id !== null && stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+/** One horizontal swipe turns one page. Native pan-y and pinch zoom stay available. */
+export function attachDreamDrag(stage, move) {
+  let start = null;
+  let suppressClick = false;
+  function release() {
+    const id = start?.pointerId;
+    start = null;
+    if (id !== undefined && stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+  }
+  function cancel(event) {
+    if (event.pointerId === start?.pointerId) release();
+  }
+  const handlers = {
+    pointerdown(event) {
+      if (event.button !== 0 || !event.isPrimary || start) return;
+      suppressClick = false;
+      if (event.target.closest('button:not(.oh-dream-open), a, summary')) return;
+      start = event;
+    },
+    pointermove(event) {
+      if (event.pointerId !== start?.pointerId) return;
+      const x = Math.abs(event.clientX - start.clientX);
+      const y = Math.abs(event.clientY - start.clientY);
+      if (Math.max(x, y) < 8) return;
+      if (y >= x) return release();
+      if (!stage.hasPointerCapture(event.pointerId)) stage.setPointerCapture(event.pointerId);
+    },
+    pointerup(event) {
+      if (event.pointerId !== start?.pointerId) return;
+      const dx = event.clientX - start.clientX;
+      const dy = event.clientY - start.clientY;
+      release();
+      if (Math.abs(dx) < 44 || Math.abs(dx) <= 1.4 * Math.abs(dy)) return;
+      suppressClick = true;
+      move(dx < 0 ? 1 : -1);
+    },
+    pointercancel: cancel,
+    pointerleave: cancel,
+    lostpointercapture(event) {
+      // Touch capture can transfer from the open button to the stage.
+      if (event.target === stage) cancel(event);
+    },
+    click(event) {
+      if (!suppressClick || !event.detail) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
   };
-  stage.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || event.isPrimary === false || pointer !== null) return;
-    pointer = event.pointerId;
-    touch = event.pointerType === 'touch';
-    originX = lastX = event.clientX;
-    originY = lastY = event.clientY;
-    dragged = false;
-    state.velocity = 0;
-  });
-  stage.addEventListener('pointermove', (event) => {
-    if (pointer !== event.pointerId) return;
-    const totalX = event.clientX - originX;
-    const totalY = event.clientY - originY;
-    if (!dragged) {
-      if (Math.max(Math.abs(totalX), Math.abs(totalY)) <= 6) return;
-      if (touch && Math.abs(totalY) >= Math.abs(totalX)) { end(); return; }
-      dragged = true;
-      state.dragging = true;
-      stage.setPointerCapture(pointer);
-      stage.classList.add('is-dragging');
-    }
-    const dx = event.clientX - lastX;
-    const dy = event.clientY - lastY;
-    lastX = event.clientX;
-    lastY = event.clientY;
-    state.velocity = dx * 0.0045;
-    state.dragYaw += dx * 0.0045;
-    if (!touch) state.dragPitch = clamp(state.dragPitch - dy * 0.003, -0.5, 0.5);
-  });
-  stage.addEventListener('pointerup', (event) => { if (pointer === event.pointerId) end(); });
-  stage.addEventListener('pointercancel', (event) => {
-    if (pointer !== event.pointerId) return;
-    state.velocity = 0;
-    end();
-    dragged = false;
-  });
-  stage.addEventListener('lostpointercapture', end);
-  stage.addEventListener('click', (event) => {
-    const suppress = dragged;
-    dragged = false;
-    if (suppress && event.detail > 0) { event.preventDefault(); event.stopPropagation(); }
-  }, true);
+  for (const [type, handler] of Object.entries(handlers)) stage.addEventListener(type, handler, type === 'click');
+  return () => {
+    for (const [type, handler] of Object.entries(handlers)) stage.removeEventListener(type, handler, type === 'click');
+    release();
+  };
 }

@@ -164,7 +164,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>23. Sept.</time><span class="oh-emotion" data-emotion="disorientation">Verwirrung</span></p>
                             <h3 class="oh-dream-title">Die Treppe, die es nicht gab</h3>
-                            <p class="oh-dream-excerpt">Ich war im Haus meiner Großmutter, aber da war eine Treppe, die ich nie gesehen hatte. Oben summte eine blaue Tür.</p>
+                            <p class="oh-dream-excerpt" data-insight="Die fremde Treppe könnte zu einem noch unentdeckten Teil deiner Familiengeschichte führen." data-question="Wessen Stimme würdest du gern hinter der blauen Tür hören?">Ich war im Haus meiner Großmutter, aber da war eine Treppe, die ich nie gesehen hatte. Oben summte eine blaue Tür.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Ich kenne das Haus auswendig, und doch wurde der Flur mit jeder Stufe länger. Als ich die Tür berührte, war sie warm, als würde jemand dahinter atmen. Ich bin aufgewacht, bevor ich sie öffnen konnte, und will immer noch wissen, was dahinter war.</p>
@@ -180,7 +180,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>21. Sept.</time><span class="oh-emotion" data-emotion="joy">Freude</span></p>
                             <h3 class="oh-dream-title">Flug über den Hafen</h3>
-                            <p class="oh-dream-excerpt">Ich hob vom Steg ab und stieg einfach immer weiter. Die Boote unten sahen aus wie Papierlaternen auf dem Wasser.</p>
+                            <p class="oh-dream-excerpt" data-insight="Das Lachen deiner Schwester scheint euch beide zu verbinden, selbst hoch über dem Hafen." data-question="Welche Last hast du am Steg zurückgelassen?">Ich hob vom Steg ab und stieg einfach immer weiter. Die Boote unten sahen aus wie Papierlaternen auf dem Wasser.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Es kostete keinerlei Kraft, nur ein warmer Wind unter den Armen. Irgendwo unter mir hörte ich meine Schwester lachen. Zum ersten Mal seit Wochen bin ich leicht aufgewacht.</p>
@@ -196,7 +196,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>18. Sept.</time><span class="oh-emotion" data-emotion="serenity">Gelassenheit</span></p>
                             <h3 class="oh-dream-title">Die Flut kam in die Küche</h3>
-                            <p class="oh-dream-excerpt">Wasser stieg durch den Küchenboden, klar und warm. Niemand geriet in Panik; wir deckten einfach weiter den Tisch.</p>
+                            <p class="oh-dream-excerpt" data-insight="Dein Vater schenkt Tee ein, als hätte selbst das Unerwartete im Vertrauten seinen Platz." data-question="Wen hättest du bei all den Fischen gern mit am Tisch?">Wasser stieg durch den Küchenboden, klar und warm. Niemand geriet in Panik; wir deckten einfach weiter den Tisch.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Fische schwebten am Kühlschrank vorbei, und das Licht fiel in langen Bändern durchs Wasser. Mein Vater goss Tee ein, als wäre nichts. Es war ruhig, fast wie ein Segen.</p>
@@ -212,7 +212,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>15. Sept.</time><span class="oh-emotion" data-emotion="fear">Angst</span></p>
                             <h3 class="oh-dream-title">Verfolgt durch einen Wald aus Türen</h3>
-                            <p class="oh-dream-excerpt">Etwas war hinter mir zwischen den Bäumen. Jeder Stamm hatte eine Tür, und jede Tür führte in denselben Wald.</p>
+                            <p class="oh-dream-excerpt" data-insight="Die Türen führen immer in denselben Wald, fast so, als ließe dir die Eile keine echte Wahl." data-question="Was würdest du gern hinter der nächsten Tür sehen?">Etwas war hinter mir zwischen den Bäumen. Jeder Stamm hatte eine Tür, und jede Tür führte in denselben Wald.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Ich habe nie gesehen, was mir folgte, ich hörte nur Äste immer näher knacken. Ich wählte Türen, immer schneller. Mit rasendem Herzen bin ich aufgewacht und habe es aufgenommen, bevor es mir entglitt.</p>
@@ -228,7 +228,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>12. Sept.</time><span class="oh-emotion" data-emotion="helplessness">Ohnmacht</span></p>
                             <h3 class="oh-dream-title">Meine Zähne waren aus Glas</h3>
-                            <p class="oh-dream-excerpt">Ich sollte gleich einen Vortrag halten und spürte, wie meine Zähne zu Glas wurden. Ich traute mich kein Wort zu sagen.</p>
+                            <p class="oh-dream-excerpt" data-insight="Vielleicht zeigen die Regenbögen eine zerbrechliche Schönheit, die nur du sehen kannst." data-question="Welche Worte verbarg dein gläsernes Lächeln?">Ich sollte gleich einen Vortrag halten und spürte, wie meine Zähne zu Glas wurden. Ich traute mich kein Wort zu sagen.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Alle warteten. Als ich endlich lächelte, ging das Licht direkt hindurch und warf kleine Regenbögen an die Wand. Seltsamerweise bemerkte es niemand außer mir.</p>
@@ -244,7 +244,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>9. Sept.</time><span class="oh-emotion" data-emotion="urgency">Dringlichkeit</span></p>
                             <h3 class="oh-dream-title">Das Auto ohne Fahrer</h3>
-                            <p class="oh-dream-excerpt">Ich saß hinten, und der Fahrersitz war leer. Die Straße endete an einer Klippe, und wir fuhren einfach weiter.</p>
+                            <p class="oh-dream-excerpt" data-insight="Das ferne Lenkrad könnte die Angst spiegeln, die eigene Richtung nicht mehr wählen zu können." data-question="Was wird aus der Eile, wenn du langsamer fällst?">Ich saß hinten, und der Fahrersitz war leer. Die Straße endete an einer Klippe, und wir fuhren einfach weiter.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Ich versuchte nach vorne zu klettern, aber das Auto wurde immer länger. Dann fielen wir, langsam, wie durch Honig. Kurz vor dem Boden bin ich aufgewacht.</p>
@@ -260,7 +260,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>5. Sept.</time><span class="oh-emotion" data-emotion="tenderness">Zärtlichkeit</span></p>
                             <h3 class="oh-dream-title">Eine Katze, die meinen Namen kannte</h3>
-                            <p class="oh-dream-excerpt">Eine graue Katze saß auf dem Fensterbrett meiner alten Wohnung und sagte ganz leise meinen Namen, als hätte sie auf mich gewartet.</p>
+                            <p class="oh-dream-excerpt" data-insight="Die sanfte Stimme der Katze klingt fast wie ein liebevoller Gruß an dein früheres Ich." data-question="Was steckt noch in den Taschen des verlorenen Mantels?">Eine graue Katze saß auf dem Fensterbrett meiner alten Wohnung und sagte ganz leise meinen Namen, als hätte sie auf mich gewartet.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Sie führte mich durch Zimmer, die ich vergessen hatte: mein erster Schreibtisch, ein Mantel, den ich vor Jahren verloren hatte. Am Ende rollte sie sich im Licht zusammen, und ich fühlte mich für etwas vergeben, das ich nicht benennen konnte.</p>
@@ -276,7 +276,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>30. Aug.</time><span class="oh-emotion" data-emotion="loneliness">Einsamkeit</span></p>
                             <h3 class="oh-dream-title">Feuer auf dem gefrorenen See</h3>
-                            <p class="oh-dream-excerpt">Mitten auf einem gefrorenen See brannte ein Lagerfeuer. Ich ging stundenlang darauf zu, und es kam nie näher.</p>
+                            <p class="oh-dream-excerpt" data-insight="Das unerreichbare Feuer könnte von deiner Sehnsucht nach der Wärme deiner Lieben erzählen." data-question="Wessen Stimme soll über das Eis zu dir klingen?">Mitten auf einem gefrorenen See brannte ein Lagerfeuer. Ich ging stundenlang darauf zu, und es kam nie näher.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Das Eis sang unter meinen Füßen. Ich sah Menschen, die ich liebe, um das Feuer sitzen, aber sie hörten mein Rufen nicht. Ich bin kalt und sehr still aufgewacht.</p>
@@ -292,7 +292,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>24. Aug.</time><span class="oh-emotion" data-emotion="serenity">Gelassenheit</span></p>
                             <h3 class="oh-dream-title">Fallen, dann schweben</h3>
-                            <p class="oh-dream-excerpt">Ich rutschte von einem Dach und fiel lange. Auf halber Strecke wurde aus dem Fallen ein Schweben.</p>
+                            <p class="oh-dream-excerpt" data-insight="Die Angst scheint zu schwinden, sobald dein Blick über die Lichter der Stadt schweift." data-question="Welches Licht zieht dich im Schweben an?">Ich rutschte von einem Dach und fiel lange. Auf halber Strecke wurde aus dem Fallen ein Schweben.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Die Lichter der Stadt breiteten sich unter mir aus wie eine langsame Galaxie. Die Angst verschwand in dem Moment, in dem ich beschloss, mich umzusehen. Es ist das dritte Mal in diesem Sommer, dass aus Fallen Fliegen wird.</p>
@@ -308,7 +308,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>17. Aug.</time><span class="oh-emotion" data-emotion="grief">Trauer</span></p>
                             <h3 class="oh-dream-title">Die Hündin am Bahnhof</h3>
-                            <p class="oh-dream-excerpt">Unsere alte Hündin wartete auf dem Bahnsteig, so wie sie früher an der Tür gewartet hat. Sie ist seit zwei Jahren tot.</p>
+                            <p class="oh-dream-excerpt" data-insight="Die paar Schritte am Bahnsteig schenken euch vielleicht ein Wiedersehen, um Abschied zu nehmen." data-question="Welche kleine Geste von ihr nähmst du mit in den Zug?">Unsere alte Hündin wartete auf dem Bahnsteig, so wie sie früher an der Tür gewartet hat. Sie ist seit zwei Jahren tot.</p>
                             <details class="oh-dream-more">
                                 <summary>Eintrag öffnen</summary>
                                 <p class="oh-dream-rest">Sie wedelte mit dem Schwanz und lief neben mir her, bis der Zug kam. Ich wusste, dass ich sie nicht mitnehmen konnte. Beim Aufwachen habe ich geweint, aber es war ein gutes Weinen.</p>

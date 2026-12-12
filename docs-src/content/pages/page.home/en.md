@@ -164,7 +164,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 23</time><span class="oh-emotion" data-emotion="disorientation">Disorientation</span></p>
                             <h3 class="oh-dream-title">The staircase that wasn’t there</h3>
-                            <p class="oh-dream-excerpt">I was in my grandmother’s house, but there was a staircase I had never seen. At the top, a blue door was humming.</p>
+                            <p class="oh-dream-excerpt" data-insight="The unfamiliar stairs might lead to a part of your family’s story you’ve yet to discover." data-question="Whose voice would you like to hear behind the blue door?">I was in my grandmother’s house, but there was a staircase I had never seen. At the top, a blue door was humming.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">I know that house by heart, yet every step made the hallway longer. When I touched the door it was warm, as if someone were breathing behind it. I woke up before opening it, and I still want to know what was there.</p>
@@ -180,7 +180,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 21</time><span class="oh-emotion" data-emotion="joy">Joy</span></p>
                             <h3 class="oh-dream-title">Flying over the harbour</h3>
-                            <p class="oh-dream-excerpt">I lifted off the pier and simply kept rising. The boats below looked like paper lanterns on the water.</p>
+                            <p class="oh-dream-excerpt" data-insight="Your sister’s laughter seems to keep you close to her, even high above the harbour." data-question="What weight did you leave behind on the pier?">I lifted off the pier and simply kept rising. The boats below looked like paper lanterns on the water.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">There was no effort at all, just a warm wind under my arms. I could hear my sister laughing somewhere below. For the first time in weeks I woke up light.</p>
@@ -196,7 +196,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 18</time><span class="oh-emotion" data-emotion="serenity">Serenity</span></p>
                             <h3 class="oh-dream-title">The tide came into the kitchen</h3>
-                            <p class="oh-dream-excerpt">Water rose through the kitchen floor, clear and warm. Nobody panicked; we just kept setting the table.</p>
+                            <p class="oh-dream-excerpt" data-insight="The tea your father pours seems to make room for the unexpected in a familiar ritual." data-question="Who would you invite to share a meal among the fish?">Water rose through the kitchen floor, clear and warm. Nobody panicked; we just kept setting the table.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">Fish drifted past the fridge and the light came through the water in long ribbons. My father poured tea as if nothing had changed. It felt calm, almost like a blessing.</p>
@@ -212,7 +212,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 15</time><span class="oh-emotion" data-emotion="fear">Fear</span></p>
                             <h3 class="oh-dream-title">Chased through a forest of doors</h3>
-                            <p class="oh-dream-excerpt">Something was behind me in the trees. Every trunk had a door, and every door opened onto the same forest.</p>
+                            <p class="oh-dream-excerpt" data-insight="Doors that lead back to the same trees might echo the strain of having to choose in a hurry." data-question="What would you love to see beyond the next door?">Something was behind me in the trees. Every trunk had a door, and every door opened onto the same forest.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">I never saw what was following me, I only heard branches snapping closer. I kept choosing doors, faster and faster. I woke up with my heart racing and recorded it before it slipped away.</p>
@@ -228,7 +228,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 12</time><span class="oh-emotion" data-emotion="helplessness">Helplessness</span></p>
                             <h3 class="oh-dream-title">My teeth were made of glass</h3>
-                            <p class="oh-dream-excerpt">I was about to give a presentation and felt my teeth turning to glass. I didn’t dare say a word.</p>
+                            <p class="oh-dream-excerpt" data-insight="The rainbows might offer a glimpse of a fragile beauty that no one else can see." data-question="What words did you hold back behind that glass smile?">I was about to give a presentation and felt my teeth turning to glass. I didn’t dare say a word.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">Everyone was waiting. When I finally smiled, the light went straight through them and made little rainbows on the wall. Strangely, nobody noticed but me.</p>
@@ -244,7 +244,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 9</time><span class="oh-emotion" data-emotion="urgency">Urgency</span></p>
                             <h3 class="oh-dream-title">The car with no driver</h3>
-                            <p class="oh-dream-excerpt">I was in the back seat and the driver’s seat was empty. The road ended at a cliff and we just kept going.</p>
+                            <p class="oh-dream-excerpt" data-insight="The wheel slipping out of reach might echo a fear of losing your say in where you’re headed." data-question="What happens to the urgency as the fall slows down?">I was in the back seat and the driver’s seat was empty. The road ended at a cliff and we just kept going.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">I tried to climb forward but the car kept stretching. Then we were falling, slowly, as if through honey. I woke up just before the ground.</p>
@@ -260,7 +260,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Sep 5</time><span class="oh-emotion" data-emotion="tenderness">Tenderness</span></p>
                             <h3 class="oh-dream-title">A cat that knew my name</h3>
-                            <p class="oh-dream-excerpt">A grey cat sat on the windowsill of my old flat and said my name, very softly, as if it had been waiting.</p>
+                            <p class="oh-dream-excerpt" data-insight="The cat’s gentle voice seems to offer a little tenderness to the person you were back then." data-question="What’s left in the pockets of that long-lost coat?">A grey cat sat on the windowsill of my old flat and said my name, very softly, as if it had been waiting.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">It led me through rooms I had forgotten: my first desk, a coat I lost years ago. At the end it curled up in the light and I felt forgiven for something I couldn’t name.</p>
@@ -276,7 +276,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Aug 30</time><span class="oh-emotion" data-emotion="loneliness">Loneliness</span></p>
                             <h3 class="oh-dream-title">Fire on the frozen lake</h3>
-                            <p class="oh-dream-excerpt">A bonfire burned in the middle of a frozen lake. I walked towards it for hours and it never came closer.</p>
+                            <p class="oh-dream-excerpt" data-insight="That fire just out of reach might hold your longing for the warmth of those you love." data-question="Whose voice would you like to hear across the ice?">A bonfire burned in the middle of a frozen lake. I walked towards it for hours and it never came closer.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">The ice sang under my feet. I could see people I love sitting around the fire, but they couldn’t hear me call. I woke up cold and very quiet.</p>
@@ -292,7 +292,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Aug 24</time><span class="oh-emotion" data-emotion="serenity">Serenity</span></p>
                             <h3 class="oh-dream-title">Falling, then floating</h3>
-                            <p class="oh-dream-excerpt">I slipped off a rooftop and fell for a long time. Halfway down, the falling turned into floating.</p>
+                            <p class="oh-dream-excerpt" data-insight="Fear seems to fade the moment you let your gaze take in the lights of the city." data-question="Which of those lights draws you closer?">I slipped off a rooftop and fell for a long time. Halfway down, the falling turned into floating.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">The city lights spread out beneath me like a slow galaxy. I stopped being afraid the moment I decided to look around. It’s the third time this summer that falling has turned into flying.</p>
@@ -308,7 +308,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>Aug 17</time><span class="oh-emotion" data-emotion="grief">Grief</span></p>
                             <h3 class="oh-dream-title">The dog waiting at the station</h3>
-                            <p class="oh-dream-excerpt">Our old dog was waiting on the platform, the way she used to wait by the door. She has been gone for two years.</p>
+                            <p class="oh-dream-excerpt" data-insight="Those few steps together on the platform might be a chance to meet again for one last goodbye." data-question="Which little gesture of hers would you take on the train?">Our old dog was waiting on the platform, the way she used to wait by the door. She has been gone for two years.</p>
                             <details class="oh-dream-more">
                                 <summary>Open entry</summary>
                                 <p class="oh-dream-rest">She wagged her tail and walked beside me until the train arrived. I knew I couldn’t take her with me. I cried when I woke up, but it was the good kind of crying.</p>

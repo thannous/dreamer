@@ -164,7 +164,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>23 de set.</time><span class="oh-emotion" data-emotion="disorientation">Desorientação</span></p>
                             <h3 class="oh-dream-title">A escada que não existia</h3>
-                            <p class="oh-dream-excerpt">Eu estava na casa da minha avó, mas havia uma escada que eu nunca tinha visto. Lá em cima, uma porta azul zumbia.</p>
+                            <p class="oh-dream-excerpt" data-insight="Essa escada desconhecida pode levar a uma parte da história da sua família que você ainda não conhece." data-question="Que voz você gostaria de ouvir atrás da porta azul?">Eu estava na casa da minha avó, mas havia uma escada que eu nunca tinha visto. Lá em cima, uma porta azul zumbia.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">Conheço aquela casa de cor e, mesmo assim, cada degrau deixava o corredor mais comprido. Quando toquei a porta, ela estava morna, como se alguém respirasse do outro lado. Acordei antes de abrir e ainda quero saber o que havia ali.</p>
@@ -180,7 +180,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>21 de set.</time><span class="oh-emotion" data-emotion="joy">Alegria</span></p>
                             <h3 class="oh-dream-title">Voando sobre o porto</h3>
-                            <p class="oh-dream-excerpt">Saí do píer e simplesmente continuei subindo. Lá embaixo, os barcos pareciam lanternas de papel na água.</p>
+                            <p class="oh-dream-excerpt" data-insight="A risada da sua irmã parece trazer você para perto dela, mesmo lá no alto sobre o porto." data-question="Que peso você deixou para trás no píer?">Saí do píer e simplesmente continuei subindo. Lá embaixo, os barcos pareciam lanternas de papel na água.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">Nenhum esforço, só um vento morno debaixo dos braços. Eu ouvia minha irmã rindo em algum lugar lá embaixo. Pela primeira vez em semanas, acordei leve.</p>
@@ -196,7 +196,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>18 de set.</time><span class="oh-emotion" data-emotion="serenity">Serenidade</span></p>
                             <h3 class="oh-dream-title">A maré entrou na cozinha</h3>
-                            <p class="oh-dream-excerpt">A água subiu pelo chão da cozinha, clara e morna. Ninguém se apavorou; a gente continuou pondo a mesa.</p>
+                            <p class="oh-dream-excerpt" data-insight="O chá que seu pai serve parece abrir espaço para o inesperado no aconchego de um gesto cotidiano." data-question="Quem você gostaria de ter à mesa em meio aos peixes?">A água subiu pelo chão da cozinha, clara e morna. Ninguém se apavorou; a gente continuou pondo a mesa.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">Peixes passavam pela geladeira e a luz atravessava a água em fitas longas. Meu pai servia o chá como se nada tivesse mudado. Era calmo, quase uma bênção.</p>
@@ -212,7 +212,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>15 de set.</time><span class="oh-emotion" data-emotion="fear">Medo</span></p>
                             <h3 class="oh-dream-title">Perseguida numa floresta de portas</h3>
-                            <p class="oh-dream-excerpt">Alguma coisa vinha atrás de mim entre as árvores. Cada tronco tinha uma porta, e todas davam para a mesma floresta.</p>
+                            <p class="oh-dream-excerpt" data-insight="As portas que dão na mesma floresta podem traduzir a aflição de ter que escolher às pressas." data-question="Que paisagem você gostaria de ver além da próxima porta?">Alguma coisa vinha atrás de mim entre as árvores. Cada tronco tinha uma porta, e todas davam para a mesma floresta.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">Nunca vi o que me seguia, só ouvia os galhos estalando cada vez mais perto. Eu escolhia portas, cada vez mais rápido. Acordei com o coração disparado e gravei antes que escapasse.</p>
@@ -228,7 +228,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>12 de set.</time><span class="oh-emotion" data-emotion="helplessness">Impotência</span></p>
                             <h3 class="oh-dream-title">Meus dentes eram de vidro</h3>
-                            <p class="oh-dream-excerpt">Eu ia fazer uma apresentação e senti meus dentes virando vidro. Não tive coragem de dizer uma palavra.</p>
+                            <p class="oh-dream-excerpt" data-insight="Talvez os pequenos arco-íris revelem uma beleza delicada que só você consegue enxergar." data-question="Que palavras ficaram guardadas atrás do sorriso de vidro?">Eu ia fazer uma apresentação e senti meus dentes virando vidro. Não tive coragem de dizer uma palavra.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">Todo mundo esperava. Quando finalmente sorri, a luz passou direto por eles e fez pequenos arco-íris na parede. O estranho é que ninguém percebeu, só eu.</p>
@@ -244,7 +244,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>9 de set.</time><span class="oh-emotion" data-emotion="urgency">Urgência</span></p>
                             <h3 class="oh-dream-title">O carro sem motorista</h3>
-                            <p class="oh-dream-excerpt">Eu estava no banco de trás e o do motorista estava vazio. A estrada acabava num penhasco e a gente seguia em frente.</p>
+                            <p class="oh-dream-excerpt" data-insight="O volante cada vez mais distante pode refletir o medo de não poder escolher o próprio caminho." data-question="O que sobra da pressa quando a queda fica mais lenta?">Eu estava no banco de trás e o do motorista estava vazio. A estrada acabava num penhasco e a gente seguia em frente.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">Tentei passar para a frente, mas o carro não parava de esticar. Depois caímos, devagar, como se fosse mel. Acordei um pouco antes do chão.</p>
@@ -260,7 +260,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>5 de set.</time><span class="oh-emotion" data-emotion="tenderness">Ternura</span></p>
                             <h3 class="oh-dream-title">Um gato que sabia meu nome</h3>
-                            <p class="oh-dream-excerpt">Um gato cinza estava na janela do meu antigo apartamento e disse meu nome bem baixinho, como se estivesse me esperando.</p>
+                            <p class="oh-dream-excerpt" data-insight="A voz suave do gato parece fazer um carinho na pessoa que você era quando morava ali." data-question="O que ainda há nos bolsos daquele casaco perdido?">Um gato cinza estava na janela do meu antigo apartamento e disse meu nome bem baixinho, como se estivesse me esperando.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">Ele me levou por cômodos que eu tinha esquecido: minha primeira escrivaninha, um casaco que perdi anos atrás. No fim, se enroscou na luz e eu me senti perdoada por algo que não sabia nomear.</p>
@@ -276,7 +276,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>30 de ago.</time><span class="oh-emotion" data-emotion="loneliness">Solidão</span></p>
                             <h3 class="oh-dream-title">Fogo no lago congelado</h3>
-                            <p class="oh-dream-excerpt">Uma fogueira queimava no meio de um lago congelado. Andei até ela por horas e ela nunca chegava mais perto.</p>
+                            <p class="oh-dream-excerpt" data-insight="A fogueira fora de alcance talvez conte um pouco da saudade que você sente do calor de quem ama." data-question="Que voz você gostaria de ouvir ecoando sobre o gelo?">Uma fogueira queimava no meio de um lago congelado. Andei até ela por horas e ela nunca chegava mais perto.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">O gelo cantava sob meus pés. Eu via pessoas que amo sentadas em volta do fogo, mas elas não me ouviam chamar. Acordei gelado e muito quieto.</p>
@@ -292,7 +292,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>24 de ago.</time><span class="oh-emotion" data-emotion="serenity">Serenidade</span></p>
                             <h3 class="oh-dream-title">Cair e depois flutuar</h3>
-                            <p class="oh-dream-excerpt">Escorreguei de um telhado e caí por muito tempo. No meio do caminho, a queda virou flutuação.</p>
+                            <p class="oh-dream-excerpt" data-insight="O medo parece se desfazer no instante em que seu olhar encontra as luzes da cidade." data-question="Qual daquelas luzes mais atrai o seu olhar?">Escorreguei de um telhado e caí por muito tempo. No meio do caminho, a queda virou flutuação.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">As luzes da cidade se espalhavam embaixo de mim como uma galáxia lenta. Parei de ter medo no instante em que decidi olhar em volta. É a terceira vez neste verão que cair vira voar.</p>
@@ -308,7 +308,7 @@
                         <div class="oh-dream-body">
                             <p class="oh-dream-meta"><time>17 de ago.</time><span class="oh-emotion" data-emotion="grief">Luto</span></p>
                             <h3 class="oh-dream-title">A cachorra que esperava na estação</h3>
-                            <p class="oh-dream-excerpt">Nossa cachorra velhinha esperava na plataforma, do jeito que esperava na porta. Ela se foi há dois anos.</p>
+                            <p class="oh-dream-excerpt" data-insight="Talvez a caminhada na plataforma seja um jeito de ter mais um instante ao lado dela para se despedir." data-question="Que gesto da sua cachorra você levaria no trem?">Nossa cachorra velhinha esperava na plataforma, do jeito que esperava na porta. Ela se foi há dois anos.</p>
                             <details class="oh-dream-more">
                                 <summary>Abrir registro</summary>
                                 <p class="oh-dream-rest">Abanava o rabo e andou do meu lado até o trem chegar. Eu sabia que não podia levá-la comigo. Chorei ao acordar, mas foi um choro bom.</p>

@@ -1,0 +1,129 @@
+import { attachDreamDrag } from './dream-drag.js';
+
+function dreamArrows(move) {
+  const labels = {
+    en: ['Previous dream', 'Next dream'], fr: ['Rêve précédent', 'Rêve suivant'],
+    de: ['Vorheriger Traum', 'Nächster Traum'], es: ['Sueño anterior', 'Sueño siguiente'],
+    it: ['Sogno precedente', 'Sogno successivo'], pt: ['Sonho anterior', 'Próximo sonho'],
+  };
+  const names = labels[document.documentElement.lang.slice(0, 2)] || labels.en;
+  return [-1, 1].map((direction, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'oh-dream-nav oh-gallery' + (direction < 0 ? '-prev' : '-next');
+    button.textContent = direction < 0 ? '←' : '→';
+    button.setAttribute('aria-label', names[index]);
+    button.addEventListener('click', event => move(direction, event));
+    return button;
+  });
+}
+
+// Keep the original article and its reader. Only the caption changes at the
+// second stop, so the painting, title and focus stay put on a round trip.
+export function createDreamGallery(stage, map) {
+  const slots = [...stage.querySelectorAll('.oh-dream-slot')];
+  const entries = slots.map(slot => {
+    const card = slot.querySelector('.oh-dream');
+    const image = card.querySelector('.oh-dream-img');
+    const portrait = document.createElement('div');
+    portrait.className = 'oh-portrait';
+    image.before(portrait);
+    const frame = document.createElement('div');
+    frame.className = 'oh-portrait-frame';
+    frame.append(image);
+    portrait.append(frame);
+    const excerpt = card.querySelector('.oh-dream-excerpt');
+    const open = card.querySelector('.oh-dream-open');
+    open.textContent = card.querySelector('summary').textContent;
+    const caption = document.createElement('div');
+    caption.className = 'oh-gallery-caption';
+    excerpt.before(caption);
+    caption.append(excerpt, open);
+    const analysis = document.createElement('div');
+    analysis.className = 'oh-analysis-demo';
+    analysis.innerHTML = '<p class="oh-analysis-insight"></p><p class="oh-analysis-question"></p>';
+    analysis.firstElementChild.textContent = excerpt.dataset.insight;
+    analysis.lastElementChild.textContent = excerpt.dataset.question;
+    caption.after(analysis);
+    return { slot, card, image, portrait, caption, excerpt, open, analysis };
+  });
+  const controls = document.createElement('div');
+  controls.className = 'oh-gallery-controls';
+  const position = document.createElement('span');
+  position.setAttribute('aria-live', 'polite');
+  position.setAttribute('aria-atomic', 'true');
+  let selected = -1;
+  let phase = 0;
+  let onMapSelection;
+  let progress = 0;
+  const approach = ({ image, portrait }) => {
+    image.style.transform = `scale(${1 + progress * 0.075})`;
+    portrait.style.setProperty('--oh-glide', `${progress * 24}%`);
+  };
+  const render = () => {
+    const { caption, analysis, open } = entries[selected];
+    caption.inert = phase !== 0;
+    analysis.inert = phase !== 1;
+    prev.disabled = phase === 2 && selected === 0;
+    next.disabled = phase === 2 && selected === entries.length - 1;
+    if (phase !== 0 && open === document.activeElement) next.focus({ preventScroll: true });
+  };
+  const show = index => {
+    if (selected === index) return;
+    const prev = entries[selected];
+    const next = entries[index];
+    const focused = prev?.open === document.activeElement;
+    entries.forEach(({ slot }, i) => { slot.hidden = i !== index; });
+    selected = index;
+    approach(next);
+    next.card.append(map);
+    render();
+    position.textContent = String(index + 1).padStart(2, '0') + ' / ' + entries.length;
+    if (focused && phase === 0) next.open.focus({ preventScroll: true });
+  };
+  const move = (direction, event) => {
+    const target = selected + direction;
+    if (phase === 2 && (target < 0 || target >= entries.length)) return;
+    show((target + entries.length) % entries.length);
+    if (phase === 2) onMapSelection?.(event?.detail === 0);
+  };
+  const [prev, next] = dreamArrows(move);
+  controls.append(prev, position, next);
+  stage.append(controls);
+  const detach = attachDreamDrag(stage, move);
+  const onKey = event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1, event);
+  };
+  stage.addEventListener('keydown', onKey);
+  show(0);
+  return {
+    get index() { return selected; },
+    set onMapSelection(callback) { onMapSelection = callback; },
+    update(step, position) {
+      if (phase !== step) {
+        phase = step;
+        render();
+      }
+      if (progress === position) return;
+      progress = position;
+      approach(entries[selected]);
+    },
+    destroy() {
+      detach();
+      stage.removeEventListener('keydown', onKey);
+      controls.remove();
+      entries.forEach(({ slot, card, image, portrait, caption, excerpt, open, analysis }) => {
+        slot.hidden = false;
+        image.style.transform = '';
+        portrait.replaceWith(image);
+        caption.replaceWith(excerpt);
+        open.textContent = '';
+        card.append(open);
+        analysis.remove();
+      });
+    },
+  };
+}

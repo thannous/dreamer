@@ -1,7 +1,6 @@
 import { initStarmapSteps } from './starmap-steps.js';
 import { initDreamJourney } from './dream-journey.js';
 import { initDreamHeadings } from './dream-headings.js';
-import { attachDreamDrag } from './dream-drag.js';
 import { createLandscapeLight } from './dream-landscapes.js';
 import { initSharedSky } from './shared-sky.js';
 import { initDreamPreview } from './dream-preview.js';
@@ -304,122 +303,9 @@ const initDawn = () => {
   update();
 };
 
-/* ------------------------------------------------------------------ */
-/* Dream: the example entries float on a Fibonacci sphere in CSS 3D.   */
-/* ------------------------------------------------------------------ */
-
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-
-const initDreamSpace = (journey) => {
-  const space = document.querySelector('.oh-dreamspace');
-  const list = space?.querySelector('.oh-dream-list');
-  if (!space || !list || !CSS.supports('transform-style', 'preserve-3d')) return null;
-  const slots = Array.from(list.querySelectorAll('.oh-dream-slot'));
-  if (slots.length < 4) return null;
-  html.classList.add('exp-3d');
-
-  const vectors = slots.map((slot, i) => {
-    const y = 1 - ((i + 0.5) * 2) / slots.length;
-    const r = Math.sqrt(1 - y * y);
-    const theta = i * GOLDEN_ANGLE;
-    return { x: Math.cos(theta) * r, y, z: Math.sin(theta) * r };
-  });
-
-  let radius = 300;
-  const layout = () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const cardWidth = w < 700 ? 150 : w < 1100 ? 188 : 214;
-    radius = clamp(Math.min(w * 0.46, h * 0.5), 175, 440);
-    space.style.setProperty('--card-w', `${cardWidth}px`);
-    slots.forEach((slot, i) => {
-      const { x, y, z } = vectors[i];
-      const yaw = Math.atan2(x, z);
-      const pitch = -Math.asin(y);
-      slot.style.transform = `rotateY(${yaw.toFixed(4)}rad) rotateX(${pitch.toFixed(4)}rad) translateZ(${radius.toFixed(0)}px)`;
-    });
-  };
-  layout();
-  window.addEventListener('resize', layout);
-
-  const state = { drift: 0, dragYaw: 0, dragPitch: 0, velocity: 0, dragging: false, paused: false, visible: false };
-  let last = performance.now();
-  let raf = 0;
-  let fading = false;
-  const canAnimate = () => state.visible && !state.paused && !document.hidden && (!journey || journey.cardsActive) && !html.classList.contains('exp-intro-pending');
-  const opacities = slots.map(() => -1);
-
-  const tick = (now) => {
-    raf = 0;
-    if (!canAnimate()) return;
-    const dt = Math.min(64, now - last);
-    last = now;
-    if (!state.dragging) {
-      state.drift += dt * 0.00007;
-      state.dragYaw += state.velocity;
-      state.velocity *= 0.94;
-    }
-    // The journey already measured scroll geometry this frame.
-    const rect = journey ? null : space.getBoundingClientRect();
-    const p = journey ? journey.cardsProgress : clamp(-rect.top / Math.max(1, rect.height - window.innerHeight), 0, 1);
-    const approach = smooth(clamp(p / 0.72, 0, 1));
-    const wake = smooth(clamp((p - 0.74) / 0.26, 0, 1));
-    const yaw = state.drift + p * Math.PI * 1.1 + state.dragYaw;
-    const pitch = 0.16 * Math.sin(state.drift * 0.8) + (p - 0.4) * 0.4 + state.dragPitch;
-    const dolly = -radius * 0.85 + approach * radius * 0.95 - wake * radius * 2.6;
-    list.style.transform = `translate3d(0, 0, ${dolly.toFixed(1)}px) rotateX(${pitch.toFixed(4)}rad) rotateY(${yaw.toFixed(4)}rad)`;
-
-    const cy = Math.cos(yaw);
-    const sy = Math.sin(yaw);
-    const cp = Math.cos(pitch);
-    const sp = Math.sin(pitch);
-    vectors.forEach((v, i) => {
-      const z1 = -v.x * sy + v.z * cy;
-      const zc = v.y * sp + z1 * cp;
-      const facing = clamp((zc + 0.15) / 1.15, 0, 1);
-      const opacity = Math.round((0.28 + 0.72 * facing) * (1 - wake) * 100) / 100;
-      if (opacity !== opacities[i]) {
-        opacities[i] = opacity;
-        slots[i].style.opacity = String(opacity);
-        slots[i].classList.toggle('is-back', zc < -0.05);
-      }
-    });
-    if (fading !== (wake > 0.15)) {
-      fading = wake > 0.15; space.classList.toggle('is-fading', fading);
-    }
-    if (canAnimate()) raf = window.requestAnimationFrame(tick);
-  };
-  const start = () => {
-    if (!raf && canAnimate()) {
-      last = performance.now();
-      raf = window.requestAnimationFrame(tick);
-    }
-  };
-  new IntersectionObserver((entries) => {
-    state.visible = entries[0].isIntersecting;
-    start();
-  }).observe(space.querySelector('.oh-dreamspace-stage'));
-  document.addEventListener('visibilitychange', start);
-  document.addEventListener('dream-journey-change', start);
-  document.addEventListener('dream-sky-visibility-change', start);
-  new MutationObserver(start).observe(html, { attributes: true, attributeFilter: ['class'] });
-
-  attachDreamDrag(space.querySelector('.oh-dreamspace-stage'), state, clamp);
-
-  return {
-    pause: () => {
-      state.paused = true;
-    },
-    resume: () => {
-      state.paused = false;
-      start();
-    },
-  };
-};
-
 /* FLIP lightbox: an entry grows from its card into the full page the app
  * would show. Transform and opacity only; Escape or the backdrop closes. */
-const initLightbox = (space, enhanced = true) => {
+const initLightbox = (enhanced = true) => {
   const section = document.querySelector('.oh-dreams');
   if (!section) return;
   let labels = {};
@@ -481,7 +367,6 @@ const initLightbox = (space, enhanced = true) => {
     close.setAttribute('aria-label', labels.close || 'Close');
     close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-    space?.pause();
     activeLenis?.stop();
     document.documentElement.classList.add('oh-lightbox-open');
     document.dispatchEvent(new Event('dream-dialog-change'));
@@ -522,7 +407,6 @@ const initLightbox = (space, enhanced = true) => {
         document.documentElement.classList.remove('oh-lightbox-open');
         document.dispatchEvent(new Event('dream-dialog-change'));
         activeLenis?.start();
-        space?.resume();
         trigger.focus({ preventScroll: true });
       }, reduced ? 0 : 190);
     };
@@ -1336,7 +1220,6 @@ const bootEnhanced = async (heroReady) => {
     html.classList.add('exp-motion');
     initReveals();
     initDawn();
-    dreamSpace = initDreamSpace(journey);
     await yieldToMain();
     initCapture();
     initStarmap(journey);
@@ -1382,12 +1265,8 @@ initFeatures();
 initReadout();
 // The cover is interactive before the optional scroll scenes load. The
 // static tier keeps native details for the entries further down the page.
-let dreamSpace;
-initDreamPreview(initLightbox({
-  pause: () => dreamSpace?.pause(),
-  resume: () => dreamSpace?.resume(),
-}, tier !== 'static'));
-// Start the lightweight video immediately; defer the heavier 3D scenes to idle.
+initDreamPreview(initLightbox(tier !== 'static'));
+// Start the lightweight video immediately; defer the scroll scenes to idle.
 const heroReady = tier === 'static' ? Promise.resolve() : initFilm(tier === 'full');
 
 if (tier === 'static') {
