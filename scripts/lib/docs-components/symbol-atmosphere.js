@@ -107,4 +107,22 @@ function focusHero(config) {
   }
 }
 
-module.exports = { focusHero, sharedTextures, symbolAtmosphere };
+// A WebP can have transparent margins beyond a vignette. Our replacement
+// highlights follow a new path, so the same crop can hide the entire effect.
+// Keep both sizes of a scene aligned, retaining intentional oversized washes.
+function frameSceneLights({ atmosphere, surfaces }) {
+  if (!atmosphere.replace.length) return;
+  for (const surface of surfaces) {
+    if (!surface.name.startsWith('scene-')) continue;
+    for (const scene of Object.values(surface.scenes)) {
+      for (const layer of scene.layers) {
+        if (!atmosphere.replace.includes(layer.channel)) continue;
+        const [x, y, w, h] = layer.box;
+        if (w > 1 || h > 1) continue;
+        layer.box = [Math.max(0, Math.min(x, 1 - w)), Math.max(0, Math.min(y, 1 - h)), w, h];
+      }
+    }
+  }
+}
+
+module.exports = { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere };

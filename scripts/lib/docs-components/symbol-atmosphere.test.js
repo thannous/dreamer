@@ -3,7 +3,7 @@
 const manifest = require('../../../data/site-manifest.json');
 const packs = require('../../../docs-src/config/symbol-atlas-six-assets.json');
 const { atlasSixLayerSrc } = require('../atlas-motion');
-const { focusHero, sharedTextures, symbolAtmosphere } = require('./symbol-atmosphere');
+const { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere } = require('./symbol-atmosphere');
 
 const symbols = Object.values(manifest.collections.symbols.entries)
   .filter(entry => entry.type === 'symbol')
@@ -66,4 +66,21 @@ it('separates moving planes with matching bounds and preserves explicit depth', 
   expect(flow.depth[0] * drift.depth[0]).toBeLessThan(0);
   expect(Math.abs(flow.depth[1])).toBeGreaterThan(Math.abs(drift.depth[1]));
   expect(fixed.depth).toEqual([0, -0.5]);
+});
+
+it('keeps the whale glint inside the thumbnail and expanded scene without cropping other art', () => {
+  const box = [0.325, -0.275, 0.55, 0.55];
+  const wash = [-0.3, -0.3, 1.6, 1.6];
+  const surfaces = ['scene-proche', 'scene-proche-expanded', 'plate'].map(name => ({
+    name, scenes: { proche: { layers: [
+      { channel: 'a', box }, { channel: 'b', box }, { channel: 'b', box: wash },
+    ] } },
+  }));
+  frameSceneLights({ atmosphere: { replace: ['b'] }, surfaces });
+  for (const surface of surfaces) {
+    const [original, glint, oversized] = surface.scenes.proche.layers;
+    expect(original.box).toEqual(box);
+    expect(oversized.box).toEqual(wash);
+    expect(glint.box).toEqual(surface.name === 'plate' ? box : [0.325, 0, 0.55, 0.55]);
+  }
 });
