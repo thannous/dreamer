@@ -29,6 +29,8 @@
 // when the commit changes those paths since origin/master. A release runs
 // every check for its target, including those with `when` on a clean master.
 
+import { availableParallelism } from 'node:os';
+
 // Markdown and planning documents feed no compiler and no linter.
 const DOCS = ['**/*.md', '**/*.mdx', 'doc_web_interne/**', 'marketing/**', 'specs/**'];
 
@@ -235,7 +237,8 @@ const MOBILE_VERSIONS = [
 // What the atlas tooling tests load: the tools and every local module they import (the config
 // test walks those imports), and the catalogue and atlas configuration they copy from the checkout.
 const ATLAS_TOOLS = [
-  'scripts/test-atlas-tools.mjs', 'scripts/atlas-pack.mjs', 'scripts/atlas-handoff.mjs', 'scripts/atlas-qualification-receipt.mjs',
+  'scripts/test-atlas-tools.mjs', 'scripts/atlas-pack-cases.mjs', 'scripts/atlas-workflow-cases.mjs', 'scripts/atlas-tools-fixtures.mjs',
+  'scripts/atlas-pack.mjs', 'scripts/atlas-handoff.mjs', 'scripts/atlas-qualification-receipt.mjs',
   'scripts/atlas-review-gallery.mjs', 'scripts/symbol-rollout-report.mjs', 'scripts/atlas-pack.example.json', 'scripts/atlas-review-pages.example.json',
   // Reached through the imports of the files above.
   'scripts/lib/atlas-pack-contract.mjs', 'scripts/lib/atlas-paths.mjs', 'scripts/lib/symbol-locales.js', 'apps/site/dependencies.js',
@@ -389,6 +392,15 @@ const UNIT_TESTS = ['!**/__tests__/', '!**/*.test.*', '!**/*.snap'];
 // journey (isDocumentPath in tools/e2e/zones.mjs). Last in a scope: a negation
 // takes back what the globs before it took.
 const APP_DOCUMENTS = ['!**/*.md', '!**/*.mdx'];
+
+// Only the site's release shards. On the Mac mini eight competing renderers
+// delayed scene taps. Keep the runner's default for CI, explicit budgets
+// and other hosts, including small machines with fewer than eight cores.
+export function siteShardEnv(host, cores, env) {
+  if (host !== 'darwin' || cores < 8 || env.E2E_WORKERS !== undefined
+      || !['', '0', 'false'].includes(env.CI ?? '')) return {};
+  return { E2E_WORKERS: '4' };
+}
 
 // The verifier also uses this config from outside the checkout.
 export const SMOKE_STACK = Object.freeze([
@@ -855,10 +867,10 @@ export default {
     },
     // The atlas tooling of the site (pack, handoff, receipt, gallery, rollout report). Its tests copy
     // the live catalogue and atlas configuration into scratch repositories, so a content change that
-    // breaks an expectation fails here, in the PR that makes it: unrun, one had drifted red. 13 s.
+    // breaks an expectation fails here, in the PR that makes it: unrun, one had drifted red.
     {
       name: 'atlas-tools',
-      command: 'node --test scripts/test-atlas-tools.mjs',
+      command: 'node --test scripts/atlas-pack-cases.mjs scripts/atlas-workflow-cases.mjs',
       parallel: true,
       ...scoped(ATLAS_TOOLS),
     },
@@ -1074,6 +1086,7 @@ export default {
     {
       name: 'testerarmy-site',
       command: 'npm run test:testerarmy:site',
+      env: siteShardEnv(process.platform, availableParallelism(), process.env),
       // Release the machine lock between SDK shards. Only the complete union qualifies.
       e2eShards: 4,
       kinds: ['release'],

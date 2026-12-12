@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, webWorkerCount, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
 test('the device driver matches the version required by the TesterArmy mobile engine', () => {
   const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));
@@ -181,22 +181,6 @@ test('qualifying SDK children run in CI mode without colour whatever the caller 
     assert.equal(child.CI, '1'); assert.equal(child.NO_COLOR, '1'); assert.equal(child.PATH, '/usr/bin');
     assert.deepEqual(caller, unchanged, 'run.mjs picks its web worker count from the caller\'s own CI');
   }
-});
-test('only local Mac site shards cap browser contention, preserving explicit and CI budgets', () => {
-  const shard = { E2E_SITE_SHARDS: '4' };
-  for (const CI of [undefined, '', '0', 'false']) {
-    assert.equal(webWorkerCount('site', { ...shard, CI }, 18, 'darwin'), '4');
-  }
-  assert.equal(webWorkerCount('site', shard, 2, 'darwin'), '1');
-  assert.equal(webWorkerCount('site', shard, 6, 'darwin'), '3');
-  assert.equal(webWorkerCount('site', {}, 18, 'darwin'), '8');
-  for (const host of ['win32', 'linux']) assert.equal(webWorkerCount('site', shard, 18, host), '8');
-  for (const product of ['dreamer', 'lucid', 'meditation', 'backend']) {
-    assert.equal(webWorkerCount(product, shard, 18, 'darwin'), '8');
-  }
-  assert.equal(webWorkerCount('site', { ...shard, CI: '1' }, 18, 'darwin'), '1');
-  assert.equal(webWorkerCount('site', { ...shard, E2E_WORKERS: '7' }, 18, 'darwin'), '7');
-  assert.equal(webWorkerCount('branch', { E2E_WORKERS: '7' }, 18, 'darwin'), '1');
 });
 test('persistent source/test input mutation fails, declared output changes do not claim source clean', () => {
   const stable = structuredClone(before); stable.outputs = { 'docs-src/static/js/experience/experience.js': sha('output') };

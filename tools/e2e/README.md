@@ -309,9 +309,10 @@ step lists tests and validates evidence without requesting the heavy lock
 or another PR turn. It can overlap another job's CPU and disk use. The
 verifier still waits for collection and rejects a failed or interrupted run.
 
-Local site shards use up to four workers on macOS to limit rendering
-contention. Other local web runs still default to half the logical cores,
-up to eight. CI defaults to one. Set `E2E_WORKERS` to compare budgets.
+The local site release check limits each shard to four workers on macOS
+to reduce rendering contention. Standalone runs (including manual
+`--shard`) still default to half the logical cores, up to eight.
+CI defaults to one. Set `E2E_WORKERS` to compare budgets.
 Every site journey gets an isolated browser context, even within one
 file. Keep site tests independent of worker-local
 state and shared hooks. Collection checks the four shard identities, the

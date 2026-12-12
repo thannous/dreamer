@@ -618,14 +618,25 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   expect(wide.hero.width).toBe(2560);
   await sample('pack-' + page.id + '-2560-hero');
 
-  for (const name of ['plate', ...page.scenes.map(scene => 'scene-' + scene)]) {
-    await browser.evaluate((surface: string) => {
-      document.querySelector('[data-living-surface="' + surface + '"]')!.scrollIntoView({ block: 'center', behavior: 'instant' });
-      return window.scrollY;
-    }, name);
-    await moving(name);
-    if (name === 'plate') await sample('pack-' + page.id + '-2560-plate');
-  }
+  await browser.evaluate(() => {
+    document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return window.scrollY;
+  });
+  await moving('plate');
+  await sample('pack-' + page.id + '-2560-plate');
+
+  // As in the atlas and lot journeys, centre the whole list. Every thumbnail
+  // must be on screen and animate both of its own layers in the same window.
+  const thumbnails = page.scenes.map(scene => 'scene-' + scene);
+  const visible = await browser.evaluate((names: string[]) => {
+    document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return names.map(name => {
+      const box = document.querySelector('[data-living-surface="' + name + '"]')!.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth;
+    });
+  }, thumbnails);
+  expect(visible, page.id).toEqual(thumbnails.map(() => true));
+  await expectMovingPaintings(browser, page.id, thumbnails);
   for (const scene of page.scenes) {
     const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
     await screen.getByText(label, { exact: true }).first().tap();

@@ -4,7 +4,7 @@
 // must exist and retain the former CircleCI validation portfolio. The frozen
 // list below prevents an edit from silently dropping that local coverage.
 
-const { execFile, execFileSync, spawnSync } = require('node:child_process');
+const { exec, execFile, execFileSync, spawnSync } = require('node:child_process');
 const { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -318,6 +318,22 @@ describe('verify-local.config.mjs', () => {
     expect(config.stripEnv).toEqual(['VERIFY_LOCAL_KEEP_FAILED']);
   });
 
+  it('limits only local site release shards on larger Macs and leaves explicit budgets alone', () => {
+    const budgets = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
+      `import config, { siteShardEnv } from './verify-local.config.mjs';
+       import { availableParallelism } from 'node:os';
+       const local = env => siteShardEnv('darwin', 18, env);
+       process.stdout.write(JSON.stringify([
+         local({}), local({ CI: 'false' }), local({ CI: 'true' }), local({ E2E_WORKERS: '6' }),
+         siteShardEnv('darwin', 6, {}), siteShardEnv('linux', 18, {}),
+         config.checks.find(c => c.name === 'testerarmy-site').env,
+         siteShardEnv(process.platform, availableParallelism(), process.env),
+       ]));`], { cwd: ROOT, encoding: 'utf8' }));
+    expect(budgets.slice(0, 6)).toEqual([{ E2E_WORKERS: '4' }, { E2E_WORKERS: '4' }, {}, {}, {}, {}]);
+    expect(budgets[6]).toEqual(budgets[7]);
+    expect(config.checks.filter(check => check.name !== 'testerarmy-site' && check.env?.E2E_WORKERS !== undefined)).toEqual([]);
+  });
+
   it('verify:release runs the app checks the web app publish requires; verify:release:site runs the site campaign instead', () => {
     // The site publish asks the guard for the site target, so the backend journey and the app
     // campaigns never hold back noctalia.app, and the site campaign never holds back the app.
@@ -423,7 +439,9 @@ describe('verify-local.config.mjs', () => {
     expect(uncovered).toEqual([]);
   });
 
-  it('scopes both typechecks to every tracked file the two tsc programs read', async () => {
+  // The compiler inventories and the DB read recorder are independent.
+  // Only these two cases overlap. Jest still reports each result separately.
+  it.concurrent('scopes both typechecks to every tracked file the two tsc programs read', async () => {
     // A file tsc reads but TYPESCRIPT leaves out would let a PR changing only
     // that file skip both typechecks, or reuse an old pass.
     const files = new Set(tracked());
@@ -502,7 +520,7 @@ describe('verify-local.config.mjs', () => {
     ])).toEqual([]);
   });
 
-  it('scopes db-contracts to every tracked file its tests read', () => {
+  it.concurrent('scopes db-contracts to every tracked file its tests read', async () => {
     // These tests read migrations and sources as files, which no import graph
     // shows: they run here with every file they read recorded.
     const check = checkNamed('db-contracts');
@@ -510,11 +528,10 @@ describe('verify-local.config.mjs', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-db-reads-'));
     try {
       writeFileSync(path.join(dir, 'recorder.cjs'), READ_RECORDER);
-      const run = spawnSync(check.command, {
-        cwd: ROOT, shell: true, encoding: 'utf8', maxBuffer: 64 << 20,
+      await promisify(exec)(check.command, {
+        cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20,
         env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(path.join(dir, 'recorder.cjs'))}`, SCOPE_READS_ROOT: ROOT, SCOPE_READS_DIR: dir },
       });
-      expect({ status: run.status, output: run.status === 0 ? '' : `${run.stdout}${run.stderr}` }).toEqual({ status: 0, output: '' });
       const files = new Set(tracked());
       const dirs = new Set([...files].flatMap((file) => file.split('/').slice(0, -1).map((_, index, parts) => parts.slice(0, index + 1).join('/'))));
       const reads = new Set(readdirSync(dir).filter((name) => name.endsWith('.reads'))
