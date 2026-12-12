@@ -85,7 +85,7 @@ import {
   isResumableAnalysisRequest,
 } from '@/apps/dreamer/features/analysis/request';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
-import { deriveDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/apps/dreamer/core/dream/utils';
+import { isDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/apps/dreamer/core/dream/utils';
 import {
   buildReflectionResumeHref,
   getDreamAnalysisState,
@@ -670,7 +670,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     return () => { latestMetadataDreamRef.current = undefined; };
   }, [dream]);
   const hasUncategorizedDraft = Boolean(dream && !dream.isAnalyzed && dream.analysisStatus !== 'pending'
-    && !dream.theme && dream.title === deriveDraftTitle(dream.transcript, ''));
+    && !dream.theme && isDraftTitle(dream.title, dream.transcript));
   const needsMetadataRecovery = hasUncategorizedDraft && !initialCategorizationPending;
   // They start as the dream has them: the effect below then finds nothing to set on arrival,
   // and the page is not rendered a second time for it.
@@ -1657,7 +1657,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     const leave = () => {
       if (destination === 'sky' && dream) {
         const { id: star, ...identity } = getDreamRouteParams(dream);
-        router.navigate({ pathname: '/(tabs)/statistics', params: { star, ...identity } });
+        // Return to the tab stack under the dream. Pushing a new stack would
+        // keep another live sky (and all its stars) for every recorded dream.
+        router.dismissTo({ pathname: '/(tabs)/statistics', params: { star, ...identity } });
         return;
       }
       // Reuse the journal beneath this detail, preserving its filters and scroll.

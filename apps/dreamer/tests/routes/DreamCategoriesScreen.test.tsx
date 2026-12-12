@@ -219,6 +219,28 @@ describe('Dream categories screen', () => {
     });
   });
 
+  it('offers the recap alongside the first saved exchange, before the next questions', () => {
+    mockUseLocalSearchParams.mockReturnValue({ id: '123' });
+    const dream = { id: 123, title: 'L’éléphant au sommet de la grande roue' };
+    mockUseDreams.mockReturnValue({ dreams: [{ ...dream, chatHistory: [] }] });
+    const view = render(<DreamCategoriesScreen />);
+    expect(screen.queryByTestId(TID.Button.Exploration360Synthesis)).toBeNull();
+
+    mockUseDreams.mockReturnValue({ dreams: [{ ...dream, chatHistory: [
+      { id: 'u1', role: 'user', text: 'Quelle image ?', meta: { category: 'symbols' } },
+      { id: 'm1', role: 'model', text: 'La grande roue.' },
+    ] }] });
+    view.rerender(<DreamCategoriesScreen />);
+    const saved = screen.getByTestId('text.reflection.exchangeSaved');
+    const recap = screen.getByTestId(TID.Button.Exploration360Synthesis);
+    const questions = screen.getByText('dream_categories.explore_angle');
+    expect(saved.compareDocumentPosition(recap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(recap.compareDocumentPosition(questions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const axis of ['symbols', 'emotions', 'growth'] as const) {
+      expect(screen.getByTestId(TID.Button.DreamCategory(axis))).toBeTruthy();
+    }
+  });
+
   it('[B] Given a fully explored dream When pressing synthesis Then it opens the synthesis chat route', () => {
     mockUseLocalSearchParams.mockReturnValue({ id: '123' });
     mockUseDreams.mockReturnValue({

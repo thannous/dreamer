@@ -109,6 +109,11 @@ function DreamCategoriesScreen() {
               style={[styles.description, { color: tokens.text.secondary }]}>{t('dream_categories.exchange_saved')}</Text>
           </View> : null}
 
+          {/* Keep the recap with the exchange it follows, before any new questions wrap. */}
+          <Exploration360Panel hasSynthesis={status.hasSynthesis} canGenerateSynthesis={status.canGenerateSynthesis}
+            onSynthesisPress={openSynthesis} synthesisDisabled={!subscriptionReady} requiresPlus={!canUseSynthesis}
+            onReadSynthesisPress={openChat} variant="reflection" style={styles.recap} />
+
           <Text accessibilityRole="header" style={[styles.question, { color: tokens.text.primary }]}>{t('dream_categories.explore_angle')}</Text>
           <View>
             {status.progress.axes.map((axis, index) => {
@@ -132,10 +137,6 @@ function DreamCategoriesScreen() {
               </React.Fragment>;
             })}
           </View>
-
-          <Exploration360Panel hasSynthesis={status.hasSynthesis} canGenerateSynthesis={status.canGenerateSynthesis}
-            onSynthesisPress={openSynthesis} synthesisDisabled={!subscriptionReady} requiresPlus={!canUseSynthesis}
-            onReadSynthesisPress={openChat} variant="reflection" style={styles.recap} />
 
           <Pressable onPress={openChat} testID={TID.Button.DreamFreeChat} accessibilityRole="button"
             style={({ pressed }) => [styles.openChat, pressed && styles.pressed]}>

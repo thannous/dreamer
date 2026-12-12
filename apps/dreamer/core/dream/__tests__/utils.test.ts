@@ -18,10 +18,28 @@ import {
   areDreamsEqualForLocalState,
   applyDreamUpdateIntent,
   buildRememberedDream,
+  deriveDraftTitle,
+  isDraftTitle,
   createDreamUpdateIntent,
   hasDreamUpdateIntentConflict,
   mergeAuthoritativeDreamIdentity,
 } from '../utils';
+
+describe('the first line on the seal', () => {
+  it('leaves whole words, respecting a boundary exactly at the limit', () => {
+    expect(deriveDraftTitle('Une barque dorée', '', 8)).toBe('Une…');
+    expect(deriveDraftTitle('Une barque dorée', '', 10)).toBe('Une barque…');
+    expect(deriveDraftTitle('Lune🌙dorée', '', 5)).toBe('Lune…');
+    expect(deriveDraftTitle('Ce soir\nUne porte', '')).toBe('Ce soir');
+  });
+
+  it('recognises earlier cuts for metadata recovery but never a custom title', () => {
+    const story = 'A quiet lake. '.repeat(8);
+    expect(isDraftTitle(deriveDraftTitle(story, ''), story)).toBe(true);
+    expect(isDraftTitle(`${story.slice(0, 64)}…`, story)).toBe(true);
+    expect(isDraftTitle('The lake', story)).toBe(false);
+  });
+});
 
 // Mock imageUtils
 jest.mock('../images', () => ({

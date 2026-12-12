@@ -187,7 +187,6 @@ jest.mock('expo-router', () => ({
   router: {
     back: jest.fn(),
     canGoBack: () => false,
-    navigate: jest.fn(),
     push: jest.fn(),
     replace: jest.fn(),
     dismissTo: jest.fn(),
@@ -527,7 +526,7 @@ describe('journal detail saved confirmation route', () => {
     mockCanAnalyzeNow = true;
     mockQuotaLoading = false;
     require('expo-router').router.push.mockClear();
-    require('expo-router').router.navigate.mockClear();
+    require('expo-router').router.dismissTo.mockClear();
     mockCanAnalyze.mockReset().mockResolvedValue(true);
     mockUser = { id: 'user-1' };
     mockQuotaStatus = null;
@@ -670,7 +669,7 @@ describe('journal detail saved confirmation route', () => {
     expect(star.contains(screen.getByTestId(TID.Button.DreamDetailPrimaryCta))).toBe(false);
     await act(async () => { fireEvent.click(star); });
     expect(mockTransitionOnboarding).toHaveBeenCalledWith({ type: 'CLEAR_PENDING_INTENT' });
-    expect(require('expo-router').router.navigate).toHaveBeenCalledWith({
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith({
       pathname: '/(tabs)/statistics', params: { star: '42', remoteId: '31', clientRequestId: 'persisted-original-42' },
     });
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
@@ -682,7 +681,7 @@ describe('journal detail saved confirmation route', () => {
     render(<JournalDetailScreen />);
     expect(screen.queryByTestId(TID.Component.SavedDreamMoment)).toBeNull();
     fireEvent.click(screen.getByTestId(TID.Button.SavedDreamStar));
-    expect(require('expo-router').router.navigate).toHaveBeenCalledTimes(1);
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledTimes(1);
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
   });
 

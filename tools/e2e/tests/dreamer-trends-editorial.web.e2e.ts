@@ -35,6 +35,8 @@ journey('a guest rereads two dreams linked by a house without AI', {
   await save(next);
   // With reduced motion the second save goes straight to the page, without the seal animation.
   await visible('btn.savedDream.star').tap();
+  // One live sky, even when the previous dream was also opened from its star.
+  await check(screen.getByTestId('screen.trends')).toHaveCount(1);
   await check(visible('trends.sky.pair')).toContainText('House');
   await check(screen.getByTestId('trends.sky.pair.thread')).toHaveCount(1);
   await check(screen.getByTestId('trends.preview.together')).toHaveCount(0);
