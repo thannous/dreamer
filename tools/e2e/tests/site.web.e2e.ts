@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from '@e2e-dev/web';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { ATLAS_SIX_PAUSE, answerAnalytics, expectReducedSurfaces, mediaPathname, readAtlasSix, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed } from '../site-fixtures';
+import { ATLAS_SIX_PAUSE, answerAnalytics, expectReducedSurfaces, mediaPathname, readAtlasSix, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed, symbolLayout } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -799,7 +799,15 @@ for (const language of ATLAS_LANGUAGES) {
     const last = language.pages.at(-1)![0];
     const otherVariant = language.pages.find(([path]) => withoutFaq.has(path) !== withoutFaq.has(last))?.[0];
     const renderAll = language.tag === 'fr' || process.env.E2E_SITE_ALL_LOCALES === '1';
-    const render = (path: string) => renderAll || path === last || path === otherVariant;
+    const french = ATLAS_LANGUAGES.find(item => item.tag === 'fr')!;
+    const rendered = new Set<string>();
+    for (const [index, [path]] of language.pages.entries()) {
+      const layout = renderAll ? undefined : symbolLayout(path + '.html');
+      if (path === last || path === otherVariant || !layout || layout !== symbolLayout(french.pages[index][0] + '.html')) {
+        rendered.add(path);
+      }
+    }
+    const render = (path: string) => rendered.has(path);
     // Load the live examples first so fetch has the local origin. Detached
     // reads leave the final example visible for the phone screenshot.
     const pages = [...language.pages].sort(([a], [b]) => Number(render(b)) - Number(render(a)));

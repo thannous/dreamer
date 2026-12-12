@@ -314,7 +314,9 @@ Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
 The symbol journeys read the generated HTML for every translation. They
 exercise the shared layout at desktop and phone widths in French, then check
 the longest translated heading in each other language. The 37-page Atlas
-series also renders a sample of each FAQ variant per language. Language
+series also renders a sample of each FAQ variant per language. A translation
+with missing or different styles, script tags, body or article tags, or hero
+picture markup (except translated alt text) gets both real visits. Language
 switching, search and other locale-specific interactions still use the browser.
 Detached HTML checks cannot detect a layout problem specific to one translation.
 For changes to localized styles or font metrics, render every translation at

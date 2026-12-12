@@ -489,6 +489,22 @@ function packTranslations(id: string) {
   return match;
 }
 
+// Only share a render when the generated styles, engine and responsive
+// artwork still match the French page. Unknown markup gets a real visit.
+export function symbolLayout(path: string) {
+  const html = readFileSync(new URL('../../docs' + path, import.meta.url), 'utf8');
+  const parts = [
+    html.match(/<body\b[^>]*>/g),
+    html.match(/<article\b[^>]*>/g),
+    html.match(/<link\b[^>]*\brel="stylesheet"[^>]*>/g),
+    html.match(/<style\b[^>]*>.*?<\/style>/gs),
+    html.match(/<script\b[^>]*\bsrc="[^"]+"[^>]*>/g),
+    html.match(/<picture class="symbol-hero-media">.*?<\/picture>/gs)
+      ?.map(picture => picture.replace(/\balt="[^"]*"/g, 'alt=""')),
+  ];
+  return parts.every(group => group?.length) ? JSON.stringify(parts) : undefined;
+}
+
 // Inspect the actual pages served by the site without starting five more
 // copies of its animations. This checks translations, not the rendered layout.
 async function readPackTranslations(paths: string[]) {
@@ -606,7 +622,10 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
 
   // French exercises the shared layout above. Keep the longest heading in
   // each translation as an overflow probe, plus the exhaustive opt-in sweep.
-  const render = pages.filter(({ lang }) => longestTitle.get(lang) === page.id || process.env.E2E_SITE_ALL_LOCALES === '1');
+  const layout = symbolLayout('/fr/symboles/' + page.slug + '.html');
+  const render = pages.filter(({ lang, path }) =>
+    process.env.E2E_SITE_ALL_LOCALES === '1' || longestTitle.get(lang) === page.id ||
+    !layout || symbolLayout(path) !== layout);
   if (!render.length) return;
   for (const viewport of [{ width: 2560, height: 1440 }, { width: 390, height: 844 }]) {
     await browser.setViewport(viewport);
