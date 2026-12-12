@@ -363,7 +363,7 @@
 }
 
 /* ---------------------------------------------------------------- */
-/* 2. The journal and four ways to use it. */
+/* Saved dreams and the journal. */
 .noctalia-observatory .oh-manifesto {
   display: grid;
   grid-template-areas: 'visual head' 'visual promises';
@@ -372,7 +372,7 @@
   gap: var(--oh-space-10) var(--oh-space-12);
   padding-block: clamp(var(--oh-space-16), 9vw, 8rem);
   padding-inline: max(var(--oh-gutter), (100% - var(--oh-content)) / 2);
-  background: linear-gradient(180deg, var(--oh-ink), var(--oh-glass) 72%, transparent);
+  background: linear-gradient(180deg, var(--oh-ink-raised), var(--oh-glass) 72%, transparent);
   scroll-margin-top: var(--oh-nav-height);
 }
 
@@ -403,8 +403,6 @@
 
 .oh-manifesto-visual .phone-frame {
   width: min(94%, 18rem);
-  aspect-ratio: 800 / 1639;
-  overflow: hidden;
 }
 
 .oh-promises {
@@ -461,16 +459,20 @@
 }
 @media (max-width: 42rem) {
   .noctalia-observatory .oh-manifesto { grid-template-areas: 'head' 'visual' 'promises'; grid-template-columns: 1fr; }
-  .oh-manifesto-visual {
-    height: min(75vw, 21rem);
-    overflow: hidden;
-    mask-image: linear-gradient(black 74%, transparent);
-  }
-  .oh-manifesto-visual .phone-frame { width: min(70vw, 17rem); }
+  .oh-manifesto-visual .phone-frame { width: min(70vw, 30svh, 17rem); }
 }
 
 /* Editorial phone frame (overrides the compiled 4px border). */
+.noctalia-observatory .phone-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .noctalia-observatory .phone-frame {
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
   border: 1px solid transparent;
   border-radius: 26px;
   background:
@@ -995,149 +997,59 @@
   outline-offset: 3px;
 }
 
+/* A short example of the visitor's words, distinct from the native screens. */
 .oh-rec {
-  max-width: 30rem;
-  padding: var(--oh-space-5) 1.4rem 1.4rem;
-  border-radius: 20px;
+  margin: 0;
+  width: min(100%, 22rem);
+  padding: var(--oh-space-6);
+  text-align: center;
+  border-block: 1px solid var(--oh-line);
+  background: radial-gradient(ellipse, var(--oh-champagne-12), transparent 70%);
 }
 
 .oh-rec-head {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0 0 var(--oh-space-4);
-  color: var(--oh-ivory);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
+  justify-content: center;
+  gap: var(--oh-space-2);
+  color: var(--oh-champagne-on);
+  font-size: var(--oh-text-xs);
+  letter-spacing: .12em;
   text-transform: uppercase;
 }
 
-.oh-rec-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--oh-champagne);
-  box-shadow: 0 0 0 4px rgba(234, 212, 180, 0.16);
-}
-
-.oh-rec-time {
-  margin-left: auto;
-  color: #b7aec9;
-  font-variant-numeric: tabular-nums;
-}
+.oh-rec-head svg { width: var(--oh-space-4); }
 
 .oh-rec-wave {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 64px;
+  justify-content: center;
+  gap: var(--oh-space-1);
+  height: var(--oh-space-16);
+  margin-block: var(--oh-space-5);
 }
 
 .oh-rec-wave span {
   flex: 1;
-  max-width: 5px;
-  height: calc(var(--h) * 1%);
-  border-radius: 3px;
-  background: linear-gradient(180deg, var(--oh-ivory), var(--oh-champagne));
-  opacity: 0.85;
-  transform-origin: center;
+  max-width: var(--oh-space-1);
+  height: var(--h);
+  border-radius: var(--oh-radius-pill);
+  background: linear-gradient(var(--oh-champagne), var(--oh-ivory), var(--oh-champagne));
 }
 
 .oh-rec-text {
-  margin: 1.1rem 0 0;
+  margin: 0;
   color: var(--oh-ivory);
-  font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
-  font-size: var(--oh-text-base);
-  font-style: italic;
-  line-height: 1.55;
+  font: italic 350 var(--oh-text-lg) / 1.5 var(--oh-font-display);
+  text-wrap: pretty;
 }
 
-/* Step 1: a live capture screen in the same frame as the app screenshots. */
-.noctalia-observatory .phone-frame.oh-live-phone {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  aspect-ratio: 800 / 1639;
-  overflow: hidden;
-  padding: 3.6rem var(--oh-space-6) 7rem;
-  background:
-    radial-gradient(ellipse 120% 55% at 50% 34%, rgba(234, 212, 180, 0.08), transparent 68%) padding-box,
-    linear-gradient(var(--oh-ink), var(--oh-ink)) padding-box,
-    linear-gradient(165deg, rgba(234, 212, 180, 0.42), rgba(234, 212, 180, 0.05) 40%, rgba(183, 174, 201, 0.16)) border-box;
-}
-
-.oh-live-status {
-  position: absolute;
-  top: 1.1rem;
-  left: 1.65rem;
-  color: var(--oh-ivory);
-  font-family: var(--oh-font-body);
-  font-size: 0.74rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.oh-live-phone .oh-rec {
-  max-width: none;
-  padding: 0;
-  border-radius: 0;
-}
-
-.oh-live-phone .oh-rec-head {
-  font-size: 0.7rem;
-}
-
-.oh-live-phone .oh-rec-wave {
-  justify-content: center;
-  gap: 3px;
-  height: 104px;
-  margin-top: 2.6rem;
-}
-
-.oh-live-phone .oh-rec-text {
-  margin-top: 2.2rem;
-  font-size: 0.98rem;
-}
-
-.oh-live-button {
-  position: absolute;
-  left: 50%;
-  bottom: 2rem;
-  display: grid;
-  place-items: center;
-  width: 3.6rem;
-  height: 3.6rem;
-  margin-left: -1.8rem;
-  border: 1px solid rgba(234, 212, 180, 0.55);
-  border-radius: 50%;
-  background: rgba(234, 212, 180, 0.08);
-}
-
-.oh-live-button::before {
-  content: '';
-  width: 1.05rem;
-  height: 1.05rem;
-  border-radius: 4px;
-  background: var(--oh-champagne);
-}
-
-.oh-live-button::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border: 1px solid rgba(234, 212, 180, 0.5);
-  border-radius: 50%;
-  opacity: 0;
-}
-
-/* The warmth of the hillside fades into the ink of the lake. */
 .oh-day {
-  --hillside: var(--oh-ink-raised);
   padding-bottom: var(--oh-space-12);
-  background: linear-gradient(var(--hillside) 32%, var(--oh-ink) 90%);
+  background: linear-gradient(var(--oh-ink), var(--oh-ink-raised) 35%, var(--oh-ink) 90%);
 }
 
-.oh-day .oh-btn-quiet::after {
+.oh-wake .oh-btn-quiet::after {
   background: linear-gradient(90deg, var(--oh-champagne), var(--oh-line));
   transform: scaleX(1);
 }
@@ -1146,7 +1058,7 @@
   display: none;
 }
 
-.oh-day :is(a, summary):focus-visible {
+:is(.oh-wake, .oh-day) :is(a, summary):focus-visible {
   outline: 2px solid var(--oh-champagne-on);
   outline-offset: var(--oh-space-1);
 }
@@ -1161,6 +1073,8 @@
 }
 
 .oh-wake {
+  --hillside: var(--oh-ink-raised);
+  background: var(--hillside);
   scroll-margin-top: var(--oh-nav-height);
 }
 
@@ -1181,11 +1095,6 @@
 .oh-wake-object {
   display: flex;
   justify-content: center;
-}
-
-.oh-wake-object .phone-frame {
-  width: min(100%, 18rem);
-  box-shadow: var(--oh-shadow), 0 0 6rem var(--oh-champagne-12);
 }
 
 .oh-specs {
@@ -1382,32 +1291,9 @@
   box-shadow: var(--oh-shadow);
 }
 
-.oh-feature-object :is(.oh-journal, .oh-chart, .oh-streak) {
-  width: 100%;
-  max-width: 30rem;
-  margin: 0;
-  padding: 0;
-}
-
 .oh-feature-object .phone-frame {
-  width: 12rem;
+  width: min(100%, 16rem);
   flex: none;
-}
-
-/* Phones: the screenshot is cropped and fades into the panel. */
-.oh-feature-object[data-object="phone"] {
-  align-items: flex-start;
-  height: 24rem;
-  padding-bottom: 0;
-}
-
-.oh-feature-object[data-object="phone"]::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 5rem;
-  background: linear-gradient(180deg, rgba(3, 4, 13, 0), var(--oh-ink));
-  pointer-events: none;
 }
 
 @media (min-width: 900px) {
@@ -1433,20 +1319,9 @@
     padding: var(--oh-space-10);
   }
 
-  .oh-feature-object[data-object="phone"] {
-    align-items: center;
-    height: auto;
-    padding-bottom: var(--oh-space-10);
-  }
-
-  .oh-feature-object[data-object="phone"]::after {
-    display: none;
-  }
-
   .oh-feature-object .phone-frame {
     width: auto;
-    height: 100%;
-    aspect-ratio: 800 / 1639;
+    height: min(100%, 34rem);
   }
 }
 
@@ -1490,202 +1365,6 @@
   .oh-readout-value {
     text-align: right;
   }
-}
-
-/* 04 Remembering: the objects inside the waking accordion. */
-.oh-remember-h3 {
-  margin: 0 0 var(--oh-space-4);
-  color: var(--oh-ivory);
-  font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.15rem;
-  font-weight: 400;
-}
-
-.oh-timeline {
-  position: relative;
-  margin: 0;
-  padding: 0 0 0 1.1rem;
-  list-style: none;
-}
-
-.oh-timeline::before {
-  content: '';
-  position: absolute;
-  top: 0.4rem;
-  bottom: 0.4rem;
-  left: 0.2rem;
-  width: 1px;
-  background: linear-gradient(180deg, rgba(234, 212, 180, 0.5), rgba(234, 212, 180, 0.05));
-}
-
-.oh-timeline-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: 4.6rem minmax(0, 1fr) auto;
-  gap: var(--oh-space-3);
-  align-items: center;
-  padding: 0.62rem 0;
-  border-bottom: 1px solid rgba(255, 249, 239, 0.06);
-  font-size: 0.86rem;
-}
-
-.oh-timeline-item:last-child {
-  border-bottom: 0;
-}
-
-/* By this chapter the reader has met all ten dreams twice: phones keep the latest five. */
-@media (max-width: 699px) {
-  .oh-timeline-item:nth-child(n + 6) {
-    display: none;
-  }
-
-  .oh-timeline-item:nth-child(5) {
-    border-bottom: 0;
-  }
-}
-
-.oh-timeline-item::before {
-  content: '';
-  position: absolute;
-  left: -1.13rem;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--oh-champagne);
-}
-
-.oh-timeline-item time {
-  color: #b7aec9;
-  font-size: 0.76rem;
-}
-
-.oh-timeline-title {
-  overflow: hidden;
-  color: var(--oh-ivory);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.oh-chart-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.oh-chart-grid line {
-  stroke: rgba(255, 249, 239, 0.07);
-}
-
-.oh-chart-line path {
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.oh-chart-line.is-fear path {
-  stroke: #b7aec9;
-}
-
-.oh-chart-line.is-serenity path {
-  stroke: var(--oh-champagne);
-}
-
-.oh-chart-line.is-fear circle {
-  fill: #b7aec9;
-}
-
-.oh-chart-line.is-serenity circle {
-  fill: var(--oh-champagne);
-}
-
-.oh-chart-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.4rem;
-  color: #b7aec9;
-  font-size: 0.72rem;
-}
-
-.oh-chart-legend {
-  display: flex;
-  gap: var(--oh-space-5);
-  margin: 0.8rem 0 0;
-  padding: 0;
-  color: var(--oh-ivory);
-  font-size: 0.8rem;
-  list-style: none;
-}
-
-.oh-chart-legend li::before {
-  content: '';
-  display: inline-block;
-  width: 1.1rem;
-  height: 2px;
-  margin-right: 0.45rem;
-  vertical-align: middle;
-  background: #b7aec9;
-}
-
-.oh-chart-legend .is-serenity::before {
-  background: var(--oh-champagne);
-}
-
-.oh-streak-stats {
-  display: flex;
-  gap: var(--oh-space-8);
-  margin-bottom: 1.1rem;
-}
-
-.oh-streak-stats p {
-  margin: 0;
-}
-
-.oh-streak-num {
-  color: var(--oh-ivory);
-  font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
-  font-size: 2.6rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.oh-streak-unit {
-  color: #b7aec9;
-  font-size: 0.85rem;
-}
-
-.oh-streak-label {
-  display: block;
-  margin-top: 0.35rem;
-  color: var(--oh-champagne-on);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.oh-regularity {
-  display: grid;
-  grid-template-columns: repeat(7, 14px);
-  gap: 7px;
-}
-
-.oh-regularity span {
-  width: 14px;
-  height: 14px;
-  border: 1px solid rgba(255, 249, 239, 0.12);
-  border-radius: 4px;
-}
-
-.oh-regularity span.is-on {
-  border-color: transparent;
-  background: var(--oh-champagne);
-  box-shadow: 0 0 8px rgba(234, 212, 180, 0.35);
-}
-
-.oh-regularity-caption {
-  margin: 0.85rem 0 0;
-  color: #b7aec9;
-  font-size: 0.76rem;
 }
 
 /* `overflow-x: hidden` turns these into scroll containers, which breaks

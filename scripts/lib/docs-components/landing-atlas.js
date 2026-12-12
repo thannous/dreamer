@@ -2,9 +2,9 @@ const { escapeHtml } = require('../docs-source-utils');
 const atlas = require('../../../docs-src/config/symbol-atlas-six-assets.json');
 
 // Ordering belongs to the layout, not to the translators' object keys.
-const paintings = ['water', 'falling', 'flying', 'teeth'];
+const paintings = ['flying', 'water', 'door', 'forest'];
 const thumbnails = ['snake', 'spider'];
-const medallions = ['dog', 'cat', 'house', 'car', 'door', 'fire', 'death', 'chase', 'ocean', 'forest'];
+const medallions = ['falling', 'teeth', 'dog', 'cat', 'house', 'car', 'fire', 'death', 'chase', 'ocean'];
 const symbols = [...paintings, ...thumbnails, ...medallions];
 
 // Transparent planes stay in templates on slow connections and in the static layout.

@@ -17,11 +17,11 @@
 
 /* Keep the next chapter out of view until the opening film finishes.
  * The background stays present, so the hero can flow into the scene. */
-.oh-dreams > * {
+.oh-wake > * {
   transition: opacity 240ms var(--oh-ease-out);
 }
 
-html.exp-intro-pending .oh-dreams > * {
+html.exp-intro-pending .oh-wake > * {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none;
@@ -238,7 +238,7 @@ html.exp-intro-pending:not(.exp-words) .hero-anim {
   visibility: hidden;
 }
 
-html.exp-words :is(.oh-hero-intro, .oh-kicker, .oh-preview, .oh-hero-scroll) {
+html.exp-words :is(.oh-hero-intro, .oh-kicker, .oh-preview) {
   animation: oh-hero-arrive var(--oh-reveal) var(--oh-ease-film) var(--oh-fast) backwards;
 }
 
@@ -270,11 +270,11 @@ html.exp-words .oh-hero-title.is-revealed .oh-char {
 /* ---------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  html.exp-motion :is(.oh-manifesto-visual, .oh-wake-object, .oh-ending-portal) .phone-frame {
+  html.exp-motion :is(.oh-manifesto-visual, .oh-ending-portal) .phone-frame {
     transition: translate var(--oh-reveal) var(--oh-ease-film), scale var(--oh-reveal) var(--oh-ease-film);
   }
 
-  html.exp-motion :is(.oh-manifesto-visual, .oh-wake-object, .oh-ending-portal):not(.active) .phone-frame {
+  html.exp-motion :is(.oh-manifesto-visual, .oh-ending-portal):not(.active) .phone-frame {
     translate: 0 var(--oh-space-5);
     scale: .96;
   }
@@ -527,124 +527,20 @@ html.oh-lightbox-open body {
   }
 }
 
-/* Step 1: the live recording screen breathes, types and pulses. */
-html.exp-motion .oh-rec-wave span {
-  animation: oh-wave 1100ms ease-in-out infinite alternate;
-  animation-delay: calc(var(--i, 0) * -83ms);
-  animation-play-state: paused;
-}
-
-html.exp-motion .oh-rec.is-live .oh-rec-wave span {
-  animation-play-state: running;
-}
-
-@keyframes oh-wave {
-  from {
-    transform: scaleY(0.3);
+/* The sample plays once, at the same pace as the transcript. */
+@media (prefers-reduced-motion: no-preference) {
+  html.exp-motion .oh-wake-object.active .oh-rec-wave span {
+    animation: oh-wave 650ms ease-in-out calc(var(--i) * -65ms) 8 alternate;
   }
-
-  to {
-    transform: scaleY(1);
+  html.exp-motion .oh-wake-object.active .oh-rec-word {
+    animation: oh-transcribe 450ms ease-out calc(var(--i) * 145ms) backwards;
   }
-}
-
-html.exp-motion .oh-rec-dot {
-  animation: oh-rec-pulse 1400ms ease-in-out infinite;
-}
-
-@keyframes oh-rec-pulse {
-  50% {
-    opacity: 0.35;
+  @keyframes oh-wave {
+    from { transform: scaleY(.26); }
+    to { transform: scaleY(1); }
   }
+  @keyframes oh-transcribe { from { opacity: .18; } }
 }
-
-.oh-rec-word {
-  opacity: 0.18;
-  transition: opacity 500ms ease, filter 700ms var(--oh-ease-out);
-}
-
-html.exp-motion .oh-rec-word:not(.is-in) {
-  filter: blur(2px);
-}
-
-.oh-rec-word.is-in {
-  opacity: 1;
-}
-
-/* The stop button breathes only while the screen is on view. */
-html.exp-motion .oh-live-phone:has(.oh-rec.is-live) .oh-live-button::after {
-  animation: oh-live-ring 2200ms var(--oh-ease-out) infinite;
-}
-
-@keyframes oh-live-ring {
-  from {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-
-  to {
-    transform: scale(1.45);
-    opacity: 0;
-  }
-}
-
-/* 04 Remembering: staged once. */
-.oh-remember.is-staged .oh-timeline-item {
-  opacity: 0;
-  transform: translate3d(-10px, 0, 0);
-  transition: opacity 600ms ease, transform 700ms var(--oh-ease-film);
-  transition-delay: calc(var(--i, 0) * 90ms);
-}
-
-.oh-remember.is-staged .oh-journal.is-in .oh-timeline-item {
-  opacity: 1;
-  transform: none;
-}
-
-.oh-remember.is-staged .oh-chart-line path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1800ms var(--oh-ease-film) var(--oh-normal);
-}
-
-.oh-remember.is-staged .oh-chart-line.is-serenity path {
-  transition-delay: 500ms;
-}
-
-.oh-remember.is-staged .oh-chart-line circle {
-  opacity: 0;
-  transition: opacity 400ms ease;
-  transition-delay: calc(400ms + var(--i, 0) * var(--oh-normal));
-}
-
-.oh-remember.is-staged .oh-chart.is-drawn .oh-chart-line path {
-  stroke-dashoffset: 0;
-}
-
-.oh-remember.is-staged .oh-chart.is-drawn .oh-chart-line circle {
-  opacity: 1;
-}
-
-.oh-remember.is-staged .oh-regularity span {
-  transform: scale(0.3);
-  opacity: 0;
-  transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 300ms ease;
-  transition-delay: calc(var(--i, 0) * 22ms);
-}
-
-.oh-remember.is-staged .oh-streak.is-in .oh-regularity span {
-  transform: none;
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.exp-motion .oh-rec-wave span,
-  html.exp-motion .oh-rec-dot,
-  html.exp-motion .oh-live-button::after {
-    animation: none;
-  }
-}
-
 
 /* ---------------------------------------------------------------- */
 /* Shared sky from hero through the dream cards. */

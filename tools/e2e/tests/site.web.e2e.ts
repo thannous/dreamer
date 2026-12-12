@@ -1285,12 +1285,12 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await app.screenshot('landing-comets');
     // Resizing during a flight must remeasure its endpoints, even at the same progress.
     await browser.setViewport({ width: width === 390 ? 320 : 1100, height });
-    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-harbour');
+    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-floating');
     expect(await browser.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     const previous = screen.getByRole('button', 'Rêve précédent', { visible: true });
     await previous.focus();
     await browser.keyboard.press('Enter');
-    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-floating');
+    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-harbour');
     await expect(previous).toBeDisabled();
     await app.screenshot('landing-reversed');
 

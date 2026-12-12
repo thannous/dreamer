@@ -19,7 +19,7 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   expect(Array.from(hero.querySelectorAll('h1 span'), text)).toEqual([copy.title, copy.accent]);
   expect(text(hero.querySelector('.oh-kicker'))).toBe(copy.eyebrow);
   expect(text(hero.querySelector('.oh-hero-lede'))).toBe(copy.lede);
-  expect(page.querySelector('.phone-frame img').alt).toBe(copy.journalAlt);
+  expect(page.querySelector('.oh-manifesto-visual img').alt).toBe(meta.landingScreens.journal);
   const horizon = page.querySelector('#oh-horizon').content;
   expect(page.querySelector('.oh-horizon')).toBeNull();
   for (const plane of ['.oh-clouds', '.oh-galaxy']) {
@@ -39,7 +39,7 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   }
 
   const samples = [...hero.querySelectorAll('a[href^="#dream-"]')];
-  expect(samples.map(link => link.hash)).toEqual(['#dream-floating', '#dream-doors', '#dream-harbour']);
+  expect(samples.map(link => link.hash)).toEqual(['#dream-harbour', '#dream-doors', '#dream-floating']);
   expect(samples.map(link => link.hidden)).toEqual([false, true, true]);
   for (const link of samples) {
     const dream = page.querySelector(link.hash);
@@ -54,8 +54,27 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
 
   const links = new Map(Array.from(hero.querySelectorAll('a'), link => [text(link), link.getAttribute('href')]));
   expect(links.get(copy.download)).toBe(getAndroidStoreUrl(lang));
-  expect(links.get(copy.dictionary)).toBe(manifest.collections.guides.entries['guide.dictionary'].locales[lang].path);
-  expect(links.get(copy.how)).toBe('#' + page.querySelector('[data-chapter="manifesto"]').id);
+  expect(links.get(copy.how)).toBe('#' + page.querySelector('.oh-wake').id);
+  const dictionary = manifest.collections.guides.entries['guide.dictionary'].locales[lang].path;
+  expect([...links.values()]).not.toContain(dictionary);
+  expect(page.querySelector('.oh-symbols-cta a').getAttribute('href')).toBe(dictionary);
+
+  // The unenhanced page, keyboard and scroll journey all read in this order.
+  const chapters = '.oh-wake-head, .oh-rec, .oh-manifesto, .oh-dreams, .oh-understand, .oh-dictionary, .oh-features, .oh-ending';
+  expect([...page.querySelectorAll(chapters)]).toEqual(chapters.split(', ').map(selector => page.querySelector(selector)));
+  const times = Array.from(page.querySelectorAll('.oh-index'), el => text(el).replace(/\D/g, ''));
+  expect(times).toEqual(['710', '712', '714', '715']);
+  expect(text(page.querySelector('.oh-rec-text'))).toBe(text(excerpts[0]));
+  expect(page.querySelector('.oh-dream-title').textContent).toBe(meta.landingDreams.harbour.title);
+  const shots = [...page.querySelectorAll('.phone-frame img')];
+  expect(shots.map(img => path.basename(img.src, '.webp'))).toEqual([
+    'journal', 'dream', 'analysis', 'atlas', 'trends', 'seals', 'dream',
+  ]);
+  for (const img of shots) {
+    expect(img.getAttribute('src')).toContain('/' + lang + '/');
+    expect(img.alt).toBeTruthy();
+    expect(img.getAttribute('loading')).toBe('lazy');
+  }
 });
 
 it.each(siteConfig.languages)('connects each %s story to its own words, symbols and local writer', (lang) => {
@@ -65,8 +84,8 @@ it.each(siteConfig.languages)('connects each %s story to its own words, symbols 
   const entries = [...page.querySelectorAll('.oh-dream-slot .oh-dream')];
   const stories = [...page.querySelectorAll('.oh-starmap-dream')];
   const stars = [...page.querySelectorAll('.oh-star-item')];
-  expect(entries.map(entry => entry.id)).toEqual(['dream-floating', 'dream-harbour', 'dream-doors']);
-  expect(entries.map(entry => entry.dataset.symbols)).toEqual(['1,2', '2,14', '13,15,10']);
+  expect(entries.map(entry => entry.id)).toEqual(['dream-harbour', 'dream-floating', 'dream-doors']);
+  expect(entries.map(entry => entry.dataset.symbols)).toEqual(['2,14', '1,2', '13,15,10']);
   expect(stars.map(star => Number(star.dataset.sym))).toEqual([1, 2, 14, 13, 10, 15]);
   expect(page.querySelector('.oh-starmap-progress, .oh-starmap-step, .oh-starmap-stat')).toBeNull();
   for (const [index, story] of stories.entries()) {
@@ -124,8 +143,8 @@ it.each(siteConfig.languages)('pairs the %s symbol links and landscapes with the
   const page = document.createElement('div');
   page.innerHTML = renderLanding(body, createRenderContext({ manifest, entryId: 'page.home', meta }));
   const symbols = [
-    'water', 'falling', 'flying', 'teeth', 'snake', 'spider', 'dog', 'cat',
-    'house', 'car', 'door', 'fire', 'death', 'chase', 'ocean', 'forest',
+    'flying', 'water', 'door', 'forest', 'snake', 'spider', 'falling', 'teeth',
+    'dog', 'cat', 'house', 'car', 'fire', 'death', 'chase', 'ocean',
   ];
   expect(Array.from(page.querySelectorAll('a.oh-symbol picture'), el => el.dataset.symbol)).toEqual(symbols);
   const mapImages = Array.from(page.querySelectorAll('.oh-starmap img'), img => img.getAttribute('src'));
@@ -141,7 +160,7 @@ it.each(siteConfig.languages)('pairs the %s symbol links and landscapes with the
     } else if (['spider', 'snake'].includes(id)) {
       expect(image.getAttribute('src')).toBe(`/img/seo/symbols-v2/${id}-240w.webp`);
     } else {
-      if (['door', 'chase', 'ocean', 'forest'].includes(id)) expect(mapImages).toContain(image.getAttribute('src'));
+      if (['chase', 'ocean', 'falling'].includes(id)) expect(mapImages).toContain(image.getAttribute('src'));
       expect(image.getAttribute('src')).toContain(`/${id === 'chase' ? 'chased' : id}-160w.webp`);
     }
   }

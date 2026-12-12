@@ -214,7 +214,7 @@
   font-style: italic;
 }
 
-/* The recording emerges from the same foreground as the figure. */
+/* The first words emerge from the same foreground as the figure. */
 .oh-wake-signature {
   position: relative;
   isolation: isolate;
@@ -231,8 +231,7 @@
 }
 
 @media (min-width: 42rem) {
-  .oh-wake-signature { padding-top: 0; }
-  .oh-wake-object { margin-top: max(-7vw, -6rem); }
+  .oh-wake-signature { padding-top: 0; margin-top: max(-3vw, -3rem); }
 }
 
 /* Return to the journal. Keep the moon clear of the phone and the

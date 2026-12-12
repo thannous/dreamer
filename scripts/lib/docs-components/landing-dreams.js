@@ -12,8 +12,8 @@ const STARS = {
 };
 
 const DREAMS = [
+  { id: 'harbour', emotion: 'serenity', symbols: ['flying', 'ocean'] },
   { id: 'floating', emotion: 'serenity', symbols: ['falling', 'flying'] },
-  { id: 'harbour', emotion: 'joy', symbols: ['flying', 'ocean'] },
   { id: 'doors', emotion: 'fear', symbols: ['chase', 'forest', 'door'] },
 ];
 

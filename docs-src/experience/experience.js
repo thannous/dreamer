@@ -263,10 +263,12 @@ const initDawn = () => {
   dawn.setAttribute('aria-hidden', 'true');
   main.prepend(dawn);
   const stops = [
-    ['.oh-dreams', 0, 0.55],
-    ['.oh-understand', 0.55, 0.5],
-    ['.oh-symbols', 0.7, 0.5],
+    [HERO_SELECTOR, 0, 0.5],
     ['.oh-wake-head', 1, 0.5],
+    ['.oh-manifesto', 0.7, 0.5],
+    ['.oh-dreams', 0.2, 0.55],
+    ['.oh-understand', 0.25, 0.5],
+    ['.oh-symbols', 0.35, 0.5],
     ['.oh-ending', 0.35, 0.5],
   ]
     .map(([selector, value, anchor]) => ({ el: document.querySelector(selector), value, anchor }))
@@ -427,44 +429,6 @@ const initLightbox = (enhanced = true) => {
   return open;
 };
 
-/* Step 1: while the capture screen is on view the waveform breathes, the
- * timer runs and the example transcript appears word by word, once. */
-const initCapture = () => {
-  const rec = document.querySelector('.oh-rec');
-  if (!rec || !('IntersectionObserver' in window)) return;
-  const text = rec.querySelector('.oh-rec-text');
-  const time = rec.querySelector('.oh-rec-time');
-  rec.querySelectorAll('.oh-rec-wave span').forEach((bar, i) => bar.style.setProperty('--i', String(i)));
-  const words = text.textContent.trim().split(/\s+/);
-  text.textContent = '';
-  const spans = words.map((word) => {
-    const span = document.createElement('span');
-    span.className = 'oh-rec-word';
-    span.textContent = `${word} `;
-    text.append(span);
-    return span;
-  });
-  let seconds = 14;
-  let timer = 0;
-  let typed = false;
-  new IntersectionObserver(
-    (entries) => {
-      const live = entries[0].isIntersecting;
-      rec.classList.toggle('is-live', live);
-      window.clearInterval(timer);
-      if (!live) return;
-      timer = window.setInterval(() => {
-        seconds += 1;
-        time.textContent = `00:${String(seconds % 60).padStart(2, '0')}`;
-      }, 1000);
-      if (typed) return;
-      typed = true;
-      spans.forEach((span, i) => window.setTimeout(() => span.classList.add('is-in'), 500 + i * 120));
-    },
-    { threshold: 0.45 }
-  ).observe(rec);
-};
-
 /* The static constellation is complete in HTML. The journey illuminates
  * just the chosen dream and flies the highlighted words to their stars. */
 const initStarmap = (journey) => {
@@ -528,43 +492,6 @@ const initStarmap = (journey) => {
     resize.disconnect();
     cleanup();
   };
-};
-
-/* Remembering: the journal cascades in, the emotion lines draw across six
- * weeks and the streak counts up, each once. */
-const initRemember = () => {
-  const section = document.querySelector('.oh-remember');
-  if (!section || !('IntersectionObserver' in window)) return;
-  section.querySelectorAll('.oh-timeline-item').forEach((item, i) => item.style.setProperty('--i', String(i)));
-  section.querySelectorAll('.oh-regularity span').forEach((cell, i) => cell.style.setProperty('--i', String(i)));
-  const onceVisible = (el, run, threshold = 0.35) => {
-    if (!el) return;
-    new IntersectionObserver(
-      (entries, observer) => {
-        if (!entries[0].isIntersecting) return;
-        observer.disconnect();
-        run();
-      },
-      { threshold }
-    ).observe(el);
-  };
-  section.classList.add('is-staged');
-  onceVisible(section.querySelector('.oh-journal'), () => section.querySelector('.oh-journal').classList.add('is-in'), 0.2);
-  onceVisible(section.querySelector('.oh-chart'), () => section.querySelector('.oh-chart').classList.add('is-drawn'));
-  const streak = section.querySelector('.oh-streak');
-  onceVisible(streak, () => {
-    streak.classList.add('is-in');
-    streak.querySelectorAll('.oh-streak-num').forEach((num) => {
-      const target = Number(num.textContent);
-      const started = performance.now();
-      const step = (now) => {
-        const t = clamp((now - started) / 1200, 0, 1);
-        num.textContent = String(Math.round(target * smooth(t)));
-        if (t < 1) window.requestAnimationFrame(step);
-      };
-      window.requestAnimationFrame(step);
-    });
-  });
 };
 
 /* Waking: one accordion entry stays open, so its object always fills the
@@ -1070,10 +997,8 @@ const bootEnhanced = async (heroReady) => {
     initDawn();
     await yieldToMain();
     if (html.classList.contains('exp-static')) return;
-    initCapture();
     initStarmap(journey);
     await yieldToMain();
-    initRemember();
     initEnding();
     await yieldToMain();
 
