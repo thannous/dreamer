@@ -70,6 +70,22 @@ function auditDocsShell(docsDir = DOCS_DIR) {
     checked += 1;
     const pageErrors = [];
 
+    const motion = html.match(/<script\b[^>]*\bid=["']symbol-living-config["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (motion) {
+      try {
+        const filenames = Array.from(html.matchAll(/\/([a-z0-9_-]+\.(?:avif|webp))\b/gi), (hit) => hit[1]);
+        for (const surface of JSON.parse(motion[1]).surfaces) {
+          for (const { match } of Object.values(surface.scenes)) {
+            if (!/^[a-z0-9][a-z0-9_-]*-$/i.test(match) || !filenames.some((filename) => filename.startsWith(match))) {
+              pageErrors.push(`invalid animation filename prefix on ${surface.name}`);
+            }
+          }
+        }
+      } catch {
+        pageErrors.push('invalid symbol-living-config');
+      }
+    }
+
     if (!/<nav\b[^>]*\bid=["']navbar["'][^>]*>/i.test(html)) {
       pageErrors.push('missing nav#navbar');
     }
@@ -95,7 +111,7 @@ function auditDocsShell(docsDir = DOCS_DIR) {
       pageErrors.push('Clarity must not load before analytics consent');
     }
 
-    if (/https:\/\/www\.googletagmanager\.com\/gtag\//i.test(html)) {
+    if (/\bgoogletagmanager\.com\/(?:gtag\/|gtm\.js)|\bgtag\s*\(\s*['"]config['"]/i.test(html)) {
       pageErrors.push('Google Analytics must not load before analytics consent');
     }
 

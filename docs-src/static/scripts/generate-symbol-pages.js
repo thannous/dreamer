@@ -725,11 +725,12 @@ const TIGER_ATLAS_ASSETS = {
   layer: { width: 384, height: 384, webp: { 384: `${TIGER_LIVING.assets}/lantern-glow.webp` } },
   accent: { width: 1600, height: 533, webp: { 800: `${TIGER_LIVING.assets}/mist-mobile.webp`, 1600: `${TIGER_LIVING.assets}/mist.webp` } },
 };
-// The start of the file names of each painting, which tells the engine which painting the browser shows.
+// The engine searches currentSrc for these filename prefixes. Including directories
+// would expose incomplete, crawlable image URLs in the inline JSON.
 const TIGER_ATLAS_MATCH = {
-  portrait: `${TIGER_LIVING.assets}/${TIGER_LIVING.portrait.name}-`,
-  plate: `${TIGER_ATLAS_IMAGES}/tiger-atlas-vignette-`,
-  ...Object.fromEntries(TIGER_ATLAS.scenes.choices.map((choice) => [`scene-${choice.id}`, `${TIGER_ATLAS_IMAGES}/tiger-${choice.image}-`])),
+  portrait: `${TIGER_LIVING.portrait.name}-`,
+  plate: 'tiger-atlas-vignette-',
+  ...Object.fromEntries(TIGER_ATLAS.scenes.choices.map((choice) => [`scene-${choice.id}`, `tiger-${choice.image}-`])),
 };
 
 function plainText(html) {
@@ -1435,10 +1436,10 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const heroPortraitPosition = livingPainting ? '50% 35%' : atlasSix ? atlasSix.portraitPosition : SYMBOL_HERO_PORTRAIT[symbol.id] || '50% 50%';
   let livingPaintingScriptHtml = '';
   // The tiger moves its own paintings on the same engine; its landscape hero is the page's illustration.
-  const tigerHeroMatch = livingPainting && responsiveIllustration ? responsiveIllustration.src.match(/^(.*-)[0-9]+w\.\w+$/)?.[1] : null;
+  const tigerHeroMatch = livingPainting && responsiveIllustration ? path.posix.basename(responsiveIllustration.src).match(/^(.*-)[0-9]+w\.\w+$/)?.[1] : null;
   if (livingPainting && responsiveIllustration && !tigerHeroMatch) throw new Error(`Tiger atlas: the hero ${responsiveIllustration.src} is not named <name>-<width>w.<format>`);
   const livingConfig = atlasSix
-    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${ATLAS_SIX_IMAGES}/${symbol.id}/${role}-`)
+    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${role}-`)
     : tigerHeroMatch
       ? atlasSixLivingConfig(
         { motion: TIGER_ATLAS.motion, scenes: TIGER_ATLAS.scenes.choices },

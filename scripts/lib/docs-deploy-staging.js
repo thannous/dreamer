@@ -26,10 +26,11 @@ const ALLOWED_ROOT_DIRECTORIES = new Set([
   'video',
 ]);
 
-// Linked from the localized comparison and press pages. Keep every other
+// Linked from the comparison, methodology and press pages. Keep every other
 // data export excluded, including source catalogs and private reports.
 const ALLOWED_PUBLIC_DATA_FILES = new Set([
   'data/dream-journal-apps-comparison-2026.csv',
+  'data/dream-symbol-index-2026-12-12.csv',
 ]);
 
 const ALLOWED_ROOT_FILES = new Set([

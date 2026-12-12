@@ -160,6 +160,8 @@ describe('docs-deploy helpers', () => {
     fs.writeFileSync(path.join(docsDir, 'scripts', 'build.js'), 'internal', 'utf8');
     fs.writeFileSync(path.join(docsDir, 'data', 'symbols.json'), '{}', 'utf8');
     const dataset = 'data/dream-journal-apps-comparison-2026.csv';
+    const symbolIndex = 'data/dream-symbol-index-2026-12-12.csv';
+    fs.writeFileSync(path.join(docsDir, symbolIndex), 'id,category,en\ncrowd,people,Crowd\n');
     const video = 'video/noctalia-product-walkthrough-en-2026-07.mp4';
     const intro = 'video/intro/noctalia-intro-1280.webm';
     fs.writeFileSync(path.join(docsDir, dataset), 'app,platform\nNoctalia,Android\n');
@@ -175,12 +177,12 @@ describe('docs-deploy helpers', () => {
     expect(fs.existsSync(path.join(staging.deployDir, 'pt-br', 'index.html'))).toBe(true);
     expect(fs.existsSync(path.join(staging.deployDir, 'AGENTS.md'))).toBe(false);
     expect(fs.existsSync(path.join(staging.deployDir, 'scripts'))).toBe(false);
-    for (const publicFile of [dataset, video, intro]) {
+    for (const publicFile of [dataset, symbolIndex, video, intro]) {
       expect(fs.readFileSync(path.join(staging.deployDir, publicFile)))
         .toEqual(fs.readFileSync(path.join(docsDir, publicFile)));
     }
-    expect(fs.readdirSync(path.join(staging.deployDir, 'data')))
-      .toEqual(['dream-journal-apps-comparison-2026.csv']);
+    expect(fs.readdirSync(path.join(staging.deployDir, 'data')).sort())
+      .toEqual([path.basename(dataset), path.basename(symbolIndex)]);
     // A public CSV exception must not allow another data export into an upload.
     fs.writeFileSync(path.join(staging.deployDir, 'data', 'private-feedback.csv'), 'private');
     expect(() => assertDeployStaging(staging.deployDir)).toThrow('internal artifact in deployment: data/private-feedback.csv');

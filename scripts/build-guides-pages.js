@@ -1087,6 +1087,9 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
       const variationContexts = (extendedSymbols[sym.id]?.[lang]?.variations || [])
         .map((variation) => variation?.context)
         .filter(Boolean);
+      // Preserve whole phrases so an exact scene can outrank incidental word matches.
+      const aliases = dc.search_aliases?.[sym.id];
+      const aliasAttribute = aliases?.length ? ` data-aliases="${escapeHtml(aliases.join('|'))}"` : '';
       const searchTerms = [...new Set(
         [...relatedNames, ...variationContexts, askText]
           .join(' ')
@@ -1136,7 +1139,7 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
                             </div>`;
       // Avoid thousands of indentation-only text nodes across the full list.
       return `
-                        <div class="symbol-card" data-symbol="${dataSymbol}" data-category="${escapeHtml(sym.category)}"${searchTerms ? ` data-search="${escapeHtml(searchTerms)}"` : ''}>
+                        <div class="symbol-card" data-symbol="${dataSymbol}" data-category="${escapeHtml(sym.category)}"${aliasAttribute}${searchTerms ? ` data-search="${escapeHtml(searchTerms)}"` : ''}>
                             <div class="symbol-card-image-layer">
                                 ${cardImageHtml}
                             </div>
@@ -1172,11 +1175,11 @@ ${(rg.steps || []).map((step, index) => `                        <li class="refl
   ).join('\n');
 
   const heroCopy = {
-    en: { atlas: 'Dream atlas', guide: 'What do you remember? Explore {symbolCount} symbols from the world of dreams.' },
+    en: { atlas: 'Dream atlas', guide: dc.intro_paragraph },
     fr: { atlas: 'Atlas onirique', guide: 'Quelle image vous reste au réveil ? Retrouvez-la parmi {symbolCount} symboles.' },
     es: { atlas: 'Atlas onírico', guide: '¿Qué imagen recuerdas al despertar? Búscala entre {symbolCount} símbolos.' },
-    de: { atlas: 'Traumatlas', guide: 'Welches Bild ist dir geblieben? Entdecke {symbolCount} Traumsymbole.' },
-    it: { atlas: 'Atlante onirico', guide: 'Quale immagine ricordi al risveglio? Cercala tra {symbolCount} simboli.' },
+    de: { atlas: 'Traumatlas · kostenlos', guide: dc.intro_paragraph },
+    it: { atlas: 'Atlante onirico', guide: dc.intro_paragraph },
     'pt-br': { atlas: 'Atlas onírico', guide: 'Que imagem ficou ao acordar? Encontre-a entre {symbolCount} símbolos.' },
   }[lang] || {};
 
@@ -1590,6 +1593,7 @@ ${renderSharedFooter(shellContext)}
                         entry: indexDictionaryEntry({
                             title: card.querySelector('h3')?.textContent,
                             slug: card.dataset.symbol,
+                            aliases: card.dataset.aliases?.split('|'),
                             content: (card.querySelector('p')?.textContent || '') + ' ' + (card.dataset.search || ''),
                         }),
                     })),

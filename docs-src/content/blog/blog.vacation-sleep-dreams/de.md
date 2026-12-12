@@ -23,7 +23,7 @@
   "twitterImage": "https://noctalia.app/img/blog/sleep-day-environment-dreams.webp",
   "twitterImageAlt": "Ruhiges Reiseschlafzimmer mit sanftem Licht und Traumtagebuch",
   "publishedTime": "2026-07-06T00:00:00+02:00",
-  "modifiedTime": "2026-10-09",
+  "modifiedTime": "2026-12-12",
   "author": "Thanh Chau",
   "prevPath": "/de/blog/klimatraeume-klimaangst",
   "nextPath": "/de/blog/naechtlicher-laerm-schlaf-traeume",
@@ -61,6 +61,7 @@
 <p>Das beste Urlaubstagebuch dauert dreißig Sekunden. Notiere vier Punkte: Ort, Aufwachzeit, Schlafqualität, Hauptgefühl. Dann drei Traumbilder, auch unverbundene.</p>
 <p>Wer gern schreibt, findet eine Vorlage im <a class="text-dream-salmon hover:underline" href="dream-journaling-der-vollstaendige-leitfaden-zum-aufzeichnen-ihrer-naechtlichen-abenteuer">Traumtagebuch-Leitfaden</a>. Verblasst der Traum schnell, genügt eine Sprachnotiz: „Hotel, vor Sonnenaufgang wach, leerer Strand, suche jemanden“. Vorher helfen die Schritte aus <a class="text-dream-salmon hover:underline" href="so-erinnern-sie-sich-an-ihre-traeume-10-effektive-techniken">Träume erinnern</a>: still liegen bleiben, zum Gefühl zurückkehren, die Szene rückwärts aufbauen.</p>
 <h2>Was solltest du nach der Reise vergleichen?</h2>
+<p>Fiel die Rückreise auf die Zeitumstellung? Halte auch fest, ob dich der Wecker oder das Tageslicht geweckt hat. Das <a class="text-dream-salmon hover:underline" href="/de/blog/zeitumstellung-schlaf-traeume#traumprotokoll">Beispiel für ein Traumprotokoll vor und nach der Zeitumstellung</a> zeigt, wie du gleich angezeigte Uhrzeiten vergleichen kannst.</p>
 <p>Nach einigen Nächten zählen Muster mehr als eine einzige Erklärung. Sind die Träume stärker in heißen oder lauten Nächten, nach sehr frühem Aufwachen oder an Reisetagen? Verändern sich die Gefühle, wenn du besser schläfst? So hältst du eine unterbrochene Nacht nicht für die Botschaft eines Symbols.</p>
 <!-- July catch-up backlink: vacation-to-noise-waking -->
 <p>Stören Straßenlärm, Klimaanlage oder Nachbarn deine Nächte, lies mehr zu <a class="text-dream-salmon hover:underline" href="naechtlicher-laerm-schlaf-traeume">nächtlichem Lärm, Schlaf und Träumen</a>. Wachst du nachts mit einem klaren Fragment auf, hilft die Methode zu <a class="text-dream-salmon hover:underline" href="naechtliches-erwachen-traumerinnerung">nächtlichem Erwachen und Traumerinnerung</a>.</p>
@@ -82,6 +83,6 @@
 <li><a class="text-dream-salmon hover:underline" href="https://doi.org/10.1186/1880-6805-31-14" rel="noopener noreferrer">Okamoto-Mizuno und Mizuno (2012)</a></li>
 <li><a class="text-dream-salmon hover:underline" href="https://www.nhs.uk/conditions/jet-lag/" rel="noopener noreferrer">NHS, „Jet lag“</a> (englisch)</li>
 </ul>
-<p class="text-xs text-purple-200/60">Aktualisiert am 9. Oktober 2026</p>
+<p class="text-xs text-purple-200/60">Aktualisiert am 12. Dezember 2026</p>
 </section>
 </article>

@@ -14,8 +14,9 @@ function normalizeDictionarySearchText(value) {
 
 // A leading space marks the beginning of each word. Prefix checks can then
 // use includes() without splitting every card or allocating arrays per key.
-function indexDictionaryEntry({ title, slug, content }) {
+function indexDictionaryEntry({ title, slug, content, aliases = [] }) {
   const words = (text) => ' ' + text.replace(/[^\p{L}\p{N}]+/gu, ' ');
+  const phrases = aliases.map(normalizeDictionarySearchText);
   const normalizedTitle = normalizeDictionarySearchText(title);
   const normalizedSlug = normalizeDictionarySearchText(slug);
   return {
@@ -23,7 +24,9 @@ function indexDictionaryEntry({ title, slug, content }) {
     slug: normalizedSlug,
     titleWords: words(normalizedTitle),
     slugWords: words(normalizedSlug),
-    contentWords: words(normalizeDictionarySearchText(content)),
+    phrases,
+    // Prefix matching must still include the phrase while it is being typed.
+    contentWords: words([normalizeDictionarySearchText(content), ...phrases].join(' ')),
   };
 }
 
@@ -41,7 +44,7 @@ function scoreIndexedDictionaryEntry({ text, prefixes, narrows }, entry, previou
   if (!text) return 0;
   if (!prefixes.length) return Infinity;
   if (entry.title === text) return 0;
-  if (entry.slug === text) return 1;
+  if (entry.slug === text || entry.phrases.includes(text)) return 1;
   if (entry.title.startsWith(text)) return 2;
 
   let allInTitle = true;

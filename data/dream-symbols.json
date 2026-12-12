@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0.0",
-    "lastUpdated": "2026-10-23",
+    "lastUpdated": "2026-12-12",
     "fallbackModifiedAt": "2026-10-02",
     "totalSymbols": 240,
     "languages": [
@@ -1224,7 +1224,7 @@
           }
         ],
         "documentMetaDescription": "Dreaming of being chased by a stranger, an animal or someone you know, or not being able to run: what the scene may say about pressure, with questions.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "poursuite",
@@ -1255,7 +1255,7 @@
           }
         ],
         "documentMetaDescription": "Rêver d'être poursuivi par un inconnu, un animal ou un proche, ou de ne pas pouvoir courir : ce que la scène peut dire d'une pression, avec questions.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "persecucion",
@@ -1286,7 +1286,7 @@
           }
         ],
         "documentMetaDescription": "Soñar que te persigue un desconocido, un animal o alguien conocido, o no poder correr: qué puede decir la escena sobre la presión, con preguntas y ejemplo.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "verfolgung",
@@ -1317,7 +1317,7 @@
             "answer": "Ein wiederkehrender Verfolgungstraum kann einen Druck begleiten, der anhält. Notiere jede Version, um zu sehen, was sich ändert. Stören diese Albträume deinen Schlaf, sprich mit einer Ärztin oder einem Arzt: Es gibt Ansätze, die sie verringern."
           }
         ],
-        "modifiedAt": "2026-10-23",
+        "modifiedAt": "2026-12-12",
         "documentMetaDescription": "Im Traum verfolgt werden, von Fremden, Tieren oder Bekannten, oder nicht weglaufen können: was die Szene über Druck sagen kann, mit Fragen und Beispiel."
       },
       "it": {
@@ -1349,7 +1349,7 @@
           }
         ],
         "documentMetaDescription": "Sognare di essere inseguiti da uno sconosciuto, da un animale o da chi conosci, o di non riuscire a correre: che cosa può dire la scena, con domande ed esempio.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "perseguicao-ser-perseguido",
@@ -1363,7 +1363,8 @@
       "relatedSymbols": [
         "running",
         "hiding",
-        "monster"
+        "monster",
+        "fighting"
       ],
       "relatedArticles": {
         "en": "being-chased-dreams",
@@ -1372,7 +1373,7 @@
         "de": "traeume-verfolgt-werden-bedeutung-und-interpretation",
         "it": "sogni-inseguiti-significato-e-interpretazione"
       },
-      "modifiedAt": "2026-07-10"
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "house",
@@ -1633,7 +1634,7 @@
           }
         ],
         "documentMetaDescription": "Dreaming of the ocean, a calm sea or huge waves: what the water, the shore and your place in the scene may say about strong emotions, with questions.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "mer",
@@ -1663,7 +1664,7 @@
           }
         ],
         "documentMetaDescription": "Rêver de la mer, d'une mer calme ou de vagues géantes : ce que l'eau, le rivage et votre place peuvent dire de vos émotions, avec questions et exemple.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "oceano",
@@ -1693,7 +1694,7 @@
           }
         ],
         "documentMetaDescription": "Soñar con el mar en calma, revuelto o con olas gigantes: qué pueden decir el agua, la orilla y tu lugar en la escena, con preguntas y un ejemplo.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "meer",
@@ -1723,7 +1724,7 @@
             "answer": "Schwimmen kann spiegeln, wie du mit einer großen Aufgabe oder einem starken Gefühl umgehst, leicht oder mühsam. Untergehen kann zu Überforderung passen. Eine Diagnose ist es nicht: Notiere, ob Hilfe oder das Ufer auftauchte."
           }
         ],
-        "modifiedAt": "2026-10-23",
+        "modifiedAt": "2026-12-12",
         "documentMetaDescription": "Meer im Traum, ruhig, stürmisch oder mit hohen Wellen: was Wasser, Ufer und deine Position über starke Gefühle sagen können, mit Fragen und Beispiel."
       },
       "it": {
@@ -1754,7 +1755,7 @@
             "answer": "Nuotare può riflettere il modo in cui affronti un compito o un’emozione grande, con facilità o con fatica. Andare a fondo può avvicinarsi alla sensazione di essere sopraffatto. Non è una diagnosi: annota se comparivano aiuto o riva."
           }
         ],
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "documentMetaDescription": "Sognare il mare calmo, agitato o onde giganti: che cosa possono dire l’acqua, la riva e la tua posizione sulle emozioni, con domande ed esempio di diario."
       },
       "pt": {
@@ -1768,7 +1769,8 @@
       "relatedSymbols": [
         "water",
         "drowning",
-        "storm"
+        "storm",
+        "octopus"
       ],
       "relatedArticles": {
         "en": "water-dreams-meaning",
@@ -1776,7 +1778,8 @@
         "es": "suenos-de-agua",
         "de": "",
         "it": ""
-      }
+      },
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "baby",
@@ -2670,7 +2673,9 @@
           "href": "https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&utm_source=noctalia_site&utm_medium=symbol_page&utm_campaign=plan_a_existing_pages&hl=it&utm_content=fire",
           "webButton": "Prova nel browser"
         },
-        "modifiedAt": "2026-09-19"
+        "modifiedAt": "2026-09-19",
+        "documentTitle": "Sognare il fuoco o un incendio in casa",
+        "documentMetaDescription": "Il fuoco ti scaldava o le fiamme erano fuori controllo? Esplora il significato di un incendio in casa, del fumo e del tentativo di spegnerlo."
       },
       "pt": {
         "slug": "fogo",
@@ -3136,7 +3141,7 @@
         ],
         "documentTitle": "Door Dream Meaning: Open, Locked or Blocked Doors",
         "documentMetaDescription": "Dreaming of an open, locked or blocked door? Explore the setting, your actions and feelings, including a door opening by itself, without fixed meanings.",
-        "modifiedAt": "2026-09-22"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "porte",
@@ -3168,7 +3173,7 @@
           }
         ],
         "documentMetaDescription": "Rêver de porte ouverte, fermée, bloquée ou impossible à ouvrir : ce que le seuil peut dire de vos décisions et limites, avec questions et exemple de journal.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "puerta",
@@ -3209,7 +3214,7 @@
           "button": "Probar la app",
           "href": "https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&utm_source=noctalia_site&utm_medium=symbol_page&utm_campaign=plan_a_existing_pages"
         },
-        "modifiedAt": "2026-07-17"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "tuer",
@@ -3240,7 +3245,7 @@
           }
         ],
         "documentMetaDescription": "Traumdeutung Tür: offen, verschlossen, lässt sich nicht öffnen oder schließen, Türklingel. Was die Schwelle zeigen kann, mit Fragen und Tagebuchbeispiel.",
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "porta",
@@ -3270,7 +3275,7 @@
           }
         ],
         "seoTitle": "la porta di casa aperta o chiusa",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "documentMetaDescription": "Sognare la porta di casa aperta, di chiuderla a chiave o di aprirla e trovare qualcuno: che cosa può dire la soglia sulle tue scelte, con domande ed esempio.",
         "documentTitle": "Sognare la porta di casa aperta o chiusa"
       },
@@ -3307,12 +3312,14 @@
         "key",
         "house",
         "bridge",
-        "road"
+        "road",
+        "neighbor"
       ],
       "relatedArticles": {
         "de": "",
         "it": ""
-      }
+      },
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "exam",
@@ -5983,7 +5990,7 @@
           }
         ],
         "documentMetaDescription": "Dreaming about blood on your hands, on your clothes or on the floor, or about blood ties: what the scene may say, with questions and a journal example.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "sang",
@@ -6013,7 +6020,7 @@
           }
         ],
         "documentMetaDescription": "Rêver de sang sur les mains, sur des vêtements ou par terre, ou de liens du sang : ce que la scène peut dire, avec questions et exemple de journal.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "sangre",
@@ -6043,7 +6050,7 @@
           }
         ],
         "documentMetaDescription": "Soñar con sangre en las manos, en la ropa o en el suelo, o con los lazos de sangre: qué puede decir la escena, con preguntas y un ejemplo de diario.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "blut",
@@ -6073,7 +6080,7 @@
           }
         ],
         "documentMetaDescription": "Von Blut träumen, an den Händen, auf der Kleidung oder auf dem Boden, oder von Blutsbanden: was die Szene sagen kann, mit Fragen und Tagebuchbeispiel.",
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "sangue",
@@ -6102,8 +6109,9 @@
             "answer": "No. Un sogno pieno di sangue non predice un incidente né una malattia. Se incubi di questo tipo tornano spesso, ti svegliano in angoscia o rovinano il sonno, parlane con un medico: gli incubi frequenti si possono curare."
           }
         ],
-        "documentMetaDescription": "Sognare sangue sulle mani, sui vestiti o per terra, o legami di sangue: che cosa può dire la scena, con domande da farti.",
-        "modifiedAt": "2026-10-09"
+        "documentMetaDescription": "Di chi era il sangue e dove lo hai visto? Confronta le tracce sulle mani, le macchie sui vestiti e il sangue a terra con ciò che provavi nel sogno.",
+        "modifiedAt": "2026-12-12",
+        "documentTitle": "Sognare sangue sulle mani, sui vestiti o a terra"
       },
       "pt": {
         "slug": "sangue",
@@ -6117,12 +6125,14 @@
       "relatedSymbols": [
         "bleeding",
         "surgery",
-        "mother"
+        "mother",
+        "knife"
       ],
       "relatedArticles": {
         "de": "",
         "it": ""
-      }
+      },
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "child",
@@ -7046,7 +7056,7 @@
           }
         ],
         "documentMetaDescription": "Dreaming of a train, the wrong train, a derailment or a station: what the scene may say about the direction of your life, with questions and a journal example.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "train",
@@ -7076,7 +7086,7 @@
           }
         ],
         "documentMetaDescription": "Rêver d'un train, du mauvais train, d'un déraillement ou d'une gare : ce que la scène peut dire de votre direction de vie, avec questions et exemple de journal.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "tren",
@@ -7106,7 +7116,7 @@
           }
         ],
         "documentMetaDescription": "Soñar con un tren, el tren equivocado, un descarrilamiento o una estación: qué puede decir la escena sobre tu rumbo, con preguntas y un ejemplo de diario.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "zug",
@@ -7136,7 +7146,7 @@
           }
         ],
         "documentMetaDescription": "Zug im Traum, falscher Zug, Entgleisung oder Warten am Bahnhof: was die Szene über die Richtung deines Lebens sagen kann, mit Fragen und Tagebuchbeispiel.",
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "treno",
@@ -7168,7 +7178,7 @@
           }
         ],
         "documentMetaDescription": "Sognare di prendere il treno, di viaggiare in treno o di salire su quello sbagliato: che cosa può dire la scena del tuo percorso, con domande ed esempio.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "trem",
@@ -7182,12 +7192,14 @@
       "relatedSymbols": [
         "bus",
         "road",
-        "airport"
+        "airport",
+        "crowd"
       ],
       "relatedArticles": {
         "de": "",
         "it": ""
-      }
+      },
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "night",
@@ -8307,7 +8319,7 @@
           }
         ],
         "documentMetaDescription": "Dreaming of school, a classroom you can't find or old classmates: what the scene may say about feeling tested today, with questions and a journal example.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "ecole",
@@ -8337,7 +8349,7 @@
           }
         ],
         "documentMetaDescription": "Rêver de l'école, de ne pas trouver sa classe ou d'anciens camarades : ce que la scène peut dire du sentiment d'être évalué, avec questions et exemple.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "escuela",
@@ -8367,7 +8379,7 @@
           }
         ],
         "documentMetaDescription": "Soñar con la escuela, con no encontrar tu clase o con antiguos compañeros: qué puede decir la escena sobre sentirte evaluado, con preguntas y un ejemplo.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "schule",
@@ -8397,7 +8409,7 @@
           }
         ],
         "documentMetaDescription": "Schule im Traum, das Klassenzimmer nicht finden oder alte Mitschüler: was die Szene über das Gefühl sagen kann, geprüft zu werden, mit Fragen und Beispiel.",
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "scuola",
@@ -8427,7 +8439,7 @@
           }
         ],
         "documentMetaDescription": "Sognare la scuola, di non trovare la classe o vecchi compagni: che cosa può dire la scena della sensazione di essere messo alla prova, con domande ed esempio.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "escola",
@@ -8441,12 +8453,14 @@
       "relatedSymbols": [
         "exam",
         "classroom",
-        "teacher"
+        "teacher",
+        "fighting"
       ],
       "relatedArticles": {
         "de": "",
         "it": ""
-      }
+      },
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "pregnancy",
@@ -9939,7 +9953,7 @@
           }
         ],
         "documentMetaDescription": "Dreaming about your ex: getting back together, arguing, seeing them with someone new. What the scene may say about unfinished feelings, with a journal example.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "ex-partenaire",
@@ -9969,7 +9983,7 @@
           }
         ],
         "documentMetaDescription": "Rêver de son ex, de se remettre ensemble, de se disputer ou de le voir avec quelqu'un : ce que la scène peut dire de l'inachevé, avec exemple de journal.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "ex-pareja",
@@ -9999,7 +10013,7 @@
           }
         ],
         "documentMetaDescription": "Soñar con tu ex: volver, discutir o que tenga nueva pareja. Qué puede decir la escena de lo que quedó pendiente, con preguntas y un ejemplo de diario.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "ex-partner",
@@ -10029,7 +10043,7 @@
           }
         ],
         "documentMetaDescription": "Vom Ex träumen: Versöhnung, Streit oder der Ex mit jemand Neuem. Was die Szene über Unabgeschlossenes sagen kann, mit Fragen und einem Tagebuchbeispiel.",
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "ex-partner",
@@ -10059,7 +10073,7 @@
           }
         ],
         "documentMetaDescription": "Sognare il proprio ex: tornare insieme, litigare o vederlo con qualcun altro. Che cosa può dire la scena di ciò che è rimasto sospeso, con esempio di diario.",
-        "modifiedAt": "2026-10-09"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "ex-parceiro",
@@ -10073,7 +10087,8 @@
       "relatedSymbols": [
         "partner",
         "heart",
-        "abandonment"
+        "abandonment",
+        "sex"
       ],
       "relatedArticles": {
         "en": "dreams-about-ex",
@@ -10081,7 +10096,8 @@
         "es": "suenos-con-ex",
         "de": "traeume-ueber-deinen-ex-was-sie-wirklich-bedeuten",
         "it": "sogni-sul-tuo-ex-cosa-significano-veramente"
-      }
+      },
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "rainbow",
@@ -11784,7 +11800,8 @@
             "answer": "Un hermano o una hermana inventados pueden escenificar una parte de ti, el deseo de tener un aliado o un papel que asumes en tu familia o con tus amigos. Fíjate en su edad y en lo que hacía: esos detalles dicen qué representaba."
           }
         ],
-        "documentMetaDescription": "Soñar con tu hermano o tu hermana, discutir con ellos o tener un hermano que no existe: qué puede decir la escena de los papeles familiares, con preguntas."
+        "documentMetaDescription": "¿Discutíais, jugabais como antes o aparecía un hermano que no tienes? Explora qué recuerdos y papeles familiares puede evocar cada escena.",
+        "documentTitle": "¿Qué significa soñar con tu hermano o hermana?"
       },
       "de": {
         "slug": "geschwister",
@@ -11880,7 +11897,7 @@
         "slug": "partner",
         "name": "Partner",
         "shortDescription": "Dreaming of your partner can replay an ordinary evening or turn into jealousy, distance or reunion. The dream often draws on the real relationship: closeness, a conflict, a need for space. What happened between you matters most.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Was it my current partner, a past one, or someone I don't know?",
           "What happened between us, and which moment do I remember most clearly?",
@@ -11910,7 +11927,7 @@
         "slug": "partenaire",
         "name": "Partenaire",
         "shortDescription": "Rêver de son partenaire peut rejouer une soirée ordinaire ou tourner à la jalousie, à la distance, aux retrouvailles. Le rêve puise souvent dans la relation réelle : proximité, conflit, besoin d'espace. Ce qui se passait entre vous compte le plus.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Était-ce mon partenaire actuel, une ancienne relation, ou quelqu'un d'inconnu ?",
           "Que s'est-il passé entre nous, et quel moment m'est resté le plus net ?",
@@ -11940,7 +11957,7 @@
         "slug": "pareja",
         "name": "Pareja",
         "shortDescription": "Soñar con tu pareja puede repetir una noche cualquiera o convertirse en celos, distancia o reencuentro. El sueño suele nutrirse de la relación real: la cercanía, un conflicto, la necesidad de espacio. Lo que pasó entre vosotros es lo que más cuenta.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "¿Era mi pareja actual, una relación anterior o alguien que no conozco?",
           "¿Qué pasó entre nosotros, y qué momento recuerdo con más nitidez?",
@@ -11993,14 +12010,14 @@
             "answer": "Von Begehren oder einer Beziehung mit einer anderen Person zu träumen ist häufig und heißt nicht, dass du gehen willst. Diese Person kann für eine Eigenschaft, eine Freiheit oder eine Energie stehen, die dir fehlt. Was hatte sie, das dich angezogen hat?"
           }
         ],
-        "modifiedAt": "2026-10-23",
+        "modifiedAt": "2026-12-12",
         "documentMetaDescription": "Vom Partner träumen, vom Fremdgehen oder einer Trennung: was die Szene über Nähe, Eifersucht und Distanz sagen kann, mit Fragen und einem Tagebuchbeispiel."
       },
       "it": {
         "slug": "partner",
         "name": "Partner",
         "shortDescription": "Sognare il tuo partner può ripetere una sera qualunque o trasformarsi in gelosia, distanza o ritrovarsi. Il sogno attinge spesso alla relazione reale: vicinanza, un conflitto, un bisogno di spazio. Ciò che è successo tra voi conta più di tutto.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Era il mio partner attuale, una relazione passata o una persona sconosciuta?",
           "Che cosa è successo tra noi, e quale momento ricordo più nitidamente?",
@@ -12030,7 +12047,7 @@
         "slug": "parceiro",
         "name": "Parceiro",
         "shortDescription": "O parceiro em um sonho pode refletir a relação real, um desejo, um conflito ou um limite que você está negociando. Repare em quem era essa pessoa, no que aconteceu entre vocês e em como foi a sensação desse encontro.",
-        "modifiedAt": "2026-10-20",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "O que o parceiro mudou na cena?",
           "Qual sensação ficou comigo ao acordar?"
@@ -12040,7 +12057,8 @@
       "relatedSymbols": [
         "ex-partner",
         "wedding",
-        "arguing"
+        "arguing",
+        "sex"
       ],
       "relatedArticles": {
         "en": "dreams-about-ex",
@@ -12048,7 +12066,8 @@
         "es": "suenos-con-ex",
         "de": "traeume-ueber-deinen-ex-was-sie-wirklich-bedeuten",
         "it": "sogni-sul-tuo-ex-cosa-significano-veramente"
-      }
+      },
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "friend",
@@ -12238,7 +12257,7 @@
         "slug": "stranger",
         "name": "Stranger",
         "shortDescription": "A stranger in a dream is a face you cannot place: kind, neutral or threatening. The figure is often associated with something new or unclear in your life, or with a side of yourself you have not named yet. Your reaction to them points the way.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "What did the stranger look like, and what did they do?",
           "Did I want to get closer, keep my distance or run?",
@@ -12268,7 +12287,7 @@
         "slug": "inconnu",
         "name": "Inconnu",
         "shortDescription": "Rêver d'un inconnu, c'est croiser un visage qu'on ne sait pas situer : bienveillant, neutre ou menaçant. Il est souvent associé à ce qui reste nouveau ou flou dans votre vie, ou à une part de vous encore sans nom. Votre réaction donne la piste.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "À quoi ressemblait cet inconnu, et que faisait-il ?",
           "Avais-je envie de m'approcher, de garder mes distances ou de fuir ?",
@@ -12298,7 +12317,7 @@
         "slug": "desconocido",
         "name": "Desconocido",
         "shortDescription": "Soñar con un desconocido es cruzarte con una cara que no sabes situar: amable, neutra o amenazante. Suele asociarse con lo que aún es nuevo o confuso en tu vida, o con una parte de ti que todavía no tiene nombre. Tu reacción marca la pista.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "¿Cómo era esa persona desconocida y qué hacía?",
           "¿Quería acercarme, mantener la distancia o huir?",
@@ -12351,14 +12370,14 @@
             "answer": "Ein warmherziger Fremder kann Neugier, den Wunsch nach Nähe oder Offenheit für Neues begleiten. Er kündigt keine Begegnung an. Notiere, was er dir angeboten oder gesagt hat und wie du dich beim Aufwachen gefühlt hast."
           }
         ],
-        "modifiedAt": "2026-10-23",
+        "modifiedAt": "2026-12-12",
         "documentMetaDescription": "Von einem Fremden träumen, freundlich, bedrohlich oder seltsam vertraut: was die Szene über Neues in deinem Leben sagen kann, mit Fragen und Beispiel."
       },
       "it": {
         "slug": "sconosciuto",
         "name": "Sconosciuto",
         "shortDescription": "Sognare uno sconosciuto vuol dire incrociare un volto che non sai collocare: gentile, neutro o minaccioso. Viene spesso associato a ciò che è ancora nuovo o poco chiaro nella tua vita, o a una parte di te senza nome. La tua reazione indica la pista.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Com’era lo sconosciuto, e che cosa faceva?",
           "Volevo avvicinarmi, tenere le distanze o scappare?",
@@ -12388,7 +12407,7 @@
         "slug": "desconhecido",
         "name": "Desconhecido",
         "shortDescription": "Encontrar um desconhecido em um sonho pode acompanhar uma situação pouco familiar, um novo encontro ou uma incerteza diante das outras pessoas. A aparência dele, seu comportamento e a sua reação dão à cena o contexto pessoal.",
-        "modifiedAt": "2026-10-20",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "O que o desconhecido mudou na cena?",
           "Que sensação ficou comigo ao acordar?"
@@ -12398,7 +12417,8 @@
       "relatedSymbols": [
         "shadow",
         "night",
-        "door"
+        "door",
+        "neighbor"
       ],
       "relatedArticles": {
         "en": "anxiety-dreams-meaning",
@@ -12408,7 +12428,7 @@
         "it": "sogni-ansia-significato"
       },
       "relatedGuide": "people-in-dreams",
-      "modifiedAt": "2026-07-23"
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "teacher",
@@ -14381,7 +14401,7 @@
         "slug": "kitchen",
         "name": "Kitchen",
         "shortDescription": "Dreaming of a kitchen often puts you in the room where daily care happens: cooking, feeding, tidying, sharing. What was being prepared, who was there and the state of the room matter more than any fixed meaning.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Was I cooking, eating, cleaning up or looking for something?",
           "Who else was in the kitchen, and was the room calm or hectic?",
@@ -14411,7 +14431,7 @@
         "slug": "cuisine",
         "name": "Cuisine",
         "shortDescription": "Rêver d'une cuisine vous place souvent là où se joue le soin du quotidien : cuisiner, nourrir, ranger, partager. Ce qui se préparait, qui était là et l'état de la pièce comptent plus qu'un sens figé.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Est-ce que je cuisinais, mangeais, rangeais ou cherchais quelque chose ?",
           "Qui d'autre était dans la cuisine, et l'ambiance était-elle calme ou agitée ?",
@@ -14441,7 +14461,7 @@
         "slug": "cocina",
         "name": "Cocina",
         "shortDescription": "Soñar con una cocina suele llevarte al lugar donde se juega el cuidado de cada día: cocinar, alimentar, recoger, compartir. Lo que se preparaba, quién estaba y el estado de la cocina importan más que un significado fijo.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "¿Estaba cocinando, comiendo, recogiendo o buscando algo?",
           "¿Quién más había en la cocina, y el ambiente era tranquilo o agitado?",
@@ -14494,14 +14514,14 @@
             "answer": "Kochen im Traum kann Vorbereitung, Kreativität oder den Wunsch in Szene setzen, andere zu versorgen. Ein Gericht, das wie von selbst gelingt, und eines, das immer wieder misslingt, führen zu verschiedenen Fragen. Für wen war das Essen?"
           }
         ],
-        "modifiedAt": "2026-10-23",
+        "modifiedAt": "2026-12-12",
         "documentMetaDescription": "Küche im Traum: kochen, eine unordentliche Küche oder die Küche der Kindheit. Was die Szene über Fürsorge im Alltag sagen kann, mit Fragen und Beispiel."
       },
       "it": {
         "slug": "cucina",
         "name": "Cucina",
         "shortDescription": "Sognare una cucina ti porta spesso nel luogo in cui si gioca la cura di ogni giorno: cucinare, nutrire, riordinare, condividere. Ciò che si preparava, chi c’era e lo stato della stanza contano più di un significato fisso.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Stavo cucinando, mangiando, riordinando o cercando qualcosa?",
           "Chi altro c’era in cucina, e l’atmosfera era tranquilla o agitata?",
@@ -14531,7 +14551,7 @@
         "slug": "cozinha",
         "name": "Cozinha",
         "shortDescription": "A cozinha pode tornar tangíveis o cuidado diário, a cooperação, a criatividade ou as rotinas de família. O que estava sendo preparado e as pessoas que dividiam o espaço dão à cena o seu caráter pessoal.",
-        "modifiedAt": "2026-10-20",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "O que a cozinha mudou na cena?",
           "Qual sensação ficou comigo ao acordar?"
@@ -14541,7 +14561,8 @@
       "relatedSymbols": [
         "house",
         "fire",
-        "water"
+        "water",
+        "knife"
       ],
       "relatedArticles": {
         "en": "dreams-mental-health",
@@ -14551,7 +14572,7 @@
         "it": "sogni-e-salute-mentale-come-il-tuo-sonno-rivela-la-tua-mente"
       },
       "relatedGuide": "dream-locations",
-      "modifiedAt": "2026-07-23"
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "workplace",
@@ -23309,7 +23330,7 @@
         "slug": "fish",
         "name": "Fish",
         "shortDescription": "Dreaming of a fish often shows quick, silent life under the surface: gliding through clear water, flapping on dry land, caught on a line. Fish are often linked to emotions, intuition and abundance; the water and the fish's fate guide the reading.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Was the fish swimming freely, caught, out of water or dead?",
           "What was the water like: clear, murky, calm or rough?",
@@ -23339,7 +23360,7 @@
         "slug": "poisson",
         "name": "Poisson",
         "shortDescription": "Rêver d'un poisson, c'est souvent voir une vie vive et silencieuse sous la surface : il glisse dans l'eau claire, se débat sur la berge ou mord à l'hameçon. On l'associe souvent aux émotions, à l'intuition, à l'abondance ; l'eau et son sort guident la lecture.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Le poisson nageait-il librement, était-il pris, hors de l'eau ou mort ?",
           "Comment était l'eau : claire, trouble, calme ou agitée ?",
@@ -23369,7 +23390,7 @@
         "slug": "pez",
         "name": "Pez",
         "shortDescription": "Soñar con un pez suele mostrar una vida rápida y silenciosa bajo la superficie: se desliza en agua clara, boquea en la orilla o pica el anzuelo. Se asocia a menudo con las emociones, la intuición y la abundancia; el agua y lo que le pasa orientan la lectura.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "¿El pez nadaba libre, estaba atrapado, fuera del agua o muerto?",
           "¿Cómo era el agua: clara, turbia, tranquila o revuelta?",
@@ -23404,7 +23425,7 @@
           "Wie war das Wasser: klar, trüb, ruhig oder aufgewühlt?",
           "Wo fühle ich mich gerade wie ein Fisch auf dem Trockenen?"
         ],
-        "modifiedAt": "2026-10-23",
+        "modifiedAt": "2026-12-12",
         "faq": [
           {
             "question": "Was bedeutet es, von Fischen zu träumen?",
@@ -23429,7 +23450,7 @@
         "slug": "pesce",
         "name": "Pesce",
         "shortDescription": "Sognare un pesce mostra spesso una vita rapida e silenziosa sotto la superficie: scivola nell’acqua limpida, si dibatte sulla riva, abbocca all’amo. Viene spesso associato a emozioni, intuito e abbondanza; l’acqua e la sua sorte orientano la lettura.",
-        "modifiedAt": "2026-10-09",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "Il pesce nuotava libero, era preso, fuor d’acqua o morto?",
           "Com’era l’acqua: limpida, torbida, calma o agitata?",
@@ -23459,7 +23480,7 @@
         "slug": "peixe",
         "name": "Peixe",
         "shortDescription": "Um peixe pode destacar a liberdade de movimento, a adaptação ou a sensação de estar preso. Nadar livremente, ficar preso ou estar fora d'água muda a cena por completo.",
-        "modifiedAt": "2026-10-20",
+        "modifiedAt": "2026-12-12",
         "askYourself": [
           "O que o peixe mudou na cena?",
           "Que sensação ficou comigo ao acordar?"
@@ -23469,7 +23490,8 @@
       "relatedSymbols": [
         "water",
         "ocean",
-        "river"
+        "river",
+        "octopus"
       ],
       "relatedArticles": {
         "en": "water-dreams-meaning",
@@ -23477,7 +23499,8 @@
         "es": "suenos-de-agua",
         "de": "wassertraeume-bedeutung-von-ertrinkungs-ozean-und-ueberschwemmungstraeumen",
         "it": "sogni-acquatici-significato-dei-sogni-di-annegamento-oceano-e-inondazione"
-      }
+      },
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "shark",
@@ -24284,7 +24307,8 @@
             "answer": "Una mariposa herida puede enlazar con la preocupación por algo frágil: un proyecto, una relación, un impulso. Tras una pérdida, también puede hacer eco del recuerdo de alguien. No es un presagio."
           }
         ],
-        "documentMetaDescription": "Soñar con una mariposa que se posa en ti, se aleja o tiene las alas rotas: cambio, ligereza, fragilidad. Preguntas para hacerte y un ejemplo de diario."
+        "documentMetaDescription": "Una mariposa se posa en tu mano, se aleja o tiene las alas rotas. Compara estas escenas y anota qué sentiste cuando se movió.",
+        "documentTitle": "Soñar con mariposas que se posan en ti o vuelan"
       },
       "de": {
         "slug": "schmetterling",
@@ -26255,7 +26279,8 @@
             "answer": "El agua turbia o un río que se desborda se relaciona a menudo con confusión, estrés o una situación difícil de contener. No anuncia ninguna catástrofe. Pregúntate qué sientes que se está desbordando en tu vida ahora mismo."
           }
         ],
-        "documentMetaDescription": "Soñar con un río, cruzarlo o que te arrastre la corriente: qué pueden decir el agua, el caudal y la orilla sobre el cambio, con preguntas y un ejemplo."
+        "documentMetaDescription": "¿Veías el río desde la orilla, lo cruzabas o te arrastraba la corriente? Compara el caudal y tu reacción para interpretar el sueño.",
+        "documentTitle": "Soñar con un río y cruzarlo o dejarse llevar"
       },
       "de": {
         "slug": "fluss",
@@ -28000,8 +28025,8 @@
         "slug": "tartarughe",
         "name": "Tartarughe",
         "seoTitle": "tartarughe, guscio o tartarughe appena nate",
-        "documentTitle": "Sognare tartarughe: significato e scenari",
-        "documentMetaDescription": "Sognare tartarughe: confronta acqua, guscio, ritiro, lentezza e piccoli appena nati usando emozione e contesto, senza previsioni.",
+        "documentTitle": "Sognare tartarughe in acqua, piccole o nel guscio",
+        "documentMetaDescription": "Una tartaruga nuota, si nasconde nel guscio o ha appena lasciato l’uovo? Scopri cosa può cambiare tra queste scene e quali dettagli annotare.",
         "shortDescription": "Sognare una tartaruga può mettere in primo piano ritmo, protezione, costanza o ritiro. Se camminava, nuotava, rientrava nel guscio, si avvicinava o aveva bisogno di aiuto cambia il contesto personale.",
         "askYourself": [
           "La tartaruga era sulla terra, nuotava, si nascondeva nel guscio, mi seguiva o non riusciva a muoversi?",
@@ -29113,9 +29138,13 @@
           {
             "question": "Is it normal to have sex dreams often?",
             "answer": "Yes. Sex dreams are a common part of dreaming, and the body can be aroused during sleep without any hidden meaning. If they feel unwanted, bring back a painful experience or spoil your sleep, talking to a doctor or therapist can help."
+          },
+          {
+            "question": "Why did I dream about sex with an ex years later?",
+            "answer": "Try recalling the room and the time of your life it belongs to. You might miss the freedom of that period, a familiar routine or the feeling of being understood. A dream alone gives you no reason to get back in touch."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "sexe",
@@ -29145,9 +29174,13 @@
           {
             "question": "Est-ce normal de faire souvent des rêves érotiques ?",
             "answer": "Oui. Les rêves érotiques font partie des rêves courants, et le corps peut connaître une excitation pendant le sommeil sans signification cachée. S'ils vous semblent subis, ravivent une expérience douloureuse ou abîment votre sommeil, en parler à un médecin ou à un thérapeute peut aider."
+          },
+          {
+            "question": "Pourquoi ai-je rêvé de faire l’amour avec mon ex des années après ?",
+            "answer": "Revois la pièce et l’époque de ta vie à laquelle elle appartient. La liberté d’alors, une habitude à deux ou le sentiment d’être compris peuvent te manquer. Ce rêve seul ne t’oblige à reprendre aucun contact."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "sexo",
@@ -29177,9 +29210,13 @@
           {
             "question": "¿Es normal tener sueños eróticos a menudo?",
             "answer": "Sí. Los sueños eróticos forman parte de los sueños habituales, y el cuerpo puede excitarse mientras duermes sin ningún significado oculto. Si te resultan indeseados, reavivan una experiencia dolorosa o estropean tu descanso, hablarlo con un médico o un terapeuta puede ayudarte."
+          },
+          {
+            "question": "¿Por qué sueño con tener sexo con mi ex años después?",
+            "answer": "Recuerda la habitación y a qué etapa de tu vida pertenece. Quizá echas de menos la libertad de entonces, una rutina compartida o sentir que alguien te entendía. El sueño por sí solo no te pide que retomes el contacto."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "sex",
@@ -29209,9 +29246,13 @@
           {
             "question": "Ist es normal, oft Sexträume zu haben?",
             "answer": "Ja. Sexträume gehören zu den gewöhnlichen Träumen, und der Körper kann im Schlaf erregt sein, ohne dass das etwas Verborgenes bedeutet. Wenn sie sich ungewollt anfühlen, eine schmerzhafte Erfahrung wachrufen oder deinen Schlaf stören, kann ein Gespräch mit einer Ärztin, einem Arzt oder einer Therapeutin helfen."
+          },
+          {
+            "question": "Warum träume ich nach Jahren von Sex mit meinem Ex oder meiner Ex?",
+            "answer": "Erinnere dich an den Raum und die Zeit, aus der du ihn kennst. Vielleicht fehlt dir die Freiheit von damals, ein gemeinsames Ritual oder das Gefühl, verstanden zu werden. Aus dem Traum allein ergibt sich kein Grund, wieder Kontakt aufzunehmen."
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "sesso",
@@ -29241,9 +29282,13 @@
           {
             "question": "È normale fare spesso sogni erotici?",
             "answer": "Sì. I sogni erotici fanno parte dei sogni comuni, e il corpo può eccitarsi durante il sonno senza alcun significato nascosto. Se ti sembrano subiti, riportano a galla un’esperienza dolorosa o rovinano il tuo sonno, parlarne con un medico o un terapeuta può aiutarti."
+          },
+          {
+            "question": "Perché sogno di fare sesso con un ex dopo tanti anni?",
+            "answer": "Ripensa alla stanza e al periodo della tua vita a cui appartiene. Potrebbero mancarti la libertà di allora, un’abitudine condivisa o la sensazione che qualcuno ti capisse. Il sogno da solo non ti chiede di riprendere i contatti."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "sexo",
@@ -29273,9 +29318,13 @@
           {
             "question": "É normal ter sonhos eróticos com frequência?",
             "answer": "Sim. Sonhos eróticos fazem parte dos sonhos comuns, e o corpo pode ficar excitado durante o sono sem nenhum significado escondido. Se eles parecerem indesejados, trouxerem de volta uma experiência dolorosa ou atrapalharem seu sono, conversar com um médico ou terapeuta pode ajudar."
+          },
+          {
+            "question": "Por que sonhei com sexo com meu ex ou minha ex depois de tantos anos?",
+            "answer": "Lembre do quarto e da fase da vida a que ele pertence. Talvez você sinta falta da liberdade daquela época, de uma rotina a dois ou da sensação de que alguém entendia você. Só o sonho não é motivo para retomar o contato."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "kissing",
@@ -30159,9 +30208,13 @@
           {
             "question": "What if I hit or kick in my sleep during fight dreams?",
             "answer": "Moving, shouting or hitting out while dreaming deserves a word with a doctor, especially if it repeats or someone has been hurt. Some sleep disorders make the body act out dreams, and they can be assessed and treated."
+          },
+          {
+            "question": "What if I was only watching a fight in my dream?",
+            "answer": "Go back to the moment someone looked your way. Did you feel expected to take sides, or relieved to stay out of it? That pause can bring to mind a disagreement where you felt caught between two people."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "se-battre",
@@ -30191,9 +30244,13 @@
           {
             "question": "Et si je frappe ou donne des coups de pied en dormant ?",
             "answer": "Si vous bougez, criez ou frappez pendant vos rêves, parlez-en à un médecin, surtout si cela se répète ou si quelqu'un a été blessé. Certains troubles du sommeil amènent le corps à mimer les rêves, et ils se diagnostiquent et se traitent."
+          },
+          {
+            "question": "Pourquoi ai-je rêvé que j’assistais à une bagarre ?",
+            "answer": "Reviens au moment où quelqu’un s’est tourné vers toi. As-tu senti qu’on attendait que tu prennes parti, ou du soulagement à rester en retrait ? Cette hésitation peut rappeler un désaccord entre deux proches."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "pelea",
@@ -30223,9 +30280,13 @@
           {
             "question": "¿Y si golpeo o doy patadas mientras duermo?",
             "answer": "Moverte, gritar o golpear mientras sueñas merece una consulta médica, sobre todo si se repite o si alguien ha salido herido. Algunos trastornos del sueño hacen que la persona escenifique sus sueños con el cuerpo, y se pueden diagnosticar y tratar."
+          },
+          {
+            "question": "¿Qué significa soñar que veo una pelea desde fuera?",
+            "answer": "Vuelve al momento en que alguien te miró. ¿Sentiste que esperaban que tomaras partido o alivio por quedarte al margen? Esa duda puede recordarte una discusión entre dos personas que aprecias."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "pruegelei",
@@ -30255,9 +30316,13 @@
           {
             "question": "Was, wenn ich im Schlaf um mich schlage oder trete?",
             "answer": "Wer beim Träumen um sich schlägt, tritt oder schreit, sollte das ärztlich abklären lassen, besonders wenn es sich wiederholt oder jemand verletzt wurde. Manche Schlafstörungen lassen den Körper Träume ausagieren, und sie lassen sich erkennen und behandeln."
+          },
+          {
+            "question": "Was bedeutet es, wenn ich im Traum bei einer Prügelei zusehe?",
+            "answer": "Erinnere dich an den Moment, als dich jemand ansah. Solltest du Partei ergreifen oder warst du froh, dich heraushalten zu können? Vielleicht kennst du dieses Zögern aus einem Streit zwischen zwei Menschen, die dir nahestehen."
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "rissa",
@@ -30287,9 +30352,13 @@
           {
             "question": "E se colpisco o scalcio mentre dormo?",
             "answer": "Se ti muovi, urli o colpisci mentre sogni, vale la pena parlarne con un medico, soprattutto se si ripete o se qualcuno si è fatto male. Alcuni disturbi del sonno portano il corpo a mettere in atto i sogni, e si possono diagnosticare e curare."
+          },
+          {
+            "question": "Cosa significa sognare di assistere a una rissa?",
+            "answer": "Torna al momento in cui qualcuno ti ha guardato. Sentivi di dover prendere posizione o provavi sollievo a restare in disparte? Quell’esitazione può ricordarti una lite tra due persone a cui tieni."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "briga",
@@ -30319,9 +30388,13 @@
           {
             "question": "E se eu bater ou chutar enquanto durmo?",
             "answer": "Se você se mexe, grita ou bate enquanto sonha, vale conversar com um médico, principalmente se isso se repete ou se alguém se machucou. Alguns distúrbios do sono fazem o corpo encenar os sonhos, e eles podem ser diagnosticados e tratados."
+          },
+          {
+            "question": "O que significa sonhar que estou assistindo a uma briga?",
+            "answer": "Volte ao instante em que alguém olhou para você. Sentiu que precisava escolher um lado ou alívio por ficar de fora? Essa hesitação pode lembrar uma discussão entre duas pessoas de quem você gosta."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "arguing",
@@ -32002,8 +32075,8 @@
         "slug": "tiger",
         "name": "Tiger",
         "seoTitle": "tigers, attacks, a white tiger or a tame tiger",
-        "documentTitle": "Dreaming About a Tiger: Attack, White or Tame",
-        "documentMetaDescription": "Dreaming of a tiger that attacks, follows you, stays calm or is white: what the scene may say about strength, anger and fear, with questions and an example.",
+        "documentTitle": "Tiger Dream Meaning – Chased, Attacked or Calm",
+        "documentMetaDescription": "A tiger watches you, follows you or suddenly attacks. Compare these scenes, including dreams of a white tiger, and see how distance changes your reading.",
         "shortDescription": "A tiger in a dream often arrives without a sound: stripes in tall grass, eyes in the dark, then a sudden leap. It is often linked to raw strength, anger or a danger you sense coming. Look first at the distance: was it stalking you, attacking, or lying calmly beside you?",
         "askYourself": [
           "Was the tiger stalking me, attacking, lying calmly, or pacing in a cage?",
@@ -33881,7 +33954,7 @@
             "answer": "Living in a castle can go with a wish for recognition, space or security, or with the weight of a role that isolates you. Notice whether the rooms felt warm or empty. It does not predict wealth."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "chateau",
@@ -33913,7 +33986,7 @@
             "answer": "Habiter un château peut accompagner un besoin de reconnaissance, d'espace ou de sécurité, ou le poids d'un rôle qui isole. Regardez si les pièces semblaient chaleureuses ou vides. Le rêve n'annonce pas la richesse."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "castillo",
@@ -33945,7 +34018,7 @@
             "answer": "Vivir en un castillo puede acompañar un deseo de reconocimiento, de espacio o de seguridad, o el peso de un papel que aísla. Fíjate en si las salas parecían acogedoras o vacías. El sueño no anuncia riqueza."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "schloss",
@@ -33977,7 +34050,7 @@
             "answer": "In einem Schloss zu wohnen, kann den Wunsch nach Anerkennung, Raum oder Sicherheit begleiten oder das Gewicht einer Rolle, die einsam macht. Achte darauf, ob die Räume warm oder leer wirkten. Reichtum kündigt der Traum nicht an."
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "castello",
@@ -34009,7 +34082,7 @@
             "answer": "Vivere in un castello può accompagnare un desiderio di riconoscimento, di spazio o di sicurezza, o il peso di un ruolo che isola. Guarda se le stanze sembravano accoglienti o vuote. Il sogno non annuncia ricchezza."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "castelo",
@@ -34041,15 +34114,16 @@
             "answer": "Morar num castelo pode acompanhar um desejo de reconhecimento, de espaço ou de segurança, ou o peso de um papel que isola. Observe se os cômodos pareciam acolhedores ou vazios. O sonho não anuncia riqueza."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "house",
         "prison",
         "stairs",
-        "door"
+        "door",
+        "royalty"
       ],
-      "modifiedAt": "2026-10-17"
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "swimming-pool",
@@ -34712,7 +34786,7 @@
             "answer": "These dreams are common and often embarrassing, but they do not prove hidden feelings. They can point to admiration, a wish to be close to power, or simply long hours spent together. What you felt on waking matters more than the scene itself."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "patron",
@@ -34744,7 +34818,7 @@
             "answer": "Ces rêves sont fréquents et souvent gênants, mais ils ne prouvent pas des sentiments cachés. Ils peuvent évoquer de l'admiration, une envie d'être proche du pouvoir ou simplement de longues heures passées ensemble. Ce que vous ressentiez au réveil compte plus que la scène."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "jefe",
@@ -34776,7 +34850,7 @@
             "answer": "Son sueños frecuentes y a menudo incómodos, pero no prueban sentimientos ocultos. Pueden hablar de admiración, de ganas de estar cerca del poder o simplemente de muchas horas juntos. Lo que sentiste al despertar cuenta más que la escena."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "chef",
@@ -34808,7 +34882,7 @@
             "answer": "Solche Träume sind häufig und oft peinlich, beweisen aber keine verborgenen Gefühle. Sie können auf Bewunderung hinweisen, auf den Wunsch, der Macht nahe zu sein, oder einfach auf viele gemeinsame Stunden. Was du beim Aufwachen fühltest, zählt mehr als die Szene."
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "capo",
@@ -34840,7 +34914,7 @@
             "answer": "Sono sogni frequenti e spesso imbarazzanti, ma non provano sentimenti nascosti. Possono parlare di ammirazione, del desiderio di stare vicino al potere o semplicemente di tante ore passate insieme. Conta più ciò che hai provato al risveglio della scena."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "chefe",
@@ -34872,14 +34946,15 @@
             "answer": "São sonhos comuns e muitas vezes constrangedores, mas não provam sentimentos escondidos. Podem falar de admiração, da vontade de estar perto do poder ou simplesmente de muitas horas juntos. O que você sentiu ao acordar conta mais do que a cena."
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "coworker",
         "workplace",
         "teacher",
         "arguing",
-        "late"
+        "late",
+        "royalty"
       ],
       "relatedArticles": {
         "en": "stress-dreams-work",
@@ -34888,7 +34963,7 @@
         "de": "stresstraeume-von-der-arbeit-warum-ihr-job-sie-in-den-schlaf-begleitet",
         "it": "sogni-stressanti-sul-lavoro-perche-il-tuo-lavoro-ti-segue-nel-sonno"
       },
-      "modifiedAt": "2026-10-17"
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "crush",
@@ -35519,8 +35594,8 @@
         "slug": "gun",
         "name": "Gun",
         "seoTitle": "guns, being shot or shooting someone",
-        "documentTitle": "Dreaming About Guns: Being Shot or Shooting",
-        "documentMetaDescription": "Dreaming about a gun: being shot, firing at someone, a gun that jams or one you find, and what each scene may say about power, fear and conflict.",
+        "documentTitle": "Gun Dreams and the Fear of Being Threatened",
+        "documentMetaDescription": "Who felt threatened in your dream? Compare the scene with your feelings on waking and explore how fear, conflict or a sense of power may fit.",
         "shortDescription": "A gun in a dream often stages power, fear or a conflict that feels ready to go off. Look first at who held it and what happened: being aimed at, shooting, a gun that will not fire or one you simply carry each tell a different story.",
         "askYourself": [
           "Who held the gun: me, someone I know, or a stranger?",
@@ -35583,8 +35658,8 @@
         "slug": "pistola",
         "name": "Pistola / Arma",
         "seoTitle": "pistolas, disparos o que te disparen",
-        "documentTitle": "Soñar con pistolas: disparar o que te disparen",
-        "documentMetaDescription": "Soñar con una pistola: que te apunten, que te disparen, disparar a alguien o un arma que no funciona, y qué puede decir la escena del miedo y el poder.",
+        "documentTitle": "Soñar que te apuntan con una pistola",
+        "documentMetaDescription": "Recuerda quién aparecía en el sueño y qué sentiste al despertar. Compara el miedo, la sensación de poder y los conflictos que la escena puede evocar.",
         "shortDescription": "Una pistola en sueños suele poner en escena el poder, el miedo o un conflicto a punto de estallar. Lo primero es quién la tenía y qué pasó: que te apunten, disparar, un arma que se encasquilla o una que solo llevas encima no cuentan lo mismo.",
         "askYourself": [
           "¿Quién tenía el arma: yo, alguien conocido o un desconocido?",
@@ -35755,9 +35830,13 @@
           {
             "question": "What does cutting yourself with a knife mean in a dream?",
             "answer": "A small cut while cooking can echo haste, distraction or a task that got out of hand. A deeper wound can go with feeling hurt by your own decisions. It is not a forecast. If thoughts of harming yourself come up during the day, talk to a doctor or a crisis line."
+          },
+          {
+            "question": "Why did a knife on the kitchen table stand out in my dream?",
+            "answer": "Picture the place settings again. A knife next to every plate might bring back a family dinner. Just one at an empty place might draw your attention to a missing guest. Whose seat did you notice first?"
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "couteau",
@@ -35787,9 +35866,13 @@
           {
             "question": "Que signifie se couper avec un couteau en rêve ?",
             "answer": "Une petite coupure en cuisinant peut faire écho à la précipitation, à la distraction ou à une tâche qui déborde. Une blessure plus profonde peut refléter le sentiment de vous être fait du tort. Ce n'est pas une prédiction. Si des idées de vous faire du mal surviennent dans la journée, parlez-en à un médecin ou à une ligne d'écoute."
+          },
+          {
+            "question": "Pourquoi ai-je remarqué un couteau sur la table de la cuisine en rêve ?",
+            "answer": "Revois le couvert. Un couteau à côté de chaque assiette peut te rappeler un dîner en famille. Un seul devant une chaise vide peut attirer ton attention sur une absence. À qui était réservée cette place ?"
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "cuchillo",
@@ -35819,9 +35902,13 @@
           {
             "question": "¿Qué significa soñar que te cortas con un cuchillo?",
             "answer": "Un corte pequeño mientras cocinas puede enlazar con la prisa, la distracción o una tarea que se desborda. Una herida más honda puede reflejar la sensación de haberte hecho daño con tus propias decisiones. No es una predicción. Si durante el día aparecen ideas de hacerte daño, habla con un médico o con una línea de ayuda."
+          },
+          {
+            "question": "¿Por qué me llamó la atención un cuchillo en la mesa de la cocina?",
+            "answer": "Recuerda cómo estaba puesta la mesa. Un cuchillo junto a cada plato puede evocar una cena familiar. Uno solo ante una silla vacía puede hacerte pensar en una ausencia. ¿A quién esperabas en ese sitio?"
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "messer",
@@ -35851,9 +35938,13 @@
           {
             "question": "Was bedeutet es, sich im Traum mit einem Messer zu schneiden?",
             "answer": "Ein kleiner Schnitt beim Kochen kann Eile, Ablenkung oder eine Aufgabe aufgreifen, die über den Kopf wächst. Eine tiefere Wunde kann mit dem Gefühl zusammenhängen, sich selbst geschadet zu haben. Das ist keine Vorhersage. Kommen tagsüber Gedanken auf, dir etwas anzutun, sprich bitte mit einer Ärztin, einem Arzt oder einem Krisendienst."
+          },
+          {
+            "question": "Warum fiel mir im Traum ein Messer auf dem Küchentisch auf?",
+            "answer": "Stell dir den gedeckten Tisch noch einmal vor. Ein Messer neben jedem Teller erinnert vielleicht an ein Familienessen. Lag nur eines vor einem leeren Stuhl, fällt dir womöglich ein fehlender Gast ein. Wer saß sonst dort?"
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "coltello",
@@ -35883,9 +35974,13 @@
           {
             "question": "Cosa significa sognare di tagliarsi con un coltello?",
             "answer": "Un piccolo taglio mentre cucini può fare eco alla fretta, alla distrazione o a un compito che sfugge di mano. Una ferita più profonda può andare con la sensazione di esserti fatto del male con le tue stesse scelte. Non è una previsione. Se di giorno compaiono pensieri di farti del male, parlane con un medico o con un servizio di ascolto."
+          },
+          {
+            "question": "Perché nel sogno ho notato un coltello sul tavolo della cucina?",
+            "answer": "Ripensa a come era apparecchiata la tavola. Un coltello accanto a ogni piatto può ricordarti una cena in famiglia. Uno solo davanti a una sedia vuota può farti pensare a chi mancava. Di chi era quel posto?"
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "faca",
@@ -35915,9 +36010,13 @@
           {
             "question": "O que significa sonhar que se cortou com uma faca?",
             "answer": "Um corte pequeno enquanto cozinha pode ecoar pressa, distração ou uma tarefa que saiu do controle. Uma ferida mais funda pode combinar com a sensação de ter se machucado com as próprias escolhas. Não é uma previsão. Se durante o dia surgirem pensamentos de se ferir, procure um médico ou um serviço de apoio emocional."
+          },
+          {
+            "question": "Por que reparei em uma faca na mesa da cozinha no sonho?",
+            "answer": "Tente lembrar como a mesa estava posta. Uma faca ao lado de cada prato pode lembrar um jantar em família. Uma só diante de uma cadeira vazia pode chamar a atenção para uma ausência. Quem costumava se sentar ali?"
           }
         ],
-        "modifiedAt": "2026-10-17"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "attack",
@@ -38256,7 +38355,7 @@
             "answer": "A farewell on a platform often carries a separation, real or feared: a child leaving home, a friend moving away, a relationship ending. It can also replay an old goodbye. It does not predict a loss. Note who was leaving, and whether you wanted to go with them."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "gare",
@@ -38288,7 +38387,7 @@
             "answer": "Un au revoir sur le quai évoque souvent une séparation, réelle ou redoutée : un enfant qui quitte la maison, un ami qui déménage, une relation qui se termine. Il peut aussi rejouer un ancien départ. Il n'annonce aucune perte. Notez qui partait, et si vous aviez envie de monter avec cette personne."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "estacion-de-tren",
@@ -38320,7 +38419,7 @@
             "answer": "Un adiós en el andén suele evocar una separación, real o temida: un hijo que se va de casa, un amigo que se muda, una relación que termina. También puede repetir una despedida antigua. No anuncia ninguna pérdida. Fíjate en quién se iba y en si querías subir con esa persona."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "bahnhof",
@@ -38352,7 +38451,7 @@
             "answer": "Ein Abschied am Bahnsteig trägt oft eine Trennung in sich, echt oder befürchtet: ein Kind, das auszieht, ein Freund, der wegzieht, eine Beziehung, die endet. Er kann auch einen alten Abschied wiederholen. Einen Verlust kündigt er nicht an. Achte darauf, wer fuhr und ob du mitfahren wolltest."
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "stazione",
@@ -38384,7 +38483,7 @@
             "answer": "Un saluto sul binario evoca spesso una separazione, reale o temuta: un figlio che va a vivere da solo, un amico che si trasferisce, una storia che finisce. Può anche ripetere un vecchio addio. Non annuncia nessuna perdita. Nota chi partiva e se avevi voglia di salire con quella persona."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "estacao-de-trem",
@@ -38416,16 +38515,17 @@
             "answer": "Um adeus na plataforma costuma evocar uma separação, real ou temida: um filho saindo de casa, um amigo se mudando, uma relação terminando. Também pode repetir uma despedida antiga. Não anuncia perda nenhuma. Repare em quem partia e se você queria embarcar junto."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "train",
         "missing-train",
         "late",
         "airport",
-        "suitcase"
+        "suitcase",
+        "crowd"
       ],
-      "modifiedAt": "2026-10-18"
+      "modifiedAt": "2026-12-12"
     },
     {
       "id": "wall",
@@ -38869,9 +38969,13 @@
           {
             "question": "Why do I dream about an old neighbor or one I have never met?",
             "answer": "An unknown neighbor can stand for the people around you that you only glimpse, or a place you have not settled into yet. A neighbor from childhood often brings back a street, a house and who you were there. Ask what that period has in common with now."
+          },
+          {
+            "question": "Why did I dream of knocking on a neighbor’s door?",
+            "answer": "What did you need on the other side? Borrowing a cup of sugar, asking for quiet and looking for company each call for a different kind of approach. Remember whether you felt welcome before the door even opened."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "voisin",
@@ -38901,9 +39005,13 @@
           {
             "question": "Pourquoi rêver d'un ancien voisin ou d'un voisin inconnu ?",
             "answer": "Un voisin inconnu peut représenter les gens que vous ne faites qu'apercevoir, ou un lieu où vous ne vous sentez pas encore chez vous. Un voisin d'enfance ramène souvent une rue, une maison et la personne que vous étiez alors. Demandez-vous ce que cette période a en commun avec aujourd'hui."
+          },
+          {
+            "question": "Pourquoi ai-je rêvé que je frappais chez mon voisin ?",
+            "answer": "Que venais-tu chercher ? Emprunter du sucre, demander un peu de calme ou rompre la solitude demandent des efforts différents. Avant même que la porte s’ouvre, pensais-tu être bien accueilli ?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "vecino",
@@ -38933,9 +39041,13 @@
           {
             "question": "¿Por qué sueño con un antiguo vecino o con uno que no conozco?",
             "answer": "Un vecino desconocido puede representar a la gente que solo ves de pasada, o un lugar en el que aún no te sientes en casa. Un vecino de la infancia suele traer de vuelta una calle, un portal y la persona que eras entonces. Pregúntate qué tiene esa época en común con la de ahora."
+          },
+          {
+            "question": "¿Por qué soñé que llamaba a la puerta de un vecino?",
+            "answer": "¿Qué buscabas al otro lado? Pedir un poco de azúcar, reclamar silencio o buscar compañía exige un esfuerzo distinto en cada caso. Antes de que se abriera la puerta, ¿qué recibimiento esperabas?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "nachbar",
@@ -38965,9 +39077,13 @@
           {
             "question": "Warum träume ich von einem früheren oder unbekannten Nachbarn?",
             "answer": "Ein unbekannter Nachbar kann für Menschen stehen, die du nur flüchtig wahrnimmst, oder für einen Ort, an dem du noch nicht angekommen bist. Ein Nachbar aus der Kindheit bringt oft eine Straße, ein Haus und die Person zurück, die du damals warst. Frag dich, was diese Zeit mit heute verbindet."
+          },
+          {
+            "question": "Warum klopfe ich im Traum bei meinen Nachbarn an?",
+            "answer": "Was wolltest du hinter der Tür finden? Es macht einen Unterschied, ob du dir Zucker ausleihen, um Ruhe bitten oder Gesellschaft finden wolltest. Hattest du schon vor dem Öffnen das Gefühl, willkommen zu sein?"
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "vicino-di-casa",
@@ -38997,9 +39113,13 @@
           {
             "question": "Perché sogno un vecchio vicino o un vicino che non conosco?",
             "answer": "Un vicino sconosciuto può rappresentare le persone che vedi solo di sfuggita, o un posto in cui non ti senti ancora a casa. Un vicino dell’infanzia riporta spesso una via, un palazzo e la persona che eri allora. Chiediti che cosa ha in comune quel periodo con adesso."
+          },
+          {
+            "question": "Perché sogno di bussare alla porta del vicino?",
+            "answer": "Che cosa cercavi dall’altra parte? Chiedere un po’ di zucchero, chiedere silenzio o cercare compagnia richiedono sforzi diversi. Prima ancora che la porta si aprisse, come pensavi di essere accolto?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "vizinho",
@@ -39029,9 +39149,13 @@
           {
             "question": "Por que sonho com um antigo vizinho ou com um vizinho que não conheço?",
             "answer": "Um vizinho desconhecido pode representar pessoas que você só vê de passagem, ou um lugar onde ainda não se sente em casa. Um vizinho da infância costuma trazer de volta uma rua, uma casa e quem você era naquela época. Pergunte-se o que aquele período tem em comum com agora."
+          },
+          {
+            "question": "Por que sonhei que batia à porta de um vizinho?",
+            "answer": "O que você procurava do outro lado? Pedir açúcar emprestado, pedir silêncio e procurar companhia exigem esforços diferentes. Antes mesmo de a porta se abrir, como você achava que receberiam você?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "house",
@@ -41781,9 +41905,13 @@
           {
             "question": "What does it mean to dream of being a servant at court?",
             "answer": "Serving royalty can go with feeling unseen while you keep everything running, or with a hierarchy you accept for now. Notice whether you served willingly, resentfully or in fear. Ask where in your life you do the work while someone else gets the bows."
+          },
+          {
+            "question": "What if a king or queen asked me for advice?",
+            "answer": "Think of the question you were asked. Being trusted with a decision can feel flattering until you notice who will have to live with it. Did you enjoy being heard or wish someone else would answer?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "roi-reine",
@@ -41813,9 +41941,13 @@
           {
             "question": "Que signifie rêver d'être serviteur à la cour ?",
             "answer": "Servir un roi ou une reine peut accompagner l'impression de faire tourner les choses sans être vu, ou une hiérarchie que vous acceptez pour l'instant. Notez si vous serviez de bon gré, avec rancœur ou dans la crainte. Demandez-vous où, dans votre vie, vous faites le travail pendant qu'un autre reçoit les révérences."
+          },
+          {
+            "question": "Que signifie un rêve où un roi ou une reine me demande conseil ?",
+            "answer": "Essaie de retrouver la question posée. Donner son avis peut être flatteur jusqu’au moment où l’on voit qui en subira les conséquences. As-tu aimé qu’on t’écoute ou aurais-tu préféré laisser quelqu’un d’autre répondre ?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "rey-reina",
@@ -41845,9 +41977,13 @@
           {
             "question": "¿Qué significa soñar que eres sirviente en la corte?",
             "answer": "Servir a la realeza puede acompañar la sensación de hacer que todo funcione sin que nadie te vea, o una jerarquía que aceptas por ahora. Fíjate en si servías con gusto, con rencor o con miedo. Pregúntate dónde haces tú el trabajo mientras otro recibe las reverencias."
+          },
+          {
+            "question": "¿Qué significa que un rey o una reina me pida consejo en sueños?",
+            "answer": "Intenta recordar la pregunta. Que cuenten con tu opinión puede halagarte hasta que piensas en quién vivirá con las consecuencias. ¿Te gustó que te escucharan o preferías que respondiera otra persona?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "koenig-koenigin",
@@ -41877,9 +42013,13 @@
           {
             "question": "Was bedeutet es, im Traum bei Hof zu dienen?",
             "answer": "Dem Königshaus zu dienen, kann das Gefühl begleiten, alles am Laufen zu halten, ohne gesehen zu werden, oder eine Hierarchie, die du vorerst hinnimmst. Notiere, ob du gern, verbittert oder aus Angst gedient hast. Frag dich, wo du die Arbeit machst, während ein anderer die Verbeugungen bekommt."
+          },
+          {
+            "question": "Was bedeutet es, wenn mich im Traum ein König oder eine Königin um Rat bittet?",
+            "answer": "Versuche, dich an die Frage zu erinnern. Um Rat gebeten zu werden kann schmeicheln, bis dir klar wird, wer mit den Folgen leben muss. Hast du dich gefreut, gehört zu werden, oder hättest du die Antwort lieber jemand anderem überlassen?"
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "re-regina",
@@ -41909,9 +42049,13 @@
           {
             "question": "Cosa significa sognare di servire a corte?",
             "answer": "Servire un re o una regina può accompagnare la sensazione di mandare avanti tutto senza essere visto, o una gerarchia che accetti per ora. Nota se servivi volentieri, con rancore o per paura. Chiediti dove, nella tua vita, fai tu il lavoro mentre un altro riceve gli inchini."
+          },
+          {
+            "question": "Cosa significa sognare un re o una regina che mi chiede consiglio?",
+            "answer": "Prova a ricordare la domanda. Sentire che la tua opinione conta può farti piacere finché non pensi a chi ne subirà le conseguenze. Ti piaceva avere voce in capitolo o avresti preferito che rispondesse qualcun altro?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "rei-rainha",
@@ -41941,9 +42085,13 @@
           {
             "question": "O que significa sonhar que é servo na corte?",
             "answer": "Servir a um rei ou a uma rainha pode acompanhar a sensação de fazer tudo funcionar sem ser visto, ou uma hierarquia que você aceita por enquanto. Repare se servia de boa vontade, com ressentimento ou com medo. Pergunte-se onde você faz o trabalho enquanto outra pessoa recebe as reverências."
+          },
+          {
+            "question": "O que significa sonhar que um rei ou uma rainha me pede um conselho?",
+            "answer": "Tente lembrar a pergunta. É bom sentir que a sua opinião importa, mas quem vai lidar com as consequências? Você gostou de ter voz na decisão ou preferia que outra pessoa respondesse?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "castle",
@@ -41986,9 +42134,13 @@
           {
             "question": "What does a panicking crowd mean in a dream?",
             "answer": "A crowd running or pushing can echo stress that spreads from others: a tense team, worrying news, a family in crisis. It is not a warning of a disaster. Notice whether you were swept along, kept calm or helped someone, and whether real images from the news came before the dream."
+          },
+          {
+            "question": "Why was I going against the crowd in a station?",
+            "answer": "Recall the destination. If you knew your platform, moving against the flow might feel like sticking to a decision. If you kept checking the signs, the same scene might capture uncertainty. What finally made you change direction?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "foule",
@@ -42018,9 +42170,13 @@
           {
             "question": "Que signifie rêver d'une foule qui panique ?",
             "answer": "Une foule qui court ou se bouscule peut faire écho à un stress qui se propage autour de vous : une équipe tendue, des nouvelles inquiétantes, une famille en crise. Ce n'est pas l'avertissement d'une catastrophe. Observez si vous étiez emporté, si vous gardiez votre calme ou si vous aidiez quelqu'un, et si des images d'actualité ont précédé le rêve."
+          },
+          {
+            "question": "Pourquoi remontais-je la foule à contre-courant dans une gare ?",
+            "answer": "Repense à ta destination. Si tu savais sur quel quai aller, avancer à contre-courant pouvait évoquer une décision assumée. Si tu vérifiais sans cesse les panneaux, le doute dominait peut-être. Qu’est-ce qui t’a fait changer de direction ?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "multitud",
@@ -42050,9 +42206,13 @@
           {
             "question": "¿Qué significa soñar con una multitud en pánico?",
             "answer": "Una multitud que corre o se empuja puede reflejar un estrés que te contagian los demás: un equipo tenso, noticias preocupantes, una familia en crisis. No es el aviso de una catástrofe. Observa si te arrastraban, si mantenías la calma o si ayudabas a alguien, y si antes del sueño viste imágenes de las noticias."
+          },
+          {
+            "question": "¿Por qué soñé que iba a contracorriente entre la multitud en una estación?",
+            "answer": "Si sabías a qué andén ibas, avanzar a contracorriente podía reflejar la firmeza de tu decisión. Si mirabas los carteles a cada paso, quizá predominaba la duda. ¿Qué te hizo cambiar de rumbo?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "menschenmenge",
@@ -42082,9 +42242,13 @@
           {
             "question": "Was bedeutet eine Menschenmenge in Panik im Traum?",
             "answer": "Eine Menge, die rennt oder drängt, kann Stress widerspiegeln, der von anderen auf dich übergreift: ein angespanntes Team, beunruhigende Nachrichten, eine Familie in der Krise. Eine Warnung vor einer Katastrophe ist sie nicht. Achte darauf, ob du mitgerissen wurdest, ruhig bliebst oder jemandem halfst."
+          },
+          {
+            "question": "Warum ging ich im Traum am Bahnhof gegen den Menschenstrom?",
+            "answer": "Wusstest du, zu welchem Gleis du wolltest? Dann kann der Weg gegen den Strom zu einer Entscheidung passen, an der du festhältst. Musstest du ständig auf die Anzeige schauen, stand vielleicht die Unsicherheit im Vordergrund."
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "folla",
@@ -42114,9 +42278,13 @@
           {
             "question": "Cosa significa sognare una folla in preda al panico?",
             "answer": "Una folla che corre o spinge può fare eco a uno stress che ti trasmettono gli altri: una squadra tesa, notizie preoccupanti, una famiglia in crisi. Non è l’avvertimento di una catastrofe. Osserva se venivi trascinato, se restavi calmo o se aiutavi qualcuno, e se prima del sogno avevi visto immagini al telegiornale."
+          },
+          {
+            "question": "Perché nel sogno andavo controcorrente tra la folla in stazione?",
+            "answer": "Se sapevi a quale binario andare, farti strada controcorrente poteva ricordarti una scelta che vuoi difendere. Se continuavi a controllare il tabellone, forse prevaleva il dubbio. Che cosa ti ha fatto cambiare direzione?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "multidao",
@@ -42146,9 +42314,13 @@
           {
             "question": "O que significa sonhar com multidão em pânico?",
             "answer": "Uma multidão correndo ou empurrando pode ecoar um estresse que passa dos outros para você: uma equipe tensa, notícias preocupantes, uma família em crise. Não é aviso de catástrofe. Observe se você foi arrastado, manteve a calma ou ajudou alguém, e se imagens do noticiário vieram antes do sonho."
+          },
+          {
+            "question": "Por que sonhei que andava na contramão da multidão em uma estação?",
+            "answer": "Se sabia qual era a sua plataforma, seguir contra o fluxo pode lembrar uma decisão que você quer manter. Se olhava o painel a cada passo, talvez a dúvida pesasse mais. O que fez você mudar de direção?"
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "stage",
@@ -43435,9 +43607,13 @@
           {
             "question": "What does it mean to dream about eating octopus?",
             "answer": "Eating octopus can be nothing more than a meal remembered from a holiday or a restaurant. If it stood out, it may lean toward taking back control of something that once held you. Note the taste, the place and who shared the dish: disgust, pleasure or guilt each point somewhere different."
+          },
+          {
+            "question": "What does it mean if an octopus changes color in a dream?",
+            "answer": "Notice when the color changed. Did the octopus blend into the rocks as you drew near, or turn bright enough to catch your eye? The contrast may bring to mind a moment when you chose how much of yourself to show."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "fr": {
         "slug": "pieuvre",
@@ -43467,9 +43643,13 @@
           {
             "question": "Que signifie rêver de manger du poulpe ?",
             "answer": "Manger du poulpe peut n'être que le souvenir d'un repas en vacances ou au restaurant. Si la scène vous a marqué, elle peut pencher vers une façon de reprendre la main sur ce qui vous tenait. Notez le goût, le lieu et avec qui vous partagiez le plat : dégoût, plaisir ou culpabilité ne mènent pas au même endroit."
+          },
+          {
+            "question": "Que signifie une pieuvre qui change de couleur en rêve ?",
+            "answer": "À quel instant a-t-elle changé de couleur ? S’est-elle fondue dans les rochers à ton approche ou a-t-elle pris une teinte vive qui attirait le regard ? Cela peut rappeler un moment où tu as choisi ce que tu voulais montrer de toi."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "es": {
         "slug": "pulpo",
@@ -43499,9 +43679,13 @@
           {
             "question": "¿Qué significa soñar que comes pulpo?",
             "answer": "Comer pulpo puede ser solo el recuerdo de una comida, un pulpo a la gallega en una feria o una tapa en vacaciones. Si la escena te marcó, puede inclinarse hacia recuperar el control de algo que te sujetaba. Fíjate en el sabor, el lugar y con quién compartías el plato: asco, placer o culpa no apuntan al mismo sitio."
+          },
+          {
+            "question": "¿Qué significa soñar con un pulpo que cambia de color?",
+            "answer": "Fíjate en el momento del cambio. ¿Se confundió con las rocas al acercarte o tomó un color vivo que llamó tu atención? Puede recordarte una ocasión en que elegiste qué parte de ti querías mostrar."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "de": {
         "slug": "krake",
@@ -43531,9 +43715,13 @@
           {
             "question": "Was bedeutet es, im Traum Oktopus zu essen?",
             "answer": "Oktopus zu essen, kann einfach die Erinnerung an ein Essen im Urlaub oder im Restaurant sein. Fiel die Szene auf, kann sie eher dazu passen, die Kontrolle über etwas zurückzugewinnen, das dich festgehalten hat. Notiere Geschmack, Ort und mit wem du den Teller teiltest: Ekel, Genuss oder Schuld führen jeweils woandershin."
+          },
+          {
+            "question": "Was bedeutet ein Krake, der im Traum die Farbe wechselt?",
+            "answer": "Wann wechselte der Krake die Farbe? Verschmolz er mit dem Felsen, als du näher kamst, oder fiel er dir durch eine leuchtende Farbe auf? Vielleicht erinnert dich das an einen Moment, in dem du entschieden hast, wie viel du von dir zeigen möchtest."
           }
         ],
-        "modifiedAt": "2026-10-23"
+        "modifiedAt": "2026-12-12"
       },
       "it": {
         "slug": "polpo",
@@ -43563,9 +43751,13 @@
           {
             "question": "Cosa significa sognare di mangiare il polpo?",
             "answer": "Mangiare il polpo può essere solo il ricordo di un pranzo al mare o di un’insalata di polpo in vacanza. Se la scena ti ha colpito, può far pensare al bisogno di riprendere il controllo di qualcosa che ti teneva. Nota il sapore, il luogo e con chi dividevi il piatto: disgusto, piacere o senso di colpa portano in direzioni diverse."
+          },
+          {
+            "question": "Cosa significa sognare un polpo che cambia colore?",
+            "answer": "Ripensa al momento in cui è cambiato il colore. Il polpo si è mimetizzato tra gli scogli al tuo arrivo o ha attirato lo sguardo con un colore acceso? Può ricordarti una situazione in cui hai scelto quanto mostrare di te."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "pt": {
         "slug": "polvo",
@@ -43595,9 +43787,13 @@
           {
             "question": "O que significa sonhar comendo polvo?",
             "answer": "Comer polvo pode ser só a lembrança de um almoço na praia ou num restaurante. Se a cena marcou, pode ter a ver com retomar o controle de algo que prendia você. Note o sabor, o lugar e com quem você dividia o prato: nojo, prazer ou culpa apontam para lugares diferentes."
+          },
+          {
+            "question": "O que significa sonhar com um polvo que muda de cor?",
+            "answer": "Repare no momento da mudança. O polvo se confundiu com as pedras quando você se aproximou ou ganhou uma cor forte que chamou sua atenção? Isso pode lembrar uma ocasião em que você escolheu o quanto queria mostrar de si."
           }
         ],
-        "modifiedAt": "2026-10-18"
+        "modifiedAt": "2026-12-12"
       },
       "relatedSymbols": [
         "spider",

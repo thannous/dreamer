@@ -83,6 +83,7 @@ describe('guide generator contracts', () => {
       title: 'Mer d’été',
       slug: 'ocean-bleu',
       content: 'Nager dans les vagues',
+      aliases: ['Marée basse'],
     });
     let previousText = '';
     let previousScore;
@@ -93,6 +94,9 @@ describe('guide generator contracts', () => {
       return previousScore;
     };
 
+    expect(score('maree b')).toBe(5);
+    expect(score('maree basse')).toBe(1);
+    expect(score('maree basse lune')).toBe(Infinity);
     expect(score('  Mer D’Été  ')).toBe(0);
     expect(score('océan-bleu')).toBe(1);
     expect(score('me')).toBe(2);
