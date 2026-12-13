@@ -1,0 +1,73 @@
+html.oh-writing { overflow: hidden; }
+.oh-writer {
+  width: min(36rem, 92vw);
+  --sheet-height: 100dvh;
+  --sheet-size: min(36rem, var(--sheet-height) * .86);
+  height: var(--sheet-size);
+  inset: calc(var(--sheet-top, 0px) + (var(--sheet-height) - var(--sheet-size)) / 2) 0 auto;
+  margin: 0 auto;
+  padding: clamp(var(--oh-space-4), 4vw, var(--oh-space-10));
+  color: var(--oh-ivory);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-lg);
+  background: radial-gradient(ellipse at top, var(--oh-ink-raised), var(--oh-ink));
+  box-shadow: var(--oh-shadow);
+}
+.oh-writer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oh-space-4);
+}
+.oh-writer::backdrop { background: var(--oh-reading-shade); backdrop-filter: blur(6px); }
+.oh-writer-close {
+  position: absolute;
+  top: var(--oh-space-2);
+  right: var(--oh-space-2);
+  width: var(--oh-control);
+  height: var(--oh-control);
+  border: 0;
+  background: none;
+  color: var(--oh-champagne);
+  font-size: var(--oh-text-xl);
+  cursor: pointer;
+}
+.oh-writer h2 {
+  margin: 0;
+  padding-right: var(--oh-control);
+  font: 400 clamp(1.75rem, 5vw, 2.75rem)/1.1 var(--oh-font-display);
+}
+.oh-writer h2::before { content: '✦'; margin-right: var(--oh-space-3); font-size: .6em; color: var(--oh-champagne); }
+.oh-writer p { margin: 0; font-size: var(--oh-text-sm); line-height: 1.45; }
+.oh-writer-page { width: 100%; min-height: 7rem; flex: 1; border: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .oh-writer[open] { animation: oh-open var(--oh-normal) var(--oh-ease-out); }
+}
+@media (max-height: 520px) {
+  .oh-writer[open] { padding: var(--oh-space-3); gap: var(--oh-space-2); --sheet-size: calc(var(--sheet-height) * .94); }
+  .oh-writer h2 { font-size: var(--oh-text-xl); }
+}
+
+/* The isolated journal fills the visual viewport, including above a mobile keyboard. */
+.oh-writer.is-immersive[open] {
+  --sheet-size: var(--sheet-height);
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--oh-ink);
+}
+.oh-writer.is-immersive :is(h2, p) { display: none; }
+.oh-writer.is-immersive .oh-writer-close {
+  z-index: 1;
+  inset: var(--oh-journal-top) var(--oh-journal-side) auto auto;
+  width: var(--oh-control);
+  height: var(--oh-control);
+  background: var(--oh-veil);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: 50%;
+}
+.oh-writer[aria-busy=true] iframe { visibility: hidden; }
+.oh-writer[aria-busy=true] h2::before { color: var(--oh-ivory); }

@@ -88,9 +88,22 @@ function renderStar(key, entries, names, tooltip) {
   </li>`;
 }
 
+function renderDreamWriter(copy) {
+  const { writer } = copy;
+  return `<dialog class="oh-writer" data-first-star="${escapeHtml(JSON.stringify(copy.firstStar))}" aria-labelledby="oh-writer-title" aria-describedby="oh-writer-note" data-lenis-prevent>
+      <button class="oh-writer-close" type="button" aria-label="${escapeHtml(copy.labels.close)}">×</button>
+      <h2 id="oh-writer-title">${escapeHtml(writer.heading)}</h2>
+      <p id="oh-writer-note">${escapeHtml(writer.note)}</p>
+      <iframe class="oh-writer-page" title="${escapeHtml(copy.write)}" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer" data-clarity-mask="true"></iframe>
+      <template class="oh-writer-sheet">
+        <textarea autocomplete="off" spellcheck="false" aria-label="${escapeHtml(copy.write)}" placeholder="${escapeHtml(writer.prompt)}"></textarea>
+        <button type="button" disabled>${escapeHtml(writer.save)}</button>
+      </template>
+    </dialog>`;
+}
+
 function renderDreams({ landingDreams: copy, landingSymbols: names }) {
   const entries = DREAMS.map(dream => renderEntry(dream, copy, names));
-  const { writer } = copy;
   const understand = escapeHtml(copy.understand);
   const dust = Array.from({ length: 40 }, (_, i) =>
     `<circle cx="${(i * 149) % 400}" cy="${(i * i * 19 + 27) % 300}" r="${i % 5 ? '.7' : '1.2'}"/>`).join('');
@@ -113,16 +126,7 @@ function renderDreams({ landingDreams: copy, landingSymbols: names }) {
         <p class="oh-h2 oh-dreams-closing reveal">${understand}</p>
       </div>
     </div>
-    <dialog class="oh-writer" data-first-star="${escapeHtml(JSON.stringify(copy.firstStar))}" aria-labelledby="oh-writer-title" aria-describedby="oh-writer-note" data-lenis-prevent>
-      <button class="oh-writer-close" type="button" aria-label="${escapeHtml(copy.labels.close)}">×</button>
-      <h2 id="oh-writer-title">${escapeHtml(writer.heading)}</h2>
-      <p id="oh-writer-note">${escapeHtml(writer.note)}</p>
-      <iframe class="oh-writer-page" title="${escapeHtml(copy.write)}" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer" data-clarity-mask="true"></iframe>
-      <template class="oh-writer-sheet">
-        <textarea autocomplete="off" spellcheck="false" aria-label="${escapeHtml(copy.write)}" placeholder="${escapeHtml(writer.prompt)}"></textarea>
-        <button type="button" disabled>${escapeHtml(writer.save)}</button>
-      </template>
-    </dialog>
+    ${renderDreamWriter(copy)}
   </section>
   <section class="oh-section oh-understand" data-chapter="understanding">
     <div class="oh-section-head reveal">
@@ -147,4 +151,4 @@ function renderDreams({ landingDreams: copy, landingSymbols: names }) {
   </section>`;
 }
 
-module.exports = { renderDreams };
+module.exports = { renderDreams, renderDreamWriter };

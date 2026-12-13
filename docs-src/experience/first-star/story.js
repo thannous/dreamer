@@ -196,7 +196,9 @@ function openScene(mode) {
   } else {
     scene('write');
     sync();
-    draft.focus({ preventScroll: true });
+    // A freshly loaded, sandboxed sheet may not focus a field until a
+    // gesture reaches the frame itself. The launcher focuses the frame.
+    if (!navigator.userActivation || navigator.userActivation.isActive) draft.focus({ preventScroll: true });
   }
 }
 function settle(up, focus) {
