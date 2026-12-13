@@ -114,7 +114,7 @@ export function LucidOnboardingIntro({
           <View pointerEvents="none" style={styles.painting}>
             <Image source={sky} accessible={false} style={{ width: side, height: side * 1870 / 841 }} />
             <LinearGradient
-              {...lucidArtworkFade(night.background, 'scene')}
+              {...lucidArtworkFade('scene')}
               style={StyleSheet.absoluteFill}
             />
             {width > side ? (

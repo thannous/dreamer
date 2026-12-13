@@ -1,11 +1,11 @@
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
-import { lucidArtworkFade } from '../artworkFade';
+import { lucidArtworkFade, lucidArtworkShade, lucidCardShade } from '../artworkFade';
 
-describe.each(['light', 'dark'] as const)('Lucid %s artwork', (mode) => {
-  const { background } = getNoctaliaPalette(mode);
+describe('Lucid artwork', () => {
+  const { background } = getNoctaliaPalette('dark');
 
-  it.each(['landscape', 'scene', 'card', 'edge'] as const)('blends the %s into the page without a hard stop', (placement) => {
-    const { colors, locations } = lucidArtworkFade(background, placement);
+  it.each(['landscape', 'scene', 'edge'] as const)('blends the %s into the night without a hard stop', (placement) => {
+    const { colors, locations } = lucidArtworkFade(placement);
     expect(colors).toHaveLength(locations.length);
     expect(colors[0]).toMatch(/^#[0-9A-F]{6}00$/i);
     expect(colors.at(-1)).toBe(background);
@@ -21,5 +21,9 @@ describe.each(['light', 'dark'] as const)('Lucid %s artwork', (mode) => {
       expect(opacity[i]).toBeGreaterThan(opacity[i - 1]);
       expect((opacity[i] - opacity[i - 1]) / distance).toBeLessThan(2.5);
     }
+  });
+
+  it.each([lucidArtworkShade, lucidCardShade])('only uses night ink over the artwork', ({ colors }) => {
+    for (const color of colors) expect(color.slice(0, 7)).toBe(background);
   });
 });

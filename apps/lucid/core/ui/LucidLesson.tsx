@@ -4,7 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { lucidArtworkFade, lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
+import { LucidArtworkEdge, lucidArtworkDepth } from '@/apps/lucid/core/ui/LucidArtworkEdge';
+import { lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
 import type { LucidProgramContent, LucidProgramSession, LucidTrainerContent } from '@/apps/lucid/core/lib/content';
 import type { getLucidDaytimePreparation } from '@/apps/lucid/core/lib/content/daytimePreparation';
 import { getLucidPalette, LucidIcon, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
@@ -66,6 +67,7 @@ export function LucidLesson({
   const palette = getLucidPalette(colors, mode);
   const { width, height, fontScale } = useWindowDimensions();
   const compact = height < 720 || fontScale > 1.15;
+  const sceneHeight = compact ? 120 : Math.min(height * 0.31, 300);
   const [awake, setAwake] = useState(false);
   const daytime = !!preparation && !(canPracticeOnAwakening && awake);
   const session = daytime && preparation ? preparation.session : original;
@@ -102,7 +104,7 @@ export function LucidLesson({
       key={`${iconKey}:${index}`}
       testID="lucid-session"
       contentStyle={styles.content}
-      darkTop={compact ? 64 : 125}
+      darkTop={lucidArtworkDepth(sceneHeight)}
       bottomInset={0}
       footer={
         <View style={styles.footer}>
@@ -131,11 +133,11 @@ export function LucidLesson({
         </View>
       }
     >
-      <View style={[styles.hero, { height: compact ? 108 : Math.min(height * 0.31, 300) }]}>
+      <View style={[styles.hero, { minHeight: sceneHeight }]}>
         <Image
           accessible={false}
           contentFit="cover"
-          contentPosition={width >= 600 && !compact ? { top: '11%' } : 'top center'}
+          contentPosition={width >= 600 && !compact ? { top: '16%' } : 'top center'}
           source={art}
           style={StyleSheet.absoluteFill}
           testID="lucid-session-art"
@@ -145,11 +147,7 @@ export function LucidLesson({
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
-        <LinearGradient
-          {...lucidArtworkFade(palette.background, 'scene')}
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-        />
+        <LucidArtworkEdge ground={palette.background} placement="scene" />
         <View style={styles.top}>
           <Text style={[styles.label, styles.meta, styles.onArtwork]}>
             {`${program.title} · ${copy.lesson} ${session.session} / ${program.sessions.length}`}

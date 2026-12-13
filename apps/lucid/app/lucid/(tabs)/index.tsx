@@ -7,8 +7,8 @@ import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { lucidArtworkFade } from '@/apps/lucid/core/ui/artworkFade';
-import { LUCID_HERO_DARK_SHARE, LUCID_TAB_BAR_INSET, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
+import { LucidArtworkEdge, lucidArtworkDepth } from '@/apps/lucid/core/ui/LucidArtworkEdge';
+import { LUCID_TAB_BAR_INSET, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { PressableScale, Reveal } from '@/shared/ui/motion';
 import {
   getLucidPalette,
@@ -646,7 +646,7 @@ export default function LucidTodayScreen() {
       testID="lucid-today"
       bottomInset={LUCID_TAB_BAR_INSET}
       contentStyle={styles.screenContent}
-      darkTop={heroHeight === undefined ? undefined : heroHeight * LUCID_HERO_DARK_SHARE}
+      darkTop={lucidArtworkDepth(heroHeight, LucidSpace.xl)}
     >
       <Reveal
         distance={0}
@@ -661,11 +661,7 @@ export default function LucidTodayScreen() {
           testID={`lucid-today-artwork-${dayPhase}`}
           style={StyleSheet.absoluteFill}
         />
-        <LinearGradient
-          {...lucidArtworkFade(palette.background, 'landscape')}
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-        />
+        <LucidArtworkEdge ground={palette.background} placement="landscape" overlap={LucidSpace.xl} />
         <View pointerEvents="none" style={[styles.brand, { top: Math.max(insets.top, LucidSpace.md) + LucidSpace.sm }]}>
           <Ionicons color={LucidScene.accent} name="sparkles-outline" size={LucidIcon.lg} />
           <Text style={styles.brandLabel}>Lucid</Text>

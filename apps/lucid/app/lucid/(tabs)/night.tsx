@@ -3,12 +3,12 @@ import { router } from 'expo-router';
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Alert, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { lucidArtworkDepth } from '@/apps/lucid/core/ui/LucidArtworkEdge';
 import {
   LucidNightSanctuary,
   shouldUseLucidNightReflow,
 } from '@/apps/lucid/core/ui/LucidNightSanctuary';
 import {
-  LUCID_HERO_DARK_SHARE,
   LUCID_TAB_BAR_INSET,
   LucidButton,
   LucidScreen,
@@ -504,7 +504,7 @@ export default function LucidNightScreen() {
         </View>
       ) : undefined}
       contentStyle={styles.screenContent}
-      darkTop={heroHeight === undefined ? undefined : heroHeight * LUCID_HERO_DARK_SHARE}
+      darkTop={lucidArtworkDepth(heroHeight, LucidSpace.xl * 2)}
     >
       <LucidNightSanctuary
         fadeColor={palette.background}

@@ -167,7 +167,6 @@ jest.mock('@/apps/lucid/core/hooks/useLucidNightAudio', () => ({
 }));
 
 jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
-  LUCID_HERO_DARK_SHARE: 0.5,
   LUCID_TAB_BAR_INSET: 92,
   LucidScreen: ({ children, footer, testID }: { children: React.ReactNode; footer?: React.ReactNode; testID?: string }) => (
     <main data-testid={testID}>{children}{footer}</main>

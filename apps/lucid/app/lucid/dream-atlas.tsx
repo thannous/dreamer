@@ -26,6 +26,7 @@ import { useLucidObservations, useLucidTrainer } from '@/apps/lucid/core/context
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidDreamAtlas } from '@/apps/lucid/features/dream-atlas/useLucidDreamAtlas';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
+import { lucidArtworkDepth } from '@/apps/lucid/core/ui/LucidArtworkEdge';
 import { LucidAtlasConstellation } from '@/apps/lucid/features/dream-atlas/LucidAtlasConstellation';
 import { resolveLucidDreamAtlasRehearsalSignId, type LucidDreamAtlasNode } from '@/apps/lucid/features/dream-atlas/model';
 import { reconcileLucidDreamSignDecisions } from '@/apps/lucid/core/lib/dreamSigns';
@@ -353,6 +354,7 @@ export default function LucidDreamAtlasScreen() {
   const palette = getLucidPalette(colors, mode);
   const reduceMotion = useLucidReducedMotion();
   const copy = COPY[content.locale];
+  const [skyHeight, setSkyHeight] = useState<number>();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ nodeId: string; value: string } | null>(null);
   const [linkedId, setLinkedId] = useState<string | null>(null);
@@ -598,13 +600,14 @@ export default function LucidDreamAtlasScreen() {
   return (
     <LucidScreen
       contentStyle={sky ? styles.fullBleed : undefined}
-      darkTop={sky ? 180 : undefined}
+      darkTop={sky ? lucidArtworkDepth(skyHeight, 0, 0) : undefined}
       testID="lucid-dream-atlas"
       title={sky ? undefined : copy.title}
       trailing={sky ? undefined : <LucidIconAction icon="close" label={copy.close} onPress={close} />}
     >
       {sky ? (
         <LucidAtlasConstellation
+          onLayout={({ nativeEvent }) => setSkyHeight(nativeEvent.layout.height)}
           nodes={graphNodes}
           linkedIds={new Set(relations.map(({ node }) => node.id))}
           selectedId={selected?.id}

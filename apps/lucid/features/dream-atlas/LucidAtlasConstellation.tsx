@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { lucidArtworkFade } from '@/apps/lucid/core/ui/artworkFade';
+import { LucidArtworkEdge } from '@/apps/lucid/core/ui/LucidArtworkEdge';
 import { LucidIcon, LucidPress, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import type { LucidDreamAtlasNode } from './model';
 
@@ -37,7 +37,7 @@ function position(index: number, count: number) {
 
 export function LucidAtlasConstellation({
   nodes, selectedId, linkedIds, title, heading, close, onClose, selectNode, summary,
-  fadeColor, pairAction,
+  fadeColor, pairAction, onLayout,
 }: {
   nodes: readonly LucidDreamAtlasNode[];
   selectedId?: string;
@@ -50,19 +50,16 @@ export function LucidAtlasConstellation({
   summary: (node: LucidDreamAtlasNode) => string;
   fadeColor: string;
   pairAction?: ReactNode;
+  onLayout?: ViewProps['onLayout'];
 }) {
   const { top } = useSafeAreaInsets();
   const stars: Star[] = nodes.map((node, index) => ({
     node, summary: summary(node), ...position(index, nodes.length),
   }));
   const origin = stars.find(({ node }) => node.id === selectedId);
-  // Keep the last star's label above the mist regardless of the row count.
-  const light = fadeColor !== LucidScene.shadow;
-  const edgeHeight = !stars.length ? 184 : light ? 148 : 112;
-  const labelClearance = light && stars.length ? 44 : 0;
   const height = stars.length < 2 ? 200 : stars.length === 2 ? 288 : 96 * Math.ceil(stars.length / 3) + 80;
   return (
-    <View style={[styles.sky, { paddingTop: Math.max(top, LucidSpace.gutter), paddingBottom: labelClearance }]}>
+    <View onLayout={onLayout} style={[styles.sky, { paddingTop: Math.max(top, LucidSpace.gutter) }]}>
       <Image
         accessible={false}
         pointerEvents="none"
@@ -77,11 +74,7 @@ export function LucidAtlasConstellation({
         locations={[0, 0.42, 0.8]}
         style={StyleSheet.absoluteFill}
       />
-      <LinearGradient
-        pointerEvents="none"
-        {...lucidArtworkFade(fadeColor, 'edge')}
-        style={[styles.edge, { height: edgeHeight }]}
-      />
+      <LucidArtworkEdge ground={fadeColor} placement="edge" edgeHeight={stars.length ? 112 : 184} />
       <View style={styles.bar}>
         <Ionicons name="git-network-outline" size={LucidIcon.sm} color={LucidScene.accent} />
         <Text style={styles.title}>{title}</Text>
@@ -144,7 +137,6 @@ export function LucidAtlasConstellation({
 
 const styles = StyleSheet.create({
   sky: { backgroundColor: LucidScene.shadow },
-  edge: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: LucidSpace.sm, paddingHorizontal: LucidSpace.gutter },
   close: {
     width: 44, height: 44, borderRadius: LucidRadius.full, borderWidth: 1,

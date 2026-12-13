@@ -1,9 +1,8 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { type ReactNode } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { lucidArtworkFade } from '@/apps/lucid/core/ui/artworkFade';
+import { LucidArtworkEdge } from '@/apps/lucid/core/ui/LucidArtworkEdge';
 import { LucidSpace } from '@/apps/lucid/core/theme';
 
 export const LUCID_NIGHT_REFLOW_MIN_WIDTH = 380;
@@ -46,11 +45,7 @@ export function LucidNightSanctuary({
         source={source}
         style={StyleSheet.absoluteFill}
       />
-      <LinearGradient
-        {...lucidArtworkFade(fadeColor, 'landscape')}
-        pointerEvents="none"
-        style={StyleSheet.absoluteFill}
-      />
+      <LucidArtworkEdge ground={fadeColor} placement="landscape" overlap={LucidSpace.xl * 2} />
       {children}
     </View>
   );

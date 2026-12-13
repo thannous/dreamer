@@ -7,7 +7,8 @@ import { type Href, router, useLocalSearchParams } from 'expo-router';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { lucidArtworkFade, lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
+import { LucidArtworkEdge, lucidArtworkDepth } from '@/apps/lucid/core/ui/LucidArtworkEdge';
+import { lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
 import { LucidButton, LucidCard, LucidIconAction, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidScene, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidSubmissionId } from '@/apps/lucid/core/hooks/useLucidSubmissionId';
@@ -486,7 +487,7 @@ export default function LucidMorningScreen() {
   }
 
   return (
-    <LucidScreen key="capture" contentStyle={styles.edge} darkTop={sceneHeight * 0.6} testID="lucid-morning">
+    <LucidScreen key="capture" contentStyle={styles.edge} darkTop={lucidArtworkDepth(sceneHeight)} testID="lucid-morning">
       <View style={[styles.scene, { minHeight: sceneHeight, paddingTop: Math.max(insets?.top ?? 0, LucidSpace.lg) + LucidSpace.sm }]}>
         <Image
           source={require('@/assets/images/lucid/onboarding/onboarding-step-5.webp')}
@@ -500,11 +501,7 @@ export default function LucidMorningScreen() {
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
-        <LinearGradient
-          {...lucidArtworkFade(palette.background, 'scene')}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
+        <LucidArtworkEdge ground={palette.background} placement="scene" />
         <View style={styles.eyebrow}>
           <Ionicons name="sunny-outline" size={LucidIcon.md} color={LucidScene.accent} />
           <Text style={styles.eyebrowText}>{copy.eyebrow}</Text>

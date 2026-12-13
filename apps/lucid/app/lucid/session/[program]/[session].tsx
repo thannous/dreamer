@@ -18,7 +18,7 @@ import {
 import Animated, { type CSSStyle } from 'react-native-reanimated';
 
 import { DURATION, EASE, PressableScale } from '@/shared/ui/motion';
-import { lucidArtworkFade, lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
+import { lucidCardShade, lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
 import { LucidLesson } from '@/apps/lucid/core/ui/LucidLesson';
 import { LucidGuideOrb } from '@/apps/lucid/core/ui/LucidGuideOrb';
 import { LucidButton, LucidIconAction, LucidOverline, LucidPill, LucidProgressBar, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
@@ -347,7 +347,7 @@ export default function LucidSessionScreen() {
           style={StyleSheet.absoluteFill}
         />
         <LinearGradient
-          {...lucidArtworkFade(palette.background, 'card')}
+          {...lucidCardShade}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
@@ -361,8 +361,8 @@ export default function LucidSessionScreen() {
               <LucidPill label={`${session.durationMinutes} min`} tone="neutral" icon="time-outline" />
               <LucidPill label={`${session.session} / ${program.sessions.length}`} tone="neutral" icon="calendar-outline" />
             </View>
-            <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{session.title}</Text>
-            <Text style={[styles.objective, { color: palette.textSecondary }]}>{session.objective}</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: LucidScene.text }]}>{session.title}</Text>
+            <Text style={[styles.objective, { color: LucidScene.text }]}>{session.objective}</Text>
           </View>
         </View>
       </View>
