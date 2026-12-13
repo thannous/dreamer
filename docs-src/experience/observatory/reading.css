@@ -1,0 +1,169 @@
+/* Inside the dome. Keep the table, lantern and telescope in the peripheral
+   field. A local wash behind the column protects contrast at every scroll depth. */
+.ob-orbit { display: contents; }
+.ob-room {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: clip;
+  pointer-events: none;
+}
+.ob-interior { background: var(--ob-midnight); }
+.ob-interior, .ob-room picture, .ob-room img, .ob-room picture::after, .ob-starlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ob-room img { object-fit: fill; }
+.ob-room picture::after {
+  content: '';
+  background: radial-gradient(ellipse 10% 27% at 25% 0%, var(--ob-wash) 38%, transparent 92%),
+    linear-gradient(90deg, transparent 4%, var(--ob-wash) 9% 13%, transparent 23% 47%, var(--ob-wash) 53% 60%, transparent 64%),
+    radial-gradient(ellipse 32% 50% at 40% 95%, var(--ob-midnight) 30%, transparent 84%);
+}
+.ob-starlight {
+  opacity: 0;
+  background: radial-gradient(ellipse 9% 12% at 91% 19%, #ffe1af63, transparent),
+    radial-gradient(ellipse 11% 18% at 8% 87%, #ffbd5066, transparent);
+}
+.ob-page #article {
+  position: relative;
+  z-index: 2;
+  padding: var(--ob-top) 40vw 0 22vw;
+  --article-measure: min(100%, var(--oh-reading));
+  --article-wide: var(--article-measure);
+  --article-inset: clamp(1rem, 2vw, 1.65rem);
+  --article-gap: clamp(2rem, 4vw, 3.5rem);
+}
+#article > .ob-intro { width: var(--article-measure); margin: 0 auto; }
+.ob-page #article .ob-intro > p {
+  margin-block: 0 var(--oh-space-4);
+  padding: 0;
+  color: var(--oh-ivory);
+  font: 350 clamp(1.125rem, 1.51vw, 1.45rem)/1.46 var(--oh-font-body);
+  text-wrap: pretty;
+}
+#article .ob-intro p:first-of-type::before { content: none; }
+#article .ob-credit {
+  margin: var(--oh-space-5) 0 var(--oh-space-8);
+  color: var(--oh-ivory-80);
+  background: none;
+  border: none;
+}
+#article :is(.ob-credit, .ob-chapters) summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--oh-control);
+  gap: var(--oh-space-3);
+}
+#article summary::-webkit-details-marker { display: none; }
+#article :is(.ob-credit, .ob-chapters)[open] > summary svg { transform: rotate(180deg); }
+#article .ob-credit summary {
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  row-gap: var(--oh-space-2);
+  font: 350 clamp(0.9rem, 1.1vw, 1.125rem)/1.3 var(--oh-font-display);
+  color: var(--oh-champagne-light);
+}
+.ob-credit time { display: inline-flex; align-items: center; gap: var(--oh-space-3); }
+.ob-credit p { margin: var(--oh-space-2) 0 var(--oh-space-4); }
+#article .ob-credit a { color: var(--oh-champagne); }
+.ob-page #article .ob-rail {
+  position: absolute;
+  inset: var(--ob-top) auto 0 5.6vw;
+  width: 15vw;
+  padding: 0;
+}
+.ob-guide { position: sticky; top: calc(var(--ob-bar) + var(--oh-space-4)); }
+.ob-back { margin-top: calc(-1 * var(--oh-space-3)); color: var(--oh-ivory); font-size: clamp(1rem, 1.23vw, 1.235rem); }
+.ob-back:hover { color: var(--ob-candle); }
+.ob-back:hover svg { transform: translateX(-3px); }
+#article .ob-chapters { background: none; margin-top: clamp(0.5rem, 3svh, 2rem); }
+#article .ob-chapters summary { color: var(--ob-candle); }
+.ob-chapters ol {
+  margin: 0;
+  padding: var(--oh-space-1);
+  max-height: calc(100svh - var(--ob-bar) - 10rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--oh-line-strong) transparent;
+}
+.ob-chapters a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: var(--oh-space-8);
+  min-height: clamp(2rem, 4.95svh, 3.5rem);
+  color: var(--oh-ivory);
+  text-shadow: 0 1px 5px var(--oh-ink);
+  font: 350 clamp(0.95rem, 1.15vw, 1.2rem)/1.2 var(--oh-font-body);
+}
+.ob-chapters a::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0.6rem;
+  width: 1px;
+  background: linear-gradient(transparent, var(--oh-champagne) 50%, transparent);
+}
+.ob-chapters li:first-child a::before { top: 50%; }
+.ob-chapters li:last-child a::before { bottom: 50%; }
+.ob-chapters a::after {
+  content: '';
+  position: absolute;
+  left: 0.6rem;
+  width: 0.35rem;
+  aspect-ratio: 1;
+  background: var(--oh-champagne);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+.ob-chapters a:is(:hover, [aria-current]) { color: var(--ob-candle); }
+.ob-chapters a[aria-current] { text-shadow: var(--ob-halo); font-weight: 500; }
+.ob-chapters a[aria-current]::after {
+  width: 1.25rem;
+  clip-path: var(--ob-star);
+  background: var(--ob-candle);
+}
+.ob-page #article > section[aria-labelledby="quick-answer-title"] {
+  display: block;
+  background: transparent;
+  padding: 0;
+  margin-block: var(--article-gap);
+  border: none;
+}
+#article #quick-answer-title {
+  color: var(--oh-ivory);
+  font: 380 clamp(1.6rem, 2.5vw, 2.75rem)/1.1 var(--oh-font-display);
+  letter-spacing: -0.035em;
+  text-transform: none;
+  margin-bottom: var(--oh-space-4);
+}
+#article #quick-answer-title::before { margin-bottom: var(--oh-space-3); }
+#article #quick-answer-title + p, .ob-page #article > .prose {
+  font-size: clamp(1.075rem, 1.3vw, 1.25rem);
+  line-height: 1.68;
+  color: var(--oh-ivory-80);
+}
+.ob-page #article .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+#article .prose figure img { width: 100%; }
+#article .prose h2 { font-size: clamp(1.75rem, 2.4vw, 2.65rem); }
+.ob-crumbs { padding-top: var(--oh-space-6); }
+.ob-page #atlas > aside[role="note"] {
+  position: relative;
+  z-index: 2;
+  width: min(38vw, var(--oh-reading));
+  margin: 0 0 0 22vw;
+}
+.ob-page #atlas::after {
+  content: '';
+  position: relative;
+  z-index: 2;
+  display: block;
+  height: clamp(6rem, 18svh, 12rem);
+  background: linear-gradient(transparent, var(--oh-ink));
+}

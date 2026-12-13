@@ -33,7 +33,7 @@ if (trigger && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.pro
       !link?.saveData && !/2g|3g/.test(link?.effectiveType || '') && navigator.hardwareConcurrency > 2) {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const hero = document.querySelector('[data-image-seo-hero], .blog-premium-hero, main > h1:first-child');
-    if (hero && !hero.classList.contains('symbol-hero--living')) {
+    if (hero && !hero.matches('.symbol-hero--living, .ob-map')) {
       const observer = new IntersectionObserver(async ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();

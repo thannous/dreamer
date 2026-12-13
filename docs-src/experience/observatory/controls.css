@@ -1,0 +1,111 @@
+/* Shared site controls stay available in the full-width scene. */
+.ob-page #navbar {
+  padding-block: var(--oh-space-2);
+  background: var(--ob-vignette);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transform: none;
+  pointer-events: auto;
+}
+.ob-page #navbar.py-2 { background: linear-gradient(var(--ob-midnight) 5%, var(--ob-wash) 72%, transparent); }
+.ob-page #navbar.mobile-menu-open { background: transparent; }
+.ob-page .noctalia-premium-nav-inner {
+  display: flex;
+  justify-content: space-between;
+  grid-template-columns: minmax(max-content, 1fr) min(30vw, 32rem) minmax(max-content, 1fr);
+  max-width: none;
+  min-height: calc(var(--ob-bar) - var(--oh-space-4));
+  padding-inline: var(--ob-edge);
+}
+@media (min-width: 68.01rem) {
+  .ob-page.ob-ready .noctalia-premium-nav-inner { display: grid; }
+  .ob-page.ob-ready .noctalia-premium-nav-inner > a { justify-self: start; }
+  .ob-page.ob-ready .noctalia-premium-nav-actions { justify-self: end; }
+}
+.ob-page .noctalia-premium-brand-text { font-size: clamp(1.45rem, 2.35vw, 2.4rem); }
+.ob-page .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
+.ob-page .ob-search { display: none; }
+.ob-page.ob-ready #navDesktopLinks,
+.ob-page.ob-ready .noctalia-premium-download:not(.noctalia-premium-webapp) { display: none; }
+.ob-page.ob-ready #mobileMenuButton { display: inline-flex; border: 0; background: none; }
+.ob-page .oh-dream-write:not([hidden]) {
+  display: inline-flex;
+  gap: var(--oh-space-2);
+  padding-inline: var(--oh-space-5);
+  justify-content: center;
+}
+.ob-page .oh-dream-write svg { display: none; }
+.ob-page .oh-dream-write:not([hidden]),
+.ob-page .ob-search:not([hidden]) {
+  align-items: center;
+  min-height: var(--oh-control);
+  border: var(--ob-border);
+  border-radius: var(--oh-radius-pill);
+  background: rgb(6 8 21 / 48%);
+  font: 400 var(--oh-text-base)/1.2 var(--oh-font-display);
+  color: var(--oh-ivory);
+}
+.ob-page .ob-search:not([hidden]) {
+  display: flex;
+  gap: var(--oh-space-4);
+  width: 100%;
+  padding-inline: var(--oh-space-4);
+  color: var(--oh-champagne-light);
+  text-align: left;
+}
+.ob-search span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-page :is(.ob-search:not([hidden]), .oh-dream-write:not([hidden])):hover { background: var(--ob-wash); border-color: var(--oh-ivory); }
+.ob-page .ob-search:focus-visible { outline: 2px solid var(--ob-candle); outline-offset: 3px; }
+
+html.ob-searching { overflow: hidden; }
+#ob-library {
+  width: min(calc(100% - 2 * var(--oh-gutter)), 35rem);
+  max-height: min(85dvh, 40rem);
+  margin: clamp(1rem, 9svh, 6rem) auto auto;
+  padding: 0 var(--oh-space-5) var(--oh-space-4);
+  border: 1px solid var(--oh-line-strong);
+  border-radius: var(--oh-radius-lg);
+  background: var(--ob-midnight);
+  color: var(--oh-ivory);
+  box-shadow: var(--oh-shadow);
+  overscroll-behavior: contain;
+}
+#ob-library::backdrop { background: var(--ob-wash); }
+#ob-library form, #ob-library button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oh-space-3);
+  color: var(--oh-champagne);
+}
+#ob-library form {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--oh-line-strong);
+  min-height: var(--ob-bar);
+  background: var(--ob-midnight);
+}
+#ob-library input {
+  flex: 1;
+  background: none;
+  color: var(--oh-ivory);
+  min-width: 0;
+  min-height: var(--oh-control);
+  font-size: var(--oh-text-base);
+}
+#ob-library input:focus-visible { outline: none; }
+#ob-library form:focus-within { border-color: var(--oh-champagne); }
+#ob-library input::placeholder { color: var(--oh-ivory-80); }
+#ob-library button { width: var(--oh-control); height: var(--oh-control); }
+#ob-library h2, #ob-library p { margin: var(--oh-space-5) 0 var(--oh-space-2); color: var(--oh-champagne); }
+#ob-library h2 { font-size: var(--oh-text-xl); }
+#ob-library a {
+  display: flex;
+  align-items: center;
+  min-height: var(--oh-control);
+  padding: var(--oh-space-2);
+  border-radius: var(--oh-radius-sm);
+  scroll-margin-block: var(--ob-bar) var(--oh-space-4);
+}
+#ob-library a:is(:hover, :focus-visible) { background: var(--oh-champagne-12); }
