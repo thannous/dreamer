@@ -169,6 +169,8 @@
     "title": "Gardez le fil",
     "accent": "de vos rêves.",
     "lede": "Au réveil, racontez votre rêve à voix haute ou par écrit. Noctalia l’illustre et vous aide à repérer les symboles qui reviennent.",
+    "iphonePending": "Version iPhone en préparation",
+    "iphoneDownload": "Télécharger pour iPhone",
     "download": "Télécharger pour Android",
     "how": "Comment ça marche",
     "excerpt": "Cette nuit",
@@ -271,7 +273,7 @@
             <div class="oh-wake-pitch reveal">
                 <p class="oh-wake-sentence">Racontez votre rêve avant qu’il ne s’efface.</p>
                 <p class="oh-lede">Dictez votre rêve ou écrivez quelques mots. Vous pouvez corriger la transcription.</p>
-                <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="oh-btn-quiet">Essayer au prochain réveil <i data-lucide="arrow-right"></i></a>
+                <a href="#download" class="oh-btn-quiet">Essayer au prochain réveil <i data-lucide="arrow-right"></i></a>
             </div>
         </div>
     </section>
@@ -381,7 +383,7 @@
                     <li>Jusqu’à 10 messages de suivi par rêve analysé</li>
                     <li>Votre journal de rêves sauvegardé</li>
                 </ul>
-                <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="oh-plan-cta">Télécharger l’application</a>
+                <a href="#download" class="oh-plan-cta">Télécharger l’application</a>
             </div>
 
             <div class="oh-plan oh-plan--plus reveal">
@@ -396,7 +398,7 @@
                     <li>Chat illimité en usage raisonnable : jusqu’à 100 messages de suivi par rêve</li>
                     <li>Synthèse 360° à la fin d’une exploration guidée</li>
                 </ul>
-                <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="oh-plan-cta">Voir Noctalia Plus</a>
+                <a href="#download" class="oh-plan-cta">Voir Noctalia Plus</a>
                 <p class="oh-plan-note">Google Play affiche le prix applicable, la période de facturation et toute condition d’éligibilité avant l’achat.</p>
             </div>
         </div>
@@ -438,13 +440,11 @@
         </div>
         <div class="oh-ending-copy reveal">
             <span class="oh-index" aria-hidden="true">7 h 15</span>
-            <p class="oh-ending-mentions"><span>Gratuit sur Google Play</span><span>Vos rêves restent privés</span></p>
+            <p class="oh-ending-mentions"><span>Téléchargement gratuit</span><span>Vos rêves restent privés</span></p>
             <h2 class="oh-ending-title"><span>Cette nuit, un rêve.</span> <span class="oh-accent-line">Demain, une autre page.</span></h2>
             <p class="oh-lede">Au prochain réveil, quelques mots suffiront pour retrouver votre rêve.</p>
-            <div class="oh-hero-cta">
-                <a href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr" class="oh-btn-primary">
-                    Télécharger pour Android <i data-lucide="play"></i>
-                </a>
+            <div id="download" class="oh-hero-cta">
+                <!-- landing:stores -->
             </div>
             <p class="oh-hero-note">
                 <i data-lucide="shield-check"></i> Outil de réflexion, pas de diagnostic
