@@ -101,6 +101,67 @@ describe('ChatComposer', () => {
     expect((screen.getByTestId(TID.Chat.Input) as HTMLInputElement).value).toBe('Un rêve');
   });
 
+  it('restores only edited suggestions and sends the original topic once when asked', () => {
+    const send = jest.fn();
+    const ref = createRef<ChatComposerHandle>();
+    const props = {
+      onSendText: send, placeholder: 'Message', isLoading: false, isDisabled: false,
+      transcriptionLocale: 'fr-FR', footer: null, header: null, draftKey: 'guest:lake',
+    };
+    const screen1 = render(<ChatComposer {...props} initialPrompt={{ text: 'Le lac ?', category: 'symbols' }} />);
+    const field = screen.getByTestId(TID.Chat.Input) as HTMLInputElement;
+    expect(field.value).toBe('Le lac ?');
+    expect(send).not.toHaveBeenCalled();
+    screen1.unmount();
+    const screen2 = render(<ChatComposer {...props} initialPrompt={{ text: 'Mes émotions ?', category: 'emotions' }} />);
+    expect((screen.getByTestId(TID.Chat.Input) as HTMLInputElement).value).toBe('Mes émotions ?');
+    fireEvent.change(screen.getByTestId(TID.Chat.Input), { target: { value: 'Pourquoi ma peur ?' } });
+    screen2.unmount();
+    const reopened = render(<ChatComposer {...props} ref={ref} initialPrompt={{ text: 'Le lac ?', category: 'symbols' }} />);
+    expect((screen.getByTestId(TID.Chat.Input) as HTMLInputElement).value).toBe('Pourquoi ma peur ?');
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId(TID.Chat.Send));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith('Pourquoi ma peur ?', 'emotions');
+
+    act(() => ref.current?.clearSentText('Pourquoi ma peur ?'));
+    reopened.unmount();
+    render(<ChatComposer {...props} />);
+    const empty = screen.getByTestId(TID.Chat.Input) as HTMLInputElement;
+    expect(empty.value).toBe('');
+    fireEvent.change(empty, { target: { value: 'Une autre question' } });
+    fireEvent.click(screen.getByTestId(TID.Chat.Send));
+    expect(send).toHaveBeenLastCalledWith('Une autre question');
+  });
+
+  it('protects typed words from both quick topics and symbol prompts, including after leaving', () => {
+    const ref = createRef<ChatComposerHandle>();
+    const onPersonalDraftChange = jest.fn();
+    const props = {
+      onSendText: jest.fn(), placeholder: 'Message', isLoading: false, isDisabled: false,
+      transcriptionLocale: 'fr-FR', footer: null, header: null, draftKey: 'guest:protected', onPersonalDraftChange,
+    };
+    const first = render(<ChatComposer {...props} ref={ref} />);
+    const typed = 'Que représente ma maison ?';
+    const field = () => screen.getByTestId(TID.Chat.Input) as HTMLInputElement;
+    fireEvent.change(field(), { target: { value: typed } });
+    expect(onPersonalDraftChange).toHaveBeenLastCalledWith(true);
+    act(() => ref.current?.prepareText('Mes émotions ?', 'emotions'));
+    expect(field().value).toBe(typed);
+    act(() => ref.current?.prepareText('Le lac ?'));
+    expect(field().value).toBe(typed);
+    first.unmount();
+    render(<ChatComposer {...props} ref={ref} initialPrompt={{ text: 'Le pont ?', category: 'symbols' }} />);
+    expect(field().value).toBe(typed);
+    fireEvent.change(field(), { target: { value: '' } });
+    expect(onPersonalDraftChange).toHaveBeenLastCalledWith(false);
+    act(() => ref.current?.prepareText('Le lac ?'));
+    expect(field().value).toBe('Le lac ?');
+    act(() => ref.current?.prepareText('Mes émotions ?', 'emotions'));
+    expect(field().value).toBe('Mes émotions ?');
+    expect(props.onSendText).not.toHaveBeenCalled();
+  });
+
   it('preserves a newer draft when an earlier send is cleared', () => {
     const composerRef = createRef<ChatComposerHandle>();
     render(

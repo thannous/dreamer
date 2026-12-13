@@ -64,12 +64,17 @@ jest.mock('react-native', () => {
       children,
       style,
       testID,
+      accessibilityRole,
+      accessibilityValue,
     }: {
       children?: React.ReactNode;
       style?: unknown;
       testID?: string;
+      accessibilityRole?: string;
+      accessibilityValue?: { now: number; max: number };
     }) => (
-      <div data-testid={testID} data-style={JSON.stringify(flattenStyle(style))}>
+      <div data-testid={testID} data-style={JSON.stringify(flattenStyle(style))}
+        role={accessibilityRole} aria-valuenow={accessibilityValue?.now} aria-valuemax={accessibilityValue?.max}>
         {children}
       </div>
     ),
@@ -191,14 +196,49 @@ describe('QuotaStatusCard illustration row', () => {
     cleanup();
   });
 
-  it('shows a distinct illustration row for guests without calling it an interpretation', () => {
+  it('keeps free signup separate from the Plus offer in settings', () => {
+    const onUpgradePress = jest.fn();
+    render(<QuotaStatusCard onUpgradePress={onUpgradePress} />);
+    fireEvent.click(screen.getByText('settings.quota.cta_guest'));
+    expect(require('expo-router').router.push).toHaveBeenCalledWith('/settings?section=account&auth=signup');
+    expect(onUpgradePress).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 1, 2])('shows the remaining guest allowance after %i analyses', (used: number) => {
+    mockQuota.quotaStatus = guestStatus(1, used);
     render(<QuotaStatusCard />);
 
-    expect(screen.getByTestId(TID.Quota.ImageValue).textContent).toBe('1 / 2');
-    expect(screen.getByTestId('quota.analysisValue').textContent).toBe('2 / 2');
-    expect(screen.getByLabelText('settings.quota.image_label: 1 / 2')).toBeTruthy();
-    expect(screen.getByText('settings.quota.image_label')).toBeTruthy();
-    expect(screen.queryByLabelText(/interpretation/i)).toBeNull();
+    expect(screen.getByTestId(TID.Quota.ImageValue).textContent).toBe('settings.quota.remaining_image_one:{"count":1}');
+    const left = 2 - used;
+    expect(screen.getByTestId(TID.Quota.AnalysisValue).textContent)
+      .toBe(`settings.quota.remaining_analysis${left === 1 ? '_one' : ''}:{"count":${left}}`);
+    const [bar] = screen.getAllByRole('progressbar');
+    expect(bar.getAttribute('aria-valuenow')).toBe(String(left));
+    expect(bar.getAttribute('aria-valuemax')).toBe('2');
+    expect(bar.children).toHaveLength(2);
+    expect(bar.querySelectorAll('[data-style*="#accent"]')).toHaveLength(left);
+    expect(screen.getByText('settings.quota.guest_message')).toBeTruthy();
+    expect(screen.queryByText(/settings.quota.subtitle/)).toBeNull();
+    expect(screen.queryByText(/settings.quota.guest_reset/)).toBeNull();
+  });
+
+  it('shows only a renewal confirmed by the guest provider, in UTC', () => {
+    mockQuota.quotaStatus = { ...guestStatus(2, 2), guestQuotaResetsAt: '2099-01-01T00:00:00Z' };
+    const { rerender } = render(<QuotaStatusCard />);
+    expect(screen.getByText(/settings.quota.guest_reset/).textContent).toContain('January 1');
+    for (const guestQuotaResetsAt of ['invalid', '2000-01-01T00:00:00Z']) {
+      mockQuota.quotaStatus = { ...guestStatus(0, 0), guestQuotaResetsAt };
+      rerender(<QuotaStatusCard />);
+      expect(screen.queryByText(/settings.quota.guest_reset/)).toBeNull();
+    }
+  });
+
+  it('does not present a balance when the guest provider is unavailable', () => {
+    mockQuota.quotaStatus = { ...guestStatus(0, 0), guestBootstrapStatus: 'degraded' };
+    render(<QuotaStatusCard />);
+    expect(screen.getByText('settings.quota.reason.guest_quota_unavailable')).toBeTruthy();
+    expect(screen.queryByTestId(TID.Quota.AnalysisValue)).toBeNull();
+    expect(screen.queryByTestId(TID.Quota.ImageValue)).toBeNull();
   });
 
   it('does not show a monthly illustration credit row for authenticated free', () => {

@@ -232,6 +232,25 @@ describe('DreamCard image fallback', () => {
   });
 });
 
+it('keeps one visible copy of the opening on a card, including a short dream', () => {
+  const { DreamCard } = require('../DreamCard');
+  const opening = 'Un verger de verre chante quand le vent passe.';
+  const dream: DreamAnalysis = { id: 1456, title: opening, transcript: opening,
+    dreamType: 'Symbolic Dream', interpretation: '', shareableQuote: '', imageUrl: '', chatHistory: [] };
+  const props = { testID: 'single', onPress: jest.fn() };
+  const { rerender } = render(<DreamCard {...props} dream={dream} />);
+  // The other copy measures line breaks off screen. Neither is a second heading.
+  const visibleCopies = (text: string) => screen.queryAllByText(text).filter(node => node.dataset.testid !== 'journal.measure.single');
+  expect(visibleCopies(opening)).toEqual([screen.getByTestId('journal.preview.single')]);
+  rerender(<DreamCard {...props} dream={{ ...dream, title: 'Un phare.', transcript: 'Un phare.' }} />);
+  expect(visibleCopies('Un phare.')).toHaveLength(1);
+  rerender(<DreamCard {...props} dream={{ ...dream, title: 'Un verger de verre chante…' }} />);
+  expect(visibleCopies('Un verger de verre chante…')).toHaveLength(0);
+  rerender(<DreamCard {...props} dream={{ ...dream, title: 'Le verger' }} />);
+  expect(visibleCopies('Le verger')).toHaveLength(1);
+  expect(visibleCopies(opening)).toHaveLength(1);
+});
+
 it('unfolds short text that wraps past three lines and collapses a recycled dream', () => {
   const { DreamCard } = require('../DreamCard');
   // Native text layout/recycling are not exercised by the browser image-fallback journey.

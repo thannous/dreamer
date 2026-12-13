@@ -83,10 +83,18 @@ test('search matches accents and excerpts, resets unavailable letters and recove
   await expect(page.getByTestId('symbol-letter-D')).toBeDisabled();
   await expect(page.getByTestId('symbol.item.police')).toBeVisible();
   await expect(page.getByTestId('symbol.item.chase')).toBeVisible();
+  await expect(page.getByTestId('symbol-popular')).toHaveCount(0);
+  await expect(page.getByText('Dans les descriptions', { exact: true })).toBeVisible();
   await page.getByTestId('symbol.item.police').click();
   await expect(page).toHaveURL(/symbol-detail\/police.*source=search/);
   await page.goBack();
   await expect(search).toHaveValue('poursuivi');
+  for (const query of ['coeur', 'cœur', 'vent']) {
+    await search.fill(query);
+    const expected = query === 'vent' ? 'wind' : 'heart';
+    await expect(rows.first()).toHaveAttribute('data-testid', `symbol.item.${expected}`);
+    await expect(page.getByTestId('symbol-search-exact')).toContainText(query === 'vent' ? 'Vent' : 'Cœur');
+  }
   await search.fill('defunt');
   await expect(rows).toHaveCount(1);
   await expect(page.getByTestId('symbol.item.deceased-person')).toBeVisible();

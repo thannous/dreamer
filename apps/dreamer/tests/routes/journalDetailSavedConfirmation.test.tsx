@@ -696,10 +696,10 @@ describe('journal detail saved confirmation route', () => {
     render(<JournalDetailScreen />);
     await act(async () => { fireEvent.click(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)); });
     expect(mockRequestAiConsent).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('loading.analyzing')).toBeNull();
+    expect(screen.queryByTestId(TID.Component.DreamReadingWait)).toBeNull();
     await act(async () => { answer(false); });
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
-    expect(screen.queryByText('loading.analyzing')).toBeNull();
+    expect(screen.queryByTestId(TID.Component.DreamReadingWait)).toBeNull();
     expect(screen.getByTestId(TID.Button.DreamDetailPrimaryCta)).toBeTruthy();
   });
 
@@ -1001,7 +1001,7 @@ describe('journal detail saved confirmation route', () => {
     mockAnalyzeDream.mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve; }));
     await act(async () => { render(<JournalDetailScreen />); });
     expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('loading.analyzing')).toBeTruthy();
+    expect(screen.getByTestId(TID.Component.DreamReadingWait)).toBeTruthy();
     expect(screen.queryByTestId(TID.Text.DreamDetailActionMessage)).toBeNull();
     expect(screen.queryByTestId(TID.Button.DreamDetailPrimaryCta)).toBeNull();
     expect(screen.queryByTestId(TID.Text.DreamDetailQuotaHint)).toBeNull();
@@ -1060,7 +1060,7 @@ describe('journal detail saved confirmation route', () => {
     await act(async () => { render(<JournalDetailScreen />); });
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
     expect(mockSetParams).toHaveBeenCalledWith({ analyzeAfterPurchase: undefined, analysisOwnerId: undefined });
-    expect(screen.queryByText('loading.analyzing')).toBeNull();
+    expect(screen.queryByTestId(TID.Component.DreamReadingWait)).toBeNull();
     expect((screen.getByTestId(TID.Button.EditDream) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -1260,7 +1260,7 @@ describe('journal detail saved confirmation route', () => {
     await act(async () => { allow(true); });
     expect(mockAnalyzeDream).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId(TID.Button.DreamDetailPrimaryCta)).toBeNull();
-    expect(screen.getByText('loading.analyzing')).toBeTruthy();
+    expect(screen.getByTestId(TID.Component.DreamReadingWait)).toBeTruthy();
     await act(async () => { finish(); });
   });
 
@@ -1365,6 +1365,35 @@ describe('journal detail saved confirmation route', () => {
       (screen.getByTestId(TID.Button.DreamShare) as HTMLButtonElement).disabled);
   });
 
+  it('keeps a copied opening in the story only, including after expanding a long entry', () => {
+    mockSearchParams = { id: '42' };
+    const title = 'The lake behind the red gate';
+    const transcript = title + ' was blue.'.repeat(45) + ' We went home.';
+    mockDreams = [buildDream({ title, transcript, analysisStatus: 'done', isAnalyzed: true, interpretation: 'Reflection' })];
+    render(<JournalDetailScreen />);
+    expect(screen.getByTestId(TID.Component.MetadataCard).textContent).not.toContain(title);
+    const story = screen.getByTestId(TID.Component.TranscriptCard);
+    expect(story.textContent).toContain(title);
+    expect(story.textContent).not.toContain('We went home.');
+    fireEvent.click(screen.getByTestId('btn.dreamDetail.story.readMore'));
+    expect(story.textContent).toContain('We went home.');
+    fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    expect((screen.getByTestId(TID.Input.DreamTitle) as HTMLInputElement).value).toBe(title);
+    expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe(transcript);
+  });
+
+  it('keeps the dream above its single progress message when reopening during analysis', () => {
+    mockSearchParams = { id: '42' };
+    mockDreams = [buildDream({ analysisStatus: 'pending', updatedAt: Date.now() })];
+    render(<JournalDetailScreen />);
+    const narrative = screen.getByTestId(TID.Component.TranscriptCard);
+    const wait = screen.getByTestId(TID.Component.DreamReadingWait);
+    expect(narrative.compareDocumentPosition(wait) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(wait.textContent).toBe('journal.detail.reading.wait.title');
+    expect(screen.queryByTestId(TID.Text.DreamDetailReadingZone)).toBeNull();
+    expect(screen.getAllByTestId(TID.Text.DreamDetailActionTitle)).toHaveLength(1);
+  });
+
   it('keeps a completed analysis inline on revisit and handles a failed retry', () => {
     mockDreams = [buildDream({ analysisStatus: 'pending' })];
     const view = render(<JournalDetailScreen />);
@@ -1446,9 +1475,10 @@ describe('journal detail saved confirmation route', () => {
     const before = (first: Element, second: Element) => {
       expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     };
-    // The reading follows its seal, under the name, and comes before the story it reads.
-    before(reading, narrative);
-    expect(reading.contains(screen.getByText('Lake'))).toBe(true);
+    before(narrative, reading);
+    const list = screen.queryByTestId('btn.dreamDetail.symbolList');
+    if (list) fireEvent.click(list);
+    expect(reading.textContent).toContain('Stillness');
     if (withImage) before(illustration, reading);
     else {
       before(narrative, illustration);
@@ -1500,6 +1530,9 @@ describe('journal detail saved confirmation route', () => {
     expect(screen.getByTestId(TID.Component.MetadataCard).textContent).not.toContain('Symbolic Dream');
     expect(screen.queryByTestId('chip.theme.calm')).toBeNull();
     fireEvent.click(screen.getByTestId(TID.Button.EditDream));
+    fireEvent.click(screen.getByTestId('chip.theme.calm'));
+    expect(screen.queryByTestId('chip.theme.calm')).toBeNull();
+    fireEvent.click(screen.getByTestId('btn.dreamDetail.theme'));
     expect(screen.getByTestId('chip.theme.calm')).toBeTruthy();
   });
 
@@ -1575,14 +1608,14 @@ describe('journal detail saved confirmation route', () => {
     expect(screen.getByTestId(TID.Button.DreamDelete)).toBeTruthy();
   });
 
-  it('opens the editor once after a dream selected for editing finishes loading', () => {
+  it('opens the editor once after a dream selected for editing finishes loading', async () => {
     mockSearchParams = { id: '42', edit: '1' };
     mockDreams = [];
     const view = render(<JournalDetailScreen />);
     mockDreams = [buildDream()];
     view.rerender(<JournalDetailScreen />);
 
-    const title = screen.getByTestId(TID.Input.DreamTitle);
+    const title = await screen.findByTestId(TID.Input.DreamTitle);
     expect(screen.getByTestId(TID.Component.MetadataCard).contains(title)).toBe(true);
     const story = screen.getByTestId(TID.Input.DreamTranscript);
     expect(screen.getByTestId(TID.Component.TranscriptCard).contains(story)).toBe(true);

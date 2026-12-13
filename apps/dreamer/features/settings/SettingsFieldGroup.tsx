@@ -360,10 +360,7 @@ export function SettingsFieldGroup({
     return () => subscription.remove();
   }, [languageSheetVisible, themeSheetVisible]);
 
-  const reminderEnabled = notifications.notificationsEnabled;
-  const reminderTime = notifications.settings.weekdayTime;
-  const weekendEnabled = notifications.settings.weekendEnabled;
-  const weekendTime = notifications.settings.weekendTime;
+  const { weekdayEnabled, weekdayTime, weekendEnabled, weekendTime } = notifications.settings;
   const activePickerTime =
     activeTimePicker === 'weekend' ? notifications.settings.weekendTime : notifications.settings.weekdayTime;
   const setActivePickerTime = (date: Date | undefined) =>
@@ -375,12 +372,6 @@ export function SettingsFieldGroup({
       ? t('settings.rituals.weekend_reminder_time')
       : t('settings.rituals.reminder_time');
 
-  const toggleReminder = () => {
-    void notifications.toggleWeekday(!notifications.settings.weekdayEnabled);
-  };
-  const toggleWeekendReminder = () => {
-    void notifications.toggleWeekend(!notifications.settings.weekendEnabled);
-  };
   const weeklyRecapEnabled = notifications.settings.weeklyRecapEnabled === true;
   const toggleWeeklyRecap = () => {
     void notifications.toggleWeeklyRecap(!weeklyRecapEnabled);
@@ -495,78 +486,54 @@ export function SettingsFieldGroup({
                     </Text>
                   </View>
                 ) : null}
-                <Pressable
-                  accessibilityRole="switch"
-                  accessibilityState={{ checked: reminderEnabled }}
-                  aria-checked={reminderEnabled}
-                  onPress={toggleReminder}
-                  className={`${RITUAL_ROW_CLASS} border-b border-b-line`}
-                  testID="settings-notifications-reminder-toggle"
-                >
-                  <IconSymbol name="bell" size={21} color={noctalia.accent.text} />
-                  <Text className={ROW_LABEL_CLASS}>
-                    {t('settings.rituals.reminders')}
-                  </Text>
-                  <SettingsToggle
-                    onValueChange={(enabled) => {
-                      void notifications.toggleWeekday(enabled);
-                    }}
-                    value={reminderEnabled}
-                  />
-                </Pressable>
-                <PressableScale
-                  accessibilityRole="button"
-                  onPress={() => setActiveTimePicker('weekday')}
-                  hitSlop={NO_HIT_SLOP}
-                  className={`${RITUAL_ROW_CLASS} border-b border-b-line`}
-                  testID="settings-notifications-weekday-time"
-                >
-                  <IconSymbol name="clock" size={21} color={noctalia.accent.text} />
-                  <Text className={ROW_LABEL_CLASS}>
-                    {t('settings.rituals.reminder_time')}
-                  </Text>
-                  <Text className={ROW_VALUE_CLASS}>
-                    {reminderTime}
-                  </Text>
-                  <IconSymbol name="chevron.right" size={20} color={noctalia.text.tertiary} />
-                </PressableScale>
-                <Pressable
-                  accessibilityRole="switch"
-                  accessibilityState={{ checked: weekendEnabled }}
-                  aria-checked={weekendEnabled}
-                  onPress={toggleWeekendReminder}
-                  className={cx(RITUAL_ROW_CLASS, weekendEnabled && 'border-b border-b-line')}
-                  testID="settings-notifications-weekend-toggle"
-                >
-                  <IconSymbol name="sun.max.fill" size={21} color={noctalia.accent.text} />
-                  <Text className={ROW_LABEL_CLASS}>
-                    {t('settings.rituals.weekend_reminders')}
-                  </Text>
-                  <SettingsToggle
-                    onValueChange={(enabled) => {
-                      void notifications.toggleWeekend(enabled);
-                    }}
-                    value={weekendEnabled}
-                  />
-                </Pressable>
-                {weekendEnabled ? (
-                  <PressableScale
-                    accessibilityRole="button"
-                    onPress={() => setActiveTimePicker('weekend')}
-                    hitSlop={NO_HIT_SLOP}
-                    className={RITUAL_ROW_CLASS}
-                    testID="settings-notifications-weekend-time"
-                  >
-                    <IconSymbol name="clock" size={21} color={noctalia.accent.text} />
-                    <Text className={ROW_LABEL_CLASS}>
-                      {t('settings.rituals.weekend_reminder_time')}
-                    </Text>
-                    <Text className={ROW_VALUE_CLASS}>
-                      {weekendTime}
-                    </Text>
-                    <IconSymbol name="chevron.right" size={20} color={noctalia.text.tertiary} />
-                  </PressableScale>
-                ) : null}
+                {([
+                  {
+                    period: 'weekday', label: t('settings.rituals.reminders'),
+                    enabled: weekdayEnabled, time: weekdayTime, toggle: notifications.toggleWeekday,
+                    toggleID: 'settings-notifications-reminder-toggle',
+                    timeLabel: t('settings.rituals.reminder_time'),
+                  },
+                  {
+                    period: 'weekend', label: t('settings.rituals.weekend_reminders'),
+                    enabled: weekendEnabled, time: weekendTime, toggle: notifications.toggleWeekend,
+                    toggleID: 'settings-notifications-weekend-toggle',
+                    timeLabel: t('settings.rituals.weekend_reminder_time'),
+                  },
+                ] as const).map(({ period, enabled, time, toggle, label, toggleID, timeLabel }) => (
+                  <View key={period} className={cx(RITUAL_ROW_CLASS, period === 'weekday' && 'border-b border-b-line')}>
+                    {enabled || period === 'weekday' ? (
+                      <PressableScale
+                        accessibilityRole="button"
+                        accessibilityLabel={`${label}, ${timeLabel}, ${time}`}
+                        onPress={() => setActiveTimePicker(period)}
+                        hitSlop={NO_HIT_SLOP}
+                        className="min-h-11 flex-1 flex-row flex-wrap items-center gap-2"
+                        testID={`settings-notifications-${period}-time`}
+                      >
+                        <Text className="font-sans text-body leading-[20px] text-ivory">{label}</Text>
+                        <View className="flex-row items-center gap-1 rounded-full bg-ink-soft px-3 py-2">
+                          <IconSymbol name="clock" size={16} color={noctalia.accent.text} />
+                          <Text className="font-sans-medium text-body text-ivory">{time}</Text>
+                        </View>
+                      </PressableScale>
+                    ) : (
+                      <Text className={ROW_LABEL_CLASS}>
+                        {label}<Text className="text-ivory-muted"> · {time}</Text>
+                      </Text>
+                    )}
+                    <Pressable
+                      accessibilityRole="switch"
+                      accessibilityLabel={label}
+                      accessibilityState={{ checked: enabled }}
+                      aria-checked={enabled}
+                      onPress={() => { void toggle(!enabled); }}
+                      className="min-h-11 justify-center"
+                      testID={toggleID}
+                    >
+                      <SettingsToggle onValueChange={(value) => { void toggle(value); }} value={enabled} />
+                    </Pressable>
+                  </View>
+                ))}
                 <Pressable
                   accessibilityRole="switch"
                   accessibilityState={{ checked: weeklyRecapEnabled }}
@@ -639,7 +606,7 @@ export function SettingsFieldGroup({
                     value={inactivityNudgeEnabled}
                   />
                 </Pressable>
-                {!notifications.unsupported && reminderEnabled ? (
+                {!notifications.unsupported && notifications.notificationsEnabled ? (
                   <View className="flex-col items-start gap-0.5 px-4 pt-2.5 pb-3">
                     <Text
                       className="text-body-sm leading-[18px] text-ivory-faint"

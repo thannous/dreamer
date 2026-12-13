@@ -8,26 +8,28 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 
 /** The same journal and pen as the save animation's, cut out so one image sits on both grounds. */
 const NOTEBOOK = require('@/assets/images/journal-first-page.webp');
 /**
  * Everything on the page but the notebook, in points at the default text size: the top
- * padding, icon, title, body, the spacer's minimum, the button, the five gaps between
+ * padding, icon, title, body, the spacer's minimum, the buttons, the six gaps between
  * them and the foot's padding. On a short window (a tablet on its side) the notebook
  * takes only what is left, so the button stands above the tab bar without scrolling.
  */
-const PAGE_WITHOUT_ART = 32 + 25 + 70 + 44 + 12 + 56 + 5 * 16 + 24;
-const MIN_ART_HEIGHT = 120;
+const PAGE_WITHOUT_ART = 32 + 25 + 70 + 44 + 12 + 56 + 44 + 6 * 16 + 24;
+const MIN_ART_HEIGHT = 80;
 
 type JournalFirstPageProps = {
   bottomInset: number;
   onStartDream: () => void;
+  onStartRememberedDream: () => void;
   onSettings: () => void;
 };
 
 /** Only shown after a complete, successful read confirms an unfiltered empty journal. */
-export function JournalFirstPage({ bottomInset, onStartDream, onSettings }: JournalFirstPageProps) {
+export function JournalFirstPage({ bottomInset, onStartDream, onStartRememberedDream, onSettings }: JournalFirstPageProps) {
   const { colors, mode } = useTheme();
   const tokens = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t } = useTranslation();
@@ -78,7 +80,7 @@ export function JournalFirstPage({ bottomInset, onStartDream, onSettings }: Jour
             </Text>
             <View className="min-h-3 flex-1" />
             <Pressable
-              testID={TID.Button.EmptyStartRememberedDream}
+              testID={TID.Button.EmptyStartDream}
               accessibilityRole="button"
               accessibilityLabel={t('journal.first_page.cta')}
               onPress={onStartDream}
@@ -88,6 +90,18 @@ export function JournalFirstPage({ bottomInset, onStartDream, onSettings }: Jour
                 {t('journal.first_page.cta')}
               </Text>
               <IoniconGlyph name="arrow-forward" size={22} color={tokens.action.primaryText} />
+            </Pressable>
+            <Pressable
+              testID={TID.Button.EmptyStartRememberedDream}
+              accessibilityRole="button"
+              accessibilityLabel={t('journal.empty.remembered_cta')}
+              onPress={onStartRememberedDream}
+              className="min-h-11 flex-row items-center justify-center gap-2 active:opacity-70"
+            >
+              <IconSymbol name="clock" size={18} color={tokens.accent.text} />
+              <Text className="shrink text-center font-sans-medium text-[15px] leading-[22px] text-champagne-on">
+                {t('journal.empty.remembered_cta')}
+              </Text>
             </Pressable>
           </View>
         </View>

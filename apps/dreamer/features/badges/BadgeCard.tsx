@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale, ProgressFill } from '@/shared/ui/motion';
 import { BADGE_TIERS, getBadgeFamily, isFirstCard, type BadgeFamilyId, type BadgeTierLevel } from '@/apps/dreamer/features/badges/catalog';
 
@@ -212,8 +213,8 @@ type BadgeCardProps = {
   percent: number;
   width: number;
   name: string;
-  /** Under the name: the tier held, or the goal still ahead. */
-  status: string;
+  /** A guest's locked card shows a lock and first-goal progress instead. */
+  status?: string;
   /** Said by a screen reader: the family, its tier and the next step. */
   accessibilityLabel: string;
   newCaption: string;
@@ -259,12 +260,22 @@ export const BadgeCard = memo(function BadgeCard({
                 className="text-center font-display-semibold text-body-sm leading-[18px]">
                 {name}
               </Text>
-              <Text numberOfLines={1} maxFontSizeMultiplier={1.4} style={{ color: material.ink }}
-                className="text-center font-sans-medium text-caption">
-                {status}
-              </Text>
+              {status ? (
+                <Text numberOfLines={1} maxFontSizeMultiplier={1.4} style={{ color: material.ink }}
+                  className="text-center font-sans-medium text-caption">
+                  {status}
+                </Text>
+              ) : (
+                <View className="w-full flex-row items-center justify-center gap-2">
+                  <IconSymbol name="lock.fill" size={14} color={material.ink} />
+                  <View className="h-1 w-[60%] overflow-hidden rounded-full" style={{ backgroundColor: COLLECTION.track }}>
+                    <ProgressFill percent={percent} growOnMount={false} className="h-full rounded-full"
+                      style={{ backgroundColor: material.ink }} />
+                  </View>
+                </View>
+              )}
               {/* A card earned once has nothing to fill and no tiers to light. */}
-              {once ? null : (
+              {once || !status ? null : (
                 <>
                   <View className="h-[3px] w-[70%] overflow-hidden rounded-full" style={{ backgroundColor: COLLECTION.track }}>
                     <ProgressFill percent={percent} growOnMount={false} className="h-full rounded-full"

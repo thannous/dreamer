@@ -112,13 +112,15 @@ describe('EmptyState', () => {
     cleanup();
   });
 
-  it('shows a remembered dream CTA for a truly empty journal', () => {
+  it('offers fresh and remembered dreams separately for a truly empty journal', () => {
+    const onStartDream = jest.fn();
     const onStartRememberedDream = jest.fn();
     const { EmptyState } = require('../EmptyState');
 
     render(
       <EmptyState
         hasActiveFilter={false}
+        onStartDream={onStartDream}
         onStartRememberedDream={onStartRememberedDream}
       />
     );
@@ -127,6 +129,9 @@ describe('EmptyState', () => {
     // The button says it: no hint repeats it above (2026-10-29).
     expect(screen.queryByText('journal.empty.remembered_hint')).toBeNull();
 
+    fireEvent.click(screen.getByTestId(TID.Button.EmptyStartDream));
+    expect(onStartDream).toHaveBeenCalledTimes(1);
+    expect(onStartRememberedDream).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId(TID.Button.EmptyStartRememberedDream));
 
     expect(onStartRememberedDream).toHaveBeenCalledTimes(1);
@@ -140,12 +145,14 @@ describe('EmptyState', () => {
     render(
       <EmptyState
         hasActiveFilter
+        onStartDream={jest.fn()}
         onClearFilters={onClearFilters}
         onStartRememberedDream={onStartRememberedDream}
       />
     );
 
     expect(screen.getByText('journal.empty.filtered')).toBeTruthy();
+    expect(screen.queryByTestId(TID.Button.EmptyStartDream)).toBeNull();
     expect(screen.queryByTestId(TID.Button.EmptyStartRememberedDream)).toBeNull();
 
     fireEvent.click(screen.getByTestId(TID.Button.EmptyClearFilters));

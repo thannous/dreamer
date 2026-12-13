@@ -121,7 +121,7 @@ function NodeView({ node, index, accent, text, muted, play, reduced }: {
         >
           {node.title}
         </Text>
-        <Text style={[styles.body, { color: muted }]}>{node.body}</Text>
+        {node.body ? <Text style={[styles.body, { color: muted }]}>{node.body}</Text> : null}
       </Animated.View>
     </View>
   );

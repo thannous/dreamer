@@ -12,7 +12,7 @@ import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/des
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { CAPTURE_BEATS, CAPTURE_SCENE_END, CaptureStory } from './CaptureStory';
-import { DialogueStory, EXPLORE_BEATS, EXPLORE_FOLLOWUP, exploreSceneEnd } from './DialogueStory';
+import { compactDialogue, DialogueStory, EXPLORE_BEATS, EXPLORE_FOLLOWUP, exploreSceneEnd } from './DialogueStory';
 import {
   HEADLINE_SETTLE, Headline, STORY_DEMO_STEP, StoryProgress, StoryScene, useFeatureStory,
 } from './FeatureStory';
@@ -66,10 +66,15 @@ function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHe
   const act = useMemo<Act>(() => ({ feature, step }), [feature, step]);
   // Where the page sits in the whole story, to know which way it was turned.
   const order = CHAPTERS.indexOf(feature) * (STORY_DEMO_STEP + 1) + step;
-  const [turn, setTurn] = useState<{ order: number; direction: 1 | -1 }>({ order, direction: 1 });
-  if (turn.order !== order) setTurn({ order, direction: order > turn.order ? 1 : -1 });
+  const [turn, setTurn] = useState<{ order: number; direction: 1 | -1; visit: number }>({ order, direction: 1, visit: 0 });
+  if (turn.order !== order) setTurn({ order, direction: order > turn.order ? 1 : -1, visit: turn.visit + 1 });
   const direction = turn.order === order ? turn.direction : order > turn.order ? 1 : -1;
-  return <StorySwap swapKey={`${feature}-${step === STORY_DEMO_STEP ? 'example' : 'story'}`} value={act}
+  // The footer resets on every turn. A return during the exit fade needs a
+  // fresh question too, even while the old radio selection is still mounted.
+  const actKey = feature === 'explore' && step === STORY_DEMO_STEP
+    ? `explore-example-${turn.visit}`
+    : `${feature}-${step === STORY_DEMO_STEP ? 'example' : 'story'}`;
+  return <StorySwap swapKey={actKey} value={act}
     // The room around an act is its own, so the one leaving keeps its place to the point.
     // The told dream recedes further: the camera pulls back from its door to the example.
     itemStyle={styles.narrative} leave={{ scale: feature === 'capture' && step === STORY_DEMO_STEP ? 0.9 : 0.98 }}
@@ -89,18 +94,20 @@ function NarrativeAct({ act: { feature, step }, direction, reduced, tokens, stag
   const body = isSilent(feature, step) ? '' : t(`onboarding.narrative.${feature}.${scene}.body`);
   // The dialogue example sets its own question, large, beside the door it is about.
   const dialogueExample = demo && feature === 'explore';
+  const { fontScale } = useWindowDimensions();
+  const compact = dialogueExample && compactDialogue(stageHeight, fontScale);
   const sceneHeight = demo ? stageHeight : frameHeight - SUBTITLE_SPACE;
   const visual = feature === 'capture' ? <CaptureStory step={step} reduced={reduced} tokens={tokens} stageHeight={sceneHeight} /> :
     feature === 'connect' ? <SymbolConstellation tokens={tokens} storyStep={demo ? undefined : step} stageHeight={sceneHeight} onInteraction={demo ? undefined : onTouch} /> :
       <DialogueStory step={step} tokens={tokens} stageHeight={sceneHeight} onAnswer={onAnswer} />;
   return <>
-    <View style={[styles.copy, (!demo || dialogueExample) && styles.storyCopy]}>
+    {!compact ? <View style={[styles.copy, (!demo || dialogueExample) && styles.storyCopy]}>
       <Headline text={t(`onboarding.narrative.${feature}.${scene}.title`)} pageKey={`${feature}-${step}`} direction={direction}
         lineHeight={styles.title.lineHeight} style={[styles.title, { color: tokens.text.primary }]} />
       {demo && !dialogueExample ? <StoryScene delay={HEADLINE_SETTLE}>
         <Text style={[styles.body, { color: tokens.text.secondary, textShadowColor: tokens.illustration.scrim }]}>{body}</Text>
       </StoryScene> : null}
-    </View>
+    </View> : null}
     <View testID={`component.onboarding.preview.${feature}`}>
       <View testID={`component.onboarding.story.${feature}.${step}`}>
         {/* Each slide is a scene played in the same night; its sentence is the subtitle. */}
@@ -242,7 +249,7 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
   const tokens = NIGHT;
   const reduced = useReducedMotion();
   const screenReader = useScreenReaderEnabled();
-  const { height, width } = useWindowDimensions();
+  const { height, width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Tall enough to be the night itself; the onboarding stays visible above it.
   const sheetHeight = Math.max(160, Math.min(height * 0.86, height - insets.top - insets.bottom - 40) - 24);
@@ -308,7 +315,7 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
     // The whole sheet is the night: sky, stars, and a shooting star at each page.
     background={<StoryNight tokens={tokens} page={{ key: `${feature}-${step}`, index: CHAPTERS.indexOf(feature) * 4 + step }} />}
     closeIconColor={tokens.text.primary}
-    dragIndicatorColor={tokens.text.secondary} showsVerticalScrollIndicator={false}
+    dragIndicatorColor={tokens.text.secondary} showsVerticalScrollIndicator={awaitsAnswer && (height < 780 || fontScale > 1.2)}
     headerContent={<StoryProgress step={step} tokens={tokens} />}
     backButton={story.canGoBack ? { label: t('onboarding.back'), onPress: () => turn(story.back), testID: 'btn.onboarding.story.back' } : undefined}
     footer={<StoryFooter page={page} tokens={tokens} readyAt={readyAt} readyKey={reply} autoTurn={autoTurn} held={held || !visible}

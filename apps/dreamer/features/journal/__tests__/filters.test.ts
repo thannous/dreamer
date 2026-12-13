@@ -10,6 +10,7 @@ import {
     filterByDreamType,
     filterByFavorites,
     filterBySearch,
+    findDreamExcerpt,
     filterByTheme,
     getUniqueDreamTypes,
     getUniqueThemes,
@@ -31,6 +32,24 @@ describe('dreamFilters', () => {
     chatHistory: [],
     dreamType: 'Symbolic Dream',
     ...overrides,
+  });
+
+  it('previews the matching passage, even far into an accented, multi-paragraph transcript', () => {
+    const dream = buildDream({ transcript: 'Matin. '.repeat(80) + 'La porte mène à un lac.\nUne île bleue.' });
+    expect(findDreamExcerpt(dream, 'LAC')).toMatchObject({ match: 'lac', after: '. Une île bleue.' });
+    expect(findDreamExcerpt(dream, 'ile')).toMatchObject({ match: 'île' });
+    expect(findDreamExcerpt(dream, 'lac')?.before).toHaveLength(13);
+    expect(findDreamExcerpt(dream, 'absent')).toBeNull();
+  });
+
+  it('surfaces a match found only in the reading', () => {
+    const dream = buildDream({ interpretation: 'A new beginning.' });
+    expect(findDreamExcerpt(dream, 'beginning')?.match).toBe('beginning');
+  });
+
+  it('excludes the day just before a seven-date filter', () => {
+    const days = [5, 6, 12].map(day => buildDream({ id: new Date(2026, 11, day, 23).getTime() }));
+    expect(filterByDateRange(days, new Date(2026, 11, 6), new Date(2026, 11, 12, 23, 59, 59, 999))).toEqual(days.slice(1));
   });
 
   const mockDreams: DreamAnalysis[] = [

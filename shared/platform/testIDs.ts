@@ -69,6 +69,7 @@ export const TID = {
     ClearFilters: 'btn.clearFilters',
     AdvancedFiltersClear: 'btn.advancedFilters.clear',
     EmptyClearFilters: 'btn.empty.clearFilters',
+    EmptyStartDream: 'btn.journal.empty.start-dream',
     EmptyStartRememberedDream: 'btn.empty.startRememberedDream',
     MockProfile: (profile: string) => `btn.mockProfile.${profile}`,
     MockResetState: 'btn.mock.resetState',

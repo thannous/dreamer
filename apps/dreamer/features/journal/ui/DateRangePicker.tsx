@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, Platform } from 'react-native';
+import { View, Text, Platform } from 'react-native';
 
 import { PressableScale } from '@/shared/ui/motion';
 import { DateTimePicker } from '@/shared/ui/DateTimePicker';
@@ -11,18 +11,25 @@ interface DateRangePickerProps {
   startDate: Date | null;
   endDate: Date | null;
   onRangeChange: (start: Date | null, end: Date | null) => void;
-  onClose: () => void;
 }
 
 type PickerMode = 'none' | 'start' | 'end';
 
-export function DateRangePicker({ startDate, endDate, onRangeChange, onClose }: DateRangePickerProps) {
-  const [localStartDate, setLocalStartDate] = useState<Date | null>(startDate);
-  const [localEndDate, setLocalEndDate] = useState<Date | null>(endDate);
+export function DateRangePicker({ startDate, endDate, onRangeChange }: DateRangePickerProps) {
   const [pickerMode, setPickerMode] = useState<PickerMode>('none');
   const { mode } = useTheme();
   const { t } = useTranslation();
   const { formatDate } = useLocaleFormatting();
+
+  const quickRange = (days: number) => {
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    // Include today. Step through calendar dates, even across a daylight-saving change.
+    const start = new Date(end);
+    start.setDate(start.getDate() - (days - 1));
+    start.setHours(0, 0, 0, 0);
+    return { start, end };
+  };
 
   const handleStartDateChange = (_event: unknown, selectedDate: Date) => {
     if (Platform.OS === 'android') {
@@ -32,12 +39,8 @@ export function DateRangePicker({ startDate, endDate, onRangeChange, onClose }: 
     // Set to start of day
     const startOfDay = new Date(selectedDate);
     startOfDay.setHours(0, 0, 0, 0);
-    setLocalStartDate(startOfDay);
-
-    // If end date is before start date, clear it
-    if (localEndDate && localEndDate < startOfDay) {
-      setLocalEndDate(null);
-    }
+    if (!Number.isFinite(startOfDay.getTime()) || startOfDay > new Date()) return;
+    onRangeChange(startOfDay, endDate && endDate < startOfDay ? null : endDate);
   };
 
   const handleEndDateChange = (_event: unknown, selectedDate: Date) => {
@@ -48,30 +51,11 @@ export function DateRangePicker({ startDate, endDate, onRangeChange, onClose }: 
     // Set to end of day
     const endOfDay = new Date(selectedDate);
     endOfDay.setHours(23, 59, 59, 999);
-    setLocalEndDate(endOfDay);
-  };
-
-  const handleQuickSelect = (days: number) => {
-    const end = new Date();
-    end.setHours(23, 59, 59, 999);
-
-    const start = new Date();
-    start.setDate(start.getDate() - days);
-    start.setHours(0, 0, 0, 0);
-
-    setLocalStartDate(start);
-    setLocalEndDate(end);
-  };
-
-  const handleApply = () => {
-    onRangeChange(localStartDate, localEndDate);
-    onClose();
-  };
-
-  const handleClear = () => {
-    setLocalStartDate(null);
-    setLocalEndDate(null);
-    onRangeChange(null, null);
+    // A manually typed web date can bypass the picker's native min/max.
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+    if (!Number.isFinite(endOfDay.getTime()) || endOfDay > today || (startDate && endOfDay < startDate)) return;
+    onRangeChange(startDate, endOfDay);
   };
 
   const formatPickerDate = (date: Date | null) => {
@@ -84,35 +68,35 @@ export function DateRangePicker({ startDate, endDate, onRangeChange, onClose }: 
   };
 
   return (
-    <View className="w-full max-w-[400px] rounded-lg border border-line bg-ink-raised p-6">
-      <Text className="mb-6 text-center font-sans-bold text-[20px] text-ivory">
-        {t('journal.date_picker.title')}
+    <View className="gap-2">
+      <Text className="font-sans-bold text-[15px] text-ivory">
+        {t('journal.filter.date')}
       </Text>
-
-      {/* Quick select buttons */}
-      <View className="mb-6">
-        <Text className="mb-2 font-sans-medium text-[14px] text-ivory-muted">
-          {t('journal.date_picker.quick_select')}
-        </Text>
-        <View className="flex-row flex-wrap gap-2">
-          <PressableScale className="rounded-sm bg-ink-soft px-3 py-2" onPress={() => handleQuickSelect(0)}>
-            <Text className="font-sans text-[14px] text-ivory">{t('journal.date_picker.quick.today')}</Text>
-          </PressableScale>
-          <PressableScale className="rounded-sm bg-ink-soft px-3 py-2" onPress={() => handleQuickSelect(7)}>
-            <Text className="font-sans text-[14px] text-ivory">{t('journal.date_picker.quick.last7')}</Text>
-          </PressableScale>
-          <PressableScale className="rounded-sm bg-ink-soft px-3 py-2" onPress={() => handleQuickSelect(30)}>
-            <Text className="font-sans text-[14px] text-ivory">{t('journal.date_picker.quick.last30')}</Text>
-          </PressableScale>
-        </View>
+      <View className="mb-2 flex-row flex-wrap gap-2">
+        {([1, 7, 30] as const).map(days => {
+          const { start, end } = quickRange(days);
+          const selected = startDate?.getTime() === start.getTime() && endDate?.getTime() === end.getTime();
+          return (
+            <PressableScale
+              key={days}
+              className={`min-h-11 justify-center rounded-full px-3 py-2 ${selected ? 'bg-champagne' : 'bg-ink-soft'}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              aria-pressed={selected}
+              onPress={() => {
+                setPickerMode('none');
+                if (selected) onRangeChange(null, null);
+                else onRangeChange(start, end);
+              }}
+            >
+              <Text className={`font-sans-medium text-[14px] ${selected ? 'text-on-champagne' : 'text-ivory'}`}>
+                {t(days === 1 ? 'journal.date_picker.quick.today' : `journal.date_picker.quick.last${days}`)}
+              </Text>
+            </PressableScale>
+          );
+        })}
       </View>
-
-      {/* Custom range */}
-      <View className="mb-6">
-        <Text className="mb-2 font-sans-medium text-[14px] text-ivory-muted">
-          {t('journal.date_picker.custom_range')}
-        </Text>
-
+      <View>
         {/* Start Date */}
         <View className="mb-2 flex-row items-center">
           <Text className="w-[60px] font-sans text-[16px] text-ivory-muted">
@@ -121,9 +105,9 @@ export function DateRangePicker({ startDate, endDate, onRangeChange, onClose }: 
           <PressableScale
             testID="journal-date-range-start-button"
             className="flex-1 rounded-sm bg-ink-soft px-4 py-3"
-            onPress={() => setPickerMode('start')}
+            onPress={() => setPickerMode(pickerMode === 'start' ? 'none' : 'start')}
           >
-            <Text className="font-sans-medium text-[16px] text-ivory">{formatPickerDate(localStartDate)}</Text>
+            <Text className="font-sans-medium text-[16px] text-ivory">{formatPickerDate(startDate)}</Text>
           </PressableScale>
         </View>
 
@@ -135,9 +119,9 @@ export function DateRangePicker({ startDate, endDate, onRangeChange, onClose }: 
           <PressableScale
             testID="journal-date-range-end-button"
             className="flex-1 rounded-sm bg-ink-soft px-4 py-3"
-            onPress={() => setPickerMode('end')}
+            onPress={() => setPickerMode(pickerMode === 'end' ? 'none' : 'end')}
           >
-            <Text className="font-sans-medium text-[16px] text-ivory">{formatPickerDate(localEndDate)}</Text>
+            <Text className="font-sans-medium text-[16px] text-ivory">{formatPickerDate(endDate)}</Text>
           </PressableScale>
         </View>
       </View>
@@ -145,7 +129,7 @@ export function DateRangePicker({ startDate, endDate, onRangeChange, onClose }: 
       {/* Date Pickers */}
       {pickerMode === 'start' && (
         <DateTimePicker
-          value={localStartDate || new Date()}
+          value={startDate || new Date()}
           mode="date"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           onValueChange={handleStartDateChange}
@@ -158,37 +142,17 @@ export function DateRangePicker({ startDate, endDate, onRangeChange, onClose }: 
 
       {pickerMode === 'end' && (
         <DateTimePicker
-          value={localEndDate || new Date()}
+          value={endDate || new Date()}
           mode="date"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           onValueChange={handleEndDateChange}
           onDismiss={() => setPickerMode('none')}
-          minimumDate={localStartDate || undefined}
+          minimumDate={startDate || undefined}
           maximumDate={new Date()}
           themeVariant={mode}
           testID="journal-date-range-end-input"
         />
       )}
-
-      {/* Action buttons */}
-      <View className="mb-4 flex-row gap-2">
-        <PressableScale
-          className="flex-1 items-center rounded-sm bg-ink-soft py-3"
-          onPress={handleClear}
-        >
-          <Text className="font-sans-medium text-[16px] text-ivory">{t('common.clear')}</Text>
-        </PressableScale>
-        <PressableScale
-          className="flex-1 items-center rounded-sm bg-champagne py-3"
-          onPress={handleApply}
-        >
-          <Text className="font-sans-bold text-[16px] text-on-champagne">{t('common.apply')}</Text>
-        </PressableScale>
-      </View>
-
-      <Pressable className="items-center py-3" onPress={onClose}>
-        <Text className="font-sans-medium text-[16px] text-ivory-muted">{t('common.cancel')}</Text>
-      </Pressable>
     </View>
   );
 }

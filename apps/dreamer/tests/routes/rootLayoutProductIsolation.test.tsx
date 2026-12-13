@@ -471,9 +471,8 @@ describe('root product composition (real root and DreamsProvider)', () => {
     const { getUnsentDraft, setUnsentDraft } = require('@/apps/dreamer/features/chat/unsentDrafts');
     const { clearRemoteDreamStorage } = require('@/apps/dreamer/features/journal/storage');
     const journalCleared = Promise.resolve();
-    let draftWhenJournalCleared: string | undefined;
     clearRemoteDreamStorage.mockImplementationOnce(() => {
-      draftWhenJournalCleared = getUnsentDraft('user-1:client:dream-a');
+      expect(getUnsentDraft('user-1:client:dream-a')).toBeUndefined();
       return journalCleared;
     });
     mockUser = null;
@@ -481,7 +480,6 @@ describe('root product composition (real root and DreamsProvider)', () => {
     setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
     const onAccountSwitch = mockAuthProviderProps.onAccountSwitch as () => Promise<void>;
     expect(onAccountSwitch()).toBe(journalCleared);
-    expect(draftWhenJournalCleared).toBe('');
     expect(clearRemoteDreamStorage).toHaveBeenCalledWith();
   });
 

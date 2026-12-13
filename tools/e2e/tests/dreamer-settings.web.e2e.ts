@@ -20,6 +20,32 @@ async function chooseTheme(page: Page, theme: 'light' | 'dark' | 'auto') {
   await expect(page.getByTestId('settings-theme-choice.sheet')).toBeHidden();
 }
 
+test('a guest can enable only weekends and open signup separately from Plus', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await leaveOnboarding(page);
+  await expect(page.getByTestId('screen.recording').filter({ visible: true })).toHaveCount(1);
+  await openSettings(page);
+  const weekdays = page.getByTestId('settings-notifications-reminder-toggle');
+  const weekend = page.getByTestId('settings-notifications-weekend-toggle');
+  await expect(weekdays).toHaveAttribute('aria-checked', 'false');
+  await weekend.click();
+  await expect(weekend).toHaveAttribute('aria-checked', 'true');
+  await expect(weekdays).toHaveAttribute('aria-checked', 'false');
+  await weekend.click();
+  await expect(weekend).toHaveAttribute('aria-checked', 'false');
+  await expect(weekdays).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('text.settings.nextReminder')).toHaveCount(0);
+  const quota = page.getByTestId('settings-quota-rn-content');
+  await expect(quota.getByTestId('quota.analysisValue')).toHaveText('2 analyses restantes');
+  await expect(quota.getByText('Discussion incluse', { exact: true })).toHaveCount(1);
+  await quota.getByRole('button', { name: 'Créer un compte gratuit', exact: true }).click();
+  await expect(page.getByTestId('btn.auth.signUp').filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByTestId('screen.paywall')).toBeHidden();
+  await page.getByTestId('screen.account').getByTestId('settings.back').click();
+  await page.getByTestId('settings-section-subscription').click();
+  await expect(page.getByTestId('screen.paywall')).toBeVisible();
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`grouped settings preserve account, choices and reminder states in ${theme}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: theme === 'light' ? 'dark' : 'light' });

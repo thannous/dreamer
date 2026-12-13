@@ -25,6 +25,8 @@ type Props = {
   weaving?: boolean;
   onReviewChange?: (text: string) => void;
   onSave?: () => void | Promise<void>;
+  saveLabel?: string;
+  saveNotice?: string;
   onExitReview?: () => void;
   transcript: string;
   answer: string;
@@ -129,6 +131,7 @@ export function RecordingConversation(props: Props) {
         if (revealReview.current) revealReview.current = !scrollToReview();
       }}>
         <CaptureConversationCard text={props.review.text} woven={props.review.woven} disabled={props.disabled || listening || preparing}
+          saveLabel={props.saveLabel} saveNotice={props.saveNotice}
           pending={Boolean(props.answer.trim())} onChange={props.onReviewChange ?? (() => {})}
           onSave={props.onSave ?? (() => {})} onExit={props.onExitReview ?? (() => {})}
         />

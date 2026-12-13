@@ -13,7 +13,6 @@ import { Fonts } from '@/shared/design/theme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import {
   MessageContextProvider,
-  useComposerHeightContext,
   useKeyboardStateContext,
   useMessageListContext,
   useNewMessageAnimationContext,
@@ -182,22 +181,15 @@ const AssistantMessage = memo(function AssistantMessage({
 
 export { LoadingIndicator } from './LoadingIndicator';
 
-/**
- * BottomSpacer - Adds space at the bottom of the list for the floating composer
- * and, while one is up, for the keyboard it rides on
- */
+// The composer occupies its own row. Reserve only the gap and its keyboard travel.
 function BottomSpacer() {
-  const { composerHeight } = useComposerHeightContext();
   const { isKeyboardVisible } = useKeyboardStateContext();
-  const insets = useSafeAreaInsets();
   const keyboardSpacer = useKeyboardSpacer();
   const followComposerResize = useFollowComposerResize();
 
-  const animatedStyle = useAnimatedStyle(() => {
-    // Space for composer + safe area + a gap, kept small while typing, when the window is shortest
-    const gap = isKeyboardVisible.get() ? COMPOSER_GAP_TYPING : COMPOSER_GAP;
-    return { height: composerHeight.get() + insets.bottom + gap };
-  }, [insets.bottom]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    height: isKeyboardVisible.get() ? COMPOSER_GAP_TYPING : COMPOSER_GAP,
+  }), [isKeyboardVisible]);
 
   return (
     <>
@@ -433,7 +425,7 @@ export function MessagesList({
     ? { accessibilityState: { busy: true }, accessibilityLabel: loadingText }
     : undefined;
 
-  // Combine custom footer with half-height spacer for composer clearance
+  // Keep suggestions above the keyboard.
   const footerComponent = (
     <>
       {ListFooterComponent}
@@ -443,6 +435,7 @@ export function MessagesList({
 
   return (
     <View
+      testID="component.chat.viewport"
       style={[styles.container, style, { backgroundColor: noctalia.screen.background }]}
       {...loadingAccessibility}
     >
@@ -484,12 +477,13 @@ export function MessagesList({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    minHeight: 0,
+    overflow: 'hidden',
   },
   contentContainer: {
     paddingHorizontal: 0,
     paddingTop: 0,
     paddingBottom: 16,
-    // The composer's and the keyboard's room is the list footer (BottomSpacer)
   },
   messageRow: {
     flexDirection: 'row',

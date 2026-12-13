@@ -24,6 +24,8 @@ import {
 
 const MEDALLION = SEAL_MEASURES.medallion;
 const ORBIT = SEAL_MEASURES.orbit;
+/** Reopened entries give the story priority over the capture animation. */
+export const READING_SEAL_SCALE = 0.6;
 const CENTER = ORBIT / 2;
 /** Keyframe offsets are kept to a hundredth of a percent, so beats a few milliseconds apart stay apart. */
 const percent = (value: number, total: number) => `${Math.round((value / total) * 10000) / 100}%`;
