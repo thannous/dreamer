@@ -85,7 +85,13 @@ function renderLanding(body, context) {
   const copy = Object.fromEntries(Object.entries(meta.landingHero).map(([key, text]) => [key, escapeHtml(text)]));
   const how = body.match(/<section id="([^"]+)" class="oh-wake"/)?.[1];
   if (!how) throw new Error(`Missing landing chapter in ${lang}`);
-  const store = escapeHtml(getAndroidStoreUrl(lang));
+  // Keep the App Store URL out of the public page until the listing is live.
+  const native = context.siteConfig.storeLinks.iphoneAvailable === true;
+  const iphone = native
+    ? `<a href="https://apps.apple.com/app/id6805876363" class="oh-btn-quiet oh-iphone">${copy.iphoneDownload} <i data-lucide="arrow-up-right"></i></a>`
+    : `<span class="oh-hero-note oh-iphone">${copy.iphonePending}</span>`;
+  const stores = `<a href="${escapeHtml(getAndroidStoreUrl(lang))}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
+            ${iphone}`;
   const hero = `<header>
     <div class="oh-hero-inner">
       <div class="oh-hero-foot">
@@ -97,9 +103,9 @@ function renderLanding(body, context) {
         <div class="oh-hero-intro hero-anim">
           <p class="oh-hero-lede">${copy.lede}</p>
           <div class="oh-hero-cta">
-            <a href="${store}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
-            <a class="oh-btn-quiet oh-hero-scroll" href="#${how}"><i data-lucide="arrow-down"></i> ${copy.how}</a>
+            ${stores}
           </div>
+          <a class="oh-btn-quiet oh-hero-scroll" href="#${how}"><i data-lucide="arrow-down"></i> ${copy.how}</a>
         </div>
       </div>
       <div class="oh-preview hero-anim" role="group" aria-label="${copy.excerpt}">
@@ -124,6 +130,7 @@ function renderLanding(body, context) {
 
   const journal = renderScreen(context, 'journal');
   return body.replace('<!-- landing:hero -->', () => hero)
+    .replace('<!-- landing:stores -->', () => stores)
     .replace('<!-- landing:journal -->', () => `<div class="oh-manifesto-visual reveal"><div class="phone-frame">${journal}</div></div>
         <div class="oh-scene" aria-hidden="true">
             <picture class="oh-landscape"><img src="/screenshot/journal-v1.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" fetchpriority="low"></picture>

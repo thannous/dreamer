@@ -1058,9 +1058,11 @@ test('the Portuguese landing opens the illustrated symbol on a phone with reduce
   expect(await browser.evaluate(() => location.pathname)).toBe('/pt-br/simbolos/voar');
 });
 
-test('the French homepage names Android before sending mobile visitors to Google Play', async ({ app, browser }) => {
+test('the French homepage names Android before sending mobile visitors to Google Play', async ({ app, browser, screen }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport(phone);
   await app.open('/fr/');
+  await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
   const primary = browser.locator('.oh-hero-cta .oh-btn-primary');
   await expect(primary.first()).toBeVisible();
   await expect(primary.first()).toContainText('Android');
@@ -1069,7 +1071,33 @@ test('the French homepage names Android before sending mobile visitors to Google
     document.querySelectorAll<HTMLAnchorElement>('.oh-hero-cta a[href*="play.google.com"]'), link => link.textContent.trim(),
   ));
   expect(labels).toEqual(['Télécharger pour Android', 'Télécharger pour Android']);
+  const iphone = browser.locator('header .oh-iphone');
+  await expect(iphone).toBeVisible();
+  await expect(iphone).toContainText('iPhone');
+  const destinations = await browser.evaluate(() => Array.from(
+    document.querySelectorAll('.oh-hero-cta .oh-iphone'),
+    item => [item.tagName, item.getAttribute('href'), item.textContent?.trim()],
+  ));
+  expect(destinations).toHaveLength(2);
+  expect(destinations[0]).toEqual(destinations[1]);
+  expect(destinations[0]).toEqual(destinations[0][0] === 'A'
+    ? ['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger pour iPhone']
+    : ['SPAN', null, 'Version iPhone en préparation']);
   await app.screenshot('homepage-fr-android-390');
+  await browser.locator('.oh-plan--free .oh-plan-cta').tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const target = document.querySelector('#download .oh-btn-primary')!;
+    const box = target.getBoundingClientRect();
+    return location.hash === '#download' && target.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+  })).toBe(true);
+});
+
+test('Brazilian iPhone users can contact support directly without opening an FAQ', async ({ app, browser }) => {
+  await browser.setViewport(phone);
+  await app.open('/pt-br/perguntas-frequentes');
+  const email = browser.locator('main a[href="mailto:contact@noctalia.app"]');
+  await expect(email).toBeVisible();
+  await expect(email).toContainText('contact@noctalia.app');
 });
 
 test('GA4 loads once per page after consent and stays absent after withdrawal', async ({ app, browser }) => {
