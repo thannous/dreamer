@@ -22,16 +22,11 @@ export const DrawerButtonClearance = 56;
  */
 const MiniPlayerScaleAllowance = 119;
 
-/**
- * Reserve a second label line as Android accessibility text grows.
- *
- * React Navigation's default bottom-tab label is forced to one line. The tab
- * shell renders a wrapping label instead, so its floating pill has to grow in
- * step with the user's font scale rather than clipping the text vertically.
- */
+/** Two 48 dp rows, plus the compact pill's outer padding. */
+export const TAB_GRID_SCALE = 1.25;
+
 export function accessibleTabBarHeight(baseHeight: number, fontScale: number): number {
-  const extraScale = Math.max(0, fontScale - 1);
-  return Math.ceil(baseHeight + extraScale * 44);
+  return fontScale >= TAB_GRID_SCALE ? baseHeight + 48 : baseHeight;
 }
 
 /**

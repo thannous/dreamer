@@ -8,6 +8,9 @@ function progress(value: unknown): LibraryState['progress'] {
   if (!object(value) || !Object.values(value).every((entry) =>
     object(entry) && typeof entry.positionSec === 'number' && Number.isFinite(entry.positionSec) &&
     typeof entry.completedCount === 'number' && Number.isFinite(entry.completedCount) &&
+    (entry.listening === undefined || (object(entry.listening) &&
+      typeof entry.listening.id === 'string' && typeof entry.listening.seconds === 'number' &&
+      Number.isFinite(entry.listening.seconds) && entry.listening.seconds >= 0)) &&
     typeof entry.lastPlayedISO === 'string')) throw new Error('Invalid library progress');
   return value as LibraryState['progress'];
 }
@@ -19,6 +22,7 @@ function metadata(value: unknown): Pick<LibraryState, 'favorites' | 'practiceLog
   if (!Array.isArray(favorites) || !favorites.every((id) => typeof id === 'string') ||
     !Array.isArray(practiceLog) || !practiceLog.every((entry) => object(entry) &&
       typeof entry.dateISO === 'string' && typeof entry.seconds === 'number' && Number.isFinite(entry.seconds) &&
+      (entry.listeningId === undefined || typeof entry.listeningId === 'string') &&
       (entry.sessionId === undefined || typeof entry.sessionId === 'string') &&
       (entry.patternId === undefined || typeof entry.patternId === 'string'))) throw new Error('Invalid library metadata');
   return { favorites, practiceLog };

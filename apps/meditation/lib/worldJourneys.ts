@@ -100,64 +100,44 @@ export type HomeRecommendation = {
 };
 
 /**
- * Prefer a playable world practice that matches onboarding goals and duration.
- * If the world has nothing that fits the chosen pause, a free world may take a
- * playable catalogue session of the same duration. Purchased worlds stay locked
- * to their path and fall back to editorial order.
+ * A free world sets the mood, not the catalogue. Honour the time budget,
+ * then the goal, exact length and freshness before using the world as a tie
+ * breaker. Owned packs and access checks keep their separate boundaries.
  */
 export function homeRecommendationForWorld(
   worldId: WorldId,
   dateISO: string,
   progress: Record<SessionId, SessionProgress>,
-  isPlayable?: (session: MeditationSession) => boolean,
+  isPlayable: (session: MeditationSession) => boolean = () => true,
   preference?: HomeRecommendationPreference
 ): HomeRecommendation {
   const worldSessions = sessionsForWorld(worldId);
   const editorial = editorialSessionForWorld(worldId, dateISO, progress);
-  const playableWorld = isPlayable ? worldSessions.filter(isPlayable) : worldSessions;
-  const preferredWorld = preferredSessionFromPool(
-    playableWorld,
-    dateISO,
-    progress,
-    preference,
-    'world'
-  );
-
-  if (preferredWorld) {
-    // A practice already done must not hold the path back: while a step is
-    // left and playable, it comes before repeating the matching practice.
-    const practised = (progress[preferredWorld.session.id]?.completedCount ?? 0) > 0;
-    if (
-      practised &&
-      hasIncompletePathStep(worldId, progress) &&
-      (!isPlayable || isPlayable(editorial))
-    ) {
-      return recommendationFromSession(editorial, preference, 'world');
+  const goals = preference?.goals ?? [];
+  const minutes = preference?.dailyIntentionMin;
+  const pool = preference?.lockToWorld ? worldSessions : SESSIONS;
+  if (goals.length || minutes != null) {
+    const eligible = sessionsMatchingIntention(pool, minutes).filter(isPlayable);
+    const matches = eligible.filter((session) => goals.includes(session.categorySlug));
+    const inWorldBudget = worldSessions.filter((session) => eligible.includes(session));
+    const relevant = matches.length ? matches : inWorldBudget.length ? inWorldBudget : eligible;
+    const exact = relevant.filter((session) => minutes != null && session.durationSec === minutes * 60);
+    const timed = exact.length ? exact : relevant;
+    const newSessions = timed.filter(({ id }) => !progress[id]?.completedCount);
+    const choices = newSessions.length ? newSessions : timed;
+    // Keep an editorial fallback if the only preference has no match.
+    if (choices.length && (matches.length || minutes != null)) {
+      const inWorld = worldSessions.filter((session) => choices.includes(session));
+      const session = inWorld[0] ?? choices[stableIndex(`pref:${dateISO}`, choices.length)];
+      return recommendationFromSession(session, preference, inWorld.length ? 'world' : 'catalogue');
     }
-    return preferredWorld;
   }
 
-  if (!preference?.lockToWorld) {
-    const cataloguePool = isPlayable ? SESSIONS.filter(isPlayable) : SESSIONS;
-    const preferredCatalogue = preferredSessionFromPool(
-      cataloguePool,
-      dateISO,
-      progress,
-      preference,
-      'catalogue',
-      { requireDurationFit: true }
-    );
-    if (preferredCatalogue) return preferredCatalogue;
-  }
-
-  if (!isPlayable || isPlayable(editorial) || playableWorld.length === 0) {
-    return recommendationFromSession(editorial, preference, 'world');
-  }
-
-  const incompletePlayable = playableWorld.filter(
-    ({ id }) => (progress[id]?.completedCount ?? 0) === 0
-  );
-  return recommendationFromSession(incompletePlayable[0] ?? playableWorld[0], preference, 'world');
+  const playable = worldSessions.filter(isPlayable);
+  const fallback = isPlayable(editorial)
+    ? editorial
+    : playable.find(({ id }) => !progress[id]?.completedCount) ?? playable[0] ?? editorial;
+  return recommendationFromSession(fallback, preference, 'world');
 }
 
 function hasIncompletePathStep(
@@ -177,43 +157,6 @@ function editorialSessionForWorld(
   return hasIncompletePathStep(worldId, progress)
     ? journeyStateForWorld(worldId, progress).session
     : sessionOfTheDayForWorld(worldId, dateISO);
-}
-
-function preferredSessionFromPool(
-  pool: MeditationSession[],
-  dateISO: string,
-  progress: Record<SessionId, SessionProgress>,
-  preference: HomeRecommendationPreference | undefined,
-  source: 'world' | 'catalogue',
-  options: { requireDurationFit?: boolean } = {}
-): HomeRecommendation | null {
-  const goals = preference?.goals ?? [];
-  const dailyIntentionMin = preference?.dailyIntentionMin ?? null;
-  if (!pool.length || (!goals.length && dailyIntentionMin == null)) return null;
-
-  const matchingGoals = goals.length
-    ? pool.filter((session) => goals.includes(session.categorySlug))
-    : [];
-  const matchingDuration = sessionsMatchingIntention(pool, dailyIntentionMin);
-  const matchingBoth = sessionsMatchingIntention(matchingGoals, dailyIntentionMin);
-  const requireDuration = Boolean(options.requireDurationFit || dailyIntentionMin != null);
-
-  const candidates = matchingBoth.length
-    ? matchingBoth
-    : matchingDuration.length
-      ? matchingDuration
-      : requireDuration
-        ? []
-        : matchingGoals;
-  if (!candidates.length) return null;
-
-  const incomplete = candidates.filter(
-    ({ id }) => (progress[id]?.completedCount ?? 0) === 0
-  );
-  const ranked = incomplete.length ? incomplete : candidates;
-  const ordered = [...ranked].sort((a, b) => a.id.localeCompare(b.id));
-  const session = ordered[stableIndex(`pref:${dateISO}`, ordered.length)];
-  return recommendationFromSession(session, preference, source);
 }
 
 function recommendationFromSession(

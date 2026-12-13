@@ -1,4 +1,6 @@
-import { test } from '@e2e-dev/web';
+import type { Page } from 'playwright/test';
+import { webEngine } from '../web-engine';
+import { surfaceOf, test } from '@e2e-dev/web';
 import { expect, type Screen } from 'e2e';
 import { isolateWeb } from '../web-fixtures';
 import { meditationJourney } from '../journeys';
@@ -80,7 +82,7 @@ test('Meditation simulates a one-time universe purchase and keeps access after r
   await expect(owned).toBeVisible();
   await app.restart();
   await expect(owned).toBeVisible();
-  await screen.getByTestId('home.journey.cta', { visible: true }).tap();
+  await screen.getByTestId('home.journey.details', { visible: true }).tap();
   await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
   await app.screenshot('meditation-purchased-universe-session');
 });
@@ -113,10 +115,9 @@ test('Meditation finds a session, persists its favourite after restart and persi
   await app.open();
   await meditationJourney(app, screen);
   await screen.getByTestId('tab.search', { visible: true }).tap();
-  const duration = screen.getByTestId('btn.search.duration', { visible: true });
-  await duration.tap();
-  await screen.getByRole('button', 'Under 10 min', { exact: true, visible: true }).tap();
-  await expect(duration).toHaveText(/Under 10 min/);
+  await screen.getByTestId('btn.search.duration.10', { visible: true }).tap();
+  await expect(screen.getByText('7 sessions', { exact: true })).toBeVisible();
+  await expect(screen.getByText('Falling asleep in five', { exact: true })).toHaveCount(0);
   await expect(screen.getByText('The body settling', { exact: true })).toHaveCount(0);
   await screen.getByTestId('option.session.sleep-descent', { visible: true }).tap();
   const favorite = screen.getByTestId('btn.session.favorite', { visible: true });
@@ -137,26 +138,32 @@ test('Meditation finds a session, persists its favourite after restart and persi
   await app.screenshot('favourite-removal-persisted');
 });
 
-// The onboarding answers (sleep, ten minutes) match only the first step of the
-// Constellation path. Home kept offering that finished step and kept the second
-// one "tomorrow" forever.
-test('Meditation home moves to the next step of the path once the first one is practised', { tags: ['journey', 'persistence'], timeout: 180_000 }, async ({ app, screen, browser }) => {
+// A seek changes the playhead, never the number of seconds practised.
+test('Meditation starts in one tap and skips do not earn a practice', { tags: ['journey', 'persistence'], timeout: 180_000 }, async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
   await app.open();
   await meditationJourney(app, screen);
   const ritual = screen.getByTestId('home.journey.ritual-title', { visible: true });
   await expect(ritual).toHaveText('Bringing the breath down');
+  await expect(screen.getByTestId('home.journey.cue')).toBeVisible();
   await screen.getByTestId('home.journey.cta', { visible: true }).tap();
-  await screen.getByTestId('btn.session.play', { visible: true }).tap();
+  await expect(screen.getByTestId('narration.text')).toHaveText(/Settle into a position/);
+  await expect(screen.getByTestId('narration.voice')).toBeVisible();
+  await screen.getByTestId('btn.player.guide').tap();
+  await expect(screen.getByTestId('narration.text')).toHaveCount(0);
+  await expect(screen.getByTestId('narration.voice')).toHaveCount(0);
   await expect(screen.getByTestId('text.player.position', { visible: true })).not.toHaveText('0:00');
   await seekNearEnd(screen);
   await expect(screen.getByTestId('screen.sessionComplete', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('btn.complete.reminder')).toHaveCount(0);
   await screen.getByTestId('btn.complete.home', { visible: true }).tap();
-  await expect(screen.getByTestId('screen.home', { visible: true })).toBeVisible();
-  await expect(ritual).toHaveText('The threshold');
   await app.restart();
-  await expect(ritual).toHaveText('The threshold');
-  await app.screenshot('home-next-path-step');
+  await expect(ritual).toHaveText('Bringing the breath down');
+  await screen.getByTestId('tab.profile', { visible: true }).tap();
+  await screen.getByTestId('btn.history.open').tap();
+  await expect(screen.getByTestId('history.empty')).toBeVisible();
+  await expect(screen.getByTestId(/^history\.entry\./)).toHaveCount(0);
+  await app.screenshot('no-practice-after-seek');
 });
 
 test('Meditation resumes audio after restart, completes it and records history and streak only once', { tags: ['audio', 'recovery', 'persistence'], timeout: 180_000 }, async ({ app, screen, browser }) => {
@@ -188,15 +195,25 @@ test('Meditation resumes audio after restart, completes it and records history a
   await screen.getByTestId('btn.player.forward', { visible: true }).tap();
   await expect.poll(elapsed).toBe(paused + 15);
   await screen.getByTestId('btn.player.close', { visible: true }).tap();
+  // Returning from the detail button resumes a paused handle, without a second tap.
+  await screen.getByTestId('btn.session.play', { visible: true }).tap();
+  await expect.poll(elapsed).toBeGreaterThan(paused + 15);
   await app.restart();
   await app.open('/session/sleep-descent');
+  // Run the mock audio interval under the page clock, preserving every
+  // playback tick. Seeking to the last seconds can no longer earn a streak.
+  const clock = (surfaceOf(webEngine)!.page() as unknown as Page).clock;
+  await clock.install();
   await screen.getByTestId('btn.session.play', { visible: true }).tap();
   await expect.poll(elapsed).toBeGreaterThanOrEqual(paused + 15);
   await expect.poll(elapsed).toBeLessThan(paused + 30);
-  // Use the actual accessible seek control; no completion/storage state injection.
-  await seekNearEnd(screen);
+  for (let ran = 0; ran < 600_000; ran += 5_000) await clock.runFor(5_000);
   await expect(screen.getByTestId('screen.sessionComplete', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('btn.complete.reminder')).toBeVisible();
   await screen.getByTestId('btn.complete.home', { visible: true }).tap();
+  await screen.getByTestId('btn.journey.open', { visible: true }).tap();
+  await expect(screen.getByTestId('journey.step.sleep-descent')).toContainText('Already practised');
+  await expect(screen.getByTestId('journey.complete')).toContainText('1 of 3');
   for (let restart = 0; restart < 2; restart++) {
     await app.restart();
     await screen.getByTestId('tab.profile', { visible: true }).tap();
@@ -206,4 +223,71 @@ test('Meditation resumes audio after restart, completes it and records history a
     await expect(screen.getByTestId('history.entry.0')).toContainText('Bringing the breath down');
   }
   await app.screenshot('one-completion-history-after-two-restarts');
+});
+
+test('Meditation free timer previews and edits a mix without resuming paused playback', { tags: ['audio', 'journey'], timeout: 180_000 }, async ({ app, screen, browser }) => {
+  await isolateWeb(browser, app);
+  await app.open();
+  await meditationJourney(app, screen);
+  const control = (id: string) => screen.getByTestId(id, { visible: true });
+  await control('btn.home.studio.open').tap();
+  await control('btn.studio.minutes.5').tap();
+  await control('btn.studio.more').tap();
+  await expect(control('studio.minutes')).toHaveText('6');
+  await control('btn.studio.primary').tap();
+  await control('btn.studio.sound.embers').tap();
+  await control('btn.studio.secondary').tap();
+  await control('btn.studio.sound.rain').tap();
+  await control('btn.studio.preview').tap();
+  await expect(control('btn.studio.preview')).toHaveText(/Stop preview/);
+  await control('btn.studio.start').tap();
+  const elapsed = control('text.player.position');
+  await expect(elapsed).not.toHaveText('0:00');
+  await control('btn.player.toggle').tap();
+  const paused = await elapsed.textContent();
+  await control('btn.player.mix').tap();
+  await expect(control('btn.studio.primary')).toHaveText(/Wood fire/);
+  await control('btn.studio.secondary').tap();
+  await control('btn.studio.sound.none').tap();
+  await control('btn.mix.apply').tap();
+  await expect(screen.getByTestId('player.mix')).toHaveCount(0);
+  await control('btn.player.mix').tap();
+  await expect(control('btn.studio.secondary')).toHaveText(/None/);
+  await control('btn.mix.close').tap();
+  await expect(elapsed).toHaveText(paused!);
+  await control('btn.player.toggle').tap();
+  await expect(elapsed).not.toHaveText(paused!);
+  await app.screenshot('custom-timer-resumed');
+});
+
+test('Meditation discovers guidance, reads a bedtime story and resumes a seven-day program', { tags: ['journey', 'persistence'], timeout: 180_000 }, async ({ app, screen, browser }) => {
+  await isolateWeb(browser, app);
+  await app.open();
+  await meditationJourney(app, screen);
+  const control = (id: string) => screen.getByTestId(id, { visible: true });
+  await control('tab.search').tap();
+  await control('btn.search.guided').tap();
+  await expect(screen.getByText('12 sessions', { exact: true })).toBeVisible();
+  await control('btn.search.clear').tap();
+  await control('btn.search.stories.open').tap();
+  await control('btn.stories.story-tide').tap();
+  await control('btn.session.play').tap();
+  await expect(control('narration.text')).toBeVisible();
+  await control('narration.transcript').tap();
+  await expect(control('narration.book')).toBeVisible();
+  await control('narration.close').tap();
+  await app.open('/');
+  await control('btn.programs.open').tap();
+  await control('btn.programs.night').tap();
+  await expect(control('btn.programs.day.7')).toBeVisible();
+  await control('btn.programs.start').tap();
+  await control('btn.programs.pause').tap();
+  await expect(control('btn.programs.resume')).toBeVisible();
+  await app.restart();
+  await app.open('/programs?program=night');
+  await control('btn.programs.resume').tap();
+  await control('btn.programs.session').tap();
+  await control('btn.session.play').tap();
+  await expect(control('narration.text')).toHaveText(/hollow your head/);
+  await app.screenshot('program-guided-day');
 });

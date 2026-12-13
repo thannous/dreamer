@@ -53,18 +53,17 @@ describe('SessionCard method', () => {
     for (const session of SESSIONS) {
       const view = render(<SessionCard session={session} testID={`practice.${session.id}`} />);
       const practice = getSessionPractice(session.id);
-      const method = translate('en', 'session.method.label', {
-        method: translate('en', `session.method.${practice.method}` as 'session.method.breath'),
-      });
+      const method = translate('en', `session.method.${practice.method}` as 'session.method.breath');
 
       const methodLine = view.getByTestId(`practice.${session.id}.method`);
       expect(methodLine).toHaveTextContent(method);
+      expect(methodLine).not.toHaveTextContent('Method:');
       expect(methodLine.props.numberOfLines).toBeUndefined();
       // v1 sessions are timed ambiences with no spoken guidance.
       expect(view.queryByText(/guidance|step by step/i)).toBeNull();
 
       const label = view.getByRole('button').props.accessibilityLabel as string;
-      expect(label).toContain(method);
+      expect(label).toContain(translate('en', 'session.method.label', { method }));
       expect(label).not.toMatch(/guidance/i);
       view.unmount();
     }

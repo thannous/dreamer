@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Image, type ImageProps } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   interpolate,
   interpolateColor,
@@ -45,6 +45,7 @@ export function GoalSanctuaryCard({
   selected,
   testID,
 }: Props) {
+  const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const { press, scaleTo, opacityTo, handlePressIn, handlePressOut } = usePressMotion({
     surface: 'card',
@@ -103,7 +104,7 @@ export function GoalSanctuaryCard({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       pressRetentionOffset={12}
-      style={[styles.card, { height, borderRadius: Radius.md }, cardStyle]}>
+      style={[styles.card, { minHeight: height, borderRadius: Radius.md }, cardStyle]}>
       <Image
         accessible={false}
         source={artwork}
@@ -119,7 +120,7 @@ export function GoalSanctuaryCard({
         style={StyleSheet.absoluteFill}
       />
       <ScopedTheme theme="dark">
-        <View className="flex-1 justify-between p-2">
+        <View className="grow justify-between gap-2 p-2">
           <View className="items-end">
             <Animated.View
               style={checkboxStyle}
@@ -135,7 +136,7 @@ export function GoalSanctuaryCard({
             </Animated.View>
           </View>
 
-          <Text variant="h2" numberOfLines={3} className="px-1 pb-1" style={styles.label}>
+          <Text variant="h2" className="px-1 pb-1" style={[styles.label, width < 360 && styles.smallLabel]}>
             {label}
           </Text>
         </View>
@@ -147,14 +148,17 @@ export function GoalSanctuaryCard({
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1.25,
+    flexGrow: 1,
     overflow: 'hidden',
   },
   artworkVeil: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(3, 4, 13, 0.14)',
   },
+  smallLabel: { fontSize: 17, lineHeight: 21 },
   label: {
     fontFamily: FontFamily.displayLight,
     fontSize: 19,
+    lineHeight: 24,
   },
 });

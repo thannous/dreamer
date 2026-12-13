@@ -1,17 +1,17 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TrainerControls } from '@/components/trainer/TrainerControls';
 import { TrainerFocus } from '@/components/trainer/TrainerFocus';
-import { BackLink, Text } from '@/components/ui';
+import { BackLink, Button, IconSymbol, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds/WorldScene';
+import { Themes } from '@/constants/theme';
 import {
   BREATH_DURATIONS,
   isBreathingPatternId,
   PATTERN_BY_ID,
-  type BreathPhaseType,
   type BreathDurationMinutes,
 } from '@/content/breathing';
 import { useTranslation } from '@/context/LanguageContext';
@@ -27,15 +27,8 @@ import { formatTime } from '@/lib/audio';
 import { speakBreathPhase, stopBreathVoice } from '@/lib/breathGuidance';
 import type { TranslationKey } from '@/lib/i18n';
 
-const TRAINER_PHASES = ['inhale', 'hold', 'exhale'] as const;
-
-function hasTrainerCopy(
-  phase: BreathPhaseType
-): phase is (typeof TRAINER_PHASES)[number] {
-  return (TRAINER_PHASES as readonly BreathPhaseType[]).includes(phase);
-}
-
 export default function BreatheExercise() {
+  const router = useRouter();
   const { pattern: patternParam } = useLocalSearchParams<{ pattern: string }>();
   const { language, t } = useTranslation();
   const { width, height, fontScale } = useWindowDimensions();
@@ -125,9 +118,16 @@ export default function BreatheExercise() {
     void stopBreathVoice();
   }, []);
 
-  // A finished exercise counts as practice, exactly like a guided session.
+  // The provider can refresh while the end screen stays open. A new
+  // practice can be credited only after leaving the finished state.
+  const recorded = useRef(false);
   useEffect(() => {
-    if (!engine.finished) return;
+    if (!engine.finished) {
+      recorded.current = false;
+      return;
+    }
+    if (recorded.current) return;
+    recorded.current = true;
     recordPractice({ patternId: pattern.id, seconds: durationMin * 60 }).catch(() => {});
   }, [engine.finished, pattern.id, durationMin, recordPractice]);
 
@@ -149,79 +149,84 @@ export default function BreatheExercise() {
     );
   }
 
+  if (engine.finished) {
+    return (
+      <WorldScene world={world} artwork="completion" scrimStrength={1.18} breathMotion={false}>
+        <ScrollView
+          testID={TID.Screen.BreatheExercise}
+          contentContainerClassName="grow justify-between gap-6 px-gutter py-6"
+          showsVerticalScrollIndicator={false}>
+          <View className="grow items-center justify-center gap-6">
+            <View
+              className="h-24 w-24 items-center justify-center rounded-full border border-champagne-text bg-ink-card/60"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants">
+              <IconSymbol name="checkmark" size={44} color={Themes[world.appearance].accentText} />
+            </View>
+            <Text
+              testID={TID.Text.BreathePhase}
+              variant="display"
+              accessibilityRole="header"
+              accessibilityLiveRegion="polite"
+              className="text-center">
+              {t(durationMin === 1 ? 'breathe.complete.duration.one' : 'breathe.complete.duration', {
+                count: durationMin,
+              })}
+            </Text>
+          </View>
+          <View className="gap-2">
+            <Button
+              testID={TID.Button.BreatheStart}
+              label={t('complete.done')}
+              luminous
+              onPress={() => {
+                if (router.canGoBack()) router.back();
+                else router.replace('/(drawer)/(tabs)/breathe');
+              }}
+            />
+            <Button
+              testID="btn.breathe.duration"
+              variant="ghost"
+              label={t('breathe.chooseDuration')}
+              onPress={engine.reset}
+            />
+          </View>
+        </ScrollView>
+      </WorldScene>
+    );
+  }
+
   const started = engine.started;
   const paused = engine.status === 'paused';
   const live = engine.status === 'active';
   // Compact reflow only. Never clamp the user's type size: 160% and 200% must
   // still render the full labels, countdown and CTA.
-  const compact = fontScale >= 1.5 || height < 720;
+  const compact = fontScale > 1.2 || width < 355 || height < 660;
   // The ring is sized from the height left between the system bars. Sized
   // from the whole window, it pushed the last row of controls under the home
   // indicator on a 6.9 inch iPhone.
   const availableHeight = height - insets.top - insets.bottom;
-  const ringSize = Math.min(
-    width * 0.68,
-    availableHeight * (compact ? 0.12 : started ? 0.27 : 0.21),
-    compact ? 128 : 300
-  );
+  const ringSize = Math.min(width - 104, availableHeight * (compact ? 0.33 : 0.39), 320);
   const cycleTotal = Math.max(
     1,
     Math.ceil((durationMin * 60 * 1000) / cycleDurationMs(pattern))
   );
-  const cycleCurrent = engine.status === 'ready' || paused
-    ? 0
-    : engine.finished
-      ? cycleTotal
-      : Math.min(cycleTotal, engine.state.cycleIndex + 1);
-  const cycleLabel = t('trainer.cycles', {
-    current: Math.max(1, cycleCurrent),
-    total: cycleTotal,
-  });
-  const nextPhase = pattern.phases[(engine.state.phaseIndex + 1) % pattern.phases.length].type;
-  const phaseLabel = engine.status === 'ready'
-    ? t('breathe.ready')
-    : engine.finished
-      ? t('breathe.complete.title')
-      : paused
-        ? t('breathe.paused')
-        : t(`breathe.phase.${engine.state.phase}` as TranslationKey);
-  const translatedCue =
-    live && hasTrainerCopy(engine.state.phase)
-      ? t(`trainer.cue.${engine.state.phase}` as TranslationKey)
-      : null;
-  // Several locales intentionally use the same terse word for the instruction
-  // and its cue. Repeating it under itself adds noise, so only show the cue
-  // when the translation contributes something new.
-  // Breath holds can make some people dizzy: say so before the first cycle.
-  // The regular layout uses the cue slot; the compact one hides that slot, so
-  // it shows the same line above the controls instead.
+  const cycleCurrent = Math.min(cycleTotal, engine.state.cycleIndex + 1);
+  const cycleLabel = t('trainer.cycles', { current: cycleCurrent, total: cycleTotal });
+  const phaseLabel = paused
+    ? t('breathe.paused')
+    : live
+      ? t(`breathe.phase.${engine.state.phase}` as TranslationKey)
+      : t('breathe.ready');
   const hasHold = pattern.phases.some((phase) => phase.type === 'hold');
-  const holdCaution = hasHold ? t('breathe.caution') : null;
-  const phaseCue = !started
-    ? (holdCaution ?? null)
-    : translatedCue === phaseLabel
-      ? null
-      : translatedCue;
-  const nextLabel =
-    live && hasTrainerCopy(nextPhase)
-      ? t(`trainer.next.${nextPhase}` as TranslationKey)
-      : null;
   const durationOptions = BREATH_DURATIONS.map((minutes) => ({
     value: minutes,
     label: t('common.minutes', { count: minutes }),
   }));
-  const actionLabel = engine.status === 'finished'
-    ? t('breathe.again')
-    : engine.status === 'active'
-      ? t('breathe.pause')
-      : engine.status === 'paused'
-        ? t('breathe.resume')
-        : t('breathe.start');
+  const actionLabel = live
+    ? t('breathe.pause')
+    : paused ? t('breathe.resume') : t('breathe.start');
   const handleAction = () => {
-    if (engine.finished) {
-      engine.reset();
-      return;
-    }
     if (engine.running) {
       engine.pause();
       return;
@@ -240,14 +245,13 @@ export default function BreatheExercise() {
       cycleCurrent={cycleCurrent}
       cycleLabel={cycleLabel}
       cycleTotal={cycleTotal}
-      finished={engine.finished}
-      nextLabel={nextLabel}
-      phaseCue={phaseCue}
+      largeText={fontScale > 1.2}
+      live={live}
+      paused={paused}
       phaseLabel={phaseLabel}
       phaseProgress={live ? engine.state.phaseProgress : 0}
       phaseRemainingSec={live ? engine.state.phaseRemainingSec : 0}
       phaseTestID={TID.Text.BreathePhase}
-      ready={!live && !engine.finished}
       reducedMotion={reducedMotion}
       remainingLabel={formatTime(engine.remainingSec)}
       ringSize={ringSize}
@@ -286,14 +290,14 @@ export default function BreatheExercise() {
     />
   );
 
-  const compactCaution =
-    !started && holdCaution ? (
+  const caution =
+    !started && hasHold ? (
       <Text
         testID="breathe.caution"
         variant="caption"
         tone="muted"
         className="px-gutter text-center">
-        {holdCaution}
+        {t('breathe.caution')}
       </Text>
     ) : null;
 
@@ -305,7 +309,7 @@ export default function BreatheExercise() {
             plays. */}
         <BackLink
           testID={TID.Button.BreatheClose}
-          label={t(started && !engine.finished ? 'breathe.stop' : 'common.back')}
+          label={t(started ? 'breathe.stop' : 'common.back')}
           fallbackHref="/(drawer)/(tabs)"
           className="px-gutter pt-2"
         />
@@ -313,11 +317,11 @@ export default function BreatheExercise() {
         <ScrollView
           testID={TID.Screen.BreatheExercise}
           className="min-h-0 flex-1"
-          contentContainerClassName={`grow justify-between ${compact ? 'gap-3' : 'gap-6'} pb-2`}
+          contentContainerClassName="grow justify-between gap-3 pb-2"
           showsVerticalScrollIndicator={false}
           bounces={false}
           keyboardShouldPersistTaps="handled">
-          <View className={`px-gutter ${compact ? '' : 'gap-4'}`}>
+          <View className="grow justify-center gap-3 px-gutter">
             {/* No three-stage marks here: an exercise opened from the Breathe
                 tab has no « prepare » before it and no « return » after it, so
                 « 2/3 » counted steps that do not exist. */}
@@ -330,7 +334,7 @@ export default function BreatheExercise() {
             )}
             {focus}
           </View>
-          {compact ? compactCaution : null}
+          {caution}
           {controls}
         </ScrollView>
       </View>

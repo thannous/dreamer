@@ -1,4 +1,4 @@
-# Noctalia Meditation — contrat produit v1
+# Noctalia Meditation — contrat produit
 
 L’application aide à préparer le repos sur iOS et Android. La personne choisit
 une intention, écoute ou reprend une séance disponible et termine calmement.
@@ -9,12 +9,12 @@ est un relevé historique.
 
 ## Périmètre
 
-La première pratique doit fonctionner en mode avion. Les séances, rythmes,
-minuteurs et [ambiances](../apps/meditation/content/worldSounds.ts) sont gratuits.
+La première pratique avec les textes et les ambiances intégrés doit fonctionner
+en mode avion. Les séances, rythmes, minuteurs et ambiances sont gratuits.
 Le profil, les favoris et la progression restent sur l’appareil. Les comptes,
 la synchronisation entre appareils, les abonnements, les fonctions sociales,
-les programmes sur plusieurs jours, les montres et la distribution web restent
-hors périmètre. Une version future pourrait revoir les comptes si la rétention
+les montres et la distribution web restent hors périmètre.
+Une version future pourrait revoir les comptes si la rétention
 justifie un besoin de synchronisation, d’identité commune ou d’achat multiplateforme.
 
 Le seul modèle commercial retenu est l’achat unique d’univers. Les ventes
@@ -26,6 +26,55 @@ doit rester visible comme tel.
 [Accès gratuit](../apps/meditation/tests/worlds/WorldFreeLaunch.test.tsx) ·
 [Fiabilité des droits](../apps/meditation/tests/context/WorldPurchaseContextReliability.test.tsx) ·
 [Déclarations proposées](../apps/meditation/store/privacy.md)
+
+## Extension après la v1
+
+La v1 excluait les programmes sur plusieurs jours. Cette extension en ajoute
+trois au catalogue et enrichit le lecteur. Les mesures de la v1 restent
+attachées aux versions archivées. La publication sur les stores demande une
+qualification distincte.
+
+### Lire ou écouter
+
+Le [catalogue](../apps/meditation/content/sessions.ts) conserve **24 séances**
+de 5 à 20 minutes. Pour 12 d’entre elles, de courtes indications apparaissent
+au rythme du lecteur. Deux histoires du soir de 5 minutes chacune complètent
+le catalogue. *Le courrier des arbres* et *La barque de papier* se lisent en
+cinq chapitres. Les [textes synchronisés](../apps/meditation/content/narration.ts)
+sont disponibles dans les six langues.
+
+La personne peut demander au téléphone de lire les textes. La
+[synthèse vocale](../apps/meditation/lib/narration.ts) dépend des voix
+disponibles dans la langue choisie et peut nécessiter une connexion.
+L’application ne contient aucune narration enregistrée en studio. Le texte
+reste accessible si la voix est indisponible. Lorsque le lecteur passe en
+arrière-plan, la [lecture à voix haute](../apps/meditation/hooks/useNarration.ts)
+s’arrête et son retour exige une nouvelle demande.
+
+### Suivre un programme
+
+Les [trois programmes](../apps/meditation/content/programs.ts) de sept jours
+portent sur le sommeil, le calme et l’attention. Chaque étape propose un
+geste court, puis une séance du catalogue. On peut parcourir les sept étapes
+avant de commencer. Une inscription locale active le suivi. Changer de
+programme suspend le précédent et conserve les étapes déjà accomplies.
+
+La [progression](../apps/meditation/lib/programs.ts) suit les pratiques
+terminées dans l’ordre prévu. Pour valider une étape, il faut avoir écouté
+au moins 90 % de la séance attendue. Une ancienne écoute, une écoute
+terminée pendant une pause ou un saut à la fin de la piste ne valide rien.
+Une seule étape compte par date locale, tous programmes confondus. Un jour
+sans pratique laisse la progression intacte. L’effacement des données locales
+supprime aussi les inscriptions et leurs dates de pratique.
+
+### Composer une ambiance
+
+Les six univers s’appuient sur [15 ambiances en boucle](../apps/meditation/content/worldSounds.ts)
+intégrées à l’application. On peut combiner deux sons et régler leur volume
+séparément. Le minuteur libre permet de choisir une durée de **1 à 60 minutes**,
+y compris en silence. Pour une durée de 10 minutes ou plus, les niveaux
+[varient lentement](../apps/meditation/lib/audio.ts) après les 30 premières
+secondes d’écoute. Déplacer le curseur ne fait pas sauter le volume.
 
 ## 5. Design system Noctalia
 
@@ -68,6 +117,8 @@ La mesure sur appareil, les poids des stores et les achats ou restaurations
 réels demandent leurs propres preuves.
 
 [Lecture](../apps/meditation/tests/context/PlayerContext.test.tsx) ·
+[Programmes](../apps/meditation/tests/programs) ·
+[Mixage](../apps/meditation/tests/lib/audio.test.ts) ·
 [Respiration](../apps/meditation/tests/lib/breathing.test.ts) ·
 [Séries](../apps/meditation/tests/lib/streak.test.ts) ·
 [Accessibilité](../apps/meditation/tests/a11y) ·

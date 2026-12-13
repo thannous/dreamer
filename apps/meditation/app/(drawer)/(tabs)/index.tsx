@@ -1,10 +1,13 @@
+import { Image, type ImageProps } from 'expo-image';
 import { useIsFocused, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
+import { ProgramsEntry } from '@/components/programs/ProgramsEntry';
+import { StudioEntry } from '@/components/studio/StudioEntry';
 import { DailyRitualShelf } from '@/components/journey/DailyRitualShelf';
 import { UpcomingJourneyRail } from '@/components/journey/UpcomingJourneyRail';
-import { ARTWORK_TEXT_HALO, WorldJourneyPicker } from '@/components/journey/WorldJourneyPicker';
+import { WorldJourneyPicker } from '@/components/journey/WorldJourneyPicker';
 import { WorldPreviewShelf } from '@/components/journey/WorldPreviewShelf';
 import { Button, Card, IconSymbol, Tag, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds/WorldScene';
@@ -13,12 +16,14 @@ import { DEFAULT_WORLD_ID, WORLD_BY_ID, WORLD_IDS, type WorldId } from '@/consta
 import { useTranslation } from '@/context/LanguageContext';
 import { useLibrary } from '@/context/LibraryContext';
 import { useOnboarding } from '@/context/OnboardingContext';
+import { usePlayerState } from '@/context/PlayerContext';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { useWorld } from '@/context/WorldContext';
 import { useWorldPurchases } from '@/context/WorldPurchaseContext';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
 import type { TranslationKey } from '@/lib/i18n';
 import type { MeditationSession } from '@/lib/types';
+import { resumableSession } from '@/lib/library';
 import { toLocalDay } from '@/lib/streak';
 import { TID } from '@/lib/testIDs';
 import {
@@ -37,9 +42,10 @@ export default function HomeTab() {
   const router = useRouter();
   const { t } = useTranslation();
   const tabBarInset = useTabBarInset();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const compactViewport = height < SHORT_VIEWPORT_HEIGHT || fontScale > 1.15;
-  const narrowViewport = width < 375;
+  const player = usePlayerState();
+  const dockedId = player.status === 'idle' || player.status === 'unavailable' ? null : player.session?.id;
   const { progress } = useLibrary();
   const { state: onboarding } = useOnboarding();
   const {
@@ -140,31 +146,29 @@ export default function HomeTab() {
     }),
     [activeWorldId, isWorldOwned, onboarding.dailyIntentionMin, onboarding.goals, world.access]
   );
-  const recommendation = useMemo(
-    () =>
-      homeRecommendationForWorld(
-        activeWorldId,
-        today,
-        progress,
-        isPlayable,
-        recommendationPreference
-      ),
-    [activeWorldId, isPlayable, progress, recommendationPreference, today]
-  );
+  // The dock already owns the active audio. Use the main slot for another
+  // practice until the user closes it, even on a different world.
+  const recommendation = useMemo(() => homeRecommendationForWorld(
+    activeWorldId, today, progress,
+    (session) => session.id !== dockedId && isPlayable(session),
+    recommendationPreference
+  ), [activeWorldId, dockedId, isPlayable, progress, recommendationPreference, today]);
   const todaySession = recommendation.session;
-  const resume = useMemo(
-    () => resumableSessionForWorld(activeWorldId, progress),
-    [activeWorldId, progress]
-  );
+  const resume = useMemo(() => {
+    if (dockedId) return null;
+    return recommendationPreference.lockToWorld
+      ? resumableSessionForWorld(activeWorldId, progress)
+      : resumableSession(progress);
+  }, [activeWorldId, dockedId, progress, recommendationPreference.lockToWorld]);
   const activeSession = resume?.session ?? todaySession;
   const activeProgress = progress[activeSession.id];
   const upcoming = useMemo(
-    () => upcomingSessionsForWorld(activeWorldId, activeSession.id, progress),
-    [activeSession.id, activeWorldId, progress]
+    () => upcomingSessionsForWorld(activeWorldId, activeSession.id, progress).filter((s) => s.id !== dockedId),
+    [activeSession.id, activeWorldId, dockedId, progress]
   );
 
   const openActive = useCallback(
-    (shouldResume: boolean) => {
+    () => {
       if (
         subscriptionsEnabled &&
         !isSessionIncludedInOwnedWorld(activeWorldId, activeSession.id, isWorldOwned)
@@ -176,11 +180,7 @@ export default function HomeTab() {
         }
       }
 
-      router.push(
-        shouldResume
-          ? `/player/${activeSession.id}?worldId=${activeWorldId}`
-          : `/session/${activeSession.id}?worldId=${activeWorldId}`
-      );
+      router.push(`/player/${activeSession.id}?worldId=${activeWorldId}&intent=resume`);
     },
     [
       activeSession,
@@ -253,80 +253,57 @@ export default function HomeTab() {
   }, [retryOffers]);
 
   return (
-    <WorldScene
+    <WorldScene video="home"
       world={world}
       artwork="journey"
+      quietGround
       edges={['top']}
       className="flex-1">
       <ScrollView
         testID={TID.Screen.Home}
-        contentContainerClassName="px-gutter pb-4 pt-3"
+        contentContainerClassName="px-gutter pb-4 pt-2"
         contentContainerStyle={{ paddingBottom: tabBarInset }}
         alwaysBounceVertical={false}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled">
-        <View
-          style={{ minHeight: Math.min(200, Math.round(height * 0.24)) }}
-          className="justify-end pt-12"
-          testID="home.world.hero">
-          <View className={compactViewport ? 'gap-3' : 'gap-4'}>
-            {/* At most one line per word: a single word wider than the screen
-                (Constellation with large text) shrinks instead of breaking
-                mid-word, since a split word would need an extra line. */}
-            <Text
-              variant={narrowViewport ? 'h1' : 'hero'}
-              accessibilityRole="header"
-              maxFontSizeMultiplier={1.4}
-              numberOfLines={worldName.split(/\s+/).length}
-              adjustsFontSizeToFit
-              testID="home.world.name">
-              {worldName}
-            </Text>
-            <Text variant="body" style={world.appearance === 'dark' ? ARTWORK_TEXT_HALO : undefined}>
-              {t(`world.${world.id}.moment` as TranslationKey)}
-            </Text>
+        <View testID="home.world.hero" className="w-full max-w-md self-center">
+          <View className="flex-row flex-wrap items-center gap-2 pr-16">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${t('home.world.change')}. ${worldName}`}
+              accessibilityState={{ expanded: worldIndexOpen }}
+              hitSlop={WORLD_INDEX_TOGGLE_SLOP}
+              onPress={() => setWorldIndexOpen((open) => !open)}
+              className="min-h-12 max-w-full flex-row items-center gap-2 active:opacity-70"
+              testID={WORLD_INDEX_TOGGLE_TEST_ID}>
+              <Image source={world.thumbnail as ImageProps['source']} accessible={false}
+                style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1,
+                  borderColor: Themes[world.appearance].accentBorder }} />
+              <Text variant="label" testID="home.world.name" className="shrink">
+                {worldName}
+              </Text>
+              <IconSymbol name={worldIndexOpen ? 'chevron.up' : 'chevron.down'}
+                size={17} color={Themes[world.appearance].accentText} />
+            </Pressable>
             {world.access === 'purchase' && activeWorldAccess === 'owned' ? (
               <Tag label={t('world.purchase.owned')} testID="home.world.owned" />
             ) : null}
-            <View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('home.world.change')}
-                accessibilityState={{ expanded: worldIndexOpen }}
-                hitSlop={WORLD_INDEX_TOGGLE_SLOP}
-                onPress={() => setWorldIndexOpen((open) => !open)}
-                className="min-h-12 flex-row items-center gap-1.5 self-start active:opacity-70"
-                testID={WORLD_INDEX_TOGGLE_TEST_ID}>
-                <Text
-                  variant="label"
-                  tone="default"
-                  className="underline"
-                  style={world.appearance === 'dark' ? ARTWORK_TEXT_HALO : undefined}>
-                  {t('home.world.change')}
-                </Text>
-                <IconSymbol
-                  name={worldIndexOpen ? 'chevron.up' : 'chevron.down'}
-                  size={18}
-                  color={Themes[world.appearance].textPrimary}
-                />
-              </Pressable>
-              {worldIndexOpen ? (
-                <WorldJourneyPicker
-                  worlds={WORLDS}
-                  selectedWorldId={selectedWorldId}
-                  previewedWorldId={previewWorldId}
-                  onSelect={handleSelectWorld}
-                  isWorldOwned={isWorldOwned}
-                  worldAccess={resolveWorldAccess}
-                  offersStatus={offersStatus}
-                  priceForWorld={(nextWorldId) => offerForWorld(nextWorldId)?.priceLabel}
-                  appearance={world.appearance}
-                  accessibilityLabel={t('home.journey.worldLabel')}
-                  testID="home.world-switcher"
-                />
-              ) : null}
-            </View>
           </View>
+          {worldIndexOpen ? (
+            <WorldJourneyPicker
+              worlds={WORLDS}
+              selectedWorldId={selectedWorldId}
+              previewedWorldId={previewWorldId}
+              onSelect={handleSelectWorld}
+              isWorldOwned={isWorldOwned}
+              worldAccess={resolveWorldAccess}
+              offersStatus={offersStatus}
+              priceForWorld={(nextWorldId) => offerForWorld(nextWorldId)?.priceLabel}
+              appearance={world.appearance}
+              accessibilityLabel={t('home.journey.worldLabel')}
+              testID="home.world-switcher"
+            />
+          ) : null}
         </View>
 
         <View
@@ -411,7 +388,7 @@ export default function HomeTab() {
               session={activeSession}
               sessionProgress={activeProgress}
               journeyProgress={progress}
-              recommendationSource={resume ? 'world' : recommendation.source}
+              onDetails={() => router.push(`/session/${activeSession.id}?worldId=${activeWorldId}`)}
               isSessionIncluded={(sessionId) =>
                 isSessionIncludedInOwnedWorld(activeWorldId, sessionId, isWorldOwned)
               }
@@ -422,7 +399,7 @@ export default function HomeTab() {
               quotaResetDay={quotaResetDay}
               isPlus={isPlus}
               subscriptionsEnabled={subscriptionsEnabled}
-              onOpenJourney={() => router.push(`/journey?worldId=${activeWorldId}`)}
+              onOpenJourney={() => router.push(`/journey?worldId=${activeWorldId}&suggestion=${activeSession.id}`)}
               onOpen={openActive}
               onOpenPaywall={openPaywall}
               onOpenAlternative={() => router.push('/breathe')}
@@ -431,7 +408,9 @@ export default function HomeTab() {
         </View>
 
         {!worldLocked && !worldAccessUnknown ? (
-          <View className={compactViewport ? 'mt-4' : 'mt-5'}>
+          <View className={compactViewport ? 'mt-1 gap-3' : 'mt-3 gap-4'}>
+            <ProgramsEntry />
+            <StudioEntry />
             <UpcomingJourneyRail
               sessions={upcoming}
               appearance={world.appearance}

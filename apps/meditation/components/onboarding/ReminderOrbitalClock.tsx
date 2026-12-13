@@ -59,9 +59,9 @@ function StepButton({ direction, ...rest }: StepButtonProps) {
 
 /** An editable preview of the time used when the listener enables the reminder. */
 export function ReminderOrbitalClock({ error, onChangeTime, onStepTime, time, timeHint, timeLabel }: Props) {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const compact = useCompactLayout();
-  const dialSize = Math.min(width - 28, compact ? 300 : 350);
+  const dialSize = Math.min(width - 48, compact ? 252 : 280);
 
   return (
     <View className="items-center">
@@ -88,16 +88,18 @@ export function ReminderOrbitalClock({ error, onChangeTime, onStepTime, time, ti
             accessibilityLabel={`${timeLabel}, +15`}
           />
 
-          <Text variant="overline" className="mb-1">
-            {timeLabel}
-          </Text>
+          {fontScale <= 1.3 ? (
+            <Text variant="overline" className="mb-1" style={{ color: NightTheme.accentText }}>
+              {timeLabel}
+            </Text>
+          ) : null}
           <TextInput
             testID={TID.Text.ReminderTime}
             accessibilityLabel={timeLabel}
             accessibilityHint={timeHint}
             aria-invalid={!!error}
             allowFontScaling
-            maxFontSizeMultiplier={1.35}
+            maxFontSizeMultiplier={2}
             selectTextOnFocus
             keyboardType="number-pad"
             inputMode="numeric"
@@ -105,7 +107,7 @@ export function ReminderOrbitalClock({ error, onChangeTime, onStepTime, time, ti
             value={time}
             onChangeText={onChangeTime}
             selectionColor={NightTheme.accent}
-            style={styles.timeInput}
+            style={[styles.timeInput, fontScale > 1.3 && styles.largeInput]}
           />
 
           <StepButton
@@ -132,6 +134,7 @@ export function ReminderOrbitalClock({ error, onChangeTime, onStepTime, time, ti
 const styles = StyleSheet.create({
   dial: {
     alignItems: 'center',
+    backgroundColor: NightTheme.background,
     boxShadow: '0 0 30px rgba(212, 165, 116, 0.12)',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -153,6 +156,10 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     textAlign: 'center',
     width: 220,
+  },
+  largeInput: {
+    fontSize: 36,
+    lineHeight: 44,
   },
   timeStack: {
     alignItems: 'center',
