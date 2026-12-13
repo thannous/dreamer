@@ -9,13 +9,13 @@ describe('local category draft', () => {
   afterEach(cleanup);
 
   it('keeps a personal draft on entry instead of replacing it with a suggestion', () => {
-    const { result } = renderHook(() => useChatCategoryPrompt('My own question', prompt));
+    const { result } = renderHook(() => useChatCategoryPrompt({ text: 'My own question' }, prompt));
     expect(result.current.text).toBe('My own question');
     expect(result.current.category).toBeUndefined();
   });
 
   it('retains the angle when edited, even after a quota or history refresh, and clears it after sending', () => {
-    const { result, rerender } = renderHook(() => useChatCategoryPrompt('', prompt));
+    const { result, rerender } = renderHook(() => useChatCategoryPrompt(undefined, prompt));
     expect(result.current.suggested).toBe(true);
     act(() => result.current.changeText('What does the boat mean?'));
     rerender();
@@ -29,7 +29,7 @@ describe('local category draft', () => {
   });
 
   it('forgets the angle when the suggestion is deleted and allows a different quick topic', () => {
-    const { result } = renderHook(() => useChatCategoryPrompt('', prompt));
+    const { result } = renderHook(() => useChatCategoryPrompt(undefined, prompt));
     act(() => result.current.changeText(''));
     act(() => result.current.changeText('Unrelated question'));
     expect(result.current.category).toBeUndefined();

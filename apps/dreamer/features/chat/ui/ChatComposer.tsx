@@ -35,7 +35,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
   ref
 ) {
   const { text, category, hasPersonalDraft, changeText, prepareText, restoreUnsentText, clearSentText } =
-    useChatCategoryPrompt(draftKey ? getUnsentDraft(draftKey) : '', initialPrompt);
+    useChatCategoryPrompt(draftKey ? getUnsentDraft(draftKey) : undefined, initialPrompt);
   const storedKeyRef = useRef(draftKey);
 
   // Only the transition between writing and an available field affects the topic controls.
@@ -49,8 +49,8 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       setUnsentDraft(storedKeyRef.current, '');
     }
     storedKeyRef.current = draftKey;
-    if (draftKey) setUnsentDraft(draftKey, hasPersonalDraft ? text : '');
-  }, [text, hasPersonalDraft, draftKey]);
+    if (draftKey) setUnsentDraft(draftKey, hasPersonalDraft ? text : '', category);
+  }, [text, category, hasPersonalDraft, draftKey]);
 
   useImperativeHandle(ref, () => ({ restoreUnsentText, prepareText, clearSentText }),
     [restoreUnsentText, prepareText, clearSentText]);

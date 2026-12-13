@@ -5,7 +5,8 @@ import { computeNextInputAfterSend } from './composerUtils';
 export type Topic = Exclude<DreamChatCategory, 'general'>;
 export type CategoryPrompt = { text: string; category: Topic };
 
-type Draft = { text: string; category?: Topic; suggested?: boolean };
+export type UnsentDraft = { text: string; category?: Topic };
+type Draft = UnsentDraft & { suggested?: boolean };
 
 const isPersonalDraft = (draft: Draft) => !!draft.text && !draft.suggested;
 
@@ -13,10 +14,9 @@ const isPersonalDraft = (draft: Draft) => !!draft.text && !draft.suggested;
  * An angle is an editable local suggestion, never a request. An existing personal
  * draft wins on entry. Only actual writing survives closing the conversation.
  */
-export function useChatCategoryPrompt(storedDraft: string, initialPrompt?: CategoryPrompt) {
-  const [draft, setDraft] = useState<Draft>(() => storedDraft || !initialPrompt
-    ? { text: storedDraft }
-    : { ...initialPrompt, suggested: true });
+export function useChatCategoryPrompt(storedDraft?: UnsentDraft, initialPrompt?: CategoryPrompt) {
+  const [draft, setDraft] = useState<Draft>(() =>
+    storedDraft ?? (initialPrompt ? { ...initialPrompt, suggested: true } : { text: '' }));
 
   return {
     ...draft,

@@ -262,8 +262,11 @@ test('Plus user continues a reflection and sees the conversation on revisit', { 
   const answer = screen.getByText(/^(That's an interesting question|Based on your dream,|Dreams like yours often|The elements you mentioned|I sense that this dream)/);
   await expect(answer).toBeVisible();
   const response = (await answer.textContent())!;
-  // Unsent text stays with its conversation when the reader leaves and comes back.
-  const draft = 'E2E: an unsent thought about the shelves';
+  // Open a quick topic, then replace the suggestion with a question only its metadata can identify.
+  await screen.getByTestId('btn.chat.quickTopics').tap();
+  await screen.getByTestId('quick-category-symbols').tap();
+  await expect(message).toHaveValue(/symbolic meanings/);
+  const draft = 'What might the endless shelves represent?';
   await message.fill(draft);
   await screen.getByRole('button', 'Back').tap();
   await screen.getByTestId('btn.dreamCategory.freeChat').tap();
@@ -276,7 +279,12 @@ test('Plus user continues a reflection and sees the conversation on revisit', { 
     return shown && input && shown.y >= 0 ? input.y - (shown.y + shown.height) : -1;
   }).toBeGreaterThanOrEqual(0);
   await expect(screen.getByText('E2E: why did the library feel so familiar?')).toBeVisible();
+  const recap = screen.getByTestId('btn.exploration360.synthesis', { visible: true });
+  await expect(recap).toHaveCount(0);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
+  await expect(recap).toBeEnabled();
   await screen.getByRole('button', 'Back').tap();
+  await expect(screen.getByTestId('btn.dreamCategory.symbols', { visible: true })).toContainText('Resume');
   await screen.getByRole('button', 'Back').tap();
   // Returning can restore the previous scroll position without a new scroll
   // event. Read further in the inline analysis to reveal the contextual dock.
