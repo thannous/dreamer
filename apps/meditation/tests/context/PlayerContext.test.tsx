@@ -152,13 +152,62 @@ describe('PlayerContext world continuity', () => {
     const { result } = renderHook(() => usePlayer(), { wrapper });
 
     act(() => {
-      result.current.open('sleep-descent', 580, 'constellation');
+      result.current.open('sleep-descent', 580, 'constellation', { id: 'finished', seconds: 580 });
     });
 
     await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
     await waitFor(() => expect(result.current.positionSec).toBe(0));
     expect(audio.seekTo).not.toHaveBeenCalled();
     expect(audio.play).toHaveBeenCalled();
+    act(() => result.current.close());
+    expect(mockRecordProgress).toHaveBeenLastCalledWith('sleep-descent', 0, false, {
+      id: expect.not.stringMatching(/^finished$/), seconds: 0,
+    });
+  });
+
+  it.each([535, 540])('keeps %i seconds and one practice after rewinding, closing and reopening at zero', async (heard) => {
+    const { LibraryProvider, useLibrary } =
+      jest.requireActual<typeof import('@/context/LibraryContext')>('@/context/LibraryContext');
+    const library = renderHook(useLibrary, { wrapper: LibraryProvider });
+    await waitFor(() => expect(library.result.current.loaded).toBe(true));
+    mockRecordProgress.mockImplementation(library.result.current.recordProgress);
+    try {
+      const { result } = renderHook(usePlayer, { wrapper: PlayerProvider });
+      const now = Date.now();
+      const time = jest.spyOn(Date, 'now').mockReturnValue(now);
+      const tick = (position: number) => playbackListener?.({
+        currentTime: position, duration: 600, playing: true, didJustFinish: false,
+      });
+      act(() => result.current.open('sleep-descent'));
+      await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalled());
+      time.mockReturnValue(now + heard * 1000);
+      await act(async () => {
+        tick(heard);
+        result.current.seekTo(0);
+        result.current.close();
+        await Promise.all(mockRecordProgress.mock.results.map(({ value }) => value));
+      });
+      const saved = library.result.current.progress['sleep-descent'];
+      expect(saved.positionSec).toBe(0);
+      expect(saved.listening?.seconds).toBe(heard);
+      expect(saved.completedCount).toBe(heard >= 540 ? 1 : 0);
+
+      act(() => result.current.open('sleep-descent', saved.positionSec, 'constellation', saved.listening));
+      await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalledTimes(2));
+      time.mockReturnValue(now + (heard + 10) * 1000);
+      await act(async () => {
+        tick(10);
+        await Promise.all(mockRecordProgress.mock.results.map(({ value }) => value));
+      });
+      const { progress, practiceLog } = library.result.current;
+      expect(progress['sleep-descent'].listening).toEqual({ id: saved.listening?.id, seconds: heard + 10 });
+      expect(progress['sleep-descent'].completedCount).toBe(1);
+      expect(practiceLog).toEqual([expect.objectContaining({
+        listeningId: saved.listening?.id, seconds: heard + 10,
+      })]);
+    } finally {
+      mockRecordProgress.mockResolvedValue(undefined);
+    }
   });
 
   it('keeps the live position, listening and timer when resuming in a different world', async () => {
@@ -262,7 +311,8 @@ describe('PlayerContext world continuity', () => {
     act(() => result.current.toggle());
     expect(mockRecordProgress).toHaveBeenLastCalledWith('free-60', 845, false, previous);
     const fresh = { ...mix, primary: 'aurora' } as const;
-    act(() => result.current.open('free-60', 0, 'forest', previous, fresh));
+    // An explicit start from the timer omits the previous listening.
+    act(() => result.current.open('free-60', 0, 'forest', undefined, fresh));
     await waitFor(() => expect(audio.createSessionPlayer).toHaveBeenCalledTimes(2));
     expect(result.current.positionSec).toBe(0);
     expect(result.current.mix).toEqual(fresh);

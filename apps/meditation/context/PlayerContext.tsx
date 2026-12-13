@@ -278,7 +278,9 @@ export const PlayerProvider: React.FC<React.PropsWithChildren> = ({ children }) 
         listeningRef.current.clock.reset(startAt, false);
         listeningRef.current.mix = openedMix;
       } else {
-        const previous = startAt > 0 ? listening : undefined;
+        // A saved cursor can be zero after a rewind. Only replay drops a
+        // supplied listening. An explicit fresh start already omits it.
+        const previous = replay ? undefined : listening;
         listeningRef.current = {
           id: previous?.id ?? `${Date.now()}-${generation}`,
           clock: createListeningClock(previous?.seconds),

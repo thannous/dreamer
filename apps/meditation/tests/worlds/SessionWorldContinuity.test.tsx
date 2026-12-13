@@ -21,7 +21,7 @@ let mockWorldId: WorldId = 'constellation';
 let mockPlayerStatus: 'idle' | 'paused' | 'playing' | 'unavailable' = 'paused';
 let mockRouteSessionId = 'sleep-descent';
 let mockOpenSession = false;
-let mockIntent: 'resume' | undefined;
+let mockIntent: 'resume' | 'start' | undefined;
 let mockPosition = 0;
 let mockTimer: number | null = null;
 let mockRouteWorldId: WorldId | undefined;
@@ -236,7 +236,7 @@ jest.mock('@/context/LanguageContext', () => ({
 }));
 
 let mockLibraryLoaded = true;
-let mockLibraryProgress: Record<string, { positionSec: number }> = {};
+let mockLibraryProgress: Record<string, { positionSec: number; listening?: { id: string; seconds: number } }> = {};
 
 jest.mock('@/context/LibraryContext', () => {
   const useLibrary = () => ({
@@ -340,6 +340,17 @@ describe('world continuity from journey into practice', () => {
     expect(screen.getByTestId('world-scene').props.worldId).toBe('constellation');
     expect(mockPlayerToggle).not.toHaveBeenCalled();
     expect(mockPlayerOpen).not.toHaveBeenCalled();
+  });
+
+  it.each(['resume', 'start'] as const)('uses the %s intent to distinguish two zero-position timer opens', (intent) => {
+    mockRouteSessionId = 'free-10';
+    mockIntent = intent;
+    const listening = { id: 'existing', seconds: 200 };
+    mockLibraryProgress = { 'free-10': { positionSec: 0, listening } };
+    render(<PlayerScreen />);
+    expect(mockPlayerOpen).toHaveBeenCalledWith(
+      'free-10', 0, 'constellation', intent === 'resume' ? listening : undefined
+    );
   });
 
   it('limits the timer to the remaining track and shows the effective stop time', () => {
