@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScopedTheme } from 'uniwind';
 
 import { Button, Text } from '@/components/ui';
-import { OnboardingScrim, type ThemeMode } from '@/constants/theme';
+import { OnboardingScrim, Themes, type ThemeMode } from '@/constants/theme';
 import type { SoundMix } from '@/content/worldSounds';
 import { useTranslation } from '@/context/LanguageContext';
 import { isSilentMix } from '@/lib/soundMix';
@@ -20,8 +20,9 @@ export function MixEditor({ initial, appearance, close, apply }: {
     <Modal visible animationType="fade" transparent onRequestClose={close}>
       <ScopedTheme theme={appearance}>
         <View className="flex-1 justify-end" style={{ backgroundColor: OnboardingScrim.experience }}>
-          <SafeAreaView edges={['bottom']} className="max-h-[90%] w-full max-w-md self-center rounded-t-3xl bg-ink"
-            accessibilityViewIsModal testID="player.mix">
+          <SafeAreaView edges={['bottom']} accessibilityViewIsModal testID="player.mix"
+            style={{ backgroundColor: Themes[appearance].background, maxHeight: '90%', width: '100%',
+              alignSelf: 'center', maxWidth: 448, borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
             <View className="flex-row items-center justify-between gap-3 px-gutter py-2">
               <Text variant="h2" className="flex-1">{t('studio.mix')}</Text>
               <Pressable testID="btn.mix.close" accessibilityRole="button"

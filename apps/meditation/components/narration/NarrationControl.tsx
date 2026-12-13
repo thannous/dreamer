@@ -100,7 +100,7 @@ function NarrationPanel({ id, language, hidden, playing }: {
       {story && reading ? (
         <Modal visible onRequestClose={() => setReading(false)} presentationStyle="fullScreen">
           <ScopedTheme theme={mode}>
-            <SafeAreaView className="flex-1 bg-ink" accessibilityViewIsModal>
+            <SafeAreaView testID="narration.paper" style={{ flex: 1, backgroundColor: colors.background }} accessibilityViewIsModal>
               <View className="flex-row justify-end px-gutter">
                 <Pressable
                   testID="narration.close"

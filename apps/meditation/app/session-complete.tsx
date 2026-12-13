@@ -68,7 +68,7 @@ export default function SessionCompleteScreen() {
     <ScopedTheme theme="light">
       <StatusBar style="dark" />
       <View className="flex-1 bg-ink">
-        <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
+        <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
           <ScrollView
             testID={TID.Screen.SessionComplete}
             contentContainerClassName="flex-grow justify-between px-gutter pb-4 pt-4"

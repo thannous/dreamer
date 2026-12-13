@@ -35,7 +35,7 @@ jest.mock('uniwind', () => ({
   useUniwind: () => ({ theme: 'dark' }),
 }));
 jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaView: ({ children }: React.PropsWithChildren) => children,
+  SafeAreaView: jest.requireActual('react-native').View,
 }));
 
 const toggle = () => act(async () => { fireEvent.press(screen.getByTestId('narration.voice')); });
@@ -178,6 +178,9 @@ it('makes every chapter readable when the language is unavailable and supports a
   expect(screen.getByTestId('narration.unavailable')).toBeTruthy();
   expect(speak).not.toHaveBeenCalled();
   fireEvent.press(screen.getByTestId('narration.transcript'));
+  expect(screen.getByTestId('narration.paper').props.style).toMatchObject({
+    flex: 1, backgroundColor: expect.any(String),
+  });
   for (const chapter of NARRATIONS.fr.stories['story-forest']) {
     expect(screen.getAllByText(chapter.title).length).toBeGreaterThan(0);
     for (const paragraph of chapter.lines) expect(screen.getAllByText(paragraph).length).toBeGreaterThan(0);
