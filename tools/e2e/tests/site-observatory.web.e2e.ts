@@ -72,6 +72,31 @@ test('the observatory on mobile supports the list, local search and motion-free 
   await expect.poll(() => browser.evaluate(() => window.scrollY)).toBe(0);
 });
 
+test('the observatory keeps the introduction and the selected chapter in view across rotation', async ({ app, browser }) => {
+  const landscape = { width: 844, height: 390 };
+  await browser.setViewport(landscape);
+  await browser.emulateMedia({ reducedMotion: 'no-preference' });
+  await app.open(article);
+  await browser.locator('.ob-read').tap();
+  const atIntroduction = () => browser.evaluate(() =>
+    Math.abs(document.querySelector('article')!.getBoundingClientRect().top) < 1 &&
+    getComputedStyle(document.querySelector('.ob-intro')!).opacity === '1');
+  await expect.poll(atIntroduction).toBe(true);
+  await browser.setViewport({ width: 390, height: 844 });
+  await expect.poll(atIntroduction).toBe(true);
+  await browser.locator('.ob-chapters summary').tap();
+  await browser.locator('.ob-chapters a[href="#memory-consolidation"]').tap();
+  const atMemory = () => browser.evaluate(() => {
+    const heading = document.querySelector('#memory-consolidation')!;
+    const top = heading.getBoundingClientRect().top;
+    return document.querySelector('.ob-chapters a[aria-current]')?.getAttribute('href') === '#memory-consolidation'
+      && top >= document.querySelector('.ob-guide')!.getBoundingClientRect().bottom && top < 150;
+  });
+  await expect.poll(atMemory).toBe(true);
+  await browser.setViewport(landscape);
+  await expect.poll(atMemory).toBe(true);
+});
+
 test('the observatory keeps writing local and restores reading on close', async ({ app, browser }) => {
   await browser.setViewport({ width: 1280, height: 760 });
   await browser.emulateMedia({ reducedMotion: 'reduce' });

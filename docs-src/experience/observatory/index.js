@@ -64,6 +64,9 @@ function enableContents() {
 
 const camera = createCamera(atlas, map, article);
 let height;
+let width;
+let stops;
+let lastY = 0;
 let sections;
 let current = 0;
 let flight = 0;
@@ -75,6 +78,7 @@ const ease = n => n * n * (3 - 2 * n);
 function paint() {
   frame = 0;
   const y = window.scrollY;
+  lastY = y;
   let active = sections.length - 1;
   while (active > 0 && y < sections[active]) active--;
   if (active !== current) {
@@ -99,9 +103,27 @@ function finishReturn() {
 }
 
 function measure() {
+  const resized = stops && (height !== map.offsetHeight || width !== map.offsetWidth);
   height = map.offsetHeight;
-  sections = targets.map(target => target.getBoundingClientRect().top + scrollY - innerHeight * 0.33);
+  width = map.offsetWidth;
+  const margin = parseFloat(getComputedStyle(targets[1]).scrollMarginTop);
+  const tops = targets.map(target => target.getBoundingClientRect().top + scrollY);
+  sections = tops.map(top => top - Math.max(innerHeight * 0.33, margin + 1));
+  const next = [0, height, ...tops.slice(1).map(top => top - margin), height + article.offsetHeight];
   camera.measure();
+  // A rotation can more than double the map height and reflow the text.
+  // Keep the same fraction of the crossing or chapter, not a stale pixel
+  // offset. Ordinary content changes and active flights own their scroll.
+  if (resized && !flight && lastY > 0) {
+    const end = stops.findIndex(top => top >= lastY);
+    if (end > 0) {
+      const progress = (lastY - stops[end - 1]) / (stops[end] - stops[end - 1]);
+      const top = next[end - 1] + progress * (next[end] - next[end - 1]);
+      window.scrollTo({ top, behavior: 'instant' });
+      lastY = scrollY;
+    }
+  }
+  stops = next;
   schedule();
 }
 
