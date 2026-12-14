@@ -33,7 +33,7 @@ html.ob-page {
 .ob-page :is(#article, #atlas):focus { outline: none; }
 .ob-page :is(#article [id], #article a) { scroll-margin-block-start: calc(var(--ob-bar) + var(--oh-space-6)); }
 .ob-page #article .ob-guide a { scroll-margin-block-start: 0; }
-.ob-page :is(.ob-map, .ob-open, .ob-rail, .ob-credit, #ob-library, .ob-search) svg:not(.ob-trails) {
+.ob-page :is(.ob-map, .ob-open, .ob-rail, .ob-credit, #ob-library, .ob-search) svg:not(.ob-trails, .ob-connection) {
   flex: none;
   width: 1.2em;
   height: 1.2em;

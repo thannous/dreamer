@@ -11,6 +11,21 @@ function hasRoute(entryIndex, pageId, lang) {
   return Boolean(entryIndex.get(pageId)?.locales?.[lang]?.path);
 }
 
+// The guide and atlas generators use a shared navigation entry. Map its
+// canonical URL back to the same catalogue key in all six languages.
+const routes = new WeakMap();
+function pageId({ entry, entryId, entryIndex, lang, manifest }) {
+  if (!entry?.id?.startsWith('generated.')) return entry?.id || entryId;
+  if (!routes.has(manifest)) {
+    const ids = new Map();
+    for (const page of entryIndex.values()) {
+      for (const locale of Object.values(page.locales)) ids.set(locale.path, page.id);
+    }
+    routes.set(manifest, ids);
+  }
+  return routes.get(manifest).get(entry.locales[lang].path);
+}
+
 function createRenderContext({ manifest, entryId, meta, entryOverride = null }) {
   const entryIndex = buildEntryIndex(manifest);
   const lang = meta.lang || siteConfig.defaultLanguage;
@@ -32,6 +47,7 @@ function createRenderContext({ manifest, entryId, meta, entryOverride = null }) 
 
 module.exports = {
   createRenderContext,
+  pageId,
   hasRoute,
   routePath,
 };

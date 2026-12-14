@@ -15,6 +15,37 @@
   clip-path: var(--ob-star);
   background: var(--oh-ivory);
 }
+.ob-map .ob-guiding-star {
+  --star-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  width: var(--star-size);
+  height: var(--star-size);
+  inset: calc(var(--star-size) / -2) auto auto calc(var(--star-size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--oh-ivory) 10%, var(--ob-candle) 22%, transparent 85%);
+  box-shadow: var(--ob-halo);
+}
+.ob-guiding-star::after {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  transform: rotate(45deg);
+  clip-path: var(--ob-star);
+  background: var(--ob-candle);
+}
+.ob-map .ob-ember {
+  inset: -.25rem auto auto -.25rem;
+  width: .5rem;
+  height: .5rem;
+}
+.ob-arrival {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--ob-candle);
+  box-shadow: var(--ob-halo), inset var(--ob-halo);
+  opacity: 0;
+  pointer-events: none;
+}
 .ob-lens {
   position: absolute;
   display: none;

@@ -1,3 +1,4 @@
+const { explorationLinks, renderExploreLink } = require('./exploration');
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
 const fs = require('fs');
 const path = require('path');
@@ -125,15 +126,11 @@ function loadFeaturedBlogTitles() {
 const featuredBlogTitles = loadFeaturedBlogTitles();
 
 function buildSeoFooterLinks(context) {
-  const { lang, locale, hasRoute, routePath } = context;
+  const { lang, hasRoute, routePath } = context;
 
   // Every footer link is gated on the destination actually existing in the
   // current language (partial-coverage languages never link to missing pages).
   const featuredResources = [
-    {
-      pageId: 'blog.index',
-      label: locale.blog,
-    },
     {
       pageId: 'page.alternatives',
       label: alternativesLabel(lang),
@@ -190,33 +187,18 @@ function buildSeoFooterLinks(context) {
       .filter(Boolean)
   );
 
-  const featuredGuides = [
-    {
-      pageId: 'guide.dictionary',
-      label: locale.dreamDictionary,
-    },
-    {
-      pageId: 'guide.index',
-      label: locale.dreamGuides,
-    },
-  ]
-    .filter((link) => hasRoute(link.pageId, lang))
-    .map((link) => ({ href: routePath(link.pageId), label: link.label }));
-
-  featuredGuides.push(
-    ...(siteConfig.seoLinking?.featuredGuideEntries || [])
-      .map((entryId) => {
-        if (!hasRoute(entryId, lang)) return null;
-        const pageId = entryId.replace(/^guide\./, '');
-        const page = (curationPagesData.pages || []).find((item) => item.id === pageId);
-        if (!page || !page[catalogKey(lang)]?.title) return null;
-        return {
-          href: routePath(entryId),
-          label: page[catalogKey(lang)].title,
-        };
-      })
-      .filter(Boolean)
-  );
+  const featuredGuides = (siteConfig.seoLinking?.featuredGuideEntries || [])
+    .map((entryId) => {
+      if (!hasRoute(entryId, lang)) return null;
+      const pageId = entryId.replace(/^guide\./, '');
+      const page = (curationPagesData.pages || []).find((item) => item.id === pageId);
+      if (!page || !page[catalogKey(lang)]?.title) return null;
+      return {
+        href: routePath(entryId),
+        label: page[catalogKey(lang)].title,
+      };
+    })
+    .filter(Boolean);
 
   const popularSymbols = (siteConfig.seoLinking?.featuredSymbols || [])
     .map((symbolId) => {
@@ -317,6 +299,7 @@ function renderFooter(context) {
     '                    <h4 class="font-serif text-2xl text-dream-cream">Noctalia</h4>',
     '                </a>',
     `                <p class="text-sm text-gray-500 max-w-xs mb-6">${escapeHtml(locale.footerTagline)}</p>`,
+    `                <nav class="noctalia-footer-links" aria-label="${escapeHtml(locale.footerResources)}">${explorationLinks(context).map(link => renderExploreLink(link)).join('')}</nav>`,
     '                <div class="flex gap-4">',
     socialLinks,
     '                </div>',

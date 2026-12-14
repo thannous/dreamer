@@ -1601,7 +1601,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: t.symbols, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: SHARED_LOCALES[lang].explore.dictionary, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: symbolData.name, item: `https://noctalia.app/${lang}/${CONFIG.symbolsPath[lang]}/${symbolData.slug}` }
     ]
   };
@@ -1737,7 +1737,7 @@ ${heroPictureHtml}
                         <ol class="flex items-center gap-2 flex-wrap">
                             <li><a href="${homePath}" class="hover:text-dream-salmon transition-colors">${t.home}</a></li>
                             <li class="text-purple-400">/</li>
-                            <li><a href="/${lang}/guides/${t.dictionary_slug}" class="hover:text-dream-salmon transition-colors">${t.symbols}</a></li>
+                            <li><a href="/${lang}/guides/${t.dictionary_slug}" class="hover:text-dream-salmon transition-colors">${SHARED_LOCALES[lang].explore.dictionary}</a></li>
                             <li class="text-purple-400">/</li>
                             <li><span class="text-dream-cream">${escapeHtml(symbolData.name)}</span></li>
                         </ol>
@@ -2148,7 +2148,7 @@ function generateCategoryPage(categoryId, symbolsInCategory, allCategories, i18n
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: t.symbols, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: SHARED_LOCALES[lang].explore.dictionary, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: categoryName, item: `https://noctalia.app/${lang}/${CONFIG.symbolsPath[lang]}/${categorySlug}` }
     ]
   };
@@ -2472,7 +2472,7 @@ ${renderNavigation(shellContext)}
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
-                        <a href="/${lang}/guides/${t.dictionary_slug}">${t.symbols}</a>
+                        <a href="/${lang}/guides/${t.dictionary_slug}">${SHARED_LOCALES[lang].explore.dictionary}</a>
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
@@ -2697,7 +2697,7 @@ function generateCurationPage(page, allSymbols, i18n, lang) {
   const currentPaths = Object.fromEntries(
     CONFIG.languages.map(l => [l, `/${l}/guides/${page.slugs[l]}`])
   );
-  const shellContext = createGeneratedShellContext(lang, currentPaths);
+  const shellContext = createGeneratedShellContext(lang, currentPaths, 'guides');
 
   const symbolCardsHtml = resolvedSymbols.map(s => {
     const symbolData = s[lang];
@@ -2749,7 +2749,7 @@ function generateCurationPage(page, allSymbols, i18n, lang) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: t.symbols, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: shellContext.locale.explore.dictionary, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: pageData.title, item: `https://noctalia.app/${lang}/guides/${slug}` }
     ]
   };
@@ -3069,7 +3069,7 @@ ${renderNavigation(shellContext)}
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
-                        <a href="/${lang}/guides/${t.dictionary_slug}">${t.symbols}</a>
+                        <a href="/${lang}/guides/${t.dictionary_slug}">${shellContext.locale.explore.dictionary}</a>
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
