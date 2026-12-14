@@ -22,9 +22,9 @@ const settings: Record<DreamTheme, readonly Landscape[]> = {
 };
 
 // Keep a journal with no identified motifs varied, without inferring any new symbols.
-function backdrop(dream: DreamAnalysis | undefined) {
+function backdrop(dream: DreamAnalysis | undefined): Landscape {
   if (!dream) return 'forest';
-  const options = settings[dream.theme] ?? settings.mystical;
+  const options = settings[dream.theme ?? 'mystical'] ?? settings.mystical;
   const date = new Date(dream.id);
   return options[(date.getFullYear() + date.getMonth()) % options.length];
 }

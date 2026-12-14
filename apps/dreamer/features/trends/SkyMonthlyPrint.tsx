@@ -42,7 +42,7 @@ function Edition({ book, page, t }: { book: Book; page: Page; t: SkyText['t'] })
       {book.status === 'error' ? (
         <Text accessibilityLiveRegion="polite" style={styles.note}>{t('trends.print.unavailable')}</Text>
       ) : null}
-      {confirm ? <Text style={styles.note}>{t('trends.print.disclosure')}</Text> : null}
+      {confirm ? <Text testID="trends.print.disclosure" style={styles.note}>{t('trends.print.disclosure')}</Text> : null}
       <View style={styles.actions}>
         {confirm ? (
           <PressableScale accessibilityRole="button" style={styles.action} onPress={() => setConfirm(false)}>
@@ -149,7 +149,7 @@ function Engraving({ page, book, props }: { page: Page; book: Book; props: Print
           select={i => { setShown(null); setSelected(i); }}
           label={`${formatNumber(start + 1)}–${formatNumber(start + entries.length)} / ${formatNumber(total)}`} />
       ) : null}
-      <View style={styles.actions}>
+      <View style={[styles.actions, styles.bar]}>
         {!reduced && total > 1 ? (
           <PressableScale style={styles.action} accessibilityRole="button" testID="trends.print.replay"
             onPress={() => { setSelected(replay ? current : 0); setShown(replay ? null : 1); }}>
@@ -174,6 +174,7 @@ function Year({ months, current, select, props }: {
   })), [months, year, language]);
   const page = pages.find(p => p.month === current)!;
   const book = usePrintEditions(printOwner, year, t);
+  const [compact, setCompact] = useState(false);
   const years = [...new Set(months.map(m => new Date(m.month).getFullYear()))].reverse();
   return (
     <>
@@ -185,12 +186,13 @@ function Year({ months, current, select, props }: {
               select={i => select(months.find(m => new Date(m.month).getFullYear() === years[i])!.month)}
               label={formatDate(current, { year: 'numeric' })} />
           ) : null}
-          <View style={styles.tiles} accessibilityRole="tablist" accessibilityLabel={t('trends.voyage.print')}>
+          <View style={styles.tiles} accessibilityRole="tablist" accessibilityLabel={t('trends.voyage.print')}
+            onLayout={e => setCompact(e.nativeEvent.layout.width < 6 * 44)}>
             {pages.map(p => (
               <PressableScale key={p.month} hitSlop={0} accessibilityRole="tab" testID={`trends.print.tile.${p.number}`}
                 accessibilityState={{ selected: p.month === current }} aria-selected={p.month === current}
                 accessibilityLabel={formatDate(p.month, { month: 'long', year: 'numeric' })}
-                onPress={() => select(p.month)} style={styles.tile}>
+                onPress={() => select(p.month)} style={[styles.tile, compact && styles.compact]}>
                 <View style={[styles.mini, p.month === current && styles.active]}>
                   <View style={styles.picture}>
                     <PrintArtwork thumbnail design={p.design} edition={book.images[p.number]} />
@@ -233,16 +235,18 @@ const styles = StyleSheet.create({
   total: { color: skyInk.ochre, fontSize: 16, lineHeight: 22, fontFamily: Fonts.lora.regularItalic, textAlign: 'center' },
   print: { width: '100%', maxWidth: 310, aspectRatio: 1 },
   star: { position: 'absolute', marginTop: -22, marginLeft: -22, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  note: { ...skyType.caption, color: skyInk.navy, paddingHorizontal: 14 },
+  note: { ...skyType.caption, color: skyInk.navy, paddingHorizontal: 14, maxWidth: '100%' },
   emotion: { ...skyType.caption, fontFamily: Fonts.lora.regularItalic, color: skyInk.ochre, paddingHorizontal: 12 },
-  story: { alignItems: 'center', gap: 2 },
-  edition: { alignItems: 'center', gap: 4 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' },
-  action: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 44, paddingHorizontal: 9, justifyContent: 'center' },
+  story: { width: '100%', alignItems: 'center', gap: 2 },
+  bar: { width: '100%' },
+  edition: { width: '100%', alignItems: 'center', gap: 4 },
+  actions: { maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' },
+  action: { maxWidth: '100%', flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 44, paddingHorizontal: 9, justifyContent: 'center' },
   link: { ...skyType.hint, color: skyInk.ochre, flexShrink: 1 },
   album: { marginTop: 4, borderTopColor: '#c4aa80', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, width: '95%' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: 6 },
   tile: { minWidth: 44, width: '16.66%', alignItems: 'center', gap: 3 },
+  compact: { width: '33.33%' },
   mini: { width: '93%', maxWidth: 63, aspectRatio: 1, padding: 2, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 60 },
   active: { borderColor: skyInk.ochre },
   picture: { flex: 1, width: '100%' },

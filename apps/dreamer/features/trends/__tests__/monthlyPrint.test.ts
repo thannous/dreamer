@@ -63,6 +63,7 @@ describe('personal monthly woodcuts', () => {
   it('varies sparse months with the same theme without inventing detected symbols', () => {
     const prints = [1, 2, 3].map(month => designPrint([entry(month, 7, [])], 'fr'));
     expect(new Set(prints.map(print => print.setting)).size).toBe(3);
+    expect(designPrint([{ ...entry(1, 7, []), theme: undefined }], 'fr')).toEqual(prints[0]);
     for (const print of prints) {
       expect(print.setting).not.toBe('ocean');
       expect(print.motifs).toEqual([]);

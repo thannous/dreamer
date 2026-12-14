@@ -267,7 +267,13 @@ test('the monthly print gallery follows each journal year and only illustrates a
   await expect(control('title')).toHaveText('The stag in the clearing');
   await expect(control('story')).toContainText('2 dreams');
   await info.attach('personal-month', { body: await page.getByTestId('trends.print').screenshot(), contentType: 'image/png' });
+  await page.setViewportSize({ width: 320, height: 844 });
   await control('create').click();
+  await expect(control('disclosure')).toContainText('Google Gemini');
+  await expect.poll(() => control('disclosure').evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.left >= 0 && box.right <= innerWidth && el.scrollWidth <= el.clientWidth;
+  })).toBe(true);
   await page.getByTestId('trends.print').getByRole('button', { name: 'Cancel' }).click();
   await expect(control('edition')).toHaveCount(0);
   await control('create').click();
