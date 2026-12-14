@@ -2,6 +2,8 @@ import { HttpError } from '@/shared/network/http';
 import { analysisPreviewRefusal, fetchAnalysisPreview } from '@/apps/dreamer/features/analysis/preview';
 
 const mockFetch = jest.fn();
+const mockConsent = jest.fn(async () => true);
+jest.mock('@/apps/dreamer/core/lib/aiConsent', () => ({ hasAiConsent: () => mockConsent() }));
 let mockMode = false;
 jest.mock('@/apps/dreamer/core/lib/apiSession', () => ({ fetchJSONWithSession: (...args: unknown[]) => mockFetch(...args) }));
 jest.mock('@/shared/network/config', () => ({ getApiBaseUrl: () => 'https://api.test/functions/v1/api' }));
@@ -30,8 +32,11 @@ it('reads a dream’s preview, and prepares one only when asked', async () => {
     method: 'POST', body: { dreamId: 7, lang: 'fr' }, timeoutMs: 10000,
   }));
   await fetchAnalysisPreview({ remoteDreamId: 7, lang: 'fr', prepare: true });
+  expect(mockFetch.mock.calls[0][1].beforeRequest).toBeUndefined();
+  mockConsent.mockResolvedValueOnce(false);
+  await expect(mockFetch.mock.calls[1][1].beforeRequest()).rejects.toMatchObject({ name: 'AiConsentWithdrawnError' });
   // Preparing waits for the reading and is never retried: a retry would pay twice.
-  expect(mockFetch.mock.calls[1][1]).toEqual(expect.objectContaining({ body: { dreamId: 7, lang: 'fr', prepare: true }, retries: 0, timeoutMs: 65000 }));
+  expect(mockFetch.mock.calls[1][1]).toEqual(expect.objectContaining({ body: { dreamId: 7, lang: 'fr', prepare: true, aiConsentVersion: 3 }, retries: 0, timeoutMs: 65000 }));
 });
 
 it('accepts a preview only in the shape a free account may see', async () => {

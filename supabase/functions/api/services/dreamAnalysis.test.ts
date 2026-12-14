@@ -150,6 +150,87 @@ const claudeMessage = (text: string, stopReason = 'end_turn') => new Response(JS
 
 const geminiAnalysis = (title: string) => new Response(JSON.stringify({ status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ title, interpretation: 'A remembered scene.' }) }] }] }), { headers: { 'Content-Type': 'application/json' } });
 
+Deno.test('Hydrogen uses a single private, low-thinking interaction with the requested illustration schema', async () => {
+  const original = globalThis.fetch;
+  const calls: Request[] = [];
+  globalThis.fetch = async (input, init) => {
+    calls.push(new Request(input, init));
+    return geminiAnalysis('Open door');
+  };
+  try {
+    for (const direct of [true, false]) {
+      const reading = await runDreamAnalysis({
+        geminiApiKey: 'synthetic-only', transcript: 'A green door.', lang: 'en', route: 'test',
+        illustrationFromTranscript: direct,
+      });
+      const request = calls.at(-1)!;
+      const body = await request.json();
+      assertEquals(new URL(request.url).hostname, 'generativelanguage.googleapis.com');
+      assertEquals(body.model, 'gemini-4-hydrogen');
+      assertEquals(body.generation_config, { thinking_level: 'low', max_output_tokens: 8192 });
+      assertEquals(body.store, false);
+      assertStringIncludes(body.system_instruction, 'knitting a ladder');
+      assertStringIncludes(body.input, 'A green door.');
+      assertEquals(body.response_format.mime_type, 'application/json');
+      assertEquals('imagePrompt' in body.response_format.schema.properties, !direct);
+      assertEquals(body.response_format.schema.required.includes('imagePrompt'), !direct);
+      assertEquals(reading.title, 'Open door');
+      assertEquals(reading.imagePrompt === '', direct);
+    }
+    assertEquals(calls.length, 2);
+  } finally { globalThis.fetch = original; }
+});
+
+Deno.test('Hydrogen failures expose only refundable codes, with no second call or provider change', async () => {
+  const original = globalThis.fetch;
+  const hosts: string[] = [];
+  const replies: [number, unknown, string][] = [
+    [200, { status: 'incomplete', output_text: '{"title":"X","interpretation":"Y"}' }, 'ANALYSIS_INVALID_OUTPUT'],
+    [200, { status: 'completed', output_text: 'private invalid JSON' }, 'ANALYSIS_INVALID_OUTPUT'],
+    [200, { status: 'completed', output_text: 'null' }, 'ANALYSIS_INVALID_OUTPUT'],
+    [200, { status: 'failed', error: { code: 'safety' } }, 'ANALYSIS_PROVIDER_REFUSED'],
+    [403, { error: { message: 'private' } }, 'ANALYSIS_CONFIGURATION_ERROR'],
+    [429, { error: { message: 'private' } }, 'ANALYSIS_PROVIDER_OVERLOADED'],
+    [503, { error: { message: 'private' } }, 'ANALYSIS_PROVIDER_UNAVAILABLE'],
+  ];
+  try {
+    for (const [status, response, code] of replies) {
+      globalThis.fetch = async (input, init) => {
+        hosts.push(new URL(new Request(input, init).url).hostname);
+        return Response.json(response, { status });
+      };
+      const failure = await assertRejects(() => runDreamAnalysis({
+        geminiApiKey: 'synthetic-only', transcript: 'A private dream.', lang: 'en', route: 'test',
+      }), Error, 'please retry');
+      assertEquals((failure as Error & { code?: string }).code, code);
+      assertEquals(failure.message.includes('private'), false);
+    }
+    assertEquals(hosts, replies.map(() => 'generativelanguage.googleapis.com'));
+  } finally { globalThis.fetch = original; }
+});
+
+Deno.test('Hydrogen cancels stalled I/O without an automatic retry', async () => {
+  const original = globalThis.fetch;
+  let attempts = 0;
+  globalThis.fetch = (input, init) => {
+    attempts++;
+    const request = new Request(input, init);
+    return new Promise((_, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout was not applied')), 1500);
+      request.signal.addEventListener('abort', () => {
+        clearTimeout(timer);
+        reject(request.signal.reason);
+      });
+    });
+  };
+  try {
+    await assertRejects(() => runDreamAnalysis({
+      geminiApiKey: 'synthetic-only', timeoutMs: 40, transcript: 'A door.', lang: 'en', route: 'test',
+    }), Error, 'Request timeout');
+    assertEquals(attempts, 1);
+  } finally { globalThis.fetch = original; }
+});
+
 Deno.test('with an Anthropic key, analysis runs on Claude Haiku at medium effort and keeps three excerpts', async () => {
   const originalFetch = globalThis.fetch;
   const source = 'I rode a red bird with a crocodile head. A forest was below.';
@@ -237,7 +318,7 @@ Deno.test('a stalled Claude analysis gives up at its timeout without Gemini', as
     return new Promise((_, reject) => request.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
   };
   try {
-    await assertRejects(() => runDreamAnalysis({ anthropicApiKey: 'synthetic-anthropic-key', claudeTimeoutMs: 50, transcript: 'A door.', lang: 'en', route: 'test' }), Error, 'Request timeout');
+    await assertRejects(() => runDreamAnalysis({ anthropicApiKey: 'synthetic-anthropic-key', timeoutMs: 50, transcript: 'A door.', lang: 'en', route: 'test' }), Error, 'Request timeout');
     assertEquals(hosts, ['api.anthropic.com']);
   } finally {
     globalThis.fetch = originalFetch;

@@ -1,6 +1,6 @@
 import { aiLanguageName, type AiLanguage, localizedForAi } from '../lib/aiLanguage.ts';
 import { describeDreamThemes, LEGACY_DREAM_THEMES, normalizeDreamTheme } from '../lib/dreamThemes.ts';
-import { CLAUDE_MODELS } from '../lib/models.ts';
+import { allowsGoogleAnalysis, CLAUDE_MODELS, GEMINI_ANALYSIS } from '../lib/models.ts';
 import { ANALYZE_DREAM_SCHEMA, DREAM_TYPE_VALUES, withDreamThemes } from '../lib/schemas.ts';
 import { DREAM_SYMBOL_IDS } from '../lib/dreamSymbolIds.ts';
 import {
@@ -9,7 +9,9 @@ import {
   normalizePersonalSymbolKey,
   type KnownDreamSymbol,
 } from '../lib/dreamSymbols.ts';
-import { ClaudeInvalidOutputError, requestClaudeJson, runClaudeOnly } from './claude.ts';
+import { InvalidTextOutputError, TextRequestError } from '../lib/textAnalysisRefund.ts';
+import { requestClaudeJson, requireAnthropicApiKey, runClaudeOnly } from './claude.ts';
+import { runHydrogenAnalysis } from './geminiAnalysis.ts';
 
 const ANALYSIS_SYSTEM_INSTRUCTIONS: Record<AiLanguage, string> = {
   en: 'You are an empathetic assistant helping people reflect on their own dream accounts. Return ONLY valid JSON.',
@@ -286,13 +288,25 @@ export const keepStoredDreamClass = (
   };
 };
 
-export const CLAUDE_SYNC_ANALYSIS_TIMEOUT_MS = CLAUDE_MODELS.analysis.timeoutMs;
+export const SYNC_ANALYSIS_TIMEOUT_MS = GEMINI_ANALYSIS.timeoutMs;
 
-export const runDreamAnalysis = async (options: {
-  /** Required provider credential. Missing configuration fails closed. */
-  anthropicApiKey?: string | null;
-  /** Server budget, shorter than the app deadline. */
-  claudeTimeoutMs?: number;
+type AnalysisCredentials = { geminiApiKey: string } | { anthropicApiKey: string };
+
+/** Choose once, before claiming quota. A missing key or a failed call never changes the recipient. */
+export function analysisCredentials(
+  aiConsentVersion: unknown,
+  keys: { geminiApiKey?: string; anthropicApiKey?: string | null } = {},
+): AnalysisCredentials {
+  if (allowsGoogleAnalysis(aiConsentVersion)) {
+    const geminiApiKey = (keys.geminiApiKey ?? Deno.env.get('GEMINI_API_KEY'))?.trim();
+    if (!geminiApiKey) throw new TextRequestError(503, 'ANALYSIS_CONFIGURATION_ERROR');
+    return { geminiApiKey };
+  }
+  return { anthropicApiKey: requireAnthropicApiKey(keys.anthropicApiKey === null ? '' : keys.anthropicApiKey) };
+}
+
+export const runDreamAnalysis = async (options: AnalysisCredentials & {
+  timeoutMs?: number;
   transcript: string;
   lang: string;
   route: string;
@@ -303,7 +317,7 @@ export const runDreamAnalysis = async (options: {
   knownSymbols?: readonly KnownDreamSymbol[];
   illustrationFromTranscript?: boolean;
 }): Promise<StructuredDreamAnalysis> => {
-  const { anthropicApiKey, transcript, lang, route, themes = LEGACY_DREAM_THEMES, knownSymbols = [] } = options;
+  const { transcript, lang, route, themes = LEGACY_DREAM_THEMES, knownSymbols = [] } = options;
   const langName = aiLanguageName(lang);
   const systemInstruction = analysisSystemInstruction(lang);
   const includeImagePrompt = options.illustrationFromTranscript !== true;
@@ -318,21 +332,31 @@ export const runDreamAnalysis = async (options: {
   };
   const normalizeOptions = { transcript, lang, truncatedForPrompt: options.truncatedForPrompt, themes };
 
+  const parse = (text: string) => {
+    const decoded = JSON.parse(text);
+    if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) throw new InvalidTextOutputError();
+    const value = normalizeDreamAnalysis(keepAcceptedQuoteExcerpts(decoded), normalizeOptions);
+    if (!includeImagePrompt) {
+      value.imagePrompt = '';
+      value.promptVersion = DIRECT_ILLUSTRATION_ANALYSIS_PROMPT_VERSION;
+    }
+    return value;
+  };
+
+  if ('geminiApiKey' in options) {
+    return await runHydrogenAnalysis({
+      apiKey: options.geminiApiKey, route, prompt, systemInstruction, schema, timeoutMs: options.timeoutMs, parse,
+    });
+  }
   const config = CLAUDE_MODELS.analysis;
   return await runClaudeOnly({
-    route, anthropicApiKey, config,
+    route, anthropicApiKey: options.anthropicApiKey, config,
     claude: async (apiKey) => {
       const { text, usage } = await requestClaudeJson({
         apiKey, ...config, system: systemInstruction, prompt, schema,
-        timeoutMs: options.claudeTimeoutMs ?? config.timeoutMs,
+        timeoutMs: options.timeoutMs ?? config.timeoutMs,
       });
-      const analysis = keepAcceptedQuoteExcerpts(JSON.parse(text) as Record<string, unknown>);
-      const value = normalizeDreamAnalysis(analysis, normalizeOptions);
-      if (!includeImagePrompt) {
-        value.imagePrompt = '';
-        value.promptVersion = DIRECT_ILLUSTRATION_ANALYSIS_PROMPT_VERSION;
-      }
-      return { value, usage };
+      return { value: parse(text), usage };
     },
   });
 };
@@ -344,7 +368,7 @@ export const normalizeDreamAnalysis = (
 ): StructuredDreamAnalysis => {
   const { transcript, lang, themes = LEGACY_DREAM_THEMES } = options;
   if (!analysis.title || !analysis.interpretation) {
-    throw new ClaudeInvalidOutputError('Missing required fields in model response');
+    throw new InvalidTextOutputError('Missing required fields in model response');
   }
 
   const theme = normalizeDreamTheme(analysis.theme, themes);
@@ -369,7 +393,7 @@ export const normalizeDreamAnalysis = (
     const value = result[field].trim();
     result[field] = value;
     if ((required && !value) || Array.from(value).length > limit) {
-      throw new ClaudeInvalidOutputError(`Invalid analysis field: ${field}`);
+      throw new InvalidTextOutputError(`Invalid analysis field: ${field}`);
     }
   }
   return result;

@@ -220,6 +220,14 @@ Deno.test('without prepare, it only says a preview can be prepared and costs not
   assertEquals([calls.analyze, calls.admit, calls.quota, previews.length], [0, 0, 0, 0]);
 });
 
+Deno.test('a preview with v3 consent uses Hydrogen without an Anthropic key', async () => {
+  const { ctx, deps, calls } = setup();
+  const response = await handleAnalysisPreview(ctx({ ...prepare, aiConsentVersion: 3 }), { ...deps, anthropicApiKey: null });
+  assertEquals(response.status, 200);
+  assertEquals(calls.analyzeOptions[0].geminiApiKey, 'gemini-key');
+  assertEquals(calls.analyzeOptions[0].anthropicApiKey, undefined);
+});
+
 Deno.test('prepares the analysis once and gives its title, first sentence, symbols and painted band only', async () => {
   const { ctx, deps, previews, calls } = setup();
   const response = await handleAnalysisPreview(ctx(prepare), deps);
@@ -248,8 +256,8 @@ Deno.test('prepares the analysis once and gives its title, first sentence, symbo
   assertEquals(calls.analyzeOptions[0].route, '/analysis-preview');
   assertEquals(calls.analyzeOptions[0].lang, 'fr');
   assertEquals(calls.analyzeOptions[0].knownSymbols, [{ key: 'glass-river', name: 'Rivière de verre' }]);
-  // Like the other synchronous analyses, Claude has twenty seconds before Gemini takes over.
-  assertEquals(calls.analyzeOptions[0].claudeTimeoutMs, 35_000);
+  assertEquals(calls.analyzeOptions[0].anthropicApiKey, 'synthetic-key');
+  assertEquals(calls.analyzeOptions[0].timeoutMs, 35_000);
 
   // Read again, prepared or not: the same preview, no second writing.
   const again = await (await handleAnalysisPreview(ctx({ dreamId: 7, lang: 'fr' }), deps)).json();

@@ -45,7 +45,7 @@ const translations: Record<string, string> = {
     'common.clear': 'Limpar',
     'common.cancel': 'Cancelar',
     'ai_consent.title': "Dar vida ao seu sonho?",
-    'ai_consent.message': "O Noctalia usa IA para analisar e ilustrar seu sonho. Ele pode enviar seu relato ou suas mensagens aos parceiros de IA (Anthropic para o texto, Google para as imagens).\n\nSeu nome, seu e-mail e sua conta nunca são enviados junto. Seu diário funciona sem IA, e você pode mudar de ideia a qualquer momento em Ajustes.",
+    'ai_consent.message': "O Noctalia usa IA para analisar e ilustrar seu sonho. Ele pode enviar seu relato ou suas mensagens aos parceiros de IA (Google ou Anthropic para a análise, Anthropic para a conversa e Google para as imagens).\n\nSeu nome, seu e-mail e sua conta nunca são enviados junto. Seu diário funciona sem IA, e você pode mudar de ideia a qualquer momento em Ajustes.",
     'ai_consent.accept': "Aceitar e continuar",
     'ai_consent.decline': "Agora não",
     'ai_consent.details_show': "Ver detalhes",

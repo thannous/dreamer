@@ -6,6 +6,8 @@ import { aiConsentDisclosure, isolateWeb } from '../web-fixtures';
 // accepting a later request must produce a reading without losing that story.
 test('declining AI preserves the saved dream and accepting later analyzes it once', { tags: ['consent', 'recovery'] }, async ({ app, browser, screen }) => {
   await isolateWeb(browser, app);
+  // A grant for the older disclosure cannot silently authorize a new analysis provider.
+  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v2', 'granted'));
   await app.open();
   await screen.getByTestId('btn.onboarding.intro.next').tap();
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
@@ -38,13 +40,13 @@ test('declining AI preserves the saved dream and accepting later analyzes it onc
     await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
     await expect(consent).toBeHidden();
     await expect(screen.getByTestId('component.dreamDetail.readingZone')).toBeHidden();
-    expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBeNull();
+    expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v3'))).toBeNull();
     await screen.getByTestId('btn.dream.primaryCta').tap();
     await expect(consent).toBeVisible();
     await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
     await expect(screen.getByTestId('component.dreamDetail.readingZone')).toContainText(/\S[\s\S]{80}/);
     await expect(consent).toBeHidden();
-    expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBe('granted');
+    expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v3'))).toBe('granted');
     await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
     expect(browserDialogs).toEqual([]);
     await app.screenshot('consent-recovered-with-original-story');

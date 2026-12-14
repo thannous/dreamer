@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Platform } from 'react-native';
+import { AI_CONSENT_VERSION } from './aiConsentVersion';
 
 /**
  * One-time permission before a dream is shared with the third-party AI providers.
@@ -15,12 +16,12 @@ import { Alert, Platform } from 'react-native';
  * user turns AI off in Settings, Android asks like the other platforms, so neither an
  * automatic question nor background work can turn it back on silently.
  *
- * v2 (2026-10-19): a v1 grant is asked once more; a v2 grant is never asked again
- * unless it is withdrawn in Settings, after which the next AI action asks again.
+ * v3 discloses that Google or Anthropic may analyze the dream. Earlier decisions
+ * require a new answer, including an explicit Android withdrawal under v2.
  *
  * The web E2E fixtures pre-grant this key outside the consent journey.
  */
-export const AI_CONSENT_STORAGE_KEY = 'noctalia.aiConsent.v2';
+export const AI_CONSENT_STORAGE_KEY = 'noctalia.aiConsent.v' + AI_CONSENT_VERSION;
 const STORAGE_KEY = AI_CONSENT_STORAGE_KEY;
 const GRANTED = 'granted';
 // Android only: an explicit withdrawal, which brings the prompt back there.
@@ -115,10 +116,11 @@ export async function hasAiConsent(): Promise<boolean> {
   return granted;
 }
 
-async function wasWithdrawn(): Promise<boolean> {
+async function needsAndroidPrompt(): Promise<boolean> {
   if (withdrawn !== null) return withdrawn;
   try {
-    return (await AsyncStorage.getItem(STORAGE_KEY)) === WITHDRAWN;
+    if ((await AsyncStorage.getItem(STORAGE_KEY)) === WITHDRAWN) return true;
+    return (await AsyncStorage.getItem('noctalia.aiConsent.v2')) != null;
   } catch {
     // An unreadable withdrawal is not permission: require an explicit answer.
     return true;
@@ -131,7 +133,7 @@ export async function requestAiConsent(t: Translate): Promise<boolean> {
   const consented = await hasAiConsent();
   if (asked !== decision) return granted === true;
   if (consented) return true;
-  const silent = Platform.OS === 'android' && !(await wasWithdrawn());
+  const silent = Platform.OS === 'android' && !(await needsAndroidPrompt());
   // A decision taken while either storage read was pending stays authoritative.
   if (asked !== decision) return granted === true;
   // Several entry points can fire together (auto-sent chat topic, analysis after save).
@@ -148,7 +150,7 @@ export async function requestAiConsent(t: Translate): Promise<boolean> {
       void writeStorage(() => AsyncStorage.setItem(STORAGE_KEY, GRANTED)).catch(() => undefined);
       resolve(true);
     };
-    // Android needs no separate AI disclosure until the user turns AI off.
+    // Keep the first-action behavior for new Android installations.
     if (silent) {
       accept();
       return;

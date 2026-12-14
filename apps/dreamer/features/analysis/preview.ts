@@ -1,3 +1,6 @@
+import { AI_CONSENT_VERSION } from '@/apps/dreamer/core/lib/aiConsentVersion';
+import { hasAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
+import { AiConsentWithdrawnError } from '@/shared/network/errors';
 import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
 import { getApiBaseUrl } from '@/shared/network/config';
 import { isMockModeEnabled } from '@/shared/platform/env';
@@ -121,7 +124,13 @@ export async function fetchAnalysisPreview(options: {
   if (isMockModeEnabled()) return mockPreview(options.remoteDreamId, options.lang, options.prepare === true);
   const result = await fetchJSONWithSession<unknown>(`${getApiBaseUrl()}/analysis-preview`, {
     method: 'POST',
-    body: { dreamId: options.remoteDreamId, lang: options.lang, ...(options.prepare ? { prepare: true } : {}) },
+    body: {
+      dreamId: options.remoteDreamId, lang: options.lang,
+      ...(options.prepare ? { prepare: true, aiConsentVersion: AI_CONSENT_VERSION } : {}),
+    },
+    ...(options.prepare ? { beforeRequest: async () => {
+      if (!(await hasAiConsent())) throw new AiConsentWithdrawnError();
+    } } : {}),
     ...(options.prepare ? NETWORK_REQUEST_POLICIES.analysisPreviewPrepare : NETWORK_REQUEST_POLICIES.analysisPreviewRead),
     readOnly: options.prepare !== true,
     signal: options.signal,

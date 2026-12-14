@@ -127,7 +127,7 @@ test('a guest personal note survives an old create receipt and reload until acco
       if (await later.isVisible()) await later.click();
       await expect(savedStory).toContainText(story);
       await expect(page.getByTestId('component.dreamDetail.readingZone')).toBeHidden();
-      expect(await page.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBeNull();
+      expect(await page.evaluate(() => localStorage.getItem('noctalia.aiConsent.v3'))).toBeNull();
       await page.getByTestId('dream.note.add').click();
       await page.getByTestId('dream.note.input').fill(noteText);
       await page.getByTestId('dream.note.save').click();

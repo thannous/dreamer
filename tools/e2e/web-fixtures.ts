@@ -6,9 +6,9 @@ import { webLocale } from './web-engine.ts';
 // The AI consent modal must name where the dream goes (App Review 5.1.2(i), Google
 // Play's User Data policy): check that mention in the run's locale, not the whole text.
 const aiConsentDisclosures: Record<string, string> = {
-  'fr-FR': 'envoyer ton récit ou tes messages à ses partenaires IA (Anthropic pour le texte, Google pour les images)',
-  'de-DE': 'deinen Traumtext oder deine Nachrichten an seine KI-Partner senden (Anthropic für Text, Google für Bilder)',
-  'en-US': 'send your dream text or messages to its AI partners (Anthropic for text, Google for images)',
+  'fr-FR': 'envoyer ton récit ou tes messages à ses partenaires IA (Google ou Anthropic pour l’analyse, Anthropic pour la discussion et Google pour les images)',
+  'de-DE': 'deinen Traumtext oder deine Nachrichten an seine KI-Partner senden (Google oder Anthropic für die Analyse, Anthropic für den Chat und Google für Bilder)',
+  'en-US': 'send your dream text or messages to its AI partners (Google or Anthropic for analysis, Anthropic for chat and Google for images)',
 };
 export const aiConsentDisclosure = aiConsentDisclosures[webLocale] ?? aiConsentDisclosures['en-US'];
 

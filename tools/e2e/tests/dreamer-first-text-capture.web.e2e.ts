@@ -56,7 +56,7 @@ async function firstEditor({ app, browser, screen }: Fixtures) {
   // The intro's "Passer l'introduction" opens the journal; capture is one tab away.
   const skip = screen.getByRole('button', 'Passer l’introduction', { exact: true, visible: true });
   await expect(skip).toBeVisible();
-  expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBeNull();
+  expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v3'))).toBeNull();
   await markObservation(browser, 'before-skip');
   await skip.tap();
   await screen.getByTestId('tab.addDream', { visible: true }).tap();

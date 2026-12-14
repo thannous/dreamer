@@ -1,3 +1,4 @@
+import { AI_CONSENT_VERSION } from '@/apps/dreamer/core/lib/aiConsentVersion';
 import { hasAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
 import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import { createStreamingTextPublisher } from '@/apps/dreamer/features/chat/streamingTextPublisher';
@@ -156,6 +157,7 @@ function buildAnalysisRequestBody(
     transcript,
     lang,
     themes: DREAM_THEMES,
+    aiConsentVersion: AI_CONSENT_VERSION,
     ...(fingerprint && { fingerprint }),
     ...(context?.remoteDreamId != null ? { remoteDreamId: context.remoteDreamId } : {}),
     ...(context?.analysisRequestId ? { analysisRequestId: context.analysisRequestId } : {}),
@@ -211,7 +213,7 @@ export async function submitDreamAnalysisJob(
 ): Promise<AnalysisJobCommandResponse> {
   return fetchWithSessionHeaders<AnalysisJobCommandResponse>('/analysis-jobs', {
     method: 'POST',
-    body: request,
+    body: { ...request, aiConsentVersion: AI_CONSENT_VERSION },
     ...NETWORK_REQUEST_POLICIES.analysisJobCommand,
   });
 }

@@ -61,7 +61,7 @@
 <p>Voici ce qu'indique notre <a class="text-dream-salmon hover:underline" href="/fr/politique-confidentialite">politique de confidentialité</a>, point par point :</p>
 <ul>
 <li><strong>Audio :</strong> la dictée utilise la reconnaissance vocale de l'appareil ou du navigateur, qui peut traiter la voix localement ou la transmettre à son fournisseur. Certaines versions de l'application peuvent aussi envoyer temporairement l'audio à Google Cloud Speech-to-Text via Noctalia.</li>
-<li><strong>Fournisseurs d'IA :</strong> le texte des rêves part chez Anthropic (Claude) pour l'analyse et la discussion, et chez Google (Gemini) pour les images et, si nécessaire, préparer leurs instructions à partir du rêve. L'analyse, la discussion et les images n'ont lieu qu'après votre accord dans l'application.</li>
+<li><strong>Fournisseurs d'IA :</strong> Google (Gemini) ou Anthropic (Claude) peuvent analyser le texte de votre rêve. Anthropic assure la discussion. Google crée les images et peut préparer leurs instructions à partir du récit. Ces fonctions nécessitent votre accord dans l’application.</li>
 <li><strong>Entraînement :</strong> l'entraînement des modèles généraux est désactivé quand le service le permet.</li>
 <li><strong>Suppression :</strong> la <a class="text-dream-salmon hover:underline" href="/fr/suppression-compte">suppression du compte</a> se fait dans les Paramètres ; les données sont en général effacées sous 30 jours.</li>
 <li><strong>Publicité et hébergement :</strong> le journal est hébergé dans l'UE, sans revente de données ni publicité ciblée.</li>

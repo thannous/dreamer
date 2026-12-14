@@ -37,7 +37,10 @@ test('a first Dreamer reading publishes its parallel illustration', async ({ app
     .eq('dream_id', inserted.data.id).order('job_type');
   if (error) throw error;
   expect(jobs).toHaveLength(2);
-  expect(jobs[0]).toMatchObject({ job_type: 'analyze_dream', status: 'succeeded', attempt_count: 1 });
+  expect(jobs[0]).toMatchObject({
+    job_type: 'analyze_dream', status: 'succeeded', attempt_count: 1,
+    request_payload: { aiConsentVersion: 3 },
+  });
   expect(jobs[1]).toMatchObject({
     job_type: 'generate_image', client_request_id: jobs[0].client_request_id, status: 'succeeded', attempt_count: 1,
     request_payload: { analysisTranscriptSha256: jobs[0].request_payload.transcript_sha256 },

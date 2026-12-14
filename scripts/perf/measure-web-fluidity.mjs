@@ -242,7 +242,7 @@ async function run(browser, baseURL, index) {
     locale: 'en-US',
     serviceWorkers: 'block',
   });
-  await context.addInitScript(() => window.localStorage.setItem('noctalia.aiConsent.v2', 'granted'));
+  await context.addInitScript(() => window.localStorage.setItem('noctalia.aiConsent.v3', 'granted'));
   await context.addInitScript(instrument, attribute);
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
