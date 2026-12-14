@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // A reference identifies a known template. It never gives a test credit for
-// passing. Every pack still opens its actual mobile page and checks its content.
+// passing. All six documents of every pack are still checked against the catalogue.
 type Hashes = Record<string, string>;
 type Snapshot = { files: Hashes; servedOutputs: Hashes; revision: string };
 type Reference = { revision: string; shared: string; pages: Hashes };
@@ -14,6 +14,9 @@ const routes = [
   ['de', 'traumsymbole'], ['it', 'simboli'], ['pt-br', 'simbolos'],
 ] as const;
 type SymbolPage = { id: string } & Record<'fr' | 'en' | 'es' | 'de' | 'it' | 'pt', { slug: string }>;
+
+const packPaths = (symbol: SymbolPage) => routes.map(([lang, route]) =>
+  '/' + lang + '/' + route + '/' + symbol[lang === 'pt-br' ? 'pt' : lang].slug + '.html');
 
 const validHash = (value: string) => /^[a-f0-9]{64}$/.test(value);
 export const packInputs = [
@@ -36,11 +39,7 @@ export function packReference(snapshot: Snapshot, symbols: SymbolPage[]): Refere
   const pages: Hashes = {};
   for (const symbol of symbols) {
     if (symbol.id === 'tiger') continue; // Separate journey and template.
-    const html = routes.map(([lang, route]) => {
-      const key = lang === 'pt-br' ? 'pt' : lang;
-      const path = 'docs/' + lang + '/' + route + '/' + symbol[key].slug + '.html';
-      return [path, servedOutputs[path]];
-    });
+    const html = packPaths(symbol).map(path => ['docs' + path, servedOutputs['docs' + path]]);
     if (html.every(([, digest]) => validHash(digest))) pages[symbol.id] = hash(html);
   }
   return { revision, shared, pages };
@@ -56,6 +55,72 @@ function catalog(): SymbolPage[] {
   return JSON.parse(readFileSync(new URL('../../data/dream-symbols.json', import.meta.url), 'utf8')).symbols;
 }
 
+// Keep each real visit in an isolated SDK context. Attach batches of detached
+// HTML reads to those visits, never a skipped test or a synthetic page open.
+// list, run and collect all have the runner's source-start.json before discovery.
+// Listing without a built site conservatively discovers every visit.
+export function groupPacks<T extends { id: string; slug: string }>(
+  packs: readonly T[], examples: readonly string[], unchanged: (id: string) => boolean, symbols = catalog(),
+) {
+  const available = new Map(packs.map(pack => [pack.id, pack]));
+  const paths = new Set<string>();
+  const pending = new Set(available.keys());
+  if (pending.size !== packs.length) throw new Error('Duplicate symbol pack');
+  for (const symbol of symbols) {
+    if (symbol.id === 'tiger') continue;
+    if (!pending.delete(symbol.id) || available.get(symbol.id)?.slug !== symbol.fr.slug)
+      throw new Error('Missing, duplicate or mismatched pack: ' + symbol.id);
+    for (const [lang, route] of routes) {
+      const slug = symbol[lang === 'pt-br' ? 'pt' : lang]?.slug;
+      const path = '/' + lang + '/' + route + '/' + slug;
+      if (!slug || paths.has(path)) throw new Error('Missing or duplicate symbol URL: ' + path);
+      paths.add(path);
+    }
+  }
+  if (pending.size) throw new Error('Unknown symbol pack: ' + [...pending].join(', '));
+  const selected = new Set(examples);
+  if (!selected.size || selected.size !== examples.length || examples.some(id => !available.has(id)))
+    throw new Error('Missing or duplicate example');
+  const groups = examples.map(id => ({ visit: available.get(id)!, readings: [] as T[] }));
+  let next = 0;
+  for (const pack of packs) {
+    if (selected.has(pack.id)) continue;
+    if (unchanged(pack.id)) groups[next++ % examples.length].readings.push(pack);
+    else groups.push({ visit: pack, readings: [] });
+  }
+  return groups;
+}
+
+type Receipt = { visit: string; checked: { id: string; paths: string[] }[] };
+
+// The SDK checks test identities. Independently require every dictionary URL
+// once, backed by a generated file and a completed visit in the same shard.
+export function verifyPackReceipts(
+  shards: { receipts: Receipt[]; visits: string[] }[], outputs: Hashes, symbols = catalog(),
+) {
+  const expected = new Map(symbols.filter(s => s.id !== 'tiger').map(s => [s.id, packPaths(s)]));
+  const checked = new Set<string>();
+  for (const { receipts, visits } of shards) {
+    const pending = new Set(visits);
+    if (pending.size !== visits.length) throw new Error('Duplicate symbol visit');
+    for (const receipt of receipts) {
+      const first = receipt.checked[0];
+      if (!first || first.id !== receipt.visit || !pending.delete(first.paths[0]))
+        throw new Error('Missing symbol visit: ' + receipt.visit);
+      for (const { id, paths } of receipt.checked) {
+        if (JSON.stringify(expected.get(id)) !== JSON.stringify(paths)
+          || paths.some(path => checked.has(path) || !validHash(outputs['docs' + path])))
+          throw new Error('Invalid symbol coverage: ' + id);
+        expected.delete(id);
+        paths.forEach(path => checked.add(path));
+      }
+    }
+    if (pending.size) throw new Error('Missing symbol receipt');
+  }
+  if (expected.size) throw new Error('Missing symbol coverage: ' + [...expected.keys()].join(', '));
+  return checked.size;
+}
+
 let unchanged: Set<string> | undefined;
 export function sharedPack(id: string) {
   // run.mjs owns a new output directory per invocation. Both the start/end
@@ -63,8 +128,15 @@ export function sharedPack(id: string) {
   if (!process.env.E2E_OUTPUT || process.env.E2E_SITE_ALL_LOCALES === '1') return false;
   if (!unchanged) {
     try {
-      const path = join(fileURLToPath(new URL('.', import.meta.url)), process.env.E2E_OUTPUT, 'source-start.json');
-      const current = packReference(JSON.parse(readFileSync(path, 'utf8')), catalog());
+      const output = join(fileURLToPath(new URL('.', import.meta.url)), process.env.E2E_OUTPUT);
+      // A filtered run must still find each individual entry from a plain list.
+      const { command } = JSON.parse(readFileSync(join(output, 'evidence.json'), 'utf8'));
+      if (command.includes('--grep') || command.includes('--grep-invert')) {
+        unchanged = new Set();
+        return false;
+      }
+      const snapshot = JSON.parse(readFileSync(join(output, 'source-start.json'), 'utf8'));
+      const current = packReference(snapshot, catalog());
       const reference = JSON.parse(readFileSync(new URL('./site-pack-reference.json', import.meta.url), 'utf8'));
       unchanged = unchangedPacks(current, reference);
     } catch {

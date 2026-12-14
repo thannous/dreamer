@@ -10,6 +10,7 @@ import { normalizeAvdName, appInputs, nativeInputs, binaryInputs, releaseMetadat
 import { dreamerCampaignContexts } from './campaign-contexts.mjs';
 import { personaContracts } from './persona-contract.mjs';
 import { seedDurations, keepDurations } from './duration-history.mjs';
+import { verifyPackReceipts } from './site-pack-profile.ts';
 import { readNativeBackendState } from './native-backend-state.ts';
 import { acquireNativeBackendRunLock, releaseNativeBackendRunLock } from './native-backend-lock.mjs';
 import { personaModels, personaEnvironment } from './persona-models.mjs';
@@ -411,7 +412,13 @@ function collectCampaign() {
         video: evidence.requestedMedia.video, trace: evidence.requestedMedia.trace,
         collection, repeatCount: evidence.repeatCount });
       if (JSON.stringify(checked) !== JSON.stringify(proof)) throw new Error('Campaign proof differs from report.');
-      if (siteShards) shards.push({ shard: report.run.shard, command: evidence.command, pairs: collection.pairs });
+      if (siteShards) {
+        const receipts = readdirSync(path).filter(name => /^symbol-pages-.*\.json$/.test(name))
+          .map(name => JSON.parse(readFileSync(join(path, name), 'utf8')));
+        const visits = report.run.results.filter(row => row.selected && row.file.startsWith('tests/site-packs-'))
+          .map(row => row.attempts[0].steps.find(step => step.api === 'app.open')?.label);
+        shards.push({ shard: report.run.shard, command: evidence.command, pairs: collection.pairs, receipts, visits });
+      }
       reports.push(checked);
       for (const row of report.run.results) required.set(JSON.stringify([row.targetId, row.testId, row.agent]), { targetId: row.targetId, testId: row.testId, agent: row.agent });
     } catch (error) { diagnostics.push(campaignFailureRecord(path, error)); }
@@ -426,6 +433,8 @@ function collectCampaign() {
     const inventory = JSON.parse(read(process.execPath, [...webNodeArgs, cli, 'list', '--reporter', 'json'],
       { cwd, env: qualifyingSdkEnvironment(cliEnvironment()) }));
     verifySiteShards(shards, Number(env.E2E_SITE_SHARDS), inventory.pairs);
+    const pages = verifyPackReceipts(shards, sourceBefore.servedOutputs);
+    console.log('Dictionary: ' + pages + ' generated pages checked exactly once across the symbol groups.');
     console.log('Site campaign: ' + shards.length + ' shards, ' + inventory.pairs.length + ' journeys covered exactly once.');
   }
   let aggregate;

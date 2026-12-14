@@ -320,18 +320,34 @@ source and generated assets, and the complete unfiltered SDK inventory.
 A missing, repeated, failed or skipped case prevents a passing verdict.
 Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
 
-All 239 symbol entries get a real phone-width visit. Each test checks the
-portrait and both moving layers, the artwork configuration, and the six
-published pages for the correct title, canonical URL, meaning, three readings
-and links to the web app and Google Play. We check the destinations locally.
-We do not visit the store or sign in.
+The dictionary has 239 entries plus the tiger, which has its own journey.
+Every run of the complete site checks all 1,434 generated documents for
+those entries. It checks each canonical URL, title, interpretation, three
+readings, artwork configuration and app or guide destinations locally.
+It never signs in or visits the store. A missing entry or duplicate URL
+fails discovery. A missing document or invalid reading fails its batch.
 
 Twelve examples cover the reading variants, longest headings and known
-artwork regressions. They also run the desktop interaction, consent, mobile
-deep link, scene animations and reduced-motion checks. These steps run on
-any changed or unfamiliar entry too. The other entries do not repeat them.
-A new issue specific to a browser rendering an unchanged secondary scene
-might only appear on an exhaustive run.
+artwork regressions. Each starts in its own browser context and tests the
+actual desktop and phone layouts, consent, deep links, three choices and
+reduced motion. Other unchanged entries are fetched in batches from that
+origin and parsed without running their scripts. The original 36 Atlas
+entries retain their text, FAQ and structured data checks. Eight examples
+also test keyboard navigation, animations and the fixed navigation on a
+phone. The historical illustration lots check their six sets of names and
+routes and exercise a rotating language sample alongside French.
+
+New or changed entries get their own browser visits. A changed common
+input restores all visits. A plain SDK list without a site snapshot shows
+the conservative full inventory. The release collector lists against the
+same generated site as the four shards. Each shard retains a hashed
+`symbol-pages-<id>.json` per completed group with the visited entry and the
+paths actually checked. Collection matches them to the browser visits and
+all six generated paths per catalogue entry, refusing omissions, duplicates
+and missing file hashes. Detached checks
+cannot detect an isolated rendering problem on an unchanged page.
+A direct `--grep` restores individual visits for selection by name.
+Use `E2E_SITE_ALL_LOCALES=1` for exhaustive rendering.
 
 [The reference](site-pack-reference.json) records the six generated pages
 per symbol and shared inputs from a full interaction run. Missing inputs or

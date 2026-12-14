@@ -1,13 +1,12 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, mediaPathname, readAtlasSix, readSixScene } from '../site-fixtures';
+import { sharedPack } from '../site-pack-profile';
+import { NEW_SYMBOL_PACKS, packTranslations, symbolLayout, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, mediaPathname, readAtlasSix, readSixScene } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
-// Lot 08 (owner request 2026-10-20): six packs on the common engine, listed here independently of the
-// configuration. In each of the six languages every painting (hero, side illustration, three scenes)
-// moves its two effects, the title is the symbol's name alone and each scene shows its published card;
-// on a phone the hero takes 75svh from the top with the dedicated portrait painting.
+// Keep independent titles, routes and scenes for the two historical lots.
+// Exercise all languages across the lots, including the English boat regression.
 const SYMBOL_PATHS: Record<string, string> = { fr: 'symboles', en: 'symbols', es: 'simbolos', de: 'traumsymbole', it: 'simboli', 'pt-br': 'simbolos' };
 const LOT_08_PACKS: { id: string; scenes: string[]; pages: Record<string, [string, string]> }[] = [
   { id: 'owl', scenes: ['regard', 'cri', 'blanc'], pages: { fr: ['hibou', 'Hibou'], en: ['owl', 'Owl'], es: ['buho', 'Búho'], de: ['eule', 'Eule'], it: ['gufo', 'Gufo'], 'pt-br': ['coruja', 'Coruja'] } },
@@ -17,7 +16,7 @@ const LOT_08_PACKS: { id: string; scenes: string[]; pages: Record<string, [strin
   { id: 'lightning', scenes: ['lointain', 'arbre', 'abri'], pages: { fr: ['eclair', 'Éclair'], en: ['lightning', 'Lightning'], es: ['rayo', 'Rayo'], de: ['blitz', 'Blitz'], it: ['fulmine', 'Fulmine'], 'pt-br': ['raio', 'Raio'] } },
   { id: 'whale', scenes: ['proche', 'echouee', 'saut'], pages: { fr: ['baleine', 'Baleine'], en: ['whale', 'Whale'], es: ['ballena', 'Ballena'], de: ['wal', 'Wal'], it: ['balena', 'Balena'], 'pt-br': ['baleia', 'Baleia'] } },
 ];
-// Lot 10 (owner request 2026-10-20): the same contract for its six packs, under its own titles and screenshots.
+// Lot 10 keeps its own titles and screenshots.
 const LOT_10_PACKS: typeof LOT_08_PACKS = [
   { id: 'bee', scenes: ['butinage', 'piqure', 'essaim'], pages: { fr: ['abeille', 'Abeille'], en: ['bee', 'Bee'], es: ['abeja', 'Abeja'], de: ['biene', 'Biene'], it: ['ape', 'Ape'], 'pt-br': ['abelha', 'Abelha'] } },
   { id: 'volcano', scenes: ['endormi', 'eruption', 'lave'], pages: { fr: ['volcan', 'Volcan'], en: ['volcano', 'Volcano'], es: ['volcan', 'Volcán'], de: ['vulkan', 'Vulkan'], it: ['vulcano', 'Vulcano'], 'pt-br': ['vulcao', 'Vulcão'] } },
@@ -27,11 +26,22 @@ const LOT_10_PACKS: typeof LOT_08_PACKS = [
   { id: 'mask', scenes: ['porter', 'colle', 'carnaval'], pages: { fr: ['masque', 'Masque'], en: ['mask', 'Mask'], es: ['mascara', 'Máscara'], de: ['maske', 'Maske'], it: ['maschera', 'Maschera'], 'pt-br': ['mascara', 'Máscara'] } },
 ];
 
-for (const [lot, shots, pack] of [...LOT_08_PACKS.map(pack => ['lot 09', 'lot08-', pack] as const), ...LOT_10_PACKS.map(pack => ['lot 10', 'lot10-', pack] as const)]) {
-  test(lot + ': ' + pack.id + ' moves two effects on its hero, side illustration and three scenes in the six languages, and takes 75svh on a phone', { timeout: 300_000 }, async ({ app, browser, screen }) => {
+const lots = [...LOT_08_PACKS.map(pack => ['lot 09', 'lot08-', pack] as const), ...LOT_10_PACKS.map(pack => ['lot 10', 'lot10-', pack] as const)];
+for (const [index, [lot, shots, pack]] of lots.entries()) {
+  test(lot + ': ' + pack.id + ' moves its illustrations and displays the selected reading on the shared layouts', { timeout: 300_000 }, async ({ app, browser, screen }) => {
     const pathOf = (lang: string) => `/${lang}/${SYMBOL_PATHS[lang]}/${pack.pages[lang][0]}.html`;
+    const titles = packTranslations(pack.id);
+    expect(NEW_SYMBOL_PACKS.find(entry => entry.id === pack.id)?.scenes, pack.id).toEqual(pack.scenes);
+    const layout = symbolLayout(pathOf('fr'));
+    const languages = Object.keys(pack.pages);
+    const example = pack.id === 'boat' ? 'en' : languages[index % languages.length];
+    const render = languages.filter(lang => {
+      const language = titles[(lang === 'pt-br' ? 'pt' : lang) as keyof typeof titles];
+      expect([language.slug, language.name], pathOf(lang)).toEqual(pack.pages[lang]);
+      return lang === 'fr' || lang === example || !sharedPack(pack.id) || !layout || symbolLayout(pathOf(lang)) !== layout;
+    });
     await browser.setViewport({ width: 1920, height: 1080 });
-    for (const lang of Object.keys(pack.pages)) {
+    for (const lang of render) {
       const path = pathOf(lang);
       await app.open(path);
       // The previous page ends in reduced motion: the live preference returns to none once this page is open.
@@ -71,7 +81,7 @@ for (const [lot, shots, pack] of [...LOT_08_PACKS.map(pack => ['lot 09', 'lot08-
     }
 
     await browser.setViewport({ width: 390, height: 844 });
-    for (const lang of Object.keys(pack.pages)) {
+    for (const lang of render) {
       const path = pathOf(lang);
       await app.open(path);
       await browser.emulateMedia({ reducedMotion: 'no-preference' });

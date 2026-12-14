@@ -9,8 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { packInputs, packReference, unchangedPacks } from './site-pack-profile.ts';
-import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { groupPacks, packInputs, packReference, unchangedPacks, verifyPackReceipts } from './site-pack-profile.ts';
+import { SDK_PINS, digest, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
 
 test('only identical six-language symbol packs share template interactions', () => {
   const symbols = ['first', 'second'].map(id => ({
@@ -41,6 +41,52 @@ test('only identical six-language symbol packs share template interactions', () 
     }
   }
   assert.deepEqual([...unchangedPacks(reference, { ...reference, pages: {} })], []);
+});
+
+test('each dictionary entry is read once, even when a changed translation gets its own visit', () => {
+  const packs = ['one', 'two', 'three', 'four', 'five'].map(id => ({ id, slug: id }));
+  const symbols = [...packs, { id: 'tiger' }].map(({ id }) => ({
+    id, ...Object.fromEntries(['fr', 'en', 'es', 'de', 'it', 'pt'].map(key => [key, { slug: id }])),
+  }));
+  const examples = ['one', 'two'];
+  for (const [unchanged, visits] of [
+    [() => true, examples],
+    [id => id !== 'four', [...examples, 'four']],
+    [() => false, packs.map(p => p.id)],
+  ]) {
+    const groups = groupPacks(packs, examples, unchanged, symbols);
+    assert.deepEqual(groups.map(g => g.visit.id), visits);
+    assert.deepEqual(groups.flatMap(g => [g.visit, ...g.readings]).map(p => p.id).sort(), packs.map(p => p.id).sort());
+  }
+  const plan = (entries, ids = examples) => groupPacks(entries, ids, () => true, symbols);
+  assert.throws(() => plan(packs.slice(1)), /Missing/);
+  assert.throws(() => plan([...packs, packs[0]]), /Duplicate/);
+  assert.throws(() => plan([...packs, { id: 'extra', slug: 'extra' }]), /Unknown/);
+  assert.throws(() => plan(packs, ['one', 'one']), /duplicate example/);
+  assert.throws(() => plan([{ id: 'one', slug: 'two' }, ...packs.slice(1)]), /mismatched/);
+  symbols[1].pt.slug = symbols[0].pt.slug;
+  assert.throws(() => plan(packs), /duplicate symbol URL/);
+});
+
+test('a green shard cannot replace a missing dictionary page, document digest or browser visit', () => {
+  const symbols = ['one', 'two'].map(id => ({
+    id, ...Object.fromEntries(['fr', 'en', 'es', 'de', 'it', 'pt'].map(key => [key, { slug: id }])),
+  }));
+  const checked = symbols.map(({ id }) => ({
+    id, paths: ['fr/symboles', 'en/symbols', 'es/simbolos', 'de/traumsymbole', 'it/simboli', 'pt-br/simbolos']
+      .map(dir => '/' + dir + '/' + id + '.html'),
+  }));
+  const outputs = Object.fromEntries(checked.flatMap(item => item.paths.map(path => ['docs' + path, digest(path)])));
+  const shard = { visits: [checked[0].paths[0]], receipts: [{ visit: 'one', checked }] };
+  const verify = (...shards) => verifyPackReceipts(shards, outputs, symbols);
+  assert.equal(verify(shard), 12);
+  assert.throws(() => verify(shard, shard), /Invalid symbol coverage/);
+  assert.throws(() => verify({ ...shard, visits: [checked[1].paths[0]] }), /Missing symbol visit/);
+  assert.throws(() => verify({ ...shard, receipts: [] }), /Missing symbol receipt/);
+  assert.throws(() => verify({ ...shard, receipts: [{ visit: 'one', checked: checked.slice(0, 1) }] }), /Missing symbol coverage/);
+  assert.throws(() => verifyPackReceipts([shard], {}, symbols), /Invalid symbol coverage/);
+  checked[1].paths.pop();
+  assert.throws(() => verify(shard), /Invalid symbol coverage/);
 });
 
 test('the device driver matches the version required by the TesterArmy mobile engine', () => {
