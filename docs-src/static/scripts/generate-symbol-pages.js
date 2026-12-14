@@ -2749,7 +2749,7 @@ function generateCurationPage(page, allSymbols, i18n, lang) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: shellContext.locale.explore.guides, item: `https://noctalia.app/${lang}/guides/` },
+      { '@type': 'ListItem', position: 2, name: shellContext.locale.explore.dictionary, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: pageData.title, item: `https://noctalia.app/${lang}/guides/${slug}` }
     ]
   };
@@ -3069,7 +3069,7 @@ ${renderNavigation(shellContext)}
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
-                        <a href="/${lang}/guides/">${shellContext.locale.explore.guides}</a>
+                        <a href="/${lang}/guides/${t.dictionary_slug}">${shellContext.locale.explore.dictionary}</a>
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
