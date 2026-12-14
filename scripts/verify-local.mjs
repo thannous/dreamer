@@ -229,6 +229,7 @@ export function normaliseConfig(raw) {
       requires: check.requires ?? null,
       install: Boolean(check.install),
       parallel: check.parallel === true,
+      shareBuild: check.shareBuild === true,
       e2eShards: check.e2eShards,
       env: check.env ?? {},
     };
@@ -245,6 +246,9 @@ export function normaliseConfig(raw) {
   const names = new Set();
   for (const check of checks) {
     if (check.parallel && check.install) throw new UsageError(`check ${check.name}: parallel checks cannot install dependencies.`);
+    if (check.shareBuild && (!check.parallel || Object.keys(check.env).length)) {
+      throw new UsageError(`check ${check.name}: shareBuild requires a parallel check without environment overrides.`);
+    }
     if (check.e2eShards !== undefined && (!Number.isInteger(check.e2eShards) || check.e2eShards < 2 || check.e2eShards > 32
         || check.parallel || check.kinds.length !== 1 || check.kinds[0] !== 'release')) {
       throw new UsageError('e2eShards requires a serial release check and 2 to 32 shards.');
@@ -729,14 +733,32 @@ function pruneProofs(dir) {
 
 /** A passed result for this fingerprint in any proof of the clone. */
 function findReusable(proofs, fingerprint) {
+  const objectId = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
   for (const proof of proofs) {
-    for (const check of proof.checks ?? []) {
+    if (!Array.isArray(proof.checks)) continue;
+    for (const check of proof.checks) {
       // External evidence names one commit: it is never carried to another proof.
-      if (check.fingerprint !== fingerprint || check.result !== 'passed' || check.external) continue;
-      return { sha: check.reusedFrom?.sha ?? proof.sha, tree: check.reusedFrom?.tree ?? proof.tree, finishedAt: proof.finishedAt };
+      if (check?.fingerprint !== fingerprint || check.result !== 'passed' || check.external) continue;
+      // An intermediate reuse must keep the original timestamp with its
+      // revision. Never fill gaps in that record from a different run.
+      if (Boolean(check.reused) !== Boolean(check.reusedFrom)) continue;
+      const source = check.reused ? check.reusedFrom : proof;
+      if (!objectId.test(source.sha) || !objectId.test(source.tree) ||
+          typeof source.finishedAt !== 'string' || !Number.isFinite(Date.parse(source.finishedAt))) continue;
+      return { sha: source.sha, tree: source.tree, finishedAt: source.finishedAt };
     }
   }
   return null;
+}
+
+// Prefer the verified commit's own proof to an older matching input
+// encountered first in directory order. A fully warm PR then avoids
+// reading the rest of the clone's proofs. Check every fingerprint either way.
+function proofLookup(commonDir, tree, sha) {
+  const own = readProofFor(commonDir, tree, sha);
+  const first = own?.sha === sha && own.tree === tree && own.result === 'passed' ? [own] : [];
+  let others;
+  return fingerprint => findReusable(first, fingerprint) ?? findReusable(others ??= listProofs(commonDir), fingerprint);
 }
 
 // ---------------------------------------------------------------- fingerprints
@@ -764,6 +786,7 @@ export function checkFingerprint({ check, files, tree, sha, environment, baseTre
   const hash = createHash('sha256');
   hash.update(JSON.stringify({ engine: ENGINE_VERSION, engineSha256: ENGINE_FILE_SHA256, name: check.name, command: check.command, env: check.env, environment }));
   if (check.e2eShards) hash.update('shards=' + check.e2eShards);
+  if (check.shareBuild) hash.update('shareBuild');
   if (check.perCommit) hash.update(`\ncommit ${sha}`);
   // A check that picks its work from the diff against the base (affected
   // packages, changed files) is reused only against a merge base with the
@@ -1007,23 +1030,64 @@ export function hasPdeathsig(env = process.env) {
   return probeCommand('setpriv', ['--pdeathsig', 'KILL', 'true'], env);
 }
 
+function plainScript(cwd, script, command) {
+  try {
+    const { scripts } = JSON.parse(readFileSync(path.join(cwd, 'package.json'), 'utf8'));
+    return scripts[script] === command && !scripts['pre' + script] && !scripts['post' + script];
+  } catch { return false; }
+}
+
+// Classify in the verified copy, using the gate's own diff and selector. The
+// original npm command still runs, including its readiness and result checks.
+function gateLane(mode, cwd, env) {
+  if (env.VERIFY_LOCAL_KIND !== 'pr' || env.E2E_WEB_PORT !== undefined || env.E2E_WEB_CDP_ENDPOINT !== undefined ||
+      (env.E2E_WORKERS !== undefined && !/^(?:[1-9]|1[0-2])$/.test(env.E2E_WORKERS))) return null;
+  if (!plainScript(cwd, 'test:e2e:' + mode, 'node tools/e2e/pr-gate.mjs ' + mode)) return null;
+  const plan = spawnSync(process.execPath, ['tools/e2e/pr-gate.mjs', 'lane', mode], {
+    cwd, env, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  const lane = plan.status === 0 && plan.stdout.trim();
+  return lane === 'quick' || lane === 'browser' ? lane : null;
+}
+
+function canShare(cwd, env, platform, cores = os.availableParallelism(), ram = os.totalmem()) {
+  return platform === 'darwin' && cores >= 16 && ram >= 64 * 2 ** 30 &&
+    ['', '0', 'false'].includes(env.CI ?? '') && env.VERIFY_LOCAL_SERIAL !== '1' &&
+    !env.VERIFY_LOCAL_HEAVY_LOCK && !env[HEAVY_LOCK_HELD] && /^[0-9a-f]{16}$/.test(env.VERIFY_LOCAL_RUN_ID) &&
+    env.TMPDIR === cwd + '.tmp' && env.VERIFY_LOCAL_ROOT && cwd !== env.VERIFY_LOCAL_ROOT;
+}
+
+// Keep full parallelism when alone. This hint can race a browser exiting;
+// the bounded run still needs the build slot and a fresh pressure sample.
+function alongsideBrowser(cwd, env, platform) {
+  return env.VERIFY_LOCAL_KIND === 'pr' && canShare(cwd, env, platform)
+    && ['browser', 'site'].some(role => holdsBrowserSlot(HEAVY_LOCK + '.noctalia-role-' + role, env));
+}
+
+const JEST_CHANGED = 'npm run test:changed -- --watchman=false --filter=./scripts/verified-jest-filter.cjs';
+const PR_GATE = /^npm run test:e2e:(parcours|smoke)$/;
+
 // Fail closed on new commands, non-isolated copies, custom ports and budgets.
-// Do not change the job itself, its worker count, selection or proof key.
-export function macLane(command, cwd, env, platform, cores = os.availableParallelism(), ram = os.totalmem()) {
-  if (platform !== 'darwin' || cores < 16 || ram < 64 * 2 ** 30 ||
-      !['', '0', 'false'].includes(env.CI ?? '') || env.VERIFY_LOCAL_SERIAL === '1' ||
-      env.VERIFY_LOCAL_HEAVY_LOCK || !/^[0-9a-f]{16}$/.test(env.VERIFY_LOCAL_RUN_ID) ||
-      env.TMPDIR !== cwd + '.tmp' || !env.VERIFY_LOCAL_ROOT || cwd === env.VERIFY_LOCAL_ROOT) return null;
-  if (command === 'npm run test:testerarmy:typecheck') return 'flex';
-  if (command === "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'") return 'build';
+export function macLane(command, cwd, env, platform, cores, ram) {
+  if (!canShare(cwd, env, platform, cores, ram)) return null;
+  if (command === 'npm run test:testerarmy:typecheck' &&
+      plainScript(cwd, 'test:testerarmy:typecheck', 'npm run typecheck --prefix tools/e2e') &&
+      plainScript(path.join(cwd, 'tools/e2e'), 'typecheck', 'node ./node_modules/typescript/bin/tsc --noEmit')) return 'quick';
+  const gate = PR_GATE.exec(command);
+  if (gate) return gateLane(gate[1], cwd, env);
+  if (command === "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'" &&
+      plainScript(cwd, 'docs:build', 'node ./scripts/docs-build.js') &&
+      plainScript(cwd, 'docs:check', 'node ./scripts/docs-check.js') &&
+      plainScript(cwd, 'test:file', 'jest --runTestsByPath --runInBand --silent')) return 'build';
   if (/^npm run test:testerarmy:site -- run --shard [1-4]\/4$/.test(command) &&
       env.E2E_SITE_SHARDS === '4' && /^[0-9a-f]{32}$/.test(env.E2E_CAMPAIGN_ID) &&
-      /^[1-4]$/.test(env.E2E_WORKERS) && !env.E2E_WEB_PORT) return 'browser';
+      /^[1-4]$/.test(env.E2E_WORKERS) && env.E2E_WEB_PORT === undefined && env.E2E_WEB_CDP_ENDPOINT === undefined &&
+      plainScript(cwd, 'test:testerarmy:site', 'node tools/e2e/run.mjs site web')) return 'site';
   return null;
 }
 
 // Sample actual idle CPU time, not the load average left by a previous build.
-export function hasHeadroom(before, after, pressure) {
+export function hasHeadroom(before, after, pressure, required = 6) {
   if (pressure !== '1' || before.length < 16 || after.length !== before.length) return false;
   let total = 0, idle = 0;
   for (const [i, cpu] of after.entries()) {
@@ -1034,7 +1098,7 @@ export function hasHeadroom(before, after, pressure) {
       if (key === 'idle') idle += delta;
     }
   }
-  return total > 0 && idle * after.length >= 6 * total;
+  return total > 0 && idle * after.length >= required * total;
 }
 
 const MAC_PROBE = `
@@ -1044,44 +1108,83 @@ Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150);
 const after = cpus();
 const pressure = require('node:child_process').spawnSync('/usr/sbin/sysctl',
   ['-n', 'kern.memorystatus_vm_pressure_level'], { encoding: 'utf8', timeout: 1500 });
-process.exit(pressure.status === 0 && (${hasHeadroom})(before, after, pressure.stdout.trim()) ? 0 : 1);
+const ready = ${hasHeadroom};
+const level = pressure.stdout?.trim();
+if (pressure.status !== 0 || !ready(before, after, level, 0)) process.exit(1);
+process.exit(ready(before, after, level, process.argv[1] === 'quick' ? 2 : 6) ? 0 : 75);
 `;
 
-// The holder alone owns these descriptors. Two builds race media pruning;
-// two four-worker browser groups saturate the Mac. Only tsc fits either slot.
-// Serialize admission through the pressure check so simultaneous arrivals
-// cannot race it.
-// Old clients always take the fleet file exclusively and remain incompatible.
+// A role mutex prevents duplicates. Two interchangeable slots let any
+// other heavy role start as soon as either finishes, even if a site
+// shard arrived first. A quick check only needs its own role mutex.
+// Older shared clients take the legacy build or browser file exclusively.
+// A new build and the second slot both exclude a legacy build. Both
+// browser roles exclude a legacy shard. Admission serializes load checks.
+// The supervisor holds all reservations through process group teardown.
 export const MAC_HOLDER = `
 set -eu
-exec 7>>"$1.noctalia-build"
-exec 6>>"$1.noctalia-browser"
-if [ "$2" = build ]; then
-  flock 7
-elif [ "$2" = browser ]; then
-  flock 6
-elif [ "$2" = flex ]; then
-  # Either slot may finish first. Retry only on contention, never on errors.
+case "$2" in
+  build|quick|browser|site) ;;
+  *) exit 1 ;;
+esac
+exec 6>>"$1.noctalia-role-$2"
+flock 6
+if [ "$2" != quick ]; then
+  exec 5>>"$1.noctalia-build"
+  if [ "$2" = build ]; then
+    flock -s 5
+  else
+    exec 4>>"$1.noctalia-browser"
+    flock -s 4
+  fi
+  exec 3>>"$1.noctalia-first"
+  exec 7>>"$1.noctalia-second"
   while :; do
-    flock -n -E 75 6 && break || [ "$?" = 75 ] || exit 1
-    flock -n -E 75 7 && break || [ "$?" = 75 ] || exit 1
+    flock -n -E 75 3 && break || [ "$?" = 75 ] || exit 1
+    if flock -n -E 75 7; then
+      flock -s -n -E 75 5 && break || [ "$?" = 75 ] || exit 1
+      flock -u 7
+    else
+      [ "$?" = 75 ] || exit 1
+    fi
     sleep 0.1
   done
-else
-  exit 1
 fi
 exec 8>>"$1.noctalia-admit"
-flock 8
 exec 9>>"$1"
-flock -s 9
-if "$3" -e "$4"; then
+owner="\${5:-}"
+while :; do
+  flock 8
+  flock -s 9
+  status=0
+  "$3" -e "$4" "$2" || status=$?
+  if [ "$status" = 75 ]; then
+    # A busy CPU sample forbids joining another job. When alone we can
+    # start now; each later arrival must pass its own fresh sample.
+    flock -u 9
+    flock -n -E 75 9 || {
+      [ "$?" = 75 ] || exit 1
+      flock -u 8
+      sleep 0.5
+      continue
+    }
+    flock -s 9
+    echo "[verify-local] Mac: starting alone after a busy CPU sample." >&2
+  elif [ "$status" != 0 ]; then
+    flock -u 9
+    flock 9
+    owner=''
+    echo "[verify-local] Mac: exclusive fleet lock (pressure or unavailable sample)." >&2
+    break
+  fi
   echo "[verify-local] Mac: shared fleet lock ($2)." >&2
-else
-  flock -u 9
-  flock 9
-  echo "[verify-local] Mac: exclusive fleet lock (limited or unknown headroom)." >&2
-fi
+  break
+done
 exec 8>&-
+if [ -n "$owner" ]; then
+  exec 8<"$owner"
+  flock 8
+fi
 echo locked
 exec cat >/dev/null
 `;
@@ -1172,7 +1275,7 @@ else {
   const requested = Date.now();
   const [bin, ...argv] = typeof lock === 'string'
     ? ['flock', '-o', lock, '/bin/sh', '-c', 'echo locked; exec cat >/dev/null']
-    : ['/bin/sh', '-c', lock.script, 'mac-lock', lock.path, lock.lane, process.execPath, lock.probe];
+    : ['/bin/sh', '-c', lock.script, 'mac-lock', lock.path, lock.lane, process.execPath, lock.probe, lock.owner];
   holder = spawn(bin, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
   holder.on('error', (error) => { process.stderr.write(String(error.message) + '\\n'); process.exit(127); });
   let said = '';
@@ -1217,7 +1320,13 @@ function supervised(lock, program, args, { cwd, env }) {
   });
 }
 
-export function runShell(command, { cwd, env, log, shell = posixShell(env), platform = process.platform, execute = spawnSync, flock = hasFlock, supervise = supervised }) {
+export function runShell(command, {
+  cwd, env, log, shell = posixShell(env), platform = process.platform,
+  execute = spawnSync, flock = hasFlock, supervise = supervised, boundedBatch = false, browsing = alongsideBrowser,
+}) {
+  const sharedJest = command === JEST_CHANGED && env.JEST_CHANGED_SINCE === '' &&
+    browsing(cwd, env, platform) && plainScript(cwd, 'test:changed', 'node ./scripts/run-jest-changed.js');
+  if (sharedJest) command += ' --maxWorkers=3';
   log(`${PREFIX} $ ${command}`);
   const lock = env.VERIFY_LOCAL_HEAVY_LOCK || HEAVY_LOCK;
   const started = Date.now();
@@ -1232,11 +1341,14 @@ export function runShell(command, { cwd, env, log, shell = posixShell(env), plat
     log(`${PREFIX} flock is not installed here: this step runs without the lock ${lock}.`);
     result = supervise(null, shell, ['-c', command], { cwd, env });
   } else {
-    const lane = macLane(command, cwd, env, platform);
+    const lane = sharedJest || boundedBatch ? 'build' : macLane(command, cwd, env, platform);
     const free = execute('flock', [...(lane ? ['-s'] : []), '--nonblock', lock, 'true'], { env, stdio: 'ignore' });
     if (free.error || free.status !== 0) log(`${PREFIX} waiting for lock ${lock} (another heavy check runs on this machine)...`);
-    const reservation = lane ? { path: lock, lane, script: MAC_HOLDER, probe: MAC_PROBE } : lock;
-    result = supervise(reservation, shell, ['-c', command], { cwd, env: { ...env, [HEAVY_LOCK_HELD]: lock } });
+    const owner = lane === 'browser' && env.VERIFY_LOCAL_KIND === 'pr' ? cwd + '.owner' : '';
+    const reservation = lane ? { path: lock, lane, owner, script: MAC_HOLDER, probe: MAC_PROBE } : lock;
+    const stepEnv = { ...env, [HEAVY_LOCK_HELD]: lock };
+    if (PR_GATE.test(command)) stepEnv.VERIFY_LOCAL_PR_GATE = lane ?? 'exclusive';
+    result = supervise(reservation, shell, ['-c', command], { cwd, env: stepEnv });
   }
   const lockWaitMs = Number(result.output?.[4] ?? 0);
   return { ...stepResult(result, started, log), lockWaitMs };
@@ -1250,12 +1362,24 @@ function stepResult(result, started, log) {
   return { status: status === 0 && killed ? 1 : status, durationMs: Date.now() - started, killed };
 }
 
-// Give a PR already sharing this verification directory a turn between
-// release steps. The machine lock remains exclusive. A bounded budget for
-// the whole release prevents starvation or a stale marker blocking a run.
+// A PR browser holder locks its existing owner file until teardown. Check
+// the descriptor without creating the file: it may disappear at any time.
+// Missing or inconclusive signals keep the regular priority policy.
+export function holdsBrowserSlot(file, env) {
+  let fd;
+  try { fd = openSync(file, 'r'); } catch { return false; }
+  try {
+    return spawnSync('flock', ['-s', '-n', '-E', '75', '3'], {
+      env, stdio: ['ignore', 'ignore', 'ignore', fd],
+    }).status === 75;
+  } finally { closeSync(fd); }
+}
+
+// Preserve the two-minute priority budget for competing work. An eligible
+// site job can request admission once every live PR is running a browser.
 export function releaseTurn(kind, env, log, budgetMs = 120_000) {
   const nested = env[HEAVY_LOCK_HELD] === (env.VERIFY_LOCAL_HEAVY_LOCK || HEAVY_LOCK);
-  return cwd => {
+  return (cwd, lane) => {
     if (kind !== 'release' || nested || budgetMs <= 0) return;
     const base = path.dirname(cwd);
     const started = performance.now();
@@ -1265,7 +1389,8 @@ export function releaseTurn(kind, env, log, budgetMs = 120_000) {
       try {
         const [pid, host, , tag] = readFileSync(file, 'utf8').split(' ');
         return tag === 'pr' && host === os.hostname() && /^[1-9][0-9]*$/.test(pid)
-          && Date.now() - statSync(file).mtimeMs < RUN_MAX_MS && processAlive(Number(pid));
+          && Date.now() - statSync(file).mtimeMs < RUN_MAX_MS && processAlive(Number(pid))
+          && !((lane === 'build' || lane === 'site') && holdsBrowserSlot(file, env));
       } catch { return false; } // The copy finished or is unreadable. flock still applies.
     };
     if (!waiting.some(active)) return;
@@ -1323,14 +1448,17 @@ export function runSerial(check, options, giveWay, execute = runShell) {
   if (directRuntime(check, options)) return checkRuntime(options);
   const count = check.e2eShards;
   if (!count) {
-    giveWay(options.cwd);
+    const lane = check.name === 'site' ? macLane(check.command, options.cwd, options.env, options.platform ?? process.platform) : null;
+    giveWay(options.cwd, lane);
     return execute(check.command, options);
   }
   const env = { ...options.env, E2E_CAMPAIGN_ID: randomBytes(16).toString('hex'), E2E_SITE_SHARDS: String(count) };
   let durationMs = 0;
   for (let i = 1; i <= count; i++) {
-    giveWay(options.cwd);
-    const result = execute(check.command + ' -- run --shard ' + i + '/' + count, { ...options, env });
+    const command = check.command + ' -- run --shard ' + i + '/' + count;
+    const lane = check.name === 'testerarmy-site' ? macLane(command, options.cwd, env, options.platform ?? process.platform) : null;
+    giveWay(options.cwd, lane);
+    const result = execute(command, { ...options, env });
     durationMs += result.durationMs;
     if (result.status !== 0 || result.killed) return { ...result, status: result.status || 1, durationMs };
   }
@@ -1347,8 +1475,8 @@ const PARALLEL_RUNNER = `
 const { spawn } = require('node:child_process');
 const { readFileSync, writeFileSync } = require('node:fs');
 const file = process.argv[2];
-const { shell, checks, fixedEnv } = JSON.parse(readFileSync(file, 'utf8'));
-Promise.all(checks.map((check, index) => new Promise((resolve) => {
+const { shell, checks, fixedEnv, concurrency, order } = JSON.parse(readFileSync(file, 'utf8'));
+const run = (check, index) => new Promise((resolve) => {
   const started = Date.now();
   let finished = false;
   const finish = (status, killed = null) => {
@@ -1363,16 +1491,36 @@ Promise.all(checks.map((check, index) => new Promise((resolve) => {
   });
   child.on('error', (error) => { process.stderr.write(error.message + '\\n'); finish(1); });
   child.on('exit', (code, signal) => finish(code ?? 1, signal ?? (code > 128 ? 'signal ' + (code - 128) : null)));
-}))).then((results) => { process.exitCode = results.some((result) => result.status !== 0 || result.killed) ? 1 : 0; });
+});
+let next = 0;
+const worker = async () => {
+  while (next < checks.length) {
+    const index = order[next++];
+    const result = await run(checks[index], index);
+    if (result.status !== 0 || result.killed) process.exitCode = 1;
+  }
+};
+Promise.all(Array.from({ length: concurrency }, worker)).catch(error => { console.error(error); process.exitCode = 1; });
 `;
 
-export function runParallel(checks, { cwd, env, fixedEnv, log, shell, tmp, execute = runShell }) {
+export function runParallel(checks, { cwd, env, fixedEnv, log, shell, tmp, execute = runShell, browsing = alongsideBrowser }) {
   const file = path.join(tmp, `parallel-${randomBytes(8).toString('hex')}`);
   const runner = `${file}.cjs`;
-  writeFileSync(file, JSON.stringify({ shell, checks, fixedEnv }));
+  const boundedBatch = checks.every(check => check.shareBuild) && browsing(cwd, env, process.platform);
+  const concurrency = boundedBatch ? Math.min(4, checks.length) : checks.length;
+  if (boundedBatch) log(PREFIX + ' PR alongside browser: up to ' + concurrency + ' checks at once in the build slot.');
+  // History may only permute launch order. Keep the original indices for
+  // receipts, errors and proof entries, even if a long check finishes last.
+  const order = checks.map((_, i) => i);
+  if (concurrency < checks.length && env.VERIFY_LOCAL_COMMON_DIR) {
+    const history = pastDurations(env.VERIFY_LOCAL_COMMON_DIR);
+    const estimate = i => history.get(checks[i].name)?.ms ?? 0;
+    order.sort((a, b) => estimate(b) - estimate(a));
+  }
+  writeFileSync(file, JSON.stringify({ shell, checks, fixedEnv, concurrency, order }));
   writeFileSync(runner, PARALLEL_RUNNER);
   const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
-  const batch = execute(`${quote(process.execPath)} ${quote(runner)} ${quote(file)}`, { cwd, env, log, shell });
+  const batch = execute(`${quote(process.execPath)} ${quote(runner)} ${quote(file)}`, { cwd, env, log, shell, boundedBatch });
   const results = checks.map((_, index) => {
     try {
       const result = JSON.parse(readFileSync(`${file}.${index}.json`, 'utf8'));
@@ -1677,12 +1825,12 @@ function selectChecks(config, kind, targets) {
  * reused (a PR whose identical inputs passed already, on any tree), external
  * or unavailable (its probe fails here), or run. --plan prints these.
  */
-function decideCheck(check, fingerprint, { kind, scope, base, proofs, open, probe, external }) {
+function decideCheck(check, fingerprint, { kind, scope, base, reuse, open, probe, external }) {
   // Without a known base the changed files are unknown: nothing is out of scope.
   if (check.when && kind === 'pr' && scope && !scope.files.some((file) => matchesAny(file, check.when))) {
     return { action: 'skipped', reason: `no change in its paths since ${base.ref}` };
   }
-  const reusedFrom = open.has(check.name) ? null : findReusable(proofs, fingerprint);
+  const reusedFrom = open.has(check.name) ? null : reuse(fingerprint);
   if (reusedFrom) return { action: 'reused', reusedFrom };
   if (check.requires && !probe(check)) {
     if (external[check.name]) return { action: 'external', evidence: external[check.name] };
@@ -2080,10 +2228,11 @@ async function runVerify(kind, argv = [], {
   // What a perBase check's diff depends on: the tree of the merge base.
   const baseTree = scope ? git(['rev-parse', `${scope.mergeBase}^{tree}`]) : null;
   // The checks that diff use the engine's merge base, not origin/<main>.
-  const scopeEnv = scope ? { VERIFY_LOCAL_MERGE_BASE: scope.mergeBase } : {};
+  const scopeEnv = { VERIFY_LOCAL_BASE_TREE: baseTree ?? '' };
+  if (scope) scopeEnv.VERIFY_LOCAL_MERGE_BASE = scope.mergeBase;
   const files = listTreeFiles(git, sha);
   // A release reuses nothing: every release check runs on the delivered commit.
-  const proofs = options.force || kind === 'release' ? [] : listProofs(commonDir);
+  const reuse = options.force || kind === 'release' ? () => null : proofLookup(commonDir, tree, sha);
   const lockfile = config.deps.lockfile;
   const environment = {
     node: process.version,
@@ -2130,7 +2279,7 @@ async function runVerify(kind, argv = [], {
     const fingerprint = checkFingerprint({ check, files, tree, sha, environment, baseTree });
     const entry = { name: check.name, command: check.command, fingerprint, specialised: check.specialised };
     if (check.targets) entry.targets = check.targets;
-    return [check.name, { entry, decision: decideCheck(check, fingerprint, { kind, scope, base, proofs, open, probe, external: options.external }) }];
+    return [check.name, { entry, decision: decideCheck(check, fingerprint, { kind, scope, base, reuse, open, probe, external: options.external }) }];
   }));
   if (options.plan) return planRun({ kind, sha, tree, base, scope, selected, decisions, durations: pastDurations(commonDir), json: options.json, log: report });
 
@@ -2143,7 +2292,7 @@ async function runVerify(kind, argv = [], {
   // batch takes one lock and a sharded campaign takes one per browser group.
   const wait = { heavyLockMs: 0, prYieldMs: 0 };
   const turn = releaseTurn(kind, env, log);
-  const giveWay = dir => { wait.prYieldMs += turn(dir) ?? 0; };
+  const giveWay = (dir, lane) => { wait.prYieldMs += turn(dir, lane) ?? 0; };
   const runStep = (command, options) => {
     const step = runShell(command, options);
     wait.heavyLockMs += step.lockWaitMs;
@@ -2165,7 +2314,7 @@ async function runVerify(kind, argv = [], {
     const fixedEnv = { ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree };
     log(`${PREFIX} parallel: ${pending.map(({ check }) => check.name).join(', ')} (one heavy step).`);
     giveWay(worktree.dir);
-    const runs = runParallel(pending.map(({ check }) => ({ command: check.command, env: check.env })), {
+    const runs = runParallel(pending.map(({ check }) => ({ name: check.name, command: check.command, env: check.env, shareBuild: check.shareBuild })), {
       cwd: worktree.dir, tmp: worktree.tmp, env: { ...env, ...fixedEnv }, fixedEnv, log, shell, execute: runStep,
     });
     pending.forEach(({ entry }, index) => {
@@ -2238,7 +2387,11 @@ async function runVerify(kind, argv = [], {
       }
       const run = runSerial(check, {
         cwd: worktree.dir,
-        env: { ...env, ...check.env, ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree },
+        env: {
+          ...env, ...check.env, ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree,
+          // A forced run or an open check must also bypass the journey-level lookup.
+          VERIFY_LOCAL_FORCE: options.force || open.has(check.name) ? '1' : '0',
+        },
         log,
         shell,
       }, giveWay, runStep);

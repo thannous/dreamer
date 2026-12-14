@@ -300,18 +300,50 @@ but can miss a mutation restored between them.
 
 The site's release check uses four sequential [SDK shards](https://e2e.com/docs/ci).
 Each batch holds the fleet lock through teardown. Local Macs with at least
-16 cores and 64 GiB can admit two isolated jobs from separate verifications
-when memory pressure is normal and a 150 ms sample finds six idle cores.
-One slot is for the site build, the other for a site shard (free port,
-up to four workers). TesterArmy type checking fits either slot. This keeps
-media cache maintenance exclusive and avoids competing Chromium groups.
-The limit applies at admission,
-not during a running job. An unavailable or busy resource probe falls back
-to exclusive access. Set `VERIFY_LOCAL_SERIAL=1` for the previous behavior.
-Other commands, older verifiers and other projects retain exclusive access.
-The verifier can give a live PR in the same verification directory up to two
-minutes of priority across the release. A running test is never suspended.
+16 cores and 64 GiB can admit two heavy jobs and one light check from
+separate verifications. Either heavy slot can take a build, an app PR
+gate (up to twelve browser workers) or a site shard (up to four workers).
+Each can use the next available slot regardless of arrival order. Two
+shards, two builds or two app gates cannot run together.
+The light slot takes TesterArmy type checking or a PR gate whose diff
+requires no browser. The gate runs its selector
+again and fails if a browser is now required.
+
+On this Mac profile, the Dreamer and Lucid mock web servers started by
+the PR gate share four Metro transform workers by default. A single
+lane, including the smoke suite, gets all four. Two parallel lanes
+get two each. The SDK's browser worker budget is separate.
+
+Alongside browsers, the build slot can also take one PR batch if every
+check opts in with `shareBuild`. Up to four run at a time, longest
+median duration first when local timings are available. History only
+affects the order. Each check keeps its own result.
+The changed Jest suites still follow that batch and use the same build
+slot with at most three workers while browsers run. A solo PR keeps its
+normal parallelism. Timing tests and installations remain exclusive.
+
+Joining a running job requires normal memory pressure and six idle cores
+over 150 ms (two for light checks). When the CPU is busy, a job can start
+alone. Each arrival samples the load again. Missing readings, elevated
+memory pressure, unknown commands and older exclusive locks prevent
+sharing. Set `VERIFY_LOCAL_SERIAL=1` to serialize a run.
+The verifier can give live PRs in the same verification directory up to two
+minutes of priority across a release. A site build or shard can request
+admission while every such PR holds the app slot. A running test
+is never suspended.
 A long test or a job using the previous verifier can still hold up a PR.
+`npm run test:verify-local` exercises these locks on Macs with `flock`
+and as part of Linux native qualification.
+
+On a PR, both app gates run before the site build rewrites tracked assets.
+This keeps the checkout clean for the [journey filter](journey-passes.mjs).
+When a follow-up fixes one journey, the filter can reuse a previous pass
+for an unchanged journey only on the same merge-base tree, with matching
+inputs, product, locale and feature flags. It checks the source commit
+again. Missing evidence, a changed checkout, an open failure on the same
+commit or `npm run verify:pr -- --force` makes the gate run those tests.
+The smoke suite and release never use individual journey passes.
+
 After the final browser group exits, the verifier runs
 `node tools/e2e/run.mjs site web collect` in the same isolated copy. This
 step lists tests and validates evidence without requesting the heavy lock
