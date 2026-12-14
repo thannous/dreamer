@@ -157,6 +157,32 @@ test('the observatory guides the eye with one star and clears the path on arriva
   )).toBe(true);
 });
 
+test('the observatory star follows a reading title that reflows during the flight', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'no-preference' });
+  await app.open(article + '#atlas');
+  await expect(browser.locator('.ob-explorer[open]')).toBeVisible();
+  const result = await browser.evaluate(async () => {
+    await document.fonts.ready;
+    document.querySelector<HTMLElement>('.ob-observatory')!.click();
+    const star = document.querySelector('.ob-guiding-star')!;
+    const flight = star.getAnimations()[0];
+    flight.pause();
+    await flight.ready;
+    const path = document.querySelector<SVGPathElement>('.ob-connection path')!;
+    const before = path.getAttribute('d');
+    // Reproduce a line wrapping when a late font replaces the fallback.
+    document.querySelector('#atlas-observatory h2')!.append(document.createElement('br'), '…');
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const last = (flight.effect as KeyframeEffect).getKeyframes().at(-1)!;
+    const end = new DOMMatrix(String(last.transform));
+    const target = path.getPointAtLength(path.getTotalLength());
+    const sameFlight = star.isConnected && star.getAnimations()[0] === flight;
+    if (sameFlight) flight.play();
+    return [before !== path.getAttribute('d'), sameFlight, Math.hypot(end.e - target.x, end.f - target.y) < 2];
+  });
+  expect(result).toEqual([true, true, true]);
+});
+
 test('the observatory on mobile supports the list, local search and motion-free reading', async ({ app, browser }) => {
   await browser.setViewport({ width: 390, height: 844 });
   await browser.emulateMedia({ reducedMotion: 'reduce' });

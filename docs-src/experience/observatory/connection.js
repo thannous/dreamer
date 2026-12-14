@@ -71,8 +71,8 @@ export function readingConnection(map, trails) {
       block.offsetLeft + mark.offsetLeft + mark.offsetWidth / 2,
       block.offsetTop + mark.offsetTop + mark.offsetHeight / 2);
     if (d !== path.getAttribute('d')) {
-      trails.stop();
       path.setAttribute('d', d);
+      if (!animate) trails.retarget(path);
     }
     if (animate) trails.guide(path, mark);
   }

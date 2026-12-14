@@ -4,6 +4,7 @@ export function lightTrails(map, reduced) {
   const scenery = map.querySelector('.ob-scenery');
   const lights = new Map();
   const singleFlight = 850;
+  const guideSteps = 48;
 
   function stop() {
     for (const [animation, node] of lights) {
@@ -55,7 +56,7 @@ export function lightTrails(map, reduced) {
     if (!available()) return;
     const length = path.getTotalLength();
     const duration = Math.max(singleFlight, Math.min(length, singleFlight * 2));
-    const frames = samples(path, length, 48);
+    const frames = samples(path, length, guideSteps);
     const timing = { duration, easing: 'ease-in-out' };
     play(path.ownerSVGElement, [
       { opacity: 0 }, { opacity: .76, offset: .16 },
@@ -71,6 +72,17 @@ export function lightTrails(map, reduced) {
       { opacity: 1, transform: 'scale(1.25)', offset: .32 },
       { opacity: 0, transform: 'scale(1.8)' },
     ], { delay: duration - 150, duration: 500 });
+  }
+
+  // Font swaps can move the shelf after the first frame. Keep the flight's
+  // clock, fade and arrival intact and only update the three moving lights.
+  function retarget(path) {
+    let frames;
+    for (const [animation, node] of lights) {
+      if (node?.parentNode !== map) continue;
+      frames ??= samples(path, path.getTotalLength(), guideSteps);
+      animation.effect.setKeyframes(frames);
+    }
   }
 
   function trace(place) {
@@ -108,5 +120,5 @@ export function lightTrails(map, reduced) {
   reduced.addEventListener('change', stop);
   document.addEventListener('visibilitychange', stop);
   document.addEventListener('dream-dialog-change', stop);
-  return { stop, guide };
+  return { stop, guide, retarget };
 }
