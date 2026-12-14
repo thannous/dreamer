@@ -82,8 +82,9 @@
 // verbatim, listed by name, never reused, and checked again by the deploy
 // guard against the same config.
 //
-// Installs, setup and test runs take the machine-wide lock HEAVY_LOCK (flock),
-// so verify runs on one machine wait for each other ("waiting for lock").
+// Installs, setup and test runs share the machine-wide lock HEAVY_LOCK (flock).
+// Only the fixed Node preflight and site collection can run directly outside
+// the queue. Neither starts a configured shell command.
 // A step killed by a signal counts as failed.
 // Consecutive checks with parallel: true share a single supervised/locked
 // step. Each keeps its own receipt, reuse, environment and failure result.
@@ -1028,7 +1029,7 @@ export function hasPdeathsig(env = process.env) {
  */
 export const STEP_SUPERVISOR = `
 const { spawn } = require('node:child_process');
-const { rmSync } = require('node:fs');
+const { rmSync, writeSync } = require('node:fs');
 const net = require('node:net');
 const { constants } = require('node:os');
 const [grace, lock, engine, copy, program, ...args] = JSON.parse(process.argv[1]);
@@ -1096,7 +1097,10 @@ else {
   holder.stdout.on('data', data => {
     said += data;
     if (said.includes('locked\\n') && !group) {
-      const elapsed = Date.now() - requested;
+      const elapsed = Math.max(0, Date.now() - requested);
+      // Separate from the engine lifeline (fd 3) and never passed to the step.
+      // A closed timing pipe must not interfere with orphan cleanup.
+      try { writeSync(4, String(elapsed)); } catch {}
       if (elapsed >= 100) process.stderr.write('[verify-local] heavy lock acquired after ' + elapsed + ' ms.\\n');
       start();
     }
@@ -1127,7 +1131,7 @@ function supervised(lock, program, args, { cwd, env }) {
   return spawnSync(process.execPath, ['-e', STEP_SUPERVISOR, JSON.stringify([stepGrace(env), lock, process.pid, copy, program, ...args])], {
     cwd,
     env,
-    stdio: ['inherit', 'inherit', 'inherit', 'pipe'],
+    stdio: ['inherit', 'inherit', 'inherit', 'pipe', lock ? 'pipe' : 'ignore'],
   });
 }
 
@@ -1150,7 +1154,8 @@ export function runShell(command, { cwd, env, log, shell = posixShell(env), plat
     if (free.error || free.status !== 0) log(`${PREFIX} waiting for lock ${lock} (another heavy check runs on this machine)...`);
     result = supervise(lock, shell, ['-c', command], { cwd, env: { ...env, [HEAVY_LOCK_HELD]: lock } });
   }
-  return stepResult(result, started, log);
+  const lockWaitMs = Number(result.output?.[4] ?? 0);
+  return { ...stepResult(result, started, log), lockWaitMs };
 }
 
 function stepResult(result, started, log) {
@@ -1188,7 +1193,31 @@ export function releaseTurn(kind, env, log, budgetMs = 120_000) {
     const elapsed = Math.round(performance.now() - started);
     budgetMs -= elapsed;
     log(PREFIX + ' yielded ' + elapsed + ' ms outside the heavy lock.');
+    return elapsed;
   };
+}
+
+// Check the node on PATH just as the subsequent shell steps do. Only the
+// two fixed invocations can overlap another run, in their original order.
+// Windows and nested runs already run without acquiring another lock.
+const RUNTIME_STEPS = [['scripts/check-node-runtime.mjs'], ['--test', 'scripts/check-node-runtime.test.mjs']];
+const RUNTIME_COMMAND = RUNTIME_STEPS.map(args => 'node ' + args.join(' ')).join(' && ');
+
+function directRuntime(check, { env, platform = process.platform }) {
+  return check.name === 'node-runtime' && check.command === RUNTIME_COMMAND
+    && !check.install && !check.parallel && !check.e2eShards && !Object.keys(check.env ?? {}).length
+    && platform !== 'win32' && env[HEAVY_LOCK_HELD] !== (env.VERIFY_LOCAL_HEAVY_LOCK || HEAVY_LOCK);
+}
+
+function checkRuntime({ cwd, env, log, supervise = supervised }) {
+  log(PREFIX + ' $ ' + RUNTIME_COMMAND);
+  const started = Date.now();
+  let result;
+  for (const args of RUNTIME_STEPS) {
+    result = stepResult(supervise(null, 'node', args, { cwd, env }), started, log);
+    if (result.status !== 0) break;
+  }
+  return result;
 }
 
 // The site collector only inventories tests and validates files in this copy.
@@ -1207,6 +1236,7 @@ function collectSite({ cwd, env, log, platform = process.platform, execute = spa
 // Each shard yields to queued PRs and takes the machine lock. The campaign
 // still needs its own successful collection before it can earn one proof.
 export function runSerial(check, options, giveWay, execute = runShell) {
+  if (directRuntime(check, options)) return checkRuntime(options);
   const count = check.e2eShards;
   if (!count) {
     giveWay(options.cwd);
@@ -1363,7 +1393,7 @@ export function linkNodeModules(from, to, root, copy) {
   }
 }
 
-export function prepareWorktree({ git, root, sha, files, config, env, log, worktreeRoot, kind, shell = posixShell(env) }) {
+export function prepareWorktree({ git, root, sha, files, config, env, log, worktreeRoot, kind, shell = posixShell(env), execute = runShell }) {
   const base = worktreeRoot ?? path.join(os.tmpdir(), 'verify-local');
   mkdirSync(base, { recursive: true });
   sweepStaleCopies(base, log);
@@ -1400,7 +1430,7 @@ export function prepareWorktree({ git, root, sha, files, config, env, log, workt
   } else if (config.deps.install) {
     const reason = config.deps.mode === 'link' ? `${config.deps.lockfile} differs from ${root}` : 'install mode';
     log(`${PREFIX} installing dependencies in the isolated copy (${reason}).`);
-    const installed = runShell(config.deps.install, { cwd: dir, env, log, shell });
+    const installed = execute(config.deps.install, { cwd: dir, env, log, shell });
     if (installed.status !== 0) {
       return { dir, tmp, error: `dependency install failed (${config.deps.install})` };
     }
@@ -1409,14 +1439,14 @@ export function prepareWorktree({ git, root, sha, files, config, env, log, workt
   log(`${PREFIX} isolated copy ${dir}: ${deps}.`);
 
   for (const command of config.setup) {
-    const result = runShell(command, { cwd: dir, env, log, shell });
+    const result = execute(command, { cwd: dir, env, log, shell });
     if (result.status !== 0) return { dir, tmp, error: `setup step failed (${command})` };
   }
   return { dir, deps, linked, tmp };
 }
 
 /** Replace linked node_modules with a real install, for a check that cannot run on links. */
-function installInWorktree(worktree, config, env, log, shell = posixShell(env)) {
+function installInWorktree(worktree, config, env, log, shell, execute) {
   if (!worktree.linked?.length) return null;
   if (!config.deps.install) return 'this check needs a real install, and deps.install is not set';
   for (const relative of worktree.linked) {
@@ -1425,7 +1455,7 @@ function installInWorktree(worktree, config, env, log, shell = posixShell(env)) 
   }
   worktree.linked = [];
   log(`${PREFIX} installing dependencies in the isolated copy (a check needs a real install).`);
-  const installed = runShell(config.deps.install, { cwd: worktree.dir, env, log, shell });
+  const installed = execute(config.deps.install, { cwd: worktree.dir, env, log, shell });
   if (installed.status !== 0) return `dependency install failed (${config.deps.install})`;
   worktree.deps = `installed with ${config.deps.install} (${Math.round(installed.durationMs / 1000)} s)`;
   return null;
@@ -2025,7 +2055,16 @@ async function runVerify(kind, argv = [], {
   const runId = randomBytes(8).toString('hex');
   // Fresh names for the two Jest reports in this copy's private temporary directory.
   scopeEnv.VERIFY_LOCAL_RUN_ID = runId;
-  const giveWay = releaseTurn(kind, env, log);
+  // Count each acquired lock once, including setup and installs. A parallel
+  // batch takes one lock and a sharded campaign takes one per browser group.
+  const wait = { heavyLockMs: 0, prYieldMs: 0 };
+  const turn = releaseTurn(kind, env, log);
+  const giveWay = dir => { wait.prYieldMs += turn(dir) ?? 0; };
+  const runStep = (command, options) => {
+    const step = runShell(command, options);
+    wait.heavyLockMs += step.lockWaitMs;
+    return step;
+  };
   mkdirSync(proofsDir(commonDir), { recursive: true });
   closeUnended(commonDir, sha, startedAt, proofLock);
   appendRun(commonDir, sha, {
@@ -2043,7 +2082,7 @@ async function runVerify(kind, argv = [], {
     log(`${PREFIX} parallel: ${pending.map(({ check }) => check.name).join(', ')} (one heavy step).`);
     giveWay(worktree.dir);
     const runs = runParallel(pending.map(({ check }) => ({ command: check.command, env: check.env })), {
-      cwd: worktree.dir, tmp: worktree.tmp, env: { ...env, ...fixedEnv }, fixedEnv, log, shell,
+      cwd: worktree.dir, tmp: worktree.tmp, env: { ...env, ...fixedEnv }, fixedEnv, log, shell, execute: runStep,
     });
     pending.forEach(({ entry }, index) => {
       const run = runs[index];
@@ -2089,7 +2128,7 @@ async function runVerify(kind, argv = [], {
       if (!worktree) {
         // Checks may keep caches (Turbo, ESLint) in the shared git directory.
         const shared = { VERIFY_LOCAL_COMMON_DIR: commonDir, VERIFY_LOCAL_ROOT: root };
-        worktree = prepareWorktree({ git, root, sha, files, config, kind, env: { ...env, ...shared }, log, worktreeRoot, shell });
+        worktree = prepareWorktree({ git, root, sha, files, config, kind, env: { ...env, ...shared }, log, worktreeRoot, shell, execute: runStep });
         worktree.env = { ...shared, TMPDIR: worktree.tmp, TMP: worktree.tmp, TEMP: worktree.tmp };
         if (worktree.error) {
           failed = true;
@@ -2099,7 +2138,7 @@ async function runVerify(kind, argv = [], {
         }
       }
       if (check.install) {
-        const installError = installInWorktree(worktree, config, { ...env, ...worktree.env }, log, shell);
+        const installError = installInWorktree(worktree, config, { ...env, ...worktree.env }, log, shell, runStep);
         if (installError) {
           failed = true;
           results.push({ ...entry, result: 'failed', reason: installError });
@@ -2118,7 +2157,7 @@ async function runVerify(kind, argv = [], {
         env: { ...env, ...check.env, ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree },
         log,
         shell,
-      }, giveWay);
+      }, giveWay, runStep);
       const passed = run.status === 0;
       results.push({ ...entry, result: passed ? 'passed' : 'failed', durationMs: run.durationMs, ...(run.killed ? { reason: `killed (${run.killed})` } : {}) });
       log(`${PREFIX} ${check.name}: ${passed ? 'passed' : `failed (exit ${run.status})`} in ${Math.round(run.durationMs / 1000)} s.`);
@@ -2142,6 +2181,7 @@ async function runVerify(kind, argv = [], {
   }
 
   const result = failed ? 'failed' : incomplete ? 'incomplete' : 'passed';
+  log(`${PREFIX} wait: ${wait.heavyLockMs} ms acquiring the heavy lock, ${wait.prYieldMs} ms yielding to PRs.`);
   const proof = {
     version: PROOF_FORMAT_VERSION,
     engine: ENGINE_FILE_SHA256,
@@ -2155,6 +2195,7 @@ async function runVerify(kind, argv = [], {
     result,
     startedAt,
     finishedAt: now().toISOString(),
+    wait,
     command,
     node: environment.node,
     packageManager: environment.packageManager,
@@ -2175,7 +2216,7 @@ async function runVerify(kind, argv = [], {
   // A rerun on the same merge base that only reused this tree's own results
   // leaves the proof as it is. A pr --base run writes only its own file.
   const entry = {
-    kind, sha, tree, runId, result, targets: proof.targets, startedAt, finishedAt: proof.finishedAt, shell: shellRecord,
+    kind, sha, tree, runId, result, targets: proof.targets, startedAt, finishedAt: proof.finishedAt, wait, shell: shellRecord,
     ...(base.stacked ? { stacked: base.ref } : {}),
     known: config.checks.map((check) => check.name),
     checks: results.map((check) => ({ name: check.name, result: check.result, ...(check.reused ? { reused: true } : {}), ...(check.external ? { external: true } : {}) })),

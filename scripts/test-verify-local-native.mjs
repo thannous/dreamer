@@ -75,9 +75,11 @@ test('heavy steps wait for the machine-wide lock, and a step under it does not t
     let holder = await hold(1);
     repo.lines.length = 0;
     const started = Date.now();
-    assert.equal((await verify('pr', ['--force'], repo.options)).status, 0);
+    const queued = await verify('pr', ['--force'], repo.options);
+    assert.equal(queued.status, 0);
     assert.ok(repo.lines.some((line) => line.includes(`waiting for lock ${lock}`)), repo.lines.join('\n'));
     assert.ok(Date.now() - started >= 500, 'the run waited for the holder');
+    assert.ok(queued.proof.wait.heavyLockMs > 0 && queued.proof.wait.heavyLockMs <= Date.now() - started);
 
     // A run inside a step that already holds this lock does not wait for it.
     holder = await hold(30);
@@ -85,6 +87,7 @@ test('heavy steps wait for the machine-wide lock, and a step under it does not t
       repo.lines.length = 0;
       const nested = await verify('pr', ['--force'], { ...repo.options, env: { ...repo.env, VERIFY_LOCAL_HEAVY_LOCK_HELD: lock } });
       assert.equal(nested.status, 0);
+      assert.equal(nested.proof.wait.heavyLockMs, 0);
       assert.ok(!repo.lines.some((line) => line.includes('waiting for lock')));
     } finally {
       process.kill(-holder.pid, 'SIGKILL');

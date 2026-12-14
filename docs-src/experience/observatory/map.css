@@ -134,6 +134,8 @@ html.ob-exploring { overflow: hidden; }
 .ob-name em { color: var(--ob-candle); }
 .ob-map:not([data-view="list"]) .ob-name {
   position: absolute;
+  /* Keep the dark halo above moving glints and below both lines of text. */
+  isolation: isolate;
   top: calc(50% + var(--pin-size) / 2 + var(--oh-space-3));
   width: max-content;
   text-align: center;

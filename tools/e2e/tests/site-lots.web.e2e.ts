@@ -1,8 +1,21 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, mediaPathname, readAtlasSix, readSixScene } from '../site-fixtures';
+import { answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, mediaPathname, readAtlasSix, readSixScene, readSurfaces } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
+
+function seekPlate(ms: number | null) {
+  const plate = document.querySelector('[data-living-surface="plate"]')!;
+  const effects = plate.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSAnimation);
+  for (const effect of effects) {
+    if (ms === null) effect.play();
+    else {
+      effect.pause();
+      effect.currentTime = ms;
+    }
+  }
+  return effects.length;
+}
 
 // Lot 08 (owner request 2026-10-20): six packs on the common engine, listed here independently of the
 // configuration. In each of the six languages every painting (hero, side illustration, three scenes)
@@ -54,6 +67,18 @@ for (const [lot, shots, pack] of [...LOT_08_PACKS.map(pack => ['lot 09', 'lot08-
       expect([wide.scene, wide.src.includes('/' + pack.id + '/hero-'), wide.overflow, wide.paintingAnimations]).toEqual(['landscape', true, false, 0]);
       await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
       await expectMovingPaintings(browser, path, ['plate'], 15_000);
+      if (pack.id === 'boat' && lang === 'de') {
+        // At this point in the drift, a coarse canvas misses all the tiny
+        // highlights inside the mask. Exercise this frame after real motion.
+        const effects = await browser.evaluate(seekPlate, 14_000);
+        try {
+          expect(effects).toBe(2);
+          const [plate] = await browser.evaluate(readSurfaces, ['plate']);
+          expect(plate.opaque.map(count => count > 0), path + ' masked highlights at 14 s').toEqual([true, true]);
+        } finally {
+          await browser.evaluate(seekPlate, null);
+        }
+      }
       await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
       await expectMovingPaintings(browser, path, pack.scenes.map(scene => 'scene-' + scene), 15_000);
       expect((await browser.evaluate(readAtlasSix)).thumbsClear).toEqual([true, true, true]);

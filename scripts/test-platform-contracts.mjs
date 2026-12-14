@@ -25,13 +25,14 @@ for (const platform of ['linux', 'darwin', 'win32']) {
           },
           supervise: (lock, program, args, options) => {
             calls.push({ lock, program, args, env: options.env });
-            return outcome;
+            return { ...outcome, output: [null, null, null, null, lock ? Buffer.from('125') : null] };
           },
         });
         assert.equal(result.status === 0, outcome.status === 0);
         assert.equal(result.killed, outcome.signal ?? (outcome.status > 128 ? `signal ${outcome.status - 128}` : null));
         const supervised = platform !== 'win32' && lockState !== 'inherited';
         const locked = supervised && lockState !== 'missing';
+        assert.equal(result.lockWaitMs, locked ? 125 : 0);
         assert.equal(calls.length, locked ? 2 : 1);
         assert.deepEqual(calls.at(-1), {
           ...(supervised ? { lock: locked ? '/locks/heavy' : null } : {}),
@@ -96,15 +97,31 @@ function supervisor({ lock = '/locks/heavy', stubborn = false } = {}) {
   };
   vm.runInNewContext(STEP_SUPERVISOR, {
     require: name => ({
-      'node:child_process': { spawn }, 'node:fs': { rmSync: file => events.push(['remove', file]) },
+      'node:child_process': { spawn },
+      'node:fs': {
+        rmSync: file => events.push(['remove', file]),
+        writeSync: (fd, text) => events.push(['write', fd, text]),
+      },
       'node:net': { Socket: function () { return lifeline; } },
       'node:os': { constants: { signals: { SIGINT: 2, SIGTERM: 15, SIGHUP: 1, SIGQUIT: 3 } } },
     })[name],
     process: proc, Date: { now: () => clock },
     setTimeout: (callback, ms) => timers.push(() => { clock += ms; callback(); }),
   });
-  return { proc, lifeline, events, children, timers, tick: () => timers.shift()?.() };
+  return { proc, lifeline, events, children, timers, tick: () => timers.shift()?.(), advance: ms => { clock += ms; } };
 }
+
+test('supervisor reports the acquisition delay once on its own pipe before starting the step', () => {
+  const s = supervisor();
+  s.advance(45);
+  s.children[0].stdout.emit('data', 'loc');
+  s.advance(12);
+  s.children[0].stdout.emit('data', 'ked\n');
+  s.advance(900);
+  s.children[1].emit('exit', 0);
+  assert.deepEqual(s.events.filter(e => e[0] === 'write'), [['write', 4, '57']]);
+  assert.ok(s.events.findIndex(e => e[0] === 'write') < s.events.findIndex(e => e[1] === '/shell'));
+});
 
 // The supervisor source takes no platform either: one case per event.
 for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGQUIT', 'end', 'error', 'child-exit']) {

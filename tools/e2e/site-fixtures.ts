@@ -162,9 +162,13 @@ export function readSurfaces(names?: string[]) {
         if (style.overflowY !== 'visible') [clip.top, clip.bottom] = [Math.max(clip.top, r.top), Math.min(clip.bottom, r.bottom)];
       }
       if (clip.right - clip.left < 1 || clip.bottom - clip.top < 1) return 0;
+      // Sparse highlights can fall between every sample in a 96px mask as
+      // the texture drifts. Sample the texture and its mask on the same finer
+      // grid, keeping the alpha threshold and clipping unchanged.
+      const maskedStage = texture.closest('.slp-stage--masked');
       const canvas = document.createElement('canvas');
-      canvas.width = 96;
-      canvas.height = Math.max(8, Math.round(96 * (clip.bottom - clip.top) / (clip.right - clip.left)));
+      canvas.width = maskedStage ? 192 : 96;
+      canvas.height = Math.max(8, Math.round(canvas.width * (clip.bottom - clip.top) / (clip.right - clip.left)));
       const context = canvas.getContext('2d')!;
       const scaleX = canvas.width / (clip.right - clip.left), scaleY = canvas.height / (clip.bottom - clip.top);
       const paint = (image: HTMLImageElement, r: DOMRect) => {
@@ -174,9 +178,8 @@ export function readSurfaces(names?: string[]) {
       };
       const pixels = paint(texture, drawn);
       // The mask is the painting stretched over the stage (mask-size: 100% 100%).
-      const stage = texture.closest('.slp-stage');
       const painting = node.querySelector<HTMLImageElement>('img:not(.slp-t)');
-      const mask = stage?.classList.contains('slp-stage--masked') && painting ? paint(painting, stage.getBoundingClientRect()) : null;
+      const mask = maskedStage && painting ? paint(painting, maskedStage.getBoundingClientRect()) : null;
       let count = 0;
       for (let index = 3; index < pixels.length; index += 4) if (pixels[index] > 8 && (!mask || mask[index] > 8)) count += 1;
       return count;
