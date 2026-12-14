@@ -85,7 +85,7 @@
 
 <div class="dream-card glass-panel rounded-xl p-6 border border-transparent">
 <h3 class="font-serif text-lg text-dream-cream mb-3">Être perdu dans les couloirs</h3>
-<p class="text-sm text-gray-300 leading-relaxed">Vous ne trouvez pas la salle, l’étage se trompe de plan, la sonnerie retentit. C’est la désorganisation ressentie : trop de nouveautés à la fois, ou la crainte de ne pas savoir encore où vous situer dans une phase nouvelle.</p>
+<p class="text-sm text-gray-300 leading-relaxed">La sonnerie retentit et vous passez pour la troisième fois devant le même escalier. Si vous étiez <a class="text-dream-salmon hover:underline" href="../symboles/perdu">perdu dans une ville inconnue</a> sans rendez-vous à respecter, ressentiriez-vous la même inquiétude ? La comparaison aide à distinguer la peur de s’égarer de celle d’arriver en retard.</p>
 </div>
 
 <div class="dream-card glass-panel rounded-xl p-6 border border-transparent">

@@ -92,7 +92,7 @@
 <section class="glass-panel rounded-2xl p-6 mb-10 border border-white/10 bg-white/5">
     <h2 class="font-serif text-2xl text-dream-cream mb-4">Plantilla de diario de sueños en 60 segundos</h2>
     <div class="grid md:grid-cols-2 gap-4 text-sm text-gray-300">
-        <div class="glass-panel rounded-xl p-4"><h3 class="text-dream-cream font-medium mb-2">1. El escenario</h3><p>¿Dónde estabas? Casa, escuela, carretera, hospital, bosque, lugar desconocido.</p></div>
+        <div class="glass-panel rounded-xl p-4"><h3 class="text-dream-cream font-medium mb-2">1. El escenario</h3><p>¿Dónde estabas? Si soñaste con un <a class="text-dream-salmon hover:underline" href="../simbolos/hospital">hospital</a>, ¿esperabas en un pasillo o visitabas a alguien? Anota el lugar y lo que hacías allí.</p></div>
         <div class="glass-panel rounded-xl p-4"><h3 class="text-dream-cream font-medium mb-2">2. La emoción</h3><p>Anota la sensación bruta: miedo, calma, vergüenza, curiosidad, alivio.</p></div>
         <div class="glass-panel rounded-xl p-4"><h3 class="text-dream-cream font-medium mb-2">3. La imagen o el símbolo</h3><p>Elige la imagen que queda: agua, puerta, perro, casa, caída, persona.</p></div>
         <div class="glass-panel rounded-xl p-4"><h3 class="text-dream-cream font-medium mb-2">4. La pregunta</h3><p>Si quieres, pregunta: “¿Me recuerda a algo reciente?”. Puedes dejar este campo vacío.</p></div>

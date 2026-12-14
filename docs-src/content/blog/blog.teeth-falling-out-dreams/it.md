@@ -116,7 +116,7 @@ Sognare denti che cadono o si sgretolano: scenari e ricerca
 <h3>Denti che si muovono senza cadere</h3>
 <p>Forse li toccavi con la lingua o cercavi di tenerli fermi. Puoi descrivere l’attesa e l’incertezza senza chiamarle automaticamente ansia. Chiediti anche se hai avuto una visita o una preoccupazione dentale recente.</p>
 <h3>Denti che cadono con sangue o dolore</h3>
-<p>Separa il sangue e il dolore immaginati dai sintomi presenti dopo il risveglio. Il sangue nel sogno non annuncia una perdita familiare o una malattia. Un dolore reale merita attenzione per ciò che è, indipendentemente dal sogno.</p>
+<p>Separa il sangue e il dolore immaginati dai sintomi presenti dopo il risveglio. Il <a class="text-dream-salmon hover:underline" href="../simboli/sangue">sangue nel sogno</a> non annuncia una perdita familiare o una malattia. Un dolore reale merita attenzione per ciò che è, indipendentemente dal sogno.</p>
 <h3>Perdere o sputare i denti davanti ad altre persone</h3>
 <p>Chi era presente? Cercavi di nasconderti, chiedere aiuto o mostrare cosa era successo? L’imbarazzo può essere parte della scena, ma non dimostra un problema di comunicazione o di autostima.</p>
 <h3>Vedere crescere nuovi denti</h3>
