@@ -251,8 +251,18 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(6);
     await expect(page.getByTestId('trends.sky.canvas')).toHaveCount(0);
     await expect(page.getByTestId('trends.orbit.dream.5')).toHaveAccessibleName(/The Infinite Library/);
+    const rotation = () => page.getByTestId('trends.orbit.planet').evaluate(el => getComputedStyle(el).transform);
+    const initial = await rotation();
     await info.attach('planetarium', { body: await voyage.screenshot(), contentType: 'image/png' });
-    await page.getByTestId('trends.orbit.page.previous').click();
+    if (motion === 'reduce') expect(await rotation()).toBe(initial);
+    else await expect.poll(rotation).not.toBe(initial);
+    // Hit the moving moon at its projected centre, without waiting for it to be still.
+    const moon = await page.getByTestId('trends.orbit.dream.5').boundingBox();
+    if (!moon) throw new Error('The most recent dream has no position');
+    await page.mouse.click(moon.x + moon.width / 2, moon.y + moon.height / 2);
+    await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('The Infinite Library');
+    await page.getByTestId('trends.preview.close').click();
+    await voyage.getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(2);
     await page.getByTestId('trends.voyage.passages').click();
     await expect(page.getByTestId('trends.passages.gap')).toHaveText('14 nights apart');
@@ -268,7 +278,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await page.getByTestId('trends.voyage.print').click();
     await expect(page.getByTestId('trends.print.month')).toHaveText('October 2026');
     await expect(page.getByTestId('trends.print.summary')).toHaveText('1 dream · 1 night');
-    await page.getByTestId('trends.print.month.previous').click();
+    await page.getByTestId('trends.print').getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(page.getByTestId('trends.print.summary')).toHaveText('7 dreams · 7 nights');
     const trace = page.getByTestId('trends.print.replay');
     if (motion === 'reduce') await expect(trace).toHaveCount(0);
