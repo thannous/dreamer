@@ -106,7 +106,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   variant = 'standard',
   includeTopInset = true,
   brand = true,
-  showSignIn = variant === 'tab',
+  showSignIn,
   actions = [],
   chips = [],
   slot,
@@ -122,7 +122,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const signIn = useGuestSignIn();
-  const onSignIn = showSignIn ? signIn : undefined;
+  const onSignIn = (showSignIn ?? variant === 'tab') ? signIn : undefined;
   const { width, height: windowHeight, fontScale } = useContentWindow();
   const isNarrow = width < 480;
   // Beside the desktop sidebar the wordmark is already on screen.
