@@ -301,10 +301,11 @@ but can miss a mutation restored between them.
 The site's release check uses four sequential [SDK shards](https://e2e.com/docs/ci).
 Each batch holds the fleet lock through teardown. Local Macs with at least
 16 cores and 64 GiB can admit two heavy jobs and one light check from
-separate verifications. The two heavy slots are for one build and one
-app PR gate (up to twelve browser workers). A site shard (up to four
-workers) can take either slot. Two shards, two builds or two app gates
-cannot run together. The light slot takes TesterArmy type checking or
+separate verifications. Either heavy slot can take a build, an app PR
+gate (up to twelve browser workers) or a site shard (up to four workers).
+Each can use the next available slot regardless of arrival order. Two
+shards, two builds or two app gates cannot run together.
+The light slot takes TesterArmy type checking or
 a PR gate whose diff requires no browser. The gate runs its selector
 again and fails if a browser is now required.
 

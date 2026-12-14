@@ -96,6 +96,10 @@ test('shared holders exclude duplicate builds and browsers and honor legacy and 
   await pressure.admitted();
   assert.equal(spawnSync('flock', ['-s', '-n', file, 'true']).status, 1);
   await pressure.release();
+  const alone = take('browser', 'process.exit(1)', owner);
+  await alone.admitted();
+  assert.equal(holdsBrowserSlot(owner), false, 'an exclusive fallback cannot invite shared work');
+  await alone.release();
   const app = take('browser');
   await app.admitted();
   const site = take('site');
@@ -111,7 +115,30 @@ test('shared holders exclude duplicate builds and browsers and honor legacy and 
   await otherSite.admitted();
   assert.equal(spawnSync('flock', ['-n', file + '.noctalia-browser', 'true']).status, 1);
   await build.release();
+  // The slot vacated by a build can now take a browser, even with a
+  // long-running site shard in the other slot. Either exit frees room.
+  const following = take('browser');
+  await following.admitted();
+  const waitingBuild = take('build');
+  await waitingBuild.blocked();
+  await following.release();
+  await waitingBuild.admitted();
+  assert.equal(spawnSync('flock', ['-n', file + '.noctalia-build', 'true']).status, 1);
+  await waitingBuild.release();
   await otherSite.release();
+  const siteFirst = take('site');
+  await siteFirst.admitted();
+  const appNext = take('browser', undefined, owner);
+  await appNext.admitted();
+  assert.equal(holdsBrowserSlot(owner), true);
+  assert.equal(spawnSync('flock', ['-n', file + '.noctalia-build', 'true']).status, 1);
+  const thirdRole = take('build');
+  await thirdRole.blocked();
+  await siteFirst.release();
+  await thirdRole.admitted();
+  await appNext.release();
+  assert.equal(holdsBrowserSlot(owner), false);
+  await thirdRole.release();
   assert.equal(legacy(), 0);
 });
 

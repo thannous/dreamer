@@ -1043,7 +1043,7 @@ function canShare(cwd, env, platform, cores = os.availableParallelism(), ram = o
 // the bounded run still needs the build slot and a fresh pressure sample.
 function alongsideBrowser(cwd, env, platform) {
   return env.VERIFY_LOCAL_KIND === 'pr' && canShare(cwd, env, platform)
-    && holdsBrowserSlot(HEAVY_LOCK + '.noctalia-app', env);
+    && ['browser', 'site'].some(role => holdsBrowserSlot(HEAVY_LOCK + '.noctalia-role-' + role, env));
 }
 
 const JEST_CHANGED = 'npm run test:changed -- --watchman=false --filter=./scripts/verified-jest-filter.cjs';
@@ -1096,38 +1096,45 @@ if (pressure.status !== 0 || !ready(before, after, level, 0)) process.exit(1);
 process.exit(ready(before, after, level, process.argv[1] === 'quick' ? 2 : 6) ? 0 : 75);
 `;
 
-// Two heavy slots (app and build), plus one quick check. A single site
-// shard may take either heavy slot. Both browser roles exclude older
-// site clients, which lock .noctalia-browser exclusively. Serialize
-// admission while sampling. Retry transient CPU load outside admission so
-// a waiting build cannot block a much smaller check. Legacy clients remain
-// exclusive on fd 9. The supervisor owns the holder through group teardown.
+// A role mutex prevents duplicates. Two interchangeable slots let any
+// other heavy role start as soon as either finishes, even if a site
+// shard arrived first. A quick check only needs its own role mutex.
+// Older shared clients take the legacy build or browser file exclusively.
+// A new build and the second slot both exclude a legacy build. Both
+// browser roles exclude a legacy shard. Admission serializes load checks.
+// The supervisor holds all reservations through process group teardown.
 export const MAC_HOLDER = `
 set -eu
 case "$2" in
-  build|quick)
-    exec 6>>"$1.noctalia-$2"
-    flock 6 ;;
-  browser|site)
-    exec 5>>"$1.noctalia-browser"
-    flock -s 5
-    exec 6>>"$1.noctalia-app"
-    if [ "$2" = browser ]; then
-      flock 6
-    else
-      exec 4>>"$1.noctalia-site"
-      flock 4
-      exec 3>>"$1.noctalia-build"
-      while :; do
-        flock -n -E 75 6 && break || [ "$?" = 75 ] || exit 1
-        flock -n -E 75 3 && break || [ "$?" = 75 ] || exit 1
-        sleep 0.1
-      done
-    fi ;;
+  build|quick|browser|site) ;;
   *) exit 1 ;;
 esac
+exec 6>>"$1.noctalia-role-$2"
+flock 6
+if [ "$2" != quick ]; then
+  exec 5>>"$1.noctalia-build"
+  if [ "$2" = build ]; then
+    flock -s 5
+  else
+    exec 4>>"$1.noctalia-browser"
+    flock -s 4
+  fi
+  exec 3>>"$1.noctalia-first"
+  exec 7>>"$1.noctalia-second"
+  while :; do
+    flock -n -E 75 3 && break || [ "$?" = 75 ] || exit 1
+    if flock -n -E 75 7; then
+      flock -s -n -E 75 5 && break || [ "$?" = 75 ] || exit 1
+      flock -u 7
+    else
+      [ "$?" = 75 ] || exit 1
+    fi
+    sleep 0.1
+  done
+fi
 exec 8>>"$1.noctalia-admit"
 exec 9>>"$1"
+owner="\${5:-}"
 while :; do
   flock 8
   flock -s 9
@@ -1148,17 +1155,18 @@ while :; do
   elif [ "$status" != 0 ]; then
     flock -u 9
     flock 9
+    owner=''
     echo "[verify-local] Mac: exclusive fleet lock (pressure or unavailable sample)." >&2
     break
-  fi
-  if [ -n "\${5:-}" ]; then
-    exec 7<"$5"
-    flock 7
   fi
   echo "[verify-local] Mac: shared fleet lock ($2)." >&2
   break
 done
 exec 8>&-
+if [ -n "$owner" ]; then
+  exec 8<"$owner"
+  flock 8
+fi
 echo locked
 exec cat >/dev/null
 `;
