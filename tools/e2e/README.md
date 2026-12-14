@@ -361,8 +361,47 @@ source and generated assets, and the complete unfiltered SDK inventory.
 A missing, repeated, failed or skipped case prevents a passing verdict.
 Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
 
+The dictionary has 239 entries plus the tiger, which has its own journey.
+Every run of the complete site checks all 1,434 generated documents for
+those entries. It checks each canonical URL, title, interpretation, three
+readings, artwork configuration and app or guide destinations locally.
+It never signs in or visits the store. A missing entry or duplicate URL
+fails discovery. A missing document or invalid reading fails its batch.
+
+Twelve examples cover the reading variants, longest headings and known
+artwork regressions. Each starts in its own browser context and tests the
+actual desktop and phone layouts, consent, deep links, three choices and
+reduced motion. Other unchanged entries are fetched in batches from that
+origin and parsed without running their scripts. The original 36 Atlas
+entries retain their text, FAQ and structured data checks. Eight examples
+also test keyboard navigation, animations and the fixed navigation on a
+phone. The historical illustration lots check their six sets of names and
+routes and exercise a rotating language sample alongside French. The boat
+also keeps its English visit and the German masked highlights at 14 seconds.
+
+New or changed entries get their own browser visits. A changed common
+input restores all visits. A plain SDK list without a site snapshot shows
+the conservative full inventory. The release collector lists against the
+same generated site as the four shards. Each shard retains a hashed
+`symbol-pages-<id>.json` per completed group with the visited entry and the
+paths actually checked. Collection matches them to the browser visits and
+all six generated paths per catalogue entry, refusing omissions, duplicates
+and missing file hashes. Detached checks
+cannot detect an isolated rendering problem on an unchanged page.
+A direct `--grep` restores individual visits for selection by name.
+Use `E2E_SITE_ALL_LOCALES=1` for exhaustive rendering.
+
+[The reference](site-pack-reference.json) records the six generated pages
+per symbol and shared inputs from a full interaction run. Missing inputs or
+changes to shared assets, generator, preview server or dependency locks
+restore the full journeys. The runner never updates the reference or reuses
+a test verdict. To refresh after an exhaustive four-shard campaign, check
+the successful collection and matching revision, then review the output
+of `node tools/e2e/site-pack-profile.ts <path-to-source-start.json>` on that
+checkout before replacing the reference.
+
 The symbol journeys read the generated HTML for every translation. They
-exercise the shared layout at desktop and phone widths in French, then check
+exercise the shared layout at both widths on representative French pages and check
 the longest translated heading in each other language. The 37-page Atlas
 series also renders a sample of each FAQ variant per language. A translation
 with missing or different styles, script tags, body or article tags, or hero

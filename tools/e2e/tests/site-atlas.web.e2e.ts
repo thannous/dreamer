@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { ATLAS_SIX_PAUSE, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, mediaPathname, motionIntervals, readAtlasSix, readSixScene, readMotionStates, readSurfaces, scrollToY, surfaceNamed } from '../site-fixtures';
+import { NEW_SYMBOL_PACKS, visitAtlas, ATLAS_SIX_PAUSE, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, mediaPathname, motionIntervals, readAtlasSix, readSixScene, readMotionStates, readSurfaces, scrollToY, surfaceNamed } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -77,21 +77,62 @@ function loadAtlasSources() {
   };
 }
 
+// Read every published block, including on pages that share a tested layout.
+async function readAtlasBlocks(path: string) {
+  let doc = document;
+  if (path !== location.pathname) {
+    const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
+    if (!response.ok) throw new Error(path + ' returned ' + response.status);
+    doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  }
+  const flat = (node: Element | null) => (node?.textContent ?? '').replace(/\s+/g, '');
+  return {
+    zones: { meaning: flat(doc.querySelector('#meaning')), lecture: flat(doc.querySelector('#lecture')), variations: flat(doc.querySelector('#variations')) },
+    counts: {
+      opening: doc.querySelectorAll('#meaning .prose > p').length,
+      continuation: doc.querySelectorAll('#lecture .prose > p').length,
+      variations: doc.querySelectorAll('#variations .variation-card').length,
+      questions: doc.querySelectorAll('#questions .symbol-question-item').length,
+      faq: doc.querySelectorAll('#faq .symbol-faq-card').length,
+      faqSchema: Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))
+        .map(node => JSON.parse(node.textContent!)).find(node => node['@type'] === 'FAQPage')?.mainEntity.length ?? 0,
+      thumbnails: doc.querySelectorAll('.atlas-scene-thumb').length,
+    },
+  };
+}
+
 // Two balanced groups keep the two longest journeys runnable in parallel.
 // Derive both from the same approved list so a new page cannot fall between groups.
 const middle = Math.ceil(ATLAS_PAGES.length / 2);
 for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(middle)].entries()) {
   const part = ' (part ' + (index + 1) + '/2)';
-  test('the French atlas pages keep every published block and show each chosen variation whole' + part, { timeout: 300_000 }, async ({ app, browser, screen }) => {
+  test('the French atlas keeps every published block and its layouts show the chosen reading' + part, { timeout: 300_000 }, async ({ app, browser, screen }) => {
     await browser.setViewport({ width: 2560, height: 1440 });
     await app.open('/fr/symboles/tigre.html');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     const tiger = await browser.evaluate(readAtlasSix);
     const atlasSixSource = loadAtlasSources();
     for (const page of pages) {
+      const pack = NEW_SYMBOL_PACKS.find(entry => entry.id === page.id);
+      expect([pack?.slug, pack?.scenes], page.id).toEqual([page.slug, page.scenes]);
       const source = atlasSixSource(page.id);
-      await app.open('/fr/symboles/' + page.slug + '.html');
-      await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+      const path = '/fr/symboles/' + page.slug + '.html';
+      const visit = visitAtlas(page.id);
+      if (visit) {
+        await app.open(path);
+        await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+      }
+      const blocks = await browser.evaluate(readAtlasBlocks, path);
+      // Every paragraph (method included), card, question and answer.
+      expect(blocks.counts).toEqual({
+        opening: 1, continuation: source.paragraphs.length - 1, variations: source.variations.length,
+        questions: source.questions, faq: source.faq, faqSchema: source.faq, thumbnails: 3,
+      });
+      source.paragraphs.forEach((paragraph, index) => {
+        expect(blocks.zones[index ? 'lecture' : 'meaning'].includes(paragraph), `${page.id} paragraph ${index + 1} is whole`).toBe(true);
+      });
+      source.variations.forEach(meaning => expect(blocks.zones.variations.includes(meaning)).toBe(true));
+      if (!visit) continue;
       const wide = await browser.evaluate(readAtlasSix);
       // About 90 % of 2560 px, the index beside the plate, the reading beside the list.
       expect(wide.overflow).toBe(false);
@@ -104,15 +145,6 @@ for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(mi
       expect(wide.plate).toBe('plate');
       expect(wide.decor!.left).toBeGreaterThanOrEqual(wide.reading!.right);
       expect(wide.thumbsClear).toEqual([true, true, true]);
-      // Every paragraph (method included), card, question and answer.
-      expect(wide.counts).toEqual({
-        opening: 1, continuation: source.paragraphs.length - 1, variations: source.variations.length,
-        questions: source.questions, faq: source.faq, faqSchema: source.faq, thumbnails: 3,
-      });
-      source.paragraphs.forEach((paragraph, index) => {
-        expect(wide.zones[index ? 'lecture' : 'meaning'].includes(paragraph), `${page.id} paragraph ${index + 1} is whole`).toBe(true);
-      });
-      source.variations.forEach(meaning => expect(wide.zones.variations.includes(meaning)).toBe(true));
       expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
       await app.screenshot('atlas-six-' + page.id + '-2560');
 
@@ -131,9 +163,10 @@ for (const [index, pages] of [ATLAS_PAGES.slice(0, middle), ATLAS_PAGES.slice(mi
     }
   });
 
-  test('the French atlas paintings each move two distinct raster effects, only on screen, and stop by themselves off screen or with reduced motion, without a pause control' + part, { timeout: 300_000 }, async ({ app, browser, screen }) => {
+  test('French atlas layouts animate two effects on screen and stop off screen or with reduced motion' + part, { timeout: 300_000 }, async ({ app, browser, screen }) => {
     await browser.setViewport({ width: 1920, height: 1080 });
     for (const page of pages) {
+      if (!visitAtlas(page.id)) continue;
       await app.open('/fr/symboles/' + page.slug + '.html');
       await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
       await browser.emulateMedia({ reducedMotion: 'no-preference' });
@@ -234,9 +267,10 @@ test('a scene thumbnail that failed before its effects start keeps its choice, a
   await app.screenshot('atlas-six-' + page.id + '-broken-thumbnail-1920');
 });
 
-test('on a phone the French atlas heroes take 75svh from the top, behind a navbar that gains a ground past them', { timeout: 300_000 }, async ({ app, browser, screen }) => {
+test('phone readers reach the French atlas scenes below the fixed navigation', { timeout: 300_000 }, async ({ app, browser, screen }) => {
   await browser.setViewport({ width: 390, height: 844 });
   for (const page of ATLAS_PAGES) {
+    if (!visitAtlas(page.id)) continue;
     await app.open('/fr/symboles/' + page.slug + '.html');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     let phone!: ReturnType<typeof readAtlasSix>;

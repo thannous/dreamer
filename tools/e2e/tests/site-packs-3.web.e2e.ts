@@ -3,9 +3,8 @@ import { answerAnalytics, expectNewSymbolPack, packsOfFile } from '../site-fixtu
 
 test.beforeEach(answerAnalytics);
 
-// Every sixth new symbol pack of site-fixtures.ts, starting with the third.
-for (const page of packsOfFile(3)) {
-  test('new symbol packs: ' + page.id + ' renders every surface and its two effects', { timeout: 180_000 }, async ({ app, browser, screen }) => {
-    await expectNewSymbolPack(page, { app, browser, screen });
+for (const { visit, readings } of packsOfFile(3)) {
+  test('new symbol packs: ' + visit.id + ' renders on desktop and phone, checks ' + (1 + readings.length) + ' entries in six languages', { timeout: 180_000 }, async ({ app, browser, screen }) => {
+    await expectNewSymbolPack(visit, readings, { app, browser, screen });
   });
 }

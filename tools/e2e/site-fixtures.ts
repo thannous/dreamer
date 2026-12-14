@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import type { App, Screen } from 'e2e';
+import { groupPacks, sharedPack } from './site-pack-profile.ts';
 
 // What the site journeys (tests/site*.web.e2e.ts) share. The engine runs each test file on one
 // worker, so the long site campaign is split into files that run side by side.
@@ -34,7 +36,6 @@ export function readAtlasSix() {
   const config = JSON.parse(document.getElementById('symbol-living-config')?.textContent ?? 'null') as {
     surfaces: Array<{ name: string; depth?: number; scenes: Record<string, { match: string; layers: { channel: string; src: string }[] }> }>;
   } | null;
-  const flat = (node: Element | null) => (node?.textContent ?? '').replace(/\s+/g, '');
   const box = (node: Element | null) => {
     if (!node || getComputedStyle(node).display === 'none') return null;
     const r = node.getBoundingClientRect();
@@ -96,17 +97,6 @@ export function readAtlasSix() {
       getComputedStyle(document.querySelector('.atlas-scene-input:checked + .atlas-scene .atlas-scene-mark')!).backgroundColor,
       getComputedStyle(document.querySelector('.atlas-primary')!).backgroundColor,
     ],
-    zones: { meaning: flat(document.querySelector('#meaning')), lecture: flat(document.querySelector('#lecture')), variations: flat(document.querySelector('#variations')) },
-    counts: {
-      opening: document.querySelectorAll('#meaning .prose > p').length,
-      continuation: document.querySelectorAll('#lecture .prose > p').length,
-      variations: document.querySelectorAll('#variations .variation-card').length,
-      questions: document.querySelectorAll('#questions .symbol-question-item').length,
-      faq: document.querySelectorAll('#faq .symbol-faq-card').length,
-      faqSchema: Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
-        .map(node => JSON.parse(node.textContent!)).find(node => node['@type'] === 'FAQPage')?.mainEntity.length ?? 0,
-      thumbnails: document.querySelectorAll('.atlas-scene-thumb').length,
-    },
     navGround: getComputedStyle(document.querySelector('#navbar')!).backgroundColor,
   };
 }
@@ -162,14 +152,16 @@ export function readSurfaces(names?: string[]) {
         if (style.overflowY !== 'visible') [clip.top, clip.bottom] = [Math.max(clip.top, r.top), Math.min(clip.bottom, r.bottom)];
       }
       if (clip.right - clip.left < 1 || clip.bottom - clip.top < 1) return 0;
-      // Sparse highlights can fall between every sample in a 96px mask as
-      // the texture drifts. Sample the texture and its mask on the same finer
-      // grid, keeping the alpha threshold and clipping unchanged.
+      // Sparse highlights can fall between samples as the texture drifts.
+      // Keep at least 192px for masked paintings and the intrinsic detail
+      // of SVGs. Read both images on the same grid at the same instant.
       const maskedStage = texture.closest('.slp-stage--masked');
       const canvas = document.createElement('canvas');
-      canvas.width = maskedStage ? 192 : 96;
+      const vector = texture.currentSrc.startsWith('data:image/svg+xml');
+      const intrinsic = vector ? texture.naturalWidth * (clip.right - clip.left) / drawn.width : 0;
+      canvas.width = Math.max(maskedStage ? 192 : 96, Math.ceil(intrinsic));
       canvas.height = Math.max(8, Math.round(canvas.width * (clip.bottom - clip.top) / (clip.right - clip.left)));
-      const context = canvas.getContext('2d')!;
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
       const scaleX = canvas.width / (clip.right - clip.left), scaleY = canvas.height / (clip.bottom - clip.top);
       const paint = (image: HTMLImageElement, r: DOMRect) => {
         context.clearRect(0, 0, canvas.width, canvas.height);
@@ -220,21 +212,40 @@ export const surfaceNamed = <T extends { name: string }>(all: T[], name: string)
 // and 350 ms polls. Keep the existing deadlines even on a busy machine.
 export const motionIntervals = [34, 66, 100, 150, 500, 1000];
 
+// Observe short changes of media preference, intersection and scrolling
+// more closely during the first quarter second. Keep the slow fallback.
+const paintIntervals = [16, 16, 32, 32, 32, 50, 50, 50, 100, 150, 500, 1000];
+
 // The first observation checks the decoded pixels, masks and geometry.
-// Subsequent polls only compare the two channels' computed frames. Avoid
-// drawing each texture to another canvas on every animation frame.
-function readMovingFrames(names: string[]) {
-  const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
-  return names.map(name => {
-    const node = surfaces.find(surface => (surface.dataset.livingSurface ?? 'hero') === name);
-    if (!node) return [];
-    return Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
-      .filter(scene => getComputedStyle(scene).display !== 'none')
-      .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l'), layer => {
-        const style = getComputedStyle(layer.querySelector('.slp-t')!);
-        return { channel: layer.dataset.livingChannel ?? '', frame: style.opacity + ' ' + style.transform };
-      }));
-  });
+// Sample both channels together on the browser's own frames. Never add up
+// partial successes across frames. The outer poll owns the assertion and
+// its deadline, even when a hidden tab stops receiving animation frames.
+async function readMovingFrames(start: { name: string; channels: string[]; frames: string[] }[]) {
+  const read = () => {
+    const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
+    return start.map(({ name, channels, frames }) => {
+      const node = surfaces.find(surface => (surface.dataset.livingSurface ?? 'hero') === name);
+      if (!node) return [];
+      return Array.from(node.querySelectorAll<HTMLElement>('.slp-scene'))
+        .filter(scene => getComputedStyle(scene).display !== 'none')
+        .flatMap(scene => Array.from(scene.querySelectorAll<HTMLElement>('.slp-l')))
+        .map((layer, i) => {
+          const style = getComputedStyle(layer.querySelector('.slp-t')!);
+          return layer.dataset.livingChannel === channels[i] && style.opacity + ' ' + style.transform !== frames[i];
+        });
+    });
+  };
+  const until = performance.now() + 250;
+  let observed = read();
+  while (performance.now() < until && !observed.every(row => row.length === 2 && row.every(Boolean))) {
+    const painted = await new Promise<boolean>(resolve => {
+      const frame = requestAnimationFrame(() => { clearTimeout(timer); resolve(true); });
+      const timer = setTimeout(() => { cancelAnimationFrame(frame); resolve(false); }, until - performance.now());
+    });
+    if (!painted) break;
+    observed = read();
+  }
+  return observed;
 }
 
 export async function expectMovingPaintings(browser: Browser, page: string, names: string[], timeout?: number) {
@@ -250,30 +261,36 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
       const surface = surfaceNamed(start, name);
       return surface && [surface.living, surface.state];
     });
-  }, { intervals: motionIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running']));
+  }, { intervals: paintIntervals, timeout, message }).toEqual(names.map(() => ['ready', 'running']));
   for (const name of names) {
     const first = surfaceNamed(start, name);
     expect(first.channels, `${page} ${name}`).toEqual(['a', 'b']);
     expect(first.textures[0]).not.toBe(first.textures[1]);
-    expect(first.opaque.every(count => count > 0), `${page} ${name}: both textures have visible pixels`).toBe(true);
+    expect(first.opaque.every(count => count > 0), `${page} ${name}: visible pixels per channel [${first.opaque}]`).toBe(true);
     expect(first.stretch.every(gap => gap < 0.01), `${page} ${name}: both textures keep their ratio`).toBe(true);
   }
-  await expect.poll(async () => {
-    const next = await browser.evaluate(readMovingFrames, names);
-    return names.map((name, index) => {
-      const first = surfaceNamed(start, name);
-      return next[index].map(({ channel, frame }, i) => channel === first.channels[i] && frame !== first.frames[i]);
-    });
-  }, { intervals: motionIntervals, message }).toEqual(names.map(() => [true, true]));
+  const initial = names.map(name => {
+    const { channels, frames } = surfaceNamed(start, name);
+    return { name, channels, frames };
+  });
+  await expect.poll(() => browser.evaluate(readMovingFrames, initial),
+    { intervals: motionIntervals, message }).toEqual(names.map(() => [true, true]));
 }
 
 export async function expectReducedSurfaces(browser: Browser) {
   // Hidden expanded choices can remain unmounted until selected. They have no
   // effects to stop; every mounted painting and every original surface must stop.
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => all.every(surface =>
-    surface.animationStates.length === 0 && (surface.state === 'reduced'
-      || (surface.name.endsWith('-expanded') && surface.state === null && surface.channels.length === 0))
-  ))).toBe(true);
+  // The moving check already read the pixels. Only animation and mount
+  // states are relevant here, so avoid decoding the same masks again.
+  await expect.poll(() => browser.evaluate(() => {
+    const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
+    return surfaces.length > 0 && surfaces.every(node => {
+      if (node.getAnimations({ subtree: true }).some(animation => animation instanceof CSSAnimation)) return false;
+      if (node.dataset.livingMotionState === 'reduced') return true;
+      return !!node.dataset.livingSurface?.endsWith('-expanded') && !node.hasAttribute('data-living-motion-state')
+        && !Array.from(node.querySelectorAll('.slp-scene')).some(scene => getComputedStyle(scene).display !== 'none' && scene.querySelector('.slp-l'));
+    });
+  }), { intervals: paintIntervals }).toBe(true);
 }
 
 // Missing-symbol work package: the literal list stays independent of the activation config.
@@ -521,22 +538,28 @@ export const NEW_SYMBOL_PACKS = [
   {"id": "candle", "slug": "bougie", "name": "Bougie", "scenes": ["seule", "anniversaire", "ceremonie"]},
 ] as const;
 
-// Six files share these packs, each taking every sixth one (site-packs-1 to -6.web.e2e.ts), so a
-// pack added to the list lands in one of them and the files stay about the same length.
+// Cover every combination of optional questions and caveats, the longest
+// translated headings, and the water and lightning regressions. Six examples
+// retain their five screenshots each. Failures still get the runner's capture.
+const SAMPLE_PACKS = new Set(['god', 'whale', 'boat', 'lightning', 'house', 'snake']);
+const INTERACTION_PACKS = [...SAMPLE_PACKS, 'driving', 'chase', 'falling', 'drowning', 'wolf', 'cheating'];
+type Pack = typeof NEW_SYMBOL_PACKS[number];
+// These cover the eight French question/caveat combinations in the original
+// Atlas, both FAQ lengths, the long dog labels and all six rollout batches.
+const ATLAS_EXAMPLES = new Set(['snake', 'house', 'moon', 'dog', 'key', 'baby', 'wolf', 'snow']);
+export const visitAtlas = (id: string) => ATLAS_EXAMPLES.has(id) || !sharedPack(id);
 export const PACK_FILES = 6;
-export const packsOfFile = (file: number) => NEW_SYMBOL_PACKS.filter((_, index) => index % PACK_FILES === file - 1);
-
-// Nothing compares these captures, and the 239 packs share one template: the first pack of each
-// file keeps its five as a sample to look at. A failing pack still gets the runner's own capture.
-const SAMPLE_PACKS: ReadonlySet<string> = new Set(NEW_SYMBOL_PACKS.slice(0, PACK_FILES).map(pack => pack.id));
+const groups = () => groupPacks(NEW_SYMBOL_PACKS, INTERACTION_PACKS, sharedPack);
+let scheduled: ReturnType<typeof groups> | undefined;
+export const packsOfFile = (file: number) => (scheduled ??= groups()).filter((_, i) => i % PACK_FILES === file - 1);
 
 // Build this index on the first pack in a worker. Listing the journeys does
-// not need the catalogue, and each browser still receives a fresh document.
+// not need any built HTML. Each visit receives a fresh document.
 const PACK_ROUTES = [['en', 'symbols'], ['es', 'simbolos'], ['de', 'traumsymbole'], ['it', 'simboli'], ['pt-br', 'simbolos']] as const;
-type PackContent = Record<'en' | 'es' | 'de' | 'it' | 'pt', { slug: string; name: string }>;
+type PackContent = Record<'fr' | 'en' | 'es' | 'de' | 'it' | 'pt', { slug: string; name: string }>;
 let translations: Map<string, PackContent> | undefined;
 const longestTitle = new Map<string, string>();
-function packTranslations(id: string) {
+export function packTranslations(id: string) {
   if (!translations) {
     const catalog: { symbols: (PackContent & { id: string })[] } =
       JSON.parse(readFileSync(new URL('../../data/dream-symbols.json', import.meta.url), 'utf8'));
@@ -568,50 +591,75 @@ export function symbolLayout(path: string) {
     html.match(/<link\b[^>]*\brel="stylesheet"[^>]*>/g),
     html.match(/<style\b[^>]*>.*?<\/style>/gs),
     html.match(/<script\b[^>]*\bsrc="[^"]+"[^>]*>/g),
+    html.match(/<script\b[^>]*\bid="symbol-living-config"[^>]*>.*?<\/script>/gs),
+    [String(html.includes('class="atlas-caveat"'))],
     html.match(/<picture class="symbol-hero-media">.*?<\/picture>/gs)
       ?.map(picture => picture.replace(/\balt="[^"]*"/g, 'alt=""')),
   ];
   return parts.every(group => group?.length) ? JSON.stringify(parts) : undefined;
 }
 
-// Inspect the actual pages served by the site without starting five more
-// copies of its animations. This checks translations, not the rendered layout.
-async function readPackTranslations(paths: string[]) {
+// Read the page a visitor actually opened, plus all published translations.
+// A detached translation never runs its scripts or requests its artwork.
+async function readPackContent(paths: string[]) {
   const words = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const flat = (node: Element | null) => words(node).replace(/\s+/g, '');
   return Promise.all(paths.map(async path => {
-    const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
-    if (!response.ok) throw new Error(path + ' returned ' + response.status);
-    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const checked = doc.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
-    const label = checked && doc.querySelector('label[for="' + checked.id + '"] .atlas-scene-label');
-    const card = Array.from(doc.querySelectorAll('#variations .variation-card'))
-      .find(node => words(node.querySelector('h3')) === words(label));
-    const results = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-reflection .atlas-scene-result'))
-      .filter(node => node.dataset.scene === checked?.value);
+    let doc = document;
+    if (path !== location.pathname) {
+      const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
+      if (!response.ok) throw new Error(path + ' returned ' + response.status);
+      doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    }
+    const inputs = Array.from(doc.querySelectorAll<HTMLInputElement>('.atlas-scene-input'));
+    const cards = Array.from(doc.querySelectorAll('#variations .variation-card'));
+    const readings = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-reflection .atlas-scene-result'));
+    const choices = inputs.map(input => {
+      const title = words(doc.querySelector('label[for="' + input.id + '"] .atlas-scene-label'));
+      const card = cards.find(node => words(node.querySelector('h3')) === title);
+      const text = card && flat(card.querySelector('p'));
+      const matches = readings.filter(node => node.dataset.scene === input.value);
+      const complete = matches.length === 1 && !!text && text ===
+        flat(matches[0].querySelector('.atlas-scene-question')) + flat(matches[0].querySelector('.atlas-scene-excerpt'));
+      return [input.value, input.checked, complete];
+    });
+    const config: NonNullable<ReturnType<typeof readAtlasSix>['config']> =
+      JSON.parse(doc.getElementById('symbol-living-config')?.textContent ?? 'null');
+    const surfaces = config?.surfaces.map(({ name, scenes }) => ({
+      name, variants: Object.entries(scenes).map(([view, { layers }]) =>
+        ({ view, channels: layers.map(layer => [layer.channel, layer.src]) })),
+    }));
     const sources = Array.from(doc.querySelectorAll<HTMLSourceElement>('.symbol-hero-media source'));
+    // The inline invitation may lead to a guide instead of the store.
+    // Validate each placement independently, including the final download.
+    const actions = Array.from(doc.querySelectorAll('.atlas-actions'), group =>
+      Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), link => ({
+        href: link.getAttribute('href') ?? '', labelled: !!words(link),
+        web: link.classList.contains('symbol-webapp-cta'), primary: link.classList.contains('atlas-primary'),
+      })));
     return {
-      lang: doc.documentElement.lang, title: words(doc.querySelector('h1')),
-      radios: doc.querySelectorAll('.atlas-scene-input').length, scene: checked?.value ?? null,
-      readings: results.map(node => flat(node.querySelector('.atlas-scene-question')) + flat(node.querySelector('.atlas-scene-excerpt'))),
-      card: card ? flat(card.querySelector('p')) : '',
+      surfaces, lang: doc.documentElement.lang, title: words(doc.querySelector('h1')), choices, actions,
+      canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
+      meaning: !!words(doc.querySelector('#meaning .prose p')),
+      portraitWidth: Math.max(...sources.filter(node => node.media.includes('portrait')).flatMap(node =>
+        node.srcset.split(',').map(candidate => Number(candidate.trim().split(' ')[1]?.replace('w', '') ?? 0)))),
       portrait: sources.find(node => node.media.includes('portrait'))?.srcset ?? '',
       wide: sources.find(node => !node.media)?.srcset ?? '',
     };
   }));
 }
 
-export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number], { app, browser, screen }: { app: App; browser: Browser; screen: Screen }) {
+export async function expectNewSymbolPack(page: Pack, readings: Pack[], { app, browser, screen }: { app: App; browser: Browser; screen: Screen }) {
   const sample = async (label: string) => { if (SAMPLE_PACKS.has(page.id)) await app.screenshot(label); };
+  const moving = (name: string) => expectMovingPaintings(browser, page.id, [name]);
+  const french = '/fr/symboles/' + page.slug + '.html';
   await browser.setViewport({ width: 2560, height: 1440 });
-  await app.open('/fr/symboles/' + page.slug + '.html');
+  await app.open(french);
   await browser.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(screen.getByRole('heading', { level: 1 })).toHaveText(page.name);
   // Keep the art review clear of the consent banner, using the real opt-out control.
-  if (await browser.evaluate(() => Array.from(document.querySelectorAll('button')).some(button => button.textContent?.trim() === 'Continuer sans mesure'))) {
-    await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
-  }
-  const moving = (name: string) => expectMovingPaintings(browser, page.id, [name]);
+  await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
+  expect(await browser.evaluate(() => document.getElementById('noctalia-analytics-consent')?.hidden ?? false)).toBe(true);
   await moving('hero');
   const wide = await browser.evaluate(readAtlasSix);
   expect(wide.src).toContain('/' + page.id + '/hero-');
@@ -640,7 +688,8 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   }, thumbnails);
   expect(visible, page.id).toEqual(thumbnails.map(() => true));
   await expectMovingPaintings(browser, page.id, thumbnails);
-  for (const scene of page.scenes) {
+  expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
+  for (const scene of [...page.scenes.slice(1), page.scenes[0]]) {
     const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
     await screen.getByText(label, { exact: true }).first().tap();
     expectSixScene(await browser.evaluate(readSixScene), scene);
@@ -650,8 +699,9 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   await expectReducedSurfaces(browser);
 
   await browser.setViewport({ width: 390, height: 844 });
-  await app.open('/fr/symboles/' + page.slug + '.html');
+  await app.open(french);
   await browser.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(screen.getByRole('heading', { level: 1 })).toHaveText(page.name);
   await moving('hero');
   const phone = await browser.evaluate(readAtlasSix);
   expect(phone.src).toContain('/' + page.id + '/portrait-');
@@ -660,7 +710,8 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   expect(phone.overflow).toBe(false);
   expect(await browser.evaluate(() => performance.getEntriesByType('resource').some(e => /\/plate-[0-9]+-/.test(e.name)))).toBe(false);
   await sample('pack-' + page.id + '-390-hero');
-  await app.open('/fr/symboles/' + page.slug + '.html#scenes');
+
+  await app.open(french + '#scenes');
   await expect(screen.getByRole('heading', { name: 'Scènes courantes', exact: true })).toBeVisible();
   await expect.poll(() => browser.evaluate(() => {
     const covers = ['#navbar', '.symbol-jump-nav'].map(selector => document.querySelector(selector)!.getBoundingClientRect())
@@ -668,32 +719,83 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
     const title = document.querySelector('#atlas-scenes-title')!.getBoundingClientRect();
     const hit = document.elementFromPoint(title.left + 8, title.top + title.height / 2);
     return title.top >= Math.max(0, ...covers) && title.bottom <= innerHeight && Boolean(hit?.closest('#atlas-scenes-title'));
-  }), { timeout: 15_000, intervals: motionIntervals }).toBe(true);
+  }), { timeout: 15_000, intervals: paintIntervals }).toBe(true);
   await expectMovingPaintings(browser, page.id, page.scenes.map(scene => 'scene-' + scene));
   await sample('pack-' + page.id + '-390-scenes');
 
+  // The actual mobile visit owns a bounded batch of six-document reads.
+  // Additional entries never share its consent or interaction assertions.
+  const checked = [];
+  for (const entry of [page, ...readings]) {
+    const paths = await checkPackDocuments(entry, { app, browser, screen });
+    checked.push({ id: entry.id, paths });
+  }
+  // The runner hashes these alongside the report and the served file hashes.
+  // Never infer an HTML check from the number of registered browser tests.
+  if (process.env.E2E_SITE_SHARDS && process.env.E2E_OUTPUT) {
+    const output = join(fileURLToPath(new URL('.', import.meta.url)), process.env.E2E_OUTPUT);
+    const file = 'symbol-pages-' + encodeURIComponent(page.id) + '.json';
+    writeFileSync(join(output, file), JSON.stringify({ visit: page.id, checked }), { flag: 'wx' });
+  }
+}
+
+async function checkPackDocuments(page: Pack, { app, browser, screen }: { app: App; browser: Browser; screen: Screen }) {
+  const french = '/fr/symboles/' + page.slug + '.html';
   const catalog = packTranslations(page.id);
   const pages = PACK_ROUTES.map(([lang, route]) => {
     const content = catalog[lang === 'pt-br' ? 'pt' : lang];
     return { lang, title: content.name, path: '/' + lang + '/' + route + '/' + content.slug + '.html' };
   });
-  const translations = await browser.evaluate(readPackTranslations, pages.map(p => p.path));
-  for (const [index, { lang, title, path }] of pages.entries()) {
-    const text = translations[index];
-    expect([text.lang.toLowerCase(), text.title, text.radios, text.scene], path).toEqual([lang, title, 3, page.scenes[0]]);
-    expect(text.card.length, path).toBeGreaterThan(0);
-    expect(text.readings, path).toEqual([text.card]);
+  const all = [{ lang: 'fr', title: page.name, path: french }, ...pages];
+  const scenes = page.scenes.flatMap(id => ['scene-' + id, 'scene-' + id + '-expanded']);
+  const paths = all.map(p => p.path);
+  const content = await browser.evaluate(readPackContent, paths);
+  for (const [index, { lang, title, path }] of all.entries()) {
+    const text = content[index];
+    expect([text.lang.toLowerCase(), text.title, text.meaning], path).toEqual([lang, title, true]);
+    expect(text.canonical, path).toBe('https://noctalia.app' + path.replace(/\.html$/, ''));
+    expect(text.surfaces?.map(surface => surface.name).sort(), path).toEqual(['hero', 'plate', ...scenes].sort());
+    for (const { name, variants } of text.surfaces) {
+      if (name === 'hero') expect(variants.map(v => v.view).sort(), path).toEqual(['landscape', 'portrait']);
+      else expect(variants.length, path).toBeGreaterThan(0);
+      for (const { channels } of variants) {
+        expect(channels.map(([channel, src]) => [channel, mediaPathname(src).replace(/-\d+-[0-9a-f]{12}\.\w+$/, '')]), path + ' ' + name)
+          .toEqual([['a', '/img/symbols/atlas-six-v2/' + page.id + '/layer'], ['b', '/img/symbols/atlas-six-v2/' + page.id + '/accent']]);
+      }
+    }
+    expect(text.actions.length, path).toBe(2);
+    for (const [placement, links] of text.actions.entries()) {
+      const calls = links.filter(link => link.primary && !link.web);
+      expect(calls.length, path).toBe(1);
+      if (placement === 1) expect(links.filter(link => link.web).length, path).toBe(1);
+      for (const { href, labelled, web, primary } of links) {
+        expect(labelled, path).toBe(true);
+        const url = new URL(href, 'https://noctalia.app');
+        if (web) {
+          expect([url.origin, url.pathname, url.searchParams.get('utm_content')], path)
+            .toEqual(['https://dream.noctalia.app', '/', page.id]);
+        } else if (primary && (placement === 1 || !href.startsWith('/'))) {
+          expect([url.origin, url.pathname, url.searchParams.get('id')], path)
+            .toEqual(['https://play.google.com', '/store/apps/details', 'com.tanuki75.noctalia']);
+        } else {
+          expect(href.startsWith('/' + lang + '/') && url.origin === 'https://noctalia.app'
+            && url.pathname.startsWith('/' + lang + '/'), path).toBe(true);
+          expect(existsSync(new URL('../../docs' + url.pathname + '.html', import.meta.url)), path).toBe(true);
+        }
+      }
+    }
+    expect(text.choices, path).toEqual(page.scenes.map((scene, i) => [scene, i === 0, true]));
+    expect(text.portraitWidth, path).toBeGreaterThanOrEqual(780);
     expect(text.portrait, path).toContain('/' + page.id + '/portrait-');
     expect(text.wide, path).toContain('/' + page.id + '/hero-');
   }
-
-  // French exercises the shared layout above. Keep the longest heading in
+  // Each template has a real French visit. Keep the longest heading in
   // each translation as an overflow probe, plus the exhaustive opt-in sweep.
-  const layout = symbolLayout('/fr/symboles/' + page.slug + '.html');
+  const layout = symbolLayout(french);
   const render = pages.filter(({ lang, path }) =>
     process.env.E2E_SITE_ALL_LOCALES === '1' || longestTitle.get(lang) === page.id ||
     !layout || symbolLayout(path) !== layout);
-  if (!render.length) return;
+  if (!render.length) return paths;
   for (const viewport of [{ width: 2560, height: 1440 }, { width: 390, height: 844 }]) {
     await browser.setViewport(viewport);
     for (const { path, title } of render) {
@@ -709,4 +811,5 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
       expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
     }
   }
+  return paths;
 }

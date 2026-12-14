@@ -9,7 +9,85 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
-import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+import { groupPacks, packInputs, packReference, unchangedPacks, verifyPackReceipts } from './site-pack-profile.ts';
+import { SDK_PINS, digest, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+
+test('only identical six-language symbol packs share template interactions', () => {
+  const symbols = ['first', 'second'].map(id => ({
+    id, ...Object.fromEntries(['fr', 'en', 'es', 'de', 'it', 'pt'].map(key => [key, { slug: id }])),
+  }));
+  const assets = ['docs/js/symbol-living/engine.js', 'docs/css/site.css', 'docs/img/mask.avif', 'docs/fonts/title.woff2', 'docs/logo/mark.svg'];
+  const hashes = paths => Object.fromEntries(paths.map(path => [path, sha(path)]));
+  const snapshot = { revision: 'a'.repeat(40), files: hashes(packInputs), servedOutputs: hashes(assets) };
+  for (const prefix of ['fr/symboles', 'en/symbols', 'es/simbolos', 'de/traumsymbole', 'it/simboli', 'pt-br/simbolos']) {
+    for (const { id } of symbols) snapshot.servedOutputs['docs/' + prefix + '/' + id + '.html'] = sha(prefix + id);
+  }
+  const reference = packReference(snapshot, symbols);
+  const shared = current => [...unchangedPacks(packReference(current, symbols), reference)];
+  assert.deepEqual(shared({ ...snapshot, revision: 'b'.repeat(40) }), ['first', 'second']);
+  assert.deepEqual(shared({ ...snapshot, revision: '' }), []);
+  const changed = structuredClone(snapshot);
+  changed.servedOutputs['docs/pt-br/simbolos/first.html'] = sha('changed reading');
+  assert.deepEqual(shared(changed), ['second']);
+  delete changed.servedOutputs['docs/fr/symboles/second.html'];
+  assert.deepEqual(shared(changed), []);
+  for (const [group, paths] of [['files', packInputs], ['servedOutputs', assets]]) {
+    for (const path of paths) {
+      const updated = structuredClone(snapshot);
+      updated[group][path] = sha('changed');
+      assert.deepEqual(shared(updated), [], path);
+      delete updated[group][path];
+      assert.throws(() => shared(updated), /Missing symbol template inputs/, path);
+    }
+  }
+  assert.deepEqual([...unchangedPacks(reference, { ...reference, pages: {} })], []);
+});
+
+test('each dictionary entry is read once, even when a changed translation gets its own visit', () => {
+  const packs = ['one', 'two', 'three', 'four', 'five'].map(id => ({ id, slug: id }));
+  const symbols = [...packs, { id: 'tiger' }].map(({ id }) => ({
+    id, ...Object.fromEntries(['fr', 'en', 'es', 'de', 'it', 'pt'].map(key => [key, { slug: id }])),
+  }));
+  const examples = ['one', 'two'];
+  for (const [unchanged, visits] of [
+    [() => true, examples],
+    [id => id !== 'four', [...examples, 'four']],
+    [() => false, packs.map(p => p.id)],
+  ]) {
+    const groups = groupPacks(packs, examples, unchanged, symbols);
+    assert.deepEqual(groups.map(g => g.visit.id), visits);
+    assert.deepEqual(groups.flatMap(g => [g.visit, ...g.readings]).map(p => p.id).sort(), packs.map(p => p.id).sort());
+  }
+  const plan = (entries, ids = examples) => groupPacks(entries, ids, () => true, symbols);
+  assert.throws(() => plan(packs.slice(1)), /Missing/);
+  assert.throws(() => plan([...packs, packs[0]]), /Duplicate/);
+  assert.throws(() => plan([...packs, { id: 'extra', slug: 'extra' }]), /Unknown/);
+  assert.throws(() => plan(packs, ['one', 'one']), /duplicate example/);
+  assert.throws(() => plan([{ id: 'one', slug: 'two' }, ...packs.slice(1)]), /mismatched/);
+  symbols[1].pt.slug = symbols[0].pt.slug;
+  assert.throws(() => plan(packs), /duplicate symbol URL/);
+});
+
+test('a green shard cannot replace a missing dictionary page, document digest or browser visit', () => {
+  const symbols = ['one', 'two'].map(id => ({
+    id, ...Object.fromEntries(['fr', 'en', 'es', 'de', 'it', 'pt'].map(key => [key, { slug: id }])),
+  }));
+  const checked = symbols.map(({ id }) => ({
+    id, paths: ['fr/symboles', 'en/symbols', 'es/simbolos', 'de/traumsymbole', 'it/simboli', 'pt-br/simbolos']
+      .map(dir => '/' + dir + '/' + id + '.html'),
+  }));
+  const outputs = Object.fromEntries(checked.flatMap(item => item.paths.map(path => ['docs' + path, digest(path)])));
+  const shard = { visits: [checked[0].paths[0]], receipts: [{ visit: 'one', checked }] };
+  const verify = (...shards) => verifyPackReceipts(shards, outputs, symbols);
+  assert.equal(verify(shard), 12);
+  assert.throws(() => verify(shard, shard), /Invalid symbol coverage/);
+  assert.throws(() => verify({ ...shard, visits: [checked[1].paths[0]] }), /Missing symbol visit/);
+  assert.throws(() => verify({ ...shard, receipts: [] }), /Missing symbol receipt/);
+  assert.throws(() => verify({ ...shard, receipts: [{ visit: 'one', checked: checked.slice(0, 1) }] }), /Missing symbol coverage/);
+  assert.throws(() => verifyPackReceipts([shard], {}, symbols), /Invalid symbol coverage/);
+  checked[1].paths.pop();
+  assert.throws(() => verify(shard), /Invalid symbol coverage/);
+});
 
 test('the device driver matches the version required by the TesterArmy mobile engine', () => {
   const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));

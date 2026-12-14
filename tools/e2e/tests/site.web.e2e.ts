@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from '@e2e-dev/web';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { ATLAS_SIX_PAUSE, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, mediaPathname, readAtlasSix, readMotionStates, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed, symbolLayout } from '../site-fixtures';
+import { sharedPack } from '../site-pack-profile';
+import { NEW_SYMBOL_PACKS, visitAtlas, ATLAS_SIX_PAUSE, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, mediaPathname, readAtlasSix, readMotionStates, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed, symbolLayout } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -86,7 +87,14 @@ test('symbol artwork fills the page from behind the navbar up to 2560px', { time
     expect(image.overflow).toBe(false);
   };
   await browser.setViewport({ width: 3840, height: 2160 });
+  // Shared wide template, the distinct tiger and the longest title. Keep all
+  // width boundaries and narrow phone cases below regardless of the sample.
+  const longest = ids.reduce((a, b) => {
+    const length = (id: string) => catalog.symbols.find(item => item.id === id)!.fr.name.length;
+    return length(a) >= length(b) ? a : b;
+  });
   for (const id of ids) {
+    if (!['sex', 'tiger', 'god', longest].includes(id) && sharedPack(id)) continue;
     const symbol = catalog.symbols.find(item => item.id === id)!;
     await app.open('/fr/symboles/' + symbol.fr.slug + '.html');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
@@ -786,12 +794,15 @@ for (const language of ATLAS_LANGUAGES) {
     const withoutFaq = new Set<string>(language.withoutFaq);
     const last = language.pages.at(-1)![0];
     const otherVariant = language.pages.find(([path]) => withoutFaq.has(path) !== withoutFaq.has(last))?.[0];
-    const renderAll = language.tag === 'fr' || process.env.E2E_SITE_ALL_LOCALES === '1';
+    const renderAll = process.env.E2E_SITE_ALL_LOCALES === '1';
     const french = ATLAS_LANGUAGES.find(item => item.tag === 'fr')!;
     const rendered = new Set<string>();
     for (const [index, [path]] of language.pages.entries()) {
       const layout = renderAll ? undefined : symbolLayout(path + '.html');
-      if (path === last || path === otherVariant || !layout || layout !== symbolLayout(french.pages[index][0] + '.html')) {
+      const frenchPath = french.pages[index][0];
+      const pack = NEW_SYMBOL_PACKS.find(entry => frenchPath === '/fr/symboles/' + entry.slug);
+      const visit = !pack || (language.tag === 'fr' ? visitAtlas(pack.id) : !sharedPack(pack.id));
+      if (visit || path === last || path === otherVariant || !layout || layout !== symbolLayout(frenchPath + '.html')) {
         rendered.add(path);
       }
     }
