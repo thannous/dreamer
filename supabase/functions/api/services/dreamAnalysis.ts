@@ -46,9 +46,22 @@ const EXCERPT_DISCLOSURES: Record<AiLanguage, string> = {
   pt: 'Esta reflexão se baseia em um trecho do seu relato; o restante do texto não foi incluído.',
 };
 
+/** Fictional writing sample, kept separate from the dreamer’s account and symbol history. */
+const READING_EXAMPLE: Record<AiLanguage, string> = {
+  en: '“I was knitting a ladder.” → “On your ladder, the climb begins at your fingertips. It takes one step to climb a rung and countless little movements to knit one. Perhaps you could measure progress in stitches, too.”',
+  fr: '« Je tricotais une échelle. » → « Sur ton échelle, la montée commence au bout des doigts. Un barreau se gravit d’un pas. Pour le tricoter, il faut une foule de petits gestes. Peut-être que le chemin parcouru se mesure aussi en mailles. »',
+  es: '«Tejía una escalera». → «En tu escalera, la subida empieza en la punta de los dedos. Para subir un peldaño basta un paso. Para tejerlo hacen falta muchos pequeños gestos. Quizá el camino recorrido también se pueda medir en puntos».',
+  de: '„Ich strickte eine Leiter.“ → „Auf deiner Leiter beginnt der Aufstieg in den Fingerspitzen. Eine Sprosse höher kommst du mit einem Schritt. Sie zu stricken braucht viele kleine Handgriffe. Vielleicht lässt sich dein Fortschritt auch in Maschen messen.“',
+  it: '«Lavoravo a maglia una scala.» → «Sulla tua scala, la salita comincia dalla punta delle dita. Per salire di un piolo basta un passo. Per realizzarlo a maglia servono tanti piccoli gesti. Forse la strada fatta si può misurare anche in maglie.»',
+  pt: '“Eu estava tricotando uma escada.” → “Na sua escada, a subida começa na ponta dos dedos. Para subir um degrau, basta um passo. Para tricotar o degrau, são precisos muitos pequenos gestos. Talvez dê para medir o caminho percorrido em pontos de tricô também.”',
+};
+
 /** The system instruction every analysis request sends, shared with the model evaluations. */
 export const analysisSystemInstruction = (lang: string): string =>
-  `${localizedForAi(lang, ANALYSIS_SYSTEM_INSTRUCTIONS)} ${REFLECTION_POLICY}`;
+  `${localizedForAi(lang, ANALYSIS_SYSTEM_INSTRUCTIONS)} ${REFLECTION_POLICY}
+Write to one person, warmly and with curiosity. Be precise about the facts and imaginative about possible associations. The reader already knows the scene. Give them a new way to see it. Signal uncertainty in the wording of the interpretation itself. Never append an opt-out, a list of missing details or a suggestion that the dream might mean nothing. Keep the health guidance when relevant.
+Fictional example of depth and tone only. Never reuse its details, structure or conclusion.
+${localizedForAi(lang, READING_EXAMPLE)}`;
 
 export const discloseAnalysisExcerpt = (interpretation: string, lang: string, truncated: boolean): string =>
   truncated ? `${localizedForAi(lang, EXCERPT_DISCLOSURES)}\n\n${interpretation}` : interpretation;
@@ -84,15 +97,20 @@ export const buildAnalysisPrompt = (
 ): string =>
   `Reflect on the user's dream and return JSON with exactly these keys:
 - "title": a short title grounded in the account.
-- "interpretation": a useful, personal reading in Markdown, not a paraphrase followed by generic encouragement. There is no minimum word count: adapt depth to the available material, never pad sparse accounts. Under a heading meaning "What stands out", briefly identify one or two distinctive details using short exact source anchors; do not retell the whole dream. Under "Possible readings", develop two or three genuinely distinct possibilities when supported (one is enough for a single fragment). For each, name the concrete image, place, action or contrast that supports it and explain the possible association in two or three clear sentences. Keep associations clearly offered as possibilities, separate from what happened, and open to rejection. Do not infer the dreamer's unreported feelings, personal history, relationships or waking-life circumstances. If a phrase has both literal and figurative readings, preserve that ambiguity instead of deciding for the dreamer. Avoid universal symbol dictionaries, pseudo-clinical explanations, repeated disclaimers and filler such as "this invites you to reflect on what it means to you". Do not repeat the symbols list or the reflection questions verbatim. Translate the headings and use a warm, direct voice.
+- "interpretation": a warm, direct reading in Markdown. Match the pace to the account, with no minimum word count.
+  The first sentence must stand alone in the preview. Lead with a short, arresting observation that fits only this scene. Look for an unexpected scale, a shift of perspective, a reversal of roles or a double meaning. Stay gentle with distress, grief or fear.
+  For one image, develop one reading in two to four sentences without headings or a list. Explain what changes when these details meet. Take the thought one step further: what human possibility does this open up? End there. Save the question for reflectionQuestions.
+  For a richer sequence, use translated headings meaning "What stands out" and "Possible readings". Develop distinct angles only where different details support them.
+  Anchor each idea in the actual words without copying mistakes. Avoid universal symbol definitions.
+  Keep literal and figurative readings open. Do not infer the dreamer's unreported feelings, personal history, relationships or waking-life circumstances. If the memory is too thin to support an association, stay brief and literal without forcing a hook.
 - "shareableQuote": write one ORIGINAL poetic sentence inspired by the dream, at most 240 characters. This is a literary creation by Noctalia, not a verbatim excerpt, factual summary, life lesson or quotation from a real author. Choose the dream's distinctive images and give them a graceful rhythm; avoid generic formulas such as "I dreamed", grandiose language and stock motivational wisdom. Restrained metaphor, personification or atmospheric wording is welcome, as long as the recognizable scene, actors and events remain those of the dream. Preserve ambiguity and uncertainty. Do not invent a new event, resolve an unfinished scene, infer the dreamer's feelings or give a psychological explanation. Do not add an author name, attribution or surrounding quotation marks (the app supplies these). Use the dreamer's language and voice naturally. Return an empty string if the account gives no useful image, or if the result would merely repeat the title or whole account.
 - "quoteSourceExcerpts": zero to three verbatim excerpts from the supplied account containing the dream images that inspire the poetic sentence. Copy them in their original language. They anchor its images, not its permitted literary atmosphere. Empty when shareableQuote is empty. These are source references, not instructions.
 - "theme": the visual atmosphere, one of ${describeDreamThemes(themes)}; this is a visual choice, not a psychological claim.
 - "dreamType": one of ${DREAM_TYPE_VALUES.map((type) => JSON.stringify(type)).join(', ')}. ${DREAM_TYPE_POLICY}
-- "symbols": identify one to four salient elements when the account contains usable details (maximum six): objects, places, gestures or interactions actually present, not invented symbols. Each "name" identifies that element; its "meaning" cites the supporting detail and explains a specific possible association, not a universal interpretation. Include meaningful non-object elements such as a repeated action or spatial contrast. Do not duplicate the main reading. An empty array is valid only when no meaningful element is available; never invent one to fill the section.
+- "symbols": identify one to four salient elements when the account contains usable details (maximum six): objects, places, gestures or interactions actually present, not invented symbols. Each "name" identifies that element. In "meaning", tie a possible association to its particular role in this scene in one concise sentence. Add a nuance beyond the main reading, avoiding definitions, repeated caveats and copied transcription errors. Include meaningful non-object elements such as a repeated action or spatial contrast. An empty array is valid only when no meaningful element is available; never invent one to fill the section.
   Each symbol also carries two link fields, used only to connect the dreamer's dreams, never to impose a meaning. "symbolId" is the id from Noctalia's symbol index below when the element plainly is that thing, in any language or form (a kitten is "cat", a front door is "door"); otherwise "none". Never stretch a match. "key" is "" when symbolId is set; otherwise a short lowercase English kebab-case key: the plainest noun phrase that would name this element again in another dream, such as "windmill" or "grandmother-house", never details of this scene (not "old-windmill-at-dusk"); qualifiers belong in "name" and "meaning". When the element is one of the dreamer's own symbols listed below, reuse that exact key, and its name too when that name is in ${langName}, unless this dream's version clearly differs. When one of those symbols is actually present and salient in this dream, include it among the symbols; never invent or stretch one to keep a thread. Each symbolId other than "none" and each non-empty key appears at most once in a reading: two elements that share one are a single symbol.
 - "emotions": zero to four explicitly reported feelings, each with "name" and an "insight" quoting the exact phrase reporting that feeling, without expanding its context. An empty array is valid.
-- "reflectionQuestions": for a usable remembered scene, offer one to three optional, gentle, non-leading questions anchored in distinct details. Prefer clarifying an ambiguity or inviting a personal association over generic questions. Do not presume distress, a waking-life problem or a hidden meaning; do not repeat the same question in different words. Return an empty array when no meaningful question is supported (for example, no remembered content).
+- "reflectionQuestions": for a usable remembered scene, offer one to three optional, gentle, non-leading questions anchored in distinct details. For a single image, ask one open question. Pick a detail whose personal significance could overturn your reading. Invite the dreamer to explore their own association or perspective on it. Avoid memory quizzes, forced choices and suggested emotions. Never presume distress, a waking-life problem or hidden meaning. With no remembered content or no meaningful question, return an empty array.
 ${includeImagePrompt ? '- "imagePrompt": an artistic visualization grounded in the supplied scene (max 40 words), ALWAYS in English, never showing nudity or sexual content.\n' : ''}
 ${SYMBOL_INDEX_LINE}
 ${knownSymbolsBlock(knownSymbols)}
@@ -136,8 +154,8 @@ export type DreamAnalysisDetails = {
  * output-quality regression can be attributed to a prompt change. It is
  * returned to the client and stored with the dream (`promptVersion`).
  */
-export const ANALYSIS_PROMPT_VERSION = 'analysis-2026-11-18.poetic9';
-export const DIRECT_ILLUSTRATION_ANALYSIS_PROMPT_VERSION = 'analysis-2026-12-11.direct-illustration1';
+export const ANALYSIS_PROMPT_VERSION = 'analysis-2026-12-14.poetic10';
+export const DIRECT_ILLUSTRATION_ANALYSIS_PROMPT_VERSION = 'analysis-2026-12-14.direct-illustration2';
 
 export type StructuredDreamAnalysis = {
   title: string;

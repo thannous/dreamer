@@ -22,8 +22,8 @@ export function transcriptSha256(text: string): Promise<string> {
 }
 
 /**
- * The reading's prose, as plain text: the interpretation is Markdown, opened by a heading
- * meaning "What stands out", and the card shows its first sentence as a plain line.
+ * The card shows the first sentence as plain text. A fragment opens directly
+ * in prose, while a longer reading may start with a Markdown heading.
  */
 const plainProse = (markdown: string) => markdown
   .split('\n').filter((line) => !/^\s*#{1,6}(\s|$)/.test(line)).join('\n')

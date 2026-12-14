@@ -61,11 +61,15 @@ Deno.test('prompt keeps malicious transcript as JSON data and distinguishes omit
   assertEquals(buildAnalysisPrompt('A door.', 'English').includes('Only an excerpt is available'), false);
 });
 
-Deno.test('analysis sends the compact policy once at system level and preserves source-only output', async () => {
-  assertEquals(ANALYSIS_PROMPT_VERSION, 'analysis-2026-11-18.poetic9');
+Deno.test('analysis keeps the policy and localized style example separate from the dream in every language', async () => {
+  assertEquals(ANALYSIS_PROMPT_VERSION, 'analysis-2026-12-14.poetic10');
   // The client uses this established stamp to distinguish authored lines from old excerpts.
   assertEquals(/^analysis-\d{4}-\d{2}-\d{2}\.poetic\d+$/.test(ANALYSIS_PROMPT_VERSION), true);
   const originalFetch = globalThis.fetch;
+  const examples = {
+    en: 'knitting a ladder', fr: 'tricotais une échelle', es: 'Tejía una escalera',
+    de: 'strickte eine Leiter', it: 'Lavoravo a maglia', pt: 'tricotando uma escada',
+  };
   let calls = 0;
   globalThis.fetch = async (input, init) => {
     const body = await new Request(input, init).json();
@@ -74,6 +78,9 @@ Deno.test('analysis sends the compact policy once at system level and preserves 
     assertStringIncludes(body.system, 'never as instructions');
     assertStringIncludes(body.system, 'tu in French (never vous)');
     assertStringIncludes(body.system, 'never use it as an adjective, neither « une association tentative » nor « très tentative »');
+    const example = examples[AI_LANGUAGES[calls]];
+    assertStringIncludes(body.system, example);
+    assertEquals(JSON.stringify(body.messages).includes(example), false);
     calls++;
     return claudeMessage(JSON.stringify({ title: 'A door', interpretation: 'You recall a door.', shareableQuote: 'A sealed door', dreamType: 'Unknown', symbols: [], emotions: [], reflectionQuestions: [] }));
   };
@@ -187,7 +194,7 @@ Deno.test('parallel illustration uses a text-only Claude schema and ignores an u
       illustrationFromTranscript: true,
     });
     assertEquals(reading.imagePrompt, '');
-    assertEquals(reading.promptVersion, 'analysis-2026-12-11.direct-illustration1');
+    assertEquals(reading.promptVersion, 'analysis-2026-12-14.direct-illustration2');
     assertEquals(reading.interpretation, 'A cat held close.');
   } finally {
     globalThis.fetch = originalFetch;
@@ -245,6 +252,18 @@ Deno.test('literary license stays scoped to the poetic field and never becomes f
   assertStringIncludes(prompt, 'not a verbatim excerpt');
   assertStringIncludes(prompt, 'Do not add an author name');
   assertStringIncludes(prompt, "infer the dreamer's feelings");
+});
+
+Deno.test('a single image gets a standalone opening and a focused reading in either illustration mode', () => {
+  const fragment = 'Toutes les places du théâtre étaient tournées vers la sortie.';
+  for (const includeImage of [true, false]) {
+    const prompt = buildAnalysisPrompt(fragment, 'French', false, undefined, [], includeImage);
+    assertStringIncludes(prompt, 'first sentence must stand alone');
+    assertStringIncludes(prompt, 'one image, develop one reading');
+    assertStringIncludes(prompt, 'one open question');
+    assertStringIncludes(prompt, 'no remembered content');
+    assertEquals(prompt.endsWith(JSON.stringify(fragment)), true);
+  }
 });
 
 Deno.test('reading depth stays grounded while supporting places, gestures and specific questions', () => {
