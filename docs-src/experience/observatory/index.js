@@ -57,12 +57,11 @@ function restorePosition({ index, progress }) {
 }
 
 function measure() {
-  const viewport = document.documentElement.clientWidth;
   // Address bars resize the visual viewport during a native swipe. Leave the
   // scroll gesture alone when the reading column and layout are unchanged.
-  const resized = stops && (width !== viewport || compactLayout !== compact.matches);
+  const resized = stops && (width !== innerWidth || compactLayout !== compact.matches);
   compactLayout = compact.matches;
-  width = viewport;
+  width = innerWidth;
   height = innerHeight;
   const y = scrollY;
   margin = parseFloat(getComputedStyle(targets[1]).scrollMarginTop);
@@ -100,7 +99,7 @@ enableAtlas(reduced, {
   restore(position) {
     // Removing overflow:hidden can bring back a scrollbar and change the
     // number of lines before the chapter, even without a window resize.
-    if (width !== document.documentElement.clientWidth || height !== innerHeight) measure();
+    measure();
     restorePosition(position);
   },
 });

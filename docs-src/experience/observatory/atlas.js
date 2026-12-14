@@ -92,7 +92,9 @@ export function enableAtlas(reduced, reader) {
       root.classList.remove('ob-exploring');
       // Some engines restore a URL fragment to its heading, even when the
       // history entry was left several paragraphs further down the page.
-      if (bookmark) reader.restore(bookmark);
+      if (bookmark?.position && bookmark.from === history.state?.obReader) {
+        reader.restore(bookmark.position);
+      }
       bookmark = undefined;
     }
   }
@@ -153,7 +155,11 @@ export function enableAtlas(reduced, reader) {
       if (!plainClick(event)) return;
       event.preventDefault();
       prepare();
-      history.pushState({ obMap: reader.bookmark() }, '', '#atlas');
+      // Pair these two local history entries. A traversal can skip several
+      // chapters, including entries with the same fragment, in one action.
+      const from = crypto.getRandomValues(new Uint32Array(2)).join('-');
+      history.replaceState({ ...history.state, obReader: from }, '');
+      history.pushState({ obMap: { from, position: reader.bookmark() } }, '', '#atlas');
       open(places[0], true);
     });
   }

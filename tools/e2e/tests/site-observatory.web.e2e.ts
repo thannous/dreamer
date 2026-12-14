@@ -141,6 +141,44 @@ test('the observatory keeps the introduction and the selected chapter in view ac
   await expect.poll(atMemory).toBe(true);
 });
 
+test('the observatory respects a jump past the chapter that opened the map', async ({ app, browser }) => {
+  await browser.setViewport({ width: 1440, height: 900 });
+  await app.open(article);
+  await browser.locator('.ob-chapters a[href="#memory-consolidation"]').tap();
+  await browser.locator('.ob-chapters a[href="#brain-activity"]').tap();
+  await browser.locator('.ob-guide .ob-open').tap();
+  await expect(browser.locator('.ob-explorer[open]')).toBeVisible();
+
+  await browser.evaluate(() => {
+    history.go(-2);
+    return null;
+  });
+  await expect.poll(() => browser.evaluate(() => {
+    const top = document.querySelector('#memory-consolidation')!.getBoundingClientRect().top;
+    return !document.querySelector('dialog[open]') && location.hash === '#memory-consolidation'
+      && document.querySelector('.ob-chapters [aria-current]')?.getAttribute('href') === location.hash
+      && top >= 60 && top < 150;
+  })).toBe(true);
+});
+
+test('the observatory shows its default and selected reading links without the map script', async ({ app, browser }) => {
+  await browser.route(/\/js\/experience\/observatory\.js(?:\?.*)?$/, route =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open(article);
+  await browser.locator('.ob-guide .ob-open').tap();
+  const visibleChoices = () => browser.evaluate(() =>
+    Array.from(document.querySelectorAll('.ob-shelf a')).filter(a => {
+      const r = a.getBoundingClientRect();
+      return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;
+    }).map(a => a.closest('section')?.id ?? ''));
+  await expect.poll(visibleChoices).toEqual(Array(3).fill('atlas-observatory'));
+  await browser.locator('.ob-forest').tap();
+  await expect.poll(visibleChoices).toEqual(Array(3).fill('atlas-forest'));
+  await browser.locator('.ob-resume').tap();
+  await expect.poll(() => browser.evaluate(() => [location.hash, scrollY])).toEqual(['#article', 0]);
+});
+
 test('the observatory keeps writing local and restores reading on close', async ({ app, browser }) => {
   await browser.setViewport({ width: 1280, height: 760 });
   await browser.emulateMedia({ reducedMotion: 'reduce' });

@@ -236,6 +236,6 @@ html.ob-exploring { overflow: hidden; }
 .ob-shelf { position: absolute; inset: 0; pointer-events: none; }
 .ob-shelf .ob-guides { pointer-events: auto; }
 .ob-page:not(.ob-ready) #navbar { position: absolute; }
-#observatory > .ob-map .ob-shelf:not(:first-child) { display: none; }
+#observatory > .ob-map .ob-shelf:not(:where(#atlas-observatory)) { display: none; }
 #observatory > .ob-map:has(.ob-shelf:target) .ob-shelf { display: none; }
 #observatory > .ob-map:has(.ob-shelf:target) .ob-shelf:target { display: block; }
