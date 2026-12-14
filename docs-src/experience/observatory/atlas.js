@@ -1,4 +1,5 @@
 import { readingConnection } from './connection';
+import { passage } from './passage';
 import { lightTrails } from './trails';
 
 // The map is a separate layer. The reader stays in place, including the
@@ -27,6 +28,7 @@ export function enableAtlas(reduced, reader) {
   dialog.append(map, lens);
   const trails = lightTrails(map, reduced);
   const drawConnection = readingConnection(map, trails);
+  const journey = passage(dialog, map, lens, reduced, readFromStart);
   const plainClick = event => !event.defaultPrevented && !event.button && !event.metaKey &&
     !event.ctrlKey && !event.altKey && !event.shiftKey;
 
@@ -42,6 +44,7 @@ export function enableAtlas(reduced, reader) {
       pin.setAttribute('aria-pressed', String(pin.dataset.place === place));
     }
     for (const panel of panels) panel.hidden = panel.id !== 'atlas-' + place;
+    journey.prepare(panels.find(panel => !panel.hidden));
     map.classList.toggle('ob-switched', dialog.open);
   }
 
@@ -90,6 +93,7 @@ export function enableAtlas(reduced, reader) {
   }
 
   function sync() {
+    journey.cancel();
     const place = location.hash === '#atlas' ? places[0] : location.hash.replace(/^#atlas-/, '');
     if (places.includes(place)) open(place, false);
     else if (dialog.open) {
@@ -191,6 +195,13 @@ export function enableAtlas(reduced, reader) {
     });
   }
   dialog.addEventListener('click', event => {
+    const link = event.target.closest('.ob-guides a');
+    if (link && plainClick(event)) {
+      stop();
+      journey.enter(event, link);
+    } else if (event.target.closest('a, button, summary')) {
+      journey.cancel();
+    }
     if (event.target.closest('.ob-toolbar [data-explore="map"]') && plainClick(event)) {
       event.preventDefault();
       switchView('map');
@@ -201,6 +212,7 @@ export function enableAtlas(reduced, reader) {
   });
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
+    if (journey.cancel()) return;
     if (menu.open) {
       menu.open = false;
       menu.querySelector('summary').focus();

@@ -11,6 +11,7 @@ const {
 const { escapeHtml } = require('./docs-source-utils');
 const { renderAhrefsAnalyticsScript } = require('./ahrefs-analytics');
 const { enhanceAlternativesTable } = require('./alternatives-table');
+const { renderArrival } = require('./docs-components/atlas-readings');
 const { renderViewTransitionHeadStyles } = require('./docs-view-transitions');
 const { createRenderContext } = require('./docs-components/context');
 const { renderFooter: renderSharedFooter } = require('./docs-components/footer');
@@ -610,6 +611,7 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
     `    <meta name="twitter:image:alt" content="${escapeHtml(twitterImageAlt)}">`,
     // The styles use font-display: swap. Preloading all three faces would
     // compete with the blocking styles and the first visible image.
+    renderArrival(entry?.id, lang, assetVersion),
     renderHeadScripts(meta),
     renderStyles(meta, assetVersion, entry?.id),
     preloadLines.join('\n'),

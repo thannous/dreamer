@@ -5,19 +5,11 @@ const { createBlogTitleLookup } = require('../blog-title-lookup');
 const { explorationLinks, renderExploreLink } = require('./exploration');
 const { mobileMenuLabel } = require('./navigation');
 const { catalogKey } = require('../symbol-locales');
-
-// The same geography drives the artwork, light trails and interactive map.
-// Points are in thousandths of each painting, independent of the viewport.
-const regions = {
-  observatory: ['blog.why-we-dream-science', 'blog.rem-sleep-dreams', 'blog.why-we-forget-dreams'],
-  forest: ['guide.dictionary', 'symbol.forest', 'symbol.waterfall'],
-  ocean: ['blog.recurring-dreams-meaning', 'blog.dream-emotion-regulation-study', 'symbol.whale'],
-  isles: ['blog.lucid-dreaming-beginners-guide', 'blog.dream-control-problem-solving', 'blog.false-awakening-dreams'],
-  library: ['guide.index', 'blog.dream-journal-guide', 'blog.index'],
-};
+const { regions, passageArt } = require('./atlas-readings');
 
 const icons = { observatory: 'telescope', forest: 'trees', ocean: 'waves', isles: 'moon-star', library: 'book-open' };
 
+// Points are in thousandths of each painting, independent of the viewport.
 const scenes = {
   landscape: { observatory: [640, 242], forest: [209, 364], ocean: [688, 676], isles: [384, 177], library: [895, 296] },
   square: { observatory: [654, 253], forest: [178, 365], ocean: [643, 567], isles: [350, 187], library: [868, 395] },
@@ -44,7 +36,8 @@ function coordinates(place) {
   }).join(';');
 }
 
-function territory(place, copy, context) {
+function territory(place, copy, context, version) {
+  const { wide, tall, layer, focus } = passageArt(place, version);
   const { name: [landmark, theme], question, links: labels } = copy.regions[place];
   const hrefs = regions[place].map(id => id === context.entryId ? '#article' : context.routePath(id));
   const links = hrefs.map((href, i) => `<a href="${escapeHtml(href)}">${escapeHtml(labels[i])}<i data-lucide="arrow-up-right"></i></a>`);
@@ -58,7 +51,8 @@ function territory(place, copy, context) {
       <span class="ob-name" id="ob-name-${place}">${escapeHtml(landmark)} <em>${escapeHtml(theme)}</em></span>
       <span class="ob-hint" id="ob-hint-${place}">${escapeHtml(question)}</span>
     </a>`,
-    panel: `<section id="atlas-${place}" class="ob-shelf" aria-labelledby="ob-name-${place}">
+    panel: `<section id="atlas-${place}" class="ob-shelf" aria-labelledby="ob-name-${place}"
+        data-wide="${wide}" data-tall="${tall}" data-layer="${layer}" data-focus="${focus}">
       <div class="ob-guides">
         <div class="ob-location" aria-hidden="true">${pin}<span>${escapeHtml(landmark)} ${escapeHtml(theme)}</span></div>
         <h2>${escapeHtml(question)}</h2>
@@ -156,7 +150,7 @@ function mapToolbar(context, copy) {
 
 function renderMap(context, copy, assetVersion) {
   const index = library(context);
-  const places = Object.keys(regions).map(place => territory(place, copy, context));
+  const places = Object.keys(regions).map(place => territory(place, copy, context, assetVersion));
   const art = name => `/css/observatory/${name}?v=${assetVersion}`;
   const dictionary = escapeHtml(context.locale.dreamDictionary);
   return `<section class="ob-map" id="atlas" style="${coordinates('observatory')}" aria-label="${copy.atlas}" tabindex="-1">

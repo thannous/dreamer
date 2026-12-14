@@ -72,6 +72,7 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
     expect(page.querySelector('.ob-toolbar [aria-current="page"]').dataset.explore).toBe('map');
     expect(page.querySelector('#mobileMenuPanel [data-open-atlas]').hash).toBe('#atlas');
     expect(page.querySelector('.ob-connection').getAttribute('aria-hidden')).toBe('true');
+    const paintings = new Set();
     const questions = new Set();
     const icons = new Set();
     for (const pin of page.querySelectorAll('.ob-place')) {
@@ -91,14 +92,24 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
       expect(panel.querySelector('.ob-location svg').getAttribute('data-lucide')).toBe(icon);
       const links = Array.from(panel.querySelectorAll('a'));
       expect(links).toHaveLength(3);
+      paintings.add(panel.dataset.wide);
+      expect(panel.dataset.tall).toBeTruthy();
+      expect(panel.dataset.layer).toBeTruthy();
       for (const link of links) {
         expect(flat(link)).toBeTruthy();
         expect(link.hash === '#article' || link.pathname.startsWith(`/${lang}/`)).toBe(true);
       }
     }
+    expect(paintings.size).toBe(5);
     expect(questions.size).toBe(5);
     expect(icons.size).toBe(5);
     expect(page.querySelector('#atlas-forest a').pathname).toBe(page.querySelector('.ob-compass').pathname);
+    const readingPath = (collection, id) => manifest.collections[collection].entries[id].locales[lang].path;
+    expect(Array.from(page.querySelectorAll('#atlas-forest a'), a => a.pathname)).toEqual([
+      readingPath('guides', 'guide.dictionary'), readingPath('blog', 'blog.dream-meanings'),
+      readingPath('guides', 'guide.most-common-dream-symbols'),
+    ]);
+    expect(page.querySelector('#atlas-ocean a:last-child').pathname).toBe(readingPath('blog', 'blog.stop-nightmares-guide'));
     const index = JSON.parse(page.querySelector('#ob-library script').textContent);
     expect(index.symbols).toHaveLength(Object.keys(manifest.collections.symbols.entries)
       .filter(id => id.startsWith('symbol.') && manifest.collections.symbols.entries[id].locales[lang]).length);
@@ -118,6 +129,8 @@ it('keeps the observatory code and illustrations off other articles', () => {
 
 it.each([
   ['blog.ai-dream-journal-privacy', '#atlas'],
+  ['blog.dream-meanings', '#atlas-forest'],
+  ['blog.stop-nightmares-guide', '#atlas-ocean'],
   ['blog.recurring-dreams-meaning', '#atlas-ocean'],
   ['blog.lucid-dreaming-beginners-guide', '#atlas-isles'],
 ])('maps %s by topic in the desktop and mobile menus', (entryId, hash) => {

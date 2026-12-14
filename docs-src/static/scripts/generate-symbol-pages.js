@@ -20,6 +20,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const { conversionLinkAttributes } = require('../../scripts/lib/docs-components/conversion-link');
 const path = require('path');
+const { renderArrival } = require('../../scripts/lib/docs-components/atlas-readings');
 const { createRenderContext } = require('../../scripts/lib/docs-components/context');
 const { getAndroidStoreUrl, getCollectionLanguages, getLanguageTag, getStaticPagePath, getWebAppUrl, loadLocales, siteConfig } = require('../../scripts/lib/docs-site-config');
 const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup');
@@ -2816,6 +2817,7 @@ ${CONFIG.languages.filter(l => l !== lang).map(l => `    <meta property="og:loca
     <meta name="twitter:image:alt" content="${escapeHtml(pageIllustration?.ref.alt || metaTitle)}">
 
     <!-- Styles -->
+${renderArrival(`guide.${page.id}`, lang, CONFIG.cssVersion)}
     <link rel="stylesheet" href="/css/styles.min.css?v=${CONFIG.cssVersion}">
 
     <style>
@@ -3096,7 +3098,7 @@ ${renderPseoHeroIllustration(pageIllustration)}
                 </h1>
 
                 <p class="curation-intro">
-                    ${escapeHtml(sanitizeEmDashes(pageData.intro))}
+                    ${escapeHtml(sanitizeEmDashes(pageData.heroIntro || pageData.intro))}
                 </p>
                 </div>
             </header>

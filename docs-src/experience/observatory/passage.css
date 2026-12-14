@@ -1,0 +1,41 @@
+.ob-entering .ob-map { pointer-events: none; }
+.ob-entering :is(.ob-toolbar, .ob-tools, .ob-places, .ob-orientation, .ob-shelf),
+.ob-entering .ob-map::before, .ob-entering .ob-map[data-view="map"] .ob-trails {
+  transition: opacity var(--oh-fast) ease-out;
+  opacity: 0;
+}
+.ob-passage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  transform-origin: var(--ob-pivot);
+  pointer-events: none;
+}
+.ob-passage > .ob-lens { left: calc(50% - 180px); top: calc(50% - 180px); }
+.ob-aperture {
+  position: absolute;
+  inset: calc(50% - var(--ob-radius));
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ob-midnight);
+}
+.ob-view {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100vw;
+  height: var(--ob-height);
+  transform-origin: var(--ob-pivot);
+}
+.ob-passage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--ob-focus);
+  transform-origin: var(--ob-focus);
+}
+/* When the reading is in this document the lens has already closed the map. */
+.ob-arriving .ob-explorer:not([open]) { transition: none; display: none; }
+.ob-arriving .ob-explorer:not([open]) .ob-map { animation: none; }

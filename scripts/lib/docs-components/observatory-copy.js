@@ -15,12 +15,12 @@ module.exports = {
       forest: {
         name: ['La Forêt', 'des symboles'],
         question: 'Que signifie ce que vous avez vu en rêve ?',
-        links: ['Dictionnaire des rêves', 'Rêver de forêt', 'Rêver de cascade'],
+        links: ['Dictionnaire des rêves', 'Lire un rêve en quatre étapes', '20 symboles de rêves courants'],
       },
       ocean: {
         name: ['L’Océan', 'des émotions'],
         question: 'Pourquoi certains rêves reviennent-ils sans cesse ?',
-        links: ['Les rêves qui reviennent', 'Le rôle des émotions', 'Rêver de baleine'],
+        links: ['Les rêves qui reviennent', 'Le rôle des émotions', 'Apaiser les cauchemars'],
       },
       isles: {
         name: ['Les Îles', 'des rêves lucides'],
@@ -52,12 +52,12 @@ module.exports = {
       forest: {
         name: ['Forest', 'of Symbols'],
         question: 'What could the symbols in your dream mean?',
-        links: ['Dream dictionary', 'Dreaming of a forest', 'Dreaming of a waterfall'],
+        links: ['Dream dictionary', 'Read a dream in four steps', '20 common dream symbols'],
       },
       ocean: {
         name: ['Ocean', 'of Emotions'],
         question: 'Why do some dreams keep coming back?',
-        links: ['Recurring dreams', 'Processing emotions', 'Dreaming of a whale'],
+        links: ['Recurring dreams', 'Processing emotions', 'Easing nightmares'],
       },
       isles: {
         name: ['Isles', 'of Lucid Dreams'],
@@ -89,12 +89,12 @@ module.exports = {
       forest: {
         name: ['El Bosque', 'de los símbolos'],
         question: '¿Qué significa lo que viste en tu sueño?',
-        links: ['Diccionario de sueños', 'Soñar con un bosque', 'Soñar con una cascada'],
+        links: ['Diccionario de sueños', 'Leer un sueño en cuatro pasos', '20 símbolos comunes en los sueños'],
       },
       ocean: {
         name: ['El Océano', 'de las emociones'],
         question: '¿Por qué hay sueños que se repiten una y otra vez?',
-        links: ['Los sueños que se repiten', 'El papel de las emociones', 'Soñar con una ballena'],
+        links: ['Los sueños que se repiten', 'El papel de las emociones', 'Cómo aliviar las pesadillas'],
       },
       isles: {
         name: ['Las Islas', 'de los sueños lúcidos'],
@@ -126,12 +126,12 @@ module.exports = {
       forest: {
         name: ['Der Wald', 'der Symbole'],
         question: 'Was könnten deine Traumsymbole bedeuten?',
-        links: ['Traumlexikon', 'Vom Wald träumen', 'Vom Wasserfall träumen'],
+        links: ['Traumlexikon', 'Träume in vier Schritten deuten', '20 häufige Traumsymbole'],
       },
       ocean: {
         name: ['Der Ozean', 'der Gefühle'],
         question: 'Warum kehren manche Träume immer wieder?',
-        links: ['Wiederkehrende Träume', 'Gefühle verarbeiten', 'Vom Wal träumen'],
+        links: ['Wiederkehrende Träume', 'Gefühle verarbeiten', 'Albträume lindern'],
       },
       isles: {
         name: ['Die Inseln', 'der Klarträume'],
@@ -163,12 +163,12 @@ module.exports = {
       forest: {
         name: ['La Foresta', 'dei simboli'],
         question: 'Che cosa significa ciò che hai visto in sogno?',
-        links: ['Dizionario dei sogni', 'Sognare una foresta', 'Sognare una cascata'],
+        links: ['Dizionario dei sogni', 'Leggere un sogno in quattro passi', '20 simboli comuni nei sogni'],
       },
       ocean: {
         name: ['L’Oceano', 'delle emozioni'],
         question: 'Perché certi sogni continuano a tornare?',
-        links: ['I sogni ricorrenti', 'Il ruolo delle emozioni', 'Sognare una balena'],
+        links: ['I sogni ricorrenti', 'Il ruolo delle emozioni', 'Come attenuare gli incubi'],
       },
       isles: {
         name: ['Le Isole', 'dei sogni lucidi'],

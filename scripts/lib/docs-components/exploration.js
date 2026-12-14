@@ -2,8 +2,9 @@ const { pageId } = require('./context');
 const { escapeHtml } = require('../docs-source-utils');
 const { picture } = require('./guide-scenes');
 const atlas = require('./observatory-copy');
+const { readings, regions } = require('./atlas-readings');
 
-const reader = 'blog.why-we-dream-science';
+const reader = regions.observatory[0];
 
 function section(id) {
   if (/^(symbol(Category)?\.|guide\.dictionary$)/.test(id)) return 'dictionary';
@@ -12,10 +13,12 @@ function section(id) {
 }
 
 function mapFragment(id, current) {
+  const place = readings.get(id);
+  if (place) return place === 'observatory' ? '#atlas' : `#atlas-${place}`;
   if (current === 'dictionary') return '#atlas-forest';
-  if (current === 'guides' || id === 'blog.index' || id === 'blog.dream-journal-guide') return '#atlas-library';
-  if (/^blog\.(lucid-|false-awakening|dream-control)/.test(id)) return '#atlas-isles';
-  if (/^blog\.(anxiety-|recurring-|dream-emotion|dreams-mental)/.test(id)) return '#atlas-ocean';
+  if (current === 'guides') return '#atlas-library';
+  if (/^blog\.lucid-/.test(id)) return '#atlas-isles';
+  if (/^blog\.(anxiety-|dreams-mental)/.test(id)) return '#atlas-ocean';
   return '#atlas';
 }
 
