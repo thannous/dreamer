@@ -305,8 +305,8 @@ separate verifications. Either heavy slot can take a build, an app PR
 gate (up to twelve browser workers) or a site shard (up to four workers).
 Each can use the next available slot regardless of arrival order. Two
 shards, two builds or two app gates cannot run together.
-The light slot takes TesterArmy type checking or
-a PR gate whose diff requires no browser. The gate runs its selector
+The light slot takes TesterArmy type checking or a PR gate whose diff
+requires no browser. The gate runs its selector
 again and fails if a browser is now required.
 
 On this Mac profile, the Dreamer and Lucid mock web servers started by
@@ -332,6 +332,9 @@ minutes of priority across a release. A site build or shard can request
 admission while every such PR holds the app slot. A running test
 is never suspended.
 A long test or a job using the previous verifier can still hold up a PR.
+`npm run test:verify-local` exercises these locks on Macs with `flock`
+and as part of Linux native qualification.
+
 After the final browser group exits, the verifier runs
 `node tools/e2e/run.mjs site web collect` in the same isolated copy. This
 step lists tests and validates evidence without requesting the heavy lock
