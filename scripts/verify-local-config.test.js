@@ -730,12 +730,16 @@ describe('verify-local.config.mjs', () => {
     expect(checkNamed('parcours-contracts')).toEqual(expect.objectContaining({
       when: parcours.when, inputs: parcours.inputs, perBase: parcours.perBase, env: parcours.env,
     }));
-    // docs:build rewrites data/site-manifest.json, which lint-scripts reads, and docs/;
-    // root and Meditation Jest keep their deadlines; the browser gates come last.
+    // Both browser gates need the pristine checkout before docs:build
+    // rewrites tracked assets. Keep Jest and the site writer serial.
     for (const name of ['site', 'jest-changed', 'meditation', 'edge-functions', 'parcours-touches', 'smoke-journeys']) {
       expect({ name, parallel: Boolean(checkNamed(name).parallel) }).toEqual({ name, parallel: false });
     }
-    expect(pr.slice(-2).map((check) => check.name)).toEqual(['parcours-touches', 'smoke-journeys']);
+    expect(pr.slice(-3).map((check) => check.name)).toEqual(['parcours-touches', 'smoke-journeys', 'site']);
+    const release = config.checks.filter((check) => !check.kinds || check.kinds.includes('release'));
+    const order = release.map((check) => check.name);
+    expect(order.indexOf('site')).toBeGreaterThan(order.indexOf('lint-scripts'));
+    expect(order.indexOf('site')).toBeLessThan(order.indexOf('testerarmy-site'));
     expect(config.checks.filter((check) => check.kinds && !check.kinds.includes('pr') && check.parallel)).toEqual([]);
   });
 
