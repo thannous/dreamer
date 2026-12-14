@@ -21,7 +21,7 @@ export function managedAppCommand(packageRoot: string, scriptName: string,
       env.E2E_PLATFORM === 'web' && env.E2E_FULLY_PARALLEL === '1' &&
       ['start:mock', 'start:lucid:mock'].includes(scriptName) &&
       !words.some(word => word === '--max-workers' || word.startsWith('--max-workers='))) {
-    words.push('--max-workers', '4');
+    words.push('--max-workers', '2');
   }
   return { executable: process.execPath, args: executable === 'node' ? words : [resolveExpo(packageRoot), ...words] };
 }
