@@ -1,7 +1,7 @@
 // Run scheduling, parallel checks and post-status in the same process.
 // Their combined duration balances the PR and pre-push suites.
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os, { hostname, tmpdir } from 'node:os';
 import path, { join } from 'node:path';
 import test, { describe } from 'node:test';
@@ -20,7 +20,7 @@ test('only bounded commands in isolated large Mac copies can share the fleet loc
     macLane(command, 'copy', { ...env, ...extra }, platform, cores, gib * 2 ** 30);
   assert.equal(lane(build), 'build');
   assert.equal(lane(shard), 'browser');
-  assert.equal(lane('npm run test:testerarmy:typecheck'), 'flex');
+  assert.equal(lane('npm run test:testerarmy:typecheck'), 'quick');
   for (const command of [build + ' && other', shard + ' --all', shard.replace('2/4', '2/6'),
     'npm ci', 'npm test', 'npm run test:testerarmy:dreamer', 'npm run test:testerarmy:site -- collect']) {
     assert.equal(lane(command), null, command);
@@ -35,11 +35,45 @@ test('only bounded commands in isolated large Mac copies can share the fleet loc
   assert.equal(lane(build, {}, 'darwin', 18, 32), null);
 });
 
-test('sharing needs normal memory pressure and at least six idle CPU equivalents', () => {
+test('PR gates share only with a bounded budget, known entry point and unambiguous in-copy plan', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'mac-gate-'));
+  t.after(() => rmSync(cwd, { force: true, recursive: true }));
+  mkdirSync(join(cwd, 'tools/e2e'), { recursive: true });
+  const write = code => writeFileSync(join(cwd, 'tools/e2e/pr-gate.mjs'), code);
+  write("if (process.argv[2] !== 'lane') process.exit(1); console.log(process.argv[3] === 'smoke' ? 'quick' : 'browser');");
+  const manifest = extra => writeFileSync(join(cwd, 'package.json'), JSON.stringify({ scripts: {
+    'test:e2e:parcours': 'node tools/e2e/pr-gate.mjs parcours',
+    'test:e2e:smoke': 'node tools/e2e/pr-gate.mjs smoke', ...extra,
+  } }));
+  const lane = (name, env) => macLane('npm run test:e2e:' + name, cwd, {
+    VERIFY_LOCAL_RUN_ID: 'a'.repeat(16), VERIFY_LOCAL_ROOT: 'source', VERIFY_LOCAL_KIND: 'pr', TMPDIR: cwd + '.tmp', ...env,
+  }, 'darwin', 18, 64 * 2 ** 30);
+  assert.equal(lane('smoke'), null);
+  manifest();
+  assert.equal(lane('parcours'), 'browser');
+  assert.equal(lane('smoke', { E2E_WORKERS: '12' }), 'quick');
+  for (const extra of [{ VERIFY_LOCAL_KIND: 'release' }, { E2E_WEB_PORT: '8081' }, { E2E_WEB_CDP_ENDPOINT: 'x' },
+    { E2E_WORKERS: '0' }, { E2E_WORKERS: '13' }, { CI: 'true' }, { VERIFY_LOCAL_SERIAL: '1' }]) {
+    assert.equal(lane('smoke', extra), null);
+  }
+  for (const key of ['test:e2e:smoke', 'pretest:e2e:smoke', 'posttest:e2e:smoke']) {
+    manifest({ [key]: 'other' });
+    assert.equal(lane('smoke'), null);
+  }
+  manifest();
+  for (const code of ["console.log('quick'); process.exit(1)", "console.log('quick browser')", '']) {
+    write(code);
+    assert.equal(lane('smoke'), null);
+  }
+});
+
+test('sharing needs normal memory pressure and six idle CPU equivalents or two for quick checks', () => {
   const sample = (user, idle) => Array.from({ length: 18 }, () => ({ times: { user, idle, nice: 0, sys: 0, irq: 0 } }));
   const start = sample(10, 10);
   assert.equal(hasHeadroom(start, sample(110, 60), '1'), true);
   assert.equal(hasHeadroom(start, sample(111, 59), '1'), false);
+  assert.equal(hasHeadroom(start, sample(90, 20), '1', 2), true);
+  assert.equal(hasHeadroom(start, sample(91, 19), '1', 2), false);
   for (const pressure of [undefined, '', '0', '2', '4']) assert.equal(hasHeadroom(start, sample(10, 160), pressure), false);
   for (const end of [[], start, sample(9, 160), sample(NaN, 160)]) assert.equal(hasHeadroom(start, end, '1'), false);
 });

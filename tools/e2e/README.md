@@ -300,17 +300,21 @@ but can miss a mutation restored between them.
 
 The site's release check uses four sequential [SDK shards](https://e2e.com/docs/ci).
 Each batch holds the fleet lock through teardown. Local Macs with at least
-16 cores and 64 GiB can admit two isolated jobs from separate verifications
-when memory pressure is normal and a 150 ms sample finds six idle cores.
-One slot is for the site build, the other for a site shard (free port,
-up to four workers). TesterArmy type checking fits either slot. This keeps
-media cache maintenance exclusive and avoids competing Chromium groups.
-The limit applies at admission,
-not during a running job. An unavailable or busy resource probe falls back
-to exclusive access. Set `VERIFY_LOCAL_SERIAL=1` for the previous behavior.
-Other commands, older verifiers and other projects retain exclusive access.
-The verifier can give a live PR in the same verification directory up to two
-minutes of priority across the release. A running test is never suspended.
+16 cores and 64 GiB can admit three isolated jobs from separate verifications.
+One slot is for the site build, one for browsers and one for light checks.
+The browser slot takes either one site shard (up to four workers) or one
+PR gate (up to twelve workers). The light slot takes TesterArmy type
+checking or a PR gate whose diff requires no browser. The gate runs its
+selector again and fails if a browser is now required.
+
+Admission requires normal memory pressure and six idle cores over 150 ms
+(two for light checks). CPU contention triggers a new sample or exclusive
+execution. Unknown pressure, unrecognized commands and legacy exclusive
+locks prevent sharing. Set `VERIFY_LOCAL_SERIAL=1` to serialize a run.
+The verifier can give live PRs in the same verification directory up to two
+minutes of priority across a release. A site build can request admission
+while every such PR already holds the shared browser slot. A running test
+is never suspended.
 A long test or a job using the previous verifier can still hold up a PR.
 After the final browser group exits, the verifier runs
 `node tools/e2e/run.mjs site web collect` in the same isolated copy. This

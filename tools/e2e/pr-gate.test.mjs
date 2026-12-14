@@ -16,6 +16,18 @@ test('docs-only and non-app diffs skip both gates', () => {
   assert.match(decideSmoke(files).reason, /FUMEE SAUTEE/);
 });
 
+test('light admission runs the selector again and cannot admit a newly required browser', async () => {
+  for (const mode of ['parcours', 'smoke']) {
+    let runs = 0;
+    const execute = () => { runs++; return 0; };
+    const ready = { get ok() { assert.fail('Chromium readiness started on the light slot'); } };
+    const options = { noBrowser: true, model: true };
+    assert.equal(await gate(mode, '.', ['README.md'], ready, options, execute), 0);
+    assert.equal(await gate(mode, '.', ['apps/dreamer/core/ui/Toast.tsx'], ready, options, execute), 1);
+    assert.equal(runs, 0);
+  }
+});
+
 test('a Dreamer recording change runs parcours and smoke on web', () => {
   const files = ['app/recording.tsx', 'README.md'];
   assert.deepEqual(decideParcours(files, { model: false }).products, ['dreamer']);

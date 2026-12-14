@@ -5,13 +5,14 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import net from 'node:net';
+import { hostname } from 'node:os';
 
 import { existsSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { checkReleaseProof, hasFlock, hasPdeathsig, MAC_HOLDER, readRunLog, verify } from './verify-local.mjs';
+import { checkReleaseProof, hasFlock, hasPdeathsig, holdsBrowserSlot, MAC_HOLDER, readRunLog, releaseTurn, verify } from './verify-local.mjs';
 
 import { ENGINE, scratch, CONFIG, makeRepository, gone } from './test-support/verify-fixture.mjs';
 
@@ -23,8 +24,8 @@ import { ENGINE, scratch, CONFIG, makeRepository, gone } from './test-support/ve
 const left = dir => existsSync(dir) ? readdirSync(dir) : [];
 test('shared holders exclude duplicate builds and browsers and honor legacy and pressure locks', { timeout: 15000 }, async t => {
   const file = path.join(scratch, 'admission.lock');
-  const take = (lane, probe = 'process.exit(0)') => {
-    const child = spawn('/bin/sh', ['-c', MAC_HOLDER, 'mac-lock', file, lane, process.execPath, probe], { detached: true });
+  const take = (lane, probe = 'process.exit(0)', owner = '') => {
+    const child = spawn('/bin/sh', ['-c', MAC_HOLDER, 'mac-lock', file, lane, process.execPath, probe, owner], { detached: true });
     t.after(() => {
       if (child.exitCode === null && !child.signalCode) try { process.kill(-child.pid, 'SIGKILL'); } catch {}
     });
@@ -40,30 +41,53 @@ test('shared holders exclude duplicate builds and browsers and honor legacy and 
     };
   };
   const legacy = () => spawnSync('flock', ['-n', file, 'true']).status;
-  const browser = take('browser');
+  const owner = path.join(scratch, 'live.owner');
+  const yieldToPr = lane => releaseTurn('release', { PATH: process.env.PATH }, () => {}, 30)(file, lane);
+  assert.equal(holdsBrowserSlot(owner), false);
+  assert.equal(existsSync(owner), false);
+  writeFileSync(owner, process.pid + ' ' + hostname() + ' nonce pr');
+  assert.equal(holdsBrowserSlot(owner), false);
+  const browser = take('browser', undefined, owner);
   await browser.admitted();
+  assert.equal(holdsBrowserSlot(owner), true);
+  assert.equal(yieldToPr('build'), undefined);
+  assert.ok(yieldToPr('browser') > 0);
+  writeFileSync(path.join(scratch, 'legacy.owner'), readFileSync(owner));
+  assert.ok(yieldToPr('build') > 0);
   const second = take('browser');
   await second.blocked();
-  await browser.release();
-  await second.admitted();
   const a = take('build');
   await a.admitted();
-  await second.release();
   const next = take('build');
   await next.blocked();
-  const b = take('flex');
+  const b = take('quick');
   await b.admitted();
   assert.equal(legacy(), 1);
-  const third = take('flex');
+  const third = take('quick');
   await third.blocked();
+  await browser.release();
+  assert.equal(holdsBrowserSlot(owner), false);
+  await second.admitted();
   await b.release();
   await third.admitted();
   await a.release();
   await next.admitted();
   await next.release();
-  const pressure = take('flex', 'process.exit(1)');
-  await pressure.blocked();
+  const busy = take('build', 'process.exit(75)');
+  await busy.blocked();
   await third.release();
+  const light = take('quick');
+  await light.admitted();
+  await light.release();
+  await second.release();
+  await busy.admitted();
+  assert.equal(spawnSync('flock', ['-s', '-n', file, 'true']).status, 1);
+  await busy.release();
+  const active = take('browser');
+  await active.admitted();
+  const pressure = take('quick', 'process.exit(1)');
+  await pressure.blocked();
+  await active.release();
   await pressure.admitted();
   assert.equal(spawnSync('flock', ['-s', '-n', file, 'true']).status, 1);
   await pressure.release();

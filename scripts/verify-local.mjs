@@ -1007,6 +1007,23 @@ export function hasPdeathsig(env = process.env) {
   return probeCommand('setpriv', ['--pdeathsig', 'KILL', 'true'], env);
 }
 
+// Classify in the verified copy, using the gate's own diff and selector. The
+// original npm command still runs, including its readiness and result checks.
+function gateLane(mode, cwd, env) {
+  if (env.VERIFY_LOCAL_KIND !== 'pr' || env.E2E_WEB_PORT !== undefined || env.E2E_WEB_CDP_ENDPOINT !== undefined ||
+      (env.E2E_WORKERS !== undefined && !/^(?:[1-9]|1[0-2])$/.test(env.E2E_WORKERS))) return null;
+  const script = 'test:e2e:' + mode;
+  try {
+    const { scripts } = JSON.parse(readFileSync(path.join(cwd, 'package.json'), 'utf8'));
+    if (scripts[script] !== 'node tools/e2e/pr-gate.mjs ' + mode || scripts['pre' + script] || scripts['post' + script]) return null;
+  } catch { return null; }
+  const plan = spawnSync(process.execPath, ['tools/e2e/pr-gate.mjs', 'lane', mode], {
+    cwd, env, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  const lane = plan.status === 0 && plan.stdout.trim();
+  return lane === 'quick' || lane === 'browser' ? lane : null;
+}
+
 // Fail closed on new commands, non-isolated copies, custom ports and budgets.
 // Do not change the job itself, its worker count, selection or proof key.
 export function macLane(command, cwd, env, platform, cores = os.availableParallelism(), ram = os.totalmem()) {
@@ -1014,7 +1031,9 @@ export function macLane(command, cwd, env, platform, cores = os.availableParalle
       !['', '0', 'false'].includes(env.CI ?? '') || env.VERIFY_LOCAL_SERIAL === '1' ||
       env.VERIFY_LOCAL_HEAVY_LOCK || !/^[0-9a-f]{16}$/.test(env.VERIFY_LOCAL_RUN_ID) ||
       env.TMPDIR !== cwd + '.tmp' || !env.VERIFY_LOCAL_ROOT || cwd === env.VERIFY_LOCAL_ROOT) return null;
-  if (command === 'npm run test:testerarmy:typecheck') return 'flex';
+  if (command === 'npm run test:testerarmy:typecheck') return 'quick';
+  const gate = /^npm run test:e2e:(parcours|smoke)$/.exec(command);
+  if (gate) return gateLane(gate[1], cwd, env);
   if (command === "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'") return 'build';
   if (/^npm run test:testerarmy:site -- run --shard [1-4]\/4$/.test(command) &&
       env.E2E_SITE_SHARDS === '4' && /^[0-9a-f]{32}$/.test(env.E2E_CAMPAIGN_ID) &&
@@ -1023,7 +1042,7 @@ export function macLane(command, cwd, env, platform, cores = os.availableParalle
 }
 
 // Sample actual idle CPU time, not the load average left by a previous build.
-export function hasHeadroom(before, after, pressure) {
+export function hasHeadroom(before, after, pressure, required = 6) {
   if (pressure !== '1' || before.length < 16 || after.length !== before.length) return false;
   let total = 0, idle = 0;
   for (const [i, cpu] of after.entries()) {
@@ -1034,7 +1053,7 @@ export function hasHeadroom(before, after, pressure) {
       if (key === 'idle') idle += delta;
     }
   }
-  return total > 0 && idle * after.length >= 6 * total;
+  return total > 0 && idle * after.length >= required * total;
 }
 
 const MAC_PROBE = `
@@ -1044,43 +1063,50 @@ Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150);
 const after = cpus();
 const pressure = require('node:child_process').spawnSync('/usr/sbin/sysctl',
   ['-n', 'kern.memorystatus_vm_pressure_level'], { encoding: 'utf8', timeout: 1500 });
-process.exit(pressure.status === 0 && (${hasHeadroom})(before, after, pressure.stdout.trim()) ? 0 : 1);
+const ready = ${hasHeadroom};
+const level = pressure.stdout?.trim();
+if (pressure.status !== 0 || !ready(before, after, level, 0)) process.exit(1);
+process.exit(ready(before, after, level, process.argv[1] === 'quick' ? 2 : 6) ? 0 : 75);
 `;
 
-// The holder alone owns these descriptors. Two builds race media pruning;
-// two four-worker browser groups saturate the Mac. Only tsc fits either slot.
-// Serialize admission through the pressure check so simultaneous arrivals
-// cannot race it.
-// Old clients always take the fleet file exclusively and remain incompatible.
+// One build (media pruning), one browser gate, one quick check. Serialize
+// admission while sampling. Retry transient CPU load outside admission so
+// a waiting build cannot block a much smaller check. Legacy clients remain
+// exclusive on fd 9. The supervisor owns the holder through group teardown.
 export const MAC_HOLDER = `
 set -eu
-exec 7>>"$1.noctalia-build"
-exec 6>>"$1.noctalia-browser"
-if [ "$2" = build ]; then
-  flock 7
-elif [ "$2" = browser ]; then
-  flock 6
-elif [ "$2" = flex ]; then
-  # Either slot may finish first. Retry only on contention, never on errors.
-  while :; do
-    flock -n -E 75 6 && break || [ "$?" = 75 ] || exit 1
-    flock -n -E 75 7 && break || [ "$?" = 75 ] || exit 1
-    sleep 0.1
-  done
-else
-  exit 1
-fi
+case "$2" in build|browser|quick) ;; *) exit 1 ;; esac
+exec 6>>"$1.noctalia-$2"
+flock 6
 exec 8>>"$1.noctalia-admit"
-flock 8
 exec 9>>"$1"
-flock -s 9
-if "$3" -e "$4"; then
-  echo "[verify-local] Mac: shared fleet lock ($2)." >&2
-else
+while :; do
+  flock 8
+  flock -s 9
+  if "$3" -e "$4" "$2"; then
+    if [ -n "\${5:-}" ]; then
+      exec 7<"$5"
+      flock 7
+    fi
+    echo "[verify-local] Mac: shared fleet lock ($2)." >&2
+    break
+  else
+    status=$?
+  fi
   flock -u 9
-  flock 9
+  if [ "$status" = 75 ]; then
+    flock -n -E 75 9 || {
+      [ "$?" = 75 ] || exit 1
+      flock -u 8
+      sleep 0.5
+      continue
+    }
+  else
+    flock 9
+  fi
   echo "[verify-local] Mac: exclusive fleet lock (limited or unknown headroom)." >&2
-fi
+  break
+done
 exec 8>&-
 echo locked
 exec cat >/dev/null
@@ -1172,7 +1198,7 @@ else {
   const requested = Date.now();
   const [bin, ...argv] = typeof lock === 'string'
     ? ['flock', '-o', lock, '/bin/sh', '-c', 'echo locked; exec cat >/dev/null']
-    : ['/bin/sh', '-c', lock.script, 'mac-lock', lock.path, lock.lane, process.execPath, lock.probe];
+    : ['/bin/sh', '-c', lock.script, 'mac-lock', lock.path, lock.lane, process.execPath, lock.probe, lock.owner];
   holder = spawn(bin, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
   holder.on('error', (error) => { process.stderr.write(String(error.message) + '\\n'); process.exit(127); });
   let said = '';
@@ -1235,8 +1261,11 @@ export function runShell(command, { cwd, env, log, shell = posixShell(env), plat
     const lane = macLane(command, cwd, env, platform);
     const free = execute('flock', [...(lane ? ['-s'] : []), '--nonblock', lock, 'true'], { env, stdio: 'ignore' });
     if (free.error || free.status !== 0) log(`${PREFIX} waiting for lock ${lock} (another heavy check runs on this machine)...`);
-    const reservation = lane ? { path: lock, lane, script: MAC_HOLDER, probe: MAC_PROBE } : lock;
-    result = supervise(reservation, shell, ['-c', command], { cwd, env: { ...env, [HEAVY_LOCK_HELD]: lock } });
+    const owner = lane === 'browser' && env.VERIFY_LOCAL_KIND === 'pr' ? cwd + '.owner' : '';
+    const reservation = lane ? { path: lock, lane, owner, script: MAC_HOLDER, probe: MAC_PROBE } : lock;
+    const stepEnv = { ...env, [HEAVY_LOCK_HELD]: lock };
+    if (lane === 'quick') stepEnv.VERIFY_LOCAL_NO_BROWSER = '1';
+    result = supervise(reservation, shell, ['-c', command], { cwd, env: stepEnv });
   }
   const lockWaitMs = Number(result.output?.[4] ?? 0);
   return { ...stepResult(result, started, log), lockWaitMs };
@@ -1250,12 +1279,24 @@ function stepResult(result, started, log) {
   return { status: status === 0 && killed ? 1 : status, durationMs: Date.now() - started, killed };
 }
 
-// Give a PR already sharing this verification directory a turn between
-// release steps. The machine lock remains exclusive. A bounded budget for
-// the whole release prevents starvation or a stale marker blocking a run.
+// A PR browser holder locks its existing owner file until teardown. Check
+// the descriptor without creating the file: it may disappear at any time.
+// Missing or inconclusive signals keep the regular priority policy.
+export function holdsBrowserSlot(file, env) {
+  let fd;
+  try { fd = openSync(file, 'r'); } catch { return false; }
+  try {
+    return spawnSync('flock', ['-s', '-n', '-E', '75', '3'], {
+      env, stdio: ['ignore', 'ignore', 'ignore', fd],
+    }).status === 75;
+  } finally { closeSync(fd); }
+}
+
+// Preserve the two-minute priority budget for competing work. An eligible
+// site build can request admission once every live PR is running a browser.
 export function releaseTurn(kind, env, log, budgetMs = 120_000) {
   const nested = env[HEAVY_LOCK_HELD] === (env.VERIFY_LOCAL_HEAVY_LOCK || HEAVY_LOCK);
-  return cwd => {
+  return (cwd, lane) => {
     if (kind !== 'release' || nested || budgetMs <= 0) return;
     const base = path.dirname(cwd);
     const started = performance.now();
@@ -1265,7 +1306,8 @@ export function releaseTurn(kind, env, log, budgetMs = 120_000) {
       try {
         const [pid, host, , tag] = readFileSync(file, 'utf8').split(' ');
         return tag === 'pr' && host === os.hostname() && /^[1-9][0-9]*$/.test(pid)
-          && Date.now() - statSync(file).mtimeMs < RUN_MAX_MS && processAlive(Number(pid));
+          && Date.now() - statSync(file).mtimeMs < RUN_MAX_MS && processAlive(Number(pid))
+          && !(lane === 'build' && holdsBrowserSlot(file, env));
       } catch { return false; } // The copy finished or is unreadable. flock still applies.
     };
     if (!waiting.some(active)) return;
@@ -1323,7 +1365,8 @@ export function runSerial(check, options, giveWay, execute = runShell) {
   if (directRuntime(check, options)) return checkRuntime(options);
   const count = check.e2eShards;
   if (!count) {
-    giveWay(options.cwd);
+    const lane = check.name === 'site' ? macLane(check.command, options.cwd, options.env, options.platform ?? process.platform) : null;
+    giveWay(options.cwd, lane);
     return execute(check.command, options);
   }
   const env = { ...options.env, E2E_CAMPAIGN_ID: randomBytes(16).toString('hex'), E2E_SITE_SHARDS: String(count) };
@@ -2143,7 +2186,7 @@ async function runVerify(kind, argv = [], {
   // batch takes one lock and a sharded campaign takes one per browser group.
   const wait = { heavyLockMs: 0, prYieldMs: 0 };
   const turn = releaseTurn(kind, env, log);
-  const giveWay = dir => { wait.prYieldMs += turn(dir) ?? 0; };
+  const giveWay = (dir, lane) => { wait.prYieldMs += turn(dir, lane) ?? 0; };
   const runStep = (command, options) => {
     const step = runShell(command, options);
     wait.heavyLockMs += step.lockWaitMs;

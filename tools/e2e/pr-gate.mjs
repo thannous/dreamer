@@ -74,6 +74,10 @@ export function decideSmoke(files) {
   return { launch: true, products: ['dreamer'] };
 }
 
+function decide(mode, files, options) {
+  return mode === 'smoke' ? decideSmoke(files) : decideParcours(files, options);
+}
+
 /**
  * The base the diff is taken from: in verify:pr's isolated copy, the merge
  * base the engine scoped the run with (VERIFY_LOCAL_MERGE_BASE, which a
@@ -322,12 +326,19 @@ export function gateContexts(mode, product) {
  * journey, and the passes beside it are kept (journey-passes.mjs). The status
  * is the first failed run's, in the order the runs are listed.
  */
-export async function runGate(mode, root, files, ready = runnerReady(root), options = {}, execute = launch) {
-  const decision = mode === 'smoke' ? decideSmoke(files) : decideParcours(files, options);
+export async function runGate(mode, root, files, ready, options = {}, execute = launch) {
+  const decision = decide(mode, files, options);
   if (!decision.launch) {
     console.log(decision.reason);
     return 0;
   }
+  // A stale admission must neither start a browser in the light slot nor
+  // turn a required journey into a pass. Readiness itself starts Chromium.
+  if (options.noBrowser) {
+    console.error('Selection modifiee apres admission. Relancer la verification avec le verrou navigateur.');
+    return 1;
+  }
+  ready ??= runnerReady(root);
   if (!ready.ok) {
     console.error(ready.reason);
     return 1;
@@ -362,13 +373,13 @@ export async function runGate(mode, root, files, ready = runnerReady(root), opti
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const mode = process.argv[2];
-  if (!['parcours', 'smoke', 'probe'].includes(mode)) {
-    console.error('Usage: pr-gate.mjs parcours|smoke|probe parcours|smoke');
+  if (!['parcours', 'smoke', 'probe', 'lane'].includes(mode)) {
+    console.error('Usage: pr-gate.mjs parcours|smoke|{probe|lane} parcours|smoke');
     process.exitCode = 2;
   } else {
-    const which = mode === 'probe' ? process.argv[3] : mode;
+    const which = mode === 'probe' || mode === 'lane' ? process.argv[3] : mode;
     if (which !== 'parcours' && which !== 'smoke') {
-      console.error('Usage: pr-gate.mjs probe parcours|smoke');
+      console.error('Usage: pr-gate.mjs {probe|lane} parcours|smoke');
       process.exitCode = 2;
     } else {
       const root = repoRoot();
@@ -378,8 +389,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (diff.error) {
         console.error(diff.error);
         process.exitCode = 1;
+      } else if (mode === 'lane') {
+        console.log(decide(which, diff.files).launch ? 'browser' : 'quick');
       } else if (mode === 'probe') {
-        const decision = which === 'smoke' ? decideSmoke(diff.files) : decideParcours(diff.files);
+        const decision = decide(which, diff.files);
         if (!decision.launch) process.exitCode = 0;
         else {
           const ready = runnerReady(root);
@@ -390,7 +403,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         }
       } else {
         relaySignals();
-        try { process.exitCode = await runGate(which, root, diff.files, undefined, { since }); }
+        try {
+          process.exitCode = await runGate(which, root, diff.files, undefined,
+            { since, noBrowser: process.env.VERIFY_LOCAL_NO_BROWSER === '1' });
+        }
         catch (error) { console.error(error.message); process.exitCode = 2; }
       }
     }
