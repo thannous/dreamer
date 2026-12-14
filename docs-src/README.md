@@ -6,7 +6,7 @@
 - `content/`: editable source content for managed pages and blog articles.
 - `locales/`: shared UI strings for navigation, footer, and legal labels.
 - `static/`: build-owned static files copied into `docs/`.
-- `templates/`: shared HTML shells used by the renderer.
+- [Templates and components](templates/README.md) for pages and articles.
 
 `docs/` is generated output. It is ignored by Git, should never be edited
 manually, and is rebuilt locally or by Cloudflare Pages from the tracked sources.
@@ -143,26 +143,8 @@ Never edit the matching HTML file in `docs/` by hand.
 
 ### Add a blog article
 
-1. Create `docs-src/content/blog/blog.<article-id>/`.
-2. Add one file for every supported language: `en.md`, `fr.md`, `es.md`, `de.md`, `it.md`.
-3. Copy `docs-src/templates/blog-article.example.md` as a starting point.
-4. Update each file's `pageId`, `lang`, `slug`, title, description, social metadata, body, and JSON-LD.
-5. Run:
-
-```bash
-npm run docs:build
-npm run docs:check
-```
-
-The build fails if any blog article is missing one of the configured languages.
-
-Choose a distinct illustration for each article. To reuse an existing painting,
-add its article ID to `docs-src/config/blog-covers.json` with either a `symbol`
-ID or a page `illustration` ID and localized `alt` text. Keep the source figure
-and its matching `preloadImage` as the insertion point. The renderer applies
-the choice to the grid, carousel, article hero and sharing metadata. Inspect
-the resulting grid for visually similar scenes as well as running the duplicate
-file check.
+Follow the [shared article template and authoring guide](templates/README.md).
+It covers localized content, cover images, chapter navigation and validation.
 
 ### Add a language with partial collection coverage
 

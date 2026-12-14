@@ -79,6 +79,23 @@ describe('content hub contract', () => {
     expect(page.moduleTargets).toEqual(['/en/blog/related']);
   });
 
+  it('distinguishes the map from its article but keeps ordinary chapters on the same destination', () => {
+    const { docsDir, paths } = fixture();
+    const entries = new Map([[paths.related, { entryId: 'blog.why-we-dream-science', lang: 'en' }]]);
+    const inspect = links => {
+      writePage(docsDir, paths.spoke, '<main>' + links + '</main>');
+      return inspectRenderedPage(outputFileForPath(docsDir, paths.spoke), paths.spoke, undefined, entries);
+    };
+    const map = '<a href="related#atlas-library">Map</a>';
+    const moduleLink = '<section data-content-hub-module><a href="related">Read</a></section>';
+    expect(inspect(map).allTargets.has(paths.related)).toBe(false);
+    const page = inspect(map + moduleLink);
+    expect(page.outsideTargets.has(paths.related)).toBe(false);
+    expect(page.moduleTargets).toEqual([paths.related]);
+    expect(inspect('<a href="related#sources">Sources</a>' + moduleLink).outsideTargets.has(paths.related)).toBe(true);
+    expect(inspect('<a href="topic#atlas">Chapter</a>').outsideTargets.has(paths.hub)).toBe(true);
+  });
+
   it('accepts a complete localized hub graph and reports a removed backlink', () => {
     const state = fixture();
     state.manifest.collections.blog.entries['blog.related'].locales.fr = {

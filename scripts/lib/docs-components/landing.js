@@ -137,7 +137,7 @@ function renderLanding(body, context) {
         </div>`)
     .replace('<!-- landing:voice -->', () => renderVoice(meta.landingDreams))
     .replace(/<!-- landing:screen:(\w+) -->/g, (_, name) => `<div class="phone-frame">${renderScreen(context, name)}</div>`)
-    .replace('<!-- landing:dreams -->', () => renderDreams(meta))
+    .replace('<!-- landing:dreams -->', () => renderDreams(context))
     .replace('<!-- landing:symbols -->', renderSymbolIndex(context))
     .replace('<!-- landing:sunrise -->', renderLandscape('sky') + horizon)
     .replace('<!-- landing:moonrise -->', renderLandscape('moon'))

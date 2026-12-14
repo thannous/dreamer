@@ -2,6 +2,7 @@
 {
   "pageId": "blog.false-awakening-dreams",
   "layout": "blogArticle",
+  "reading": { "topic": "Faux réveil", "title": ["Ai-je rêvé de","me réveiller ?"] },
   "lang": "fr",
   "slug": "faux-reveil-reve",
   "title": "Faux réveil : rêver que l’on s’est réveillé | Noctalia",

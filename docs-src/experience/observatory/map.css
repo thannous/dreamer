@@ -159,18 +159,12 @@ html.ob-exploring { overflow: hidden; }
 .ob-place:is(:hover, :focus-visible) .ob-pin::after { opacity: 1; transform: scale(1.15); }
 .ob-place:is(:hover, :focus-visible, [aria-pressed="true"]) .ob-name em { text-shadow: var(--ob-halo); }
 
-.ob-toolbar, .ob-tools, .ob-guides {
+.ob-tools, .ob-guides {
   position: absolute;
   z-index: 3;
   color: var(--oh-ivory);
 }
-.ob-toolbar {
-  inset: max(var(--oh-space-4), env(safe-area-inset-top)) var(--ob-edge) auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.ob-atlas-title, .ob-resume, .ob-tools, .ob-tools :is(a, button), .ob-switch {
+.ob-atlas-title, .ob-tools, .ob-tools :is(a, button), .ob-switch {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -180,15 +174,16 @@ html.ob-exploring { overflow: hidden; }
   font: 400 clamp(1rem, 1.3vw, 1.35rem)/1.2 var(--oh-font-display);
 }
 .ob-atlas-title { font-size: clamp(1.25rem, 2.15vw, 2.5rem); text-shadow: 0 2px 8px var(--oh-ink); }
-.ob-toolbar svg, .ob-tools svg, .ob-guides svg { color: var(--ob-candle); }
-.ob-resume { padding-inline: var(--oh-space-5); pointer-events: auto; }
+.ob-tools svg, .ob-guides svg { color: var(--ob-candle); }
+.ob-tools .ob-resume { padding-inline: var(--oh-space-4); font: 400 var(--oh-text-base)/1 var(--oh-font-body); }
+.ob-resume[data-back-link] svg { transform: rotate(180deg); }
 .ob-tools { right: var(--ob-edge); bottom: var(--ob-safe-bottom); }
 .ob-switch, .ob-compass, .ob-find, .ob-resume { background: var(--ob-wash); border: var(--ob-border); }
 .ob-tools :is(.ob-compass, .ob-find) { width: var(--ob-tool-height); height: var(--ob-tool-height); }
 .ob-switch { gap: 0; }
 .ob-switch button { padding-inline: var(--oh-space-4); font-size: var(--oh-text-base); }
 .ob-switch button[aria-pressed="true"] { background: var(--oh-champagne-12); box-shadow: inset 0 0 0 1px var(--oh-line-strong); }
-.ob-tools :is(a, button):hover, .ob-resume:hover { background-color: var(--oh-line-strong); }
+.ob-tools :is(a, button):hover { background-color: var(--oh-line-strong); }
 .ob-guides {
   left: var(--ob-edge);
   bottom: var(--ob-safe-bottom);

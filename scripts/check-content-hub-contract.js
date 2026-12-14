@@ -13,6 +13,9 @@ const { assertDocsBuildReady } = require('./lib/docs-check-helpers');
 const { readJson, toPosix, walkFiles } = require('./lib/docs-source-utils');
 const { loadContentHubRegistry } = require('./lib/content-hub-registry');
 
+const { regions } = require('./lib/docs-components/atlas-readings');
+const mapFragments = new Set(['#atlas', ...Object.keys(regions).map(place => '#atlas-' + place)]);
+
 const MODULE_ATTRIBUTE = 'data-content-hub-module';
 
 function decodeHtmlAttribute(value) {
@@ -79,7 +82,16 @@ function resolveInternalPath(href, currentPath, domain = siteConfig.domain) {
   }
 }
 
-function inspectRenderedPage(filePath, currentPath, domain = siteConfig.domain) {
+function inspectRenderedPage(filePath, currentPath, domain = siteConfig.domain, entryByPath) {
+  // A territory opens the map dialog. It must neither replace the required
+  // article backlink nor count as a second link to the underlying article.
+  function destination(href) {
+    const target = resolveInternalPath(href, currentPath, domain);
+    if (!target || entryByPath?.get(target)?.entryId !== regions.observatory[0]) return target;
+    const hash = new URL(href, domain + currentPath).hash;
+    return mapFragments.has(hash) ? target + hash : target;
+  }
+
   if (!fs.existsSync(filePath)) {
     return {
       exists: false,
@@ -99,21 +111,21 @@ function inspectRenderedPage(filePath, currentPath, domain = siteConfig.domain) 
   const outsideTargets = new Set();
 
   for (const href of extractAnchorHrefs(mainHtml)) {
-    const target = resolveInternalPath(href, currentPath, domain);
+    const target = destination(href);
     if (!target) continue;
     allTargets.add(target);
   }
 
   for (const block of moduleBlocks) {
     for (const href of extractAnchorHrefs(block)) {
-      const target = resolveInternalPath(href, currentPath, domain);
+      const target = destination(href);
       if (target) moduleTargets.push(target);
     }
   }
 
   const outsideHtml = moduleBlocks.reduce((source, block) => source.replace(block, ''), mainHtml);
   for (const href of extractAnchorHrefs(outsideHtml)) {
-    const target = resolveInternalPath(href, currentPath, domain);
+    const target = destination(href);
     if (target) outsideTargets.add(target);
   }
 
@@ -196,7 +208,7 @@ function assertNoCrossLanguageRelations({
   declaredPageIds,
 }) {
   for (const targetPath of page.allTargets) {
-    const target = entryByPath.get(targetPath);
+    const target = entryByPath.get(targetPath.split('#')[0]);
     if (!target || target.lang === lang || !declaredPageIds.has(target.entryId)) continue;
     errors.push(
       `[content hub cross-language] ${pageId}.${lang}: ${sourcePath} links to ` +
@@ -219,7 +231,7 @@ function assertPageRelations({
   entryByPath,
   declaredPageIds,
 }) {
-  const page = inspectRenderedPage(outputFileForPath(docsDir, sourcePath), sourcePath);
+  const page = inspectRenderedPage(outputFileForPath(docsDir, sourcePath), sourcePath, siteConfig.domain, entryByPath);
   if (!page.exists) {
     errors.push(`[missing output] ${pageId}.${lang}: ${sourcePath}`);
     return;
@@ -317,7 +329,7 @@ function checkContentHubContract(options = {}) {
     for (const lang of languages) {
       const directoryPath = registry.resolvePath(hub.directoryPageId, lang);
       const hubPath = registry.resolvePath(hub.hubPageId, lang);
-      const directory = inspectRenderedPage(outputFileForPath(docsDir, directoryPath), directoryPath);
+      const directory = inspectRenderedPage(outputFileForPath(docsDir, directoryPath), directoryPath, siteConfig.domain, byPath);
       checkedPages += 1;
 
       if (!directory.exists) {

@@ -25,6 +25,7 @@ const { getAndroidStoreUrl, getCollectionLanguages, getLanguageTag, getStaticPag
 const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup');
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
+const { renderReverie } = require('../../scripts/lib/docs-components/reverie');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
 const { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
 const { inlineLucideIcons } = require('../../scripts/lib/lucide-inline');
@@ -919,6 +920,7 @@ function renderAtlasArticle(c, atlas) {
                                 ${opening}
                             </div>
                         </section>` : ''}
+                        ${c.reverie}
                     </div>
                     ${decorHtml || questionsHtml}
                     <!-- The app, right after the meaning -->
@@ -1601,7 +1603,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: SHARED_LOCALES[lang].explore.dictionary, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: SHARED_LOCALES[lang].explore.dictionaryName, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: symbolData.name, item: `https://noctalia.app/${lang}/${CONFIG.symbolsPath[lang]}/${symbolData.slug}` }
     ]
   };
@@ -1634,6 +1636,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const shellContext = createGeneratedShellContext(lang, currentPaths);
   const atlasArticleHtml = renderAtlasArticle({
     lang, t, symbolData, sheetLabels,
+    reverie: renderReverie(shellContext),
     interpretationHtml: hasInterpretation ? fullInterpretation : '',
     variations,
     variationsHtml,
@@ -1737,7 +1740,7 @@ ${heroPictureHtml}
                         <ol class="flex items-center gap-2 flex-wrap">
                             <li><a href="${homePath}" class="hover:text-dream-salmon transition-colors">${t.home}</a></li>
                             <li class="text-purple-400">/</li>
-                            <li><a href="/${lang}/guides/${t.dictionary_slug}" class="hover:text-dream-salmon transition-colors">${SHARED_LOCALES[lang].explore.dictionary}</a></li>
+                            <li><a href="/${lang}/guides/${t.dictionary_slug}" class="hover:text-dream-salmon transition-colors">${SHARED_LOCALES[lang].explore.dictionaryName}</a></li>
                             <li class="text-purple-400">/</li>
                             <li><span class="text-dream-cream">${escapeHtml(symbolData.name)}</span></li>
                         </ol>
@@ -1760,7 +1763,7 @@ ${heroPictureHtml}
         ${atlasArticleHtml}
     </main>
 
-${renderSharedFooter(shellContext)}
+${renderSharedFooter(shellContext, { includeReverie: false })}
 
     <script src="/js/site-shell.js?v=${CONFIG.cssVersion}" defer></script>
     <script>
@@ -2148,7 +2151,7 @@ function generateCategoryPage(categoryId, symbolsInCategory, allCategories, i18n
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: SHARED_LOCALES[lang].explore.dictionary, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: SHARED_LOCALES[lang].explore.dictionaryName, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: categoryName, item: `https://noctalia.app/${lang}/${CONFIG.symbolsPath[lang]}/${categorySlug}` }
     ]
   };
@@ -2472,7 +2475,7 @@ ${renderNavigation(shellContext)}
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
-                        <a href="/${lang}/guides/${t.dictionary_slug}">${SHARED_LOCALES[lang].explore.dictionary}</a>
+                        <a href="/${lang}/guides/${t.dictionary_slug}">${SHARED_LOCALES[lang].explore.dictionaryName}</a>
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
@@ -2749,7 +2752,7 @@ function generateCurationPage(page, allSymbols, i18n, lang) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: shellContext.locale.explore.dictionary, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: shellContext.locale.explore.dictionaryName, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: pageData.title, item: `https://noctalia.app/${lang}/guides/${slug}` }
     ]
   };
@@ -3069,7 +3072,7 @@ ${renderNavigation(shellContext)}
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
-                        <a href="/${lang}/guides/${t.dictionary_slug}">${shellContext.locale.explore.dictionary}</a>
+                        <a href="/${lang}/guides/${t.dictionary_slug}">${shellContext.locale.explore.dictionaryName}</a>
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
@@ -3096,7 +3099,7 @@ ${renderPseoHeroIllustration(pageIllustration)}
                 </h1>
 
                 <p class="curation-intro">
-                    ${escapeHtml(sanitizeEmDashes(pageData.intro))}
+                    ${escapeHtml(sanitizeEmDashes(pageData.heroIntro || pageData.intro))}
                 </p>
                 </div>
             </header>

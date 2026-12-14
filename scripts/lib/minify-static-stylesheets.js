@@ -42,7 +42,9 @@ function minifyStaticStylesheets(outputDir) {
   for (const relativePath of MINIFIED_STYLESHEETS) {
     const filePath = path.join(outputDir, relativePath);
     const base = ['css/guides.css', 'css/dictionary.css', 'css/blog-premium.css'].includes(relativePath) ? scene : '';
-    const { code } = esbuild.transformSync(base + '\n' + fs.readFileSync(filePath, 'utf8'), {
+    const reading = relativePath === 'css/blog-article.css'
+      ? fs.readFileSync(path.join(outputDir, 'css/system/reading.css'), 'utf8') : '';
+    const { code } = esbuild.transformSync([base, fs.readFileSync(filePath, 'utf8'), reading].join('\n'), {
       loader: 'css',
       minify: true,
       legalComments: 'none',
