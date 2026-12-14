@@ -299,7 +299,16 @@ do not establish coverage. Start and end snapshots detect persistent changes
 but can miss a mutation restored between them.
 
 The site's release check uses four sequential [SDK shards](https://e2e.com/docs/ci).
-Each batch gets the exclusive machine lock and returns it after teardown.
+Each batch holds the fleet lock through teardown. Local Macs with at least
+16 cores and 64 GiB can admit two isolated jobs from separate verifications
+when memory pressure is normal and a 150 ms sample finds six idle cores.
+One slot is for the site build, the other for a site shard (free port,
+up to four workers). TesterArmy type checking fits either slot. This keeps
+media cache maintenance exclusive and avoids competing Chromium groups.
+The limit applies at admission,
+not during a running job. An unavailable or busy resource probe falls back
+to exclusive access. Set `VERIFY_LOCAL_SERIAL=1` for the previous behavior.
+Other commands, older verifiers and other projects retain exclusive access.
 The verifier can give a live PR in the same verification directory up to two
 minutes of priority across the release. A running test is never suspended.
 A long test or a job using the previous verifier can still hold up a PR.
