@@ -1,5 +1,5 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2.119.2';
-import { classifyClaudeError, requireAnthropicApiKey } from '../services/claude.ts';
+import { classifyTextError } from '../services/claude.ts';
 import { requireUser } from '../lib/guards.ts';
 import { jsonResponse } from '../lib/http.ts';
 import { AI_REQUEST_LIMITS, normalizeAiLanguage } from '../lib/aiRequestPolicy.ts';
@@ -14,7 +14,8 @@ import {
 } from '../lib/analysisPreview.ts';
 import { admitSynchronousAiRequest } from '../services/aiAdmission.ts';
 import {
-  CLAUDE_SYNC_ANALYSIS_TIMEOUT_MS,
+  analysisCredentials,
+  SYNC_ANALYSIS_TIMEOUT_MS,
   keepStoredDreamClass,
   loadKnownDreamSymbols,
   runDreamAnalysis,
@@ -266,9 +267,11 @@ export async function handleAnalysisPreview(ctx: ApiContext, deps: Dependencies 
     if (quotaError || !quota || typeof quota !== 'object') return refused('PREVIEW_UNAVAILABLE', 503);
     if ((quota as { canAnalyze?: unknown }).canAnalyze !== false) return refused('CAN_ANALYZE', 409);
 
-    const anthropicApiKey = deps.anthropicApiKey === undefined ? Deno.env.get('ANTHROPIC_API_KEY')?.trim() : deps.anthropicApiKey;
-    try { requireAnthropicApiKey(anthropicApiKey ?? ''); } catch (error) {
-      const info = classifyClaudeError(error);
+    let credentials;
+    try {
+      credentials = analysisCredentials(body.aiConsentVersion, { geminiApiKey: apiKey, anthropicApiKey: deps.anthropicApiKey });
+    } catch (error) {
+      const info = classifyTextError(error);
       return jsonResponse({ error: info.userMessage, code: 'PREVIEW_UNAVAILABLE', providerCode: info.code, retryAfter: info.retryAfter }, info.status);
     }
     if (!apiKey) return refused('PREVIEW_UNAVAILABLE', 503);
@@ -305,8 +308,8 @@ export async function handleAnalysisPreview(ctx: ApiContext, deps: Dependencies 
       try {
         // The same reading the analysis job would write, so the job can take it as it is.
         reading = await (deps.analyze ?? runDreamAnalysis)({
-          anthropicApiKey,
-          claudeTimeoutMs: CLAUDE_SYNC_ANALYSIS_TIMEOUT_MS,
+          ...credentials,
+          timeoutMs: SYNC_ANALYSIS_TIMEOUT_MS,
           transcript: transcript.promptTranscript,
           truncatedForPrompt: transcript.truncatedForPrompt,
           lang,
@@ -315,7 +318,7 @@ export async function handleAnalysisPreview(ctx: ApiContext, deps: Dependencies 
         });
       } catch (error) {
         // Dream content and provider payloads must not enter logs.
-        const info = classifyClaudeError(error);
+        const info = classifyTextError(error);
         return jsonResponse({ error: info.userMessage, code: 'PREVIEW_FAILED', providerCode: info.code, retryAfter: info.retryAfter }, info.status);
       }
       // A reading the analysis job could not save is no preview.

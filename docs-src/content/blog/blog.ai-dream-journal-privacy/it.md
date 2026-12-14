@@ -61,7 +61,7 @@
 <p>Ecco cosa indica la nostra <a class="text-dream-salmon hover:underline" href="/it/privacy-policy">informativa privacy</a>, punto per punto:</p>
 <ul>
 <li><strong>Audio:</strong> la dettatura usa il riconoscimento vocale del dispositivo o del browser, che può elaborare la voce localmente o inviarla al proprio fornitore. Alcune versioni dell'app possono anche inviare temporaneamente l'audio a Google Cloud Speech-to-Text tramite Noctalia.</li>
-<li><strong>Provider IA:</strong> il testo va ad Anthropic (Claude) per analisi e conversazione, e a Google (Gemini) per le immagini e, se necessario, per prepararne le istruzioni a partire dal sogno. Analisi, conversazione e immagini avvengono solo dopo che accetti nell'app.</li>
+<li><strong>Provider IA:</strong> Google (Gemini) o Anthropic (Claude) possono analizzare il testo del tuo sogno. Anthropic gestisce la chat. Google genera le immagini e può ricavarne le istruzioni dal racconto. Queste funzioni richiedono il tuo consenso nell’app.</li>
 <li><strong>Addestramento:</strong> l'addestramento di modelli generali è disattivato quando il servizio lo consente.</li>
 <li><strong>Cancellazione:</strong> puoi <a class="text-dream-salmon hover:underline" href="/it/eliminazione-account">eliminare l'account</a> in Impostazioni; i dati vengono di norma cancellati entro 30 giorni.</li>
 <li><strong>Pubblicità e hosting:</strong> il diario è ospitato nell'UE, senza vendita di dati né annunci mirati.</li>

@@ -24,11 +24,12 @@ export const ANALYZE_DREAM_SCHEMA = {
         properties: {
           name: { type: 'string' },
           meaning: { type: 'string' },
+          sourceExcerpt: { type: 'string', maxLength: 160 },
           // A dictionary id or "none"; the list lives in the prompt and is checked on return.
           symbolId: { type: 'string' },
           key: { type: 'string' },
         },
-        required: ['name', 'meaning', 'symbolId', 'key'],
+        required: ['name', 'meaning', 'sourceExcerpt', 'symbolId', 'key'],
       },
     },
     emotions: {
@@ -48,7 +49,7 @@ export const ANALYZE_DREAM_SCHEMA = {
     reflectionQuestions: {
       type: 'array',
       minItems: 0,
-      maxItems: 3,
+      maxItems: 1,
       items: { type: 'string' },
     },
   },

@@ -31,7 +31,7 @@ async function startChat({ app, browser, screen }: Fixtures) {
   await browser.setViewport({ width: 390, height: 844 });
   await app.open();
   await browser.emulateMedia({ reducedMotion: 'reduce' });
-  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v2', 'granted'));
+  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v3', 'granted'));
   await browser.reload();
   await screen.getByTestId('btn.onboarding.intro.next').tap();
   // With feature sheets, "Commencer" first tells the three stories; the cross moves on.
@@ -175,7 +175,7 @@ for (const scenario of [
     await startChat(fixtures);
     // The historical fixture grants consent in storage. Remove it before this
     // capture's first AI request to exercise the real modal and local questions.
-    await browser.evaluate(() => { localStorage.removeItem('noctalia.aiConsent.v2'); return null; });
+    await browser.evaluate(() => { localStorage.removeItem('noctalia.aiConsent.v3'); return null; });
     const modal = screen.getByTestId('modal.aiConsent');
     const reply = screen.getByTestId('recording-conversation-answer');
     const question = screen.getByTestId('recording-conversation-question');
@@ -209,7 +209,7 @@ for (const scenario of [
       await expect(card).toHaveCount(1);
       await expect(card.getByTestId('capture-review-narrative')).toHaveText(narrative);
       await expect(screen.getByTestId('capture-review-woven')).toHaveCount(0);
-      expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBeNull();
+      expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v3'))).toBeNull();
       await card.getByTestId('btn.saveDream').tap();
       // Saving is local; the separate optional reading may ask again, and can
       // also be declined without losing any of the narrator's words.
@@ -222,7 +222,7 @@ for (const scenario of [
       await screen.getByTestId('btn.navigateJournal').tap();
       await expect(screen.getByTestId(/^dream\.item\./, { visible: true })).toHaveCount(1);
       expect(browserDialogs).toBe(0);
-      expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBeNull();
+      expect(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v3'))).toBeNull();
       await app.screenshot(`${scenario.kind}-local-recall-saved.png`);
     } finally { await stop(); }
   });

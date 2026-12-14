@@ -3,12 +3,11 @@ import type { App } from 'e2e';
 import { appMediaResponse } from './app-media-fixtures.ts';
 import { webLocale } from './web-engine.ts';
 
-// The AI consent modal must name where the dream goes (App Review 5.1.2(i), Google
-// Play's User Data policy): check that mention in the run's locale, not the whole text.
+// The last sentence names Google. Details cover the other AI uses.
 const aiConsentDisclosures: Record<string, string> = {
-  'fr-FR': 'envoyer ton récit ou tes messages à ses partenaires IA (Anthropic pour le texte, Google pour les images)',
-  'de-DE': 'deinen Traumtext oder deine Nachrichten an seine KI-Partner senden (Anthropic für Text, Google für Bilder)',
-  'en-US': 'send your dream text or messages to its AI partners (Anthropic for text, Google for images)',
+  'fr-FR': 'Noctalia peut envoyer ton récit aux modèles Gemini de Google pour illustrer et comprendre ton rêve.',
+  'de-DE': 'Noctalia kann deinen Traumtext an die Gemini-Modelle von Google senden, um deinen Traum zu illustrieren und zu verstehen.',
+  'en-US': 'Noctalia may send your story to Google’s Gemini models to illustrate and understand your dream.',
 };
 export const aiConsentDisclosure = aiConsentDisclosures[webLocale] ?? aiConsentDisclosures['en-US'];
 

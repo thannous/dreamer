@@ -93,12 +93,20 @@ it('preserves sparse and legacy analyses without fabricating missing sections', 
   expect(view.getByText('Un souvenir.')).toBeTruthy();
 });
 
+it('keeps the numbering and every question in a reading with several prompts', () => {
+  const reflectionQuestions = [...dream.reflectionQuestions, 'Quel son te revient ?'];
+  const view = render(<AnalysisReadingModal dream={{ ...dream, reflectionQuestions }} onClose={jest.fn()} />);
+  expect(view.getByText('journal.detail.reflection_header')).toBeTruthy();
+  reflectionQuestions.forEach((question, i) => expect(view.getByText(`${i + 1}. ${question}`)).toBeTruthy());
+});
+
 it('retains every section and attributes only server-stamped poetic quotes', () => {
   const view = render(<AnalysisReadingModal dream={dream} onClose={jest.fn()} />);
   for (const text of [dream.interpretation, dream.symbols[0].meaning, dream.emotions[0].insight]) {
     expect(view.getByText(text)).toBeTruthy();
   }
-  expect(view.getByText(`1. ${dream.reflectionQuestions[0]}`)).toBeTruthy();
+  expect(view.getByText('journal.symbols.reflection')).toBeTruthy();
+  expect(view.getByText(dream.reflectionQuestions[0])).toBeTruthy();
   expect(view.getByText('« Le voyage commence. »')).toBeTruthy();
   expect(view.queryByText('journal.detail.quote_attribution')).toBeNull();
   view.rerender(<AnalysisReadingModal dream={{ ...dream, promptVersion: 'analysis-2026-09-18.poetic3' }} onClose={jest.fn()} />);

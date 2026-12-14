@@ -57,6 +57,7 @@ export function DreamSymbolEntry({ insight, symbol, index, body, onOpen }: {
                 <Text className="font-sans-medium text-[11px] uppercase leading-4 tracking-[1.2px] text-champagne-on">{newLabel}</Text>
               </View>
             ) : null}
+            {fresh ? <Text className="font-sans text-[13px] leading-[18px] text-ivory-muted">{t('journal.symbols.auto')}</Text> : null}
             {status ? <Text className="font-sans text-[13px] leading-[18px] text-ivory-muted">{status}</Text> : null}
           </View>
         ) : null}
@@ -70,7 +71,7 @@ export function DreamSymbolEntry({ insight, symbol, index, body, onOpen }: {
       {onOpen && symbol ? (
         <PressableScale onPress={() => onOpen(symbol.linkKey)} accessibilityRole="button"
           accessibilityLabel={[insight.name, fresh ? newLabel : null, status].filter(Boolean).join(', ')}
-          accessibilityHint={t('journal.symbols.open_hint')}
+          accessibilityHint={fresh ? t('journal.symbols.auto') : t('journal.symbols.open_hint')}
           testID={TID.List.DreamSymbol(symbol.linkKey)}
           className="min-h-11 justify-center">
           {heading}

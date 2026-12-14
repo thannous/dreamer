@@ -47,7 +47,7 @@ const DREAM_TYPES: readonly DreamType[] = [
   'Fantastical Dream',
 ];
 const ANALYSIS_FILTERS: readonly JournalAnalysisStatusFilter[] = ['unanalyzed', 'analyzed', 'explored'];
-const SYMBOL_LINK_KEY = /^[dpn]:\S/;
+const SYMBOL_LINK_KEY = /^[dpns]:\S/;
 
 export function toJournalFilterParams(request: JournalFilterRequest, key: string): Record<string, string> {
   return {

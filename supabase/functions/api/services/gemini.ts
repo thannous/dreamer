@@ -41,7 +41,7 @@ export type GeminiGenerationConfig = {
 };
 
 // Text identifiers below support offline evaluations and the image-prompt pipeline only.
-// Runtime dream text features exclusively use Claude; images use lib/models.ts.
+// Runtime analysis and illustration models are in lib/models.ts.
 export const GEMINI_FLASH_MODEL = 'gemini-3.8-flash';
 export const GEMINI_FLASH_LITE_MODEL = 'gemini-3.5-flash-lite';
 
@@ -359,6 +359,7 @@ type GeminiRequestOptions = {
   config?: GeminiGenerationConfig;
   /** SDK retries for this call; the SDK default (4) applies when omitted. */
   maxRetries?: number;
+  timeoutMs?: number;
 };
 
 export const buildInteractionParams = (options: GeminiRequestOptions) => {
@@ -406,7 +407,10 @@ export const requestGeminiGenerateContent = async (
   try {
     return await client.interactions.create(
       buildInteractionParams(options),
-      options.maxRetries === undefined ? undefined : { maxRetries: options.maxRetries }
+      {
+        ...(options.maxRetries === undefined ? {} : { maxRetries: options.maxRetries }),
+        ...(options.timeoutMs === undefined ? {} : { timeout_ms: options.timeoutMs }),
+      }
     );
   } catch (error) {
     throw toApiError(error);

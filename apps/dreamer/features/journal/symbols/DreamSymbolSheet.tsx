@@ -27,6 +27,7 @@ import { TID } from '@/shared/platform/testIDs';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { getSymbolById } from '@/apps/dreamer/features/symbols/dictionary';
 
+import { SymbolChanges, SymbolLinkEditor, useSymbolCorrection } from './SymbolChanges';
 import { SymbolMedallion } from './SymbolMedallion';
 import { symbolStatusLabel } from './symbolStatusLabel';
 import { sameDream, usePersonalSymbolConfirmation } from './usePersonalSymbolConfirmation';
@@ -109,6 +110,10 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
   // Opening the dreamer's own symbol makes it theirs.
   usePersonalSymbolConfirmation(symbol, dream, visible);
 
+  const correction = useSymbolCorrection(index, linkKey, next => {
+    setTrail([]);
+    onSelect(next);
+  });
   if (!symbol) return null;
   const dictionaryId = symbol.symbolId;
   const previous = trail[trail.length - 1];
@@ -154,7 +159,7 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
     >
       {/* Keyed: another symbol is another page, told from its start. */}
       <SymbolPage key={`${symbol.linkKey}:${born ? 'born' : 'known'}`} symbol={symbol} index={index} dream={dream}
-        born={born} language={currentLang} onSelect={toCompanion} onClose={onClose} />
+        correction={correction} born={born} language={currentLang} onSelect={toCompanion} onClose={onClose} />
     </StandardBottomSheet>
   );
 }
@@ -164,7 +169,8 @@ export function DreamSymbolSheet({ index, dream, linkKey, onSelect, onClose }: {
  * constellation page. `face` false leaves out the face and the name, for a page whose own
  * hero already shows them.
  */
-export function SymbolPage({ symbol, index, dream, born, language, onSelect, onClose, face = true }: {
+export function SymbolPage({ symbol, index, dream, born, language, onSelect, onClose, correction, face = true }: {
+  correction?: ReturnType<typeof useSymbolCorrection>;
   symbol: LinkedSymbol;
   index: SymbolIndex;
   dream: DreamAnalysis | null;
@@ -187,6 +193,7 @@ export function SymbolPage({ symbol, index, dream, born, language, onSelect, onC
   // The guide appears once the language's bundled content is read (once per launch).
   const content = useSymbolContent(language);
   const guide = entry ? content?.[entry.id] : undefined;
+  const [questionsOpen, setQuestionsOpen] = useState(false);
   const birthplace = symbol.appearances[0]?.dream;
   const longDate = (timestamp: number) => formatDate(timestamp, new Date(timestamp).getFullYear() === new Date().getFullYear()
     ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
@@ -204,13 +211,20 @@ export function SymbolPage({ symbol, index, dream, born, language, onSelect, onC
     .slice(0, MAX_RELATED);
 
   const sections: React.ReactNode[] = [];
+  const openDream = (target: DreamAnalysis) => {
+    onClose();
+    if (!sameDream(target, dream)) router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(target) });
+  };
+  if (symbol.appearances.length > 1) {
+    sections.push(<SymbolChanges key="changes" symbol={symbol} dream={dream} onOpen={openDream} />);
+  }
+  if (correction && (symbol.appearances.length > 1 || symbol.linkKey.startsWith('s:'))) {
+    sections.push(<SymbolLinkEditor key="correction" symbol={symbol} correction={correction} />);
+  }
   if (!onlyHere) {
     sections.push(
       <DreamTraces key="traces" symbol={symbol} dream={dream} reduced={reduced}
-        onOpen={(target) => {
-          onClose();
-          router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(target) });
-        }}
+        onOpen={openDream}
         onOpenAll={() => {
           onClose();
           const target = {
@@ -262,8 +276,14 @@ export function SymbolPage({ symbol, index, dream, born, language, onSelect, onC
         <Text className="font-serif text-[16px] leading-[26px] text-ivory">{guide.shortDescription}</Text>
         {guide.askYourself.length ? (
           <View className="mt-1 gap-2.5">
-            <Text className="font-sans-medium text-[12px] uppercase tracking-[1.6px] text-champagne-on">{t('symbols.ask_yourself')}</Text>
-            {guide.askYourself.slice(0, MAX_QUESTIONS).map((question) => (
+            <PressableScale accessibilityRole="button" accessibilityState={{ expanded: questionsOpen }}
+              className="min-h-11 justify-center" testID={TID.Button.DreamSymbolQuestions}
+              onPress={() => setQuestionsOpen(!questionsOpen)}>
+              <Text className="font-sans-medium text-[14px] text-champagne-on">
+                {questionsOpen ? t('journal.symbols.questions.hide') : t('journal.symbols.questions.show')}
+              </Text>
+            </PressableScale>
+            {questionsOpen && guide.askYourself.slice(0, MAX_QUESTIONS).map((question) => (
               <View key={question} className="flex-row gap-2.5">
                 <View className="pt-2"><BookStar size={3.5} /></View>
                 <Text className="flex-1 font-serif-italic text-[16px] leading-6 text-ivory">{question}</Text>
@@ -291,7 +311,7 @@ export function SymbolPage({ symbol, index, dream, born, language, onSelect, onC
         <Rise delay={beats.status} reduced={reduced}>
           <Text testID={TID.Text.DreamSymbolStatus}
             className="text-center font-sans text-[14px] leading-5 text-ivory-muted">
-            {symbolStatusLabel(t, symbol, index)}
+            {symbol.linkKey.startsWith('s:') ? t('journal.symbols.separated') : symbolStatusLabel(t, symbol, index)}
           </Text>
         </Rise>
         <Rise delay={beats.about} reduced={reduced} className="mt-2 items-center gap-2 px-2">
@@ -302,7 +322,7 @@ export function SymbolPage({ symbol, index, dream, born, language, onSelect, onC
             <Text testID={TID.Text.DreamSymbolBorn} className="text-center font-serif text-[16px] leading-[26px] text-ivory">
               {t('journal.symbols.born.body')}
             </Text>
-          ) : symbol.kind === 'personal' ? (
+          ) : symbol.kind === 'personal' && !symbol.linkKey.startsWith('s:') ? (
             <>
               {birthplace ? (
                 <Text className="text-center font-serif-italic text-[15px] leading-6 text-ivory-muted">
@@ -421,9 +441,8 @@ function AddedLine({ reduced }: { reduced: boolean }) {
   const style = useMemo(() => entrance({ from: [{ translateY: 4 }], to: [{ translateY: 0 }] }, 420, BEAT.added, reduced), [reduced]);
   return (
     <Animated.View style={style as StyleProp<ViewStyle>} accessibilityLiveRegion="polite"
-      className="mt-1 flex-row items-center gap-2 rounded-full border border-champagne-soft px-3.5 py-1.5">
-      <BookStar size={4} />
-      <Text className="font-sans-medium text-[13px] text-champagne-on">{t('journal.symbols.born.confirmed')}</Text>
+      className="mt-1 items-center px-2">
+      <Text className="text-center font-sans-medium text-[13px] text-champagne-on">{t('journal.symbols.born.confirmed')}</Text>
     </Animated.View>
   );
 }

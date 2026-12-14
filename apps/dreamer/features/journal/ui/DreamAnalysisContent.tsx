@@ -86,7 +86,12 @@ export function DreamAnalysisContent({ dream, reveal = false, withQuote = true, 
   const decorative = useIsDecorativeCopy();
   const body = useBookBody();
   const question = useBookBody(true);
-  const symbols = readingSymbols(dream.symbols, symbolIndex);
+  const symbols = readingSymbols(dream.symbols, symbolIndex).map(item => {
+    const { insight, linked } = item;
+    // Keep historical prose intact. Reuse an existing localized label for navigation.
+    if (!linked?.personalKey || !insight.language || insight.language === currentLang) return item;
+    return { ...item, insight: { ...insight, name: linked.name } };
+  });
   const stars = symbols.map(({ insight, linked }) => ({
     name: insight.name.trim(),
     count: linked?.appearances.length ?? 1,
@@ -147,9 +152,9 @@ export function DreamAnalysisContent({ dream, reveal = false, withQuote = true, 
       {dream.reflectionQuestions?.length ? (
         <Chapter className="mt-3">
           <View testID={tid(TID.Component.DreamDetailReflectionZone)} className="gap-3">
-            <BookSubheading>{t('journal.detail.reflection_header')}</BookSubheading>
+            <BookSubheading>{dream.reflectionQuestions.length === 1 ? t('journal.symbols.reflection') : t('journal.detail.reflection_header')}</BookSubheading>
             {dream.reflectionQuestions.map((item, index) => (
-              <MarkdownText key={`${index}-${item}`} variant="reading" style={question}>{`${index + 1}. ${item}`}</MarkdownText>
+              <MarkdownText key={`${index}-${item}`} variant="reading" style={question}>{dream.reflectionQuestions?.length === 1 ? item : `${index + 1}. ${item}`}</MarkdownText>
             ))}
           </View>
         </Chapter>

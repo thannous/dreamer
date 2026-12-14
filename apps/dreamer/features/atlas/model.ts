@@ -12,7 +12,7 @@ export const ATLAS_ROUTE = '/constellations' as const;
 /** One constellation's own page. */
 export const CONSTELLATION_ROUTE = '/constellation/[key]' as const;
 
-const LINK_KINDS = new Set(['d', 'p', 'n']);
+const LINK_KINDS = new Set(['d', 'p', 'n', 's']);
 
 /**
  * A link key as the constellation page's path segment: `d:water` reads `d.water`. The kind

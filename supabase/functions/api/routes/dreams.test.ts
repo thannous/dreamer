@@ -203,19 +203,22 @@ Deno.test('categorization runs on Claude Haiku at low effort and fails closed on
   }
 });
 
-Deno.test('a Claude failure releases only its synchronous analysis reservation; missing key spends none', async () => {
+for (const { provider, key, host, aiConsentVersion } of [
+  { provider: 'claude', key: 'ANTHROPIC_API_KEY', host: 'api.anthropic.com', aiConsentVersion: undefined },
+  { provider: 'hydrogen', key: 'GEMINI_API_KEY', host: 'generativelanguage.googleapis.com', aiConsentVersion: 3 },
+]) Deno.test(provider + ' failure refunds only its synchronous reservation and a missing key spends none', async () => {
   const originalFetch = globalThis.fetch;
-  const previous = Deno.env.get('ANTHROPIC_API_KEY');
+  const previous = Deno.env.get(key);
   const calls: string[] = [];
   const claimId = '11111111-1111-4111-8111-111111111111';
   globalThis.fetch = async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
-    if (url.hostname === 'api.anthropic.com') {
-      calls.push('claude');
-      return new Response('{}', { status: 529, headers: { 'Content-Type': 'application/json' } });
+    if (url.hostname === host) {
+      calls.push(provider);
+      return new Response('{}', { status: 429, headers: { 'Content-Type': 'application/json' } });
     }
-    assertEquals(url.hostname, 'supabase.test'); // any Gemini request fails this control
+    assertEquals(url.hostname, 'supabase.test'); // any fallback fails this control
     const rpc = url.pathname.split('/rpc/')[1];
     calls.push(rpc);
     if (rpc === 'release_authenticated_text_analysis') assertEquals(await request.json(), { p_user_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', p_claim_id: claimId, p_failure_code: 'ANALYSIS_PROVIDER_OVERLOADED' });
@@ -225,23 +228,23 @@ Deno.test('a Claude failure releases only its synchronous analysis reservation; 
     return new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } });
   };
   const context = () => ({
-    req: new Request('https://api.test/api/analyzeDream', { method: 'POST', body: JSON.stringify({ transcript: 'A door.', remoteDreamId: 42, analysisRequestId: '3f73ab45-9a14-4db9-94a3-d24724457d9e' }) }),
+    req: new Request('https://api.test/api/analyzeDream', { method: 'POST', body: JSON.stringify({ aiConsentVersion, transcript: 'A door.', remoteDreamId: 42, analysisRequestId: '3f73ab45-9a14-4db9-94a3-d24724457d9e' }) }),
     supabase: null, user: { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' },
     supabaseUrl: 'https://supabase.test', supabaseServiceRoleKey: 'synthetic-service-role-key', storageBucket: 'dream-images',
   });
   try {
-    Deno.env.delete('ANTHROPIC_API_KEY');
+    Deno.env.delete(key);
     const missing = await handleAnalyzeDream(context());
     assertEquals(missing.status, 503);
     assertEquals(calls.includes('claim_authenticated_analysis_quota_bound'), false);
     calls.length = 0;
-    Deno.env.set('ANTHROPIC_API_KEY', 'synthetic-key');
+    Deno.env.set(key, 'synthetic-key');
     const failed = await handleAnalyzeDream(context());
     assertEquals(failed.status, 502);
-    assertEquals(calls.slice(-3), ['claim_authenticated_analysis_quota_bound', 'claude', 'release_authenticated_text_analysis']);
+    assertEquals(calls.slice(-3), ['claim_authenticated_analysis_quota_bound', provider, 'release_authenticated_text_analysis']);
   } finally {
     globalThis.fetch = originalFetch;
-    if (previous === undefined) Deno.env.delete('ANTHROPIC_API_KEY'); else Deno.env.set('ANTHROPIC_API_KEY', previous);
+    if (previous === undefined) Deno.env.delete(key); else Deno.env.set(key, previous);
   }
 });
 

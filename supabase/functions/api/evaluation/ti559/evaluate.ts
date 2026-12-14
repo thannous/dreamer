@@ -1,6 +1,6 @@
 /** Synthetic-only, paired prompt evaluation. Default is a no-generation preview. */
 import { aiLanguageName, localizedForAi } from '../../lib/aiLanguage.ts';
-import { buildAnalysisPrompt, REFLECTION_POLICY, ANALYSIS_PROMPT_VERSION } from '../../services/dreamAnalysis.ts';
+import { analysisSystemInstruction, buildAnalysisPrompt, ANALYSIS_PROMPT_VERSION } from '../../services/dreamAnalysis.ts';
 import { ANALYZE_DREAM_SCHEMA } from '../../lib/schemas.ts';
 import { callGeminiWithFallback, GEMINI_FLASH_MODEL, resolveTextModel } from '../../services/gemini.ts';
 import { selectSuite } from './suites.ts';
@@ -24,11 +24,6 @@ const key = Deno.env.get('GEMINI_API_KEY');
 if (!key) throw new Error('GEMINI_API_KEY is unavailable. No generations started.');
 // A new directory prevents accidentally repeating the same paid experiment.
 await Deno.mkdir(output, { mode: 0o700 });
-const source = await Deno.readTextFile(new URL('../../services/dreamAnalysis.ts', import.meta.url));
-const systemBlock = source.match(/const ANALYSIS_SYSTEM_INSTRUCTIONS[^=]*= \{([\s\S]*?)\n\};/)?.[1];
-if (!systemBlock) throw new Error('Cannot resolve current system instructions; review harness for source drift.');
-const afterSystem = Object.fromEntries([...systemBlock.matchAll(/\s*(en|fr|es|de|it|pt): '([^'\n]*)',/g)].map((m) => [m[1], m[2]]));
-if (Object.keys(afterSystem).length !== 6) throw new Error('Cannot safely resolve all current system instructions.');
 const realFetch = globalThis.fetch;
 globalThis.fetch = budgetedFetch(realFetch, async (requests) => {
   await atomicWriteJson(`${output}/request-count.json`, { requests, model, suite: suite.name });
@@ -39,7 +34,7 @@ try {
     for (const version of versions) {
       const before = version === 'before';
       const prompt = (before ? suite.beforePrompt : buildAnalysisPrompt)(fixture.transcript, aiLanguageName(fixture.lang));
-      const system = before ? [localizedForAi(fixture.lang, suite.beforeSystem), suite.beforePolicy].filter(Boolean).join(' ') : `${afterSystem[fixture.lang]} ${REFLECTION_POLICY}`;
+      const system = before ? [localizedForAi(fixture.lang, suite.beforeSystem), suite.beforePolicy].filter(Boolean).join(' ') : analysisSystemInstruction(fixture.lang);
       const start = performance.now();
       // Identical model for both sides; identical fallback disables fallback generations.
       const { text, raw } = await callGeminiWithFallback(key, model, model,

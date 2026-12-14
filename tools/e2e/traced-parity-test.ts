@@ -43,7 +43,7 @@ export function journeyTest(start: Start = {}) {
       await browser.setViewport(start.viewport ?? { width: 1280, height: 720 });
       if (start.reducedMotion) await browser.emulateMedia({ reducedMotion: start.reducedMotion });
       await browser.addInitScript(() => {
-        try { localStorage.setItem('noctalia.aiConsent.v2', 'granted'); }
+        try { localStorage.setItem('noctalia.aiConsent.v3', 'granted'); }
         catch { /* The blank first document has no storage; the app's documents do. */ }
       });
       await app.open();

@@ -1,3 +1,6 @@
+import { AI_CONSENT_VERSION } from '@/apps/dreamer/core/lib/aiConsentVersion';
+import { hasAiConsent } from '@/apps/dreamer/core/lib/aiConsent';
+import { AiConsentWithdrawnError } from '@/shared/network/errors';
 import { fetchJSONWithSession } from '@/apps/dreamer/core/lib/apiSession';
 import { getApiBaseUrl } from '@/shared/network/config';
 import { isMockModeEnabled } from '@/shared/platform/env';
@@ -66,7 +69,27 @@ function parseResult(value: unknown): AnalysisPreviewResult {
 }
 
 // Mock mode prepares a fixed reading, so the dream page can be seen without the api.
-const MOCK_PREVIEWS: Record<'fr' | 'en', Omit<AnalysisPreview, 'image'>> = {
+const MOCK_PREVIEWS: Record<string, Omit<AnalysisPreview, 'image'>> = {
+  pt: {
+    title: 'O rio de vidro',
+    opening: 'Neste sonho, o rio de vidro leva você até uma casa que já conhece.',
+    symbols: ['Rio de vidro', 'Casa da infância', 'Luz'],
+  },
+  es: {
+    title: 'El río de cristal',
+    opening: 'En este sueño, el río de cristal te lleva a una casa que ya conoces.',
+    symbols: ['Río de cristal', 'Casa de la infancia', 'Luz'],
+  },
+  it: {
+    title: 'Il fiume di vetro',
+    opening: 'In questo sogno, il fiume di vetro ti porta verso una casa che già conosci.',
+    symbols: ['Fiume di vetro', 'Casa d’infanzia', 'Luce'],
+  },
+  de: {
+    title: 'Der Fluss aus Glas',
+    opening: 'In diesem Traum trägt dich der Fluss aus Glas zu einem Haus, das du schon kennst.',
+    symbols: ['Fluss aus Glas', 'Elternhaus', 'Licht'],
+  },
   fr: {
     title: 'La rivière de verre',
     opening: 'Dans ce rêve, la rivière de verre n’est pas un obstacle : elle te porte vers une maison que tu connais déjà.',
@@ -99,7 +122,7 @@ function mockPreview(dreamId: number, lang: string, prepare: boolean): AnalysisP
   return {
     state: 'ready',
     preview: {
-      ...MOCK_PREVIEWS[lang === 'fr' ? 'fr' : 'en'],
+      ...(MOCK_PREVIEWS[lang.slice(0, 2).toLowerCase()] ?? MOCK_PREVIEWS.en),
       image: bandUrl ? { state: 'ready', bandUrl } : { state: painted ? 'none' : 'painting', bandUrl: null },
     },
     preparedAt: new Date(preparedAt).toISOString(),
@@ -121,7 +144,13 @@ export async function fetchAnalysisPreview(options: {
   if (isMockModeEnabled()) return mockPreview(options.remoteDreamId, options.lang, options.prepare === true);
   const result = await fetchJSONWithSession<unknown>(`${getApiBaseUrl()}/analysis-preview`, {
     method: 'POST',
-    body: { dreamId: options.remoteDreamId, lang: options.lang, ...(options.prepare ? { prepare: true } : {}) },
+    body: {
+      dreamId: options.remoteDreamId, lang: options.lang,
+      ...(options.prepare ? { prepare: true, aiConsentVersion: AI_CONSENT_VERSION } : {}),
+    },
+    ...(options.prepare ? { beforeRequest: async () => {
+      if (!(await hasAiConsent())) throw new AiConsentWithdrawnError();
+    } } : {}),
     ...(options.prepare ? NETWORK_REQUEST_POLICIES.analysisPreviewPrepare : NETWORK_REQUEST_POLICIES.analysisPreviewRead),
     readOnly: options.prepare !== true,
     signal: options.signal,

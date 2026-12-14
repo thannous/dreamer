@@ -16,7 +16,7 @@ async function prepareCapture(
   await browser.setViewport({ width: 1280, height: 720 });
   await app.open();
   await browser.addInitScript((available: boolean) => {
-    localStorage.setItem('noctalia.aiConsent.v2', 'granted');
+    localStorage.setItem('noctalia.aiConsent.v3', 'granted');
     const state = { starts: 0, stops: 0, uploads: 0, speak: (_text: string) => {} };
     (window as unknown as { speechTest: typeof state }).speechTest = state;
     const originalFetch = window.fetch.bind(window);

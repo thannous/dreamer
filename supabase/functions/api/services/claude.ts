@@ -1,5 +1,5 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@0.132.1';
-import { type TextAnalysisRefundCode, isRefundableTextAnalysisFailure, isTerminalTextAnalysisFailure } from '../lib/textAnalysisRefund.ts';
+import { InvalidTextOutputError, TextRequestError, type TextAnalysisRefundCode, isRefundableTextAnalysisFailure, isTerminalTextAnalysisFailure } from '../lib/textAnalysisRefund.ts';
 import { ProviderCircuit, ProviderCircuitOpenError } from '../lib/providerCircuit.ts';
 import { toClaudeSchema } from '../lib/schemas.ts';
 
@@ -209,14 +209,7 @@ export class ClaudeConfigurationError extends Error {
   constructor() { super('Text AI is not configured: ANTHROPIC_API_KEY is required'); }
 }
 
-export class ClaudeRequestError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: TextAnalysisRefundCode = status === 504 ? 'ANALYSIS_TIMEOUT' : 'ANALYSIS_PROVIDER_UNAVAILABLE'
-  ) { super(status === 504 ? 'Request timeout, please retry' : 'Text AI unavailable, please retry'); }
-}
-
-export class ClaudeInvalidOutputError extends Error {}
+export { TextRequestError as ClaudeRequestError, InvalidTextOutputError as ClaudeInvalidOutputError };
 
 /** Only known application codes cross this boundary; PostgREST errors are service failures. */
 export const textAnalysisFailureCode = (error: unknown): string => {
@@ -235,11 +228,11 @@ export const textAnalysisFailureCode = (error: unknown): string => {
 const claudeProviderFailureCode = (error: unknown): TextAnalysisRefundCode => {
   if (error instanceof ProviderCircuitOpenError) return error.code;
   if (error instanceof ClaudeConfigurationError) return error.code;
-  if (error instanceof ClaudeRequestError) return error.code;
+  if (error instanceof TextRequestError) return error.code;
   if (error instanceof ClaudeStopError) {
     return error.stopReason === 'refusal' ? 'ANALYSIS_PROVIDER_REFUSED' : 'ANALYSIS_INVALID_OUTPUT';
   }
-  if (error instanceof SyntaxError || error instanceof ClaudeInvalidOutputError) return 'ANALYSIS_INVALID_OUTPUT';
+  if (error instanceof SyntaxError || error instanceof InvalidTextOutputError) return 'ANALYSIS_INVALID_OUTPUT';
   const candidate = error as { status?: number; name?: string } | null;
   if (candidate?.status === 429 || candidate?.status === 529) return 'ANALYSIS_PROVIDER_OVERLOADED';
   if (candidate?.status === 401 || candidate?.status === 403) return 'ANALYSIS_CONFIGURATION_ERROR';
@@ -249,7 +242,7 @@ const claudeProviderFailureCode = (error: unknown): TextAnalysisRefundCode => {
 
 /** Only provider transport/availability failures affect health, never content or configuration. */
 export const isProviderAvailabilityFailure = (error: unknown): boolean => {
-  if (error instanceof ClaudeStopError || error instanceof SyntaxError || error instanceof ClaudeInvalidOutputError
+  if (error instanceof ClaudeStopError || error instanceof SyntaxError || error instanceof InvalidTextOutputError
     || error instanceof ClaudeConfigurationError || error instanceof ProviderCircuitOpenError) return false;
   const candidate = error as { status?: number; code?: unknown } | null;
   if (candidate?.status !== undefined && candidate.status >= 400 && candidate.status < 500
@@ -265,13 +258,15 @@ export const requireAnthropicApiKey = (value = Deno.env.get('ANTHROPIC_API_KEY')
 };
 
 /** Provider credentials/errors are never exposed or mistaken for app authentication. */
-export const classifyClaudeError = (error: unknown) => {
+export const classifyTextError = (error: unknown) => {
   if (error instanceof ClaudeConfigurationError) return { status: 503, code: error.code, userMessage: error.message, canRetry: true, retryAfter: undefined };
   const candidate = error as { name?: string; status?: number } | null;
-  const status = error instanceof ProviderCircuitOpenError ? 503 : error instanceof ClaudeRequestError ? error.status
+  const status = error instanceof ProviderCircuitOpenError ? 503 : error instanceof TextRequestError ? error.status
     : error instanceof Anthropic.APIConnectionTimeoutError || /timeout|abort/i.test(candidate?.name ?? '') || candidate?.status === 504 ? 504 : 502;
   return { status, code: claudeProviderFailureCode(error), retryAfter: error instanceof ProviderCircuitOpenError ? error.retryAfterSeconds : undefined, userMessage: status === 504 ? 'Request timeout, please retry' : 'Text AI unavailable, please retry', canRetry: true };
 };
+
+export { classifyTextError as classifyClaudeError };
 
 /** Parse and validate inside the callback: unusable output is also a retryable error. */
 export const runClaudeOnly = async <T>(options: {
@@ -287,9 +282,9 @@ export const runClaudeOnly = async <T>(options: {
     return value;
   } catch (error) {
     // Categorical diagnostics only: errors and responses may contain private dreams.
-    const info = classifyClaudeError(error);
+    const info = classifyTextError(error);
     console.warn('[api] text request failed', { route: options.route, status: info.status });
     if (error instanceof ProviderCircuitOpenError) throw error;
-    throw new ClaudeRequestError(info.status, claudeProviderFailureCode(error));
+    throw new TextRequestError(info.status, claudeProviderFailureCode(error));
   }
 };

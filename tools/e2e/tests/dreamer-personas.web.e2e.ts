@@ -35,7 +35,7 @@ if (process.env.E2E_PERSONAS === '1') {
     await browser.addInitScript((spent: number) => {
       // The blank page before the app has no storage to seed.
       if (location.origin === 'null') return;
-      localStorage.setItem('noctalia.aiConsent.v2', 'granted');
+      localStorage.setItem('noctalia.aiConsent.v3', 'granted');
       // Seeded once, before the reloaded app reads its offered analyses.
       if (!spent || sessionStorage.getItem('e2e.guestAnalysesSpent')) return;
       sessionStorage.setItem('e2e.guestAnalysesSpent', '1');
@@ -301,7 +301,7 @@ if (process.env.E2E_PERSONAS === '1') {
     { agent: 'guest', tags: ['personas', 'persona-guest', 'persona-discovery', 'persona-pilot'] }, async ({ app, screen, browser, agent }) => {
       await isolateWeb(browser, app);
       await app.open();
-      await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v2', 'granted'));
+      await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v3', 'granted'));
       await browser.reload();
       const dismiss = await browser.onDialog('accept');
       try {

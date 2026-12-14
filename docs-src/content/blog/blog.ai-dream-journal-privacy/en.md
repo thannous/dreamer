@@ -61,7 +61,7 @@
 <p>Here is what our <a class="text-dream-salmon hover:underline" href="/en/privacy-policy">privacy policy</a> states point by point:</p>
 <ul>
 <li><strong>Audio:</strong> dictation uses the device's or browser's speech recognition, which may process speech locally or send it to its provider. Some app versions may also temporarily send audio to Google Cloud Speech-to-Text through Noctalia.</li>
-<li><strong>AI providers:</strong> dream text goes to Anthropic (Claude) for analysis and chat, and to Google (Gemini) for images and, when needed, to prepare their instructions from the dream. Analysis, chat and images happen only after you agree in the app.</li>
+<li><strong>AI providers:</strong> Google (Gemini) or Anthropic (Claude) may analyze your dream text. Anthropic handles chat. Google creates images and may prepare image prompts from your dream text. These features require your agreement in the app.</li>
 <li><strong>Training:</strong> training of general models is turned off where the service allows.</li>
 <li><strong>Deletion:</strong> <a class="text-dream-salmon hover:underline" href="/en/account-deletion">account deletion</a> is in Settings; data is generally erased within 30 days.</li>
 <li><strong>Advertising &amp; hosting:</strong> the journal is hosted in the EU, with no data sale and no targeted ads.</li>

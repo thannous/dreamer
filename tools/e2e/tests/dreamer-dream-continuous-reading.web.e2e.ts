@@ -111,7 +111,10 @@ for (const mode of ['light', 'dark'] as const) {
     await expect(symbols).toHaveAttribute('aria-expanded', 'true');
     await expect(analysis).toContainText(meaning);
     await expect(analysis).toContainText('Un lien possible avec un souvenir encore présent.');
-    await expect(analysis).toContainText('Retrouves-tu une sensation de ce rêve dans ta journée ?');
+    const reflection = analysis.getByTestId('component.dreamDetail.reflectionZone');
+    await expect(reflection.getByRole('heading', { name: 'Une question pour moi' })).toBeVisible();
+    await expect(reflection.getByText('Quel moment de ce rêve t’a le plus marqué ?', { exact: true })).toBeVisible();
+    await expect(reflection).not.toContainText('Retrouves-tu une sensation de ce rêve dans ta journée ?');
     await expect(page.getByTestId('analysis.reading.modal')).toHaveCount(0);
     await expect(page.getByTestId('btn.editDream')).toBeEnabled();
     await expect(page.getByTestId('btn.editDream')).toContainText('Éditer');

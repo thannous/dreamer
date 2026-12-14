@@ -82,6 +82,16 @@ const dream = (overrides: Partial<DreamAnalysis> = {}): DreamAnalysis => ({
 });
 
 describe('journal dream mapper', () => {
+  it('round-trips an occurrence correction, label language and exact words without losing the original key', () => {
+    const symbols = [{
+      name: 'Teapot', key: 'teapot', meaning: 'Leaving it behind.', language: 'en',
+      sourceExcerpt: 'Je la laisse.', separatedId: 'c0e0d124-afcf-407d-b0da-2bfaa70fc45e',
+    }];
+    const written = mapDreamToRow(dream({ symbols, transcript: 'Je la laisse.' }), 'user');
+    const saved = mapRowToDream(row({ analysis_details: written.analysis_details, transcript: written.transcript }));
+    expect(saved.symbols).toEqual(symbols);
+  });
+
   it('keeps remote identity distinct when rows share the same creation timestamp', () => {
     const first = mapRowToDream(row({ id: 17 }), () => NOW);
     const second = mapRowToDream(row({ id: 18 }), () => NOW);
