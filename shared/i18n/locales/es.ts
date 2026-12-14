@@ -45,7 +45,7 @@ const translations: Record<string, string> = {
     'common.clear': 'Borrar',
     'common.cancel': 'Cancelar',
     'ai_consent.title': "¿Dar vida a tu sueño?",
-    'ai_consent.message': "Tu relato se envía sin tu nombre, tu correo ni tu cuenta. Tu diario funciona sin IA y puedes cambiar de opinión en cualquier momento en Configuración.\n\nNoctalia puede enviar tu relato a Google para ilustrar y comprender tu sueño.",
+    'ai_consent.message': "Noctalia usa la IA para analizar tu sueño.\n\nTu relato se envía sin tu nombre, tu correo ni tu cuenta. Tu diario funciona sin IA y puedes cambiar de opinión en cualquier momento en Configuración.\n\nNoctalia puede enviar tu relato a Google para ilustrar y comprender tu sueño.",
     'ai_consent.accept': "Aceptar y continuar",
     'ai_consent.decline': "Ahora no",
     'ai_consent.details_show': "Ver detalles",

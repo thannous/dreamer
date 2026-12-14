@@ -161,6 +161,7 @@ describe('AiConsentModal', () => {
     const view = render(<AiConsentModal visible onAccept={onAccept} onDecline={onDecline} />);
 
     expect(view.getByText('Donner vie à ton rêve ?')).toBeTruthy();
+    expect(view.getByText(/^Noctalia utilise l’IA pour analyser ton rêve\./)).toBeTruthy();
     expect(view.getByText(/Noctalia peut envoyer ton récit à Google pour illustrer et comprendre ton rêve\.$/)).toBeTruthy();
     expect(view.queryByText(/Anthropic/)).toBeNull();
     expect(view.getByText(/Ni ton nom, ni ton e-mail, ni ton compte ne sont joints à ton récit\./)).toBeTruthy();
