@@ -39,6 +39,18 @@ describe('globs', () => {
 });
 
 describe('verify:pr', () => {
+  test('the engine passes the actual merge-base tree and forces a rerun of an open gate', async () => {
+    const repo = makeRepository();
+    const base = repo.git(['rev-parse', 'origin/main^{tree}']);
+    const command = 'echo "gate $VERIFY_LOCAL_BASE_TREE $VERIFY_LOCAL_FORCE" >> "$RUN_LOG" && test -z "$FAIL_GATE"';
+    repo.commit('trace the gate environment', { 'verify-local.config.mjs': CONFIG.replace('echo lint >> "$RUN_LOG"', command) });
+    const env = { ...repo.env, VERIFY_LOCAL_BASE_TREE: 'a'.repeat(40), VERIFY_LOCAL_FORCE: '0' };
+    assert.equal((await verify('pr', [], { ...repo.options, env })).status, 0);
+    assert.equal((await verify('pr', ['--force'], { ...repo.options, env: { ...env, FAIL_GATE: '1' } })).status, 1);
+    assert.equal((await verify('pr', [], { ...repo.options, env })).status, 0);
+    assert.deepEqual(repo.runs().filter(line => line.startsWith('gate')), [`gate ${base} 0`, `gate ${base} 1`, `gate ${base} 1`]);
+  });
+
   test('checks the commit in an isolated copy and writes a proof keyed by tree', async () => {
     const repo = makeRepository();
     repo.git(['checkout', '--quiet', '-b', 'feature']);

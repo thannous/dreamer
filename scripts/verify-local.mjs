@@ -2228,7 +2228,8 @@ async function runVerify(kind, argv = [], {
   // What a perBase check's diff depends on: the tree of the merge base.
   const baseTree = scope ? git(['rev-parse', `${scope.mergeBase}^{tree}`]) : null;
   // The checks that diff use the engine's merge base, not origin/<main>.
-  const scopeEnv = scope ? { VERIFY_LOCAL_MERGE_BASE: scope.mergeBase } : {};
+  const scopeEnv = { VERIFY_LOCAL_BASE_TREE: baseTree ?? '' };
+  if (scope) scopeEnv.VERIFY_LOCAL_MERGE_BASE = scope.mergeBase;
   const files = listTreeFiles(git, sha);
   // A release reuses nothing: every release check runs on the delivered commit.
   const reuse = options.force || kind === 'release' ? () => null : proofLookup(commonDir, tree, sha);
@@ -2386,7 +2387,11 @@ async function runVerify(kind, argv = [], {
       }
       const run = runSerial(check, {
         cwd: worktree.dir,
-        env: { ...env, ...check.env, ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree },
+        env: {
+          ...env, ...check.env, ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree,
+          // A forced run or an open check must also bypass the journey-level lookup.
+          VERIFY_LOCAL_FORCE: options.force || open.has(check.name) ? '1' : '0',
+        },
         log,
         shell,
       }, giveWay, runStep);

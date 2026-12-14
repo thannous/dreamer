@@ -335,6 +335,15 @@ A long test or a job using the previous verifier can still hold up a PR.
 `npm run test:verify-local` exercises these locks on Macs with `flock`
 and as part of Linux native qualification.
 
+On a PR, both app gates run before the site build rewrites tracked assets.
+This keeps the checkout clean for the [journey filter](journey-passes.mjs).
+When a follow-up fixes one journey, the filter can reuse a previous pass
+for an unchanged journey only on the same merge-base tree, with matching
+inputs, product, locale and feature flags. It checks the source commit
+again. Missing evidence, a changed checkout, an open failure on the same
+commit or `npm run verify:pr -- --force` makes the gate run those tests.
+The smoke suite and release never use individual journey passes.
+
 After the final browser group exits, the verifier runs
 `node tools/e2e/run.mjs site web collect` in the same isolated copy. This
 step lists tests and validates evidence without requesting the heavy lock

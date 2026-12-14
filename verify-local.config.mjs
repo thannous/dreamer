@@ -485,7 +485,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  '5dc076bc989e667e8e333e78fce5be87040987c054b2169408d620089cfe35ed';
+  '22999d1ecff0d5088adebf8968770e274e7b5602d03fc4cebf7d7454ebd92f85';
 
 export default {
   mainBranch: 'master',
@@ -993,19 +993,8 @@ export default {
     // supabase/functions/node_modules (nodeModulesDir auto) that lint resolves.
     { name: 'meditation', command: MEDITATION_CHECKS, inputs: MEDITATION, when: MEDITATION, releaseAlways: true, requires: MEDITATION_DEPS },
     { name: 'edge-functions', command: EDGE_CHECKS, inputs: EDGE_READS, when: EDGE, releaseAlways: true, specialised: true, requires: DENO },
-    // The site's scope test runs with the site check: a PR that wires a new
-    // script into the site build without adding it to SITE fails here, before
-    // later PRs that touch only that script skip the check. It also reads the
-    // config and the engine, so a change to either reruns a reused pass.
-    // Serial and after the checks above: docs:build rewrites the tracked
-    // data/site-manifest.json that lint-scripts reads, and writes docs/.
-    {
-      name: 'site',
-      command: `npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t '${SITE_SCOPE_TEST}'`,
-      inputs: [...SITE, ...SITE_SCOPE_TEST_READS],
-      when: SITE,
-    },
-    // The two browser gates, serial and last. Each run starts its own Metro on a
+    // Let the two serial browser gates see the clean PR diff before the site
+    // build rewrites tracked assets. Each run starts its own Metro on a
     // free port; a gate overlaps its own runs within a worker budget that follows
     // the machine's load (gateBudget and gateLanes in tools/e2e/pr-gate.mjs), and
     // plays a file's journeys side by side. The parcours leave out the journeys
@@ -1044,6 +1033,19 @@ export default {
         installHere: true,
         hint: 'a Dreamer app diff needs the Node version in .nvmrc, tools/e2e/node_modules (`npm run test:testerarmy:setup`) and Chromium (`npm run test:testerarmy:browsers`): install them on this machine and run the smoke journeys here. If this probe fails the proof is incomplete: do not push. A diff that touches neither Dreamer app paths nor the SMOKE_STACK paths of tools/e2e/zones.mjs (dependencies, build config, the mock web app, the e2e runner and its shared web helpers) does not need the browser and the probe passes',
       },
+    },
+
+    // The site's scope test runs with the site check: a PR that wires a new
+    // script into the site build without adding it to SITE fails here, before
+    // later PRs that touch only that script skip the check. It also reads the
+    // config and the engine, so a change to either reruns a reused pass.
+    // Serial and after the checks above: docs:build rewrites the tracked
+    // data/site-manifest.json that lint-scripts reads, and writes docs/.
+    {
+      name: 'site',
+      command: `npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t '${SITE_SCOPE_TEST}'`,
+      inputs: [...SITE, ...SITE_SCOPE_TEST_READS],
+      when: SITE,
     },
 
     // ---- verify:release only: the full local validation, then the delivered builds.
