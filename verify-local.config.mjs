@@ -485,7 +485,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  'c8cd610015d0837a822384771d45404c5345c977e4125e53e47a2f98f281a625';
+  '71b38f8ae7e8d915343dda7b2dff77ee37a62cfa229c06177fd1a351e51e1175';
 
 export default {
   mainBranch: 'master',
@@ -648,6 +648,9 @@ export default {
     // own receipt, reuse and result. The step lasts about as long as its
     // longest member, usually the engine tests. A check whose safety beside
     // them is unclear stays serial after them, with its reason.
+    // shareBuild opts isolated CPU checks into a bounded PR batch on a
+    // large Mac while another verification is running browsers. Every
+    // member must opt in. Keep engine, deployment and timing tests out.
 
     // Its tests read scratch configs only: verify-config checks this file's
     // ENGINE_SHA256 pin, so an edit here does not rerun them.
@@ -697,6 +700,7 @@ export default {
       name: 'test-supabase-guard',
       command: 'node --test scripts/test-test-supabase-guard.mjs scripts/test-test-seed-auth.mjs && npm run test:file -- scripts/expo-safe-runner.test.js',
       parallel: true,
+      shareBuild: true,
       ...scoped([
         'scripts/test-supabase-guard.mjs',
         'scripts/test-test-supabase-guard.mjs',
@@ -750,12 +754,13 @@ export default {
       name: 'repository-hygiene',
       command: 'npm run repository:hygiene && npm run test:repository-hygiene',
       parallel: true,
+      shareBuild: true,
     },
     // Import boundaries between the apps (ADR-003): Lucid's bundle reaches no Dreamer file,
     // shared code imports no app. About one second. Whole-tree inputs on purpose: a new
     // folder Lucid starts importing must not reuse an older pass. scripts/mobile-release.js
     // relies on this running on every PR to bump Dreamer alone for a change under apps/dreamer/.
-    { name: 'boundaries', command: 'npm run boundaries:check', parallel: true },
+    { name: 'boundaries', command: 'npm run boundaries:check', parallel: true, shareBuild: true },
     // What the agent guides and the build configuration name by path must be in
     // the index, and the platform files Metro picks between must export the same
     // names: a moved file, or an export added to one sibling, fails no compiler
@@ -767,6 +772,7 @@ export default {
       name: 'source-contracts',
       command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts && node --test scripts/eslint-noctalia-rules.test.cjs scripts/architecture-contract.test.mjs scripts/spec-contracts.test.mjs scripts/lib/mobile-publication.test.cjs',
       parallel: true,
+      shareBuild: true,
     },
     // A new public table gets no Data API grant (Supabase from 2026-10-30, and
     // auto_expose_new_tables = false locally): its migration must enable RLS and
@@ -806,6 +812,7 @@ export default {
       name: 'test-collection',
       command: `${CONFIG_TESTS} -t '^${TEST_COLLECTION_TEST}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
+      shareBuild: true,
       requires: TESTERARMY,
     },
     // Prove the selector, runner and reuse rules before launching the browsers.
@@ -823,19 +830,19 @@ export default {
     // previous copy's build info. TypeScript rechecks what changed; a release
     // starts from nothing. A PR that changes nothing tsc reads (TYPESCRIPT)
     // skips both.
-    { name: 'typecheck-app', command: cachedTypecheck('app', 'typecheck:app'), parallel: true, inputs: TYPESCRIPT, when: TYPESCRIPT },
-    { name: 'typecheck-tests', command: cachedTypecheck('tests', 'typecheck:tests'), parallel: true, inputs: TYPESCRIPT, when: TYPESCRIPT },
+    { name: 'typecheck-app', command: cachedTypecheck('app', 'typecheck:app'), parallel: true, shareBuild: true, inputs: TYPESCRIPT, when: TYPESCRIPT },
+    { name: 'typecheck-tests', command: cachedTypecheck('tests', 'typecheck:tests'), parallel: true, shareBuild: true, inputs: TYPESCRIPT, when: TYPESCRIPT },
     // `npm run lint` with ESLint narrowed, in a PR, to the files changed since
     // the merge base and the files importing them (scripts/check-lint-warnings.js
     // --changed); a change to the ESLint config, the packages or the baseline,
     // and every release, lint every file. On PR #570: 190 files of 1,580. The
     // files linted come from the diff: reused only against a merge base with the same tree.
-    { name: 'lint', command: 'npm run brand:check && npm run lint:warnings -- --changed', perBase: true, parallel: true, inputs: LINT, when: LINT },
+    { name: 'lint', command: 'npm run brand:check && npm run lint:warnings -- --changed', perBase: true, parallel: true, shareBuild: true, inputs: LINT, when: LINT },
     // All of scripts/ with no warning allowed, for a PR that changes scripts/
     // or what they import (LINT_SCRIPTS): 21 to 29 s.
-    { name: 'lint-scripts', command: 'npm run lint:scripts', parallel: true, inputs: LINT_SCRIPTS, when: LINT_SCRIPTS },
+    { name: 'lint-scripts', command: 'npm run lint:scripts', parallel: true, shareBuild: true, inputs: LINT_SCRIPTS, when: LINT_SCRIPTS },
     // A PR that changes nothing these tests read (DB) skips them: 11 s.
-    { name: 'db-contracts', command: DB_CONTRACTS, parallel: true, inputs: DB, when: DB },
+    { name: 'db-contracts', command: DB_CONTRACTS, parallel: true, shareBuild: true, inputs: DB, when: DB },
     // The tests of this configuration, scope guards and the engine pin
     // included, read it and the engine through a child process: Jest relates no
     // change of either to them, so jest-changed never runs them for a PR that
@@ -845,6 +852,7 @@ export default {
       name: 'verify-config',
       command: `${CONFIG_TESTS} -t '^(?!${TEST_COLLECTION_TEST}$)' --json --outputFile="$TMPDIR/config-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
+      shareBuild: true,
       // scripts/: the scope guards walk the quoted specifiers of every script and script test, so
       // an edit there can break them (a test example naming a real module did, unseen, in #824).
       when: ['verify-local.config.mjs', 'scripts/verify-local.mjs', '.gitattributes', 'scripts/'],
@@ -870,6 +878,7 @@ export default {
       name: 'atlas-tools',
       command: 'node --test scripts/atlas-pack-cases.mjs scripts/atlas-workflow-cases.mjs',
       parallel: true,
+      shareBuild: true,
       ...scoped(ATLAS_TOOLS),
     },
     // The refusals of the iPhone sandbox purchase campaign (foreign target, abandoned attempt, stale
@@ -914,7 +923,8 @@ export default {
 
     // ---- Serial from here.
     // jest-changed: its own workers fill the machine, and a test under Jest's
-    // 5 s timeout would flake beside the step above.
+    // 5 s timeout would flake beside the step above. It stays after the
+    // batch, with at most three workers when sharing with a browser PR.
     // Root Jest tests related to the files changed since the merge-base with
     // origin/master, or the engine's VERIFY_LOCAL_MERGE_BASE
     // (scripts/run-jest-changed.js). Whole tree: tests read files.

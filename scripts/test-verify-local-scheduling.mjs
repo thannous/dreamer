@@ -1,11 +1,12 @@
 // Run scheduling, parallel checks and post-status in the same process.
 // Their combined duration balances the PR and pre-push suites.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os, { hostname, tmpdir } from 'node:os';
 import path, { join } from 'node:path';
 import test, { describe } from 'node:test';
-import { HEAVY_LOCK, macLane, hasHeadroom, normaliseConfig, releaseTurn, runSerial, runShell, runLogName, verify, githubSlug, commitStatusFor, statusRefusal, STATUS_DESCRIPTION_MAX, STATUS_NOT_POSTED } from './verify-local.mjs';
+import { HEAVY_LOCK, macLane, hasHeadroom, normaliseConfig, posixShell, releaseTurn, runParallel, runSerial, runShell, runLogName, verify, githubSlug, commitStatusFor, statusRefusal, STATUS_DESCRIPTION_MAX, STATUS_NOT_POSTED } from './verify-local.mjs';
 import { fixtureLock } from './test-support/fixture-lock.mjs';
 import { CONFIG, makeRepository } from './test-support/verify-fixture.mjs';
 
@@ -76,6 +77,31 @@ test('sharing needs normal memory pressure and six idle CPU equivalents or two f
   assert.equal(hasHeadroom(start, sample(91, 19), '1', 2), false);
   for (const pressure of [undefined, '', '0', '2', '4']) assert.equal(hasHeadroom(start, sample(10, 160), pressure), false);
   for (const end of [[], start, sample(9, 160), sample(NaN, 160)]) assert.equal(hasHeadroom(start, end, '1'), false);
+});
+
+test('only the pinned changed-test command can reduce workers alongside browsers, preserving the filter and failures', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'mac-jest-'));
+  t.after(() => rmSync(cwd, { force: true, recursive: true }));
+  const command = 'npm run test:changed -- --watchman=false --filter=./scripts/verified-jest-filter.cjs';
+  const run = (requested, browsing, shared, extra = {}) => {
+    writeFileSync(join(cwd, 'package.json'), JSON.stringify({ scripts: {
+      'test:changed': 'node ./scripts/run-jest-changed.js', ...extra,
+    } }));
+    const result = runShell(requested, {
+      cwd, env: { JEST_CHANGED_SINCE: '' }, shell: '/bin/sh', platform: 'darwin', log() {},
+      execute: () => ({ status: 0 }), flock: () => true, browsing: () => browsing,
+      supervise(lock, program, args) {
+        assert.equal(shared ? lock.lane : lock, shared ? 'build' : HEAVY_LOCK);
+        assert.deepEqual(args, ['-c', requested + (shared ? ' --maxWorkers=3' : '')]);
+        return { status: 7 };
+      },
+    });
+    assert.equal(result.status, 7);
+  };
+  run(command, true, true);
+  run(command, false, false);
+  run(command + ' && other', true, false);
+  run(command, true, false, { 'pretest:changed': 'other' });
 });
 
 test('scratch checks nest only inside an existing supervised Mac batch', () => {
@@ -232,6 +258,31 @@ test('only the fixed site collector runs after teardown without another PR turn 
 });
 
 describe('parallel checks', () => {
+  test('only opt-in batches are limited while browsing and every queued check still gets a receipt', t => {
+    const dir = mkdtempSync(join(tmpdir(), 'mac-batch-'));
+    t.after(() => rmSync(dir, { force: true, recursive: true }));
+    const checks = Array.from({ length: 6 }, (_, index) => ({ shareBuild: true, command: 'exit ' + (index === 0 ? 9 : 0) }));
+    for (const [jobs, browsing, bounded] of [[checks, true, true], [checks, false, false],
+      [[...checks, { command: 'exit 0' }], true, false], [Array(13).fill(checks[1]), true, false]]) {
+      const tmp = mkdtempSync(join(dir, 'run-'));
+      const shell = posixShell(process.env);
+      const result = runParallel(jobs, {
+        tmp, shell, env: process.env, fixedEnv: {}, cwd: tmp, log() {}, browsing: () => browsing,
+        execute(command, options) {
+          assert.equal(options.boundedBatch, bounded);
+          const file = readdirSync(tmp).find(name => /^parallel-[a-f0-9]+$/.test(name));
+          assert.equal(JSON.parse(readFileSync(join(tmp, file))).concurrency, bounded ? 4 : jobs.length);
+          return spawnSync(shell, ['-c', command], { cwd: tmp, encoding: 'utf8' });
+        },
+      });
+      assert.deepEqual(result.map(run => run.status), jobs.map(job => job === checks[0] ? 9 : 0));
+      assert.ok(result.every(run => !run.missing && !run.killed));
+    }
+    for (const invalid of [{}, { parallel: true, env: { EXTRA: '1' } }]) {
+      assert.throws(() => normaliseConfig({ checks: [{ name: 'x', command: 'true', shareBuild: true, ...invalid }] }), /shareBuild/);
+    }
+  });
+
   const parallelConfig = (lint, testCommand) => CONFIG
     .replace(`{ name: 'lint', command: 'echo lint >> "$RUN_LOG"', inputs: ['src/**'] }`,
       () => `{ name: 'lint', command: ${JSON.stringify(lint)}, inputs: ['src/**'], parallel: true, env: { ONLY_LINT: 'yes' } }`)

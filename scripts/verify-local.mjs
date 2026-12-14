@@ -229,6 +229,7 @@ export function normaliseConfig(raw) {
       requires: check.requires ?? null,
       install: Boolean(check.install),
       parallel: check.parallel === true,
+      shareBuild: check.shareBuild === true,
       e2eShards: check.e2eShards,
       env: check.env ?? {},
     };
@@ -245,6 +246,9 @@ export function normaliseConfig(raw) {
   const names = new Set();
   for (const check of checks) {
     if (check.parallel && check.install) throw new UsageError(`check ${check.name}: parallel checks cannot install dependencies.`);
+    if (check.shareBuild && (!check.parallel || Object.keys(check.env).length)) {
+      throw new UsageError(`check ${check.name}: shareBuild requires a parallel check without environment overrides.`);
+    }
     if (check.e2eShards !== undefined && (!Number.isInteger(check.e2eShards) || check.e2eShards < 2 || check.e2eShards > 32
         || check.parallel || check.kinds.length !== 1 || check.kinds[0] !== 'release')) {
       throw new UsageError('e2eShards requires a serial release check and 2 to 32 shards.');
@@ -764,6 +768,7 @@ export function checkFingerprint({ check, files, tree, sha, environment, baseTre
   const hash = createHash('sha256');
   hash.update(JSON.stringify({ engine: ENGINE_VERSION, engineSha256: ENGINE_FILE_SHA256, name: check.name, command: check.command, env: check.env, environment }));
   if (check.e2eShards) hash.update('shards=' + check.e2eShards);
+  if (check.shareBuild) hash.update('shareBuild');
   if (check.perCommit) hash.update(`\ncommit ${sha}`);
   // A check that picks its work from the diff against the base (affected
   // packages, changed files) is reused only against a merge base with the
@@ -1007,16 +1012,19 @@ export function hasPdeathsig(env = process.env) {
   return probeCommand('setpriv', ['--pdeathsig', 'KILL', 'true'], env);
 }
 
+function plainScript(cwd, script, command) {
+  try {
+    const { scripts } = JSON.parse(readFileSync(path.join(cwd, 'package.json'), 'utf8'));
+    return scripts[script] === command && !scripts['pre' + script] && !scripts['post' + script];
+  } catch { return false; }
+}
+
 // Classify in the verified copy, using the gate's own diff and selector. The
 // original npm command still runs, including its readiness and result checks.
 function gateLane(mode, cwd, env) {
   if (env.VERIFY_LOCAL_KIND !== 'pr' || env.E2E_WEB_PORT !== undefined || env.E2E_WEB_CDP_ENDPOINT !== undefined ||
       (env.E2E_WORKERS !== undefined && !/^(?:[1-9]|1[0-2])$/.test(env.E2E_WORKERS))) return null;
-  const script = 'test:e2e:' + mode;
-  try {
-    const { scripts } = JSON.parse(readFileSync(path.join(cwd, 'package.json'), 'utf8'));
-    if (scripts[script] !== 'node tools/e2e/pr-gate.mjs ' + mode || scripts['pre' + script] || scripts['post' + script]) return null;
-  } catch { return null; }
+  if (!plainScript(cwd, 'test:e2e:' + mode, 'node tools/e2e/pr-gate.mjs ' + mode)) return null;
   const plan = spawnSync(process.execPath, ['tools/e2e/pr-gate.mjs', 'lane', mode], {
     cwd, env, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'],
   });
@@ -1024,13 +1032,25 @@ function gateLane(mode, cwd, env) {
   return lane === 'quick' || lane === 'browser' ? lane : null;
 }
 
+function canShare(cwd, env, platform, cores = os.availableParallelism(), ram = os.totalmem()) {
+  return platform === 'darwin' && cores >= 16 && ram >= 64 * 2 ** 30 &&
+    ['', '0', 'false'].includes(env.CI ?? '') && env.VERIFY_LOCAL_SERIAL !== '1' &&
+    !env.VERIFY_LOCAL_HEAVY_LOCK && !env[HEAVY_LOCK_HELD] && /^[0-9a-f]{16}$/.test(env.VERIFY_LOCAL_RUN_ID) &&
+    env.TMPDIR === cwd + '.tmp' && env.VERIFY_LOCAL_ROOT && cwd !== env.VERIFY_LOCAL_ROOT;
+}
+
+// Keep full parallelism when alone. This hint can race a browser exiting;
+// the bounded run still needs the build slot and a fresh pressure sample.
+function alongsideBrowser(cwd, env, platform) {
+  return env.VERIFY_LOCAL_KIND === 'pr' && canShare(cwd, env, platform)
+    && holdsBrowserSlot(HEAVY_LOCK + '.noctalia-browser', env);
+}
+
+const JEST_CHANGED = 'npm run test:changed -- --watchman=false --filter=./scripts/verified-jest-filter.cjs';
+
 // Fail closed on new commands, non-isolated copies, custom ports and budgets.
-// Do not change the job itself, its worker count, selection or proof key.
-export function macLane(command, cwd, env, platform, cores = os.availableParallelism(), ram = os.totalmem()) {
-  if (platform !== 'darwin' || cores < 16 || ram < 64 * 2 ** 30 ||
-      !['', '0', 'false'].includes(env.CI ?? '') || env.VERIFY_LOCAL_SERIAL === '1' ||
-      env.VERIFY_LOCAL_HEAVY_LOCK || !/^[0-9a-f]{16}$/.test(env.VERIFY_LOCAL_RUN_ID) ||
-      env.TMPDIR !== cwd + '.tmp' || !env.VERIFY_LOCAL_ROOT || cwd === env.VERIFY_LOCAL_ROOT) return null;
+export function macLane(command, cwd, env, platform, cores, ram) {
+  if (!canShare(cwd, env, platform, cores, ram)) return null;
   if (command === 'npm run test:testerarmy:typecheck') return 'quick';
   const gate = /^npm run test:e2e:(parcours|smoke)$/.exec(command);
   if (gate) return gateLane(gate[1], cwd, env);
@@ -1243,7 +1263,13 @@ function supervised(lock, program, args, { cwd, env }) {
   });
 }
 
-export function runShell(command, { cwd, env, log, shell = posixShell(env), platform = process.platform, execute = spawnSync, flock = hasFlock, supervise = supervised }) {
+export function runShell(command, {
+  cwd, env, log, shell = posixShell(env), platform = process.platform,
+  execute = spawnSync, flock = hasFlock, supervise = supervised, boundedBatch = false, browsing = alongsideBrowser,
+}) {
+  const sharedJest = command === JEST_CHANGED && env.JEST_CHANGED_SINCE === '' &&
+    browsing(cwd, env, platform) && plainScript(cwd, 'test:changed', 'node ./scripts/run-jest-changed.js');
+  if (sharedJest) command += ' --maxWorkers=3';
   log(`${PREFIX} $ ${command}`);
   const lock = env.VERIFY_LOCAL_HEAVY_LOCK || HEAVY_LOCK;
   const started = Date.now();
@@ -1258,7 +1284,7 @@ export function runShell(command, { cwd, env, log, shell = posixShell(env), plat
     log(`${PREFIX} flock is not installed here: this step runs without the lock ${lock}.`);
     result = supervise(null, shell, ['-c', command], { cwd, env });
   } else {
-    const lane = macLane(command, cwd, env, platform);
+    const lane = sharedJest || boundedBatch ? 'build' : macLane(command, cwd, env, platform);
     const free = execute('flock', [...(lane ? ['-s'] : []), '--nonblock', lock, 'true'], { env, stdio: 'ignore' });
     if (free.error || free.status !== 0) log(`${PREFIX} waiting for lock ${lock} (another heavy check runs on this machine)...`);
     const owner = lane === 'browser' && env.VERIFY_LOCAL_KIND === 'pr' ? cwd + '.owner' : '';
@@ -1390,8 +1416,8 @@ const PARALLEL_RUNNER = `
 const { spawn } = require('node:child_process');
 const { readFileSync, writeFileSync } = require('node:fs');
 const file = process.argv[2];
-const { shell, checks, fixedEnv } = JSON.parse(readFileSync(file, 'utf8'));
-Promise.all(checks.map((check, index) => new Promise((resolve) => {
+const { shell, checks, fixedEnv, concurrency } = JSON.parse(readFileSync(file, 'utf8'));
+const run = (check, index) => new Promise((resolve) => {
   const started = Date.now();
   let finished = false;
   const finish = (status, killed = null) => {
@@ -1406,16 +1432,28 @@ Promise.all(checks.map((check, index) => new Promise((resolve) => {
   });
   child.on('error', (error) => { process.stderr.write(error.message + '\\n'); finish(1); });
   child.on('exit', (code, signal) => finish(code ?? 1, signal ?? (code > 128 ? 'signal ' + (code - 128) : null)));
-}))).then((results) => { process.exitCode = results.some((result) => result.status !== 0 || result.killed) ? 1 : 0; });
+});
+let next = 0;
+const worker = async () => {
+  while (next < checks.length) {
+    const index = next++;
+    const result = await run(checks[index], index);
+    if (result.status !== 0 || result.killed) process.exitCode = 1;
+  }
+};
+Promise.all(Array.from({ length: concurrency }, worker)).catch(error => { console.error(error); process.exitCode = 1; });
 `;
 
-export function runParallel(checks, { cwd, env, fixedEnv, log, shell, tmp, execute = runShell }) {
+export function runParallel(checks, { cwd, env, fixedEnv, log, shell, tmp, execute = runShell, browsing = alongsideBrowser }) {
   const file = path.join(tmp, `parallel-${randomBytes(8).toString('hex')}`);
   const runner = `${file}.cjs`;
-  writeFileSync(file, JSON.stringify({ shell, checks, fixedEnv }));
+  const boundedBatch = checks.length <= 12 && checks.every(check => check.shareBuild) && browsing(cwd, env, process.platform);
+  const concurrency = boundedBatch ? Math.min(4, checks.length) : checks.length;
+  if (boundedBatch) log(PREFIX + ' PR alongside browser: up to ' + concurrency + ' checks at once in the build slot.');
+  writeFileSync(file, JSON.stringify({ shell, checks, fixedEnv, concurrency }));
   writeFileSync(runner, PARALLEL_RUNNER);
   const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
-  const batch = execute(`${quote(process.execPath)} ${quote(runner)} ${quote(file)}`, { cwd, env, log, shell });
+  const batch = execute(`${quote(process.execPath)} ${quote(runner)} ${quote(file)}`, { cwd, env, log, shell, boundedBatch });
   const results = checks.map((_, index) => {
     try {
       const result = JSON.parse(readFileSync(`${file}.${index}.json`, 'utf8'));
@@ -2208,7 +2246,7 @@ async function runVerify(kind, argv = [], {
     const fixedEnv = { ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree };
     log(`${PREFIX} parallel: ${pending.map(({ check }) => check.name).join(', ')} (one heavy step).`);
     giveWay(worktree.dir);
-    const runs = runParallel(pending.map(({ check }) => ({ command: check.command, env: check.env })), {
+    const runs = runParallel(pending.map(({ check }) => ({ command: check.command, env: check.env, shareBuild: check.shareBuild })), {
       cwd: worktree.dir, tmp: worktree.tmp, env: { ...env, ...fixedEnv }, fixedEnv, log, shell, execute: runStep,
     });
     pending.forEach(({ entry }, index) => {
