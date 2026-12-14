@@ -70,7 +70,11 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
     );
     expect(page.querySelectorAll('.ob-shelf')).toHaveLength(5);
     expect(flat(page.querySelector('#ob-instruction'))).toBeTruthy();
-    expect(page.querySelector('.ob-toolbar [aria-current="page"]').dataset.explore).toBe('map');
+    expect(page.querySelectorAll('#navbar')).toHaveLength(1);
+    expect(page.querySelector('#atlas [data-explore]')).toBeNull();
+    expect(page.querySelector('#navDesktopLinks [aria-current="location"]').dataset.explore).toBe('articles');
+    expect(page.querySelector('#navDesktopLinks [data-open-atlas]').hash).toBe('#atlas');
+    expect(page.querySelector('#atlas .ob-tools .ob-resume').hash).toBe('#article');
     expect(page.querySelector('#mobileMenuPanel [data-open-atlas]').hash).toBe('#atlas');
     expect(page.querySelector('.ob-connection').getAttribute('aria-hidden')).toBe('true');
     const paintings = new Set();

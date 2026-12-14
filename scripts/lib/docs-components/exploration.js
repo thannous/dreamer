@@ -24,7 +24,7 @@ function mapFragment(id, current) {
 
 // The same four destinations, order and localized labels on each surface.
 // Some editions have the dictionary and guides but no articles or map.
-function explorationLinks(context, onMap = false) {
+function explorationLinks(context) {
   const { locale, lang, routePath, hasRoute } = context;
   const id = pageId(context) || '';
   const current = section(id);
@@ -39,12 +39,11 @@ function explorationLinks(context, onMap = false) {
       const map = key === 'map';
       const local = map && id === reader;
       const href = local ? '#atlas' : routePath(target) + (map ? mapFragment(id, current) : '');
-      const active = onMap ? map : key === current;
       return {
-        key, art, href, local: local && !onMap,
+        key, art, href, local,
         label: map ? atlas[lang].atlas : locale.explore[key],
         hint: locale.explore[key + 'Hint'],
-        current: active ? (id === target ? 'page' : 'location') : null,
+        current: key === current ? (id === target ? 'page' : 'location') : null,
       };
     });
 }

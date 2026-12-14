@@ -14,7 +14,7 @@ const territories = [
   ['L’Observatoire du sommeil', 'Que fait votre cerveau quand vous rêvez', '#article'],
 ];
 
-for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }]) {
+for (const viewport of [{ width: 320, height: 568 }, { width: 480, height: 320 }, { width: 568, height: 320 }]) {
   test(`the observatory names all five destinations and shows the right question at ${viewport.width}px`, async ({ app, browser, screen }) => {
     await browser.setViewport(viewport);
     await browser.emulateMedia({ reducedMotion: 'no-preference' });
@@ -31,6 +31,14 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }
       });
     }));
     await expect.poll(visibleLabels).toBe(true);
+    await expect.poll(() => browser.evaluate(() => {
+      const tools = document.querySelector('.ob-tools')!.getBoundingClientRect();
+      const guides = document.querySelector('.ob-shelf:not([hidden]) .ob-guides')!.getBoundingClientRect();
+      const switches = Array.from(document.querySelectorAll('.ob-switch button'));
+      return (guides.right <= tools.left || guides.bottom <= tools.top) && switches.length === 2 &&
+        switches.every(button => parseFloat(getComputedStyle(button).fontSize) > 0 ||
+          button.querySelector('svg')!.getBoundingClientRect().width >= 16);
+    })).toBe(true);
     await expect(browser.locator('#ob-instruction')).toHaveText('Choisissez un lieu, puis une lecture.');
     const effects = new Set<string>();
     for (const [name, question, target] of territories) {
@@ -288,6 +296,33 @@ test('the observatory opens the forest into a reading and keeps the selected pla
   await expect(browser.locator('.ob-passage')).toHaveCount(0);
 });
 
+test('the observatory shares the site header and keeps the selected place across its menus', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 1440, height: 900 });
+  await app.open(article + '#atlas-library');
+  await expect(browser.locator('.ob-explorer[open] #navbar')).toBeVisible();
+  await expect(browser.locator('#navbar')).toHaveCount(1);
+  const active = browser.locator('#navDesktopLinks [data-explore="map"][aria-current="page"]');
+  await expect(active).toBeVisible();
+  await expect(browser.locator('#navDesktopLinks .noctalia-premium-about')).toBeVisible();
+  await expect(browser.locator('#navbar .noctalia-premium-download:not(.noctalia-premium-webapp)')).toBeVisible();
+  await browser.locator('.ob-forest').tap();
+  await active.tap();
+  await browser.locator('#languageDropdownButton').tap();
+  await expect(browser.locator('#navDesktopLangDropdown [hreflang="en"][href$="#atlas-forest"]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('.ob-explorer[open] #languageDropdownButton[aria-expanded="false"]')).toBeVisible();
+  await browser.locator('#navbar .rv-open').tap();
+  await expect(browser.locator('.rv-reader[open]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('.rv-reader[open]')).toHaveCount(0);
+  await expect(browser.locator('.ob-explorer[open] .ob-forest[aria-pressed="true"]')).toBeVisible();
+  await browser.locator('.ob-tools .ob-resume').tap();
+  await expect(browser.locator('#navbar .ob-search')).toBeVisible();
+  await expect(browser.locator('#navDesktopLinks [data-explore="articles"][aria-current="location"]')).toHaveCount(1);
+  await expect(browser.locator('#navbar [hreflang][href*="#atlas"]')).toHaveCount(0);
+});
+
 test('the mobile navigation links the symbol, forest, guide shelf and reader', async ({ app, browser }) => {
   await serveCleanUrls(browser);
   await browser.emulateMedia({ reducedMotion: 'reduce' });
@@ -297,8 +332,14 @@ test('the mobile navigation links the symbol, forest, guide shelf and reader', a
   await expect(browser.locator('#mobileMenuPanel [data-explore="dictionary"][aria-current]')).toBeVisible();
   await browser.locator('#mobileMenuPanel [data-explore="map"]').tap();
   await expect(browser.locator('#atlas-forest .ob-location')).toHaveText('LA FORÊT DES SYMBOLES');
-  await browser.locator('.ob-menu summary').tap();
-  await browser.locator('.ob-menu [data-explore="guides"]').tap();
+  const menu = browser.locator('.ob-explorer[open] #mobileMenuButton');
+  await menu.tap();
+  await expect(browser.locator('#mobileMenuPanel [data-explore="map"][aria-current="page"]')).toBeVisible();
+  await expect(browser.locator('#mobileMenuPanel [hreflang="en"][href$="#atlas-forest"]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('.ob-explorer[open] #atlas:not([inert])')).toBeVisible();
+  await menu.tap();
+  await browser.locator('#mobileMenuPanel [data-explore="guides"]').tap();
   await expect(browser.locator('#navDesktopLinks .noctalia-nav-map')).toBeVisible();
   await browser.locator('#navDesktopLinks .noctalia-nav-map').tap();
   await expect(browser.locator('#atlas-library .ob-location')).toHaveText('LA BIBLIOTHÈQUE DES RÊVES');

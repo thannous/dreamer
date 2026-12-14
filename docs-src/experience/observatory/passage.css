@@ -1,5 +1,6 @@
-.ob-entering .ob-map { pointer-events: none; }
-.ob-entering :is(.ob-toolbar, .ob-tools, .ob-places, .ob-orientation, .ob-shelf),
+.ob-entering :is(.ob-map, #navbar) { pointer-events: none; }
+.ob-explorer.ob-entering #navbar,
+.ob-entering :is(.ob-tools, .ob-places, .ob-orientation, .ob-shelf),
 .ob-entering .ob-map::before, .ob-entering .ob-map[data-view="map"] .ob-trails {
   transition: opacity var(--oh-fast) ease-out;
   opacity: 0;

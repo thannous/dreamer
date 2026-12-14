@@ -149,6 +149,5 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
 
 module.exports = {
   availableLanguages,
-  mobileMenuLabel,
   renderNavigation,
 };
