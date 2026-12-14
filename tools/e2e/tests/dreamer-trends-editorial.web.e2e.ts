@@ -239,6 +239,52 @@ test('each door opens the journal on exactly those dreams, and the period change
   await expect(journalItems(page).filter({ hasText: 'The Broken Mirror' })).toHaveCount(0);
 });
 
+test('the monthly print gallery follows each journal year and only illustrates a closed month on request', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    const make = (year: number, month: number, day: number, motif: string) => {
+      const id = new Date(year, month - 1, day, 7).getTime();
+      return {
+        id, title: 'The ' + motif, transcript: 'A quiet morning', dreamType: 'Symbolic Dream', theme: 'mystical',
+        isAnalyzed: true, analyzedAt: id + 3000, analysisStatus: 'done', interpretation: 'A familiar place',
+        symbols: ['forest', motif].map(name => ({ name, symbolId: name, meaning: 'A memory' })),
+        emotions: [{ name: 'Serenity', insight: 'Calm' }], chatHistory: [], imageUrl: '', shareableQuote: '',
+      };
+    };
+    localStorage.setItem('noctalia_mock_dogfood_v1:gemini_dream_journal_dreams', JSON.stringify([
+      make(2026, 10, 1, 'door'), make(2026, 9, 28, 'deer'), make(2026, 9, 7, 'deer'), make(2025, 9, 9, 'door'),
+    ]));
+    localStorage.setItem('noctalia.aiConsent.v2', 'granted');
+  });
+  await startGuest(page);
+  await signInPlus(page);
+  await openTrends(page);
+  const control = (name: string) => page.getByTestId('trends.print.' + name);
+  await page.getByTestId('trends.voyage').scrollIntoViewIfNeeded();
+  await page.getByTestId('trends.voyage.print').click();
+  await expect(control('title')).toHaveText('The door in the pines');
+  await expect(control('create')).toHaveCount(0);
+  await control('tile.9').click();
+  await expect(control('title')).toHaveText('The stag in the clearing');
+  await expect(control('story')).toContainText('2 dreams');
+  await info.attach('personal-month', { body: await page.getByTestId('trends.print').screenshot(), contentType: 'image/png' });
+  await control('create').click();
+  await page.getByTestId('trends.print').getByRole('button', { name: 'Cancel' }).click();
+  await expect(control('edition')).toHaveCount(0);
+  await control('create').click();
+  await control('confirm').click();
+  await expect(control('edition')).toHaveText('Simulated AI edition');
+  await control('year.previous').click();
+  await expect(control('month')).toHaveText('September 2025');
+  await expect(control('title')).toHaveText('The door in the pines');
+  await expect(control('edition')).toHaveCount(0);
+  await control('year.next').click();
+  await control('tile.9').click();
+  await expect(control('edition')).toHaveText('Simulated AI edition');
+  await expect(control('create')).toHaveCount(0);
+  await control('star.0').click();
+  await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('The deer');
+});
+
 for (const motion of ['no-preference', 'reduce'] as const) {
   test(`the planetarium links real entries, feelings and calendar prints with motion ${motion}`, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: motion });
@@ -277,6 +323,8 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByTestId('trends.aurora.position')).toHaveText(/^1 \/ /);
     await page.getByTestId('trends.voyage.print').click();
     await expect(page.getByTestId('trends.print.month')).toHaveText('October 2026');
+    await expect(page.getByTestId('trends.print.title')).not.toBeEmpty();
+    await expect(page.getByTestId('trends.print.tile.10')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('trends.print.summary')).toHaveText('1 dream · 1 night');
     await page.getByTestId('trends.print').getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(page.getByTestId('trends.print.summary')).toHaveText('7 dreams · 7 nights');

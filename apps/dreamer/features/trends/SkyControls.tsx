@@ -51,7 +51,7 @@ export function SkyPortrait({ dream }: { dream: DreamAnalysis }) {
   );
 }
 
-export function SkyPager({ count, index, select, id, label, t, paper = false }: {
+export function SkyPager({ count, index, select, id, label, t, paper = false, heading }: {
   count: number;
   index: number;
   select: (next: number) => void;
@@ -59,6 +59,7 @@ export function SkyPager({ count, index, select, id, label, t, paper = false }: 
   label: string;
   t: SkyText['t'];
   paper?: boolean;
+  heading?: string;
 }) {
   const color = paper ? skyInk.ochre : skyInk.gold;
   const arrow = (previous: boolean) => {
@@ -74,7 +75,10 @@ export function SkyPager({ count, index, select, id, label, t, paper = false }: 
   return (
     <View style={styles.pager}>
       {arrow(true)}
-      <Text testID={id} accessibilityLiveRegion="polite" style={[styles.caption, { color }]}>{label}</Text>
+      <View style={styles.center}>
+        {heading ? <Text style={[skyType.kicker, { color }]}>{heading}</Text> : null}
+        <Text testID={id} accessibilityLiveRegion="polite" style={[styles.caption, { color }]}>{label}</Text>
+      </View>
       {arrow(false)}
     </View>
   );
@@ -93,5 +97,6 @@ const styles = StyleSheet.create({
   portrait: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: '#22233c' },
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
   arrow: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  caption: { ...skyType.caption, flexShrink: 1, minWidth: '46%' },
+  center: { flexShrink: 1, minWidth: '46%', alignItems: 'center' },
+  caption: { ...skyType.caption },
 });

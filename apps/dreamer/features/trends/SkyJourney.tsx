@@ -3,7 +3,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { Fonts } from '@/shared/design/theme';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -11,7 +10,7 @@ import { PressableScale } from '@/shared/ui/motion';
 import { TrendsSky } from './TrendsSky';
 import { SkyAuroras } from './SkyAuroras';
 import { skyInk, skyType } from './SkyControls';
-import { SkyMonthlyPrint } from './SkyMonthlyPrint';
+import { SkyMonthlyPrint, type PrintGallery } from './SkyMonthlyPrint';
 import { SkyPassages } from './SkyPassages';
 import { SkyPlanetarium } from './SkyPlanetarium';
 import { skyWorlds, type SkyText } from './skyWorlds';
@@ -19,7 +18,7 @@ import { useSkyVisible } from './useSkyVisible';
 
 const SCENES = ['orbit', 'passages', 'aurora'] as const;
 type Scene = typeof SCENES[number];
-type JourneyProps = React.ComponentProps<typeof TrendsSky> & { journal: readonly DreamAnalysis[] };
+type JourneyProps = React.ComponentProps<typeof TrendsSky> & PrintGallery;
 type NightProps = SkyText & Pick<JourneyProps, 'sky' | 'lit' | 'period' | 'reduced' | 'onOpenDream'> & {
   moving: boolean;
   scene: Scene;
@@ -90,7 +89,7 @@ function NightScene({ sky, period, lit, moving, reduced, onOpenDream, t, formatD
 }
 
 /** The monthly edition is independent of the rolling window. The full dated chart stays available. */
-export function SkyJourney({ journal, ...timeline }: JourneyProps) {
+export function SkyJourney({ journal, language, today, printOwner, ...timeline }: JourneyProps) {
   const { sky, lit, reduced, onScreen = true, onOpenDream, onCaptureDream,
     period, t, formatDate, formatNumber, bringIntoView } = timeline;
   const [print, setPrint] = useState(false);
@@ -108,7 +107,7 @@ export function SkyJourney({ journal, ...timeline }: JourneyProps) {
   return (
     <View testID="trends.section.sky" className="gap-3">
       <View ref={ref} onLayout={onLayout} collapsable={false}>
-        {print ? <SkyMonthlyPrint journal={journal} {...props} /> : (
+        {print ? <SkyMonthlyPrint journal={journal} language={language} printOwner={printOwner} today={today} {...props} /> : (
           <NightScene key={`${sky.start}:${sky.end}:${sky.stars.at(-1)?.dream.id}`} sky={sky} lit={lit} period={period}
             scene={sky.stars.length < 2 && scene === 'passages' ? 'orbit' : scene} setScene={setScene}
             choice={choice} setChoice={setChoice} {...props} />

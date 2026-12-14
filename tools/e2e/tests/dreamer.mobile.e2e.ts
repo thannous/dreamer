@@ -590,6 +590,11 @@ test('Dreamer release every destination opens in system dark mode', {
   await billingTap(screen, 'trends.voyage.print');
   await screen.scrollUntilVisible(screen.getByTestId('trends.print.month', { visible: true }), { direction: 'up' });
   await shown('trends.print', 'monthly-print');
+  await expect(screen.getByTestId('trends.print.title', { visible: true })).toBeVisible();
+  if (await screen.getByTestId('trends.print.month.previous').count()) {
+    await billingTap(screen, 'trends.print.month.previous');
+    await shown('trends.print.engraving', 'previous-print');
+  }
   await billingTap(screen, 'trends.voyage.map');
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);

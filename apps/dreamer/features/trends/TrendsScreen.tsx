@@ -462,6 +462,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
   const skySection = trends.count > 0 ? (
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
       <SkyJourney sky={sky} journal={dreams} lit={skyLit} onScreen={onScreen} reduced={reduced}
+        language={currentLang} today={today} printOwner={tier === 'plus' && !quotaLoading && !quotaError ? user?.id : undefined}
         t={t} formatNumber={formatNumber}
         formatDate={formatDate} onOpenDream={previewDream}
         onOpenUnanalyzed={() => openJournal(trends, { analysis: 'unanalyzed' })}
