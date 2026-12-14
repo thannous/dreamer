@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { createContext, useEffect, useState } from 'react';
 import { AppState, Platform, useWindowDimensions, type ViewInstance } from 'react-native';
 import { measure, useAnimatedReaction, useAnimatedRef, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useHeaderScrollY } from '@/shared/ui/scrollDepth';
+
+// A preview covers the scene without re-rendering every section of Trends.
+export const SkyPreviewOpen = createContext(false);
 
 /** Unlike the one-time section reveal, ambient motion stops when the picture leaves the screen. */
 export function useSkyVisible(enabled: boolean) {

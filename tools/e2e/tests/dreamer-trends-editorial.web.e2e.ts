@@ -322,16 +322,34 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByTestId('trends.sky.canvas')).toHaveCount(0);
     await expect(page.getByTestId('trends.orbit.dream.5')).toHaveAccessibleName(/The Infinite Library/);
     const rotation = () => page.getByTestId('trends.orbit.planet').evaluate(el => getComputedStyle(el).transform);
+    const orbitPaused = () => page.getByTestId('trends.orbit.planet').evaluate(async el => {
+      const before = getComputedStyle(el).transform;
+      for (let frame = 0; frame < 8; frame++) await new Promise(resolve => requestAnimationFrame(resolve));
+      return getComputedStyle(el).transform === before;
+    });
     const initial = await rotation();
     await info.attach('planetarium', { body: await voyage.screenshot(), contentType: 'image/png' });
     if (motion === 'reduce') expect(await rotation()).toBe(initial);
-    else await expect.poll(rotation).not.toBe(initial);
+    else {
+      await expect.poll(rotation).not.toBe(initial);
+      // The title and tabs are still visible. The actual orbit has passed the edge.
+      await page.getByTestId('trends.voyage.orbit').evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+      await expect(voyage).toBeInViewport();
+      await expect(page.getByTestId('trends.orbit.scene')).not.toBeInViewport();
+      await expect.poll(orbitPaused).toBe(true);
+      const paused = await rotation();
+      await voyage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect.poll(rotation).not.toBe(paused);
+    }
     // Hit the moving moon at its projected centre, without waiting for it to be still.
     const moon = await page.getByTestId('trends.orbit.dream.5').boundingBox();
     if (!moon) throw new Error('The most recent dream has no position');
     await page.mouse.click(moon.x + moon.width / 2, moon.y + moon.height / 2);
     await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('The Infinite Library');
+    await expect.poll(orbitPaused).toBe(true);
+    const underPreview = await rotation();
     await page.getByTestId('trends.preview.close').click();
+    if (motion !== 'reduce') await expect.poll(rotation).not.toBe(underPreview);
     await voyage.getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(2);
     await page.getByTestId('trends.voyage.passages').click();

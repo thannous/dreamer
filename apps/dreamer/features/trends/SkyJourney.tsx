@@ -15,7 +15,7 @@ import { createPrintAlbum } from './monthlyPrint';
 import { SkyPassages } from './SkyPassages';
 import { SkyPlanetarium } from './SkyPlanetarium';
 import { skyWorlds, type SkyText } from './skyWorlds';
-import { useSkyVisible } from './useSkyVisible';
+import { SkyPreviewOpen, useSkyVisible } from './useSkyVisible';
 
 const SCENES = ['orbit', 'passages', 'aurora'] as const;
 type Scene = typeof SCENES[number];
@@ -98,7 +98,8 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
   const [chart, setChart] = useState(false);
   const [scene, setScene] = useState<Scene>('orbit');
   const [choice, setChoice] = useState<string>();
-  const enabled = lit && onScreen && !reduced;
+  const covered = React.useContext(SkyPreviewOpen);
+  const enabled = lit && onScreen && !covered && !reduced;
   // The planetarium observes the rotating area itself. Its heading and controls may remain on screen.
   const orbit = !print && (scene === 'orbit' || (scene === 'passages' && sky.stars.length < 2));
   const { ref, visible, onLayout } = useSkyVisible(enabled && !orbit);
@@ -143,7 +144,7 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
           </PressableScale>
         ) : null}
       </View>
-      {hasStars && chart ? <TrendsSky {...timeline} /> : null}
+      {hasStars && chart ? <TrendsSky {...timeline} onScreen={onScreen && !covered} /> : null}
     </View>
   );
 }

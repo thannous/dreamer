@@ -31,6 +31,7 @@ import { TrendsNights } from '@/apps/dreamer/features/trends/TrendsNights';
 import { TrendsPeriodSwitch } from '@/apps/dreamer/features/trends/TrendsPeriodSwitch';
 import { TrendsReturns } from '@/apps/dreamer/features/trends/TrendsReturns';
 import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
+import { SkyPreviewOpen } from '@/apps/dreamer/features/trends/useSkyVisible';
 import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
 import { useTrendsReveal } from '@/apps/dreamer/features/trends/useTrendsReveal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -136,7 +137,9 @@ export function TrendsScreen() {
   const week = dreamPreview?.week;
   return (
     <>
-      <TrendsScreenContent onPreview={showPreview} />
+      <SkyPreviewOpen.Provider value={dreamPreview !== null}>
+        <TrendsScreenContent onPreview={showPreview} />
+      </SkyPreviewOpen.Provider>
       {dreamPreview && (
         <TrendsDreamPreview dreams={dreamPreview.dreams} onClose={closePreview}
           onOpenDream={openPreviewDream} onOpenWeek={week ? () => openWeek(week) : undefined} />
@@ -461,7 +464,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
 
   const skySection = (
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
-      <SkyJourney sky={sky} journal={dreams} lit={skyLit} onScreen={onScreen} reduced={reduced}
+      <SkyJourney sky={sky} journal={dreams} lit={skyLit} onScreen={onScreen && openSymbol === null} reduced={reduced}
         language={currentLang} today={today} printOwner={tier === 'plus' && !quotaLoading && !quotaError ? user?.id : undefined}
         t={t} formatNumber={formatNumber}
         formatDate={formatDate} onOpenDream={previewDream}
