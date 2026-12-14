@@ -5,7 +5,7 @@ const { createBlogTitleLookup } = require('../blog-title-lookup');
 const { explorationLinks, renderExploreLink } = require('./exploration');
 const { mobileMenuLabel } = require('./navigation');
 const { catalogKey } = require('../symbol-locales');
-const { regions, passageArt } = require('./atlas-readings');
+const { regions, foreground } = require('./atlas-readings');
 
 const icons = { observatory: 'telescope', forest: 'trees', ocean: 'waves', isles: 'moon-star', library: 'book-open' };
 
@@ -36,11 +36,12 @@ function coordinates(place) {
   }).join(';');
 }
 
-function territory(place, copy, context, version) {
-  const { wide, tall, layer, focus } = passageArt(place, version);
+function territory(place, copy, context) {
   const { name: [landmark, theme], question, links: labels } = copy.regions[place];
-  const hrefs = regions[place].map(id => id === context.entryId ? '#article' : context.routePath(id));
-  const links = hrefs.map((href, i) => `<a href="${escapeHtml(href)}">${escapeHtml(labels[i])}<i data-lucide="arrow-up-right"></i></a>`);
+  const links = regions[place].map((id, i) => {
+    const href = id === context.entryId ? '#article' : context.routePath(id);
+    return `<a href="${escapeHtml(href)}">${escapeHtml(labels[i])}<i data-lucide="arrow-up-right"></i><template data-cover="${id}"></template></a>`;
+  });
   const pin = `<span class="ob-pin" aria-hidden="true"><i data-lucide="${icons[place]}"></i></span>`;
   // Keep the entire name on the map. The list also previews the question.
   return {
@@ -52,7 +53,7 @@ function territory(place, copy, context, version) {
       <span class="ob-hint" id="ob-hint-${place}">${escapeHtml(question)}</span>
     </a>`,
     panel: `<section id="atlas-${place}" class="ob-shelf" aria-labelledby="ob-name-${place}"
-        data-wide="${wide}" data-tall="${tall}" data-layer="${layer}" data-focus="${focus}">
+        data-layer="${foreground(place)}">
       <div class="ob-guides">
         <div class="ob-location" aria-hidden="true">${pin}<span>${escapeHtml(landmark)} ${escapeHtml(theme)}</span></div>
         <h2>${escapeHtml(question)}</h2>
@@ -150,7 +151,7 @@ function mapToolbar(context, copy) {
 
 function renderMap(context, copy, assetVersion) {
   const index = library(context);
-  const places = Object.keys(regions).map(place => territory(place, copy, context, assetVersion));
+  const places = Object.keys(regions).map(place => territory(place, copy, context));
   const art = name => `/css/observatory/${name}?v=${assetVersion}`;
   const dictionary = escapeHtml(context.locale.dreamDictionary);
   return `<section class="ob-map" id="atlas" style="${coordinates('observatory')}" aria-label="${copy.atlas}" tabindex="-1">

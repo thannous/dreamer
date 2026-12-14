@@ -255,16 +255,19 @@ test('the observatory opens the forest into a reading and keeps the selected pla
   const reading = browser.locator(`#atlas-forest a[href="${path}"]`);
   await expect(reading).toBeVisible();
   await expect.poll(() => browser.evaluate(() => {
-    const { tall, layer } = document.querySelector<HTMLElement>('#atlas-forest')!.dataset;
+    const { layer } = document.querySelector<HTMLElement>('#atlas-forest')!.dataset;
     const loaded = performance.getEntriesByType('resource').map(e => e.name);
-    return [tall, layer].every(src => !!src && loaded.includes(new URL(src, location.href).href));
+    return !!layer && loaded.includes(new URL(layer, location.href).href)
+      && loaded.some(src => src.includes('/common-dream-symbols-v1-4x5-'));
   })).toBe(true);
   await reading.tap();
   await expect.poll(() => browser.evaluate(() => {
     const paint = document.querySelector<HTMLImageElement>('.ob-passage img');
-    return !!paint && paint.src.includes('/tree/portrait-') && !!paint.naturalWidth &&
+    return !!paint?.currentSrc.includes('/common-dream-symbols-v1-4x5-') && !!paint.naturalWidth &&
       !!document.querySelector('.ob-passage .ob-lens');
   })).toBe(true);
+  const cover = await browser.evaluate(() =>
+    document.querySelector<HTMLImageElement>('.ob-passage picture img')!.currentSrc);
   await browser.keyboard.press('Escape');
   await expect(browser.locator('.ob-passage')).toHaveCount(0);
   await expect(reading).toBeVisible();
@@ -272,6 +275,8 @@ test('the observatory opens the forest into a reading and keeps the selected pla
   // Wait for the new document before evaluating it. The map can still be in flight.
   await expect(browser.locator('h1.curation-h1')).toContainText('20 symboles de rêves courants');
   expect(await browser.evaluate(() => location.pathname)).toBe(path);
+  await expect.poll(() => browser.evaluate(() =>
+    document.querySelector<HTMLImageElement>('.pseo-hero-illustration img')?.currentSrc ?? null)).toBe(cover);
   await expect.poll(() => browser.evaluate(() => {
     const link = document.querySelector<HTMLAnchorElement>('#navDesktopLinks .noctalia-nav-map');
     return link?.hash === '#atlas-forest' && !document.documentElement.classList.contains('ob-arriving')

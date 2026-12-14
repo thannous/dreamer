@@ -13,6 +13,7 @@ const manifest = require('../../../data/site-manifest.json');
 const { readSourceDocument } = require('../docs-source-utils');
 const { DOCS_SRC_DIR } = require('../docs-site-config');
 const { renderManagedPage } = require('../docs-renderer');
+const { readingPicture, fillCovers } = require('./atlas-covers');
 
 const story = 'blog.why-we-dream-science';
 
@@ -92,15 +93,17 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
       expect(panel.querySelector('.ob-location svg').getAttribute('data-lucide')).toBe(icon);
       const links = Array.from(panel.querySelectorAll('a'));
       expect(links).toHaveLength(3);
-      paintings.add(panel.dataset.wide);
-      expect(panel.dataset.tall).toBeTruthy();
       expect(panel.dataset.layer).toBeTruthy();
       for (const link of links) {
+        const id = link.querySelector('template[data-cover]').dataset.cover;
+        paintings.add(id);
+        const entry = manifest.collections.blog.entries[id] || manifest.collections.guides.entries[id];
+        expect(link.getAttribute('href')).toBe(id === story ? '#article' : entry.locales[lang].path);
         expect(flat(link)).toBeTruthy();
         expect(link.hash === '#article' || link.pathname.startsWith(`/${lang}/`)).toBe(true);
       }
     }
-    expect(paintings.size).toBe(5);
+    expect(paintings.size).toBe(15);
     expect(questions.size).toBe(5);
     expect(icons.size).toBe(5);
     expect(page.querySelector('#atlas-forest a').pathname).toBe(page.querySelector('.ob-compass').pathname);
@@ -139,4 +142,32 @@ it.each([
   const links = page.querySelectorAll(`#navbar a[href="${target}"]`);
   expect(links).toHaveLength(2);
   expect(page.querySelector('#navDesktopLinks .noctalia-nav-map').getAttribute('aria-label')).toBe('Carte des rêves');
+});
+
+it('binds distinct responsive covers to the three library links without preloading them', () => {
+  const { page } = edition('fr');
+  const shelf = page.querySelector('#atlas-library');
+  const pictures = new Map([
+    ['guide.index', '<picture><source media="(max-width: 640px)" srcset="portrait.webp"><img src="guide.webp"></picture>'],
+  ]);
+  for (const id of ['blog.dream-journal-guide', 'blog.index']) {
+    const { page: destination } = edition('fr', id);
+    pictures.set(id, readingPicture(destination.body.innerHTML, id));
+  }
+  const html = fillCovers(shelf.outerHTML, pictures);
+  const panel = new DOMParser().parseFromString(html, 'text/html');
+  expect(panel.querySelector('img, source')).toBeNull();
+  const previews = panel.querySelectorAll('a template');
+  expect(previews).toHaveLength(3);
+  for (const template of previews) {
+    const expected = new DOMParser().parseFromString(pictures.get(template.dataset.cover), 'text/html');
+    const picture = template.content.querySelector('picture');
+    expect(picture.className).toBe('');
+    const sources = node => Array.from(node.querySelectorAll('source, img'), el =>
+      ['media', 'type', 'sizes', 'srcset', 'src'].map(attr => el.getAttribute(attr)));
+    expect(sources(picture)).toEqual(sources(expected));
+    expect(picture.querySelector('img').getAttribute('fetchpriority')).toBe('low');
+  }
+  expect(() => readingPicture('<main></main>', story)).toThrow('Missing atlas cover');
+  expect(() => fillCovers(shelf.outerHTML, new Map())).toThrow('Unknown atlas reading');
 });

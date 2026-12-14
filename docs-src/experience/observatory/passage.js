@@ -1,5 +1,4 @@
 const duration = 820;
-const portrait = matchMedia('(orientation: portrait)');
 
 const opening = { duration: 680, easing: 'cubic-bezier(.36,.06,.24,1)', fill: 'both' };
 
@@ -45,20 +44,20 @@ export function passage(dialog, map, lens, reduced, readFromStart) {
   let scene;
   let flight;
   function prepare(panel) {
-    if (!available()) return;
-    const { tall, wide, layer, focus } = panel.dataset;
-    const src = portrait.matches ? tall : wide;
-    if (scene?.src === src) return;
-    const painting = new Image();
-    const foreground = new Image();
-    for (const image of [painting, foreground]) {
-      image.alt = '';
-      image.decoding = 'async';
-      image.fetchPriority = 'low';
+    if (!available() || scene?.panel === panel) return;
+    // Inert until a place opens. The browser selects just one candidate per
+    // link and handles width, pixel ratio and orientation changes itself.
+    const covers = new Map();
+    for (const template of panel.querySelectorAll('template[data-cover]')) {
+      const picture = document.importNode(template.content, true).querySelector('picture');
+      if (picture) covers.set(template.closest('a'), picture);
     }
-    painting.src = src;
-    foreground.src = layer;
-    scene = { src, painting, foreground, focus };
+    const foreground = new Image();
+    foreground.alt = '';
+    foreground.decoding = 'async';
+    foreground.fetchPriority = 'low';
+    foreground.src = panel.dataset.layer;
+    scene = { panel, covers, foreground };
   }
 
   function cancel() {
@@ -80,9 +79,11 @@ export function passage(dialog, map, lens, reduced, readFromStart) {
     if (!available() || map.dataset.view !== 'map' || link.origin !== location.origin ||
         link.target || link.hasAttribute('download')) return;
     prepare(link.closest('.ob-shelf'));
-    const { painting, foreground, focus } = scene;
+    const { covers, foreground } = scene;
+    const picture = covers.get(link);
+    const painting = picture?.querySelector('img');
     // Leave the native link in charge when the painting isn't ready.
-    if (!painting.naturalWidth || !painting.complete) return;
+    if (!painting?.naturalWidth || !painting.complete) return;
     const pin = map.querySelector('.ob-place[aria-pressed="true"] .ob-pin').getBoundingClientRect();
     const x = pin.left + pin.width / 2;
     const y = pin.top + pin.height / 2;
@@ -90,14 +91,16 @@ export function passage(dialog, map, lens, reduced, readFromStart) {
     event.preventDefault();
     const box = scenery.getBoundingClientRect();
     scenery.style.transformOrigin = `${x - box.left}px ${y - box.top}px`;
+    const focus = link.hash === '#article' ? '72% 45%' : '50% 50%';
     const { surface, view, animations } = aperture(dialog, lens, x, y, focus);
-    view.append(painting);
+    view.append(picture);
     if (foreground.naturalWidth) view.append(foreground);
     dialog.classList.add('ob-entering');
 
     const dolly = `translate3d(${innerWidth / 2 - x}px,${innerHeight / 2 - y}px,0) scale(2.45)`;
     const travel = { duration, fill: 'both' };
-    const camera = painting.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }], travel);
+    // The last frame is full-bleed at 1:1, the starting point of arrival.js.
+    const camera = painting.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], travel);
     animations.push(camera, scenery.animate([{ transform: 'none' }, { transform: dolly }], opening));
     if (foreground.isConnected) animations.push(foreground.animate([
       { opacity: 0, transform: 'scale(.84) rotate(-4deg)' },
@@ -111,10 +114,8 @@ export function passage(dialog, map, lens, reduced, readFromStart) {
       clearTimeout(flight.timer);
       if (link.hash === '#article') {
         cancel();
-        const root = document.documentElement;
-        root.classList.add('ob-arriving');
         readFromStart();
-        setTimeout(() => root.classList.remove('ob-arriving'), 1000);
+        document.dispatchEvent(new Event('ob:reading'));
         return;
       }
       try {
@@ -130,8 +131,5 @@ export function passage(dialog, map, lens, reduced, readFromStart) {
 
   window.addEventListener('pagehide', cancel);
   reduced.addEventListener('change', () => { if (reduced.matches) flight?.navigate(); });
-  portrait.addEventListener('change', () => {
-    if (dialog.open) prepare(map.querySelector('.ob-shelf:not([hidden])'));
-  });
   return { prepare, enter, cancel };
 }

@@ -14,7 +14,6 @@ const {
   getLanguageTag,
   siteConfig,
 } = require('./lib/docs-site-config');
-const { renderArrival } = require('./lib/docs-components/atlas-readings');
 const { renderViewTransitionHeadStyles } = require('./lib/docs-view-transitions');
 const { materializeGeneratedPage } = require('./lib/generated-page-writer');
 const {
@@ -799,7 +798,6 @@ ${renderAhrefsAnalyticsScript()}
     <meta name="twitter:description" content="${escapeHtml(socialDescription)}">
     <meta name="twitter:image" content="${socialImage}">
     <meta name="twitter:image:alt" content="${escapeHtml(pageIllustration?.ref.alt || copy.label)}">
-${renderArrival('guide.index', lang, version)}
     <link rel="stylesheet" href="/css/styles.min.css?v=${version}">
     <link rel="stylesheet" href="/css/guides.css?v=${version}">
 ${renderViewTransitionHeadStyles()}
@@ -1363,7 +1361,6 @@ ${ogLocaleAlts}
     <meta name="twitter:image" content="${ogImage}">
     <meta name="twitter:image:alt" content="${escapeHtml(dictionaryCopy.alt)}">
     <!-- Compiled Tailwind CSS -->
-${renderArrival('guide.dictionary', lang, version)}
     <link rel="stylesheet" href="/css/styles.min.css?v=${version}">
     <link rel="stylesheet" href="/css/dictionary.css?v=${version}">
 ${renderViewTransitionHeadStyles()}
