@@ -3,11 +3,11 @@ import type { App } from 'e2e';
 import { appMediaResponse } from './app-media-fixtures.ts';
 import { webLocale } from './web-engine.ts';
 
-// The first sentence names the analysis recipient. Details cover the other AI uses.
+// The last sentence names Google. Details cover the other AI uses.
 const aiConsentDisclosures: Record<string, string> = {
-  'fr-FR': 'Noctalia peut envoyer ton récit à Google pour analyser ton rêve.',
-  'de-DE': 'Noctalia kann deinen Traumtext zur Analyse an Google senden.',
-  'en-US': 'Noctalia may send your dream to Google for analysis.',
+  'fr-FR': 'Noctalia peut envoyer ton récit à Google pour illustrer et comprendre ton rêve.',
+  'de-DE': 'Noctalia kann deinen Traumtext an Google senden, um deinen Traum zu illustrieren und zu verstehen.',
+  'en-US': 'Noctalia may send your story to Google to illustrate and understand your dream.',
 };
 export const aiConsentDisclosure = aiConsentDisclosures[webLocale] ?? aiConsentDisclosures['en-US'];
 
