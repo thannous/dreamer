@@ -310,9 +310,9 @@ requires no browser. The gate runs its selector
 again and fails if a browser is now required.
 
 On this Mac profile, the Dreamer and Lucid mock web servers started by
-the PR gate each use at most two Metro transform workers by default.
-This keeps room for other checks when two language contexts start
-together. The SDK's browser worker budget is separate.
+the PR gate share four Metro transform workers by default. A single
+lane, including the smoke suite, gets all four. Two parallel lanes
+get two each. The SDK's browser worker budget is separate.
 
 Alongside browsers, the build slot can also take one PR batch if every
 check opts in with `shareBuild`. Up to four run at a time, longest

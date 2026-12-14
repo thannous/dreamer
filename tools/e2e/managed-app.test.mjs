@@ -42,6 +42,8 @@ test('only mock web gates on the shared PR browser slot bound Metro transform wo
   for (const name of ['start:mock', 'start:lucid:mock']) {
     const args = extra => managedAppCommand(root, name, undefined, { ...env, ...extra }).args;
     assert.deepEqual(args().slice(-3), ['start', '--max-workers', '2']);
+    assert.deepEqual(args({ VERIFY_LOCAL_PR_LANES: '1' }).slice(-3), ['start', '--max-workers', '4']);
+    for (const count of ['2', '0', 'unknown']) assert.equal(args({ VERIFY_LOCAL_PR_LANES: count }).at(-1), '2');
     for (const other of [{ VERIFY_LOCAL_KIND: 'release' }, { VERIFY_LOCAL_PR_GATE: 'exclusive' },
       { E2E_PLATFORM: 'ios' }, { E2E_FULLY_PARALLEL: '0' }]) assert.equal(args(other).at(-1), 'start');
   }

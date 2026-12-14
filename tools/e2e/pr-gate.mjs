@@ -355,13 +355,16 @@ export async function runGate(mode, root, files, ready, options = {}, execute = 
   if (idle !== null) console.log(`${runs.length} passage(s), ${budget} workers en tout (${idle.toFixed(1)} coeurs libres sur ${availableParallelism()}).`);
   const cancelled = options.cancelled ?? (() => signalled !== null);
   const statuses = new Map();
-  await Promise.all(gateLanes(runs, budget).map(async lane => {
+  const lanes = gateLanes(runs, budget);
+  await Promise.all(lanes.map(async lane => {
     for (const { run, workers } of lane) {
       // Stopped (SIGINT, SIGTERM): the runs in flight end, no queued one starts.
       if (cancelled()) { statuses.set(run, 130); continue; }
       // A run that cannot start is a red run; the others still go to their end.
       try {
-        statuses.set(run, await execute(root, run.product, [...shared, ...run.context.args], { ...run.context.environment, E2E_WORKERS: String(workers) }));
+        statuses.set(run, await execute(root, run.product, [...shared, ...run.context.args], {
+          ...run.context.environment, E2E_WORKERS: String(workers), VERIFY_LOCAL_PR_LANES: String(lanes.length),
+        }));
       } catch (error) {
         console.error(error.message);
         statuses.set(run, 1);

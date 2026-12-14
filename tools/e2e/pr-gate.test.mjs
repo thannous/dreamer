@@ -359,6 +359,17 @@ test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a
   assert.ok(Number(GATE_MAX_FAILURES) >= 1);
 });
 
+test('Metro shares its budget across concurrent lanes for both single and queued contexts', async () => {
+  for (const [mode, budget, lanes] of [['smoke', 12, 1], ['parcours', 8, 2], ['parcours', 1, 1]]) {
+    const calls = [];
+    const execute = (_root, _product, _args, environment) => { calls.push(environment); return 0; };
+    const status = await gate(mode, '/unused', ['apps/dreamer/core/ui/Toast.tsx'], { ok: true }, { model: true, budget }, execute);
+    assert.equal(status, 0);
+    assert.equal(calls.length, mode === 'smoke' ? 1 : 5);
+    for (const env of calls) assert.equal(env.VERIFY_LOCAL_PR_LANES, String(lanes));
+  }
+});
+
 test('model selection retains Dreamer language passes and the Lucid campaign', async () => {
   const calls = [];
   const execute = (_root, product, args, environment) => { calls.push({ product, args, environment }); return 0; };
