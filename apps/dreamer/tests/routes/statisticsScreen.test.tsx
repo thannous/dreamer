@@ -208,8 +208,8 @@ jest.mock('@/apps/dreamer/features/trends/TrendsReturns', () => ({
     </div>
   ),
 }));
-jest.mock('@/apps/dreamer/features/trends/TrendsSky', () => ({
-  TrendsSky: ({ sky, onOpenDream }: any) => (
+jest.mock('@/apps/dreamer/features/trends/SkyJourney', () => ({
+  SkyJourney: ({ sky, onOpenDream }: any) => (
     <div data-testid="trends.section.sky" data-stars={sky.stars.length}>
       <button type="button" data-testid="sky.newest" onClick={() => onOpenDream(sky.stars.at(-1).dream)} />
     </div>

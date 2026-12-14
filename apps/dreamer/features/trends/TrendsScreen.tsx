@@ -30,7 +30,7 @@ import { TrendsMoonLetters } from '@/apps/dreamer/features/trends/TrendsMoonLett
 import { TrendsNights } from '@/apps/dreamer/features/trends/TrendsNights';
 import { TrendsPeriodSwitch } from '@/apps/dreamer/features/trends/TrendsPeriodSwitch';
 import { TrendsReturns } from '@/apps/dreamer/features/trends/TrendsReturns';
-import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
+import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
 import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
 import { useTrendsReveal } from '@/apps/dreamer/features/trends/useTrendsReveal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -461,7 +461,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
 
   const skySection = trends.count > 0 ? (
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
-      <TrendsSky sky={sky} lit={skyLit} onScreen={onScreen} reduced={reduced}
+      <SkyJourney sky={sky} journal={dreams} lit={skyLit} onScreen={onScreen} reduced={reduced}
         t={t} formatNumber={formatNumber}
         formatDate={formatDate} onOpenDream={previewDream}
         onOpenUnanalyzed={() => openJournal(trends, { analysis: 'unanalyzed' })}

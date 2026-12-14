@@ -139,6 +139,9 @@ test('the atlas waits for a returning symbol, shows the ones taking shape, then 
   await expect(page.getByTestId('trends.atlas.subtitle')).toHaveText('3 constellations discovered in your journal');
 
   // The sky tells the constellation chosen, and leads to its symbol.
+  await page.getByTestId('trends.voyage').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('trends.orbit.summary')).toHaveText('Light connects 2 dreams');
+  await page.getByTestId('trends.voyage.map').click();
   const caption = page.getByTestId('trends.sky.caption');
   await caption.scrollIntoViewIfNeeded();
   // Light leads; the dictionary names the reading's Doorway Door; Wonder reads as Joy.

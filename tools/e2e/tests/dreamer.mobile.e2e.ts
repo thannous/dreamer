@@ -576,6 +576,16 @@ test('Dreamer release every destination opens in system dark mode', {
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true }).first()).toBeVisible();
   await screen.getByTestId('tab.stats', { visible: true }).tap();
   await shown('screen.trends', 'trends-dark');
+  await screen.scrollUntilVisible(screen.getByTestId('trends.voyage', { visible: true }));
+  await shown('trends.orbit.scene', 'planetarium');
+  await billingTap(screen, 'trends.voyage.passages');
+  await shown('trends.passages', 'passages');
+  await billingTap(screen, 'trends.voyage.aurora');
+  await shown('trends.aurora', 'aurora');
+  await billingTap(screen, 'trends.voyage.print');
+  await screen.scrollUntilVisible(screen.getByTestId('trends.print.month', { visible: true }), { direction: 'up' });
+  await shown('trends.print', 'monthly-print');
+  await billingTap(screen, 'trends.voyage.map');
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);
   await shown('trends.sky.canvas', 'orbital-sky-dark');
