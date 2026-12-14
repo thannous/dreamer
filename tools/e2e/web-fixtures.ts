@@ -5,9 +5,9 @@ import { webLocale } from './web-engine.ts';
 
 // The last sentence names Google. Details cover the other AI uses.
 const aiConsentDisclosures: Record<string, string> = {
-  'fr-FR': 'Noctalia peut envoyer ton récit à Google pour illustrer et comprendre ton rêve.',
-  'de-DE': 'Noctalia kann deinen Traumtext an Google senden, um deinen Traum zu illustrieren und zu verstehen.',
-  'en-US': 'Noctalia may send your story to Google to illustrate and understand your dream.',
+  'fr-FR': 'Noctalia peut envoyer ton récit aux modèles Gemini de Google pour illustrer et comprendre ton rêve.',
+  'de-DE': 'Noctalia kann deinen Traumtext an die Gemini-Modelle von Google senden, um deinen Traum zu illustrieren und zu verstehen.',
+  'en-US': 'Noctalia may send your story to Google’s Gemini models to illustrate and understand your dream.',
 };
 export const aiConsentDisclosure = aiConsentDisclosures[webLocale] ?? aiConsentDisclosures['en-US'];
 

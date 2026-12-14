@@ -62,7 +62,7 @@ Deno.test('prompt keeps malicious transcript as JSON data and distinguishes omit
 });
 
 Deno.test('analysis keeps the policy and localized style example separate from the dream in every language', async () => {
-  assertEquals(ANALYSIS_PROMPT_VERSION, 'analysis-2026-12-14.poetic10');
+  assertEquals(ANALYSIS_PROMPT_VERSION, 'analysis-2026-12-14.poetic11');
   // The client uses this established stamp to distinguish authored lines from old excerpts.
   assertEquals(/^analysis-\d{4}-\d{2}-\d{2}\.poetic\d+$/.test(ANALYSIS_PROMPT_VERSION), true);
   const originalFetch = globalThis.fetch;
@@ -275,7 +275,7 @@ Deno.test('parallel illustration uses a text-only Claude schema and ignores an u
       illustrationFromTranscript: true,
     });
     assertEquals(reading.imagePrompt, '');
-    assertEquals(reading.promptVersion, 'analysis-2026-12-14.direct-illustration2');
+    assertEquals(reading.promptVersion, 'analysis-2026-12-14.direct-illustration3');
     assertEquals(reading.interpretation, 'A cat held close.');
   } finally {
     globalThis.fetch = originalFetch;
@@ -351,7 +351,7 @@ Deno.test('reading depth stays grounded while supporting places, gestures and sp
   const prompt = buildAnalysisPrompt('I stood below a balcony. People looked down at me.', 'English');
   assertStringIncludes(prompt, 'literal and figurative readings');
   assertStringIncludes(prompt, 'objects, places, gestures or interactions actually present');
-  assertStringIncludes(prompt, 'one to three optional, gentle, non-leading questions anchored in distinct details');
+  assertStringIncludes(prompt, 'at most one optional, gentle, non-leading question');
   assertStringIncludes(prompt, 'no minimum word count');
   assertStringIncludes(prompt, "Do not infer the dreamer's unreported feelings");
   assertEquals(sanitizeAnalysisDetails({
@@ -446,4 +446,23 @@ Deno.test('completion receives the exact normalized strings whose bounds were va
   assertEquals(result.title, 'x'.repeat(500));
   assertEquals(result.interpretation, 'A door opens.');
   assertEquals(result.imagePrompt, 'x'.repeat(1000));
+});
+
+Deno.test('symbols quote only the supplied narrative, independently of reading language', () => {
+  const transcript = 'I held a blue teapot on the bridge.';
+  const result = normalizeDreamAnalysis({
+    title: 'Une théière', interpretation: 'Une traversée.',
+    symbols: [
+      { name: 'Théière', key: 'teapot', meaning: 'Un geste.', sourceExcerpt: 'I held a blue teapot', language: 'de', separatedId: 'made-up' },
+      { name: 'Pont', symbolId: 'bridge', meaning: 'Le trajet.', sourceExcerpt: 'Le parapet du pont' },
+    ],
+    reflectionQuestions: ['Que portais-tu ?', 'Et le pont ?'],
+  }, { lang: 'fr', transcript });
+  assertEquals(result.symbols, [
+    { name: 'Théière', key: 'teapot', meaning: 'Un geste.', sourceExcerpt: 'I held a blue teapot', language: 'fr' },
+    { name: 'Pont', symbolId: 'bridge', meaning: 'Le trajet.', language: 'fr' },
+  ]);
+  assertEquals(result.reflectionQuestions, ['Que portais-tu ?']);
+  assertEquals(ANALYZE_DREAM_SCHEMA.properties.symbols.items.required.includes('sourceExcerpt'), true);
+  assertStringIncludes(buildAnalysisPrompt(transcript, 'French'), 'sourceExcerpt');
 });

@@ -119,6 +119,17 @@ describe('DreamSymbolSheet', () => {
     expect(mockUpdateDream.mock.calls[0][0].id).toBe(dreams[1].id);
   });
 
+  it('quotes the latest two actual accounts and falls back to the title for an edited dream', () => {
+    const journal = [night(8), night(10), night(12)].map((dream, i) => ({
+      ...dream, transcript: i === 1 ? 'New text' : 'I leave the lamp by the window.',
+      symbols: [{ ...dream.symbols![0], sourceExcerpt: 'I leave the lamp' }],
+    }));
+    openSymbol(journal, 'p:grandmother-lamp', null);
+    expect(screen.getByTestId('dreamSymbol.compare.' + journal[2].id).textContent).toContain('I leave the lamp');
+    expect(screen.getByTestId('dreamSymbol.compare.' + journal[1].id).textContent).toContain('Dream 10');
+    expect(screen.queryByTestId('dreamSymbol.compare.' + journal[0].id)).toBeNull();
+  });
+
   it('shows the dictionary neighbours the dreamer has dreamed, even in other dreams', () => {
     const journal = [
       { ...night(10), symbols: [{ name: 'Water', meaning: 'Deep.', symbolId: 'water' }] },

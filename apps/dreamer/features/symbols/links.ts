@@ -16,13 +16,13 @@ export type SymbolKind = 'dictionary' | 'personal';
 export type SymbolAppearance = { dream: DreamAnalysis; insight: DreamSymbolInsight };
 
 export type LinkedSymbol = {
-  /** `d:<dictionary id>`, `p:<personal key>` or, for an older reading, `n:<name>`. */
+  /** `d:<dictionary id>`, `p:<personal key>` `s:<separation id>` or, for an older reading, `n:<name>`. */
   linkKey: string;
   kind: SymbolKind;
   symbolId?: string;
   /** Set for a personal symbol named by a linking analysis; older readings have none. */
   personalKey?: string;
-  /** The dictionary's name in the reader's language, otherwise the one its readings use most. */
+  /** The dictionary's name in the reader's language, otherwise its latest name in that language, then the most common one. */
   name: string;
   /** Oldest first: the symbol's story through the journal. */
   appearances: SymbolAppearance[];
@@ -99,7 +99,10 @@ const getDictionaryNames = (): Map<string, string> => {
 };
 
 /** Where a symbol of a reading leads, or null when it names nothing. */
-export function symbolLinkKey(insight: Pick<DreamSymbolInsight, 'name' | 'symbolId' | 'key'>): string | null {
+export function symbolLinkKey(insight: Pick<DreamSymbolInsight, 'name' | 'symbolId' | 'key' | 'separatedId'>): string | null {
+  if (insight.separatedId && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(insight.separatedId)) {
+    return `s:${insight.separatedId}`;
+  }
   if (insight.symbolId && getSymbolById(insight.symbolId)) return `d:${insight.symbolId}`;
   if (insight.key) return getSymbolById(insight.key) ? `d:${insight.key}` : `p:${insight.key}`;
   const name = normalizeName(insight.name ?? '');
@@ -109,7 +112,7 @@ export function symbolLinkKey(insight: Pick<DreamSymbolInsight, 'name' | 'symbol
 }
 
 /** Where a symbol of a reading leads in this journal: an older reading's name may lead to the dreamer's own symbol. */
-export function resolveLinkKey(index: SymbolIndex, insight: Pick<DreamSymbolInsight, 'name' | 'symbolId' | 'key'>): string | null {
+export function resolveLinkKey(index: SymbolIndex, insight: Pick<DreamSymbolInsight, 'name' | 'symbolId' | 'key' | 'separatedId'>): string | null {
   const linkKey = symbolLinkKey(insight);
   return linkKey ? index.aliases.get(linkKey) ?? linkKey : null;
 }
@@ -183,6 +186,7 @@ export function buildSymbolIndex(dreams: readonly DreamAnalysis[], language: Sym
   const symbols = new Map<string, LinkedSymbol>();
   const pairs = new Map<string, Map<string, number>>();
   const names = new Map<string, Map<string, { name: string; count: number }>>();
+  const localizedNames = new Map<string, string>();
   let dreamCount = 0;
   const chronological = dreams.filter(isLinkableDream).sort((a, b) => a.id - b.id);
   const aliases = personalNameAliases(chronological);
@@ -216,6 +220,7 @@ export function buildSymbolIndex(dreams: readonly DreamAnalysis[], language: Sym
         // Readings word the same symbol differently; it keeps the name it goes by most often.
         const said = names.get(linkKey) ?? new Map<string, { name: string; count: number }>();
         const name = insight.name.trim();
+        if (insight.language === language) localizedNames.set(linkKey, name);
         const entry = said.get(normalizeName(name)) ?? { name, count: 0 };
         entry.count += 1;
         said.set(normalizeName(name), entry);
@@ -239,7 +244,7 @@ export function buildSymbolIndex(dreams: readonly DreamAnalysis[], language: Sym
       const entry = getSymbolById(symbol.symbolId);
       symbol.name = entry?.names[language] ?? entry?.names.en ?? symbol.name;
     } else {
-      symbol.name = commonestName(names.get(symbol.linkKey) ?? new Map(), symbol.name);
+      symbol.name = localizedNames.get(symbol.linkKey) || commonestName(names.get(symbol.linkKey) ?? new Map(), symbol.name);
     }
   }
   for (const symbol of symbols.values()) {
@@ -295,7 +300,7 @@ export function collectKnownSymbols(dreams: readonly DreamAnalysis[]): { key: st
   for (const dream of dreams.filter(isLinkableDream).sort((a, b) => a.id - b.id)) {
     const seen = new Set<string>();
     for (const insight of dream.symbols ?? []) {
-      const key = insight.key && !insight.symbolId && !getSymbolById(insight.key) ? insight.key : undefined;
+      const key = !insight.separatedId && insight.key && !insight.symbolId && !getSymbolById(insight.key) ? insight.key : undefined;
       if (!key || seen.has(key)) continue;
       seen.add(key);
       const entry = counts.get(key) ?? { names: new Map(), count: 0, newest: dream.id };
@@ -325,8 +330,33 @@ export function confirmPersonalSymbol(
   now: number = Date.now()
 ): DreamSymbolInsight[] | null {
   const symbols = dream.symbols ?? [];
-  if (!symbols.some((insight) => insight.key === personalKey && !insight.confirmedAt)) return null;
-  return symbols.map((insight) => (insight.key === personalKey && !insight.confirmedAt
+  if (!symbols.some((insight) => !insight.separatedId && insight.key === personalKey && !insight.confirmedAt)) return null;
+  return symbols.map((insight) => (!insight.separatedId && insight.key === personalKey && !insight.confirmedAt
     ? { ...insight, confirmedAt: now }
     : insight));
+}
+
+/** An edit can invalidate a previously verified quote. Never reconstruct one from the interpretation. */
+export function verifiedSymbolExcerpt({ dream, insight }: SymbolAppearance): string | undefined {
+  const quote = typeof insight.sourceExcerpt === 'string' ? insight.sourceExcerpt.trim() : '';
+  return quote && Array.from(quote).length <= 160 && dream.transcript.includes(quote) ? quote : undefined;
+}
+
+/** All mentions in one reading count as one appearance, so split and restore them together. */
+export function changeSymbolLink(
+  index: SymbolIndex,
+  dream: DreamAnalysis,
+  linkKey: string,
+  separatedId: string | null,
+): DreamSymbolInsight[] | null {
+  const symbol = index.symbols.get(linkKey);
+  if (!symbol || !dream.symbols || !symbol.appearances.some(item => item.dream === dream)) return null;
+  if (separatedId ? symbol.appearances.length < 2 : !linkKey.startsWith('s:')) return null;
+  return dream.symbols.map(insight => {
+    if (resolveLinkKey(index, insight) !== linkKey) return insight;
+    const updated = { ...insight };
+    if (separatedId) updated.separatedId = separatedId;
+    else delete updated.separatedId;
+    return updated;
+  });
 }

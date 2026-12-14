@@ -116,9 +116,9 @@ export function AnalysisReadingModal({ dream, imageUri, imageCacheKey, imageLoad
           ) : null)}
           {dream.reflectionQuestions?.length ? (
             <View style={styles.section} testID="analysis.reading.questions">
-              <Text accessibilityRole="header" style={[styles.sectionTitle, { color: tokens.text.primary }]}>{t('journal.detail.reflection_header')}</Text>
+              <Text accessibilityRole="header" style={[styles.sectionTitle, { color: tokens.text.primary }]}>{dream.reflectionQuestions.length === 1 ? t('journal.symbols.reflection') : t('journal.detail.reflection_header')}</Text>
               {dream.reflectionQuestions.map((question, index) => (
-                <Text key={`${index}-${question}`} style={[styles.question, { color: tokens.text.primary }]}>{`${index + 1}. ${question}`}</Text>
+                <Text key={`${index}-${question}`} style={[styles.question, { color: tokens.text.primary }]}>{dream.reflectionQuestions?.length === 1 ? question : `${index + 1}. ${question}`}</Text>
               ))}
             </View>
           ) : null}

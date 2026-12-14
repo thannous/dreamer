@@ -77,7 +77,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(sheet).toContainText(/a symbol is born/i);
     await app.screenshot('personal-symbol-being-born');
     await expect(screen.getByTestId('text.dreamSymbol.born', { visible: true }))
-      .toContainText('No dictionary knows it: it comes from this dream.');
+      .toContainText('This symbol comes from your dream.');
     await expect(sheet).toContainText('Followed in your journal');
     await settledMotion(browser);
     await app.screenshot('personal-symbol-born');
@@ -108,16 +108,34 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(sheet).not.toContainText(/a symbol is born/i);
     await expect(screen.getByTestId('text.dreamSymbol.status')).toContainText('In 2 of 7 dreams');
     await expect(sheet).toContainText('In your dreams');
+    await expect(sheet).toContainText('What changed');
+    await expect(screen.getByTestId(/^dreamSymbol\.compare\./, { visible: true })).toHaveCount(2);
     await expect(sheet).toContainText(/this dream/i);
     await expect(screen.getByTestId(/^dreamSymbol\.appearance\./, { visible: true })).toHaveCount(1);
     await settledMotion(browser);
+    await screen.getByTestId(/^dreamSymbol\.compare\./, { visible: true }).first().scrollIntoView();
     await app.screenshot('personal-symbol-thread');
+
+    // The correction is per occurrence, and reversible from the newly separated symbol.
+    await screen.getByTestId('btn.dreamSymbol.edit', { visible: true }).tap();
+    const separate = screen.getByTestId(/^dreamSymbol\.separate\./, { visible: true });
+    await expect(separate).toHaveCount(2);
+    await separate.first().tap();
+    await expect(sheet).toContainText('This appearance is tracked separately.');
+    await screen.getByTestId('btn.dreamSymbol.close', { visible: true }).tap();
+    await expect(screen.getByTestId('dream.symbol.d.water', { visible: true }))
+      .toHaveAttribute('aria-label', 'Water, In 2 of 7 dreams');
+    await screen.getByTestId(/^dream\.symbol\.s\./, { visible: true }).tap();
+    await screen.getByTestId('btn.dreamSymbol.restore', { visible: true }).tap();
+    await expect(screen.getByTestId('text.dreamSymbol.status')).toContainText('In 2 of 7 dreams');
 
     // Its companion from the dictionary opens in place, with the dictionary's landmarks.
     await screen.getByTestId('dreamSymbol.companion.d.water', { visible: true }).tap();
     await expect(screen.getByTestId('text.dreamSymbol.title')).toContainText('Water');
     await expect(sheet).toContainText(/dictionary symbol/i);
     await expect(sheet).toContainText('Landmarks');
+    await screen.getByTestId('btn.dreamSymbol.questions', { visible: true }).tap();
+    await expect(sheet).toContainText('Hide questions');
     await expect(screen.getByTestId('btn.dreamSymbol.readMore', { visible: true })).toBeVisible();
     await settledMotion(browser);
     await app.screenshot('dictionary-symbol-landmarks');

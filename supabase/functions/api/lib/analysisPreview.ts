@@ -1,3 +1,4 @@
+import { AI_LANGUAGES } from './aiLanguage.ts';
 import type { StructuredDreamAnalysis } from '../services/dreamAnalysis.ts';
 import { DREAM_THEME_VALUES } from './dreamThemes.ts';
 import { sha256Hex } from './sha256.ts';
@@ -37,7 +38,7 @@ export const PREVIEW_PAINTING_TIMEOUT_MS = 3 * 60 * 1000;
  * The languages an analysis job is admitted in (`admit_authenticated_analysis_job`): a reading
  * prepared in another could never be opened, so none is prepared.
  */
-export const PREVIEW_LANGUAGES: readonly string[] = ['en', 'fr', 'es', 'de', 'it'];
+export const PREVIEW_LANGUAGES: readonly string[] = AI_LANGUAGES;
 
 /** The reading's first sentence, as a free account reads it. */
 export function previewOpening(interpretation: string): string {

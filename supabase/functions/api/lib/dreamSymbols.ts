@@ -89,6 +89,7 @@ export const collectKnownDreamSymbols = (analysisDetails: readonly unknown[]): K
     if (!Array.isArray(symbols)) return;
     const inDream = new Set<string>();
     for (const symbol of symbols) {
+      if ((symbol as { separatedId?: unknown } | null)?.separatedId) continue;
       const key = normalizePersonalSymbolKey((symbol as { key?: unknown } | null)?.key);
       const name = boundedName((symbol as { name?: unknown } | null)?.name);
       if (!key || !name || inDream.has(key) || normalizeDreamSymbolId(key)) continue;

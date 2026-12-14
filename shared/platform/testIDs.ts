@@ -237,6 +237,9 @@ export const TID = {
     WhatsNewPrimary: 'btn.whatsNew.primary',
     WhatsNewLater: 'btn.whatsNew.later',
     DreamSymbolClose: 'btn.dreamSymbol.close',
+    DreamSymbolEdit: 'btn.dreamSymbol.edit',
+    DreamSymbolRestore: 'btn.dreamSymbol.restore',
+    DreamSymbolQuestions: 'btn.dreamSymbol.questions',
     DreamSymbolBack: 'btn.dreamSymbol.back',
     DreamSymbolAllDreams: 'btn.dreamSymbol.allDreams',
     DreamSymbolReadMore: 'btn.dreamSymbol.readMore',
@@ -255,6 +258,8 @@ export const TID = {
     SymbolItem: (id: string) => `symbol.item.${id}`,
     /** A symbol of a dream's reading, by its link: `d:water` is `dream.symbol.d.water`. */
     DreamSymbol: (linkKey: string) => `dream.symbol.${linkKey.replace(':', '.')}`,
+    DreamSymbolCompare: (dreamId: number) => `dreamSymbol.compare.${dreamId}`,
+    DreamSymbolSeparate: (dreamId: number) => `dreamSymbol.separate.${dreamId}`,
     DreamSymbolAppearance: (dreamId: number) => `dreamSymbol.appearance.${dreamId}`,
     DreamSymbolCompanion: (linkKey: string) => `dreamSymbol.companion.${linkKey.replace(':', '.')}`,
     DreamSymbolRelated: (linkKey: string) => `dreamSymbol.related.${linkKey.replace(':', '.')}`,

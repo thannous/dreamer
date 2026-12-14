@@ -69,6 +69,10 @@ Deno.test('only a reading of the same text and language is taken', async () => {
   assertEquals(await takePreparedReading(admin, { ...input, transcriptSha256: 'b'.repeat(64) }), null);
   assertEquals(await takePreparedReading(admin, { ...input, dreamId: 8 }), null);
 
+  rows[0].lang = 'pt';
+  assertEquals(await takePreparedReading(admin, { ...input, lang: 'pt' }), reading);
+  assertEquals(await takePreparedReading(admin, input), null);
+
   // A lookup that fails is no answer: the job is tried again instead of asking the model.
   const failing = { from: () => { const b = { select: () => b, eq: () => b, maybeSingle: async () => ({ data: null, error: { message: 'down' } }) }; return b; } };
   const error = await assertRejects(() => takePreparedReading(failing, input));

@@ -126,6 +126,12 @@ export interface DreamSymbolInsight {
   key?: string;
   /** When the dreamer first opened this personal symbol, which makes it theirs. */
   confirmedAt?: number;
+  /** Verbatim words checked against this dream, never an interpretation. */
+  sourceExcerpt?: string;
+  /** Language of the generated label, independent of the original story. */
+  language?: string;
+  /** A user-separated occurrence. Keep the original key/id intact for undo. */
+  separatedId?: string;
 }
 
 export interface DreamEmotionInsight {

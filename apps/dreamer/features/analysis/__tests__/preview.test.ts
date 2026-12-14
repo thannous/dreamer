@@ -77,6 +77,7 @@ it('mock mode prepares a fixed preview whose band arrives after the reading', as
     expect((await fetchAnalysisPreview({ remoteDreamId: 9, lang: 'fr' })).state).toBe('available');
     const prepared = await fetchAnalysisPreview({ remoteDreamId: 9, lang: 'fr', prepare: true });
     expect(prepared.preview?.image).toEqual({ state: 'painting', bandUrl: null });
+    expect((await fetchAnalysisPreview({ remoteDreamId: 9, lang: 'pt-BR' })).preview?.title).toBe('O rio de vidro');
     jest.setSystemTime(Date.parse('2026-10-22T07:00:05Z'));
     expect((await fetchAnalysisPreview({ remoteDreamId: 9, lang: 'fr' })).preview?.image.state).toBe('ready');
     // Another dream waits for the next week, as with the api.

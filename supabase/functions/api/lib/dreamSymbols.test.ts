@@ -54,3 +54,12 @@ Deno.test('a key that is a dictionary id is not a personal symbol and takes none
     { symbols: [{ name: 'Le moulin', meaning: 'x', key: 'windmill' }] },
   ]), [{ key: 'windmill', name: 'Le moulin' }]);
 });
+
+Deno.test('a separated occurrence never introduces a key or passes its excerpt to the next analysis', () => {
+  const personal = { name: 'Théière', key: 'teapot', sourceExcerpt: 'Je la porte.', language: 'fr' };
+  const detached = { ...personal, separatedId: 'c0e0d124-afcf-407d-b0da-2bfaa70fc45e' };
+  assertEquals(collectKnownDreamSymbols([{ symbols: [detached] }]), []);
+  assertEquals(collectKnownDreamSymbols([{ symbols: [detached] }, { symbols: [personal] }]), [
+    { name: 'Théière', key: 'teapot' },
+  ]);
+});
