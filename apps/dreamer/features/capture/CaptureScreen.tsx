@@ -36,7 +36,6 @@ import { useKeyboardVisible } from '@/apps/dreamer/core/hooks/useKeyboardVisible
 import { useQuota } from '@/apps/dreamer/features/quota/useQuota';
 import { getSavedAnalysisAction } from '@/apps/dreamer/features/quota/savedAnalysisAccess';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
-import { SIGN_IN_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useRecordingDraftPersistence } from '@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence';
 import { useRecordingSession } from '@/apps/dreamer/core/speech/useRecordingSession';
@@ -148,7 +147,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   // This screen's own scroll, published to its header painting and title.
   const onHeaderScroll = useHeaderScroll();
   const { dreams } = useDreamsData();
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
 
   const { colors, mode } = useTheme();
   const { language } = useLanguage();
@@ -2008,10 +2007,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                 prominentTitle={!isCompactLandscape}
                 variant={isCompactLandscape || shortPortrait ? 'standard' : 'tab'}
                 titleKey="nav.capture_dream"
-                actionLink={!user && !authLoading && !interactionDisabled && !isPreparingRecording
-                  && !isVoiceListening && dictationIntent !== 'listening' && !captureReview && !editableCapture
-                  ? { label: t('settings.account.button.sign_in'), onPress: () => router.push(SIGN_IN_ROUTE) }
-                  : undefined}
+                showSignIn={!interactionDisabled && !isPreparingRecording && !isVoiceListening
+                  && dictationIntent !== 'listening' && !captureReview && !editableCapture}
                 actions={isDesktopWeb ? [] : [{
                   icon: 'gear',
                   onPress: openQuickSettings,

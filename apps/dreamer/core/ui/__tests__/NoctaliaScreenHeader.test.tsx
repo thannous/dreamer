@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import React from 'react';
 
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
+import { GuestSignInContext } from '@/apps/dreamer/core/navigation/GuestSignInContext';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
 jest.mock('@/apps/dreamer/core/ui/NightSkyBand', () => ({ NightSkyBand: () => null }));
@@ -96,6 +97,7 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
 
 jest.mock('@/shared/design/noctaliaDesign', () => ({
   getNoctaliaDesignTokens: () => ({
+    accent: { text: '#4a2f1b' },
     action: {
       primary: '#d4a574',
       primaryBorder: '#ead4b4',
@@ -127,6 +129,24 @@ const nativeStyle = (element: Element | null) => {
 };
 
 describe('NoctaliaScreenHeader responsive actions', () => {
+  it('offers guest sign-in on tabs, hiding it during capture and on secondary screens', () => {
+    const signIn = jest.fn();
+    const header = (variant: 'tab' | 'standard', showSignIn?: boolean) => (
+      <GuestSignInContext.Provider value={signIn}>
+        <NoctaliaScreenHeader titleKey="nav.capture_dream" variant={variant} showSignIn={showSignIn} />
+      </GuestSignInContext.Provider>
+    );
+    const view = render(header('tab'));
+    fireEvent.click(screen.getByRole('link', { name: 'settings.account.button.sign_in' }));
+    expect(signIn).toHaveBeenCalledTimes(1);
+    view.rerender(header('tab', false));
+    expect(screen.queryByRole('link')).toBeNull();
+    view.rerender(header('standard'));
+    expect(screen.queryByRole('link')).toBeNull();
+    view.rerender(header('standard', true));
+    expect(screen.getByRole('link')).toBeTruthy();
+  });
+
   it.each([
     [320, 1, 3, false],
     [375, 1, 3, false],

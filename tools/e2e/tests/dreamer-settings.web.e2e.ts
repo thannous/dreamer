@@ -86,6 +86,55 @@ test('after sign-out Capture and Today offer sign-in without opening settings', 
   await expect(signIn).toHaveCount(0);
 });
 
+test('guest tab headers offer the same sign-in and return to the selected tab', async ({ page }, info) => {
+  await page.goto('/');
+  await leaveOnboarding(page);
+  await expect(page.getByTestId('screen.recording')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const [tab, screen] of [['journal', 'journal'], ['stats', 'trends'], ['explore', 'explore']]) {
+    await page.getByTestId(`tab.${tab}`).filter({ visible: true }).click();
+    const active = page.getByTestId(`screen.${screen}`).filter({ visible: true });
+    await expect(active).toBeVisible();
+    if (tab === 'journal') await expect(active.getByTestId('journal-first-page')).toBeVisible();
+    const link = active.getByRole('link', { name: 'Se connecter', exact: true });
+    await expect(link).toBeInViewport({ ratio: 0.99 });
+    const gear = active.getByRole('button', { name: 'Paramètres', exact: true });
+    const left = (await link.boundingBox())!;
+    const right = (await gear.boundingBox())!;
+    expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+    expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+    await page.screenshot({ path: info.outputPath(`guest-${screen}.png`), animations: 'disabled' });
+    await link.click();
+    await expect(page.getByTestId('btn.auth.signIn')).toHaveText('Se connecter');
+    await expect(page.getByTestId('auth.switchMode')).toHaveText('Créer un compte');
+    await page.getByTestId('settings.back').click();
+    await expect(active).toBeVisible();
+  }
+});
+
+test('guest tab headers keep sign-in beside journal settings after the first dream', async ({ page }, info) => {
+  await page.goto('/');
+  await leaveOnboarding(page);
+  const story = 'Une étoile traverse la mer et se pose sur une île.';
+  await page.getByTestId('input.dreamTranscript').fill(story);
+  await page.getByTestId('btn.saveDream').click();
+  await expect(page.getByTestId('component.transcriptCard')).toContainText(story);
+  await page.getByTestId('btn.navigateJournal').click();
+  const journal = page.getByTestId('screen.journal').filter({ visible: true });
+  await expect(journal.getByTestId(/^dream\.item\./).first()).toBeVisible();
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(journal.getByTestId('journal-search-chrome')).toHaveCount(width === 390 ? 1 : 0);
+    const signIn = journal.getByRole('link', { name: 'Se connecter', exact: true });
+    await expect(signIn).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: info.outputPath(`journal-${width}.png`), animations: 'disabled' });
+    await signIn.click();
+    await expect(page.getByTestId('btn.auth.signIn')).toBeVisible();
+    await page.getByTestId('screen.account').getByTestId('settings.back').click();
+    await expect(journal).toBeVisible();
+  }
+});
+
 test('a guest can enable only weekends and open signup separately from Plus', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await leaveOnboarding(page);

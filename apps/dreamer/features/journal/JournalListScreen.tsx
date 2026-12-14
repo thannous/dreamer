@@ -3,6 +3,7 @@ import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } 
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
+import { useGuestSignIn } from '@/apps/dreamer/core/navigation/GuestSignInContext';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
 import { getDreamIdentityKey, matchesDreamTarget } from '@/apps/dreamer/core/dream/identity';
 import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
@@ -16,7 +17,7 @@ import { JournalCompactRow } from '@/apps/dreamer/features/journal/ui/JournalCom
 import { DreamShareComposer } from '@/apps/dreamer/features/journal/share/DreamShareComposer';
 import { takeDreamStoryEpilogue } from '@/apps/dreamer/features/journal/story/epilogue';
 import { EmptyState } from '@/apps/dreamer/features/journal/ui/EmptyState';
-import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
+import { HeaderSignInLink, NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { JournalFirstPage } from '@/apps/dreamer/features/journal/ui/JournalFirstPage';
 import { useJournalListPagination } from '@/apps/dreamer/features/journal/useJournalListPagination';
 import { keyboardCoversWindow } from '@/apps/dreamer/core/hooks/useKeyboardVisible';
@@ -114,6 +115,7 @@ export function JournalListScreen() {
   const { dreams, completeness, localFirstPage, remotePreviewAllowed, loadRemoteDreamForPreview, persistenceState, refreshState, reloadDreams, retryPersistence, toggleFavorite } = useDreams();
   const { colors, mode } = useTheme();
   const openQuickSettings = useQuickSettings();
+  const signIn = useGuestSignIn();
   const { t, currentLang } = useTranslation();
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
   // Pull to refresh re-reads the account journal: a dream saved on another
@@ -1220,6 +1222,9 @@ export function JournalListScreen() {
             />
           </View>
           <View className="shrink-0 flex-row items-center gap-2">
+            {isDesktopLayout && signIn ? (
+              <HeaderSignInLink onPress={signIn} textStyle={{ color: noctalia.text.primary }} />
+            ) : null}
             {isDesktopLayout ? <PressableScale
               onPress={openQuickSettings}
               haptic="selection"

@@ -1,5 +1,4 @@
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
-import { SIGN_IN_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { router, useFocusEffect, useIsFocused } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -137,7 +136,7 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const scrollPerf = useScrollIdle();
   const { dreams, loaded: dreamsLoaded } = useDreamsData();
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
   const draftScope = useRecordingDraftScope();
   const { tier, usage, loading: quotaLoading, error: quotaError } = useQuota();
   const freeAnalysesNudge = getFreeAnalysesNudge({
@@ -376,7 +375,6 @@ export function HomeScreen() {
         >
           <ScreenContainer maxWidth={tabletLayout.maxWidth ?? 760} desktopPaddingHorizontal={0} className={isDesktopLayout ? 'px-8' : undefined}>
             <TodayHero state={todayState} dream={today?.featuredDream ?? null} now={now}
-              onSignIn={!user && !authLoading ? () => router.push(SIGN_IN_ROUTE) : undefined}
               onPressCta={handleTodayCta} onOpenSettings={openQuickSettings} />
             {tabletLayout.twoColumns ? (
               // On a tablet on its side, the nights read beside what comes back and what to do next.
