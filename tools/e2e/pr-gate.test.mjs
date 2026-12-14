@@ -16,6 +16,18 @@ test('docs-only and non-app diffs skip both gates', () => {
   assert.match(decideSmoke(files).reason, /FUMEE SAUTEE/);
 });
 
+test('light admission runs the selector again and cannot admit a newly required browser', async () => {
+  for (const mode of ['parcours', 'smoke']) {
+    let runs = 0;
+    const execute = () => { runs++; return 0; };
+    const ready = { get ok() { assert.fail('Chromium readiness started on the light slot'); } };
+    const options = { noBrowser: true, model: true };
+    assert.equal(await gate(mode, '.', ['README.md'], ready, options, execute), 0);
+    assert.equal(await gate(mode, '.', ['apps/dreamer/core/ui/Toast.tsx'], ready, options, execute), 1);
+    assert.equal(runs, 0);
+  }
+});
+
 test('a Dreamer recording change runs parcours and smoke on web', () => {
   const files = ['app/recording.tsx', 'README.md'];
   assert.deepEqual(decideParcours(files, { model: false }).products, ['dreamer']);
@@ -345,6 +357,17 @@ test('smoke runs the tagged Dreamer journeys once, without bug bash, and stops a
   assert.equal(await gate('smoke', '/unused', ['app/recording.tsx'], { ok: true }, {}, execute), 1);
   assert.deepEqual(calls, [{ product: 'dreamer', args: ['--tag', 'smoke', '--exclude-tag', 'bugbash', '--max-failures', GATE_MAX_FAILURES] }]);
   assert.ok(Number(GATE_MAX_FAILURES) >= 1);
+});
+
+test('Metro shares its budget across concurrent lanes for both single and queued contexts', async () => {
+  for (const [mode, budget, lanes] of [['smoke', 12, 1], ['parcours', 8, 2], ['parcours', 1, 1]]) {
+    const calls = [];
+    const execute = (_root, _product, _args, environment) => { calls.push(environment); return 0; };
+    const status = await gate(mode, '/unused', ['apps/dreamer/core/ui/Toast.tsx'], { ok: true }, { model: true, budget }, execute);
+    assert.equal(status, 0);
+    assert.equal(calls.length, mode === 'smoke' ? 1 : 5);
+    for (const env of calls) assert.equal(env.VERIFY_LOCAL_PR_LANES, String(lanes));
+  }
 });
 
 test('model selection retains Dreamer language passes and the Lucid campaign', async () => {
