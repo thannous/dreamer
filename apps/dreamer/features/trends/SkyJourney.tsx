@@ -40,13 +40,12 @@ function NightScene({ sky, period, lit, moving, reduced, onOpenDream, t, formatD
 
   return (
     <View style={styles.night} testID="trends.voyage">
-      {scene !== 'aurora' ? (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill} renderToHardwareTextureAndroid={moving && scene === 'orbit'}>
-          <Image source={scene === 'passages' ? require('@/assets/images/onboarding-reverie-background.webp')
-            : require('@/assets/images/dreamer/symbols-v1.webp')} contentFit="cover" contentPosition="center"
+      {scene === 'passages' ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Image source={require('@/assets/images/onboarding-reverie-background.webp')} contentFit="cover"
             accessible={false} style={StyleSheet.absoluteFill} />
           <LinearGradient style={StyleSheet.absoluteFill} colors={['rgba(5,7,23,0.94)', 'rgba(20,14,39,0.29)', skyInk.blue, skyInk.blue]}
-            locations={[0, 0.41, 0.76, 1]} pointerEvents="none" />
+            locations={[0, 0.41, 0.76, 1]} />
         </View>
       ) : null}
       <View style={styles.header}>

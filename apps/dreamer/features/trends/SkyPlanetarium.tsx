@@ -10,7 +10,8 @@ import { EASING, SPRING } from '@/shared/ui/motion/motion';
 import { SkyPager, SkyPortrait, skyInk, skyType, type SkyScene } from './SkyControls';
 import { orbitPoint, SKY_PAGE_SIZE } from './skyWorlds';
 
-// The back and front halves of the rings stay fixed as the globe rotates between them.
+// The opaque back layer bakes the nebula, starlight and distant rings into one draw.
+// The planet turns between it and the transparent foreground arc.
 const PLANETS = [
   require('@/assets/images/dreamer/sky/orbit-0.webp'),
   require('@/assets/images/dreamer/sky/orbit-1.webp'),

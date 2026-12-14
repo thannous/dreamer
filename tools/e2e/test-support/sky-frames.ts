@@ -28,10 +28,13 @@ export async function recordSkyFrames(screen: TestFixtures['screen']) {
   const rect = await scene.boundingBox();
   if (!rect) throw new Error('Planetarium is outside the viewport');
   const at = (fraction: number) => ({ x: rect.x + rect.width * fraction, y: rect.y + rect.height / 2 });
-  await wait(1200); // Keep the arrival outside both measurement windows.
-  await sample('idle', () => wait(2000));
-  await sample('swipe', async () => {
-    await screen.swipe({ from: at(0.7), to: at(0.3), duration: 900 });
-    await screen.swipe({ from: at(0.3), to: at(0.65), duration: 800 });
-  });
+  // Keep the initial arrival and the spring after a gesture outside the idle samples.
+  for (let pass = 1; pass <= 3; pass++) {
+    await wait(1200);
+    await sample(`idle-${pass}`, () => wait(2000));
+    await sample(`swipe-${pass}`, async () => {
+      await screen.swipe({ from: at(0.7), to: at(0.3), duration: 900 });
+      await screen.swipe({ from: at(0.3), to: at(0.65), duration: 800 });
+    });
+  }
 }
