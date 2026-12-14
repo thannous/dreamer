@@ -136,7 +136,7 @@ test('a reverie follows the French water atlas from its cover to a scene and the
     document.querySelector('.symbol-hero .slp-flash')?.getAnimations()[0]?.playState ?? null);
   await expect.poll(lightState).toBe('running');
   const extract = () => browser.evaluate(() => document.querySelector('.rv-extract')!.textContent);
-  await screen.getByRole('button', { name: 'Rêver', exact: true }).tap();
+  await screen.getByRole('button', { name: 'Voir les scènes en plein écran', exact: true }).tap();
   await expect(screen.getByRole('dialog', { name: 'Eau' })).toBeVisible();
   await expect.poll(lightState).toBe('paused');
   expect(await browser.evaluate(() => !!document.querySelector('.symbol-hero .rv-light'))).toBe(false);
@@ -154,9 +154,49 @@ test('a reverie follows the French water atlas from its cover to a scene and the
   await expect(screen.getByRole('button', { name: 'Lire le rêve' })).toBeVisible();
   expect(await browser.evaluate(() => document.querySelectorAll('.rv-picks button').length)).toBe(3);
   await browser.locator('.rv-close').tap();
-  await expect.poll(lightState).toBe('running');
   await expect.poll(() => browser.evaluate(() =>
     !document.querySelector('.rv-reader') && document.activeElement?.matches('.rv-open') === true)).toBe(true);
+  // The scene button is below the fold. The cover only animates in view.
+  await expect.poll(lightState).toBe('paused');
+  await browser.evaluate(scrollToY, 0);
+  await expect.poll(lightState).toBe('running');
+});
+
+test('the mobile navigation follows a reading chapter and opens its territory', async ({ app, browser }) => {
+  await serveCleanUrls(browser);
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open('/fr/blog/signification-reves-recurrents.html');
+  await browser.locator('.reading-index summary').tap();
+  await browser.locator('.reading-index a[href="#causes"]').tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const top = document.getElementById('causes')!.getBoundingClientRect().top;
+    const nav = document.querySelector('.reading-nav')!.getBoundingClientRect();
+    return location.hash === '#causes' && !document.querySelector('.reading-index[open]')
+      && top >= nav.bottom && top < innerHeight / 2;
+  })).toBe(true);
+  await browser.setViewport({ width: 1366, height: 880 });
+  await expect(browser.locator('.reading-index[open] a[href="#causes"]')).toBeVisible();
+  await browser.locator('.reading-region').tap();
+  await expect.poll(() => browser.evaluate(() => location.hash)).toBe('#atlas-ocean');
+  await expect(browser.locator('#atlas-ocean .ob-guides')).toBeVisible();
+});
+
+test('the mobile navigation opens questions and the full article archive', async ({ app, browser }) => {
+  await serveCleanUrls(browser);
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open('/fr/');
+  await expect(browser.locator('#navbar .rv-open, #navbar a[href="/fr/a-propos"]')).toHaveCount(0);
+  await expect(browser.locator('#navDesktopLinks .noctalia-nav-map span')).toHaveText('Guide interactif');
+  await expect(browser.locator('#navDesktopLinks .noctalia-nav-map span')).toBeVisible();
+  await browser.locator('#mobileMenuButton').tap();
+  await browser.locator('#mobileMenuPanel [data-explore="understand"]').tap();
+  await expect(browser.locator('.guides-questions a')).toHaveCount(3);
+  await expect(browser.locator('.guides-questions a[href="/fr/blog/signification-reves-recurrents"]')).toBeVisible();
+  await browser.locator('.guides-jump').tap();
+  await expect.poll(() => browser.evaluate(() => location.pathname)).toBe('/fr/blog/');
+  await expect(browser.locator('#navDesktopLinks [data-explore="understand"][aria-current]')).toHaveCount(1);
 });
 
 for (const [width, height] of [[390, 844], [1440, 900]]) {
@@ -221,7 +261,7 @@ test('a mobile reverie opens the Portuguese journal directly and respects reduce
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport({ width: 390, height: 844 });
   await app.open('/pt-br/guides/');
-  await screen.getByRole('button', { name: 'Sonhar', exact: true }).tap();
+  await screen.getByRole('button', { name: 'Ler um sonho ilustrado', exact: true }).tap();
   await expect(browser.locator('.rv-reader[open]')).toBeVisible();
   await screen.getByRole('button', { name: 'Próximo sonho' }).tap();
   await expect(browser.locator('.rv-picks button:nth-child(2)[aria-current="true"]')).toBeVisible();

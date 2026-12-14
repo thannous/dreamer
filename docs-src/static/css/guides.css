@@ -29,7 +29,7 @@
   outline-offset: 4px;
 }
 
-/* One clear choice in the sky, then room for each painting. */
+/* Start with the reader's question, then offer the illustrated themes. */
 .guides-hero {
   --scene-edge: var(--guide-edge);
   --scene-height: clamp(29rem, 67svh, 58rem);
@@ -38,6 +38,54 @@
 }
 
 .guides-hero .guides-lede { max-width: 40ch; }
+.guides-kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-3);
+  margin-bottom: var(--oh-space-4);
+  font-size: var(--oh-text-xs);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--oh-champagne);
+}
+.guides-kicker::after {
+  content: '';
+  width: var(--oh-space-16);
+  height: 1px;
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+.guides-kicker + .guides-title { --scene-title: clamp(2.1rem, 5vw, 5rem); }
+.guides-kicker + .guides-title::before { display: none; }
+.guides-kicker + .guides-title em { display: block; }
+.guides-questions {
+  max-width: var(--oh-reading);
+  margin-top: var(--art-spacing);
+  border-top: 1px solid var(--oh-line-strong);
+}
+.guides-questions a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oh-space-3);
+  padding-block: var(--oh-space-4);
+  min-height: var(--oh-control);
+  font-size: var(--scene-intro);
+  line-height: 1.4;
+  border-bottom: 1px solid var(--oh-line-strong);
+  text-wrap: pretty;
+}
+.guides-questions a:is(:hover, :focus-visible), .guides-questions svg { color: var(--oh-champagne); }
+.guides-questions + .guide-actions .guides-dictionary-cta {
+  padding: 0;
+  background: none;
+  color: var(--oh-ivory-80);
+  box-shadow: none;
+}
+.guides-questions + .guide-actions a:hover { color: var(--oh-ivory); }
+@media (prefers-reduced-motion: no-preference) {
+  .guides-questions svg { transition: transform var(--oh-fast) var(--oh-ease-out); }
+  .guides-questions a:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+}
 .guide-actions {
   display: flex;
   align-items: center;
@@ -59,7 +107,7 @@
   text-align: center;
 }
 
-.guide-actions svg, .guides-card-meta svg { width: 1.15em; height: 1.15em; flex: none; }
+:is(.guides-kicker, .guides-questions, .guide-actions, .guides-card-meta) svg { width: 1.15em; height: 1.15em; flex: none; }
 .guides-dictionary-cta {
   padding: var(--oh-space-4) var(--oh-space-6);
   background: linear-gradient(115deg, var(--oh-champagne-light), var(--oh-champagne));
@@ -203,6 +251,8 @@
     --scene-foot: var(--oh-space-4);
   }
   .guides-hero .guides-lede { margin-top: var(--oh-space-3); }
+  .guides-kicker + .guides-title { --scene-title: clamp(1.95rem, 9.5vw, 4rem); }
+  .guides-questions a { padding-block: var(--oh-space-3); }
   .guide-actions { margin-top: var(--oh-space-4); gap: var(--oh-space-2) var(--oh-space-4); }
 }
 
@@ -212,6 +262,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .guide-actions { flex-direction: column; align-items: stretch; gap: var(--oh-space-1); }
+  .guides-questions + .guide-actions { flex-direction: row; gap: var(--oh-space-4); margin-top: var(--oh-space-2); }
   .guides-card { min-height: 17rem; }
   .guides-card-desc { min-block-size: auto; font-size: var(--oh-text-base); }
 }

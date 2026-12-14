@@ -20,11 +20,12 @@ describe('docs shared components', () => {
     expect(html).toContain('<nav');
     expect(html).toContain('id="navbar"');
     expect(html).toContain('Noctalia');
-    expect(html).toContain('>Articles</a>');
-    expect(html).toContain('>Guides</a>');
-    expect(html).toContain('>Dictionnaire</a>');
-    expect(html).toContain('>Carte des rêves</span>');
-    expect(html).toContain('À propos');
+    expect(html).toContain('>Comprendre mes rêves</a>');
+    expect(html).not.toContain('>Guides</a>');
+    expect(html).toContain('>Chercher un symbole</a>');
+    expect(html).toContain('>Guide interactif</span>');
+    expect(html).not.toContain('À propos');
+    expect(html).not.toContain('rv-open');
     expect(html).toContain('Télécharger l&#39;app');
   });
 
@@ -69,20 +70,21 @@ describe('docs shared components', () => {
     expect(html).toContain('<footer class="site-footer landing-footer');
     expect(html).toContain('Noctalia');
     expect(html).toContain('Ressources');
-    expect(html).toContain('>Articles</a>');
+    expect(html).toContain('>Comprendre mes rêves</a>');
     expect(html).toContain('>Guides</h5>');
-    expect(html).toContain('>Dictionnaire</a>');
+    expect(html).toContain('>Chercher un symbole</a>');
+    expect(html).toContain('>À propos</a>');
     expect(html).toContain('Symboles populaires');
     expect(html).toContain('Suppression de compte');
   });
 
   it.each([
-    ['en', 'Articles', 'Guides', 'Dictionary', 'Dream map'],
-    ['fr', 'Articles', 'Guides', 'Dictionnaire', 'Carte des rêves'],
-    ['es', 'Artículos', 'Guías', 'Diccionario', 'Mapa de los sueños'],
-    ['de', 'Artikel', 'Ratgeber', 'Traumlexikon', 'Traumkarte'],
-    ['it', 'Articoli', 'Guide', 'Dizionario', 'Mappa dei sogni'],
-    ['pt-br', 'Guias', 'Dicionário'],
+    ['fr', 'Comprendre mes rêves', 'Chercher un symbole', 'Guide interactif'],
+    ['en', 'Understand my dreams', 'Find a symbol', 'Interactive guide'],
+    ['de', 'Träume verstehen', 'Symbol suchen', 'Interaktiver Guide'],
+    ['es', 'Entender mis sueños', 'Buscar un símbolo', 'Guía interactiva'],
+    ['it', 'Capire i miei sogni', 'Cercare un simbolo', 'Guida interattiva'],
+    ['pt-br', 'Entender meus sonhos', 'Buscar um símbolo'],
   ])('shares the available %s reading links in order across header, menu and footer', (lang, ...labels) => {
     const { createRenderContext } = require('./docs-components/context');
     const { renderNavigation } = require('./docs-components/navigation');

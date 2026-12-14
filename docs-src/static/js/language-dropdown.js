@@ -131,6 +131,7 @@
         (event.key === 'Escape' || event.key === 'Esc') &&
         dropdownButton.getAttribute('aria-expanded') === 'true'
       ) {
+        event.preventDefault();
         closeDropdown();
         dropdownButton.focus();
       }

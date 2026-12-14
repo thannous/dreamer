@@ -1,4 +1,6 @@
 import { readingConnection } from './connection';
+import { atlasNavigation } from './navigation';
+import { passage } from './passage';
 import { lightTrails } from './trails';
 
 // The map is a separate layer. The reader stays in place, including the
@@ -10,7 +12,7 @@ export function enableAtlas(reduced, reader) {
   const map = document.getElementById('atlas');
   const lens = document.querySelector('.ob-lens');
   const resume = map.querySelector('.ob-resume');
-  const menu = map.querySelector('.ob-menu');
+  const navigation = atlasNavigation(dialog);
   // Only offer Back for a real navigation from another page on this site.
   // An article link shared with #atlas must work in a fresh tab, too.
   const source = document.referrer && new URL(document.referrer);
@@ -27,6 +29,7 @@ export function enableAtlas(reduced, reader) {
   dialog.append(map, lens);
   const trails = lightTrails(map, reduced);
   const drawConnection = readingConnection(map, trails);
+  const journey = passage(dialog, map, lens, reduced, readFromStart);
   const plainClick = event => !event.defaultPrevented && !event.button && !event.metaKey &&
     !event.ctrlKey && !event.altKey && !event.shiftKey;
 
@@ -38,10 +41,12 @@ export function enableAtlas(reduced, reader) {
   }
 
   function select(place) {
+    navigation.select(place);
     for (const pin of pins) {
       pin.setAttribute('aria-pressed', String(pin.dataset.place === place));
     }
     for (const panel of panels) panel.hidden = panel.id !== 'atlas-' + place;
+    journey.prepare(panels.find(panel => !panel.hidden));
     map.classList.toggle('ob-switched', dialog.open);
   }
 
@@ -77,8 +82,9 @@ export function enableAtlas(reduced, reader) {
       const label = reading ? resume.dataset.resume : fromSite ? resume.dataset.back : resume.dataset.read;
       resume.firstElementChild.textContent = label;
       resume.setAttribute('aria-label', label);
-      resume.toggleAttribute('data-resuming', reading);
+      resume.title = label;
       resume.toggleAttribute('data-back-link', !reading && !!fromSite);
+      navigation.show();
       root.classList.add('ob-exploring');
       switchView('map');
       dialog.showModal();
@@ -90,13 +96,14 @@ export function enableAtlas(reduced, reader) {
   }
 
   function sync() {
+    journey.cancel();
     const place = location.hash === '#atlas' ? places[0] : location.hash.replace(/^#atlas-/, '');
     if (places.includes(place)) open(place, false);
     else if (dialog.open) {
       stop();
-      menu.open = false;
       dialog.close();
       root.classList.remove('ob-exploring');
+      navigation.restore();
       // Some engines restore a URL fragment to its heading, even when the
       // history entry was left several paragraphs further down the page.
       if (bookmark?.position && bookmark.from === history.state?.obReader) {
@@ -181,6 +188,12 @@ export function enableAtlas(reduced, reader) {
     link.addEventListener('click', event => {
       if (!plainClick(event)) return;
       event.preventDefault();
+      if (dialog.open) {
+        switchView('map');
+        drawConnection();
+        map.querySelector('.ob-place[aria-pressed="true"]').focus({ preventScroll: true });
+        return;
+      }
       prepare();
       // Pair these two local history entries. A traversal can skip several
       // chapters, including entries with the same fragment, in one action.
@@ -191,20 +204,18 @@ export function enableAtlas(reduced, reader) {
     });
   }
   dialog.addEventListener('click', event => {
-    if (event.target.closest('.ob-toolbar [data-explore="map"]') && plainClick(event)) {
-      event.preventDefault();
-      switchView('map');
-      drawConnection();
-      map.querySelector('.ob-place[aria-pressed="true"]').focus({ preventScroll: true });
+    const link = event.target.closest('.ob-guides a');
+    if (link && plainClick(event)) {
+      stop();
+      journey.enter(event, link);
+    } else if (event.target.closest('a, button, summary')) {
+      journey.cancel();
     }
-    if (!event.target.closest('.ob-menu summary')) menu.open = false;
   });
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
-    if (menu.open) {
-      menu.open = false;
-      menu.querySelector('summary').focus();
-    } else if (map.dataset.view === 'list') {
+    if (journey.cancel()) return;
+    if (map.dataset.view === 'list') {
       switchView('map');
       drawConnection();
       views.querySelector('[data-view="list"]').focus();

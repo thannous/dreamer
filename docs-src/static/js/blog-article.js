@@ -9,6 +9,56 @@
     }
   };
 
+  const index = document.querySelector('.reading-index');
+  if (index) {
+    // Native fragment links also work before JS, on reload and with Back.
+    const wide = matchMedia('(min-width: 64.01rem)');
+    const rail = index.closest('nav');
+    const summary = index.querySelector('summary');
+    const entries = Array.from(index.querySelectorAll('.toc-link'), link => ({
+      link, target: getHashTarget(link.hash),
+    })).filter(entry => entry.target);
+    const adapt = () => { index.open = wide.matches; };
+    adapt();
+    wide.addEventListener('change', adapt);
+    document.addEventListener('click', event => {
+      if (!wide.matches && index.open && (!index.contains(event.target) || event.target.closest('a'))) {
+        index.open = false;
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && index.open && !wide.matches) {
+        index.open = false;
+        summary.focus({ preventScroll: true });
+      }
+    });
+
+    let active = entries[0];
+    const update = () => {
+      const current = entries.findLast(entry => entry.top <= scrollY) || entries[0];
+      if (!current || active === current) return;
+      active?.link.removeAttribute('aria-current');
+      current.link.setAttribute('aria-current', 'location');
+      active = current;
+      if (wide.matches && index.open) {
+        const list = current.link.closest('ol');
+        const row = current.link.getBoundingClientRect();
+        const box = list.getBoundingClientRect();
+        if (row.bottom > box.bottom || row.top < box.top) list.scrollTop += row.top - box.top;
+      }
+    };
+    const measure = () => {
+      const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      for (const entry of entries) entry.top = entry.target.getBoundingClientRect().top + scrollY - offset - 2;
+      update();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail.closest('article'));
+    window.addEventListener('scroll', update, { passive: true });
+    return;
+  }
+
   const scrollToHash = (smooth = false) => {
     const target = getHashTarget();
     if (!target) return;

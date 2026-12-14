@@ -180,11 +180,15 @@ const COPY = {
 
 const GUIDE_HUB_UI = {
   en: {
-    eyebrow: 'Dream guides',
-    heroIntro: 'A door, a feeling, a familiar face. Explore the images that stayed with you when you woke up.',
-    primaryCta: 'Explore the guides',
-    secondaryCta: 'Open dictionary',
-    chooseTitle: 'Where would you like to start?',
+    eyebrow: 'Your questions',
+    title: ['What would you like', 'to understand?'],
+    questions: {
+      'blog.recurring-dreams-meaning': 'Why do I keep having this dream?',
+      'blog.how-to-remember-dreams': 'How can I remember my dreams?',
+      'blog.dream-meanings': 'What do the images in my dream mean?',
+    },
+    allArticles: 'All articles',
+    chooseTitle: 'Explore by topic',
     chooseIntro: 'Start with the dictionary or explore practical guides by theme.',
     featuredLabel: 'Dream dictionary',
     dictionarySummary: 'Access our dictionary of {symbolCount} dream symbols with meanings and reflection prompts.',
@@ -204,11 +208,15 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Learn to become aware and orient your dreams.'
   },
   fr: {
-    eyebrow: 'Guides des rêves',
-    heroIntro: 'Une porte, une émotion, un visage familier… Explorez ce qui vous reste de la nuit.',
-    primaryCta: 'Explorer les guides',
-    secondaryCta: 'Dictionnaire',
-    chooseTitle: 'Par où commencer ?',
+    eyebrow: 'Vos questions',
+    title: ['Qu’aimeriez-vous', 'comprendre ?'],
+    questions: {
+      'blog.recurring-dreams-meaning': 'Pourquoi ce rêve revient-il ?',
+      'blog.how-to-remember-dreams': 'Comment retenir mes rêves ?',
+      'blog.dream-meanings': 'Que signifient les images de mon rêve ?',
+    },
+    allArticles: 'Tous les articles',
+    chooseTitle: 'Explorer par thème',
     chooseIntro: 'Commencez par le dictionnaire ou explorez nos guides pratiques par thématique.',
     featuredLabel: 'Dictionnaire des rêves',
     dictionarySummary: 'Accédez à notre dictionnaire de {symbolCount} symboles de rêves avec significations et questions de réflexion.',
@@ -228,11 +236,15 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Apprenez à prendre conscience et à orienter vos rêves.'
   },
   es: {
-    eyebrow: 'Guías de sueños',
-    heroIntro: 'Una puerta, una emoción, una cara conocida… Explora lo que recuerdas de la noche.',
-    primaryCta: 'Explorar guías',
-    secondaryCta: 'Diccionario',
-    chooseTitle: '¿Por dónde empezar?',
+    eyebrow: 'Tus preguntas',
+    title: ['¿Qué te gustaría', 'entender?'],
+    questions: {
+      'blog.recurring-dreams-meaning': '¿Por qué se repite este sueño?',
+      'blog.how-to-remember-dreams': '¿Cómo puedo recordar mis sueños?',
+      'blog.dream-meanings': '¿Qué significan las imágenes de mi sueño?',
+    },
+    allArticles: 'Todos los artículos',
+    chooseTitle: 'Explorar por tema',
     chooseIntro: 'Empieza por el diccionario o explora nuestras guías prácticas por tema.',
     featuredLabel: 'Diccionario de sueños',
     dictionarySummary: 'Accede a nuestro diccionario de {symbolCount} símbolos de sueños con significados y preguntas de reflexión.',
@@ -252,11 +264,15 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Aprende a tomar conciencia y orientar tus sueños.'
   },
   de: {
-    eyebrow: 'Traumratgeber',
-    heroIntro: 'Eine Tür, ein Gefühl, ein vertrautes Gesicht. Entdecke die Bilder, die dir nach dem Aufwachen bleiben.',
-    primaryCta: 'Ratgeber erkunden',
-    secondaryCta: 'Lexikon',
-    chooseTitle: 'Wo möchtest du beginnen?',
+    eyebrow: 'Deine Fragen',
+    title: ['Was möchtest du', 'verstehen?'],
+    questions: {
+      'blog.recurring-dreams-meaning': 'Warum kehrt dieser Traum immer wieder?',
+      'blog.how-to-remember-dreams': 'Wie kann ich mich an meine Träume erinnern?',
+      'blog.dream-meanings': 'Was bedeuten die Bilder in meinem Traum?',
+    },
+    allArticles: 'Alle Artikel',
+    chooseTitle: 'Themen entdecken',
     chooseIntro: 'Starte im Lexikon oder erkunde praktische Ratgeber nach Thema.',
     featuredLabel: 'Traumlexikon',
     dictionarySummary: 'Öffne unser Lexikon mit {symbolCount} Traumsymbolen, Bedeutungen und Reflexionsfragen.',
@@ -276,11 +292,15 @@ const GUIDE_HUB_UI = {
     pathLucidDesc: 'Lerne, im Traum bewusst zu werden.'
   },
   it: {
-    eyebrow: 'Guide ai sogni',
-    heroIntro: 'Una porta, un’emozione, un volto familiare… Esplora quello che ricordi della notte.',
-    primaryCta: 'Esplora le guide',
-    secondaryCta: 'Dizionario',
-    chooseTitle: 'Da dove cominciare?',
+    eyebrow: 'Le tue domande',
+    title: ['Cosa vorresti', 'capire?'],
+    questions: {
+      'blog.recurring-dreams-meaning': 'Perché questo sogno si ripete?',
+      'blog.how-to-remember-dreams': 'Come posso ricordare i miei sogni?',
+      'blog.dream-meanings': 'Cosa significano le immagini del mio sogno?',
+    },
+    allArticles: 'Tutti gli articoli',
+    chooseTitle: 'Esplora per tema',
     chooseIntro: 'Inizia dal dizionario o esplora le guide pratiche per tema.',
     featuredLabel: 'Dizionario dei sogni',
     dictionarySummary: 'Accedi al dizionario con {symbolCount} simboli dei sogni, significati e domande di riflessione.',
@@ -731,6 +751,28 @@ ${copy.paragraphs.map((paragraph) => `                    <p>${escapeHtml(paragr
             </section>`;
 }
 
+function renderGuideIntro({ hasRoute, routePath, locale }, ui, copy) {
+  // Editions without an article archive still lead to their own thematic guides.
+  if (!ui.questions) {
+    return `<h1 id="guidesTitle" class="guides-title">${illuminatedTitle(copy.label)}</h1>
+                <p class="guides-lede">${escapeHtml(ui.heroIntro)}</p>
+                <div class="guide-actions">
+                    <a href="${routePath('guide.dictionary')}" class="guides-dictionary-cta"><i data-lucide="book-open"></i>${escapeHtml(copy.openDictionary)}</a>
+                    <a href="#guidesBento" class="guides-jump">${escapeHtml(ui.primaryCta)}<i data-lucide="arrow-down"></i></a>
+                </div>`;
+  }
+  const links = Object.entries(ui.questions)
+    .filter(([id]) => hasRoute(id))
+    .map(([id, label]) => `<a href="${routePath(id)}">${escapeHtml(label)}<i data-lucide="arrow-up-right"></i></a>`);
+  return `<span class="guides-kicker"><i data-lucide="moon"></i>${escapeHtml(ui.eyebrow)}</span>
+                <h1 id="guidesTitle" class="guides-title">${escapeHtml(ui.title[0])} <em>${escapeHtml(ui.title[1])}</em></h1>
+                <div class="guides-questions">${links.join('\n')}</div>
+                <div class="guide-actions">
+                    ${hasRoute('blog.index') ? `<a href="${routePath('blog.index')}" class="guides-jump">${escapeHtml(ui.allArticles)}<i data-lucide="arrow-right"></i></a>` : ''}
+                    <a href="${routePath('guide.dictionary')}" class="guides-dictionary-cta"><i data-lucide="book-open"></i>${escapeHtml(locale.explore.dictionaryName)}</a>
+                </div>`;
+}
+
 function generateHubPage(lang, t, pages, version) {
   const copy = COPY[lang];
   const ui = withSymbolCount(GUIDE_HUB_UI[lang] || GUIDE_HUB_UI.en, readSymbolCatalog().symbols.length);
@@ -816,12 +858,7 @@ ${pageIllustration ? `            <figure class="guides-hero-illustration" data-
             </figure>` : ''}
             ${guideOrbit()}
             <div class="guides-hero-copy">
-                <h1 id="guidesTitle" class="guides-title">${illuminatedTitle(copy.label)}</h1>
-                <p class="guides-lede">${escapeHtml(ui.heroIntro)}</p>
-                <div class="guide-actions">
-                    <a href="/${lang}/guides/${t.dictionary_slug}" class="guides-dictionary-cta"><i data-lucide="book-open"></i>${escapeHtml(copy.openDictionary)}</a>
-                    <a href="#guidesBento" class="guides-jump">${escapeHtml(ui.primaryCta)}<i data-lucide="arrow-down"></i></a>
-                </div>
+                ${renderGuideIntro(shellContext, ui, copy)}
             </div>
         </section>
         <section id="guidesBento" class="guides-section">

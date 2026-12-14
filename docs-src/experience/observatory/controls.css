@@ -1,16 +1,20 @@
-/* Shared site controls stay available in the full-width scene. */
+/* The map uses the shared site header. Only the reader trades the links
+   for the article search and writing controls. */
 .ob-page #navbar {
-  padding-block: var(--oh-space-2);
-  background: var(--ob-vignette);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
   transform: none;
   pointer-events: auto;
+  background: var(--ob-vignette);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.ob-page #navbar.py-2 { background: linear-gradient(var(--ob-midnight) 5%, var(--ob-wash) 72%, transparent); }
-.ob-page #navbar.mobile-menu-open { background: transparent; }
-.ob-page .noctalia-premium-nav-inner {
+.ob-explorer #navbar { padding-block: var(--oh-space-4); }
+.ob-explorer #navbar :is(.ob-search, .oh-dream-write) { display: none; }
+
+.ob-page:where(:not(.ob-exploring)) #navbar { padding-block: var(--oh-space-2); }
+.ob-page:where(:not(.ob-exploring)) #navbar.py-2 { background: linear-gradient(var(--ob-midnight) 5%, var(--ob-wash) 72%, transparent); }
+.ob-page:where(:not(.ob-exploring)) #navbar.mobile-menu-open { background: transparent; }
+.ob-page:where(:not(.ob-exploring)) .noctalia-premium-nav-inner {
   display: flex;
   justify-content: space-between;
   grid-template-columns: minmax(max-content, 1fr) min(30vw, 32rem) minmax(max-content, 1fr);
@@ -19,25 +23,25 @@
   padding-inline: var(--ob-edge);
 }
 @media (min-width: 68.01rem) {
-  .ob-page.ob-ready .noctalia-premium-nav-inner { display: grid; }
-  .ob-page.ob-ready .noctalia-premium-nav-inner > a { justify-self: start; }
-  .ob-page.ob-ready .noctalia-premium-nav-actions { justify-self: end; }
+  .ob-page:where(:not(.ob-exploring)).ob-ready .noctalia-premium-nav-inner { display: grid; }
+  .ob-page:where(:not(.ob-exploring)).ob-ready .noctalia-premium-nav-inner > a { justify-self: start; }
+  .ob-page:where(:not(.ob-exploring)).ob-ready .noctalia-premium-nav-actions { justify-self: end; }
 }
-.ob-page .noctalia-premium-brand-text { font-size: clamp(1.45rem, 2.35vw, 2.4rem); }
-.ob-page .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
-.ob-page .ob-search { display: none; }
-.ob-page.ob-ready #navDesktopLinks,
-.ob-page.ob-ready .noctalia-premium-download:not(.noctalia-premium-webapp) { display: none; }
-.ob-page.ob-ready #mobileMenuButton { display: inline-flex; border: 0; background: none; }
-.ob-page .oh-dream-write:not([hidden]) {
+.ob-page:where(:not(.ob-exploring)) .noctalia-premium-brand-text { font-size: clamp(1.45rem, 2.35vw, 2.4rem); }
+.ob-page:where(:not(.ob-exploring)) .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
+.ob-page:where(:not(.ob-exploring)) .ob-search { display: none; }
+.ob-page:where(:not(.ob-exploring)).ob-ready #navDesktopLinks,
+.ob-page:where(:not(.ob-exploring)).ob-ready .noctalia-premium-download:not(.noctalia-premium-webapp) { display: none; }
+.ob-page:where(:not(.ob-exploring)).ob-ready #mobileMenuButton { display: inline-flex; border: 0; background: none; }
+.ob-page:where(:not(.ob-exploring)) .oh-dream-write:not([hidden]) {
   display: inline-flex;
   gap: var(--oh-space-2);
   padding-inline: var(--oh-space-5);
   justify-content: center;
 }
-.ob-page .oh-dream-write svg { display: none; }
-.ob-page .oh-dream-write:not([hidden]),
-.ob-page .ob-search:not([hidden]) {
+.ob-page:where(:not(.ob-exploring)) .oh-dream-write svg { display: none; }
+.ob-page:where(:not(.ob-exploring)) .oh-dream-write:not([hidden]),
+.ob-page:where(:not(.ob-exploring)) .ob-search:not([hidden]) {
   align-items: center;
   min-height: var(--oh-control);
   border: var(--ob-border);
@@ -46,7 +50,7 @@
   font: 400 var(--oh-text-base)/1.2 var(--oh-font-display);
   color: var(--oh-ivory);
 }
-.ob-page .ob-search:not([hidden]) {
+.ob-page:where(:not(.ob-exploring)) .ob-search:not([hidden]) {
   display: flex;
   gap: var(--oh-space-4);
   width: 100%;
@@ -55,8 +59,8 @@
   text-align: left;
 }
 .ob-search span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ob-page :is(.ob-search:not([hidden]), .oh-dream-write:not([hidden])):hover { background: var(--ob-wash); border-color: var(--oh-ivory); }
-.ob-page .ob-search:focus-visible { outline: 2px solid var(--ob-candle); outline-offset: 3px; }
+.ob-page:where(:not(.ob-exploring)) :is(.ob-search:not([hidden]), .oh-dream-write:not([hidden])):hover { background: var(--ob-wash); border-color: var(--oh-ivory); }
+.ob-page:where(:not(.ob-exploring)) .ob-search:focus-visible { outline: 2px solid var(--ob-candle); outline-offset: 3px; }
 
 html.ob-searching { overflow: hidden; }
 #ob-library {

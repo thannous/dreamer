@@ -11,12 +11,13 @@
   "accountDeletion": "Exclusão de conta",
   "explore": {
     "articles": "Artigos",
-    "articlesHint": "Entender o sono",
     "guides": "Guias",
-    "guidesHint": "Explorar um tema",
-    "dictionary": "Dicionário",
-    "dictionaryHint": "Buscar um símbolo",
-    "mapHint": "Explorar por lugar"
+    "understand": "Entender meus sonhos",
+    "understandHint": "Guias por tema",
+    "dictionaryName": "Dicionário",
+    "dictionary": "Buscar um símbolo",
+    "dictionaryHint": "Dicionário de A a Z",
+    "mapHint": "Cinco temas para explorar"
   },
   "resources": "Recursos",
   "blog": "Blog",

@@ -11,12 +11,14 @@
   "accountDeletion": "Konto löschen",
   "explore": {
     "articles": "Artikel",
-    "articlesHint": "Schlaf verstehen",
     "guides": "Ratgeber",
-    "guidesHint": "Ein Thema vertiefen",
-    "dictionary": "Traumlexikon",
-    "dictionaryHint": "Ein Symbol nachschlagen",
-    "mapHint": "Orte erkunden"
+    "understand": "Träume verstehen",
+    "understandHint": "Fragen und Artikel",
+    "dictionaryName": "Traumlexikon",
+    "dictionary": "Symbol suchen",
+    "dictionaryHint": "Traumlexikon von A bis Z",
+    "map": "Interaktiver Guide",
+    "mapHint": "Fünf Themen entdecken"
   },
   "resources": "Ressourcen",
   "blog": "Blog",

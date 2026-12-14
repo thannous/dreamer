@@ -14,7 +14,7 @@ const territories = [
   ['L’Observatoire du sommeil', 'Que fait votre cerveau quand vous rêvez', '#article'],
 ];
 
-for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }]) {
+for (const viewport of [{ width: 320, height: 568 }, { width: 480, height: 320 }, { width: 568, height: 320 }]) {
   test(`the observatory names all five destinations and shows the right question at ${viewport.width}px`, async ({ app, browser, screen }) => {
     await browser.setViewport(viewport);
     await browser.emulateMedia({ reducedMotion: 'no-preference' });
@@ -31,7 +31,15 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }
       });
     }));
     await expect.poll(visibleLabels).toBe(true);
-    await expect(browser.locator('#ob-instruction')).toHaveText('Choisissez un lieu, puis une lecture.');
+    await expect.poll(() => browser.evaluate(() => {
+      const tools = document.querySelector('.ob-tools')!.getBoundingClientRect();
+      const guides = document.querySelector('.ob-shelf:not([hidden]) .ob-guides')!.getBoundingClientRect();
+      const switches = Array.from(document.querySelectorAll('.ob-switch button'));
+      return (guides.right <= tools.left || guides.bottom <= tools.top) && switches.length === 2 &&
+        switches.every(button => parseFloat(getComputedStyle(button).fontSize) > 0 ||
+          button.querySelector('svg')!.getBoundingClientRect().width >= 16);
+    })).toBe(true);
+    await expect(browser.locator('#ob-instruction')).toHaveText('Choisissez un thème, puis une lecture.');
     const effects = new Set<string>();
     for (const [name, question, target] of territories) {
       await screen.getByRole('button', { name, exact: true }).tap();
@@ -241,9 +249,79 @@ test('the observatory map opened from a symbol starts in the forest and returns 
   await app.open('/fr/symboles/etoiles.html');
   await browser.locator('#navDesktopLinks .noctalia-nav-map').tap();
   await expect(browser.locator('.ob-explorer[open] .ob-forest[aria-pressed="true"]')).toBeVisible();
-  await expect(browser.locator('#atlas-forest a[href="/fr/symboles/cascade"]')).toBeVisible();
+  await expect(browser.locator('#atlas-forest a[href="/fr/guides/symboles-reves-les-plus-courants"]')).toBeVisible();
   await browser.locator('.ob-resume').tap();
   await expect.poll(() => browser.evaluate(() => location.pathname)).toBe('/fr/symboles/etoiles.html');
+});
+
+test('the observatory opens the forest into a reading and keeps the selected place on return', async ({ app, browser }) => {
+  await serveCleanUrls(browser);
+  await browser.emulateMedia({ reducedMotion: 'no-preference' });
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open(article + '#atlas-forest');
+  const path = '/fr/guides/symboles-reves-les-plus-courants';
+  const reading = browser.locator(`#atlas-forest a[href="${path}"]`);
+  await expect(reading).toBeVisible();
+  await expect.poll(() => browser.evaluate(() => {
+    const { layer } = document.querySelector<HTMLElement>('#atlas-forest')!.dataset;
+    const loaded = performance.getEntriesByType('resource').map(e => e.name);
+    return !!layer && loaded.includes(new URL(layer, location.href).href)
+      && loaded.some(src => src.includes('/common-dream-symbols-v1-4x5-'));
+  })).toBe(true);
+  await reading.tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const paint = document.querySelector<HTMLImageElement>('.ob-passage img');
+    return !!paint?.currentSrc.includes('/common-dream-symbols-v1-4x5-') && !!paint.naturalWidth &&
+      !!document.querySelector('.ob-passage .ob-lens');
+  })).toBe(true);
+  const cover = await browser.evaluate(() =>
+    document.querySelector<HTMLImageElement>('.ob-passage picture img')!.currentSrc);
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('.ob-passage')).toHaveCount(0);
+  await expect(reading).toBeVisible();
+  await reading.tap();
+  // Wait for the new document before evaluating it. The map can still be in flight.
+  await expect(browser.locator('h1.curation-h1')).toContainText('20 symboles de rêves courants');
+  expect(await browser.evaluate(() => location.pathname)).toBe(path);
+  await expect.poll(() => browser.evaluate(() =>
+    document.querySelector<HTMLImageElement>('.pseo-hero-illustration img')?.currentSrc ?? null)).toBe(cover);
+  await expect.poll(() => browser.evaluate(() => {
+    const link = document.querySelector<HTMLAnchorElement>('#navDesktopLinks .noctalia-nav-map');
+    return link?.hash === '#atlas-forest' && !document.documentElement.classList.contains('ob-arriving')
+      && !sessionStorage.getItem('noctalia:atlas-entry');
+  })).toBe(true);
+  await browser.evaluate(() => { history.back(); return null; });
+  await expect(browser.locator('.ob-explorer[open] .ob-forest[aria-pressed="true"]')).toBeVisible();
+  await expect(reading).toBeVisible();
+  await expect(browser.locator('.ob-passage')).toHaveCount(0);
+});
+
+test('the observatory shares the site header and keeps the selected place across its menus', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 1440, height: 900 });
+  await app.open(article + '#atlas-library');
+  await expect(browser.locator('.ob-explorer[open] #navbar')).toBeVisible();
+  await expect(browser.locator('#navbar')).toHaveCount(1);
+  const active = browser.locator('#navDesktopLinks [data-explore="map"][aria-current="page"]');
+  await expect(active).toBeVisible();
+  await expect(browser.locator('#navbar .rv-open, #navbar a[href="/fr/a-propos"]')).toHaveCount(0);
+  await expect(browser.locator('#navbar .noctalia-premium-download:not(.noctalia-premium-webapp)')).toBeVisible();
+  await browser.locator('.ob-forest').tap();
+  await active.tap();
+  await browser.locator('#languageDropdownButton').tap();
+  await expect(browser.locator('#navDesktopLangDropdown [hreflang="en"][href$="#atlas-forest"]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('.ob-explorer[open] #languageDropdownButton[aria-expanded="false"]')).toBeVisible();
+  await expect(browser.locator('.ob-explorer[open] .ob-forest[aria-pressed="true"]')).toBeVisible();
+  await browser.locator('.ob-tools .ob-resume').tap();
+  await expect(browser.locator('#navbar .ob-search')).toBeVisible();
+  await expect(browser.locator('#navDesktopLinks [data-explore="understand"][aria-current="location"]')).toHaveCount(1);
+  await expect(browser.locator('#navbar [hreflang][href*="#atlas"]')).toHaveCount(0);
+  await expect(browser.locator('footer a[href="/fr/a-propos"]')).toHaveCount(1);
+  await browser.locator('button.rv-open').tap();
+  await expect(browser.locator('.rv-reader[open]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('.rv-reader[open]')).toHaveCount(0);
 });
 
 test('the mobile navigation links the symbol, forest, guide shelf and reader', async ({ app, browser }) => {
@@ -255,14 +333,21 @@ test('the mobile navigation links the symbol, forest, guide shelf and reader', a
   await expect(browser.locator('#mobileMenuPanel [data-explore="dictionary"][aria-current]')).toBeVisible();
   await browser.locator('#mobileMenuPanel [data-explore="map"]').tap();
   await expect(browser.locator('#atlas-forest .ob-location')).toHaveText('LA FORÊT DES SYMBOLES');
-  await browser.locator('.ob-menu summary').tap();
-  await browser.locator('.ob-menu [data-explore="guides"]').tap();
+  const menu = browser.locator('.ob-explorer[open] #mobileMenuButton');
+  await menu.tap();
+  await expect(browser.locator('#mobileMenuPanel [data-explore="map"][aria-current="page"]')).toBeVisible();
+  await expect(browser.locator('#mobileMenuPanel [hreflang="en"][href$="#atlas-forest"]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('.ob-explorer[open] #atlas:not([inert])')).toBeVisible();
+  await menu.tap();
+  await browser.locator('#mobileMenuPanel [data-explore="understand"]').tap();
   await expect(browser.locator('#navDesktopLinks .noctalia-nav-map')).toBeVisible();
   await browser.locator('#navDesktopLinks .noctalia-nav-map').tap();
   await expect(browser.locator('#atlas-library .ob-location')).toHaveText('LA BIBLIOTHÈQUE DES RÊVES');
   await browser.locator('.ob-observatory').tap();
   await browser.locator('#atlas-observatory a[href="#article"]').tap();
   await expect(browser.locator('.ob-title')).toBeVisible();
+  await expect(browser.locator('.ob-passage, .ob-arriving')).toHaveCount(0);
   await browser.locator('#mobileMenuButton').tap();
   await browser.locator('#mobileMenuPanel [data-open-atlas]').tap();
   await expect(browser.locator('.ob-explorer[open]')).toBeVisible();

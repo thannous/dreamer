@@ -82,7 +82,7 @@
   .noctalia-premium-links { gap: var(--oh-space-3); }
   .noctalia-premium-nav-actions { gap: var(--oh-space-1); }
   #languageDropdownButton { padding-inline: var(--oh-space-2); }
-  .noctalia-premium-nav-inner { gap: var(--oh-space-2); }
+  .noctalia-premium-nav-inner { gap: var(--oh-space-2); padding-inline: var(--oh-space-6); }
 }
 .noctalia-premium-links a::after {
   content: '';
@@ -111,10 +111,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .noctalia-premium-download:active, #mobileMenuButton:active { transform: scale(0.97); }
 }
-@media (min-width: 60rem) and (max-width: 75rem) {
-  .noctalia-premium-links { gap: var(--oh-space-4); }
-  .noctalia-premium-nav-inner { padding-inline: var(--oh-space-6); }
-}
 @media (max-width: 60rem) {
   .noctalia-premium-nav.py-2 { padding-block: var(--oh-space-4); }
   .noctalia-premium-nav-inner { display: flex; justify-content: space-between; }
@@ -128,10 +124,16 @@
   .noctalia-nav-map { min-width: var(--oh-control); }
 }
 @media (max-width: 34rem) {
+  .noctalia-premium-nav-inner { gap: var(--oh-space-1); }
+  .noctalia-premium-nav-inner .noctalia-premium-links { margin-inline-end: auto; }
+  .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
+}
+@media (max-width: 24rem) {
+  .noctalia-premium-nav-inner { padding-inline: var(--oh-space-3); }
+}
+@media (max-width: 21.75rem) {
   .noctalia-premium-nav-inner .noctalia-nav-map span { display: none; }
   .noctalia-premium-nav-inner .noctalia-nav-map svg { width: 1.35rem; height: 1.35rem; }
-  .noctalia-premium-nav-inner { gap: var(--oh-space-1); }
-  .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
 }
 
 body.mobile-menu-lock { overflow: hidden; }
@@ -179,8 +181,11 @@ body.mobile-menu-lock { overflow: hidden; }
   color: var(--oh-ivory);
 }
 .mobile-menu-surface > .noctalia-destination {
-  gap: var(--oh-space-4);
-  padding-block: var(--oh-space-3);
+  gap: var(--oh-space-3);
+  padding: var(--oh-space-3) var(--oh-space-2);
+  font-size: clamp(var(--oh-text-lg), 4.8vw, var(--oh-text-xl));
+  overflow-wrap: normal;
+  text-wrap: balance;
 }
 .noctalia-destination + .noctalia-destination { border-top: 1px solid var(--oh-line); }
 .noctalia-destination small {
@@ -211,7 +216,6 @@ body.mobile-menu-lock { overflow: hidden; }
   color: var(--oh-champagne);
 }
 @media (max-width: 23rem) {
-  .mobile-menu-surface > .noctalia-destination { gap: var(--oh-space-3); font-size: var(--oh-text-lg); }
   .noctalia-destination svg { display: none; }
 }
 .mobile-menu-surface > a.text-dream-salmon {

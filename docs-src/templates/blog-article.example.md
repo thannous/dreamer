@@ -13,6 +13,7 @@
   "bodyStyle": "background-color: #0a0514;",
   "mainClass": "pt-32 pb-20 px-4",
   "ogType": "article",
+  "reading": { "topic": "Dreams and sleep", "minutes": 4 },
   "ogTitle": "Example Topic",
   "ogDescription": "A short social preview description.",
   "ogImage": "https://noctalia.app/img/og/noctalia-dreamscape-v2-1200x630.jpg",
@@ -27,19 +28,29 @@
   "author": "Noctalia",
   "prevPath": "",
   "nextPath": "",
-  "preloadImage": "",
+  "preloadImage": "/img/og/noctalia-dreamscape-v2-1200x630.jpg",
   "jsonLd": [],
   "activeNav": "resources"
 }
 ---
-<article class="max-w-5xl mx-auto">
-  <header class="mb-12">
-    <h1 class="font-serif text-3xl md:text-5xl mb-6 text-dream-cream">Example Topic</h1>
-    <p class="text-lg text-purple-200/80 leading-relaxed">Write the article introduction here.</p>
+<article>
+  <header>
+    <h1>Example Topic</h1>
+    <p>Introduce the question in the reader’s own words.</p>
   </header>
-
-  <section class="prose prose-invert prose-purple max-w-none text-gray-300 leading-relaxed">
-    <h2>Section heading</h2>
-    <p>Write the article body here.</p>
+  <figure>
+    <img src="/img/og/noctalia-dreamscape-v2-1200x630.jpg" alt="Describe the illustration here.">
+  </figure>
+  <section aria-labelledby="quick-answer-title">
+    <h2 id="quick-answer-title">Quick answer</h2>
+    <p>Give the reader a useful answer in a few sentences.</p>
+  </section>
+  <section class="prose">
+    <h2 id="context">What happens in a dream?</h2>
+    <p>Explain the context here.</p>
+    <h2 id="example">An example</h2>
+    <p>Illustrate the idea with a concrete situation.</p>
+    <h2 id="sources">Sources</h2>
+    <ul><li>Include references for the claims in the article.</li></ul>
   </section>
 </article>

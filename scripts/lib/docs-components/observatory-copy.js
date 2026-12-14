@@ -5,7 +5,7 @@ module.exports = {
     landscape: 'Sous le dôme d’un observatoire, une lunette en laiton pointe vers un cerveau dessiné par les étoiles.',
     atlas: 'Carte des rêves', explore: 'Explorer la carte', resume: 'Reprendre la lecture',
     map: 'Carte', list: 'Liste', back: 'Retour', read: 'Lire l’article',
-    instruction: 'Choisissez un lieu, puis une lecture.',
+    instruction: 'Choisissez un thème, puis une lecture.',
     regions: {
       observatory: {
         name: ['L’Observatoire', 'du sommeil'],
@@ -15,12 +15,12 @@ module.exports = {
       forest: {
         name: ['La Forêt', 'des symboles'],
         question: 'Que signifie ce que vous avez vu en rêve ?',
-        links: ['Dictionnaire des rêves', 'Rêver de forêt', 'Rêver de cascade'],
+        links: ['Dictionnaire des rêves', 'Lire un rêve en quatre étapes', '20 symboles de rêves courants'],
       },
       ocean: {
         name: ['L’Océan', 'des émotions'],
         question: 'Pourquoi certains rêves reviennent-ils sans cesse ?',
-        links: ['Les rêves qui reviennent', 'Le rôle des émotions', 'Rêver de baleine'],
+        links: ['Les rêves qui reviennent', 'Le rôle des émotions', 'Apaiser les cauchemars'],
       },
       isles: {
         name: ['Les Îles', 'des rêves lucides'],
@@ -42,7 +42,7 @@ module.exports = {
     landscape: 'Under the observatory dome, a brass telescope points to a brain outlined in stars.',
     atlas: 'Dream map', explore: 'Explore the map', resume: 'Resume reading',
     map: 'Map', list: 'List', back: 'Back', read: 'Read the article',
-    instruction: 'Pick a place, then choose a reading.',
+    instruction: 'Pick a topic, then choose a reading.',
     regions: {
       observatory: {
         name: ['Observatory', 'of Sleep'],
@@ -52,12 +52,12 @@ module.exports = {
       forest: {
         name: ['Forest', 'of Symbols'],
         question: 'What could the symbols in your dream mean?',
-        links: ['Dream dictionary', 'Dreaming of a forest', 'Dreaming of a waterfall'],
+        links: ['Dream dictionary', 'Read a dream in four steps', '20 common dream symbols'],
       },
       ocean: {
         name: ['Ocean', 'of Emotions'],
         question: 'Why do some dreams keep coming back?',
-        links: ['Recurring dreams', 'Processing emotions', 'Dreaming of a whale'],
+        links: ['Recurring dreams', 'Processing emotions', 'Easing nightmares'],
       },
       isles: {
         name: ['Isles', 'of Lucid Dreams'],
@@ -79,7 +79,7 @@ module.exports = {
     landscape: 'Bajo la cúpula del observatorio, un telescopio de latón apunta a un cerebro dibujado por las estrellas.',
     atlas: 'Mapa de los sueños', explore: 'Explorar el mapa', resume: 'Seguir leyendo',
     map: 'Mapa', list: 'Lista', back: 'Volver', read: 'Leer el artículo',
-    instruction: 'Elige un lugar y luego una lectura.',
+    instruction: 'Elige un tema y luego una lectura.',
     regions: {
       observatory: {
         name: ['El Observatorio', 'del sueño'],
@@ -89,12 +89,12 @@ module.exports = {
       forest: {
         name: ['El Bosque', 'de los símbolos'],
         question: '¿Qué significa lo que viste en tu sueño?',
-        links: ['Diccionario de sueños', 'Soñar con un bosque', 'Soñar con una cascada'],
+        links: ['Diccionario de sueños', 'Leer un sueño en cuatro pasos', '20 símbolos comunes en los sueños'],
       },
       ocean: {
         name: ['El Océano', 'de las emociones'],
         question: '¿Por qué hay sueños que se repiten una y otra vez?',
-        links: ['Los sueños que se repiten', 'El papel de las emociones', 'Soñar con una ballena'],
+        links: ['Los sueños que se repiten', 'El papel de las emociones', 'Cómo aliviar las pesadillas'],
       },
       isles: {
         name: ['Las Islas', 'de los sueños lúcidos'],
@@ -116,7 +116,7 @@ module.exports = {
     landscape: 'Unter der Kuppel der Sternwarte zeigt ein Messingfernrohr auf ein Gehirn aus Sternen.',
     atlas: 'Traumkarte', explore: 'Karte erkunden', resume: 'Weiterlesen',
     map: 'Karte', list: 'Liste', back: 'Zurück', read: 'Artikel lesen',
-    instruction: 'Wähle einen Ort und dann einen Beitrag.',
+    instruction: 'Wähle ein Thema und dann einen Beitrag.',
     regions: {
       observatory: {
         name: ['Die Sternwarte', 'des Schlafs'],
@@ -126,12 +126,12 @@ module.exports = {
       forest: {
         name: ['Der Wald', 'der Symbole'],
         question: 'Was könnten deine Traumsymbole bedeuten?',
-        links: ['Traumlexikon', 'Vom Wald träumen', 'Vom Wasserfall träumen'],
+        links: ['Traumlexikon', 'Träume in vier Schritten deuten', '20 häufige Traumsymbole'],
       },
       ocean: {
         name: ['Der Ozean', 'der Gefühle'],
         question: 'Warum kehren manche Träume immer wieder?',
-        links: ['Wiederkehrende Träume', 'Gefühle verarbeiten', 'Vom Wal träumen'],
+        links: ['Wiederkehrende Träume', 'Gefühle verarbeiten', 'Albträume lindern'],
       },
       isles: {
         name: ['Die Inseln', 'der Klarträume'],
@@ -153,7 +153,7 @@ module.exports = {
     landscape: 'Sotto la cupola dell’osservatorio, un telescopio di ottone punta verso un cervello disegnato dalle stelle.',
     atlas: 'Mappa dei sogni', explore: 'Esplora la mappa', resume: 'Riprendi la lettura',
     map: 'Mappa', list: 'Elenco', back: 'Indietro', read: 'Leggi l’articolo',
-    instruction: 'Scegli un luogo, poi una lettura.',
+    instruction: 'Scegli un tema, poi una lettura.',
     regions: {
       observatory: {
         name: ['L’Osservatorio', 'del sonno'],
@@ -163,12 +163,12 @@ module.exports = {
       forest: {
         name: ['La Foresta', 'dei simboli'],
         question: 'Che cosa significa ciò che hai visto in sogno?',
-        links: ['Dizionario dei sogni', 'Sognare una foresta', 'Sognare una cascata'],
+        links: ['Dizionario dei sogni', 'Leggere un sogno in quattro passi', '20 simboli comuni nei sogni'],
       },
       ocean: {
         name: ['L’Oceano', 'delle emozioni'],
         question: 'Perché certi sogni continuano a tornare?',
-        links: ['I sogni ricorrenti', 'Il ruolo delle emozioni', 'Sognare una balena'],
+        links: ['I sogni ricorrenti', 'Il ruolo delle emozioni', 'Come attenuare gli incubi'],
       },
       isles: {
         name: ['Le Isole', 'dei sogni lucidi'],

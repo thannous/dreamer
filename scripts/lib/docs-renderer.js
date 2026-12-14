@@ -17,6 +17,7 @@ const { renderFooter: renderSharedFooter } = require('./docs-components/footer')
 const { renderPageHero } = require('./docs-components/hero');
 const { blogScene } = require('./docs-components/guide-scenes');
 const { renderLanding } = require('./docs-components/landing');
+const { renderReading } = require('./docs-components/reading');
 const { renderNavigation } = require('./docs-components/navigation');
 const { observatoryEdition, observatoryHeader, renderObservatory } = require('./docs-components/observatory');
 const { renderContentHubModule } = require('./docs-components/content-hubs');
@@ -1151,7 +1152,8 @@ function renderManagedPage({
     NAV_HTML: header ? `${navHtml}\n${header.writer}` : navHtml,
     CONTENT_HTML: renderContent(
       renderMeta,
-      edition ? renderObservatory(renderedContentBodyHtml, context, assetVersion) : renderedContentBodyHtml,
+      edition ? renderObservatory(renderedContentBodyHtml, context, assetVersion)
+        : renderReading(renderedContentBodyHtml, context),
       renderPageHero(context, imageContext)
     ),
     FOOTER_HTML: renderSharedFooter(context),

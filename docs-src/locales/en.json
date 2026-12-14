@@ -11,12 +11,14 @@
   "accountDeletion": "Account deletion",
   "explore": {
     "articles": "Articles",
-    "articlesHint": "Understand sleep",
     "guides": "Guides",
-    "guidesHint": "Explore a topic",
-    "dictionary": "Dictionary",
-    "dictionaryHint": "Look up a symbol",
-    "mapHint": "Explore by place"
+    "understand": "Understand my dreams",
+    "understandHint": "Questions and articles",
+    "dictionaryName": "Dictionary",
+    "dictionary": "Find a symbol",
+    "dictionaryHint": "Dream dictionary A–Z",
+    "map": "Interactive guide",
+    "mapHint": "Five topics to explore"
   },
   "resources": "Resources",
   "blog": "Blog",

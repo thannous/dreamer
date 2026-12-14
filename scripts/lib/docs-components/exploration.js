@@ -2,32 +2,28 @@ const { pageId } = require('./context');
 const { escapeHtml } = require('../docs-source-utils');
 const { picture } = require('./guide-scenes');
 const atlas = require('./observatory-copy');
+const { territoryFor, regions } = require('./atlas-readings');
 
-const reader = 'blog.why-we-dream-science';
+const reader = regions.observatory[0];
 
 function section(id) {
   if (/^(symbol(Category)?\.|guide\.dictionary$)/.test(id)) return 'dictionary';
-  if (id.startsWith('guide.')) return 'guides';
-  if (id.startsWith('blog.')) return 'articles';
+  if (id.startsWith('guide.') || id.startsWith('blog.')) return 'understand';
 }
 
-function mapFragment(id, current) {
-  if (current === 'dictionary') return '#atlas-forest';
-  if (current === 'guides' || id === 'blog.index' || id === 'blog.dream-journal-guide') return '#atlas-library';
-  if (/^blog\.(lucid-|false-awakening|dream-control)/.test(id)) return '#atlas-isles';
-  if (/^blog\.(anxiety-|recurring-|dream-emotion|dreams-mental)/.test(id)) return '#atlas-ocean';
-  return '#atlas';
+function mapFragment(id) {
+  const place = territoryFor(id);
+  return place === 'observatory' ? '#atlas' : '#atlas-' + place;
 }
 
-// The same four destinations, order and localized labels on each surface.
-// Some editions have the dictionary and guides but no articles or map.
-function explorationLinks(context, onMap = false) {
+// The questions on the guide index also lead to the full article archive.
+// Editions without an atlas keep the two direct reading destinations.
+function explorationLinks(context) {
   const { locale, lang, routePath, hasRoute } = context;
   const id = pageId(context) || '';
   const current = section(id);
   const links = [
-    ['articles', 'blog.index', 'library'],
-    ['guides', 'guide.index', 'path'],
+    ['understand', 'guide.index', 'library'],
     ['dictionary', 'guide.dictionary', 'key'],
     ['map', reader, 'lighthouse'],
   ];
@@ -35,13 +31,12 @@ function explorationLinks(context, onMap = false) {
     .map(([key, target, art]) => {
       const map = key === 'map';
       const local = map && id === reader;
-      const href = local ? '#atlas' : routePath(target) + (map ? mapFragment(id, current) : '');
-      const active = onMap ? map : key === current;
+      const href = local ? '#atlas' : routePath(target) + (map ? mapFragment(id) : '');
       return {
-        key, art, href, local: local && !onMap,
-        label: map ? atlas[lang].atlas : locale.explore[key],
+        key, art, href, local,
+        label: locale.explore[key],
         hint: locale.explore[key + 'Hint'],
-        current: active ? (id === target ? 'page' : 'location') : null,
+        current: key === current ? (id === target ? 'page' : 'location') : null,
       };
     });
 }
@@ -55,7 +50,7 @@ function renderExploreLink(link, mobile = false) {
     return `<a ${attrs} class="noctalia-destination" aria-label="${text}">
       ${picture(art, null, 'noctalia-medallion')}
       <span>${text}<small>${escapeHtml(hint)}</small></span>
-      <i data-lucide="arrow-right" aria-hidden="true"></i>
+      <i data-lucide="arrow-up-right" aria-hidden="true"></i>
     </a>`;
   }
   if (key === 'map') {

@@ -1,3 +1,4 @@
+const { renderReverie } = require('./reverie');
 const { explorationLinks, renderExploreLink } = require('./exploration');
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
 const fs = require('fs');
@@ -224,7 +225,7 @@ function renderFooterLinks(links) {
     .join('\n');
 }
 
-function renderFooter(context) {
+function renderFooter(context, { includeReverie = context.meta.layout !== 'landing' } = {}) {
   const { lang, locale, meta, hasRoute, routePath } = context;
   const { featuredResources, featuredGuides, popularSymbols } = buildSeoFooterLinks(context);
   const isBlogPremium = meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium');
@@ -291,6 +292,7 @@ function renderFooter(context) {
     .join('\n');
 
   return [
+    ...(includeReverie ? [renderReverie(context)] : []),
     `    <footer class="${footerClass}">`,
     '        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-10 mb-16">',
     '            <div class="xl:col-span-2">',

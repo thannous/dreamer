@@ -14,6 +14,7 @@ const {
   siteConfig,
   staticPagesConfig,
 } = require('./lib/docs-site-config');
+const { connectAtlasCovers } = require('./lib/docs-components/atlas-covers');
 const { renderManagedPage } = require('./lib/docs-renderer');
 const { buildFirstStar, firstStarInputs } = require('./lib/docs-components/first-star');
 const { writeLandingStylesheet } = require('./lib/landing-stylesheet');
@@ -294,6 +295,7 @@ async function main() {
 
   runNodeScript(path.join('docs', 'scripts', 'generate-symbol-pages.js'));
   runNodeScript(path.join('scripts', 'build-guides-pages.js'));
+  connectAtlasCovers(manifest);
   runNodeScript(path.join('scripts', 'generate-sitemap-v2.js'));
   rewriteWebMedia(ROOT_DIR, DOCS_DIR, siteConfig.domain);
   runNodeScript(path.join('scripts', 'check-docs-shell.js'));
