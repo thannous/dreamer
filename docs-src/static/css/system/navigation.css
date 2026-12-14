@@ -60,6 +60,11 @@
   transition: color var(--oh-fast), background-color var(--oh-fast), transform var(--oh-fast) var(--oh-ease-out);
 }
 .noctalia-premium-links a { position: relative; }
+.noctalia-nav-map { gap: var(--oh-space-2); }
+.noctalia-nav-map svg { width: 1.15rem; height: 1.15rem; color: var(--oh-champagne); }
+@media (max-width: 76rem) {
+  .noctalia-nav-map span { display: none; }
+}
 .noctalia-premium-links a::after {
   content: '';
   position: absolute;

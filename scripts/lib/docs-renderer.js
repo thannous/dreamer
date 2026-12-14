@@ -648,9 +648,9 @@ function renderContent(meta, bodyHtml, heroHtml = '') {
   }
 
   const classAttr = meta.mainClass ? ` class="${escapeHtml(meta.mainClass)}"` : '';
-  const atlas = observatoryEdition(meta) ? ' id="atlas" tabindex="-1"' : '';
+  const observatory = observatoryEdition(meta) ? ' id="observatory"' : '';
   const sections = [heroHtml, bodyHtml].filter(Boolean).join('\n');
-  return `    <main${classAttr}${atlas}>\n${sections}\n    </main>`;
+  return `    <main${classAttr}${observatory}>\n${sections}\n    </main>`;
 }
 
 function renderScripts(meta, assetVersion) {

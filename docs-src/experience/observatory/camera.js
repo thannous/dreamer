@@ -1,73 +1,116 @@
-// Pin both paintings to the same viewport and open the brass ring exactly
-// where the dome's waypoint was drawn. No scroll interception or idle ticker.
-const ease = n => n * n * (3 - 2 * n);
-const portion = (p, start, end) => ease(Math.max(0, Math.min(1, (p - start) / (end - start))));
+// One image per chapter. The same picture can sit in the margin on wide
+// screens or in the flow on a phone. Keep its light track in painting space.
+function lightTrack(scene) {
+  const thread = scene.querySelector('.ob-thread');
+  const points = JSON.parse(thread.dataset.path);
+  const lights = points.map(([x, y]) => {
+    const node = document.createElement('i');
+    node.style.left = x + '%';
+    node.style.top = y + '%';
+    thread.append(node);
+    return node;
+  });
+  const spark = document.createElement('span');
+  thread.append(spark);
+  return progress => {
+    const t = progress * (points.length - 1);
+    const i = Math.min(points.length - 2, Math.floor(t));
+    const lerp = axis => points[i][axis] + (points[i + 1][axis] - points[i][axis]) * (t - i);
+    // A plane the size of the picture keeps the transform in percentages.
+    spark.style.transform = `translate3d(${lerp(0)}%, ${lerp(1)}%, 0)`;
+    spark.style.opacity = Math.min(1, progress * 8, (1 - progress) * 8);
+    lights.forEach((star, n) => {
+      const power = Math.max(0, 1 - Math.abs(t - n));
+      star.style.opacity = (n <= t ? 0.38 : 0) + power * 0.62;
+      star.style.transform = `translate(-50%, -50%) scale(${0.6 + power})`;
+    });
+  };
+}
 
-export function createCamera(atlas, map, article) {
-  const scenery = map.querySelector('.ob-scenery');
-  const places = map.querySelector('.ob-places');
-  const light = map.querySelector('.ob-light');
-  const preview = map.querySelector('.ob-preview');
-  const tools = map.querySelector('.ob-tools');
-  const room = atlas.querySelector('.ob-room picture');
-  const stars = atlas.querySelector('.ob-starlight');
-  const interior = atlas.querySelector('.ob-interior');
-  const lens = atlas.querySelector('.ob-lens');
-  const guide = article.querySelector('.ob-guide');
-  const lead = article.querySelector('.ob-intro');
-  let originX, originY, dx, dy, radius;
-  let magnification, pan;
+function illustration(slot) {
+  const scene = slot.firstElementChild;
+  const canvas = scene.firstElementChild;
+  const image = canvas.querySelector('img');
+  let draw;
   let previous;
+  let ready;
+  return {
+    slot, scene,
+    load() {
+      if (!ready) {
+        image.loading = 'eager';
+        ready = image.decode().then(() => true, () => false);
+      }
+      return ready;
+    },
+    paint(progress) {
+      const t = Math.min(1, Math.max(0, progress));
+      if (previous === t) return;
+      previous = t;
+      draw ??= lightTrack(scene);
+      canvas.style.transform = `translate3d(-50%, ${-47 - t * 6}%, 0) scale(1.075)`;
+      draw(t);
+    },
+  };
+}
 
-  function measure() {
-    const [x, y] = getComputedStyle(scenery).transformOrigin.split(' ').map(parseFloat);
-    originX = x + scenery.offsetLeft;
-    originY = y + scenery.offsetTop;
-    dx = map.clientWidth / 2 - originX;
-    dy = map.clientHeight / 2 - originY;
-    radius = Math.hypot(map.clientWidth, map.clientHeight) / 2 + 1;
-    // On phones the telescope becomes a shorter masthead. Magnify from its
-    // top edge during the crossing, so the lens always frames the telescope.
-    const short = room.offsetHeight < map.clientHeight;
-    magnification = short ? 0.44 * map.clientHeight / room.offsetHeight : 0.56;
-    pan = short ? (0.5 - (1 - 0.25 * Math.max(1, 1.777 * room.offsetHeight / room.offsetWidth))) * 100 : -28;
-    room.style.transformOrigin = short ? `${50 - pan}% top` : '';
-    previous = undefined;
+export function createCamera(compact, reduced) {
+  const gallery = document.querySelector('.ob-gallery');
+  const art = Array.from(document.querySelectorAll('.ob-window'), illustration);
+  let requested;
+  let visible;
+  let centers;
+  function show(next) {
+    if (requested === next) return;
+    requested = next;
+    // Hold the previous painting until its successor is decoded. A quick
+    // jump through several chapters must not paint an earlier slow response.
+    const reveal = () => {
+      if (requested !== next || compact.matches || visible === next) return;
+      visible?.scene.classList.remove('ob-shown');
+      visible = next;
+      if (next) {
+        gallery.append(next.scene);
+        next.scene.classList.add('ob-shown');
+      }
+      gallery.classList.toggle('ob-lit', !!next);
+    };
+    if (next) next.load().then(ok => { if (ok) reveal(); });
+    else reveal();
   }
 
-  function paint(p) {
-    if (previous === p) return;
-    previous = p;
-    const entry = portion(p, 0, 0.63);
-    const inside = portion(p, 0.16, 0.68);
-    const fade = 1 - portion(p, 0.01, 0.22);
-    const reveal = portion(p, 0.58, 0.73);
-    const x = originX + dx * entry;
-    const y = originY + dy * entry;
-    const r = radius * inside * (0.35 + 0.65 * inside);
-
-    preview.style.opacity = tools.style.opacity = places.style.opacity = fade;
-    map.inert = fade < 0.2;
-    map.style.visibility = inside === 1 ? 'hidden' : '';
-    scenery.style.transform = `translate3d(${dx * entry}px, ${dy * entry}px, 0) scale(${1 + 1.65 * entry})`;
-    light.style.opacity = Math.sin(Math.PI * portion(p, 0.05, 0.54));
-    interior.style.opacity = portion(p, 0.19, 0.31);
-    interior.style.clipPath = inside === 1 ? '' : `circle(${r}px at ${x}px ${y}px)`;
-    lens.style.opacity = portion(p, 0.15, 0.22) * (1 - portion(p, 0.52, 0.68));
-    lens.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${r / 150}) rotate(${entry * 45}deg)`;
-    const focus = 1 - portion(p, 0.33, 1);
-    room.style.transform = `translate3d(${pan * focus}%,0,0) scale(${1 + magnification * focus})`;
-    stars.style.opacity = Math.sin(Math.PI * portion(p, 0.45, 1));
-    lead.style.opacity = guide.style.opacity = reveal;
-    lead.style.pointerEvents = guide.style.pointerEvents = reveal === 0 ? 'none' : '';
-  }
-
-  function reset() {
-    for (const node of [map, places, preview, tools, room, light, scenery, stars, interior, lens, lead, guide]) {
-      node.removeAttribute('style');
+  function measure(y) {
+    if (compact.matches) {
+      requested = visible = undefined;
+      gallery.classList.remove('ob-lit');
+      for (const { slot, scene } of art) {
+        scene.classList.remove('ob-shown');
+        if (scene.parentNode !== slot) slot.append(scene);
+      }
+      centers = art.map(({ slot }) => {
+        const rect = slot.getBoundingClientRect();
+        return y + rect.top + rect.height / 2;
+      });
     }
-    map.inert = false;
   }
 
-  return { measure, paint, reset };
+  function paint(current, y, height, stops) {
+    if (compact.matches) {
+      if (reduced.matches) return;
+      centers.forEach((center, i) => {
+        const t = (y + height * 1.3 - center) / (height * 1.6);
+        if (t >= 0 && t <= 1) art[i].paint(t);
+      });
+      return;
+    }
+    const active = art[current - 1];
+    show(active);
+    if (active && !reduced.matches) {
+      const span = Math.max(1, stops[current + 1] - stops[current]);
+      active.paint((y + height * 0.18 - stops[current]) / span);
+    }
+    if (art[current] && stops[current + 1] - y < height * 1.2) art[current].load();
+  }
+
+  return { measure, paint };
 }
