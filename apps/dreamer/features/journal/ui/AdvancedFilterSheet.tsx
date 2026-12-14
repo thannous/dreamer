@@ -8,7 +8,7 @@ import type { JournalAnalysisStatusFilter } from '@/apps/dreamer/features/journa
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { TID } from '@/shared/platform/testIDs';
 import type { DreamTheme, DreamType } from '@/apps/dreamer/core/types';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { DateRangePicker } from './DateRangePicker';
@@ -25,24 +25,21 @@ const OPTION_CLASS =
 type AdvancedFilterSheetProps = {
   visible: boolean;
   onClose: () => void;
-  onClear: () => void;
   maxHeight: number;
   availableThemes: DreamTheme[];
   availableDreamTypes: DreamType[];
+  value: AdvancedFilters;
+  onApply: (value: AdvancedFilters) => void;
+};
+
+export type AdvancedFilters = {
   selectedTheme: DreamTheme | null;
   selectedDreamType: DreamType | null;
   dateRange: { start: Date | null; end: Date | null };
   rememberedOnly: boolean;
   recurringOnly: boolean;
   analysisStatus: JournalAnalysisStatusFilter | null;
-  onThemeSelect: (theme: DreamTheme) => void;
-  onDreamTypeSelect: (dreamType: DreamType) => void;
-  onDateRangeChange: (start: Date | null, end: Date | null) => void;
-  onRememberedToggle: () => void;
-  onRecurringToggle: () => void;
-  onAnalysisStatusChange: (status: JournalAnalysisStatusFilter | null) => void;
   sortOrder?: JournalSortOrder;
-  onSortOrderChange?: (order: JournalSortOrder) => void;
 };
 
 export type JournalSortOrder = 'newest' | 'oldest';
@@ -57,28 +54,26 @@ const ANALYSIS_STATUS_OPTIONS: (JournalAnalysisStatusFilter | 'all')[] = [
 export function AdvancedFilterSheet({
   visible,
   onClose,
-  onClear,
   maxHeight,
   availableThemes,
   availableDreamTypes,
-  selectedTheme,
-  selectedDreamType,
-  dateRange,
-  rememberedOnly,
-  recurringOnly,
-  analysisStatus,
-  onThemeSelect,
-  onDreamTypeSelect,
-  onDateRangeChange,
-  onRememberedToggle,
-  onRecurringToggle,
-  onAnalysisStatusChange,
-  sortOrder = 'newest',
-  onSortOrderChange,
+  value,
+  onApply,
 }: AdvancedFilterSheetProps) {
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { t } = useTranslation();
+  // Every dismissal path (including swipe and Escape) discards the whole draft.
+  const [draft, setDraft] = useState<AdvancedFilters | null>(null);
+  if (!visible && draft) setDraft(null);
+  const filters = draft ?? value;
+  const { selectedTheme, selectedDreamType, dateRange, rememberedOnly, recurringOnly, analysisStatus, sortOrder } = filters;
+  const change = (patch: Partial<AdvancedFilters>) => setDraft({ ...filters, ...patch });
+  const reset = () => setDraft({
+    selectedTheme: null, selectedDreamType: null, dateRange: { start: null, end: null },
+    rememberedOnly: false, recurringOnly: false, analysisStatus: null,
+    sortOrder: value.sortOrder ? 'newest' : undefined,
+  });
   const selectableDreamTypes = availableDreamTypes.filter((dreamType) => dreamType !== 'Recurring Dream');
 
   const renderOption = <T extends string>({
@@ -86,13 +81,13 @@ export function AdvancedFilterSheet({
     label,
     selected,
     onPress,
-    showCheckmark = true,
+    arrow,
   }: {
     id: T;
     label: string;
     selected: boolean;
     onPress: (id: T) => void;
-    showCheckmark?: boolean;
+    arrow?: 'arrow.up' | 'arrow.down';
   }) => (
     <PressableScale
       key={id}
@@ -102,12 +97,13 @@ export function AdvancedFilterSheet({
       accessibilityState={{ selected }}
       aria-pressed={selected}
     >
+      {arrow ? <IconSymbol name={arrow} size={16} color={selected ? noctalia.action.primaryText : noctalia.text.primary} /> : null}
       <Text
-        className={`font-sans-medium text-[14px] ${selected ? 'text-on-champagne' : 'text-ivory'}`}
+        className={`shrink font-sans-medium text-[14px] ${selected ? 'text-on-champagne' : 'text-ivory'}`}
       >
         {label}
       </Text>
-      {selected && showCheckmark ? (
+      {selected && !arrow ? (
         <IconSymbol
           name="checkmark"
           size={15}
@@ -125,24 +121,26 @@ export function AdvancedFilterSheet({
       style={[SHEET_STYLE, { backgroundColor: noctalia.surface.raised, maxHeight }]}
       testID={TID.Modal.AdvancedFilters}
     >
-      <View className="mb-4 flex-row items-center justify-between gap-4">
-        <View className="flex-1 gap-[3px]">
-          <Text className="font-sans-bold text-[12px] uppercase text-champagne-on">
-            {t('journal.filter_sheet.eyebrow')}
-          </Text>
-          <Text className="font-sans-bold text-[22px] text-ivory">
-            {t('journal.filter_sheet.title')}
-          </Text>
-        </View>
+      <View className="mb-3 flex-row items-center gap-2">
+        <Text accessibilityRole="header" className="flex-1 font-sans-bold text-[20px] text-ivory">
+          {t('journal.filter_sheet.title')}
+        </Text>
         <PressableScale
-          className="rounded-full border-continuous bg-ink-soft px-3.5 py-2"
-          onPress={onClear}
+          className="min-h-11 justify-center rounded-full px-2"
+          onPress={reset}
           accessibilityRole="button"
           testID={TID.Button.AdvancedFiltersClear}
         >
-          <Text className="font-sans-medium text-[13px] text-ivory">
-            {t('journal.filter.clear')}
-          </Text>
+          <Text className="font-sans-medium text-[14px] text-champagne-on">{t('journal.filter.clear')}</Text>
+        </PressableScale>
+        <PressableScale
+          className="h-11 w-11 items-center justify-center rounded-full bg-ink-soft"
+          accessibilityRole="button"
+          accessibilityLabel={t('common.cancel')}
+          onPress={onClose}
+          testID="btn.advancedFilters.cancel"
+        >
+          <IconSymbol name="xmark" size={18} color={noctalia.text.primary} />
         </PressableScale>
       </View>
 
@@ -163,7 +161,7 @@ export function AdvancedFilterSheet({
                   id: theme,
                   label: getDreamThemeLabel(theme, t) ?? theme,
                   selected: selectedTheme === theme,
-                  onPress: onThemeSelect,
+                  onPress: () => change({ selectedTheme: theme === selectedTheme ? null : theme }),
                 })
               )}
             </View>
@@ -185,7 +183,7 @@ export function AdvancedFilterSheet({
                   id: dreamType,
                   label: getDreamTypeLabel(dreamType, t) ?? dreamType,
                   selected: selectedDreamType === dreamType,
-                  onPress: onDreamTypeSelect,
+                  onPress: () => change({ selectedDreamType: dreamType === selectedDreamType ? null : dreamType }),
                 })
               )}
             </View>
@@ -205,13 +203,13 @@ export function AdvancedFilterSheet({
               id: 'remembered',
               label: t('journal.filter.remembered'),
               selected: rememberedOnly,
-              onPress: () => onRememberedToggle(),
+              onPress: () => change({ rememberedOnly: !rememberedOnly }),
             })}
             {renderOption({
               id: 'recurring',
               label: t('journal.filter.recurring'),
               selected: recurringOnly,
-              onPress: () => onRecurringToggle(),
+              onPress: () => change({ recurringOnly: !recurringOnly }),
             })}
           </View>
         </View>
@@ -234,7 +232,7 @@ export function AdvancedFilterSheet({
                 <PressableScale
                   key={status}
                   className={`${OPTION_CLASS} ${selected ? 'border-champagne-soft bg-champagne' : 'border-line bg-ink-soft'}`}
-                  onPress={() => onAnalysisStatusChange(status === 'all' ? null : status)}
+                  onPress={() => change({ analysisStatus: status === 'all' ? null : status })}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                   aria-pressed={selected}
@@ -251,7 +249,7 @@ export function AdvancedFilterSheet({
           </View>
         </View>
 
-        {onSortOrderChange ? (
+        {sortOrder ? (
           <View className="gap-2">
             <Text className="font-sans-bold text-[15px] text-ivory">
               {t('journal.filter_sheet.sort_section')}
@@ -262,35 +260,31 @@ export function AdvancedFilterSheet({
                   id: order,
                   label: t(`journal.filter_sheet.sort.${order}`),
                   selected: sortOrder === order,
-                  onPress: onSortOrderChange,
-                  // A two-way toggle: the selected style is enough, and the
-                  // theme/type checkmarks keep meaning "an active filter".
-                  showCheckmark: false,
+                  onPress: () => change({ sortOrder: order }),
+                  arrow: order === 'newest' ? 'arrow.down' : 'arrow.up',
                 })
               )}
             </View>
           </View>
         ) : null}
 
-        <View className="gap-2">
-          <DateRangePicker
-            startDate={dateRange.start}
-            endDate={dateRange.end}
-            onRangeChange={onDateRangeChange}
-            onClose={onClose}
-          />
-        </View>
-
-        <PressableScale
-          className="min-h-[46px] items-center justify-center rounded-full border-continuous bg-champagne"
-          onPress={onClose}
-          accessibilityRole="button"
-        >
-          <Text className="font-sans-bold text-[15px] text-on-champagne">
-            {t('common.done')}
-          </Text>
-        </PressableScale>
+        <DateRangePicker
+          startDate={dateRange.start}
+          endDate={dateRange.end}
+          onRangeChange={(start, end) => change({ dateRange: { start, end } })}
+        />
       </ScrollView>
+
+      <PressableScale
+        className="mt-3 min-h-[46px] items-center justify-center rounded-full border-continuous bg-champagne px-3 py-2"
+        onPress={() => { onApply(filters); onClose(); }}
+        accessibilityRole="button"
+        testID="btn.advancedFilters.apply"
+      >
+        <Text className="text-center font-sans-bold text-[15px] text-on-champagne">
+          {t('journal.filter_sheet.show_results')}
+        </Text>
+      </PressableScale>
     </BottomSheet>
   );
 }

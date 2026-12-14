@@ -89,7 +89,8 @@ const rootStackMotion =
 
 function RootNavigator() {
   const { mode, colors, loaded: themeLoaded } = useTheme();
-  const { loaded: worldLoaded } = useWorld();
+  const { loaded: worldLoaded, world, presentationWorld } = useWorld();
+  const pathname = usePathname();
   const { loaded: onboardingLoaded } = useOnboarding();
 
   const [fontsLoaded, fontError] = useFonts({
@@ -127,11 +128,26 @@ function RootNavigator() {
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <LibraryPersistenceNotice />
       <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: 'transparent' },
-          ...rootStackMotion,
-          fullScreenGestureEnabled: false,
+        screenOptions={({ route }) => {
+          // The iOS view controller owns status bar contrast on SDK 58. Match
+          // the screen's actual artwork, including a preview of another world.
+          const params = route.params as { worldId?: string; id?: string } | undefined;
+          const requested = route.name === 'world/[id]' ? params?.id : params?.worldId;
+          const scene = isWorldId(requested) ? WORLD_BY_ID[requested] : world;
+          let surface = mode;
+          if (route.name === 'welcome' || route.name === '(onboarding)') surface = 'dark';
+          else if (route.name === 'session-complete') surface = 'light';
+          else if (route.name === '(drawer)') {
+            surface = (pathname === '/' || pathname === '/index' ? presentationWorld : world).appearance;
+          } else if (['player', 'session', 'world', 'journey', 'category', 'breathe', 'programs', 'studio', 'stories']
+            .includes(route.name.split('/')[0])) surface = scene.appearance;
+          return {
+            headerShown: false,
+            statusBarStyle: Platform.OS === 'ios' ? (surface === 'dark' ? 'light' : 'dark') : undefined,
+            contentStyle: { backgroundColor: 'transparent' },
+            ...rootStackMotion,
+            fullScreenGestureEnabled: false,
+          };
         }}
       />
       <MiniPlayerDock />

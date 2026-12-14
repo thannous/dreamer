@@ -36,14 +36,39 @@ async function populatedJournal(page: Page) {
 }
 
 async function findDream(page: Page, title: string) {
-  await page.getByRole('textbox', { name: 'Search dreams…' }).fill(title);
-  // The entry is already listed before the search applies, and the web list then mounts
-  // its rows again: wait for the search's single result rather than the earlier row.
-  await expect(page.getByTestId(/^dream\.item\.\d+$/).filter({ visible: true })).toHaveCount(1);
+  // The illustrated journal is the browsing view. Searching now produces a thumbnail,
+  // so reveal the actual card by scrolling the virtualized list.
+  const list = page.getByTestId('list.dreams').filter({ visible: true });
   const card = page.getByTestId(/^dream\.item\.\d+$/).filter({ hasText: title, visible: true });
+  await list.evaluate(node => { node.scrollTop = 0; });
+  await expect.poll(async () => {
+    if (await card.count()) return true;
+    await list.evaluate(node => { node.scrollTop += node.clientHeight * 0.6; });
+    return false;
+  }).toBe(true);
   await expect(card).toHaveCount(1);
+  await card.scrollIntoViewIfNeeded();
   return card;
 }
+
+test('a phone shows the first title and a highlighted passage without scrolling', async ({ page }) => {
+  await populatedJournal(page);
+  const first = page.getByTestId(/^dream\.item\./).filter({ hasText: 'The Infinite Library', visible: true });
+  await expect(first.getByText('The Infinite Library', { exact: true })).toBeVisible();
+  const aboveTabs = () => first.evaluate(node => {
+    const text = node.querySelector('[data-testid^="journal.text."], [data-testid^="journal.match."]');
+    const tab = document.querySelector('[data-testid="tab.journal"]');
+    return !!(text && tab && text.getBoundingClientRect().bottom < tab.getBoundingClientRect().top);
+  });
+  await expect.poll(aboveTabs).toBe(true);
+  const input = page.getByRole('textbox', { name: 'Search dreams…' });
+  await input.fill('floating');
+  await expect(first.getByTestId(/^journal\.match\./)).toHaveText(/floating/i);
+  await expect(first.getByTestId(/^journal\.compact\.title\./)).toHaveText('The Infinite Library');
+  await expect(page.getByTestId('btn.filterSearch')).toHaveCount(0);
+  await expect.poll(aboveTabs).toBe(true);
+  await expect(page.getByTestId('list.dreams')).toHaveJSProperty('scrollTop', 0);
+});
 
 for (const theme of ['light', 'dark'] as const) {
   test(`journal shows each painting whole with its dream on a veil in ${theme}`, async ({ page, context }, testInfo) => {
@@ -54,6 +79,8 @@ for (const theme of ['light', 'dark'] as const) {
       await context.route('https://picsum.photos/**', (route) => route.fulfill({ path: process.env.E2E_JOURNAL_BRIGHT_IMAGE! }));
     }
     await populatedJournal(page);
+    // At this height the first card can keep the whole 9:16 painting above the tabs.
+    await page.setViewportSize({ width: 390, height: 1100 });
     const card = await findDream(page, 'The Infinite Library');
     const id = await card.getAttribute('data-testid');
     const cover = card.getByTestId(`journal.cover.${id}`);
@@ -234,11 +261,23 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
+test('the first dream opens the same writing mode as the capture tab', async ({ page }) => {
+  await startGuest(page);
+  const editor = page.getByTestId('input.dreamTranscript').filter({ visible: true });
+  await expect(editor).toHaveAttribute('placeholder', 'Tell me about your dream…');
+  await openJournal(page);
+  await page.getByTestId('btn.journal.empty.start-dream').click();
+  await expect(editor).toHaveAttribute('placeholder', 'Tell me about your dream…');
+  await expect(page.getByTestId('btn.recording.remembered.metadata.toggle')).toHaveCount(0);
+});
+
 test('saved remembered dream keeps its indication and opens the full story', async ({ page }, testInfo) => {
   await startGuest(page);
   await openJournal(page);
   await page.getByTestId('btn.empty.startRememberedDream').click();
   await expect(page.getByTestId('screen.recording')).toBeVisible();
+  await expect(page.getByTestId('input.dreamTranscript')).toHaveAttribute('placeholder', 'Tell the dream you never forgot...');
+  await expect(page.getByTestId('btn.recording.remembered.metadata.toggle')).toBeVisible();
   const story = 'E2E remembered dream: the same blue door every night.';
   await page.getByTestId('input.dreamTranscript').fill(story);
   await page.getByTestId('btn.saveDream').click();
@@ -277,6 +316,7 @@ test('failed illustration leaves the seal in the painting frame and still opens'
   // Both the thumbnail and the full illustration of the bundled cat art fail.
   await context.route(/cat(\.[^/]*)?\.webp/, route => route.abort());
   await populatedJournal(page);
+  await page.setViewportSize({ width: 390, height: 1100 });
   const card = await findDream(page, 'The Infinite Library');
   const id = await card.getAttribute('data-testid');
   await expect(card).toContainText('I found myself in an enormous library');

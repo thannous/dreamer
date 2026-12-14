@@ -452,6 +452,7 @@ describe('Journal advanced filter sheet', () => {
 
     fireEvent.click(screen.getByTestId('btn.filterMore'));
     fireEvent.click(screen.getByText('Mystique'));
+    fireEvent.click(screen.getByTestId('btn.advancedFilters.apply'));
 
     fireEvent.click(screen.getByTestId('btn.filterMore'));
 
@@ -465,9 +466,11 @@ describe('Journal advanced filter sheet', () => {
 
     fireEvent.click(screen.getByTestId('btn.filterMore'));
     fireEvent.click(screen.getByText('Mystique'));
+    fireEvent.click(screen.getByTestId('btn.advancedFilters.apply'));
 
     fireEvent.click(screen.getByTestId('btn.filterMore'));
     fireEvent.click(screen.getByText('Mystique'));
+    fireEvent.click(screen.getByTestId('btn.advancedFilters.apply'));
 
     fireEvent.click(screen.getByTestId('btn.filterMore'));
     expect(screen.queryAllByTestId('icon-checkmark')).toHaveLength(0);
@@ -507,9 +510,11 @@ describe('Journal advanced filter sheet', () => {
 
     fireEvent.click(screen.getByTestId('btn.filterMore'));
     fireEvent.click(screen.getByText('Mystique'));
+    fireEvent.click(screen.getByTestId('btn.advancedFilters.apply'));
     fireEvent.click(screen.getByTestId('btn.filterMore'));
     expect(screen.getAllByTestId('icon-checkmark').length).toBeGreaterThan(0);
 
+    fireEvent.click(screen.getByTestId('btn.advancedFilters.cancel'));
     fireEvent.click(screen.getByTestId('btn.filterAll'));
     fireEvent.click(screen.getByTestId('btn.filterMore'));
     expect(screen.queryAllByTestId('icon-checkmark')).toHaveLength(0);
@@ -533,6 +538,7 @@ describe('Journal advanced filter sheet', () => {
 
     fireEvent.click(screen.getByTestId('btn.filterMore'));
     fireEvent.click(screen.getByText('Mystique'));
+    fireEvent.click(screen.getByTestId('btn.advancedFilters.apply'));
 
     expect(screen.getByTestId('btn.filterTheme')).toBeTruthy();
     fireEvent.click(screen.getByTestId('btn.filterAll'));
@@ -548,6 +554,7 @@ describe('Journal advanced filter sheet', () => {
     fireEvent.click(screen.getByText('Symbolic Dream'));
     fireEvent.click(screen.getByText('journal.filter.recurring'));
     fireEvent.click(screen.getByText('journal.filter_sheet.sort.oldest'));
+    fireEvent.click(screen.getByTestId('btn.advancedFilters.apply'));
 
     expect(screen.getByTestId('btn.filterRecurring')).toBeTruthy();
     fireEvent.click(screen.getByTestId('btn.clearFilters'));
@@ -558,12 +565,13 @@ describe('Journal advanced filter sheet', () => {
     expect(screen.queryAllByTestId('icon-checkmark')).toHaveLength(0);
   });
 
-  it('surfaces an active search as a visible chip that Tous can reset', () => {
+  it('keeps the query only in the search field and lets Tous reset it', () => {
     render(<JournalListScreen />);
 
     fireEvent.change(screen.getByTestId('input.searchDreams'), { target: { value: 'harbor' } });
-    expect(screen.getByTestId('btn.filterSearch')).toBeTruthy();
-    fireEvent.click(screen.getByTestId('btn.filterAll'));
+    expect((screen.getByTestId('input.searchDreams') as HTMLInputElement).value).toBe('harbor');
     expect(screen.queryByTestId('btn.filterSearch')).toBeNull();
+    fireEvent.click(screen.getByTestId('btn.filterAll'));
+    expect((screen.getByTestId('input.searchDreams') as HTMLInputElement).value).toBe('');
   });
 });

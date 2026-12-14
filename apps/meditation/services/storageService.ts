@@ -10,6 +10,7 @@ export const StorageKey = {
   favorites: `${PREFIX}favorites`,
   progress: `${PREFIX}progress`,
   practiceLog: `${PREFIX}practice-log`,
+  programs: `${PREFIX}programs`,
   streak: `${PREFIX}streak`,
   theme: `${PREFIX}theme`,
   language: `${PREFIX}language`,

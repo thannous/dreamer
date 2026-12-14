@@ -31,7 +31,9 @@ const filterAccessibilityKeys = [
 ] as const;
 
 const advancedFilterSheetKeys = [
-  'journal.filter_sheet.eyebrow',
+  'journal.filter_sheet.show_results',
+  'journal.filter.accessibility.remove_theme',
+  'journal.filter.accessibility.remove_range',
   'journal.filter_sheet.title',
   'journal.filter_sheet.theme_section',
   'journal.filter_sheet.type_section',

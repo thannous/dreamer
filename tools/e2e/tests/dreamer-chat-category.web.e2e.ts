@@ -56,7 +56,12 @@ test('plus opens a symbols question once and resumes the saved exchange from its
   await openLibrary(screen);
 
   await screen.getByTestId('btn.dreamCategory.symbols', { visible: true }).tap();
-  // The first exchange asks the AI permission in Noctalia's modal; accepting sends the question.
+  const draft = screen.getByTestId('chat.input.message', { visible: true });
+  await expect(draft).toHaveValue(symbolsQuestion);
+  await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
+  await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toHaveCount(0);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
+  // Only confirming the suggested question requests consent.
   const consent = screen.getByTestId('modal.aiConsent', { visible: true });
   await expect(consent).toBeVisible();
   await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
@@ -82,12 +87,11 @@ test('plus opens a symbols question once and resumes the saved exchange from its
   await resume.tap();
 
   // Completed category links reopen the conversation without a category or
-  // messageId parameter. This proves that supported UI path; the explicit
-  // messageId gate and the 500 ms replacement race have isolated coverage.
+  // messageId parameter. A completed angle must not refill the composer.
   const resumed = new URL(await browser.url());
   expect(resumed.searchParams.has('category')).toBe(false);
   expect(resumed.searchParams.has('messageId')).toBe(false);
-  await expect(screen.getByTestId('chat.input.message', { visible: true })).toBeVisible();
+  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue('');
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
   await expect(question).toHaveCount(1);
   await expect(screen.getByText(replyText!, { exact: true, visible: true })).toHaveCount(1);

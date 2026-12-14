@@ -8,8 +8,9 @@ import { withUniwind } from 'uniwind';
 import { ARTWORK_TEXT_HALO } from '@/components/journey/WorldJourneyPicker';
 import { BackLink, Button, IconSymbol, Text } from '@/components/ui';
 import { withAlpha, WorldScene } from '@/components/worlds/WorldScene';
+import { getSessionArtwork } from '@/constants/catalogArtwork';
 import { isWorldId, resolveAccessibleWorld, type MeditationWorld } from '@/constants/worlds';
-import { SESSION_BY_ID } from '@/content/sessions';
+import { SESSIONS, SESSION_BY_ID } from '@/content/sessions';
 import { useTranslation } from '@/context/LanguageContext';
 import { useLibrary } from '@/context/LibraryContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -24,6 +25,7 @@ const CONNECTOR = require('@/assets/worlds/journey-thread.png');
 
 /** One editorial path, with an uninterrupted thread between its chapters. */
 function JourneyContent({ world }: { world: MeditationWorld }) {
+  const { suggestion } = useLocalSearchParams<{ suggestion?: string }>();
   const { progress } = useLibrary();
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -41,13 +43,19 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
   const halo = world.appearance === 'dark' ? ARTWORK_TEXT_HALO : undefined;
   const completedCount = chapters.filter((chapter) => chapter.done).length;
   const resumableChapters = chapters.filter((chapter) => chapter.resumable);
-  const featured = resumableChapters.sort((a, b) =>
+  const suggested = chapters.find(({ session }) => session.id === suggestion);
+  // A personal suggestion can come from the wider catalogue. Show it as
+  // a separate invitation without adding a fourth step to this world's path.
+  const invitation = !suggested && world.access === 'free'
+    ? SESSIONS.find(({ id }) => id === suggestion)
+    : undefined;
+  const featured = suggested ?? resumableChapters.sort((a, b) =>
     (b.entry?.lastPlayedISO ?? '').localeCompare(a.entry?.lastPlayedISO ?? '')
   )[0] ?? chapters.find((chapter) => !chapter.done) ?? chapters[0];
 
   return (
     <ScrollView testID="screen.journey" contentContainerClassName="grow bg-ink/90 pb-8">
-      <View className="min-h-64 justify-between overflow-hidden px-gutter pb-5 pt-3">
+      <View className="min-h-48 overflow-hidden px-gutter pb-5 pt-3">
         <Artwork accessible={false} source={world.artwork.journey} contentFit="cover"
           contentPosition={{ top: '58%' }} className="absolute inset-0" />
         <LinearGradient pointerEvents="none" accessibilityElementsHidden
@@ -63,14 +71,30 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
             <Text variant="hero" accessibilityRole="header" style={halo}>{t('journey.title')}</Text>
           </View>
         </View>
-        <Text variant="bodySm" testID="journey.complete" className="mt-12">
+      </View>
+
+      <View className="px-gutter gap-4 pb-6">
+        {invitation ? (
+          <Pressable testID="journey.invitation" accessibilityRole="button"
+            onPress={() => router.push(`/session/${invitation.id}?worldId=${world.id}`)}
+            className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-hairline bg-ink/80 p-3 active:opacity-80">
+            <Artwork accessible={false} source={getSessionArtwork(invitation.id, world.appearance)}
+              contentFit="cover" className="h-14 w-14 rounded-full" />
+            <View className="min-w-0 flex-1 gap-1">
+              <Text variant="overline">{t('journey.suggestion')}</Text>
+              <Text variant="chapter">{t(`session.${invitation.id}.title` as TranslationKey)}</Text>
+              <Text variant="bodySm">{t('home.journey.minutes', { count: toMinutes(invitation.durationSec) })}</Text>
+            </View>
+            <IconSymbol name="chevron.right" size={20} color={colors.accentText} />
+          </Pressable>
+        ) : null}
+        <Text variant="bodySm" testID="journey.complete">
           {t('journey.practised', { count: completedCount, total: chapters.length })}
         </Text>
       </View>
-
-      <View className="px-gutter pt-3">
+      <View className="px-gutter">
         {chapters.map(({ step, session, done, resumable }, index) => {
-          const isFeatured = session.id === featured.session.id;
+          const isFeatured = !invitation && session.id === featured.session.id;
           const title = t(`session.${session.id}.title` as TranslationKey);
           const position = t('journey.position', { current: index + 1, total: chapters.length });
           const stage = t(`world.${world.id}.progress.${step.id}` as TranslationKey);
@@ -96,14 +120,16 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
               </View>
               <View className={`min-w-0 flex-1 pb-6 ${index < chapters.length - 1 ? 'mb-6 border-b border-hairline' : ''}`}>
                 <Pressable testID={`btn.journey.session.${session.id}`} accessibilityRole="button"
-                  accessibilityLabel={`${position}. ${stage}. ${title}. ${meta}. ${status}. ${t('journey.details')}`}
+                  accessibilityLabel={[position, stage, title, meta, status, suggested?.session.id === session.id
+                    ? t('journey.suggestion') : null, t('journey.details')].filter(Boolean).join('. ')}
                   onPress={openSession} className="min-h-12 gap-1 active:opacity-80">
-                  {isFeatured ? (
-                    <Artwork accessible={false} source={world.artwork.journey} contentFit="cover"
-                      contentPosition={{ top: '70%' }} className="absolute right-0 top-2 h-20 w-20 rounded-full border border-hairline" />
+                  {suggested?.session.id === session.id ? (
+                    <Text variant="overline">{t('journey.suggestion')}</Text>
                   ) : null}
                   <View className="flex-row items-center gap-2">
-                    <Text variant="chapter" className={`min-w-0 flex-1 ${isFeatured ? 'pr-20' : ''}`}>{title}</Text>
+                    <Text variant="chapter" className="min-w-0 flex-1">{title}</Text>
+                    {isFeatured ? <Artwork accessible={false} source={getSessionArtwork(session.id, world.appearance)}
+                      contentFit="cover" className="h-14 w-14 rounded-full border border-hairline" /> : null}
                     {isFeatured ? null : <IconSymbol name="chevron.right" size={24} color={colors.textSecondary} />}
                   </View>
                   <Text variant="bodySm">{meta}</Text>
@@ -123,7 +149,7 @@ function JourneyContent({ world }: { world: MeditationWorld }) {
                     testID={resumable ? `btn.journey.resume.${session.id}` : `btn.journey.featured.${session.id}`}
                     label={t(resumable ? 'session.resume' : 'journey.details')}
                     onPress={resumable
-                      ? () => router.push(`/player/${session.id}?worldId=${world.id}`)
+                      ? () => router.push(`/player/${session.id}?worldId=${world.id}&intent=resume`)
                       : openSession} />
                 ) : null}
               </View>

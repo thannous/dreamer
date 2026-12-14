@@ -119,4 +119,23 @@ describe('audioServiceMock', () => {
       })
     );
   });
+
+  it.each([0.88, 1.06])('keeps a minute of practice at 60 seconds with ambience rate %s', async (rate) => {
+    const player = createSessionPlayer(null, 60, 90);
+    const listener = jest.fn<void, [AudioStatus]>();
+    player.addListener('playbackStatusUpdate', listener);
+    player.setPlaybackRate(rate);
+    player.play();
+    jest.advanceTimersByTime(30_000);
+    expect(player.currentTime).toBe(30);
+    player.pause();
+    jest.advanceTimersByTime(12_000);
+    await player.seekTo(45);
+    player.play();
+    jest.advanceTimersByTime(15_000);
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({
+      currentTime: 60, duration: 60, didJustFinish: true, playbackRate: rate,
+    }));
+    expect(jest.getTimerCount()).toBe(0);
+  });
 });

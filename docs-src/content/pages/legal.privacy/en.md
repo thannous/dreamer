@@ -23,7 +23,7 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Privacy Policy",
   "publishedTime": "",
-  "modifiedTime": "2026-10-25",
+  "modifiedTime": "2026-12-13",
   "author": "",
   "prevPath": "",
   "nextPath": "",
@@ -36,7 +36,7 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-6 text-dream-cream">Privacy Policy</h1>
-        <p class="text-lg text-purple-200/80 mb-10">Effective October 25, 2026</p>
+        <p class="text-lg text-purple-200/80 mb-10">Last updated on December 13, 2026</p>
 
         <div class="space-y-8 text-gray-300 leading-relaxed">
             <div class="p-6 rounded-2xl bg-dream-salmon/5 border border-dream-salmon/20">
@@ -83,10 +83,11 @@
                 </ul>
                 <h3 class="text-white font-semibold mb-2 mt-6">Noctalia Meditation</h3>
                 <ul class="list-disc pl-5 mt-2 space-y-2">
-                    <li><strong>No account, no collection:</strong> Meditation works without an account. Your preferences, goals, favorites, progress, reminders and optional profile photo stay on your device; we receive none of this data.</li>
-                    <li><strong>No usage measurement, ads or purchases:</strong> the app sends no analytics events, shows no advertising, and every world is free in this version, so no payment service is active.</li>
-                    <li><strong>Reminders and voice:</strong> reminders are notifications scheduled on the device; spoken breathing phases, if you turn them on, use your system's speech synthesis.</li>
-                    <li><strong>Deletion:</strong> “Erase my data” in the account settings deletes everything the app has stored; uninstalling it has the same effect.</li>
+                    <li><strong>Meditation works without an account.</strong> The app stores your preferences, goals, favorites, practice history, program progress, reminders and optional profile photo on your device. Noctalia receives none of this information.</li>
+                    <li><strong>All worlds are free.</strong> The app shows no ads, sends no usage analytics and has no active payment service.</li>
+                    <li><strong>Reminders are local.</strong> Your phone schedules and displays the notifications.</li>
+                    <li><strong>Reading aloud is optional.</strong> If you turn it on, the app passes the text of breathing cues, meditation prompts or bedtime stories to your phone’s speech engine. Depending on the engine and available voice, reading aloud may require an internet connection. The app does not use your microphone for this feature.</li>
+                    <li><strong>You can erase your data.</strong> In Settings, open “Your profile” and choose “Erase my data”. This also removes your program progress from this device.</li>
                 </ul>
             </section>
 

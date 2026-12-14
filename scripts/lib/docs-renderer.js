@@ -17,6 +17,7 @@ const { renderPageHero } = require('./docs-components/hero');
 const { blogScene } = require('./docs-components/guide-scenes');
 const { renderLanding } = require('./docs-components/landing');
 const { renderNavigation } = require('./docs-components/navigation');
+const { observatoryEdition, observatoryHeader, renderObservatory } = require('./docs-components/observatory');
 const { renderContentHubModule } = require('./docs-components/content-hubs');
 const { renderBlogWebAppCtaModule } = require('./docs-components/web-app-cta');
 const { loadContentHubRegistry } = require('./content-hub-registry');
@@ -148,7 +149,8 @@ function htmlAttributes(meta) {
   // Landing pages mark <html> statically so observatory.css never needs
   // html:has(.noctalia-observatory): that selector made every DOM insertion
   // during the intro restyle the whole page (about 2,200 elements each time).
-  const htmlClass = [meta.htmlClass, meta.layout === 'landing' ? 'oh-observatory-root' : '']
+  const htmlClass = [meta.htmlClass, meta.layout === 'landing' ? 'oh-observatory-root' : '',
+    observatoryEdition(meta) ? 'ob-page' : '']
     .map((value) => (value || '').trim())
     .filter(Boolean)
     .join(' ');
@@ -485,6 +487,10 @@ function renderStyles(meta, assetVersion, entryId = '') {
     lines.push(`    <link rel="stylesheet" href="${assets.blogArticleCss}?v=${assetVersion}">`);
   }
 
+  if (observatoryEdition(meta)) {
+    lines.push(`    <link rel="stylesheet" href="/css/observatory/reader.css?v=${assetVersion}">`);
+  }
+
   if (meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium')) {
     lines.push(`    <link rel="stylesheet" href="/css/blog-premium.css?v=${assetVersion}">`);
   }
@@ -621,6 +627,7 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
 }
 
 function renderBeforeBody(meta) {
+  if (observatoryEdition(meta)) return '';
   // Landing pages paint their own opaque ground (observatory.css), which fully
   // covers the shared aurora and orbs; rendering them would only keep two
   // infinite, invisible animations repainting every frame.
@@ -641,8 +648,9 @@ function renderContent(meta, bodyHtml, heroHtml = '') {
   }
 
   const classAttr = meta.mainClass ? ` class="${escapeHtml(meta.mainClass)}"` : '';
+  const atlas = observatoryEdition(meta) ? ' id="atlas" tabindex="-1"' : '';
   const sections = [heroHtml, bodyHtml].filter(Boolean).join('\n');
-  return `    <main${classAttr}>\n${sections}\n    </main>`;
+  return `    <main${classAttr}${atlas}>\n${sections}\n    </main>`;
 }
 
 function renderScripts(meta, assetVersion) {
@@ -677,7 +685,9 @@ function renderScripts(meta, assetVersion) {
   }
 
   if (meta.layout === 'blogArticle') {
-    lines.push(`    <script src="${assets.blogArticleJs}?v=${assetVersion}" defer></script>`);
+    lines.push(observatoryEdition(meta)
+      ? `    <script type="module" src="/js/experience/observatory.js?v=${assetVersion}"></script>`
+      : `    <script src="${assets.blogArticleJs}?v=${assetVersion}" defer></script>`);
   }
 
   return lines.join('\n');
@@ -1084,7 +1094,9 @@ function renderManagedPage({
           twitterImage: visibleEditorialUrl,
         }
       : meta;
-  const navHtml = renderNavigation(context);
+  const edition = observatoryEdition(renderMeta);
+  const header = edition ? observatoryHeader(renderMeta) : null;
+  const navHtml = renderNavigation(context, header?.actions);
   let renderedBodyHtml = synchronizeVisibleArticleDate(bodyHtml, renderMeta);
   if (renderMeta.layout === 'landing') renderedBodyHtml = renderLanding(renderedBodyHtml, context);
   renderedBodyHtml = protectMailtoLinksFromCloudflareObfuscation(renderedBodyHtml);
@@ -1129,10 +1141,10 @@ function renderManagedPage({
     BODY_ATTRS: bodyAttributes(renderMeta),
     HEAD_HTML: headHtml,
     BEFORE_BODY_HTML: renderBeforeBody(renderMeta),
-    NAV_HTML: navHtml,
+    NAV_HTML: header ? `${navHtml}\n${header.writer}` : navHtml,
     CONTENT_HTML: renderContent(
       renderMeta,
-      renderedContentBodyHtml,
+      edition ? renderObservatory(renderedContentBodyHtml, context, assetVersion) : renderedContentBodyHtml,
       renderPageHero(context, imageContext)
     ),
     FOOTER_HTML: renderSharedFooter(context),

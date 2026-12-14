@@ -101,8 +101,9 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
       : voiceStatus === 'recording'
         ? t('recording.status.recording.title')
         : null;
+    const showDetails = onOpenDetails && voiceStatus === 'idle';
     const showInlineActions =
-      Boolean(footerActions) || (!isVoiceFirst && voiceSupported) || Boolean(onOpenDetails && hasValue) || Boolean(onClear && hasValue);
+      showDetails || Boolean(footerActions) || (!isVoiceFirst && voiceSupported) || Boolean(onClear && hasValue);
 
     const textEditor = (
       <View style={[styles.editor, expanded && styles.editorExpanded, chat && styles.chatEditor]}>
@@ -200,7 +201,7 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
                 <ListeningHalo size="inline" label={t('recording.conversation.listening')} testID="recording-write-listening-status" />
               </View>
             ) : null}
-            <View style={styles.inlineActions}>
+            <View pointerEvents="box-none" style={[styles.inlineActions, onClear && hasValue && voiceStatus === 'idle' && styles.separateActions]}>
               {footerActions ?? (!isVoiceFirst && voiceSupported ? (
                 <MicButton
                   status={voiceStatus}
@@ -211,25 +212,20 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
                   accessibilityLabel={voiceLabel}
                 />
               ) : null)}
-              {onOpenDetails && hasValue ? (
+              {showDetails ? (
                 <Pressable
                   onPress={onOpenDetails}
                   disabled={disabled}
-                  hitSlop={4}
-                  style={[
-                    styles.inlineUtilityButton,
-                    {
-                      backgroundColor: noctalia.surface.soft,
-                      borderColor: noctalia.surface.border,
-                      opacity: disabled ? 0.55 : 1,
-                    },
-                  ]}
+                  style={[styles.inlineUtilityButton, styles.detailsButton, {
+                    borderColor: noctalia.surface.borderStrong,
+                    opacity: disabled ? 0.55 : 1,
+                  }]}
                   accessibilityRole="button"
                   accessibilityLabel={t('recording.remembered_profile.accordion_title')}
                   accessibilityHint={t('recording.remembered_profile.expand_hint')}
                   testID={TID.Button.RememberedDreamMetadataToggle}
                 >
-                  <IconSymbol name="plus" size={21} color={noctalia.text.secondary} />
+                  <IconSymbol name="slider.horizontal.3" size={18} color={noctalia.accent.text} />
                 </Pressable>
               ) : null}
               {onClear && hasValue ? (
@@ -246,7 +242,7 @@ export const RecordingTextInput = forwardRef<TextInputInstance, RecordingTextInp
                     },
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel={t('recording.mode.clear_dream') || 'Effacer le rêve'}
+                  accessibilityLabel={t('recording.mode.clear_dream')}
                   testID={TID.Button.ClearDream}
                 >
                   <IconSymbol name="trash" size={18} color={noctalia.text.secondary} />
@@ -489,6 +485,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  separateActions: {
+    alignSelf: 'stretch',
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    paddingLeft: 9,
+  },
+  detailsButton: { width: 44, height: 44 },
   inlineUtilityButton: {
     width: 40,
     height: 40,

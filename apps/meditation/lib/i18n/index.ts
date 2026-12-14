@@ -56,5 +56,12 @@ export function translate(
   values?: TranslationValues
 ): string {
   const catalogue = CATALOGUES[language] ?? EN;
+  // The timer has a stable history ID for each of the 60 possible durations.
+  const timer = /^session\.free-([1-9]|[1-5][0-9]|60)\.(title|cue)$/.exec(key);
+  if (timer) {
+    return timer[2] === 'title'
+      ? interpolate(catalogue['studio.timerTitle'], { count: Number(timer[1]) })
+      : catalogue['studio.timerCue'];
+  }
   return interpolate(catalogue[key] ?? EN[key] ?? key, values);
 }

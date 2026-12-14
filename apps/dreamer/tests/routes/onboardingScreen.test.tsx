@@ -365,7 +365,17 @@ describe('Onboarding screen', () => {
     expect(screen.queryByTestId('activity-indicator')).toBeNull();
   });
 
-  it('skips the introduction from under its call to action, straight to the journal', async () => {
+  it('opens fresh capture in one tap without going through the guided stories', async () => {
+    renderOnboarding();
+    fireEvent.click(screen.getByTestId('btn.onboarding.intro.write'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/recording',
+      params: { entryId: 'entry-analyze', intent: 'fresh', source: 'onboarding', postSave: 'analyze' },
+    }));
+    expect(mockTransition).toHaveBeenCalledWith({ type: 'COMPLETE', path: 'analyze' });
+  });
+
+  it('skips the introduction straight to the journal', async () => {
     renderOnboarding();
 
     fireEvent.click(screen.getByTestId(TID.Button.OnboardingSkip));

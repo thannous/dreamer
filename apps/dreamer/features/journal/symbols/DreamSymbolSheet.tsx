@@ -190,7 +190,8 @@ export function SymbolPage({ symbol, index, dream, born, language, onSelect, onC
   const birthplace = symbol.appearances[0]?.dream;
   const longDate = (timestamp: number) => formatDate(timestamp, new Date(timestamp).getFullYear() === new Date().getFullYear()
     ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
-  const onlyHere = symbol.appearances.length === 1 && sameDream(symbol.appearances[0].dream, dream);
+  const here = symbol.appearances.find(entry => sameDream(entry.dream, dream));
+  const onlyHere = symbol.appearances.length === 1 && !!here;
   const companions = symbol.companions
     .map((companion) => ({ ...companion, symbol: index.symbols.get(companion.linkKey) }))
     .filter((companion): companion is typeof companion & { symbol: LinkedSymbol } => Boolean(companion.symbol))
@@ -294,6 +295,9 @@ export function SymbolPage({ symbol, index, dream, born, language, onSelect, onC
           </Text>
         </Rise>
         <Rise delay={beats.about} reduced={reduced} className="mt-2 items-center gap-2 px-2">
+          {onlyHere && here ? (
+            <Text className="text-center font-serif text-[16px] leading-[26px] text-ivory">{plain(here.insight.meaning)}</Text>
+          ) : null}
           {born ? (
             <Text testID={TID.Text.DreamSymbolBorn} className="text-center font-serif text-[16px] leading-[26px] text-ivory">
               {t('journal.symbols.born.body')}

@@ -1,20 +1,22 @@
 import { Composer } from '@/apps/dreamer/features/chat/ui/Composer';
-import { computeNextInputAfterSend } from '@/apps/dreamer/features/chat/composerUtils';
+import { useChatCategoryPrompt, type CategoryPrompt, type Topic } from '@/apps/dreamer/features/chat/useChatCategoryPrompt';
 import { getUnsentDraft, setUnsentDraft } from '@/apps/dreamer/features/chat/unsentDrafts';
 import { TID } from '@/shared/platform/testIDs';
-import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
 export type ChatComposerHandle = {
   clearSentText: (sentText: string) => void;
   restoreUnsentText: (text: string) => void;
-  /** Puts a prepared question in the field, in place of what was there, ready to send or edit. */
-  prepareText: (text: string) => void;
+  /** Fill an empty field or replace an untouched suggestion. Never overwrite personal writing. */
+  prepareText: (text: string, category?: Topic) => void;
 };
 
 type ChatComposerProps = {
   /** The account and dream the unsent text belongs to; it comes back when the conversation reopens. */
   draftKey?: string;
-  onSendText: (text: string) => void;
+  initialPrompt?: CategoryPrompt;
+  onPersonalDraftChange?: (hasPersonalDraft: boolean) => void;
+  onSendText: (text: string, category?: Topic) => void;
   placeholder: string;
   isLoading: boolean;
   isDisabled: boolean;
@@ -28,12 +30,18 @@ type ChatComposerProps = {
 };
 
 export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(function ChatComposer(
-  { draftKey, onSendText, placeholder, isLoading, isDisabled, transcriptionLocale, footer, header, hideInput = false,
+  { draftKey, initialPrompt, onPersonalDraftChange, onSendText, placeholder, isLoading, isDisabled, transcriptionLocale, footer, header, hideInput = false,
     contentMaxWidth },
   ref
 ) {
-  const [draft, setDraft] = useState(() => (draftKey ? getUnsentDraft(draftKey) : ''));
+  const { text, category, hasPersonalDraft, changeText, prepareText, restoreUnsentText, clearSentText } =
+    useChatCategoryPrompt(draftKey ? getUnsentDraft(draftKey) : undefined, initialPrompt);
   const storedKeyRef = useRef(draftKey);
+
+  // Only the transition between writing and an available field affects the topic controls.
+  useEffect(() => {
+    onPersonalDraftChange?.(hasPersonalDraft);
+  }, [hasPersonalDraft, onPersonalDraftChange]);
 
   useEffect(() => {
     // A dream that gets its server id while open takes its draft to the new key.
@@ -41,22 +49,21 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       setUnsentDraft(storedKeyRef.current, '');
     }
     storedKeyRef.current = draftKey;
-    if (draftKey) setUnsentDraft(draftKey, draft);
-  }, [draft, draftKey]);
+    if (draftKey) setUnsentDraft(draftKey, hasPersonalDraft ? text : '', category);
+  }, [text, category, hasPersonalDraft, draftKey]);
 
-  useImperativeHandle(ref, () => ({
-    restoreUnsentText: (text) => setDraft((current) => current || text),
-    prepareText: (text) => setDraft(text),
-    clearSentText: (sentText) => {
-      setDraft((current) => computeNextInputAfterSend(current, sentText));
-    },
-  }), []);
+  useImperativeHandle(ref, () => ({ restoreUnsentText, prepareText, clearSentText }),
+    [restoreUnsentText, prepareText, clearSentText]);
 
   return (
     <Composer.Root
-      value={draft}
-      onChangeText={setDraft}
-      onSend={(text) => onSendText(text?.trim() || draft.trim())}
+      value={text}
+      onChangeText={changeText}
+      onSend={(voiceText) => {
+        const message = voiceText?.trim() || text.trim();
+        if (category) onSendText(message, category);
+        else onSendText(message);
+      }}
       placeholder={placeholder}
       isLoading={isLoading}
       isDisabled={isDisabled}
@@ -66,7 +73,6 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       sendTestID={TID.Chat.Send}
       contentMaxWidth={contentMaxWidth}
     >
-      <Composer.Footer last={hideInput}>{footer}</Composer.Footer>
       {/* With the field gone there is no reply to wait for: the card rests on the screen's foot. */}
       {hideInput ? null : <Composer.Header>{header}</Composer.Header>}
       {hideInput ? null : (
@@ -76,6 +82,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
           <Composer.SendButton />
         </Composer.Body>
       )}
+      <Composer.Footer last>{footer}</Composer.Footer>
     </Composer.Root>
   );
 });

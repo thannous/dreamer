@@ -82,13 +82,33 @@ test.describe('feature sheet previews', () => {
     await leaveStories(page);
   });
 
-  test('Explorer responds to the personal association selected in the illustrative dialogue', async ({ page }, testInfo) => {
-    await openDemo(page, 'explore');
+  test('Explorer shows both choices on a small phone and asks about the selected association only once', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await page.getByTestId('btn.onboarding.feature.explore').click();
+    const next = page.getByTestId('btn.onboarding.story.next');
+    await next.click();
+    await expect(page.getByTestId('component.onboarding.story.explore.1')).toBeVisible();
+    await next.click();
+    const example = page.getByTestId('component.onboarding.story.explore.2');
+    await expect(reply(example, 'You picture a fresh start, but you still hesitate.')).toBeVisible();
+    const question = 'What would make you want to walk through that door?';
+    await expect(reply(example, question)).toHaveCount(0);
+    await next.click();
+    for (const choice of ['start', 'home']) {
+      const option = page.getByTestId(`btn.onboarding.dialogue.${choice}`);
+      await expect(option).toBeInViewport({ ratio: 0.99 });
+      await expect.poll(() => option.evaluate(node => {
+        const bounds = node.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(bounds.left + bounds.width / 2, bounds.bottom - 3));
+      })).toBe(true);
+    }
     const followup = page.getByTestId('component.onboarding.dialogue.followup');
     await page.getByTestId('btn.onboarding.dialogue.home').click();
     await expect(reply(followup, 'What do you miss about that house?')).toBeVisible();
     await page.getByTestId('btn.onboarding.dialogue.start').click();
-    await expect(reply(followup, 'What would make you want to walk through that door?')).toBeVisible();
+    await expect(reply(followup, question)).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('explore-personal-association.png') });
     await leaveStories(page);
   });

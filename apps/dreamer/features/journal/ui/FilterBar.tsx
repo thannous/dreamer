@@ -2,8 +2,6 @@ import { PressableScale } from '@/shared/ui/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
-import type { DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
@@ -40,12 +38,6 @@ interface FilterBarProps {
   items: FilterBarItem[];
   onClear: () => void;
   clearTestID?: string;
-  dateRange?: {
-    start: Date | null;
-    end: Date | null;
-  };
-  selectedTheme?: DreamTheme | null;
-  selectedDreamType?: DreamType | null;
 }
 
 function CategoryIcon({ size = 16, color = '#FFFFFF' }) {
@@ -133,28 +125,6 @@ function ActiveCheck({ visible, color }: { visible: boolean; color: string }) {
   return <IconSymbol name="checkmark" size={12} color={color} />;
 }
 
-function getDateRangeBadge(
-  dateRange: { start: Date | null; end: Date | null } | undefined,
-  t: (key: string) => string
-): string | undefined {
-  if (!dateRange?.start && !dateRange?.end) return undefined;
-
-  const now = new Date();
-
-  if (dateRange.start && dateRange.end) {
-    const start = new Date(dateRange.start);
-    start.setHours(0, 0, 0, 0);
-
-    const daysDiff = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-
-    if (daysDiff === 0) return t('journal.filter.badge.today');
-    if (daysDiff === 7) return t('journal.filter.badge.7days');
-    if (daysDiff === 30) return t('journal.filter.badge.30days');
-  }
-
-  return t('journal.filter.badge.custom');
-}
-
 const renderIcon = (id: FilterItemId, color: string) => {
   switch (id) {
     case 'all':
@@ -198,7 +168,7 @@ const getAccessibilityLabel = (id: FilterItemId, t: (key: string) => string, exp
     case 'theme':
       return t('journal.filter.accessibility.theme');
     case 'type':
-      return t('journal.filter.accessibility.theme');
+      return t('journal.filter_sheet.type_section');
     case 'date':
       return t('journal.filter.accessibility.date');
     case 'favorites':
@@ -287,8 +257,6 @@ export const FilterBar = memo(function FilterBar({
   items,
   onClear,
   clearTestID,
-  dateRange,
-  selectedTheme,
 }: FilterBarProps) {
   const { colors, mode } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -305,13 +273,8 @@ export const FilterBar = memo(function FilterBar({
     setCanScrollRight(metrics.content > metrics.viewport + metrics.offset + 1);
   }, []);
   const hasActiveFilters = items.some((item) => item.id !== 'all' && item.active);
-  const dateRangeBadge = getDateRangeBadge(dateRange, t);
   const iconColor = noctalia.text.primary;
   const activeIconColor = noctalia.action.primaryText;
-  const themeFilterSuffix = selectedTheme
-    ? ` • ${getDreamThemeLabel(selectedTheme, t) ?? selectedTheme}`
-    : '';
-
   return (
     <View className="relative w-full">
     <ScrollView
@@ -332,18 +295,10 @@ export const FilterBar = memo(function FilterBar({
         {items.map((item) => {
           const isActive = item.active;
           const color = isActive ? activeIconColor : iconColor;
-          const baseLabel = item.label ?? '';
-          const label = item.id === 'theme'
-            ? `${baseLabel}${themeFilterSuffix}`
-            : item.id === 'date'
-              ? `${baseLabel}${dateRangeBadge ? ` • ${dateRangeBadge}` : ''}`
-              : baseLabel;
-
           return (
             <FilterPill
               key={item.id}
               {...item}
-              label={item.label ? label : undefined}
               color={color}
               activeIconColor={activeIconColor}
               fontScale={fontScale}

@@ -9,12 +9,15 @@ import { BreathRing } from '@/components/breathe/BreathRing';
 import type { BreathEngine } from '@/hooks/useBreathEngine';
 import { TID } from '@/lib/testIDs';
 
+const mockExit = jest.fn();
+const mockRecord = jest.fn(() => Promise.resolve());
 const mockStart = jest.fn();
 const mockPause = jest.fn();
 const mockReset = jest.fn();
 const mockToggleSound = jest.fn();
 const mockTogglePlayer = jest.fn();
 let mockReducedMotion = false;
+let mockDimensions = { width: 390, height: 844, scale: 3, fontScale: 1 };
 let mockSoundEnabled = true;
 let mockPlayerStatus = 'idle';
 let mockEngine: BreathEngine;
@@ -26,8 +29,12 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({
     back: jest.fn(),
     canGoBack: () => false,
-    replace: jest.fn(),
+    replace: mockExit,
   }),
+}));
+
+jest.mock('@/context/LibraryContext', () => ({
+  useLibrary: () => ({ recordPractice: (...args: []) => mockRecord(...args) }),
 }));
 
 jest.mock('@/hooks/useBreathEngine', () => {
@@ -38,6 +45,11 @@ jest.mock('@/hooks/useBreathEngine', () => {
     useBreathEngine: () => mockEngine,
   };
 });
+
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  default: () => mockDimensions,
+  __esModule: true,
+}));
 
 jest.mock('@/hooks/useReducedMotion', () => ({
   useReducedMotion: () => mockReducedMotion,
@@ -113,6 +125,7 @@ const engineState = (overrides: Partial<BreathEngine> = {}): BreathEngine => ({
 describe('immersive breathing trainer', () => {
   beforeEach(() => {
     mockReducedMotion = false;
+    mockDimensions = { width: 390, height: 844, scale: 3, fontScale: 1 };
     mockSoundEnabled = true;
     mockScreenReader = false;
     mockPlayerStatus = 'idle';
@@ -160,7 +173,8 @@ describe('immersive breathing trainer', () => {
     expect(readyPhase).not.toHaveTextContent('Breathe in');
     expect(screen.queryByText('4')).toBeNull();
     expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Begin');
-    expect(screen.getByText('3:00')).toBeTruthy();
+    expect(screen.getByText('3 min')).toBeTruthy();
+    expect(screen.queryByText('3:00')).toBeNull();
     ready.unmount();
 
     mockEngine = engineState({
@@ -225,6 +239,8 @@ describe('immersive breathing trainer', () => {
   it('draws both states of an option, so an inactive one does not read as a label', () => {
     render(<BreatheExercise />);
 
+    expect(screen.queryByTestId('btn.breathe.voice')).toBeNull();
+    fireEvent.press(screen.getByTestId('btn.breathe.guidance'));
     // Haptics start on, voice starts off: each carries its own state mark.
     expect(screen.getByTestId('btn.breathe.haptic').props.accessibilityState).toMatchObject({ checked: true });
     expect(screen.getByTestId('btn.breathe.voice').props.accessibilityState).toMatchObject({ checked: false });
@@ -253,6 +269,7 @@ describe('immersive breathing trainer', () => {
   it('exposes one native accessible sound switch without spoken guidance', () => {
     render(<BreatheExercise />);
 
+    fireEvent.press(screen.getByTestId('btn.breathe.guidance'));
     const sound = screen.getByTestId(TID.Button.BreatheSound);
     expect(sound.props).toMatchObject({
       accessibilityRole: 'switch',
@@ -287,6 +304,7 @@ describe('immersive breathing trainer', () => {
     });
     render(<BreatheExercise />);
 
+    fireEvent.press(screen.getByTestId('btn.breathe.guidance'));
     fireEvent.press(screen.getByTestId('btn.breathe.voice'));
 
     expect(mockSpeakBreathPhase).toHaveBeenCalledWith('Breathe in', 'en');
@@ -308,6 +326,7 @@ describe('immersive breathing trainer', () => {
     });
     render(<BreatheExercise />);
 
+    fireEvent.press(screen.getByTestId('btn.breathe.guidance'));
     fireEvent.press(screen.getByTestId('btn.breathe.voice'));
 
     expect(announce).toHaveBeenCalledTimes(1);
@@ -326,6 +345,7 @@ describe('immersive breathing trainer', () => {
     });
     const view = render(<BreatheExercise />);
 
+    fireEvent.press(screen.getByTestId('btn.breathe.guidance'));
     fireEvent.press(screen.getByTestId('btn.breathe.voice'));
     expect(mockSpeakBreathPhase).toHaveBeenCalledTimes(1);
 
@@ -401,19 +421,32 @@ describe('immersive breathing trainer', () => {
     expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Resume');
   });
 
-  it('resets a finished exercise instead of pausing it', () => {
+  it('records a completed minute once and exits without silently starting another', () => {
+    const view = render(<BreatheExercise />);
+    fireEvent.press(screen.getByText('1 min'));
     mockEngine = engineState({
-      running: false,
-      started: true,
-      status: 'finished',
-      finished: true,
-      remainingSec: 0,
+      started: true, status: 'finished', finished: true, remainingSec: 0,
     });
-    render(<BreatheExercise />);
+    view.rerender(<BreatheExercise />);
+    view.rerender(<BreatheExercise />);
 
-    expect(screen.getByTestId(TID.Text.BreathePhase)).toHaveTextContent('Breath settled');
-    expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Again');
+    expect(mockRecord).toHaveBeenCalledTimes(1);
+    expect(mockRecord).toHaveBeenCalledWith({ patternId: 'calm', seconds: 60 });
+    expect(screen.getByTestId(TID.Text.BreathePhase)).toHaveTextContent('1 min complete');
+    expect(screen.queryByText('0:00')).toBeNull();
+    expect(screen.queryByTestId('btn.breathe.guidance')).toBeNull();
+    expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Finish');
     fireEvent.press(screen.getByTestId(TID.Button.BreatheStart));
+    expect(mockExit).toHaveBeenCalledWith('/(drawer)/(tabs)/breathe');
+    expect(mockReset).not.toHaveBeenCalled();
+    expect(mockStart).not.toHaveBeenCalled();
+  });
+
+  it('resets a completed exercise only when explicitly choosing a new duration', () => {
+    mockEngine = engineState({ started: true, status: 'finished', finished: true, remainingSec: 0 });
+    render(<BreatheExercise />);
+    expect(screen.getByTestId(TID.Text.BreathePhase)).toHaveTextContent('3 min complete');
+    fireEvent.press(screen.getByTestId('btn.breathe.duration'));
     expect(mockReset).toHaveBeenCalledTimes(1);
     expect(mockStart).not.toHaveBeenCalled();
   });
@@ -421,29 +454,25 @@ describe('immersive breathing trainer', () => {
   it.each([1.6, 2])(
     'keeps essential type scale at %sx instead of clamping it',
     (fontScale) => {
-      const dimensions = jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({
+      mockDimensions = {
         width: 390,
         height: 844,
         scale: 3,
         fontScale,
-      });
+      };
       // React Native leaves text unclamped when the multiplier is unset or 0.
       const expectScalesTo = (multiplier: number | undefined) => {
         if (multiplier === undefined || multiplier === 0) return;
         expect(multiplier).toBeGreaterThanOrEqual(fontScale);
       };
 
-      try {
-        render(<BreatheExercise />);
-        const phase = screen.getByTestId(TID.Text.BreathePhase);
-        expect(phase).toHaveTextContent('Ready');
-        expectScalesTo(phase.props.maxFontSizeMultiplier);
+      render(<BreatheExercise />);
+      const phase = screen.getByTestId(TID.Text.BreathePhase);
+      expect(phase).toHaveTextContent('Ready');
+      expectScalesTo(phase.props.maxFontSizeMultiplier);
 
-        expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Begin');
-        expectScalesTo(screen.getByText('Begin').props.maxFontSizeMultiplier);
-      } finally {
-        dimensions.mockRestore();
-      }
+      expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Begin');
+      expectScalesTo(screen.getByText('Begin').props.maxFontSizeMultiplier);
     }
   );
 
@@ -466,37 +495,47 @@ describe('immersive breathing trainer', () => {
     const view = render(<BreatheExercise />);
 
     expect(view.UNSAFE_getByType(BreathGauge)).toBeTruthy();
-    expect(view.UNSAFE_queryByType(BreathRing)).toBeNull();
+    expect(view.root.findAllByType(BreathRing)).toHaveLength(0);
     expect(screen.getByText('3')).toBeTruthy();
   });
 
+  it('still shows a moving halo on short phones when motion is enabled', () => {
+    mockDimensions = {
+      width: 320, height: 568, scale: 2, fontScale: 1,
+    };
+    mockEngine = engineState({ running: true, started: true, status: 'active', remainingSec: 176 });
+    const view = render(<BreatheExercise />);
+    expect(view.root.findByType(BreathRing).props.scale).toBe(mockEngine.scale);
+    expect(screen.getByTestId(TID.Text.BreathePhase)).toHaveTextContent('Breathe in');
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.getByText('2:56')).toBeTruthy();
+  });
+
   it('uses the compact trainer at large Dynamic Type without losing controls', () => {
-    const dimensions = jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({
+    mockDimensions = {
       width: 390,
       height: 844,
       scale: 3,
       fontScale: 3,
-    });
+    };
 
-    try {
-      const view = render(<BreatheExercise />);
+    const view = render(<BreatheExercise />);
 
-      expect(screen.queryByText('Calming')).toBeNull();
-      expect(view.UNSAFE_queryByType(BreathGauge)).toBeNull();
-      expect(view.UNSAFE_queryByType(BreathRing)).toBeNull();
-      expect(screen.getByText('3:00')).toBeTruthy();
-      expect(screen.queryByLabelText('Cycle 1 of 18')).toBeNull();
-      const compactColumn = screen.getByTestId(TID.Screen.BreatheExercise);
-      expect(compactColumn.props.horizontal).toBeFalsy();
-      expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Begin');
-      expect(screen.getByTestId('btn.breathe.voice')).toBeTruthy();
-      expect(screen.getByTestId('btn.breathe.haptic')).toBeTruthy();
-      expect(
-        screen.getByTestId(TID.Text.BreathePhase).props.maxFontSizeMultiplier ?? 2
-      ).toBeGreaterThanOrEqual(2);
-    } finally {
-      dimensions.mockRestore();
-    }
+    expect(screen.queryByText('Calming')).toBeNull();
+    expect(view.UNSAFE_queryByType(BreathGauge)).toBeNull();
+    expect(view.root.findAllByType(BreathRing)).toHaveLength(0);
+    expect(screen.getByText('3 min')).toBeTruthy();
+    expect(screen.queryByText('3:00')).toBeNull();
+    expect(screen.queryByLabelText('Cycle 1 of 18')).toBeNull();
+    const compactColumn = screen.getByTestId(TID.Screen.BreatheExercise);
+    expect(compactColumn.props.horizontal).toBeFalsy();
+    expect(screen.getByTestId(TID.Button.BreatheStart)).toHaveTextContent('Begin');
+    fireEvent.press(screen.getByTestId('btn.breathe.guidance'));
+    expect(screen.getByTestId('btn.breathe.voice')).toBeTruthy();
+    expect(screen.getByTestId('btn.breathe.haptic')).toBeTruthy();
+    expect(
+      screen.getByTestId(TID.Text.BreathePhase).props.maxFontSizeMultiplier ?? 2
+    ).toBeGreaterThanOrEqual(2);
   });
 
 });

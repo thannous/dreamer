@@ -5,7 +5,12 @@ import { webLocale } from './web-engine.ts';
 
 // The AI consent modal must name where the dream goes (App Review 5.1.2(i), Google
 // Play's User Data policy): check that mention in the run's locale, not the whole text.
-export const aiConsentDisclosure = ({ 'fr-FR': 'partenaires d’IA : Anthropic pour le texte, Google pour les images', 'de-DE': 'KI-Partner: Anthropic für Text, Google für Bilder' } as Record<string, string>)[webLocale] ?? 'AI partners: Anthropic for text, Google for images';
+const aiConsentDisclosures: Record<string, string> = {
+  'fr-FR': 'envoyer ton récit ou tes messages à ses partenaires IA (Anthropic pour le texte, Google pour les images)',
+  'de-DE': 'deinen Traumtext oder deine Nachrichten an seine KI-Partner senden (Anthropic für Text, Google für Bilder)',
+  'en-US': 'send your dream text or messages to its AI partners (Anthropic for text, Google for images)',
+};
+export const aiConsentDisclosure = aiConsentDisclosures[webLocale] ?? aiConsentDisclosures['en-US'];
 
 const PICSUM_HOST = /^(picsum\.photos|fastly\.picsum\.photos)$/;
 const PICSUM_SVG = { contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#eee"/></svg>' };

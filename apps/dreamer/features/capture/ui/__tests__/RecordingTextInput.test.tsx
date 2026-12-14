@@ -327,38 +327,34 @@ describe('RecordingTextInput', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it('reveals remembered-dream details only after the dream has started', () => {
+  it('opens the optional memory sheet inside the editor even before typing', () => {
     const onOpenDetails = jest.fn();
+    const props = { value: '', onChange: jest.fn(), disabled: false, onSwitchToVoice: jest.fn(), onOpenDetails, onClear: jest.fn() };
+    const { rerender } = render(<RecordingTextInput {...props} />);
+    const details = screen.getByTestId(TID.Button.RememberedDreamMetadataToggle);
+    fireEvent.click(details);
+    expect(onOpenDetails).toHaveBeenCalledTimes(1);
+    rerender(<RecordingTextInput {...props} value="Un lac bleu" />);
+    expect(screen.getByTestId(TID.Button.RememberedDreamMetadataToggle).parentElement).toBe(screen.getByTestId(TID.Button.ClearDream).parentElement);
+    rerender(<RecordingTextInput {...props} voiceStatus="recording" />);
+    expect(screen.queryByTestId(TID.Button.RememberedDreamMetadataToggle)).toBeNull();
+  });
 
-    const { rerender } = render(
-      <RecordingTextInput
-        layout="textFirst"
-        value=""
-        onChange={jest.fn()}
-        disabled={false}
-        onSwitchToVoice={jest.fn()}
-        onOpenDetails={onOpenDetails}
-      />
-    );
-
-    expect(screen.queryByTestId('icon.plus')).toBeNull();
-
-    rerender(
+  it('keeps the discard control apart from the microphone in a regular draft', () => {
+    render(
       <RecordingTextInput
         layout="textFirst"
         value="A room under the sea"
         onChange={jest.fn()}
         disabled={false}
         onSwitchToVoice={jest.fn()}
-        onOpenDetails={onOpenDetails}
+        onClear={jest.fn()}
       />
     );
 
-    expect(screen.getByTestId('icon.plus')).toBeTruthy();
-
-    fireEvent.click(screen.getByTestId(TID.Button.RememberedDreamMetadataToggle));
-
-    expect(onOpenDetails).toHaveBeenCalledTimes(1);
+    const actions = screen.getByTestId(TID.Button.ClearDream).parentElement;
+    expect(JSON.parse(actions?.getAttribute('data-native-style') ?? '{}')).toMatchObject({ justifyContent: 'space-between' });
+    expect(screen.queryByTestId(TID.Button.RememberedDreamMetadataToggle)).toBeNull();
   });
 
   it('shows a compact transcript while dictating and offers a handoff to the editor', () => {

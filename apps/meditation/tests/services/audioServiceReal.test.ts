@@ -174,6 +174,63 @@ describe('audioServiceReal session timeline', () => {
     expect(player.currentTime).toBe(450);
   });
 
+  it.each([0.88, 1.06])('keeps elapsed time in seconds across a 90-second loop at rate %s', async (rate) => {
+    jest.useFakeTimers({ now: 0 });
+    try {
+      const player = createSessionPlayer(1, 150, 90);
+      const listener = jest.fn();
+      player.addListener('playbackStatusUpdate', listener);
+      player.setPlaybackRate(rate);
+      player.play();
+      expect(nativePlayer.setPlaybackRate).toHaveBeenCalledWith(rate);
+      const tick = (elapsed: number, playing = true) => {
+        nativePlayer.currentTime = (elapsed * rate) % 90;
+        nativePlayer.playing = playing;
+        nativeListener?.(statusAt(nativePlayer.currentTime, { duration: 90, playing }));
+      };
+      for (let second = 1; second <= 110; second++) {
+        jest.advanceTimersByTime(1000);
+        tick(second);
+      }
+      expect(player.currentTime).toBeCloseTo(110, 6);
+      tick(110, false);
+      jest.advanceTimersByTime(21_000);
+      expect(player.currentTime).toBeCloseTo(110, 6);
+      player.play();
+      await player.seekTo(136);
+      expect(nativePlayer.seekTo).toHaveBeenLastCalledWith((136 * rate) % 90);
+      jest.advanceTimersByTime(13_000);
+      tick(149);
+      expect(player.currentTime).toBeCloseTo(149, 6);
+      expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ didJustFinish: false }));
+      jest.advanceTimersByTime(1000);
+      tick(150);
+      expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ currentTime: 150, didJustFinish: true }));
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('settles a seek near a source boundary when the next tick has already wrapped', async () => {
+    jest.useFakeTimers({ now: 0 });
+    try {
+      const player = createSessionPlayer(1, 3600, 90);
+      player.setPlaybackRate(1.25);
+      player.addListener('playbackStatusUpdate', jest.fn());
+      await player.seekTo(719.6);
+      expect(nativePlayer.seekTo).toHaveBeenCalledWith(89.5);
+      player.play();
+      jest.advanceTimersByTime(500);
+      nativeListener?.(statusAt(0.125));
+      expect(player.currentTime).toBeCloseTo(720.1, 6);
+      nativePlayer.playing = false;
+      nativePlayer.currentTime = 0.75;
+      expect(player.currentTime).toBeCloseTo(720.6, 6);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('keeps a backward seek when a status from before it arrives late', async () => {
     jest.useFakeTimers();
     jest.setSystemTime(0);
@@ -336,7 +393,7 @@ describe('audioServiceReal session timeline', () => {
     jest.useRealTimers();
   });
 
-  it('refreshes lock-screen state once when Android auto-resumes after audio-focus loss', () => {
+  it('keeps one Media3 registration on play, rapid resumes and Android audio-focus recovery', () => {
     const player = createSessionPlayer(1, 600, 300, 500, {
       title: 'Traverser l\'orage',
       artist: 'Noctalia Meditation',
@@ -345,7 +402,11 @@ describe('audioServiceReal session timeline', () => {
     player.addListener('playbackStatusUpdate', jest.fn());
     player.play();
 
-    const activationCount = nativePlayer.setActiveForLockScreen.mock.calls.length;
+    player.pause();
+    player.play();
+    player.pause();
+    player.play();
+    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
 
     nativePlayer.playing = false;
     nativeListener?.(
@@ -355,12 +416,12 @@ describe('audioServiceReal session timeline', () => {
         timeControlStatus: 'paused',
       })
     );
-    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(activationCount);
+    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
 
     nativePlayer.playing = true;
     nativeListener?.(statusAt(48.3));
 
-    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(activationCount + 1);
+    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(1);
     expect(nativePlayer.setActiveForLockScreen).toHaveBeenLastCalledWith(
       true,
       {
@@ -376,7 +437,9 @@ describe('audioServiceReal session timeline', () => {
     );
 
     nativeListener?.(statusAt(49));
-    expect(nativePlayer.setActiveForLockScreen).toHaveBeenCalledTimes(activationCount + 1);
+    player.remove();
+    player.play();
+    expect(nativePlayer.setActiveForLockScreen.mock.calls.map(([active]) => active)).toEqual([true, false]);
   });
 
   it('activates live lock-screen controls and clears them on release', () => {

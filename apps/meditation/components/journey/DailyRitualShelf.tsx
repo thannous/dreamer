@@ -1,9 +1,14 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { ACTIVE_JOURNEY_CTA_TEST_ID } from '@/components/journey/WorldJourneyPicker';
 import { WorldPathProgress } from '@/components/journey/WorldPathProgress';
-import { ArtworkGlassPanel, Button, Text } from '@/components/ui';
+import { isGuidedSession } from '@/content/narration';
+import { PracticeCue, PracticePortal, usePortalSize } from '@/components/session/PracticePortal';
+import { IconSymbol, Button, Text } from '@/components/ui';
+import { Themes } from '@/constants/theme';
+import { useCompactLayout } from '@/hooks/useCompactLayout';
+import { formatTime } from '@/lib/audio';
 import { useTranslation } from '@/context/LanguageContext';
 import type { MeditationWorld } from '@/constants/worlds';
 import { formatQuotaResetDate, type Gate, type GateReason } from '@/lib/entitlements';
@@ -17,14 +22,14 @@ type Props = {
   sessionProgress?: SessionProgress;
   journeyProgress: Record<SessionId, SessionProgress>;
   world: MeditationWorld;
-  recommendationSource?: 'world' | 'catalogue';
+  onDetails?: () => void;
   isSessionIncluded?: (sessionId: SessionId) => boolean;
   accessGate: Gate;
   remainingPlays: number;
   quotaResetDay: string;
   isPlus: boolean;
   subscriptionsEnabled?: boolean;
-  onOpen: (resume: boolean) => void;
+  onOpen: () => void;
   onOpenPaywall: (reason: GateReason) => void;
   onOpenAlternative?: () => void;
   onOpenJourney?: () => void;
@@ -39,16 +44,13 @@ function remainingQuotaCopy(
   return t('paywall.remaining', { count: remainingPlays });
 }
 
-/**
- * The only glass-like support shelf on the immersive home. It carries one
- * choice, not a carousel: enter today's ritual or continue it where it stopped.
- */
+/** The image tells the listener what they are about to practise. */
 export function DailyRitualShelf({
   session,
   sessionProgress,
   journeyProgress,
   world,
-  recommendationSource = 'world',
+  onDetails,
   isSessionIncluded,
   accessGate,
   remainingPlays,
@@ -60,6 +62,8 @@ export function DailyRitualShelf({
   onOpenAlternative,
   onOpenJourney,
 }: Props) {
+  const size = usePortalSize();
+  const compact = useCompactLayout();
   const { t, language } = useTranslation();
   const ratio = sessionProgress ? sessionProgress.positionSec / session.durationSec : 0;
   const canResume = ratio >= RESUME_MIN_RATIO && ratio <= RESUME_MAX_RATIO;
@@ -95,101 +99,92 @@ export function DailyRitualShelf({
       : canResume
         ? 'session.resume'
         : 'session.play';
-  const accessibilityLead: TranslationKey =
-    blockedReason === 'premium-session' || blockedReason === 'monthly-quota'
-      ? 'paywall.options'
-      : canResume
-        ? 'home.journey.continue'
-        : 'home.journey.begin';
-
   return (
-      <ArtworkGlassPanel
-        appearance={world.appearance}
-        contentStyle={styles.content}
-        testID="home.journey.ritual-glass">
-        <View className="gap-2">
-          {/* The world's role and moment head the home hero; the shelf names
-              only a recommendation that comes from outside the world. */}
-          {recommendationSource === 'catalogue' ? (
-            <Text variant="overline" testID="home.journey.ritual-overline">
-              {t('home.recommended.forYou')}
-            </Text>
-          ) : null}
-          <Text variant="h2" testID="home.journey.ritual-title">
-            {title}
+    <View testID="home.journey.ritual" className="w-full max-w-md self-center">
+      <PracticePortal appearance={world.appearance} size={size} session={session}
+        testID="home.journey.ritual-artwork" />
+      <View className={compact ? 'items-center gap-1 pt-2' : 'items-center gap-2 pt-4'}>
+        <Text variant={compact ? 'label' : 'overline'} tone="accent" className="text-center"
+          testID="home.journey.ritual-overline">
+          {meta}
+        </Text>
+        <Text variant={compact ? 'chapter' : 'display'} accessibilityRole="header"
+          className="text-center" testID="home.journey.ritual-title">
+          {title}
+        </Text>
+        <PracticeCue session={session} testID="home.journey.cue" />
+        <Text variant="bodySm" className="text-center">
+          {canResume && sessionProgress
+            ? t('mini.remaining', { time: formatTime(session.durationSec - sessionProgress.positionSec) })
+            : t(isGuidedSession(session.id) ? 'studio.guided' : 'session.format')}
+        </Text>
+        {showsPlus || blockedReason ? (
+          <Text variant="overline" testID="home.journey.ritual-access">
+            {accessLabel}
           </Text>
-          <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-            {recommendationSource === 'catalogue' ? null : (
-              <WorldPathProgress world={world} progress={journeyProgress} sessionId={session.id} onPress={onOpenJourney} />
-            )}
-            <View className="flex-row flex-wrap items-center gap-2">
-              <Text variant="bodySm">{meta}</Text>
-              {showsPlus || blockedReason ? (
-                <Text variant="overline" testID="home.journey.ritual-access">
-                  {accessLabel}
-                </Text>
-              ) : null}
-            </View>
+        ) : null}
+        {quotaCopy ? (
+          <View className="gap-1" testID="home.journey.quota">
+            <Text variant="caption" tone="muted">
+              {quotaCopy}
+            </Text>
+            <Text variant="caption" tone="muted" testID="home.journey.quota-reset">
+              {resetLabel}
+            </Text>
           </View>
-          {quotaCopy ? (
-            <View className="gap-1" testID="home.journey.quota">
-              <Text variant="caption" tone="muted">
-                {quotaCopy}
-              </Text>
-              <Text variant="caption" tone="muted" testID="home.journey.quota-reset">
-                {resetLabel}
-              </Text>
-            </View>
-          ) : null}
+        ) : null}
+      </View>
+
+      {canResume ? (
+        <View
+          className="mt-4 gap-2"
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={title}
+          accessibilityValue={{ min: 0, max: 100, now: progressPercent }}>
+          <View className="h-1 overflow-hidden rounded-full bg-ink-panel">
+            <View
+              className="h-full rounded-full bg-champagne"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </View>
         </View>
+      ) : null}
 
-        {canResume ? (
-          <View
-            className="mt-4 gap-2"
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={title}
-            accessibilityValue={{ min: 0, max: 100, now: progressPercent }}>
-            <View className="h-1 overflow-hidden rounded-full bg-ink-panel">
-              <View
-                className="h-full rounded-full bg-champagne"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </View>
-          </View>
-        ) : null}
-
+      <Button
+        testID={ACTIVE_JOURNEY_CTA_TEST_ID}
+        className={compact ? 'mt-3' : 'mt-5'}
+        luminous
+        size={compact ? 'md' : 'lg'}
+        label={t(ctaKey)}
+        accessibilityLabel={[t(ctaKey), title, meta, subscriptionsEnabled ? accessLabel : null].filter(Boolean).join('. ')}
+        onPress={() => {
+          if (blockedReason) {
+            onOpenPaywall(blockedReason);
+            return;
+          }
+          onOpen();
+        }}
+      />
+      {blockedReason && onOpenAlternative ? (
         <Button
-          testID={ACTIVE_JOURNEY_CTA_TEST_ID}
-          className="mt-3"
-          size="md"
-          label={t(ctaKey)}
-          accessibilityLabel={`${t(accessibilityLead)}. ${title}. ${meta}. ${accessLabel}`}
-          onPress={() => {
-            if (blockedReason) {
-              onOpenPaywall(blockedReason);
-              return;
-            }
-            onOpen(canResume);
-          }}
+          className="mt-2"
+          variant="secondary"
+          testID="home.journey.quota-alternative"
+          label={t('home.breathe.title')}
+          accessibilityLabel={t('home.breathe.subtitle')}
+          onPress={onOpenAlternative}
         />
-        {blockedReason && onOpenAlternative ? (
-          <Button
-            className="mt-2"
-            variant="secondary"
-            testID="home.journey.quota-alternative"
-            label={t('home.breathe.title')}
-            accessibilityLabel={t('home.breathe.subtitle')}
-            onPress={onOpenAlternative}
-          />
-        ) : null}
-      </ArtworkGlassPanel>
+      ) : null}
+      {onDetails ? (
+        <Pressable testID="home.journey.details" accessibilityRole="button"
+          onPress={onDetails} className="min-h-12 flex-row items-center justify-center gap-1 active:opacity-70">
+          <Text variant="label">{t('journey.details')}</Text>
+          <IconSymbol name="chevron.right" size={15} color={Themes[world.appearance].accentText} />
+        </Pressable>
+      ) : null}
+      <WorldPathProgress world={world} progress={journeyProgress} sessionId={session.id}
+        onPress={onOpenJourney} className="border-t border-hairline" />
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
-});

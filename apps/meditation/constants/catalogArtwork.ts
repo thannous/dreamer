@@ -94,5 +94,8 @@ export function getCategoryArtwork(category: CategorySlug, appearance: ThemeMode
 }
 
 export function getSessionArtwork(session: SessionId, appearance: ThemeMode = 'dark') {
+  if (session === 'story-forest') return require('@/assets/worlds/forest.webp');
+  if (session === 'story-tide') return require('@/assets/worlds/tide.webp');
+  if (session.startsWith('free-')) return require('@/assets/onboarding/intention/lunar-duration-v1.webp');
   return SESSION_ARTWORK_BY_APPEARANCE[appearance][session];
 }

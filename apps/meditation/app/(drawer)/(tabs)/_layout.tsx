@@ -25,7 +25,7 @@ import { useTranslation } from '@/context/LanguageContext';
 import { TID } from '@/lib/testIDs';
 import { useChromeTheme } from '@/hooks/useChromeTheme';
 import { useCompactLayout } from '@/hooks/useCompactLayout';
-import { accessibleTabBarHeight } from '@/hooks/useTabBarInset';
+import { accessibleTabBarHeight, TAB_GRID_SCALE } from '@/hooks/useTabBarInset';
 
 /**
  * Four tabs, in a pill that floats over the screen.
@@ -41,64 +41,30 @@ type TabLabelProps = {
   children: string;
   color: ColorValue;
   compact: boolean;
-  fontScale: number;
-  maxWidth: number;
   testID?: string;
 };
 
-/**
- * Width budget of one tab name. TalkBack still reads the unsplit label on the
- * parent tab, so this never changes the accessible name.
- */
-export function tabLabelMaxWidth(screenWidth: number, tabCount: number, compact: boolean): number {
-  const margin = compact ? CompactTabBar.margin : TabBar.margin;
-  return Math.max(48, Math.floor((screenWidth - margin * 2) / Math.max(tabCount, 1)) - 8);
+/** Large text gets two rows of full-width names instead of broken words. */
+export function needsTabGrid(fontScale: number) {
+  return fontScale >= TAB_GRID_SCALE;
 }
 
-/**
- * Keep every tab name at the user's requested font scale. Labels wrap at a
- * space when possible; a long single word is balanced over two visual lines.
- * TalkBack still reads the complete, unsplit title from the parent tab.
- */
-export function reflowTabLabel(label: string, fontScale: number, maxWidth: number): string {
-  if (fontScale < 1.5) return label;
-
-  const characters = Array.from(label);
-  const estimatedWidth = Math.ceil(characters.length * 11 * fontScale * 0.62);
-  if (estimatedWidth <= maxWidth) return label;
-
-  const space = label.search(/\s/);
-  if (space < 1) {
-    const splitAt = Math.ceil(characters.length / 2);
-    return `${characters.slice(0, splitAt).join('')}\n${characters.slice(splitAt).join('')}`;
-  }
-
-  return `${label.slice(0, space)}\n${label.slice(space + 1).trimStart()}`;
-}
-
-/** Keep every tab name visible at Android font scales up to and beyond 200%. */
-export function TabLabel({ children, color, compact, fontScale, maxWidth, testID }: TabLabelProps) {
-  const fontSize = compact ? 11 : 12;
-  const wrapped = reflowTabLabel(children, fontScale, maxWidth);
-  const multiline = wrapped.includes('\n');
-
+export function TabLabel({ children, color, compact, testID }: TabLabelProps) {
   return (
     <Text
       testID={testID}
       allowFontScaling
-      numberOfLines={multiline ? 2 : 1}
+      maxFontSizeMultiplier={2}
       importantForAccessibility="no"
       accessibilityElementsHidden
       style={{
         color,
-        width: maxWidth,
-        flexShrink: 1,
         fontFamily: FontFamily.medium,
-        fontSize,
-        lineHeight: Math.ceil((compact ? 12 : 14) * fontScale),
+        fontSize: compact ? 11 : 12,
+        lineHeight: compact ? 14 : 16,
         textAlign: 'center',
       }}>
-      {wrapped}
+      {children}
     </Text>
   );
 }
@@ -124,6 +90,7 @@ function tabIconName(routeName: string) {
 export function AccessibleTabBar({ state, descriptors, emitter, navigateToTab, insets }: RouterTabBarProps) {
   const { colors, mode } = useChromeTheme();
   const { width, fontScale } = useWindowDimensions();
+  const { t } = useTranslation();
   const compact = useCompactLayout();
   const tabBar = compact ? CompactTabBar : TabBar;
   const material = NavigationMaterial[mode];
@@ -132,7 +99,7 @@ export function AccessibleTabBar({ state, descriptors, emitter, navigateToTab, i
   const floatingBottom = Math.max(insets.bottom, tabBar.margin);
   const verticalPadding = compact ? 2 : 6;
   const iconSize = compact ? 20 : 22;
-  const labelMaxWidth = tabLabelMaxWidth(width, state.routes.length, compact);
+  const grid = needsTabGrid(fontScale);
 
   return (
     <View
@@ -161,7 +128,7 @@ export function AccessibleTabBar({ state, descriptors, emitter, navigateToTab, i
         <View style={[StyleSheet.absoluteFill, { backgroundColor: blurs ? material.glass.tint : material.glass.solid }]} />
         <LinearGradient colors={material.glass.highlight} end={{ x: 0.5, y: 0.6 }} style={StyleSheet.absoluteFill} />
       </View>
-      <View className="flex-1 flex-row" style={{ paddingHorizontal: tabBar.margin }}>
+      <View className="flex-1 flex-row flex-wrap" style={{ paddingHorizontal: tabBar.margin }}>
         {state.routes.map((route) => {
           const focused = state.routes[state.index].key === route.key;
           const options = descriptors[route.key].options;
@@ -186,7 +153,12 @@ export function AccessibleTabBar({ state, descriptors, emitter, navigateToTab, i
               testID={options.tabBarButtonTestID}
               onPress={onPress}
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
-              style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
+              style={{
+                width: (width - tabBar.margin * 2) / (grid ? 2 : 4),
+                height: (tabBarHeight - verticalPadding * 2) / (grid ? 2 : 1),
+                flexDirection: grid ? 'row' : 'column', gap: grid ? 6 : 0,
+                minHeight: 48, alignItems: 'center', justifyContent: 'center',
+              }}>
               {focused ? (
                 <View pointerEvents="none" style={{
                   position: 'absolute', top: 0, bottom: 0, left: 3, right: 3,
@@ -199,11 +171,9 @@ export function AccessibleTabBar({ state, descriptors, emitter, navigateToTab, i
               <IconSymbol name={tabIconName(route.name)} color={color} size={iconSize} />
               <TabLabel
                 compact={compact}
-                fontScale={fontScale}
                 color={color}
-                maxWidth={labelMaxWidth}
                 testID={options.tabBarButtonTestID ? `${options.tabBarButtonTestID}.label` : undefined}>
-                {label}
+                {compact && route.name === 'search' ? t('tabs.find') : label}
               </TabLabel>
             </Pressable>
           );

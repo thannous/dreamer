@@ -13,6 +13,7 @@ interface RecordingFooterProps {
   onSave: () => void;
   isSaveDisabled: boolean;
   saveButtonLabel: string;
+  saveHint?: string;
   saveButtonAccessibilityLabel?: string;
   onCompleteWithHelp?: () => void;
   helpLabel?: string;
@@ -23,6 +24,7 @@ export function RecordingFooter({
   onSave,
   isSaveDisabled,
   saveButtonLabel,
+  saveHint,
   saveButtonAccessibilityLabel,
   onCompleteWithHelp,
   helpLabel,
@@ -63,6 +65,7 @@ export function RecordingFooter({
         testID={TID.Button.SaveDream}
         accessibilityRole="button"
         accessibilityLabel={saveButtonAccessibilityLabel ?? saveButtonLabel}
+        accessibilityHint={saveHint}
       >
         <Text
           key={fontScale}

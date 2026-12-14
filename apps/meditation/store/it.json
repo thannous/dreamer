@@ -4,14 +4,14 @@
     "googlePlay": "it-IT"
   },
   "name": "Noctalia Meditazione",
-  "description": "Se fai fatica a lasciarti alle spalle la giornata, fai una pausa con Noctalia Meditazione. Scegli un esercizio di respirazione, inizia una meditazione o ascolta un paesaggio sonoro prima di andare a letto.\n\nEsplora sei mondi, ciascuno con il proprio paesaggio visivo e sonoro. Respira al tuo ritmo, salva le sessioni a cui vuoi tornare e imposta un promemoria se ti va.\n\nI suoni d’ambiente sono gratuiti e inclusi nell’app: non servono streaming o download audio separati. Non sono necessari account o abbonamenti.",
-  "releaseNotes": "La prima versione include esercizi di respirazione, meditazioni, sei mondi, sessioni salvate e promemoria facoltativi.",
+  "description": "Prima di andare a letto, unisci il suono della pioggia a quello delle onde. Oppure concediti cinque minuti di silenzio. Con Noctalia Meditazione scegli il ritmo, lo scenario e i suoni della tua pausa.\n\nScegli tra 24 meditazioni. In 12 di queste compaiono brevi indicazioni durante la sessione. Trovi anche due storie della buonanotte di 5 minuti ciascuna. Puoi leggere i testi o chiedere al telefono di leggerli ad alta voce. La sintesi vocale dipende dalle voci disponibili e può richiedere una connessione a Internet.\n\nProva uno dei 3 programmi di 7 giorni per prepararti al sonno, ritrovare la calma o coltivare l’attenzione. Ogni giorno inizia con un piccolo rituale e una meditazione. Puoi fare una pausa e riprendere con i tuoi tempi.\n\nEsplora 6 mondi e 15 suoni ambientali in ripetizione continua. Combina due suoni e regola il volume di ciascuno. Nelle sessioni di almeno 10 minuti i livelli variano lentamente. Con il timer libero puoi meditare da 1 a 60 minuti.\n\nTrovi anche esercizi di respirazione, preferiti e promemoria facoltativi. I suoni sono gratuiti e inclusi nell’app. Non servono account o abbonamenti.",
+  "releaseNotes": "Scopri 3 programmi di 7 giorni, 2 storie della buonanotte e 12 sessioni con testo sincronizzato. Attiva la lettura ad alta voce se il telefono dispone di una voce compatibile. Combina due dei 15 suoni e imposta il timer da 1 a 60 minuti.",
   "appStore": {
     "subtitle": "Respira e rilassati",
-    "keywords": "respiro,sonno,rilassamento,consapevolezza,ambiente,timer,offline",
-    "promotionalText": "Prenditi un momento per rallentare: segui il ritmo del respiro, ascolta un paesaggio sonoro o scegli una meditazione per la sera."
+    "keywords": "sonno,calma,respirazione,relax,attenzione,pioggia,storie,timer,consapevolezza,suoni",
+    "promotionalText": "Inizia con un piccolo rituale serale e una meditazione. Segui un programma di sette giorni o leggi una storia di cinque minuti al suono della pioggia."
   },
   "googlePlay": {
-    "shortDescription": "Esercizi di respirazione, meditazioni e suoni d’ambiente per la sera."
+    "shortDescription": "Meditazione, respiro, storie della buonanotte e suoni da combinare."
   }
 }

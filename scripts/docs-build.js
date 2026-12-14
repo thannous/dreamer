@@ -17,6 +17,7 @@ const {
 const { renderManagedPage } = require('./lib/docs-renderer');
 const { buildFirstStar, firstStarInputs } = require('./lib/docs-components/first-star');
 const { writeLandingStylesheet } = require('./lib/landing-stylesheet');
+const { buildObservatory, observatoryInputs } = require('./lib/docs-components/observatory-assets');
 const { buildReverie, reverieInputs } = require('./lib/build-reverie');
 const { minifyStaticStylesheets } = require('./lib/minify-static-stylesheets');
 const { buildSymbolAtlas, buildSymbolContentByLanguage } = require('./sync-app-symbol-dictionary');
@@ -44,6 +45,7 @@ function hashAssetFiles() {
   const hash = crypto.createHash('sha256');
   const assetInputs = [
     ...reverieInputs(ROOT_DIR),
+    ...observatoryInputs(ROOT_DIR),
     ...firstStarInputs(ROOT_DIR),
     ...dreamerArt.map(([source]) => path.join(ROOT_DIR, source)),
     path.join(DOCS_SRC_DIR, 'static', 'css'),
@@ -233,6 +235,7 @@ function copyStaticFiles() {
   writeLandingStylesheet(path.join(DOCS_SRC_DIR, 'static'), DOCS_DIR);
   minifyStaticStylesheets(DOCS_DIR);
   buildReverie(ROOT_DIR, DOCS_DIR);
+  buildObservatory(ROOT_DIR, DOCS_DIR);
   buildFirstStar(ROOT_DIR, DOCS_DIR);
   // The app and the site share the same three canonical symbol catalogs.
   // Copy them after static assets so stale snapshots under docs-src/static/data

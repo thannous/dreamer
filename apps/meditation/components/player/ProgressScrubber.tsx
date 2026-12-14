@@ -26,7 +26,7 @@ export function ProgressScrubber({ positionSec, durationSec, onSeek }: Props) {
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
 
   return (
-    <View className="gap-2">
+    <View className="gap-1">
       <Pressable
         accessibilityRole="adjustable"
         accessibilityLabel={t('player.scrub')}
@@ -40,13 +40,19 @@ export function ProgressScrubber({ positionSec, durationSec, onSeek }: Props) {
         }}
         onLayout={onLayout}
         // Generous vertical padding: the visible bar stays thin, the target does not.
-        className="py-3"
+        className="min-h-12 justify-center"
         onPress={(event) => {
-          if (width <= 0 || durationSec <= 0) return;
-          onSeek((event.nativeEvent.locationX / width) * durationSec);
+          // React Native Web can dispatch a DOM click instead of a native touch.
+          const native = event.nativeEvent as typeof event.nativeEvent & { offsetX?: number };
+          const x = native.locationX ?? native.offsetX;
+          if (width <= 0 || durationSec <= 0 || !Number.isFinite(x)) return;
+          onSeek((x / width) * durationSec);
         }}>
-        <View className="h-1 w-full overflow-hidden rounded-full bg-ink-panel">
+        <View pointerEvents="none" className="h-1 w-full justify-center">
+          <View className="absolute inset-0 rounded-full bg-ivory-muted opacity-40" />
           <View className="h-full rounded-full bg-champagne" style={{ width: `${ratio * 100}%` }} />
+          <View className="absolute h-3 w-3 rounded-full border border-ink bg-champagne"
+            style={{ left: Math.max(0, width - 12) * ratio }} />
         </View>
       </Pressable>
 

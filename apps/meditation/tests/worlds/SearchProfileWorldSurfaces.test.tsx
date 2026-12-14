@@ -11,7 +11,7 @@ import HistoryScreen from '@/app/history';
 import { WORLD_BY_ID, type WorldId } from '@/constants/worlds';
 import { WorldProvider } from '@/context/WorldContext';
 import { TID } from '@/lib/testIDs';
-import type { PracticeEntry } from '@/lib/types';
+import type { PracticeEntry, SessionProgress } from '@/lib/types';
 import { StorageKey } from '@/services/storageService';
 
 const mockPush = jest.fn();
@@ -20,6 +20,13 @@ let mockLibraryState: { favorites: string[]; practiceLog: PracticeEntry[] } = {
   practiceLog: [],
 };
 let mockIsPlus = false;
+let mockProgress: Record<string, SessionProgress> = {};
+let mockPlaying = false;
+
+jest.mock('@/context/PlayerContext', () => ({
+  usePlayerState: () => mockPlaying ? { session: { id: 'sleep-descent' }, status: 'paused' }
+    : { session: null, status: 'idle' },
+}));
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
@@ -56,7 +63,7 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 jest.mock('@/context/LibraryContext', () => ({
-  useLibrary: () => ({ ...mockLibraryState, progress: {} }),
+  useLibrary: () => ({ ...mockLibraryState, progress: mockProgress }),
   useLibraryMetadata: () => mockLibraryState,
 }));
 
@@ -104,6 +111,65 @@ describe('Search and Profile world surfaces', () => {
     mockPush.mockClear();
     mockLibraryState = { favorites: [], practiceLog: [] };
     mockIsPlus = false;
+    mockPlaying = false;
+    mockProgress = {};
+  });
+
+  it('switches between a typed duration and exact quick picks, then restores categories', async () => {
+    await renderInWorld('search', 'constellation');
+    const field = screen.getByPlaceholderText('Sleep, 10 min…');
+    fireEvent.changeText(field, '10 min');
+    expect(screen.getByText('7 sessions')).toBeTruthy();
+    expect(screen.getByTestId('btn.search.duration.10').props.accessibilityState.selected).toBe(true);
+    fireEvent.press(screen.getByTestId('btn.search.duration.5'));
+    expect(screen.getByText('6 sessions')).toBeTruthy();
+    expect(screen.queryByTestId(TID.Option.SearchSleepDescent)).toBeNull();
+    fireEvent.press(screen.getByTestId('btn.search.duration.5'));
+    expect(screen.getByTestId(TID.Option.SearchSleepDescent)).toBeTruthy();
+    fireEvent.changeText(field, 'anx');
+    expect(screen.getByTestId('search.category-title.anxiety')).toBeTruthy();
+    expect(screen.queryByTestId('search.category-title.sleep')).toBeNull();
+    fireEvent.press(screen.getByTestId('btn.search.clear'));
+    expect(screen.getByTestId('search.category-title.sleep')).toBeTruthy();
+  });
+
+  it('offers the latest saved session directly before the first practice', async () => {
+    mockLibraryState.favorites = ['sleep-descent', 'sleep-quick-fall'];
+    mockIsPlus = true;
+    await renderInWorld('profile', 'dawn');
+    expect(screen.getByTestId('btn.profile.favorites')).toHaveTextContent('Favorites · 2');
+    expect(screen.queryByTestId('profile.empty-glass')).toBeNull();
+    expect(screen.queryByTestId('profile.calendar-glass')).toBeNull();
+    expect(screen.getByTestId('profile.return.title')).toHaveTextContent('Falling asleep in five');
+    fireEvent.press(screen.getByTestId('profile.return.cta'));
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-quick-fall?intent=resume');
+  });
+
+  it('separates weekly and all-time totals, with the right singular', async () => {
+    mockLibraryState.practiceLog = [{ dateISO: '2026-08-24', seconds: 60 }];
+    await renderInWorld('profile', 'dawn');
+    expect(screen.queryByTestId('profile.all-time')).toBeNull();
+    fireEvent.press(screen.getByTestId('btn.profile.calendar'));
+    expect(screen.getByTestId('profile.all-time')).toHaveTextContent('All time · 1 min');
+    expect(screen.getByTestId('profile.longest')).toHaveTextContent(/^Best streak · 1 day$/);
+  });
+
+  it('keeps resume on the latest matching history row unless the mini-player owns it', async () => {
+    mockProgress['sleep-descent'] = { positionSec: 160, lastPlayedISO: '2026-08-25', completedCount: 0 };
+    const entry = { dateISO: '2026-08-24', sessionId: 'sleep-descent', seconds: 600 };
+    mockLibraryState.practiceLog = [entry, entry];
+    const view = await renderInWorld('history', 'dawn');
+    expect(screen.getAllByText('Bringing the breath down')).toHaveLength(2);
+    expect(screen.getByTestId('btn.history.resume')).toHaveTextContent('Resume · 7:20');
+    fireEvent.press(screen.getByTestId('btn.history.resume'));
+    expect(mockPush).toHaveBeenCalledWith('/player/sleep-descent?intent=resume');
+    mockPlaying = true;
+    view.rerender(<HistoryScreen />);
+    expect(screen.queryByTestId('btn.history.resume')).toBeNull();
+    expect(screen.getAllByText('Bringing the breath down')).toHaveLength(2);
+    view.rerender(<ProfileTab />);
+    expect(screen.queryByTestId('profile.return.cta')).toBeNull();
+    expect(screen.getByTestId('profile.calendar-glass')).toBeTruthy();
   });
 
   it('lets Search category titles wrap instead of truncating them', async () => {
@@ -139,7 +205,9 @@ describe('Search and Profile world surfaces', () => {
 
     const prefix = TID.Option.SearchSleepDescent;
     expect(screen.getByTestId(`${prefix}.title`).props.numberOfLines).toBeUndefined();
-    expect(screen.getByTestId(`${prefix}.method`)).toBeTruthy();
+    expect(screen.getByTestId(`${prefix}.method`)).toHaveTextContent(/^Breathing$/);
+    expect(screen.getByTestId(`${prefix}.thumbnail.artwork`)).toBeTruthy();
+    expect(screen.queryByTestId(`${prefix}.glass.artwork`)).toBeNull();
     expect(screen.queryByTestId(`${prefix}.benefit.1`)).toBeNull();
     expect(screen.queryByText('A long, slow exhale')).toBeNull();
     expect(screen.getByTestId(`${prefix}.access`)).toHaveTextContent('Free');
@@ -181,9 +249,9 @@ describe('Search and Profile world surfaces', () => {
 
     expect(screen.getByTestId('profile.return-glass')).toBeTruthy();
     expect(screen.getByTestId('profile.return.subtitle')).toHaveTextContent(
-      'Return to Bringing the breath down · 10 min'
+      '10 min'
     );
-    expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('Open this session');
+    expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('View session');
     expect(screen.getByText('This week')).toBeTruthy();
     expect(screen.getByTestId('profile.calendar-glass')).toBeTruthy();
     expect(screen.queryByText('Best run')).toBeNull();

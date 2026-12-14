@@ -16,7 +16,7 @@ import {
   badgeTierName,
 } from '@/apps/dreamer/features/badges/copy';
 import { COLLECTION } from '@/apps/dreamer/features/badges/materials';
-import { SIGN_UP_ROUTE } from '@/apps/dreamer/features/settings/GuestAccountRow';
+import { SIGN_UP_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { PressableScale, ProgressFill, Reveal } from '@/shared/ui/motion';
 import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
@@ -78,7 +78,8 @@ function openAction(state: BadgeFamilyState) {
 /** A guest holds no card: each family shows its bronze, still to come with an account. */
 const lockedForGuest = (state: BadgeFamilyState): BadgeFamilyState => ({
   ...state,
-  progress: 0,
+  // Keep the first goal filled once earned, even after a favourite is removed.
+  progress: state.tier > 0 ? state.family.thresholds[0] : Math.min(state.progress, state.family.thresholds[0]),
   tier: 0,
   earnedAt: [],
   nextThreshold: state.family.thresholds[0],
@@ -142,7 +143,6 @@ export function CollectionScreen() {
 
   const summary = badgeHeldText(t, collection.earnedCards, formatNumber);
   const newCaption = t('badges.card.new');
-  const guestStatus = t('badges.guest.card');
 
   return (
     <View className="flex-1 bg-ink" testID="screen.collection">
@@ -151,7 +151,7 @@ export function CollectionScreen() {
         onScroll={onHeaderScroll}
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 40, paddingHorizontal: GUTTER, gap: 28 }}
+        contentContainerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 40, paddingHorizontal: GUTTER, gap: guest ? 16 : 28 }}
         showsVerticalScrollIndicator={false}
         accessibilityElementsHidden={openState !== null}
         importantForAccessibility={openState ? 'no-hide-descendants' : 'auto'}
@@ -169,10 +169,8 @@ export function CollectionScreen() {
         </View>
 
         <View className="gap-3">
-          <Text className="font-sans text-body text-ivory-muted">{t('badges.subtitle')}</Text>
           {guest ? (
-            <View className="gap-3 rounded-[24px] border border-line bg-ink-card p-4" testID="collection.guest">
-              <Text accessibilityRole="header" className="font-display-semibold text-h2 text-ivory">{t('badges.guest.title')}</Text>
+            <View className="gap-3" testID="collection.guest">
               <Text accessibilityLiveRegion="polite" className="font-sans text-body text-ivory-muted" testID="collection.guest.body">
                 {badgeGuestBodyText(t, ready ? collection.earnedCards : 0, formatNumber)}
               </Text>
@@ -184,6 +182,7 @@ export function CollectionScreen() {
             </View>
           ) : (
             <>
+              <Text className="font-sans text-body text-ivory-muted">{t('badges.subtitle')}</Text>
               {/* No account backup to report without a real account (mock mode). */}
               {syncStatus === 'local' ? null : (
                 <Text accessibilityLiveRegion="polite" testID="collection.sync-status" className="font-sans text-body-sm text-ivory-muted">
@@ -253,7 +252,7 @@ export function CollectionScreen() {
                       percent={nextTierPercent(state)}
                       width={cardWidth}
                       name={badgeName(t, state.family.id)}
-                      status={guest ? guestStatus : badgeStatus(t, state, formatNumber)}
+                      status={guest ? undefined : badgeStatus(t, state, formatNumber)}
                       accessibilityLabel={guest
                         ? t('badges.guest.a11y_card', { name: badgeName(t, state.family.id) })
                         : badgeAccessibilityLabel(t, state, formatNumber)}

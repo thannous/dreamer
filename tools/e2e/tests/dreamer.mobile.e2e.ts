@@ -352,12 +352,18 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   await expect.poll(keyboardShown).toBe(true);
   const save = screen.getByTestId('btn.saveDream', { visible: true });
   await expect(save).toBeEnabled();
+  await expect(save).toHaveAccessibleName(/Enregistrer et analyser/);
+  await expect(screen.getByTestId('recording-save-notice')).toHaveCount(0);
+  await expect(screen.getByTestId('component.recording.remembered.metadata')).toHaveCount(0);
+  await expect(screen.getByTestId('btn.recording.remembered.metadata.toggle')).toHaveCount(0);
+  await expect(screen.getByTestId(/^btn\.recording\.remembered\.remove\./)).toHaveCount(0);
+  await expect(screen.getByTestId('component.recording.rememberedProfileChips', { visible: true })).toHaveCount(0);
   await app.screenshot('french-first-text-ime-open');
   await save.tap();
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
   await expect(detail).toBeVisible();
   const prose = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
-  // On a tall-text phone the saved page starts at the seal, above the story.
+  // Make both paragraphs observable even with enlarged text on a short screen.
   await screen.scrollUntilVisible(prose, { direction: 'down' });
   // The raised initial can be a separate inline object in Android's accessible text.
   await expect(prose).toContainText(first.slice(1));
@@ -371,7 +377,13 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   await entries.tap();
   await expect(detail).toBeVisible();
   const edit = screen.getByTestId('btn.editDream', { visible: true });
+  // A restart can interrupt an in-flight mock analysis. Editing is then
+  // protected for the two-minute recovery window, checked every 15 seconds.
+  await screen.scrollUntilVisible(edit);
+  await expect(edit).toBeEnabled({ timeout: 145_000 });
   await tapClearOfActionDock(screen, edit);
+  await expect(screen.getByTestId('input.dreamTitle', { visible: true })).toBeVisible();
+  await app.screenshot('french-first-text-title-and-type');
   const restored = screen.getByTestId('input.dreamTranscript', { visible: true });
   await screen.scrollUntilVisible(restored);
   await expect(restored).toHaveValue(story);

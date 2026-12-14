@@ -81,6 +81,7 @@ jest.mock('@/apps/dreamer/features/capture/draft/useRecordingDraftPersistence', 
     mockRestore = onRestore;
     return { isHydrated: mockHydrated, hydrationStatus: mockHydrated ? 'ready' : 'loading',
       retryHydration: mockRetryHydration, noteInput: mockNoteInput,
+      flushPending: jest.fn(), persistBeforeExit: async (value: string) => mockNoteInput(value),
       clearAfterSuccessfulSave: mockClear, lastPersistedValue: '' };
   },
 }));
@@ -139,7 +140,10 @@ jest.mock('@/shared/ui/DreamerBackground', () => ({ DreamerArtworkWindow: () => 
 jest.mock('@/apps/dreamer/features/capture/ui/RememberedDreamProfileChips', () => ({ RememberedDreamProfileChips: () => null }));
 jest.mock('@/apps/dreamer/features/capture/ui/RecordingDraftProgress', () => ({ RecordingDraftProgress: () => null }));
 jest.mock('@/apps/dreamer/core/ui/Toast', () => ({ Toast: () => null }));
-jest.mock('@/shared/ui/StandardBottomSheet', () => ({ StandardBottomSheet: () => null }));
+jest.mock('@/shared/ui/StandardBottomSheet', () => ({
+  StandardBottomSheet: ({ visible, actions }: any) => visible ?
+    <button data-testid={actions.primaryTestID} onClick={actions.onPrimary}>Confirm</button> : null,
+}));
 jest.mock('@/apps/dreamer/features/capture/ui/RecordingSheets', () => ({
   DictationOffSheet: () => null,
   MicPermissionRationaleSheet: ({ visible, onContinue }: { visible: boolean; onContinue: () => void }) =>
@@ -212,10 +216,13 @@ describe('Recording draft hydration boundary', () => {
     mockNoteInput.mockReturnValue(false);
     fireEvent.change(input, { target: { value: 'refused input' } });
     await act(async () => { fireEvent.click(clear); });
+    await act(async () => { fireEvent.click(screen.getByTestId('capture-clear-confirm')); });
     act(() => mockPartial('refused speech'));
     expect(input.value).toBe('Restored before hydration completes');
     mockNoteInput.mockReturnValue(true);
     await act(async () => { fireEvent.click(clear); });
+    expect(input.value).toBe('Restored before hydration completes');
+    await act(async () => { fireEvent.click(screen.getByTestId('capture-clear-confirm')); });
     expect(input.value).toBe('');
     expect(mockNoteInput).toHaveBeenLastCalledWith('');
     expect(mockClear).not.toHaveBeenCalled();

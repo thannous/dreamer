@@ -179,7 +179,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
   const { t, currentLang } = useTranslation();
   const { formatDate, formatNumber, locale } = useLocaleFormatting();
   const { user } = useAuth();
-  const { tier, usage, loading: quotaLoading, error: quotaError } = useQuota();
+  const { tier, usage, quotaStatus, loading: quotaLoading, error: quotaError } = useQuota();
   const analysesUsedUp = getFreeAnalysesNudge({
     tier, signedIn: Boolean(user), loading: quotaLoading, error: quotaError, usage, maxRemaining: 0,
   }) !== null;
@@ -485,7 +485,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
     <View className="border-t border-line pt-7">
       <TrendsMoonLetters t={t} chevron={noctalia.text.tertiary} onOpen={() => router.push(MOON_LETTER_ROUTE)} />
     </View>
-  ) : <GuestAccountRow reason="trends" />;
+  ) : <GuestAccountRow reason="trends" quotaStatus={quotaStatus} />;
 
   return (
     <View className="flex-1 bg-ink" testID="screen.trends">

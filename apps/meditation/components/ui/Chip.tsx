@@ -10,6 +10,7 @@ import { Text } from './Text';
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
   selected?: boolean;
+  compact?: boolean;
   className?: string;
 };
 
@@ -30,6 +31,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Chip({
   label,
   selected = false,
+  compact = false,
   className,
   onPress,
   onPressIn,
@@ -65,7 +67,8 @@ export function Chip({
       onPressOut={handlePressOut}
       style={style}
       className={[
-        'min-h-9 items-center justify-center rounded-full border px-4 py-2',
+        'min-h-9 items-center justify-center rounded-full border py-2',
+        compact ? 'min-w-11 px-2' : 'px-4',
         selected ? 'border-champagne-soft bg-champagne' : 'border-hairline bg-ink-panel/60',
         className ?? '',
       ].join(' ')}

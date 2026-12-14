@@ -43,6 +43,10 @@ let mockSubscriptionsEnabled = true;
 let mockFavorites = ['sleep-body-scan'];
 let mockPracticeLog: { dateISO: string; sessionId: string; seconds: number }[] = [];
 
+jest.mock('@/context/PlayerContext', () => ({
+  usePlayerState: () => ({ session: null, status: 'idle' }),
+}));
+
 jest.mock('@/context/LibraryContext', () => {
   const useLibrary = () => ({
     favorites: mockFavorites,
@@ -230,10 +234,10 @@ describe('TI-391 access, sound and settings copy', () => {
       night.getByTestId('layout.sleep.night.method'),
     ];
 
-    expect(methodLines[0]).toHaveTextContent('Method: Breathing');
-    expect(methodLines[1]).toHaveTextContent('Method: Breathing');
-    expect(methodLines[2]).toHaveTextContent('Method: Body awareness');
-    expect(methodLines[3]).toHaveTextContent('Method: Open presence');
+    expect(methodLines[0]).toHaveTextContent(/^Breathing$/);
+    expect(methodLines[1]).toHaveTextContent(/^Breathing$/);
+    expect(methodLines[2]).toHaveTextContent(/^Body awareness$/);
+    expect(methodLines[3]).toHaveTextContent(/^Open presence$/);
     expect(descent.queryByTestId('layout.sleep.descent.guidance')).toBeNull();
 
     for (const line of methodLines) {

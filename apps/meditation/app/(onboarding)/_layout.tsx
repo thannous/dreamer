@@ -25,6 +25,7 @@ export default function OnboardingLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
+          statusBarStyle: Platform.OS === 'ios' ? 'light' : undefined,
           ...onboardingStackMotion,
           fullScreenGestureEnabled: false,
           contentStyle: { backgroundColor: 'transparent' },

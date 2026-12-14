@@ -7,7 +7,7 @@ import { CATEGORY_BY_SLUG } from './categories';
  * this is modelled on, there is no content backend. Titles, descriptions and
  * benefits are i18n keys (`session.<id>.title`), never literals.
  *
- * 24 sessions, 8 marked free in catalogue metadata. Access is resolved by the
+ * 24 curated practices, plus stories and a timer outside the editorial selection. Access is resolved by the
  * app's subscription and world-ownership policies.
  *
  * PlayerContext builds the timed session from the selected world's bundled
@@ -208,7 +208,24 @@ export const SESSIONS: MeditationSession[] = [
   },
 ];
 
-export const SESSION_BY_ID: Record<SessionId, MeditationSession> = SESSIONS.reduce(
+export const STORY_IDS = ['story-forest', 'story-tide'] as const;
+export const TIMER_MAX_MINUTES = 60;
+export const isFreeTimer = (id: string) => /^free-([1-9]|[1-5][0-9]|60)$/.test(id);
+export const isStory = (id: string) => STORY_IDS.some(story => story === id);
+
+// Only the 24 curated practices participate in the editorial goals. The other
+// entries still share the normal playback, accessibility and history pipeline.
+function extraSession(id: string, minutes: number, categorySlug: CategorySlug): MeditationSession {
+  return {
+    id, categorySlug, durationSec: minutes * 60, benefitCount: 0,
+    isPremium: false, accent: CATEGORY_BY_SLUG[categorySlug].accent,
+  };
+}
+export const STORIES = STORY_IDS.map(id => extraSession(id, 5, 'sleep'));
+const timers = Array.from({ length: TIMER_MAX_MINUTES }, (_, index) =>
+  extraSession(`free-${index + 1}`, index + 1, 'focus')
+);
+export const SESSION_BY_ID: Record<SessionId, MeditationSession> = [...SESSIONS, ...STORIES, ...timers].reduce(
   (acc, session) => ({ ...acc, [session.id]: session }),
   {} as Record<SessionId, MeditationSession>
 );

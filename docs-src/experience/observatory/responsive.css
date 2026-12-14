@@ -1,0 +1,154 @@
+/* Tablets and handsets have their own composition. Keep the chapter control
+   in reach without taking away the reading column or trapping page gestures. */
+@media (max-width: 68rem) {
+  .ob-page .ob-search:not([hidden]) {
+    position: static;
+    margin-left: auto;
+    transform: none;
+    justify-content: center;
+    width: var(--oh-control);
+    flex: none;
+    padding: 0;
+  }
+  .ob-search span, .ob-page .oh-dream-write span { display: none; }
+  .ob-page .oh-dream-write:not([hidden]) { padding: 0; width: var(--oh-control); }
+  .ob-page .oh-dream-write svg { display: block; width: 1.15rem; height: 1.15rem; }
+}
+@media (max-width: 63.99rem), (max-aspect-ratio: 11/10) {
+  html.ob-page {
+    --ob-top: clamp(12rem, 34svh, 24rem);
+    --ob-tab-height: calc(var(--oh-control) + var(--oh-space-2));
+  }
+  .ob-page #article {
+    padding: var(--ob-top) var(--oh-gutter) 0;
+    --article-measure: min(100%, 38rem);
+    --article-wide: var(--article-measure);
+  }
+  .ob-page #atlas > aside[role="note"] { width: min(calc(100% - var(--oh-gutter) * 2), 38rem); margin: 0 auto; }
+  .ob-page :is(#article [id], #article a) { scroll-margin-block-start: calc(var(--ob-bar) + var(--ob-tab-height) + var(--oh-space-5)); }
+  /* Pin the room through the entrance, then let its banner leave with the
+     heading. No bright artwork can end up underneath the reading text. */
+  .ob-orbit {
+    display: block;
+    height: calc(var(--ob-height) + 100svh);
+    margin-bottom: calc(-1 * (var(--ob-height) + 100svh));
+    pointer-events: none;
+  }
+  .ob-room { margin-bottom: 0; }
+  .ob-room picture { height: var(--ob-top); }
+  .ob-page.ob-reading #navbar { background: var(--ob-midnight); }
+  .ob-room img { object-fit: cover; object-position: right 32%; }
+  .ob-room picture::after {
+    background: linear-gradient(0deg, var(--ob-midnight), transparent 32%),
+      linear-gradient(90deg, var(--ob-midnight), transparent 44%);
+  }
+  .ob-starlight { display: none; }
+  .ob-page #article .ob-rail {
+    position: sticky;
+    top: var(--ob-bar);
+    z-index: 4;
+    width: var(--article-measure);
+    height: var(--ob-tab-height);
+    left: auto;
+    margin: 0 auto var(--oh-space-5);
+  }
+  .ob-guide {
+    position: relative;
+    top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--oh-space-1);
+    min-height: var(--ob-tab-height);
+    background: var(--ob-midnight);
+    box-shadow: 0 -0.5rem 1rem var(--ob-midnight);
+    border-bottom: 1px solid var(--oh-line-strong);
+  }
+  .ob-back { gap: var(--oh-space-2); margin: 0; font-size: 0.95rem; }
+  #article .ob-chapters { margin: 0; }
+  #article .ob-chapters summary { font-size: 0.69rem; letter-spacing: 0.1em; gap: var(--oh-space-1); }
+  .ob-chapters ol {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: min(100%, 22rem);
+    max-height: calc(100dvh - var(--ob-bar) - var(--ob-tab-height) - var(--oh-space-5));
+    padding: var(--oh-space-3);
+    background: var(--ob-midnight);
+    border: 1px solid var(--oh-line-strong);
+    border-radius: 0 0 var(--oh-radius-md) var(--oh-radius-md);
+    box-shadow: var(--oh-shadow);
+    overscroll-behavior-y: contain;
+  }
+  .ob-chapters a { min-height: var(--oh-control); }
+  /* Without scripting the disclosure cannot close itself after following a
+     link. Let its open contents scroll away instead of covering the chapter. */
+  .ob-page:not(.ob-ready) #article .ob-rail { position: relative; top: auto; height: auto; }
+  .ob-page:not(.ob-ready) .ob-guide { display: block; }
+  .ob-page:not(.ob-ready) .ob-chapters ol { position: static; max-height: none; }
+  .ob-page:not(.ob-ready) #navbar { background: var(--ob-midnight); }
+  #article .ob-credit { margin: var(--oh-space-3) 0 var(--oh-space-5); }
+  #article .ob-title { font-size: clamp(2.6rem, 10.2vw, 4.5rem); }
+}
+@media (max-aspect-ratio: 1/1) {
+  html.ob-page { --ob-headline: clamp(2.45rem, min(11vw, 6.6svh), 5rem); }
+  .ob-scenery, .ob-map:not([data-view="list"]) .ob-places { height: 100%; }
+  .ob-scenery { transform-origin: var(--portrait-x) var(--portrait-y); }
+  .ob-light { background: radial-gradient(ellipse 42% 27% at var(--portrait-x) var(--portrait-y), #fff8df 0%, #ffbe626e 13%, transparent 75%); }
+  .ob-landscape { display: none; }
+  .ob-portrait { display: block; }
+  .ob-map:not([data-view="list"]) .ob-place { left: var(--portrait-x); top: var(--portrait-y); }
+  .ob-map:not([data-view="list"]) .ob-observatory .ob-name { left: auto; top: auto; bottom: calc(100% + var(--oh-space-2)); }
+  .ob-page .ob-preview { bottom: calc(var(--ob-safe-bottom) + var(--ob-tool-height) + 3.25svh); }
+  .ob-page .ob-preview .ob-title { margin-top: var(--oh-space-2); }
+  .ob-read { margin-top: 2.4svh; }
+  .ob-tools { right: var(--ob-edge); left: var(--ob-edge); justify-content: space-between; }
+  .ob-map[data-view="list"] .ob-places { width: auto; left: var(--ob-edge); z-index: 3; }
+  .ob-map[data-view="list"] .ob-preview { visibility: hidden; }
+}
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+  .ob-scenery, .ob-map:not([data-view="list"]) .ob-places { height: 125%; top: -8%; }
+}
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
+  .ob-portrait, .ob-landscape { display: none; }
+  .ob-square { display: block; }
+  .ob-scenery, .ob-map:not([data-view="list"]) .ob-places { height: clamp(92vw, 100%, 108vw); top: 0; }
+  .ob-map:not([data-view="list"]) .ob-place { left: var(--square-x); top: var(--square-y); }
+  .ob-scenery { transform-origin: var(--square-x) var(--square-y); }
+}
+@media (min-aspect-ratio: 21/10) {
+  .ob-scenery, .ob-map:not([data-view="list"]) .ob-places { top: -2%; }
+}
+@media (min-width: 64rem) and (min-aspect-ratio: 21/10) {
+  .ob-room picture { height: min(113%, 49vw); top: -2%; }
+}
+@media (max-width: 44rem) {
+  html.ob-page { --ob-safe-bottom: max(var(--oh-space-4), env(safe-area-inset-bottom)); }
+  .ob-page .noctalia-premium-nav-inner, .ob-page .noctalia-premium-nav-actions { gap: 0; }
+  .ob-page .ob-search:not([hidden]) { background: none; border: 0; }
+  .ob-page .rv-open span { display: none; }
+  .ob-page .oh-dream-write:not([hidden]) { background: transparent; border: 0; }
+  .ob-page .noctalia-premium-brand-text { font-size: clamp(1.05rem, 5.3vw, 1.45rem); }
+  .ob-place { font-size: 1.05rem; }
+  .ob-map:not([data-view="list"]) .ob-waterfall .ob-name { right: -0.25rem; }
+  .ob-place { --pin-size: 1.5rem; }
+  .ob-observatory { --pin-size: 2.25rem; }
+  .ob-kicker, .ob-kicker span { gap: var(--oh-space-3); font-size: 0.7rem; }
+  .ob-switch button { padding-inline: var(--oh-space-4); }
+}
+@media (max-height: 36rem) and (orientation: landscape) {
+  html.ob-page { --ob-bar: 3rem; --ob-top: 8rem; --ob-headline: 7.5svh; --ob-safe-bottom: var(--oh-space-2); }
+  .ob-page #navbar { padding-block: 0; }
+  .ob-place { --pin-size: 1.35rem; font-size: 0.935rem; }
+  .ob-observatory { --pin-size: 1.875rem; }
+  .ob-page .ob-preview { bottom: var(--oh-space-3); }
+  .ob-preview .ob-title, .ob-read { margin-top: var(--oh-space-2); }
+  .ob-read { padding: 0 var(--oh-space-5); }
+}
+@media (max-height: 42rem) and (orientation: portrait) {
+  .ob-page .ob-preview .ob-title { margin-top: var(--oh-space-1); }
+  #article .ob-credit summary { gap: var(--oh-space-2); font-size: 0.83rem; }
+  html.ob-page { --ob-headline: 2.075rem; --ob-safe-bottom: var(--oh-space-2); }
+  .ob-page .ob-preview { bottom: calc(var(--ob-tool-height) + var(--ob-safe-bottom) + var(--oh-space-3)); }
+  .ob-read { margin-top: var(--oh-space-3); }
+}

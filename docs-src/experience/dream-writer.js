@@ -68,7 +68,7 @@ export function initDreamWriter() {
   const button = document.querySelector('.oh-dream-write');
   const play = document.querySelector('.oh-dream-play');
   const dialog = document.querySelector('.oh-writer');
-  if (!button || !play || !dialog?.showModal) return;
+  if (!button || !dialog?.showModal) return;
   const frame = dialog.querySelector('iframe');
   const close = dialog.querySelector('.oh-writer-close');
   const viewport = window.visualViewport;
@@ -119,13 +119,13 @@ export function initDreamWriter() {
       // The basic writing sheet works even if the scene can't be downloaded.
       dialog.classList.remove('is-immersive');
       frame.srcdoc = sheetMarkup(dialog.querySelector('template'));
-      play.hidden = true;
+      if (play) play.hidden = true;
     } finally {
       if (id === revision) dialog.removeAttribute('aria-busy');
     }
     frame.focus();
   }
-  play.addEventListener('click', () => show(play));
+  play?.addEventListener('click', () => show(play));
   button.addEventListener('click', () => show(button));
   window.addEventListener('message', event => {
     if (dialog.open && event.source === frame.contentWindow && event.data === 'noctalia:close-writer') dialog.close();
@@ -141,5 +141,6 @@ export function initDreamWriter() {
     sync();
     (opener?.hidden ? button : opener)?.focus({ preventScroll: true });
   });
-  play.hidden = button.hidden = false;
+  if (play) play.hidden = false;
+  button.hidden = false;
 }

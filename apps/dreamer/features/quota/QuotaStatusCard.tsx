@@ -15,7 +15,8 @@ import { router } from 'expo-router';
 import { ThemeLayout } from '@/shared/design/journalTheme';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { Fonts } from '@/shared/design/theme';
-import { QUOTAS } from '@/apps/dreamer/features/quota/limits';
+import { getGuestQuotaSummary, getGuestRemaining } from '@/apps/dreamer/features/quota/guestSummary';
+import { SIGN_UP_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { createScopedLogger } from '@/shared/platform/logger';
 import { formatQuotaResetDate } from '@/apps/dreamer/features/quota/reset';
 import { TypeScale } from '@/shared/design/typeScale';
@@ -83,17 +84,18 @@ export const QuotaStatusCard: React.FC<Props> = ({
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const cardBg = noctalia.surface.raised;
-  const { t } = useTranslation();
+  const { t, currentLang } = useTranslation();
   const {
     quotaStatus, loading, error, refetch, tier, subscriptionStatus, subscriptionLoading,
     subscriptionRefreshing, refreshSubscription,
   } = useQuota();
   const { locale } = useLocaleFormatting();
-  const isDegradedGuest = !user && quotaStatus?.guestBootstrapStatus === 'degraded';
+  const isDegradedGuest = !user && (quotaStatus?.guestBootstrapStatus === 'degraded'
+    || quotaStatus?.guestBootstrapStatus === 'disabled');
 
   const rows = useMemo(() => {
     const next: {
-      key: string;
+      key: 'analysis' | 'image';
       label: string;
       usage: UsageEntry | undefined;
       testID: string;
@@ -126,6 +128,9 @@ export const QuotaStatusCard: React.FC<Props> = ({
     ? t('settings.quota.cta_guest')
     : t('settings.quota.cta_upgrade');
   const isGuest = tier === 'guest';
+  const { resetDate } = getGuestQuotaSummary(quotaStatus, locale);
+  const subtitle = subscriptionPending ? t('settings.quota.subscription_checking')
+    : subscriptionKnown && !isGuest ? t('settings.quota.subtitle', { tier: t(`settings.quota.tier.${tier}`) }) : null;
   const firstQuotaReason = quotaStatus?.reasons?.[0];
   const localizedQuotaReason = firstQuotaReason
     ? t(QUOTA_REASON_KEYS[firstQuotaReason] ?? firstQuotaReason)
@@ -158,15 +163,13 @@ export const QuotaStatusCard: React.FC<Props> = ({
     });
   }, [managing, refetch, user]);
 
-  const tierLabel = t(`settings.quota.tier.${tier}` as const);
-
   const handleUpgrade = () => {
-    if (onUpgradePress) {
-      onUpgradePress();
+    if (isGuest) {
+      router.push(SIGN_UP_ROUTE);
       return;
     }
-    if (isGuest) {
-      router.push('/settings?section=account');
+    if (onUpgradePress) {
+      onUpgradePress();
       return;
     }
     router.push(buildPaywallHref('settings_quota'));
@@ -190,21 +193,19 @@ export const QuotaStatusCard: React.FC<Props> = ({
           : { backgroundColor: cardBg, borderColor: noctalia.surface.border },
       ]}
     >
-      <View style={styles.headerRow}>
+      {(showTitle || subtitle || loading) && <View style={styles.headerRow}>
         <View style={styles.headerTextContainer}>
           {showTitle ? <Text style={[styles.title, { color: noctalia.text.primary }]}>
             {t('settings.quota.title')}
           </Text> : null}
-          {subscriptionPending || subscriptionKnown ? (
+          {subtitle ? (
             <Text style={[styles.subtitle, { color: noctalia.text.secondary }]}>
-              {subscriptionPending
-                ? t('settings.quota.subscription_checking')
-                : t('settings.quota.subtitle', { tier: tierLabel })}
+              {subtitle}
             </Text>
           ) : null}
         </View>
         {(loading || subscriptionPending) && <ActivityIndicator color={noctalia.accent.text} />}
-      </View>
+      </View>}
 
       <SubscriptionExpiryNotice status={subscriptionStatus} loading={subscriptionPending} />
 
@@ -235,20 +236,40 @@ export const QuotaStatusCard: React.FC<Props> = ({
         </PressableScale>
       )}
 
-      {isGuest && (
+      {isDegradedGuest && (
         <View style={[styles.notice, { backgroundColor: noctalia.surface.soft }]}>
           <Text style={[styles.noticeText, { color: noctalia.text.secondary }]}>
-            {isDegradedGuest && localizedQuotaReason
-              ? localizedQuotaReason
-              : t('settings.quota.guest_message', {
-                analysisLimit: QUOTAS.guest.analysis ?? 0,
-                imageLimit: QUOTAS.guest.image ?? 0,
-              })}
+            {localizedQuotaReason ?? t('settings.quota.reason.guest_quota_unavailable')}
           </Text>
         </View>
       )}
 
-      {rows.map((row) => {
+      {!isDegradedGuest && rows.map((row) => {
+        const usage = row.usage;
+        const remaining = isGuest ? getGuestRemaining(usage) : null;
+        if (remaining !== null && usage && usage.limit !== null && usage.limit > 0) {
+          const singular = remaining === 1 || (remaining === 0 && (currentLang === 'fr' || currentLang === 'pt'));
+          const label = t(`settings.quota.remaining_${row.key}${singular ? '_one' : ''}`, { count: remaining });
+          return (
+            <View key={row.key} style={styles.row}>
+              <Text testID={row.testID} style={[styles.rowValue, { color: noctalia.text.primary }]}>
+                {label}
+              </Text>
+              <View
+                style={styles.segments}
+                accessibilityRole="progressbar"
+                accessibilityLabel={row.label}
+                accessibilityValue={{ min: 0, max: usage.limit, now: remaining, text: label }}
+              >
+                {Array.from({ length: usage.limit }, (_, index) => (
+                  <View key={index} style={[styles.segment, {
+                    backgroundColor: index < remaining ? noctalia.accent.base : noctalia.surface.borderStrong,
+                  }]} />
+                ))}
+              </View>
+            </View>
+          );
+        }
         const formattedValue = formatUsage(row.usage, t('recording.quota.unlimited'));
         return (
           <View key={row.key} style={styles.row}>
@@ -280,6 +301,13 @@ export const QuotaStatusCard: React.FC<Props> = ({
           </View>
         );
       })}
+
+      {isGuest && !isDegradedGuest && quotaStatus && (
+        <Text style={[styles.noticeText, { color: noctalia.text.secondary }]}>
+          {resetDate ? `${t('settings.quota.guest_reset', { date: resetDate })} · ` : ''}
+          {t('settings.quota.guest_message')}
+        </Text>
+      )}
 
       {!subscriptionPending && subscriptionKnown && tier === 'plus' && (
         <View style={[styles.notice, { backgroundColor: noctalia.surface.soft }]}>
@@ -382,6 +410,15 @@ const styles = StyleSheet.create({
   },
   row: {
     gap: 8,
+  },
+  segments: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  segment: {
+    flex: 1,
+    height: 8,
+    borderRadius: 4,
   },
   rowHeader: {
     flexDirection: 'row',
