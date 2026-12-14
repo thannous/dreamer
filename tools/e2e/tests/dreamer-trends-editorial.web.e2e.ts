@@ -280,6 +280,13 @@ test('the monthly print gallery follows each journal year and only illustrates a
   await page.getByTestId('trends.voyage').scrollIntoViewIfNeeded();
   await page.getByTestId('trends.voyage.print').click();
   await expect(control('title')).toHaveText('The door in the pines');
+  // The unselected month needs only tile-sized layers. The selected print keeps its detail.
+  await expect.poll(() => control('tile.9').evaluate(el =>
+    Array.from(el.querySelectorAll('img'), image => image.naturalWidth),
+  )).toEqual([168, 168]);
+  await expect.poll(() => control('art').evaluate(el =>
+    Array.from(el.querySelectorAll('img')).filter(image => image.naturalWidth >= 660).length,
+  )).toBeGreaterThanOrEqual(2);
   await expect(control('create')).toHaveCount(0);
   await control('tile.9').click();
   await expect(control('title')).toHaveText('The stag in the clearing');

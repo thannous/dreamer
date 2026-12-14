@@ -6,22 +6,63 @@ import Animated from 'react-native-reanimated';
 import { EASE } from '@/shared/ui/motion/motion';
 import type { Figure, Ink, Landscape, PrintDesign } from './monthlyPrint';
 
-const landscapes: Record<Landscape, number> = {
-  heights: require('@/assets/images/dreamer/sky/engraving-heights.webp'),
-  garden: require('@/assets/images/dreamer/sky/engraving-garden.webp'),
-  forest: require('@/assets/images/dreamer/sky/engraving-forest.webp'),
-  city: require('@/assets/images/dreamer/sky/engraving-city.webp'),
-  ridge: require('@/assets/images/dreamer/sky/engraving-ridge.webp'),
-  snow: require('@/assets/images/dreamer/sky/engraving-snow.webp'),
-  ocean: require('@/assets/images/dreamer/sky/engraving-ocean.webp'),
+// Full layers are only requested by the selected month. Keep Metro's imports static.
+type Layer = { full: number; tile: number };
+const landscapes: Record<Landscape, Layer> = {
+  heights: {
+    full: require('@/assets/images/dreamer/sky/engraving-heights.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-heights.webp'),
+  },
+  garden: {
+    full: require('@/assets/images/dreamer/sky/engraving-garden.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-garden.webp'),
+  },
+  forest: {
+    full: require('@/assets/images/dreamer/sky/engraving-forest.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-forest.webp'),
+  },
+  city: {
+    full: require('@/assets/images/dreamer/sky/engraving-city.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-city.webp'),
+  },
+  ridge: {
+    full: require('@/assets/images/dreamer/sky/engraving-ridge.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-ridge.webp'),
+  },
+  snow: {
+    full: require('@/assets/images/dreamer/sky/engraving-snow.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-snow.webp'),
+  },
+  ocean: {
+    full: require('@/assets/images/dreamer/sky/engraving-ocean.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-ocean.webp'),
+  },
 };
-const figures: Record<Figure, number> = {
-  house: require('@/assets/images/dreamer/sky/engraving-house.webp'),
-  door: require('@/assets/images/dreamer/sky/engraving-door.webp'),
-  stairs: require('@/assets/images/dreamer/sky/engraving-stairs.webp'),
-  train: require('@/assets/images/dreamer/sky/engraving-train.webp'),
-  stag: require('@/assets/images/dreamer/sky/engraving-stag.webp'),
-  wings: require('@/assets/images/dreamer/sky/engraving-wings.webp'),
+const figures: Record<Figure, Layer> = {
+  house: {
+    full: require('@/assets/images/dreamer/sky/engraving-house.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-house.webp'),
+  },
+  door: {
+    full: require('@/assets/images/dreamer/sky/engraving-door.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-door.webp'),
+  },
+  stairs: {
+    full: require('@/assets/images/dreamer/sky/engraving-stairs.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-stairs.webp'),
+  },
+  train: {
+    full: require('@/assets/images/dreamer/sky/engraving-train.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-train.webp'),
+  },
+  stag: {
+    full: require('@/assets/images/dreamer/sky/engraving-stag.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-stag.webp'),
+  },
+  wings: {
+    full: require('@/assets/images/dreamer/sky/engraving-wings.webp'),
+    tile: require('@/assets/images/dreamer/sky/tiles/engraving-wings.webp'),
+  },
 };
 const light: Record<Ink, string> = {
   frost: '#90c7ee', amber: '#ffcb65', rose: '#ff8b89', jade: '#61c5a1', indigo: '#6c56cf', copper: '#eb6932',
@@ -37,13 +78,13 @@ type Props = {
 
 // Thumbnails need neither a wrapper nor an animation driver. A year's gallery
 // can have 24 layers, while only the two layers in the large print can move.
-function layer(source: number, style: Pick<ViewStyle, 'opacity' | 'transform'>, thumbnail: boolean | undefined, duration: number) {
-  if (thumbnail) return <Image source={source} accessible={false} style={[StyleSheet.absoluteFill, style]} />;
+function layer(source: Layer, style: Pick<ViewStyle, 'opacity' | 'transform'>, thumbnail: boolean | undefined, duration: number) {
+  if (thumbnail) return <Image source={source.tile} accessible={false} style={[StyleSheet.absoluteFill, style]} />;
   return (
     <Animated.View style={[StyleSheet.absoluteFill, style, {
       transitionProperty: ['transform', 'opacity'], transitionDuration: duration, transitionTimingFunction: EASE.out,
     }]}>
-      <Image source={source} accessible={false} style={StyleSheet.absoluteFill} />
+      <Image source={source.full} accessible={false} style={StyleSheet.absoluteFill} />
     </Animated.View>
   );
 }
