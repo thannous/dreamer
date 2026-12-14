@@ -37,6 +37,10 @@ if (trigger && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.pro
       const observer = new IntersectionObserver(async ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
+        // Keep the hero still while its full-screen atlas cover settles over it.
+        // Cancellation (back, reduced motion) must also release the scene.
+        const arrival = document.querySelector('.ob-landing');
+        if (arrival) await Promise.allSettled(arrival.getAnimations().map(animation => animation.finished));
         if (media.matches || document.hidden) {
           observe();
           return;
