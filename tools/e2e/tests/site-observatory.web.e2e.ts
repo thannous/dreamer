@@ -6,6 +6,59 @@ const article = '/fr/blog/pourquoi-nous-revons-science.html';
 
 test.beforeEach(answerAnalytics);
 
+const territories = [
+  ['La Forêt des symboles', 'Que signifie ce que vous avez vu en rêve', '/fr/guides/dictionnaire-symboles-reves'],
+  ['Les Îles des rêves lucides', 'Et si vous pouviez décider de la suite de votre rêve', '/fr/blog/guide-reve-lucide-debutant'],
+  ['L’Océan des émotions', 'Pourquoi certains rêves reviennent-ils sans cesse', '/fr/blog/signification-reves-recurrents'],
+  ['La Bibliothèque des rêves', 'Comment garder une trace de vos rêves', '/fr/guides/'],
+  ['L’Observatoire du sommeil', 'Que fait votre cerveau quand vous rêvez', '#article'],
+];
+
+for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }]) {
+  test(`the observatory names all five destinations and shows the right question at ${viewport.width}px`, async ({ app, browser, screen }) => {
+    await browser.setViewport(viewport);
+    await browser.emulateMedia({ reducedMotion: 'no-preference' });
+    await app.open(article + '#atlas');
+    await expect(browser.locator('.ob-explorer[open]')).toBeVisible();
+    const visibleLabels = () => browser.evaluate(() => Array.from(document.querySelectorAll('.ob-name')).every(name => {
+      const theme = name.querySelector('em')!;
+      return [name, theme].every(part => {
+        const r = part.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+          name.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
+    }));
+    await expect.poll(visibleLabels).toBe(true);
+    const effects = new Set<string>();
+    for (const [name, question, target] of territories) {
+      await screen.getByRole('button', { name, exact: true }).tap();
+      const chosen = browser.locator('.ob-shelf:not([hidden]) h2');
+      await expect(chosen).toContainText(question);
+      await expect(browser.locator(`.ob-shelf:not([hidden]) a[href="${target}"]`)).toBeVisible();
+      const effect = await browser.evaluate(() => {
+        const motif = document.querySelector('.ob-place[aria-pressed="true"] .ob-motif')!;
+        return motif.getClientRects().length ? getComputedStyle(motif.firstElementChild!).animationName : 'none';
+      });
+      effects.add(effect);
+    }
+    expect(effects.has('none')).toBe(false);
+    expect(effects.size).toBe(territories.length);
+  });
+}
+
+test('the observatory reveals the selected readings in a short split-screen window', async ({ app, browser, screen }) => {
+  await browser.setViewport({ width: 360, height: 320 });
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await app.open(article + '#atlas');
+  await screen.getByRole('button', { name: 'La Forêt des symboles', exact: true }).tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const guides = document.querySelector('#atlas-forest .ob-guides')!.getBoundingClientRect();
+    const map = document.querySelector('#atlas')!;
+    return guides.height > 0 && guides.top >= 0 && guides.bottom <= innerHeight &&
+      map.closest('dialog')!.scrollTop > 0 && map.getAnimations({ subtree: true }).length === 0;
+  })).toBe(true);
+});
+
 test('the observatory starts with the answer, illustrates the current chapter and resumes mid-paragraph', async ({ app, browser }) => {
   await browser.setViewport({ width: 1440, height: 900 });
   await browser.emulateMedia({ reducedMotion: 'no-preference' });
@@ -66,6 +119,8 @@ test('the observatory on mobile supports the list, local search and motion-free 
       getComputedStyle(document.querySelector('.ob-scenery')!).transform];
   })).toEqual(['#atlas', 0, 'none']);
   await browser.locator('.ob-switch [data-view="list"]').tap();
+  await expect(browser.locator('.ob-forest .ob-hint')).toContainText('Que signifie ce que vous avez vu en rêve');
+  await expect(browser.locator('.ob-forest .ob-hint')).toBeVisible();
   await expect.poll(() => browser.evaluate(() =>
     Array.from(document.querySelectorAll<HTMLAnchorElement>('.ob-places a'), a => a.hash)
   )).toEqual(['#atlas-observatory', '#atlas-forest', '#atlas-ocean', '#atlas-isles', '#atlas-library']);

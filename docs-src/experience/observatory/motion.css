@@ -48,14 +48,6 @@
     transition: transform var(--oh-normal) var(--oh-ease-out), opacity var(--oh-normal);
   }
   .ob-switched .ob-shelf:not([hidden]) .ob-guides, .ob-map[data-view="list"] .ob-places, #ob-library[open], .ob-chapters[open] ol { animation: oh-open var(--oh-normal) var(--oh-ease-out); }
-  .ob-explorer[open] .ob-map:not([data-view="list"]) .ob-place[aria-pressed="true"] .ob-pin::after {
-    animation: ob-signal 2s var(--oh-ease-out) 2;
-  }
-  @keyframes ob-signal {
-    0% { opacity: 0; transform: scale(0.9); }
-    30% { opacity: 1; }
-    100% { opacity: 0; transform: scale(1.7); }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ob-page :is(.ob-pin, .ob-pin::after) { transform: none; }

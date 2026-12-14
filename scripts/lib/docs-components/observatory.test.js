@@ -68,14 +68,29 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
       ['observatory', 'forest', 'ocean', 'isles', 'library']
     );
     expect(page.querySelectorAll('.ob-shelf')).toHaveLength(5);
+    const questions = new Set();
+    const icons = new Set();
     for (const pin of page.querySelectorAll('.ob-place')) {
-      const links = Array.from(page.querySelector(pin.hash).querySelectorAll('a'));
+      const name = page.getElementById(pin.getAttribute('aria-labelledby'));
+      const hint = page.getElementById(pin.getAttribute('aria-describedby'));
+      const panel = page.querySelector(pin.hash);
+      // Landmarks alone used to hide the subject until the first tap.
+      expect(flat(name.querySelector('em'))).toBeTruthy();
+      expect(name.firstChild.textContent.trim()).toBeTruthy();
+      expect(panel.getAttribute('aria-labelledby')).toBe(name.id);
+      expect(flat(hint)).toMatch(/\?$/);
+      expect(flat(panel.querySelector('h2'))).toBe(flat(hint));
+      questions.add(flat(hint));
+      icons.add(pin.querySelector('.ob-pin svg').getAttribute('data-lucide'));
+      const links = Array.from(panel.querySelectorAll('a'));
       expect(links).toHaveLength(3);
       for (const link of links) {
         expect(flat(link)).toBeTruthy();
         expect(link.hash === '#article' || link.pathname.startsWith(`/${lang}/`)).toBe(true);
       }
     }
+    expect(questions.size).toBe(5);
+    expect(icons.size).toBe(5);
     expect(page.querySelector('#atlas-forest a').pathname).toBe(page.querySelector('.ob-compass').pathname);
     const index = JSON.parse(page.querySelector('#ob-library script').textContent);
     expect(index.symbols).toHaveLength(Object.keys(manifest.collections.symbols.entries)

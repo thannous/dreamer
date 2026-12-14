@@ -14,6 +14,8 @@ const regions = {
   library: ['guide.index', 'blog.dream-journal-guide', 'blog.index'],
 };
 
+const icons = { observatory: 'telescope', forest: 'trees', ocean: 'waves', isles: 'moon-star', library: 'book-open' };
+
 const scenes = {
   landscape: { observatory: [640, 242], forest: [209, 364], ocean: [688, 676], isles: [384, 177], library: [895, 296] },
   square: { observatory: [654, 253], forest: [178, 365], ocean: [643, 567], isles: [350, 187], library: [868, 395] },
@@ -41,19 +43,21 @@ function coordinates(place) {
 }
 
 function territory(place, copy, context) {
-  const [name, topic, ...labels] = copy.regions[place];
+  const { name: [landmark, theme], question, links: labels } = copy.regions[place];
   const hrefs = regions[place].map(id => id === context.entryId ? '#article' : context.routePath(id));
   const links = hrefs.map((href, i) => `<a href="${escapeHtml(href)}">${escapeHtml(labels[i])}<i data-lucide="arrow-up-right"></i></a>`);
-  // Target the matching shelf with or without the interactive layer.
+  // Keep the entire name on the map. The list also previews the question.
   return {
-    marker: `<a data-place="${place}" class="ob-place ob-${place}" href="#atlas-${place}" style="${coordinates(place)}">
-      <span class="ob-pin" aria-hidden="true"></span>
-      <span class="ob-name">${escapeHtml(name)}</span>
-      <span class="ob-hint">${escapeHtml(topic)}</span>
+    marker: `<a data-place="${place}" class="ob-place ob-${place}" href="#atlas-${place}" style="${coordinates(place)}"
+        aria-labelledby="ob-name-${place}" aria-describedby="ob-hint-${place}">
+      <span class="ob-motif" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="ob-pin" aria-hidden="true"><i data-lucide="${icons[place]}"></i></span>
+      <span class="ob-name" id="ob-name-${place}">${escapeHtml(landmark)} <em>${escapeHtml(theme)}</em></span>
+      <span class="ob-hint" id="ob-hint-${place}">${escapeHtml(question)}</span>
     </a>`,
-    panel: `<section id="atlas-${place}" class="ob-shelf" aria-label="${escapeHtml(name)}">
+    panel: `<section id="atlas-${place}" class="ob-shelf" aria-labelledby="ob-name-${place}">
       <div class="ob-guides">
-        <h2>${escapeHtml(topic)}</h2>
+        <h2>${escapeHtml(question)}</h2>
         ${links.join('\n')}
       </div>
     </section>`,
@@ -117,11 +121,13 @@ function lens() {
 
 function mapPicture(assetVersion) {
   const art = name => `/css/observatory/${name}?v=${assetVersion}`;
+  const square = '(min-width: 30rem) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4)';
+  const portrait = '(max-aspect-ratio: 1/1), (width &lt; 30rem)';
   return `<picture>
-          <source media="(min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4)" type="image/avif" srcset="${art('islands.avif')}">
-          <source media="(min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4)" type="image/webp" srcset="${art('islands.webp')}">
-          <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="${art('portrait.avif')}">
-          <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="${art('portrait.webp')}">
+          <source media="${square}" type="image/avif" srcset="${art('islands.avif')}">
+          <source media="${square}" type="image/webp" srcset="${art('islands.webp')}">
+          <source media="${portrait}" type="image/avif" srcset="${art('portrait.avif')}">
+          <source media="${portrait}" type="image/webp" srcset="${art('portrait.webp')}">
           <source type="image/avif" srcset="${art('archipelago.avif')}">
           <img src="${art('archipelago.webp')}" width="1672" height="941" loading="lazy" decoding="async" alt="">
         </picture>`;

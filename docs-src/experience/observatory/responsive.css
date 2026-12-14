@@ -95,7 +95,9 @@
   .ob-page #article > section[aria-labelledby="quick-answer-title"] { margin-top: var(--oh-space-3); }
   #article .ob-title { font-size: clamp(2.6rem, 10.2vw, 4.5rem); margin-top: var(--oh-space-2); }
 }
-@media (max-aspect-ratio: 1/1) {
+/* Match mapPicture. A split screen narrower than 30rem scrolls through
+   the portrait painting even if the available viewport is very short. */
+@media (max-aspect-ratio: 1/1), (width < 30rem) {
   .ob-frame { height: min(100%, 208vw); }
   .ob-landscape { display: none; }
   .ob-portrait { display: block; }
@@ -106,7 +108,7 @@
   .ob-island { width: 32%; }
   .ob-tower { width: 19%; }
 }
-@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
+@media (min-width: 30rem) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
   .ob-portrait, .ob-landscape { display: none; }
   .ob-square { display: block; }
   .ob-frame { height: clamp(92vw, 100%, 108vw); }
@@ -128,18 +130,24 @@
   .ob-page .oh-dream-write:not([hidden]) { background: transparent; border: 0; }
   .ob-page .noctalia-premium-brand-text { font-size: clamp(1.05rem, 5.3vw, 1.45rem); }
   .ob-kicker, .ob-kicker span { gap: var(--oh-space-3); font-size: 0.7rem; }
-  .ob-place { --pin-size: 1.5rem; font-size: 1.05rem; }
+  .ob-place { --pin-size: 1.75rem; font-size: 1.05rem; }
   .ob-tools { gap: var(--oh-space-2); }
   .ob-resume { padding-inline: var(--oh-space-3); font-size: 0.92rem; gap: var(--oh-space-2); }
   .ob-atlas-title { font-size: 1.1rem; gap: var(--oh-space-2); }
-  .ob-map:not([data-view="list"]) .ob-library .ob-name { right: -0.5rem; }
-  .ob-map:not([data-view="list"]) .ob-forest .ob-name { left: -0.9rem; }
-  .ob-map:not([data-view="list"]) .ob-isles .ob-name { left: calc(100% + var(--oh-space-1)); top: 26%; }
+  .ob-map:not([data-view="list"]) .ob-library .ob-name { right: calc(-1 * var(--oh-space-3)); }
+  .ob-map:not([data-view="list"]) .ob-forest .ob-name { left: calc(-1 * var(--oh-space-4)); }
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name {
+    left: calc(100% + var(--oh-space-2));
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: left;
+  }
   .ob-map[data-view="list"] .ob-places { width: auto; left: var(--ob-edge); }
   .ob-map[data-view="list"] .ob-guides { visibility: hidden; }
 }
-@media (max-width: 44rem) and (orientation: portrait), (max-aspect-ratio: 4/5) {
-  .ob-map::before { background: linear-gradient(transparent 46%, var(--ob-midnight) 73%); }
+@media (max-width: 44rem) and (orientation: portrait), (max-aspect-ratio: 4/5), (width < 30rem) {
+  .ob-map { --ob-map-height: max(35.5rem, var(--ob-height)); }
+  .ob-map::before { background: linear-gradient(transparent 48%, var(--ob-midnight) 71%); }
   .ob-tools { left: var(--ob-edge); gap: var(--oh-space-2); }
   .ob-switch { margin-right: auto; }
   .ob-guides {
@@ -147,26 +155,56 @@
     right: var(--ob-edge);
     width: auto;
   }
-  .ob-map .ob-shelf h2 { font-size: clamp(1.25rem, 5.2vw, 1.65rem); margin-bottom: var(--oh-space-1); }
-  .ob-frame { height: min(100%, calc((100% - 17rem) * 1.58)); }
+  .ob-map .ob-shelf h2 { font-size: clamp(1.2rem, 5.2vw, 1.65rem); margin-bottom: var(--oh-space-1); }
+  .ob-frame { height: min(100%, calc((100% - 19rem) * 1.68)); }
   .ob-toolbar { gap: var(--oh-space-3); }
   .ob-resume span { white-space: nowrap; }
   .ob-map:not([data-view="list"]) .ob-name { top: calc(50% + var(--pin-size) / 2 + var(--oh-space-2)); }
-  .ob-map .ob-shelf h2 { text-wrap: balance; }
   .ob-map[data-view="list"] .ob-places { width: auto; left: var(--ob-edge); }
   .ob-map[data-view="list"] .ob-guides { visibility: hidden; }
 }
-@media (max-height: 36rem) and (orientation: landscape) {
+@media (min-width: 30rem) and (min-aspect-ratio: 4/5) and (max-width: 44rem) and (orientation: portrait) {
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name { transform: translateY(-100%); }
+  .ob-map:not([data-view="list"]) .ob-ocean .ob-name {
+    top: 50%;
+    right: calc(100% + var(--oh-space-2));
+    transform: translateY(-50%);
+    text-align: right;
+  }
+}
+@media (min-width: 30rem) and (max-height: 36rem) and (orientation: landscape), (min-width: 30rem) and (min-aspect-ratio: 21/10) {
+  .ob-map:not([data-view="list"]) .ob-ocean .ob-name {
+    top: 50%;
+    left: calc(100% + var(--oh-space-2));
+    transform: translateY(-50%);
+    text-align: left;
+  }
+}
+@media (min-width: 30rem) and (max-height: 36rem) and (orientation: landscape) {
   html.ob-page { --ob-bar: 3rem; --ob-top: 8rem; --ob-headline: 7.5svh; --ob-safe-bottom: var(--oh-space-2); }
   .ob-page #navbar { padding-block: 0; }
   #article .ob-telescope img { width: 100%; }
   #article .ob-title { font-size: clamp(2.15rem, 5.3vw, 3rem); }
   .ob-title em { display: inline; }
   .ob-page #article .ob-rail { margin-bottom: var(--oh-space-3); }
-  .ob-place { --pin-size: 1.35rem; font-size: 0.935rem; }
+  .ob-place { --pin-size: 1.5rem; font-size: 0.95rem; }
   .ob-toolbar { top: 0; }
   .ob-shelf a { min-height: 2rem; font-size: 0.89rem; }
-  .ob-map .ob-shelf h2 { margin-bottom: 0; font-size: 1.25rem; }
+  .ob-map .ob-shelf h2 { margin-bottom: var(--oh-space-1); font-size: 1.1rem; }
+  /* Keep the names over open sky and away from the adjacent controls. */
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name {
+    left: auto;
+    right: calc(100% + var(--oh-space-1));
+    top: calc(50% + var(--oh-space-2));
+    transform: translateY(-50%);
+    text-align: right;
+  }
+  .ob-map:not([data-view="list"]) .ob-forest .ob-name {
+    top: 50%;
+    left: calc(100% + var(--oh-space-1));
+    transform: translateY(-50%);
+    text-align: left;
+  }
   .ob-tools { gap: var(--oh-space-2); }
   .ob-switch button { padding-inline: var(--oh-space-2); }
 }
@@ -174,13 +212,26 @@
   .ob-switch svg { display: none; }
   .ob-switch button { font-size: var(--oh-text-sm); }
 }
-@media (max-height: 42rem) and (orientation: portrait) {
+@media (max-height: 42rem) and (orientation: portrait), (width < 30rem) and (orientation: landscape) {
   #article .ob-credit summary { gap: var(--oh-space-2); font-size: 0.83rem; }
-  .ob-frame { top: 4%; }
+  .ob-map:not([data-view="list"]) .ob-frame { top: 4%; }
   .ob-scenery { mask-image: linear-gradient(transparent, black 12%); }
   .ob-map .ob-shelf a { min-height: 2.45rem; }
 }
+@media (max-width: 32rem) {
+  .ob-map:not([data-view="list"]) .ob-observatory .ob-name { right: calc(-1 * var(--oh-space-2)); }
+}
+@media (min-width: 30rem) and (max-width: 32rem) and (orientation: landscape) {
+  .ob-map:not([data-view="list"]) :is(.ob-observatory, .ob-library) .ob-name { right: calc(-1 * var(--oh-space-5)); }
+}
 @media (max-width: 30rem) {
+  .ob-map[data-view="list"] .ob-places { padding: var(--oh-space-1) var(--oh-space-3); }
+  .ob-map[data-view="list"] .ob-place {
+    padding-block: var(--oh-space-2);
+    column-gap: var(--oh-space-3);
+    font-size: var(--oh-text-base);
+  }
+
   .ob-resume[data-resuming] span { display: none; }
   .ob-resume[data-resuming] { padding: 0; width: var(--oh-control); font-size: 1.15rem; }
 }
@@ -189,6 +240,7 @@
   .ob-toolbar { inset-inline: var(--oh-space-3); }
   .ob-tools :is(a, button) { font-size: 0.86rem; }
   .ob-atlas-title { font-size: 1rem; }
-  .ob-place { font-size: 0.92rem; }
+  .ob-place { font-size: 0.95rem; }
+  .ob-map .ob-shelf h2 { font-size: var(--oh-text-lg); }
   .ob-guide .ob-open { font-size: 0.875rem; }
 }

@@ -77,6 +77,7 @@ export function enableAtlas(reduced, reader) {
       root.classList.add('ob-exploring');
       switchView('map');
       dialog.showModal();
+      dialog.scrollTop = 0;
       resume.focus({ preventScroll: true });
       if (animate) reveal();
     }
@@ -126,8 +127,15 @@ export function enableAtlas(reduced, reader) {
       event.preventDefault();
       select(pin.dataset.place);
       history.replaceState(history.state, '', '#atlas-' + pin.dataset.place);
-      if (map.dataset.view === 'list') {
-        switchView('map');
+      const fromList = map.dataset.view === 'list';
+      if (fromList) switchView('map');
+      // When zoom or split screen leaves too little room for both halves,
+      // scroll only the dialog. Never move the article behind it.
+      const overflow = dialog.scrollHeight - dialog.clientHeight;
+      if (overflow > 0) {
+        dialog.scrollTo({ top: overflow, behavior: reduced.matches ? 'instant' : 'smooth' });
+      }
+      if (fromList || overflow > 0) {
         map.querySelector('.ob-shelf:not([hidden]) a').focus({ preventScroll: true });
       }
       trails.trace(pin.dataset.place);
@@ -140,7 +148,10 @@ export function enableAtlas(reduced, reader) {
     if (!mode) return;
     trails.stop();
     switchView(mode);
-    if (mode === 'list') pins[0].focus({ preventScroll: true });
+    if (mode === 'list') {
+      dialog.scrollTop = 0;
+      pins[0].focus();
+    }
   });
 
   function prepare() {
