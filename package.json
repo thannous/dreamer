@@ -309,7 +309,7 @@
     "@types/react": "~19.3.0",
     "@vitest/coverage-v8": "5.1.2",
     "braces": "file:tools/braces",
-    "cross-spawn": "7.0.6",
+    "cross-spawn": "7.1.2",
     "cspell-lib": "^9.4.0",
     "deepmerge": "file:tools/deepmerge",
     "esbuild": "^0.28.2",
