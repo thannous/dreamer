@@ -5,6 +5,7 @@ import { getSymbolIndex, type LinkedSymbol } from '@/apps/dreamer/features/symbo
 import type { SymbolLanguage } from '@/apps/dreamer/features/symbols/types';
 import { emotionFamilies } from './model';
 import { getPeriodSymbols } from './symbols';
+import { printMonths } from './skyWorlds';
 
 export type Landscape = 'forest' | 'snow' | 'ridge' | 'city' | 'heights' | 'garden' | 'ocean';
 export type Figure = 'door' | 'stag' | 'train' | 'stairs' | 'house' | 'wings';
@@ -58,6 +59,25 @@ function hash(value: string) {
   let result = 2166136261;
   for (let i = 0; i < value.length; i++) result = Math.imul(result ^ value.charCodeAt(i), 16777619);
   return result >>> 0;
+}
+
+/** Owned by the mounted sky. Opening the album computes only the visible year's art.
+ * Closing the gallery releases its views and signed URLs, keeping just the local recipes. */
+export function createPrintAlbum(journal: readonly DreamAnalysis[], language: SymbolLanguage) {
+  type Months = ReturnType<typeof printMonths>;
+  let months: Months | undefined;
+  const designs = new WeakMap<Months[number], PrintDesign>();
+  return {
+    months: () => (months ??= printMonths(journal)),
+    design(page: Months[number]) {
+      let design = designs.get(page);
+      if (!design) {
+        design = designPrint(page.dreams, language);
+        designs.set(page, design);
+      }
+      return design;
+    },
+  };
 }
 
 /** A calendar page, independent of Trends' rolling window. Dreams come from printMonths in time order. */

@@ -3,7 +3,7 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { buildDreamSky } from '../sky';
 import { getPeriodSymbols } from '../symbols';
-import { auroraNights, nightGap, orbitPoint, passages, passageText, printMonths, skyWorlds } from '../skyWorlds';
+import { auroraNights, nightGap, orbitDirection, orbitPoint, passages, passageText, printMonths, skyWorlds } from '../skyWorlds';
 
 const night = (day: number, emotions: string[] = [], read = true): DreamAnalysis => ({
   id: new Date(2026, 9, day, 6).getTime(),
@@ -44,14 +44,32 @@ describe('the planetarium', () => {
     expect(worlds[1].stars).toHaveLength(2);
   });
 
+  it('matches a direct projection after multiple turns in either direction', () => {
+    const tilt = -24 * Math.PI / 180;
+    for (const turn of [-17, -0.5, 0, 0.34, 11]) {
+      for (let i = 0; i < 6; i++) {
+        const angle = Math.PI / 2 + i * Math.PI / 3;
+        const point = orbitPoint(orbitDirection(angle), orbitDirection(turn), 390);
+        const z = Math.sin(angle + turn) * Math.sqrt(1 - 0.66 ** 2);
+        const r = 390 * 0.211 * 1.73 / (1 - 0.18 * z);
+        const x = r * Math.cos(angle + turn);
+        const y = r * 0.66 * Math.sin(angle + turn);
+        expect(point.x).toBeCloseTo(x * Math.cos(tilt) - y * Math.sin(tilt), 8);
+        expect(point.y).toBeCloseTo(x * Math.sin(tilt) + y * Math.cos(tilt), 8);
+        expect(point.scale).toBeCloseTo((1 + 0.18 * z) / (1 - 0.18 * z), 8);
+      }
+    }
+  });
+
   it('keeps the orbit within a small display even on the nearest arc', () => {
     const width = 280;
     for (let a = 0; a < 2 * Math.PI; a += 0.02) {
-      const point = orbitPoint(a, width);
+      const point = orbitPoint(orbitDirection(0), orbitDirection(a), width);
       expect(Math.abs(point.x) + 24).toBeLessThan(width / 2);
       expect(Math.abs(point.y) + 24).toBeLessThan(width * 0.8 * 0.49);
     }
-    expect(orbitPoint(Math.PI / 2, width).scale).toBeGreaterThan(orbitPoint(-Math.PI / 2, width).scale);
+    expect(orbitPoint(orbitDirection(Math.PI / 2), orbitDirection(0), width).scale)
+      .toBeGreaterThan(orbitPoint(orbitDirection(-Math.PI / 2), orbitDirection(0), width).scale);
   });
 });
 

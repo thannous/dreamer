@@ -11,6 +11,7 @@ import { TrendsSky } from './TrendsSky';
 import { SkyAuroras } from './SkyAuroras';
 import { skyInk, skyType } from './SkyControls';
 import { SkyMonthlyPrint, type PrintGallery } from './SkyMonthlyPrint';
+import { createPrintAlbum } from './monthlyPrint';
 import { SkyPassages } from './SkyPassages';
 import { SkyPlanetarium } from './SkyPlanetarium';
 import { skyWorlds, type SkyText } from './skyWorlds';
@@ -93,10 +94,15 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
   const { sky, lit, reduced, onScreen = true, onOpenDream, onCaptureDream,
     period, t, formatDate, formatNumber, bringIntoView } = timeline;
   const [print, setPrint] = useState(false);
+  const album = useMemo(() => createPrintAlbum(journal, language), [journal, language]);
   const [chart, setChart] = useState(false);
   const [scene, setScene] = useState<Scene>('orbit');
   const [choice, setChoice] = useState<string>();
-  const { ref, visible: moving, onLayout } = useSkyVisible(lit && onScreen && !reduced);
+  const enabled = lit && onScreen && !reduced;
+  // The planetarium observes the rotating area itself. Its heading and controls may remain on screen.
+  const orbit = !print && (scene === 'orbit' || (scene === 'passages' && sky.stars.length < 2));
+  const { ref, visible, onLayout } = useSkyVisible(enabled && !orbit);
+  const moving = orbit ? enabled : visible;
   const props = { t, formatDate, formatNumber, moving, reduced, onOpenDream };
   const hasStars = sky.stars.length > 0;
   const lastPrint = useRef(print);
@@ -108,7 +114,7 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
   return (
     <View testID="trends.section.sky" className="gap-3">
       <View ref={ref} onLayout={onLayout} collapsable={false}>
-        {print ? <SkyMonthlyPrint journal={journal} language={language} printOwner={printOwner} today={today} {...props} /> : hasStars ? (
+        {print ? <SkyMonthlyPrint album={album} printOwner={printOwner} today={today} {...props} /> : hasStars ? (
           <NightScene key={`${sky.start}:${sky.end}:${sky.stars.at(-1)?.dream.id}`} sky={sky} lit={lit} period={period}
             scene={sky.stars.length < 2 && scene === 'passages' ? 'orbit' : scene} setScene={setScene}
             choice={choice} setChoice={setChoice} {...props} />

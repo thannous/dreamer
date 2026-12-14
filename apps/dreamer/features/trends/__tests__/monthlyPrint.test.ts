@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
-import { designPrint, isClosedMonth, printPoint, printRequest } from '../monthlyPrint';
+import { createPrintAlbum, designPrint, isClosedMonth, printPoint, printRequest } from '../monthlyPrint';
 import { printMonths } from '../skyWorlds';
 
 function entry(month: number, day: number, tags: string[], emotion = 'Joy'): DreamAnalysis {
@@ -22,6 +22,21 @@ describe('personal monthly woodcuts', () => {
     const nights = [entry(3, 1, [a, b]), entry(3, 10, [a, a, b]), entry(3, 28, [a])];
     expect(designPrint(nights, 'en')).toMatchObject({ setting, figure, headline: figure, ink: 'amber' });
     expect(designPrint(nights, 'fr').motifs.map(item => item.count)).toEqual([3, 2]);
+  });
+
+  it('reuses opened pages locally and rebuilds them for a new journal or language', () => {
+    const nights = [entry(3, 5, ['door']), entry(1, 10, ['deer'])];
+    const album = createPrintAlbum(nights, 'fr');
+    const [march, january] = album.months();
+    const first = album.design(march);
+    expect(album.design(january).figure).toBe('stag');
+    expect(album.months()[0]).toBe(march);
+    expect(album.design(march)).toBe(first);
+    const changed = createPrintAlbum([...nights, entry(3, 21, ['door'])], 'fr');
+    expect(changed.design(changed.months()[0]).motifs[0].count).toBe(2);
+    expect(first.motifs[0].count).toBe(1);
+    const english = createPrintAlbum(nights, 'en');
+    expect(english.design(english.months()[0]).motifs[0].name).not.toEqual(first.motifs[0].name);
   });
 
   it('changes the clearing across years and does not let the other edition affect it', () => {

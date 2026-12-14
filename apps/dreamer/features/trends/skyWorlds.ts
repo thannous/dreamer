@@ -68,35 +68,52 @@ export function auroraNights(stars: readonly SkyStar[]) {
 
 /** Real calendar months, including the part outside a 7/30-night rolling window. */
 export function printMonths(journal: readonly DreamAnalysis[]) {
-  const months = new Map<number, DreamAnalysis[]>();
+  // Build each calendar boundary only once. The journal can span years.
+  const months = new Map<number, { month: number; dreams: DreamAnalysis[]; days: Set<number> }>();
   for (const dream of journal) {
-    const d = new Date(dream.id);
-    if (!Number.isFinite(d.getTime())) continue;
-    const month = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
-    const entries = months.get(month);
-    if (entries) entries.push(dream);
-    else months.set(month, [dream]);
+    const date = new Date(dream.id);
+    if (!Number.isFinite(date.getTime())) continue;
+    const year = date.getFullYear();
+    const number = date.getMonth();
+    const key = year * 12 + number;
+    let entry = months.get(key);
+    if (!entry) {
+      entry = { month: new Date(year, number, 1).getTime(), dreams: [], days: new Set() };
+      months.set(key, entry);
+    }
+    entry.dreams.push(dream);
+    entry.days.add(date.getDate());
   }
-  return [...months].sort(([a], [b]) => b - a).map(([month, dreams]) => ({
+  return [...months.values()].sort((a, b) => b.month - a.month).map(({ month, dreams, days }) => ({
     month,
     dreams: dreams.sort((a, b) => a.id - b.id),
-    nights: new Set(dreams.map(d => new Date(d.id).getDate())).size,
+    nights: days.size,
   }));
 }
 
-/** Perspective projection of the same inclined ellipse as the orbit illustration. */
-export function orbitPoint(angle: number, width: number) {
+const TILT = -24 * Math.PI / 180;
+const COS_TILT = Math.cos(TILT);
+const SIN_TILT = Math.sin(TILT);
+const DEPTH = 0.66;
+const Z_FACTOR = 0.18 * Math.sqrt(1 - DEPTH * DEPTH);
+
+export function orbitDirection(angle: number) {
   'worklet';
-  const tilt = -24 * Math.PI / 180;
-  const depth = 0.66;
-  const z = Math.sin(angle) * Math.sqrt(1 - depth * depth);
-  const perspective = 1 / (1 - 0.18 * z);
+  return { cos: Math.cos(angle), sin: Math.sin(angle) };
+}
+
+/** Rotate each fixed direction by the same phase, then project the inclined ring. */
+export function orbitPoint(base: ReturnType<typeof orbitDirection>, turn: ReturnType<typeof orbitDirection>, width: number) {
+  'worklet';
+  const cos = base.cos * turn.cos - base.sin * turn.sin;
+  const sin = base.sin * turn.cos + base.cos * turn.sin;
+  const perspective = 1 / (1 - Z_FACTOR * sin);
   const radius = width * 0.211 * 1.73 * perspective;
-  const x = radius * Math.cos(angle);
-  const y = radius * Math.sin(angle) * depth;
+  const x = radius * cos;
+  const y = radius * sin * DEPTH;
   return {
-    x: x * Math.cos(tilt) - y * Math.sin(tilt),
-    y: x * Math.sin(tilt) + y * Math.cos(tilt),
-    scale: perspective * (1 + 0.18 * z),
+    x: x * COS_TILT - y * SIN_TILT,
+    y: x * SIN_TILT + y * COS_TILT,
+    scale: perspective * (1 + Z_FACTOR * sin),
   };
 }

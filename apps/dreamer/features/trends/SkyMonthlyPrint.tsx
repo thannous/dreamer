@@ -9,8 +9,8 @@ import { Fonts } from '@/shared/design/theme';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion';
 import { SkyPager, skyInk, skyType } from './SkyControls';
-import { printMonths, SKY_PAGE_SIZE, type SkyText } from './skyWorlds';
-import { designPrint, isClosedMonth, printPoint, type PrintDesign } from './monthlyPrint';
+import { type printMonths, SKY_PAGE_SIZE, type SkyText } from './skyWorlds';
+import { type createPrintAlbum, isClosedMonth, printPoint, type PrintDesign } from './monthlyPrint';
 import { PrintArtwork } from './PrintArtwork';
 import { usePrintEditions } from './printEdition';
 
@@ -20,7 +20,8 @@ export type PrintGallery = {
   today: number;
   printOwner?: string;
 };
-type PrintProps = SkyText & PrintGallery & {
+type PrintProps = SkyText & Pick<PrintGallery, 'today' | 'printOwner'> & {
+  album: ReturnType<typeof createPrintAlbum>;
   onOpenDream: (dream: DreamAnalysis) => void;
   moving: boolean;
   reduced: boolean;
@@ -166,12 +167,12 @@ function Engraving({ page, book, props }: { page: Page; book: Book; props: Print
 function Year({ months, current, select, props }: {
   months: Month[]; current: number; select: (month: number) => void; props: PrintProps;
 }) {
-  const { language, printOwner, formatDate, t } = props;
+  const { album, printOwner, formatDate, t } = props;
   const year = new Date(current).getFullYear();
   // Only the selected year's thumbnails are mounted, even for long journals.
   const pages = useMemo(() => months.filter(m => new Date(m.month).getFullYear() === year).reverse().map(m => ({
-    ...m, number: new Date(m.month).getMonth() + 1, design: designPrint(m.dreams, language),
-  })), [months, year, language]);
+    ...m, number: new Date(m.month).getMonth() + 1, design: album.design(m),
+  })), [months, year, album]);
   const page = pages.find(p => p.month === current)!;
   const book = usePrintEditions(printOwner, year, t);
   const [compact, setCompact] = useState(false);
@@ -209,8 +210,8 @@ function Year({ months, current, select, props }: {
 }
 
 export function SkyMonthlyPrint(props: PrintProps) {
-  const { journal, formatDate, t } = props;
-  const months = useMemo(() => printMonths(journal), [journal]);
+  const { album, formatDate, t } = props;
+  const months = album.months();
   const [selected, select] = useState<number>();
   const index = Math.max(0, months.findIndex(m => m.month === selected));
   if (!months.length) return null;

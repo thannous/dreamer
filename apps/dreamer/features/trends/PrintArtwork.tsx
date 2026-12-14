@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { EASE } from '@/shared/ui/motion/motion';
@@ -36,30 +36,34 @@ type Props = {
 };
 
 /** All woodcuts are local. Only the two assembled layers move, never a bitmap per frame. */
-export function PrintArtwork({ design, edition, thumbnail, progress = 1, animate }: Props) {
+export const PrintArtwork = memo(function PrintArtwork({ design, edition, thumbnail, progress = 1, animate }: Props) {
   const { setting, figure, variation, ink, horizon } = design;
   const [unavailable, setUnavailable] = useState<string>();
   const remote = edition && edition !== 'mock' && unavailable !== edition ? edition : undefined;
   const mirror = (variation % 2 === 0) !== (edition === 'mock');
+  // Thumbnails never animate. Avoid up to 24 animation registrations on an annual page.
+  const Layer = thumbnail ? View : Animated.View;
   const duration = animate ? 760 : 0;
   const stage = Math.min(1, progress * 2);
+  const transition = thumbnail ? undefined : {
+    transitionProperty: ['transform', 'opacity'] as ('transform' | 'opacity')[],
+    transitionDuration: duration, transitionTimingFunction: EASE.out,
+  };
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} testID={thumbnail ? undefined : 'trends.print.art'}>
       <View style={[styles.mask, thumbnail ? StyleSheet.absoluteFill : styles.plate]}>
-        <Animated.View style={[StyleSheet.absoluteFill, {
+        <Layer style={[StyleSheet.absoluteFill, {
           transform: [{ scale: 1.01 + (variation % 4) * 0.016 + (1 - progress) * 0.09 }, { scaleX: mirror ? -1 : 1 }],
-          opacity: 0.64 + 0.36 * stage, transitionProperty: ['transform', 'opacity'],
-          transitionDuration: duration, transitionTimingFunction: EASE.out,
-        }]}>
+          opacity: 0.64 + 0.36 * stage,
+        }, transition]}>
           <Image source={landscapes[setting]} style={StyleSheet.absoluteFill} accessible={false} />
-        </Animated.View>
+        </Layer>
         {figure ? (
-          <Animated.View style={[StyleSheet.absoluteFill, {
+          <Layer style={[StyleSheet.absoluteFill, {
             opacity: stage, transform: [{ translateY: 10 * (1 - stage) }, { scaleX: variation < 4 ? -1 : 1 }],
-            transitionProperty: ['transform', 'opacity'], transitionDuration: duration, transitionTimingFunction: EASE.out,
-          }]}>
+          }, transition]}>
             <Image source={figures[figure]} style={StyleSheet.absoluteFill} accessible={false} />
-          </Animated.View>
+          </Layer>
         ) : null}
         <LinearGradient style={StyleSheet.absoluteFill} colors={[light[ink] + '58', light[ink] + '08', light[horizon] + '42']} />
         {remote ? (
@@ -73,7 +77,7 @@ export function PrintArtwork({ design, edition, thumbnail, progress = 1, animate
       ) : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   mask: { borderRadius: '50%', overflow: 'hidden' },

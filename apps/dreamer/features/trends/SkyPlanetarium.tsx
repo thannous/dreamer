@@ -8,7 +8,8 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { PressableScale } from '@/shared/ui/motion';
 import { EASING, SPRING } from '@/shared/ui/motion/motion';
 import { SkyPager, SkyPortrait, skyInk, skyType, type SkyScene } from './SkyControls';
-import { orbitPoint, SKY_PAGE_SIZE } from './skyWorlds';
+import { orbitDirection, orbitPoint, SKY_PAGE_SIZE } from './skyWorlds';
+import { useSkyVisible } from './useSkyVisible';
 
 // The opaque back layer bakes the nebula, starlight and distant rings into one draw.
 // The planet turns between it and the transparent foreground arc.
@@ -26,7 +27,7 @@ function floatOrbit(drift: SharedValue<number>) {
 }
 
 function Satellite({ rotation, width, angle, dream, label, onOpenDream, index, moving }: {
-  rotation: SharedValue<number>;
+  rotation: SharedValue<ReturnType<typeof orbitDirection>>;
   width: number;
   angle: number;
   dream: DreamAnalysis;
@@ -36,8 +37,9 @@ function Satellite({ rotation, width, angle, dream, label, onOpenDream, index, m
   moving: boolean;
 }) {
   // A single transform carries the entire moon. Even on the far arc it has a 48 pt touch target.
+  const base = useMemo(() => orbitDirection(angle), [angle]);
   const position = useAnimatedStyle(() => {
-    const { x, y, scale } = orbitPoint(angle + rotation.get(), width);
+    const { x, y, scale } = orbitPoint(base, rotation.get(), width);
     return { transform: [{ translateX: x }, { translateY: y }, { scale: Math.max(48 / 56, scale) }] };
   });
   const size = Math.min(54, width * 0.13);
@@ -53,7 +55,8 @@ function Satellite({ rotation, width, angle, dream, label, onOpenDream, index, m
   );
 }
 
-export function SkyPlanetarium({ world, planet, moving, onOpenDream, formatDate, formatNumber, t }: SkyScene & { planet: number }) {
+export function SkyPlanetarium({ world, planet, moving: enabled, onOpenDream, formatDate, formatNumber, t }: SkyScene & { planet: number }) {
+  const { ref, visible: moving, onLayout } = useSkyVisible(enabled);
   const [width, setWidth] = useState(0);
   const count = world.stars.length;
   const pages = Math.ceil(count / SKY_PAGE_SIZE);
@@ -65,7 +68,8 @@ export function SkyPlanetarium({ world, planet, moving, onOpenDream, formatDate,
   const stars = world.stars.slice(start, end);
   const turn = useSharedValue(0);
   const drift = useSharedValue(0);
-  const rotation = useDerivedValue(() => turn.get() + drift.get());
+  // One sine/cosine pair for every satellite, on the UI runtime.
+  const rotation = useDerivedValue(() => orbitDirection(turn.get() + drift.get()));
   const origin = useSharedValue(0);
   const enteredPage = useRef<number | null>(null);
   useEffect(() => {
@@ -101,15 +105,15 @@ export function SkyPlanetarium({ world, planet, moving, onOpenDream, formatDate,
     <View>
       <GestureHandlerRootView style={styles.stage}>
         <GestureDetector gesture={pan} touchAction="pan-y">
-          <View testID="trends.orbit.scene" style={styles.scene} collapsable={false}
-            onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+          <View ref={ref} testID="trends.orbit.scene" style={styles.scene} collapsable={false}
+            onLayout={e => { setWidth(e.nativeEvent.layout.width); onLayout(); }}>
             <Image source={require('@/assets/images/dreamer/sky/orbit-back.webp')} contentFit="fill"
               accessible={false} style={StyleSheet.absoluteFill} />
             <Animated.View testID="trends.orbit.planet" pointerEvents="none" style={[styles.globe, spin]}>
               <Image source={PLANETS[planet % PLANETS.length]} contentFit="fill" accessible={false} style={StyleSheet.absoluteFill} />
             </Animated.View>
             <Image source={require('@/assets/images/dreamer/sky/orbit-front.webp')} contentFit="fill"
-              accessible={false} style={StyleSheet.absoluteFill} />
+              accessible={false} style={styles.arc} />
             {width > 0 && stars.map(({ dream }, i) => (
               <Satellite key={dream.id} index={i} width={width} dream={dream} rotation={rotation} moving={moving}
                 angle={Math.PI / 2 + (i + 1 - stars.length) * 2 * Math.PI / stars.length}
@@ -138,6 +142,8 @@ const styles = StyleSheet.create({
   stage: { alignSelf: 'center', width: '100%', maxWidth: 440, aspectRatio: 1.25 },
   scene: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   globe: { position: 'absolute', width: '42.2%', aspectRatio: 1, top: '22.625%', left: '28.9%' },
+  // Only the 352² overlap can cross the globe. The rest of the 800×640 ring is in the backdrop.
+  arc: { position: 'absolute', width: '44%', height: '55%', top: '21.5625%', left: '28%' },
   // Leave the glow inside the cached Android layer. Only the button intercepts touches.
   target: { position: 'absolute', width: 88, height: 88, top: '49%', left: '50%', marginLeft: -44, marginTop: -44,
     alignItems: 'center', justifyContent: 'center' },
