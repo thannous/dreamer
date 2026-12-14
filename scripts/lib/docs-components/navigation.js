@@ -1,5 +1,6 @@
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
 const { getAndroidStoreUrl, getLanguageTag, getWebAppUrl, siteConfig } = require('../docs-site-config');
+const { explorationLinks, renderExploreLink } = require('./exploration');
 const { renderReverie } = require('./reverie');
 const { escapeHtml } = require('../docs-source-utils');
 
@@ -58,38 +59,13 @@ function renderLanguageDropdown({ entry, lang, locales }) {
     .join('\n');
 }
 
-function navLinkClass(isActive) {
-  return `${isActive ? 'text-dream-salmon' : 'hover:text-white'} transition-colors`;
-}
-
-// Primary nav destinations, rendered only when the destination exists in the
-// current language (collections unavailable in a language are hidden).
-function primaryNavLinks(context) {
-  const { lang, locale, hasRoute, routePath } = context;
-  return [
-    { pageId: 'blog.index', label: locale.resources, nav: 'resources' },
-    { pageId: 'guide.index', label: locale.dreamGuides, nav: 'guides' },
-    { pageId: 'guide.dictionary', label: locale.dreamDictionary, nav: 'dictionary' },
-    { pageId: 'page.about', label: locale.about, nav: 'about' },
-  ]
-    .filter((link) => hasRoute(link.pageId, lang))
-    .map((link) => ({ ...link, href: routePath(link.pageId) }));
-}
-
-function renderMobileMenuPanel(context) {
+function renderMobileMenuPanel(context, links, about) {
   const { entry, lang, locale, locales } = context;
-  const links = primaryNavLinks(context);
   const downloadLabel = downloadAppLabel(lang);
   const webAppHref = getWebAppUrl({ medium: 'nav' });
   const linkClass = 'block px-4 py-3 text-sm text-purple-100/80 hover:text-white hover:bg-white/5 transition-colors';
 
-  const navLinks = links
-    .map(
-      (link) =>
-        `                <a href="${link.href}" class="${linkClass}">${escapeHtml(link.label)}</a>`
-    )
-    .join('\n');
-
+  const navLinks = links.map(link => renderExploreLink(link, true)).join('\n');
   const langLinks = availableLanguages(entry)
     .map((candidate) => {
       const candidateLocale = locales[candidate];
@@ -103,6 +79,7 @@ function renderMobileMenuPanel(context) {
     '        <div id="mobileMenuPanel" class="hidden px-4 pb-4 pt-2">',
     '            <div class="mobile-menu-surface rounded-2xl py-2">',
     navLinks,
+    about,
     `                <a${conversionLink(context, 'nav-mobile', 'play')} href="${getAndroidStoreUrl(lang)}" class="${linkClass} text-dream-salmon" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(downloadLabel)}</a>`,
     `                <a${conversionLink(context, 'nav-mobile', 'web')} href="${webAppHref}" class="${linkClass} noctalia-premium-webapp-mobile" rel="noopener">${escapeHtml(locale.webAppCta)}</a>`,
     '                <div class="border-t border-white/10 mt-2 pt-2">',
@@ -116,7 +93,7 @@ function renderMobileMenuPanel(context) {
 function renderNavigation(context, { searchButton, writeButton } = {}) {
   const { entry, lang, locale, locales, meta } = context;
   const dropdown = renderLanguageDropdown({ entry, lang, locales });
-  const links = primaryNavLinks(context);
+  const links = explorationLinks(context);
   const homeHref = lang === 'en' ? '/' : `/${lang}/`;
   const isBlogPremium = meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium');
   const downloadLabel = downloadAppLabel(lang);
@@ -125,16 +102,9 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
   const languageLabel = languageSwitcherLabel(lang);
   const menuLabel = mobileMenuLabel(lang);
 
-  const desktopLinks = links
-    .map((link) => {
-      const linkClass =
-        link.nav === 'about'
-          ? 'noctalia-premium-action noctalia-premium-about hover:text-white transition-colors'
-          : navLinkClass(meta.activeNav === link.nav);
-      return `                <a href="${link.href}" class="${linkClass}">${escapeHtml(link.label)}</a>`;
-    })
-    .join('\n');
-
+  const about = context.hasRoute('page.about', lang)
+    ? `<a class="noctalia-premium-action noctalia-premium-about" href="${context.routePath('page.about')}">${escapeHtml(locale.about)}</a>` : '';
+  const desktopLinks = links.map(link => renderExploreLink(link)).join('\n');
   const navClasses = [
     'fixed w-full z-50 top-0 left-0 transition-colors duration-300 py-4 noctalia-premium-nav',
     isBlogPremium ? 'blog-premium-nav' : '',
@@ -148,6 +118,7 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
     '            </a>',
     '            <div id="navDesktopLinks" class="noctalia-premium-links flex items-center text-sm font-sans text-purple-100/80">',
     desktopLinks,
+    about,
     '            </div>',
     ...(searchButton ? [searchButton] : []),
     '            <div class="noctalia-premium-nav-actions flex items-center gap-3">',
@@ -171,12 +142,13 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
     '            </div>',
     '        </div>',
     '        <div id="mobileMenuBackdrop" class="hidden mobile-menu-backdrop" aria-hidden="true"></div>',
-    renderMobileMenuPanel(context),
+    renderMobileMenuPanel(context, links, about),
     '    </nav>',
   ].join('\n');
 }
 
 module.exports = {
   availableLanguages,
+  mobileMenuLabel,
   renderNavigation,
 };

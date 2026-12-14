@@ -1,12 +1,25 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { sharedPack } from '../site-pack-profile';
-import { NEW_SYMBOL_PACKS, packTranslations, symbolLayout, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, mediaPathname, readAtlasSix, readSixScene } from '../site-fixtures';
+import { NEW_SYMBOL_PACKS, packTranslations, symbolLayout, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, expectSixScene, mediaPathname, readAtlasSix, readSixScene, readSurfaces } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
+function seekPlate(ms: number | null) {
+  const plate = document.querySelector('[data-living-surface="plate"]')!;
+  const effects = plate.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSAnimation);
+  for (const effect of effects) {
+    if (ms === null) effect.play();
+    else {
+      effect.pause();
+      effect.currentTime = ms;
+    }
+  }
+  return effects.length;
+}
+
 // Keep independent titles, routes and scenes for the two historical lots.
-// Exercise all languages across the lots, including the English boat regression.
+// Exercise all languages across the lots, including both boat regressions.
 const SYMBOL_PATHS: Record<string, string> = { fr: 'symboles', en: 'symbols', es: 'simbolos', de: 'traumsymbole', it: 'simboli', 'pt-br': 'simbolos' };
 const LOT_08_PACKS: { id: string; scenes: string[]; pages: Record<string, [string, string]> }[] = [
   { id: 'owl', scenes: ['regard', 'cri', 'blanc'], pages: { fr: ['hibou', 'Hibou'], en: ['owl', 'Owl'], es: ['buho', 'Búho'], de: ['eule', 'Eule'], it: ['gufo', 'Gufo'], 'pt-br': ['coruja', 'Coruja'] } },
@@ -34,11 +47,11 @@ for (const [index, [lot, shots, pack]] of lots.entries()) {
     expect(NEW_SYMBOL_PACKS.find(entry => entry.id === pack.id)?.scenes, pack.id).toEqual(pack.scenes);
     const layout = symbolLayout(pathOf('fr'));
     const languages = Object.keys(pack.pages);
-    const example = pack.id === 'boat' ? 'en' : languages[index % languages.length];
+    const examples = pack.id === 'boat' ? ['en', 'de'] : [languages[index % languages.length]];
     const render = languages.filter(lang => {
       const language = titles[(lang === 'pt-br' ? 'pt' : lang) as keyof typeof titles];
       expect([language.slug, language.name], pathOf(lang)).toEqual(pack.pages[lang]);
-      return lang === 'fr' || lang === example || !sharedPack(pack.id) || !layout || symbolLayout(pathOf(lang)) !== layout;
+      return lang === 'fr' || examples.includes(lang) || !sharedPack(pack.id) || !layout || symbolLayout(pathOf(lang)) !== layout;
     });
     await browser.setViewport({ width: 1920, height: 1080 });
     for (const lang of render) {
@@ -64,6 +77,18 @@ for (const [index, [lot, shots, pack]] of lots.entries()) {
       expect([wide.scene, wide.src.includes('/' + pack.id + '/hero-'), wide.overflow, wide.paintingAnimations]).toEqual(['landscape', true, false, 0]);
       await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
       await expectMovingPaintings(browser, path, ['plate'], 15_000);
+      if (pack.id === 'boat' && lang === 'de') {
+        // At this point in the drift, a coarse canvas misses all the tiny
+        // highlights inside the mask. Exercise this frame after real motion.
+        const effects = await browser.evaluate(seekPlate, 14_000);
+        try {
+          expect(effects).toBe(2);
+          const [plate] = await browser.evaluate(readSurfaces, ['plate']);
+          expect(plate.opaque.map(count => count > 0), path + ' masked highlights at 14 s').toEqual([true, true]);
+        } finally {
+          await browser.evaluate(seekPlate, null);
+        }
+      }
       await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
       await expectMovingPaintings(browser, path, pack.scenes.map(scene => 'scene-' + scene), 15_000);
       expect((await browser.evaluate(readAtlasSix)).thumbsClear).toEqual([true, true, true]);

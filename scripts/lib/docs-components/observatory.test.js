@@ -38,16 +38,67 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
     expect(page.querySelector('article > p time').dateTime).toBe(meta.modifiedTime);
     expect(page.querySelector('.ob-credit time').dateTime).toBe(meta.publishedTime);
     expect(page.querySelectorAll('.ob-chapters ol a')).toHaveLength(10);
-    for (const link of page.querySelectorAll('.ob-chapters a, .ob-read, .ob-back')) {
+    const answer = page.querySelector('#quick-answer-title + p');
+    expect(flat(answer)).toBe(flat(original.querySelector('#quick-answer-title + p')));
+    const follows = (first, second) => !!(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(heading[0], answer)).toBe(true);
+    expect(follows(answer, page.querySelector('.ob-lead'))).toBe(true);
+    expect(follows(page.querySelector('#sources'), page.querySelector('.ob-end'))).toBe(true);
+    expect(follows(page.querySelector('article'), page.querySelector('#atlas'))).toBe(true);
+    expect(page.querySelectorAll('article .ob-open[href="#atlas"]')).toHaveLength(2);
+    for (const link of page.querySelectorAll('.ob-chapters a, .ob-open, .ob-resume, .ob-place')) {
       expect(page.querySelectorAll(link.hash)).toHaveLength(1);
     }
-    const artwork = page.querySelector('.ob-map [data-image-seo-role="editorial"] img');
+    const artwork = page.querySelector('article .ob-room[data-image-seo-role="editorial"] img');
     expect(page.querySelectorAll('img[fetchpriority="high"]')).toHaveLength(1);
     expect(artwork.getAttribute('fetchpriority')).toBe('high');
     expect(artwork.alt.length).toBeGreaterThan(35);
-    expect(page.querySelector('article figure img').getAttribute('loading')).toBe('lazy');
+    expect(page.querySelector('article .prose figure img').getAttribute('loading')).toBe('lazy');
+    const slots = Array.from(page.querySelectorAll('article .ob-window'));
+    expect(slots.map(el => el.dataset.chapter)).toEqual(
+      Array.from(page.querySelectorAll('.ob-chapters a'), el => el.hash.slice(1)).slice(1)
+    );
+    expect(new Set(slots.map(el => el.querySelector('img').src)).size).toBe(9);
+    for (const image of page.querySelectorAll('.ob-window img, .ob-end img, #atlas img')) {
+      expect(image.getAttribute('loading')).toBe('lazy');
+      expect(image.alt).toBe('');
+    }
     expect(page.querySelector('dialog.oh-writer iframe').getAttribute('sandbox')).toBe('allow-scripts allow-downloads');
-    expect(page.querySelectorAll('.ob-place')).toHaveLength(4);
+    expect(Array.from(page.querySelectorAll('.ob-place'), el => el.dataset.place)).toEqual(
+      ['observatory', 'forest', 'ocean', 'isles', 'library']
+    );
+    expect(page.querySelectorAll('.ob-shelf')).toHaveLength(5);
+    expect(flat(page.querySelector('#ob-instruction'))).toBeTruthy();
+    expect(page.querySelector('.ob-toolbar [aria-current="page"]').dataset.explore).toBe('map');
+    expect(page.querySelector('#mobileMenuPanel [data-open-atlas]').hash).toBe('#atlas');
+    expect(page.querySelector('.ob-connection').getAttribute('aria-hidden')).toBe('true');
+    const questions = new Set();
+    const icons = new Set();
+    for (const pin of page.querySelectorAll('.ob-place')) {
+      const name = page.getElementById(pin.getAttribute('aria-labelledby'));
+      const hint = page.getElementById(pin.getAttribute('aria-describedby'));
+      const panel = page.querySelector(pin.hash);
+      // Landmarks alone used to hide the subject until the first tap.
+      expect(flat(name.querySelector('em'))).toBeTruthy();
+      expect(name.firstChild.textContent.trim()).toBeTruthy();
+      expect(panel.getAttribute('aria-labelledby')).toBe(name.id);
+      expect(flat(hint)).toMatch(/\?$/);
+      expect(flat(panel.querySelector('h2'))).toBe(flat(hint));
+      questions.add(flat(hint));
+      const icon = pin.querySelector('.ob-pin svg').getAttribute('data-lucide');
+      icons.add(icon);
+      expect(flat(panel.querySelector('.ob-location'))).toEqual(flat(name));
+      expect(panel.querySelector('.ob-location svg').getAttribute('data-lucide')).toBe(icon);
+      const links = Array.from(panel.querySelectorAll('a'));
+      expect(links).toHaveLength(3);
+      for (const link of links) {
+        expect(flat(link)).toBeTruthy();
+        expect(link.hash === '#article' || link.pathname.startsWith(`/${lang}/`)).toBe(true);
+      }
+    }
+    expect(questions.size).toBe(5);
+    expect(icons.size).toBe(5);
+    expect(page.querySelector('#atlas-forest a').pathname).toBe(page.querySelector('.ob-compass').pathname);
     const index = JSON.parse(page.querySelector('#ob-library script').textContent);
     expect(index.symbols).toHaveLength(Object.keys(manifest.collections.symbols.entries)
       .filter(id => id.startsWith('symbol.') && manifest.collections.symbols.entries[id].locales[lang]).length);
@@ -63,4 +114,16 @@ it('keeps the observatory code and illustrations off other articles', () => {
   const { page } = edition('fr', 'blog.ai-dream-journal-privacy');
   expect(page.querySelector('.ob-map, .oh-writer, [href*="/css/observatory/"], [src*="/experience/observatory"]')).toBeNull();
   expect(page.querySelector('script[src*="blog-article.js"]')).not.toBeNull();
+});
+
+it.each([
+  ['blog.ai-dream-journal-privacy', '#atlas'],
+  ['blog.recurring-dreams-meaning', '#atlas-ocean'],
+  ['blog.lucid-dreaming-beginners-guide', '#atlas-isles'],
+])('maps %s by topic in the desktop and mobile menus', (entryId, hash) => {
+  const { page } = edition('fr', entryId);
+  const target = manifest.collections.blog.entries[story].locales.fr.path + hash;
+  const links = page.querySelectorAll(`#navbar a[href="${target}"]`);
+  expect(links).toHaveLength(2);
+  expect(page.querySelector('#navDesktopLinks .noctalia-nav-map').getAttribute('aria-label')).toBe('Carte des rêves');
 });

@@ -2,43 +2,38 @@ const path = require('node:path');
 const { DATA_DIR } = require('../docs-site-config');
 const { escapeHtml, readJson } = require('../docs-source-utils');
 const { createBlogTitleLookup } = require('../blog-title-lookup');
+const { explorationLinks, renderExploreLink } = require('./exploration');
+const { mobileMenuLabel } = require('./navigation');
 const { catalogKey } = require('../symbol-locales');
 
-// Coordinates in thousandths of the illustration, independent of the viewport.
-// The paths and the hit targets share the same endpoints on each plate.
+// The same geography drives the artwork, light trails and interactive map.
+// Points are in thousandths of each painting, independent of the viewport.
+const regions = {
+  observatory: ['blog.why-we-dream-science', 'blog.rem-sleep-dreams', 'blog.why-we-forget-dreams'],
+  forest: ['guide.dictionary', 'symbol.forest', 'symbol.waterfall'],
+  ocean: ['blog.recurring-dreams-meaning', 'blog.dream-emotion-regulation-study', 'symbol.whale'],
+  isles: ['blog.lucid-dreaming-beginners-guide', 'blog.dream-control-problem-solving', 'blog.false-awakening-dreams'],
+  library: ['guide.index', 'blog.dream-journal-guide', 'blog.index'],
+};
+
+const icons = { observatory: 'telescope', forest: 'trees', ocean: 'waves', isles: 'moon-star', library: 'book-open' };
+
 const scenes = {
-  landscape: {
-    observatory: [645, 248], forest: [209, 376], waterfall: [904, 317], bay: [688, 685],
-    paths: [
-      'C 323 315 320 500 462 498 S 528 326',
-      'C 773 445 809 315',
-      'C 439 470 504 626',
-    ],
-  },
-  square: {
-    observatory: [654, 253], forest: [178, 365], waterfall: [876, 374], bay: [643, 567],
-    paths: [
-      'C 323 362 396 483 508 404 S 558 330',
-      'C 727 294 768 307',
-      'C 454 325 572 485',
-    ],
-  },
-  portrait: {
-    observatory: [635, 237], forest: [175, 299], waterfall: [868, 378], bay: [534, 497],
-    paths: [
-      'C 298 290 354 373 526 305 Q 570 275',
-      'C 705 303 834 294',
-      'C 404 392 396 450',
-    ],
-  },
+  landscape: { observatory: [640, 242], forest: [209, 364], ocean: [688, 676], isles: [384, 177], library: [895, 296] },
+  square: { observatory: [654, 253], forest: [178, 365], ocean: [643, 567], isles: [350, 187], library: [868, 395] },
+  portrait: { observatory: [648, 247], forest: [175, 309], ocean: [503, 507], isles: [265, 141], library: [846, 391] },
 };
 
 function trails([name, scene]) {
-  const [toDome, toFalls, toBay] = scene.paths;
+  const [x, y] = scene.observatory;
+  const paths = Object.keys(regions).slice(1).map(place => {
+    const [endX, endY] = scene[place];
+    const bend = place === 'isles' ? -56 : 82;
+    const curve = `M ${x} ${y} Q ${(x + endX) / 2} ${(y + endY) / 2 + bend} ${endX} ${endY}`;
+    return `<path data-route="${place}" vector-effect="non-scaling-stroke" d="${curve}"/>`;
+  });
   return `<svg class="ob-trails ob-${name}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-    <path data-route="forest" vector-effect="non-scaling-stroke" d="M ${scene.forest} ${toDome} ${scene.observatory}"/>
-    <path data-route="waterfall" vector-effect="non-scaling-stroke" d="M ${scene.observatory} ${toFalls} ${scene.waterfall}"/>
-    <path data-route="bay" vector-effect="non-scaling-stroke" d="M ${scene.observatory} ${toBay} ${scene.bay}"/>
+    ${paths.join('\n')}
   </svg>`;
 }
 
@@ -49,12 +44,28 @@ function coordinates(place) {
   }).join(';');
 }
 
-function waypoint(place, href, label, detail) {
-  return `<a data-place="${place}" class="ob-place ob-${place}" href="${escapeHtml(href)}" style="${coordinates(place)}">
-    <span class="ob-pin" aria-hidden="true"></span>
-    <span class="ob-name">${escapeHtml(label)}</span>
-    <span class="ob-hint">${escapeHtml(detail)}</span>
-  </a>`;
+function territory(place, copy, context) {
+  const { name: [landmark, theme], question, links: labels } = copy.regions[place];
+  const hrefs = regions[place].map(id => id === context.entryId ? '#article' : context.routePath(id));
+  const links = hrefs.map((href, i) => `<a href="${escapeHtml(href)}">${escapeHtml(labels[i])}<i data-lucide="arrow-up-right"></i></a>`);
+  const pin = `<span class="ob-pin" aria-hidden="true"><i data-lucide="${icons[place]}"></i></span>`;
+  // Keep the entire name on the map. The list also previews the question.
+  return {
+    marker: `<a data-place="${place}" class="ob-place ob-${place}" href="#atlas-${place}" style="${coordinates(place)}"
+        aria-labelledby="ob-name-${place}" aria-describedby="ob-hint-${place}">
+      <span class="ob-motif" aria-hidden="true"><i></i><i></i><i></i></span>
+      ${pin}
+      <span class="ob-name" id="ob-name-${place}">${escapeHtml(landmark)} <em>${escapeHtml(theme)}</em></span>
+      <span class="ob-hint" id="ob-hint-${place}">${escapeHtml(question)}</span>
+    </a>`,
+    panel: `<section id="atlas-${place}" class="ob-shelf" aria-labelledby="ob-name-${place}">
+      <div class="ob-guides">
+        <div class="ob-location" aria-hidden="true">${pin}<span>${escapeHtml(landmark)} ${escapeHtml(theme)}</span></div>
+        <h2>${escapeHtml(question)}</h2>
+        ${links.join('\n')}
+      </div>
+    </section>`,
+  };
 }
 
 // This pilot only needs the public names and URLs. Keep the dream dictionary,
@@ -112,58 +123,72 @@ function lens() {
   </svg>`;
 }
 
-function renderMap(context, copy, assetVersion, heading, title) {
-  const index = library(context);
-  const places = [waypoint('observatory', '#article', copy.observatory, title)];
-  for (const [place, symbol] of [['forest', 'forest'], ['waterfall', 'waterfall'], ['bay', 'whale']]) {
-    const url = context.routePath(`symbol.${symbol}`);
-    const match = index.symbols.find(([, href]) => href === url);
-    if (match) places.push(waypoint(place, url, copy[place], match[0]));
-  }
+function mapPicture(assetVersion) {
+  const art = name => `/css/observatory/${name}?v=${assetVersion}`;
+  const square = '(min-width: 30rem) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4)';
+  const portrait = '(max-aspect-ratio: 1/1), (width &lt; 30rem)';
+  return `<picture>
+          <source media="${square}" type="image/avif" srcset="${art('islands.avif')}">
+          <source media="${square}" type="image/webp" srcset="${art('islands.webp')}">
+          <source media="${portrait}" type="image/avif" srcset="${art('portrait.avif')}">
+          <source media="${portrait}" type="image/webp" srcset="${art('portrait.webp')}">
+          <source type="image/avif" srcset="${art('archipelago.avif')}">
+          <img src="${art('archipelago.webp')}" width="1672" height="941" loading="lazy" decoding="async" alt="">
+        </picture>`;
+}
 
+function mapToolbar(context, copy) {
+  const links = explorationLinks(context, true);
+  const home = context.lang === 'en' ? '/' : `/${context.lang}/`;
+  return `<nav class="ob-toolbar" aria-label="${mobileMenuLabel(context.lang)}">
+      <a class="ob-brand" href="${home}" aria-label="Noctalia">
+        <span class="noctalia-brand-mark" aria-hidden="true"></span>
+        <span class="noctalia-premium-brand-text">Noctalia</span>
+      </a>
+      <div class="noctalia-premium-links">${links.map(link => renderExploreLink(link)).join('')}</div>
+      <a class="ob-resume" href="#article" aria-label="${copy.read}" data-resume="${copy.resume}" data-read="${copy.read}" data-back="${copy.back}"><span>${copy.read}</span><i data-lucide="arrow-right"></i></a>
+      <details class="ob-menu">
+        <summary aria-label="${mobileMenuLabel(context.lang)}"><i data-lucide="menu"></i></summary>
+        <div class="mobile-menu-surface">${links.map(link => renderExploreLink(link, true)).join('')}</div>
+      </details>
+    </nav>`;
+}
+
+function renderMap(context, copy, assetVersion) {
+  const index = library(context);
+  const places = Object.keys(regions).map(place => territory(place, copy, context));
   const art = name => `/css/observatory/${name}?v=${assetVersion}`;
   const dictionary = escapeHtml(context.locale.dreamDictionary);
-  return `<div class="ob-orbit" aria-hidden="true"><div class="ob-room">
-    <div class="ob-interior">
-    <picture>
-      <source type="image/avif" srcset="${art('telescope.avif')}">
-      <img src="${art('telescope.webp')}" width="1672" height="941" alt="" fetchpriority="low" decoding="async">
-    </picture>
-    <span class="ob-starlight"></span>
+  return `<section class="ob-map" id="atlas" style="${coordinates('observatory')}" aria-label="${copy.atlas}" tabindex="-1">
+    ${mapToolbar(context, copy)}
+    <div class="ob-orientation">
+      <span class="ob-atlas-title"><i data-lucide="compass"></i>${copy.atlas}</span>
+      <p id="ob-instruction">${copy.instruction}</p>
     </div>
-    ${lens()}
-  </div></div>
-  <header class="ob-map" data-image-seo-hero="true" aria-label="${copy.map}">
-    <div class="ob-frame" style="${coordinates('observatory')}">
-      <figure class="ob-scenery" data-image-seo-role="editorial">
-        <picture>
-          <source media="(min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4)" type="image/avif" srcset="${art('islands.avif')}">
-          <source media="(min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4)" type="image/webp" srcset="${art('islands.webp')}">
-          <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="${art('portrait.avif')}">
-          <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="${art('portrait.webp')}">
-          <source type="image/avif" srcset="${art('archipelago.avif')}">
-          <img src="${art('archipelago.webp')}" width="1672" height="941" sizes="100vw" loading="eager" fetchpriority="high" alt="${copy.landscape}">
-        </picture>
+    <svg class="ob-connection" aria-hidden="true" fill="none"><path pathLength="1"></path></svg>
+    <div class="ob-frame">
+      <div class="ob-scenery" aria-hidden="true">
+        ${mapPicture(assetVersion)}
+        <img class="ob-landmark ob-island" style="${coordinates('isles')}" width="520" height="347" src="${art('isle.webp')}" loading="lazy" alt="">
+        <img class="ob-landmark ob-tower" style="${coordinates('library')}" width="320" height="377" src="${art('archive.webp')}" loading="lazy" alt="">
         ${Object.entries(scenes).map(trails).join('\n')}
-        <span class="ob-light" aria-hidden="true"></span>
-      </figure>
-      <nav class="ob-places" aria-label="${copy.map}" id="ob-destinations">
-        ${places.join('\n')}
+      </div>
+      <nav class="ob-places" aria-label="${copy.atlas}" id="ob-destinations">
+        ${places.map(p => p.marker).join('\n')}
       </nav>
     </div>
-    <div class="article-hero-copy ob-preview">
-      ${heading}
-      <a class="ob-read" href="#article">${copy.read} <i data-lucide="arrow-right"></i></a>
-    </div>
+    ${places.map(p => p.panel).join('\n')}
     <div class="ob-tools">
       <div class="ob-switch" hidden>
         <button type="button" aria-controls="ob-destinations" aria-pressed="true" data-view="map"><i data-lucide="map"></i>${copy.map}</button>
         <button type="button" aria-controls="ob-destinations" aria-pressed="false" data-view="list"><i data-lucide="list"></i>${copy.list}</button>
       </div>
-      <a class="ob-compass" href="${context.routePath('guide.dictionary')}" aria-label="${dictionary}" title="${dictionary}"><i data-lucide="compass"></i></a>
+      <button type="button" class="ob-find" aria-label="${copy.search}" aria-haspopup="dialog" hidden><i data-lucide="search"></i></button>
+      <a class="ob-compass" href="${context.routePath('guide.dictionary')}" aria-label="${dictionary}" title="${dictionary}"><i data-lucide="book-open"></i></a>
     </div>
-  </header>
+  </section>
+  ${lens()}
   ${renderLibrary(index, copy)}`;
 }
 
-module.exports = { observatoryNavigation, renderMap };
+module.exports = { observatoryNavigation, mapPicture, renderMap };

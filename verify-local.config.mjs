@@ -485,7 +485,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  'aac74fd1d22e61affb8e69006a0519f3236c4d287d6c53dbd6a42f60ebcabc38';
+  '1aaa3110ac7e5e45ccd13eb6ce98e19f00a84599c433fc02131c7e43d8379d7a';
 
 export default {
   mainBranch: 'master',
@@ -621,11 +621,9 @@ export default {
   ],
   checks: [
     // ---- verify:pr, reused by verify:release when the inputs are identical.
-    // First and alone: under another Node than .nvmrc pins, it fails as soon as
-    // the isolated copy is ready and no other check runs. The journeys refuse another Node anyway, and
-    // results are tied to the Node that produced them: a run that learnt it at
-    // its last check had done the others for nothing, the rerun reusing none.
-    // Under the pinned Node its pass is reused (it reads .nvmrc and its script).
+    // First in this run. The engine can run this exact preflight while a
+    // different run holds the machine lock. Keep it read-only and dependency
+    // free. A different command uses normal scheduling.
     {
       name: 'node-runtime',
       command: 'node scripts/check-node-runtime.mjs && node --test scripts/check-node-runtime.test.mjs',
@@ -657,7 +655,7 @@ export default {
       name: 'verify-local-engine',
       command: 'npm run test:verify-local',
       parallel: true,
-      ...scoped(['scripts/verify-local.mjs', 'scripts/test-verify-local*.mjs', 'scripts/test-platform-contracts.mjs', 'scripts/test-test-auth-permissions-native.mjs', 'scripts/test-auth-setup.mjs', 'scripts/test-support/**', 'scripts/run-verify-tests.mjs', 'tools/e2e/campaign-contexts.mjs',
+      ...scoped(['scripts/verify-local.mjs', 'scripts/test-verify-local*.mjs', 'scripts/retire-verified-copies.mjs', 'scripts/verify_archive.py', 'scripts/test-platform-contracts.mjs', 'scripts/test-test-auth-permissions-native.mjs', 'scripts/test-auth-setup.mjs', 'scripts/test-support/**', 'scripts/run-verify-tests.mjs', 'tools/e2e/campaign-contexts.mjs',
         // Reached through the imports of the files above.
         'scripts/test-supabase-guard.mjs', 'scripts/test-seed-users.mjs', 'scripts/test-supabase-targets.json',
       ]),

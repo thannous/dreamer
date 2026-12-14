@@ -9,6 +9,15 @@
   "privacy": "Privacy policy",
   "terms": "Terms of use",
   "accountDeletion": "Account deletion",
+  "explore": {
+    "articles": "Articles",
+    "articlesHint": "Understand sleep",
+    "guides": "Guides",
+    "guidesHint": "Explore a topic",
+    "dictionary": "Dictionary",
+    "dictionaryHint": "Look up a symbol",
+    "mapHint": "Explore by place"
+  },
   "resources": "Resources",
   "blog": "Blog",
   "dreamGuides": "Dream Guides",

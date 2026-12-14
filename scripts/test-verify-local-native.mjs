@@ -11,7 +11,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeF
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { checkReleaseProof, hasFlock, hasPdeathsig, readRunLog, verify } from './verify-local.mjs';
+import { checkReleaseProof, hasFlock, hasPdeathsig, MAC_HOLDER, readRunLog, verify } from './verify-local.mjs';
 
 import { ENGINE, scratch, CONFIG, makeRepository, gone } from './test-support/verify-fixture.mjs';
 
@@ -21,6 +21,55 @@ import { ENGINE, scratch, CONFIG, makeRepository, gone } from './test-support/ve
     .replace(`{ name: 'test', command: 'echo test >> "$RUN_LOG" && grep -q ok src/a.js && test -z "$GIT_DIR" && test -z "$FAIL_TEST"' }`,
       () => `{ name: 'test', command: ${JSON.stringify(testCommand)}, parallel: true, env: { ONLY_TEST: 'yes' } }`);
 const left = dir => existsSync(dir) ? readdirSync(dir) : [];
+test('shared holders exclude duplicate builds and browsers and honor legacy and pressure locks', { timeout: 15000 }, async t => {
+  const file = path.join(scratch, 'admission.lock');
+  const take = (lane, probe = 'process.exit(0)') => {
+    const child = spawn('/bin/sh', ['-c', MAC_HOLDER, 'mac-lock', file, lane, process.execPath, probe], { detached: true });
+    t.after(() => {
+      if (child.exitCode === null && !child.signalCode) try { process.kill(-child.pid, 'SIGKILL'); } catch {}
+    });
+    const ready = new Promise((resolve, reject) => {
+      child.stdout.once('data', data => resolve(String(data)));
+      child.once('exit', () => reject(new Error('holder exited before admission')));
+    });
+    const closed = new Promise(resolve => child.once('close', resolve));
+    return {
+      admitted: async () => assert.equal(await ready, 'locked\n'),
+      blocked: async () => assert.equal(await Promise.race([ready, new Promise(r => setTimeout(r, 150, 'waiting'))]), 'waiting'),
+      release: async () => { child.stdin.end(); assert.equal(await closed, 0); },
+    };
+  };
+  const legacy = () => spawnSync('flock', ['-n', file, 'true']).status;
+  const browser = take('browser');
+  await browser.admitted();
+  const second = take('browser');
+  await second.blocked();
+  await browser.release();
+  await second.admitted();
+  const a = take('build');
+  await a.admitted();
+  await second.release();
+  const next = take('build');
+  await next.blocked();
+  const b = take('flex');
+  await b.admitted();
+  assert.equal(legacy(), 1);
+  const third = take('flex');
+  await third.blocked();
+  await b.release();
+  await third.admitted();
+  await a.release();
+  await next.admitted();
+  await next.release();
+  const pressure = take('flex', 'process.exit(1)');
+  await pressure.blocked();
+  await third.release();
+  await pressure.admitted();
+  assert.equal(spawnSync('flock', ['-s', '-n', file, 'true']).status, 1);
+  await pressure.release();
+  assert.equal(legacy(), 0);
+});
+
 test('a lost batch runner cannot turn missing completion receipts into a pass', async () => {
     const repo = makeRepository();
     repo.commit('lost runner', { 'verify-local.config.mjs': parallelConfig('kill -KILL $PPID', 'sleep 0.1; echo test >> "$RUN_LOG"') });
@@ -75,9 +124,11 @@ test('heavy steps wait for the machine-wide lock, and a step under it does not t
     let holder = await hold(1);
     repo.lines.length = 0;
     const started = Date.now();
-    assert.equal((await verify('pr', ['--force'], repo.options)).status, 0);
+    const queued = await verify('pr', ['--force'], repo.options);
+    assert.equal(queued.status, 0);
     assert.ok(repo.lines.some((line) => line.includes(`waiting for lock ${lock}`)), repo.lines.join('\n'));
     assert.ok(Date.now() - started >= 500, 'the run waited for the holder');
+    assert.ok(queued.proof.wait.heavyLockMs > 0 && queued.proof.wait.heavyLockMs <= Date.now() - started);
 
     // A run inside a step that already holds this lock does not wait for it.
     holder = await hold(30);
@@ -85,6 +136,7 @@ test('heavy steps wait for the machine-wide lock, and a step under it does not t
       repo.lines.length = 0;
       const nested = await verify('pr', ['--force'], { ...repo.options, env: { ...repo.env, VERIFY_LOCAL_HEAVY_LOCK_HELD: lock } });
       assert.equal(nested.status, 0);
+      assert.equal(nested.proof.wait.heavyLockMs, 0);
       assert.ok(!repo.lines.some((line) => line.includes('waiting for lock')));
     } finally {
       process.kill(-holder.pid, 'SIGKILL');

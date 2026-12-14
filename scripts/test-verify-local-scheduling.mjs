@@ -5,9 +5,44 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os, { hostname, tmpdir } from 'node:os';
 import path, { join } from 'node:path';
 import test, { describe } from 'node:test';
-import { HEAVY_LOCK, normaliseConfig, releaseTurn, runSerial, runShell, runLogName, verify, githubSlug, commitStatusFor, statusRefusal, STATUS_DESCRIPTION_MAX, STATUS_NOT_POSTED } from './verify-local.mjs';
+import { HEAVY_LOCK, macLane, hasHeadroom, normaliseConfig, releaseTurn, runSerial, runShell, runLogName, verify, githubSlug, commitStatusFor, statusRefusal, STATUS_DESCRIPTION_MAX, STATUS_NOT_POSTED } from './verify-local.mjs';
 import { fixtureLock } from './test-support/fixture-lock.mjs';
 import { CONFIG, makeRepository } from './test-support/verify-fixture.mjs';
+
+test('only bounded commands in isolated large Mac copies can share the fleet lock', () => {
+  const env = {
+    VERIFY_LOCAL_RUN_ID: 'a'.repeat(16), VERIFY_LOCAL_ROOT: 'source', TMPDIR: 'copy.tmp',
+    E2E_SITE_SHARDS: '4', E2E_WORKERS: '4', E2E_CAMPAIGN_ID: 'b'.repeat(32),
+  };
+  const shard = 'npm run test:testerarmy:site -- run --shard 2/4';
+  const build = "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'";
+  const lane = (command, extra, platform = 'darwin', cores = 18, gib = 64) =>
+    macLane(command, 'copy', { ...env, ...extra }, platform, cores, gib * 2 ** 30);
+  assert.equal(lane(build), 'build');
+  assert.equal(lane(shard), 'browser');
+  assert.equal(lane('npm run test:testerarmy:typecheck'), 'flex');
+  for (const command of [build + ' && other', shard + ' --all', shard.replace('2/4', '2/6'),
+    'npm ci', 'npm test', 'npm run test:testerarmy:dreamer', 'npm run test:testerarmy:site -- collect']) {
+    assert.equal(lane(command), null, command);
+  }
+  for (const extra of [{ CI: 'true' }, { VERIFY_LOCAL_SERIAL: '1' }, { TMPDIR: 'shared' },
+    { VERIFY_LOCAL_ROOT: 'copy' }, { VERIFY_LOCAL_RUN_ID: '' }, { VERIFY_LOCAL_HEAVY_LOCK: 'other' },
+    { E2E_WORKERS: '5' }, { E2E_SITE_SHARDS: '3' }, { E2E_WEB_PORT: '8081' }, { E2E_CAMPAIGN_ID: '' }]) {
+    assert.equal(lane(shard, extra), null);
+  }
+  assert.equal(lane(build, {}, 'linux'), null);
+  assert.equal(lane(build, {}, 'darwin', 12), null);
+  assert.equal(lane(build, {}, 'darwin', 18, 32), null);
+});
+
+test('sharing needs normal memory pressure and at least six idle CPU equivalents', () => {
+  const sample = (user, idle) => Array.from({ length: 18 }, () => ({ times: { user, idle, nice: 0, sys: 0, irq: 0 } }));
+  const start = sample(10, 10);
+  assert.equal(hasHeadroom(start, sample(110, 60), '1'), true);
+  assert.equal(hasHeadroom(start, sample(111, 59), '1'), false);
+  for (const pressure of [undefined, '', '0', '2', '4']) assert.equal(hasHeadroom(start, sample(10, 160), pressure), false);
+  for (const end of [[], start, sample(9, 160), sample(NaN, 160)]) assert.equal(hasHeadroom(start, end, '1'), false);
+});
 
 test('scratch checks nest only inside an existing supervised Mac batch', () => {
   const root = 'scratch';
@@ -49,9 +84,56 @@ test('a live PR gets a bounded turn outside the release lock, even with repeated
   releaseTurn('pr', {}, record)(dir);
   releaseTurn('release', { VERIFY_LOCAL_HEAVY_LOCK: 'busy', VERIFY_LOCAL_HEAVY_LOCK_HELD: 'busy' }, record)(dir);
   assert.deepEqual(log, []);
-  turn(dir);
+  assert.ok(turn(dir) >= 20);
   turn(dir);
   assert.equal(log.filter(line => line.includes('yielding')).length, 1);
+});
+
+const runtime = {
+  name: 'node-runtime',
+  command: 'node scripts/check-node-runtime.mjs && node --test scripts/check-node-runtime.test.mjs',
+};
+
+test('the fixed runtime check uses PATH under supervision before queuing any heavy work', () => {
+  for (const [first, second] of [[0, 0], [1, 0], [143, 0], [0, 7], [0, 137]]) {
+    const calls = [];
+    const options = {
+      cwd: 'isolated', env: { VERIFY_LOCAL_HEAVY_LOCK: 'machine', PATH: 'pinned' }, platform: 'darwin',
+      log() {}, flock: () => assert.fail('runtime tried to take the heavy lock'),
+      supervise(lock, program, args, { cwd, env }) {
+        assert.equal(lock, null);
+        assert.equal(program, 'node');
+        assert.equal(cwd, options.cwd);
+        assert.deepEqual(env, options.env);
+        calls.push(args);
+        return { status: calls.length === 1 ? first : second };
+      },
+    };
+    const run = runSerial(runtime, options, () => assert.fail('runtime queued behind a PR'));
+    assert.deepEqual(calls, [
+      ['scripts/check-node-runtime.mjs'],
+      ['--test', 'scripts/check-node-runtime.test.mjs'],
+    ].slice(0, first ? 1 : 2));
+    assert.equal(run.status, first || second);
+    assert.equal(Boolean(run.killed), run.status > 128);
+  }
+});
+
+test('modified runtime commands, nested checks and Windows keep their usual scheduling', () => {
+  for (const [change, platform = 'linux', env = {}] of [
+    [{ name: 'other' }], [{ command: runtime.command + ' && echo extra' }],
+    [{ install: true }], [{ parallel: true }], [{ env: { NODE_OPTIONS: 'custom' } }],
+    [{}, 'win32'], [{}, 'darwin', { VERIFY_LOCAL_HEAVY_LOCK_HELD: HEAVY_LOCK }],
+  ]) {
+    const calls = [];
+    const check = { ...runtime, ...change };
+    const run = runSerial(check, { cwd: 'isolated', platform, env }, cwd => calls.push(cwd), command => {
+      calls.push(command);
+      return { status: 7 };
+    });
+    assert.deepEqual(calls, ['isolated', check.command]);
+    assert.equal(run.status, 7);
+  }
 });
 
 test('generic sharded commands reacquire the lock for collection with one fresh campaign ID', () => {
@@ -136,6 +218,9 @@ describe('parallel checks', () => {
   proof
 } = await verify('pr', [], repo.options);
     assert.equal(status, 0, repo.lines.join('\n'));
+    assert.ok(Number.isInteger(proof.wait.heavyLockMs) && proof.wait.heavyLockMs >= 0);
+    assert.equal(proof.wait.prYieldMs, 0);
+    assert.ok(repo.lines.some(line => line.includes(proof.wait.heavyLockMs + ' ms acquiring the heavy lock')));
     assert.deepEqual(repo.runs().sort(), ['lint', 'test']);
     for (const name of ['lint', 'test']) {
       const check = proof.checks.find((entry) => entry.name === name);

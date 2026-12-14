@@ -152,14 +152,15 @@ export function readSurfaces(names?: string[]) {
         if (style.overflowY !== 'visible') [clip.top, clip.bottom] = [Math.max(clip.top, r.top), Math.min(clip.bottom, r.bottom)];
       }
       if (clip.right - clip.left < 1 || clip.bottom - clip.top < 1) return 0;
+      // Sparse highlights can fall between samples as the texture drifts.
+      // Keep at least 192px for masked paintings and the intrinsic detail
+      // of SVGs. Read both images on the same grid at the same instant.
+      const maskedStage = texture.closest('.slp-stage--masked');
       const canvas = document.createElement('canvas');
-      // At thumbnail resolution whole SVG highlights can fall between
-      // samples. Read them at their intrinsic scale on the same frame.
       const vector = texture.currentSrc.startsWith('data:image/svg+xml');
-      const width = vector ? texture.naturalWidth * (clip.right - clip.left) / drawn.width : 96;
-      const height = width * (clip.bottom - clip.top) / (clip.right - clip.left);
-      canvas.width = Math.ceil(width);
-      canvas.height = Math.max(8, Math.round(height));
+      const intrinsic = vector ? texture.naturalWidth * (clip.right - clip.left) / drawn.width : 0;
+      canvas.width = Math.max(maskedStage ? 192 : 96, Math.ceil(intrinsic));
+      canvas.height = Math.max(8, Math.round(canvas.width * (clip.bottom - clip.top) / (clip.right - clip.left)));
       const context = canvas.getContext('2d', { willReadFrequently: true })!;
       const scaleX = canvas.width / (clip.right - clip.left), scaleY = canvas.height / (clip.bottom - clip.top);
       const paint = (image: HTMLImageElement, r: DOMRect) => {
@@ -169,9 +170,8 @@ export function readSurfaces(names?: string[]) {
       };
       const pixels = paint(texture, drawn);
       // The mask is the painting stretched over the stage (mask-size: 100% 100%).
-      const stage = texture.closest('.slp-stage');
       const painting = node.querySelector<HTMLImageElement>('img:not(.slp-t)');
-      const mask = stage?.classList.contains('slp-stage--masked') && painting ? paint(painting, stage.getBoundingClientRect()) : null;
+      const mask = maskedStage && painting ? paint(painting, maskedStage.getBoundingClientRect()) : null;
       let count = 0;
       for (let index = 3; index < pixels.length; index += 4) if (pixels[index] > 8 && (!mask || mask[index] > 8)) count += 1;
       return count;

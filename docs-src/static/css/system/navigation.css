@@ -60,6 +60,30 @@
   transition: color var(--oh-fast), background-color var(--oh-fast), transform var(--oh-fast) var(--oh-ease-out);
 }
 .noctalia-premium-links a { position: relative; }
+.noctalia-nav-map { gap: var(--oh-space-2); }
+.noctalia-nav-map svg { width: 1.15rem; height: 1.15rem; color: var(--oh-champagne); }
+.noctalia-premium-links a[aria-current]::before {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--oh-champagne);
+  box-shadow: 0 0 .65rem var(--oh-star-glow);
+}
+.noctalia-premium-links a[aria-current]::after {
+  background: linear-gradient(90deg, transparent, var(--oh-champagne), transparent);
+  transform: scaleX(1);
+}
+.noctalia-premium-links a[aria-current] { color: var(--oh-champagne); }
+@media (min-width: 60rem) and (max-width: 76rem) {
+  .noctalia-premium-links { gap: var(--oh-space-3); }
+  .noctalia-premium-nav-actions { gap: var(--oh-space-1); }
+  #languageDropdownButton { padding-inline: var(--oh-space-2); }
+  .noctalia-premium-nav-inner { gap: var(--oh-space-2); }
+}
 .noctalia-premium-links a::after {
   content: '';
   position: absolute;
@@ -96,6 +120,18 @@
   .noctalia-premium-nav-inner { display: flex; justify-content: space-between; }
   .noctalia-premium-links, #navDesktopLangDropdown, .noctalia-premium-download { display: none; }
   #mobileMenuButton { display: inline-flex; }
+  .noctalia-premium-nav-inner .noctalia-premium-links:has(.noctalia-nav-map) {
+    display: flex;
+    margin-left: auto;
+  }
+  .noctalia-premium-nav-inner .noctalia-premium-links a:not(.noctalia-nav-map) { display: none; }
+  .noctalia-nav-map { min-width: var(--oh-control); }
+}
+@media (max-width: 34rem) {
+  .noctalia-premium-nav-inner .noctalia-nav-map span { display: none; }
+  .noctalia-premium-nav-inner .noctalia-nav-map svg { width: 1.35rem; height: 1.35rem; }
+  .noctalia-premium-nav-inner { gap: var(--oh-space-1); }
+  .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
 }
 
 body.mobile-menu-lock { overflow: hidden; }
@@ -141,6 +177,42 @@ body.mobile-menu-lock { overflow: hidden; }
   min-height: 3.25rem;
   font: 400 var(--oh-text-xl) / 1.25 var(--oh-font-display);
   color: var(--oh-ivory);
+}
+.mobile-menu-surface > .noctalia-destination {
+  gap: var(--oh-space-4);
+  padding-block: var(--oh-space-3);
+}
+.noctalia-destination + .noctalia-destination { border-top: 1px solid var(--oh-line); }
+.noctalia-destination small {
+  display: block;
+  margin-top: var(--oh-space-1);
+  font: 400 var(--oh-text-sm)/1.35 var(--oh-font-body);
+  color: var(--oh-ivory-80);
+}
+.noctalia-destination .noctalia-medallion {
+  flex: none;
+  width: var(--oh-control);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid var(--oh-line-strong);
+}
+.noctalia-medallion img { width: 100%; height: 100%; object-fit: cover; }
+.noctalia-destination[aria-current] { color: var(--oh-champagne); }
+.noctalia-destination[aria-current] .noctalia-medallion {
+  outline: 1px solid var(--oh-champagne);
+  outline-offset: 3px;
+  box-shadow: 0 0 1rem var(--oh-star-glow);
+}
+.noctalia-destination svg {
+  flex: none;
+  width: var(--oh-text-lg);
+  margin-left: auto;
+  color: var(--oh-champagne);
+}
+@media (max-width: 23rem) {
+  .mobile-menu-surface > .noctalia-destination { gap: var(--oh-space-3); font-size: var(--oh-text-lg); }
+  .noctalia-destination svg { display: none; }
 }
 .mobile-menu-surface > a.text-dream-salmon {
   justify-content: center;

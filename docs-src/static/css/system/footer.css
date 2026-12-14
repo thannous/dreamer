@@ -43,6 +43,13 @@
 .site-footer li a:hover,
 .site-footer .text-dream-salmon { color: var(--oh-champagne); }
 
+.noctalia-footer-links {
+  display: grid;
+  margin-block: 0 var(--oh-space-5);
+  font-size: var(--oh-text-base);
+}
+.noctalia-footer-links a { display: inline-flex; align-items: center; min-height: var(--oh-control); }
+.noctalia-footer-links a:is(:hover, :focus-visible, [aria-current]) { color: var(--oh-champagne); }
 .site-footer .glass-button {
   border-color: var(--oh-line-strong);
   background: transparent;

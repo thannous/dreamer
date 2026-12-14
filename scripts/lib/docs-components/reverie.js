@@ -1,21 +1,7 @@
+const { pageId } = require('./context');
 const { motifFor } = require('./reverie-themes');
 const { escapeHtml } = require('../docs-source-utils');
 const copy = require('../../../docs-src/experience/reverie-copy.json');
-
-// The guide and atlas generators use a shared navigation entry. Map its
-// canonical URL back to the same catalogue key in all six languages.
-const routes = new WeakMap();
-function pageId({ entry, entryId, entryIndex, lang, manifest }) {
-  if (!entry?.id?.startsWith('generated.')) return entry?.id || entryId;
-  if (!routes.has(manifest)) {
-    const ids = new Map();
-    for (const page of entryIndex.values()) {
-      for (const locale of Object.values(page.locales)) ids.set(locale.path, page.id);
-    }
-    routes.set(manifest, ids);
-  }
-  return routes.get(manifest).get(entry.locales[lang].path);
-}
 
 function renderReverie(context) {
   const id = pageId(context) || 'page.home';

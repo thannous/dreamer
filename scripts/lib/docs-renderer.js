@@ -4,6 +4,7 @@ const { imageSize } = require('../../apps/site/dependencies')('image-size');
 const {
   DOCS_SRC_DIR,
   getLanguageTag,
+  loadLocales,
   readAssetVersion,
   siteConfig,
 } = require('./docs-site-config');
@@ -265,13 +266,7 @@ function extractFaqEntities(bodyHtml) {
   return entities;
 }
 
-function blogSectionLabel(lang) {
-  if (lang === 'fr') return 'Ressources';
-  if (lang === 'es') return 'Recursos';
-  if (lang === 'de') return 'Ressourcen';
-  if (lang === 'it') return 'Risorse';
-  return 'Resources';
-}
+const locales = loadLocales();
 
 function homeLabel(lang) {
   if (lang === 'fr') return 'Accueil';
@@ -356,7 +351,7 @@ function buildFallbackBlogJsonLd(meta, entry, bodyHtml) {
         {
           '@type': 'ListItem',
           position: 2,
-          name: blogSectionLabel(lang),
+          name: locales[lang].explore.articles,
           item: `${siteConfig.domain}/${lang}/blog/`,
         },
         {
@@ -426,6 +421,15 @@ function renderJsonLd(meta, entry, bodyHtml, preferredImage = null) {
   const sourceBlocks = blocks.length > 0 ? blocks : buildFallbackBlogJsonLd(meta, entry, bodyHtml);
   const normalizedBlocks = normalizeCanonicalOrganization(sourceBlocks);
   const datedBlocks = synchronizeJsonLdDates(normalizedBlocks, meta);
+  if (meta.layout === 'blogArticle') {
+    const lang = meta.lang || siteConfig.defaultLanguage;
+    for (const block of datedBlocks) {
+      if (block?.['@type'] !== 'BreadcrumbList') continue;
+      for (const crumb of block.itemListElement || []) {
+        if (crumb.item === `${siteConfig.domain}/${lang}/blog/`) crumb.name = locales[lang].explore.articles;
+      }
+    }
+  }
   let synchronizedBlocks = preferredImage
     ? synchronizePreferredImage(datedBlocks, preferredImage)
     : datedBlocks;
@@ -648,9 +652,9 @@ function renderContent(meta, bodyHtml, heroHtml = '') {
   }
 
   const classAttr = meta.mainClass ? ` class="${escapeHtml(meta.mainClass)}"` : '';
-  const atlas = observatoryEdition(meta) ? ' id="atlas" tabindex="-1"' : '';
+  const observatory = observatoryEdition(meta) ? ' id="observatory"' : '';
   const sections = [heroHtml, bodyHtml].filter(Boolean).join('\n');
-  return `    <main${classAttr}${atlas}>\n${sections}\n    </main>`;
+  return `    <main${classAttr}${observatory}>\n${sections}\n    </main>`;
 }
 
 function renderScripts(meta, assetVersion) {
@@ -1105,6 +1109,9 @@ function renderManagedPage({
       .replace('<!-- blog-scene -->', blogScene);
   }
   if (renderMeta.layout === 'blogArticle') {
+    renderedBodyHtml = renderedBodyHtml.replace(/<nav\b[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav>/i,
+      nav => nav.replace(/(<a\b[^>]*href="\/[^/]+\/blog\/"[^>]*>\s*(?:<span[^>]*>)?)[^<]+/i,
+        (_, start) => start + escapeHtml(context.locale.explore.articles)));
     renderedBodyHtml = optimizeBlogArticleImages(renderedBodyHtml, renderMeta, imageContext, cover);
     renderedBodyHtml = ensureEditorialArticleHero(renderedBodyHtml, imageContext);
     renderedBodyHtml = insertEducationalImage(renderedBodyHtml, imageContext);

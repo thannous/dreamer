@@ -1,0 +1,119 @@
+/* Three small layers per landmark. Only the chosen one is painted, once
+   per visit. Pin, label and hit area stay still throughout the gesture. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(.ob-explorer[open] [data-view="map"] [aria-pressed="true"]) .ob-motif {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    color: var(--ob-candle);
+    font-size: var(--pin-size);
+  }
+  .ob-motif i {
+    position: absolute;
+    opacity: 0;
+    animation: var(--flight) 1.65s var(--oh-ease-film);
+  }
+  .ob-motif i:nth-child(2) { animation-delay: 160ms; }
+  .ob-motif i:last-child { animation-delay: 320ms; }
+
+  /* Brass orrery. Three tilted arcs carry a star over the dome. */
+  .ob-observatory .ob-motif { --flight: ob-orbit; }
+  .ob-observatory .ob-motif i {
+    width: 3.8em;
+    height: 1.6em;
+    border: 1px solid currentColor;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+  }
+  .ob-observatory .ob-motif i::after {
+    content: '';
+    position: absolute;
+    top: -0.15em;
+    left: 47%;
+    width: 0.3em;
+    height: 0.3em;
+    background: var(--oh-ivory);
+    clip-path: var(--ob-star);
+  }
+  @keyframes ob-orbit {
+    0% { transform: rotate(-120deg) scale(0.35); }
+    30% { opacity: 1; }
+    100% { transform: rotate(95deg) scale(1.45); }
+  }
+
+  /* Fireflies lift from different branches. */
+  .ob-forest .ob-motif { --flight: ob-fireflies; }
+  .ob-forest .ob-motif i {
+    --drift: -1.35em;
+    width: 0.15em;
+    height: 0.15em;
+    border-radius: 50%;
+    background: var(--oh-ivory);
+    box-shadow: 0 0 0.24em 0.09em, 0.55em -0.52em 0 -0.02em,
+      0.55em -0.52em 0.2em, -0.27em 0.4em 0 -0.03em, -0.27em 0.4em 0.16em;
+  }
+  .ob-forest .ob-motif i:nth-child(2) { --drift: 1.4em; }
+  .ob-forest .ob-motif i:last-child { --drift: 0.16em; }
+  @keyframes ob-fireflies {
+    0% { transform: translate(0, 0.25em) scale(0.3); }
+    38% { transform: translate(var(--drift), -0.75em); opacity: 1; }
+    68% { opacity: 0.6; }
+    100% { transform: translate(calc(var(--drift) * 0.6), -2.6em) scale(0.55); }
+  }
+
+  /* Reflected moonlight on the water. */
+  .ob-ocean .ob-motif { --flight: ob-ripple; color: #a7efff; }
+  .ob-ocean .ob-motif i {
+    width: 5.2em;
+    height: 1.45em;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    box-shadow: 0 0 0.24em, inset 0 0 0.26em;
+  }
+  @keyframes ob-ripple {
+    0% { transform: scale(0.15); }
+    34% { opacity: 1; }
+    100% { transform: scale(1.4); }
+  }
+
+  /* Swallows cross the open sky above the floating island. */
+  .ob-isles .ob-motif { --flight: ob-soar; }
+  .ob-isles .ob-motif i {
+    width: 0.82em;
+    height: 0.44em;
+    background: linear-gradient(var(--oh-ivory), currentColor);
+    clip-path: polygon(0 0, 32% 22%, 50% 56%, 68% 22%, 100% 0, 76% 38%, 50% 100%, 24% 38%);
+  }
+  .ob-isles .ob-motif i:nth-child(2) { margin-top: 0.7em; width: 0.55em; }
+  .ob-isles .ob-motif i:last-child { margin-top: -0.65em; width: 0.62em; }
+  @keyframes ob-soar {
+    0% { transform: translate(-1.6em, 0.14em) rotate(-30deg) scale(0.42); }
+    32% { transform: translate(-0.45em, -1.05em) scaleY(0.55); opacity: 1; }
+    64% { transform: translate(1.12em, -1.38em) rotate(10deg); opacity: 0.9; }
+    100% { transform: translate(2.6em, -2.1em) rotate(-20deg) scale(0.35); }
+  }
+
+  /* Leaves of an illuminated book unfold along a shared spine. */
+  .ob-library .ob-motif { --flight: ob-page-turn; }
+  .ob-library .ob-motif i {
+    animation-timing-function: ease-in-out;
+    bottom: 0.15em;
+    left: 0;
+    width: 1.3em;
+    height: 1.48em;
+    transform-origin: left bottom;
+    border-radius: 0 38% 0 0;
+    border: 1px solid currentColor;
+    background: linear-gradient(110deg, var(--oh-champagne-12), currentColor);
+    box-shadow: var(--ob-halo);
+  }
+  @keyframes ob-page-turn {
+    0% { transform: perspective(6em) rotateY(-12deg) skewY(-22deg) scale(0.4); }
+    28% { opacity: 0.92; }
+    76% { opacity: 0.65; }
+    100% { transform: perspective(6em) rotateY(-172deg) skewY(-18deg) scale(1.1); }
+  }
+}

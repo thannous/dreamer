@@ -1,40 +1,57 @@
-/* Map. The frame and the waypoints use the same coordinate system even when
-   the top or bottom of a painting extends beyond an ultrawide viewport. */
-.ob-map {
-  position: relative;
-  top: 0;
+/* A native dialog floats above the untouched reading viewport. The same
+   destinations are ordinary links at the end of the document without JS. */
+html.ob-exploring { overflow: hidden; }
+.ob-explorer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
   height: var(--ob-height);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  margin: 0;
+  background: transparent;
+  overflow: hidden auto;
+  color: var(--oh-ivory);
+  overscroll-behavior: contain;
+}
+.ob-explorer::backdrop { background: transparent; }
+.ob-map {
+  --ob-map-height: max(20rem, var(--ob-height));
+  --x: var(--landscape-x);
+  --y: var(--landscape-y);
+  position: relative;
+  height: var(--ob-map-height);
   overflow: clip;
   isolation: isolate;
   background: var(--ob-midnight);
   color: var(--oh-ivory);
 }
-.ob-motion .ob-map { position: sticky; }
-.ob-page .ob-map::after { content: none; }
-.ob-scenery, .ob-map:not([data-view="list"]) .ob-places {
+.ob-map :is(a, button):focus-visible {
+  outline: 2px solid var(--ob-candle);
+  outline-offset: 3px;
+}
+.ob-frame {
   position: absolute;
   inset: 0 0 auto;
-  margin: 0;
-  width: 100%;
   height: min(117%, clamp(48vw, 100%, 66vw));
 }
-.ob-scenery { transform-origin: var(--landscape-x) var(--landscape-y); }
-.ob-scenery :is(picture, img, .ob-trails, .ob-light), .ob-scenery::after {
+.ob-scenery, .ob-map:not([data-view="list"]) .ob-places,
+.ob-scenery picture, .ob-scenery picture img, .ob-trails, .ob-map::before {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
 }
-.ob-scenery img { object-fit: fill; }
-.ob-scenery::after {
+.ob-scenery { pointer-events: none; }
+.ob-scenery picture img { object-fit: fill; }
+.ob-map::before {
   content: '';
-  background: radial-gradient(ellipse 56% 64% at 0% 95%, var(--oh-glass) 20%, transparent),
-    linear-gradient(0deg, var(--ob-midnight), transparent 13%, transparent 88%, rgb(3 4 13 / 32%));
-}
-.ob-light {
-  opacity: 0;
-  background: radial-gradient(ellipse 24% 40% at var(--landscape-x) var(--landscape-y), #fff8df 0%, #ffbe626e 13%, transparent 75%);
+  pointer-events: none;
+  background: radial-gradient(ellipse 52% 55% at 0% 95%, var(--ob-midnight) 5%, var(--ob-wash) 54%, transparent),
+    linear-gradient(0deg, var(--ob-wash), transparent 19% 87%, var(--ob-wash));
+  z-index: 1;
 }
 .ob-trails {
   fill: none;
@@ -42,28 +59,44 @@
   stroke-linecap: round;
   stroke-width: 1.8;
   stroke-dasharray: 0.6 6.5;
-  opacity: 0.87;
+  opacity: 0.77;
 }
 .ob-portrait, .ob-square { display: none; }
-
+.ob-map .ob-landmark, .ob-map:not([data-view="list"]) .ob-place {
+  --x: var(--landscape-x);
+  --y: var(--landscape-y);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+.ob-landmark {
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+.ob-island { width: 15%; }
+.ob-tower {
+  width: 9.5%;
+  transform: translate(-46%, -62%);
+  mask-image: linear-gradient(black 68%, transparent 98%);
+}
 .ob-place {
-  --pin-size: clamp(1.75rem, 2.15vw, 2.45rem);
+  --pin-size: clamp(1.9rem, 2.4vw, 2.75rem);
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: var(--oh-control);
   min-width: var(--oh-control);
-  font: 400 clamp(1.1rem, 1.65vw, 2rem)/1.15 var(--oh-font-display);
+  font: 400 clamp(1.1rem, 1.6vw, 2rem)/1.12 var(--oh-font-display);
   color: var(--oh-ivory);
 }
-.ob-observatory { --pin-size: clamp(2.5rem, 3.2vw, 4rem); }
 .ob-map:not([data-view="list"]) .ob-place {
-  position: absolute;
-  left: var(--landscape-x);
-  top: var(--landscape-y);
   transform: translate(-50%, -50%);
   border-radius: 50%;
+  z-index: 2;
 }
+/* The selected motif can travel beyond its marker, under nearby names. */
+.ob-map:not([data-view="list"]) .ob-place[aria-pressed="true"] { z-index: 1; }
+.ob-motif { display: none; }
 .ob-pin {
   position: relative;
   flex: none;
@@ -73,150 +106,118 @@
   height: var(--pin-size);
   border: 1.5px solid var(--ob-candle);
   border-radius: 50%;
-  background: rgb(12 11 26 / 60%);
+  background: rgb(12 11 26 / 70%);
   color: var(--ob-candle);
   box-shadow: var(--ob-halo), inset 0 0 0.5rem var(--oh-champagne-12);
 }
-.ob-pin::before {
-  content: '';
-  width: 64%;
-  aspect-ratio: 1;
-  background: currentColor;
-  clip-path: var(--ob-star);
+.ob-map .ob-pin svg {
+  width: 65%;
+  height: 65%;
+  stroke-width: 1.7;
 }
 .ob-pin::after {
   content: '';
   position: absolute;
-  inset: -0.4rem;
+  inset: -0.32rem;
   border-radius: inherit;
   border: 1px solid currentColor;
   box-shadow: var(--ob-halo);
   opacity: 0;
 }
-.ob-observatory .ob-pin {
-  background: radial-gradient(#ffce7766, rgb(55 32 21 / 80%) 70%);
+.ob-place[aria-pressed="true"] .ob-pin, .ob-location .ob-pin {
+  background: radial-gradient(#ce8a39, #4a2d18 70%);
   color: #fff3bb;
   border-width: 2px;
+  transform: scale(1.12);
 }
-.ob-observatory .ob-pin::after { opacity: 0.75; }
+.ob-place[aria-pressed="true"] .ob-pin::after, .ob-location .ob-pin::after { opacity: 0.8; }
+.ob-name em { color: var(--ob-candle); }
 .ob-map:not([data-view="list"]) .ob-name {
   position: absolute;
-  top: calc(50% + var(--pin-size) / 2 + var(--oh-space-1));
+  /* Keep the dark halo above moving glints and below both lines of text. */
+  isolation: isolate;
+  top: calc(50% + var(--pin-size) / 2 + var(--oh-space-3));
   width: max-content;
+  text-align: center;
   white-space: nowrap;
   text-shadow: 0 1px 3px var(--oh-ink), 0 2px 6px var(--oh-ink), 0 0 16px var(--oh-ink);
+}
+.ob-map:not([data-view="list"]) .ob-name em {
+  display: block;
+  font-size: max(var(--oh-text-sm), 0.94em);
 }
 .ob-map:not([data-view="list"]) .ob-name::before {
   content: '';
   position: absolute;
+  pointer-events: none;
   z-index: -1;
-  inset: -65% -38%;
-  background: radial-gradient(ellipse, var(--ob-wash) 38%, transparent 74%);
+  inset: -40% -36%;
+  background: radial-gradient(ellipse, var(--oh-glass) 20%, var(--ob-wash) 47%, transparent 72%);
 }
-.ob-map:not([data-view="list"]) .ob-observatory .ob-name {
-  top: 75%;
-  left: calc(100% + var(--oh-space-2));
-}
-.ob-map:not([data-view="list"]) .ob-hint {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
+.ob-map:not([data-view="list"]) .ob-hint { display: none; }
 .ob-place:is(:hover, :focus-visible) .ob-pin { color: white; background: #724523; transform: scale(1.12); }
 .ob-place:is(:hover, :focus-visible) .ob-pin::after { opacity: 1; transform: scale(1.15); }
-.ob-place:is(:hover, :focus-visible) .ob-name { color: var(--ob-candle); }
+.ob-place:is(:hover, :focus-visible, [aria-pressed="true"]) .ob-name em { text-shadow: var(--ob-halo); }
 
-.ob-page main .ob-title {
-  color: var(--oh-ivory);
-  font: 350 var(--ob-headline)/1 var(--oh-font-display);
-  letter-spacing: -0.045em;
-  margin: var(--oh-space-4) 0 0;
-  text-wrap: initial;
-}
-.ob-title em {
-  display: block;
-  color: var(--oh-champagne);
-  font-style: italic;
-  font-weight: 320;
-  letter-spacing: -0.055em;
-}
-.ob-kicker, .ob-chapters summary, #article #quick-answer-title::before {
-  font: 500 var(--oh-text-xs)/1.4 var(--oh-font-body);
-  color: var(--ob-candle);
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-}
-.ob-kicker, .ob-kicker span { display: flex; align-items: center; gap: var(--oh-space-4); }
-.ob-kicker::before, #article #quick-answer-title::before {
-  content: '';
-  display: block;
-  width: var(--oh-space-16);
-  height: var(--oh-space-5);
-  background: linear-gradient(to right, currentColor, transparent) center right / 58% 1px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23ffe3a3' d='M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0'/%3E%3C/svg%3E") left center / auto 100% no-repeat;
-}
-.ob-kicker span::before, .ob-credit time::before {
-  content: '';
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  background: currentColor;
-  border-radius: 50%;
-}
-.ob-page .ob-preview {
+.ob-toolbar, .ob-tools, .ob-guides {
   position: absolute;
-  left: var(--ob-edge);
-  bottom: max(var(--ob-safe-bottom), 6.5svh);
-  width: auto;
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
+  z-index: 3;
+  color: var(--oh-ivory);
 }
-.ob-read, .ob-compass, .ob-switch, .ob-switch button, .ob-tools, .ob-back {
+.ob-toolbar {
+  inset: max(var(--oh-space-4), env(safe-area-inset-top)) var(--ob-edge) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ob-atlas-title, .ob-resume, .ob-tools, .ob-tools :is(a, button), .ob-switch {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--oh-space-3);
-  border-radius: var(--oh-radius-pill);
   min-height: var(--oh-control);
+  border-radius: var(--oh-radius-pill);
   font: 400 clamp(1rem, 1.3vw, 1.35rem)/1.2 var(--oh-font-display);
 }
-.ob-read {
-  margin-top: clamp(var(--oh-space-5), 3.8svh, var(--oh-space-10));
-  padding: 0.6em 1.4em;
-  color: var(--oh-on-champagne);
-  background: linear-gradient(175deg, var(--oh-ivory), var(--oh-champagne));
-  box-shadow: 0 0.25rem 1.75rem rgb(255 215 147 / 15%);
-  text-shadow: none;
-  pointer-events: auto;
-}
-.ob-tools {
-  position: absolute;
-  right: var(--ob-edge);
+.ob-atlas-title { font-size: clamp(1.25rem, 2.15vw, 2.5rem); text-shadow: 0 2px 8px var(--oh-ink); }
+.ob-toolbar svg, .ob-tools svg, .ob-guides svg { color: var(--ob-candle); }
+.ob-resume { padding-inline: var(--oh-space-5); pointer-events: auto; }
+.ob-tools { right: var(--ob-edge); bottom: var(--ob-safe-bottom); }
+.ob-switch, .ob-compass, .ob-find, .ob-resume { background: var(--ob-wash); border: var(--ob-border); }
+.ob-tools :is(.ob-compass, .ob-find) { width: var(--ob-tool-height); height: var(--ob-tool-height); }
+.ob-switch { gap: 0; }
+.ob-switch button { padding-inline: var(--oh-space-4); font-size: var(--oh-text-base); }
+.ob-switch button[aria-pressed="true"] { background: var(--oh-champagne-12); box-shadow: inset 0 0 0 1px var(--oh-line-strong); }
+.ob-tools :is(a, button):hover, .ob-resume:hover { background-color: var(--oh-line-strong); }
+.ob-guides {
+  left: var(--ob-edge);
   bottom: var(--ob-safe-bottom);
-  gap: var(--oh-space-5);
+  width: min(32rem, 43vw);
+  text-shadow: 0 1px 4px var(--oh-ink);
+}
+.ob-map .ob-shelf h2 {
+  margin-bottom: var(--oh-space-3);
+  font: 400 clamp(1.4rem, 2.05vw, 2.4rem)/1.13 var(--oh-font-display);
+  text-wrap: balance;
   color: var(--oh-ivory);
 }
-.ob-switch, .ob-compass { background: var(--ob-wash); border: var(--ob-border); }
-.ob-compass { width: var(--ob-tool-height); height: var(--ob-tool-height); }
-.ob-switch { gap: 0; }
-.ob-switch button { padding-inline: var(--oh-space-5); font-size: 0.92em; }
-.ob-switch button[aria-pressed="true"] { background: var(--oh-champagne-12); box-shadow: inset 0 0 0 1px var(--oh-line-strong); }
-.ob-switch svg, .ob-compass svg { color: var(--ob-candle); }
-.ob-compass:hover, .ob-switch button:hover { background: var(--oh-line-strong); }
-.ob-read:hover { transform: translateY(-2px); }
-.ob-read:hover svg { transform: translateX(3px); }
-.ob-read:active { transform: scale(0.98); }
-
+.ob-shelf a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oh-space-3);
+  min-height: var(--oh-control);
+  font: 400 clamp(0.94rem, 1.12vw, 1.2rem)/1.35 var(--oh-font-body);
+  border-bottom: 1px solid var(--oh-line-strong);
+}
+.ob-shelf a:hover { color: var(--ob-candle); }
 .ob-map[data-view="list"] .ob-places {
   position: absolute;
-  bottom: calc(var(--ob-safe-bottom) + var(--ob-tool-height) + var(--oh-space-4));
+  top: var(--ob-menu-top);
   right: var(--ob-edge);
-  display: grid;
+  z-index: 4;
   width: min(26rem, 45vw);
-  max-height: calc(100% - var(--ob-bar) - var(--ob-tool-height) - var(--ob-safe-bottom) - var(--oh-space-6));
+  max-height: calc(var(--ob-map-height) - var(--ob-menu-top) - var(--ob-tool-height) - var(--ob-safe-bottom) - var(--oh-space-10));
   overflow: auto;
   padding: var(--oh-space-3) var(--oh-space-5);
   background: var(--oh-glass);
@@ -224,14 +225,23 @@
   border: 1px solid var(--oh-line-strong);
   box-shadow: var(--oh-shadow);
 }
+.ob-map[data-view="list"] .ob-name em { display: inline-block; }
 .ob-map[data-view="list"] .ob-place {
-  --pin-size: 1.5rem;
+  --pin-size: 1.8rem;
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--oh-space-1) var(--oh-space-4);
   padding-block: var(--oh-space-3);
-  font-size: var(--oh-text-xl);
+  font-size: clamp(1.05rem, 4vw, var(--oh-text-xl));
 }
 .ob-map[data-view="list"] .ob-place + .ob-place { border-top: 1px solid var(--oh-line); }
 .ob-map[data-view="list"] .ob-pin { grid-row: span 2; }
-.ob-hint { color: var(--oh-champagne); font: 400 var(--oh-text-sm)/1.25 var(--oh-font-body); }
+.ob-hint { color: var(--oh-ivory-80); font: 400 var(--oh-text-sm)/1.35 var(--oh-font-body); }
+/* In the unenhanced document, following a region link targets the full map,
+   keeping the pins and its reading choices in the same viewport. */
+.ob-shelf { position: absolute; inset: 0; pointer-events: none; }
+.ob-shelf .ob-guides { pointer-events: auto; }
+.ob-page:not(.ob-ready) #navbar { position: absolute; }
+#observatory > .ob-map .ob-shelf:not(:where(#atlas-observatory)) { display: none; }
+#observatory > .ob-map:has(.ob-shelf:target) .ob-shelf { display: none; }
+#observatory > .ob-map:has(.ob-shelf:target) .ob-shelf:target { display: block; }

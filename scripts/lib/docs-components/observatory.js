@@ -3,7 +3,8 @@ const { renderDreamWriter } = require('./landing-dreams');
 const { escapeHtml, readSourceDocument } = require('../docs-source-utils');
 const { getLanguageTag, DOCS_SRC_DIR } = require('../docs-site-config');
 const editions = require('./observatory-copy');
-const { renderMap, observatoryNavigation } = require('./observatory-map');
+const { illustrateChapters } = require('./observatory-scenes');
+const { mapPicture, renderMap, observatoryNavigation } = require('./observatory-map');
 
 function observatoryEdition(meta) {
   return meta.layout === 'blogArticle' && meta.pageId === 'blog.why-we-dream-science'
@@ -39,7 +40,7 @@ function readingRail(toc, copy) {
   });
   return `<div class="ob-rail">
     <nav class="ob-guide" aria-label="${copy.contents}">
-      <a class="ob-back" href="#atlas"><i data-lucide="arrow-left"></i>${copy.back}</a>
+      <a class="ob-open" href="#atlas"><i data-lucide="map"></i><span>${copy.explore}</span></a>
       <details class="ob-chapters">
         <summary>${copy.contents} <i data-lucide="chevron-down"></i></summary>
         <ol>
@@ -80,25 +81,41 @@ function renderObservatory(source, context, assetVersion) {
 
   const kicker = `<div class="ob-kicker">${copy.science}<span>${minutes} min</span></div>`;
   const question = `${copy.lead} <em>${title.slice(copy.lead.length).trim()}</em>`;
-  const map = renderMap(context, copy, assetVersion, `${kicker}<p class="ob-title">${question}</p>`, title);
-  const intro = `<header class="ob-intro">
+  const map = renderMap(context, copy, assetVersion);
+  const intro = `<header class="ob-intro" data-image-seo-hero="true">
+    <figure class="ob-room" data-image-seo-role="editorial">
+      <picture class="ob-telescope">
+        <source type="image/avif" srcset="/css/observatory/telescope.avif?v=${assetVersion}">
+        <img src="/css/observatory/telescope.webp?v=${assetVersion}" width="1672" height="941" sizes="100vw" alt="${escapeHtml(copy.landscape)}" fetchpriority="high">
+      </picture>
+      <span class="ob-gallery" aria-hidden="true"></span>
+    </figure>
+    ${readingRail(toc, copy)}
+    <div class="article-hero-copy">
     ${kicker}
     <h1 class="ob-title">${question}<span class="sr-only"> ${rest}</span></h1>
     <details class="ob-credit">
       <summary>${copy.by} ${escapeHtml(meta.author)} <time datetime="${meta.publishedTime}">${date}</time> <i data-lucide="chevron-down"></i></summary>
       <p>${author}</p>${topic}
     </details>
-    ${paragraphs}
+    </div>
   </header>`;
 
-  return source
-    .replace(/<article\b[^>]*>/, () => `${map}\n<article id="article" tabindex="-1">\n${readingRail(toc, copy)}`)
+  const end = `<a class="ob-end ob-open" href="#atlas">
+    ${mapPicture(assetVersion)}
+    <span><i data-lucide="compass"></i>${copy.explore} <i data-lucide="arrow-up-right"></i></span>
+  </a>`;
+  const article = source
+    .replace(/<article\b[^>]*>/, '<article id="article" tabindex="-1">')
     .replace(crumbs, '')
     .replace(cover, () => intro)
     .replace(byline, '')
-    .replace(toc, '')
-    .replace(/<h2 id="brain-activity">[^<]*<\/h2>/, heading => `${heading}\n${figure}`)
+    .replace(toc, () => `<div class="ob-lead">${paragraphs}</div>`)
+    .replace('<!-- Related Symbols Start -->', () => `${end}\n<!-- Related Symbols Start -->`)
     .replace('</article>', () => `<div class="ob-crumbs">${crumbs}</div>\n</article>`);
+  const reading = illustrateChapters(article, assetVersion)
+    .replace(/(<h2 id="brain-activity">[^<]*<\/h2>[\s\S]*?<\/p>)/, paragraph => `${paragraph}\n${figure}`);
+  return `${reading}\n${map}`;
 }
 
 module.exports = { observatoryEdition, observatoryHeader, renderObservatory };
