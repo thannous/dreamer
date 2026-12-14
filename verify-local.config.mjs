@@ -485,7 +485,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  'aac74fd1d22e61affb8e69006a0519f3236c4d287d6c53dbd6a42f60ebcabc38';
+  'ba6a44bb58cf5802da8e8fc718d668a8825f391f9ca951b7aea506a19251557d';
 
 export default {
   mainBranch: 'master',
@@ -621,11 +621,9 @@ export default {
   ],
   checks: [
     // ---- verify:pr, reused by verify:release when the inputs are identical.
-    // First and alone: under another Node than .nvmrc pins, it fails as soon as
-    // the isolated copy is ready and no other check runs. The journeys refuse another Node anyway, and
-    // results are tied to the Node that produced them: a run that learnt it at
-    // its last check had done the others for nothing, the rerun reusing none.
-    // Under the pinned Node its pass is reused (it reads .nvmrc and its script).
+    // First in this run. The engine can run this exact preflight while a
+    // different run holds the machine lock. Keep it read-only and dependency
+    // free. A different command uses normal scheduling.
     {
       name: 'node-runtime',
       command: 'node scripts/check-node-runtime.mjs && node --test scripts/check-node-runtime.test.mjs',
