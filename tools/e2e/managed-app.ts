@@ -19,7 +19,8 @@ export function managedAppCommand(packageRoot: string, scriptName: string,
   // their transform workers independently of the SDK's browser workers.
   if (env.VERIFY_LOCAL_KIND === 'pr' && env.VERIFY_LOCAL_PR_GATE === 'browser' &&
       env.E2E_PLATFORM === 'web' && env.E2E_FULLY_PARALLEL === '1' &&
-      ['start:mock', 'start:lucid:mock'].includes(scriptName) &&
+      ['start:mock', 'start:lucid:mock'].includes(scriptName) && executable === 'node' &&
+      words[0] === './scripts/expo-safe-runner.js' && words.includes('start') &&
       !words.some(word => word === '--max-workers' || word.startsWith('--max-workers='))) {
     words.push('--max-workers', '2');
   }

@@ -51,6 +51,8 @@ test('shared holders exclude duplicate builds and browsers and honor legacy and 
   await browser.admitted();
   assert.equal(holdsBrowserSlot(owner), true);
   assert.equal(yieldToPr('build'), undefined);
+  assert.equal(yieldToPr('site'), undefined);
+  assert.equal(spawnSync('flock', ['-n', file + '.noctalia-browser', 'true']).status, 1);
   assert.ok(yieldToPr('browser') > 0);
   writeFileSync(path.join(scratch, 'legacy.owner'), readFileSync(owner));
   assert.ok(yieldToPr('build') > 0);
@@ -81,7 +83,10 @@ test('shared holders exclude duplicate builds and browsers and honor legacy and 
   await light.release();
   await second.release();
   await busy.admitted();
-  assert.equal(spawnSync('flock', ['-s', '-n', file, 'true']).status, 1);
+  assert.equal(legacy(), 1);
+  const recovered = take('quick');
+  await recovered.admitted();
+  await recovered.release();
   await busy.release();
   const active = take('browser');
   await active.admitted();
@@ -91,6 +96,22 @@ test('shared holders exclude duplicate builds and browsers and honor legacy and 
   await pressure.admitted();
   assert.equal(spawnSync('flock', ['-s', '-n', file, 'true']).status, 1);
   await pressure.release();
+  const app = take('browser');
+  await app.admitted();
+  const site = take('site');
+  await site.admitted();
+  const build = take('build');
+  await build.blocked();
+  const otherSite = take('site');
+  await otherSite.blocked();
+  await app.release();
+  await otherSite.blocked();
+  await site.release();
+  await build.admitted();
+  await otherSite.admitted();
+  assert.equal(spawnSync('flock', ['-n', file + '.noctalia-browser', 'true']).status, 1);
+  await build.release();
+  await otherSite.release();
   assert.equal(legacy(), 0);
 });
 

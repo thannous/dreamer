@@ -10,30 +10,52 @@ import { HEAVY_LOCK, macLane, hasHeadroom, normaliseConfig, posixShell, releaseT
 import { fixtureLock } from './test-support/fixture-lock.mjs';
 import { CONFIG, makeRepository } from './test-support/verify-fixture.mjs';
 
-test('only bounded commands in isolated large Mac copies can share the fleet lock', () => {
+test('only bounded commands in isolated large Mac copies can share the fleet lock', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'mac-lanes-'));
+  t.after(() => rmSync(cwd, { force: true, recursive: true }));
+  mkdirSync(join(cwd, 'tools/e2e'), { recursive: true });
+  const manifest = (folder, extra = {}) => {
+    const scripts = folder ? { typecheck: 'node ./node_modules/typescript/bin/tsc --noEmit' } : {
+      'test:testerarmy:typecheck': 'npm run typecheck --prefix tools/e2e',
+      'test:testerarmy:site': 'node tools/e2e/run.mjs site web',
+      'docs:build': 'node ./scripts/docs-build.js', 'docs:check': 'node ./scripts/docs-check.js',
+      'test:file': 'jest --runTestsByPath --runInBand --silent',
+    };
+    writeFileSync(join(cwd, folder, 'package.json'), JSON.stringify({ scripts: { ...scripts, ...extra } }));
+  };
+  manifest('');
+  manifest('tools/e2e/');
   const env = {
-    VERIFY_LOCAL_RUN_ID: 'a'.repeat(16), VERIFY_LOCAL_ROOT: 'source', TMPDIR: 'copy.tmp',
+    VERIFY_LOCAL_RUN_ID: 'a'.repeat(16), VERIFY_LOCAL_ROOT: 'source', TMPDIR: cwd + '.tmp',
     E2E_SITE_SHARDS: '4', E2E_WORKERS: '4', E2E_CAMPAIGN_ID: 'b'.repeat(32),
   };
   const shard = 'npm run test:testerarmy:site -- run --shard 2/4';
   const build = "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'";
   const lane = (command, extra, platform = 'darwin', cores = 18, gib = 64) =>
-    macLane(command, 'copy', { ...env, ...extra }, platform, cores, gib * 2 ** 30);
+    macLane(command, cwd, { ...env, ...extra }, platform, cores, gib * 2 ** 30);
   assert.equal(lane(build), 'build');
-  assert.equal(lane(shard), 'browser');
+  assert.equal(lane(shard), 'site');
   assert.equal(lane('npm run test:testerarmy:typecheck'), 'quick');
   for (const command of [build + ' && other', shard + ' --all', shard.replace('2/4', '2/6'),
     'npm ci', 'npm test', 'npm run test:testerarmy:dreamer', 'npm run test:testerarmy:site -- collect']) {
     assert.equal(lane(command), null, command);
   }
   for (const extra of [{ CI: 'true' }, { VERIFY_LOCAL_SERIAL: '1' }, { TMPDIR: 'shared' },
-    { VERIFY_LOCAL_ROOT: 'copy' }, { VERIFY_LOCAL_RUN_ID: '' }, { VERIFY_LOCAL_HEAVY_LOCK: 'other' },
+    { VERIFY_LOCAL_ROOT: cwd }, { VERIFY_LOCAL_RUN_ID: '' }, { VERIFY_LOCAL_HEAVY_LOCK: 'other' }, { E2E_WEB_CDP_ENDPOINT: 'x' },
     { E2E_WORKERS: '5' }, { E2E_SITE_SHARDS: '3' }, { E2E_WEB_PORT: '8081' }, { E2E_CAMPAIGN_ID: '' }]) {
     assert.equal(lane(shard, extra), null);
   }
   assert.equal(lane(build, {}, 'linux'), null);
   assert.equal(lane(build, {}, 'darwin', 12), null);
   assert.equal(lane(build, {}, 'darwin', 18, 32), null);
+  for (const [command, key] of [[shard, 'pretest:testerarmy:site'], [build, 'docs:build'], [build, 'postdocs:check'],
+    [build, 'test:file'], ['npm run test:testerarmy:typecheck', 'test:testerarmy:typecheck']]) {
+    manifest('', { [key]: 'other' });
+    assert.equal(lane(command), null);
+  }
+  manifest('');
+  manifest('tools/e2e/', { posttypecheck: 'other' });
+  assert.equal(lane('npm run test:testerarmy:typecheck'), null);
 });
 
 test('PR gates share only with a bounded budget, known entry point and unambiguous in-copy plan', t => {
@@ -261,17 +283,26 @@ describe('parallel checks', () => {
   test('only opt-in batches are limited while browsing and every queued check still gets a receipt', t => {
     const dir = mkdtempSync(join(tmpdir(), 'mac-batch-'));
     t.after(() => rmSync(dir, { force: true, recursive: true }));
-    const checks = Array.from({ length: 6 }, (_, index) => ({ shareBuild: true, command: 'exit ' + (index === 0 ? 9 : 0) }));
+    const checks = Array.from({ length: 6 }, (_, index) => ({ name: 'job' + index, shareBuild: true, command: 'exit ' + (index === 0 ? 9 : 0) }));
+    mkdirSync(join(dir, 'verify-proofs'));
+    writeFileSync(join(dir, 'verify-proofs', 'history.json'), JSON.stringify({ checks: [
+      { name: 'job3', result: 'passed', durationMs: 120 },
+      { name: 'job5', result: 'passed', durationMs: 180 },
+      { name: 'job2', result: 'passed', durationMs: 999, reused: true },
+      { name: 'job4', result: 'failed', durationMs: 888 },
+    ] }));
     for (const [jobs, browsing, bounded] of [[checks, true, true], [checks, false, false],
       [[...checks, { command: 'exit 0' }], true, false], [Array(13).fill(checks[1]), true, true]]) {
       const tmp = mkdtempSync(join(dir, 'run-'));
       const shell = posixShell(process.env);
       const result = runParallel(jobs, {
-        tmp, shell, env: process.env, fixedEnv: {}, cwd: tmp, log() {}, browsing: () => browsing,
+        tmp, shell, env: { ...process.env, VERIFY_LOCAL_COMMON_DIR: dir }, fixedEnv: {}, cwd: tmp, log() {}, browsing: () => browsing,
         execute(command, options) {
           assert.equal(options.boundedBatch, bounded);
           const file = readdirSync(tmp).find(name => /^parallel-[a-f0-9]+$/.test(name));
-          assert.equal(JSON.parse(readFileSync(join(tmp, file))).concurrency, bounded ? 4 : jobs.length);
+          const { concurrency, order } = JSON.parse(readFileSync(join(tmp, file)));
+          assert.equal(concurrency, bounded ? 4 : jobs.length);
+          assert.deepEqual(order, bounded && jobs === checks ? [5, 3, 0, 1, 2, 4] : jobs.map((_, i) => i));
           return spawnSync(shell, ['-c', command], { cwd: tmp, encoding: 'utf8' });
         },
       });

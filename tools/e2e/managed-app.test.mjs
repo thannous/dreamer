@@ -36,7 +36,7 @@ test('real Dreamer, Lucid and Meditation scripts preserve their declared entry p
     assert.deepEqual(managedAppCommand(root, name).args, ['./scripts/expo-safe-runner.js', '--profile', profile, 'start']);
   assert.deepEqual(managedAppCommand(join(root, 'apps/meditation'), 'web', () => '/owned expo/cli').args, ['/owned expo/cli', 'start', '--web']);
 });
-test('only mock web gates on the shared PR browser slot bound Metro transform workers', () => {
+test('only mock web gates on the shared PR browser slot bound Metro transform workers', t => {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const env = { VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_PR_GATE: 'browser', E2E_PLATFORM: 'web', E2E_FULLY_PARALLEL: '1' };
   for (const name of ['start:mock', 'start:lucid:mock']) {
@@ -47,6 +47,12 @@ test('only mock web gates on the shared PR browser slot bound Metro transform wo
   }
   assert.deepEqual(managedAppCommand(join(root, 'apps/meditation'), 'web', () => '/expo/cli', env).args,
     ['/expo/cli', 'start', '--web']);
+  const project = fixture(t, 'node ./server.cjs');
+  for (const script of ['node ./server.cjs start', 'node ./scripts/expo-safe-runner.js start --max-workers=1',
+    'node ./scripts/expo-safe-runner.js start --max-workers 3']) {
+    writeFileSync(join(project, 'package.json'), JSON.stringify({ scripts: { 'start:mock': script } }));
+    assert.deepEqual(managedAppCommand(project, 'start:mock', undefined, env).args, script.split(' ').slice(1));
+  }
 });
 test('missing, shell-dependent and nested runner scripts fail before launching a process', t => {
   for (const script of [null, '', 'npm run serve', 'node --run serve', 'node ./server.js && echo bypass',

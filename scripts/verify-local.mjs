@@ -1043,7 +1043,7 @@ function canShare(cwd, env, platform, cores = os.availableParallelism(), ram = o
 // the bounded run still needs the build slot and a fresh pressure sample.
 function alongsideBrowser(cwd, env, platform) {
   return env.VERIFY_LOCAL_KIND === 'pr' && canShare(cwd, env, platform)
-    && holdsBrowserSlot(HEAVY_LOCK + '.noctalia-browser', env);
+    && holdsBrowserSlot(HEAVY_LOCK + '.noctalia-app', env);
 }
 
 const JEST_CHANGED = 'npm run test:changed -- --watchman=false --filter=./scripts/verified-jest-filter.cjs';
@@ -1052,13 +1052,19 @@ const PR_GATE = /^npm run test:e2e:(parcours|smoke)$/;
 // Fail closed on new commands, non-isolated copies, custom ports and budgets.
 export function macLane(command, cwd, env, platform, cores, ram) {
   if (!canShare(cwd, env, platform, cores, ram)) return null;
-  if (command === 'npm run test:testerarmy:typecheck') return 'quick';
+  if (command === 'npm run test:testerarmy:typecheck' &&
+      plainScript(cwd, 'test:testerarmy:typecheck', 'npm run typecheck --prefix tools/e2e') &&
+      plainScript(path.join(cwd, 'tools/e2e'), 'typecheck', 'node ./node_modules/typescript/bin/tsc --noEmit')) return 'quick';
   const gate = PR_GATE.exec(command);
   if (gate) return gateLane(gate[1], cwd, env);
-  if (command === "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'") return 'build';
+  if (command === "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'" &&
+      plainScript(cwd, 'docs:build', 'node ./scripts/docs-build.js') &&
+      plainScript(cwd, 'docs:check', 'node ./scripts/docs-check.js') &&
+      plainScript(cwd, 'test:file', 'jest --runTestsByPath --runInBand --silent')) return 'build';
   if (/^npm run test:testerarmy:site -- run --shard [1-4]\/4$/.test(command) &&
       env.E2E_SITE_SHARDS === '4' && /^[0-9a-f]{32}$/.test(env.E2E_CAMPAIGN_ID) &&
-      /^[1-4]$/.test(env.E2E_WORKERS) && !env.E2E_WEB_PORT) return 'browser';
+      /^[1-4]$/.test(env.E2E_WORKERS) && env.E2E_WEB_PORT === undefined && env.E2E_WEB_CDP_ENDPOINT === undefined &&
+      plainScript(cwd, 'test:testerarmy:site', 'node tools/e2e/run.mjs site web')) return 'site';
   return null;
 }
 
@@ -1090,42 +1096,66 @@ if (pressure.status !== 0 || !ready(before, after, level, 0)) process.exit(1);
 process.exit(ready(before, after, level, process.argv[1] === 'quick' ? 2 : 6) ? 0 : 75);
 `;
 
-// One build (media pruning), one browser gate, one quick check. Serialize
+// Two heavy slots (app and build), plus one quick check. A single site
+// shard may take either heavy slot. Both browser roles exclude older
+// site clients, which lock .noctalia-browser exclusively. Serialize
 // admission while sampling. Retry transient CPU load outside admission so
 // a waiting build cannot block a much smaller check. Legacy clients remain
 // exclusive on fd 9. The supervisor owns the holder through group teardown.
 export const MAC_HOLDER = `
 set -eu
-case "$2" in build|browser|quick) ;; *) exit 1 ;; esac
-exec 6>>"$1.noctalia-$2"
-flock 6
+case "$2" in
+  build|quick)
+    exec 6>>"$1.noctalia-$2"
+    flock 6 ;;
+  browser|site)
+    exec 5>>"$1.noctalia-browser"
+    flock -s 5
+    exec 6>>"$1.noctalia-app"
+    if [ "$2" = browser ]; then
+      flock 6
+    else
+      exec 4>>"$1.noctalia-site"
+      flock 4
+      exec 3>>"$1.noctalia-build"
+      while :; do
+        flock -n -E 75 6 && break || [ "$?" = 75 ] || exit 1
+        flock -n -E 75 3 && break || [ "$?" = 75 ] || exit 1
+        sleep 0.1
+      done
+    fi ;;
+  *) exit 1 ;;
+esac
 exec 8>>"$1.noctalia-admit"
 exec 9>>"$1"
 while :; do
   flock 8
   flock -s 9
-  if "$3" -e "$4" "$2"; then
-    if [ -n "\${5:-}" ]; then
-      exec 7<"$5"
-      flock 7
-    fi
-    echo "[verify-local] Mac: shared fleet lock ($2)." >&2
-    break
-  else
-    status=$?
-  fi
-  flock -u 9
+  status=0
+  "$3" -e "$4" "$2" || status=$?
   if [ "$status" = 75 ]; then
+    # A busy CPU sample forbids joining another job. When alone we can
+    # start now; each later arrival must pass its own fresh sample.
+    flock -u 9
     flock -n -E 75 9 || {
       [ "$?" = 75 ] || exit 1
       flock -u 8
       sleep 0.5
       continue
     }
-  else
+    flock -s 9
+    echo "[verify-local] Mac: starting alone after a busy CPU sample." >&2
+  elif [ "$status" != 0 ]; then
+    flock -u 9
     flock 9
+    echo "[verify-local] Mac: exclusive fleet lock (pressure or unavailable sample)." >&2
+    break
   fi
-  echo "[verify-local] Mac: exclusive fleet lock (limited or unknown headroom)." >&2
+  if [ -n "\${5:-}" ]; then
+    exec 7<"$5"
+    flock 7
+  fi
+  echo "[verify-local] Mac: shared fleet lock ($2)." >&2
   break
 done
 exec 8>&-
@@ -1320,7 +1350,7 @@ export function holdsBrowserSlot(file, env) {
 }
 
 // Preserve the two-minute priority budget for competing work. An eligible
-// site build can request admission once every live PR is running a browser.
+// site job can request admission once every live PR is running a browser.
 export function releaseTurn(kind, env, log, budgetMs = 120_000) {
   const nested = env[HEAVY_LOCK_HELD] === (env.VERIFY_LOCAL_HEAVY_LOCK || HEAVY_LOCK);
   return (cwd, lane) => {
@@ -1334,7 +1364,7 @@ export function releaseTurn(kind, env, log, budgetMs = 120_000) {
         const [pid, host, , tag] = readFileSync(file, 'utf8').split(' ');
         return tag === 'pr' && host === os.hostname() && /^[1-9][0-9]*$/.test(pid)
           && Date.now() - statSync(file).mtimeMs < RUN_MAX_MS && processAlive(Number(pid))
-          && !(lane === 'build' && holdsBrowserSlot(file, env));
+          && !((lane === 'build' || lane === 'site') && holdsBrowserSlot(file, env));
       } catch { return false; } // The copy finished or is unreadable. flock still applies.
     };
     if (!waiting.some(active)) return;
@@ -1399,8 +1429,10 @@ export function runSerial(check, options, giveWay, execute = runShell) {
   const env = { ...options.env, E2E_CAMPAIGN_ID: randomBytes(16).toString('hex'), E2E_SITE_SHARDS: String(count) };
   let durationMs = 0;
   for (let i = 1; i <= count; i++) {
-    giveWay(options.cwd);
-    const result = execute(check.command + ' -- run --shard ' + i + '/' + count, { ...options, env });
+    const command = check.command + ' -- run --shard ' + i + '/' + count;
+    const lane = check.name === 'testerarmy-site' ? macLane(command, options.cwd, env, options.platform ?? process.platform) : null;
+    giveWay(options.cwd, lane);
+    const result = execute(command, { ...options, env });
     durationMs += result.durationMs;
     if (result.status !== 0 || result.killed) return { ...result, status: result.status || 1, durationMs };
   }
@@ -1417,7 +1449,7 @@ const PARALLEL_RUNNER = `
 const { spawn } = require('node:child_process');
 const { readFileSync, writeFileSync } = require('node:fs');
 const file = process.argv[2];
-const { shell, checks, fixedEnv, concurrency } = JSON.parse(readFileSync(file, 'utf8'));
+const { shell, checks, fixedEnv, concurrency, order } = JSON.parse(readFileSync(file, 'utf8'));
 const run = (check, index) => new Promise((resolve) => {
   const started = Date.now();
   let finished = false;
@@ -1437,7 +1469,7 @@ const run = (check, index) => new Promise((resolve) => {
 let next = 0;
 const worker = async () => {
   while (next < checks.length) {
-    const index = next++;
+    const index = order[next++];
     const result = await run(checks[index], index);
     if (result.status !== 0 || result.killed) process.exitCode = 1;
   }
@@ -1451,7 +1483,15 @@ export function runParallel(checks, { cwd, env, fixedEnv, log, shell, tmp, execu
   const boundedBatch = checks.every(check => check.shareBuild) && browsing(cwd, env, process.platform);
   const concurrency = boundedBatch ? Math.min(4, checks.length) : checks.length;
   if (boundedBatch) log(PREFIX + ' PR alongside browser: up to ' + concurrency + ' checks at once in the build slot.');
-  writeFileSync(file, JSON.stringify({ shell, checks, fixedEnv, concurrency }));
+  // History may only permute launch order. Keep the original indices for
+  // receipts, errors and proof entries, even if a long check finishes last.
+  const order = checks.map((_, i) => i);
+  if (concurrency < checks.length && env.VERIFY_LOCAL_COMMON_DIR) {
+    const history = pastDurations(env.VERIFY_LOCAL_COMMON_DIR);
+    const estimate = i => history.get(checks[i].name)?.ms ?? 0;
+    order.sort((a, b) => estimate(b) - estimate(a));
+  }
+  writeFileSync(file, JSON.stringify({ shell, checks, fixedEnv, concurrency, order }));
   writeFileSync(runner, PARALLEL_RUNNER);
   const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
   const batch = execute(`${quote(process.execPath)} ${quote(runner)} ${quote(file)}`, { cwd, env, log, shell, boundedBatch });
@@ -2247,7 +2287,7 @@ async function runVerify(kind, argv = [], {
     const fixedEnv = { ...worktree.env, ...scopeEnv, VERIFY_LOCAL_KIND: kind, VERIFY_LOCAL_SHA: sha, VERIFY_LOCAL_TREE: tree };
     log(`${PREFIX} parallel: ${pending.map(({ check }) => check.name).join(', ')} (one heavy step).`);
     giveWay(worktree.dir);
-    const runs = runParallel(pending.map(({ check }) => ({ command: check.command, env: check.env, shareBuild: check.shareBuild })), {
+    const runs = runParallel(pending.map(({ check }) => ({ name: check.name, command: check.command, env: check.env, shareBuild: check.shareBuild })), {
       cwd: worktree.dir, tmp: worktree.tmp, env: { ...env, ...fixedEnv }, fixedEnv, log, shell, execute: runStep,
     });
     pending.forEach(({ entry }, index) => {
