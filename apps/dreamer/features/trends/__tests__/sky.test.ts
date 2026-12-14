@@ -14,7 +14,7 @@ import {
   spreadStars,
   type DreamSky,
 } from '../sky';
-import { fullMoonMorningKey, fullMoonsBetween } from '@/apps/dreamer/core/dream/fullMoon';
+import { fullMoonMorningKey, fullMoonsBetween, isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { getPeriodSymbols } from '../symbols';
 import type { DreamAnalysis, DreamSymbolInsight } from '@/apps/dreamer/core/types';
@@ -330,6 +330,19 @@ describe('the sky\'s full moons', () => {
     expect(night).toBeDefined();
     expect(sky.nights.indexOf(night!)).toBe(Math.round((morning - range.start) / (24 * 60 * 60 * 1000)));
     expect(latestSkyFullMoon(sky)?.at).toBe(moon);
+  });
+
+  it('keeps silver stars on older nights even when their full moon has left the rail', () => {
+    const start = new Date(2022, 0, 1).getTime();
+    const end = new Date(2026, 9, 31).getTime();
+    const entries = fullMoonsBetween(start, end).flatMap(at => {
+      const [y, m, d] = fullMoonMorningKey(at).split('-').map(Number);
+      return [0, 1].map(delta => ({ ...night(1, []), id: new Date(y, m - 1, d + delta, 8).getTime() }));
+    });
+    const sky = buildDreamSky(entries.reverse(), { start, end }, []);
+    expect(sky.fullMoons).toHaveLength(MAX_SKY_FULL_MOONS);
+    expect(sky.stars.filter(star => star.fullMoon).length).toBeGreaterThan(MAX_SKY_FULL_MOONS);
+    expect(sky.stars.map(s => s.fullMoon)).toEqual(sky.stars.map(s => isFullMoonDream(s.dream.id)));
   });
 
   it('marks none in a span between two full moons', () => {

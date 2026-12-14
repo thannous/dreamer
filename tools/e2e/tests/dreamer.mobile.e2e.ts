@@ -3,6 +3,7 @@ import { expect, type TestFixtures } from 'e2e';
 import { tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
+import { recordSkyFrames } from '../test-support/sky-frames';
 import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingHome, billingSettings, submitIosSearch, billingGuest, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, tapClearOfActionDock, dismissCaptureKeyboard, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
@@ -576,6 +577,25 @@ test('Dreamer release every destination opens in system dark mode', {
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true }).first()).toBeVisible();
   await screen.getByTestId('tab.stats', { visible: true }).tap();
   await shown('screen.trends', 'trends-dark');
+  await screen.scrollUntilVisible(screen.getByTestId('trends.orbit.summary', { visible: true }));
+  await shown('trends.orbit.scene', 'planetarium');
+  if (platform === 'android' && process.env.E2E_ANDROID_SKY_FRAMES === '1') {
+    await recordSkyFrames(screen);
+    await shown('trends.orbit.scene', 'planetarium-after-gesture');
+  }
+  await billingTap(screen, 'trends.voyage.passages', 'up');
+  await shown('trends.passages', 'passages');
+  await billingTap(screen, 'trends.voyage.aurora');
+  await shown('trends.aurora', 'aurora');
+  await billingTap(screen, 'trends.voyage.print');
+  await screen.scrollUntilVisible(screen.getByTestId('trends.print.month', { visible: true }), { direction: 'up' });
+  await shown('trends.print', 'monthly-print');
+  await expect(screen.getByTestId('trends.print.title', { visible: true })).toBeVisible();
+  if (await screen.getByTestId('trends.print.month.previous').count()) {
+    await billingTap(screen, 'trends.print.month.previous');
+    await shown('trends.print.engraving', 'previous-print');
+  }
+  await billingTap(screen, 'trends.voyage.map');
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);
   await shown('trends.sky.canvas', 'orbital-sky-dark');

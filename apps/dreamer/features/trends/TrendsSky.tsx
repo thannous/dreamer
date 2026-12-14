@@ -226,8 +226,8 @@ export function TrendsSky({
   const told = symbolsLens ? { story, idle: constellations.length === 0 ? t('trends.sky.waiting') : null, link: symbolLink } : explore;
 
   return (
-    <View className="gap-5" testID="trends.section.sky" accessible={false} accessibilityRole="none">
-      <TrendsSectionHead title={t('trends.section.sky')} subtitle={basis} />
+    <View className="gap-5" testID="trends.sky.timeline" accessible={false} accessibilityRole="none">
+      <TrendsSectionHead title={t('trends.voyage.map')} subtitle={basis} />
       <View className="gap-2">
         <View
           ref={canvas}

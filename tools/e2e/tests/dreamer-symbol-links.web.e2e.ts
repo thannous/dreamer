@@ -204,6 +204,9 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await settledMotion(browser);
     await app.screenshot('trends-returning-symbols');
 
+    const map = screen.getByTestId('trends.voyage.map', { visible: true });
+    await map.scrollIntoView();
+    await map.tap();
     const skyWater = screen.getByTestId('trends.sky.constellation.d.water', { visible: true });
     await skyWater.scrollIntoView();
     await screen.getByTestId('trends.sky.constellation.p.guiding-light', { visible: true }).tap();

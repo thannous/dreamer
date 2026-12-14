@@ -239,12 +239,163 @@ test('each door opens the journal on exactly those dreams, and the period change
   await expect(journalItems(page).filter({ hasText: 'The Broken Mirror' })).toHaveCount(0);
 });
 
+test('the monthly print gallery remains reachable when the selected period has no dreams', async ({ page }) => {
+  await startGuest(page);
+  await signInPlus(page);
+  await page.clock.setFixedTime(new Date('2026-11-15T12:00:00Z'));
+  await openTrends(page);
+  await expect(page.getByTestId('trends.period.30')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('trends.voyage')).toHaveCount(0);
+  await expect(page.getByTestId('trends.voyage.map')).toHaveCount(0);
+  await page.getByTestId('trends.voyage.print').click();
+  await expect(page.getByTestId('trends.print.month')).toHaveText('October 2026');
+  await page.getByTestId('trends.print.tile.9').click();
+  await expect(page.getByTestId('trends.print.month')).toHaveText('September 2026');
+  await page.getByTestId('trends.voyage.print').click();
+  await expect(page.getByTestId('trends.print')).toHaveCount(0);
+  await page.getByTestId('trends.period.all').click();
+  await expect(page.getByTestId('trends.voyage')).toBeVisible();
+});
+
+test('the monthly print gallery follows each journal year and only illustrates a closed month on request', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    const make = (year: number, month: number, day: number, motif: string) => {
+      const id = new Date(year, month - 1, day, 7).getTime();
+      return {
+        id, title: 'The ' + motif, transcript: 'A quiet morning', dreamType: 'Symbolic Dream', theme: 'mystical',
+        isAnalyzed: true, analyzedAt: id + 3000, analysisStatus: 'done', interpretation: 'A familiar place',
+        symbols: ['forest', motif].map(name => ({ name, symbolId: name, meaning: 'A memory' })),
+        emotions: [{ name: 'Serenity', insight: 'Calm' }], chatHistory: [], imageUrl: '', shareableQuote: '',
+      };
+    };
+    localStorage.setItem('noctalia_mock_dogfood_v1:gemini_dream_journal_dreams', JSON.stringify([
+      make(2026, 10, 1, 'door'), make(2026, 9, 28, 'deer'), make(2026, 9, 7, 'deer'), make(2025, 9, 9, 'door'),
+    ]));
+    localStorage.setItem('noctalia.aiConsent.v2', 'granted');
+  });
+  await startGuest(page);
+  await signInPlus(page);
+  await openTrends(page);
+  const control = (name: string) => page.getByTestId('trends.print.' + name);
+  await page.getByTestId('trends.voyage').scrollIntoViewIfNeeded();
+  await page.getByTestId('trends.voyage.print').click();
+  await expect(control('title')).toHaveText('The door in the pines');
+  // The unselected month needs only tile-sized layers. The selected print keeps its detail.
+  await expect.poll(() => control('tile.9').evaluate(el =>
+    Array.from(el.querySelectorAll('img'), image => image.naturalWidth),
+  )).toEqual([168, 168]);
+  await expect.poll(() => control('art').evaluate(el =>
+    Array.from(el.querySelectorAll('img')).filter(image => image.naturalWidth >= 660).length,
+  )).toBeGreaterThanOrEqual(2);
+  await expect(control('create')).toHaveCount(0);
+  await control('tile.9').click();
+  await expect(control('title')).toHaveText('The stag in the clearing');
+  await expect(control('story')).toContainText('2 dreams');
+  await info.attach('personal-month', { body: await page.getByTestId('trends.print').screenshot(), contentType: 'image/png' });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await control('create').click();
+  await expect(control('disclosure')).toContainText('Google Gemini');
+  await expect.poll(() => control('disclosure').evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.left >= 0 && box.right <= innerWidth && el.scrollWidth <= el.clientWidth;
+  })).toBe(true);
+  await page.getByTestId('trends.print').getByRole('button', { name: 'Cancel' }).click();
+  await expect(control('edition')).toHaveCount(0);
+  await control('create').click();
+  await control('confirm').click();
+  await expect(control('edition')).toHaveText('Simulated AI edition');
+  await control('year.previous').click();
+  await expect(control('month')).toHaveText('September 2025');
+  await expect(control('title')).toHaveText('The door in the pines');
+  await expect(control('edition')).toHaveCount(0);
+  await control('year.next').click();
+  await control('tile.9').click();
+  await expect(control('edition')).toHaveText('Simulated AI edition');
+  await expect(control('create')).toHaveCount(0);
+  await control('star.0').click();
+  await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('The deer');
+});
+
 for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`the planetarium links real entries, feelings and calendar prints with motion ${motion}`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await startGuest(page);
+    await signInPlus(page);
+    await openTrends(page);
+    const voyage = page.getByTestId('trends.voyage');
+    await voyage.scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('trends.orbit.summary')).toHaveText('8 dreams');
+    await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(6);
+    await expect(page.getByTestId('trends.sky.canvas')).toHaveCount(0);
+    await expect(page.getByTestId('trends.orbit.dream.5')).toHaveAccessibleName(/The Infinite Library/);
+    const rotation = () => page.getByTestId('trends.orbit.planet').evaluate(el => getComputedStyle(el).transform);
+    const orbitPaused = () => page.getByTestId('trends.orbit.planet').evaluate(async el => {
+      const before = getComputedStyle(el).transform;
+      for (let frame = 0; frame < 8; frame++) await new Promise(resolve => requestAnimationFrame(resolve));
+      return getComputedStyle(el).transform === before;
+    });
+    const initial = await rotation();
+    await info.attach('planetarium', { body: await voyage.screenshot(), contentType: 'image/png' });
+    if (motion === 'reduce') expect(await rotation()).toBe(initial);
+    else {
+      await expect.poll(rotation).not.toBe(initial);
+      // The title and tabs are still visible. The actual orbit has passed the edge.
+      await page.getByTestId('trends.voyage.orbit').evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+      await expect(voyage).toBeInViewport();
+      await expect(page.getByTestId('trends.orbit.scene')).not.toBeInViewport();
+      await expect.poll(orbitPaused).toBe(true);
+      const paused = await rotation();
+      await voyage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect.poll(rotation).not.toBe(paused);
+    }
+    // Hit the moving moon at its projected centre, without waiting for it to be still.
+    const moon = await page.getByTestId('trends.orbit.dream.5').boundingBox();
+    if (!moon) throw new Error('The most recent dream has no position');
+    await page.mouse.click(moon.x + moon.width / 2, moon.y + moon.height / 2);
+    await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('The Infinite Library');
+    await expect.poll(orbitPaused).toBe(true);
+    const underPreview = await rotation();
+    await page.getByTestId('trends.preview.close').click();
+    if (motion !== 'reduce') await expect.poll(rotation).not.toBe(underPreview);
+    await voyage.getByRole('button', { name: 'Previous', exact: true }).click();
+    await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(2);
+    await page.getByTestId('trends.voyage.passages').click();
+    await expect(page.getByTestId('trends.passages.gap')).toHaveText('14 nights apart');
+    await expect(page.getByTestId('trends.passages.dream.0')).toHaveAccessibleName(/The Broken Mirror/);
+    await expect(page.getByTestId('trends.passages.dream.1')).toHaveAccessibleName(/The Infinite Library/);
+    await page.getByTestId('trends.passages.gap.next').click();
+    await expect(page.getByTestId('trends.passages.gap')).toHaveText('2 nights apart');
+    await page.getByTestId('trends.voyage.aurora').click();
+    await expect(page.getByTestId('trends.aurora.emotion')).not.toBeEmpty();
+    await expect(page.getByTestId('trends.aurora.play')).toHaveCount(motion === 'reduce' ? 0 : 1);
+    await page.getByTestId('trends.aurora.star.0').click();
+    await expect(page.getByTestId('trends.aurora.position')).toHaveText(/^1 \/ /);
+    await page.getByTestId('trends.voyage.print').click();
+    await expect(page.getByTestId('trends.print.month')).toHaveText('October 2026');
+    await expect(page.getByTestId('trends.print.title')).not.toBeEmpty();
+    await expect(page.getByTestId('trends.print.tile.10')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('trends.print.summary')).toHaveText('1 dream · 1 night');
+    await page.getByTestId('trends.print').getByRole('button', { name: 'Previous', exact: true }).click();
+    await expect(page.getByTestId('trends.print.summary')).toHaveText('7 dreams · 7 nights');
+    const trace = page.getByTestId('trends.print.replay');
+    if (motion === 'reduce') await expect(trace).toHaveCount(0);
+    else {
+      await trace.click();
+      await expect(page.getByTestId(/^trends\.print\.star\./)).toHaveCount(1);
+      await trace.click();
+    }
+    await expect(page.getByTestId(/^trends\.print\.star\./)).toHaveCount(6);
+    await page.getByTestId('trends.print.page.next').click();
+    await page.getByTestId('trends.print.star.0').click();
+    await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('Ocean of Stars');
+  });
+
   test(`the orbital sky previews and opens the dream beneath its star with motion ${motion}`, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: motion });
     await startGuest(page);
     await signInPlus(page);
     await openTrends(page);
+    await page.getByTestId('trends.voyage.map').click();
     const canvas = page.getByTestId('trends.sky.canvas');
     await canvas.scrollIntoViewIfNeeded();
     await expect.poll(() => canvas.locator('img').evaluateAll((images) =>
@@ -291,7 +442,8 @@ test('the sky names its time, its marks and its full moon, and its lenses light 
   await startGuest(page);
   await signInPlus(page);
   await openTrends(page);
-  const section = page.getByTestId('trends.section.sky');
+  await page.getByTestId('trends.voyage.map').click();
+  const section = page.getByTestId('trends.sky.timeline');
   const caption = page.getByTestId('trends.sky.caption');
   await page.getByTestId('trends.sky.canvas').scrollIntoViewIfNeeded();
 
@@ -414,6 +566,7 @@ test('the next star waits for today’s dream, opens the capture, and the new dr
   await signInPlus(page);
   await page.clock.setFixedTime(new Date('2026-10-03T12:00:00Z'));
   await openTrends(page);
+  await page.getByTestId('trends.voyage.map').click();
   const next = page.getByTestId('trends.sky.next');
   await page.getByTestId('trends.sky.canvas').scrollIntoViewIfNeeded();
   await expect(next).toHaveCount(1);
@@ -461,6 +614,7 @@ test('the next star waits for today’s dream, opens the capture, and the new dr
     await page.getByTestId('trends.section.period').scrollIntoViewIfNeeded();
     await artifact(page, info, 'populated-long-labels-de-320', SECTIONS);
     // The sky's longer German marks and lenses stay within the screen too.
+    await page.getByTestId('trends.voyage.map').click();
     await page.getByTestId('trends.sky.lens').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('trends.sky.lens.emotions')).toHaveText('Gefühle');
     await artifact(page, info, 'sky-long-labels-de-320', ['trends.section.sky', 'trends.sky.axis', 'trends.sky.legend', 'trends.sky.lens']);

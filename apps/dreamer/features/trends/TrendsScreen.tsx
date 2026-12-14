@@ -30,7 +30,8 @@ import { TrendsMoonLetters } from '@/apps/dreamer/features/trends/TrendsMoonLett
 import { TrendsNights } from '@/apps/dreamer/features/trends/TrendsNights';
 import { TrendsPeriodSwitch } from '@/apps/dreamer/features/trends/TrendsPeriodSwitch';
 import { TrendsReturns } from '@/apps/dreamer/features/trends/TrendsReturns';
-import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
+import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
+import { SkyPreviewOpen } from '@/apps/dreamer/features/trends/useSkyVisible';
 import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
 import { useTrendsReveal } from '@/apps/dreamer/features/trends/useTrendsReveal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -136,7 +137,9 @@ export function TrendsScreen() {
   const week = dreamPreview?.week;
   return (
     <>
-      <TrendsScreenContent onPreview={showPreview} />
+      <SkyPreviewOpen.Provider value={dreamPreview !== null}>
+        <TrendsScreenContent onPreview={showPreview} />
+      </SkyPreviewOpen.Provider>
       {dreamPreview && (
         <TrendsDreamPreview dreams={dreamPreview.dreams} onClose={closePreview}
           onOpenDream={openPreviewDream} onOpenWeek={week ? () => openWeek(week) : undefined} />
@@ -257,7 +260,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
   }), [shortDate, t]);
 
   const { nightsRef, returnsRef, skyRef, nightsLit, returnsLit, skyLit, onRevealLayout, onRevealScroll } =
-    useTrendsReveal(loaded && !trends.empty, trends.count > 0);
+    useTrendsReveal(loaded && !trends.empty, !trends.empty);
   const handleScroll = useHeaderScroll(onRevealScroll);
 
   // A replay is watched on the sky itself: the page brings the whole canvas into sight
@@ -459,9 +462,10 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
     </View>
   );
 
-  const skySection = trends.count > 0 ? (
+  const skySection = (
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
-      <TrendsSky sky={sky} lit={skyLit} onScreen={onScreen} reduced={reduced}
+      <SkyJourney sky={sky} journal={dreams} lit={skyLit} onScreen={onScreen && openSymbol === null} reduced={reduced}
+        language={currentLang} today={today} printOwner={tier === 'plus' && !quotaLoading && !quotaError ? user?.id : undefined}
         t={t} formatNumber={formatNumber}
         formatDate={formatDate} onOpenDream={previewDream}
         onOpenUnanalyzed={() => openJournal(trends, { analysis: 'unanalyzed' })}
@@ -470,7 +474,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
         onCaptureDream={capture} onOpenMoonLetter={user ? openMoonLetter : undefined}
         period={rangeLabel} bringIntoView={bringSkyIntoView} />
     </View>
-  ) : null;
+  );
 
   const constellationsSection = (
     <View className="gap-5 border-t border-line pt-7">
