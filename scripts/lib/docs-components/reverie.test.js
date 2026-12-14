@@ -4,6 +4,7 @@ const manifest = require('../../../data/site-manifest.json');
 const copy = require('../../../docs-src/experience/reverie-copy.json');
 const { siteConfig } = require('../docs-site-config');
 const { createRenderContext } = require('./context');
+const { renderFooter } = require('./footer');
 const { renderNavigation } = require('./navigation');
 const { renderReverie } = require('./reverie');
 const { motifFor } = require('./reverie-themes');
@@ -54,7 +55,8 @@ it.each(siteConfig.languages)('renders one localized %s launcher hidden until th
   const entryId = 'page.voice-dream-journal';
   const context = createRenderContext({ manifest, entryId, meta: { lang, layout: 'content' } });
   const page = document.createElement('div');
-  page.innerHTML = renderNavigation(context);
+  page.innerHTML = renderNavigation(context) + renderFooter(context);
+  expect(page.querySelector('#navbar .rv-open')).toBeNull();
   const buttons = page.querySelectorAll('button.rv-open');
   expect(buttons).toHaveLength(1);
   const [button] = buttons;

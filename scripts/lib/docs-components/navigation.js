@@ -1,7 +1,6 @@
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
 const { getAndroidStoreUrl, getLanguageTag, getWebAppUrl, siteConfig } = require('../docs-site-config');
 const { explorationLinks, renderExploreLink } = require('./exploration');
-const { renderReverie } = require('./reverie');
 const { escapeHtml } = require('../docs-source-utils');
 
 function downloadAppLabel(lang) {
@@ -59,7 +58,7 @@ function renderLanguageDropdown({ entry, lang, locales }) {
     .join('\n');
 }
 
-function renderMobileMenuPanel(context, links, about) {
+function renderMobileMenuPanel(context, links) {
   const { entry, lang, locale, locales } = context;
   const downloadLabel = downloadAppLabel(lang);
   const webAppHref = getWebAppUrl({ medium: 'nav' });
@@ -79,7 +78,6 @@ function renderMobileMenuPanel(context, links, about) {
     '        <div id="mobileMenuPanel" class="hidden px-4 pb-4 pt-2">',
     '            <div class="mobile-menu-surface rounded-2xl py-2">',
     navLinks,
-    about,
     `                <a${conversionLink(context, 'nav-mobile', 'play')} href="${getAndroidStoreUrl(lang)}" class="${linkClass} text-dream-salmon" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(downloadLabel)}</a>`,
     `                <a${conversionLink(context, 'nav-mobile', 'web')} href="${webAppHref}" class="${linkClass} noctalia-premium-webapp-mobile" rel="noopener">${escapeHtml(locale.webAppCta)}</a>`,
     '                <div class="border-t border-white/10 mt-2 pt-2">',
@@ -102,8 +100,6 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
   const languageLabel = languageSwitcherLabel(lang);
   const menuLabel = mobileMenuLabel(lang);
 
-  const about = context.hasRoute('page.about', lang)
-    ? `<a class="noctalia-premium-action noctalia-premium-about" href="${context.routePath('page.about')}">${escapeHtml(locale.about)}</a>` : '';
   const desktopLinks = links.map(link => renderExploreLink(link)).join('\n');
   const navClasses = [
     'fixed w-full z-50 top-0 left-0 transition-colors duration-300 py-4 noctalia-premium-nav',
@@ -118,11 +114,9 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
     '            </a>',
     '            <div id="navDesktopLinks" class="noctalia-premium-links flex items-center text-sm font-sans text-purple-100/80">',
     desktopLinks,
-    about,
     '            </div>',
     ...(searchButton ? [searchButton] : []),
     '            <div class="noctalia-premium-nav-actions flex items-center gap-3">',
-    renderReverie(context),
     '                <div id="navDesktopLangDropdown" class="language-dropdown-wrapper relative">',
     `                    <button type="button" class="px-3 py-2 rounded-full text-sm text-purple-100/80 hover:text-white transition-colors flex items-center gap-2" aria-haspopup="true" aria-expanded="false" aria-label="${escapeHtml(languageLabel)}" id="languageDropdownButton">`,
     '                        <i data-lucide="languages" class="w-4 h-4"></i>',
@@ -142,7 +136,7 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
     '            </div>',
     '        </div>',
     '        <div id="mobileMenuBackdrop" class="hidden mobile-menu-backdrop" aria-hidden="true"></div>',
-    renderMobileMenuPanel(context, links, about),
+    renderMobileMenuPanel(context, links),
     '    </nav>',
   ].join('\n');
 }

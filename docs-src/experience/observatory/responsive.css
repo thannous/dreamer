@@ -126,7 +126,6 @@
   html.ob-page { --ob-safe-bottom: max(var(--oh-space-4), env(safe-area-inset-bottom)); }
   .ob-page:where(:not(.ob-exploring)) .noctalia-premium-nav-inner, .ob-page:where(:not(.ob-exploring)) .noctalia-premium-nav-actions { gap: 0; }
   .ob-page .ob-search:not([hidden]) { background: none; border: 0; }
-  .ob-page:where(:not(.ob-exploring)) .rv-open span { display: none; }
   .ob-page .oh-dream-write:not([hidden]) { background: transparent; border: 0; }
   .ob-page:where(:not(.ob-exploring)) .noctalia-premium-brand-text { font-size: clamp(1.05rem, 5.3vw, 1.45rem); }
   .ob-kicker, .ob-kicker span { gap: var(--oh-space-3); font-size: 0.7rem; }

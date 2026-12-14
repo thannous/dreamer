@@ -1,20 +1,27 @@
-/* The star opens the same reader from every published page. */
+/* A reading invitation beside the dream, or after the article. */
 .rv-open {
-  display: inline-flex;
+  position: relative;
+  display: flex;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--oh-gutter));
+  margin: var(--oh-space-8) auto;
+  border: 1px solid var(--oh-line-strong);
   align-items: center;
   justify-content: center;
   gap: var(--oh-space-2);
   min-height: var(--oh-control);
   min-width: var(--oh-control);
-  padding-inline: var(--oh-space-3);
+  padding: var(--oh-space-3) var(--oh-space-5);
   border-radius: var(--oh-radius-pill);
   color: var(--oh-champagne-light);
-  font: 400 var(--oh-text-sm)/1 var(--oh-font-body);
+  font: 400 var(--oh-text-base)/1.3 var(--oh-font-body);
   background: radial-gradient(ellipse at 23% 60%, var(--oh-champagne-12), transparent 76%), var(--oh-reading-shade);
   text-shadow: 0 1px 5px var(--oh-ink);
   transition: background-color var(--oh-normal);
 }
+.atlas-reading .rv-open { margin: var(--oh-space-5) 0 0; max-width: 100%; }
 .rv-open[hidden] { display: none; }
+.rv-open:focus-visible { outline: 2px solid var(--oh-champagne); outline-offset: var(--oh-space-1); }
 .rv-notice {
   position: fixed;
   z-index: 100;
@@ -28,26 +35,15 @@
   border-radius: var(--oh-radius-md);
 }
 @media (scripting: enabled) {
-  .rv-open[hidden] { display: inline-flex; visibility: hidden; }
+  .rv-open[hidden] { display: flex; visibility: hidden; }
 }
-.rv-open svg { color: var(--oh-champagne); filter: drop-shadow(0 0 .45rem var(--oh-star-glow)); }
+.rv-open svg { flex: none; color: var(--oh-champagne); filter: drop-shadow(0 0 .45rem var(--oh-star-glow)); }
 .rv-open:is(:hover, :focus-visible) { background-color: var(--oh-glass); }
 @media (prefers-reduced-motion: no-preference) {
   .rv-open svg { transition: transform var(--oh-reveal) var(--oh-ease-out); }
   .rv-open:is(:hover, :focus-visible) svg { transform: rotate(20deg) scale(1.09); }
   .rv-open[aria-busy] svg { animation: rv-turn 1.5s linear infinite; }
   @keyframes rv-turn { to { transform: rotate(1turn); } }
-}
-@media (min-width: 60.001rem) and (max-width: 71rem), (max-width: 22.5rem) {
-  .rv-open { padding-inline: 0; }
-  .rv-open span { display: none; }
-}
-@media (min-width: 60.001rem) and (max-width: 68rem) {
-  .noctalia-premium-nav-inner, .noctalia-premium-nav-actions { gap: var(--oh-space-2); }
-  .noctalia-premium-links { gap: var(--oh-space-3); font-size: .8125rem; }
-}
-@media (max-width: 24rem) {
-  .noctalia-premium-nav-actions, .noctalia-premium-nav-inner { gap: var(--oh-space-1); }
 }
 .rv-light {
   position: absolute;

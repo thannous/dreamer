@@ -1,3 +1,4 @@
+const { renderReverie } = require('./reverie');
 const { escapeHtml } = require('../docs-source-utils');
 
 // Coordinates and symbol IDs are shared with the flight animation. Translations
@@ -102,7 +103,8 @@ function renderDreamWriter(copy) {
     </dialog>`;
 }
 
-function renderDreams({ landingDreams: copy, landingSymbols: names }) {
+function renderDreams(context) {
+  const { landingDreams: copy, landingSymbols: names } = context.meta;
   const entries = DREAMS.map(dream => renderEntry(dream, copy, names));
   const understand = escapeHtml(copy.understand);
   const dust = Array.from({ length: 40 }, (_, i) =>
@@ -126,6 +128,7 @@ function renderDreams({ landingDreams: copy, landingSymbols: names }) {
         <p class="oh-h2 oh-dreams-closing reveal">${understand}</p>
       </div>
     </div>
+    ${renderReverie(context)}
     ${renderDreamWriter(copy)}
   </section>
   <section class="oh-section oh-understand" data-chapter="understanding">

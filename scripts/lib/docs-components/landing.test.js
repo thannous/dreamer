@@ -47,6 +47,7 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
   const copy = meta.landingHero;
   const page = document.createElement('div');
   page.innerHTML = renderLanding(body, context);
+  expect(page.querySelectorAll('.oh-dreams .rv-open')).toHaveLength(1);
   const hero = page.querySelector('header');
   const text = node => node.textContent.trim();
   expect(Array.from(hero.querySelectorAll('h1 span'), text)).toEqual([copy.title, copy.accent]);

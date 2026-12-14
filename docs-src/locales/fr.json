@@ -11,12 +11,14 @@
   "accountDeletion": "Suppression de compte",
   "explore": {
     "articles": "Articles",
-    "articlesHint": "Comprendre le sommeil",
     "guides": "Guides",
-    "guidesHint": "Explorer un thème",
-    "dictionary": "Dictionnaire",
-    "dictionaryHint": "Retrouver un symbole",
-    "mapHint": "Explorer par lieu"
+    "understand": "Comprendre mes rêves",
+    "understandHint": "Questions et articles",
+    "dictionaryName": "Dictionnaire",
+    "dictionary": "Chercher un symbole",
+    "dictionaryHint": "Le dictionnaire de A à Z",
+    "map": "Guide interactif",
+    "mapHint": "Cinq thèmes à explorer"
   },
   "resources": "Ressources",
   "blog": "Blog",

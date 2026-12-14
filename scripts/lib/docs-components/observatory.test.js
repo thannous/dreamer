@@ -72,7 +72,7 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
     expect(flat(page.querySelector('#ob-instruction'))).toBeTruthy();
     expect(page.querySelectorAll('#navbar')).toHaveLength(1);
     expect(page.querySelector('#atlas [data-explore]')).toBeNull();
-    expect(page.querySelector('#navDesktopLinks [aria-current="location"]').dataset.explore).toBe('articles');
+    expect(page.querySelector('#navDesktopLinks [aria-current="location"]').dataset.explore).toBe('understand');
     expect(page.querySelector('#navDesktopLinks [data-open-atlas]').hash).toBe('#atlas');
     expect(page.querySelector('#atlas .ob-tools .ob-resume').hash).toBe('#article');
     expect(page.querySelector('#mobileMenuPanel [data-open-atlas]').hash).toBe('#atlas');
@@ -145,7 +145,7 @@ it.each([
   const target = manifest.collections.blog.entries[story].locales.fr.path + hash;
   const links = page.querySelectorAll(`#navbar a[href="${target}"]`);
   expect(links).toHaveLength(2);
-  expect(page.querySelector('#navDesktopLinks .noctalia-nav-map').getAttribute('aria-label')).toBe('Carte des rêves');
+  expect(page.querySelector('#navDesktopLinks .noctalia-nav-map').getAttribute('aria-label')).toBe('Guide interactif');
 });
 
 it('binds distinct responsive covers to the three library links without preloading them', () => {

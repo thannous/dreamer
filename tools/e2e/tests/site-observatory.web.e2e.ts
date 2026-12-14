@@ -39,7 +39,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 480, height: 320 }
         switches.every(button => parseFloat(getComputedStyle(button).fontSize) > 0 ||
           button.querySelector('svg')!.getBoundingClientRect().width >= 16);
     })).toBe(true);
-    await expect(browser.locator('#ob-instruction')).toHaveText('Choisissez un lieu, puis une lecture.');
+    await expect(browser.locator('#ob-instruction')).toHaveText('Choisissez un thème, puis une lecture.');
     const effects = new Set<string>();
     for (const [name, question, target] of territories) {
       await screen.getByRole('button', { name, exact: true }).tap();
@@ -304,7 +304,7 @@ test('the observatory shares the site header and keeps the selected place across
   await expect(browser.locator('#navbar')).toHaveCount(1);
   const active = browser.locator('#navDesktopLinks [data-explore="map"][aria-current="page"]');
   await expect(active).toBeVisible();
-  await expect(browser.locator('#navDesktopLinks .noctalia-premium-about')).toBeVisible();
+  await expect(browser.locator('#navbar .rv-open, #navbar a[href="/fr/a-propos"]')).toHaveCount(0);
   await expect(browser.locator('#navbar .noctalia-premium-download:not(.noctalia-premium-webapp)')).toBeVisible();
   await browser.locator('.ob-forest').tap();
   await active.tap();
@@ -312,15 +312,16 @@ test('the observatory shares the site header and keeps the selected place across
   await expect(browser.locator('#navDesktopLangDropdown [hreflang="en"][href$="#atlas-forest"]')).toBeVisible();
   await browser.keyboard.press('Escape');
   await expect(browser.locator('.ob-explorer[open] #languageDropdownButton[aria-expanded="false"]')).toBeVisible();
-  await browser.locator('#navbar .rv-open').tap();
-  await expect(browser.locator('.rv-reader[open]')).toBeVisible();
-  await browser.keyboard.press('Escape');
-  await expect(browser.locator('.rv-reader[open]')).toHaveCount(0);
   await expect(browser.locator('.ob-explorer[open] .ob-forest[aria-pressed="true"]')).toBeVisible();
   await browser.locator('.ob-tools .ob-resume').tap();
   await expect(browser.locator('#navbar .ob-search')).toBeVisible();
-  await expect(browser.locator('#navDesktopLinks [data-explore="articles"][aria-current="location"]')).toHaveCount(1);
+  await expect(browser.locator('#navDesktopLinks [data-explore="understand"][aria-current="location"]')).toHaveCount(1);
   await expect(browser.locator('#navbar [hreflang][href*="#atlas"]')).toHaveCount(0);
+  await expect(browser.locator('footer a[href="/fr/a-propos"]')).toHaveCount(1);
+  await browser.locator('button.rv-open').tap();
+  await expect(browser.locator('.rv-reader[open]')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('.rv-reader[open]')).toHaveCount(0);
 });
 
 test('the mobile navigation links the symbol, forest, guide shelf and reader', async ({ app, browser }) => {
@@ -339,7 +340,7 @@ test('the mobile navigation links the symbol, forest, guide shelf and reader', a
   await browser.keyboard.press('Escape');
   await expect(browser.locator('.ob-explorer[open] #atlas:not([inert])')).toBeVisible();
   await menu.tap();
-  await browser.locator('#mobileMenuPanel [data-explore="guides"]').tap();
+  await browser.locator('#mobileMenuPanel [data-explore="understand"]').tap();
   await expect(browser.locator('#navDesktopLinks .noctalia-nav-map')).toBeVisible();
   await browser.locator('#navDesktopLinks .noctalia-nav-map').tap();
   await expect(browser.locator('#atlas-library .ob-location')).toHaveText('LA BIBLIOTHÈQUE DES RÊVES');
