@@ -257,7 +257,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
   }), [shortDate, t]);
 
   const { nightsRef, returnsRef, skyRef, nightsLit, returnsLit, skyLit, onRevealLayout, onRevealScroll } =
-    useTrendsReveal(loaded && !trends.empty, trends.count > 0);
+    useTrendsReveal(loaded && !trends.empty, !trends.empty);
   const handleScroll = useHeaderScroll(onRevealScroll);
 
   // A replay is watched on the sky itself: the page brings the whole canvas into sight
@@ -459,7 +459,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
     </View>
   );
 
-  const skySection = trends.count > 0 ? (
+  const skySection = (
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className="border-t border-line pt-7">
       <SkyJourney sky={sky} journal={dreams} lit={skyLit} onScreen={onScreen} reduced={reduced}
         language={currentLang} today={today} printOwner={tier === 'plus' && !quotaLoading && !quotaError ? user?.id : undefined}
@@ -471,7 +471,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview }: { o
         onCaptureDream={capture} onOpenMoonLetter={user ? openMoonLetter : undefined}
         period={rangeLabel} bringIntoView={bringSkyIntoView} />
     </View>
-  ) : null;
+  );
 
   const constellationsSection = (
     <View className="gap-5 border-t border-line pt-7">

@@ -239,6 +239,24 @@ test('each door opens the journal on exactly those dreams, and the period change
   await expect(journalItems(page).filter({ hasText: 'The Broken Mirror' })).toHaveCount(0);
 });
 
+test('the monthly print gallery remains reachable when the selected period has no dreams', async ({ page }) => {
+  await startGuest(page);
+  await signInPlus(page);
+  await page.clock.setFixedTime(new Date('2026-11-15T12:00:00Z'));
+  await openTrends(page);
+  await expect(page.getByTestId('trends.period.30')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('trends.voyage')).toHaveCount(0);
+  await expect(page.getByTestId('trends.voyage.map')).toHaveCount(0);
+  await page.getByTestId('trends.voyage.print').click();
+  await expect(page.getByTestId('trends.print.month')).toHaveText('October 2026');
+  await page.getByTestId('trends.print.tile.9').click();
+  await expect(page.getByTestId('trends.print.month')).toHaveText('September 2026');
+  await page.getByTestId('trends.voyage.print').click();
+  await expect(page.getByTestId('trends.print')).toHaveCount(0);
+  await page.getByTestId('trends.period.all').click();
+  await expect(page.getByTestId('trends.voyage')).toBeVisible();
+});
+
 test('the monthly print gallery follows each journal year and only illustrates a closed month on request', async ({ page }, info) => {
   await page.addInitScript(() => {
     const make = (year: number, month: number, day: number, motif: string) => {

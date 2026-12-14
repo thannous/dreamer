@@ -98,6 +98,7 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
   const [choice, setChoice] = useState<string>();
   const { ref, visible: moving, onLayout } = useSkyVisible(lit && onScreen && !reduced);
   const props = { t, formatDate, formatNumber, moving, reduced, onOpenDream };
+  const hasStars = sky.stars.length > 0;
   const lastPrint = useRef(print);
   useEffect(() => {
     if (lastPrint.current === print) return;
@@ -107,33 +108,36 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
   return (
     <View testID="trends.section.sky" className="gap-3">
       <View ref={ref} onLayout={onLayout} collapsable={false}>
-        {print ? <SkyMonthlyPrint journal={journal} language={language} printOwner={printOwner} today={today} {...props} /> : (
+        {print ? <SkyMonthlyPrint journal={journal} language={language} printOwner={printOwner} today={today} {...props} /> : hasStars ? (
           <NightScene key={`${sky.start}:${sky.end}:${sky.stars.at(-1)?.dream.id}`} sky={sky} lit={lit} period={period}
             scene={sky.stars.length < 2 && scene === 'passages' ? 'orbit' : scene} setScene={setScene}
             choice={choice} setChoice={setChoice} {...props} />
-        )}
+        ) : null}
       </View>
       <View className="flex-row flex-wrap items-center justify-center gap-x-5">
         <PressableScale accessibilityRole="button" onPress={() => setPrint(value => !value)}
-          testID="trends.voyage.print" className="min-h-[44px] flex-row items-center">
+          testID="trends.voyage.print" accessibilityState={{ expanded: print }} className="min-h-[44px] flex-row items-center gap-1">
           <Text className="text-body-sm font-sans-medium text-champagne-on">
-            {t(print ? 'trends.voyage.back' : 'trends.voyage.print')}
+            {t(print && hasStars ? 'trends.voyage.back' : 'trends.voyage.print')}
           </Text>
+          {!hasStars ? <IconSymbol name={print ? 'chevron.up' : 'chevron.down'} size={14} color={skyInk.ochre} /> : null}
         </PressableScale>
-        <PressableScale accessibilityRole="button" accessibilityState={{ expanded: chart }}
-          testID="trends.voyage.map" onPress={() => setChart(value => !value)}
-          className="min-h-[44px] flex-row items-center gap-1">
-          <Text className="text-body-sm font-sans-medium text-champagne-on">{t('trends.voyage.map')}</Text>
-          <IconSymbol name={chart ? 'chevron.up' : 'chevron.down'} size={14} color={skyInk.ochre} />
-        </PressableScale>
-        {!chart && !sky.todayNoted ? (
+        {hasStars ? (
+          <PressableScale accessibilityRole="button" accessibilityState={{ expanded: chart }}
+            testID="trends.voyage.map" onPress={() => setChart(value => !value)}
+            className="min-h-[44px] flex-row items-center gap-1">
+            <Text className="text-body-sm font-sans-medium text-champagne-on">{t('trends.voyage.map')}</Text>
+            <IconSymbol name={chart ? 'chevron.up' : 'chevron.down'} size={14} color={skyInk.ochre} />
+          </PressableScale>
+        ) : null}
+        {(!hasStars || !chart) && !sky.todayNoted ? (
           <PressableScale accessibilityRole="button" accessibilityLabel={t('trends.sky.legend.next_label')}
             testID="trends.voyage.capture" onPress={onCaptureDream} className="min-h-[44px] justify-center">
             <Text className="text-body-sm font-sans-medium text-champagne-on">{t('trends.sky.legend.next')}</Text>
           </PressableScale>
         ) : null}
       </View>
-      {chart ? <TrendsSky {...timeline} /> : null}
+      {hasStars && chart ? <TrendsSky {...timeline} /> : null}
     </View>
   );
 }
