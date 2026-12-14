@@ -595,6 +595,9 @@ test('Dreamer release every destination opens in system dark mode', {
     await billingTap(screen, 'trends.print.month.previous');
     await shown('trends.print.engraving', 'previous-print');
   }
+  // Close the album before tapping the map. A tall print can leave that button under the floating tab bar.
+  await billingTap(screen, 'trends.voyage.print', 'up');
+  await expect(screen.getByTestId('trends.print')).toHaveCount(0);
   await billingTap(screen, 'trends.voyage.map');
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);

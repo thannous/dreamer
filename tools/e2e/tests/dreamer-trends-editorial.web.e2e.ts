@@ -257,6 +257,27 @@ test('the monthly print gallery remains reachable when the selected period has n
   await expect(page.getByTestId('trends.voyage')).toBeVisible();
 });
 
+test('the planetarium keeps one unanalysed dream without inventing a comparison or an emotion', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('noctalia_mock_dogfood_v1:gemini_dream_journal_dreams', JSON.stringify([{
+      id: new Date(2026, 9, 1, 7).getTime(), title: 'The first page', transcript: 'I open a book.',
+      analysisStatus: 'none', isAnalyzed: false, emotions: [], symbols: [], imageUrl: '', chatHistory: [],
+    }]));
+  });
+  await startGuest(page);
+  await signInPlus(page);
+  await openTrends(page);
+  await page.getByTestId('trends.voyage.heading').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('trends.orbit.summary')).toHaveText('1 dream');
+  await expect(page.getByTestId('trends.passages')).toHaveCount(0);
+  await expect(page.getByTestId('trends.aurora')).toHaveCount(0);
+  await page.getByTestId('trends.orbit.open').click();
+  await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('The first page');
+  await page.getByTestId('trends.preview.close').click();
+  await page.getByTestId('trends.voyage.print').click();
+  await expect(page.getByTestId('trends.print.summary')).toHaveText('1 dream · 1 night');
+});
+
 test('the monthly print gallery follows each journal year and only illustrates a closed month on request', async ({ page }, info) => {
   await page.addInitScript(() => {
     const make = (year: number, month: number, day: number, motif: string) => {
@@ -322,12 +343,22 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await startGuest(page);
     await signInPlus(page);
     await openTrends(page);
+    const dark = motion === 'no-preference';
+    await page.emulateMedia({ colorScheme: dark ? 'light' : 'dark' });
+    await selectTheme(page, dark ? 'dark' : 'light');
     const voyage = page.getByTestId('trends.voyage');
     const orbit = page.getByTestId('trends.orbit.scene');
     const centerOrbit = () => orbit.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.getByTestId('trends.voyage.heading').scrollIntoViewIfNeeded();
     await centerOrbit();
     await expect(voyage.getByRole('radio')).toHaveCount(0);
+    const background = () => page.getByTestId('trends.passages').evaluate(element => {
+      for (let current: Element | null = element; current; current = current.parentElement) {
+        const color = getComputedStyle(current).backgroundColor;
+        if (color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent') return color;
+      }
+    });
+    await expect.poll(background).toBe(dark ? 'rgb(8, 13, 32)' : 'rgb(245, 234, 219)');
     const order = await page.getByTestId('trends.section.sky').evaluate(el =>
       Array.from(el.querySelectorAll('[data-testid]'), child => child.getAttribute('data-testid')).filter(id =>
         ['trends.orbit.scene', 'trends.passages', 'trends.aurora', 'trends.voyage.print'].includes(id ?? '')));
@@ -338,6 +369,8 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(6);
     await expect(page.getByTestId('trends.sky.canvas')).toHaveCount(0);
     await expect(page.getByTestId('trends.orbit.dream.5')).toHaveAccessibleName(/The Infinite Library/);
+    await expect(page.getByTestId('trends.orbit.dream.4')).toHaveText(/30\s*Sep/);
+    await expect(page.getByTestId('trends.orbit.dream.5')).toHaveText(/02\s*Oct/);
     const rotation = () => page.getByTestId('trends.orbit.planet').evaluate(el => getComputedStyle(el).transform);
     const orbitPaused = () => page.getByTestId('trends.orbit.planet').evaluate(async el => {
       const before = getComputedStyle(el).transform;
@@ -367,7 +400,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     const underPreview = await rotation();
     await page.getByTestId('trends.preview.close').click();
     if (motion !== 'reduce') await expect.poll(rotation).not.toBe(underPreview);
-    await page.getByTestId('trends.orbit.page.previous').click();
+    await page.getByTestId('trends.orbit').getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(2);
     await page.getByTestId('trends.passages').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('trends.passages.gap')).toHaveText('14 nights apart');
@@ -378,7 +411,10 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await page.getByTestId('trends.aurora').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('trends.aurora.emotion')).not.toBeEmpty();
     await expect(page.getByTestId('trends.aurora.play')).toHaveCount(motion === 'reduce' ? 0 : 1);
+    await page.getByTestId('trends.aurora.star.1').click();
+    await expect(page.getByTestId('trends.aurora.emotion')).toHaveText('Fear');
     await page.getByTestId('trends.aurora.star.0').click();
+    await expect(page.getByTestId('trends.aurora.emotion')).toHaveText('Serenity');
     await expect(page.getByTestId('trends.aurora.star.0')).toHaveAttribute('aria-selected', 'true');
     const selection = await page.getByTestId('trends.orbit.open').innerText();
     await page.getByTestId('trends.aurora.open').click();
@@ -387,7 +423,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await page.getByTestId('trends.preview.close').click();
     await page.getByTestId('trends.voyage.print').click();
     await expect(page.getByTestId('trends.print.month')).toHaveText('October 2026');
-    await expect(page.getByTestId('trends.orbit.open')).toHaveText(selection);
+    await expect(page.getByTestId('trends.orbit.open')).toContainText(picked);
     await expect(page.getByTestId('trends.passages.gap')).toHaveText('2 nights apart');
     await expect(page.getByTestId('trends.print.title')).not.toBeEmpty();
     await expect(page.getByTestId('trends.print.tile.10')).toHaveAttribute('aria-selected', 'true');

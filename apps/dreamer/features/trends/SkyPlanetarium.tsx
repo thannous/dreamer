@@ -27,12 +27,13 @@ function floatOrbit(drift: SharedValue<number>) {
   }), -1, true));
 }
 
-function Satellite({ rotation, width, angle, dream, day, chosen, label, onOpenDream, index, moving }: {
+function Satellite({ rotation, width, angle, dream, day, month, chosen, label, onOpenDream, index, moving }: {
   rotation: SharedValue<ReturnType<typeof orbitDirection>>;
   width: number;
   angle: number;
   dream: DreamAnalysis;
   day: string;
+  month: string;
   chosen: boolean;
   label: string;
   onOpenDream: SkyScene['onOpenDream'];
@@ -45,14 +46,15 @@ function Satellite({ rotation, width, angle, dream, day, chosen, label, onOpenDr
     const { x, y, scale } = orbitPoint(base, rotation.get(), width);
     return { transform: [{ translateX: x }, { translateY: y }, { scale: Math.max(48 / 56, scale) }] };
   });
-  const size = Math.max(36, Math.min(48, width * 0.145));
+  const size = Math.max(50, Math.min(54, width * 0.16));
   return (
     <Animated.View style={[styles.target, position]} pointerEvents="box-none" renderToHardwareTextureAndroid={moving}>
       <PressableScale accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: chosen }} hitSlop={0}
         testID={`trends.orbit.dream.${index}`} onPress={() => onOpenDream(dream)} style={styles.hit}>
         <View pointerEvents="none" style={[styles.halo, { width: size, height: size }]}>
           <View style={[styles.window, chosen && styles.chosen]}>
-            <Text maxFontSizeMultiplier={1.2} style={[styles.day, chosen && { color: skyInk.navy }]}>{day}</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.day, chosen && styles.selectedText]}>{day}</Text>
+            <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={[styles.month, chosen && styles.selectedText]}>{month}</Text>
           </View>
         </View>
       </PressableScale>
@@ -109,7 +111,7 @@ export function SkyPlanetarium({ world, planet, selected, select, moving: enable
       floatOrbit(drift);
     }), [moving, drift, origin, turn, width]);
   return (
-    <View>
+    <View testID="trends.orbit">
       <GestureHandlerRootView style={styles.stage}>
         <GestureDetector gesture={pan} touchAction="pan-y">
           <View ref={ref} testID="trends.orbit.scene" style={styles.scene} collapsable={false}
@@ -125,6 +127,7 @@ export function SkyPlanetarium({ world, planet, selected, select, moving: enable
               <Satellite key={dream.id} index={i} width={width} dream={dream} rotation={rotation} moving={moving}
                 angle={Math.PI / 2 + (i + 1 - stars.length) * 2 * Math.PI / stars.length}
                 chosen={dream.id === selected.id} day={formatDate(dream.id, { day: '2-digit' })}
+                month={formatDate(dream.id, { month: 'short' })}
                 onOpenDream={entry => { select(entry.id); onOpenDream(entry); }}
                 label={`${dream.title?.trim() || t('trends.nights.untitled')}, ${formatDate(dream.id, { dateStyle: 'medium' })}`} />
             ))}
@@ -165,7 +168,9 @@ const styles = StyleSheet.create({
     boxShadow: '0 0 14px rgba(255,199,122,0.52)' },
   window: { flex: 1, borderWidth: 1, borderRadius: 50, borderColor: skyInk.gold, alignItems: 'center', justifyContent: 'center' },
   chosen: { backgroundColor: skyInk.gold },
-  day: { ...skyType.lead, fontSize: 16, lineHeight: 21, color: skyInk.gold },
+  day: { ...skyType.lead, fontSize: 16, lineHeight: 18, color: skyInk.gold, includeFontPadding: false },
+  month: { ...skyType.hint, fontSize: 11, lineHeight: 14, includeFontPadding: false },
+  selectedText: { color: skyInk.navy },
   open: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   summary: { paddingHorizontal: 16, paddingTop: 6 },
 });

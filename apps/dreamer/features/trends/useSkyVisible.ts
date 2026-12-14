@@ -22,7 +22,8 @@ export function useSkyVisible(enabled: boolean) {
   }, []);
   useEffect(() => {
     if (Platform.OS !== 'web' || !observe || !ref.current) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    // Touching the viewport boundary can be reported as intersecting with no visible pixels.
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= 0.01), { threshold: 0.01 });
     observer.observe(ref.current as unknown as Element);
     return () => observer.disconnect();
   }, [observe, ref]);

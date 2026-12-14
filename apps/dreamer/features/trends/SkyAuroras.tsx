@@ -10,7 +10,6 @@ import type { EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import { getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion';
-import { EASE } from '@/shared/ui/motion/motion';
 import { SkyPager, skyInk, skyType, type SkyScene } from './SkyControls';
 import { useSkyVisible } from './useSkyVisible';
 import { auroraNights, SKY_PAGE_SIZE } from './skyWorlds';
@@ -90,11 +89,11 @@ function NightLights({ nights, selected, select, replay, moving: enabled, reduce
           </Text>
           <Text style={styles.date}>{date(dream.id)}</Text>
         </PressableScale>
-        <View style={styles.dates}>
+        <View style={styles.dates} accessibilityRole="tablist" accessibilityLabel={t('trends.voyage.aurora_title')}>
           {page.map((night, i) => {
             const active = offset + i === index;
             return (
-              <PressableScale key={night.dream.id} accessibilityRole="button" accessibilityState={{ selected: active }}
+              <PressableScale key={night.dream.id} accessibilityRole="tab" aria-selected={active} accessibilityState={{ selected: active }}
                 hitSlop={0} testID={`trends.aurora.star.${i}`} onPress={() => pick(offset + i)}
                 accessibilityLabel={`${date(night.dream.id)}, ${getEmotionFamilyLabel(night.emotion, t)}`}
                 style={styles.star}>
