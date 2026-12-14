@@ -93,6 +93,49 @@ describe('verify:pr', () => {
     assert.ok(proof.checks.filter((check) => check.result === 'passed').every((check) => check.reused));
   });
 
+  test('a warm run keeps its fresh proof even if another matching input sorts first', async () => {
+    const repo = makeRepository();
+    const commits = ['a', 'b'].map(text => {
+      const sha = repo.commit(text, { 'docs/readme.md': text });
+      return { sha, tree: repo.git(['rev-parse', sha + '^{tree}']) };
+    }).sort((a, b) => a.tree.localeCompare(b.tree));
+    const [older, current] = commits;
+    assert.equal((await verify('pr', ['--rev', older.sha, '--force'], repo.options)).status, 0);
+    const fresh = await verify('pr', ['--rev', current.sha, '--force'], repo.options);
+    assert.equal(fresh.status, 0);
+    repo.clearRuns();
+    const warm = await verify('pr', ['--rev', current.sha], repo.options);
+    assert.equal(warm.status, 0);
+    assert.deepEqual(repo.runs(), []);
+    assert.ok(repo.lines.some(line => line.includes('the proof is unchanged')));
+    assert.deepEqual(warm.proof, fresh.proof);
+  });
+
+  test('a reused result keeps the original execution time and an incomplete source forces a real run', async () => {
+    const repo = makeRepository();
+    const dir = repo.git(['rev-parse', '--path-format=absolute', '--git-common-dir']);
+    const file = proof => path.join(dir, 'verify-proofs', proof.tree + '.json');
+    const run = async text => {
+      repo.commit(text, { 'docs/readme.md': text });
+      const result = await verify('pr', [], repo.options);
+      assert.equal(result.status, 0);
+      return result.proof;
+    };
+    const original = await run('one');
+    const second = await run('two');
+    // Keep only the proof that carries the original pass, as after pruning.
+    rmSync(file(original));
+    const third = await run('three');
+    const lint = third.checks.find(c => c.name === 'lint');
+    assert.deepEqual(lint.reusedFrom, { sha: original.sha, tree: original.tree, finishedAt: original.finishedAt });
+    rmSync(file(second));
+    delete lint.reusedFrom.finishedAt;
+    writeProof(dir, third);
+    repo.clearRuns();
+    await run('four');
+    assert.deepEqual(repo.runs(), ['lint', 'test']);
+  });
+
   test('after the base moves, only checks whose inputs changed run again', async () => {
     const repo = makeRepository();
     repo.git(['checkout', '--quiet', '-b', 'feature']);

@@ -733,14 +733,32 @@ function pruneProofs(dir) {
 
 /** A passed result for this fingerprint in any proof of the clone. */
 function findReusable(proofs, fingerprint) {
+  const objectId = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
   for (const proof of proofs) {
-    for (const check of proof.checks ?? []) {
+    if (!Array.isArray(proof.checks)) continue;
+    for (const check of proof.checks) {
       // External evidence names one commit: it is never carried to another proof.
-      if (check.fingerprint !== fingerprint || check.result !== 'passed' || check.external) continue;
-      return { sha: check.reusedFrom?.sha ?? proof.sha, tree: check.reusedFrom?.tree ?? proof.tree, finishedAt: proof.finishedAt };
+      if (check?.fingerprint !== fingerprint || check.result !== 'passed' || check.external) continue;
+      // An intermediate reuse must keep the original timestamp with its
+      // revision. Never fill gaps in that record from a different run.
+      if (Boolean(check.reused) !== Boolean(check.reusedFrom)) continue;
+      const source = check.reused ? check.reusedFrom : proof;
+      if (!objectId.test(source.sha) || !objectId.test(source.tree) ||
+          typeof source.finishedAt !== 'string' || !Number.isFinite(Date.parse(source.finishedAt))) continue;
+      return { sha: source.sha, tree: source.tree, finishedAt: source.finishedAt };
     }
   }
   return null;
+}
+
+// Prefer the verified commit's own proof to an older matching input
+// encountered first in directory order. A fully warm PR then avoids
+// reading the rest of the clone's proofs. Check every fingerprint either way.
+function proofLookup(commonDir, tree, sha) {
+  const own = readProofFor(commonDir, tree, sha);
+  const first = own?.sha === sha && own.tree === tree && own.result === 'passed' ? [own] : [];
+  let others;
+  return fingerprint => findReusable(first, fingerprint) ?? findReusable(others ??= listProofs(commonDir), fingerprint);
 }
 
 // ---------------------------------------------------------------- fingerprints
@@ -1807,12 +1825,12 @@ function selectChecks(config, kind, targets) {
  * reused (a PR whose identical inputs passed already, on any tree), external
  * or unavailable (its probe fails here), or run. --plan prints these.
  */
-function decideCheck(check, fingerprint, { kind, scope, base, proofs, open, probe, external }) {
+function decideCheck(check, fingerprint, { kind, scope, base, reuse, open, probe, external }) {
   // Without a known base the changed files are unknown: nothing is out of scope.
   if (check.when && kind === 'pr' && scope && !scope.files.some((file) => matchesAny(file, check.when))) {
     return { action: 'skipped', reason: `no change in its paths since ${base.ref}` };
   }
-  const reusedFrom = open.has(check.name) ? null : findReusable(proofs, fingerprint);
+  const reusedFrom = open.has(check.name) ? null : reuse(fingerprint);
   if (reusedFrom) return { action: 'reused', reusedFrom };
   if (check.requires && !probe(check)) {
     if (external[check.name]) return { action: 'external', evidence: external[check.name] };
@@ -2213,7 +2231,7 @@ async function runVerify(kind, argv = [], {
   const scopeEnv = scope ? { VERIFY_LOCAL_MERGE_BASE: scope.mergeBase } : {};
   const files = listTreeFiles(git, sha);
   // A release reuses nothing: every release check runs on the delivered commit.
-  const proofs = options.force || kind === 'release' ? [] : listProofs(commonDir);
+  const reuse = options.force || kind === 'release' ? () => null : proofLookup(commonDir, tree, sha);
   const lockfile = config.deps.lockfile;
   const environment = {
     node: process.version,
@@ -2260,7 +2278,7 @@ async function runVerify(kind, argv = [], {
     const fingerprint = checkFingerprint({ check, files, tree, sha, environment, baseTree });
     const entry = { name: check.name, command: check.command, fingerprint, specialised: check.specialised };
     if (check.targets) entry.targets = check.targets;
-    return [check.name, { entry, decision: decideCheck(check, fingerprint, { kind, scope, base, proofs, open, probe, external: options.external }) }];
+    return [check.name, { entry, decision: decideCheck(check, fingerprint, { kind, scope, base, reuse, open, probe, external: options.external }) }];
   }));
   if (options.plan) return planRun({ kind, sha, tree, base, scope, selected, decisions, durations: pastDurations(commonDir), json: options.json, log: report });
 
