@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { handleMoonLetter, parseMoonLetter } from './moonLetter.ts';
+import { handleMoonLetter, letterLength, parseMoonLetter } from './moonLetter.ts';
 import { isProductRouteAllowed } from '../lib/productAuthorization.ts';
 import type { ApiContext } from '../types.ts';
 
@@ -260,4 +260,40 @@ Deno.test('missing Anthropic key releases the letter lease and never invokes ano
   assertStringIncludes((await response.json()).error, 'ANTHROPIC_API_KEY');
   assertEquals(letters.length, 0);
   assertEquals(calls.generate, 0);
+});
+
+Deno.test('letter length follows the material in the cycle', () => {
+  assertEquals([3, 5, 6, 15, 16, 30, 31].map(letterLength), [
+    '150 to 250', '150 to 250', '300 to 450', '300 to 450', '500 to 700', '500 to 700', '700 to 900',
+  ]);
+});
+
+Deno.test('long letters stay readable on older builds', async () => {
+  const long = ['Une porte. '.repeat(210), 'Un jardin. '.repeat(210), 'Et toi ?'].join('\n\n');
+  const { ctx, deps, calls } = setup({ generate: async () => ({ text: JSON.stringify({ opening: 'La porte.', body: long }), raw: {} }) });
+  const result = await (await handleMoonLetter(ctx({ lang: 'fr', edition: 2 }), deps)).json();
+  assertEquals(result.letter.body, long);
+  const old = await (await handleMoonLetter(ctx({ lang: 'fr' }), deps)).json();
+  assert(old.letter.body.length <= 4000 && old.letter.body.endsWith('Et toi ?'));
+  assertEquals(calls.generate, 1);
+});
+
+Deno.test('a reply is attached only to the named ready letter and never enters generation', async () => {
+  const { ctx, deps, calls, letters } = setup();
+  const read = { lang: 'fr', edition: 2 };
+  const draft = { ...read, fullMoonAt: FULL_MOON, reply: ' Les pins ' };
+  assertEquals((await handleMoonLetter(ctx(draft), deps)).status, 404);
+  assertEquals((await handleMoonLetter(ctx({ ...read, reply: 'Oops' }), deps)).status, 400);
+  await handleMoonLetter(ctx(read), deps);
+  assertEquals((await handleMoonLetter(ctx(draft, { id: 'u2' }), deps)).status, 404);
+  assertEquals((await handleMoonLetter(ctx(draft), deps)).status, 200);
+  assertEquals((await (await handleMoonLetter(ctx(read), deps)).json()).letter.reply, 'Les pins');
+  const free = setup({ letters, tier: 'free' });
+  assertEquals((await handleMoonLetter(free.ctx(draft), free.deps)).status, 403);
+  assert(!JSON.stringify(await (await handleMoonLetter(free.ctx(read), free.deps)).json()).includes('Les pins'));
+  assertEquals((await handleMoonLetter(ctx({ ...draft, reply: 'a'.repeat(1201) }), deps)).status, 400);
+  await handleMoonLetter(ctx({ ...draft, reply: '' }), deps);
+  assertEquals(letters[0].reply, null);
+  assertEquals(calls.generate, 1);
+  assertEquals(calls.admit, 1);
 });
