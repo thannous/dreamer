@@ -26,6 +26,7 @@ type Props = {
   now: number;
   onPressCta: () => void;
   onOpenSettings: () => void;
+  onSignIn?: () => void;
 };
 
 // expo-image and LinearGradient consume native props rather than Uniwind classes.
@@ -58,7 +59,7 @@ function dreamExcerpt(text: string | undefined, title: string, max = 140): strin
  * image. Without a dream, the headline asks for it. The user's theme changes the chrome and
  * reading veils, never the dream artwork.
  */
-export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Props) {
+export function TodayHero({ state, dream, now, onPressCta, onOpenSettings, onSignIn }: Props) {
   const { colors, mode } = useTheme();
   const tokens = getNoctaliaDesignTokens(colors, mode);
   const { t, currentLang } = useTranslation();
@@ -158,6 +159,7 @@ export function TodayHero({ state, dream, now, onPressCta, onOpenSettings }: Pro
           backdrop={!stageHeight && !hasArtwork}
           overArtwork={immersiveArtwork}
           immersiveHeight={stageHeight ? stageHeight - 56 : undefined}
+          actionLink={onSignIn ? { label: t('settings.account.button.sign_in'), onPress: onSignIn } : undefined}
           actions={[{
             icon: 'gear',
             onPress: onOpenSettings,

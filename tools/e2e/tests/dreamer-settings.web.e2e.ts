@@ -46,6 +46,46 @@ test('welcome sign-in next to privacy leads to signup and back to the introducti
   await expect(page.getByTestId('sheet.onboarding.privacy')).toBeVisible();
 });
 
+test('after sign-out Capture and Today offer sign-in without opening settings', async ({ page }, testInfo) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await leaveOnboarding(page);
+  const capture = page.getByTestId('screen.recording').filter({ visible: true });
+  const signIn = page.getByRole('link', { name: 'Se connecter', exact: true });
+  await expect(capture).toBeVisible();
+  for (const viewport of [{ width: 320, height: 568 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(viewport);
+    await expect(page.getByTestId('input.dreamTranscript')).toBeInViewport({ ratio: 0.9 });
+    await expect(signIn).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: testInfo.outputPath(`guest-capture-${viewport.width}.png`), animations: 'disabled' });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSettings(page);
+  await page.getByTestId('settings-account-open-signin').click();
+  await page.getByTestId('btn.mockProfile.existing').click();
+  await expect(capture).toBeVisible();
+  await expect(signIn).toHaveCount(0);
+  await openSettings(page);
+  await page.getByTestId('btn.auth.signOut').click();
+  await expect(capture).toBeVisible();
+  await expect(signIn).toBeInViewport({ ratio: 0.99 });
+  await page.screenshot({ path: testInfo.outputPath('signed-out-capture.png'), animations: 'disabled' });
+  await signIn.click();
+  await expect(page.getByTestId('btn.auth.signIn')).toHaveText('Se connecter');
+  await page.getByTestId('auth.switchMode').click();
+  await expect(page.getByTestId('btn.auth.signUp')).toHaveText('Créer un compte');
+  await page.getByTestId('settings.back').click();
+  await expect(capture).toBeVisible();
+  await page.getByTestId('tab.home').or(page.getByTestId('btn.recording.home')).filter({ visible: true }).click();
+  await expect(page.getByTestId('screen.home')).toBeVisible();
+  await expect(signIn).toBeInViewport({ ratio: 0.99 });
+  await page.screenshot({ path: testInfo.outputPath('signed-out-today.png'), animations: 'disabled' });
+  await signIn.click();
+  await expect(page.getByTestId('btn.auth.signIn')).toHaveText('Se connecter');
+  await page.getByTestId('btn.mockProfile.existing').click();
+  await expect(capture).toBeVisible();
+  await expect(signIn).toHaveCount(0);
+});
+
 test('a guest can enable only weekends and open signup separately from Plus', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await leaveOnboarding(page);

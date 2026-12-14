@@ -77,6 +77,7 @@ interface NoctaliaScreenHeaderProps {
   includeTopInset?: boolean;
   /** `tab` only: false leaves the wordmark out. Its row stays, so the title keeps its height. */
   brand?: boolean;
+  actionLink?: { label: string; onPress: () => void };
   actions?: NoctaliaHeaderAction[];
   chips?: NoctaliaHeaderChip[];
   slot?: ReactNode;
@@ -91,6 +92,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   variant = 'standard',
   includeTopInset = true,
   brand = true,
+  actionLink,
   actions = [],
   chips = [],
   slot,
@@ -117,8 +119,9 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   const brandTypography = variant === 'editorial' ? styles.editorialBrand : isProminent ? styles.quietBrand : styles.brand;
   const titleTypography = variant === 'editorial' ? styles.editorialTitle : isProminent ? styles.prominentTitle : styles.subtitle;
   // Keep actions beside the title, including enlarged text, whenever both fit.
-  const availableTitleWidth = width - (isNarrow ? 32 : 48) - actions.length * 52;
-  const stackActions = actions.length > 0 && availableTitleWidth < 110 * titleFontScale;
+  const actionWidth = actions.length * 52 + (actionLink ? 100 * brandFontScale : 0);
+  const availableTitleWidth = width - (isNarrow ? 32 : 48) - actionWidth;
+  const stackActions = actionWidth > 0 && availableTitleWidth < 110 * titleFontScale;
   const inlineTitleWidth = 120 * titleFontScale;
   // Keep mobile search full-width and stable across native text-size changes.
   const canInlineSlot = Boolean(inlineSlot) && !isNarrow && availableTitleWidth - 32
@@ -143,6 +146,18 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
   // Floating over its list, only the controls catch touches: a drag anywhere else on the
   // header reaches the list beneath and scrolls it natively, momentum included.
   const passThrough = pinned ? 'box-none' as const : undefined;
+  const chrome = overArtwork ? NIGHT : noctalia;
+  const chromeTextShadow = overArtwork
+    ? { ...paintedTextShadow, textShadowColor: `${NIGHT.screen.background}CC` }
+    : paintedTextShadow;
+  const link = actionLink ? (
+    <Pressable accessibilityRole="link" onPress={actionLink.onPress}
+      style={({ pressed }) => [styles.actionLink, pressed && styles.pressed]}>
+      <Text maxFontSizeMultiplier={1.3} style={[styles.actionLinkText, chromeTextShadow, { color: chrome.text.primary }]}>
+        {actionLink.label}
+      </Text>
+    </Pressable>
+  ) : null;
 
   if (variant === 'tab') {
     const tabTitleScale = Math.min(fontScale, 1.3);
@@ -151,10 +166,6 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
     const stageHeight = immersive && fontScale < 1.5
       ? Math.round(immersiveHeight ?? Math.min(420, windowHeight * 0.33)) - (includeTopInset ? 0 : insets.top)
       : undefined;
-    const chrome = overArtwork ? NIGHT : noctalia;
-    const chromeTextShadow = overArtwork
-      ? { ...paintedTextShadow, textShadowColor: `${NIGHT.screen.background}CC` }
-      : paintedTextShadow;
     return (
       <Animated.View
         pointerEvents={passThrough}
@@ -188,8 +199,9 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
               </Text>
             </View>
           ) : <View pointerEvents={pinned ? 'none' : undefined} style={styles.tabBrand} />}
-          {actions.length > 0 ? (
+          {link || actions.length > 0 ? (
             <View pointerEvents={passThrough} style={styles.headerActions}>
+              {link}
               {actions.map((action) => (
                 <Pressable
                   key={action.accessibilityLabel}
@@ -258,7 +270,7 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
         <View style={[styles.titleBlock, stackActions && styles.titleBlockStacked,
           Boolean(inlineSlot) && (canInlineSlot
             ? { flex: 0, flexBasis: 'auto', width: inlineTitleWidth }
-            : { flex: 0, flexBasis: 'auto', width: '100%', paddingRight: stackActions ? 0 : actions.length * 52 }),
+            : { flex: 0, flexBasis: 'auto', width: '100%', paddingRight: stackActions ? 0 : actionWidth }),
         ]}>
           {showBrand ? <Text
             style={[styles.brand, isProminent && styles.quietBrand, variant === 'editorial' && styles.editorialBrand, scene && paintedTextShadow, {
@@ -293,10 +305,11 @@ export const NoctaliaScreenHeader = memo(function NoctaliaScreenHeader({
             {inlineSlot}
           </View>
         ) : null}
-        {actions.length > 0 ? (
+        {link || actions.length > 0 ? (
           <View style={[styles.headerActions, variant === 'editorial' && styles.editorialActions, isNarrow && styles.headerActionsNarrow, stackActions && styles.headerActionsStacked,
             wrapInlineSlot && !stackActions && { position: 'absolute', top: 0, right: isNarrow ? 16 : 24 },
           ]}>
+            {link}
             {actions.map((action) => (
               <Pressable
                 key={action.accessibilityLabel}
@@ -470,6 +483,8 @@ const styles = StyleSheet.create({
     fontSize: TypeScale.body.fontSize,
     lineHeight: TypeScale.body.lineHeight,
   },
+  actionLink: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' },
+  actionLinkText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, textDecorationLine: 'underline' },
   headerActions: {
     flexDirection: 'row',
     gap: ThemeLayout.spacing.md,
