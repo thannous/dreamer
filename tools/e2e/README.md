@@ -307,8 +307,8 @@ PR gate (up to twelve workers). The light slot takes TesterArmy type
 checking or a PR gate whose diff requires no browser. The gate runs its
 selector again and fails if a browser is now required.
 
-Alongside browsers, the build slot can also take one PR batch of up to
-twelve checks if all opt in with `shareBuild`. Up to four run at a time.
+Alongside browsers, the build slot can also take one PR batch if every
+check opts in with `shareBuild`. Up to four run at a time.
 The changed Jest suites still follow that batch and use the same build
 slot with at most three workers while browsers run. A solo PR keeps its
 normal parallelism. Timing tests and installations remain exclusive.

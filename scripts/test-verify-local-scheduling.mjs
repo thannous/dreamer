@@ -263,7 +263,7 @@ describe('parallel checks', () => {
     t.after(() => rmSync(dir, { force: true, recursive: true }));
     const checks = Array.from({ length: 6 }, (_, index) => ({ shareBuild: true, command: 'exit ' + (index === 0 ? 9 : 0) }));
     for (const [jobs, browsing, bounded] of [[checks, true, true], [checks, false, false],
-      [[...checks, { command: 'exit 0' }], true, false], [Array(13).fill(checks[1]), true, false]]) {
+      [[...checks, { command: 'exit 0' }], true, false], [Array(13).fill(checks[1]), true, true]]) {
       const tmp = mkdtempSync(join(dir, 'run-'));
       const shell = posixShell(process.env);
       const result = runParallel(jobs, {

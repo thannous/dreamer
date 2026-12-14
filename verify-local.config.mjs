@@ -485,7 +485,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  '71b38f8ae7e8d915343dda7b2dff77ee37a62cfa229c06177fd1a351e51e1175';
+  'ebfd69f4a5a2d8c998a6fa66949109e9ee8a13050a1291556e3e7d5ca665e6ce';
 
 export default {
   mainBranch: 'master',
@@ -781,6 +781,7 @@ export default {
       name: 'migration-grants',
       command: 'npm run migrations:grants && npm run test:migration-grants',
       parallel: true,
+      shareBuild: true,
       inputs: ['supabase/migrations/**', 'scripts/check-migration-grants.cjs', 'scripts/check-migration-grants.test.cjs', 'package.json'],
     },
     // The launchers of the reflection evaluations (credentials, Deno permissions, output

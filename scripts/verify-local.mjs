@@ -1447,7 +1447,7 @@ Promise.all(Array.from({ length: concurrency }, worker)).catch(error => { consol
 export function runParallel(checks, { cwd, env, fixedEnv, log, shell, tmp, execute = runShell, browsing = alongsideBrowser }) {
   const file = path.join(tmp, `parallel-${randomBytes(8).toString('hex')}`);
   const runner = `${file}.cjs`;
-  const boundedBatch = checks.length <= 12 && checks.every(check => check.shareBuild) && browsing(cwd, env, process.platform);
+  const boundedBatch = checks.every(check => check.shareBuild) && browsing(cwd, env, process.platform);
   const concurrency = boundedBatch ? Math.min(4, checks.length) : checks.length;
   if (boundedBatch) log(PREFIX + ' PR alongside browser: up to ' + concurrency + ' checks at once in the build slot.');
   writeFileSync(file, JSON.stringify({ shell, checks, fixedEnv, concurrency }));
