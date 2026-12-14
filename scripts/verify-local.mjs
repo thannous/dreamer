@@ -819,7 +819,7 @@ function changedFiles(git, base, sha) {
 // ---------------------------------------------------------------- isolated worktree
 
 // Heavy steps (installs, builds, test suites) of every verify run on a machine
-// take one machine-wide lock, so parallel runs wait instead of thrashing it.
+// take one machine-wide lock. Only bounded Mac jobs may share it (below).
 // VERIFY_LOCAL_HEAVY_LOCK moves the lock file (tests); a step already under
 // the lock (the engine's own tests) runs its nested steps without retaking it.
 export const HEAVY_LOCK = '/tmp/fleet-verify-heavy.lock';
@@ -1007,10 +1007,84 @@ export function hasPdeathsig(env = process.env) {
   return probeCommand('setpriv', ['--pdeathsig', 'KILL', 'true'], env);
 }
 
+// Fail closed on new commands, non-isolated copies, custom ports and budgets.
+// Do not change the job itself, its worker count, selection or proof key.
+export function macLane(command, cwd, env, platform, cores = os.availableParallelism(), ram = os.totalmem()) {
+  if (platform !== 'darwin' || cores < 16 || ram < 64 * 2 ** 30 ||
+      !['', '0', 'false'].includes(env.CI ?? '') || env.VERIFY_LOCAL_SERIAL === '1' ||
+      env.VERIFY_LOCAL_HEAVY_LOCK || !/^[0-9a-f]{16}$/.test(env.VERIFY_LOCAL_RUN_ID) ||
+      env.TMPDIR !== cwd + '.tmp' || !env.VERIFY_LOCAL_ROOT || cwd === env.VERIFY_LOCAL_ROOT) return null;
+  if (command === 'npm run test:testerarmy:typecheck') return 'flex';
+  if (command === "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'") return 'build';
+  if (/^npm run test:testerarmy:site -- run --shard [1-4]\/4$/.test(command) &&
+      env.E2E_SITE_SHARDS === '4' && /^[0-9a-f]{32}$/.test(env.E2E_CAMPAIGN_ID) &&
+      /^[1-4]$/.test(env.E2E_WORKERS) && !env.E2E_WEB_PORT) return 'flex';
+  return null;
+}
+
+// Sample actual idle CPU time, not the load average left by a previous build.
+export function hasHeadroom(before, after, pressure) {
+  if (pressure !== '1' || before.length < 16 || after.length !== before.length) return false;
+  let total = 0, idle = 0;
+  for (const [i, cpu] of after.entries()) {
+    for (const key of ['user', 'nice', 'sys', 'irq', 'idle']) {
+      const delta = cpu.times[key] - before[i].times[key];
+      if (!Number.isFinite(delta) || delta < 0) return false;
+      total += delta;
+      if (key === 'idle') idle += delta;
+    }
+  }
+  return total > 0 && idle * after.length >= 6 * total;
+}
+
+const MAC_PROBE = `
+const { cpus } = require('node:os');
+const before = cpus();
+Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150);
+const after = cpus();
+const pressure = require('node:child_process').spawnSync('/usr/sbin/sysctl',
+  ['-n', 'kern.memorystatus_vm_pressure_level'], { encoding: 'utf8', timeout: 1500 });
+process.exit(pressure.status === 0 && (${hasHeadroom})(before, after, pressure.stdout.trim()) ? 0 : 1);
+`;
+
+// The holder alone owns these descriptors. A build must use A (shared media
+// cache); browser shards and tsc prefer B. Serialize *admission* until the
+// pressure check has finished, so two simultaneous arrivals cannot race it.
+// Old clients always take the fleet file exclusively and remain incompatible.
+export const MAC_HOLDER = `
+set -eu
+exec 7>>"$1.noctalia-a"
+exec 6>>"$1.noctalia-b"
+if [ "$2" = build ]; then
+  flock 7
+else
+  # Either slot may finish first. Retry only on contention, never on errors.
+  while :; do
+    flock -n -E 75 6 && break || [ "$?" = 75 ] || exit 1
+    flock -n -E 75 7 && break || [ "$?" = 75 ] || exit 1
+    sleep 0.1
+  done
+fi
+exec 8>>"$1.noctalia-admit"
+flock 8
+exec 9>>"$1"
+flock -s 9
+if "$3" -e "$4"; then
+  echo "[verify-local] Mac: shared fleet lock ($2)." >&2
+else
+  flock -u 9
+  flock 9
+  echo "[verify-local] Mac: exclusive fleet lock (limited or unknown headroom)." >&2
+fi
+exec 8>&-
+echo locked
+exec cat >/dev/null
+`;
+
 /**
  * Supervisor of one step (run by node, argv[1] = JSON [graceMs, lock,
  * program, ...args], lock null for none). With a lock, it first starts a
- * holder, `flock -o <lock>` around a shell that waits for the supervisor's
+ * holder, a locking process that waits for the supervisor's
  * pipe to close, in a process group of its own: the step's processes never
  * get the lock's file descriptor, no signal sent to the step group or to the
  * terminal reaches the holder, and the supervisor frees the lock only after
@@ -1091,7 +1165,10 @@ const start = () => {
 if (lock === null) start();
 else {
   const requested = Date.now();
-  holder = spawn('flock', ['-o', lock, '/bin/sh', '-c', 'echo locked; exec cat >/dev/null'], { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
+  const [bin, ...argv] = typeof lock === 'string'
+    ? ['flock', '-o', lock, '/bin/sh', '-c', 'echo locked; exec cat >/dev/null']
+    : ['/bin/sh', '-c', lock.script, 'mac-lock', lock.path, lock.lane, process.execPath, lock.probe];
+  holder = spawn(bin, argv, { stdio: ['pipe', 'pipe', 'inherit'], detached: true });
   holder.on('error', (error) => { process.stderr.write(String(error.message) + '\\n'); process.exit(127); });
   let said = '';
   holder.stdout.on('data', data => {
@@ -1107,7 +1184,7 @@ else {
   });
   holder.on('exit', (code, signal) => {
     // The holder ended before the step started: the lock could not be taken.
-    if (!group && !stopping) { process.stderr.write('could not take the lock ' + lock + '\\n'); process.exit(1); }
+    if (!group && !stopping) { process.stderr.write('could not take the lock ' + (lock.path ?? lock) + '\\n'); process.exit(1); }
   });
 }
 `;
@@ -1150,9 +1227,11 @@ export function runShell(command, { cwd, env, log, shell = posixShell(env), plat
     log(`${PREFIX} flock is not installed here: this step runs without the lock ${lock}.`);
     result = supervise(null, shell, ['-c', command], { cwd, env });
   } else {
-    const free = execute('flock', ['--nonblock', lock, 'true'], { env, stdio: 'ignore' });
+    const lane = macLane(command, cwd, env, platform);
+    const free = execute('flock', [...(lane ? ['-s'] : []), '--nonblock', lock, 'true'], { env, stdio: 'ignore' });
     if (free.error || free.status !== 0) log(`${PREFIX} waiting for lock ${lock} (another heavy check runs on this machine)...`);
-    result = supervise(lock, shell, ['-c', command], { cwd, env: { ...env, [HEAVY_LOCK_HELD]: lock } });
+    const reservation = lane ? { path: lock, lane, script: MAC_HOLDER, probe: MAC_PROBE } : lock;
+    result = supervise(reservation, shell, ['-c', command], { cwd, env: { ...env, [HEAVY_LOCK_HELD]: lock } });
   }
   const lockWaitMs = Number(result.output?.[4] ?? 0);
   return { ...stepResult(result, started, log), lockWaitMs };

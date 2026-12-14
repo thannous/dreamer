@@ -11,7 +11,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeF
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { checkReleaseProof, hasFlock, hasPdeathsig, readRunLog, verify } from './verify-local.mjs';
+import { checkReleaseProof, hasFlock, hasPdeathsig, MAC_HOLDER, readRunLog, verify } from './verify-local.mjs';
 
 import { ENGINE, scratch, CONFIG, makeRepository, gone } from './test-support/verify-fixture.mjs';
 
@@ -21,6 +21,48 @@ import { ENGINE, scratch, CONFIG, makeRepository, gone } from './test-support/ve
     .replace(`{ name: 'test', command: 'echo test >> "$RUN_LOG" && grep -q ok src/a.js && test -z "$GIT_DIR" && test -z "$FAIL_TEST"' }`,
       () => `{ name: 'test', command: ${JSON.stringify(testCommand)}, parallel: true, env: { ONLY_TEST: 'yes' } }`);
 const left = dir => existsSync(dir) ? readdirSync(dir) : [];
+test('shared holders cap concurrency, exclude a second build and honor legacy and pressure locks', { timeout: 15000 }, async t => {
+  const file = path.join(scratch, 'admission.lock');
+  const take = (lane, probe = 'process.exit(0)') => {
+    const child = spawn('/bin/sh', ['-c', MAC_HOLDER, 'mac-lock', file, lane, process.execPath, probe], { detached: true });
+    t.after(() => {
+      if (child.exitCode === null && !child.signalCode) try { process.kill(-child.pid, 'SIGKILL'); } catch {}
+    });
+    const ready = new Promise((resolve, reject) => {
+      child.stdout.once('data', data => resolve(String(data)));
+      child.once('exit', () => reject(new Error('holder exited before admission')));
+    });
+    const closed = new Promise(resolve => child.once('close', resolve));
+    return {
+      admitted: async () => assert.equal(await ready, 'locked\n'),
+      blocked: async () => assert.equal(await Promise.race([ready, new Promise(r => setTimeout(r, 150, 'waiting'))]), 'waiting'),
+      release: async () => { child.stdin.end(); assert.equal(await closed, 0); },
+    };
+  };
+  const legacy = () => spawnSync('flock', ['-n', file, 'true']).status;
+  const a = take('build');
+  await a.admitted();
+  const next = take('build');
+  await next.blocked();
+  const b = take('flex');
+  await b.admitted();
+  assert.equal(legacy(), 1);
+  const third = take('flex');
+  await third.blocked();
+  await b.release();
+  await third.admitted();
+  await a.release();
+  await next.admitted();
+  await next.release();
+  const pressure = take('flex', 'process.exit(1)');
+  await pressure.blocked();
+  await third.release();
+  await pressure.admitted();
+  assert.equal(spawnSync('flock', ['-s', '-n', file, 'true']).status, 1);
+  await pressure.release();
+  assert.equal(legacy(), 0);
+});
+
 test('a lost batch runner cannot turn missing completion receipts into a pass', async () => {
     const repo = makeRepository();
     repo.commit('lost runner', { 'verify-local.config.mjs': parallelConfig('kill -KILL $PPID', 'sleep 0.1; echo test >> "$RUN_LOG"') });
