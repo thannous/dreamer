@@ -401,8 +401,18 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await page.getByTestId('trends.preview.close').click();
     if (motion !== 'reduce') await expect.poll(rotation).not.toBe(underPreview);
     await expect(page.getByTestId('trends.passages.gap')).toHaveText('14 nights apart');
+    // The short page keeps the same two orbital positions but both buttons must target older dreams.
+    const secondMoon = page.getByTestId('trends.orbit.dream.1');
+    const originalButton = await secondMoon.elementHandle();
     await page.getByTestId('trends.orbit').getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(2);
+    await expect(secondMoon).toHaveAccessibleName(/The Singing Forest/);
+    await expect(secondMoon).toHaveText(/20\s*Sep/);
+    expect(await secondMoon.evaluate((node, original) => node === original, originalButton)).toBe(true);
+    await originalButton.dispose();
+    await secondMoon.press('Enter');
+    await expect(page.getByTestId('trends.preview.dreamTitle')).toHaveText('The Singing Forest');
+    await page.getByTestId('trends.preview.close').click();
     await page.getByTestId('trends.passages').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('trends.passages.dream.1')).toHaveAccessibleName(/The Singing Forest/);
     await expect(page.getByTestId('trends.passages.gap')).toHaveText('2 nights apart');
