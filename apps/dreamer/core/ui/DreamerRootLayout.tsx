@@ -581,6 +581,9 @@ function RootLayoutNav({
         pendingAuthDestination,
         });
       const currentPath = pathnameRef.current ?? pathname;
+      // The welcome screen is still unfinished while a guest checks their email.
+      if (decision.reason === 'onboarding' && !user && currentPath === '/settings'
+        && searchParams.section === 'account' && searchParams.auth === 'signin') return;
       // Permission dialogs, store sheets and email verification background the app.
       // The mounted capture, offer, detail or account settings owns the intent;
       // replacing it would unmount an editor or verification dialog in progress.
@@ -698,7 +701,9 @@ function RootLayoutNav({
       pendingNotificationUrl,
       pendingAuthDestination,
       pendingRouteNotificationUrl,
+      searchParams.auth,
       searchParams.dreamId,
+      searchParams.section,
       startupReady,
       user,
     ]

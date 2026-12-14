@@ -20,6 +20,32 @@ async function chooseTheme(page: Page, theme: 'light' | 'dark' | 'auto') {
   await expect(page.getByTestId('settings-theme-choice.sheet')).toBeHidden();
 }
 
+test('welcome sign-in next to privacy leads to signup and back to the introduction', async ({ page }, testInfo) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const privacy = page.getByTestId('btn.onboarding.privacy');
+  const signIn = page.getByRole('link', { name: 'Se connecter', exact: true });
+  await expect(privacy).toHaveText('Confidentialité');
+  await expect(signIn).toBeInViewport({ ratio: 0.99 });
+  await expect(page.getByText('NOCTALIA', { exact: true })).toHaveCount(0);
+  await expect.poll(() => signIn.evaluate(el => el.checkVisibility({ checkOpacity: true }))).toBe(true);
+  const left = (await privacy.boundingBox())!;
+  const right = (await signIn.boundingBox())!;
+  expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+  expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+  await page.screenshot({ path: testInfo.outputPath('welcome-fr.png'), animations: 'disabled' });
+  await signIn.click();
+  await expect(page.getByTestId('btn.auth.signIn')).toHaveText('Se connecter');
+  const switchMode = page.getByTestId('auth.switchMode');
+  await expect(switchMode).toHaveText('Créer un compte');
+  await switchMode.click();
+  await expect(page.getByTestId('btn.auth.signUp')).toHaveText('Créer un compte');
+  await expect(switchMode).toHaveText('J’ai déjà un compte');
+  await page.getByTestId('settings.back').click();
+  await expect(signIn).toBeVisible();
+  await privacy.click();
+  await expect(page.getByTestId('sheet.onboarding.privacy')).toBeVisible();
+});
+
 test('a guest can enable only weekends and open signup separately from Plus', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await leaveOnboarding(page);

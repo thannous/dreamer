@@ -365,6 +365,12 @@ describe('Onboarding screen', () => {
     expect(screen.queryByTestId('activity-indicator')).toBeNull();
   });
 
+  it('keeps privacy but hides sign-in for an account still going through the introduction', () => {
+    renderOnboarding({}, { scope: 'user:existing' });
+    expect(screen.getByTestId(TID.Button.OnboardingPrivacy)).toBeTruthy();
+    expect(screen.queryByTestId('btn.onboarding.signIn')).toBeNull();
+  });
+
   it('opens fresh capture in one tap without going through the guided stories', async () => {
     renderOnboarding();
     fireEvent.click(screen.getByTestId('btn.onboarding.intro.write'));

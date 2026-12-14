@@ -9,6 +9,7 @@ import { withUniwind } from 'uniwind';
 
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { QuickSettingsContext } from '@/apps/dreamer/features/settings/QuickSettingsContext';
+import { SIGN_IN_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { isSilentAccount } from '@/shared/subscription/silentAccount';
@@ -235,7 +236,7 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
 
   const showAccount = useCallback(() => {
     setOpen(false);
-    router.push(user ? '/settings?section=account' : '/settings?section=account&auth=signin');
+    router.push(user ? '/settings?section=account' : SIGN_IN_ROUTE);
   }, [user]);
   const showPlus = useCallback(() => {
     setOpen(false);
