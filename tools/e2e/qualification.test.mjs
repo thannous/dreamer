@@ -9,7 +9,36 @@ import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { virtualLinks } from './test-support/virtual-links.mjs';
+import { packReference, unchangedPacks } from './site-pack-profile.ts';
 import { SDK_PINS, inspectInstalledSdk, trackedDiffSha256, verifyReport, verifiedPasses, preserveStatus, qualifyingSdkEnvironment, compareSnapshots, aggregateReports, siteLocaleMode, verifySiteLocaleMode, verifySiteShards, writeOnce, createAttemptOutput, verifyEvidenceFiles, verifyNativeCleanup, campaignFailureRecord, failureDigest, startSdkProgress, startHostStallMonitor, HOST_STALL_MS } from './qualification.mjs';
+
+test('only identical six-language symbol packs share template interactions', () => {
+  const symbols = ['first', 'second'].map(id => ({
+    id, ...Object.fromEntries(['fr', 'en', 'es', 'de', 'it', 'pt'].map(key => [key, { slug: id }])),
+  }));
+  const snapshot = { revision: 'a'.repeat(40), files: {}, servedOutputs: {} };
+  for (const prefix of ['fr/symboles', 'en/symbols', 'es/simbolos', 'de/traumsymbole', 'it/simboli', 'pt-br/simbolos']) {
+    for (const { id } of symbols) snapshot.servedOutputs['docs/' + prefix + '/' + id + '.html'] = sha(prefix + id);
+  }
+  const reference = packReference(snapshot, symbols);
+  const shared = current => [...unchangedPacks(packReference(current, symbols), reference)];
+  assert.deepEqual(shared({ ...snapshot, revision: 'b'.repeat(40) }), ['first', 'second']);
+  assert.deepEqual(shared({ ...snapshot, revision: '' }), []);
+  const changed = structuredClone(snapshot);
+  changed.servedOutputs['docs/pt-br/simbolos/first.html'] = sha('changed reading');
+  assert.deepEqual(shared(changed), ['second']);
+  delete changed.servedOutputs['docs/fr/symboles/second.html'];
+  assert.deepEqual(shared(changed), []);
+  for (const asset of ['docs/js/symbol-living/engine.js', 'docs/css/site.css', 'docs/img/mask.avif', 'docs/fonts/title.woff2']) {
+    const updated = structuredClone(snapshot);
+    updated.servedOutputs[asset] = sha('new');
+    assert.deepEqual(shared(updated), [], asset);
+  }
+  const upgraded = structuredClone(snapshot);
+  upgraded.files['tools/e2e/package-lock.json'] = sha('new SDK');
+  assert.deepEqual(shared(upgraded), []);
+  assert.deepEqual([...unchangedPacks(reference, { ...reference, pages: {} })], []);
+});
 
 test('the device driver matches the version required by the TesterArmy mobile engine', () => {
   const lock = JSON.parse(readFileSync(new URL('./package-lock.json', import.meta.url), 'utf8'));

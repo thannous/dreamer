@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import type { App, Screen } from 'e2e';
+import { sharedPack } from './site-pack-profile.ts';
 
 // What the site journeys (tests/site*.web.e2e.ts) share. The engine runs each test file on one
 // worker, so the long site campaign is split into files that run side by side.
@@ -163,9 +164,13 @@ export function readSurfaces(names?: string[]) {
       }
       if (clip.right - clip.left < 1 || clip.bottom - clip.top < 1) return 0;
       const canvas = document.createElement('canvas');
-      canvas.width = 96;
-      canvas.height = Math.max(8, Math.round(96 * (clip.bottom - clip.top) / (clip.right - clip.left)));
-      const context = canvas.getContext('2d')!;
+      // Subpixel SVG highlights (boat, water) can disappear entirely when
+      // rasterised at 96 px. Inspect those at CSS resolution on this frame,
+      // using exactly the same clip, mask and alpha threshold.
+      const vector = texture.currentSrc.startsWith('data:image/svg+xml');
+      canvas.width = vector ? Math.ceil(clip.right - clip.left) : 96;
+      canvas.height = vector ? Math.ceil(clip.bottom - clip.top) : Math.max(8, Math.round(96 * (clip.bottom - clip.top) / (clip.right - clip.left)));
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
       const scaleX = canvas.width / (clip.right - clip.left), scaleY = canvas.height / (clip.bottom - clip.top);
       const paint = (image: HTMLImageElement, r: DOMRect) => {
         context.clearRect(0, 0, canvas.width, canvas.height);
@@ -271,7 +276,7 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
     const first = surfaceNamed(start, name);
     expect(first.channels, `${page} ${name}`).toEqual(['a', 'b']);
     expect(first.textures[0]).not.toBe(first.textures[1]);
-    expect(first.opaque.every(count => count > 0), `${page} ${name}: both textures have visible pixels`).toBe(true);
+    expect(first.opaque.every(count => count > 0), `${page} ${name}: visible pixels per channel [${first.opaque}]`).toBe(true);
     expect(first.stretch.every(gap => gap < 0.01), `${page} ${name}: both textures keep their ratio`).toBe(true);
   }
   const initial = names.map(name => {
@@ -285,10 +290,17 @@ export async function expectMovingPaintings(browser: Browser, page: string, name
 export async function expectReducedSurfaces(browser: Browser) {
   // Hidden expanded choices can remain unmounted until selected. They have no
   // effects to stop; every mounted painting and every original surface must stop.
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => all.every(surface =>
-    surface.animationStates.length === 0 && (surface.state === 'reduced'
-      || (surface.name.endsWith('-expanded') && surface.state === null && surface.channels.length === 0))
-  )), { intervals: paintIntervals }).toBe(true);
+  // The moving check already read the pixels. Only animation and mount
+  // states are relevant here, so avoid decoding the same masks again.
+  await expect.poll(() => browser.evaluate(() => {
+    const surfaces = Array.from(document.querySelectorAll<HTMLElement>('.symbol-hero, [data-living-surface]'));
+    return surfaces.length > 0 && surfaces.every(node => {
+      if (node.getAnimations({ subtree: true }).some(animation => animation instanceof CSSAnimation)) return false;
+      if (node.dataset.livingMotionState === 'reduced') return true;
+      return !!node.dataset.livingSurface?.endsWith('-expanded') && !node.hasAttribute('data-living-motion-state')
+        && !Array.from(node.querySelectorAll('.slp-scene')).some(scene => getComputedStyle(scene).display !== 'none' && scene.querySelector('.slp-l'));
+    });
+  }), { intervals: paintIntervals }).toBe(true);
 }
 
 // Missing-symbol work package: the literal list stays independent of the activation config.
@@ -544,6 +556,9 @@ export const packsOfFile = (file: number) => NEW_SYMBOL_PACKS.filter((_, index) 
 // Nothing compares these captures, and the 239 packs share one template: the first pack of each
 // file keeps its five as a sample to look at. A failing pack still gets the runner's own capture.
 const SAMPLE_PACKS: ReadonlySet<string> = new Set(NEW_SYMBOL_PACKS.slice(0, PACK_FILES).map(pack => pack.id));
+// Add the longest translated headings, optional caveats and all variants
+// of the three readings (zero to three questions). Keep both water regressions.
+const INTERACTION_PACKS = new Set([...SAMPLE_PACKS, 'driving', 'chase', 'snake', 'house', 'boat', 'whale']);
 
 // Build this index on the first pack in a worker. Listing the journeys does
 // not need the catalogue, and each browser still receives a fresh document.
@@ -583,6 +598,8 @@ export function symbolLayout(path: string) {
     html.match(/<link\b[^>]*\brel="stylesheet"[^>]*>/g),
     html.match(/<style\b[^>]*>.*?<\/style>/gs),
     html.match(/<script\b[^>]*\bsrc="[^"]+"[^>]*>/g),
+    html.match(/<script\b[^>]*\bid="symbol-living-config"[^>]*>.*?<\/script>/gs),
+    [String(html.includes('class="atlas-caveat"'))],
     html.match(/<picture class="symbol-hero-media">.*?<\/picture>/gs)
       ?.map(picture => picture.replace(/\balt="[^"]*"/g, 'alt=""')),
   ];
@@ -616,16 +633,33 @@ async function readPackTranslations(paths: string[]) {
   }));
 }
 
+// Measure the actual text on every visit. Never tap a saved coordinate,
+// a covered label or an input that is already selected.
+function scenePoint(scene: string) {
+  const label = document.querySelector<HTMLLabelElement>('label[for="atlas-scene-' + scene + '"]')!;
+  const text = label.querySelector<HTMLElement>('.atlas-scene-label')!;
+  const input = label.control;
+  if (!(input instanceof HTMLInputElement) || input.checked || input.disabled || input.value !== scene || !text.innerText.trim()) return null;
+  const rect = text.getBoundingClientRect();
+  const x = Math.floor(rect.left + rect.width / 2), y = Math.floor(rect.top + rect.height / 2);
+  return document.elementFromPoint(x, y)?.closest('label') === label ? { x, y } : null;
+}
+
 export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number], { app, browser, screen }: { app: App; browser: Browser; screen: Screen }) {
+  const shared = !INTERACTION_PACKS.has(page.id) && sharedPack(page.id);
   const sample = async (label: string) => { if (SAMPLE_PACKS.has(page.id)) await app.screenshot(label); };
   await browser.setViewport({ width: 2560, height: 1440 });
   await app.open('/fr/symboles/' + page.slug + '.html');
   await browser.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(screen.getByRole('heading', { level: 1 })).toHaveText(page.name);
-  // Keep the art review clear of the consent banner, using the real opt-out control.
-  if (await browser.evaluate(() => Array.from(document.querySelectorAll('button')).some(button => button.textContent?.trim() === 'Continuer sans mesure'))) {
-    await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
-  }
+  // The consent panel animates independently of the paintings. On shared
+  // pages let it settle while the hero and plate load, before any scene tap.
+  const decline = async () => {
+    if (await browser.evaluate(() => Array.from(document.querySelectorAll('button')).some(button => button.textContent?.trim() === 'Continuer sans mesure'))) {
+      await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
+    }
+  };
+  if (!shared) await decline();
   const moving = (name: string) => expectMovingPaintings(browser, page.id, [name]);
   await moving('hero');
   const wide = await browser.evaluate(readAtlasSix);
@@ -641,6 +675,7 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
     return window.scrollY;
   });
   await moving('plate');
+  if (shared) await decline();
   await sample('pack-' + page.id + '-2560-plate');
 
   // As in the atlas and lot journeys, centre the whole list. Every thumbnail
@@ -655,9 +690,18 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   }, thumbnails);
   expect(visible, page.id).toEqual(thumbnails.map(() => true));
   await expectMovingPaintings(browser, page.id, thumbnails);
-  for (const scene of page.scenes) {
-    const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
-    await screen.getByText(label, { exact: true }).first().tap();
+  // The first choice is the default. Starting with the second makes all
+  // three point taps prove a real transition, including the first choice.
+  if (shared) expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
+  for (const scene of shared ? [...page.scenes.slice(1), page.scenes[0]] : page.scenes) {
+    if (shared) {
+      const point = await browser.evaluate(scenePoint, scene);
+      if (!point) throw new Error(page.id + ': unreachable or already selected scene ' + scene);
+      await screen.tapAt(point);
+    } else {
+      const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
+      await screen.getByText(label, { exact: true }).first().tap();
+    }
     expectSixScene(await browser.evaluate(readSixScene), scene);
   }
   await sample('pack-' + page.id + '-2560-scenes');
@@ -675,7 +719,14 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
   expect(phone.overflow).toBe(false);
   expect(await browser.evaluate(() => performance.getEntriesByType('resource').some(e => /\/plate-[0-9]+-/.test(e.name)))).toBe(false);
   await sample('pack-' + page.id + '-390-hero');
-  await app.open('/fr/symboles/' + page.slug + '.html#scenes');
+  if (shared) {
+    await browser.evaluate(() => {
+      document.getElementById('scenes')!.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return window.scrollY;
+    });
+  } else {
+    await app.open('/fr/symboles/' + page.slug + '.html#scenes');
+  }
   await expect(screen.getByRole('heading', { name: 'Scènes courantes', exact: true })).toBeVisible();
   await expect.poll(() => browser.evaluate(() => {
     const covers = ['#navbar', '.symbol-jump-nav'].map(selector => document.querySelector(selector)!.getBoundingClientRect())
