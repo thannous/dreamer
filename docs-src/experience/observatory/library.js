@@ -1,5 +1,5 @@
 export function enableSearch() {
-  const button = document.querySelector('.ob-search');
+  const buttons = document.querySelectorAll('.ob-search, .ob-find');
   const dialog = document.getElementById('ob-library');
   if (!dialog.showModal) return;
   const field = dialog.querySelector('input');
@@ -37,16 +37,20 @@ export function enableSearch() {
     dialog.scrollTop = 0;
   }
 
-  button.hidden = false;
-  button.addEventListener('click', () => {
-    field.value = '';
-    search();
-    dialog.showModal();
-    document.documentElement.classList.add('ob-searching');
-  });
+  let opener;
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      opener = button;
+      field.value = '';
+      search();
+      dialog.showModal();
+      document.documentElement.classList.add('ob-searching');
+    });
+  }
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('ob-searching');
-    if (document.activeElement === document.body) button.focus({ preventScroll: true });
+    if (document.activeElement === document.body) opener?.focus({ preventScroll: true });
   });
   field.addEventListener('input', search);
   dialog.addEventListener('click', event => {

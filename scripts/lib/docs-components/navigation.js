@@ -1,5 +1,6 @@
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
 const { getAndroidStoreUrl, getLanguageTag, getWebAppUrl, siteConfig } = require('../docs-site-config');
+const observatory = require('./observatory-copy');
 const { renderReverie } = require('./reverie');
 const { escapeHtml } = require('../docs-source-utils');
 
@@ -64,9 +65,21 @@ function navLinkClass(isActive) {
 
 // Primary nav destinations, rendered only when the destination exists in the
 // current language (collections unavailable in a language are hidden).
+function mapLink({ entryId, meta, lang, routePath, hasRoute }) {
+  const pilot = 'blog.why-we-dream-science';
+  const copy = observatory[lang];
+  if (!copy || entryId === pilot || !hasRoute(pilot, lang)) return null;
+  let destination = 'atlas';
+  if (meta.activeNav === 'dictionary' || /^(symbol\.|guide\.dictionary)/.test(entryId)) destination = 'atlas-forest';
+  else if (/^(guide\.|blog\.index)/.test(entryId)) destination = 'atlas-library';
+  else if (/^blog\.(lucid-|false-awakening|dream-control)/.test(entryId)) destination = 'atlas-isles';
+  else if (/^blog\.(anxiety-|recurring-|dream-emotion|dreams-mental)/.test(entryId)) destination = 'atlas-ocean';
+  return { href: `${routePath(pilot)}#${destination}`, label: copy.map, title: copy.atlas, nav: 'atlas' };
+}
+
 function primaryNavLinks(context) {
   const { lang, locale, hasRoute, routePath } = context;
-  return [
+  const links = [
     { pageId: 'blog.index', label: locale.resources, nav: 'resources' },
     { pageId: 'guide.index', label: locale.dreamGuides, nav: 'guides' },
     { pageId: 'guide.dictionary', label: locale.dreamDictionary, nav: 'dictionary' },
@@ -74,6 +87,9 @@ function primaryNavLinks(context) {
   ]
     .filter((link) => hasRoute(link.pageId, lang))
     .map((link) => ({ ...link, href: routePath(link.pageId) }));
+  const map = mapLink(context);
+  if (map) links.splice(1, 0, map);
+  return links;
 }
 
 function renderMobileMenuPanel(context) {
@@ -86,7 +102,7 @@ function renderMobileMenuPanel(context) {
   const navLinks = links
     .map(
       (link) =>
-        `                <a href="${link.href}" class="${linkClass}">${escapeHtml(link.label)}</a>`
+        `                <a href="${link.href}" class="${linkClass}">${escapeHtml(link.title || link.label)}</a>`
     )
     .join('\n');
 
@@ -131,6 +147,9 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
         link.nav === 'about'
           ? 'noctalia-premium-action noctalia-premium-about hover:text-white transition-colors'
           : navLinkClass(meta.activeNav === link.nav);
+      if (link.nav === 'atlas') {
+        return `                <a href="${link.href}" class="noctalia-nav-map ${linkClass}" title="${escapeHtml(link.title)}" aria-label="${escapeHtml(link.title)}"><i data-lucide="map" aria-hidden="true"></i><span>${escapeHtml(link.label)}</span></a>`;
+      }
       return `                <a href="${link.href}" class="${linkClass}">${escapeHtml(link.label)}</a>`;
     })
     .join('\n');

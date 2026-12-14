@@ -1,7 +1,7 @@
 // Sample the illustrator's paths once per gesture. Only a tiny point of light
 // travels. Neither the SVG strokes nor the landscape need per-frame paints.
 export function lightTrails(map, reduced) {
-  if (navigator.connection?.saveData || !Element.prototype.animate) return;
+  if (navigator.connection?.saveData || !Element.prototype.animate) return { stop() {}, trace() {} };
   const scenery = map.querySelector('.ob-scenery');
   const lights = new Set();
 
@@ -11,36 +11,44 @@ export function lightTrails(map, reduced) {
   }
 
   function trace(place) {
-    if (reduced.matches || document.hidden || scrollY > 1 || map.dataset.view === 'list') return;
+    if (reduced.matches || document.hidden || !map.closest('dialog[open]') || map.dataset.view === 'list') return;
     const paths = Array.from(map.querySelectorAll('.ob-trails path')).filter(path =>
       path.getClientRects().length && (place === 'observatory' || path.dataset.route === place)
     );
     const width = scenery.offsetWidth / 1000;
     const height = scenery.offsetHeight / 1000;
     stop();
-    paths.forEach((path, index) => {
+    // Stagger the lights inside a shared timeline. Separate animation delays
+    // cause layer changes while the iris is still opening.
+    const flight = paths.length > 1 ? 1700 : 850;
+    const stagger = 140;
+    const duration = flight + Math.max(0, paths.length - 1) * stagger;
+    const tracks = paths.map((path, index) => {
       const length = path.getTotalLength();
-      const reverse = (path.dataset.route === 'forest') !== (place === 'observatory');
-      const frames = Array.from({ length: 25 }, (_, i) => {
+      return Array.from({ length: 25 }, (_, i) => {
         const t = i / 24;
-        const { x, y } = path.getPointAtLength(length * (reverse ? 1 - t : t));
+        const { x, y } = path.getPointAtLength(length * t);
         return {
+          offset: (index * stagger + flight * t) / duration,
           transform: `translate3d(${x * width}px, ${y * height}px, 0)`,
           opacity: Math.min(1, t * 7, (1 - t) * 7),
         };
       });
+    });
+    for (const frames of tracks) {
+      // Hold the first and last (transparent) samples outside the flight.
+      if (frames[0].offset > 0) frames.unshift({ ...frames[0], offset: 0 });
+      if (frames.at(-1).offset < 1) frames.push({ ...frames.at(-1), offset: 1 });
       const light = document.createElement('span');
       light.className = 'ob-spark';
       scenery.append(light);
-      const animation = light.animate(frames, {
-        duration: place === 'observatory' ? 1700 : 850, easing: 'ease-in-out', delay: 140 * index,
-      });
+      const animation = light.animate(frames, { duration, easing: 'ease-in-out' });
       lights.add(animation);
       animation.oncancel = animation.onfinish = () => {
         light.remove();
         lights.delete(animation);
       };
-    });
+    }
   }
 
   for (const link of map.querySelectorAll('[data-place]')) {
@@ -54,9 +62,5 @@ export function lightTrails(map, reduced) {
   reduced.addEventListener('change', stop);
   document.addEventListener('visibilitychange', stop);
   document.addEventListener('dream-dialog-change', stop);
-  map.addEventListener('click', stop);
-  window.addEventListener('scroll', () => {
-    if (lights.size) stop();
-  }, { passive: true });
-  if (!location.hash) window.addEventListener('load', () => trace('observatory'), { once: true });
+  return { stop, trace };
 }
