@@ -110,7 +110,7 @@ html.ob-exploring { overflow: hidden; }
   color: var(--ob-candle);
   box-shadow: var(--ob-halo), inset 0 0 0.5rem var(--oh-champagne-12);
 }
-.ob-map .ob-place .ob-pin svg {
+.ob-map .ob-pin svg {
   width: 65%;
   height: 65%;
   stroke-width: 1.7;
@@ -124,13 +124,13 @@ html.ob-exploring { overflow: hidden; }
   box-shadow: var(--ob-halo);
   opacity: 0;
 }
-.ob-place[aria-pressed="true"] .ob-pin {
+.ob-place[aria-pressed="true"] .ob-pin, .ob-location .ob-pin {
   background: radial-gradient(#ce8a39, #4a2d18 70%);
   color: #fff3bb;
   border-width: 2px;
   transform: scale(1.12);
 }
-.ob-place[aria-pressed="true"] .ob-pin::after { opacity: 0.8; }
+.ob-place[aria-pressed="true"] .ob-pin::after, .ob-location .ob-pin::after { opacity: 0.8; }
 .ob-name em { color: var(--ob-candle); }
 .ob-map:not([data-view="list"]) .ob-name {
   position: absolute;
@@ -169,7 +169,6 @@ html.ob-exploring { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  pointer-events: none;
 }
 .ob-atlas-title, .ob-resume, .ob-tools, .ob-tools :is(a, button), .ob-switch {
   display: inline-flex;
@@ -214,11 +213,11 @@ html.ob-exploring { overflow: hidden; }
 .ob-shelf a:hover { color: var(--ob-candle); }
 .ob-map[data-view="list"] .ob-places {
   position: absolute;
-  top: calc(var(--ob-bar) + var(--oh-space-5));
+  top: var(--ob-menu-top);
   right: var(--ob-edge);
   z-index: 4;
   width: min(26rem, 45vw);
-  max-height: calc(var(--ob-map-height) - var(--ob-bar) - var(--ob-tool-height) - var(--ob-safe-bottom) - var(--oh-space-10));
+  max-height: calc(var(--ob-map-height) - var(--ob-menu-top) - var(--ob-tool-height) - var(--ob-safe-bottom) - var(--oh-space-10));
   overflow: auto;
   padding: var(--oh-space-3) var(--oh-space-5);
   background: var(--oh-glass);

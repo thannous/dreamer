@@ -21,7 +21,7 @@ const scenes = {
   celestial: 'stars',
 };
 
-function picture(symbol, sizes) {
+function picture(symbol, sizes, className = 'guide-art') {
   const hero = atlas[symbol]?.hero;
   if (!hero) return '';
   const { avif, webp, width, height } = hero;
@@ -29,7 +29,7 @@ function picture(symbol, sizes) {
   const variants = (images) => sizes
     ? `srcset="${images[400]} 400w, ${images[800]} 800w" sizes="${escapeHtml(sizes)}"`
     : `srcset="${images[400]}"`;
-  return `<picture class="guide-art">
+  return `<picture class="${className}">
     <source type="image/avif" ${variants(avif)}>
     <img src="${webp[400]}" ${sizes ? variants(webp) : ''} width="${width}" height="${height}" alt="" loading="lazy" decoding="async">
   </picture>`;
@@ -97,4 +97,4 @@ function orbit(points, line, track) {
   </svg>`;
 }
 
-module.exports = { guideArt, priorityArt, guideOrbit, blogScene, illuminatedTitle };
+module.exports = { picture, guideArt, priorityArt, guideOrbit, blogScene, illuminatedTitle };

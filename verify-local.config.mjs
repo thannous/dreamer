@@ -658,7 +658,7 @@ export default {
       name: 'verify-local-engine',
       command: 'npm run test:verify-local',
       parallel: true,
-      ...scoped(['scripts/verify-local.mjs', 'scripts/test-verify-local*.mjs', 'scripts/test-platform-contracts.mjs', 'scripts/test-test-auth-permissions-native.mjs', 'scripts/test-auth-setup.mjs', 'scripts/test-support/**', 'scripts/run-verify-tests.mjs', 'tools/e2e/campaign-contexts.mjs',
+      ...scoped(['scripts/verify-local.mjs', 'scripts/test-verify-local*.mjs', 'scripts/retire-verified-copies.mjs', 'scripts/verify_archive.py', 'scripts/test-platform-contracts.mjs', 'scripts/test-test-auth-permissions-native.mjs', 'scripts/test-auth-setup.mjs', 'scripts/test-support/**', 'scripts/run-verify-tests.mjs', 'tools/e2e/campaign-contexts.mjs',
         // Reached through the imports of the files above.
         'scripts/test-supabase-guard.mjs', 'scripts/test-seed-users.mjs', 'scripts/test-supabase-targets.json',
       ]),

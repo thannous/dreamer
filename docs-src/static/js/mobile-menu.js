@@ -79,6 +79,10 @@
       }
     });
 
+    // Close before following a link, including the reader's in-page map.
+    menuPanel.addEventListener('click', (event) => {
+      if (event.target.closest('a')) closePanel();
+    });
     menuBackdrop?.addEventListener('click', closePanel);
 
     document.addEventListener('keydown', (event) => {

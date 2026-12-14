@@ -9,6 +9,15 @@
   "privacy": "Datenschutz",
   "terms": "AGB",
   "accountDeletion": "Konto löschen",
+  "explore": {
+    "articles": "Artikel",
+    "articlesHint": "Schlaf verstehen",
+    "guides": "Ratgeber",
+    "guidesHint": "Ein Thema vertiefen",
+    "dictionary": "Traumlexikon",
+    "dictionaryHint": "Ein Symbol nachschlagen",
+    "mapHint": "Orte erkunden"
+  },
   "resources": "Ressourcen",
   "blog": "Blog",
   "dreamGuides": "Traumratgeber",

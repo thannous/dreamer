@@ -1,0 +1,186 @@
+/* The map is a modal surface. Keep the four destinations accessible here too. */
+.ob-map {
+  --ob-menu-top: calc(var(--ob-bar) + var(--oh-space-4));
+  --ob-caption-size: clamp(1.65rem, 2.2vw, 2.25rem);
+}
+.ob-toolbar { z-index: 5; gap: var(--oh-space-3); }
+.ob-toolbar .noctalia-premium-links {
+  display: flex;
+  font: 400 clamp(.95rem, 1.15vw, 1.15rem)/1.3 var(--oh-font-body);
+  color: var(--oh-ivory);
+  text-shadow: 0 1px 5px var(--oh-ink);
+}
+.ob-brand, .ob-menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--oh-space-2);
+}
+.ob-menu { display: none; }
+.ob-menu summary {
+  list-style: none;
+  justify-content: center;
+  width: var(--oh-control);
+  height: var(--oh-control);
+  border-radius: var(--oh-radius-pill);
+  border: var(--ob-border);
+  background: var(--ob-wash);
+}
+.ob-menu summary::-webkit-details-marker { display: none; }
+.ob-menu .mobile-menu-surface {
+  position: absolute;
+  top: calc(100% + var(--oh-space-3));
+  right: 0;
+  width: min(24rem, 100%);
+}
+.ob-menu[open] .mobile-menu-surface { box-shadow: var(--oh-shadow), 0 0 0 100vmax var(--oh-reading-shade); }
+.ob-menu[open] summary { position: relative; z-index: 1; }
+.ob-map .ob-resume { font: 400 var(--oh-text-base)/1 var(--oh-font-body); }
+.ob-resume[data-back-link] svg { transform: rotate(180deg); }
+.ob-orientation {
+  position: absolute;
+  z-index: 2;
+  left: var(--ob-edge);
+  top: var(--ob-menu-top);
+  pointer-events: none;
+  color: var(--oh-ivory);
+  text-shadow: 0 1px 4px var(--oh-ink), 0 1px 8px var(--oh-ink);
+}
+.ob-orientation::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -85% -30%;
+  background: radial-gradient(ellipse, var(--ob-wash), transparent 70%);
+}
+.ob-orientation svg { color: var(--ob-candle); }
+.ob-orientation .ob-atlas-title {
+  font-size: clamp(1.55rem, 3.2vw, 4rem);
+  min-height: 0;
+  letter-spacing: -.03em;
+}
+.ob-map .ob-orientation p {
+  margin: var(--oh-space-1) 0 0;
+  font: 400 clamp(1rem, 1.35vw, 1.35rem)/1.35 var(--oh-font-body);
+}
+.ob-location {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-4);
+  padding-left: var(--oh-space-2);
+  margin-bottom: var(--oh-space-4);
+  font: 500 clamp(.74rem, .9vw, .95rem)/1.35 var(--oh-font-body);
+  color: var(--ob-candle);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.ob-location .ob-pin { --pin-size: var(--ob-caption-size); }
+.ob-location::after {
+  content: '';
+  flex: 0 1 4rem;
+  height: 1px;
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+.ob-map .ob-connection {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--ob-candle);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+.ob-map > .ob-spark { z-index: 3; }
+.ob-map[data-view="list"] .ob-connection { display: none; }
+.ob-map[data-view="map"] .ob-trails { opacity: .42; }
+.ob-map[data-view="map"] .ob-place[aria-pressed="true"] .ob-name { color: var(--ob-candle); }
+@media (max-width: 60rem) {
+  .ob-toolbar .noctalia-premium-links { display: none; }
+  .ob-toolbar .ob-resume { margin-left: auto; }
+  .ob-menu { display: block; }
+}
+@media (max-width: 44rem) and (orientation: portrait), (max-aspect-ratio: 4/5), (width < 30rem) {
+  .ob-map {
+    --ob-stacked: 1;
+    --ob-menu-top: var(--ob-bar);
+    --ob-caption-size: 1.5rem;
+    --ob-reading-space: 18.5rem;
+  }
+  .ob-map .ob-frame, .ob-map:not([data-view="list"]) .ob-frame {
+    top: var(--oh-nav-height);
+    height: calc((100% - var(--ob-reading-space) - var(--oh-nav-height)) * 1.5);
+  }
+  .ob-scenery { mask-image: linear-gradient(transparent, black 10%); }
+  .ob-map::before {
+    background: linear-gradient(transparent calc(100% - var(--ob-reading-space) - 6rem), var(--ob-midnight) calc(100% - var(--ob-reading-space) + 2rem));
+  }
+  .ob-map .ob-toolbar { top: var(--oh-space-3); gap: var(--oh-space-2); }
+  .ob-toolbar .ob-resume { font-size: var(--oh-text-sm); }
+  .ob-brand .noctalia-premium-brand-text { font-size: 1.25rem; }
+  .ob-orientation { right: var(--ob-edge); text-align: center; }
+  .ob-map .ob-orientation p { font-size: clamp(.875rem, 3.9vw, 1.1rem); }
+  .ob-orientation .ob-atlas-title { font-size: clamp(1.35rem, 6.6vw, 2.2rem); }
+  .ob-location { margin-bottom: var(--oh-space-3); font-size: .68rem; letter-spacing: .1em; }
+  .ob-map:not([data-view="list"]) .ob-ocean .ob-name {
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%);
+    text-align: right;
+  }
+  .ob-map[data-view="list"] .ob-places { top: calc(var(--ob-menu-top) + 5rem); max-height: calc(100% - var(--ob-menu-top) - 10rem); }
+}
+@media (max-width: 23rem) {
+  .ob-brand .noctalia-premium-brand-text, .ob-location::after { display: none; }
+  .ob-location { font-size: .63rem; gap: var(--oh-space-3); }
+}
+@media (max-height: 43rem) and (orientation: portrait), (width < 30rem) and (orientation: landscape) {
+  .ob-map { --ob-reading-space: 15.5rem; --ob-caption-size: 1.2rem; }
+  .ob-map .ob-frame, .ob-map:not([data-view="list"]) .ob-frame { top: 5.5rem; }
+  .ob-map .ob-place { --pin-size: 1.4rem; font-size: .9rem; }
+  .ob-location { margin-bottom: var(--oh-space-2); }
+  .ob-map .ob-shelf h2 { font-size: 1.06rem; }
+  .ob-map .ob-shelf a { min-height: 2.38rem; font-size: .9rem; }
+  .ob-map:not([data-view="list"]) .ob-library .ob-name { right: 0; }
+}
+@media (min-width: 30rem) and (orientation: landscape) and (max-height: 43rem) {
+  .ob-map { --ob-menu-top: 3.5rem; --ob-caption-size: 1.2rem; }
+  .ob-toolbar { top: var(--oh-space-1); }
+  .ob-brand .noctalia-premium-brand-text { font-size: 1.2rem; }
+  .ob-location { font-size: .64rem; letter-spacing: .07em; margin-bottom: var(--oh-space-2); }
+  .ob-location::after { display: none; }
+  .ob-orientation .ob-atlas-title { font-size: 1.25rem; }
+  .ob-map .ob-orientation p { font-size: .91rem; }
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name {
+    top: 50%;
+    left: 100%;
+    right: auto;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+}
+@media (min-width: 30rem) and (orientation: landscape) and (max-height: 30rem) {
+  .ob-brand .noctalia-premium-brand-text, .ob-orientation .ob-atlas-title { display: none; }
+  .ob-map .ob-toolbar { pointer-events: none; }
+  .ob-toolbar > * { pointer-events: auto; }
+  .ob-orientation { top: var(--oh-space-1); left: 3.8rem; max-width: min(8rem, 22vw); }
+  .ob-map .ob-orientation p { font-size: .8rem; line-height: 1.15; }
+  .ob-map .ob-place { --pin-size: 1.4rem; font-size: .87rem; }
+  .ob-map .ob-shelf h2 { font-size: 1rem; }
+  .ob-map .ob-shelf a { min-height: 1.85rem; font-size: .84rem; }
+  .ob-map .ob-shelf .ob-guides { bottom: var(--oh-space-2); }
+  .ob-map .ob-isles .ob-name { font-size: .85rem; }
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name em { font-size: .82rem; }
+  .ob-map .ob-resume { padding-inline: var(--oh-space-3); font-size: var(--oh-text-sm); }
+}
+@media (min-width: 30rem) and (max-width: 39rem) and (orientation: landscape) {
+  .ob-map .ob-resume { width: var(--oh-control); }
+  .ob-map .ob-resume span { display: none; }
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name { left: 88%; top: 24%; }
+}
+@media (min-aspect-ratio: 5/4) and (min-height: 43.01rem) {
+  .ob-orientation .ob-atlas-title { font-size: min(3.2vw, 3.8rem); }
+  .ob-map .ob-orientation p { font-size: min(1.3vw, 1.35rem); }
+  .ob-orientation .ob-atlas-title:lang(es) { font-size: 2.75vw; }
+}

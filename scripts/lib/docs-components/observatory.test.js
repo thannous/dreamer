@@ -68,6 +68,10 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
       ['observatory', 'forest', 'ocean', 'isles', 'library']
     );
     expect(page.querySelectorAll('.ob-shelf')).toHaveLength(5);
+    expect(flat(page.querySelector('#ob-instruction'))).toBeTruthy();
+    expect(page.querySelector('.ob-toolbar [aria-current="page"]').dataset.explore).toBe('map');
+    expect(page.querySelector('#mobileMenuPanel [data-open-atlas]').hash).toBe('#atlas');
+    expect(page.querySelector('.ob-connection').getAttribute('aria-hidden')).toBe('true');
     const questions = new Set();
     const icons = new Set();
     for (const pin of page.querySelectorAll('.ob-place')) {
@@ -81,7 +85,10 @@ it.each(Object.keys(manifest.collections.blog.entries[story].locales))(
       expect(flat(hint)).toMatch(/\?$/);
       expect(flat(panel.querySelector('h2'))).toBe(flat(hint));
       questions.add(flat(hint));
-      icons.add(pin.querySelector('.ob-pin svg').getAttribute('data-lucide'));
+      const icon = pin.querySelector('.ob-pin svg').getAttribute('data-lucide');
+      icons.add(icon);
+      expect(flat(panel.querySelector('.ob-location'))).toEqual(flat(name));
+      expect(panel.querySelector('.ob-location svg').getAttribute('data-lucide')).toBe(icon);
       const links = Array.from(panel.querySelectorAll('a'));
       expect(links).toHaveLength(3);
       for (const link of links) {

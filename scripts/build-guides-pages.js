@@ -1304,7 +1304,7 @@ ${conversionProofsHtml}
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl(lang) },
-      { '@type': 'ListItem', position: 2, name: copy.label, item: guidesUrl },
+      { '@type': 'ListItem', position: 2, name: shellContext.locale.explore.guides, item: guidesUrl },
       { '@type': 'ListItem', position: 3, name: pageTitle, item: canonical },
     ],
   };
@@ -1384,7 +1384,7 @@ ${renderNavigation(shellContext)}
                 <ol class="flex items-center gap-2 flex-wrap" itemscope itemtype="https://schema.org/BreadcrumbList">
                     <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="${homePath(lang)}" itemprop="item" class="hover:text-dream-salmon transition-colors"><span itemprop="name">${escapeHtml(t.home)}</span></a><meta itemprop="position" content="1"></li>
                     <li class="text-purple-400">/</li>
-                    <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="/${lang}/guides/" itemprop="item" class="hover:text-dream-salmon transition-colors"><span itemprop="name">${escapeHtml(copy.label)}</span></a><meta itemprop="position" content="2"></li>
+                    <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="/${lang}/guides/" itemprop="item" class="hover:text-dream-salmon transition-colors"><span itemprop="name">${escapeHtml(shellContext.locale.explore.guides)}</span></a><meta itemprop="position" content="2"></li>
                     <li class="text-purple-400">/</li>
                     <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="/${lang}/guides/${t.dictionary_slug}" itemprop="item" class="text-dream-cream"><span itemprop="name">${escapeHtml(pageTitle)}</span></a><meta itemprop="position" content="3"></li>
                 </ol>
