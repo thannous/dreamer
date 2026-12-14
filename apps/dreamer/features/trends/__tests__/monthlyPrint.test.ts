@@ -18,7 +18,7 @@ describe('personal monthly woodcuts', () => {
     ['butterfly', 'garden', 'garden', 'wings'], ['flying', 'house', 'heights', 'house'],
     ['mountain', 'train', 'ridge', 'train'], ['forest', 'door', 'forest', 'door'],
     ['city', 'stairs', 'city', 'stairs'], ['forest', 'deer', 'snow', 'stag'],
-  ])('pairs %s with %s in any calendar month', (a, b, setting, figure) => {
+  ])('pairs %s with %s in any calendar month', (a: string, b: string, setting: string, figure: string) => {
     const nights = [entry(3, 1, [a, b]), entry(3, 10, [a, a, b]), entry(3, 28, [a])];
     expect(designPrint(nights, 'en')).toMatchObject({ setting, figure, headline: figure, ink: 'amber' });
     expect(designPrint(nights, 'fr').motifs.map(item => item.count)).toEqual([3, 2]);

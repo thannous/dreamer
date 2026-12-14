@@ -93,21 +93,19 @@ export async function monthlyPrint({ ctx, admin, input, admit, paint = paintMont
 
   const name = `monthly-print-${year}-${String(month).padStart(2, '0')}`;
   const target = owner + '/' + name + '.jpg';
-  // Insert-only reservation, shared across devices. The tiny PNG is never signed or shown.
-  const reservation = name + '-pending.png';
+  // Use different keys for expired reservations. Two devices reclaiming a stale
+  // slot must never move or delete the other device's fresh reservation.
+  const ttl = 15 * 60_000;
+  const prefix = name + '-pending-';
+  const reservation = prefix + Math.floor(now / ttl) + '.png';
   const lock = owner + '/' + reservation;
-  const list = () => bucket.list(owner, { search: name, limit: 10 });
+  const list = () => bucket.list(owner, { search: name, limit: 100 });
   const found = await list();
   if (found.error) return unavailable();
   if (found.data.some(item => item.name === name + '.jpg')) return yearGallery(bucket, owner, year);
-  const pending = found.data.find(item => item.name === reservation);
-  if (pending) {
-    // An interrupted function must not block a month forever. Move the old reservation out of the way.
-    if (!pending.id || !pending.created_at || !(Date.parse(pending.created_at) < now - 15 * 60_000)) return busy();
-    const stale = lock + '.' + pending.id;
-    if ((await bucket.move(lock, stale)).error) return busy();
-    await bucket.remove([stale]);
-  }
+  const pending = found.data.filter(item => item.name.startsWith(prefix));
+  if (pending.some(item => !item.created_at || !(Date.parse(item.created_at) < now - ttl))) return busy();
+  if (pending.length) await bucket.remove(pending.map(item => owner + '/' + item.name));
   const pixel = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='), c => c.charCodeAt(0));
   const claim = await bucket.upload(lock, pixel, { contentType: 'image/png', upsert: false });
   if (claim.error) return busy();
@@ -116,6 +114,9 @@ export async function monthlyPrint({ ctx, admin, input, admit, paint = paintMont
     const recheck = await list();
     if (recheck.error) return unavailable();
     if (!recheck.data.some(item => item.name === name + '.jpg')) {
+      // Requests on opposite sides of a time slot may have inserted distinct keys.
+      const active = recheck.data.filter(item => item.name.startsWith(prefix));
+      if (active.length !== 1 || active[0].name !== reservation) return busy();
       const refusal = await admit();
       if (refusal) return refusal;
       const image = await paint(prompt);

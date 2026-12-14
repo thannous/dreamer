@@ -17,7 +17,10 @@ function studio() {
   const bucket = {
     list: (prefix: string, query: { search: string }) => ({
       data: [...files].filter(path => path.startsWith(prefix + '/' + query.search))
-        .map(path => ({ name: path.substring(prefix.length + 1), created_at: new Date().toISOString(), id: path })),
+        .map(path => ({
+          name: path.substring(prefix.length + 1),
+          created_at: path.endsWith('-pending-0.png') ? new Date(0).toISOString() : new Date().toISOString(),
+        })),
     }),
     upload: (key: string, _bytes: Uint8Array, opts: { upsert: boolean }) => {
       assertEquals(opts.upsert, false);
@@ -79,6 +82,19 @@ Deno.test('a gallery read and duplicate submissions never spend twice or mix mon
   });
   assertEquals(await (await s.call({ action: 'gallery', year: 2024 })).json(), { images: {} });
   assertEquals(await (await s.call({ action: 'gallery', owner: 'second' }, 'plus', 'second')).json(), { images: {} });
+});
+
+Deno.test('two devices can recover an interrupted print without taking a fresh reservation', async () => {
+  const s = studio();
+  s.files.add('demo/monthly-print-2025-08-pending-0.png');
+  s.files.add('demo/monthly-print-2025-08-pending-1.png');
+  assertEquals((await s.call()).status, 409);
+  assertEquals(s.admissions(), 0);
+  s.files.delete('demo/monthly-print-2025-08-pending-1.png');
+  const result = await Promise.all([s.call(), s.call()]);
+  assertEquals(result.map(r => r.status).sort(), [200, 409]);
+  assertEquals(s.prompts.length, 1);
+  assertEquals([...s.files], ['demo/monthly-print-2025-08.jpg']);
 });
 
 Deno.test('prints check the account and month, reject unknown recipes and never interpolate client text', async () => {
