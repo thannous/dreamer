@@ -60,6 +60,15 @@ describe('personal monthly woodcuts', () => {
     expect(page).toEqual(designPrint([{ ...water, analysisStatus: 'pending' }], 'de'));
   });
 
+  it('varies sparse months with the same theme without inventing detected symbols', () => {
+    const prints = [1, 2, 3].map(month => designPrint([entry(month, 7, [])], 'fr'));
+    expect(new Set(prints.map(print => print.setting)).size).toBe(3);
+    for (const print of prints) {
+      expect(print.setting).not.toBe('ocean');
+      expect(print.motifs).toEqual([]);
+    }
+  });
+
   it('positions real dates reproducibly and keeps adjacent targets apart at compact size', () => {
     const nights = [1, 5, 9, 16, 23, 31].map(day => entry(8, day, []).id);
     const points = nights.map((id, i) => printPoint(id, i, 6));

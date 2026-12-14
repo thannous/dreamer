@@ -16,9 +16,18 @@ const inks: Record<EmotionFamilyId, Ink> = {
   urgency: 'copper', helplessness: 'indigo', disorientation: 'indigo', loneliness: 'frost',
   guilt: 'indigo', grief: 'frost', weariness: 'frost',
 };
-const settings: Record<DreamTheme, Landscape> = {
-  mystical: 'forest', luminous: 'garden', noir: 'city', surreal: 'heights', calm: 'snow', nostalgic: 'ridge',
+const settings: Record<DreamTheme, readonly Landscape[]> = {
+  mystical: ['forest', 'heights', 'snow'], luminous: ['garden', 'ridge', 'heights'], noir: ['city', 'forest', 'ridge'],
+  surreal: ['heights', 'city', 'garden'], calm: ['snow', 'garden', 'forest'], nostalgic: ['ridge', 'city', 'snow'],
 };
+
+// Keep a journal with no identified motifs varied, without inferring any new symbols.
+function backdrop(dream: DreamAnalysis | undefined) {
+  if (!dream) return 'forest';
+  const options = settings[dream.theme] ?? settings.mystical;
+  const date = new Date(dream.id);
+  return options[(date.getFullYear() + date.getMonth()) % options.length];
+}
 const preferred: Record<Figure, Landscape> = {
   door: 'forest', stag: 'snow', train: 'ridge', stairs: 'city', house: 'heights', wings: 'garden',
 };
@@ -66,7 +75,7 @@ export function designPrint(dreams: readonly DreamAnalysis[], language: SymbolLa
   const figure = parts.find((part): part is Figure => !!part && part in preferred);
   const place = parts.find((part): part is Landscape => !!part && !(part in preferred));
   const setting = place === 'forest' && figure === 'stag' ? 'snow'
-    : place ?? (figure ? preferred[figure] : settings[readings[0]?.theme ?? dreams[0]?.theme ?? 'mystical']);
+    : place ?? (figure ? preferred[figure] : backdrop(readings[0] ?? dreams[0]));
   const frequencies = new Map<EmotionFamilyId, number>();
   const sequence: EmotionFamilyId[] = [];
   for (const dream of readings) {
