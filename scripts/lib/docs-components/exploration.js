@@ -2,7 +2,7 @@ const { pageId } = require('./context');
 const { escapeHtml } = require('../docs-source-utils');
 const { picture } = require('./guide-scenes');
 const atlas = require('./observatory-copy');
-const { readings, regions } = require('./atlas-readings');
+const { territoryFor, regions } = require('./atlas-readings');
 
 const reader = regions.observatory[0];
 
@@ -11,14 +11,9 @@ function section(id) {
   if (id.startsWith('guide.') || id.startsWith('blog.')) return 'understand';
 }
 
-function mapFragment(id, current) {
-  const place = readings.get(id);
-  if (place) return place === 'observatory' ? '#atlas' : `#atlas-${place}`;
-  if (current === 'dictionary') return '#atlas-forest';
-  if (id.startsWith('guide.')) return '#atlas-library';
-  if (/^blog\.lucid-/.test(id)) return '#atlas-isles';
-  if (/^blog\.(anxiety-|dreams-mental)/.test(id)) return '#atlas-ocean';
-  return '#atlas';
+function mapFragment(id) {
+  const place = territoryFor(id);
+  return place === 'observatory' ? '#atlas' : '#atlas-' + place;
 }
 
 // The questions on the guide index also lead to the full article archive.
@@ -36,7 +31,7 @@ function explorationLinks(context) {
     .map(([key, target, art]) => {
       const map = key === 'map';
       const local = map && id === reader;
-      const href = local ? '#atlas' : routePath(target) + (map ? mapFragment(id, current) : '');
+      const href = local ? '#atlas' : routePath(target) + (map ? mapFragment(id) : '');
       return {
         key, art, href, local,
         label: locale.explore[key],

@@ -32,7 +32,8 @@ if (trigger && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.pro
   if (trigger.dataset.page !== 'page.home' && 'IntersectionObserver' in window &&
       !link?.saveData && !/2g|3g/.test(link?.effectiveType || '') && navigator.hardwareConcurrency > 2) {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const hero = document.querySelector('[data-image-seo-hero], .blog-premium-hero, main > h1:first-child');
+    const hero = document.querySelector('.reading-header > figure[data-image-seo-role="editorial"]')
+      || document.querySelector('[data-image-seo-hero], .blog-premium-hero, main > h1:first-child');
     if (hero && !hero.matches('.symbol-hero--living, .ob-map')) {
       const observer = new IntersectionObserver(async ([entry]) => {
         if (!entry.isIntersecting) return;

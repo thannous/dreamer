@@ -175,3 +175,50 @@ it('binds distinct responsive covers to the three library links without preloadi
   expect(() => readingPicture('<main></main>', story)).toThrow('Missing atlas cover');
   expect(() => fillCovers(shelf.outerHTML, new Map())).toThrow('Unknown atlas reading');
 });
+
+it.each([
+  ['fr', 'blog.recurring-dreams-meaning', 'ocean'],
+  ['en', 'blog.false-awakening-dreams', 'isles'],
+  ['de', 'blog.heatwave-sleep-dreams', 'observatory'],
+  ['es', 'blog.heatwave-sleep-dreams', 'observatory'],
+  ['it', 'blog.dream-emotion-regulation-study', 'ocean'],
+])('the shared %s reading layout preserves %s and links to the right territory', (lang, entryId, territory) => {
+  const { page, original, meta } = edition(lang, entryId);
+  expect(page.querySelectorAll('h1')).toHaveLength(1);
+  expect(flat(page.querySelector('h1'))).toBe(meta.reading?.title.join(' ').replace(/\s+/gu, ' ') || flat(original.querySelector('h1')));
+  expect(page.querySelectorAll('.reading-header img[fetchpriority="high"]')).toHaveLength(1);
+  expect(page.querySelector('.reading-region').hash).toBe(territory === 'observatory' ? '#atlas' : '#atlas-' + territory);
+  expect(page.querySelectorAll('.reading > [data-reading-answer]')).toHaveLength(1);
+  // The shared renderer localizes the legacy modification stamp separately.
+  const paragraphs = doc => Array.from(doc.querySelectorAll('article p:not(.mt-6.text-xs)'), flat);
+  if (original.querySelector('article p.mt-6.text-xs')) {
+    expect(page.querySelector('article p time').dateTime).toBe(meta.modifiedTime.slice(0, 10));
+  }
+  expect(paragraphs(page)).toEqual(expect.arrayContaining(paragraphs(original)));
+  const links = Array.from(page.querySelectorAll('.reading-index .toc-link'), a => a.hash);
+  expect(links.length).toBeGreaterThan(2);
+  for (const a of original.querySelectorAll('.toc-link')) expect(links).toContain(a.hash);
+  for (const hash of links) expect(page.getElementById(decodeURIComponent(hash.slice(1)))).toBeTruthy();
+});
+
+it.each(['fr', 'en', 'es', 'it', 'de'])('makes the ten recurring motifs browsable in %s', lang => {
+  const { page, original } = edition(lang, 'blog.recurring-dreams-meaning');
+  const titles = (doc, selector) => Array.from(doc.querySelectorAll(selector), flat);
+  expect(titles(page, '.reading-motifs summary h3')).toEqual(titles(original, '.dream-card h3'));
+  expect(page.querySelectorAll('.reading-motifs details[open]')).toHaveLength(1);
+  expect(page.querySelector('.reading-scene img').getAttribute('loading')).toBe('lazy');
+  expect(page.querySelector('.reading-index a[href="#sources"]')).toBeTruthy();
+});
+
+it('renders the authoring template without legacy layout markup or a manual contents list', () => {
+  const { meta, body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'templates/blog-article.example.md'));
+  const entryOverride = { id: meta.pageId, locales: { en: { path: '/en/blog/' + meta.slug } } };
+  const html = renderManagedPage({ manifest, entryId: meta.pageId, entryOverride, meta, bodyHtml: body });
+  const page = new DOMParser().parseFromString(html, 'text/html');
+  expect(page.querySelectorAll('h1')).toHaveLength(1);
+  expect(flat(page.querySelector('.reading-topic'))).toBe('Dreams and sleep · 4 min');
+  expect(page.querySelector('.article-hero-details time').dateTime).toBe(meta.publishedTime);
+  expect(page.querySelectorAll('.reading-header img[fetchpriority="high"]')).toHaveLength(1);
+  expect(Array.from(page.querySelectorAll('.reading-index a'), a => a.hash))
+    .toEqual(['#reading', '#context', '#example', '#sources']);
+});

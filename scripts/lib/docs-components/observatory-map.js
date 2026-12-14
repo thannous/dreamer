@@ -3,9 +3,8 @@ const { DATA_DIR } = require('../docs-site-config');
 const { escapeHtml, readJson } = require('../docs-source-utils');
 const { createBlogTitleLookup } = require('../blog-title-lookup');
 const { catalogKey } = require('../symbol-locales');
-const { regions, foreground } = require('./atlas-readings');
+const { regions, foreground, icons } = require('./atlas-readings');
 
-const icons = { observatory: 'telescope', forest: 'trees', ocean: 'waves', isles: 'moon-star', library: 'book-open' };
 
 // Points are in thousandths of each painting, independent of the viewport.
 const scenes = {
