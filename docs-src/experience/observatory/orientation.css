@@ -89,11 +89,10 @@
   stroke: var(--ob-candle);
   stroke-width: 1.4;
   stroke-linecap: round;
-  opacity: .9;
+  opacity: 0;
   pointer-events: none;
 }
-.ob-connection path { filter: drop-shadow(0 1px 1px var(--oh-ink)); }
-.ob-map > .ob-spark { z-index: 2; }
+.ob-map > .ob-spark { z-index: 3; }
 .ob-map[data-view="list"] .ob-connection { display: none; }
 .ob-map[data-view="map"] .ob-trails { opacity: .42; }
 .ob-map[data-view="map"] .ob-place[aria-pressed="true"] .ob-name { color: var(--ob-candle); }

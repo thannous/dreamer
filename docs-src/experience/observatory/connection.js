@@ -74,7 +74,7 @@ export function readingConnection(map, trails) {
       trails.stop();
       path.setAttribute('d', d);
     }
-    if (animate) trails.trace(pin.dataset.place, path);
+    if (animate) trails.guide(path, mark);
   }
 
   // Also catch font loading, text zoom and browser chrome resizing on phones.

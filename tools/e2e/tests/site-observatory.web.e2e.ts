@@ -124,6 +124,39 @@ test('the observatory starts with the answer, illustrates the current chapter an
   await expect.poll(reading).toEqual(['#memory-consolidation', position, false]);
 });
 
+test('the observatory guides the eye with one star and clears the path on arrival', async ({ app, browser }) => {
+  await browser.emulateMedia({ reducedMotion: 'no-preference' });
+  await app.open(article + '#atlas');
+  await expect(browser.locator('.ob-explorer[open]')).toBeVisible();
+  await browser.evaluate(() => document.fonts.ready.then(() => true));
+  const result = await browser.evaluate(() => {
+    // Redirect in mid-flight. Seek to half progress rather than racing the clock.
+    const map = document.querySelector('#atlas')!;
+    map.querySelector<HTMLElement>('.ob-forest')!.click();
+    map.querySelector<HTMLElement>('.ob-isles')!.click();
+    const star = map.querySelector('.ob-guiding-star')!;
+    const line = map.querySelector('.ob-connection')!;
+    const path = line.querySelector('path')!;
+    for (const element of [star, line]) {
+      const animation = element.getAnimations()[0];
+      animation.currentTime = Number(animation.effect!.getTiming().duration) / 2;
+    }
+    const point = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM()!);
+    const rect = star.getBoundingClientRect();
+    return [
+      map.querySelectorAll('.ob-guiding-star').length,
+      Math.hypot(rect.left + rect.width / 2 - point.x, rect.top + rect.height / 2 - point.y) < 2,
+      Number(getComputedStyle(line).opacity) > 0,
+      !!map.querySelector('#atlas-isles .ob-location .ob-arrival'),
+    ];
+  });
+  expect(result).toEqual([1, true, true, true]);
+  await expect.poll(() => browser.evaluate(() =>
+    !document.querySelector('.ob-map > .ob-spark, .ob-arrival') &&
+    getComputedStyle(document.querySelector('.ob-connection')!).opacity === '0'
+  )).toBe(true);
+});
+
 test('the observatory on mobile supports the list, local search and motion-free reading', async ({ app, browser }) => {
   await browser.setViewport({ width: 390, height: 844 });
   await browser.emulateMedia({ reducedMotion: 'reduce' });
@@ -134,7 +167,9 @@ test('the observatory on mobile supports the list, local search and motion-free 
     return [location.hash, map.getAnimations({ subtree: true }).length,
       getComputedStyle(document.querySelector('.ob-scenery')!).transform];
   })).toEqual(['#atlas', 0, 'none']);
-  await expect(browser.locator('.ob-connection')).toBeVisible();
+  expect(await browser.evaluate(() => !document.querySelector('.ob-guiding-star') &&
+    getComputedStyle(document.querySelector('.ob-connection')!).opacity === '0')).toBe(true);
+  await expect(browser.locator('#atlas-observatory .ob-location .ob-pin')).toBeVisible();
   await browser.locator('.ob-switch [data-view="list"]').tap();
   await expect(browser.locator('.ob-connection')).toBeHidden();
   await expect(browser.locator('.ob-forest .ob-hint')).toContainText('Que signifie ce que vous avez vu en rêve');
