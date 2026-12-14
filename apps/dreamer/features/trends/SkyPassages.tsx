@@ -9,12 +9,16 @@ import { PressableScale } from '@/shared/ui/motion';
 import { skyType, type SkyScene } from './SkyControls';
 import { nightGap, passages, passageText } from './skyWorlds';
 
-export function SkyPassages({ world, select, onOpenDream, t, formatDate, formatNumber }: SkyScene) {
+export function SkyPassages({ world, selected, select, onOpenDream, t, formatDate, formatNumber }: SkyScene) {
   const { mode } = useTheme();
   const ink = getNoctaliaPalette(mode);
   const pairs = useMemo(() => passages(world.stars), [world]);
-  const [index, setIndex] = useState(0);
-  const pair = pairs[index] ?? pairs[0];
+  // A dream can occur in two pairs. Keep an explicit comparison when it
+  // contains the selection, otherwise follow the moon or emotion date.
+  const [preferred, setPreferred] = useState(0);
+  const includesSelection = (pair: typeof pairs[number]) => pair.some(dream => dream.id === selected.id);
+  const index = pairs[preferred] && includesSelection(pairs[preferred]) ? preferred : pairs.findIndex(includesSelection);
+  const pair = pairs[index];
   if (!pair) return null;
   const gap = nightGap(pair[0].id, pair[1].id);
   const caption = gap === 0 ? t('trends.voyage.same') : t(gap === 1 ? 'trends.voyage.gap_one' : 'trends.voyage.gap', {
@@ -27,7 +31,7 @@ export function SkyPassages({ world, select, onOpenDream, t, formatDate, formatN
         testID={`trends.passages.gap.${action}`} style={styles.arrow}
         onPress={() => {
           const next = (index + (previous ? -1 : 1) + pairs.length) % pairs.length;
-          setIndex(next);
+          setPreferred(next);
           select(pairs[next][1].id);
         }}>
         <View style={[styles.circle, { borderColor: ink.line }]}>
@@ -49,7 +53,7 @@ export function SkyPassages({ world, select, onOpenDream, t, formatDate, formatN
           const title = dream.title?.trim() || t('trends.nights.untitled');
           return (
             <PressableScale key={side} testID={`trends.passages.dream.${side}`} accessibilityRole="button" hitSlop={0}
-              accessibilityLabel={`${title}, ${date}`} onPress={() => { select(dream.id); onOpenDream(dream); }}
+              accessibilityLabel={`${title}, ${date}`} onPress={() => { setPreferred(index); select(dream.id); onOpenDream(dream); }}
               style={[styles.excerpt, side === 0 ? styles.left : [styles.right, { borderColor: ink.line }]]}>
               <Text style={[skyType.hint, { color: ink.accent, textAlign: 'left' }]}>{date}</Text>
               <Text numberOfLines={5} style={[styles.quote, { color: ink.title }]} testID={`trends.passages.quote.${side}`}>

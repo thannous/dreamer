@@ -400,9 +400,13 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     const underPreview = await rotation();
     await page.getByTestId('trends.preview.close').click();
     if (motion !== 'reduce') await expect.poll(rotation).not.toBe(underPreview);
+    await expect(page.getByTestId('trends.passages.gap')).toHaveText('14 nights apart');
     await page.getByTestId('trends.orbit').getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(2);
     await page.getByTestId('trends.passages').scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('trends.passages.dream.1')).toHaveAccessibleName(/The Singing Forest/);
+    await expect(page.getByTestId('trends.passages.gap')).toHaveText('2 nights apart');
+    await page.getByTestId('trends.passages.gap.previous').click();
     await expect(page.getByTestId('trends.passages.gap')).toHaveText('14 nights apart');
     await expect(page.getByTestId('trends.passages.dream.0')).toHaveAccessibleName(/The Broken Mirror/);
     await expect(page.getByTestId('trends.passages.dream.1')).toHaveAccessibleName(/The Infinite Library/);
@@ -413,8 +417,10 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByTestId('trends.aurora.play')).toHaveCount(motion === 'reduce' ? 0 : 1);
     await page.getByTestId('trends.aurora.star.1').click();
     await expect(page.getByTestId('trends.aurora.emotion')).toHaveText('Fear');
+    await expect(page.getByTestId('trends.passages.dream.1')).toHaveAccessibleName(/Meeting My Future Self/);
     await page.getByTestId('trends.aurora.star.0').click();
     await expect(page.getByTestId('trends.aurora.emotion')).toHaveText('Serenity');
+    await expect(page.getByTestId('trends.passages.dream.1')).toHaveAccessibleName(/The Singing Forest/);
     await expect(page.getByTestId('trends.aurora.star.0')).toHaveAttribute('aria-selected', 'true');
     const selection = await page.getByTestId('trends.orbit.open').innerText();
     await page.getByTestId('trends.aurora.open').click();
