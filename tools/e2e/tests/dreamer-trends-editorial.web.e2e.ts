@@ -323,7 +323,17 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await signInPlus(page);
     await openTrends(page);
     const voyage = page.getByTestId('trends.voyage');
-    await voyage.scrollIntoViewIfNeeded();
+    const orbit = page.getByTestId('trends.orbit.scene');
+    const centerOrbit = () => orbit.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.getByTestId('trends.voyage.heading').scrollIntoViewIfNeeded();
+    await centerOrbit();
+    await expect(voyage.getByRole('radio')).toHaveCount(0);
+    const order = await page.getByTestId('trends.section.sky').evaluate(el =>
+      Array.from(el.querySelectorAll('[data-testid]'), child => child.getAttribute('data-testid')).filter(id =>
+        ['trends.orbit.scene', 'trends.passages', 'trends.aurora', 'trends.voyage.print'].includes(id ?? '')));
+    expect(order).toEqual(['trends.orbit.scene', 'trends.passages', 'trends.aurora', 'trends.voyage.print']);
+    await expect(voyage.getByRole('heading', { name: 'From one dream to the next' })).toBeVisible();
+    await expect(voyage.getByRole('heading', { name: 'Your feelings through the nights' })).toBeVisible();
     await expect(page.getByTestId('trends.orbit.summary')).toHaveText('8 dreams');
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(6);
     await expect(page.getByTestId('trends.sky.canvas')).toHaveCount(0);
@@ -335,17 +345,17 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       return getComputedStyle(el).transform === before;
     });
     const initial = await rotation();
-    await info.attach('planetarium', { body: await voyage.screenshot(), contentType: 'image/png' });
+    await info.attach('planetarium', { body: await orbit.screenshot(), contentType: 'image/png' });
     if (motion === 'reduce') expect(await rotation()).toBe(initial);
     else {
       await expect.poll(rotation).not.toBe(initial);
-      // The title and tabs are still visible. The actual orbit has passed the edge.
-      await page.getByTestId('trends.voyage.orbit').evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+      // The period and heading are still visible. The actual orbit has passed the edge.
+      await page.getByTestId('trends.voyage.heading').evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
       await expect(voyage).toBeInViewport();
       await expect(page.getByTestId('trends.orbit.scene')).not.toBeInViewport();
       await expect.poll(orbitPaused).toBe(true);
       const paused = await rotation();
-      await voyage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await centerOrbit();
       await expect.poll(rotation).not.toBe(paused);
     }
     // Hit the moving moon at its projected centre, without waiting for it to be still.
@@ -357,21 +367,28 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     const underPreview = await rotation();
     await page.getByTestId('trends.preview.close').click();
     if (motion !== 'reduce') await expect.poll(rotation).not.toBe(underPreview);
-    await voyage.getByRole('button', { name: 'Previous', exact: true }).click();
+    await page.getByTestId('trends.orbit.page.previous').click();
     await expect(page.getByTestId(/^trends\.orbit\.dream\./)).toHaveCount(2);
-    await page.getByTestId('trends.voyage.passages').click();
+    await page.getByTestId('trends.passages').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('trends.passages.gap')).toHaveText('14 nights apart');
     await expect(page.getByTestId('trends.passages.dream.0')).toHaveAccessibleName(/The Broken Mirror/);
     await expect(page.getByTestId('trends.passages.dream.1')).toHaveAccessibleName(/The Infinite Library/);
     await page.getByTestId('trends.passages.gap.next').click();
     await expect(page.getByTestId('trends.passages.gap')).toHaveText('2 nights apart');
-    await page.getByTestId('trends.voyage.aurora').click();
+    await page.getByTestId('trends.aurora').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('trends.aurora.emotion')).not.toBeEmpty();
     await expect(page.getByTestId('trends.aurora.play')).toHaveCount(motion === 'reduce' ? 0 : 1);
     await page.getByTestId('trends.aurora.star.0').click();
-    await expect(page.getByTestId('trends.aurora.position')).toHaveText(/^1 \/ /);
+    await expect(page.getByTestId('trends.aurora.star.0')).toHaveAttribute('aria-selected', 'true');
+    const selection = await page.getByTestId('trends.orbit.open').innerText();
+    await page.getByTestId('trends.aurora.open').click();
+    const picked = await page.getByTestId('trends.preview.dreamTitle').innerText();
+    expect(selection).toContain(picked);
+    await page.getByTestId('trends.preview.close').click();
     await page.getByTestId('trends.voyage.print').click();
     await expect(page.getByTestId('trends.print.month')).toHaveText('October 2026');
+    await expect(page.getByTestId('trends.orbit.open')).toHaveText(selection);
+    await expect(page.getByTestId('trends.passages.gap')).toHaveText('2 nights apart');
     await expect(page.getByTestId('trends.print.title')).not.toBeEmpty();
     await expect(page.getByTestId('trends.print.tile.10')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('trends.print.summary')).toHaveText('1 dream · 1 night');

@@ -7,7 +7,8 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, useDerivedValue, u
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { PressableScale } from '@/shared/ui/motion';
 import { EASING, SPRING } from '@/shared/ui/motion/motion';
-import { SkyPager, SkyPortrait, skyInk, skyType, type SkyScene } from './SkyControls';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
+import { SkyPager, skyInk, skyType, type SkyScene } from './SkyControls';
 import { orbitDirection, orbitPoint, SKY_PAGE_SIZE } from './skyWorlds';
 import { useSkyVisible } from './useSkyVisible';
 
@@ -26,11 +27,13 @@ function floatOrbit(drift: SharedValue<number>) {
   }), -1, true));
 }
 
-function Satellite({ rotation, width, angle, dream, label, onOpenDream, index, moving }: {
+function Satellite({ rotation, width, angle, dream, day, chosen, label, onOpenDream, index, moving }: {
   rotation: SharedValue<ReturnType<typeof orbitDirection>>;
   width: number;
   angle: number;
   dream: DreamAnalysis;
+  day: string;
+  chosen: boolean;
   label: string;
   onOpenDream: SkyScene['onOpenDream'];
   index: number;
@@ -42,28 +45,32 @@ function Satellite({ rotation, width, angle, dream, label, onOpenDream, index, m
     const { x, y, scale } = orbitPoint(base, rotation.get(), width);
     return { transform: [{ translateX: x }, { translateY: y }, { scale: Math.max(48 / 56, scale) }] };
   });
-  const size = Math.min(54, width * 0.13);
+  const size = Math.max(36, Math.min(48, width * 0.145));
   return (
     <Animated.View style={[styles.target, position]} pointerEvents="box-none" renderToHardwareTextureAndroid={moving}>
-      <PressableScale accessibilityRole="button" accessibilityLabel={label} hitSlop={0}
+      <PressableScale accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: chosen }} hitSlop={0}
         testID={`trends.orbit.dream.${index}`} onPress={() => onOpenDream(dream)} style={styles.hit}>
         <View pointerEvents="none" style={[styles.halo, { width: size, height: size }]}>
-          <View style={styles.window}><SkyPortrait dream={dream} /></View>
+          <View style={[styles.window, chosen && styles.chosen]}>
+            <Text maxFontSizeMultiplier={1.2} style={[styles.day, chosen && { color: skyInk.navy }]}>{day}</Text>
+          </View>
         </View>
       </PressableScale>
     </Animated.View>
   );
 }
 
-export function SkyPlanetarium({ world, planet, moving: enabled, onOpenDream, formatDate, formatNumber, t }: SkyScene & { planet: number }) {
+export function SkyPlanetarium({ world, planet, selected, select, moving: enabled, onOpenDream, formatDate, formatNumber, t }: SkyScene & { planet: number }) {
   const { ref, visible: moving, onLayout } = useSkyVisible(enabled);
   const [width, setWidth] = useState(0);
   const count = world.stars.length;
   const pages = Math.ceil(count / SKY_PAGE_SIZE);
-  const [page, setPage] = useState<number>();
-  const current = Math.max(0, Math.min(page ?? pages - 1, pages - 1));
-  // A short first page means the most recent page can always fill the orbit.
-  const end = count - (pages - current - 1) * SKY_PAGE_SIZE;
+  // Anchor pages to the most recent dream, so only the first page can be short.
+  const first = count - (pages - 1) * SKY_PAGE_SIZE;
+  const at = world.stars.findIndex(star => star.dream.id === selected.id);
+  const current = Math.ceil((at + 1 - first) / SKY_PAGE_SIZE);
+  const changePage = (page: number) => select(world.stars[first + page * SKY_PAGE_SIZE - 1].dream.id);
+  const end = first + current * SKY_PAGE_SIZE;
   const start = Math.max(0, end - SKY_PAGE_SIZE);
   const stars = world.stars.slice(start, end);
   const turn = useSharedValue(0);
@@ -117,7 +124,8 @@ export function SkyPlanetarium({ world, planet, moving: enabled, onOpenDream, fo
             {width > 0 && stars.map(({ dream }, i) => (
               <Satellite key={dream.id} index={i} width={width} dream={dream} rotation={rotation} moving={moving}
                 angle={Math.PI / 2 + (i + 1 - stars.length) * 2 * Math.PI / stars.length}
-                onOpenDream={onOpenDream}
+                chosen={dream.id === selected.id} day={formatDate(dream.id, { day: '2-digit' })}
+                onOpenDream={entry => { select(entry.id); onOpenDream(entry); }}
                 label={`${dream.title?.trim() || t('trends.nights.untitled')}, ${formatDate(dream.id, { dateStyle: 'medium' })}`} />
             ))}
           </View>
@@ -128,10 +136,15 @@ export function SkyPlanetarium({ world, planet, moving: enabled, onOpenDream, fo
           {world.id === 'all' ? t(count === 1 ? 'trends.sky.poster.dreams_one' : 'trends.sky.poster.dreams', { count: formatNumber(count) })
             : t('trends.voyage.returns', { motif: world.label, count: formatNumber(count) })}
         </Text>
-        <Text style={skyType.caption}>{t('trends.voyage.touch')}</Text>
+        <PressableScale accessibilityRole="button" testID="trends.orbit.open" onPress={() => onOpenDream(selected)} style={styles.open}>
+          <Text style={[skyType.hint, { flexShrink: 1 }]} numberOfLines={2}>
+            {formatDate(selected.id, { day: 'numeric', month: 'short' })} · {selected.title?.trim() || t('trends.nights.untitled')}
+          </Text>
+          <IconSymbol name="chevron.down" size={14} color={skyInk.gold} />
+        </PressableScale>
       </View>
       {pages > 1 ? (
-        <SkyPager count={pages} index={current} select={setPage} t={t} id="trends.orbit.page"
+        <SkyPager count={pages} index={current} select={changePage} t={t} id="trends.orbit.page"
           label={`${formatNumber(start + 1)}–${formatNumber(end)} / ${formatNumber(count)}`} />
       ) : null}
     </View>
@@ -139,7 +152,7 @@ export function SkyPlanetarium({ world, planet, moving: enabled, onOpenDream, fo
 }
 
 const styles = StyleSheet.create({
-  stage: { alignSelf: 'center', width: '100%', maxWidth: 440, aspectRatio: 1.25 },
+  stage: { alignSelf: 'center', width: '100%', maxWidth: 346, aspectRatio: 1.25 },
   scene: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   globe: { position: 'absolute', width: '42.2%', aspectRatio: 1, top: '22.625%', left: '28.9%' },
   // Only the 352² overlap can cross the globe. The rest of the 800×640 ring is in the backdrop.
@@ -148,8 +161,11 @@ const styles = StyleSheet.create({
   target: { position: 'absolute', width: 88, height: 88, top: '49%', left: '50%', marginLeft: -44, marginTop: -44,
     alignItems: 'center', justifyContent: 'center' },
   hit: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
-  halo: { padding: 2, borderWidth: 1, borderRadius: 50, borderColor: skyInk.gold, backgroundColor: skyInk.glass,
+  halo: { padding: 2, borderWidth: 1, borderRadius: 50, borderColor: skyInk.gold, backgroundColor: skyInk.blue,
     boxShadow: '0 0 14px rgba(255,199,122,0.52)' },
-  window: { flex: 1, borderWidth: 1, borderRadius: 50, borderColor: skyInk.gold, overflow: 'hidden' },
-  summary: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8, gap: 4 },
+  window: { flex: 1, borderWidth: 1, borderRadius: 50, borderColor: skyInk.gold, alignItems: 'center', justifyContent: 'center' },
+  chosen: { backgroundColor: skyInk.gold },
+  day: { ...skyType.lead, fontSize: 16, lineHeight: 21, color: skyInk.gold },
+  open: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  summary: { paddingHorizontal: 16, paddingTop: 6 },
 });

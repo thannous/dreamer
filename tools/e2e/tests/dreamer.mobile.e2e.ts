@@ -583,9 +583,9 @@ test('Dreamer release every destination opens in system dark mode', {
     await recordSkyFrames(screen);
     await shown('trends.orbit.scene', 'planetarium-after-gesture');
   }
-  await billingTap(screen, 'trends.voyage.passages', 'up');
+  await screen.scrollUntilVisible(screen.getByTestId('trends.passages.gap', { visible: true }));
   await shown('trends.passages', 'passages');
-  await billingTap(screen, 'trends.voyage.aurora');
+  await billingTap(screen, 'trends.aurora.star.0');
   await shown('trends.aurora', 'aurora');
   await billingTap(screen, 'trends.voyage.print');
   await screen.scrollUntilVisible(screen.getByTestId('trends.print.month', { visible: true }), { direction: 'up' });

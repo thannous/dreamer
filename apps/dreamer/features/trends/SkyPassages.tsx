@@ -1,76 +1,84 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import Animated, { type CSSStyle } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { Fonts } from '@/shared/design/theme';
+import { useTheme } from '@/shared/design/ThemeContext';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion';
-import { EASE } from '@/shared/ui/motion/motion';
-import { SkyPager, SkyPortrait, skyInk, skyType, type SkyScene } from './SkyControls';
+import { skyType, type SkyScene } from './SkyControls';
 import { nightGap, passages, passageText } from './skyWorlds';
 
-function openDoor(side: number): CSSStyle<ViewStyle> {
-  const angle = side === 0 ? 1 : -1;
-  return {
-    animationName: {
-      from: { opacity: 0.3, transform: [{ perspective: 540 }, { rotateY: `${angle * 57}deg` }] },
-      to: { opacity: 1, transform: [{ perspective: 540 }, { rotateY: `${angle * 7}deg` }] },
-    },
-    animationDuration: 550, animationDelay: 75 * side, animationTimingFunction: EASE.out, animationFillMode: 'both',
-  };
-}
-const opening = [openDoor(0), openDoor(1)];
-
-export function SkyPassages({ world, moving, onOpenDream, t, formatDate, formatNumber }: SkyScene) {
+export function SkyPassages({ world, select, onOpenDream, t, formatDate, formatNumber }: SkyScene) {
+  const { mode } = useTheme();
+  const ink = getNoctaliaPalette(mode);
   const pairs = useMemo(() => passages(world.stars), [world]);
   const [index, setIndex] = useState(0);
   const pair = pairs[index] ?? pairs[0];
-  if (!pair) return <Text style={styles.empty}>{t('trends.voyage.pair_wait')}</Text>;
+  if (!pair) return null;
   const gap = nightGap(pair[0].id, pair[1].id);
   const caption = gap === 0 ? t('trends.voyage.same') : t(gap === 1 ? 'trends.voyage.gap_one' : 'trends.voyage.gap', {
     count: formatNumber(gap),
   });
+  const arrow = (previous: boolean) => {
+    const action = previous ? 'previous' : 'next';
+    return (
+      <PressableScale accessibilityRole="button" hitSlop={0} accessibilityLabel={t(`trends.voyage.${action}`)}
+        testID={`trends.passages.gap.${action}`} style={styles.arrow}
+        onPress={() => {
+          const next = (index + (previous ? -1 : 1) + pairs.length) % pairs.length;
+          setIndex(next);
+          select(pairs[next][1].id);
+        }}>
+        <View style={[styles.circle, { borderColor: ink.line }]}>
+          <IconSymbol name={previous ? 'chevron.left' : 'chevron.right'} size={16} color={ink.accent} />
+        </View>
+      </PressableScale>
+    );
+  };
   return (
     <View testID="trends.passages" style={styles.stage}>
-      <View style={styles.arc} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox="0 0 320 40" preserveAspectRatio="none">
-          <Path d="M75 36 Q160 -6 245 36" stroke={skyInk.gold} strokeWidth={0.9} fill="none" />
-          <Path d="M160 4 Q161 14 169 15 Q161 16 160 26 Q159 16 151 15 Q159 14 160 4" fill={skyInk.ivory} />
-        </Svg>
+      <View style={styles.row}>
+        <Text accessibilityRole="header" style={[styles.heading, { color: ink.title }]}>{t('trends.voyage.passages_title')}</Text>
+        {pairs.length > 1 ? <>{arrow(true)}{arrow(false)}</> : null}
       </View>
-      <View style={styles.twins}>
+      <View style={styles.row}>
         {pair.map((dream, side) => {
           const date = formatDate(dream.id, { month: 'short', day: 'numeric', year: 'numeric' });
           const quote = passageText(dream, world.id === 'all' ? '' : world.label);
           const title = dream.title?.trim() || t('trends.nights.untitled');
           return (
-            <PressableScale key={side} testID={`trends.passages.dream.${side}`} accessibilityRole="button"
-              accessibilityLabel={`${title}, ${date}`} onPress={() => onOpenDream(dream)} style={styles.door}>
-              <Animated.View key={dream.id} style={[styles.trim, moving && opening[side]]}>
-                <View style={styles.arch}><SkyPortrait dream={dream} /></View>
-              </Animated.View>
-              <View style={styles.threshold} />
-              <Text style={skyType.hint}>{date}</Text>
-              <Text numberOfLines={3} style={styles.quote} testID={`trends.passages.quote.${side}`}>{quote || title}</Text>
+            <PressableScale key={side} testID={`trends.passages.dream.${side}`} accessibilityRole="button" hitSlop={0}
+              accessibilityLabel={`${title}, ${date}`} onPress={() => { select(dream.id); onOpenDream(dream); }}
+              style={[styles.excerpt, side === 0 ? styles.left : [styles.right, { borderColor: ink.line }]]}>
+              <Text style={[skyType.hint, { color: ink.accent, textAlign: 'left' }]}>{date}</Text>
+              <Text numberOfLines={5} style={[styles.quote, { color: ink.title }]} testID={`trends.passages.quote.${side}`}>
+                {quote ? t('trends.voyage.excerpt', { quote }) : title}
+              </Text>
             </PressableScale>
           );
         })}
       </View>
-      <SkyPager count={pairs.length} index={index} select={setIndex} t={t} id="trends.passages.gap" label={caption} />
+      <View style={[styles.row, { alignItems: 'center', gap: 10 }]}>
+        <View style={[styles.rule, { backgroundColor: ink.line }]} />
+        <Text testID="trends.passages.gap" accessibilityLiveRegion="polite" style={[skyType.hint, { color: ink.accent, flexShrink: 1 }]}>
+          {caption}
+        </Text>
+        <View style={[styles.rule, { backgroundColor: ink.line }]} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  stage: { alignSelf: 'center', width: '100%', maxWidth: 430, minHeight: 290, paddingBottom: 8, gap: 12 },
-  arc: { height: 36, marginHorizontal: 12 },
-  twins: { flexDirection: 'row', paddingHorizontal: 12, gap: 14, marginTop: -14 },
-  door: { flex: 1, alignItems: 'center', gap: 6 },
-  trim: { width: '87%', aspectRatio: 0.74, borderWidth: 1, borderColor: skyInk.gold, borderTopLeftRadius: 140,
-    borderTopRightRadius: 140, padding: 5, backgroundColor: skyInk.glass, boxShadow: '0 0 21px rgba(255,182,112,0.44)' },
-  arch: { flex: 1, overflow: 'hidden', borderTopLeftRadius: 140, borderTopRightRadius: 140, borderWidth: 2, borderColor: skyInk.gold },
-  threshold: { height: 6, width: '94%', marginTop: -3, marginBottom: 6, borderTopWidth: 1, borderBottomWidth: 1,
-    borderColor: skyInk.gold, opacity: 0.65 },
-  quote: { textAlign: 'center', fontFamily: Fonts.lora.regularItalic, fontSize: 15, lineHeight: 22, color: skyInk.ivory },
-  empty: { ...skyType.caption, padding: 24 },
+  stage: { paddingTop: 14, paddingHorizontal: 16, gap: 10 },
+  row: { flexDirection: 'row' },
+  heading: { ...skyType.lead, textAlign: 'left', fontSize: 20, alignSelf: 'center', flex: 1 },
+  arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  circle: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  excerpt: { flex: 1, gap: 6, minHeight: 44, paddingVertical: 3 },
+  left: { paddingRight: 13 },
+  right: { paddingLeft: 13, borderLeftWidth: 1 },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth },
+  quote: { fontFamily: Fonts.lora.regular, fontSize: 15, lineHeight: 22 },
 });
