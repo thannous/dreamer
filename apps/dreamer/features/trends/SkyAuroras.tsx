@@ -90,10 +90,11 @@ function NightLights({ nights, selected, select, replay, moving: enabled, reduce
           <Text style={styles.date}>{date(dream.id)}</Text>
         </PressableScale>
         <View style={styles.dates} accessibilityRole="tablist" accessibilityLabel={t('trends.voyage.aurora_title')}>
+          {/* Reuse the six tab positions across pages, including when the orbit changes the selection. */}
           {page.map((night, i) => {
             const active = offset + i === index;
             return (
-              <PressableScale key={night.dream.id} accessibilityRole="tab" aria-selected={active} accessibilityState={{ selected: active }}
+              <PressableScale key={i} accessibilityRole="tab" aria-selected={active} accessibilityState={{ selected: active }}
                 hitSlop={0} testID={`trends.aurora.star.${i}`} onPress={() => pick(offset + i)}
                 accessibilityLabel={`${date(night.dream.id)}, ${getEmotionFamilyLabel(night.emotion, t)}`}
                 style={styles.star}>

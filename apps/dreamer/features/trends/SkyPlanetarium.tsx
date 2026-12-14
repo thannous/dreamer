@@ -123,8 +123,9 @@ export function SkyPlanetarium({ world, planet, selected, select, moving: enable
             </Animated.View>
             <Image source={require('@/assets/images/dreamer/sky/orbit-front.webp')} contentFit="fill"
               accessible={false} style={styles.arc} />
+            {/* Each orbital position keeps its animated view and worklet when its dream changes. */}
             {width > 0 && stars.map(({ dream }, i) => (
-              <Satellite key={dream.id} index={i} width={width} dream={dream} rotation={rotation} moving={moving}
+              <Satellite key={i} index={i} width={width} dream={dream} rotation={rotation} moving={moving}
                 angle={Math.PI / 2 + (i + 1 - stars.length) * 2 * Math.PI / stars.length}
                 chosen={dream.id === selected.id} day={formatDate(dream.id, { day: '2-digit' })}
                 month={formatDate(dream.id, { month: 'short' })}
