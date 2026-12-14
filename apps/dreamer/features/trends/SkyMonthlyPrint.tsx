@@ -12,6 +12,7 @@ import { SkyPager, skyInk, skyType } from './SkyControls';
 import { type printMonths, SKY_PAGE_SIZE, type SkyText } from './skyWorlds';
 import { type createPrintAlbum, isClosedMonth, printPoint, type PrintDesign } from './monthlyPrint';
 import { PrintArtwork } from './PrintArtwork';
+import { useSkyVisible } from './useSkyVisible';
 import { usePrintEditions } from './printEdition';
 
 export type PrintGallery = {
@@ -87,7 +88,8 @@ function Story({ design, t, formatNumber }: SkyText & { design: PrintDesign }) {
 
 /** Replay follows every dated dream, advancing to the next group without dropping the earlier groups' layers. */
 function Engraving({ page, book, props }: { page: Page; book: Book; props: PrintProps }) {
-  const { moving, reduced, t, formatDate, formatNumber, onOpenDream } = props;
+  const { reduced, t, formatDate, formatNumber, onOpenDream } = props;
+  const { ref, visible: moving, onLayout } = useSkyVisible(props.moving);
   const { design, dreams, nights } = page;
   const mood = getEmotionFamilyLabel(design.mood, t);
   const [shown, setShown] = useState<number | null>(null);
@@ -119,7 +121,7 @@ function Engraving({ page, book, props }: { page: Page; book: Book; props: Print
         </Text>
         {mood ? ` · ${mood}` : ''}
       </Text>
-      <View style={styles.print} testID="trends.print.engraving">
+      <View ref={ref} onLayout={onLayout} collapsable={false} style={styles.print} testID="trends.print.engraving">
         <PrintArtwork design={design} edition={book.images[page.number]} animate={moving && !reduced} progress={count / total} />
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 400 400" pointerEvents="none">
           {design.seal ? <Circle cx={200} cy={322} r={18} fill={skyInk.navy} stroke="#ffda78" /> : null}
@@ -230,7 +232,7 @@ export function SkyMonthlyPrint(props: PrintProps) {
 }
 
 const styles = StyleSheet.create({
-  paper: { padding: 8, backgroundColor: skyInk.paper, borderRadius: 24 },
+  paper: { marginHorizontal: -14, padding: 8, backgroundColor: skyInk.paper, borderRadius: 24 },
   inset: { borderWidth: 1, borderColor: '#c4aa80', borderRadius: 18, alignItems: 'center', paddingVertical: 12, gap: 4 },
   title: { ...skyType.title, color: skyInk.navy, paddingHorizontal: 10 },
   total: { color: skyInk.ochre, fontSize: 16, lineHeight: 22, fontFamily: Fonts.lora.regularItalic, textAlign: 'center' },

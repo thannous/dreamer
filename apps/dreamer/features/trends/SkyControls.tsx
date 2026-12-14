@@ -1,11 +1,7 @@
-import { Image } from 'expo-image';
-import React, { useState } from 'react';
-import { Image as NativeImage, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
-import { getDreamOriginalImageSource } from '@/apps/dreamer/core/dream/images';
-import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
-import { SEAL_EMBLEMS, SEAL_GOLD } from '@/apps/dreamer/features/journal/story/sealEmblems';
 import { Fonts } from '@/shared/design/theme';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -14,6 +10,9 @@ import type { SkyText, SkyWorld } from './skyWorlds';
 
 export type SkyScene = SkyText & {
   world: SkyWorld;
+  selected: DreamAnalysis;
+  select: (id: number, replay?: boolean) => void;
+  replay: boolean;
   moving: boolean;
   reduced: boolean;
   onOpenDream: (dream: DreamAnalysis) => void;
@@ -25,31 +24,6 @@ export const skyInk = {
   rule: night.navGlass.highlight[0], shadow: night.background, blue: '#080d20',
   paper: '#f4e6cc', navy: '#152845', ochre: '#79502a',
 };
-
-/** Reuse the journal's scoped thumbnail. An unillustrated entry keeps its theme seal. */
-export function SkyPortrait({ dream }: { dream: DreamAnalysis }) {
-  const media = useDreamMedia(dream, { variant: 'thumbnail' });
-  const [failed, setFailed] = useState<readonly string[]>([]);
-  const thumbnail = media.thumbnailUrl && !failed.includes(media.thumbnailUrl);
-  const source = thumbnail
-    ? { uri: media.thumbnailUrl, cacheKey: media.thumbnailCacheKey }
-    : getDreamOriginalImageSource(dream, media);
-  return (
-    <View pointerEvents="none" style={styles.portrait} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {source?.uri && !failed.includes(source.uri) ? (
-        <Image source={source} recyclingKey={source.cacheKey ?? source.uri} cachePolicy="memory-disk"
-          style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} onError={() => {
-            const uri = source.uri;
-            if (uri) setFailed(previous => [...previous, uri]);
-            if (thumbnail) media.loadOriginal();
-          }} />
-      ) : (
-        <NativeImage source={SEAL_EMBLEMS[dream.theme ?? 'mystical']} tintColor={SEAL_GOLD} resizeMode="contain"
-          style={{ width: '68%', height: '68%' }} accessible={false} />
-      )}
-    </View>
-  );
-}
 
 export function SkyPager({ count, index, select, id, label, t, paper = false, heading }: {
   count: number;
@@ -94,7 +68,6 @@ export const skyType = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  portrait: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: '#22233c' },
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
   arrow: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   center: { flexShrink: 1, minWidth: '46%', alignItems: 'center' },
