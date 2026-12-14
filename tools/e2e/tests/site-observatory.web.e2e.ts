@@ -43,9 +43,15 @@ test('the observatory starts with the answer, illustrates the current chapter an
   await browser.locator('.ob-resume').tap();
   const reading = () => browser.evaluate(() => [location.hash, scrollY, !!document.querySelector('dialog[open]')]);
   await expect.poll(reading).toEqual(['#memory-consolidation', position, false]);
-  await browser.evaluate(() => history.forward());
+  await browser.evaluate(() => {
+    history.forward();
+    return null;
+  });
   await expect(browser.locator('.ob-explorer[open] .ob-forest[aria-pressed="true"]')).toBeVisible();
-  await browser.evaluate(() => history.back());
+  await browser.evaluate(() => {
+    history.back();
+    return null;
+  });
   await expect.poll(reading).toEqual(['#memory-consolidation', position, false]);
 });
 
