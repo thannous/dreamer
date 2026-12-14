@@ -1,3 +1,4 @@
+import { readingConnection } from './connection';
 import { lightTrails } from './trails';
 
 // The map is a separate layer. The reader stays in place, including the
@@ -9,6 +10,7 @@ export function enableAtlas(reduced, reader) {
   const map = document.getElementById('atlas');
   const lens = document.querySelector('.ob-lens');
   const resume = map.querySelector('.ob-resume');
+  const menu = map.querySelector('.ob-menu');
   // Only offer Back for a real navigation from another page on this site.
   // An article link shared with #atlas must work in a fresh tab, too.
   const source = document.referrer && new URL(document.referrer);
@@ -20,9 +22,11 @@ export function enableAtlas(reduced, reader) {
   const places = pins.map(pin => pin.dataset.place);
   dialog.className = 'ob-explorer';
   dialog.setAttribute('aria-label', map.getAttribute('aria-label'));
+  dialog.setAttribute('aria-describedby', 'ob-instruction');
   map.before(dialog);
   dialog.append(map, lens);
   const trails = lightTrails(map, reduced);
+  const drawConnection = readingConnection(map, trails);
   const plainClick = event => !event.defaultPrevented && !event.button && !event.metaKey &&
     !event.ctrlKey && !event.altKey && !event.shiftKey;
 
@@ -74,6 +78,7 @@ export function enableAtlas(reduced, reader) {
       resume.firstElementChild.textContent = label;
       resume.setAttribute('aria-label', label);
       resume.toggleAttribute('data-resuming', reading);
+      resume.toggleAttribute('data-back-link', !reading && !!fromSite);
       root.classList.add('ob-exploring');
       switchView('map');
       dialog.showModal();
@@ -81,7 +86,7 @@ export function enableAtlas(reduced, reader) {
       resume.focus({ preventScroll: true });
       if (animate) reveal();
     }
-    trails.trace(place);
+    drawConnection(true);
   }
 
   function sync() {
@@ -89,6 +94,7 @@ export function enableAtlas(reduced, reader) {
     if (places.includes(place)) open(place, false);
     else if (dialog.open) {
       stop();
+      menu.open = false;
       dialog.close();
       root.classList.remove('ob-exploring');
       // Some engines restore a URL fragment to its heading, even when the
@@ -138,7 +144,7 @@ export function enableAtlas(reduced, reader) {
       if (fromList || overflow > 0) {
         map.querySelector('.ob-shelf:not([hidden]) a').focus({ preventScroll: true });
       }
-      trails.trace(pin.dataset.place);
+      drawConnection(true);
     });
   }
 
@@ -148,6 +154,7 @@ export function enableAtlas(reduced, reader) {
     if (!mode) return;
     trails.stop();
     switchView(mode);
+    if (mode === 'map') drawConnection();
     if (mode === 'list') {
       dialog.scrollTop = 0;
       pins[0].focus();
@@ -156,9 +163,9 @@ export function enableAtlas(reduced, reader) {
 
   function prepare() {
     if (navigator.connection?.saveData) return;
-    for (const image of map.querySelectorAll('img[loading="lazy"]')) image.loading = 'eager';
+    for (const image of map.querySelectorAll('.ob-scenery img[loading="lazy"]')) image.loading = 'eager';
   }
-  for (const link of document.querySelectorAll('.ob-open')) {
+  for (const link of document.querySelectorAll('.ob-open, [data-open-atlas]')) {
     link.addEventListener('pointerenter', prepare, { once: true });
     link.addEventListener('focus', prepare, { once: true });
     link.setAttribute('aria-haspopup', 'dialog');
@@ -174,9 +181,21 @@ export function enableAtlas(reduced, reader) {
       open(places[0], true);
     });
   }
+  dialog.addEventListener('click', event => {
+    if (event.target.closest('.ob-toolbar [data-explore="map"]') && plainClick(event)) {
+      event.preventDefault();
+      switchView('map');
+      drawConnection();
+      map.querySelector('.ob-place[aria-pressed="true"]').focus({ preventScroll: true });
+    }
+    if (!event.target.closest('.ob-menu summary')) menu.open = false;
+  });
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
-    if (map.dataset.view === 'list') {
+    if (menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    } else if (map.dataset.view === 'list') {
       switchView('map');
       views.querySelector('[data-view="list"]').focus();
     } else leave();

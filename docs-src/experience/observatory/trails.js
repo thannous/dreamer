@@ -1,7 +1,6 @@
 // Sample the illustrator's paths once per gesture. Only a tiny point of light
 // travels. Neither the SVG strokes nor the landscape need per-frame paints.
 export function lightTrails(map, reduced) {
-  if (navigator.connection?.saveData || !Element.prototype.animate) return { stop() {}, trace() {} };
   const scenery = map.querySelector('.ob-scenery');
   const lights = new Set();
 
@@ -10,13 +9,14 @@ export function lightTrails(map, reduced) {
     lights.clear();
   }
 
-  function trace(place) {
-    if (reduced.matches || document.hidden || !map.closest('dialog[open]') || map.dataset.view === 'list') return;
-    const paths = Array.from(map.querySelectorAll('.ob-trails path')).filter(path =>
+  function trace(place, connection) {
+    if (navigator.connection?.saveData || !Element.prototype.animate || reduced.matches ||
+        document.hidden || !map.closest('dialog[open]') || map.dataset.view === 'list') return;
+    const paths = connection ? [connection] : Array.from(map.querySelectorAll('.ob-trails path')).filter(path =>
       path.getClientRects().length && (place === 'observatory' || path.dataset.route === place)
     );
-    const width = scenery.offsetWidth / 1000;
-    const height = scenery.offsetHeight / 1000;
+    const width = connection ? 1 : scenery.offsetWidth / 1000;
+    const height = connection ? 1 : scenery.offsetHeight / 1000;
     stop();
     // Stagger the lights inside a shared timeline. Separate animation delays
     // cause layer changes while the iris is still opening.
@@ -41,7 +41,8 @@ export function lightTrails(map, reduced) {
       if (frames.at(-1).offset < 1) frames.push({ ...frames.at(-1), offset: 1 });
       const light = document.createElement('span');
       light.className = 'ob-spark';
-      scenery.append(light);
+      if (connection) map.append(light);
+      else scenery.append(light);
       const animation = light.animate(frames, { duration, easing: 'ease-in-out' });
       lights.add(animation);
       animation.oncancel = animation.onfinish = () => {

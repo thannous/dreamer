@@ -31,12 +31,26 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }
       });
     }));
     await expect.poll(visibleLabels).toBe(true);
+    await expect(browser.locator('#ob-instruction')).toHaveText('Choisissez un lieu, puis une lecture.');
     const effects = new Set<string>();
     for (const [name, question, target] of territories) {
       await screen.getByRole('button', { name, exact: true }).tap();
       const chosen = browser.locator('.ob-shelf:not([hidden]) h2');
       await expect(chosen).toContainText(question);
       await expect(browser.locator(`.ob-shelf:not([hidden]) a[href="${target}"]`)).toBeVisible();
+      // Test both ends in screen coordinates after the entrance transition.
+      await expect.poll(() => browser.evaluate(() => {
+        const path = document.querySelector<SVGPathElement>('.ob-connection path')!;
+        const matrix = path.getScreenCTM();
+        const reaches = (distance: number, selector: string) => {
+          const point = path.getPointAtLength(distance).matrixTransform(matrix!);
+          const box = document.querySelector(selector)!.getBoundingClientRect();
+          return Math.hypot(point.x - box.left - box.width / 2, point.y - box.top - box.height / 2) < 2;
+        };
+        return !!matrix && path.getTotalLength() > 0 &&
+          reaches(0, '.ob-place[aria-pressed="true"] .ob-pin') &&
+          reaches(path.getTotalLength(), '.ob-shelf:not([hidden]) .ob-location .ob-pin');
+      })).toBe(true);
       const effect = await browser.evaluate(() => {
         const motif = document.querySelector('.ob-place[aria-pressed="true"] .ob-motif')!;
         return motif.getClientRects().length ? getComputedStyle(motif.firstElementChild!).animationName : 'none';
@@ -120,7 +134,9 @@ test('the observatory on mobile supports the list, local search and motion-free 
     return [location.hash, map.getAnimations({ subtree: true }).length,
       getComputedStyle(document.querySelector('.ob-scenery')!).transform];
   })).toEqual(['#atlas', 0, 'none']);
+  await expect(browser.locator('.ob-connection')).toBeVisible();
   await browser.locator('.ob-switch [data-view="list"]').tap();
+  await expect(browser.locator('.ob-connection')).toBeHidden();
   await expect(browser.locator('.ob-forest .ob-hint')).toContainText('Que signifie ce que vous avez vu en rêve');
   await expect(browser.locator('.ob-forest .ob-hint')).toBeVisible();
   await expect.poll(() => browser.evaluate(() =>
@@ -167,6 +183,31 @@ test('the observatory map opened from a symbol starts in the forest and returns 
   await expect(browser.locator('#atlas-forest a[href="/fr/symboles/cascade"]')).toBeVisible();
   await browser.locator('.ob-resume').tap();
   await expect.poll(() => browser.evaluate(() => location.pathname)).toBe('/fr/symboles/etoiles.html');
+});
+
+test('the mobile navigation links the symbol, forest, guide shelf and reader', async ({ app, browser }) => {
+  await serveCleanUrls(browser);
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await browser.setViewport({ width: 390, height: 844 });
+  await app.open('/fr/symboles/abeille.html');
+  await browser.locator('#mobileMenuButton').tap();
+  await expect(browser.locator('#mobileMenuPanel [data-explore="dictionary"][aria-current]')).toBeVisible();
+  await browser.locator('#mobileMenuPanel [data-explore="map"]').tap();
+  await expect(browser.locator('#atlas-forest .ob-location')).toHaveText('LA FORÊT DES SYMBOLES');
+  await browser.locator('.ob-menu summary').tap();
+  await browser.locator('.ob-menu [data-explore="guides"]').tap();
+  await expect(browser.locator('#navDesktopLinks .noctalia-nav-map')).toBeVisible();
+  await browser.locator('#navDesktopLinks .noctalia-nav-map').tap();
+  await expect(browser.locator('#atlas-library .ob-location')).toHaveText('LA BIBLIOTHÈQUE DES RÊVES');
+  await browser.locator('.ob-observatory').tap();
+  await browser.locator('#atlas-observatory a[href="#article"]').tap();
+  await expect(browser.locator('.ob-title')).toBeVisible();
+  await browser.locator('#mobileMenuButton').tap();
+  await browser.locator('#mobileMenuPanel [data-open-atlas]').tap();
+  await expect(browser.locator('.ob-explorer[open]')).toBeVisible();
+  await browser.locator('.ob-resume').tap();
+  await expect.poll(() => browser.evaluate(() => !document.querySelector('main')!.inert &&
+    !document.querySelector('dialog[open]') && !document.body.classList.contains('mobile-menu-lock'))).toBe(true);
 });
 
 test('the observatory keeps the introduction and the selected chapter in view across rotation', async ({ app, browser }) => {

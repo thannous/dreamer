@@ -5,6 +5,7 @@ module.exports = {
     landscape: 'Sous le dôme d’un observatoire, une lunette en laiton pointe vers un cerveau dessiné par les étoiles.',
     atlas: 'Carte des rêves', explore: 'Explorer la carte', resume: 'Reprendre la lecture',
     map: 'Carte', list: 'Liste', back: 'Retour', read: 'Lire l’article',
+    instruction: 'Choisissez un lieu, puis une lecture.',
     regions: {
       observatory: {
         name: ['L’Observatoire', 'du sommeil'],
@@ -41,6 +42,7 @@ module.exports = {
     landscape: 'Under the observatory dome, a brass telescope points to a brain outlined in stars.',
     atlas: 'Dream map', explore: 'Explore the map', resume: 'Resume reading',
     map: 'Map', list: 'List', back: 'Back', read: 'Read the article',
+    instruction: 'Pick a place, then choose a reading.',
     regions: {
       observatory: {
         name: ['Observatory', 'of Sleep'],
@@ -77,6 +79,7 @@ module.exports = {
     landscape: 'Bajo la cúpula del observatorio, un telescopio de latón apunta a un cerebro dibujado por las estrellas.',
     atlas: 'Mapa de los sueños', explore: 'Explorar el mapa', resume: 'Seguir leyendo',
     map: 'Mapa', list: 'Lista', back: 'Volver', read: 'Leer el artículo',
+    instruction: 'Elige un lugar y luego una lectura.',
     regions: {
       observatory: {
         name: ['El Observatorio', 'del sueño'],
@@ -113,6 +116,7 @@ module.exports = {
     landscape: 'Unter der Kuppel der Sternwarte zeigt ein Messingfernrohr auf ein Gehirn aus Sternen.',
     atlas: 'Traumkarte', explore: 'Karte erkunden', resume: 'Weiterlesen',
     map: 'Karte', list: 'Liste', back: 'Zurück', read: 'Artikel lesen',
+    instruction: 'Wähle einen Ort und dann einen Beitrag.',
     regions: {
       observatory: {
         name: ['Die Sternwarte', 'des Schlafs'],
@@ -149,6 +153,7 @@ module.exports = {
     landscape: 'Sotto la cupola dell’osservatorio, un telescopio di ottone punta verso un cervello disegnato dalle stelle.',
     atlas: 'Mappa dei sogni', explore: 'Esplora la mappa', resume: 'Riprendi la lettura',
     map: 'Mappa', list: 'Elenco', back: 'Indietro', read: 'Leggi l’articolo',
+    instruction: 'Scegli un luogo, poi una lettura.',
     regions: {
       observatory: {
         name: ['L’Osservatorio', 'del sonno'],
