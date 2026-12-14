@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
@@ -631,15 +631,17 @@ async function readPackContent(paths: string[]) {
       return [input.value, input.checked, complete];
     });
     const sources = Array.from(doc.querySelectorAll<HTMLSourceElement>('.symbol-hero-media source'));
-    const links = Array.from(doc.querySelectorAll<HTMLAnchorElement>('.atlas-actions a[href]'), link => new URL(link.href, location.origin));
-    const app = links.find(url => url.origin === 'https://dream.noctalia.app' && url.pathname === '/');
+    // The inline invitation may lead to a guide instead of the store.
+    // Validate each placement independently, including the final download.
+    const actions = Array.from(doc.querySelectorAll('.atlas-actions'), group =>
+      Array.from(group.querySelectorAll<HTMLAnchorElement>('a'), link => ({
+        href: link.getAttribute('href') ?? '', labelled: !!words(link),
+        web: link.classList.contains('symbol-webapp-cta'), primary: link.classList.contains('atlas-primary'),
+      })));
     return {
-      lang: doc.documentElement.lang, title: words(doc.querySelector('h1')), choices,
+      lang: doc.documentElement.lang, title: words(doc.querySelector('h1')), choices, actions,
       canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
       meaning: !!words(doc.querySelector('#meaning .prose p')),
-      app: app?.searchParams.get('utm_content') ?? '',
-      play: links.some(url => url.origin === 'https://play.google.com' && url.pathname === '/store/apps/details'
-        && url.searchParams.get('id') === 'com.tanuki75.noctalia'),
       portrait: sources.find(node => node.media.includes('portrait'))?.srcset ?? '',
       wide: sources.find(node => !node.media)?.srcset ?? '',
     };
@@ -734,7 +736,26 @@ export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number],
     const text = content[index];
     expect([text.lang.toLowerCase(), text.title, text.meaning], path).toEqual([lang, title, true]);
     expect(text.canonical, path).toBe('https://noctalia.app' + path.replace(/\.html$/, ''));
-    expect([text.app, text.play], path).toEqual([page.id, true]);
+    expect(text.actions.length, path).toBe(2);
+    for (const [placement, links] of text.actions.entries()) {
+      const calls = links.filter(link => link.primary && !link.web);
+      expect(calls.length, path).toBe(1);
+      if (placement === 1) expect(links.filter(link => link.web).length, path).toBe(1);
+      for (const { href, labelled, web, primary } of links) {
+        expect(labelled, path).toBe(true);
+        const url = new URL(href, 'https://noctalia.app');
+        if (web) {
+          expect([url.origin, url.pathname, url.searchParams.get('utm_content')], path)
+            .toEqual(['https://dream.noctalia.app', '/', page.id]);
+        } else if (primary && (placement === 1 || !href.startsWith('/'))) {
+          expect([url.origin, url.pathname, url.searchParams.get('id')], path)
+            .toEqual(['https://play.google.com', '/store/apps/details', 'com.tanuki75.noctalia']);
+        } else {
+          expect(href.startsWith('/' + lang + '/'), path).toBe(true);
+          expect(existsSync(new URL('../../docs' + url.pathname + '.html', import.meta.url)), path).toBe(true);
+        }
+      }
+    }
     expect(text.choices, path).toEqual(page.scenes.map((scene, i) => [scene, i === 0, true]));
     expect(text.portrait, path).toContain('/' + page.id + '/portrait-');
     expect(text.wide, path).toContain('/' + page.id + '/hero-');
