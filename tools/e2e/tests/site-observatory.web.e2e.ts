@@ -22,6 +22,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }
     await expect(browser.locator('.ob-explorer[open]')).toBeVisible();
     const visibleLabels = () => browser.evaluate(() => Array.from(document.querySelectorAll('.ob-name')).every(name => {
       const theme = name.querySelector('em')!;
+      // The label's negative-z halo must stay in front of the animated water and stars.
+      if (getComputedStyle(name).isolation !== 'isolate' || getComputedStyle(name, '::before').backgroundImage === 'none') return false;
       return [name, theme].every(part => {
         const r = part.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
