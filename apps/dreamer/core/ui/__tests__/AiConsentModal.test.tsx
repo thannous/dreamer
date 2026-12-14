@@ -161,8 +161,8 @@ describe('AiConsentModal', () => {
     const view = render(<AiConsentModal visible onAccept={onAccept} onDecline={onDecline} />);
 
     expect(view.getByText('Donner vie à ton rêve ?')).toBeTruthy();
-    // Both the recipients and the choice to keep the journal private belong in the main message.
-    expect(view.getByText(/Pour analyser et illustrer ton rêve, Noctalia utilise l’IA\. Elle peut envoyer ton récit ou tes messages à ses partenaires IA \(Google ou Anthropic pour l’analyse, Anthropic pour la discussion et Google pour les images\)\./)).toBeTruthy();
+    expect(view.getByText(/Noctalia peut envoyer ton récit à Google pour analyser ton rêve\./)).toBeTruthy();
+    expect(view.queryByText(/Anthropic/)).toBeNull();
     expect(view.getByText(/Ni ton nom, ni ton e-mail, ni ton compte n’y sont joints\./)).toBeTruthy();
     expect(view.getByText(/Ton journal fonctionne sans IA, et tu peux changer d’avis à tout moment dans Paramètres\./)).toBeTruthy();
     expect(view.queryByTestId(TID.Component.AiConsentDetails)).toBeNull();
@@ -185,6 +185,7 @@ describe('AiConsentModal', () => {
 
     fireEvent.press(view.getByTestId(TID.Button.AiConsentDetailsToggle));
     expect(view.getByText(fr['ai_consent.details_sent_title'])).toBeTruthy();
+    expect(view.getByText(/Google ou Anthropic peuvent analyser ton rêve/)).toBeTruthy();
     expect(view.getByText(/de façon chiffrée/)).toBeTruthy();
     expect(view.getByText(fr['ai_consent.details_when_title'])).toBeTruthy();
     expect(view.getByText(fr['ai_consent.details_when_body'])).toBeTruthy();

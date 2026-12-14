@@ -30,13 +30,17 @@ test('declining AI preserves the saved dream and accepting later analyzes it onc
     await screen.getByTestId('btn.saveDream').tap();
     await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
     await expect(consent).toBeVisible();
-    // The disclosure itself: the modal names the external AI services and links the policy.
+    // The short message names Google. The other provider is visible in the details.
     await expect(consent).toContainText(aiConsentDisclosure);
     await expect(screen.getByTestId('btn.aiConsent.privacyPolicy', { visible: true })).toBeVisible();
     // Capture the modal once its fade-in ends; the emblem's own loops never end.
     await expect.poll(() => browser.evaluate(() => document.getAnimations().filter(animation =>
       animation.playState === 'running' && animation.effect?.getTiming().iterations !== Infinity).length)).toBe(0);
     await app.screenshot('consent-asked-after-save');
+    const details = screen.getByTestId('btn.aiConsent.details', { visible: true });
+    await details.tap();
+    await expect(screen.getByTestId('component.aiConsent.details', { visible: true })).toContainText('Anthropic');
+    await details.tap();
     await screen.getByTestId('btn.aiConsent.decline', { visible: true }).tap();
     await expect(consent).toBeHidden();
     await expect(screen.getByTestId('component.dreamDetail.readingZone')).toBeHidden();
