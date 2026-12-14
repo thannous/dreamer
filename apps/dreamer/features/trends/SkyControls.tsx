@@ -29,15 +29,20 @@ export const skyInk = {
 /** Reuse the journal's scoped thumbnail. An unillustrated entry keeps its theme seal. */
 export function SkyPortrait({ dream }: { dream: DreamAnalysis }) {
   const media = useDreamMedia(dream, { variant: 'thumbnail' });
-  const [failed, setFailed] = useState<string>();
-  const source = media.thumbnailUrl
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  const thumbnail = media.thumbnailUrl && !failed.includes(media.thumbnailUrl);
+  const source = thumbnail
     ? { uri: media.thumbnailUrl, cacheKey: media.thumbnailCacheKey }
     : getDreamOriginalImageSource(dream, media);
   return (
     <View pointerEvents="none" style={styles.portrait} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {source && failed !== source.uri ? (
+      {source?.uri && !failed.includes(source.uri) ? (
         <Image source={source} recyclingKey={source.cacheKey ?? source.uri} cachePolicy="memory-disk"
-          style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} onError={() => setFailed(source.uri)} />
+          style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} onError={() => {
+            const uri = source.uri;
+            if (uri) setFailed(previous => [...previous, uri]);
+            if (thumbnail) media.loadOriginal();
+          }} />
       ) : (
         <NativeImage source={SEAL_EMBLEMS[dream.theme ?? 'mystical']} tintColor={SEAL_GOLD} resizeMode="contain"
           style={{ width: '68%', height: '68%' }} accessible={false} />

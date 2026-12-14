@@ -24,7 +24,7 @@ function floatOrbit(drift: SharedValue<number>) {
   }), -1, true));
 }
 
-function Satellite({ rotation, width, angle, dream, label, onOpenDream, index }: {
+function Satellite({ rotation, width, angle, dream, label, onOpenDream, index, moving }: {
   rotation: SharedValue<number>;
   width: number;
   angle: number;
@@ -32,24 +32,21 @@ function Satellite({ rotation, width, angle, dream, label, onOpenDream, index }:
   label: string;
   onOpenDream: SkyScene['onOpenDream'];
   index: number;
+  moving: boolean;
 }) {
-  const point = useDerivedValue(() => orbitPoint(angle + rotation.get(), width));
-  const position = useAnimatedStyle(() => ({
-    transform: [{ translateX: point.get().x }, { translateY: point.get().y }],
-  }));
-  // Only the image recedes. The interactive surface stays at least 48 points across.
-  const depth = useAnimatedStyle(() => {
-    const { scale } = point.get();
-    return { transform: [{ scale }], opacity: Math.min(1, scale + 0.13) };
+  // A single transform carries the entire moon. Even on the far arc it has a 48 pt touch target.
+  const position = useAnimatedStyle(() => {
+    const { x, y, scale } = orbitPoint(angle + rotation.get(), width);
+    return { transform: [{ translateX: x }, { translateY: y }, { scale: Math.max(48 / 56, scale) }] };
   });
   const size = Math.min(54, width * 0.13);
   return (
-    <Animated.View style={[styles.target, position]} pointerEvents="box-none">
+    <Animated.View style={[styles.target, position]} pointerEvents="box-none" renderToHardwareTextureAndroid={moving}>
       <PressableScale accessibilityRole="button" accessibilityLabel={label} hitSlop={0}
         testID={`trends.orbit.dream.${index}`} onPress={() => onOpenDream(dream)} style={styles.hit}>
-        <Animated.View pointerEvents="none" style={[styles.halo, { width: size, height: size }, depth]}>
+        <View pointerEvents="none" style={[styles.halo, { width: size, height: size }]}>
           <View style={styles.window}><SkyPortrait dream={dream} /></View>
-        </Animated.View>
+        </View>
       </PressableScale>
     </Animated.View>
   );
@@ -92,12 +89,12 @@ export function SkyPlanetarium({ world, planet, moving, onOpenDream, formatDate,
       origin.set(turn.get());
     })
     .onUpdate(event => turn.set(origin.get() - event.translationX * 5.6 / width))
-    .onEnd(event => {
-      const velocity = Math.max(-12, Math.min(12, -event.velocityX * 5.6 / width));
-      turn.set(withSpring(turn.get() + velocity * 0.16, { ...SPRING.snapBack, velocity }));
-    })
-    .onFinalize((_event, success) => {
-      if (success) floatOrbit(drift);
+    .onEnd((event, success) => {
+      if (success) {
+        const velocity = Math.max(-12, Math.min(12, -event.velocityX * 5.6 / width));
+        turn.set(withSpring(turn.get() + velocity * 0.16, { ...SPRING.snapBack, velocity }));
+      }
+      floatOrbit(drift);
     }), [moving, drift, origin, turn, width]);
   return (
     <View>
@@ -113,7 +110,7 @@ export function SkyPlanetarium({ world, planet, moving, onOpenDream, formatDate,
             <Image source={require('@/assets/images/dreamer/sky/orbit-front.webp')} contentFit="fill"
               accessible={false} style={StyleSheet.absoluteFill} />
             {width > 0 && stars.map(({ dream }, i) => (
-              <Satellite key={dream.id} index={i} width={width} dream={dream} rotation={rotation}
+              <Satellite key={dream.id} index={i} width={width} dream={dream} rotation={rotation} moving={moving}
                 angle={Math.PI / 2 + (i + 1 - stars.length) * 2 * Math.PI / stars.length}
                 onOpenDream={onOpenDream}
                 label={`${dream.title?.trim() || t('trends.nights.untitled')}, ${formatDate(dream.id, { dateStyle: 'medium' })}`} />
@@ -140,8 +137,10 @@ const styles = StyleSheet.create({
   stage: { alignSelf: 'center', width: '100%', maxWidth: 440, aspectRatio: 1.25 },
   scene: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   globe: { position: 'absolute', width: '42.2%', aspectRatio: 1, top: '22.625%', left: '28.9%' },
-  target: { position: 'absolute', width: 48, height: 48, top: '49%', left: '50%', marginLeft: -24, marginTop: -24 },
-  hit: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  // Leave the glow inside the cached Android layer. Only the button intercepts touches.
+  target: { position: 'absolute', width: 88, height: 88, top: '49%', left: '50%', marginLeft: -44, marginTop: -44,
+    alignItems: 'center', justifyContent: 'center' },
+  hit: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   halo: { padding: 2, borderWidth: 1, borderRadius: 50, borderColor: skyInk.gold, backgroundColor: skyInk.glass,
     boxShadow: '0 0 14px rgba(255,199,122,0.52)' },
   window: { flex: 1, borderWidth: 1, borderRadius: 50, borderColor: skyInk.gold, overflow: 'hidden' },

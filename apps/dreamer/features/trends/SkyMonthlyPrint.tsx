@@ -27,11 +27,12 @@ type PrintProps = SkyText & {
   reduced: boolean;
 };
 
-function Engraving({ journal, onOpenDream, moving, reduced, t, formatDate }: PrintProps) {
+function Engraving({ journal, total, onOpenDream, moving, reduced, t, formatDate }: PrintProps & { total: number }) {
   const [shown, setShown] = useState<number | null>(null);
   const replay = !reduced && shown !== null;
   const count = replay ? Math.min(shown, journal.length) : journal.length;
-  const visible = Math.min(PLATES.length, count);
+  // Paging the stars must not erase the month's already printed waves.
+  const visible = Math.min(PLATES.length, replay ? count : total);
   const last = journal[count - 1];
   useEffect(() => {
     if (!moving || !replay) return;
@@ -112,7 +113,7 @@ export function SkyMonthlyPrint({ journal, ...props }: PrintProps) {
           {t(dreams.length === 1 ? 'trends.sky.poster.dreams_one' : 'trends.sky.poster.dreams', { count: formatNumber(dreams.length) })}
           {' · '}{t(nights === 1 ? 'trends.constellations.nights_one' : 'trends.constellations.nights', { count: formatNumber(nights) })}
         </Text>
-        <Engraving key={`${month.month}:${current}:${entries.length}`} journal={entries} {...props} />
+        <Engraving key={`${month.month}:${current}:${entries.length}`} journal={entries} total={dreams.length} {...props} />
         {pages > 1 ? (
           <SkyPager paper id="trends.print.page" t={t} count={pages} index={current} select={setPage}
             label={`${formatNumber(start + 1)}–${formatNumber(start + entries.length)} / ${formatNumber(dreams.length)}`} />
