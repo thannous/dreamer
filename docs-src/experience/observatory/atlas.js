@@ -132,7 +132,16 @@ export function enableAtlas(reduced, reader) {
       if (!plainClick(event)) return;
       event.preventDefault();
       select(pin.dataset.place);
-      history.replaceState(history.state, '', '#atlas-' + pin.dataset.place);
+      const hash = '#atlas-' + pin.dataset.place;
+      if (location.hash !== hash) {
+        try {
+          history.replaceState(history.state, '', hash);
+        } catch (error) {
+          // WebKit can throttle history writes during rapid selection.
+          // The reading links, focus and connection must still follow the pin.
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
       const fromList = map.dataset.view === 'list';
       if (fromList) switchView('map');
       // When zoom or split screen leaves too little room for both halves,
@@ -197,6 +206,7 @@ export function enableAtlas(reduced, reader) {
       menu.querySelector('summary').focus();
     } else if (map.dataset.view === 'list') {
       switchView('map');
+      drawConnection();
       views.querySelector('[data-view="list"]').focus();
     } else leave();
   });

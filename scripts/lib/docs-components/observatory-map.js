@@ -146,7 +146,7 @@ function mapToolbar(context, copy) {
         <span class="noctalia-premium-brand-text">Noctalia</span>
       </a>
       <div class="noctalia-premium-links">${links.map(link => renderExploreLink(link)).join('')}</div>
-      <a class="ob-resume" href="#article" data-resume="${copy.resume}" data-read="${copy.read}" data-back="${copy.back}"><span>${copy.read}</span><i data-lucide="arrow-right"></i></a>
+      <a class="ob-resume" href="#article" aria-label="${copy.read}" data-resume="${copy.resume}" data-read="${copy.read}" data-back="${copy.back}"><span>${copy.read}</span><i data-lucide="arrow-right"></i></a>
       <details class="ob-menu">
         <summary aria-label="${mobileMenuLabel(context.lang)}"><i data-lucide="menu"></i></summary>
         <div class="mobile-menu-surface">${links.map(link => renderExploreLink(link, true)).join('')}</div>

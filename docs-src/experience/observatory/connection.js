@@ -66,6 +66,7 @@ export function readingConnection(map, trails) {
     const mark = map.querySelector('.ob-shelf:not([hidden]) .ob-location .ob-pin');
     // Layout offsets exclude entrance transforms and the pin's glowing rim.
     const block = mark.offsetParent;
+    if (!block) return;
     const d = route(map, pin.dataset.place, frame.offsetLeft + pin.offsetLeft, frame.offsetTop + pin.offsetTop,
       block.offsetLeft + mark.offsetLeft + mark.offsetWidth / 2,
       block.offsetTop + mark.offsetTop + mark.offsetHeight / 2);

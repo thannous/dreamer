@@ -95,7 +95,7 @@ html.ob-exploring { overflow: hidden; }
   z-index: 2;
 }
 /* The selected motif can travel beyond its marker, under nearby names. */
-.ob-map:not([data-view="list"]) .ob-place[aria-pressed="true"] { z-index: 2; }
+.ob-map:not([data-view="list"]) .ob-place[aria-pressed="true"] { z-index: 1; }
 .ob-motif { display: none; }
 .ob-pin {
   position: relative;
