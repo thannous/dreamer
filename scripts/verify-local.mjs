@@ -1047,12 +1047,13 @@ function alongsideBrowser(cwd, env, platform) {
 }
 
 const JEST_CHANGED = 'npm run test:changed -- --watchman=false --filter=./scripts/verified-jest-filter.cjs';
+const PR_GATE = /^npm run test:e2e:(parcours|smoke)$/;
 
 // Fail closed on new commands, non-isolated copies, custom ports and budgets.
 export function macLane(command, cwd, env, platform, cores, ram) {
   if (!canShare(cwd, env, platform, cores, ram)) return null;
   if (command === 'npm run test:testerarmy:typecheck') return 'quick';
-  const gate = /^npm run test:e2e:(parcours|smoke)$/.exec(command);
+  const gate = PR_GATE.exec(command);
   if (gate) return gateLane(gate[1], cwd, env);
   if (command === "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'") return 'build';
   if (/^npm run test:testerarmy:site -- run --shard [1-4]\/4$/.test(command) &&
@@ -1290,7 +1291,7 @@ export function runShell(command, {
     const owner = lane === 'browser' && env.VERIFY_LOCAL_KIND === 'pr' ? cwd + '.owner' : '';
     const reservation = lane ? { path: lock, lane, owner, script: MAC_HOLDER, probe: MAC_PROBE } : lock;
     const stepEnv = { ...env, [HEAVY_LOCK_HELD]: lock };
-    if (lane === 'quick') stepEnv.VERIFY_LOCAL_NO_BROWSER = '1';
+    if (PR_GATE.test(command)) stepEnv.VERIFY_LOCAL_PR_GATE = lane ?? 'exclusive';
     result = supervise(reservation, shell, ['-c', command], { cwd, env: stepEnv });
   }
   const lockWaitMs = Number(result.output?.[4] ?? 0);

@@ -405,7 +405,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         relaySignals();
         try {
           process.exitCode = await runGate(which, root, diff.files, undefined,
-            { since, noBrowser: process.env.VERIFY_LOCAL_NO_BROWSER === '1' });
+            { since, noBrowser: process.env.VERIFY_LOCAL_PR_GATE === 'quick' });
         }
         catch (error) { console.error(error.message); process.exitCode = 2; }
       }

@@ -413,7 +413,7 @@ export const SMOKE_STACK = Object.freeze([
   'apps/dreamer/core/mock-data/mockDataset.ts',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
-  'tools/e2e/journey-passes.mjs',
+  'tools/e2e/journey-passes.mjs', 'tools/e2e/managed-app.ts',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',
 ]);
 
@@ -485,7 +485,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  'ebfd69f4a5a2d8c998a6fa66949109e9ee8a13050a1291556e3e7d5ca665e6ce';
+  'ae5323687f401c39bac56e3b8f86a6b85b387b6d1e8543f1195fcd79f952c097';
 
 export default {
   mainBranch: 'master',
