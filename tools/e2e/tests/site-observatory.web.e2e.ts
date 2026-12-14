@@ -269,7 +269,9 @@ test('the observatory opens the forest into a reading and keeps the selected pla
   await expect(browser.locator('.ob-passage')).toHaveCount(0);
   await expect(reading).toBeVisible();
   await reading.tap();
-  await expect.poll(() => browser.evaluate(() => location.pathname)).toBe(path);
+  // Wait for the new document before evaluating it. The map can still be in flight.
+  await expect(browser.locator('h1.curation-h1')).toContainText('20 symboles de rêves courants');
+  expect(await browser.evaluate(() => location.pathname)).toBe(path);
   await expect.poll(() => browser.evaluate(() => {
     const link = document.querySelector<HTMLAnchorElement>('#navDesktopLinks .noctalia-nav-map');
     return link?.hash === '#atlas-forest' && !document.documentElement.classList.contains('ob-arriving')
