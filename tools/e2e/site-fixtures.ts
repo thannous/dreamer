@@ -164,12 +164,13 @@ export function readSurfaces(names?: string[]) {
       }
       if (clip.right - clip.left < 1 || clip.bottom - clip.top < 1) return 0;
       const canvas = document.createElement('canvas');
-      // Subpixel SVG highlights (boat, water) can disappear entirely when
-      // rasterised at 96 px. Inspect those at CSS resolution on this frame,
-      // using exactly the same clip, mask and alpha threshold.
+      // At thumbnail resolution whole SVG highlights can fall between
+      // samples. Read them at their intrinsic scale on the same frame.
       const vector = texture.currentSrc.startsWith('data:image/svg+xml');
-      canvas.width = vector ? Math.ceil(clip.right - clip.left) : 96;
-      canvas.height = vector ? Math.ceil(clip.bottom - clip.top) : Math.max(8, Math.round(96 * (clip.bottom - clip.top) / (clip.right - clip.left)));
+      const width = vector ? texture.naturalWidth * (clip.right - clip.left) / drawn.width : 96;
+      const height = width * (clip.bottom - clip.top) / (clip.right - clip.left);
+      canvas.width = Math.ceil(width);
+      canvas.height = Math.max(8, Math.round(height));
       const context = canvas.getContext('2d', { willReadFrequently: true })!;
       const scaleX = canvas.width / (clip.right - clip.left), scaleY = canvas.height / (clip.bottom - clip.top);
       const paint = (image: HTMLImageElement, r: DOMRect) => {
@@ -553,12 +554,11 @@ export const NEW_SYMBOL_PACKS = [
 export const PACK_FILES = 6;
 export const packsOfFile = (file: number) => NEW_SYMBOL_PACKS.filter((_, index) => index % PACK_FILES === file - 1);
 
-// Nothing compares these captures, and the 239 packs share one template: the first pack of each
-// file keeps its five as a sample to look at. A failing pack still gets the runner's own capture.
-const SAMPLE_PACKS: ReadonlySet<string> = new Set(NEW_SYMBOL_PACKS.slice(0, PACK_FILES).map(pack => pack.id));
-// Add the longest translated headings, optional caveats and all variants
-// of the three readings (zero to three questions). Keep both water regressions.
-const INTERACTION_PACKS = new Set([...SAMPLE_PACKS, 'driving', 'chase', 'snake', 'house', 'boat', 'whale']);
+// Cover every combination of optional questions and caveats, the longest
+// translated headings, and the water and lightning regressions. Six examples
+// retain their five screenshots each. Failures still get the runner's capture.
+const SAMPLE_PACKS = new Set(['god', 'whale', 'boat', 'lightning', 'house', 'snake']);
+const INTERACTION_PACKS = new Set([...SAMPLE_PACKS, 'driving', 'chase', 'falling', 'drowning', 'wolf', 'cheating']);
 
 // Build this index on the first pack in a worker. Listing the journeys does
 // not need the catalogue, and each browser still receives a fresh document.
@@ -606,156 +606,156 @@ export function symbolLayout(path: string) {
   return parts.every(group => group?.length) ? JSON.stringify(parts) : undefined;
 }
 
-// Inspect the actual pages served by the site without starting five more
-// copies of its animations. This checks translations, not the rendered layout.
-async function readPackTranslations(paths: string[]) {
+// Read the page a visitor actually opened, plus all published translations.
+// A detached translation never runs its scripts or requests its artwork.
+async function readPackContent(paths: string[]) {
   const words = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const flat = (node: Element | null) => words(node).replace(/\s+/g, '');
   return Promise.all(paths.map(async path => {
-    const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
-    if (!response.ok) throw new Error(path + ' returned ' + response.status);
-    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const checked = doc.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
-    const label = checked && doc.querySelector('label[for="' + checked.id + '"] .atlas-scene-label');
-    const card = Array.from(doc.querySelectorAll('#variations .variation-card'))
-      .find(node => words(node.querySelector('h3')) === words(label));
-    const results = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-reflection .atlas-scene-result'))
-      .filter(node => node.dataset.scene === checked?.value);
+    let doc = document;
+    if (path !== location.pathname) {
+      const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
+      if (!response.ok) throw new Error(path + ' returned ' + response.status);
+      doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    }
+    const inputs = Array.from(doc.querySelectorAll<HTMLInputElement>('.atlas-scene-input'));
+    const cards = Array.from(doc.querySelectorAll('#variations .variation-card'));
+    const readings = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-reflection .atlas-scene-result'));
+    const choices = inputs.map(input => {
+      const title = words(doc.querySelector('label[for="' + input.id + '"] .atlas-scene-label'));
+      const card = cards.find(node => words(node.querySelector('h3')) === title);
+      const text = card && flat(card.querySelector('p'));
+      const matches = readings.filter(node => node.dataset.scene === input.value);
+      const complete = matches.length === 1 && !!text && text ===
+        flat(matches[0].querySelector('.atlas-scene-question')) + flat(matches[0].querySelector('.atlas-scene-excerpt'));
+      return [input.value, input.checked, complete];
+    });
     const sources = Array.from(doc.querySelectorAll<HTMLSourceElement>('.symbol-hero-media source'));
+    const links = Array.from(doc.querySelectorAll<HTMLAnchorElement>('.atlas-actions a[href]'), link => new URL(link.href, location.origin));
+    const app = links.find(url => url.origin === 'https://dream.noctalia.app' && url.pathname === '/');
     return {
-      lang: doc.documentElement.lang, title: words(doc.querySelector('h1')),
-      radios: doc.querySelectorAll('.atlas-scene-input').length, scene: checked?.value ?? null,
-      readings: results.map(node => flat(node.querySelector('.atlas-scene-question')) + flat(node.querySelector('.atlas-scene-excerpt'))),
-      card: card ? flat(card.querySelector('p')) : '',
+      lang: doc.documentElement.lang, title: words(doc.querySelector('h1')), choices,
+      canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
+      meaning: !!words(doc.querySelector('#meaning .prose p')),
+      app: app?.searchParams.get('utm_content') ?? '',
+      play: links.some(url => url.origin === 'https://play.google.com' && url.pathname === '/store/apps/details'
+        && url.searchParams.get('id') === 'com.tanuki75.noctalia'),
       portrait: sources.find(node => node.media.includes('portrait'))?.srcset ?? '',
       wide: sources.find(node => !node.media)?.srcset ?? '',
     };
   }));
 }
 
-// Measure the actual text on every visit. Never tap a saved coordinate,
-// a covered label or an input that is already selected.
-function scenePoint(scene: string) {
-  const label = document.querySelector<HTMLLabelElement>('label[for="atlas-scene-' + scene + '"]')!;
-  const text = label.querySelector<HTMLElement>('.atlas-scene-label')!;
-  const input = label.control;
-  if (!(input instanceof HTMLInputElement) || input.checked || input.disabled || input.value !== scene || !text.innerText.trim()) return null;
-  const rect = text.getBoundingClientRect();
-  const x = Math.floor(rect.left + rect.width / 2), y = Math.floor(rect.top + rect.height / 2);
-  return document.elementFromPoint(x, y)?.closest('label') === label ? { x, y } : null;
-}
-
 export async function expectNewSymbolPack(page: typeof NEW_SYMBOL_PACKS[number], { app, browser, screen }: { app: App; browser: Browser; screen: Screen }) {
-  const shared = !INTERACTION_PACKS.has(page.id) && sharedPack(page.id);
+  const full = INTERACTION_PACKS.has(page.id) || !sharedPack(page.id);
   const sample = async (label: string) => { if (SAMPLE_PACKS.has(page.id)) await app.screenshot(label); };
-  await browser.setViewport({ width: 2560, height: 1440 });
-  await app.open('/fr/symboles/' + page.slug + '.html');
-  await browser.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(screen.getByRole('heading', { level: 1 })).toHaveText(page.name);
-  // The consent panel animates independently of the paintings. On shared
-  // pages let it settle while the hero and plate load, before any scene tap.
-  const decline = async () => {
-    if (await browser.evaluate(() => Array.from(document.querySelectorAll('button')).some(button => button.textContent?.trim() === 'Continuer sans mesure'))) {
-      await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
-    }
-  };
-  if (!shared) await decline();
   const moving = (name: string) => expectMovingPaintings(browser, page.id, [name]);
-  await moving('hero');
-  const wide = await browser.evaluate(readAtlasSix);
-  expect(wide.src).toContain('/' + page.id + '/hero-');
-  expect(wide.overflow).toBe(false);
-  expect(wide.paintingAnimations).toBe(0);
-  expect(wide.hero.top).toBe(0);
-  expect(wide.hero.width).toBe(2560);
-  await sample('pack-' + page.id + '-2560-hero');
+  const french = '/fr/symboles/' + page.slug + '.html';
+  if (full) {
+    await browser.setViewport({ width: 2560, height: 1440 });
+    await app.open(french);
+    await browser.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(screen.getByRole('heading', { level: 1 })).toHaveText(page.name);
+    // Keep the art review clear of the consent banner, using the real opt-out control.
+    await screen.getByRole('button', { name: 'Continuer sans mesure', exact: true }).tap();
+    expect(await browser.evaluate(() => document.getElementById('noctalia-analytics-consent')?.hidden ?? false)).toBe(true);
+    await moving('hero');
+    const wide = await browser.evaluate(readAtlasSix);
+    expect(wide.src).toContain('/' + page.id + '/hero-');
+    expect(wide.overflow).toBe(false);
+    expect(wide.paintingAnimations).toBe(0);
+    expect(wide.hero.top).toBe(0);
+    expect(wide.hero.width).toBe(2560);
+    await sample('pack-' + page.id + '-2560-hero');
 
-  await browser.evaluate(() => {
-    document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' });
-    return window.scrollY;
-  });
-  await moving('plate');
-  if (shared) await decline();
-  await sample('pack-' + page.id + '-2560-plate');
-
-  // As in the atlas and lot journeys, centre the whole list. Every thumbnail
-  // must be on screen and animate both of its own layers in the same window.
-  const thumbnails = page.scenes.map(scene => 'scene-' + scene);
-  const visible = await browser.evaluate((names: string[]) => {
-    document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' });
-    return names.map(name => {
-      const box = document.querySelector('[data-living-surface="' + name + '"]')!.getBoundingClientRect();
-      return box.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth;
+    await browser.evaluate(() => {
+      document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return window.scrollY;
     });
-  }, thumbnails);
-  expect(visible, page.id).toEqual(thumbnails.map(() => true));
-  await expectMovingPaintings(browser, page.id, thumbnails);
-  // The first choice is the default. Starting with the second makes all
-  // three point taps prove a real transition, including the first choice.
-  if (shared) expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
-  for (const scene of shared ? [...page.scenes.slice(1), page.scenes[0]] : page.scenes) {
-    if (shared) {
-      const point = await browser.evaluate(scenePoint, scene);
-      if (!point) throw new Error(page.id + ': unreachable or already selected scene ' + scene);
-      await screen.tapAt(point);
-    } else {
+    await moving('plate');
+    await sample('pack-' + page.id + '-2560-plate');
+
+    // As in the atlas and lot journeys, centre the whole list. Every thumbnail
+    // must be on screen and animate both of its own layers in the same window.
+    const thumbnails = page.scenes.map(scene => 'scene-' + scene);
+    const visible = await browser.evaluate((names: string[]) => {
+      document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return names.map(name => {
+        const box = document.querySelector('[data-living-surface="' + name + '"]')!.getBoundingClientRect();
+        return box.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth;
+      });
+    }, thumbnails);
+    expect(visible, page.id).toEqual(thumbnails.map(() => true));
+    await expectMovingPaintings(browser, page.id, thumbnails);
+    expectSixScene(await browser.evaluate(readSixScene), page.scenes[0]);
+    for (const scene of [...page.scenes.slice(1), page.scenes[0]]) {
       const label = await browser.evaluate((id: string) => document.querySelector('label[for="atlas-scene-' + id + '"] .atlas-scene-label')!.textContent!.trim(), scene);
       await screen.getByText(label, { exact: true }).first().tap();
+      expectSixScene(await browser.evaluate(readSixScene), scene);
     }
-    expectSixScene(await browser.evaluate(readSixScene), scene);
+    await sample('pack-' + page.id + '-2560-scenes');
+    await browser.emulateMedia({ reducedMotion: 'reduce' });
+    await expectReducedSurfaces(browser);
   }
-  await sample('pack-' + page.id + '-2560-scenes');
-  await browser.emulateMedia({ reducedMotion: 'reduce' });
-  await expectReducedSurfaces(browser);
 
+  // Every entry must work from a fresh mobile visit, even on a known template.
   await browser.setViewport({ width: 390, height: 844 });
-  await app.open('/fr/symboles/' + page.slug + '.html');
+  await app.open(french);
   await browser.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(screen.getByRole('heading', { level: 1 })).toHaveText(page.name);
   await moving('hero');
   const phone = await browser.evaluate(readAtlasSix);
+  const surfaces = phone.config?.surfaces ?? [];
+  const scenes = page.scenes.flatMap(id => ['scene-' + id, 'scene-' + id + '-expanded']);
+  expect(surfaces.map(surface => surface.name).sort(), page.id).toEqual(['hero', 'plate', ...scenes].sort());
+  for (const surface of surfaces) {
+    const variants = Object.values(surface.scenes);
+    expect(variants.length, surface.name).toBeGreaterThan(0);
+    for (const { layers } of variants) {
+      expect(layers.map(layer => layer.channel), surface.name).toEqual(['a', 'b']);
+      expect(layers[0].src, surface.name).not.toBe(layers[1].src);
+    }
+  }
   expect(phone.src).toContain('/' + page.id + '/portrait-');
   expect(phone.hero.top).toBe(0);
   expect(phone.hero.height).toBeCloseTo(844 * 0.75, 0);
   expect(phone.overflow).toBe(false);
   expect(await browser.evaluate(() => performance.getEntriesByType('resource').some(e => /\/plate-[0-9]+-/.test(e.name)))).toBe(false);
   await sample('pack-' + page.id + '-390-hero');
-  if (shared) {
-    await browser.evaluate(() => {
-      document.getElementById('scenes')!.scrollIntoView({ block: 'start', behavior: 'instant' });
-      return window.scrollY;
-    });
-  } else {
-    await app.open('/fr/symboles/' + page.slug + '.html#scenes');
-  }
-  await expect(screen.getByRole('heading', { name: 'Scènes courantes', exact: true })).toBeVisible();
-  await expect.poll(() => browser.evaluate(() => {
-    const covers = ['#navbar', '.symbol-jump-nav'].map(selector => document.querySelector(selector)!.getBoundingClientRect())
-      .filter(rect => rect.height > 0 && rect.bottom > 0).map(rect => rect.bottom);
-    const title = document.querySelector('#atlas-scenes-title')!.getBoundingClientRect();
-    const hit = document.elementFromPoint(title.left + 8, title.top + title.height / 2);
-    return title.top >= Math.max(0, ...covers) && title.bottom <= innerHeight && Boolean(hit?.closest('#atlas-scenes-title'));
-  }), { timeout: 15_000, intervals: paintIntervals }).toBe(true);
-  await expectMovingPaintings(browser, page.id, page.scenes.map(scene => 'scene-' + scene));
-  await sample('pack-' + page.id + '-390-scenes');
 
   const catalog = packTranslations(page.id);
   const pages = PACK_ROUTES.map(([lang, route]) => {
     const content = catalog[lang === 'pt-br' ? 'pt' : lang];
     return { lang, title: content.name, path: '/' + lang + '/' + route + '/' + content.slug + '.html' };
   });
-  const translations = await browser.evaluate(readPackTranslations, pages.map(p => p.path));
-  for (const [index, { lang, title, path }] of pages.entries()) {
-    const text = translations[index];
-    expect([text.lang.toLowerCase(), text.title, text.radios, text.scene], path).toEqual([lang, title, 3, page.scenes[0]]);
-    expect(text.card.length, path).toBeGreaterThan(0);
-    expect(text.readings, path).toEqual([text.card]);
+  const all = [{ lang: 'fr', title: page.name, path: french }, ...pages];
+  const content = await browser.evaluate(readPackContent, all.map(p => p.path));
+  for (const [index, { lang, title, path }] of all.entries()) {
+    const text = content[index];
+    expect([text.lang.toLowerCase(), text.title, text.meaning], path).toEqual([lang, title, true]);
+    expect(text.canonical, path).toBe('https://noctalia.app' + path.replace(/\.html$/, ''));
+    expect([text.app, text.play], path).toEqual([page.id, true]);
+    expect(text.choices, path).toEqual(page.scenes.map((scene, i) => [scene, i === 0, true]));
     expect(text.portrait, path).toContain('/' + page.id + '/portrait-');
     expect(text.wide, path).toContain('/' + page.id + '/hero-');
+  }
+  if (full) {
+    await app.open(french + '#scenes');
+    await expect(screen.getByRole('heading', { name: 'Scènes courantes', exact: true })).toBeVisible();
+    await expect.poll(() => browser.evaluate(() => {
+      const covers = ['#navbar', '.symbol-jump-nav'].map(selector => document.querySelector(selector)!.getBoundingClientRect())
+        .filter(rect => rect.height > 0 && rect.bottom > 0).map(rect => rect.bottom);
+      const title = document.querySelector('#atlas-scenes-title')!.getBoundingClientRect();
+      const hit = document.elementFromPoint(title.left + 8, title.top + title.height / 2);
+      return title.top >= Math.max(0, ...covers) && title.bottom <= innerHeight && Boolean(hit?.closest('#atlas-scenes-title'));
+    }), { timeout: 15_000, intervals: paintIntervals }).toBe(true);
+    await expectMovingPaintings(browser, page.id, page.scenes.map(scene => 'scene-' + scene));
+    await sample('pack-' + page.id + '-390-scenes');
   }
 
   // French exercises the shared layout above. Keep the longest heading in
   // each translation as an overflow probe, plus the exhaustive opt-in sweep.
-  const layout = symbolLayout('/fr/symboles/' + page.slug + '.html');
+  const layout = symbolLayout(french);
   const render = pages.filter(({ lang, path }) =>
     process.env.E2E_SITE_ALL_LOCALES === '1' || longestTitle.get(lang) === page.id ||
     !layout || symbolLayout(path) !== layout);

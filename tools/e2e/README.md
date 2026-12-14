@@ -320,24 +320,30 @@ source and generated assets, and the complete unfiltered SDK inventory.
 A missing, repeated, failed or skipped case prevents a passing verdict.
 Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
 
-Every symbol pack opens its own desktop and phone page, checks both moving
-layers and their visible pixels, declines analytics and taps all three scenes.
-Twelve examples exercise the shared text locators and mobile deep link.
-Unchanged packs can tap the live, hit-tested label centres and scroll to the
-same section directly. Each tap must change the selection and show the
-matching reading. The title must still clear both navigation bars.
+All 239 symbol entries get a real phone-width visit. Each test checks the
+portrait and both moving layers, the artwork configuration, and the six
+published pages for the correct title, canonical URL, meaning, three readings
+and links to the web app and Google Play. We check the destinations locally.
+We do not visit the store or sign in.
 
-[The template reference](site-pack-reference.json) records the six generated
-pages per symbol and shared asset hashes from a full run. Changed pages,
-missing inputs or an unfamiliar pack keep the full interactions. Changes to
-shared assets, the generator or the dependency locks restore them everywhere.
-The reference never replaces a journey or a proof. To refresh it, run the
-four shards and collect with the exhaustive option below, review the result,
-then run `node tools/e2e/site-pack-profile.ts <path-to-source-start.json>`
-on that checkout and review the printed JSON before updating the reference.
+Twelve examples cover the reading variants, longest headings and known
+artwork regressions. They also run the desktop interaction, consent, mobile
+deep link, scene animations and reduced-motion checks. These steps run on
+any changed or unfamiliar entry too. The other entries do not repeat them.
+A new issue specific to a browser rendering an unchanged secondary scene
+might only appear on an exhaustive run.
+
+[The reference](site-pack-reference.json) records the six generated pages
+per symbol and shared inputs from a full interaction run. Missing inputs or
+changes to shared assets, generator, preview server or dependency locks
+restore the full journeys. The runner never updates the reference or reuses
+a test verdict. To refresh after an exhaustive four-shard campaign, check
+the successful collection and matching revision, then review the output
+of `node tools/e2e/site-pack-profile.ts <path-to-source-start.json>` on that
+checkout before replacing the reference.
 
 The symbol journeys read the generated HTML for every translation. They
-exercise the shared layout at desktop and phone widths in French, then check
+exercise the shared layout at both widths on representative French pages and check
 the longest translated heading in each other language. The 37-page Atlas
 series also renders a sample of each FAQ variant per language. A translation
 with missing or different styles, script tags, body or article tags, or hero
