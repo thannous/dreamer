@@ -21,7 +21,7 @@ import { ENGINE, scratch, CONFIG, makeRepository, gone } from './test-support/ve
     .replace(`{ name: 'test', command: 'echo test >> "$RUN_LOG" && grep -q ok src/a.js && test -z "$GIT_DIR" && test -z "$FAIL_TEST"' }`,
       () => `{ name: 'test', command: ${JSON.stringify(testCommand)}, parallel: true, env: { ONLY_TEST: 'yes' } }`);
 const left = dir => existsSync(dir) ? readdirSync(dir) : [];
-test('shared holders cap concurrency, exclude a second build and honor legacy and pressure locks', { timeout: 15000 }, async t => {
+test('shared holders exclude duplicate builds and browsers and honor legacy and pressure locks', { timeout: 15000 }, async t => {
   const file = path.join(scratch, 'admission.lock');
   const take = (lane, probe = 'process.exit(0)') => {
     const child = spawn('/bin/sh', ['-c', MAC_HOLDER, 'mac-lock', file, lane, process.execPath, probe], { detached: true });
@@ -40,8 +40,15 @@ test('shared holders cap concurrency, exclude a second build and honor legacy an
     };
   };
   const legacy = () => spawnSync('flock', ['-n', file, 'true']).status;
+  const browser = take('browser');
+  await browser.admitted();
+  const second = take('browser');
+  await second.blocked();
+  await browser.release();
+  await second.admitted();
   const a = take('build');
   await a.admitted();
+  await second.release();
   const next = take('build');
   await next.blocked();
   const b = take('flex');

@@ -302,9 +302,10 @@ The site's release check uses four sequential [SDK shards](https://e2e.com/docs/
 Each batch holds the fleet lock through teardown. Local Macs with at least
 16 cores and 64 GiB can admit two isolated jobs from separate verifications
 when memory pressure is normal and a 150 ms sample finds six idle cores.
-Only the site build, four-way site shards (free port, up to four workers
-each) and TesterArmy type checking qualify. Two builds cannot overlap
-because they maintain the same media cache. The limit applies at admission,
+One slot is for the site build, the other for a site shard (free port,
+up to four workers). TesterArmy type checking fits either slot. This keeps
+media cache maintenance exclusive and avoids competing Chromium groups.
+The limit applies at admission,
 not during a running job. An unavailable or busy resource probe falls back
 to exclusive access. Set `VERIFY_LOCAL_SERIAL=1` for the previous behavior.
 Other commands, older verifiers and other projects retain exclusive access.

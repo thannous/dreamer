@@ -19,7 +19,7 @@ test('only bounded commands in isolated large Mac copies can share the fleet loc
   const lane = (command, extra, platform = 'darwin', cores = 18, gib = 64) =>
     macLane(command, 'copy', { ...env, ...extra }, platform, cores, gib * 2 ** 30);
   assert.equal(lane(build), 'build');
-  assert.equal(lane(shard), 'flex');
+  assert.equal(lane(shard), 'browser');
   assert.equal(lane('npm run test:testerarmy:typecheck'), 'flex');
   for (const command of [build + ' && other', shard + ' --all', shard.replace('2/4', '2/6'),
     'npm ci', 'npm test', 'npm run test:testerarmy:dreamer', 'npm run test:testerarmy:site -- collect']) {

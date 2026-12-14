@@ -1018,7 +1018,7 @@ export function macLane(command, cwd, env, platform, cores = os.availableParalle
   if (command === "npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t 'scopes the site check to every script the site build and check load'") return 'build';
   if (/^npm run test:testerarmy:site -- run --shard [1-4]\/4$/.test(command) &&
       env.E2E_SITE_SHARDS === '4' && /^[0-9a-f]{32}$/.test(env.E2E_CAMPAIGN_ID) &&
-      /^[1-4]$/.test(env.E2E_WORKERS) && !env.E2E_WEB_PORT) return 'flex';
+      /^[1-4]$/.test(env.E2E_WORKERS) && !env.E2E_WEB_PORT) return 'browser';
   return null;
 }
 
@@ -1047,23 +1047,28 @@ const pressure = require('node:child_process').spawnSync('/usr/sbin/sysctl',
 process.exit(pressure.status === 0 && (${hasHeadroom})(before, after, pressure.stdout.trim()) ? 0 : 1);
 `;
 
-// The holder alone owns these descriptors. A build must use A (shared media
-// cache); browser shards and tsc prefer B. Serialize *admission* until the
-// pressure check has finished, so two simultaneous arrivals cannot race it.
+// The holder alone owns these descriptors. Two builds race media pruning;
+// two four-worker browser groups saturate the Mac. Only tsc fits either slot.
+// Serialize admission through the pressure check so simultaneous arrivals
+// cannot race it.
 // Old clients always take the fleet file exclusively and remain incompatible.
 export const MAC_HOLDER = `
 set -eu
-exec 7>>"$1.noctalia-a"
-exec 6>>"$1.noctalia-b"
+exec 7>>"$1.noctalia-build"
+exec 6>>"$1.noctalia-browser"
 if [ "$2" = build ]; then
   flock 7
-else
+elif [ "$2" = browser ]; then
+  flock 6
+elif [ "$2" = flex ]; then
   # Either slot may finish first. Retry only on contention, never on errors.
   while :; do
     flock -n -E 75 6 && break || [ "$?" = 75 ] || exit 1
     flock -n -E 75 7 && break || [ "$?" = 75 ] || exit 1
     sleep 0.1
   done
+else
+  exit 1
 fi
 exec 8>>"$1.noctalia-admit"
 flock 8
