@@ -247,6 +247,7 @@ test('past the days Today offers it, Trends still opens the latest full moon let
   const letter = letterScreen(page);
   await expect(letter).toContainText('Full moon of October 26');
   await expect(letter.getByTestId('text.moonLetter.opening')).toHaveText(LETTER_OPENING);
+  await letter.getByTestId('moon.letter.seal').click();
   await expect(letter).toContainText(LETTER_BODY);
   await letter.getByTestId('btn.moonLetter.back').click();
   await expect(letterScreen(page)).toHaveCount(0);

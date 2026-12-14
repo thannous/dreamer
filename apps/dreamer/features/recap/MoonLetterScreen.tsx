@@ -1,8 +1,13 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import React, { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HeaderScrollView, useHeaderScroll } from '@/shared/ui/headerStretch';
+import { withHeaderScroll } from '@/shared/ui/HeaderScrollScope';
+import { useSkyVisible } from '@/apps/dreamer/features/trends/useSkyVisible';
+import { MoonEnvelope } from './MoonEnvelope';
+import { LetterContents } from './LetterContents';
 import { Reveal } from '@/shared/ui/motion';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { FullMoonSeal } from '@/apps/dreamer/core/ui/FullMoonSeal';
@@ -40,6 +45,14 @@ type State =
  * rest stays on the server. Earlier letters are listed below it.
  */
 export function MoonLetterScreen() {
+  const { sessionGeneration } = useAuth();
+  const { fullMoonAt } = useLocalSearchParams<{ fullMoonAt?: string }>();
+  return <ScopedLetter key={`${sessionGeneration}:${fullMoonAt ?? 'latest'}`} />;
+}
+
+function LetterScreen() {
+  const onScroll = useHeaderScroll();
+  const [opened, setOpened] = useState(false);
   const { t, currentLang } = useTranslation();
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
@@ -73,7 +86,7 @@ export function MoonLetterScreen() {
         return;
       }
       try {
-        const result = await fetchMoonLetter({ lang: currentLang, fullMoonAt: asked, mockPlus, signal: controller.signal });
+        const result = await fetchMoonLetter({ lang: currentLang, fullMoonAt: asked, mockPlus, mockOwner: user?.id, signal: controller.signal });
         if (controller.signal.aborted) return;
         if (result.reason === 'writing' && attempt.writing < WRITING_RETRIES) {
           timer = setTimeout(() => setAttempt((value) => ({ count: value.count + 1, writing: value.writing + 1 })), WRITING_RETRY_MS);
@@ -88,7 +101,7 @@ export function MoonLetterScreen() {
       controller.abort();
       if (timer) clearTimeout(timer);
     };
-  }, [asked, attempt, currentLang, mockPlus, signedIn]);
+  }, [asked, attempt, currentLang, mockPlus, signedIn, user?.id]);
 
   const retry = useCallback(() => setAttempt((value) => ({ count: value.count + 1, writing: 0 })), []);
   const back = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), []);
@@ -97,13 +110,12 @@ export function MoonLetterScreen() {
   const result = state.kind === 'loaded' ? state.result : null;
   const letter = result?.letter ?? null;
   const fullMoonAt = result?.fullMoonAt ?? asked;
-  const paragraphs = letter?.body ? letter.body.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean) : [];
-  // The footer and the report link close the letter together, after its last block.
-  const closingIndex = (letter?.locked ? 1 : paragraphs.length) + 1;
+  const { ref: sealRef, onLayout: onSealLayout, visible: sealVisible } = useSkyVisible(Boolean(letter && !letter.locked));
+  const closingIndex = 2;
 
-  // Back from the paywall with Plus, the letter opens whole.
-  const locked = Boolean(letter?.locked);
-  useEffect(() => (locked ? navigation.addListener('focus', retry) : undefined), [locked, navigation, retry]);
+  // A return from an earlier letter can also bring a newly saved reply.
+  const refreshOnFocus = Boolean(letter?.locked || result?.previous.length);
+  useEffect(() => (refreshOnFocus ? navigation.addListener('focus', retry) : undefined), [refreshOnFocus, navigation, retry]);
 
   // The reference lets us find the reported letter.
   const report = useCallback(() => {
@@ -136,10 +148,11 @@ export function MoonLetterScreen() {
         testID: TID.Button.MoonLetterBack,
         onPress: back,
       }]} />
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}>
-        <View className="gap-6 px-6 pt-4">
+      <HeaderScrollView className="flex-1" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+        onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}>
+        <View className="gap-6 px-6 pt-4" style={{ maxWidth: 620, width: '100%', alignSelf: 'center' }}>
           <View className="flex-row items-center gap-3">
-            <FullMoonSeal size={40} />
+            <FullMoonSeal size={30} />
             {fullMoonAt ? (
               <Text className="font-sans-medium text-overline uppercase text-ivory-muted">
                 {t('moon_letter.date', { date: day(fullMoonAt) })}
@@ -157,6 +170,11 @@ export function MoonLetterScreen() {
             : state.kind === 'error' ? message(t('moon_letter.error'), { label: t('moon_letter.retry'), onPress: retry, testID: TID.Button.MoonLetterRetry })
             : letter ? (
               <View className="gap-5" testID={TID.Component.MoonLetter}>
+                {!letter.locked ? (
+                  <View ref={sealRef} onLayout={onSealLayout} collapsable={false}>
+                    <MoonEnvelope opened={opened} onOpen={() => setOpened(true)} inView={sealVisible} />
+                  </View>
+                ) : null}
                 <Reveal index={0}>
                   <Text className="font-serif text-[22px] leading-[32px] text-ivory" testID={TID.Text.MoonLetterOpening}>{letter.opening}</Text>
                 </Reveal>
@@ -170,11 +188,10 @@ export function MoonLetterScreen() {
                       <Text className="font-sans-bold text-body text-on-champagne">{t('moon_letter.locked.cta')}</Text>
                     </Pressable>
                   </Reveal>
-                ) : paragraphs.map((paragraph, index) => (
-                  <Reveal key={index} index={index + 1}>
-                    <Text className="font-serif text-body leading-[27px] text-ivory">{paragraph}</Text>
-                  </Reveal>
-                ))}
+                ) : opened && user ? (
+                  <LetterContents key={letter.fullMoonAt} letter={letter} owner={user.id}
+                    lastReply={result?.previous[0]?.reply} />
+                ) : null}
                 <Reveal index={closingIndex}>
                   <Text className="font-sans text-caption text-ivory-muted">
                     {t('moon_letter.footer', { count: letter.dreamCount })}
@@ -218,7 +235,9 @@ export function MoonLetterScreen() {
             </View>
           ) : null}
         </View>
-      </ScrollView>
+      </HeaderScrollView>
     </View>
   );
 }
+
+const ScopedLetter = withHeaderScroll(LetterScreen, { veil: false });
