@@ -16,12 +16,14 @@ export async function activateLucid({ app, screen, platform }: LucidNativeFixtur
   await expect(next).toBeDisabled();
   for (const field of ['lucid-sleep-bedtime', 'lucid-sleep-wake-time']) {
     await screen.getByTestId(field, { visible: true }).tap();
-    // Android's system time dialog exposes Done and Cancel as two unnamed buttons.
+    // The dialog can also expose an input-mode button. Confirm by the localized text
+    // inside the unnamed button, independent of the system dialog's order.
     const done = /^(Done|Terminé|Listo|Fertig|Fatto)$/;
     if (platform === 'android') {
-      await expect(screen.getByText(done, { visible: true })).toBeVisible();
-      await expect(screen.getByRole('button', { visible: true })).toHaveCount(2);
-      await screen.getByRole('button', { visible: true }).first().tap();
+      const confirm = screen.getByText(done, { visible: true });
+      await expect(confirm).toHaveCount(1);
+      await confirm.tap();
+      await expect(screen.getByTestId(field, { visible: true })).toBeVisible();
     }
     else await screen.getByRole('button', done, { visible: true }).tap();
   }
