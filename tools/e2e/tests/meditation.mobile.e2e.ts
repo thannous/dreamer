@@ -140,13 +140,24 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await app.open();
   await app.clearState();
   await meditationJourney(app, screen, platform === 'ios');
-  await screen.getByTestId('tab.search', { visible: true }).tap();
-  const session = screen.getByTestId('option.session.sleep-descent', { visible: true });
-  await screen.scrollUntilVisible(session);
-  // UIKit reports a partially visible card whose centre is under the floating tabs.
-  if (platform === 'ios') await screen.swipe({ direction: 'down' });
-  await session.tap();
-  await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
+  const openSession = async () => {
+    const search = screen.getByTestId('tab.search', { visible: true });
+    await search.tap();
+    const session = screen.getByTestId('option.session.sleep-descent', { visible: true });
+    await screen.scrollUntilVisible(session);
+    // Both platforms can report the first card as visible under the floating tabs.
+    if (platform === 'ios') await screen.swipe({ direction: 'down' });
+    else {
+      const card = await session.boundingBox();
+      const tab = await search.boundingBox();
+      if (card && tab && card.y + card.height >= tab.y) {
+        await screen.swipe({ direction: 'down', momentum: 'slow' });
+      }
+    }
+    await session.tap();
+    await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
+  };
+  await openSession();
   await screen.getByTestId('btn.session.play', { visible: true }).tap();
   await expect(screen.getByTestId('screen.player', { visible: true })).toBeVisible();
   await expect(screen.getByRole('button', 'Pause', { visible: true })).toBeVisible();
@@ -166,11 +177,7 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
   await app.restart();
   await expect(screen.getByTestId('screen.home', { visible: true })).toBeVisible();
-  await screen.getByTestId('tab.search', { visible: true }).tap();
-  await screen.scrollUntilVisible(session);
-  // UIKit reports a partially visible card whose centre is under the floating tabs.
-  if (platform === 'ios') await screen.swipe({ direction: 'down' });
-  await session.tap();
+  await openSession();
   await screen.getByTestId('btn.session.play', { visible: true }).tap();
   await expect(screen.getByRole('button', 'Pause', { visible: true })).toBeVisible();
   await expect.poll(elapsed).toBeGreaterThanOrEqual(paused + 15);
