@@ -1,4 +1,5 @@
 import { openNativeLink } from '../native-links';
+import { recordAndroidMemory } from '../test-support/android-memory';
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { activateLucid, captureWrittenDream } from '../lucid-native-fixtures';
@@ -100,6 +101,10 @@ test('Lucid release completes its local plan, persists activation and opens the 
   await night.tap();
   await expect(screen.getByTestId('lucid-night', { visible: true })).toBeVisible();
   await app.screenshot('release-lucid-activated-tabs');
+  if (platform === 'android' && process.env.E2E_ANDROID_MEMORY === '1') {
+    await recordAndroidMemory(device, 'lucid');
+    await expect(screen.getByTestId('lucid-night', { visible: true })).toBeVisible();
+  }
 });
 
 test('Lucid release keeps a written morning capture after restart and lists it in Journal', { tags: ['persistence'] }, async ({ app, screen, device, platform }) => {

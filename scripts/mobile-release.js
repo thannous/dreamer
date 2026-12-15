@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { syncMobileBuildVersions } = require('./sync-mobile-build-versions');
+const { checkSubmission } = require('./check-android-dex');
 const { iosLinksHealthKit, missingHealthPurposeKeys } = require('./lib/ios-healthkit-linking');
 const { requireBuildRuntimeEnvironment } = require('./lib/ios-build-environment');
 
@@ -556,6 +557,7 @@ function main(args = process.argv.slice(2), root = ROOT) {
     // A version keeps its number until it is published, so the number alone cannot tell a
     // build that predates later runtime commits: compare the build's commit on both platforms.
     assertBuildSource(root, build);
+    if (options.platform === 'android') checkSubmission(build, options.id);
     const submissionLookup = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', [
       'exec', '--yes', '--package=eas-cli@25.1.1', '--', 'node',
       path.join(root, 'scripts/check-eas-internal-submission.js'),

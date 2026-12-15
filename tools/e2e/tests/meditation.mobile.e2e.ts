@@ -1,4 +1,5 @@
 import { openNativeLink } from '../native-links';
+import { recordAndroidMemory } from '../test-support/android-memory';
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
 import { meditationJourney } from '../journeys';
@@ -135,7 +136,7 @@ test('Meditation release switches languages immediately and persists the choice 
   await app.screenshot('release-language-persisted');
 });
 
-test('Meditation release plays a bundled session, seeks exactly fifteen seconds and keeps its resume position', async ({ app, screen, platform }) => {
+test('Meditation release plays a bundled session, seeks exactly fifteen seconds and keeps its resume position', async ({ app, screen, platform, device }) => {
   await app.open();
   await app.clearState();
   await meditationJourney(app, screen, platform === 'ios');
@@ -175,6 +176,10 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await expect.poll(elapsed).toBeGreaterThanOrEqual(paused + 15);
   await expect.poll(elapsed).toBeLessThan(paused + 30);
   await app.screenshot('release-audio-resumed');
+  if (platform === 'android' && process.env.E2E_ANDROID_MEMORY === '1') {
+    await recordAndroidMemory(device, 'meditation');
+    await expect(screen.getByRole('button', 'Pause', { visible: true })).toBeVisible();
+  }
 });
 
 // Erase cleared storage only: the saved session stayed in memory, showed again

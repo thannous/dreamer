@@ -271,6 +271,25 @@ Simulator persistence journeys require the existing entitlements and ad hoc loca
 signing (`CODE_SIGNING_ALLOWED=YES`, `CODE_SIGN_IDENTITY=-`); retain the signature
 verification in the receipt. This is not a Store candidate.
 
+### Android memory snapshots
+
+With the matching mock Release receipt, run one journey per Simlock emulator.
+Use the installed API level from the catalog (36 or 37.0 on the test host).
+
+```sh
+E2E_RELEASE_RECEIPT=PATH_TO_RELEASE_JSON E2E_SIMLOCK_PHYSICAL=never \
+  E2E_SIMLOCK_MODEL="Pixel 9" E2E_SIMLOCK_OS=36 E2E_ANDROID_MEMORY=1 \
+  mise exec -- node tools/e2e/run.mjs meditation android run --grep 'plays a bundled session'
+```
+
+For `dreamer` select `sleep sound keeps its timer`. For `lucid` select
+`completes its local plan`. The [probe](test-support/android-memory.ts) writes
+three snapshots each on the active screen, after Home and after returning under
+`android-memory/` in the run directory. Check process state, installation hash
+and clean release of the lease. A service playing audio can remain active after
+Home. Missing counters are unknown. Total PSS and RSS are diagnostic values,
+distinct from Android vitals' seven-day assessment of daily P90s.
+
 For [Journal concurrency](tests/dreamer.categorization.mobile.e2e.ts), compile
 `mock-persistent` with `EXPO_PUBLIC_MOCK_CATEGORIZATION_DELAY_MS=30000`.
 See [native profile coverage](NATIVE-MATRIX.md).
