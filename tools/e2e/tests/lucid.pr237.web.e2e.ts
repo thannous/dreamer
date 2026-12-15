@@ -74,12 +74,10 @@ test('PR237 Lucid morning captures persist in Journal and confirmed signs reach 
   const notes = ['Fixture Lucid : un jardin calme et une porte lumineuse.', 'Fixture Lucid : je traverse le jardin et je remarque la porte lumineuse.'];
   for (const note of notes) {
     await openLucid(app, browser, '/lucid/morning?ambience=light');
-    await screen.getByRole('radio', /Écrire Notez/, { visible: true }).tap();
-    await screen.getByRole('textbox', 'Écrivez ce qui reste', { visible: true }).fill(note);
-    await screen.getByRole('button', 'Continuer', { visible: true }).tap();
-    await screen.getByRole('radio', /Non entendue/, { visible: true }).tap();
-    await screen.getByRole('button', 'Continuer', { visible: true }).tap();
-    await screen.getByRole('button', 'Enregistrer la capture', { visible: true }).tap();
+    await screen.getByTestId('lucid-morning-recall-text', { visible: true }).fill(note);
+    await expect(screen.getByTestId('lucid-morning-cue-not_heard')).toHaveCount(0);
+    await screen.getByTestId('lucid-morning-save', { visible: true }).tap();
+    await expect(screen.getByTestId('lucid-morning-save', { visible: true })).toHaveCount(0);
     await expect.poll(() => browser.evaluate(value => Object.values(localStorage).some(item => item.includes(value)), note)).toBe(true);
   }
   await openLucid(app, browser, '/lucid/journal?ambience=light');

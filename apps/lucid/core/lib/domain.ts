@@ -494,6 +494,17 @@ export function mergeLucidTrainerStates(
   if (!onboarding || !preferences) {
     throw new Error('Lucid Trainer state is missing required singleton entities');
   }
+  // During an explicit guest import, keep either local protection for this
+  // night. It never travels in the sync entities above.
+  const a = left.localNightProtection;
+  const b = right.localNightProtection;
+  const localNightProtection = !a ? b : !b ? a : a.wakeDate === b.wakeDate
+    ? {
+        wakeDate: a.wakeDate,
+        sleepIsFragile: a.sleepIsFragile || b.sleepIsFragile,
+        hearingConcern: a.hearingConcern || b.hearingConcern,
+      }
+    : a.wakeDate > b.wakeDate ? a : b;
   const dreamAtlas = mergedEntities.find(
     (entity): entity is Extract<LucidSyncEntity, { entityType: 'dream_atlas' }> =>
       entity.entityType === 'dream_atlas'
@@ -505,6 +516,7 @@ export function mergeLucidTrainerStates(
     updatedAt: Math.max(left.updatedAt, right.updatedAt),
     onboarding: onboarding.value,
     preferences: preferences.value,
+    ...(localNightProtection ? { localNightProtection } : {}),
     progress: enforceLucidSingleActiveProgram(
       mergedEntities
         .filter(

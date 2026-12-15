@@ -3,12 +3,12 @@ import { router } from 'expo-router';
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Alert, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { lucidArtworkDepth } from '@/apps/lucid/core/ui/LucidArtworkEdge';
 import {
   LucidNightSanctuary,
   shouldUseLucidNightReflow,
 } from '@/apps/lucid/core/ui/LucidNightSanctuary';
 import {
-  LUCID_HERO_DARK_SHARE,
   LUCID_TAB_BAR_INSET,
   LucidButton,
   LucidScreen,
@@ -16,6 +16,7 @@ import {
 } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
+import { nightProtectionCopy } from '@/apps/lucid/core/ui/nightCopy';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNightAudio, type LucidNightRemaining } from '@/apps/lucid/core/hooks/useLucidNightAudio';
 import { useSleepSoundPlayer } from '@/shared/sleep-sounds/useSleepSoundPlayer';
@@ -78,13 +79,10 @@ const COPY = {
     safety: 'Audio safety',
     prep: 'Tonight’s preparation',
     morning: 'Open morning review',
-    blocked: 'Signals are unavailable until every safety condition and notification permission is met.',
     needs: 'Still required:',
     needAck: 'accept audio safety',
     accept: 'I accept the night audio safety rules',
     needSpeaker: 'phone speaker',
-    needRested: 'uncheck “fragile sleep”',
-    needHearing: 'uncheck “hearing concern”',
     failed: 'Night notifications or audio are unavailable on this device.',
     remaining: 'remaining',
     signals: 'Optional settings',
@@ -127,13 +125,10 @@ const COPY = {
     safety: 'Sécurité audio',
     prep: 'Préparation de ce soir',
     morning: 'Ouvrir le bilan du matin',
-    blocked: 'Les signaux restent indisponibles sans conditions de sécurité et permission de notifications.',
     needs: 'Encore nécessaire :',
     needAck: 'accepter la sécurité audio',
     accept: 'J’accepte les règles de sécurité audio nocturne',
     needSpeaker: 'haut-parleur du téléphone',
-    needRested: 'décocher « sommeil fragile »',
-    needHearing: 'décocher « fragilité auditive »',
     failed: 'Les notifications nocturnes ou l’audio sont indisponibles sur cet appareil.',
     remaining: 'restantes',
     signals: 'Réglages facultatifs',
@@ -176,13 +171,10 @@ const COPY = {
     safety: 'Seguridad de audio',
     prep: 'Preparación de esta noche',
     morning: 'Abrir revisión matinal',
-    blocked: 'Las señales requieren todas las condiciones y el permiso de notificaciones.',
     needs: 'Aún necesario:',
     needAck: 'aceptar la seguridad de audio',
     accept: 'Acepto las reglas de seguridad de audio nocturno',
     needSpeaker: 'altavoz del teléfono',
-    needRested: 'desmarcar «sueño frágil»',
-    needHearing: 'desmarcar «fragilidad auditiva»',
     failed: 'Las notificaciones nocturnas o el audio no están disponibles.',
     remaining: 'restantes',
     signals: 'Ajustes opcionales',
@@ -225,13 +217,10 @@ const COPY = {
     safety: 'Audiosicherheit',
     prep: 'Vorbereitung heute',
     morning: 'Morgenrückblick öffnen',
-    blocked: 'Signale erfordern alle Sicherheitsbedingungen und die Benachrichtigungsfreigabe.',
     needs: 'Noch nötig:',
     needAck: 'Audio-Sicherheit bestätigen',
     accept: 'Ich akzeptiere die Regeln zur Nacht-Audiosicherheit',
     needSpeaker: 'Telefonlautsprecher',
-    needRested: '„fragiler Schlaf“ abwählen',
-    needHearing: '„Hörempfindlichkeit“ abwählen',
     failed: 'Nachtsignale oder Audio sind auf diesem Gerät nicht verfügbar.',
     remaining: 'verbleibend',
     signals: 'Optionale Einstellungen',
@@ -274,13 +263,10 @@ const COPY = {
     safety: 'Sicurezza audio',
     prep: 'Preparazione di stasera',
     morning: 'Apri bilancio mattutino',
-    blocked: 'I segnali richiedono tutte le condizioni e il permesso notifiche.',
     needs: 'Ancora necessario:',
     needAck: 'accettare la sicurezza audio',
     accept: 'Accetto le regole di sicurezza audio notturna',
     needSpeaker: 'altoparlante del telefono',
-    needRested: 'deselezionare «sonno fragile»',
-    needHearing: 'deselezionare «fragilità uditiva»',
     failed: 'Le notifiche notturne o l’audio non sono disponibili.',
     remaining: 'rimanenti',
     signals: 'Impostazioni facoltative',
@@ -384,16 +370,17 @@ export default function LucidNightScreen() {
   const reflow = shouldUseLucidNightReflow(width, fontScale);
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
-  const { state, content, updateAudioSafetyConsent, updatePreferences } = useLucidTrainer();
+  const { state, content, updateAudioSafetyConsent, updateNightProtection, updatePreferences } = useLucidTrainer();
   const copy = COPY[content.locale];
+  const protectionCopy = nightProtectionCopy[content.locale];
   const ambienceCopy = getSleepSoundCopy(content.locale);
   const [heroHeight, setHeroHeight] = useState<number>();
   const [soundId, setSoundId] = useState<SleepSoundId>(DEFAULT_SLEEP_SOUND_ID);
   const [timerMinutes, setTimerMinutes] = useState(360);
   const [speaker, setSpeaker] = useState(false);
-  const [fragile, setFragile] = useState(false);
-  const [hearing, setHearing] = useState(false);
-  const [signalsOpen, setSignalsOpen] = useState(false);
+  const [savingConcern, setSavingConcern] = useState<'sleepIsFragile' | 'hearingConcern' | null>(null);
+  const [protectionError, setProtectionError] = useState(false);
+  const [showSignals, setSignalsOpen] = useState(false);
   const volume = Math.min(MAX_LUCID_NIGHT_VOLUME, state!.preferences.audioVolume);
   const experiments = state!.experiments;
   const selectedAmbience = SLEEP_SOUNDS.find((sound) => sound.id === soundId) ?? SLEEP_SOUNDS[0];
@@ -411,14 +398,26 @@ export default function LucidNightScreen() {
       : ambience.error === 'playback_interrupted'
         ? ambienceCopy.interruptedError
         : ambienceCopy.error;
-  const policy = useMemo(
-    () =>
-      evaluateLucidSafetyPolicyFromState(state, {
-        sleepIsFragile: fragile,
-        hearingConcern: hearing,
-      }),
-    [fragile, hearing, state],
-  );
+  // Block immediately on a new concern. Removing a restriction takes effect
+  // only after the local write has succeeded.
+  const saveConcern = async (field: 'sleepIsFragile' | 'hearingConcern', enabled: boolean) => {
+    if (savingConcern) return;
+    setSavingConcern(field);
+    setProtectionError(false);
+    try {
+      await updateNightProtection(field, enabled);
+    } catch {
+      setProtectionError(true);
+    }
+    setSavingConcern(null);
+  };
+  const policy = useMemo(() => evaluateLucidSafetyPolicyFromState(state, {
+    sleepIsFragile: savingConcern === 'sleepIsFragile',
+    hearingConcern: savingConcern === 'hearingConcern',
+  }), [savingConcern, state]);
+  const habitual = state!.onboarding.wakeSensitivity === 'sensitive';
+  const fragile = policy.reasons.includes('fragile_sleep');
+  const hearing = policy.reasons.includes('hearing_concern');
   const safety = useMemo(
     () => ({
       acknowledged: state!.onboarding.audioSafetyAccepted,
@@ -447,17 +446,14 @@ export default function LucidNightScreen() {
     [experiments, policy, volume],
   );
   const signalsSuspended = calibration.status === 'suspended';
-  const signalsAllowed = speaker && canUseLucidNightSignals(policy) && !signalsSuspended;
-  const missing = (
-    [
-      safety.acknowledged ? null : copy.needAck,
-      speaker ? null : copy.needSpeaker,
-      fragile ? copy.needRested : null,
-      hearing ? copy.needHearing : null,
-      signalsSuspended ? copy.suspended : null,
-    ] as (string | null)[]
-  ).filter((label): label is string => label !== null);
-  const showSignals = signalsOpen || !!audio.plan;
+  const signalsAllowed = speaker && canUseLucidNightSignals(policy) && !signalsSuspended && !protectionError;
+  const missing = [
+    safety.acknowledged ? null : copy.needAck,
+    speaker ? null : copy.needSpeaker,
+  ].filter(Boolean);
+  const ambienceActive = (ambience.isPlaying || ambience.hasStarted) && ambience.remainingSeconds > 0;
+  const ambienceTime = `${Math.floor(ambience.remainingSeconds / 60)}:${String(ambience.remainingSeconds % 60).padStart(2, '0')}`;
+  const showPlayer = !showSignals && ambienceActive;
   // Android reads the message through its live region; VoiceOver needs an announcement,
   // made once the ambience controls are on screen to give it context.
   useEffect(() => {
@@ -465,17 +461,26 @@ export default function LucidNightScreen() {
       AccessibilityInfo.announceForAccessibility(ambienceErrorMessage);
     }
   }, [ambienceErrorMessage, ambienceNeedsRetry, showSignals]);
-  const calibrationStatusCopy =
-    calibration.status === 'suspended'
+  const pauseReason = policy.reasons.includes('invalid_sleep_window')
+    ? protectionCopy.invalidWindow
+    : signalsSuspended
       ? copy.suspended
-      : calibration.status === 'reduced'
-        ? copy.reduced
-        : null;
+      : policy.mode === 'recovery'
+        ? protectionCopy.recovery
+        : fragile || hearing
+          ? protectionCopy.paused
+          : null;
 
   const start = async () => {
-    if (!signalsAllowed) return;
-    if (!state!.preferences.audioCuesEnabled) await updatePreferences({ audioCuesEnabled: true });
-    if (!(await audio.startNight())) Alert.alert(copy.safety, copy.blocked);
+    // A denied or unsupported notification request must not enable audio
+    // elsewhere in the trainer or prompt a cue review the next morning.
+    if (!signalsAllowed || !(await audio.startNight()) || state!.preferences.audioCuesEnabled) return;
+    try {
+      await updatePreferences({ audioCuesEnabled: true });
+    } catch {
+      await audio.stopNight();
+      Alert.alert(copy.safety, protectionCopy.saveError);
+    }
   };
 
   const selectAmbience = (nextSoundId: SleepSoundId) => {
@@ -487,9 +492,19 @@ export default function LucidNightScreen() {
   return (
     <LucidScreen
       testID="lucid-night"
-      bottomInset={LUCID_TAB_BAR_INSET}
+      bottomInset={showPlayer ? 0 : LUCID_TAB_BAR_INSET}
+      footer={showPlayer ? (
+        <View style={styles.ambiencePlayer}>
+          <LucidButton
+            testID="lucid-night-ambience-stop"
+            label={`${copy[soundId]} · ${ambienceTime} · ${protectionCopy.stop}`}
+            icon="stop"
+            onPress={() => void ambience.stop()}
+          />
+        </View>
+      ) : undefined}
       contentStyle={styles.screenContent}
-      darkTop={heroHeight === undefined ? undefined : heroHeight * LUCID_HERO_DARK_SHARE}
+      darkTop={lucidArtworkDepth(heroHeight, LucidSpace.xl * 2)}
     >
       <LucidNightSanctuary
         fadeColor={palette.background}
@@ -557,8 +572,8 @@ export default function LucidNightScreen() {
             </View>
           </View>
           <Text style={[styles.body, { color: palette.textSecondary }]}>{copy.next}</Text>
-          {calibrationStatusCopy ? (
-            <Text style={[styles.body, { color: palette.textSecondary }]}>{calibrationStatusCopy}</Text>
+          {calibration.status === 'reduced' && !pauseReason ? (
+            <Text style={[styles.body, { color: palette.textSecondary }]}>{copy.reduced}</Text>
           ) : null}
           {audio.plan ? (
             <LucidButton
@@ -572,26 +587,22 @@ export default function LucidNightScreen() {
             <LucidButton
               label={copy.start}
               icon="moon"
-              disabled={!signalsAllowed || audio.isScheduling || signalsSuspended}
+              disabled={!signalsAllowed || audio.isScheduling}
               disabledReason={
-                !signalsAllowed || signalsSuspended
-                  ? missing.length
-                    ? `${copy.needs} ${missing.join(', ')}`
-                    : copy.blocked
-                  : undefined
+                pauseReason ?? (missing.length ? `${copy.needs} ${missing.join(', ')}` : undefined)
               }
               onPress={() => void start()}
               testID="lucid-night-start"
             />
           )}
-          {audio.error ? (
-            <Text style={[styles.error, { color: palette.danger }]}>
-              {copy.failed} ({audio.error})
+          {audio.error && (!pauseReason || audio.error === 'notification_cancel_failed') ? (
+            <Text accessibilityRole="alert" style={[styles.error, { color: palette.danger }]}>
+              {audio.error === 'notification_cancel_failed' ? protectionCopy.stopError : copy.failed}
             </Text>
           ) : null}
         </View>
 
-        {/* Read the safeguards before accepting them; every row below gates only the experimental night cue. */}
+        {/* The wind-down ambience is independent of permission for experimental cues. */}
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color: palette.text }]}>
           {copy.safety}
         </Text>
@@ -624,20 +635,27 @@ export default function LucidNightScreen() {
             testID="lucid-night-speaker"
           />
           <LucidToggleRow
-            title={copy.fragile}
+            title={habitual ? protectionCopy.habitual : copy.fragile}
             value={fragile}
-            onValueChange={setFragile}
+            disabled={habitual || !!savingConcern}
+            onValueChange={(enabled) => void saveConcern('sleepIsFragile', enabled)}
             icon="bed"
             testID="lucid-night-fragile"
           />
           <LucidToggleRow
             title={copy.hearing}
             value={hearing}
-            onValueChange={setHearing}
+            disabled={!!savingConcern}
+            onValueChange={(enabled) => void saveConcern('hearingConcern', enabled)}
             icon="ear"
             testID="lucid-night-hearing"
             divider={false}
           />
+          {protectionError ? (
+            <Text accessibilityRole="alert" style={[styles.error, { color: palette.danger }]}>
+              {protectionCopy.saveError}
+            </Text>
+          ) : null}
         </View>
 
         <Pressable
@@ -658,7 +676,7 @@ export default function LucidNightScreen() {
           <View style={styles.disclosureCopy}>
             <Text style={[styles.sectionTitle, { color: palette.text }]}>{copy.signals}</Text>
             <Text style={[styles.body, { color: palette.textSecondary }]}>
-              {content.nightSignals.optionalLabel}
+              {ambienceActive ? copy[soundId] : content.nightSignals.optionalLabel}
             </Text>
           </View>
           <Ionicons
@@ -761,7 +779,7 @@ export default function LucidNightScreen() {
               label={copy.preview}
               variant="secondary"
               icon={audio.isPlaying ? 'volume-high' : 'play'}
-              disabled={!signalsAllowed || !audio.isLoaded || audio.isScheduling || !!audio.plan || signalsSuspended}
+              disabled={!signalsAllowed || !audio.isLoaded || audio.isScheduling || !!audio.plan}
               onPress={() => void audio.preview()}
               testID="lucid-night-preview"
             />
@@ -769,6 +787,11 @@ export default function LucidNightScreen() {
             <Text accessibilityRole="header" style={[styles.sectionTitle, { color: palette.text }]}>
               {copy.volume}
             </Text>
+            {calibration.status === 'reduced' && calibration.volume < volume && !pauseReason ? (
+              <Text style={[styles.body, { color: palette.textSecondary }]}>
+                {protectionCopy.effectiveVolume(Math.round(calibration.volume * 100))}
+              </Text>
+            ) : null}
             <View
               accessibilityRole="radiogroup"
               accessibilityLabel={copy.volume}
@@ -1012,6 +1035,7 @@ const styles = StyleSheet.create({
   },
   disclosureCopy: { flex: 1, gap: LucidSpace.xs },
   signals: { gap: LucidSpace.md },
+  ambiencePlayer: { marginBottom: LUCID_TAB_BAR_INSET, width: '100%', maxWidth: 700, alignSelf: 'center' },
   ambienceControls: { flexDirection: 'row', flexWrap: 'wrap', gap: LucidSpace.sm },
   ambienceControlsReflow: { flexDirection: 'column', flexWrap: 'nowrap' },
   ambienceControl: { flexGrow: 1, flexShrink: 1 },

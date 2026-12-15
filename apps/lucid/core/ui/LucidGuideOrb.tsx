@@ -15,18 +15,15 @@ import { getLucidPalette, LucidRadius } from '@/apps/lucid/core/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 
 type LucidGuideOrbProps = {
-  accessibilityLabel: string;
+  /** Omit when a surrounding control already describes the gesture. */
+  accessibilityLabel?: string;
   active?: boolean;
   reduceMotion?: boolean;
   testID?: string;
-  size?: 'regular' | 'compact';
+  size?: 'regular' | 'compact' | 'target';
 };
 
-/**
- * The Lucid guide is illustrative, not a control. Its halo only breathes while an
- * exercise is active; the raster stays still so the visual never competes with the
- * question the user is answering.
- */
+/** The painted orb stays still. Only the decorative halo breathes. */
 export function LucidGuideOrb({
   accessibilityLabel,
   active = false,
@@ -69,25 +66,28 @@ export function LucidGuideOrb({
 
   return (
     <View
-      accessible
+      accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
-      accessibilityRole="image"
+      accessibilityRole={accessibilityLabel ? 'image' : undefined}
+      pointerEvents="none"
       testID={testID}
-      style={[styles.root, size === 'compact' && { width: 132 }]}
+      style={[
+        styles.root,
+        size === 'compact' && { width: 132 },
+        size === 'target' && { width: '100%' },
+      ]}
     >
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.halo,
-          { borderColor: palette.accent },
-          haloStyle,
-        ]}
-      />
+      {size !== 'target' ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.halo, { borderColor: palette.accent }, haloStyle]}
+        />
+      ) : null}
       <Image
         accessible={false}
         contentFit="contain"
         source={require('@/assets/images/lucid/lucid-guide-orb.webp')}
-        style={styles.image}
+        style={[styles.image, size !== 'target' && styles.zoom]}
       />
     </View>
   );
@@ -115,6 +115,8 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
+  },
+  zoom: {
     transform: [{ scale: 1.24 }],
   },
 });

@@ -14,11 +14,14 @@ import {
   LucidToggleRow,
 } from '@/apps/lucid/core/ui/LucidUI';
 import { LucidJournalDiscovery } from '@/apps/lucid/core/ui/LucidJournalDiscovery';
+import { cancelLucidNightCues } from '@/apps/lucid/core/services/notifications';
+import { nightProtectionCopy } from '@/apps/lucid/core/ui/nightCopy';
 import { getLucidPalette, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { isLucidLocalTime } from '@/apps/lucid/core/lib/model';
+import { getLucidNightProtection } from '@/apps/lucid/core/lib/safety';
 import { LUCID_PLUS_SALES_ENABLED } from '@/apps/lucid/core/lib/plusEntitlements';
 import type {
   LucidAccessibilityPreferences,
@@ -29,6 +32,7 @@ import type {
   LucidSleepSchedule,
   LucidSyncEntity,
   LucidTrainerPreferences,
+  LucidWakeSensitivity,
 } from '@/apps/lucid/core/lib/model';
 import {
   createLucidTrainerMutation,
@@ -84,7 +88,7 @@ const COPY = {
     timeZone: 'Time zone',
     useDeviceZone: 'Use device time zone',
     saveSchedule: 'Save sleep window',
-    invalidTime: 'Enter valid 24-hour times, for example 22:30 and 07:00.',
+    invalidTime: 'Enter different, valid 24-hour times, for example 22:30 and 07:00.',
     saved: 'Sleep window saved.',
     saveError: 'This preference could not be saved. Your previous settings remain available.',
     accessibility: 'Accessibility',
@@ -157,7 +161,7 @@ const COPY = {
     timeZone: 'Fuseau horaire',
     useDeviceZone: 'Utiliser le fuseau de l’appareil',
     saveSchedule: 'Enregistrer la fenêtre',
-    invalidTime: 'Saisissez des heures valides sur 24 h, par exemple 22:30 et 07:00.',
+    invalidTime: 'Choisissez deux heures différentes au format 24 h, par exemple 22:30 et 07:00.',
     saved: 'Fenêtre de sommeil enregistrée.',
     saveError: 'Cette préférence n’a pas pu être enregistrée. Vos réglages précédents restent disponibles.',
     accessibility: 'Accessibilité',
@@ -230,7 +234,7 @@ const COPY = {
     timeZone: 'Zona horaria',
     useDeviceZone: 'Usar zona del dispositivo',
     saveSchedule: 'Guardar horario',
-    invalidTime: 'Introduce horas válidas de 24 horas, por ejemplo 22:30 y 07:00.',
+    invalidTime: 'Introduce dos horas distintas en formato de 24 horas, por ejemplo 22:30 y 07:00.',
     saved: 'Horario de sueño guardado.',
     saveError: 'No se ha podido guardar esta preferencia. Tus ajustes anteriores siguen disponibles.',
     accessibility: 'Accesibilidad',
@@ -303,7 +307,7 @@ const COPY = {
     timeZone: 'Zeitzone',
     useDeviceZone: 'Gerätezeitzone verwenden',
     saveSchedule: 'Schlaffenster speichern',
-    invalidTime: 'Gib gültige 24-Stunden-Zeiten ein, zum Beispiel 22:30 und 07:00.',
+    invalidTime: 'Gib zwei unterschiedliche Uhrzeiten im 24-Stunden-Format ein, zum Beispiel 22:30 und 07:00.',
     saved: 'Schlaffenster gespeichert.',
     saveError: 'Diese Einstellung konnte nicht gespeichert werden. Deine bisherigen Einstellungen bleiben verfügbar.',
     accessibility: 'Barrierefreiheit',
@@ -376,7 +380,7 @@ const COPY = {
     timeZone: 'Fuso orario',
     useDeviceZone: 'Usa il fuso del dispositivo',
     saveSchedule: 'Salva finestra di sonno',
-    invalidTime: 'Inserisci orari validi di 24 ore, per esempio 22:30 e 07:00.',
+    invalidTime: 'Inserisci due orari diversi nel formato 24 ore, per esempio 22:30 e 07:00.',
     saved: 'Finestra di sonno salvata.',
     saveError: 'Impossibile salvare questa preferenza. Le impostazioni precedenti restano disponibili.',
     accessibility: 'Accessibilità',
@@ -417,6 +421,7 @@ type OnboardingSettingsPatch = {
   experience?: LucidExperienceLevel;
   weeklyTarget?: number;
   sleepSchedule?: LucidSleepSchedule;
+  wakeSensitivity?: LucidWakeSensitivity;
   accessibility?: LucidAccessibilityPreferences;
 };
 
@@ -464,6 +469,7 @@ export default function LucidSettingsScreen() {
     reload,
   } = useLucidTrainer();
   const copy = COPY[content.locale];
+  const protectionCopy = nightProtectionCopy[content.locale];
   const [bedtime, setBedtime] = useState(state?.onboarding.sleepSchedule.bedtime ?? '22:30');
   const [wakeTime, setWakeTime] = useState(state?.onboarding.sleepSchedule.wakeTime ?? '07:00');
   const [scheduleTimeZone, setScheduleTimeZone] = useState(
@@ -597,7 +603,7 @@ export default function LucidSettingsScreen() {
     { label: copy.help, icon: 'help-circle', route: '/lucid/help' },
     { label: copy.about, icon: 'information-circle', route: '/lucid/about' },
   ];
-  const scheduleIsValid = isLucidLocalTime(bedtime) && isLucidLocalTime(wakeTime);
+  const scheduleIsValid = isLucidLocalTime(bedtime) && isLucidLocalTime(wakeTime) && bedtime !== wakeTime;
   const syncNeedsRecovery =
     syncStatus === 'offline' ||
     syncStatus === 'error' ||
@@ -650,6 +656,23 @@ export default function LucidSettingsScreen() {
   const changeExperience = (experience: LucidExperienceLevel) => {
     if (experience === state.onboarding.experience) return;
     void runSettingChange(() => persistOnboardingSettings({ experience }));
+  };
+
+  const changeWakeSensitivity = (sensitive: boolean) => {
+    const wakeSensitivity = sensitive ? 'sensitive' : 'not_sensitive';
+    if (wakeSensitivity === state.onboarding.wakeSensitivity) return;
+    void runSettingChange(async () => {
+      if (sensitive) {
+        try {
+          await cancelLucidNightCues();
+        } catch {
+          // Leave the toggle available for a retry, with no false assurance.
+          setSettingError(protectionCopy.stopError);
+          return;
+        }
+      }
+      await persistOnboardingSettings({ wakeSensitivity });
+    });
   };
 
   const changeReminderCount = (delta: number) => {
@@ -1011,6 +1034,16 @@ export default function LucidSettingsScreen() {
           loading={savingSetting}
           onPress={saveSchedule}
           testID="lucid-save-schedule"
+        />
+        <LucidToggleRow
+          title={protectionCopy.habitual}
+          description={getLucidNightProtection(state) ? protectionCopy.paused : undefined}
+          value={state.onboarding.wakeSensitivity === 'sensitive'}
+          disabled={savingSetting}
+          onValueChange={changeWakeSensitivity}
+          icon="bed"
+          divider={false}
+          testID="lucid-settings-wake-sensitivity"
         />
       </LucidCard>
 

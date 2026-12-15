@@ -25,6 +25,7 @@ async function frenchGuest({ app, browser }: Fixtures) {
 export async function completeOnboarding(fixtures: Fixtures, checkContrast = false) {
   const { app, screen, browser } = fixtures;
   await frenchGuest(fixtures);
+  await screen.getByTestId('lucid-intro-skip', { visible: true }).tap();
   await screen.getByTestId('lucid-goal-improve_recall', { visible: true }).tap();
   await screen.getByTestId('lucid-experience-beginner', { visible: true }).tap();
   const next = screen.getByTestId('lucid-onboarding-continue', { visible: true });

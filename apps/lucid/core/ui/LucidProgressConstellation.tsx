@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { type ReactNode } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
+import { LucidArtworkEdge } from '@/apps/lucid/core/ui/LucidArtworkEdge';
 import { LucidSpace } from '@/apps/lucid/core/theme';
 
 export const LUCID_PROGRESS_REFLOW_MIN_WIDTH = 380;
@@ -33,7 +33,7 @@ export function LucidProgressConstellation({
     <View
       onLayout={onLayout}
       pointerEvents="box-none"
-      style={[styles.hero, reflow && styles.heroReflow]}
+      style={[styles.hero, reflow ? styles.heroReflow : styles.heroMap]}
     >
       <Image
         accessibilityElementsHidden
@@ -45,12 +45,7 @@ export function LucidProgressConstellation({
         source={source}
         style={StyleSheet.absoluteFill}
       />
-      <LinearGradient
-        colors={[`${fadeColor}00`, `${fadeColor}55`, fadeColor]}
-        locations={[0.46, 0.74, 1]}
-        pointerEvents="none"
-        style={StyleSheet.absoluteFill}
-      />
+      <LucidArtworkEdge ground={fadeColor} placement="landscape" overlap={LucidSpace.xl * 2} />
       {children}
     </View>
   );
@@ -59,11 +54,12 @@ export function LucidProgressConstellation({
 const styles = StyleSheet.create({
   hero: {
     width: '100%',
-    aspectRatio: 0.92,
     overflow: 'hidden',
   },
+  heroMap: { aspectRatio: 0.92 },
   heroReflow: {
-    aspectRatio: 1.18,
+    // Let long labels and larger fonts push the arc below the last method.
+    paddingBottom: LucidSpace.xl * 4,
     marginBottom: LucidSpace.sm,
   },
 });

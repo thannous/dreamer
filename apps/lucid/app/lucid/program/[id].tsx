@@ -18,6 +18,7 @@ import {
   LucidSectionHeader,
 } from '@/apps/lucid/core/ui/LucidUI';
 import { getLucidPalette, LucidIcon, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { getLucidDaytimePreparation } from '@/apps/lucid/core/lib/content/daytimePreparation';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { ThemeModeScope, useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
@@ -167,7 +168,10 @@ export default function LucidProgramDetailScreen() {
   const paused = progress?.status === 'paused';
   const statusLabel = active ? copy.active : paused ? copy.paused : progress?.status === 'completed' ? copy.complete : null;
   const actionLabel = progress?.status === 'completed' ? copy.restart : progress ? copy.resume : copy.start;
-  const sessionDurations = program.sessions.map((session) => session.durationMinutes);
+  const sessions = program.sessions.map(
+    (session) => getLucidDaytimePreparation(session, content.locale)?.session ?? session
+  );
+  const sessionDurations = sessions.map((session) => session.durationMinutes);
   const shortestSession = Math.min(...sessionDurations);
   const longestSession = Math.max(...sessionDurations);
   // A program that was never started has no dates. Showing a calendar built on
@@ -183,9 +187,9 @@ export default function LucidProgramDetailScreen() {
       })
     : null;
   const currentDay = Math.max(1, Math.min(progress?.currentDay ?? 1, program.sessions.length));
-  const currentSession = program.sessions[currentDay - 1];
+  const currentSession = sessions[currentDay - 1];
   const journeyDays = buildLucidJourneyDays({
-    sessions: program.sessions,
+    sessions,
     completedExerciseIds: progress?.completedExerciseIds ?? [],
     currentDay,
     started: startedAt !== null,

@@ -6,6 +6,7 @@ export type LucidNativeFixtures = Pick<TestFixtures, 'app' | 'screen' | 'platfor
 export async function activateLucid({ app, screen, platform }: LucidNativeFixtures) {
   await app.open();
   await app.clearState();
+  await screen.getByTestId('lucid-intro-skip', { visible: true }).tap();
   const next = screen.getByTestId('lucid-onboarding-continue', { visible: true });
   await expect(next).toBeDisabled();
   await screen.getByTestId('lucid-goal-improve_recall', { visible: true }).tap();
@@ -39,12 +40,8 @@ export async function activateLucid({ app, screen, platform }: LucidNativeFixtur
 export async function captureWrittenDream({ screen, device, platform }: LucidNativeFixtures, note: string) {
   await screen.getByTestId('lucid-tab-journal', { visible: true }).tap();
   await screen.getByTestId('lucid-journal-capture', { visible: true }).tap();
-  await screen.getByTestId('lucid-morning-write', { visible: true }).tap();
   await screen.getByTestId('lucid-morning-recall-text', { visible: true }).fill(note);
   if (platform === 'android') await device.dismissKeyboard();
-  await screen.getByTestId('lucid-morning-next', { visible: true }).tap();
-  await screen.getByTestId('lucid-morning-cue-not_heard', { visible: true }).tap();
-  await screen.getByTestId('lucid-morning-next', { visible: true }).tap();
   await screen.getByTestId('lucid-morning-save', { visible: true }).tap();
   // Android's alert shows its buttons in capitals (« DONE »).
   await screen.getByRole('button', /^(Terminé|Done)$/i, { visible: true }).tap();

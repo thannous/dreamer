@@ -1,6 +1,7 @@
 /* @jest-environment jsdom */
 
 import React from 'react';
+import { queueLucidMorningConfirmation, takeLucidMorningConfirmation } from '@/apps/lucid/core/lib/morningCapture';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 const mockPush = jest.fn();
@@ -32,7 +33,11 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-jest.mock('expo-router', () => ({ router: { push: mockPush } }));
+jest.mock('expo-router', () => ({
+  router: { push: mockPush },
+  useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
+}));
+jest.mock('expo-image', () => ({ Image: () => null }));
 
 jest.mock('@expo/vector-icons/Ionicons', () => ({ __esModule: true, default: () => null }));
 
@@ -43,6 +48,7 @@ jest.mock('react-native', () => jest.requireActual('@/tests/react-native-stub'))
 jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({
   useLucidObservations: () => ({ dreams: mockDreams.map(dream => ({ ...dream, id: String(dream.id), occurredAt: dream.id })), loaded: true }),
   useLucidTrainer: () => ({
+    userScope: 'guest',
     content: {
       locale: 'fr',
       chrome: { common: { loading: 'Chargement…' } },
@@ -125,10 +131,8 @@ describe('Lucid Journal tab', () => {
     expect(screen.getByText('Noter un rêve')).not.toBeNull();
     expect(screen.getByText('Signes oniriques')).not.toBeNull();
     expect(screen.getByText('Atlas des rêves')).not.toBeNull();
-    expect(screen.getByText('Voir les signes confirmés et les rêves sources.')).not.toBeNull();
     expect(screen.getByLabelText('Atlas des rêves. Voir les signes confirmés et les rêves sources.')).not.toBeNull();
     expect(screen.getByText('Notes vocales du matin')).not.toBeNull();
-    expect(screen.getByText('Enregistrez une note locale du matin. Rien n’est envoyé.')).not.toBeNull();
     expect(screen.getByLabelText('Notes vocales du matin. Enregistrez une note locale du matin. Rien n’est envoyé.')).not.toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le profil' }));
@@ -144,6 +148,39 @@ describe('Lucid Journal tab', () => {
     expect(mockPush).toHaveBeenNthCalledWith(4, '/lucid/dream-atlas');
     expect(mockPush).toHaveBeenNthCalledWith(5, '/lucid/morning-voice');
     expect(mockPush).toHaveBeenNthCalledWith(6, `/lucid/observation?id=${mockDreams[0].id}`);
+  });
+
+  it('shows the latest fragment once, above tools, and keeps subsequent lines', () => {
+    const saved = mockDreams;
+    mockDreams = [
+      { ...saved[0], transcript: 'La forêt bleue' },
+      { ...saved[1], transcript: 'Train de nuit\nLe quai changeait de numéro.' },
+    ];
+    try {
+      render(<LucidJournalScreen />);
+      expect(screen.getAllByText('La forêt bleue')).toHaveLength(1);
+      expect(screen.getAllByText('Train de nuit')).toHaveLength(1);
+      expect(screen.getByText('Le quai changeait de numéro.')).toBeTruthy();
+      const text = screen.getByTestId('lucid-journal').textContent ?? '';
+      expect(text.indexOf('La forêt bleue')).toBeLessThan(text.indexOf('Signes oniriques'));
+    } finally {
+      mockDreams = saved;
+    }
+  });
+
+  it('confirms a neutral morning without creating a dream or an empty search', () => {
+    const saved = mockDreams;
+    mockDreams = [];
+    queueLucidMorningConfirmation('guest', 'neutralSaved');
+    try {
+      render(<LucidJournalScreen />);
+      expect(screen.getByText(/Bilan enregistré/)).toBeTruthy();
+      expect(screen.queryByTestId('lucid-journal-search')).toBeNull();
+      expect(screen.getByText('Vos rêves enregistrés apparaîtront ici.')).toBeTruthy();
+      expect(takeLucidMorningConfirmation('guest')).toBeNull();
+    } finally {
+      mockDreams = saved;
+    }
   });
 
   it('searches accent-insensitively without duplicating journal state', () => {

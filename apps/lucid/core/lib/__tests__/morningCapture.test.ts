@@ -4,6 +4,8 @@ import {
   getLucidDateKeyInTimeZone,
   LUCID_MORNING_VOICE_AUTOSTART_HREF,
   parseLucidMorningVoiceNoteIdParam,
+  queueLucidMorningConfirmation,
+  takeLucidMorningConfirmation,
   resolveLucidMorningVoiceRecallText,
   resolvePreviousNightTechniqueLink,
   shouldAutoStartLucidMorningVoice,
@@ -205,4 +207,20 @@ describe('lucid morning voice return params', () => {
     ).toBeNull();
   });
 
+});
+
+it('only confirms a recent save once, in the scope that created it', () => {
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(NOW);
+  try {
+    queueLucidMorningConfirmation('guest', 'saved');
+    expect(takeLucidMorningConfirmation('guest')).toBe('saved');
+    expect(takeLucidMorningConfirmation('guest')).toBeNull();
+    queueLucidMorningConfirmation('guest', 'neutralSaved');
+    expect(takeLucidMorningConfirmation('other')).toBeNull();
+    queueLucidMorningConfirmation('guest', 'saved');
+    clock.mockReturnValue(NOW + 60000);
+    expect(takeLucidMorningConfirmation('guest')).toBeNull();
+  } finally {
+    clock.mockRestore();
+  }
 });

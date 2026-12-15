@@ -2,13 +2,15 @@ import { BottomSheet } from '@/shared/ui/BottomSheet';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   LucidOnboardingBackdrop,
   LucidOnboardingStage,
 } from '@/apps/lucid/core/ui/LucidOnboardingBackdrop';
+import { LucidOnboardingIntro } from '@/apps/lucid/core/ui/LucidOnboardingIntro';
 import {
+  LucidOnboardingChoice,
   LucidSegmentedProgress,
 } from '@/apps/lucid/core/ui/LucidOnboardingChoices';
 import {
@@ -32,6 +34,7 @@ import { isLucidLocalTime } from '@/apps/lucid/core/lib/model';
 import { getLucidPersonalizedPlan } from '@/apps/lucid/core/lib/personalization';
 import { LUCID_ACCOUNT_HREF } from '@/apps/lucid/core/lib/routes';
 import { evaluateLucidSafetyPolicyFromState } from '@/apps/lucid/core/lib/safety';
+import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import type { ThemeAmbience } from '@/shared/design/themeAmbience';
 
 const STEP_COUNT = 4;
@@ -76,32 +79,32 @@ const LOCAL = {
 
 const FLOW = {
   en: {
-    intentionTitle: 'Choose your intention', intentionSubtitle: 'Two answers shape your first week.', goalLabel: 'Goal', experienceLabel: 'Experience', chooseIntention: 'Choose a goal and your experience to continue.',
-    sleepTitle: 'Protect your sleep first', sleepSubtitle: 'Use your usual times. Nothing is enabled at night during onboarding.', notSet: 'Not set', sensitivityLabel: 'Do awakenings make it hard to fall asleep again?', sensitiveTitle: 'Yes, my sleep is sensitive', sensitiveDescription: 'Keep the first week gentle and avoid night interruptions.', notSensitiveTitle: 'No, usually not', notSensitiveDescription: 'Night features still stay off until you explicitly enable them.', chooseSleep: 'Set both times and choose your wake sensitivity.',
+    intentionTitle: 'Choose your intention', goalLabel: 'Goal', experienceLabel: 'Experience', chooseIntention: 'Choose a goal and your experience to continue.',
+    sleepTitle: 'Protect your sleep first', sleepSubtitle: 'Use your usual times. No alarms will be set.', equalTimes: 'Choose different bed and wake times.', notSet: 'Not set', sensitivityLabel: 'Do awakenings make it hard to fall asleep again?', sensitiveTitle: 'Yes, my sleep is sensitive', sensitiveDescription: 'Keep the first week gentle and avoid night interruptions.', notSensitiveTitle: 'No, usually not', notSensitiveDescription: 'Night features still stay off until you explicitly enable them.', chooseSleep: 'Set both times and choose your wake sensitivity.',
     weekTitle: 'Your first week', weekSubtitle: 'This plan comes from your answers and the current sleep-safety rules.', morningTitle: 'Morning capture', morningDetail: 'A short dream note after waking, for 7 days.', trainingTitle: 'Daytime practice', trainingDetail: (days: number) => `${days} attentive sessions this week.`, ritualTitle: 'Bedtime ritual', restrictionsTitle: 'Night safeguards', reasonLabel: 'Why this plan', reasonPrudent: 'A gentle baseline while the app learns from your observations.', reasonRecall: 'Dream recall comes before adding more demanding techniques.', reasonReduced: 'Your sleep sensitivity keeps this first week low intensity.', reasonRecovery: 'Sleep protection temporarily replaces lucid-dream techniques.', ritualRecall: 'A calm intention and a morning recall habit.', ritualMild: 'A short MILD intention before sleep.', ritualSsild: 'A light SSILD practice before sleep.', ritualQuiet: 'No night technique while sleep recovers.', wbtbAllowed: 'WBTB can be considered later, never required.', wbtbBlocked: 'WBTB is unavailable for this plan.', signalsAllowed: 'Audio cues can be considered later with explicit consent.', signalsBlocked: 'Night audio stays unavailable.',
     localTitle: 'Ready, without an account', localSubtitle: 'You can start now. Optional capabilities are explained only when you use them.', localStorageTitle: 'Local by default', localStorageDetail: 'Your training and dream notes stay on this device unless you choose sync.', noAccountTitle: 'No account required', noAccountDetail: 'The complete first week works without signing in.', permissionsTitle: 'Permissions at first use', permissionsDetail: 'Notifications, audio, microphone and cloud sync are requested only when the related feature is opened.', finish: 'Create my first week', saveError: 'Your choices could not be saved. Try again.',
   },
   fr: {
-    intentionTitle: 'Choisissez votre intention', intentionSubtitle: 'Deux réponses façonnent votre première semaine.', goalLabel: 'Objectif', experienceLabel: 'Expérience', chooseIntention: 'Choisissez un objectif et votre expérience pour continuer.',
-    sleepTitle: 'Protégez d’abord votre sommeil', sleepSubtitle: 'Indiquez vos horaires habituels. Rien n’est activé la nuit pendant l’onboarding.', notSet: 'Non défini', sensitivityLabel: 'Les réveils vous empêchent-ils de vous rendormir facilement ?', sensitiveTitle: 'Oui, mon sommeil est sensible', sensitiveDescription: 'La première semaine restera douce, sans interruption nocturne.', notSensitiveTitle: 'Non, généralement pas', notSensitiveDescription: 'Les fonctions nocturnes restent désactivées jusqu’à votre accord explicite.', chooseSleep: 'Indiquez les deux horaires et votre sensibilité aux réveils.',
+    intentionTitle: 'Choisissez votre intention', goalLabel: 'Objectif', experienceLabel: 'Expérience', chooseIntention: 'Choisissez un objectif et votre expérience pour continuer.',
+    sleepTitle: 'Protégez d’abord votre sommeil', sleepSubtitle: 'Indiquez vos horaires habituels. Aucune alarme ne sera activée.', equalTimes: 'Choisissez deux heures différentes pour le coucher et le réveil.', notSet: 'Non défini', sensitivityLabel: 'Les réveils vous empêchent-ils de vous rendormir facilement ?', sensitiveTitle: 'Oui, mon sommeil est sensible', sensitiveDescription: 'La première semaine restera douce, sans interruption nocturne.', notSensitiveTitle: 'Non, généralement pas', notSensitiveDescription: 'Les fonctions nocturnes restent désactivées jusqu’à votre accord explicite.', chooseSleep: 'Indiquez les deux horaires et votre sensibilité aux réveils.',
     weekTitle: 'Votre première semaine', weekSubtitle: 'Ce plan vient de vos réponses et des règles actuelles de protection du sommeil.', morningTitle: 'Capture du matin', morningDetail: 'Une note de rêve courte au réveil, pendant 7 jours.', trainingTitle: 'Pratique en journée', trainingDetail: (days: number) => `${days} séances attentives cette semaine.`, ritualTitle: 'Rituel du coucher', restrictionsTitle: 'Protections nocturnes', reasonLabel: 'Pourquoi ce plan', reasonPrudent: 'Une base douce pendant que l’app apprend de vos observations.', reasonRecall: 'Le souvenir des rêves passe avant les techniques plus exigeantes.', reasonReduced: 'Votre sensibilité au réveil maintient une intensité légère.', reasonRecovery: 'La protection du sommeil remplace temporairement les techniques lucides.', ritualRecall: 'Une intention calme et une habitude de rappel au réveil.', ritualMild: 'Une courte intention MILD avant le sommeil.', ritualSsild: 'Une pratique SSILD légère avant le sommeil.', ritualQuiet: 'Aucune technique nocturne pendant la récupération.', wbtbAllowed: 'Le WBTB pourra être envisagé plus tard, jamais imposé.', wbtbBlocked: 'Le WBTB est indisponible pour ce plan.', signalsAllowed: 'Les signaux audio pourront être envisagés avec un accord explicite.', signalsBlocked: 'L’audio nocturne reste indisponible.',
     localTitle: 'Prêt, sans compte', localSubtitle: 'Vous pouvez commencer. Les fonctions facultatives sont expliquées seulement au moment de les utiliser.', localStorageTitle: 'Local par défaut', localStorageDetail: 'Votre entraînement et vos notes restent sur cet appareil, sauf si vous choisissez la synchronisation.', noAccountTitle: 'Aucun compte requis', noAccountDetail: 'La première semaine complète fonctionne sans connexion.', permissionsTitle: 'Permissions au premier usage', permissionsDetail: 'Notifications, audio, microphone et cloud sont demandés uniquement à l’ouverture de la fonction associée.', finish: 'Créer ma première semaine', saveError: 'Vos choix n’ont pas pu être enregistrés. Réessayez.',
   },
   es: {
-    intentionTitle: 'Elige tu intención', intentionSubtitle: 'Dos respuestas dan forma a tu primera semana.', goalLabel: 'Objetivo', experienceLabel: 'Experiencia', chooseIntention: 'Elige un objetivo y tu experiencia para continuar.',
-    sleepTitle: 'Protege primero tu sueño', sleepSubtitle: 'Usa tus horarios habituales. Nada se activa por la noche durante la configuración.', notSet: 'Sin definir', sensitivityLabel: '¿Te cuesta volver a dormir después de despertarte?', sensitiveTitle: 'Sí, mi sueño es sensible', sensitiveDescription: 'La primera semana será suave y sin interrupciones nocturnas.', notSensitiveTitle: 'No, normalmente no', notSensitiveDescription: 'Las funciones nocturnas seguirán apagadas hasta que las actives expresamente.', chooseSleep: 'Indica ambos horarios y tu sensibilidad al despertar.',
+    intentionTitle: 'Elige tu intención', goalLabel: 'Objetivo', experienceLabel: 'Experiencia', chooseIntention: 'Elige un objetivo y tu experiencia para continuar.',
+    sleepTitle: 'Protege primero tu sueño', sleepSubtitle: 'Usa tus horarios habituales. No se activará ninguna alarma.', equalTimes: 'Elige horas distintas para dormir y despertar.', notSet: 'Sin definir', sensitivityLabel: '¿Te cuesta volver a dormir después de despertarte?', sensitiveTitle: 'Sí, mi sueño es sensible', sensitiveDescription: 'La primera semana será suave y sin interrupciones nocturnas.', notSensitiveTitle: 'No, normalmente no', notSensitiveDescription: 'Las funciones nocturnas seguirán apagadas hasta que las actives expresamente.', chooseSleep: 'Indica ambos horarios y tu sensibilidad al despertar.',
     weekTitle: 'Tu primera semana', weekSubtitle: 'Este plan usa tus respuestas y las reglas actuales de protección del sueño.', morningTitle: 'Registro matinal', morningDetail: 'Una nota breve del sueño al despertar, durante 7 días.', trainingTitle: 'Práctica diurna', trainingDetail: (days: number) => `${days} sesiones atentas esta semana.`, ritualTitle: 'Ritual al acostarte', restrictionsTitle: 'Protecciones nocturnas', reasonLabel: 'Por qué este plan', reasonPrudent: 'Una base suave mientras la app aprende de tus observaciones.', reasonRecall: 'Recordar los sueños va antes que las técnicas más exigentes.', reasonReduced: 'Tu sensibilidad al despertar mantiene baja la intensidad.', reasonRecovery: 'Proteger el sueño reemplaza temporalmente las técnicas lúcidas.', ritualRecall: 'Una intención tranquila y un hábito de recuerdo matinal.', ritualMild: 'Una breve intención MILD antes de dormir.', ritualSsild: 'Una práctica SSILD ligera antes de dormir.', ritualQuiet: 'Sin técnica nocturna durante la recuperación.', wbtbAllowed: 'WBTB podrá considerarse más adelante, nunca es obligatorio.', wbtbBlocked: 'WBTB no está disponible en este plan.', signalsAllowed: 'Las señales de audio podrán considerarse con consentimiento explícito.', signalsBlocked: 'El audio nocturno sigue sin estar disponible.',
     localTitle: 'Listo, sin cuenta', localSubtitle: 'Puedes empezar ahora. Las funciones opcionales se explican solo cuando las usas.', localStorageTitle: 'Local por defecto', localStorageDetail: 'Tu entrenamiento y tus notas permanecen en este dispositivo salvo que elijas sincronizar.', noAccountTitle: 'No necesitas cuenta', noAccountDetail: 'La primera semana completa funciona sin iniciar sesión.', permissionsTitle: 'Permisos al primer uso', permissionsDetail: 'Notificaciones, audio, micrófono y nube se solicitan solo al abrir la función relacionada.', finish: 'Crear mi primera semana', saveError: 'No se pudieron guardar tus elecciones. Inténtalo de nuevo.',
   },
   de: {
-    intentionTitle: 'Wähle deine Absicht', intentionSubtitle: 'Zwei Antworten gestalten deine erste Woche.', goalLabel: 'Ziel', experienceLabel: 'Erfahrung', chooseIntention: 'Wähle ein Ziel und deine Erfahrung, um fortzufahren.',
-    sleepTitle: 'Schütze zuerst deinen Schlaf', sleepSubtitle: 'Nutze deine üblichen Zeiten. Während der Einführung wird nachts nichts aktiviert.', notSet: 'Nicht festgelegt', sensitivityLabel: 'Fällt dir das Wiedereinschlafen nach dem Aufwachen schwer?', sensitiveTitle: 'Ja, mein Schlaf ist empfindlich', sensitiveDescription: 'Die erste Woche bleibt sanft und vermeidet nächtliche Unterbrechungen.', notSensitiveTitle: 'Nein, normalerweise nicht', notSensitiveDescription: 'Nachtfunktionen bleiben aus, bis du sie ausdrücklich aktivierst.', chooseSleep: 'Lege beide Zeiten und deine Aufwachempfindlichkeit fest.',
+    intentionTitle: 'Wähle deine Absicht', goalLabel: 'Ziel', experienceLabel: 'Erfahrung', chooseIntention: 'Wähle ein Ziel und deine Erfahrung, um fortzufahren.',
+    sleepTitle: 'Schütze zuerst deinen Schlaf', sleepSubtitle: 'Gib deine üblichen Zeiten an. Es wird kein Wecker gestellt.', equalTimes: 'Wähle unterschiedliche Zeiten fürs Schlafengehen und Aufstehen.', notSet: 'Nicht festgelegt', sensitivityLabel: 'Fällt dir das Wiedereinschlafen nach dem Aufwachen schwer?', sensitiveTitle: 'Ja, mein Schlaf ist empfindlich', sensitiveDescription: 'Die erste Woche bleibt sanft und vermeidet nächtliche Unterbrechungen.', notSensitiveTitle: 'Nein, normalerweise nicht', notSensitiveDescription: 'Nachtfunktionen bleiben aus, bis du sie ausdrücklich aktivierst.', chooseSleep: 'Lege beide Zeiten und deine Aufwachempfindlichkeit fest.',
     weekTitle: 'Deine erste Woche', weekSubtitle: 'Dieser Plan basiert auf deinen Antworten und den aktuellen Schlafschutzregeln.', morningTitle: 'Morgendliche Notiz', morningDetail: 'Sieben Tage lang eine kurze Traumnotiz nach dem Aufwachen.', trainingTitle: 'Übung am Tag', trainingDetail: (days: number) => `${days} aufmerksame Übungen in dieser Woche.`, ritualTitle: 'Abendritual', restrictionsTitle: 'Schutz in der Nacht', reasonLabel: 'Warum dieser Plan', reasonPrudent: 'Ein sanfter Einstieg, während die App aus deinen Beobachtungen lernt.', reasonRecall: 'Traumerinnerung kommt vor anspruchsvolleren Techniken.', reasonReduced: 'Deine Aufwachempfindlichkeit hält die Intensität niedrig.', reasonRecovery: 'Schlafschutz ersetzt vorübergehend Klartraumtechniken.', ritualRecall: 'Eine ruhige Absicht und morgendliche Traumerinnerung.', ritualMild: 'Eine kurze MILD-Absicht vor dem Schlafen.', ritualSsild: 'Eine leichte SSILD-Übung vor dem Schlafen.', ritualQuiet: 'Keine Nachttechnik während der Erholung.', wbtbAllowed: 'WBTB kann später erwogen werden, ist aber nie Pflicht.', wbtbBlocked: 'WBTB ist für diesen Plan nicht verfügbar.', signalsAllowed: 'Audiosignale können später mit ausdrücklicher Zustimmung erwogen werden.', signalsBlocked: 'Nacht-Audio bleibt nicht verfügbar.',
     localTitle: 'Bereit, ohne Konto', localSubtitle: 'Du kannst jetzt starten. Optionale Funktionen werden erst bei ihrer Nutzung erklärt.', localStorageTitle: 'Standardmäßig lokal', localStorageDetail: 'Training und Traumnotizen bleiben auf diesem Gerät, sofern du keine Synchronisierung wählst.', noAccountTitle: 'Kein Konto nötig', noAccountDetail: 'Die vollständige erste Woche funktioniert ohne Anmeldung.', permissionsTitle: 'Berechtigungen bei erster Nutzung', permissionsDetail: 'Mitteilungen, Audio, Mikrofon und Cloud werden erst beim Öffnen der jeweiligen Funktion angefragt.', finish: 'Meine erste Woche erstellen', saveError: 'Deine Auswahl konnte nicht gespeichert werden. Versuche es erneut.',
   },
   it: {
-    intentionTitle: 'Scegli la tua intenzione', intentionSubtitle: 'Due risposte danno forma alla tua prima settimana.', goalLabel: 'Obiettivo', experienceLabel: 'Esperienza', chooseIntention: 'Scegli un obiettivo e la tua esperienza per continuare.',
-    sleepTitle: 'Proteggi prima il sonno', sleepSubtitle: 'Usa i tuoi orari abituali. Durante l’onboarding non viene attivato nulla di notte.', notSet: 'Non impostato', sensitivityLabel: 'Dopo un risveglio fai fatica a riaddormentarti?', sensitiveTitle: 'Sì, il mio sonno è sensibile', sensitiveDescription: 'La prima settimana resterà delicata e senza interruzioni notturne.', notSensitiveTitle: 'No, di solito no', notSensitiveDescription: 'Le funzioni notturne restano disattivate finché non le abiliti esplicitamente.', chooseSleep: 'Imposta entrambi gli orari e la sensibilità ai risvegli.',
+    intentionTitle: 'Scegli la tua intenzione', goalLabel: 'Obiettivo', experienceLabel: 'Esperienza', chooseIntention: 'Scegli un obiettivo e la tua esperienza per continuare.',
+    sleepTitle: 'Proteggi prima il sonno', sleepSubtitle: 'Usa i tuoi orari abituali. Non verrà attivata alcuna sveglia.', equalTimes: 'Scegli orari diversi per il sonno e il risveglio.', notSet: 'Non impostato', sensitivityLabel: 'Dopo un risveglio fai fatica a riaddormentarti?', sensitiveTitle: 'Sì, il mio sonno è sensibile', sensitiveDescription: 'La prima settimana resterà delicata e senza interruzioni notturne.', notSensitiveTitle: 'No, di solito no', notSensitiveDescription: 'Le funzioni notturne restano disattivate finché non le abiliti esplicitamente.', chooseSleep: 'Imposta entrambi gli orari e la sensibilità ai risvegli.',
     weekTitle: 'La tua prima settimana', weekSubtitle: 'Questo piano usa le tue risposte e le regole attuali di protezione del sonno.', morningTitle: 'Nota del mattino', morningDetail: 'Una breve nota del sogno al risveglio, per 7 giorni.', trainingTitle: 'Pratica diurna', trainingDetail: (days: number) => `${days} sessioni attente questa settimana.`, ritualTitle: 'Rituale serale', restrictionsTitle: 'Protezioni notturne', reasonLabel: 'Perché questo piano', reasonPrudent: 'Una base delicata mentre l’app impara dalle tue osservazioni.', reasonRecall: 'Il ricordo dei sogni precede le tecniche più impegnative.', reasonReduced: 'La sensibilità ai risvegli mantiene bassa l’intensità.', reasonRecovery: 'Proteggere il sonno sostituisce temporaneamente le tecniche lucide.', ritualRecall: 'Un’intenzione calma e l’abitudine al ricordo mattutino.', ritualMild: 'Una breve intenzione MILD prima di dormire.', ritualSsild: 'Una pratica SSILD leggera prima di dormire.', ritualQuiet: 'Nessuna tecnica notturna durante il recupero.', wbtbAllowed: 'WBTB potrà essere valutato più avanti, mai imposto.', wbtbBlocked: 'WBTB non è disponibile per questo piano.', signalsAllowed: 'I segnali audio potranno essere valutati con consenso esplicito.', signalsBlocked: 'L’audio notturno resta non disponibile.',
     localTitle: 'Pronto, senza account', localSubtitle: 'Puoi iniziare subito. Le funzioni opzionali vengono spiegate solo quando le usi.', localStorageTitle: 'Locale per impostazione predefinita', localStorageDetail: 'Allenamento e note restano su questo dispositivo, salvo tua scelta di sincronizzarli.', noAccountTitle: 'Nessun account richiesto', noAccountDetail: 'La prima settimana completa funziona senza accesso.', permissionsTitle: 'Permessi al primo utilizzo', permissionsDetail: 'Notifiche, audio, microfono e cloud vengono richiesti solo aprendo la funzione collegata.', finish: 'Crea la mia prima settimana', saveError: 'Non è stato possibile salvare le scelte. Riprova.',
   },
@@ -115,7 +118,7 @@ export default function LucidOnboardingScreen() {
 function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
-  const { fontScale, height, width } = useWindowDimensions();
+  const { fontScale, width } = useContentWindow();
   const {
     state,
     content,
@@ -127,10 +130,7 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
   const legacyCopy = LOCAL[locale];
   const copy = FLOW[locale];
   const initial = state!.onboarding;
-  const initialStep = initial.status === 'in_progress'
-    ? Math.max(0, Math.min(STEP_COUNT - 1, initial.draftStep ?? 0))
-    : 0;
-  const [step, setStep] = useState(initialStep);
+  const [introDismissed, setIntroDismissed] = useState(false);
   const [stepDirection, setStepDirection] = useState<-1 | 1>(1);
   const [goal, setGoal] = useState<LucidGoal | null>(initial.goal);
   const [experience, setExperience] = useState<LucidExperienceLevel | null>(initial.experience);
@@ -155,8 +155,12 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; }
   }, []);
 
-  const sleepScheduleReady = bedtime !== null && wakeTime !== null &&
-    isLucidLocalTime(bedtime) && isLucidLocalTime(wakeTime);
+  const sameTime = bedtime !== null && bedtime === wakeTime;
+  const sleepScheduleReady = isLucidLocalTime(bedtime) && isLucidLocalTime(wakeTime) && !sameTime;
+  // Older drafts may have confirmed two identical times. Resume where they can be corrected.
+  const [step, setStep] = useState(() => initial.status === 'in_progress'
+    ? Math.max(0, Math.min(sleepScheduleReady ? STEP_COUNT - 1 : 1, initial.draftStep ?? 0))
+    : 0);
   const answersReady = goal !== null && experience !== null && wakeSensitivity !== null && sleepScheduleReady;
   const canContinue = step === 0
     ? goal !== null && experience !== null
@@ -167,7 +171,7 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
     ? undefined
     : step === 0
       ? copy.chooseIntention
-      : copy.chooseSleep;
+      : sameTime ? copy.equalTimes : copy.chooseSleep;
 
   const previewPolicy = useMemo(
     () => evaluateLucidSafetyPolicyFromState({
@@ -286,24 +290,15 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
     }
   };
 
-  const updateBedtime = (value: string) => {
-    setBedtime(value);
-    const ready = wakeTime !== null && isLucidLocalTime(value) && isLucidLocalTime(wakeTime);
+  const updateTimes = (bed: string | null, wake: string | null) => {
+    setBedtime(bed);
+    setWakeTime(wake);
+    const ready = isLucidLocalTime(bed) && isLucidLocalTime(wake) && bed !== wake;
     persistSelection({
       draftStep: 1,
-      sleepScheduleDraft: { bedtime: value, wakeTime },
+      sleepScheduleDraft: { bedtime: bed, wakeTime: wake },
       sleepScheduleConfirmed: ready,
-      ...(ready ? { sleepSchedule: { bedtime: value, wakeTime, timeZone } } : {}),
-    });
-  };
-  const updateWakeTime = (value: string) => {
-    setWakeTime(value);
-    const ready = bedtime !== null && isLucidLocalTime(bedtime) && isLucidLocalTime(value);
-    persistSelection({
-      draftStep: 1,
-      sleepScheduleDraft: { bedtime, wakeTime: value },
-      sleepScheduleConfirmed: ready,
-      ...(ready ? { sleepSchedule: { bedtime, wakeTime: value, timeZone } } : {}),
+      ...(ready ? { sleepSchedule: { bedtime: bed, wakeTime: wake, timeZone } } : {}),
     });
   };
 
@@ -312,19 +307,28 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
   const titles = [copy.intentionTitle, copy.sleepTitle, copy.weekTitle, copy.localTitle];
   const reduceMotion = state!.onboarding.accessibility.reduceMotion;
   const reflow = width < 380 || fontScale >= 1.3;
-  const stageMinHeight = reflow ? Math.max(720, height - 160) : Math.max(540, height - 250);
+
+  if (initial.status === 'not_started' && !guestImportAvailable && !introDismissed) {
+    return (
+      <LucidOnboardingIntro
+        locale={locale}
+        onContinue={() => setIntroDismissed(true)}
+        reduceMotion={reduceMotion}
+      />
+    );
+  }
 
   return (
+    // Each step starts at the top even when the previous page was scrolled to its end.
     <LucidScreen
+      key={step}
       testID="lucid-onboarding"
-      background={<LucidOnboardingBackdrop ambience={ambience} reduceMotion={reduceMotion} step={step} />}
-      bottomInset={112}
+      background={<LucidOnboardingBackdrop ambience={ambience} step={step} />}
+      bottomInset={0}
       contentStyle={styles.screenContent}
-      eyebrow={lightReading ? undefined : `${legacyCopy.step} ${step + 1} / ${STEP_COUNT}`}
-      eyebrowTone="accent"
       scroll
       footer={
-        <View style={[styles.primaryAction, lightReading && { backgroundColor: palette.background }]}>
+        <View style={styles.primaryAction}>
           <LucidButton
             label={step === STEP_COUNT - 1 ? copy.finish : content.chrome.common.continue}
             disabled={!canContinue}
@@ -337,33 +341,18 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
         </View>
       }
     >
-      {lightReading ? (
-        <View style={styles.chromeReadingSurface}>
-          <LucidOverline text={`${legacyCopy.step} ${step + 1} / ${STEP_COUNT}`} tone="accent" />
-          <View style={styles.progressRow}>
-            <LucidSegmentedProgress current={step + 1} label={titles[step]} total={STEP_COUNT} />
-            {step > 0 ? (
-              <LucidIconAction
-                icon="arrow-back"
-                label={content.chrome.common.back}
-                onPress={() => void back()}
-              />
-            ) : null}
-          </View>
-        </View>
-      ) : (
-        <View style={styles.progressRow}>
-          <LucidSegmentedProgress current={step + 1} label={titles[step]} total={STEP_COUNT} />
-          {step > 0 ? (
-            <LucidIconAction
-              icon="arrow-back"
-              label={content.chrome.common.back}
-              onPress={() => void back()}
-              variant="immersive"
-            />
-          ) : null}
-        </View>
-      )}
+      <View style={styles.progressRow}>
+        {step > 0 ? (
+          <LucidIconAction
+            icon="arrow-back"
+            label={content.chrome.common.back}
+            onPress={() => void back()}
+            variant={lightReading ? undefined : 'immersive'}
+          />
+        ) : null}
+        <LucidOverline text={`${legacyCopy.step} ${step + 1} / ${STEP_COUNT}`} tone="accent" />
+        <LucidSegmentedProgress current={step + 1} label={titles[step]} total={STEP_COUNT} />
+      </View>
 
       {guestImportAvailable ? (
         <LucidCard accent="accent" style={styles.planCard} testID="lucid-onboarding-guest-import">
@@ -384,22 +373,22 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
       <LucidOnboardingStage
         direction={stepDirection}
         reduceMotion={reduceMotion}
-        step={step}
-        style={[styles.stage, { minHeight: stageMinHeight }]}
+        style={styles.stage}
       >
         {step === 0 ? (
-          <View style={styles.stepStack}>
-            <OnboardingHeader title={copy.intentionTitle} subtitle={copy.intentionSubtitle} />
+          <View style={styles.intentionStack}>
+            <OnboardingHeader title={copy.intentionTitle} />
             <View accessibilityRole="radiogroup" accessibilityLabel={copy.goalLabel} style={styles.choiceGroup}>
               <View><LucidOverline text={copy.goalLabel} tone="accent" /></View>
               {content.onboarding.goals.map((choice) => (
-                <LucidChoiceCard
+                <LucidOnboardingChoice
                   description={choice.description}
                   key={choice.id}
                   onPress={() => {
                     setGoal(choice.id);
                     persistSelection({ goal: choice.id, draftStep: 0 });
                   }}
+                  goal={choice.id}
                   selected={goal === choice.id}
                   testID={`lucid-goal-${choice.id}`}
                   title={choice.title}
@@ -409,7 +398,7 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
             <View accessibilityRole="radiogroup" accessibilityLabel={copy.experienceLabel} style={styles.choiceGroup}>
               <View><LucidOverline text={copy.experienceLabel} tone="accent" /></View>
               {content.onboarding.experienceLevels.map((choice) => (
-                <LucidChoiceCard
+                <LucidOnboardingChoice
                   description={choice.description}
                   key={choice.id}
                   onPress={() => {
@@ -443,8 +432,8 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
                 doneLabel={content.chrome.common.done}
                 locale={locale}
                 notSetLabel={copy.notSet}
-                onBedtimeChange={updateBedtime}
-                onWakeTimeChange={updateWakeTime}
+                onBedtimeChange={(value) => updateTimes(value, wakeTime)}
+                onWakeTimeChange={(value) => updateTimes(bedtime, value)}
                 pickerHint={legacyCopy.timePickerHint}
                 reflow={reflow}
                 wakeLabel={legacyCopy.wake}
@@ -521,13 +510,13 @@ function LucidOnboardingContent({ ambience }: { ambience: ThemeAmbience }) {
   );
 }
 
-function OnboardingHeader({ title, subtitle }: { title: string; subtitle: string }) {
+function OnboardingHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
   return (
     <View style={styles.sectionHeader}>
       <Text accessibilityRole="header" style={[styles.immersiveTitle, { color: palette.text }]}>{title}</Text>
-      <Text style={[styles.introSubtitle, { color: palette.textSecondary }]}>{subtitle}</Text>
+      {subtitle ? <Text style={[styles.introSubtitle, { color: palette.textSecondary }]}>{subtitle}</Text> : null}
     </View>
   );
 }
@@ -657,7 +646,7 @@ function SleepWindowPicker({
             reflow={reflow}
             testID="lucid-sleep-bedtime"
             tone="accent"
-            valid={bedtime === null ? null : isLucidLocalTime(bedtime)}
+            valid={bedtime === null ? null : isLucidLocalTime(bedtime) && bedtime !== wakeTime}
             value={bedtime}
           />
           <SleepTimeChoice
@@ -670,7 +659,7 @@ function SleepWindowPicker({
             reflow={reflow}
             testID="lucid-sleep-wake-time"
             tone="amber"
-            valid={wakeTime === null ? null : isLucidLocalTime(wakeTime)}
+            valid={wakeTime === null ? null : isLucidLocalTime(wakeTime) && bedtime !== wakeTime}
             value={wakeTime}
           />
         </View>
@@ -802,12 +791,12 @@ function SleepTimeChoice({
 
 const styles = StyleSheet.create({
   screenContent: { gap: LucidSpace.md },
-  progressRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: LucidSpace.lg },
+  progressRow: { minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: LucidSpace.md },
   stage: { position: 'relative' },
   stepStack: { flex: 1, gap: LucidSpace.xl },
-  chromeReadingSurface: { gap: LucidSpace.xs },
+  intentionStack: { gap: LucidSpace.lg },
   sectionHeader: { gap: LucidSpace.sm },
-  choiceGroup: { gap: LucidSpace.md },
+  choiceGroup: { gap: LucidSpace.sm },
   planCard: { gap: LucidSpace.lg },
   planRow: { flexDirection: 'row', alignItems: 'flex-start', gap: LucidSpace.md },
   planIcon: {
@@ -909,7 +898,7 @@ const styles = StyleSheet.create({
   },
   timeNode: { width: 24, height: 24, borderRadius: LucidRadius.full },
   timeChoiceCopy: { alignItems: 'center', gap: LucidSpace.xs, paddingTop: LucidSpace.sm },
-  timeChoiceCopyReflow: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', paddingTop: 0 },
+  timeChoiceCopyReflow: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingTop: 0 },
   timeValue: {
     fontFamily: 'Outfit_700Bold',
     fontSize: LucidType.h3[0],
@@ -942,5 +931,5 @@ const styles = StyleSheet.create({
   pickerWebInput: { width: '100%', minHeight: 54 },
   pickerActions: { flexDirection: 'row', gap: LucidSpace.md },
   pickerAction: { flex: 1 },
-  primaryAction: { width: '100%' },
+  primaryAction: { width: '100%', maxWidth: 656, alignSelf: 'center' },
 });

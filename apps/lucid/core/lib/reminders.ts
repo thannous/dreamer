@@ -1,6 +1,5 @@
 import type { LucidTrainerContent } from '@/apps/lucid/core/lib/content';
 import type { LucidMindfulPauseAnchor, LucidTrainerState } from '@/apps/lucid/core/lib/model';
-import { canUseLucidWbtb, evaluateLucidSafetyPolicyFromState } from '@/apps/lucid/core/lib/safety';
 import type { LucidReminderDefinition, LucidReminderPlan } from '@/apps/lucid/core/services/notifications';
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -24,7 +23,8 @@ export function getLucidRealityReminderTimes(params: {
   if (count === 0) return [];
   const wake = minuteOfDay(params.wakeTime);
   let bed = minuteOfDay(params.bedtime);
-  if (bed <= wake) bed += 1440;
+  if (bed === wake) return [];
+  if (bed < wake) bed += 1440;
   const span = bed - wake;
   return Array.from({ length: count }, (_, index) => {
     // Divide the actual waking interval into equal segments. The first and last
@@ -109,6 +109,10 @@ export function buildLucidReminderPlan(
 ): LucidReminderPlan {
   const enabled = state.preferences.notificationsEnabled;
   const schedule = state.onboarding.sleepSchedule;
+  const timeZone = schedule.timeZone || state.preferences.timeZone;
+  // Historical profiles can have identical bounds. Keep their data but
+  // clear scheduled reminders until a waking window can be determined.
+  if (schedule.wakeTime === schedule.bedtime) return { version: 1, timeZone, reminders: [] };
   const anchors = state.preferences.mindfulPauseReminderAnchors;
   const realityTimes = getLucidRealityReminderTimes({
     wakeTime: schedule.wakeTime,
@@ -147,25 +151,12 @@ export function buildLucidReminderPlan(
     url: '/lucid/morning',
   });
 
-  const wbtbActive = state.progress.some(
-    (progress) => progress.technique === 'wbtb' && progress.status === 'active'
-  );
-  reminders.push({
-    id: 'wbtb-window',
-    family: 'wbtb',
-    // The safety policy refuses a WBTB session after poor sleep or a wake-up
-    // complaint; the night-time reminder for it must stop with it.
-    enabled: enabled && wbtbActive && canUseLucidWbtb(evaluateLucidSafetyPolicyFromState(state)),
-    weekdays: [...EVERY_DAY],
-    time: shiftLucidLocalTime(schedule.bedtime, 270),
-    title: content.programs.wbtb.title,
-    body: content.programs.wbtb.stopRules[0],
-    url: '/lucid/program/wbtb',
-  });
-
+  // WBTB needs a separately chosen night. No recurring reminder can represent
+  // that consent. Omitting it also retires previous wbtb-window occurrences
+  // when the app reconciles its owned reminders on launch and foreground.
   return {
     version: 1,
-    timeZone: schedule.timeZone || state.preferences.timeZone,
+    timeZone,
     reminders,
   };
 }

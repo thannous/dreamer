@@ -67,6 +67,7 @@ import {
   type LucidGuidedRitualProgress,
   type LucidGuidedRitualTechnique,
   type LucidNightCueOutcome,
+  type LucidNightProtection,
   type LucidOnboardingDraftStep,
   type LucidOnboardingState,
   type LucidPersonalFactor,
@@ -82,14 +83,17 @@ import {
   type LucidWeeklyReview,
 } from '@/apps/lucid/core/lib/model';
 import { buildLucidReminderPlan } from '@/apps/lucid/core/lib/reminders';
+import { getLucidNightWakeDate } from '@/apps/lucid/core/lib/personalization';
 import {
   evaluateLucidSafetyPolicyFromState,
   evaluateLucidSessionAccess,
+  getLucidNightProtection,
   getLucidWbtbDenialReason,
 } from '@/apps/lucid/core/lib/safety';
 import { resetLucidOnboardingCompletionNavigationClaim } from '@/apps/lucid/core/lib/routes';
 import { setProductAnalyticsEnabled } from '@/shared/analytics/productAnalytics';
-import { cancelLucidTrainerReminders, reconcileLucidTrainerReminders } from '@/apps/lucid/core/services/notifications';
+import { nightProtectionCopy } from '@/apps/lucid/core/ui/nightCopy';
+import { cancelLucidNightCues, cancelLucidTrainerReminders, reconcileLucidTrainerReminders } from '@/apps/lucid/core/services/notifications';
 import {
   createLucidTrainerMutation,
   claimLucidTrainerGuestScope,
@@ -165,7 +169,11 @@ function requireCompleteOnboardingAnswers(
   }
 }
 
-export type LucidExperimentInput = {
+// A form retry must upsert the same local record if enqueueing failed
+// after it was written. The key is never part of the sync payload.
+type Submission = { submissionId?: string };
+
+export type LucidExperimentInput = Submission & {
   technique: LucidTechnique | null;
   preparationMinutes: number | null;
   result: LucidExperimentResult | null;
@@ -187,14 +195,15 @@ export type LucidDreamSignDecisionInput = {
   sourceDreamIds: string[];
 };
 
-type RealityCheckInput = Omit<LucidRealityCheck, 'id' | 'occurredAt' | 'updatedAt'>;
+type WeeklyReviewInput = Submission & Omit<LucidWeeklyReview, 'id' | 'completedAt' | 'updatedAt'>;
+type RealityCheckInput = Submission & Omit<LucidRealityCheck, 'id' | 'occurredAt' | 'updatedAt'>;
 
 export type LucidGuidedRitualMutationInput = {
   technique: LucidGuidedRitualTechnique;
   exerciseId: string;
   sessionNumber: number;
   sessionCount: number;
-  action: 'start' | 'advance' | 'abandon' | 'resume';
+  action: 'start' | 'advance' | 'abandon' | 'resume' | 'complete';
 };
 
 export type LucidTrainerContextValue = {
@@ -214,13 +223,17 @@ export type LucidTrainerContextValue = {
   completeOnboarding: (input: CompleteOnboardingInput) => Promise<void>;
   updateAnalyticsConsent: (enabled: boolean) => Promise<void>;
   updateAudioSafetyConsent: (enabled: boolean) => Promise<void>;
+  updateNightProtection: (
+    field: keyof Omit<LucidNightProtection, 'wakeDate'>,
+    enabled: boolean
+  ) => Promise<void>;
   updatePreferences: (patch: Partial<LucidTrainerPreferences>) => Promise<void>;
   updateDreamAtlasPreferences: (
     updater: (current: LucidDreamAtlasPreferences) => LucidDreamAtlasPreferences
   ) => Promise<LucidDreamAtlasPreferences>;
   clearDreamAtlasPreferences: () => Promise<void>;
   startProgram: (technique: LucidTechnique) => Promise<void>;
-  completeProgramSession: (technique: LucidTechnique, exerciseId: string, sessionNumber: number, sessionCount: number) => Promise<void>;
+  completeProgramSession: (technique: LucidTechnique, exerciseId: string, sessionNumber: number, sessionCount: number, phase?: 'day' | 'night') => Promise<void>;
   updateGuidedRitual: (
     input: LucidGuidedRitualMutationInput
   ) => Promise<LucidGuidedRitualProgress>;
@@ -234,7 +247,7 @@ export type LucidTrainerContextValue = {
   addExperiment: (input: LucidExperimentInput) => Promise<LucidExperiment>;
   addRealityCheck: (input: RealityCheckInput) => Promise<LucidRealityCheck>;
   saveDreamSignDecision: (input: LucidDreamSignDecisionInput) => Promise<void>;
-  saveWeeklyReview: (input: Omit<LucidWeeklyReview, 'id' | 'completedAt' | 'updatedAt'>) => Promise<void>;
+  saveWeeklyReview: (input: WeeklyReviewInput) => Promise<void>;
   clearExperimentVoiceCapture: (id: string) => Promise<void>;
   deleteExperiment: (id: string) => Promise<void>;
   syncNow: () => Promise<LucidSyncReplayResult | null>;
@@ -331,7 +344,6 @@ function completeProgramSessionMutation(params: {
   sessionNumber: number;
   sessionCount: number;
   now: number;
-  guidedRitual?: LucidGuidedRitualProgress;
 }): { next: LucidTrainerState; changed: LucidSyncEntity[] } {
   const {
     current,
@@ -340,7 +352,6 @@ function completeProgramSessionMutation(params: {
     sessionNumber,
     sessionCount,
     now,
-    guidedRitual,
   } = params;
   const existing =
     current.progress.find((item) => item.technique === technique) ??
@@ -352,6 +363,9 @@ function completeProgramSessionMutation(params: {
     progress: existing,
   });
   if (!access.allowed) throw new Error('Lucid session is locked');
+  if (technique !== 'wbtb' && evaluateLucidSafetyPolicyFromState(current).mode === 'recovery') {
+    throw new Error('Lessons are paused for recovery');
+  }
   if (technique === 'wbtb') {
     const reason = getLucidWbtbDenialReason(evaluateLucidSafetyPolicyFromState(current));
     if (reason) {
@@ -363,7 +377,6 @@ function completeProgramSessionMutation(params: {
     Math.max(
       now,
       current.updatedAt,
-      guidedRitual?.updatedAt ?? 0,
       ...current.progress.map((item) => item.updatedAt)
     ) + 1;
   const completedExerciseIds = [...new Set([...existing.completedExerciseIds, exerciseId])];
@@ -372,7 +385,6 @@ function completeProgramSessionMutation(params: {
   if (practiceDate === null) throw new Error('Invalid Lucid timezone');
   const progress: LucidProgramProgress = {
     ...existing,
-    ...(guidedRitual ? { guidedRitual } : {}),
     status: completed ? 'completed' : 'active',
     currentDay: Math.min(sessionCount, completedExerciseIds.length + 1),
     completedExerciseIds,
@@ -448,6 +460,17 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
 
   const reconcileLoadedState = useCallback(
     async (current: LucidTrainerState, requestedScope: string) => {
+      // Night cues have their own schedule, even if the Night tab never mounts.
+      // Recheck local protections and incoming profile changes on foreground.
+      if (activeScopeRef.current === requestedScope &&
+          (current.onboarding.status !== 'completed' || !evaluateLucidSafetyPolicyFromState(current).allowNightSignals)) {
+        await cancelLucidNightCues().catch(() => {
+          if (activeScopeRef.current === requestedScope) {
+            setError(nightProtectionCopy[current.preferences.locale].stopError);
+          }
+        });
+        if (activeScopeRef.current !== requestedScope) return current;
+      }
       if (current.onboarding.status !== 'completed') {
         // Reminders live in the system schedule, not in this scope's storage:
         // those of the previous account would otherwise keep firing, the
@@ -673,7 +696,7 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
 
   const queueEntities = useCallback(
     async (entities: readonly LucidSyncEntity[], nextState: LucidTrainerState) => {
-      if (!user?.id || !nextState.preferences.cloudSyncEnabled) return;
+      if (!entities.length || !user?.id || !nextState.preferences.cloudSyncEnabled) return;
       for (const entity of entities) {
         await queueLucidTrainerMutation(
           createLucidTrainerMutation({ userScope, operation: 'upsert', entity })
@@ -909,6 +932,56 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
     [commit]
   );
 
+  const updateNightProtection = useCallback<LucidTrainerContextValue['updateNightProtection']>(
+    async (field, enabled) => {
+      await commit((current, now) => {
+        const protection = getLucidNightProtection(current, now);
+        const localNightProtection = {
+          wakeDate: protection?.wakeDate ?? getLucidNightWakeDate(now, current.onboarding.sleepSchedule),
+          sleepIsFragile: protection?.sleepIsFragile ?? false,
+          hearingConcern: protection?.hearingConcern ?? false,
+          [field]: enabled,
+        };
+        const next = { ...current, updatedAt: Math.max(now, current.updatedAt) };
+        if (localNightProtection.sleepIsFragile || localNightProtection.hearingConcern) {
+          next.localNightProtection = localNightProtection;
+        } else {
+          delete next.localNightProtection;
+        }
+        return { next, changed: [] };
+      });
+    },
+    [commit]
+  );
+
+  // The date check in the policy protects every fresh read. Also refresh
+  // mounted screens after wake-up, including when returning from background.
+  useEffect(() => {
+    if (!state?.localNightProtection) return;
+    const refresh = () => {
+      if (resetInFlight.current || activeScopeRef.current !== userScope || getLucidNightProtection(state)) return;
+      // Re-read inside the serialized mutation so a new answer can never be
+      // erased by a foreground or timer callback for yesterday's answer.
+      void commit((current, now) => {
+        if (!current.localNightProtection || getLucidNightProtection(current, now)) {
+          return { next: current, changed: [] };
+        }
+        const next = { ...current };
+        delete next.localNightProtection;
+        return { next, changed: [] };
+      }).catch(() => undefined); // commit surfaces the error, and the next tick retries.
+    };
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') refresh();
+    });
+    const timer = setInterval(refresh, 60_000);
+    refresh();
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [commit, state, userScope]);
+
   const startProgram = useCallback(
     async (technique: LucidTechnique) => {
       await commit((current, now) => {
@@ -931,7 +1004,7 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
   );
 
   const completeProgramSession = useCallback(
-    async (technique: LucidTechnique, exerciseId: string, sessionNumber: number, sessionCount: number) => {
+    async (technique: LucidTechnique, exerciseId: string, sessionNumber: number, sessionCount: number, phase?: 'day' | 'night') => {
       const next = await commit((current, now) =>
         completeProgramSessionMutation({
           current,
@@ -945,9 +1018,9 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
       if (next.onboarding.analyticsConsent === true) {
         await trackProductEvent('lucid_training_completed', {
           technique,
-          phase: technique === 'wbtb' ? 'night' : 'bedtime',
+          phase: phase ?? (technique === 'wbtb' ? 'night' : 'bedtime'),
           outcome: 'completed',
-          duration: technique === 'wbtb' ? '15m_plus' : '5_15m',
+          duration: phase === 'day' ? 'under_5m' : technique === 'wbtb' ? '15m_plus' : '5_15m',
         });
       }
     },
@@ -981,9 +1054,13 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
         let guidedRitual: LucidGuidedRitualProgress;
 
         if (input.action === 'start') {
-          guidedRitual = sameRitual && currentRitual
+          const reusable = sameRitual && currentRitual && currentRitual.status !== 'completed' &&
+            currentRitual.mode === plan.mode && currentRitual.stepCount === plan.phases.length;
+          guidedRitual = reusable
             ? currentRitual
-            : createLucidGuidedRitualProgress({ plan, sessionId, now });
+            : createLucidGuidedRitualProgress({
+                plan, sessionId, now: Math.max(now, (currentRitual?.updatedAt ?? 0) + 1),
+              });
         } else {
           if (!sameRitual || !currentRitual) {
             throw new Error('Guided ritual has not started');
@@ -993,6 +1070,8 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
             (currentRitual.mode !== plan.mode || currentRitual.stepCount !== plan.phases.length)
           ) {
             guidedRitual = createLucidGuidedRitualProgress({ plan, sessionId, now });
+          } else if (input.action === 'complete') {
+            guidedRitual = completeLucidGuidedRitualProgress(currentRitual, now);
           } else if (input.action === 'advance') {
             guidedRitual = advanceLucidGuidedRitualProgress(currentRitual, now);
           } else if (input.action === 'abandon') {
@@ -1036,36 +1115,11 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
       sessionNumber: number,
       sessionCount: number
     ) => {
-      const next = await commit((current, now) => {
-        const existing = current.progress.find((item) => item.technique === technique);
-        const sessionId = guidedRitualSessionId(technique, exerciseId);
-        if (!existing?.guidedRitual || existing.guidedRitual.sessionId !== sessionId) {
-          throw new Error('Guided ritual has not started');
-        }
-        const guidedRitual = completeLucidGuidedRitualProgress(
-          existing.guidedRitual,
-          now
-        );
-        return completeProgramSessionMutation({
-          current,
-          technique,
-          exerciseId,
-          sessionNumber,
-          sessionCount,
-          now,
-          guidedRitual,
-        });
-      });
-      if (next.onboarding.analyticsConsent === true) {
-        await trackProductEvent('lucid_training_completed', {
-          technique,
-          phase: 'bedtime',
-          outcome: 'completed',
-          duration: '5_15m',
-        });
-      }
+      // A timer can finish a free or recovery ritual, never an exercise.
+      // Only a learner's explicit confirmation advances the lesson cursor.
+      await updateGuidedRitual({ technique, exerciseId, sessionNumber, sessionCount, action: 'complete' });
     },
-    [commit]
+    [updateGuidedRitual]
   );
 
   const pauseProgram = useCallback(
@@ -1082,18 +1136,19 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
   );
 
   const addExperiment = useCallback(
-    async (input: LucidExperimentInput) => {
+    async ({ submissionId, ...input }: LucidExperimentInput) => {
       let created: LucidExperiment | null = null;
       const next = await commit((current, now) => {
+        const previous = submissionId ? current.experiments.find(item => item.id === submissionId) : undefined;
         const recallText = input.recallText?.trim();
         const techniqueAutoLink = resolvePreviousNightTechniqueLink(
           current.progress,
-          now,
+          previous?.occurredAt ?? now,
           current.preferences.timeZone
         );
         const experiment: LucidExperiment = {
-          id: Crypto.randomUUID(),
-          occurredAt: now,
+          id: submissionId ?? Crypto.randomUUID(),
+          occurredAt: previous?.occurredAt ?? now,
           updatedAt: now,
           technique: input.technique,
           preparationMinutes: input.preparationMinutes,
@@ -1139,12 +1194,13 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
   );
 
   const addRealityCheck = useCallback(
-    async (input: RealityCheckInput) => {
+    async ({ submissionId, ...input }: RealityCheckInput) => {
       let created: LucidRealityCheck | null = null;
       await commit((current, now) => {
+        const previous = submissionId ? current.realityChecks.find(item => item.id === submissionId) : undefined;
         created = {
-          id: Crypto.randomUUID(),
-          occurredAt: now,
+          id: submissionId ?? Crypto.randomUUID(),
+          occurredAt: previous?.occurredAt ?? now,
           updatedAt: now,
           ...input,
           ...(input.observedDetail !== undefined
@@ -1239,11 +1295,12 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
   );
 
   const saveWeeklyReview = useCallback(
-    async (input: Omit<LucidWeeklyReview, 'id' | 'completedAt' | 'updatedAt'>) => {
+    async ({ submissionId, ...input }: WeeklyReviewInput) => {
       const next = await commit((current, now) => {
+        const previous = submissionId ? current.weeklyReviews.find(item => item.id === submissionId) : undefined;
         const review: LucidWeeklyReview = {
-          id: Crypto.randomUUID(),
-          completedAt: now,
+          id: submissionId ?? Crypto.randomUUID(),
+          completedAt: previous?.completedAt ?? now,
           updatedAt: now,
           ...input,
         };
@@ -1482,6 +1539,7 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
       completeOnboarding,
       updateAnalyticsConsent,
       updateAudioSafetyConsent,
+      updateNightProtection,
       updatePreferences,
       updateDreamAtlasPreferences,
       clearDreamAtlasPreferences,
@@ -1517,6 +1575,7 @@ function LucidTrainerProviderInner({ children }: { children: ReactNode }) {
       completeOnboarding,
       updateAnalyticsConsent,
       updateAudioSafetyConsent,
+      updateNightProtection,
       updatePreferences,
       updateDreamAtlasPreferences,
       clearDreamAtlasPreferences,

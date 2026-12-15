@@ -21,7 +21,7 @@ import { ScreenContainer, useWideConstrainedLayout } from '@/shared/ui/ScreenCon
 import { LucidArtStatusBar, type LucidArtStatusBarController } from '@/apps/lucid/core/ui/LucidArtStatusBar';
 import { LucidGlass } from '@/apps/lucid/core/ui/LucidGlass';
 import { LucidStatusBarVeil, VEIL_EDGE_FADE } from '@/apps/lucid/core/ui/LucidStatusBarVeil';
-import { getLucidPalette, LUCID_NIGHT_GROUND, LucidIcon, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { getLucidPalette, LUCID_NIGHT_GROUND, LucidIcon, LucidPress, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidReducedMotion } from '@/apps/lucid/core/hooks/useLucidReducedMotion';
 
@@ -32,10 +32,6 @@ const DISABLED_OPACITY = 0.45;
 
 // La barre d'onglets flotte à `max(insets.bottom, 10)` et mesure jusqu’à 84px : le contenu doit réserver de quoi passer dessous sans s'y cacher.
 export const LUCID_TAB_BAR_INSET = 92;
-
-// Les peintures d'en-tête fondent vers le fond à partir de la moitié environ :
-// au-dessus, l'horloge et la batterie restent sur la nuit et passent en clair.
-export const LUCID_HERO_DARK_SHARE = 0.5;
 
 export function LucidScreenHeader({
   eyebrow,
@@ -475,7 +471,7 @@ export function LucidPill({ label, tone = 'accent', icon }: { label: string; ton
   );
 }
 
-export function LucidProgressBar({ value, accessibilityLabel }: { value: number; accessibilityLabel?: string }) {
+export function LucidProgressBar({ value, accessibilityLabel, onArtwork }: { value: number; accessibilityLabel?: string; onArtwork?: boolean }) {
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
   const normalized = Math.max(0, Math.min(1, value));
@@ -484,9 +480,9 @@ export function LucidProgressBar({ value, accessibilityLabel }: { value: number;
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(normalized * 100) }}
-      style={[styles.progressTrack, { backgroundColor: palette.surfaceRaised }]}
+      style={[styles.progressTrack, { backgroundColor: onArtwork ? LucidScene.text + '38' : palette.surfaceRaised }]}
     >
-      <View style={[styles.progressFill, { backgroundColor: palette.accent, width: `${normalized * 100}%` }]} />
+      <View style={[styles.progressFill, { backgroundColor: onArtwork ? LucidScene.accent : palette.accent, width: `${normalized * 100}%` }]} />
     </View>
   );
 }

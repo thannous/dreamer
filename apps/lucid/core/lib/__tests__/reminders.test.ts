@@ -53,22 +53,34 @@ describe('Lucid Trainer reminder plans', () => {
     );
   });
 
-  it('stops the night-time WBTB reminder when the safety policy refuses WBTB', () => {
-    const wbtbReminder = (wakeSensitivity: 'not_sensitive' | 'sensitive') => {
+  it.each(['00:00', '22:30'])('pauses reminders for historical matching hours at %s', (time) => {
+    const state = createInitialLucidTrainerState({ now: 1, timeZone: 'Europe/Paris', locale: 'fr' });
+    state.preferences.notificationsEnabled = true;
+    state.onboarding.sleepSchedule = { bedtime: time, wakeTime: time, timeZone: 'Europe/Paris' };
+    expect(getLucidRealityReminderTimes({ wakeTime: time, bedtime: time, count: 12 })).toEqual([]);
+    expect(buildLucidReminderPlan(state, getLucidContent('fr')).reminders).toEqual([]);
+    expect(state.preferences.notificationsEnabled).toBe(true);
+    state.onboarding.sleepSchedule.wakeTime = '07:00';
+    expect(buildLucidReminderPlan(state, getLucidContent('fr')).reminders.some(({ enabled }) => enabled)).toBe(true);
+  });
+
+  it.each([1, 2, 3, 4, 5, 6, 7])('never infers a night reminder from WBTB session %i', (currentDay) => {
+    for (const wakeSensitivity of ['not_sensitive', 'sensitive'] as const) {
       const state = createInitialLucidTrainerState({ now: 1, timeZone: 'Europe/Paris', locale: 'en' });
       state.preferences.notificationsEnabled = true;
       state.onboarding.audioSafetyAccepted = true;
       state.onboarding.wakeSensitivity = wakeSensitivity;
       state.progress = [{
-        technique: 'wbtb', programId: 'wbtb', status: 'active', currentDay: 1,
+        technique: 'wbtb', programId: 'wbtb', status: 'active', currentDay,
         completedExerciseIds: [], practiceDates: [], startedAt: 1, completedAt: null, updatedAt: 1,
       }];
-      return buildLucidReminderPlan(state, getLucidContent('en')).reminders.find((reminder) => reminder.family === 'wbtb');
-    };
-
-    expect(wbtbReminder('not_sensitive')?.enabled).toBe(true);
-    // Fragile sleep blocks WBTB sessions: a reminder to wake up for one must not keep firing.
-    expect(wbtbReminder('sensitive')?.enabled).toBe(false);
+      const { reminders } = buildLucidReminderPlan(state, getLucidContent('en'));
+      expect(reminders.some((reminder) => reminder.family === 'wbtb')).toBe(false);
+      expect(reminders).toEqual(expect.arrayContaining([
+        expect.objectContaining({ family: 'bedtime', enabled: true }),
+        expect.objectContaining({ family: 'morning_review', enabled: true }),
+      ]));
+    }
   });
 
   it('keeps morning and bedtime reminders when mindful-pause reminders are zero', () => {

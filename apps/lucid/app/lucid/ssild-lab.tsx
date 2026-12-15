@@ -60,7 +60,7 @@ const COPY = {
     soundReady: 'A quiet cue can mark a change of sense. Text still leads.',
     recoveryTitle: 'Protect sleep instead',
     recoveryBody:
-      'Safety recovery is active, so this lab stays closed. Rest comes before SSILD tonight.',
+      'Recovery mode is on. The lab is paused so you can rest tonight.',
     recoveryAction: 'Back to programs',
     fullPlan: 'Full 5-minute cycle',
     reducedPlan: 'Shortened to protect sleep',
@@ -117,7 +117,7 @@ const COPY = {
     soundReady: 'Un signal discret peut marquer un changement de sens. Le texte reste prioritaire.',
     recoveryTitle: 'Protéger le sommeil d’abord',
     recoveryBody:
-      'Le mode récupération de sécurité est actif, donc ce laboratoire reste fermé. Le repos passe avant SSILD ce soir.',
+      'Le mode récupération est actif. Le laboratoire reste en pause ce soir pour vous laisser dormir.',
     recoveryAction: 'Retour aux programmes',
     fullPlan: 'Cycle complet de 5 minutes',
     reducedPlan: 'Raccourci pour protéger le sommeil',
@@ -174,7 +174,7 @@ const COPY = {
     soundReady: 'Una señal discreta puede marcar un cambio de sentido. El texto sigue al frente.',
     recoveryTitle: 'Proteger el sueño primero',
     recoveryBody:
-      'La recuperación de seguridad está activa, así que este laboratorio permanece cerrado. El descanso va antes que SSILD esta noche.',
+      'El modo de recuperación está activo. El laboratorio queda en pausa para que descanses esta noche.',
     recoveryAction: 'Volver a programas',
     fullPlan: 'Ciclo completo de 5 minutos',
     reducedPlan: 'Acortado para proteger el sueño',
@@ -231,7 +231,7 @@ const COPY = {
     soundReady: 'Ein leises Signal kann den Sinnwechsel markieren. Der Text führt weiter.',
     recoveryTitle: 'Schlaf zuerst schützen',
     recoveryBody:
-      'Die Sicherheits-Erholung ist aktiv, deshalb bleibt dieses Labor geschlossen. Ruhe kommt vor SSILD heute Nacht.',
+      'Der Erholungsmodus ist aktiv. Das Labor pausiert heute Abend, damit du dich ausruhen kannst.',
     recoveryAction: 'Zurück zu den Programmen',
     fullPlan: 'Voller 5-Minuten-Zyklus',
     reducedPlan: 'Zum Schutz des Schlafs verkürzt',
@@ -288,7 +288,7 @@ const COPY = {
     soundReady: 'Un segnale discreto può segnare un cambio di senso. Il testo resta in primo piano.',
     recoveryTitle: 'Proteggi prima il sonno',
     recoveryBody:
-      'Il recupero di sicurezza è attivo, quindi questo laboratorio resta chiuso. Il riposo viene prima di SSILD stasera.',
+      'La modalità di recupero è attiva. Il laboratorio è in pausa per lasciarti riposare questa notte.',
     recoveryAction: 'Torna ai programmi',
     fullPlan: 'Ciclo completo di 5 minuti',
     reducedPlan: 'Ridotto per proteggere il sonno',
@@ -648,6 +648,7 @@ export default function LucidSsildSensoryLabScreen() {
   const durationLabel = plannedDurationSeconds === 180 ? copy.durationReduced : copy.durationFull;
   const planLabel = plannedDurationSeconds === 180 ? copy.reducedPlan : copy.fullPlan;
   const objectOpacity = phase ? visualOpacity(phase.visual) : 0.72;
+  const showOverview = !recoveryBlocked && (!session || session.status === 'completed');
 
   return (
     <LucidScreen
@@ -665,12 +666,12 @@ export default function LucidSsildSensoryLabScreen() {
           </View>
         )
       }
-      subtitle={!session || session.status === 'completed' ? copy.subtitle : undefined}
+      subtitle={showOverview ? copy.subtitle : undefined}
       testID="lucid-ssild-lab"
       title={copy.title}
       trailing={<LucidIconAction icon="close" label={copy.close} onPress={() => void close()} />}
     >
-      {!session || session.status === 'completed' ? (
+      {showOverview ? (
       <LucidCard style={compact ? { ...styles.notice, ...styles.noticeCompact } : styles.notice}>
         <Text style={[styles.body, { color: palette.text }]}>{copy.disclaimer}</Text>
         <Text style={[styles.meta, { color: palette.textSecondary }]}>{durationLabel}</Text>
@@ -680,6 +681,7 @@ export default function LucidSsildSensoryLabScreen() {
 
       {recoveryBlocked ? (
         <LucidCard style={styles.notice} testID="lucid-ssild-lab-recovery">
+          <LucidGuideOrb reduceMotion size="compact" />
           <Text accessibilityRole="header" style={[styles.stepTitle, { color: palette.text }]}>
             {copy.recoveryTitle}
           </Text>
