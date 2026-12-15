@@ -4,6 +4,7 @@ import { tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-
 import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
 import { recordSkyFrames } from '../test-support/sky-frames';
+import { recordAndroidMemory } from '../test-support/android-memory';
 import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingHome, billingSettings, submitIosSearch, billingGuest, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, tapClearOfActionDock, dismissCaptureKeyboard, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
@@ -650,7 +651,7 @@ test('Dreamer release every destination opens in system dark mode', {
 // plays, so a count 15 s lower after 20 s in the background means it played meanwhile.
 test('Dreamer release sleep sound keeps its timer running in the background', {
   platforms: ['ios', 'android'], tags: ['native-sleep-sounds'], timeout: 240_000,
-}, async ({ app, screen, device }) => {
+}, async ({ app, screen, device, platform }) => {
   await onboardToCapture({ app, screen });
   await billingHome(screen);
   await screen.getByTestId('tab.explore', { visible: true }).tap();
@@ -669,7 +670,11 @@ test('Dreamer release sleep sound keeps its timer running in the background', {
     const [minutes, rest] = ((await remaining.textContent()) ?? '').split(':').map(Number);
     return minutes * 60 + rest;
   };
-  await billingTap(screen, 'sleep-playback-toggle');
+  // The button is already visible while the first sound is still loading.
+  const play = screen.getByTestId('sleep-playback-toggle', { visible: true });
+  await screen.scrollUntilVisible(play);
+  await expect(play).toBeEnabled({ timeout: 60_000 });
+  await tapWhenStill(play);
   // The sound downloads once, then plays and the countdown starts. While it plays the app hides
   // the choices from accessibility, so the countdown is the proof, in any language.
   await expect.poll(seconds, { timeout: 60_000 }).toBeLessThan(15 * 60);
@@ -683,6 +688,10 @@ test('Dreamer release sleep sound keeps its timer running in the background', {
   // The count shows on its next tick; a short wait cannot make up for 20 s that did not run.
   await expect.poll(async () => before - await seconds(), { timeout: 5_000 }).toBeGreaterThanOrEqual(15);
   await app.screenshot('release-sleep-sound-after-background');
+  if (platform === 'android' && process.env.E2E_ANDROID_MEMORY === '1') {
+    await recordAndroidMemory(device, 'dreamer');
+    await expect(remaining).toBeVisible();
+  }
   await billingTap(screen, 'sleep-playback-toggle');
   await expect(rain).toBeEnabled();
   await billingTap(screen, 'sleep-sounds-back', 'up');

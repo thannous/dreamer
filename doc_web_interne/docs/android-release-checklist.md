@@ -66,6 +66,29 @@ ont leurs [prérequis Java 17](../../scripts/README.md#local-android-prerequisit
 valeurs sensibles. Le gate strict final suit l'installation du candidat depuis
 Play Internal Testing.
 
+### Contrôler le DEX de chaque bundle
+
+Sur Dreamer, Lucid et Meditation, le hook EAS `eas-build-post-install` ajoute
+`verifyPlayDex` à la fin de `bundleRelease`. Installer la
+[CLI Android de Google](https://developer.android.com/tools/agents/android-cli)
+avec `android analyze` sur la machine de build. Vérifier un AAB local depuis
+la racine avec `npm run android:dex -- meditation chemin/app-release.aab`
+(premier argument possible aussi `noctalia` ou `lucid`).
+
+Le [contrôle](../../scripts/check-android-dex.js) refuse les données illisibles
+ou une mauvaise application. Au-delà de 10 000 000 octets de DEX non compressé,
+il faut au moins 25 % d'obscurcissement et 25 % pour chacune des autres mesures
+disponibles (optimisation et réduction). Conserver l'empreinte SHA-256 et les
+ratios avec la preuve de release. Comparer les valeurs dans l'explorateur de
+bundles de Play avant une promotion manuelle. Voir les
+[seuils de Google Play](https://support.google.com/googleplay/android-developer/answer/18852573).
+
+Le script `submit-internal` de Dreamer contrôle aussi le fichier du build EAS
+sélectionné avant tout envoi Android, y compris en simulation. Il utilise
+`curl` pour le téléchargement et supprime le fichier temporaire après analyse.
+Les envois directs hors des scripts du dépôt et les promotions dans Play Console
+ne déclenchent pas cette seconde vérification.
+
 Relever l'ID du build terminé, puis vérifier l'envoi sans le déclencher :
 
 ```bash

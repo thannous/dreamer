@@ -23,6 +23,7 @@
     "release:check": "node ../../scripts/mobile-release.js check --app meditation",
     "release:build": "node ../../scripts/mobile-release.js build --app meditation",
     "eas-build-pre-install": "node ../../scripts/mobile-release.js verify --app meditation",
+    "eas-build-post-install": "node ../../scripts/check-android-dex.js meditation --install",
     "test:testerarmy": "node ../../tools/e2e/run.mjs meditation web",
     "test:testerarmy:mobile": "node ../../tools/e2e/run.mjs mobile meditation",
     "agent-device:doctor": "node ../../tools/e2e/node_modules/agent-device/bin/agent-device.mjs doctor",
