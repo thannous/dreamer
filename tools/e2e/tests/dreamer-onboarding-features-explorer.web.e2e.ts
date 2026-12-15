@@ -71,7 +71,10 @@ test.describe('feature sheet previews', () => {
     // Noctalia is still answering: the button waits for the reply and its closing line.
     await expect(continueButton).toBeDisabled();
     await expect(reply(followup, 'What do you miss about that house?')).toBeVisible();
-    await expect(page.getByTestId('text.onboarding.dialogue.closing')).toBeVisible();
+    const keep = page.getByTestId('text.onboarding.dialogue.closing');
+    await expect(keep).toBeVisible();
+    await keep.click();
+    await expect(keep).toHaveAttribute('aria-checked', 'true');
     await expect(continueButton).toBeEnabled();
     await expect(page.getByTestId('btn.onboarding.story.skip')).toHaveCount(0);
     await page.getByTestId('btn.onboarding.story.back').click();
@@ -79,6 +82,10 @@ test.describe('feature sheet previews', () => {
     // A page already read keeps its button when the reader comes back to it.
     await page.getByTestId('btn.onboarding.story.next').click();
     await expectUnanswered();
+    // Choosing the same answer again starts a fresh reply and a fresh opt-in.
+    await home.click();
+    await expect(keep).toHaveAttribute('aria-checked', 'false');
+    await expect(continueButton).toBeEnabled();
     await leaveStories(page);
   });
 
@@ -105,12 +112,54 @@ test.describe('feature sheet previews', () => {
       })).toBe(true);
     }
     const followup = page.getByTestId('component.onboarding.dialogue.followup');
+    const keep = page.getByTestId('text.onboarding.dialogue.closing');
     await page.getByTestId('btn.onboarding.dialogue.home').click();
     await expect(reply(followup, 'What do you miss about that house?')).toBeVisible();
+    await keep.click();
+    await expect(keep).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('btn.onboarding.dialogue.start').click();
     await expect(reply(followup, question)).toBeVisible();
+    await expect(keep).toHaveAttribute('aria-checked', 'false');
+    await expect(keep).toBeEnabled();
     await page.screenshot({ path: testInfo.outputPath('explore-personal-association.png') });
     await leaveStories(page);
+  });
+
+  test('only an explicitly kept question follows the reader into the first draft, outside their words', async ({ page }) => {
+    await openDemo(page, 'explore');
+    await answerExample(page);
+    const keep = page.getByTestId('text.onboarding.dialogue.closing');
+    await expect(keep).toHaveRole('checkbox');
+    await expect(keep).toHaveAttribute('aria-checked', 'false');
+    await keep.click();
+    await expect(keep).toHaveAttribute('aria-checked', 'true');
+    await page.getByTestId('btn.onboarding.story.continue').click();
+    await page.getByTestId('btn.onboarding.path.memory').click();
+    await page.getByTestId('btn.onboarding.primary').click();
+    const note = page.getByTestId('recording-door-question');
+    const toggle = page.getByTestId('recording-door-question-toggle');
+    const draft = page.getByTestId('input.dreamTranscript');
+    await expect(note).toContainText('What do you miss about that house?');
+    await expect(draft).toHaveValue('');
+    await expect(page.getByTestId('btn.saveDream')).toBeDisabled();
+    await page.getByTestId('btn.recording.inputMode.voice').click();
+    await expect(page.getByTestId('capture-chat-thread').getByTestId('recording-door-question')).toBeVisible();
+    await expect(page.getByTestId('recording-conversation-answer')).toHaveValue('');
+    await toggle.click();
+    await expect(note).toHaveCount(0);
+    await page.getByTestId('btn.recording.inputMode.text').click();
+    await expect(note).toHaveCount(0);
+    const words = 'The sound of the sea came through the window.';
+    await draft.fill(words);
+    await toggle.click();
+    await expect(note).toContainText('What do you miss about that house?');
+    await expect(draft).toHaveValue(words);
+    await page.getByTestId('btn.recording.clearDream').click();
+    await expect(page.getByTestId('capture-clear-sheet')).toBeVisible();
+    await expect(draft).toHaveValue(words);
+    await page.getByTestId('capture-clear-confirm').click();
+    await expect(draft).toHaveValue('');
+    await expect(toggle).toHaveCount(0);
   });
 
   // The Explorer example waits for an answer: its button keeps its place before the answer
@@ -121,7 +170,11 @@ test.describe('feature sheet previews', () => {
     const before = await offset('btn.onboarding.story.continue');
     await answerExample(page);
     expect(Math.abs(await offset('btn.onboarding.story.continue') - before)).toBeLessThanOrEqual(1);
-    await leaveStories(page);
+    // Choosing an association alone does not carry its question.
+    await page.getByTestId('btn.onboarding.story.continue').click();
+    await page.getByTestId('btn.onboarding.primary').click();
+    await expect(page.getByTestId('input.dreamTranscript')).toBeEnabled();
+    await expect(page.getByTestId('recording-door-question-toggle')).toHaveCount(0);
   });
 
   // Product change (owner, 2026-10-24): once answered, the door stays in view where the screen

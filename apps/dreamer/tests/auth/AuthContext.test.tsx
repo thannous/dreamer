@@ -206,12 +206,12 @@ describe('AuthContext', () => {
 
     const handler = mockGetAuthChangeHandler();
     expect(typeof handler).toBe('function');
-    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?', 'symbols');
+    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?', { text: 'La porte ?', category: 'symbols' });
 
     await act(async () => {
       await handler?.({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} }, { access_token: 'token' });
     });
-    expect(getUnsentDraft('user-1:client:dream-a')).toEqual({ text: 'Pourquoi cette porte bleue ?', category: 'symbols' });
+    expect(getUnsentDraft('user-1:client:dream-a')).toEqual({ text: 'Pourquoi cette porte bleue ?', suggestion: { text: 'La porte ?', category: 'symbols' } });
 
     await act(async () => {
       await handler?.(null);

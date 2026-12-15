@@ -1,8 +1,64 @@
 // Historical exact UI assertions executed under the guarded TesterArmy engine.
+import { test as journey } from '@e2e-dev/web';
+import { expect as check } from 'e2e';
 import type { Page } from 'playwright/test';
+import { answerAiConsent, startGuest as startWithoutConsent } from '../dreamer-release-fixtures';
+import { webLocale } from '../web-engine';
+import { guardNetwork } from '../web-fixtures';
 import { answerSeal, createParityTest, expect, type ParityInfo, leaveOnboarding } from '../web-parity-fixtures';
 
 const test = createParityTest({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris' });
+
+// The historical parity fixture pre-grants AI permission and freezes the clock.
+// Here two fresh, separate entries must connect solely through their original text.
+journey('a guest rereads two dreams linked by a house without AI', {
+  tags: ['locale-en-US', 'first-star'], timeout: 180_000,
+  skip: webLocale !== 'en-US' ? 'Requires the English dictionary.' : false,
+}, async ({ app, screen, browser }) => {
+  const requests = await guardNetwork(browser, app);
+  await browser.setViewport({ width: 390, height: 844 });
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
+  await startWithoutConsent(app, screen, browser);
+  const first = 'I found a house beneath the stars.';
+  const next = 'The house now overlooks the sea.';
+  const visible = (id: string) => screen.getByTestId(id, { visible: true });
+  const save = async (text: string) => {
+    await visible('input.dreamTranscript').fill(text);
+    await visible('btn.saveDream').tap();
+  };
+  await save(first);
+  await answerAiConsent(screen, 'decline');
+  await visible('btn.savedDream.star').tap();
+  await check(visible('trends.section.sky')).toContainText('Your first star');
+  await visible('trends.period.7').tap();
+  await visible('tab.addDream').tap();
+  await save(next);
+  // With reduced motion the second save goes straight to the page, without the seal animation.
+  await visible('btn.savedDream.star').tap();
+  // One live sky, even when the previous dream was also opened from its star.
+  await check(screen.getByTestId('screen.trends')).toHaveCount(1);
+  await check(visible('trends.sky.pair')).toContainText('House');
+  await check(screen.getByTestId('trends.sky.pair.thread')).toHaveCount(1);
+  await check(screen.getByTestId('trends.preview.together')).toHaveCount(0);
+  await check.poll(() => browser.evaluate(() => {
+    const star = document.querySelector('[data-testid="trends.sky.ring"]')?.getBoundingClientRect();
+    return !!star && star.top >= 0 && star.bottom < innerHeight;
+  })).toBe(true);
+  await app.screenshot('two-stories-without-ai');
+  await visible('trends.sky.pair.toggle').tap();
+  await check(screen.getByTestId('trends.sky.pair.thread')).toHaveCount(0);
+  await check(screen.getByTestId('trends.sky.pair.read')).toHaveCount(0);
+  await visible('trends.sky.pair.toggle').tap();
+  await visible('trends.sky.pair.read').tap();
+  await check(visible('trends.preview.story.0')).toContainText(first);
+  await check(visible('trends.preview.story.1')).toContainText(next);
+  await visible('trends.preview.open.0').tap();
+  await check(visible('component.transcriptCard')).toContainText(first);
+  await check(screen.getByTestId('component.dreamDetail.readingZone')).toHaveCount(0);
+  await check(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
+  check(await browser.evaluate(() => localStorage.getItem('noctalia.aiConsent.v2'))).toBeNull();
+  check(requests).toEqual([]);
+});
 
 // The mock Plus journal holds 8 dreams, one every two nights back from 2 October 2026:
 // 5 analyzed, 3 not (failed, pending, never asked). Mystical, noir and calm hold two each.

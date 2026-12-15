@@ -270,7 +270,16 @@ jest.mock('@/shared/ui/AtmosphericBackground', () => ({
 // The page's paper grain is decorative art; these journeys only need the page.
 jest.mock('@/apps/dreamer/features/journal/ui/JournalPaper', () => ({ JournalPaper: () => null }));
 // The prepared analysis has its own tests; this page's saved moment never shows it.
-jest.mock('@/apps/dreamer/features/journal/ui/AnalysisPreviewCard', () => ({ AnalysisPreviewCard: () => null }));
+jest.mock('@/apps/dreamer/features/journal/ui/AnalysisPreviewCard', () => ({
+  AnalysisPreviewCard: function Preview({ onOfferChange }: { onOfferChange: (holds: boolean) => void }) {
+    const { useEffect } = require('react') as typeof import('react');
+    useEffect(() => {
+      onOfferChange(true);
+      return () => onOfferChange(false);
+    }, [onOfferChange]);
+    return <div data-testid="component.analysisPreview" />;
+  },
+}));
 // Leafing through the journal is a gesture around the page; these journeys only need the page.
 jest.mock('@/apps/dreamer/features/journal/ui/JournalPageTurner', () => ({
   JournalPageTurner: ({ children, newer, older, onTurn }: {
@@ -526,6 +535,7 @@ describe('journal detail saved confirmation route', () => {
     mockCanAnalyzeNow = true;
     mockQuotaLoading = false;
     require('expo-router').router.push.mockClear();
+    require('expo-router').router.dismissTo.mockClear();
     mockCanAnalyze.mockReset().mockResolvedValue(true);
     mockUser = { id: 'user-1' };
     mockQuotaStatus = null;
@@ -657,6 +667,48 @@ describe('journal detail saved confirmation route', () => {
     setup();
     await act(async () => { render(<JournalDetailScreen />); });
     expect(mockAnalyzeDream).not.toHaveBeenCalled();
+  });
+
+  it('visits the exact star of a saved dream without a theme, a reading or a prompt', async () => {
+    mockDreams = [buildDream({ theme: undefined, remoteId: 31 })];
+    mockPendingRecordingIntent = { savedDreamId: 42, phase: 'analysis_confirmation' };
+    render(<JournalDetailScreen />);
+    const star = screen.getByTestId(TID.Button.SavedDreamStar);
+    expect(screen.getByTestId(TID.Component.SavedDreamMoment).contains(star)).toBe(true);
+    expect(star.contains(screen.getByTestId(TID.Button.DreamDetailPrimaryCta))).toBe(false);
+    await act(async () => { fireEvent.click(star); });
+    expect(mockTransitionOnboarding).toHaveBeenCalledWith({ type: 'CLEAR_PENDING_INTENT' });
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith({
+      pathname: '/(tabs)/statistics', params: { star: '42', remoteId: '31', clientRequestId: 'persisted-original-42' },
+    });
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+    expect(mockRequestAiConsent).not.toHaveBeenCalled();
+  });
+
+  it('keeps the path to the sky on a reopened page without replaying the arrival', () => {
+    mockSearchParams = { id: '42' };
+    render(<JournalDetailScreen />);
+    expect(screen.queryByTestId(TID.Component.SavedDreamMoment)).toBeNull();
+    fireEvent.click(screen.getByTestId(TID.Button.SavedDreamStar));
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledTimes(1);
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+  });
+
+  it.each(['saved', 'reopened'])('keeps the star of a %s dream when the weekly preview holds the Plus offer', async (visit: string) => {
+    mockDreams = [buildDream({ remoteId: 31, syncState: 'clean' })];
+    if (visit === 'reopened') mockSearchParams = { id: '42' };
+    mockQuotaStatus = {};
+    mockQuotaUsage = { analysis: { used: 3, limit: 3, remaining: 0 } };
+    render(<JournalDetailScreen />);
+    expect(screen.getByTestId('component.analysisPreview')).toBeTruthy();
+    const star = screen.getByTestId(TID.Button.SavedDreamStar);
+    expect(Boolean(screen.queryByTestId(TID.Component.SavedDreamMoment)?.contains(star))).toBe(visit === 'saved');
+    await act(async () => { fireEvent.click(star); });
+    expect(require('expo-router').router.dismissTo).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: '/(tabs)/statistics', params: expect.objectContaining({ star: '42' }) }),
+    );
+    expect(mockAnalyzeDream).not.toHaveBeenCalled();
+    expect(mockRequestAiConsent).not.toHaveBeenCalled();
   });
 
   it('offers analysis after save without launching it until accepted', async () => {
@@ -1989,5 +2041,22 @@ it('does not report a decorative analysis as committed but reports the live read
   expect(mockMarkPerformance).not.toHaveBeenCalledWith('analysis.text_committed', expect.anything());
   view.rerender(<DreamAnalysisContent dream={dream} pending={false} />);
   expect(mockMarkPerformance).toHaveBeenCalledWith('analysis.text_committed', { trace: 1, reveal_delay_ms: 0 });
+  cleanup();
+});
+
+it('opens an editable answer from the live reading with only the invitation index in the link', () => {
+  const { DecorativeCopy } = require('@/apps/dreamer/features/journal/ui/DecorativeCopy');
+  const { DreamAnalysisContent } = require('@/apps/dreamer/features/journal/ui/DreamAnalysisContent');
+  const { router } = require('expo-router');
+  const dream = buildDream({ id: 123, remoteId: 456, clientRequestId: 'reflected', isAnalyzed: true,
+    analysisStatus: 'done', reflectionQuestions: ['What did you see?', 'What stayed with you?'] });
+  router.push.mockClear();
+  const view = render(<DecorativeCopy><DreamAnalysisContent dream={dream} pending={false} /></DecorativeCopy>);
+  expect(screen.queryByTestId('btn.dreamDetail.reflect.1')).toBeNull();
+  view.rerender(<DreamAnalysisContent dream={dream} pending={false} />);
+  fireEvent.click(screen.getByTestId('btn.dreamDetail.reflect.1'));
+  expect(router.push).toHaveBeenCalledTimes(1);
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/dream-chat/[id]',
+    params: { id: '123', remoteId: '456', clientRequestId: 'reflected', mode: 'reflection-1' } });
   cleanup();
 });

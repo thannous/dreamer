@@ -17,6 +17,7 @@ import {
 import { fullMoonMorningKey, fullMoonsBetween, isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
 import { buildSymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { getPeriodSymbols } from '../symbols';
+import { findSkyPair } from '../skyPair';
 import type { DreamAnalysis, DreamSymbolInsight } from '@/apps/dreamer/core/types';
 
 // A constellation must join only the dreams the sky shows, in the order they came: a line
@@ -96,6 +97,14 @@ describe('buildDreamSky', () => {
     // Measured from the period's start, the first star drawn would sit halfway across.
     expect(sky.stars[0].x).toBeLessThan(0.01);
     expect(sky.stars[MAX_SKY_STARS - 1].x).toBeGreaterThan(0.99);
+
+    const archive = buildDreamSky(dreams, range, [], dreams[0]);
+    expect(archive.page).toBe(1);
+    expect(archive.stars[0].dream).toBe(dreams[0]);
+    expect(archive.end).toBeLessThan(sky.start);
+    expect([...archive.stars, ...sky.stars].map(star => star.dream)).toEqual(dreams);
+    expect(buildDreamSky(dreams, range, [], 99).page).toBe(1);
+    expect(buildDreamSky(dreams, range, [], 0).stars[0].dream).toBe(dreams[MAX_SKY_STARS]);
   });
 
   // Meaningful where the clocks change: the owners' machines run on Europe/Paris, and
@@ -112,6 +121,48 @@ describe('buildDreamSky', () => {
       expect(sky.stars[0].x).toBeLessThan(1);
     }
   });
+});
+
+describe('private reading pairs', () => {
+  const range = { start: new Date(2026, 9, 1).getTime(), end: new Date(2026, 9, 16).getTime() };
+  const find = (dreams: DreamAnalysis[], anchor?: number) => findSkyPair(
+    buildDreamSky(dreams, range, []), buildSymbolIndex(dreams, 'fr'), 'fr', anchor,
+  );
+  const story = (day: number, transcript: string) => ({ ...night(day, [], false), transcript });
+
+  it('links explicit symbols first without promoting two dreams into statistical trends', () => {
+    const dreams = [night(1, [water]), night(2, [water]), story(3, 'Maison.'), story(4, 'Ma maison.')];
+    expect(find(dreams)).toEqual({ stars: [0, 1], reason: 'symbol', label: 'Eau' });
+    expect(find(dreams, 2)).toEqual({ stars: [2, 3], reason: 'word', label: 'Maison' });
+    expect(buildDreamSky(dreams, range, []).constellations).toHaveLength(0);
+  });
+
+  it('never pairs a dream with itself or a substring, an inferred theme, chat or private reflection', () => {
+    const a = { ...story(1, 'Une maison, ma maison.'), memory: { strongestFragment: 'place' as const } };
+    const b = { ...story(2, 'Une maisonnette.'), memory: a.memory,
+      interpretation: 'Maison', personalNotes: [{ id: 'a', text: 'Maison', createdAt: 1, updatedAt: 1 }] };
+    expect(find([a, b])).toBeNull();
+    expect(find([a, b, story(3, 'Mon école.')], 1)).toBeNull();
+    expect(find([story(1, 'Une porte bleue.'), story(2, 'Derrière la porte…')])).toEqual({
+      stars: [0, 1], reason: 'word', label: 'Porte',
+    });
+  });
+
+  it('pairs matching recurrence notes without revealing them or a personal symbol name', () => {
+    const memory = { recurrenceNote: 'Le bus de notre enfance' };
+    const dreams = [{ ...story(1, 'Mon rêve.'), memory }, { ...story(3, 'Un autre rêve.'), memory }];
+    expect(find(dreams)).toEqual({ stars: [0, 1], reason: 'memory' });
+    const personal = { name: 'Le nom de mon chat', key: 'name', meaning: 'Un souvenir.' };
+    expect(find([night(3, [personal]), night(4, [personal])])).toEqual({ stars: [0, 1], reason: 'symbol' });
+  });
+
+  it.each([['fr', 'maison'], ['en', 'house'], ['de', 'Haus'], ['pt', 'casa'], ['es', 'casa'], ['it', 'casa']] as const)(
+    'matches a whole place word without AI in %s', (lang, place) => {
+      const dreams = [story(1, place), story(2, place.toUpperCase() + '!')];
+      const sky = buildDreamSky(dreams, range, []);
+      expect(findSkyPair(sky, buildSymbolIndex(dreams, lang), lang)).toMatchObject({ stars: [0, 1], reason: 'word' });
+    },
+  );
 });
 
 // Left to right is time: the axis names the sky's first night, its middle and today, and

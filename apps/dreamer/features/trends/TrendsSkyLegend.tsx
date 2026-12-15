@@ -43,7 +43,7 @@ export const TrendsSkyAxis = memo(function TrendsSkyAxis({ sky, inset, t, format
           <Text className="text-caption font-sans text-ivory-muted" testID="trends.sky.axis.middle">{short(sky.middle)}</Text>
         </View>
       ) : null}
-      <Text className="text-caption font-sans text-ivory-muted">{t('trends.sky.axis.today')}</Text>
+      <Text className="text-caption font-sans text-ivory-muted">{sky.page ? short(sky.end) : t('trends.sky.axis.today')}</Text>
     </View>
   );
 });
@@ -88,9 +88,10 @@ const Item = ({ glyph, label, testID }: { glyph: React.ReactNode; label: string;
  * star's: it starts tonight's dream, the way a screen reader reaches it.
  */
 export const TrendsSkyLegend = memo(function TrendsSkyLegend({
-  sky, railShown, moonsShown, t, formatNumber, onOpenUnanalyzed, onCaptureDream,
+  sky, railShown, moonsShown, t, formatNumber, onOpenUnanalyzed, onCaptureDream, periodUnread,
 }: {
   sky: DreamSky;
+  periodUnread?: number;
   /** The nights' rail is drawn: its empty nights need a word then. */
   railShown: boolean;
   /** The full moons' rings are drawn on the rail. */
@@ -101,7 +102,9 @@ export const TrendsSkyLegend = memo(function TrendsSkyLegend({
   onCaptureDream: () => void;
 }) {
   const analyzed = sky.stars.some((star) => star.analyzed);
-  const unread = sky.stars.reduce((sum, star) => sum + (star.analyzed ? 0 : 1), 0);
+  const unread = periodUnread ?? sky.stars.reduce((sum, star) => sum + (star.analyzed ? 0 : 1), 0);
+  // The button leads to the journal for the entire period, including the other skies.
+  const unreadLabel = t(sky.page === undefined ? 'trends.sky.legend.to_analyze' : 'trends.sky.legend.period_to_analyze');
   const fullMoon = moonsShown || sky.stars.some((star) => star.fullMoon);
   const emptyNight = railShown && sky.nights.some((night) => !night.dreamt);
   const next = !sky.todayNoted;
@@ -113,13 +116,13 @@ export const TrendsSkyLegend = memo(function TrendsSkyLegend({
       {analyzed ? <View {...hidden}><Item glyph={<OnSky><StarGlyph analyzed size={GLYPH} /></OnSky>} label={t('trends.sky.legend.analyzed')} testID="trends.sky.legend.analyzed" /></View> : null}
       {unread > 0 ? (
         <PressableScale testID="trends.sky.legend.toAnalyze" onPress={onOpenUnanalyzed} accessibilityRole="button"
-          accessibilityLabel={t(unread === 1 ? 'trends.returns.to_analyze_label_one' : 'trends.returns.to_analyze_label', {
+          accessibilityLabel={sky.page !== undefined ? `${unreadLabel}, ${formatNumber(unread)}` : t(unread === 1 ? 'trends.returns.to_analyze_label_one' : 'trends.returns.to_analyze_label', {
             count: formatNumber(unread),
           })}
           className="min-h-[44px] flex-row items-center gap-1.5">
           <OnSky><StarGlyph analyzed={false} size={GLYPH} /></OnSky>
           <Text className="text-caption font-sans-medium text-champagne-on">
-            {t('trends.sky.legend.to_analyze')} · {formatNumber(unread)}
+            {unreadLabel} · {formatNumber(unread)}
           </Text>
         </PressableScale>
       ) : null}

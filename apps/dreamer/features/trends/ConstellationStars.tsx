@@ -9,6 +9,7 @@ import { SKY_PALETTE } from './DreamSkyBackdrop';
 
 const metal = getNoctaliaPalette('dark').collection;
 const bevelColors = [metal.gold.ink, metal.gold.frame[0], metal.gold.frame[2], metal.text];
+const silverColors = [metal.silver.ink, metal.silver.frame[0], metal.silver.frame[2], SKY_PALETTE.fullMoon.light];
 const corners = [[0, -1.14], [0.26, -0.24], [1, 0], [0.25, 0.26],
   [0, 1.14], [-0.24, 0.25], [-1, 0], [-0.25, -0.24]] as const;
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -66,17 +67,17 @@ export const ConstellationStars = memo(function ConstellationStars({ stars, widt
   const faces = useMemo(() => {
     const bevels: string[][] = [[], [], [], []];
     const outline: string[] = [];
-    const silver: string[] = [];
+    const silver: string[][] = [[], [], [], []];
     for (const { x, y, radius: r, analyzed } of stars) {
       const { shape, bevels: sides } = starFaces(x, y, r);
       if (analyzed === false) {
-        silver.push(shape);
+        sides.forEach((side, i) => silver[i].push(side));
         continue;
       }
       outline.push(shape);
       sides.forEach((side, i) => bevels[i].push(side));
     }
-    return { gold: bevels.map(face => face.join('')), outline: outline.join(''), silver: silver.join('') };
+    return { gold: bevels.map(face => face.join('')), outline: outline.join(''), silver: silver.map(face => face.join('')) };
   }, [stars]);
   const sweep = useSharedValue(0);
   const glintVisible = lit && !reduced && faces.outline.length > 0;
@@ -98,7 +99,9 @@ export const ConstellationStars = memo(function ConstellationStars({ stars, widt
           <Stop offset="1" stopColor={metal.text} stopOpacity={0} />
         </LinearGradient>
       </Defs>
-      {faces.silver ? <Path d={faces.silver} fill={metal.silver.ink} stroke={metal.silver.frame[0]} strokeWidth={0.55} /> : null}
+      {faces.silver[0] ? faces.silver.map((path, i) => (
+        <Path key={i} d={path} fill={silverColors[i]} stroke={silverColors[i]} strokeWidth={0.45} />
+      )) : null}
       {faces.outline ? <>
         <Path d={faces.outline} transform="translate(0 1.1)" fill={metal.gold.frame[3]} stroke={metal.gold.frame[3]} strokeWidth={0.8} />
         {faces.gold.map((path, i) => <Path key={i} d={path}

@@ -126,7 +126,7 @@ for (const mode of ['light', 'dark'] as const) {
     await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
     await app.screenshot(`native-reflection-${mode}`);
     await screen.getByTestId('btn.dreamCategory.symbols', { visible: true }).tap();
-    await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue(/symboliques/);
+    await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue('Quelle image de ce rêve mérite un deuxième regard ?');
     await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
     await screen.getByTestId('chat.button.send', { visible: true }).tap();
     await acceptAiConsent(screen, platform);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { act, fireEvent, render } from '@testing-library/react-native-legacy';
 import { describe, expect, it, jest } from '@jest/globals';
@@ -75,14 +75,46 @@ const t = (key: string, params?: Record<string, string | number>) => (key === 't
 const formatDate = (value: Date | number) => `day ${new Date(value).getDate()}`;
 
 type SkyProps = Partial<React.ComponentProps<typeof TrendsSky>>;
-const renderView = (props: SkyProps = {}) => render(
+const screenFor = (props: SkyProps = {}) => (
   <TrendsSky sky={sky} lit reduced={false} t={t} formatNumber={String} formatDate={formatDate}
     onOpenDream={jest.fn()} onOpenUnanalyzed={jest.fn()} onOpenSymbol={jest.fn()} nameOfSymbol={() => undefined}
-    onCaptureDream={jest.fn()} {...props} />,
+    onCaptureDream={jest.fn()} {...props} />
 );
+const renderView = (props: SkyProps = {}) => render(screenFor(props));
 const renderSky = (onOpenDream: (dream: DreamAnalysis) => void) => renderView({ onOpenDream }).getByTestId('trends.sky.canvas');
 
 describe('TrendsSky with a screen reader', () => {
+  it('keeps the web canvas and restores keyboard focus when a page button disappears', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const onChangePage = jest.fn();
+    const view = renderView({ sky: { ...sky, page: 0, total: 366 }, onChangePage });
+    const canvas = view.getByTestId('trends.sky.canvas');
+    const instance = view.UNSAFE_getAllByType(View).find(node => node.props.testID === 'trends.sky.canvas')!.instance;
+    const focus = jest.spyOn(instance, 'focus');
+    expect(focus).not.toHaveBeenCalled();
+    fireEvent.press(view.getByTestId('trends.sky.older'));
+    expect(onChangePage).toHaveBeenCalledWith(1);
+    view.rerender(screenFor({ sky: { ...sky, page: 1, total: 366, stars: [sky.stars[0]] }, onChangePage }));
+    expect(view.getByTestId('trends.sky.canvas')).toBe(canvas);
+    expect(canvas.props.accessibilityLabel).toContain('trends.sky.page page=2 total=2');
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces the new sky on native and keeps the unread link scoped to the period', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    const props = { onChangePage: jest.fn(), periodUnread: 366, onOpenUnanalyzed: jest.fn() };
+    const view = renderView({ ...props, sky: { ...sky, page: 0, total: 366 } });
+    fireEvent.press(view.getByTestId('trends.sky.older'));
+    view.rerender(screenFor({ ...props, sky: { ...sky, page: 1, total: 366, stars: [sky.stars[1]] } }));
+    expect(announce).toHaveBeenCalledWith(expect.stringContaining('trends.sky.page page=2 total=2'));
+    const link = view.getByTestId('trends.sky.legend.toAnalyze');
+    expect(link.props.accessibilityLabel).toBe('trends.sky.legend.period_to_analyze, 366');
+    fireEvent.press(link);
+    expect(props.onOpenUnanalyzed).toHaveBeenCalledTimes(1);
+    announce.mockRestore();
+  });
+
   it('starts on the newest dream, steps back to an older one and opens it', () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     const onOpenDream = jest.fn();
@@ -265,6 +297,91 @@ const tap = (view: ReturnType<typeof renderView>, x: number, y: number) => {
   fireEvent(stars, 'pressIn', touch(x, y));
   fireEvent.press(stars, touch(x, y));
 };
+
+describe('the first lights and a visit from the journal', () => {
+  it.each([false, true])('keeps the first unanalyzed, unthemed dream immediately tappable (reduced = %s)', (reduced: boolean) => {
+    const lone: DreamSky = { ...sky, stars: [sky.stars[1]], total: 1 };
+    const onOpenDream = jest.fn();
+    const view = renderView({ sky: lone, firstDream: true, firstNights: true, focusIndex: 0, onOpenDream, reduced });
+    layout(view);
+    expect(view.getByText('trends.sky.first')).toBeTruthy();
+    expect(view.getByText('trends.sky.hint')).toBeTruthy();
+    expect(view.getByTestId('trends.sky.arrival', hidden)).toBeTruthy();
+    expect(view.getByTestId('trends.sky.ring', hidden)).toBeTruthy();
+    expect(view.queryByTestId('trends.sky.axis', hidden)).toBeNull();
+    expect(onOpenDream).not.toHaveBeenCalled();
+    tap(view, 150, 280 * 0.43);
+    expect(onOpenDream).toHaveBeenCalledWith(newer);
+  });
+
+  it('requests immediate framing of the selected light just once with reduced motion', () => {
+    const bringIntoView = jest.fn();
+    const view = renderView({ firstNights: true, focusIndex: 1, reduced: true, bringIntoView });
+    layout(view);
+    expect(bringIntoView).toHaveBeenCalledWith(expect.anything(), expect.any(Function), 280 * 0.29);
+    layout(view);
+    expect(bringIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the two stories and follows the selected constellation at a shared star', () => {
+    const fourth = dream(16, 'Night garden');
+    const crossing: DreamSky = {
+      ...linked, total: 4, stars: [...linked.stars, { ...linked.stars[2], dream: fourth }],
+      constellations: [linked.constellations[0], { symbol: symbol('moon', 'Moon'), stars: [2, 3] }],
+    };
+    const onReadTogether = jest.fn();
+    const view = renderView({ sky: crossing, focusIndex: 2, onReadTogether,
+      pair: { stars: [2, 3], reason: 'symbol', label: 'Moon' } });
+    expect(view.getByTestId('trends.sky.caption', hidden).props.accessibilityLabel).toContain('symbol=Water count=3');
+    expect(view.getByText('trends.sky.pair.symbol symbol=Water')).toBeTruthy();
+    expect(view.getByText('The tide')).toBeTruthy();
+    const read = () => view.getByTestId('trends.sky.pair.read');
+    expect(read().props.accessibilityLabel).toContain('The tide, day 14, The key, day 15');
+    fireEvent.press(read());
+    expect(onReadTogether).toHaveBeenLastCalledWith(second, third);
+    fireEvent.press(view.getByTestId('trends.sky.constellation.d.moon'));
+    expect(read().props.accessibilityLabel).toContain('The key, day 15, Night garden, day 16');
+    fireEvent.press(read());
+    expect(onReadTogether).toHaveBeenLastCalledWith(third, fourth);
+    view.rerender(screenFor({ sky: crossing, focusIndex: 0, onReadTogether }));
+    fireEvent.press(view.getByTestId('trends.sky.constellation.d.water'));
+    fireEvent.press(read());
+    expect(onReadTogether).toHaveBeenLastCalledWith(first, second);
+  });
+
+  it('starts on the requested older entry and steps to its neighbour with the same timestamp', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const a = { ...older, remoteId: 7 };
+    const b = { ...older, remoteId: 8, title: 'The other dream' };
+    const onOpenDream = jest.fn();
+    const view = renderView({
+      sky: { ...sky, stars: [{ ...sky.stars[0], dream: a }, { ...sky.stars[1], dream: b }] },
+      firstNights: true, focusIndex: 0, onOpenDream,
+    });
+    layout(view);
+    fireEvent.press(view.getByTestId('trends.sky.focus'));
+    expect(onOpenDream).toHaveBeenLastCalledWith(a);
+    fireEvent(view.getByTestId('trends.sky.canvas'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    fireEvent(view.getByTestId('trends.sky.canvas'), 'accessibilityTap');
+    expect(onOpenDream).toHaveBeenLastCalledWith(b);
+  });
+
+  it('hides the suggestion and its thread together and only opens both texts when requested', () => {
+    const onReadTogether = jest.fn();
+    const view = renderView({ firstNights: true, focusIndex: 1, reduced: true, onReadTogether,
+      pair: { stars: [0, 1], reason: 'word', label: 'House' } });
+    layout(view);
+    expect(view.getByTestId('trends.sky.pair.thread', hidden)).toBeTruthy();
+    expect(view.getByText('trends.sky.pair.word word=House')).toBeTruthy();
+    fireEvent.press(view.getByTestId('trends.sky.pair.toggle'));
+    expect(view.queryByTestId('trends.sky.pair.thread', hidden)).toBeNull();
+    expect(view.queryByTestId('trends.sky.pair.read')).toBeNull();
+    expect(onReadTogether).not.toHaveBeenCalled();
+    fireEvent.press(view.getByTestId('trends.sky.pair.toggle'));
+    fireEvent.press(view.getByTestId('trends.sky.pair.read'));
+    expect(onReadTogether).toHaveBeenCalledWith(older, newer);
+  });
+});
 
 // Until a dream is noted today, the sky keeps today's place for the star to come: a reason
 // to come back each morning, and a way to note tonight's dream, for a finger and a screen reader.
@@ -510,6 +627,13 @@ describe('TrendsSky share', () => {
 
 // The poster tells the period and its counts, never a dream's title, and has no star to come.
 describe('TrendsSkyPoster', () => {
+  it('leaves personal symbol names off the shareable poster', () => {
+    const privateSky: DreamSky = { ...sky, constellations: [{
+      symbol: { ...symbol('home', 'Private address'), kind: 'personal' }, stars: [0, 1],
+    }] };
+    const view = render(<TrendsSkyPoster sky={privateSky} period="p" t={t} formatNumber={String} />);
+    expect(view.queryByText('Private address', hidden)).toBeNull();
+  });
   it('shows the period, the title, the counts and the constellations, and no star to come', () => {
     const view = render(<TrendsSkyPoster sky={allAnalyzed} period="8 nov. – 7 déc." t={t} formatNumber={String} />);
     expect(view.getByText('8 nov. – 7 déc.', hidden)).toBeTruthy();
@@ -521,8 +645,8 @@ describe('TrendsSkyPoster', () => {
     expect(view.queryByText('The flooded hall', hidden)).toBeNull();
   });
 
-  it('counts a single dream and leaves the constellations out when none formed', () => {
-    const lone: DreamSky = { ...sky, stars: [sky.stars[0]], total: 1 };
+  it('counts only the displayed dream on the second poster of 366 dreams', () => {
+    const lone: DreamSky = { ...sky, stars: [sky.stars[0]], page: 1, total: 366 };
     const view = render(<TrendsSkyPoster sky={lone} period="p" t={t} formatNumber={String} />);
     expect(view.getByTestId('trends.sky.poster.stats', hidden).props.children).toBe('trends.sky.poster.dreams_one count=1');
   });

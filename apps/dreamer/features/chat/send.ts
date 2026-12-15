@@ -42,6 +42,27 @@ export type DreamChatSendResult =
 
 const IDLE: DreamChatSendState = { status: 'idle' };
 
+/** A retry replaces its optimistic question and error. The server allowance
+ * still applies, even when replacing the last local slot. */
+export function chatTurnAllowance(
+  messages: ChatMessage[], limit: number | null, serverRemaining: number | null,
+  retry?: { clientRequestId?: string; errorId?: string },
+) {
+  const baseMessages = retry ? messages.filter((message, index) => {
+    if (message.id === retry.errorId) return false;
+    if (!retry.clientRequestId) return true;
+    if (message.role === 'user') {
+      const reply = messages[index + 1];
+      return message.id !== retry.clientRequestId || (reply?.role === 'model' && !reply.meta?.isError);
+    }
+    return !message.meta?.isError || messages[index - 1]?.id !== retry.clientRequestId;
+  }) : messages;
+  const used = baseMessages.filter(message => message.role === 'user').length;
+  const remaining = limit === null ? Number.POSITIVE_INFINITY
+    : Math.max(0, Math.min(limit - used, serverRemaining ?? Number.POSITIVE_INFINITY));
+  return { baseMessages, used, remaining };
+}
+
 /** One admitted chat turn: identity, optional sync, reply and durable history. */
 export function createDreamChatSend() {
   const { getSnapshot, subscribe, publish } = createExternalStore(IDLE);

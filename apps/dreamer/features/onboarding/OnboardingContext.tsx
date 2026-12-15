@@ -22,6 +22,7 @@ import {
   type OnboardingState,
 } from '@/apps/dreamer/features/onboarding/state';
 import { markPerformance } from '@/shared/platform/performanceTrace';
+import { createDoorQuestion } from './doorQuestion';
 
 export type OnboardingContextValue = {
   state: OnboardingState;
@@ -29,6 +30,7 @@ export type OnboardingContextValue = {
   persisting: boolean;
   error: Error | null;
   scope: OnboardingScope;
+  doorQuestion: ReturnType<typeof createDoorQuestion>;
   transition: (event: OnboardingEvent) => Promise<OnboardingState>;
   continueForSession: (reason?: OnboardingPath | 'skip') => void;
   reload: () => Promise<OnboardingState>;
@@ -67,6 +69,7 @@ export function OnboardingProvider({ children }: React.PropsWithChildren) {
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id;
   const scope = useMemo<OnboardingScope>(() => toAccountScope(userId), [userId]);
+  const doorQuestion = useMemo(() => createDoorQuestion(scope), [scope]);
   const [state, setState] = useState<OnboardingState>(() => getDefaultOnboardingState());
   const [loadedScope, setLoadedScope] = useState<OnboardingScope | null>(null);
   const [loading, setLoading] = useState(true);
@@ -229,6 +232,7 @@ export function OnboardingProvider({ children }: React.PropsWithChildren) {
       persisting: scopeReady && persisting,
       error: scopeReady ? error : null,
       scope,
+      doorQuestion,
       transition,
       continueForSession,
       reload,
@@ -236,6 +240,7 @@ export function OnboardingProvider({ children }: React.PropsWithChildren) {
     [
       authLoading,
       continueForSession,
+      doorQuestion,
       error,
       reload,
       loading,

@@ -1,4 +1,4 @@
-import React, { useState, type ComponentProps } from 'react';
+import React, { useEffect, useState, type ComponentProps } from 'react';
 import { Image } from 'expo-image';
 import { AccessibilityInfo, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
@@ -14,6 +14,7 @@ import { Sheen } from './story/Sheen';
 import { StorySwap } from './story/StorySwap';
 import { TypingDots, WordReveal, afterTyping, wordRevealDuration } from './story/StoryText';
 import { TypeScale } from '@/shared/design/typeScale';
+import type { DoorAssociation } from './doorQuestion';
 
 /** Beats of the dialogue scenes, in milliseconds from the slide's arrival. */
 export const EXPLORE_BEATS = {
@@ -23,8 +24,11 @@ export const EXPLORE_BEATS = {
   subtitles: [2500, 2100, 2400],
 } as const;
 
-type Association = 'start' | 'home';
-const ASSOCIATIONS: Association[] = ['start', 'home'];
+const ASSOCIATIONS: DoorAssociation[] = ['start', 'home'];
+export type QuestionChoice = {
+  kept: DoorAssociation | undefined;
+  onChange: (choice?: DoorAssociation) => void;
+};
 /** The blue door of "Cette nuit", in the 800 px painting so it stays sharp this large. */
 const STAIRCASE = require('../../../../docs-src/static/img/dreams/staircase-800w.webp');
 /** The example in order: the door and its question, then the two answers, one after the other. */
@@ -64,17 +68,18 @@ const EXAMPLE_BOTTOM = 8;
  * chosen in advance; once the reader picks one, Noctalia answers it and the story
  * can go on. `onAnswer` gives how long that reply takes to be told.
  */
-function DialogueExample({ tokens, stageHeight, onAnswer }: {
+function DialogueExample({ tokens, stageHeight, onAnswer, questionChoice }: {
   tokens: NoctaliaDesignTokens; stageHeight: number; onAnswer?: (replyDuration: number) => void;
+  questionChoice?: QuestionChoice;
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  const [association, setAssociation] = useState<Association | null>(null);
+  const [association, setAssociation] = useState<DoorAssociation | null>(null);
   const { fontScale } = useWindowDimensions();
   const compact = compactDialogue(stageHeight, fontScale);
   const followup = association ? t(`onboarding.story.explore.followup_${association}`) : '';
   const replyEnd = afterTyping(EXPLORE_BEATS.typing) + wordRevealDuration(followup, REPLY_STAGGER);
-  const choose = (next: Association) => {
+  const choose = (next: DoorAssociation) => {
     if (next === association) return;
     setAssociation(next);
     const text = t(`onboarding.story.explore.followup_${next}`);
@@ -164,12 +169,41 @@ function DialogueExample({ tokens, stageHeight, onAnswer }: {
         <WordReveal text={followup} delay={afterTyping(EXPLORE_BEATS.typing)} stagger={REPLY_STAGGER} align="left"
           style={[styles.message, { color: tokens.text.primary }]} />
       </Bubble> : null}
-      {/* The question is left with the reader: the first dream may bring its answer. */}
+      {/* Only the first visit can carry the question into a new capture. */}
       {association ? <StoryScene key={`closing-${association}`} delay={reduced ? 0 : replyEnd}>
-        <Text style={[styles.closing, { color: tokens.accent.text }]} testID="text.onboarding.dialogue.closing">{t('onboarding.story.explore.closing')}</Text>
+        {questionChoice ? <KeepQuestion choice={questionChoice} association={association} tokens={tokens} delay={reduced ? 0 : replyEnd} />
+          : <Text style={[styles.closing, { color: tokens.accent.text }]} testID="text.onboarding.dialogue.closing">{t('onboarding.story.explore.closing')}</Text>}
       </StoryScene> : null}
     </View>
   </View>;
+}
+
+function KeepQuestion({ choice, association, tokens, delay }: {
+  choice: QuestionChoice; association: DoorAssociation; tokens: NoctaliaDesignTokens; delay: number;
+}) {
+  const { t } = useTranslation();
+  // The closing line holds its space while the reply is typed. An invisible
+  // checkbox must not accept a stray tap or a screen reader's focus.
+  const [ready, setReady] = useState(delay === 0);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setReady(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay, ready]);
+  const checked = choice.kept === association;
+  const title = t('onboarding.story.explore.keep');
+  const hint = t('onboarding.story.explore.keep_hint');
+  return <PressableScale accessibilityRole="checkbox" aria-checked={checked} accessibilityState={{ checked }}
+    accessibilityLabel={`${title}. ${hint}`}
+    disabled={!ready} aria-hidden={!ready} onPress={() => choice.onChange(checked ? undefined : association)}
+    style={styles.keep} testID="text.onboarding.dialogue.closing">
+    <ChoiceMark checkbox selected={checked} size={22} checkSize={12} ring={tokens.accent.text} fill={tokens.accent.text}
+      check={tokens.text.onAccent} />
+    <View style={styles.keepCopy}>
+      <Text style={[styles.keepLabel, { color: tokens.accent.text }]}>{title}</Text>
+      <Text style={[styles.keepHint, { color: tokens.text.secondary }]}>{hint}</Text>
+    </View>
+  </PressableScale>;
 }
 
 /**
@@ -194,14 +228,15 @@ function Bubble({ speaker, delay, style, children, ...props }: ComponentProps<ty
   }]}>{children}</Animated.View>;
 }
 
-export function DialogueStory({ step, tokens, onAnswer, stageHeight }: {
+export function DialogueStory({ step, tokens, onAnswer, stageHeight, questionChoice }: {
   step: number; tokens: NoctaliaDesignTokens; stageHeight: number;
   /** In the example, called when the reader picks an answer, with how long Noctalia's reply takes. */
   onAnswer?: (replyDuration: number) => void;
+  questionChoice?: QuestionChoice;
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  if (step === STORY_DEMO_STEP) return <DialogueExample tokens={tokens} stageHeight={stageHeight} onAnswer={onAnswer} />;
+  if (step === STORY_DEMO_STEP) return <DialogueExample tokens={tokens} stageHeight={stageHeight} onAnswer={onAnswer} questionChoice={questionChoice} />;
   return <View style={[styles.root, styles.storyRoot, { height: stageHeight }]}>
     <View style={styles.doorSpot}>
       {/* The door is what each question is about: light gathers around it, once, as the
@@ -269,5 +304,9 @@ const styles = StyleSheet.create({
   choiceSlot: { flex: 1 },
   choice: { flex: 1, overflow: 'hidden', minHeight: 64, paddingHorizontal: 12, paddingVertical: 12, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   choiceText: { flex: 1, fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, lineHeight: 19 },
+  keep: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 10 },
+  keepCopy: { flexShrink: 1 },
+  keepLabel: { fontFamily: Fonts.outfit.medium, ...TypeScale.body },
+  keepHint: { fontFamily: Fonts.lora.regularItalic, ...TypeScale.bodySm },
   closing: { fontFamily: Fonts.fraunces.regular, fontStyle: 'italic', fontSize: TypeScale.body.fontSize, lineHeight: 22, textAlign: 'center', paddingHorizontal: 8 },
 });

@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, type CSSStyle } from 
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { EASE, EASING } from '@/shared/ui/motion/motion';
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { spreadStars, type DreamSky, type SkyConstellation } from '@/apps/dreamer/features/trends/sky';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
@@ -26,20 +27,25 @@ export type Placed = { dream: DreamAnalysis; x: number; y: number; analyzed: boo
  * `withNext`, today's empty star takes its place among them, so it never sits on one
  * either; the shared poster leaves it out.
  */
-export function placeStars(sky: DreamSky, width: number, withNext: boolean): { placed: Placed[]; next: Spot | null } {
+export function placeStars(sky: DreamSky, width: number, withNext: boolean, closeUp = false): { placed: Placed[]; next: Spot | null } {
   const right = Math.max(INSET_X, width - INSET_X);
   const joined = new Set(sky.constellations.flatMap((constellation) => constellation.stars));
+  // The first lights form a small arc over the horizon. This view has no time axis:
+  // even two dreams recorded minutes apart are far enough apart to tap separately.
+  const count = sky.stars.length;
   const drawn: Placed[] = sky.stars.map((star, index) => ({
     dream: star.dream,
-    x: INSET_X + star.x * (right - INSET_X),
-    y: INSET_Y + star.y * (SKY_HEIGHT - 2 * INSET_Y),
+    x: INSET_X + (closeUp ? (index + 1) / (count + 1) : star.x) * (right - INSET_X),
+    y: closeUp ? SKY_HEIGHT * (count === 1 ? 0.43 : index === 1 ? 0.29 : 0.53 + star.y * 0.1)
+      : INSET_Y + star.y * (SKY_HEIGHT - 2 * INSET_Y),
     analyzed: star.analyzed,
-    radius: (joined.has(index) ? 9 : star.analyzed ? 6.4 : 3.7) * (1 + 0.2 * Math.cos(star.y * 97)),
+    radius: closeUp ? (count === 1 ? 16 : 12)
+      : (joined.has(index) ? 9 : star.analyzed ? 6.4 : 5.5) * (1 + 0.2 * Math.cos(star.y * 97)),
     fullMoon: star.fullMoon,
   }));
   const today: Spot | null = withNext && !sky.todayNoted ? {
     x: INSET_X + sky.todayX * (right - INSET_X),
-    y: INSET_Y + NEXT_HEIGHT * (SKY_HEIGHT - 2 * INSET_Y),
+    y: closeUp ? INSET_Y : INSET_Y + NEXT_HEIGHT * (SKY_HEIGHT - 2 * INSET_Y),
     radius: NEXT_STAR_RADIUS,
   } : null;
   const spread = spreadStars<Spot>(today ? [...drawn, today] : drawn,
@@ -74,6 +80,11 @@ const StarGroup = memo(function StarGroup({ placed, width, lit, reduced, focus, 
           <Stop offset="0.48" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0.18} />
           <Stop offset="1" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0} />
         </RadialGradient>
+        <RadialGradient id={`silver-${id}`} cx="50%" cy="50%" rx="50%" ry="50%">
+          <Stop offset="0" stopColor={SKY_PALETTE.title} stopOpacity={0.88} />
+          <Stop offset="0.28" stopColor={SKY_PALETTE.fullMoon.light} stopOpacity={0.38} />
+          <Stop offset="1" stopColor={SKY_PALETTE.fullMoon.light} stopOpacity={0} />
+        </RadialGradient>
         {halo ? (
           <RadialGradient id={`sky-halo-${id}`} cx="50%" cy="50%" rx="50%" ry="50%">
             <Stop offset="0" stopColor={SKY_PALETTE.listeningHalo} stopOpacity={0.34} />
@@ -82,13 +93,14 @@ const StarGroup = memo(function StarGroup({ placed, width, lit, reduced, focus, 
         ) : null}
       </Defs>
       {halo ? placed.map((star) => (
-        <Circle key={star.dream.id} testID="trends.sky.halo" cx={star.x} cy={star.y} r={star.radius * 5.5} fill={`url(#sky-halo-${id})`} />
+        <Circle key={getDreamIdentityKey(star.dream)} testID="trends.sky.halo" cx={star.x} cy={star.y} r={star.radius * 5.5} fill={`url(#sky-halo-${id})`} />
       )) : null}
-      {placed.map((star) => star.analyzed && (
-        <Circle key={star.dream.id} cx={star.x} cy={star.y} r={star.radius * 3.2} fill={`url(#${corona})`} />
+      {placed.map((star) => (
+        <Circle key={getDreamIdentityKey(star.dream)} cx={star.x} cy={star.y} r={star.radius * 3.2}
+          fill={`url(#${star.analyzed ? corona : `silver-${id}`})`} />
       ))}
       {placed.map((star) => star.fullMoon && (
-        <Circle key={star.dream.id} cx={star.x} cy={star.y} r={star.radius + 5}
+        <Circle key={getDreamIdentityKey(star.dream)} cx={star.x} cy={star.y} r={star.radius + 5}
           fill="none" stroke={SKY_PALETTE.fullMoon.rim} strokeWidth={1.2} />
       ))}
       <ConstellationStars stars={placed} width={width} height={SKY_HEIGHT} lit={lit} reduced={reduced} focus={focus} />
@@ -137,11 +149,12 @@ export const StarField = memo(function StarField({ placed, width, lit, reduced, 
 });
 
 /** One constellation on its own layer, so choosing it fades layers without redrawing a star. */
-export const ConstellationLayer = memo(function ConstellationLayer({ constellation, placed, width, order, lit, still, reduced, opacity }: {
+export const ConstellationLayer = memo(function ConstellationLayer({ constellation, placed, width, order, lit, still, reduced, opacity, delay = 160 }: {
   constellation: SkyConstellation;
   placed: readonly Placed[];
   width: number;
   order: number;
+  delay?: number;
   lit: boolean;
   /** Drawn whole at once, without the thread's draw. */
   still: boolean;
@@ -159,7 +172,7 @@ export const ConstellationLayer = memo(function ConstellationLayer({ constellati
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, highlight] as StyleProp<ViewStyle>}>
       <Svg width={width} height={SKY_HEIGHT}>
-        <ConstellationThread points={points} ink={SKY_PALETTE.accent} lit={lit} still={still} delay={160 + order * 95} />
+        <ConstellationThread points={points} ink={SKY_PALETTE.accent} lit={lit} still={still} delay={delay + order * 95} />
       </Svg>
     </Animated.View>
   );

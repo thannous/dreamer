@@ -109,6 +109,11 @@ function DreamCategoriesScreen() {
               style={[styles.description, { color: tokens.text.secondary }]}>{t('dream_categories.exchange_saved')}</Text>
           </View> : null}
 
+          {/* Keep the recap with the exchange it follows, before any new questions wrap. */}
+          <Exploration360Panel hasSynthesis={status.hasSynthesis} canGenerateSynthesis={status.canGenerateSynthesis}
+            onSynthesisPress={openSynthesis} synthesisDisabled={!subscriptionReady} requiresPlus={!canUseSynthesis}
+            onReadSynthesisPress={openChat} variant="reflection" style={styles.recap} />
+
           <Text accessibilityRole="header" style={[styles.question, { color: tokens.text.primary }]}>{t('dream_categories.explore_angle')}</Text>
           <View>
             {status.progress.axes.map((axis, index) => {
@@ -116,7 +121,7 @@ function DreamCategoriesScreen() {
               return <React.Fragment key={axis.id}>
                 {index > 0 ? <View style={[styles.separator, { backgroundColor: tokens.surface.border }]} /> : null}
                 <Pressable testID={TID.Button.DreamCategory(axis.id)} accessibilityRole="button" accessibilityLabel={t(axis.titleKey)}
-                  accessibilityHint={axis.completed ? t('dream_categories.resume_hint') : t(axis.descriptionKey)}
+                  accessibilityHint={axis.completed ? t('dream_categories.resume_hint') : `${t(axis.promptKey)} ${t('dream_chat.draft.hint')}`}
                   onPress={() => axis.completed ? openChat() : router.push({ pathname: '/dream-chat/[id]', params: { ...getDreamRouteParams(dream), category: axis.id } })}
                   style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
                   <IconSymbol name={CATEGORY_ICONS[axis.id]} size={24} color={iconColor} />
@@ -125,17 +130,13 @@ function DreamCategoriesScreen() {
                       <Text style={[styles.rowTitle, { color: tokens.text.primary }]}>{t(axis.titleKey)}</Text>
                       {axis.completed ? <Text style={[styles.resume, { color: tokens.accent.text }]}>{t('dream_categories.resume')}</Text> : null}
                     </View>
-                    <Text style={[styles.description, { color: tokens.text.secondary }]}>{t(axis.descriptionKey)}</Text>
+                    <Text style={[styles.description, { color: tokens.text.secondary }]}>{t(axis.completed ? axis.descriptionKey : axis.promptKey)}</Text>
                   </View>
                   <IconSymbol name="chevron.right" size={18} color={tokens.accent.text} />
                 </Pressable>
               </React.Fragment>;
             })}
           </View>
-
-          <Exploration360Panel hasSynthesis={status.hasSynthesis} canGenerateSynthesis={status.canGenerateSynthesis}
-            onSynthesisPress={openSynthesis} synthesisDisabled={!subscriptionReady} requiresPlus={!canUseSynthesis}
-            onReadSynthesisPress={openChat} variant="reflection" style={styles.recap} />
 
           <Pressable onPress={openChat} testID={TID.Button.DreamFreeChat} accessibilityRole="button"
             style={({ pressed }) => [styles.openChat, pressed && styles.pressed]}>

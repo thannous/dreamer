@@ -117,8 +117,10 @@ test('reflection preserves the artwork across themes and offers a recap after on
   await expect(screen.getByTestId('analysis.reading.body')).toBeVisible();
   await screen.getByTestId('analysis.reading.close').tap();
   await screen.getByTestId('btn.dreamCategory.symbols').tap();
-  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue(/symboliques/);
-  await screen.getByTestId('chat.button.send', { visible: true }).tap();
+  const composer = screen.getByTestId('chat.input.message', { visible: true });
+  const send = screen.getByTestId('chat.button.send', { visible: true });
+  await expect(composer).toHaveValue('Quelle image de ce rêve mérite un deuxième regard ?');
+  await send.tap();
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
   await screen.getByRole('button', { name: 'Retour', exact: true }).tap();
   await expect(categories).toBeVisible();
@@ -127,6 +129,8 @@ test('reflection preserves the artwork across themes and offers a recap after on
   await expect.poll(() => viewportRatio(browser, 'btn.exploration360.synthesis')).toBeGreaterThan(0);
   await app.screenshot('reflection-light.png');
   await screen.getByTestId('btn.exploration360.synthesis').tap();
+  await expect(composer).toHaveValue('Fais le point sur ce rêve à partir de nos échanges. Quelles émotions les traversent ? Laisse-moi une question à garder pour la journée.');
+  await send.tap();
   await expect(screen.getByTestId('text.reflection.recapCurrent', { visible: true })).toBeVisible();
   await screen.getByRole('button', { name: 'Retour', exact: true }).tap();
   await expect(categories).toBeVisible();
@@ -143,7 +147,7 @@ test('reflection stays usable with failed artwork on a narrow screen', options, 
     await expect.poll(() => viewportRatio(browser, `btn.dreamCategory.${angle}`)).toBeGreaterThan(0);
   }
   await screen.getByTestId('btn.dreamCategory.emotions').tap();
-  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue(/emotional landscape/);
+  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue('What might have moved me in this dream?');
   await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
   await screen.getByRole('button', { name: 'Back', exact: true }).tap();
@@ -178,7 +182,7 @@ test('reflection shows the completed exchange and original artwork in explicit d
   await browser.emulateMedia({ colorScheme: 'light' });
   await appearance(fixtures, 'dark');
   await screen.getByTestId('btn.dreamCategory.symbols').tap();
-  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue(/symboliques/);
+  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue('Quelle image de ce rêve mérite un deuxième regard ?');
   await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
   await screen.getByRole('button', { name: 'Retour', exact: true }).tap();

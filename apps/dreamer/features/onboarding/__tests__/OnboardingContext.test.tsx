@@ -127,6 +127,46 @@ describe('OnboardingContext scope isolation', () => {
     mockHarness.persist.mockImplementation(async (_scope: string, state: unknown) => state);
   });
 
+  it('carries only the chosen question once, independently of the stored capture intent', async () => {
+    const { result } = renderHook(() => useOnboarding(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const { scope, doorQuestion } = result.current;
+    await act(async () => { await result.current.transition({ type: 'COMPLETE', path: 'memory' }); });
+    const pending = result.current.state.pendingRecordingIntent!;
+    const entry = { ...pending, mode: null, lucidHandoffOutcome: null, origin: 'route' as const };
+    expect(doorQuestion.take(scope, entry)).toBeUndefined();
+    doorQuestion.carryTo(entry.entryId, 'home');
+    expect(doorQuestion.take(scope, entry)).toBe('home');
+    expect(doorQuestion.take(scope, entry)).toBeUndefined();
+    expect(mockHarness.persist).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(mockHarness.persist.mock.calls)).not.toContain('home');
+  });
+
+  it('drops the question on a different entry or account, even after returning to the first account', async () => {
+    const { result, rerender } = renderHook(() => useOnboarding(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const { scope, doorQuestion } = result.current;
+    const entry = { entryId: 'first', source: 'onboarding', intent: 'fresh', postSave: 'confirm_analysis',
+      origin: 'route', mode: null, lucidHandoffOutcome: null } as const;
+    expect(doorQuestion.take(scope, entry)).toBeUndefined();
+    doorQuestion.carryTo(entry.entryId, 'start');
+    expect(doorQuestion.take(scope, { ...entry, source: 'journal' })).toBeUndefined();
+    expect(doorQuestion.take(scope, entry)).toBeUndefined();
+    doorQuestion.carryTo(entry.entryId, 'start');
+    expect(doorQuestion.take(scope, { ...entry, entryId: 'later' })).toBeUndefined();
+    expect(doorQuestion.take(scope, entry)).toBeUndefined();
+    doorQuestion.carryTo(entry.entryId, 'start');
+    mockHarness.auth = { user: { id: 'two' }, loading: false };
+    rerender();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.doorQuestion.take(result.current.scope, entry)).toBeUndefined();
+    mockHarness.auth = { user: { id: 'one' }, loading: false };
+    rerender();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.doorQuestion.take(scope, entry)).toBeUndefined();
+    expect(mockHarness.persist).not.toHaveBeenCalled();
+  });
+
   it('waits for a fresh read when returning to A while the B read is still pending', async () => {
     const { result, rerender } = renderHook(() => useOnboarding(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));

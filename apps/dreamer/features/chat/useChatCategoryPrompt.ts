@@ -1,32 +1,24 @@
-import { useState } from 'react';
-import type { DreamChatCategory } from '@/apps/dreamer/core/types';
-import { computeNextInputAfterSend } from './composerUtils';
+import { useEffect, useRef } from 'react';
 
-export type Topic = Exclude<DreamChatCategory, 'general'>;
-export type CategoryPrompt = { text: string; category: Topic };
+type CategoryPromptOptions = {
+  scopeKey: string;
+  promptKey: string | null;
+  enabled: boolean;
+  onPrepare: () => void;
+};
 
-export type UnsentDraft = { text: string; category?: Topic };
-type Draft = UnsentDraft & { suggested?: boolean };
+/** Consume a route suggestion once, even if the quota, history or translation refreshes. */
+export function useChatCategoryPrompt({ scopeKey, promptKey, enabled, onPrepare }: CategoryPromptOptions) {
+  const prepared = useRef<string | null>(null);
 
-const isPersonalDraft = (draft: Draft) => !!draft.text && !draft.suggested;
-
-/**
- * An angle is an editable local suggestion, never a request. An existing personal
- * draft wins on entry. Only actual writing survives closing the conversation.
- */
-export function useChatCategoryPrompt(storedDraft?: UnsentDraft, initialPrompt?: CategoryPrompt) {
-  const [draft, setDraft] = useState<Draft>(() =>
-    storedDraft ?? (initialPrompt ? { ...initialPrompt, suggested: true } : { text: '' }));
-
-  return {
-    ...draft,
-    hasPersonalDraft: isPersonalDraft(draft),
-    changeText: (text: string) => setDraft(current => text.trim() ? { text, category: current.category } : { text }),
-    // At dispatch the buttons may still reflect the previous render, including during dictation.
-    prepareText: (text: string, category?: Topic) => setDraft(current =>
-      isPersonalDraft(current) ? current : { text, category, suggested: true }),
-    restoreUnsentText: (text: string) => setDraft(current => current.text ? current : { text }),
-    clearSentText: (sentText: string) => setDraft(current =>
-      computeNextInputAfterSend(current.text, sentText) ? current : { text: '' }),
-  };
+  useEffect(() => {
+    if (!promptKey) {
+      prepared.current = null;
+      return;
+    }
+    const key = JSON.stringify([scopeKey, promptKey]);
+    if (!enabled || prepared.current === key) return;
+    prepared.current = key;
+    onPrepare();
+  }, [scopeKey, enabled, promptKey, onPrepare]);
 }

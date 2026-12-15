@@ -51,7 +51,7 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
   const worlds = useMemo(() => skyWorlds(sky, t('trends.period.all'), id => getEmotionFamilyLabel(id, t) ?? id), [sky, t]);
   const planet = Math.max(0, worlds.findIndex(world => world.id === choice));
   const world = worlds[planet];
-  const [chart, setChart] = useState(false);
+  const [chart, setChart] = useState(Boolean(timeline.firstNights || (timeline.focusIndex ?? -1) >= 0));
   const [print, setPrint] = useState(false);
   const covered = React.useContext(SkyPreviewOpen);
   const moving = lit && onScreen && !covered && !reduced;

@@ -5,6 +5,7 @@ import { StandardBottomSheet } from '@/shared/ui/StandardBottomSheet';
 import { PressableScale } from '@/shared/ui/motion/PressableScale';
 import { DURATION, EASE } from '@/shared/ui/motion/motion';
 import type { OnboardingFeature } from '@/apps/dreamer/features/onboarding/OnboardingFeatureSheet';
+import type { DoorAssociation } from './doorQuestion';
 import { LoopConstellation, type LoopNode } from '@/apps/dreamer/features/onboarding/story/LoopConstellation';
 import { NightSky } from '@/apps/dreamer/features/onboarding/story/NightSky';
 import { STORY, TRAVEL, reducedDelay } from '@/apps/dreamer/features/onboarding/story/storyMotion';
@@ -137,6 +138,7 @@ export function OnboardingScreen() {
     scope,
     loading,
     error: contextError,
+    doorQuestion,
     transition,
     continueForSession,
     reload,
@@ -164,6 +166,10 @@ export function OnboardingScreen() {
   const guidedTourSeenRef = useRef(false);
   // The stories end by walking through the blue door into the path step.
   const [doorPassage, setDoorPassage] = useState(false);
+  // Keep the choice on this screen until Capture itself is the destination.
+  // Skipping, opening the dictionary or returning to sign-in sends nothing.
+  const keptQuestion = useRef<DoorAssociation | undefined>(undefined);
+  useEffect(() => { keptQuestion.current = undefined; }, [doorQuestion]);
   // Behind the door's light the next step waits a little low, then rises as the light lifts.
   const [doorHold, setDoorHold] = useState(false);
   const featureTriggers = useRef<Partial<Record<OnboardingFeature, ViewInstance | null>>>({});
@@ -414,6 +420,7 @@ export function OnboardingScreen() {
       router.replace('/recording');
       return;
     }
+    if (keptQuestion.current) doorQuestion.carryTo(pending.entryId, keptQuestion.current);
     router.replace({
       pathname: '/recording',
       params: {
@@ -423,7 +430,7 @@ export function OnboardingScreen() {
         postSave: path === 'analyze' ? 'analyze' : 'journal',
       },
     });
-  }, []);
+  }, [doorQuestion]);
 
   const runStepTransition = useCallback(async (nextStep: OnboardingStep) => {
     if (stepTransitionRef.current || isLeavingRef.current) return;
@@ -436,6 +443,7 @@ export function OnboardingScreen() {
     setFailedAction(null);
     await whileHeld(stepTransitionRef, async () => {
       await transition({ type: 'GO_TO_STEP', step: nextStep });
+      if (nextStep === 'intro') keptQuestion.current = undefined;
       void trackProductEvent('onboarding_choice_selected', {
         surface: 'app_onboarding',
         step: 'intro',
@@ -458,7 +466,8 @@ export function OnboardingScreen() {
     openStories('capture');
   };
 
-  const passThroughDoor = () => {
+  const passThroughDoor = (question?: DoorAssociation) => {
+    keptQuestion.current = isReplay ? undefined : question;
     guidedTourSeenRef.current = true;
     closeStories();
     setDoorPassage(true);
@@ -663,16 +672,18 @@ export function OnboardingScreen() {
       router.replace({ pathname: '/symbol-dictionary', params: { source: 'onboarding' } });
       return;
     }
+    const entryId = `session-${Date.now().toString(36)}`;
+    if (keptQuestion.current) doorQuestion.carryTo(entryId, keptQuestion.current);
     router.replace({
       pathname: '/recording',
       params: {
-        entryId: `session-${Date.now().toString(36)}`,
+        entryId,
         intent: action.path === 'memory' ? 'remembered' : 'fresh',
         source: 'onboarding',
         postSave: action.path === 'memory' ? 'journal' : 'analyze',
       },
     });
-  }, [continueForSession, failedAction]);
+  }, [continueForSession, doorQuestion, failedAction]);
 
   const openPrivacy = useCallback(() => {
     setShowPrivacySheet(true);
@@ -1186,6 +1197,7 @@ export function OnboardingScreen() {
         <React.Suspense fallback={null}>
           <OnboardingFeatureSheet feature={activeFeature} visible={storiesOpen} held={leaveAsked} onClose={confirmLeaveStories} ending={{
               label: t('onboarding.narrative.finish_guided'),
+              canKeepQuestion: !isReplay,
               onFinish: passThroughDoor,
             }} />
         </React.Suspense>

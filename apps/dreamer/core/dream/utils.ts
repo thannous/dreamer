@@ -827,14 +827,13 @@ export const resolveDreamListUpdater = (
   current: DreamAnalysis[]
 ): DreamAnalysis[] => (typeof updater === 'function' ? updater(current) : updater);
 
-/**
- * Derive a draft title from a transcript.
- * Uses the first non-empty line, truncated to `maxTitleLength`.
- */
+const DRAFT_TITLE_LENGTH = 64;
+
+/** Leave the pen at a whole word when the opening line outgrows the seal. */
 export function deriveDraftTitle(
   transcript: string,
   defaultTitle: string,
-  maxTitleLength = 64
+  maxTitleLength = DRAFT_TITLE_LENGTH
 ): string {
   const trimmed = transcript.trim();
   if (!trimmed) {
@@ -846,9 +845,19 @@ export function deriveDraftTitle(
     return defaultTitle;
   }
 
-  return firstLine.length > maxTitleLength
-    ? `${firstLine.slice(0, maxTitleLength)}…`
-    : firstLine;
+  if (firstLine.length <= maxTitleLength) return firstLine;
+  // An unspaced name can still cross the limit in the middle of an emoji.
+  const end = (firstLine.codePointAt(maxTitleLength - 1) ?? 0) > 0xffff ? maxTitleLength - 1 : maxTitleLength;
+  const prefix = firstLine.slice(0, end);
+  const words = /\s/u.test(firstLine[maxTitleLength]) ? prefix : prefix.replace(/\s+\S*$/u, '');
+  return `${words.trimEnd()}…`;
+}
+
+/** Older journals used a fixed cut. Keep their pending categorization recoverable. */
+export function isDraftTitle(title: string | undefined, transcript: string): boolean {
+  if (title === deriveDraftTitle(transcript, '')) return true;
+  const firstLine = transcript.trim().split('\n', 1)[0].trim();
+  return firstLine.length > DRAFT_TITLE_LENGTH && title === `${firstLine.slice(0, DRAFT_TITLE_LENGTH)}…`;
 }
 
 type BuildDraftDreamOptions = {
@@ -880,7 +889,7 @@ export function buildDraftDream(
 ): DreamAnalysis {
   const trimmed = transcript.trim();
   const now = options.now ?? Date.now;
-  const title = deriveDraftTitle(trimmed, options.defaultTitle, options.maxTitleLength ?? 64);
+  const title = deriveDraftTitle(trimmed, options.defaultTitle, options.maxTitleLength);
 
   return {
     id: now(),

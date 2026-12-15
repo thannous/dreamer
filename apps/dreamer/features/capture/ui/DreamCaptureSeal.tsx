@@ -20,7 +20,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { JOURNAL_LEAF_BLOCK, JournalPageEdges } from '@/apps/dreamer/features/journal/ui/JournalPageEdges';
-import { DreamSealEmblem, DreamSealMedallion, DreamSealRim } from '@/apps/dreamer/features/journal/ui/DreamSealMedallion';
+import { DreamStar } from '@/apps/dreamer/core/ui/DreamStar';
+import { DreamSealEmblem, DreamSealMedallion, DreamSealRim, sealStar } from '@/apps/dreamer/features/journal/ui/DreamSealMedallion';
 import { DreamSealHalo, DreamSealOrbit } from '@/apps/dreamer/features/journal/ui/DreamSealOrbit';
 import { useSealSurfaceEntrance } from '@/apps/dreamer/features/journal/ui/DreamSealSurface';
 
@@ -204,6 +205,57 @@ const SKELETON_LINES = [0.8, 0.74, 0.8, 0.66, 0.78, 0.5] as const;
 
 /** Keyframe offsets are kept to a hundredth of a percent, so beats a few milliseconds apart stay apart. */
 const pct = (value: number) => `${Math.round(value * 100) / 100}%`;
+
+// React Native Web doesn't emit onTextLayout. Measure the actual glyph runs
+// once at layout so the nib doesn't write past a short last line. Spaces at
+// line breaks and mixed scripts can generate multiple fragments on the same row.
+function webLineWidths(event: LayoutChangeEvent, lineHeight: number) {
+  if (Platform.OS !== 'web' || !('target' in event.nativeEvent)) return;
+  const node = event.nativeEvent.target;
+  if (typeof Element === 'undefined' || !(node instanceof Element)) return;
+  const range = node.ownerDocument.createRange();
+  range.selectNodeContents(node);
+  const { width, height } = event.nativeEvent.layout;
+  const bounds = node.getBoundingClientRect();
+  const lines = new Array<number>(Math.round(height / lineHeight)).fill(0);
+  for (const rect of Array.from(range.getClientRects())) {
+    const row = Math.floor((rect.top + rect.height / 2 - bounds.top) / lineHeight);
+    if (row >= 0 && row < lines.length) lines[row] = Math.max(lines[row], rect.right - bounds.left);
+  }
+  if (lines.some(length => length <= 0)) return;
+  return lines.map(length => Math.min(width, Math.ceil(length) + 1));
+}
+
+// A drop of light leaves the last stroke. Three afterimages follow the same bowed
+// path, all driven by the book's clock (including the pause for the reading choice).
+function inkFlight(x: number, y: number, start: number, night: readonly [number, number],
+  at: (time: number) => string, trail: number): CSSAnimationKeyframes<ViewStyle> {
+  const frame = (t: number, scale: number, opacity: number) => ({
+    opacity,
+    transform: [
+      { translateX: (1 - t) * (x + 2 * t * (x < 0 ? -1 : 1) * Math.abs(y) * 0.53) },
+      { translateY: y * (1 - t * t) },
+      { rotate: `${(1 - t) * -65}deg` },
+      { scale },
+    ],
+  });
+  const depart = start + trail * 28;
+  const dark = frame(0, 0.01, 0);
+  const settled = frame(1, 1, trail ? 0 : 1);
+  const frames: CSSAnimationKeyframes<ViewStyle> = { '0%': dark, [at(depart)]: dark };
+  for (let step = 1; step <= 12; step += 1) {
+    const t = step / 12;
+    const glint = Math.sin(t * Math.PI);
+    frames[at(depart + t * 380)] = frame(smoothstep(t),
+      trail ? glint * (0.32 - trail * 0.055) : 0.32 + t * 0.92,
+      trail ? glint * 0.83 : Math.min(1, t * 5));
+  }
+  frames[at(depart + 580)] = settled;
+  frames[at(night[0])] = settled;
+  frames[at(night[1])] = frame(1, 1, 0);
+  frames['100%'] = frame(1, 1, 0);
+  return frames;
+}
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 /** An arc of the ring, from `start` to `end` degrees clockwise from the top, around (r, r). */
@@ -338,9 +390,14 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
   const [measures, setMeasures] = useState<Record<string, { height?: number; lines?: number[] }>>({});
   const onMeasureBlock = useCallback((text: string, event: LayoutChangeEvent) => {
     const measured = event.nativeEvent.layout.height;
-    setMeasures((current) => (current[text]?.height !== undefined && Math.abs(current[text].height! - measured) < 0.5
-      ? current : { ...current, [text]: { ...current[text], height: measured } }));
-  }, []);
+    const lines = webLineWidths(event, nameStyle.lineHeight);
+    setMeasures(current => {
+      const previous = current[text];
+      if (previous?.height === measured && (!lines || (previous.lines?.length === lines.length &&
+        lines.every((value, i) => value === previous.lines?.[i])))) return current;
+      return { ...current, [text]: { height: measured, lines: lines ?? previous?.lines } };
+    });
+  }, [nameStyle.lineHeight]);
   const onMeasureLines = useCallback((text: string, event: TextLayoutEvent) => {
     const lines = event.nativeEvent.lines.map((line) => line.width);
     setMeasures((current) => ({ ...current, [text]: { ...current[text], lines } }));
@@ -508,9 +565,11 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
       { scale },
     ],
   }), [centre.x, centre.y, ring.x, ring.y]);
+  const bookOffsetX = book.x - target.left;
+  const bookOffsetY = book.y - target.top;
   const onTheBook = useMemo(() => ({
-    transform: [{ translateX: book.x - target.left }, { translateY: book.y - target.top }, { scale: small }],
-  }), [book.x, book.y, small, target.left, target.top]);
+    transform: [{ translateX: bookOffsetX }, { translateY: bookOffsetY }, { scale: small }],
+  }), [bookOffsetX, bookOffsetY, small]);
 
   // The first act: night, the journal, the previous page turned, the view closer, the ring, the pen waiting.
   const opening = useMemo(() => {
@@ -680,8 +739,17 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
     sealScale['100%'] = { transform: [{ scale: 1 }] };
     const cut = close.total * 0.004;
     const night = [diving(CLOSE.skyIn[0]), diving(CLOSE.skyIn[1])] as const;
+    const { diameter, offset } = sealStar(MEDALLION, Boolean(closing.mark));
+    const starSize = Math.min(64, diameter);
+    const inset = (SEAL_MEASURES.orbit - starSize) / 2;
+    const nibX = (nameStart.x + closing.widths[last] * small - width / 2) / onTheJournal - offset;
+    const nibY = (row(last) - medallionY) / onTheJournal + offset;
 
     return {
+      starSize,
+      starBox: { left: inset + offset, top: inset - offset },
+      drops: [0, 1, 2, 3].map(trail => animate<ViewStyle>(inkFlight(nibX, nibY, close.written, night, at, trail),
+        { animationTimingFunction: 'linear' })),
       seal: animate<ViewStyle>(sealScale),
       // The sign meets the ring and is pressed into it.
       struck: animate<ViewStyle>({
@@ -744,7 +812,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
         '100%': { opacity: 1, transform: [{ scale: 1 }] },
       }),
     };
-  }, [close, closing, dive, nameStart.x, nameStart.y, nameStyle.lineHeight, nibAt, ms, onTheBook, onTheJournal, push, small, zoom]);
+  }, [close, closing, dive, medallionY, nameStart.x, nameStart.y, nameStyle.lineHeight, nibAt, ms, onTheBook, onTheJournal, push, small, width, zoom]);
   const sealBox = { left: width / 2 - SEAL_MEASURES.orbit / 2, top: medallionY - SEAL_MEASURES.orbit / 2 };
   const windowBox = { position: 'absolute' as const, left: width / 2 - MEDALLION / 2, top: medallionY - MEDALLION / 2 };
   const emblemBox = {
@@ -933,7 +1001,7 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
           <DreamSealOrbit ink={ink} />
         </Animated.View>
       </View>
-      <DreamSealMedallion testID="component.dreamCaptureSeal.window" theme={closing?.mark?.theme} lightPhase={surfaceLight} showEmblem={false}
+      <DreamSealMedallion testID="component.dreamCaptureSeal.window" theme={closing?.mark?.theme} lightPhase={surfaceLight} showEmblem={false} dreamLight
         style={[windowBox, closingMotion?.skyFill ?? hidden, playing] as StyleProp<ViewStyle>}
         washStyle={[closingMotion?.wash, playing] as StyleProp<ViewStyle>} />
       <Animated.View style={[{
@@ -968,6 +1036,15 @@ export function DreamCaptureSeal({ name, mark, provisionalName, date, previousPa
               <SealLegend text={closing.mark.legend} reduced={false} from={ms(close.contact)} />
             </>
           ) : null}
+          {closingMotion.drops.map((drop, index) => (
+            <Animated.View key={index} pointerEvents="none" className="absolute"
+              testID={index === 0 ? 'component.dreamCaptureSeal.inkStar' : undefined}
+              style={[closingMotion.starBox, drop, playing] as StyleProp<ViewStyle>}>
+              {index === 0 ? <DreamStar size={closingMotion.starSize} /> : (
+                <View className="rounded-full" style={{ width: closingMotion.starSize, height: closingMotion.starSize, backgroundColor: '#ffebad' }} />
+              )}
+            </Animated.View>
+          ))}
         </Animated.View>
       ) : null}
 

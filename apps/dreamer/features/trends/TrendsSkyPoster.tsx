@@ -28,7 +28,7 @@ const MARKS_WAIT_MS = 1000;
 export function posterStats(sky: DreamSky, t: Translate, formatNumber: (value: number) => string): string {
   const constellations = sky.constellations.length;
   return [
-    t(sky.total === 1 ? 'trends.sky.poster.dreams_one' : 'trends.sky.poster.dreams', { count: formatNumber(sky.total) }),
+    t(sky.stars.length === 1 ? 'trends.sky.poster.dreams_one' : 'trends.sky.poster.dreams', { count: formatNumber(sky.stars.length) }),
     constellations > 0
       ? t(constellations === 1 ? 'trends.sky.poster.constellations_one' : 'trends.sky.poster.constellations', {
         count: formatNumber(constellations),
@@ -54,7 +54,9 @@ export const TrendsSkyPoster = forwardRef<ViewInstance, {
 }>(function TrendsSkyPoster({ sky, period, t, formatNumber, onReady }, ref) {
   const { placed } = useMemo(() => placeStars(sky, SKY_WIDTH, false), [sky]);
   const right = SKY_WIDTH - INSET_X;
-  const named = sky.constellations.slice(0, MAX_NAMED);
+  // A personal symbol may be a name or an address. Only public dictionary
+  // labels belong on a poster, never the private reading suggestion.
+  const named = sky.constellations.filter(({ symbol }) => symbol.kind === 'dictionary').slice(0, MAX_NAMED);
 
   const [marks, setMarks] = useState<{ painting?: true; logo?: true; waited?: true }>({});
   const ready = Boolean(marks.waited || (marks.painting && marks.logo));

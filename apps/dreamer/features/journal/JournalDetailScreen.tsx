@@ -33,7 +33,7 @@ import {
 import { JournalPaper } from '@/apps/dreamer/features/journal/ui/JournalPaper';
 import { JournalRunningHead, RUNNING_HEAD_GAP, RUNNING_HEAD_HEIGHT } from '@/apps/dreamer/features/journal/ui/JournalRunningHead';
 import { StaleAnalysisBanner } from '@/apps/dreamer/features/journal/ui/StaleAnalysisBanner';
-import { READING_SEAL_SCALE, SavedDreamMoment, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
+import { DreamStarLink, READING_SEAL_SCALE, SavedDreamMoment, type SavedDreamAction, type SavedDreamPhase, type SealMark } from '@/apps/dreamer/features/journal/ui/SavedDreamMoment';
 import { useSealSurfaceEntrance } from '@/apps/dreamer/features/journal/ui/DreamSealSurface';
 import { CoverFlight } from '@/apps/dreamer/features/journal/story/CoverFlight';
 import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_HEADING_GAP, SEAL_MEASURES, SEAL_NAME_TOP, sealTextScales, sealTitleBlockHeight } from '@/apps/dreamer/features/journal/story/sealMarks';
@@ -88,7 +88,7 @@ import {
   isResumableAnalysisRequest,
 } from '@/apps/dreamer/features/analysis/request';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
-import { deriveDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/apps/dreamer/core/dream/utils';
+import { isDraftTitle, generateUUID, getDreamSyncState, normalizeDreamMemoryMetadata, sortDreams } from '@/apps/dreamer/core/dream/utils';
 import {
   buildReflectionResumeHref,
   getDreamAnalysisState,
@@ -644,7 +644,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     return () => { latestMetadataDreamRef.current = undefined; };
   }, [dream]);
   const hasUncategorizedDraft = Boolean(dream && !dream.isAnalyzed && dream.analysisStatus !== 'pending'
-    && !dream.theme && dream.title === deriveDraftTitle(dream.transcript, ''));
+    && !dream.theme && isDraftTitle(dream.title, dream.transcript));
   const needsMetadataRecovery = hasUncategorizedDraft && !initialCategorizationPending;
   // They start as the dream has them: the effect below then finds nothing to set on arrival,
   // and the page is not rendered a second time for it.
@@ -1632,20 +1632,32 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     });
   }, [dream, generateDreamImage, illustrationAccess.allowed, illustrationAccess.bundledRequestId, t, user]);
 
-  const handleBackPress = useCallback(() => {
+  const leaveDream = useCallback((destination: 'journal' | 'sky') => {
+    autoAnalysisHandledRef.current = true;
+    const leave = () => {
+      if (destination === 'sky' && dream) {
+        const { id: star, ...identity } = getDreamRouteParams(dream);
+        // Return to the tab stack under the dream. Pushing a new stack would
+        // keep another live sky (and all its stars) for every recorded dream.
+        router.dismissTo({ pathname: '/(tabs)/statistics', params: { star, ...identity } });
+        return;
+      }
+      // Reuse the journal beneath this detail, preserving its filters and scroll.
+      router.dismissTo('/(tabs)/journal');
+    };
     // Epilogue: leaving a just-captured dream for the journal lets its card glow once there.
-    if (dream && opensOnSavedMoment) markDreamStoryEpilogue(getDreamIdentityKey(dream));
+    if (destination === 'journal' && dream && opensOnSavedMoment) markDreamStoryEpilogue(getDreamIdentityKey(dream));
     const pending = onboardingState.pendingRecordingIntent;
     if (dream && pending?.savedDreamId === dream.id && pending.phase === 'analysis_confirmation') {
       void transitionOnboarding({ type: 'CLEAR_PENDING_INTENT' }).catch(() => {
         console.warn('[JournalDetail] Failed to dismiss the saved dream analysis choice');
-      }).finally(() => router.dismissTo('/(tabs)/journal'));
+      }).finally(leave);
       return;
     }
-    // Reuse the journal beneath this detail, preserving its filters and scroll.
-    // A direct link without that route still falls back to opening the journal.
-    router.dismissTo('/(tabs)/journal');
+    leave();
   }, [dream, onboardingState.pendingRecordingIntent, opensOnSavedMoment, transitionOnboarding]);
+  const handleBackPress = useCallback(() => leaveDream('journal'), [leaveDream]);
+  const openStar = useCallback(() => leaveDream('sky'), [leaveDream]);
 
   const handleJourneyPress = useCallback(() => {
     if (!dream) return;
@@ -3154,6 +3166,10 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const facingHead = (
     <JournalRunningHead arrow={false} label={fullMoonSeal ? undefined : t('nav.sidebar_tagline')} aside={fullMoonSeal} />
   );
+  // The weekly preview owns the Plus offer. Visiting a star never uses an analysis.
+  // A second tap on Save can land on the new page while automatic reading starts.
+  const canVisitStar = !hasAutoAnalysisIntent && !readingInFlight && !sealPainting;
+  const starOnSeal = canVisitStar && sealVisible && savedMomentPhase === 'saved' && !sealArtwork;
   const showReadingWait = !isEditing && (isAnalysisPending || readingAwaited);
   const storyBlock = (
     <View collapsable={false} onLayout={storyFirst ? ({ nativeEvent }) => setStoryHeight(nativeEvent.layout.height) : undefined}>
@@ -3172,6 +3188,9 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
 
       <ArrivalReveal play={!isEditing && opensOnSavedMoment && !windowHandedOver} index={1} className="mt-2 mb-5">
         <View className="px-2">{renderTranscriptBody()}</View>
+        {!isEditing && !starOnSeal && canVisitStar && !recallRequested ? (
+          <DreamStarLink onPress={openStar} />
+        ) : null}
       </ArrivalReveal>
       {showReadingWait ? <DreamReadingWait /> : null}
     </View>
@@ -3179,6 +3198,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const sealBlock = (
     <SavedDreamMoment phase={savedMomentPhase} painting={sealPainting} artworkScale={sealScale} sealRef={sealWindowRef}
       sealStyle={stickySealMotion}
+      onOpenStar={starOnSeal ? openStar : undefined}
       pinnedSealTestID={sealSticks ? (paintingSealSticks ? 'journal.detail.paintingSeal' : 'journal.detail.analysisSeal') : undefined}
       handedOver={windowHandedOver} action={sealAction} sealing={sealShows} surfaceLight={reopensReading || strikesSeal ? surfaceLight : undefined}
       artwork={sealArtwork} artworkAway={!paintingSealSticks && (Boolean(coverFlight) || plateRevealed)}

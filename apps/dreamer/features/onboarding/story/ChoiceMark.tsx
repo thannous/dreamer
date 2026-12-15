@@ -8,17 +8,19 @@ import { DURATION, EASE } from '@/shared/ui/motion/motion';
 const RING = 1.5;
 
 /**
- * A radio's mark. The ring is always there; the fill and its check arrive when the choice
+ * A choice mark. The outline is always there; the fill and its check arrive when the choice
  * is made (a short fade and a small growth) and leave the same way, so picking another
  * answer reads as the mark moving, not as two redraws. Only opacity and scale move.
  */
-export function ChoiceMark({ selected, size, checkSize, ring, fill, check }: {
+export function ChoiceMark({ selected, size, checkSize, ring, fill, check, checkbox = false }: {
   selected: boolean; size: number; checkSize: number; ring: ColorValue; fill: ColorValue; check: ColorValue;
+  checkbox?: boolean;
 }) {
   const reduced = useReducedMotion();
-  return <View style={[styles.ring, { width: size, height: size, borderRadius: size / 2, borderColor: ring }]}>
+  const borderRadius = checkbox ? 6 : size / 2;
+  return <View style={[styles.ring, { width: size, height: size, borderRadius, borderColor: ring }]}>
     <Animated.View style={[styles.fill, {
-      borderRadius: size / 2, backgroundColor: fill,
+      borderRadius, backgroundColor: fill,
       opacity: selected ? 1 : 0,
       transform: [{ scale: selected || reduced ? 1 : 0.6 }],
       transitionProperty: ['opacity', 'transform'],

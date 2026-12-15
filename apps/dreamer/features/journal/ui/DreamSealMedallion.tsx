@@ -1,16 +1,21 @@
 import React, { type ReactNode } from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 
 import type { DreamTheme } from '@/apps/dreamer/core/types';
 import { SEAL_EMBLEMS, SEAL_GOLD, SEAL_MEASURES } from '@/apps/dreamer/features/journal/story/sealEmblems';
-import { sparklePath } from '@/apps/dreamer/features/journal/story/sparkle';
+import { DreamStar } from '@/apps/dreamer/core/ui/DreamStar';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { DreamSealSurface } from './DreamSealSurface';
 
 const WINDOW_GROUND = getNoctaliaPalette('dark').background;
 const RESTED_WASH = { opacity: 0.32 };
+
+// Keep the heart of a themed seal free for its engraving. The ink lands here, too.
+export function sealStar(size: number, engraved: boolean) {
+  return engraved ? { diameter: size * 0.32, offset: size * 0.258 } : { diameter: size, offset: 0 };
+}
 
 /** Gold engraving on the finished seal, or flat ink while it is struck into the paper. */
 export function DreamSealEmblem({ theme, size = SEAL_MEASURES.emblem, ink, onReady }: {
@@ -51,7 +56,7 @@ export function DreamSealRim({ size = SEAL_MEASURES.medallion, ink }: { size?: n
 /** The same window on the journal's page, the saved moment, cards and the period seal. */
 export function DreamSealMedallion({
   theme, lightPhase, size = SEAL_MEASURES.medallion, rimInk, showEmblem = true, unthemedSign = false,
-  emblemStyle, emblemTestID, onEmblemReady, washStyle, style, testID, children,
+  emblemStyle, emblemTestID, onEmblemReady, washStyle, style, testID, children, dreamLight = false,
 }: {
   theme?: DreamTheme | null;
   lightPhase?: SharedValue<number>;
@@ -59,6 +64,7 @@ export function DreamSealMedallion({
   rimInk?: string;
   showEmblem?: boolean;
   unthemedSign?: boolean;
+  dreamLight?: boolean;
   emblemStyle?: StyleProp<ViewStyle>;
   emblemTestID?: string;
   onEmblemReady?: () => void;
@@ -70,6 +76,8 @@ export function DreamSealMedallion({
   const emblemSize = Math.round(SEAL_MEASURES.emblem * size / SEAL_MEASURES.medallion);
   const emblemInset = (size - emblemSize) / 2;
   const sealTheme = theme && Object.hasOwn(SEAL_EMBLEMS, theme) ? theme : undefined;
+  const { diameter, offset } = sealStar(size, Boolean(sealTheme));
+  const inset = (size - diameter) / 2;
   return (
     <Animated.View testID={testID} className="overflow-hidden rounded-full" style={[{ width: size, height: size, backgroundColor: WINDOW_GROUND }, style]}>
       <DreamSealSurface theme={sealTheme} lightPhase={lightPhase} size={size} />
@@ -82,10 +90,11 @@ export function DreamSealMedallion({
             </Animated.View>
           ) : null}
         </>
-      ) : unthemedSign ? (
-        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-          <Path d={sparklePath(size / 2, size / 2, size / 6)} fill={SEAL_GOLD} />
-        </Svg>
+      ) : null}
+      {dreamLight || (!sealTheme && unthemedSign) ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: inset + offset, top: inset - offset }}>
+          <DreamStar size={diameter} />
+        </View>
       ) : null}
       {children}
       {rimInk ? <DreamSealRim size={size} ink={rimInk} /> : null}

@@ -12,7 +12,8 @@ import { getNoctaliaDesignTokens, type NoctaliaDesignTokens } from '@/shared/des
 import { Fonts } from '@/shared/design/theme';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { CAPTURE_BEATS, CAPTURE_SCENE_END, CaptureStory } from './CaptureStory';
-import { compactDialogue, DialogueStory, EXPLORE_BEATS, EXPLORE_FOLLOWUP, exploreSceneEnd } from './DialogueStory';
+import { compactDialogue, DialogueStory, EXPLORE_BEATS, EXPLORE_FOLLOWUP, exploreSceneEnd, type QuestionChoice } from './DialogueStory';
+import type { DoorAssociation } from './doorQuestion';
 import {
   HEADLINE_SETTLE, Headline, STORY_DEMO_STEP, StoryProgress, StoryScene, useFeatureStory,
 } from './FeatureStory';
@@ -56,7 +57,8 @@ type Act = { feature: OnboardingFeature; step: number };
  * subtitle hands over. Between acts, and between chapters, the act that was there fades
  * as a whole while the next plays its entrance over it.
  */
-function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHeight, onAnswer, onTouch }: {
+function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHeight, onAnswer, onTouch, questionChoice }: {
+  questionChoice?: QuestionChoice;
   feature: OnboardingFeature; step: number; reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; frameHeight: number;
   /** Called when the reader answers the dialogue example, with how long Noctalia's reply takes. */
   onAnswer: (replyDuration: number) => void;
@@ -69,8 +71,8 @@ function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHe
   const [turn, setTurn] = useState<{ order: number; direction: 1 | -1; visit: number }>({ order, direction: 1, visit: 0 });
   if (turn.order !== order) setTurn({ order, direction: order > turn.order ? 1 : -1, visit: turn.visit + 1 });
   const direction = turn.order === order ? turn.direction : order > turn.order ? 1 : -1;
-  // The footer resets on every turn. A return during the exit fade needs a
-  // fresh question too, even while the old radio selection is still mounted.
+  // Going back and forward during the 240 ms crossfade must not revive the
+  // outgoing door's selected answer after its footer has already reset.
   const actKey = feature === 'explore' && step === STORY_DEMO_STEP
     ? `explore-example-${turn.visit}`
     : `${feature}-${step === STORY_DEMO_STEP ? 'example' : 'story'}`;
@@ -79,11 +81,13 @@ function FeatureNarrative({ feature, step, reduced, tokens, stageHeight, frameHe
     // The told dream recedes further: the camera pulls back from its door to the example.
     itemStyle={styles.narrative} leave={{ scale: feature === 'capture' && step === STORY_DEMO_STEP ? 0.9 : 0.98 }}
     render={(shown, leaving) => <NarrativeAct act={shown} direction={direction} reduced={reduced} tokens={tokens}
+      questionChoice={questionChoice}
       stageHeight={stageHeight} frameHeight={frameHeight} onAnswer={leaving ? undefined : onAnswer}
       onTouch={leaving ? undefined : onTouch} />} />;
 }
 
-function NarrativeAct({ act: { feature, step }, direction, reduced, tokens, stageHeight, frameHeight, onAnswer, onTouch }: {
+function NarrativeAct({ act: { feature, step }, direction, reduced, tokens, stageHeight, frameHeight, onAnswer, onTouch, questionChoice }: {
+  questionChoice?: QuestionChoice;
   act: Act; direction: 1 | -1; reduced: boolean; tokens: NoctaliaDesignTokens; stageHeight: number; frameHeight: number;
   onAnswer?: (replyDuration: number) => void;
   onTouch?: () => void;
@@ -99,7 +103,7 @@ function NarrativeAct({ act: { feature, step }, direction, reduced, tokens, stag
   const sceneHeight = demo ? stageHeight : frameHeight - SUBTITLE_SPACE;
   const visual = feature === 'capture' ? <CaptureStory step={step} reduced={reduced} tokens={tokens} stageHeight={sceneHeight} /> :
     feature === 'connect' ? <SymbolConstellation tokens={tokens} storyStep={demo ? undefined : step} stageHeight={sceneHeight} onInteraction={demo ? undefined : onTouch} /> :
-      <DialogueStory step={step} tokens={tokens} stageHeight={sceneHeight} onAnswer={onAnswer} />;
+      <DialogueStory step={step} tokens={tokens} stageHeight={sceneHeight} onAnswer={onAnswer} questionChoice={questionChoice} />;
   return <>
     {!compact ? <View style={[styles.copy, (!demo || dialogueExample) && styles.storyCopy]}>
       <Headline text={t(`onboarding.narrative.${feature}.${scene}.title`)} pageKey={`${feature}-${step}`} direction={direction}
@@ -243,7 +247,7 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
   /** The reader is asked whether to leave: the story waits for the answer. */
   held?: boolean;
   /** How the last page ends the stories: its button's label and where it leads. */
-  ending: { label: string; onFinish: () => void };
+  ending: { label: string; canKeepQuestion?: boolean; onFinish: (question?: DoorAssociation) => void };
 }) {
   const { t } = useTranslation();
   const tokens = NIGHT;
@@ -265,10 +269,12 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
   // a new object, so a second answer restarts the wait even when it takes as long as the first.
   // Every page turn starts it over: the example opens unanswered each time.
   const [reply, setReply] = useState<{ duration: number } | null>(null);
+  const [keptQuestion, setKeptQuestion] = useState<DoorAssociation>();
   const [replyPage, setReplyPage] = useState(page);
   if (replyPage !== page) {
     setReplyPage(page);
     setReply(null);
+    setKeptQuestion(undefined);
   }
   const replyDuration = reply?.duration ?? null;
   // Pages already read keep their button ready when the reader comes back to them.
@@ -326,13 +332,17 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
       onNext={() => turn(() => {
         if (!demo) story.next();
         else if (nextChapter) story.open(nextChapter);
-        else ending.onFinish();
+        else ending.onFinish(keptQuestion);
       })}
     />}
     closeButton={{ label: t('journal.detail.share_modal.close'), testID: 'btn.onboarding.feature.close' }}>
     {/* Only the narrative resets. The sheet host and its close control stay in place. */}
     <FeatureNarrative feature={feature} step={step} reduced={reduced} tokens={tokens}
-      onAnswer={(duration) => setReply({ duration })}
+      questionChoice={ending.canKeepQuestion ? { kept: keptQuestion, onChange: setKeptQuestion } : undefined}
+      onAnswer={(duration) => {
+        setKeptQuestion(undefined);
+        setReply({ duration });
+      }}
       onTouch={() => setTouchedPage(page)}
       // The example's globe takes the room the copy and the button leave it.
       stageHeight={Math.max(200, Math.min(420, sheetHeight - 350))}

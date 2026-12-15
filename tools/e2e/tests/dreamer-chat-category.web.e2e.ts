@@ -3,7 +3,7 @@ import { expect } from 'e2e';
 import type { App, Screen } from 'e2e';
 import { isolateWeb } from '../web-fixtures';
 
-const symbolsQuestion = 'Tell me about the symbolic meanings in my dream. What do the key symbols represent?';
+const symbolsQuestion = 'Which image in this dream is worth a second look?';
 // The offline service selects one of five replies. The assertion still requires
 // a completed reply, then preserves its exact observed text across UI navigation.
 const mockReply = /^(That's an interesting question about|Based on your dream,|Dreams like yours often symbolize|The elements you mentioned in your dream|I sense that this dream is trying to tell you)/;
@@ -56,20 +56,30 @@ test('plus opens a symbols question once and resumes the saved exchange from its
   await openLibrary(screen);
 
   await screen.getByTestId('btn.dreamCategory.symbols', { visible: true }).tap();
-  const draft = screen.getByTestId('chat.input.message', { visible: true });
-  await expect(draft).toHaveValue(symbolsQuestion);
-  await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
-  await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toHaveCount(0);
-  await screen.getByTestId('chat.button.send', { visible: true }).tap();
-  // Only confirming the suggested question requests consent.
+  const field = screen.getByTestId('chat.input.message', { visible: true });
+  const edited = 'Why did the golden book open to my childhood?';
+  await expect(field).toHaveValue(symbolsQuestion);
   const consent = screen.getByTestId('modal.aiConsent', { visible: true });
+  await expect(consent).toHaveCount(0);
+  await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toHaveCount(0);
+  await field.fill(edited);
+  await screen.getByTestId('btn.chat.quickTopics', { visible: true }).tap();
+  await screen.getByTestId('quick-category-emotions', { visible: true }).tap();
+  await expect(screen.getByTestId('chat.suggestion.append')).toBeVisible();
+  await expect(field).toHaveValue(edited);
+  await screen.getByTestId('chat.suggestion.dismiss').tap();
+  await expect(field).toHaveValue(edited);
+  await expect(consent).toHaveCount(0);
+  await expect(screen.getByText(mockReply, { visible: true })).toHaveCount(0);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(consent).toBeVisible();
   await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
   await expect(consent).toBeHidden();
-  const question = screen.getByText(symbolsQuestion, { exact: true, visible: true });
+  const question = screen.getByText(edited, { exact: true, visible: true });
   await expect(question).toHaveCount(1);
   const reply = screen.getByText(mockReply, { visible: true });
   await expect(reply).toHaveCount(1);
+  await expect(field).toHaveValue('');
   // This action is enabled only after the complete successful exchange has
   // been saved and the send lock has been released, including streaming.
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
@@ -91,7 +101,7 @@ test('plus opens a symbols question once and resumes the saved exchange from its
   const resumed = new URL(await browser.url());
   expect(resumed.searchParams.has('category')).toBe(false);
   expect(resumed.searchParams.has('messageId')).toBe(false);
-  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue('');
+  await expect(field).toHaveValue('');
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
   await expect(question).toHaveCount(1);
   await expect(screen.getByText(replyText!, { exact: true, visible: true })).toHaveCount(1);
