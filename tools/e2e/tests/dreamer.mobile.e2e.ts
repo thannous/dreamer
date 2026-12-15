@@ -670,7 +670,11 @@ test('Dreamer release sleep sound keeps its timer running in the background', {
     const [minutes, rest] = ((await remaining.textContent()) ?? '').split(':').map(Number);
     return minutes * 60 + rest;
   };
-  await billingTap(screen, 'sleep-playback-toggle');
+  // The button is already visible while the first sound is still loading.
+  const play = screen.getByTestId('sleep-playback-toggle', { visible: true });
+  await screen.scrollUntilVisible(play);
+  await expect(play).toBeEnabled({ timeout: 60_000 });
+  await tapWhenStill(play);
   // The sound downloads once, then plays and the countdown starts. While it plays the app hides
   // the choices from accessibility, so the countdown is the proof, in any language.
   await expect.poll(seconds, { timeout: 60_000 }).toBeLessThan(15 * 60);
