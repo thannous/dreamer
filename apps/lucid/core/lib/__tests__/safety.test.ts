@@ -6,6 +6,7 @@ import {
   evaluateLucidSafetyPolicy,
   evaluateLucidSafetyPolicyFromState,
   evaluateLucidSessionAccess,
+  getLucidNightProtection,
   getLucidNightSignalIntensity,
   getLucidSequentialSessionCursor,
   getLucidWbtbDenialReason,
@@ -16,6 +17,8 @@ import {
   type LucidSafetyFacts,
   type LucidSafetyPolicy,
 } from '@/apps/lucid/core/lib/safety';
+import { createLucidGuidedRitualPlan } from '@/apps/lucid/core/lib/guidedRitual';
+import { getLucidNightWakeDate } from '@/apps/lucid/core/lib/personalization';
 
 describe('Lucid session access policy', () => {
   const progress = {
@@ -156,7 +159,7 @@ describe('LucidSafetyPolicy', () => {
       expect(policy.reasons).toEqual(['audio_not_consented']);
     });
 
-    it('selects nightFeaturesBlocked over recovery, reduced intensity, and mixed sleep facts', () => {
+    it('keeps recovery independent of audio consent or hearing concerns', () => {
       expect(
         evaluateLucidSafetyPolicy(
           facts({
@@ -167,17 +170,30 @@ describe('LucidSafetyPolicy', () => {
             sleepIsFragile: true,
           })
         ).mode
-      ).toBe('nightFeaturesBlocked');
+      ).toBe('recovery');
 
       expect(
         evaluateLucidSafetyPolicy(facts({ audioConsented: false, recoveryRequested: true })).mode
-      ).toBe('nightFeaturesBlocked');
+      ).toBe('recovery');
 
       expect(
         evaluateLucidSafetyPolicy(
           consentedFacts({ hearingConcern: true, recentSleepDegraded: true })
         ).mode
-      ).toBe('nightFeaturesBlocked');
+      ).toBe('recovery');
+    });
+
+    it.each([true, false])('uses the same replacement and blocks cues with audio consent %s', (audioSafetyAccepted) => {
+      const policy = evaluateLucidSafetyPolicyFromState({
+        onboarding: { audioSafetyAccepted },
+        experiments: [{ id: 'check-in', occurredAt: 1, factors: ['sleep_debt'] }],
+      });
+      expect(policy).toMatchObject({ mode: 'recovery', allowNightSignals: false, allowWbtb: false });
+      for (const technique of ['mild', 'ssild'] as const) {
+        expect(createLucidGuidedRitualPlan(technique, policy)).toMatchObject({
+          status: 'ready', mode: 'replacement', totalDurationSeconds: 180, soundAllowed: false,
+        });
+      }
     });
 
     it('selects recovery over reduced intensity', () => {
@@ -217,6 +233,7 @@ describe('LucidSafetyPolicy', () => {
           hearingConcern: true,
           audioConsented: false,
           repeatedSignalWakeups: true,
+          invalidSleepWindow: true,
         })
       );
 
@@ -228,6 +245,7 @@ describe('LucidSafetyPolicy', () => {
         'fragile_sleep',
         'recent_sleep_degraded',
         'repeated_signal_wakeups',
+        'invalid_sleep_window',
       ]);
     });
 
@@ -397,6 +415,7 @@ describe('LucidSafetyPolicy', () => {
         hearingConcern: false,
         audioConsented: true,
         repeatedSignalWakeups: false,
+        invalidSleepWindow: false,
       });
       expect(evaluateLucidSafetyPolicyFromState({ onboarding: { audioSafetyAccepted: true } })).toEqual(
         evaluateLucidSafetyPolicy(consentedFacts())
@@ -441,7 +460,7 @@ describe('LucidSafetyPolicy', () => {
           { onboarding: { audioSafetyAccepted: true, wakeSensitivity: 'sensitive' } },
           { sleepIsFragile: false }
         ).sleepIsFragile
-      ).toBe(false);
+      ).toBe(true);
       expect(
         resolveLucidSafetyFacts(
           { onboarding: { audioSafetyAccepted: true, wakeSensitivity: 'not_sensitive' } },
@@ -450,7 +469,56 @@ describe('LucidSafetyPolicy', () => {
       ).toBe(true);
     });
 
-    it('lets explicit current facts force every safety fact, including false', () => {
+    it('protects historical profiles with identical sleep hours without erasing their history', () => {
+      const state = {
+        onboarding: {
+          audioSafetyAccepted: true,
+          sleepSchedule: { bedtime: '22:30', wakeTime: '22:30', timeZone: 'Europe/Paris' },
+        },
+      };
+      expect(evaluateLucidSafetyPolicyFromState(state)).toMatchObject({
+        allowWbtb: false, allowNightSignals: false, reasons: ['invalid_sleep_window'],
+      });
+      state.onboarding.sleepSchedule.wakeTime = '07:00';
+      expect(evaluateLucidSafetyPolicyFromState(state)).toMatchObject({
+        allowWbtb: true, allowNightSignals: true,
+      });
+    });
+
+    it('combines habitual and nightly sensitivity and keeps it across reloads', () => {
+      const sleepSchedule = { bedtime: '22:30', wakeTime: '07:00', timeZone: 'Europe/Paris' };
+      const wakeDate = getLucidNightWakeDate(Date.now(), sleepSchedule);
+      for (const wakeSensitivity of ['sensitive', 'not_sensitive'] as const) {
+        for (const sleepIsFragile of [true, false]) {
+          const state = {
+            onboarding: { wakeSensitivity, sleepSchedule, audioSafetyAccepted: true },
+            localNightProtection: { wakeDate, sleepIsFragile, hearingConcern: false },
+          };
+          const blocked = wakeSensitivity === 'sensitive' || sleepIsFragile;
+          for (const snapshot of [state, JSON.parse(JSON.stringify(state))]) {
+            expect(evaluateLucidSafetyPolicyFromState(snapshot, { sleepIsFragile: false })).toMatchObject({
+              mode: blocked ? 'reducedIntensity' : 'normal',
+              allowNightSignals: !blocked,
+              allowWbtb: !blocked,
+            });
+          }
+        }
+      }
+    });
+
+    it('retains the declared concerns across midnight and expires them at the next local wake', () => {
+      const sleepSchedule = { bedtime: '22:30', wakeTime: '07:00', timeZone: 'Europe/Paris' };
+      const wakeDate = getLucidNightWakeDate(Date.parse('2026-03-28T22:00:00Z'), sleepSchedule);
+      expect(wakeDate).toBe('2026-03-29');
+      const state = {
+        onboarding: { sleepSchedule },
+        localNightProtection: { wakeDate, sleepIsFragile: true, hearingConcern: true },
+      };
+      expect(getLucidNightProtection(state, Date.parse('2026-03-29T04:59:59Z'))).toEqual(state.localNightProtection);
+      expect(getLucidNightProtection(state, Date.parse('2026-03-29T05:00:00Z'))).toBeUndefined();
+    });
+
+    it('lets current observations add restrictions and update consent', () => {
       expect(
         resolveLucidSafetyFacts(
           { onboarding: { audioSafetyAccepted: false } },
@@ -470,6 +538,7 @@ describe('LucidSafetyPolicy', () => {
         hearingConcern: true,
         audioConsented: true,
         repeatedSignalWakeups: true,
+        invalidSleepWindow: false,
       });
 
       expect(

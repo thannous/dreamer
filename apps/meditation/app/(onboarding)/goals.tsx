@@ -12,8 +12,11 @@ import { useOnboarding } from '@/context/OnboardingContext';
 import type { TranslationKey } from '@/lib/i18n';
 import type { PracticeGoal } from '@/lib/types';
 
-const LEFT_GOALS: PracticeGoal[] = ['sleep', 'focus', 'gratitude'];
-const RIGHT_GOALS: PracticeGoal[] = ['stress', 'anxiety', 'dream-prep'];
+const GOAL_ROWS: [PracticeGoal, PracticeGoal][] = [
+  ['sleep', 'stress'],
+  ['focus', 'anxiety'],
+  ['gratitude', 'dream-prep'],
+];
 
 const GOAL_ARTWORK = {
   sleep: require('@/assets/onboarding/goals/sleep-v1.webp'),
@@ -28,8 +31,9 @@ export default function GoalsStep() {
   const router = useRouter();
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
-  const { height, fontScale } = useWindowDimensions();
-  const cardHeight = Math.max(96, Math.min(height * 0.16, 132)) * Math.max(1, fontScale);
+  const { height, width, fontScale } = useWindowDimensions();
+  const singleColumn = width / fontScale < 315;
+  const cardHeight = singleColumn ? 108 : Math.max(104, Math.min((height - 284) / 3, 210));
 
   // Functional form: two quick taps must both land, not race each other.
   const toggle = (goal: PracticeGoal) =>
@@ -46,7 +50,7 @@ export default function GoalsStep() {
       height={cardHeight}
       label={t(`onboarding.goals.${goal}` as TranslationKey)}
       selected={state.goals.includes(goal)}
-      testID={goal === 'sleep' ? TID.Option.GoalSleep : undefined}
+      testID={goal === 'sleep' ? TID.Option.GoalSleep : `option.onboarding.goal.${goal}`}
       onPress={() => toggle(goal)}
     />
   );
@@ -60,21 +64,28 @@ export default function GoalsStep() {
             fallbackHref="/breath-intro"
             testID={TID.Button.OnboardingBack}
           />
-          <StepDots current={1} total={4} />
+          <StepDots current={1} total={2} />
         </View>
 
         <ScrollView
           className="flex-1"
-          contentContainerClassName="gap-2 px-gutter pb-5 pt-3"
+          contentContainerClassName={height < 680
+            ? 'gap-2 px-4 pb-3 pt-1'
+            : 'grow justify-center gap-5 px-gutter pb-5 pt-3'}
           showsVerticalScrollIndicator={false}>
-          <View className="gap-3">
+          <View className="gap-2">
             <Text variant="h1">{t('onboarding.goals.title')}</Text>
             <Text variant="bodySm">{t('onboarding.goals.subtitle')}</Text>
           </View>
 
-          <View className="flex-row items-start gap-2">
-            <View className="flex-1 gap-2">{LEFT_GOALS.map(renderGoal)}</View>
-            <View className="flex-1 gap-2">{RIGHT_GOALS.map(renderGoal)}</View>
+          <View className="gap-2">
+            {singleColumn ? GOAL_ROWS.flat().map(renderGoal) : GOAL_ROWS.map((row) => (
+              <View key={row[0]} className="flex-row gap-2">
+                {row.map((goal) => (
+                  <View key={goal} className="flex-1">{renderGoal(goal)}</View>
+                ))}
+              </View>
+            ))}
           </View>
         </ScrollView>
 
@@ -82,8 +93,9 @@ export default function GoalsStep() {
           <Button
             testID={TID.Button.OnboardingContinue}
             label={t('common.continue')}
+            luminous
             disabled={state.goals.length === 0}
-            onPress={() => router.push('/experience')}
+            onPress={() => router.push('/intention')}
           />
         </View>
       </View>

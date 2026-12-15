@@ -1,7 +1,7 @@
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useIsFocused } from 'expo-router';
-import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { AccessibilityInfo, AppState, StyleSheet, View } from 'react-native';
 
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSettings } from '@/context/SettingsContext';
@@ -13,7 +13,7 @@ const SOURCES = {
   sleep: require('@/assets/video/sleep.mp4'),
 } as const;
 
-export type VideoBackgroundName = keyof typeof SOURCES;
+export type VideoBackgroundName = keyof typeof SOURCES | 'home';
 
 type Props = {
   name: VideoBackgroundName;
@@ -21,44 +21,65 @@ type Props = {
   opacity?: number;
 };
 
-/**
- * A looping video behind the atmosphere.
- *
- * It sits UNDER the gradient, the orbits and the veil rather than replacing
- * them: the atmosphere is what keeps text readable, and a video alone would
- * leave titles floating on whatever the frame happens to be doing.
- *
- * It withdraws in three cases, and each one matters more than the effect:
- * reduced motion is switched on, the listener turned backgrounds off, or the
- * screen lost focus — a video decoding behind a screen nobody is looking at is
- * battery spent on nothing.
- */
-export function VideoBackground({ name, opacity = 0.55 }: Props) {
+/** Only decorative layers share this switch. Never pause the breath engine. */
+export function useBackgroundMotion() {
   const reducedMotion = useReducedMotion();
-  const { videoBackgrounds } = useSettings();
+  const { videoBackgrounds, loaded } = useSettings();
   const isFocused = useIsFocused();
+  const [appState, setAppState] = useState(() => AppState.currentState);
 
-  const enabled = videoBackgrounds && !reducedMotion;
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', setAppState);
+    return () => subscription?.remove();
+  }, []);
 
-  const player = useVideoPlayer(SOURCES[name], (instance) => {
-    instance.loop = true;
+  return {
+    isFocused,
+    enabled: loaded && videoBackgrounds && isFocused && appState === 'active' && !reducedMotion,
+  };
+}
+
+export function VideoBackground(props: Props) {
+  const { enabled } = useBackgroundMotion();
+  return enabled ? <ForegroundVideo {...props} /> : null;
+}
+
+/** Mounted only on an active screen with backgrounds enabled. */
+export function ForegroundVideo({ name, opacity = 0.13 }: Props) {
+  // The shared reduced-motion hook starts false while its initial OS query
+  // resolves. Wait for confirmation before allocating a native decoder.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
+      if (active && !reduced) setReady(true);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  return ready ? <SilentLoop key={name} name={name} opacity={opacity} /> : null;
+}
+
+function SilentLoop({ name, opacity }: Props) {
+  const player = useVideoPlayer(SOURCES[name === 'home' ? 'welcome' : name], (instance) => {
     instance.muted = true;
+    instance.audioMixingMode = 'mixWithOthers';
+    instance.keepScreenOnWhilePlaying = false;
+    instance.staysActiveInBackground = false;
+    instance.showNowPlayingNotification = false;
+    instance.loop = true;
   });
 
   useEffect(() => {
-    if (enabled && isFocused) player.play();
-    else player.pause();
-  }, [enabled, isFocused, player]);
-
-  if (!enabled) return null;
+    player.play();
+    // useVideoPlayer releases the shared object after effect cleanup.
+    return () => player.pause();
+  }, [player]);
 
   return (
     <View
+      testID={`background.video.${name}`}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      // No zIndex here: `Screen` renders this between the background colour and
-      // the atmosphere, so document order already puts it in the right place.
-      // A negative zIndex would push it behind the opaque background instead.
       style={[StyleSheet.absoluteFill, { opacity, pointerEvents: 'none' }]}>
       <VideoView
         player={player}
@@ -66,6 +87,10 @@ export function VideoBackground({ name, opacity = 0.55 }: Props) {
         // intrinsic 300×150.
         style={{ width: '100%', height: '100%' }}
         contentFit="cover"
+        surfaceType="textureView"
+        playsInline
+        allowsVideoFrameAnalysis={false}
+        allowsPictureInPicture={false}
         nativeControls={false}
       />
     </View>

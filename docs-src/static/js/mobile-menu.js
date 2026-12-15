@@ -47,7 +47,11 @@
     }
 
     function setPageInert(isInert) {
-      document.querySelectorAll('main, footer').forEach((el) => {
+      // In a modal the rest of the document is already inert. Hiding main
+      // would hide the menu itself from assistive technology.
+      const surface = navbar?.closest('dialog');
+      const content = surface ? surface.querySelectorAll(':scope > section') : document.querySelectorAll('main, footer');
+      content.forEach((el) => {
         if ('inert' in el) el.inert = isInert;
         if (isInert) el.setAttribute('aria-hidden', 'true');
         else el.removeAttribute('aria-hidden');
@@ -79,10 +83,15 @@
       }
     });
 
+    // Close before following a link, including the reader's in-page map.
+    menuPanel.addEventListener('click', (event) => {
+      if (event.target.closest('a')) closePanel();
+    }, true);
     menuBackdrop?.addEventListener('click', closePanel);
 
     document.addEventListener('keydown', (event) => {
       if ((event.key === 'Escape' || event.key === 'Esc') && panelOpen) {
+        event.preventDefault();
         closePanel();
         menuButton.focus();
       }

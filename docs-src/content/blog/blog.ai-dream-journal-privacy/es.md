@@ -61,7 +61,7 @@
 <p>Esto es lo que recoge nuestra <a class="text-dream-salmon hover:underline" href="/es/politica-privacidad">política de privacidad</a>, punto por punto:</p>
 <ul>
 <li><strong>Audio:</strong> el dictado utiliza el reconocimiento de voz del dispositivo o navegador, que puede procesar la voz localmente o enviarla a su proveedor. Algunas versiones de la app también pueden enviar temporalmente audio a Google Cloud Speech-to-Text a través de Noctalia.</li>
-<li><strong>Proveedores de IA:</strong> el texto va a Anthropic (Claude) para el análisis y la conversación, y a Google (Gemini) para las imágenes y, cuando es necesario, para preparar sus instrucciones a partir del sueño. El análisis, la conversación y las imágenes solo ocurren después de que aceptas en la app.</li>
+<li><strong>Proveedores de IA:</strong> Google (Gemini) o Anthropic (Claude) pueden analizar el texto de tu sueño. Anthropic se encarga del chat. Google genera las imágenes y puede preparar las instrucciones a partir del relato. Estas funciones requieren tu consentimiento en la aplicación.</li>
 <li><strong>Entrenamiento:</strong> el entrenamiento de modelos generales está desactivado cuando el servicio lo permite.</li>
 <li><strong>Borrado:</strong> la <a class="text-dream-salmon hover:underline" href="/es/eliminacion-cuenta">eliminación de la cuenta</a> está en Ajustes; los datos se borran en general en 30 días.</li>
 <li><strong>Publicidad y alojamiento:</strong> el diario está alojado en la UE, sin venta de datos ni anuncios segmentados.</li>

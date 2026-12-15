@@ -2,6 +2,8 @@
 // Tests of scripts/verify-local.mjs, the engine of the common delivery rule.
 // Each repository keeps and pins its own copy. The common cases are scripts/test-verify-local-*.mjs.
 
+// Keep these in the Linux suite and in test:tooling:native.
+import './test-verify-local-flock.mjs';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import net from 'node:net';
@@ -21,6 +23,7 @@ import { ENGINE, scratch, CONFIG, makeRepository, gone } from './test-support/ve
     .replace(`{ name: 'test', command: 'echo test >> "$RUN_LOG" && grep -q ok src/a.js && test -z "$GIT_DIR" && test -z "$FAIL_TEST"' }`,
       () => `{ name: 'test', command: ${JSON.stringify(testCommand)}, parallel: true, env: { ONLY_TEST: 'yes' } }`);
 const left = dir => existsSync(dir) ? readdirSync(dir) : [];
+
 test('a lost batch runner cannot turn missing completion receipts into a pass', async () => {
     const repo = makeRepository();
     repo.commit('lost runner', { 'verify-local.config.mjs': parallelConfig('kill -KILL $PPID', 'sleep 0.1; echo test >> "$RUN_LOG"') });
@@ -75,9 +78,11 @@ test('heavy steps wait for the machine-wide lock, and a step under it does not t
     let holder = await hold(1);
     repo.lines.length = 0;
     const started = Date.now();
-    assert.equal((await verify('pr', ['--force'], repo.options)).status, 0);
+    const queued = await verify('pr', ['--force'], repo.options);
+    assert.equal(queued.status, 0);
     assert.ok(repo.lines.some((line) => line.includes(`waiting for lock ${lock}`)), repo.lines.join('\n'));
     assert.ok(Date.now() - started >= 500, 'the run waited for the holder');
+    assert.ok(queued.proof.wait.heavyLockMs > 0 && queued.proof.wait.heavyLockMs <= Date.now() - started);
 
     // A run inside a step that already holds this lock does not wait for it.
     holder = await hold(30);
@@ -85,6 +90,7 @@ test('heavy steps wait for the machine-wide lock, and a step under it does not t
       repo.lines.length = 0;
       const nested = await verify('pr', ['--force'], { ...repo.options, env: { ...repo.env, VERIFY_LOCAL_HEAVY_LOCK_HELD: lock } });
       assert.equal(nested.status, 0);
+      assert.equal(nested.proof.wait.heavyLockMs, 0);
       assert.ok(!repo.lines.some((line) => line.includes('waiting for lock')));
     } finally {
       process.kill(-holder.pid, 'SIGKILL');

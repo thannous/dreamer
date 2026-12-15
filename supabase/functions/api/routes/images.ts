@@ -14,6 +14,7 @@ import {
 import { admitSynchronousAiRequest } from '../services/aiAdmission.ts';
 import { createAdminClient } from '../services/imageJobs.ts';
 import { checkPlusDailyImageCeiling } from './imageJobs.ts';
+import { monthlyPrint, type paintMonthlyPrint } from '../services/monthlyPrint.ts';
 import type { ApiContext } from '../types.ts';
 
 type RpcResult<T = unknown> = {
@@ -156,6 +157,7 @@ const claimGuestImageQuota = async (
 type GenerateImageDependencies = {
   createAdminClient?: typeof createAdminClient;
   admitRequest?: typeof admitSynchronousAiRequest;
+  paintPrint?: typeof paintMonthlyPrint;
 };
 
 export async function handleGenerateImage(
@@ -166,7 +168,27 @@ export async function handleGenerateImage(
   let guestQuotaClaim: { adminClient: AdminClient; fingerprint: string; claimedAt: string | null } | null = null;
 
   try {
-    const body = (await req.json()) as { prompt?: string; transcript?: string; previousImageUrl?: string };
+    const body = (await req.json()) as { prompt?: string; transcript?: string; previousImageUrl?: string; monthlyPrint?: unknown };
+    if (body?.monthlyPrint !== undefined) {
+      if (!user || !supabaseServiceRoleKey) return jsonResponse({ error: 'Signed-in account required' }, 403);
+      if (!body.monthlyPrint || typeof body.monthlyPrint !== 'object' || Object.keys(body).length !== 1) {
+        return jsonResponse({ error: 'Invalid monthly print' }, 400);
+      }
+      const forbidden = await requireImageGenerationEntitlement(supabase, user.id, '/generateImage');
+      if (forbidden) return forbidden;
+      const admin = (dependencies.createAdminClient ?? createAdminClient)(supabaseUrl, supabaseServiceRoleKey);
+      return await monthlyPrint({
+        ctx, admin, input: body.monthlyPrint as Record<string, unknown>, paint: dependencies.paintPrint,
+        admit: async () => {
+          const ceiling = await checkPlusDailyImageCeiling(admin, user.id);
+          if (ceiling) return ceiling;
+          const access = await (dependencies.admitRequest ?? admitSynchronousAiRequest)({
+            ctx, capability: 'generate_image_legacy', guestFingerprint: null,
+          });
+          return access instanceof Response ? access : null;
+        },
+      });
+    }
     const guestCheck = await requireGuestSession(req, null, user);
     if (guestCheck instanceof Response) {
       return guestCheck;

@@ -286,8 +286,8 @@ export function TrendsSky({
   const subtitle = page && pageTitle ? pageTitle : hintAbove ? t('trends.sky.hint') : basis;
 
   return (
-    <View className="gap-5" testID="trends.section.sky" accessible={false} accessibilityRole="none">
-      <TrendsSectionHead title={t(firstDream ? 'trends.sky.first' : 'trends.section.sky')} subtitle={subtitle} />
+    <View className="gap-5" testID="trends.sky.timeline" accessible={false} accessibilityRole="none">
+      <TrendsSectionHead title={t(firstDream ? 'trends.sky.first' : 'trends.voyage.map')} subtitle={subtitle} />
       <View className="gap-2">
         <View
           ref={canvas}

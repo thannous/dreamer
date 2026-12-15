@@ -15,6 +15,11 @@ let mockSession: typeof SESSION_BY_ID['sleep-descent'] | null = SESSION_BY_ID['s
 let mockWorldId: string | null = 'constellation';
 let mockSegments: string[] = ['(drawer)', '(tabs)'];
 let mockFontScale = 1;
+let mockPracticeLog: { sessionId: string }[] = [];
+
+jest.mock('@/context/LibraryContext', () => ({
+  useLibraryMetadata: () => ({ practiceLog: mockPracticeLog }),
+}));
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
@@ -69,6 +74,7 @@ jest.mock('@/components/ui/icon-symbol', () => ({
 
 jest.mock('@/context/PlayerContext', () => ({
   usePlayerCommands: () => ({ toggle: mockToggle, close: mockClose }),
+  usePlayerProgress: () => ({ positionSec: 62.5 }),
   usePlayerState: () => ({
     session: mockSession,
     worldId: mockWorldId,
@@ -99,6 +105,19 @@ describe('MiniPlayer', () => {
     mockWorldId = 'constellation';
     mockSegments = ['(drawer)', '(tabs)'];
     mockFontScale = 1;
+    mockPracticeLog = [];
+  });
+
+  it('lets the history row carry the title when the same session has been logged', () => {
+    mockSegments = ['history'];
+    const view = render(<MiniPlayer />);
+    expect(screen.getByTestId('mini.session-title')).toHaveTextContent('Bringing the breath down');
+    mockPracticeLog = [{ sessionId: 'sleep-descent' }];
+    view.rerender(<MiniPlayer />);
+    expect(screen.queryByTestId('mini.session-title')).toBeNull();
+    expect(screen.getByTestId('mini.state')).toHaveTextContent('Paused');
+    expect(screen.getByTestId('mini.remaining')).toHaveTextContent('−8:58');
+    expect(screen.getByTestId('btn.mini.open').props.accessibilityLabel).toContain('Bringing the breath down');
   });
 
   it('opens the full-screen player, toggles playback, and closes the session', () => {
@@ -109,6 +128,7 @@ describe('MiniPlayer', () => {
     const toggle = screen.getByTestId('btn.mini.toggle');
     const close = screen.getByTestId('btn.mini.close');
 
+    expect(screen.getByTestId('mini.remaining')).toHaveTextContent('−8:58');
     expect(open.props.accessibilityLabel).toBe(`${translate('en', 'mini.playing')}. ${title}`);
     expect(toggle.props.accessibilityLabel).toBe(translate('en', 'player.play'));
     expect(close.props.accessibilityLabel).toBe(translate('en', 'player.close'));

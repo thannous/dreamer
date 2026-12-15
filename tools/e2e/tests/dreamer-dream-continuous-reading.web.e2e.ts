@@ -78,7 +78,7 @@ for (const mode of ['light', 'dark'] as const) {
     // Disable browser scroll anchoring to exercise native-style rotation where
     // geometry changes without preserving the position of a reading paragraph.
     await page.addStyleTag({ content: '[data-testid="screen.dreamDetail"] * { overflow-anchor: none; }' });
-    // The story now follows the seal and the reading below the plate (PR #358); its action
+    // The story now precedes the reading below the plate. Its action
     // comes into the dock once the reader has scrolled the story onto the screen.
     await image.hover();
     const story = (await page.getByTestId('component.transcriptCard').boundingBox())!;
@@ -100,12 +100,21 @@ for (const mode of ['light', 'dark'] as const) {
     await page.getByTestId('component.transcriptCard').scrollIntoViewIfNeeded();
     const action = page.getByTestId('component.dreamDetail.actionCard');
     await expect(action).toBeInViewport();
-    await expect(action).toContainText('Commencer');
+    await expect(action.getByTestId('text.dreamDetail.actionTitle')).toHaveText('Discuter de ce rêve');
     await page.screenshot({ path: info.outputPath(`dream-${mode}-story.png`) });
     const analysis = page.getByTestId('component.dreamDetail.readingZone');
-    await expect(analysis).toContainText('Une porte peut suggérer un passage ou une possibilité.');
+    const symbols = analysis.getByTestId('btn.dreamDetail.symbolList');
+    const meaning = 'Une porte peut suggérer un passage ou une possibilité.';
+    await expect(symbols).toHaveAttribute('aria-expanded', 'false');
+    await expect(analysis).not.toContainText(meaning);
+    await symbols.click();
+    await expect(symbols).toHaveAttribute('aria-expanded', 'true');
+    await expect(analysis).toContainText(meaning);
     await expect(analysis).toContainText('Un lien possible avec un souvenir encore présent.');
-    await expect(analysis).toContainText('Retrouves-tu une sensation de ce rêve dans ta journée ?');
+    const reflection = analysis.getByTestId('component.dreamDetail.reflectionZone');
+    await expect(reflection.getByRole('heading', { name: 'Une question pour moi' })).toBeVisible();
+    await expect(reflection.getByText('Quel moment de ce rêve t’a le plus marqué ?', { exact: true })).toBeVisible();
+    await expect(reflection).not.toContainText('Retrouves-tu une sensation de ce rêve dans ta journée ?');
     await expect(page.getByTestId('analysis.reading.modal')).toHaveCount(0);
     await expect(page.getByTestId('btn.editDream')).toBeEnabled();
     await expect(page.getByTestId('btn.editDream')).toContainText('Éditer');

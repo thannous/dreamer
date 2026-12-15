@@ -79,19 +79,6 @@
 
 .oh-hero-intro .oh-btn-primary svg { fill: currentColor; }
 
-.oh-hero-scroll {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--oh-space-3);
-  min-height: var(--oh-control);
-  font: 400 var(--oh-text-sm) / 1.5 var(--oh-font-body);
-  color: var(--oh-ivory-80);
-  transition: color var(--oh-normal);
-}
-
 .oh-hero-scroll svg {
   color: var(--oh-champagne);
   width: var(--oh-space-4);
@@ -133,11 +120,6 @@
 
 /* The planes share a horizon at the chapter boundary. They may extend
  * behind either chapter, while controls and headings stay in front. */
-.oh-manifesto {
-  position: relative;
-  isolation: isolate;
-}
-
 .oh-horizon {
   position: absolute;
   z-index: -1;
@@ -246,6 +228,35 @@
   transition: transform var(--oh-normal) var(--oh-ease-out);
 }
 
+.oh-dream-play {
+  position: absolute;
+  z-index: 1;
+  inset: 29% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oh-space-2);
+  width: max-content;
+  max-width: 94%;
+  min-height: var(--oh-control);
+  padding: var(--oh-space-2) var(--oh-space-4);
+  border: 1px solid var(--oh-champagne);
+  border-radius: var(--oh-radius-pill);
+  color: var(--oh-ivory);
+  background: var(--oh-reading-shade);
+  box-shadow: var(--oh-shadow);
+  font: 500 var(--oh-text-sm)/1.2 var(--oh-font-body);
+  cursor: pointer;
+  transition: background-color var(--oh-normal), box-shadow var(--oh-normal);
+}
+.oh-dream-play[hidden] { display: none; }
+.oh-dream-play svg { flex: none; color: var(--oh-champagne); }
+.oh-dream-play:is(:hover, :focus-visible) {
+  background: var(--oh-ink);
+  box-shadow: 0 0 2rem var(--oh-star-glow);
+}
+
 .oh-preview-controls {
   position: absolute;
   inset: calc(100% + var(--oh-space-5)) 0 auto;
@@ -296,8 +307,7 @@
 }
 
 .oh-preview :focus-visible,
-.oh-hero-foot a:focus-visible,
-.oh-hero-scroll:focus-visible {
+.oh-hero-foot a:focus-visible {
   outline: 2px solid var(--oh-ivory);
   outline-offset: var(--oh-space-1);
 }
@@ -305,7 +315,6 @@
 .oh-sample:focus-visible { outline-offset: -4px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .oh-hero-scroll:hover { color: var(--oh-ivory); }
   .oh-preview-controls button:hover { background-color: var(--oh-champagne-12); }
 }
 
@@ -366,7 +375,7 @@
     justify-content: center;
     font-size: .68rem;
   }
-  .oh-kicker::after, .oh-hero-scroll { display: none; }
+  .oh-kicker::after { display: none; }
   .oh-hero-title { font-size: clamp(2.5rem, 13.2vw, 4.65rem); }
   .oh-hero-lede {
     margin: var(--oh-space-4) auto var(--oh-space-5);

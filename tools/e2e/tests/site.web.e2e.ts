@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { test } from '@e2e-dev/web';
 import type { Browser } from '@e2e-dev/web';
 import { expect } from 'e2e';
-import { ATLAS_SIX_PAUSE, answerAnalytics, expectReducedSurfaces, mediaPathname, readAtlasSix, readSurfaces, scrollToY, surfaceNamed } from '../site-fixtures';
+import { sharedPack } from '../site-pack-profile';
+import { NEW_SYMBOL_PACKS, visitAtlas, ATLAS_SIX_PAUSE, answerAnalytics, expectMovingPaintings, expectReducedSurfaces, mediaPathname, readAtlasSix, readMotionStates, readSurfaces, scrollToY, serveCleanUrls, surfaceNamed, symbolLayout } from '../site-fixtures';
 
 test.beforeEach(answerAnalytics);
 
@@ -87,7 +87,14 @@ test('symbol artwork fills the page from behind the navbar up to 2560px', { time
     expect(image.overflow).toBe(false);
   };
   await browser.setViewport({ width: 3840, height: 2160 });
+  // Shared wide template, the distinct tiger and the longest title. Keep all
+  // width boundaries and narrow phone cases below regardless of the sample.
+  const longest = ids.reduce((a, b) => {
+    const length = (id: string) => catalog.symbols.find(item => item.id === id)!.fr.name.length;
+    return length(a) >= length(b) ? a : b;
+  });
   for (const id of ids) {
+    if (!['sex', 'tiger', 'god', longest].includes(id) && sharedPack(id)) continue;
     const symbol = catalog.symbols.find(item => item.id === id)!;
     await app.open('/fr/symboles/' + symbol.fr.slug + '.html');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
@@ -386,7 +393,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
   expectPublishedScene(await browser.evaluate(readAtlas), 'calme');
   await expectExpandedScene(browser, 'calme');
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('running');
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('running');
   const movingArt = surfaceNamed(await browser.evaluate(readSurfaces), 'scene-calme-expanded');
   expect(movingArt.channels).toEqual(['a', 'b']);
   await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-calme-expanded').frames.map((frame, index) => frame !== movingArt.frames[index]))).toEqual([true, true]);
@@ -395,7 +402,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   await expect(screen.getByRole('radio', { name: /^Il est en cage/ })).toBeChecked();
   expectPublishedScene(await browser.evaluate(readAtlas), 'cage');
   await expectExpandedScene(browser, 'cage');
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('paused');
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-calme-expanded').state)).toBe('paused');
   await screen.getByRole('radio', { name: /^Il est en cage/ }).press('ArrowDown');
   await expect(screen.getByRole('radio', { name: /^Il me poursuit/ })).toBeChecked();
   expectPublishedScene(await browser.evaluate(readAtlas), 'poursuite');
@@ -433,7 +440,7 @@ test('the French tiger atlas reads like a dictionary entry and shows each publis
   expectPublishedScene(phone, 'cage');
   await expectExpandedScene(browser, 'cage');
   await browser.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-cage-expanded').state)).toBe('reduced');
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-cage-expanded').state)).toBe('reduced');
   expect((await browser.evaluate(readAtlasSix)).playStates).toEqual([]);
   await app.screenshot('tiger-atlas-390');
   await browser.emulateMedia({ reducedMotion: 'no-preference' });
@@ -587,19 +594,7 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
       }
     }
 
-    // A painting on screen runs both effects: two channels, two different decoded textures with
-    // visible pixels, each actually changing.
-    const expectLiving = async (name: string) => {
-      await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, name).living, surfaceNamed(all, name).state]), { timeout: 15_000 }).toEqual(['ready', 'running']);
-      const first = surfaceNamed(await browser.evaluate(readSurfaces), name);
-      expect(first.channels, `${path} ${name}`).toEqual(['a', 'b']);
-      expect(first.textures[0]).not.toBe(first.textures[1]);
-      expect(first.opaque.every(count => count > 0), `${path} ${name}: both textures have visible pixels`).toBe(true);
-      expect(first.stretch.every(gap => gap < 0.01), `${path} ${name}: both textures keep their ratio`).toBe(true);
-      await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, name).frames.map((frame, index) => frame !== first.frames[index]))).toEqual([true, true]);
-    };
-
-    await expectLiving('hero');
+    await expectMovingPaintings(browser, path, ['hero'], 15_000);
     const hero = await browser.evaluate(readAtlasSix);
     expect([hero.scene, hero.src.includes(config!.surfaces[0].scenes.landscape.match)]).toEqual(['landscape', true]);
     expect(hero.properties.every(property => property === 'opacity' || property === 'transform')).toBe(true);
@@ -615,10 +610,10 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
     // The side illustration beside the meaning, then the thumbnails: each runs on its own while the
     // hero, scrolled away, rests.
     await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
-    await expectLiving('plate');
+    await expectMovingPaintings(browser, path, ['plate'], 15_000);
     await browser.evaluate(() => { document.querySelector('.atlas-scene-list')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
-    for (const scene of TIGER_SCENES) await expectLiving('scene-' + scene);
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, 'hero').state, surfaceNamed(all, 'hero').reasons])).toEqual(['paused', ['offscreen']]);
+    await expectMovingPaintings(browser, path, TIGER_SCENES.map(scene => 'scene-' + scene), 15_000);
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').state, surfaceNamed(all, 'hero').reasons])).toEqual(['paused', ['offscreen']]);
     expect((await browser.evaluate(readAtlasSix)).thumbsClear).toEqual([true, true, true]);
     await app.screenshot('tiger-scenes-1920-' + path.split('/')[1]);
 
@@ -627,7 +622,7 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
     expect(await screen.getByRole('button', { name: ATLAS_SIX_PAUSE }).count()).toBe(0);
     // Back at the top the hero runs again, and the thumbnails, now off screen, stop.
     expect(await browser.evaluate(scrollToY, 0)).toBe(0);
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, 'hero').state, ...TIGER_SCENES.map(scene => surfaceNamed(all, 'scene-' + scene).reasons.join(' '))]))
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').state, ...TIGER_SCENES.map(scene => surfaceNamed(all, 'scene-' + scene).reasons.join(' '))]))
       .toEqual(['running', 'offscreen', 'offscreen', 'offscreen']);
 
     // A live reduced-motion preference stops every painting; back to none, the hero on screen runs again.
@@ -635,7 +630,7 @@ test('the tiger paintings each move two effects of the packs\' engine in the six
     await expectReducedSurfaces(browser);
     expect((await browser.evaluate(readAtlasSix)).playStates).toEqual([]);
     await browser.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'hero').state)).toBe('running');
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'hero').state)).toBe('running');
   }
 });
 
@@ -644,7 +639,7 @@ test('on a phone the tiger hero takes 75svh with its portrait painting in the si
   for (const path of TIGER_PAGES) {
     await app.open(path);
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, 'hero').living, surfaceNamed(all, 'hero').state]), { timeout: 15_000 }).toEqual(['ready', 'running']);
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').living, surfaceNamed(all, 'hero').state]), { timeout: 15_000 }).toEqual(['ready', 'running']);
     const read = await browser.evaluate(readTigerHero);
     expect([read.scene, /\/tiger-mobile-v4-[0-9]+w\.(?:webp|avif)$/.test(read.src)], path).toEqual(['portrait', true]);
     expect(read.hero.height).toBeCloseTo(844 * 0.75, 0);
@@ -687,7 +682,7 @@ test('a broken texture or reduced motion from the first load keeps the tiger pai
   await browser.unroute(glow);
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await app.open('/fr/symboles/tigre.html');
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => [surfaceNamed(all, 'hero').living, surfaceNamed(all, 'hero').state]), { timeout: 15_000 }).toEqual(['ready', 'reduced']);
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => [surfaceNamed(all, 'hero').living, surfaceNamed(all, 'hero').state]), { timeout: 15_000 }).toEqual(['ready', 'reduced']);
   expect((await browser.evaluate(readAtlasSix)).playStates).toEqual([]);
   expect(await browser.evaluate(scrollToY, 300)).toBe(300);
   await expect.poll(() => browser.evaluate(readAtlasSix).then(read => read.figureShift), { timeout: 1_500 }).not.toBeGreaterThan(0);
@@ -741,56 +736,90 @@ const ATLAS_LANGUAGES = [
   },
 ] as const;
 
-// The page's language, its atlas words and the chosen scene's reading against its own card.
-function readLocalizedAtlas() {
+// Read the same text and links from the live page or the generated translation.
+// In detached HTML the checked radio identifies the initial scene before CSS runs.
+async function readLocalizedAtlas(path?: string) {
+  let doc = document;
+  if (path) {
+    const response = await fetch(path, { mode: 'same-origin', redirect: 'error' });
+    if (!response.ok) throw new Error(`Atlas ${path}: HTTP ${response.status}`);
+    doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  }
   const words = (node: Element | null | undefined) => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
   const flat = (node: Element | null | undefined) => (node?.textContent ?? '').replace(/\s+/g, '');
   const box = (selector: string) => {
+    if (path) return null;
     const node = document.querySelector(selector);
     if (!node || getComputedStyle(node).display === 'none') return null;
     const r = node.getBoundingClientRect();
     return { left: r.left, top: r.top + window.scrollY, right: r.right, bottom: r.bottom + window.scrollY, width: r.width, height: r.height };
   };
-  const shown = Array.from(document.querySelectorAll<HTMLElement>('.atlas-scene-result')).filter(node => getComputedStyle(node).display !== 'none');
+  const checked = doc.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
+  const shown = Array.from(doc.querySelectorAll<HTMLElement>('.atlas-scene-result')).filter(node =>
+    path ? node.dataset.scene === checked?.value : getComputedStyle(node).display !== 'none');
   const link = shown[0]?.querySelector<HTMLAnchorElement>('.atlas-link') ?? null;
-  const card = link ? document.getElementById(link.hash.slice(1)) : null;
-  const checked = document.querySelector<HTMLInputElement>('.atlas-scene-input:checked');
+  const card = link ? doc.getElementById(link.hash.slice(1)) : null;
   return {
-    path: location.pathname,
-    lang: document.documentElement.lang,
-    title: words(document.querySelector('h1')),
-    radios: document.querySelectorAll('.atlas-scene-input').length,
-    index: Array.from(document.querySelectorAll('.atlas-rail a')).map(words),
-    ids: Array.from(document.querySelectorAll('article.atlas :is(section, aside, .atlas-related)[id]')).map(node => node.id),
-    railTargets: Array.from(document.querySelectorAll<HTMLAnchorElement>('.atlas-rail a')).every(link => document.getElementById(link.hash.slice(1))),
+    path: path ?? location.pathname,
+    lang: doc.documentElement.lang,
+    title: words(doc.querySelector('h1')),
+    radios: doc.querySelectorAll('.atlas-scene-input').length,
+    index: Array.from(doc.querySelectorAll('.atlas-rail a')).map(words),
+    ids: Array.from(doc.querySelectorAll('article.atlas :is(section, aside, .atlas-related)[id]')).map(node => node.id),
+    railTargets: Array.from(doc.querySelectorAll<HTMLAnchorElement>('.atlas-rail a')).every(link => doc.getElementById(link.hash.slice(1))),
     checked: checked?.value ?? null,
-    label: checked ? words(document.querySelector(`label[for="${checked.id}"] .atlas-scene-label`)) : null,
+    label: checked ? words(doc.querySelector(`label[for="${checked.id}"] .atlas-scene-label`)) : null,
     chosen: words(shown[0]?.querySelector('.atlas-scene-chosen')),
     shown: flat(shown[0]?.querySelector('.atlas-scene-question')) + flat(shown[0]?.querySelector('.atlas-scene-excerpt')),
     card: flat(card?.querySelector('p')),
     cardTitle: words(card?.querySelector('h3')),
     cardSection: card?.closest('section')?.id ?? null,
     source: words(link),
-    hash: location.hash,
-    faqSchema: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).some(node => /"FAQPage"/.test(node.textContent ?? '')),
-    hreflangs: Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]')).map(node => node.getAttribute('hreflang')),
-    article: words(document.querySelector('article.atlas')),
-    viewport: { width: document.documentElement.clientWidth, height: innerHeight },
-    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    hash: path ? '' : location.hash,
+    faqSchema: Array.from(doc.querySelectorAll('script[type="application/ld+json"]')).some(node => /"FAQPage"/.test(node.textContent ?? '')),
+    hreflangs: Array.from(doc.querySelectorAll('link[rel="alternate"][hreflang]')).map(node => node.getAttribute('hreflang')),
+    article: words(doc.querySelector('article.atlas')),
+    viewport: path ? null : { width: document.documentElement.clientWidth, height: innerHeight },
+    overflow: path ? null : document.documentElement.scrollWidth > document.documentElement.clientWidth,
     layout: { article: box('article.atlas'), rail: box('.atlas-rail'), list: box('.atlas-scene-list'), reflection: box('.atlas-reflection'), reading: box('.atlas-reading'), decor: box('.atlas-decor'), hero: box('.symbol-hero') },
-    heroFit: getComputedStyle(document.querySelector('.symbol-hero-media img')!).objectFit,
+    heroFit: path ? null : getComputedStyle(document.querySelector('.symbol-hero-media img')!).objectFit,
   };
 }
 
-test('the thirty-seven atlas pages read in each of the six languages, with the French layout at 2560 and on a phone', { timeout: 900_000 }, async ({ app, browser, screen }) => {
-  const words = ATLAS_LANGUAGES.map(language => [language.tag, language.chosen.trim(), language.source.trim()] as const);
-  for (const language of ATLAS_LANGUAGES) {
-    for (const [path, title] of language.pages) {
-      const faq = !(language.withoutFaq as readonly string[]).includes(path);
-      await browser.setViewport({ width: 2560, height: 1440 });
-      await app.open(path + '.html');
-      await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-      const wide = await browser.evaluate(readLocalizedAtlas);
+// Keep the last phone capture in each language and exercise both structural
+// variants when some entries have no FAQ, including pt-BR whose last has none.
+const atlasWords = ATLAS_LANGUAGES.map(language => [language.tag, language.chosen.trim(), language.source.trim()] as const);
+for (const language of ATLAS_LANGUAGES) {
+  test(`the thirty-seven atlas pages read in ${language.tag}, with the French layout at 2560 and on a phone`, { timeout: 900_000 }, async ({ app, browser, screen }) => {
+    const withoutFaq = new Set<string>(language.withoutFaq);
+    const last = language.pages.at(-1)![0];
+    const otherVariant = language.pages.find(([path]) => withoutFaq.has(path) !== withoutFaq.has(last))?.[0];
+    const renderAll = process.env.E2E_SITE_ALL_LOCALES === '1';
+    const french = ATLAS_LANGUAGES.find(item => item.tag === 'fr')!;
+    const rendered = new Set<string>();
+    for (const [index, [path]] of language.pages.entries()) {
+      const layout = renderAll ? undefined : symbolLayout(path + '.html');
+      const frenchPath = french.pages[index][0];
+      const pack = NEW_SYMBOL_PACKS.find(entry => frenchPath === '/fr/symboles/' + entry.slug);
+      const visit = !pack || (language.tag === 'fr' ? visitAtlas(pack.id) : !sharedPack(pack.id));
+      if (visit || path === last || path === otherVariant || !layout || layout !== symbolLayout(frenchPath + '.html')) {
+        rendered.add(path);
+      }
+    }
+    const render = (path: string) => rendered.has(path);
+    // Load the live examples first so fetch has the local origin. Detached
+    // reads leave the final example visible for the phone screenshot.
+    const pages = [...language.pages].sort(([a], [b]) => Number(render(b)) - Number(render(a)));
+    for (const [path, title] of pages) {
+      const faq = !withoutFaq.has(path);
+      if (render(path)) {
+        await browser.setViewport({ width: 2560, height: 1440 });
+        await app.open(path + '.html');
+        await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+      }
+      const wide = render(path)
+        ? await browser.evaluate(readLocalizedAtlas)
+        : await browser.evaluate(readLocalizedAtlas, path + '.html');
       expect([wide.lang, wide.title, wide.radios], path).toEqual([language.tag, title, 3]);
       expect(wide.index, path).toEqual(language.sections.filter(section => faq || section !== language.sections[5]));
       expect(wide.ids, path).toEqual(language.ids.filter(id => faq || id !== 'faq'));
@@ -803,12 +832,13 @@ test('the thirty-seven atlas pages read in each of the six languages, with the F
       if (path.endsWith('/tiger') || path.endsWith('/tigre')) expect(wide.card.startsWith(wide.shown) && wide.shown.length > 0, path).toBe(true);
       else expect(wide.shown, path).toBe(wide.card);
       // No word of another language's atlas.
-      for (const [tag, chosen, source] of words) {
+      for (const [tag, chosen, source] of atlasWords) {
         if (tag !== language.tag) expect([wide.article.includes(chosen), wide.article.includes(source)], `${path} has no ${tag} atlas words`).toEqual([false, false]);
       }
+      if (!render(path)) continue;
       // The French composition at 2560: the index beside the plate, the art beside the reading, the reading beside the list.
       expect(wide.overflow, path).toBe(false);
-      expect(wide.layout.article!.width).toBeGreaterThanOrEqual(wide.viewport.width * 0.88);
+      expect(wide.layout.article!.width).toBeGreaterThanOrEqual(wide.viewport!.width * 0.88);
       expect(wide.layout.rail!.right).toBeLessThanOrEqual(wide.layout.list!.left);
       expect(wide.layout.decor!.left).toBeGreaterThanOrEqual(wide.layout.reading!.right);
       expect(wide.layout.reflection!.left).toBeGreaterThanOrEqual(wide.layout.list!.right);
@@ -824,16 +854,8 @@ test('the thirty-seven atlas pages read in each of the six languages, with the F
       expect(phone.layout.reflection!.top).toBeGreaterThanOrEqual(phone.layout.list!.bottom);
     }
     await app.screenshot('atlas-' + language.tag + '-390');
-  }
-});
-
-// Production serves /x as /x.html; the local server (python's http.server) does not. Links followed
-// by a journey are answered with the generated page they name.
-const serveCleanUrls = (browser: Browser) =>
-  browser.route(/^http:\/\/127\.0\.0\.1:\d+\/(?:en|fr|es|de|it|pt-br)\/[^?#.]*[^/?#.]$/, route => route.fulfill({
-    path: fileURLToPath(new URL('../../../docs' + new URL(route.request.url).pathname + '.html', import.meta.url)),
-    contentType: 'text/html; charset=utf-8',
-  }));
+  });
+}
 
 test('the language menu leads from the French moon atlas to the pt-br and the English one, where a scene and the phone anchors work in pt-br', { timeout: 180_000 }, async ({ app, browser, screen }) => {
   await serveCleanUrls(browser);
@@ -847,7 +869,7 @@ test('the language menu leads from the French moon atlas to the pt-br and the En
   await expect(screen.getByRole('radio').nth(1)).toBeChecked();
   await expectExpandedScene(browser, 'croissant');
   await expect.poll(() => browser.evaluate(readExpandedScene).then(read => read?.inView)).toBe(true);
-  await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'scene-croissant-expanded').state)).toBe('running');
+  await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'scene-croissant-expanded').state)).toBe('running');
   await screen.getByRole('radio').nth(1).press('ArrowDown');
   await expect(screen.getByRole('radio').nth(2)).toBeChecked();
   await expectExpandedScene(browser, 'double');
@@ -1047,9 +1069,11 @@ test('the Portuguese landing opens the illustrated symbol on a phone with reduce
   expect(await browser.evaluate(() => location.pathname)).toBe('/pt-br/simbolos/voar');
 });
 
-test('the French homepage names Android before sending mobile visitors to Google Play', async ({ app, browser }) => {
+test('the French homepage names Android before sending mobile visitors to Google Play', async ({ app, browser, screen }) => {
+  await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport(phone);
   await app.open('/fr/');
+  await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
   const primary = browser.locator('.oh-hero-cta .oh-btn-primary');
   await expect(primary.first()).toBeVisible();
   await expect(primary.first()).toContainText('Android');
@@ -1058,7 +1082,64 @@ test('the French homepage names Android before sending mobile visitors to Google
     document.querySelectorAll<HTMLAnchorElement>('.oh-hero-cta a[href*="play.google.com"]'), link => link.textContent.trim(),
   ));
   expect(labels).toEqual(['Télécharger pour Android', 'Télécharger pour Android']);
+  const iphone = browser.locator('header .oh-iphone');
+  await expect(iphone).toBeVisible();
+  await expect(iphone).toContainText('iPhone');
+  const destinations = await browser.evaluate(() => Array.from(
+    document.querySelectorAll('.oh-hero-cta .oh-iphone'),
+    item => [item.tagName, item.getAttribute('href'), item.textContent?.trim()],
+  ));
+  expect(destinations).toHaveLength(2);
+  expect(destinations[0]).toEqual(destinations[1]);
+  expect(destinations[0]).toEqual(destinations[0][0] === 'A'
+    ? ['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger pour iPhone']
+    : ['SPAN', null, 'Version iPhone en préparation']);
   await app.screenshot('homepage-fr-android-390');
+  await browser.locator('.oh-plan--free .oh-plan-cta').tap();
+  await expect.poll(() => browser.evaluate(() => {
+    const target = document.querySelector('#download .oh-btn-primary')!;
+    const box = target.getBoundingClientRect();
+    return location.hash === '#download' && target.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+  })).toBe(true);
+});
+
+test('Brazilian iPhone users can contact support directly without opening an FAQ', async ({ app, browser }) => {
+  await browser.setViewport(phone);
+  await app.open('/pt-br/perguntas-frequentes');
+  const email = browser.locator('main a[href="mailto:contact@noctalia.app"]');
+  await expect(email).toBeVisible();
+  await expect(email).toContainText('contact@noctalia.app');
+});
+
+test('GA4 loads once per page after consent and stays absent after withdrawal', async ({ app, browser }) => {
+  // Exercise the real consent UI without ever loading the third-party libraries.
+  await browser.route(/^https:\/\/(?:www\.googletagmanager\.com|www\.clarity\.ms)\//,
+    route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  const state = () => browser.evaluate(() => {
+    const queue = (window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer || [];
+    return {
+      choice: JSON.parse(localStorage.getItem('noctalia.analytics-consent.v1') || '{}').analytics || 'unset',
+      scripts: document.querySelectorAll('script[src*="googletagmanager.com/gtag/js"]').length,
+      configs: queue.filter(args => args[0] === 'config').length,
+    };
+  });
+  const choose = async (choice: string) => {
+    await browser.locator('#noctalia-analytics-preferences').tap();
+    await browser.locator(`[data-consent="${choice}"]`).tap();
+  };
+  await app.open('/de/guides/traumsymbole-lexikon.html');
+  await expect.poll(state).toEqual({ choice: 'unset', scripts: 0, configs: 0 });
+  await browser.locator('[data-consent="denied"]').tap();
+  await app.open('/en/symbols/crowd.html');
+  await expect.poll(state).toEqual({ choice: 'denied', scripts: 0, configs: 0 });
+  await choose('granted');
+  await expect.poll(state).toEqual({ choice: 'granted', scripts: 1, configs: 1 });
+  await app.open('/en/blog/dream-interpretation-history.html');
+  await expect.poll(state).toEqual({ choice: 'granted', scripts: 1, configs: 1 });
+  await choose('denied');
+  // Withdrawal reloads the document. Wait for the new consent UI before evaluating page state.
+  await expect(browser.locator('html:not(:has(#noctalia-ga)) #noctalia-analytics-preferences')).toBeVisible();
+  await expect.poll(state).toEqual({ choice: 'denied', scripts: 0, configs: 0 });
 });
 
 test('the German dictionary keeps mobile typing and clearing usable', { timeout: 180_000 }, async ({ app, browser, screen }) => {
@@ -1086,6 +1167,18 @@ test('the German dictionary keeps mobile typing and clearing usable', { timeout:
   await screen.getByRole('button', { name: 'Suche löschen', exact: true }).first().tap();
   await expect.poll(results).toMatchObject({ hero: '', sticky: '', emptyShown: false });
   expect((await results()).shown).toHaveLength(240);
+
+  // The intended entry appears first even if other descriptions contain all the words.
+  for (const [query, slug] of [['Zahnausfall', 'zaehne'], ['verfolgt werden', 'verfolgung'], ['freier Fall', 'fallen'], ['Wasser im Haus', 'ueberschwemmung']]) {
+    await search.tap();
+    await browser.keyboard.type(query);
+    await expect.poll(() => browser.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.symbol-card[data-search-score]'))
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]?.dataset.symbol ?? null,
+    )).toBe(slug);
+    await screen.getByRole('button', { name: 'Suche löschen', exact: true }).last().tap();
+    await expect.poll(() => results().then(state => state.shown.length)).toBe(240);
+  }
 
   // A subsequent search can reach the empty state and be cleared too.
   await search.tap();
@@ -1184,7 +1277,7 @@ test('site media keep their original pixels and two effects through the configur
     await browser.setViewport({ width, height });
     await app.open('/fr/symboles/cadeau.html');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'hero')?.state)).toBe('running');
+    await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'hero')?.state)).toBe('running');
     const hero = surfaceNamed(await browser.evaluate(readSurfaces), 'hero');
     expect(hero.channels).toEqual(['a', 'b']);
     expect(hero.opaque.every(count => count > 0)).toBe(true);
@@ -1198,7 +1291,7 @@ test('site media keep their original pixels and two effects through the configur
 
     if (width > 768) {
       await browser.evaluate(() => { document.querySelector('[data-living-surface="plate"]')!.scrollIntoView({ block: 'center', behavior: 'instant' }); return window.scrollY; });
-      await expect.poll(() => browser.evaluate(readSurfaces).then(all => surfaceNamed(all, 'plate')?.state)).toBe('running');
+      await expect.poll(() => browser.evaluate(readMotionStates).then(all => surfaceNamed(all, 'plate')?.state)).toBe('running');
       expect(surfaceNamed(await browser.evaluate(readSurfaces), 'plate').opaque.every(count => count > 0)).toBe(true);
       await app.screenshot('media-cdn-' + width + '-plate');
     }
@@ -1242,14 +1335,30 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   }, async ({ app, browser, screen }) => {
     await browser.setViewport({ width, height });
     await app.open('/fr/');
-    const consent = screen.getByRole('button', 'Continuer sans mesure', { visible: true });
-    if (await consent.count()) await consent.tap();
     await expect.poll(() => browser.evaluate(() => Boolean(document.querySelector('.oh-intro-skip'))
       || !document.documentElement.classList.contains('exp-intro-pending'))).toBe(true);
     const skip = browser.locator('.oh-intro-skip');
     if (await skip.count()) await skip.tap();
     await expect.poll(() => browser.evaluate(() => document.documentElement.classList.contains('exp-journey')
       && !document.documentElement.classList.contains('exp-intro-pending'))).toBe(true);
+    // The consent prompt is deferred during the film and can cover the controls.
+    await screen.getByRole('button', { name: 'Continuer sans mesure' }).tap();
+    const play = screen.getByRole('button', 'Vivre un rêve', { visible: true });
+    const writer = browser.locator('dialog.oh-writer[open]');
+    const closeWriter = browser.locator('.oh-writer-close');
+    await expect(play).toBeVisible();
+    expect(await play.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(await browser.locator('.oh-writer-page[srcdoc]').count()).toBe(0);
+    if (width === 390) await play.tap();
+    else await play.press('Enter');
+    await expect(writer).toBeVisible();
+    // Check lazy loading and isolation without inspecting the visitor's writing.
+    const frame = browser.locator('iframe.oh-writer-page[srcdoc]:not([srcdoc=""])');
+    await expect(frame).toBeVisible();
+    expect(await frame.getAttribute('sandbox')).toBe('allow-scripts allow-downloads');
+    await closeWriter.tap();
+    await expect.poll(() => browser.evaluate(() => document.activeElement === document.querySelector('.oh-preview button.oh-dream-play'))).toBe(true);
+
     // Enter the actual pinned scene before using its visible navigation.
     await browser.evaluate(() => {
       const track = document.querySelector('.oh-dreamspace')!;
@@ -1258,8 +1367,18 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     });
     const map = screen.getByRole('button', 'Ce qui les relie', { visible: true });
     await expect(map).toBeVisible();
+    expect(await browser.locator('.oh-dream-slot').count()).toBe(3);
+    expect(await browser.locator('.oh-starmap-progress').count()).toBe(0);
+    expect(await browser.locator('.oh-star').count()).toBe(6);
     await app.screenshot('landing-gallery');
+    const write = screen.getByRole('button', 'Raconter mon rêve', { visible: true });
+    await write.tap();
+    await expect(writer).toBeVisible();
+    await closeWriter.tap();
+    await expect.poll(() => browser.evaluate(() => document.activeElement === document.querySelector('.oh-dream-write'))).toBe(true);
     await map.tap();
+    // The same buttons span all three steps. Wait for the map itself.
+    await expect(browser.locator('.oh-starmap:not([inert])')).toBeVisible();
     const next = screen.getByRole('button', 'Rêve suivant', { visible: true });
     await expect(next).toBeEnabled();
     await next.tap();
@@ -1268,12 +1387,12 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await app.screenshot('landing-comets');
     // Resizing during a flight must remeasure its endpoints, even at the same progress.
     await browser.setViewport({ width: width === 390 ? 320 : 1100, height });
-    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap-step')?.textContent ?? null)).toBe('2');
+    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-floating');
     expect(await browser.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     const previous = screen.getByRole('button', 'Rêve précédent', { visible: true });
     await previous.focus();
     await browser.keyboard.press('Enter');
-    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap-step')?.textContent ?? null)).toBe('1');
+    await expect.poll(() => browser.evaluate(() => document.querySelector('.oh-starmap:not([inert])')?.closest('.oh-dream')?.id ?? null)).toBe('dream-harbour');
     await expect(previous).toBeDisabled();
     await app.screenshot('landing-reversed');
 
@@ -1311,6 +1430,10 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     }))).toEqual({ scenes: 2, extraScripts: 0 });
 
     await browser.emulateMedia({ reducedMotion: 'reduce' });
+    // Changing the OS preference must not reload the local writing sheet.
+    await expect.poll(() => browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');
+    expect(await browser.locator('.oh-writer-page[srcdoc]').count()).toBe(1);
+    expect(await browser.locator('.oh-orbit-dust').count()).toBe(0);
     await app.open('/fr/');
     await expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     expect(await browser.evaluate(() => document.documentElement.dataset.expTier ?? null)).toBe('static');

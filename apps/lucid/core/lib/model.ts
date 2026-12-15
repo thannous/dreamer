@@ -261,12 +261,21 @@ export interface LucidPersistedDreamSignDecision extends LucidDreamSignDecisionR
   updatedAt: number;
 }
 
+export interface LucidNightProtection {
+  /** Local calendar date of the next scheduled wake, including across midnight. */
+  wakeDate: string;
+  sleepIsFragile: boolean;
+  hearingConcern: boolean;
+}
+
 export interface LucidTrainerState {
   schemaVersion: typeof LUCID_TRAINER_SCHEMA_VERSION;
   createdAt: number;
   updatedAt: number;
   onboarding: LucidOnboardingState;
   preferences: LucidTrainerPreferences;
+  /** Device-only and optional on historical v1 states. Never a sync entity. */
+  localNightProtection?: LucidNightProtection;
   progress: LucidProgramProgress[];
   experiments: LucidExperiment[];
   realityChecks: LucidRealityCheck[];
@@ -774,6 +783,11 @@ export function isLucidTrainerState(value: unknown): value is LucidTrainerState 
     isFiniteTimestamp(value.updatedAt) &&
     isLucidOnboardingState(value.onboarding) &&
     isLucidTrainerPreferences(value.preferences) &&
+    (value.localNightProtection === undefined ||
+      (isRecord(value.localNightProtection) &&
+        isLucidDateKey(value.localNightProtection.wakeDate) &&
+        typeof value.localNightProtection.sleepIsFragile === 'boolean' &&
+        typeof value.localNightProtection.hearingConcern === 'boolean')) &&
     Array.isArray(value.progress) &&
     value.progress.length <= LUCID_TECHNIQUES.length &&
     value.progress.every(isLucidProgramProgress) &&

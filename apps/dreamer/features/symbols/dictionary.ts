@@ -71,27 +71,96 @@ export function getSymbolsByCategory(category: SymbolCategory): DreamSymbol[] {
   return SYMBOLS_BY_CATEGORY.get(category) ?? [];
 }
 
-const normalizeSearchValue = (value: string) =>
+const withoutAccents = (value: string) =>
   value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase();
+    .trim();
 
-/** Matches names, and the short descriptions of `content` once it is loaded. */
-export function searchSymbols(query: string, language: SymbolLanguage, content?: SymbolContentMap): DreamSymbol[] {
-  const normalizedQuery = normalizeSearchValue(query);
-  if (!normalizedQuery) {
-    return ALL_SYMBOLS;
+// NFD separates combining accents, but leaves alphabetic ligatures intact.
+const normalizeSearchValue = (value: string) =>
+  withoutAccents(value).toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+
+export type SymbolSearchGroup = { type: 'exact' | 'name' | 'description'; data: DreamSymbol[] };
+
+// A complete name should find "le vent", not "souvent" or "ventre". Treat input as literal text.
+function mentionsName(text: string, name: string) {
+  const word = /[\p{L}\p{N}]/u;
+  for (let at = text.indexOf(name); at !== -1; at = text.indexOf(name, at + 1)) {
+    if (!word.test(text[at - 1] ?? '') && !word.test(text[at + name.length] ?? '')) return true;
   }
+  return false;
+}
 
-  return ALL_SYMBOLS.filter((s) => {
-    const description = content?.[s.id]?.shortDescription;
-    return (
-      normalizeSearchValue(s.names[language] ?? s.names.en).includes(normalizedQuery) ||
-      (description !== undefined && normalizeSearchValue(description).includes(normalizedQuery))
-    );
-  });
+/** Each symbol occurs in just its strongest group, including when descriptions arrive later. */
+function searchGroups(
+  query: string, language: SymbolLanguage, content?: SymbolContentMap, normalizeField = normalizeSearchValue,
+): SymbolSearchGroup[] {
+  const normalizedQuery = normalizeSearchValue(query);
+  if (!normalizedQuery) return [{ type: 'name', data: ALL_SYMBOLS }];
+  const exact: DreamSymbol[] = [];
+  const names: DreamSymbol[] = [];
+  const descriptions: DreamSymbol[] = [];
+  for (const symbol of ALL_SYMBOLS) {
+    const name = normalizeField(symbol.names[language] ?? symbol.names.en);
+    if (name === normalizedQuery) exact.push(symbol);
+    else if (name.includes(normalizedQuery)) names.push(symbol);
+    else {
+      const description = content?.[symbol.id]?.shortDescription;
+      if (description && normalizeField(description).includes(normalizedQuery)) descriptions.push(symbol);
+    }
+  }
+  return [
+    { type: 'exact', data: exact },
+    { type: 'name', data: names },
+    // Keep partial excerpt search while typing. Once a full name matches, suppress incidental substrings.
+    { type: 'description', data: exact.length === 0 ? descriptions : descriptions.filter(symbol =>
+      mentionsName(normalizeField(content?.[symbol.id]?.shortDescription ?? ''), normalizedQuery)) },
+  ];
+}
+
+export function searchSymbols(
+  query: string, language: SymbolLanguage, content?: SymbolContentMap, normalizeField = normalizeSearchValue,
+): DreamSymbol[] {
+  if (!query.trim()) return ALL_SYMBOLS;
+  return searchGroups(query, language, content, normalizeField).flatMap(group => group.data);
+}
+
+/** One dictionary screen and language. Only catalog fields are cached, never typed queries. */
+export function createSymbolIndex(language: SymbolLanguage) {
+  const fields = new Map<string, string>();
+  const collator = new Intl.Collator(language, { sensitivity: 'base' });
+  const ordered = ALL_SYMBOLS.map(symbol => {
+    const name = symbol.names[language] ?? symbol.names.en;
+    const key = normalizeSearchValue(name);
+    fields.set(name, key);
+    const first = key[0]?.toUpperCase() ?? '#';
+    return { symbol, key, letter: /[A-Z]/.test(first) ? first : '#' };
+  }).sort((a, b) => collator.compare(a.key, b.key));
+  // Descriptions load after names. Fold them lazily on the first search.
+  const normalizeField = (field: string) => {
+    let value = fields.get(field);
+    if (value === undefined) {
+      value = normalizeSearchValue(field);
+      fields.set(field, value);
+    }
+    return value;
+  };
+  return {
+    search: (query: string, content?: SymbolContentMap) => searchSymbols(query, language, content, normalizeField),
+    searchGroups: (query: string, content?: SymbolContentMap) => searchGroups(query, language, content, normalizeField),
+    byLetter(matches: DreamSymbol[]) {
+      const visible = matches === ALL_SYMBOLS ? undefined : new Set(matches);
+      const groups = new Map<string, DreamSymbol[]>();
+      for (const { symbol, letter } of ordered) {
+        if (visible && !visible.has(symbol)) continue;
+        const group = groups.get(letter);
+        if (group) group.push(symbol);
+        else groups.set(letter, [symbol]);
+      }
+      return groups;
+    },
+  };
 }
 
 const CATEGORY_ICONS: Record<SymbolCategory, IconSymbolName> = {

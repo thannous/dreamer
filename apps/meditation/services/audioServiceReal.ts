@@ -100,16 +100,9 @@ type SessionPlayerHandle = {
   remove(): void;
 };
 
-function nativePosition(sessionTime: number, trackDuration: number): number {
-  if (trackDuration <= 0) return 0;
-  const local = sessionTime % trackDuration;
-  return local === 0 && sessionTime > 0 ? 0 : local;
-}
-
 /**
- * A session is one looping five-minute world texture. Expo owns the native
- * loop and lock-screen controls; this adapter exposes a continuous virtual
- * timeline to PlayerContext so a 10-minute séance can sit on a 5-minute file.
+ * Expo owns the looping source and lock-screen controls. Playback rate
+ * colours the sound. Position, skips and duration stay in session seconds.
  */
 export function createSessionPlayer(
   source: AudioSource,
@@ -128,12 +121,13 @@ export function createSessionPlayer(
 
   let disposed = false;
   let finished = false;
-  let loopIndex = 0;
+  let sourceRate = 1;
+  // Session time at the start of the current native loop.
+  let loopStartSec = 0;
   let lastNativeTime = 0;
   let sessionOffset = 0;
   let playStartedAt: number | null = null;
   let lockScreenActive = false;
-  let lastNativePlaying = player.playing;
   const loopEdgeWindowSec = Math.max(2, (updateIntervalMs / 1_000) * 4);
   /** The native position a seek asked for, until the native player reports from there. */
   let settlingSeek: { nativeTarget: number; startedAt: number } | null = null;
@@ -150,7 +144,9 @@ export function createSessionPlayer(
   const isPreSeekTime = (nativeTime: number): boolean => {
     if (!settlingSeek) return false;
     const elapsedSec = (Date.now() - settlingSeek.startedAt) / 1_000;
-    const ahead = nativeTime - settlingSeek.nativeTarget;
+    const delta = nativeTime - settlingSeek.nativeTarget;
+    // The target may be a fraction of a second before a natural wrap.
+    const ahead = (delta < -sourceRate ? delta + safeTrackDuration : delta) / sourceRate;
     if (elapsedSec * 1_000 > SEEK_SETTLE_TIMEOUT_MS || (ahead >= -1 && ahead <= elapsedSec + 1)) {
       settlingSeek = null;
       return false;
@@ -164,16 +160,6 @@ export function createSessionPlayer(
     title: lockScreen?.title ?? 'Noctalia Meditation',
     artist: lockScreen?.artist ?? 'Noctalia Meditation',
     albumTitle: lockScreen?.albumTitle,
-  };
-
-  const activateLockScreen = () => {
-    if (typeof player.setActiveForLockScreen !== 'function') return;
-    player.setActiveForLockScreen(true, metadata, {
-      showSeekForward: false,
-      showSeekBackward: false,
-      isLiveStream: true,
-    });
-    lockScreenActive = true;
   };
 
   const deactivateLockScreen = () => {
@@ -193,15 +179,15 @@ export function createSessionPlayer(
 
   const mappedSessionTime = (nativeTime: number): number => {
     // Count only a real end-to-start wrap. Audio focus loss can briefly expose
-    // currentTime=0; treating any backward jump as a loop adds five minutes.
+    // currentTime=0; treating any backward jump as a loop adds a full track.
     if (
-      lastNativeTime >= safeTrackDuration - loopEdgeWindowSec &&
-      nativeTime <= loopEdgeWindowSec
+      lastNativeTime >= safeTrackDuration - loopEdgeWindowSec * sourceRate &&
+      nativeTime <= loopEdgeWindowSec * sourceRate
     ) {
-      loopIndex += 1;
+      loopStartSec += safeTrackDuration / sourceRate;
     }
     lastNativeTime = nativeTime;
-    return Math.min(safeDuration, loopIndex * safeTrackDuration + nativeTime);
+    return Math.min(safeDuration, loopStartSec + nativeTime / sourceRate);
   };
 
   const nowSessionTime = (nativeTime?: number): number => {
@@ -254,7 +240,18 @@ export function createSessionPlayer(
     currentOffsetFromLive: null,
   });
 
-  activateLockScreen();
+  // One registration per native handle. In expo-audio 58 a second activation
+  // queues another MediaSession.Builder with the same player ID before the
+  // first can finish binding. The service already observes onIsPlayingChanged
+  // and handles reconnection itself, including after a loss of audio focus.
+  if (typeof player.setActiveForLockScreen === 'function') {
+    player.setActiveForLockScreen(true, metadata, {
+      showSeekForward: false,
+      showSeekBackward: false,
+      isLiveStream: true,
+    });
+    lockScreenActive = true;
+  }
 
   return {
     get currentTime() {
@@ -279,17 +276,14 @@ export function createSessionPlayer(
       player.loop = !finished;
     },
     play: () => {
-      if (finished) return;
+      if (finished || disposed) return;
       startClock();
       player.loop = true;
       player.play();
-      lastNativePlaying = true;
-      activateLockScreen();
     },
     pause: () => {
       freezeClock();
       player.pause();
-      lastNativePlaying = false;
     },
     async seekTo(seconds: number) {
       const target = Math.min(Math.max(seconds, 0), safeDuration);
@@ -303,11 +297,8 @@ export function createSessionPlayer(
         return;
       }
       finished = false;
-      loopIndex = Math.min(
-        Math.floor(target / safeTrackDuration),
-        Math.max(0, Math.ceil(safeDuration / safeTrackDuration) - 1)
-      );
-      lastNativeTime = nativePosition(target, safeTrackDuration);
+      lastNativeTime = (target * sourceRate) % safeTrackDuration;
+      loopStartSec = target - lastNativeTime / sourceRate;
       sessionOffset = target;
       if (playStartedAt != null) playStartedAt = Date.now();
       settlingSeek = { nativeTarget: lastNativeTime, startedAt: Date.now() };
@@ -315,7 +306,11 @@ export function createSessionPlayer(
       await player.seekTo(lastNativeTime);
     },
     setPlaybackRate: (rate: number) => {
+      if (disposed || !Number.isFinite(rate) || rate <= 0) return;
       player.setPlaybackRate(rate);
+      // Changing the speed must not retroactively stretch elapsed time.
+      loopStartSec += lastNativeTime / sourceRate - lastNativeTime / rate;
+      sourceRate = rate;
     },
     addListener(_eventName, listener) {
       return player.addListener('playbackStatusUpdate', (status) => {
@@ -328,11 +323,8 @@ export function createSessionPlayer(
         const currentTime = nowSessionTime(status.currentTime);
         const reachedSessionEnd = currentTime >= safeDuration;
         const didFinishNow = reachedSessionEnd && !finished;
-        const wasNativePlaying = lastNativePlaying;
-        lastNativePlaying = status.playing && !reachedSessionEnd;
         if (didFinishNow) {
           finished = true;
-          lastNativePlaying = false;
           playStartedAt = null;
           sessionOffset = safeDuration;
           player.loop = false;
@@ -341,14 +333,6 @@ export function createSessionPlayer(
         } else if (status.playing) {
           sessionOffset = currentTime;
           playStartedAt = Date.now();
-          // Android can auto-resume ExoPlayer after a transient audio-focus
-          // loss while Media3 keeps exposing the stale PAUSED session. Expo's
-          // activation call rebuilds that service session from ref.isPlaying.
-          // Refresh only on the native paused -> playing edge: doing this on
-          // every 500 ms status tick would churn the notification and binder.
-          if (!wasNativePlaying && lockScreenActive) {
-            activateLockScreen();
-          }
         } else {
           sessionOffset = currentTime;
           playStartedAt = null;

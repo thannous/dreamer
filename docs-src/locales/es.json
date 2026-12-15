@@ -9,6 +9,17 @@
   "privacy": "Política de privacidad",
   "terms": "Términos",
   "accountDeletion": "Eliminación de cuenta",
+  "explore": {
+    "articles": "Artículos",
+    "guides": "Guías",
+    "understand": "Entender mis sueños",
+    "understandHint": "Preguntas y artículos",
+    "dictionaryName": "Diccionario",
+    "dictionary": "Buscar un símbolo",
+    "dictionaryHint": "Diccionario de la A a la Z",
+    "map": "Guía interactiva",
+    "mapHint": "Cinco temas por explorar"
+  },
   "resources": "Recursos",
   "blog": "Blog",
   "dreamGuides": "Guías de sueños",

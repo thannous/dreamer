@@ -86,14 +86,52 @@ describe('Lucid weekly review', () => {
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('Review'));
     await act(async () => {
-      fireEvent.click(screen.getByText('Save weekly review'));
+      const submit = screen.getByText('Save weekly review');
+      fireEvent.click(submit);
+      fireEvent.click(submit);
     });
 
+    expect(mockSaveWeeklyReview).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Save weekly review')).toBeNull();
+    expect(screen.getByText('Done')).not.toBeNull();
     expect(mockSaveWeeklyReview).toHaveBeenCalledWith(expect.objectContaining({
       weekStart: '2026-11-15',
       practiceDays: 2,
       recallDays: 1,
       lucidDreams: 1,
     }));
+  });
+
+  it('does not recommend or save WBTB when the profile cannot start it', async () => {
+    const initial = mockState.experiments;
+    try {
+      mockState.experiments = (['mild', 'ssild'] as const).map((technique, i) => ({
+        ...lucidCapture(String(i), mockNow - (i + 1) * 86_400_000),
+        technique,
+        result: 'none',
+        lucidityLevel: null,
+      }));
+      render(<LucidWeeklyScreen />);
+      expect(screen.queryByText('WBTB')).toBeNull();
+      fireEvent.click(screen.getByText('Continue'));
+      fireEvent.click(screen.getByText('Review'));
+      fireEvent.click(screen.getByText('Save weekly review'));
+      await screen.findByText('Done');
+      expect(mockSaveWeeklyReview.mock.calls[0][0].recommendedTechnique).not.toBe('wbtb');
+    } finally {
+      mockState.experiments = initial;
+    }
+  });
+
+  it('lets the user retry a failed write without losing the review', async () => {
+    mockSaveWeeklyReview.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(undefined);
+    render(<LucidWeeklyScreen />);
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Review'));
+    fireEvent.click(screen.getByText('Save weekly review'));
+    fireEvent.click(await screen.findByText('Try again'));
+    await screen.findByText('Done');
+    expect(mockSaveWeeklyReview).toHaveBeenCalledTimes(2);
+    expect(mockSaveWeeklyReview.mock.calls[0]).toEqual(mockSaveWeeklyReview.mock.calls[1]);
   });
 });

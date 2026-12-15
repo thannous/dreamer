@@ -1,3 +1,5 @@
+const { renderReverie } = require('./reverie');
+const { explorationLinks, renderExploreLink } = require('./exploration');
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
 const fs = require('fs');
 const path = require('path');
@@ -125,15 +127,11 @@ function loadFeaturedBlogTitles() {
 const featuredBlogTitles = loadFeaturedBlogTitles();
 
 function buildSeoFooterLinks(context) {
-  const { lang, locale, hasRoute, routePath } = context;
+  const { lang, hasRoute, routePath } = context;
 
   // Every footer link is gated on the destination actually existing in the
   // current language (partial-coverage languages never link to missing pages).
   const featuredResources = [
-    {
-      pageId: 'blog.index',
-      label: locale.blog,
-    },
     {
       pageId: 'page.alternatives',
       label: alternativesLabel(lang),
@@ -190,33 +188,18 @@ function buildSeoFooterLinks(context) {
       .filter(Boolean)
   );
 
-  const featuredGuides = [
-    {
-      pageId: 'guide.dictionary',
-      label: locale.dreamDictionary,
-    },
-    {
-      pageId: 'guide.index',
-      label: locale.dreamGuides,
-    },
-  ]
-    .filter((link) => hasRoute(link.pageId, lang))
-    .map((link) => ({ href: routePath(link.pageId), label: link.label }));
-
-  featuredGuides.push(
-    ...(siteConfig.seoLinking?.featuredGuideEntries || [])
-      .map((entryId) => {
-        if (!hasRoute(entryId, lang)) return null;
-        const pageId = entryId.replace(/^guide\./, '');
-        const page = (curationPagesData.pages || []).find((item) => item.id === pageId);
-        if (!page || !page[catalogKey(lang)]?.title) return null;
-        return {
-          href: routePath(entryId),
-          label: page[catalogKey(lang)].title,
-        };
-      })
-      .filter(Boolean)
-  );
+  const featuredGuides = (siteConfig.seoLinking?.featuredGuideEntries || [])
+    .map((entryId) => {
+      if (!hasRoute(entryId, lang)) return null;
+      const pageId = entryId.replace(/^guide\./, '');
+      const page = (curationPagesData.pages || []).find((item) => item.id === pageId);
+      if (!page || !page[catalogKey(lang)]?.title) return null;
+      return {
+        href: routePath(entryId),
+        label: page[catalogKey(lang)].title,
+      };
+    })
+    .filter(Boolean);
 
   const popularSymbols = (siteConfig.seoLinking?.featuredSymbols || [])
     .map((symbolId) => {
@@ -242,7 +225,7 @@ function renderFooterLinks(links) {
     .join('\n');
 }
 
-function renderFooter(context) {
+function renderFooter(context, { includeReverie = context.meta.layout !== 'landing' } = {}) {
   const { lang, locale, meta, hasRoute, routePath } = context;
   const { featuredResources, featuredGuides, popularSymbols } = buildSeoFooterLinks(context);
   const isBlogPremium = meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium');
@@ -309,14 +292,16 @@ function renderFooter(context) {
     .join('\n');
 
   return [
+    ...(includeReverie ? [renderReverie(context)] : []),
     `    <footer class="${footerClass}">`,
     '        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-10 mb-16">',
     '            <div class="xl:col-span-2">',
     `                <a href="${homeHref}" class="flex items-center gap-2 mb-4">`,
-    '                    <i data-lucide="moon" class="w-6 h-6 text-dream-salmon"></i>',
+    '                    <span class="noctalia-brand-mark" aria-hidden="true"></span>',
     '                    <h4 class="font-serif text-2xl text-dream-cream">Noctalia</h4>',
     '                </a>',
     `                <p class="text-sm text-gray-500 max-w-xs mb-6">${escapeHtml(locale.footerTagline)}</p>`,
+    `                <nav class="noctalia-footer-links" aria-label="${escapeHtml(locale.footerResources)}">${explorationLinks(context).map(link => renderExploreLink(link)).join('')}</nav>`,
     '                <div class="flex gap-4">',
     socialLinks,
     '                </div>',

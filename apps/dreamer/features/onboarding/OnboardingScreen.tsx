@@ -17,6 +17,7 @@ import { getLegalLink } from '@/shared/platform/legalLinks';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
+import { SIGN_IN_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
@@ -107,7 +108,7 @@ const NARROW_TOP_BAR_WIDTH = 360;
 const SHORT_WINDOW_HEIGHT = 720;
 // The least of the painting kept above a step's copy when the window is short.
 const MIN_ARTWORK_SPACE = 24;
-// The air kept between a step's copy and the call to action floating over it.
+// The air kept between a step's copy and the call to action below it.
 const CTA_CLEARANCE = 16;
 
 const webTitleFocusResetStyle: TextStyle | null = process.env.EXPO_OS === 'web'
@@ -134,6 +135,7 @@ export function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const {
     state,
+    scope,
     loading,
     error: contextError,
     doorQuestion,
@@ -177,7 +179,6 @@ export function OnboardingScreen() {
   const [usageChecked, setUsageChecked] = useState(false);
   const [analyticsPreferenceLoading, setAnalyticsPreferenceLoading] = useState(false);
   const [analyticsPreferenceError, setAnalyticsPreferenceError] = useState(false);
-  const [footerHeight, setFooterHeight] = useState(0);
   const [scrollHeight, setScrollHeight] = useState(0);
   const [stageTop, setStageTop] = useState<number>();
   const [copyHeights, setCopyHeights] = useState<Partial<Record<OnboardingStep, number>>>({});
@@ -318,8 +319,8 @@ export function OnboardingScreen() {
     id: signal.id,
     icon: signal.icon,
     title: t(`onboarding.intro.signal.${signal.copy}.title`),
-    body: t(`onboarding.intro.signal.${signal.copy}.body`),
-  })), [t]);
+    body: viewportHeight < SHORT_WINDOW_HEIGHT || fontScale > 1.2 ? '' : t(`onboarding.intro.signal.${signal.copy}.body`),
+  })), [t, viewportHeight, fontScale]);
   const pathEnter = (delay: number) => enter(step === 'path', delay, TRAVEL.step, !pathLeft);
   const titleAccent = noctalia.accent.text;
   const background = noctalia.screen.background;
@@ -334,20 +335,20 @@ export function OnboardingScreen() {
     [backgroundUri]
   );
   const largeText = fontScale > 1.2;
-  const shortWindow = viewportHeight < SHORT_WINDOW_HEIGHT;
+  const shortWindow = viewportHeight < SHORT_WINDOW_HEIGHT || largeText;
   // The painting opens above each step's copy. Whenever the copy would reach the call to
   // action (a short window such as the folded iPhone Duo, a long translation), the opening
   // keeps only what the copy leaves above the button, so the button never covers the last
-  // choice or the privacy link; copy too tall even then scrolls under the button.
+  // choice or the privacy link. Longer copy scrolls in its own viewport.
   const artworkSpaceFor = (renderedStep: OnboardingStep) => {
     const artworkFraction = renderedStep === 'path'
       ? (largeText ? 0.10 : 0.18)
       : (largeText ? 0.18 : 0.25);
     const ideal = Math.max(72, Math.min(260, viewportHeight * artworkFraction));
     const copyHeight = copyHeights[renderedStep];
-    if (!copyHeight || !footerHeight || !scrollHeight || stageTop === undefined) return ideal;
+    if (!copyHeight || !scrollHeight || stageTop === undefined) return ideal;
     const copyGap = (renderedStep === 'path' ? styles.paths : styles.intro).gap;
-    const room = scrollHeight - footerHeight - CTA_CLEARANCE - stageTop - copyGap - copyHeight;
+    const room = scrollHeight - CTA_CLEARANCE - stageTop - copyGap - copyHeight;
     return Math.max(MIN_ARTWORK_SPACE, Math.min(ideal, room));
   };
   const introArtworkSpace = artworkSpaceFor('intro');
@@ -714,10 +715,6 @@ export function OnboardingScreen() {
       finally: () => { setAnalyticsPreferenceLoading(false); },
     });
   }, []);
-  const handleFooterLayout = useCallback((event: LayoutChangeEvent) => {
-    const nextHeight = Math.ceil(event.nativeEvent.layout.height);
-    setFooterHeight((current) => current === nextHeight ? current : nextHeight);
-  }, []);
   const handleScrollLayout = useCallback((event: LayoutChangeEvent) => {
     const measuredHeight = event.nativeEvent?.layout?.height;
     if (Number.isFinite(measuredHeight) && measuredHeight > 0) setScrollHeight(Math.floor(measuredHeight));
@@ -765,7 +762,8 @@ export function OnboardingScreen() {
     }
     setShowPrivacySheet(false);
   };
-  const ctaLabel = step === 'intro' ? t('onboarding.intro.cta') : t(`onboarding.path.${selectedDefinition.id}.cta`);
+  const ctaLabel = step === 'intro' ? t('journal.tonight.write') : t('common.continue');
+  const showExample = featureSheetsEnabled && !visitedPath;
   const tallestStep = Math.max(stepHeights.intro ?? 0, stepHeights.path ?? 0);
   const layeredStepHeight = tallestStep || undefined;
 
@@ -790,14 +788,14 @@ export function OnboardingScreen() {
         )}
       </View>
       <Animated.ScrollView
-        style={recede}
+        style={[{ flex: 1 }, recede]}
         onLayout={handleScrollLayout}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={[
           styles.content,
           {
             paddingTop: Math.max(insets.top + 12, 28),
-            paddingBottom: footerHeight + 16,
+            paddingBottom: CTA_CLEARANCE,
           },
         ]}
       >
@@ -846,22 +844,17 @@ export function OnboardingScreen() {
                 render={(shown) => <Text accessible={false} style={[styles.stepNumber, { color: noctalia.text.secondary }]}>{shown === 'intro' ? '01' : '02'}{' / 02'}</Text>} />
             )}
           </View>
-          <Animated.View style={handover(step === 'path')}>
           <PressableScale
             accessibilityRole="button"
-            // The intro's way out sits under its call to action; this one serves the last step.
-            accessibilityElementsHidden={step !== 'path'}
-            importantForAccessibility={step === 'path' ? 'auto' : 'no-hide-descendants'}
-            pointerEvents={step === 'path' ? 'auto' : 'none'}
             onPress={() => void skip()}
-            disabled={isLeaving || step !== 'path'}
+            disabled={isLeaving || isStepTransitioning}
             style={styles.skipButton}
-            // One way out per step, and one test id for it: whichever control is live carries it.
-            testID={step === 'path' ? TID.Button.OnboardingSkip : undefined}
+            testID={TID.Button.OnboardingSkip}
           >
-            <Text style={[styles.skipText, { color: noctalia.text.secondary }]}>{t('onboarding.skip')}</Text>
+            <Text style={[styles.skipText, { color: noctalia.text.secondary }]}>
+              {t(step === 'intro' ? 'onboarding.story.leave' : 'onboarding.skip')}
+            </Text>
           </PressableScale>
-          </Animated.View>
         </View>
 
         {step === 'intro' ? <QAEnvironmentPicker /> : null}
@@ -932,11 +925,11 @@ export function OnboardingScreen() {
                 </Text>
               </Animated.View>
             </View>
-            <Animated.View style={introEnter(STORY.subtitle)}>
+            {!shortWindow ? <Animated.View style={introEnter(STORY.subtitle)}>
               <Text style={[styles.subtitle, { color: noctalia.text.secondary }]}>
                 {t('onboarding.intro.subtitle')}
               </Text>
-            </Animated.View>
+            </Animated.View> : null}
             <Animated.View
               style={[styles.signalList, visitedPath ? introEnter(STORY.node) : null]}
               testID={TID.Component.OnboardingIntroSignals}
@@ -971,17 +964,33 @@ export function OnboardingScreen() {
                 }}
               />
             </Animated.View>
-            <Animated.View style={introEnter(STORY.privacy)}>
+            <Animated.View style={[styles.introLinks, introEnter(STORY.privacy)]}>
               <PressableScale
                 accessibilityRole="button"
                 onPress={openPrivacy}
-                style={styles.privacyLink}
+                style={styles.introLink}
                 testID={TID.Button.OnboardingPrivacy}
               >
-                <Text style={[styles.privacyLinkText, { color: titleAccent }]}>
+                <Text style={[styles.introLinkText, { color: titleAccent }]}>
                   {t('onboarding.privacy.link')}
                 </Text>
               </PressableScale>
+              {scope === 'guest' && !isReplay ? (
+                <>
+                  <View accessible={false} style={[styles.linkDot, { backgroundColor: noctalia.text.tertiary }]} />
+                  <PressableScale
+                    accessibilityRole="link"
+                    onPress={() => router.push(SIGN_IN_ROUTE)}
+                    disabled={isLeaving || isStepTransitioning}
+                    style={styles.introLink}
+                    testID="btn.onboarding.signIn"
+                  >
+                    <Text style={[styles.introLinkText, { color: noctalia.text.secondary }]}>
+                      {t('settings.account.button.sign_in')}
+                    </Text>
+                  </PressableScale>
+                </>
+              ) : null}
             </Animated.View>
             </View>
             </Animated.View>
@@ -1012,22 +1021,22 @@ export function OnboardingScreen() {
                   accessibilityRole="header"
                   accessibilityLabel={`${t('onboarding.path.title_lead')} ${t('onboarding.path.title_accent')}`}
                   onLayout={() => handleTitleLayout('path')}
-                  style={[styles.pathHeading, webTitleFocusResetStyle, { color: noctalia.text.primary }]}
+                  style={[styles.pathHeading, shortWindow && styles.shortHeading, webTitleFocusResetStyle, { color: noctalia.text.primary }]}
                 >
                   {t('onboarding.path.title_lead')}
                 </Text>
               </Animated.View>
               <Animated.View style={pathEnter(STORY.titleLead)} accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Text style={[styles.pathHeading, styles.titleAccent, { color: titleAccent }]}>
+                <Text style={[styles.pathHeading, shortWindow && styles.shortHeading, styles.titleAccent, { color: titleAccent }]}>
                   {t('onboarding.path.title_accent')}
                 </Text>
               </Animated.View>
             </View>
-            <Animated.View style={pathEnter(STORY.titleLead + 120)}>
+            {!shortWindow ? <Animated.View style={pathEnter(STORY.titleLead + 120)}>
               <Text style={[styles.pathSubtitle, { color: noctalia.text.secondary }]}>
                 {t('onboarding.subtitle')}
               </Text>
-            </Animated.View>
+            </Animated.View> : null}
             <View style={styles.pathList}>
               {PATHS.map((path, index) => {
                 const selected = path.id === selectedPath;
@@ -1062,9 +1071,9 @@ export function OnboardingScreen() {
                         <Text style={[styles.pathTitle, { color: noctalia.text.primary }]}>
                           {t(`onboarding.path.${path.id}.title`)}
                         </Text>
-                        <Text style={[styles.pathBody, { color: noctalia.text.secondary }]}>
+                        {!shortWindow ? <Text style={[styles.pathBody, { color: noctalia.text.secondary }]}>
                           {t(`onboarding.path.${path.id}.body`)}
-                        </Text>
+                        </Text> : null}
                       </View>
                       <ChoiceMark selected={selected} size={28} checkSize={13}
                         ring={noctalia.text.tertiary} fill={titleAccent} check={noctalia.text.onAccent} />
@@ -1120,7 +1129,6 @@ export function OnboardingScreen() {
       </Animated.ScrollView>
 
       <View
-        onLayout={handleFooterLayout}
         style={[
           styles.footer,
           {
@@ -1135,18 +1143,17 @@ export function OnboardingScreen() {
           locations={[0, 0.45, 1]}
           style={StyleSheet.absoluteFill}
         />
-        <Animated.View style={[styles.column, arrival ? introEnter(STORY.cta) : null]}>
+        <Animated.View style={styles.column}>
         <View>
         {arrival && !reducedMotion ? (
           <Animated.View pointerEvents="none" style={[styles.ctaInvite, { borderColor: titleAccent }, ctaInvite]} />
         ) : null}
         <PressableScale
           accessibilityLabel={ctaLabel}
+          accessibilityHint={step === 'path' ? t(`onboarding.path.${selectedDefinition.id}.cta`) : undefined}
           accessibilityRole="button"
           hitSlop={0}
-          onPress={() => step === 'intro'
-            ? startIntro()
-            : void completePath(selectedDefinition.id)}
+          onPress={() => void completePath(step === 'intro' ? 'analyze' : selectedDefinition.id)}
           disabled={isLeaving || isStepTransitioning}
           style={[
             styles.primaryButton,
@@ -1154,7 +1161,7 @@ export function OnboardingScreen() {
             // Busy, it dims; pressed, it sinks a little (the pressable's own answer).
             (isLeaving || isStepTransitioning) && styles.primaryBusy,
           ]}
-          testID={step === 'intro' ? TID.Button.OnboardingIntroNext : TID.Button.OnboardingPrimary}
+          testID={step === 'intro' ? 'btn.onboarding.intro.write' : TID.Button.OnboardingPrimary}
         >
           {isLeaving ? (
             <ActivityIndicator color={noctalia.action.primaryText} />
@@ -1168,23 +1175,21 @@ export function OnboardingScreen() {
           )}
         </PressableScale>
         </View>
-        {/* Under the intro's call to action, a quiet way straight into the app. It keeps its
-            room on the last step, so the button never moves between the two. */}
-        <Animated.View style={handover(step === 'intro' && !isLeaving)}>
+        {step === 'intro' ? (
           <PressableScale
             accessibilityRole="button"
-            accessibilityElementsHidden={step !== 'intro'}
-            importantForAccessibility={step === 'intro' ? 'auto' : 'no-hide-descendants'}
-            pointerEvents={step === 'intro' ? 'auto' : 'none'}
-            onPress={() => void skip()}
-            disabled={isLeaving || isStepTransitioning || step !== 'intro'}
-            hitSlop={{ top: 4, bottom: 8, left: 16, right: 16 }}
-            style={styles.skipIntro}
-            testID={step === 'intro' ? TID.Button.OnboardingSkip : undefined}
+            onPress={startIntro}
+            disabled={isLeaving || isStepTransitioning}
+            hitSlop={0}
+            style={styles.introNext}
+            testID={TID.Button.OnboardingIntroNext}
           >
-            <Text style={[styles.skipIntroText, { color: noctalia.text.secondary }]}>{t('onboarding.story.leave')}</Text>
+            <IconSymbol name={showExample ? 'play.fill' : 'list.bullet.rectangle.fill'} size={15} color={titleAccent} />
+            <Text style={[styles.introNextText, { color: titleAccent }]}>
+              {t(showExample ? 'onboarding.intro.example' : 'onboarding.intro.cta')}
+            </Text>
           </PressableScale>
-        </Animated.View>
+        ) : null}
         </Animated.View>
       </View>
 
@@ -1293,7 +1298,7 @@ const styles = StyleSheet.create({
   brand: { fontFamily: Fonts.fraunces.regular, fontSize: TypeScale.h1.fontSize, lineHeight: TypeScale.h1.lineHeight, minWidth: 80 },
   brandNarrow: { fontSize: TypeScale.h3.fontSize, lineHeight: TypeScale.h3.lineHeight },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  skipButton: { minWidth: 72, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  skipButton: { minWidth: 72, flexShrink: 1, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
   // Quiet beside the one call to action; a halo of the night keeps it legible over the painting.
   skipText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, textShadowColor: 'rgba(3,4,13,0.85)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 },
   intro: { alignItems: 'center', gap: 16 },
@@ -1313,8 +1318,10 @@ const styles = StyleSheet.create({
   signalList: { width: '100%', alignItems: 'center' },
   titleBlock: { alignItems: 'center' },
   titleAccent: { marginTop: -2 },
-  privacyLink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
-  privacyLinkText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, textDecorationLine: 'underline' },
+  introLinks: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
+  introLink: { minHeight: 44, flexShrink: 1, justifyContent: 'center', paddingHorizontal: 8 },
+  introLinkText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, textAlign: 'center', textDecorationLine: 'underline' },
+  linkDot: { width: 3, height: 3, borderRadius: 2 },
   stepStage: { position: 'relative', alignSelf: 'stretch' },
   column: { width: '100%', maxWidth: 560, alignSelf: 'center' },
   copyVeil: { position: 'absolute', left: -60, right: -60, height: 560 },
@@ -1322,10 +1329,11 @@ const styles = StyleSheet.create({
   paths: { gap: 12 },
   hiddenStep: { display: 'none' },
   pathHeading: { fontFamily: Fonts.fraunces.regular, fontSize: TypeScale.display.fontSize, lineHeight: 40, textAlign: 'center' },
+  shortHeading: { fontSize: TypeScale.h1.fontSize, lineHeight: TypeScale.h1.lineHeight },
   pathSubtitle: { fontFamily: Fonts.outfit.regular, fontSize: TypeScale.body.fontSize, lineHeight: TypeScale.body.lineHeight, textAlign: 'center' },
   pathList: { marginTop: 10, gap: 10 },
   pathRow: { minHeight: 88, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: 'rgba(14, 10, 26, 0.72)' },
-  pathRowShort: { minHeight: 72, paddingVertical: 10 },
+  pathRowShort: { minHeight: 60, paddingHorizontal: 10, paddingVertical: 8, gap: 8 },
   pathSelection: { borderWidth: 1, borderRadius: 22, borderCurve: 'continuous' },
   pathIcon: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(3,4,13,0.45)' },
   pathIconShort: { width: 40, height: 40, borderRadius: 20 },
@@ -1338,11 +1346,11 @@ const styles = StyleSheet.create({
   errorButton: { minHeight: 44, justifyContent: 'center', borderWidth: 1, borderColor: 'transparent', borderRadius: 12, paddingHorizontal: 12 },
   errorButtonText: { fontFamily: Fonts.outfit.bold, fontSize: TypeScale.bodySm.fontSize },
   ctaInvite: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 1, borderRadius: 28, borderCurve: 'continuous' },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingTop: 10 },
+  footer: { flexShrink: 0, paddingHorizontal: 24, paddingTop: 10 },
   primaryButton: { minHeight: 56, borderRadius: 28, borderCurve: 'continuous', borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 18 },
   primaryBusy: { opacity: 0.78 },
-  skipIntro: { alignSelf: 'center', minHeight: 40, paddingHorizontal: 12, justifyContent: 'center', marginTop: 2 },
-  skipIntroText: { fontFamily: Fonts.outfit.regular, fontSize: TypeScale.bodySm.fontSize, lineHeight: 20, textDecorationLine: 'underline' },
+  introNext: { alignSelf: 'center', minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 12, justifyContent: 'center', marginTop: 2 },
+  introNextText: { flexShrink: 1, fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, lineHeight: 20 },
   primarySwap: { flex: 1 },
   primaryContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 14 },
   primaryText: { flexShrink: 1, fontFamily: Fonts.outfit.bold, fontSize: TypeScale.body.fontSize, lineHeight: TypeScale.body.lineHeight, textAlign: 'center' },

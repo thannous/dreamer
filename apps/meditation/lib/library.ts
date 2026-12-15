@@ -1,3 +1,4 @@
+import { getSessionPractice } from '@/content/sessionPractice';
 import { SESSION_BY_ID, SESSIONS } from '@/content/sessions';
 import {
   RESUME_MAX_RATIO,
@@ -89,27 +90,41 @@ export function greetingKey(hour: number): GreetingKey {
 /** Rounds up: a 90-second remainder is "2 min", never "1 min". */
 export const toMinutes = (seconds: number): number => Math.max(1, Math.ceil(seconds / 60));
 
-/**
- * Free-text search over translated titles and descriptions. The catalogue is 24
- * items, so a linear scan is the right amount of machinery.
- */
+/** Keep the query as typed on screen, fold accents and keyboard punctuation only for matching. */
+export function searchText(value: string): string {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/œ/g, 'oe').replace(/ß/g, 'ss').replace(/[’‘]/g, "'").replace(/[,…]+/g, ' ').trim();
+}
+
+/** Bare minutes, localized units and combined searches such as “10 min anxiété”. */
+export function sessionQuery(query: string) {
+  const duration = /(?:^|[\s,])(\d{1,3})\s*(?:min(?:utes?|uten?|uti|utos?|s)?\.?|m)?(?=[\s,…]|$)/i;
+  const match = duration.exec(query);
+  return {
+    minutes: match ? Number(match[1]) : null,
+    text: match ? query.replace(duration, ' ').replace(/^[\s,…]+|[\s,…]+$/g, '') : query.trim(),
+  };
+}
+
 export function searchSessions(
   query: string,
   translate: (key: string) => string,
-  sessions: MeditationSession[] = SESSIONS
+  sessions: MeditationSession[] = SESSIONS,
+  selectedMinutes: number | null = null
 ): MeditationSession[] {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return sessions;
+  const { minutes, text } = sessionQuery(query);
+  const length = minutes ?? selectedMinutes;
+  const needle = searchText(text);
+  if (!needle && length === null) return sessions;
 
   return sessions.filter((session) => {
-    const haystack = [
+    if (length !== null && session.durationSec !== length * 60) return false;
+    if (!needle) return true;
+    return [
       translate(`session.${session.id}.title`),
       translate(`session.${session.id}.description`),
       translate(`category.${session.categorySlug}.name`),
-    ]
-      .join(' ')
-      .toLowerCase();
-
-    return haystack.includes(needle);
+      translate(`session.method.${getSessionPractice(session.id).method}`),
+    ].some(value => searchText(value).includes(needle));
   });
 }

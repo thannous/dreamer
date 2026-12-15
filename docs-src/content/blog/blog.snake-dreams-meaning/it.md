@@ -4,8 +4,8 @@
   "layout": "blogArticle",
   "lang": "it",
   "slug": "sogni-sui-serpenti-cio-di-cui-il-tuo-subconscio-ti-sta-davvero-avvertendo",
-  "title": "Sognare serpenti: scenari e significato | Noctalia",
-  "description": "Un serpente ti morde, si avvicina o fugge nel sogno? Esplora comportamento, familiarità ed emozioni, senza dedurre tradimenti, presagi o problemi di salute.",
+  "title": "Sognare serpenti in casa o un serpente che morde | Noctalia",
+  "description": "Cosa significa sognare serpenti? Confronta un morso, un serpente che ti segue e tanti serpenti in casa. Scopri quali dettagli del sogno annotare.",
   "robots": "max-image-preview:large",
   "themeColor": "#0a0514",
   "htmlClass": "scroll-smooth blog-article",
@@ -13,23 +13,23 @@
   "bodyStyle": "background-color: #0a0514;",
   "mainClass": "pt-32 pb-20 px-4",
   "ogType": "article",
-  "ogTitle": "Sognare serpenti: scenari e significato | Noctalia",
-  "ogDescription": "Un serpente ti morde, si avvicina o fugge nel sogno? Esplora comportamento, familiarità ed emozioni, senza dedurre tradimenti, presagi o problemi di salute.",
+  "ogTitle": "Sognare serpenti in casa o un serpente che morde | Noctalia",
+  "ogDescription": "Cosa significa sognare serpenti? Confronta un morso, un serpente che ti segue e tanti serpenti in casa. Scopri quali dettagli del sogno annotare.",
   "ogImage": "https://noctalia.app/img/blog/snake-dreams-meaning.webp",
   "ogImageAlt": "Serpente arrotolato in un paesaggio notturno viola",
   "twitterCard": "summary_large_image",
-  "twitterTitle": "Sognare serpenti: scenari e significato | Noctalia",
-  "twitterDescription": "Un serpente ti morde, si avvicina o fugge nel sogno? Esplora comportamento, familiarità ed emozioni, senza dedurre tradimenti, presagi o problemi di salute.",
+  "twitterTitle": "Sognare serpenti in casa o un serpente che morde | Noctalia",
+  "twitterDescription": "Cosa significa sognare serpenti? Confronta un morso, un serpente che ti segue e tanti serpenti in casa. Scopri quali dettagli del sogno annotare.",
   "twitterImage": "https://noctalia.app/img/blog/snake-dreams-meaning.webp",
   "twitterImageAlt": "Serpente arrotolato in un paesaggio notturno viola",
   "publishedTime": "2025-12-11",
-  "modifiedTime": "2026-09-21",
+  "modifiedTime": "2026-12-12",
   "author": "Thanh Chau",
   "prevPath": "/it/blog/significato-dei-sogni-in-volo-cosa-significa-volare-nei-tuoi-sogni",
   "nextPath": "/it/blog/incubazione-dei-sogni-come-sognare-esattamente-cio-che-desideri-stasera",
   "preloadImage": "/img/blog/snake-dreams-meaning.webp",
   "jsonLd": [
-    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BlogPosting\",\n    \"headline\": \"Sognare serpenti: significato, comportamento e contesto\",\n    \"description\": \"Un serpente ti morde, si avvicina o fugge nel sogno? Esplora comportamento, familiarità ed emozioni, senza dedurre tradimenti, presagi o problemi di salute.\",\n    \"image\": {\n        \"@type\": \"ImageObject\",\n        \"url\": \"https://noctalia.app/img/blog/snake-dreams-meaning.webp\",\n        \"width\": 1200,\n        \"height\": 630\n    },\n    \"author\": [\n        {\n            \"@type\": \"Person\",\n            \"@id\": \"https://noctalia.app/it/chi-siamo#person\",\n            \"name\": \"Thanh Chau\",\n            \"jobTitle\": \"Founder & Publication Director\",\n            \"url\": \"https://noctalia.app/it/chi-siamo\",\n            \"worksFor\": {\n                \"@type\": \"Organization\",\n                \"@id\": \"https://noctalia.app/#organization\",\n                \"name\": \"Noctalia\",\n                \"url\": \"https://noctalia.app\"\n            }\n        },\n        {\n            \"@type\": \"Organization\",\n            \"@id\": \"https://noctalia.app/#organization\",\n            \"name\": \"Noctalia\",\n            \"url\": \"https://noctalia.app\",\n            \"logo\": {\n                \"@type\": \"ImageObject\",\n                \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n            }\n        }\n    ],\n    \"publisher\": {\n        \"@type\": \"Organization\",\n        \"name\": \"Noctalia\",\n        \"url\": \"https://noctalia.app\",\n        \"logo\": {\n            \"@type\": \"ImageObject\",\n            \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n        }\n    },\n    \"datePublished\": \"2025-12-11\",\n    \"dateModified\": \"2026-09-21\",\n    \"mainEntityOfPage\": {\n        \"@type\": \"WebPage\",\n        \"@id\": \"https://noctalia.app/it/blog/sogni-sui-serpenti-cio-di-cui-il-tuo-subconscio-ti-sta-davvero-avvertendo\"\n    },\n    \"inLanguage\": \"it\",\n    \"isAccessibleForFree\": true,\n    \"wordCount\": 1091,\n    \"timeRequired\": \"PT5M\",\n    \"url\": \"https://noctalia.app/it/blog/sogni-sui-serpenti-cio-di-cui-il-tuo-subconscio-ti-sta-davvero-avvertendo\"\n}",
+    "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BlogPosting\",\n    \"headline\": \"Sognare serpenti in casa, un morso o un inseguimento\",\n    \"description\": \"Cosa significa sognare serpenti? Confronta un morso, un serpente che ti segue e tanti serpenti in casa. Scopri quali dettagli del sogno annotare.\",\n    \"image\": {\n        \"@type\": \"ImageObject\",\n        \"url\": \"https://noctalia.app/img/blog/snake-dreams-meaning.webp\",\n        \"width\": 1200,\n        \"height\": 630\n    },\n    \"author\": [\n        {\n            \"@type\": \"Person\",\n            \"@id\": \"https://noctalia.app/it/chi-siamo#person\",\n            \"name\": \"Thanh Chau\",\n            \"jobTitle\": \"Founder & Publication Director\",\n            \"url\": \"https://noctalia.app/it/chi-siamo\",\n            \"worksFor\": {\n                \"@type\": \"Organization\",\n                \"@id\": \"https://noctalia.app/#organization\",\n                \"name\": \"Noctalia\",\n                \"url\": \"https://noctalia.app\"\n            }\n        },\n        {\n            \"@type\": \"Organization\",\n            \"@id\": \"https://noctalia.app/#organization\",\n            \"name\": \"Noctalia\",\n            \"url\": \"https://noctalia.app\",\n            \"logo\": {\n                \"@type\": \"ImageObject\",\n                \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n            }\n        }\n    ],\n    \"publisher\": {\n        \"@type\": \"Organization\",\n        \"name\": \"Noctalia\",\n        \"url\": \"https://noctalia.app\",\n        \"logo\": {\n            \"@type\": \"ImageObject\",\n            \"url\": \"https://noctalia.app/logo/logo_noctalia.png\"\n        }\n    },\n    \"datePublished\": \"2025-12-11\",\n    \"dateModified\": \"2026-12-12\",\n    \"mainEntityOfPage\": {\n        \"@type\": \"WebPage\",\n        \"@id\": \"https://noctalia.app/it/blog/sogni-sui-serpenti-cio-di-cui-il-tuo-subconscio-ti-sta-davvero-avvertendo\"\n    },\n    \"inLanguage\": \"it\",\n    \"isAccessibleForFree\": true,\n    \"wordCount\": 1091,\n    \"timeRequired\": \"PT5M\",\n    \"url\": \"https://noctalia.app/it/blog/sogni-sui-serpenti-cio-di-cui-il-tuo-subconscio-ti-sta-davvero-avvertendo\"\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"FAQPage\",\n    \"mainEntity\": [\n        {\n            \"@type\": \"Question\",\n            \"name\": \"Cosa significa sognare serpenti?\",\n            \"acceptedAnswer\": {\n                \"@type\": \"Answer\",\n                \"text\": \"Non esiste una traduzione unica. Comportamento dell’animale, familiarità, luogo ed emozioni possono aiutarti a formulare associazioni personali, senza ricavarne una diagnosi o una previsione.\"\n            }\n        },\n        {\n            \"@type\": \"Question\",\n            \"name\": \"Sognare serpenti è un cattivo presagio?\",\n            \"acceptedAnswer\": {\n                \"@type\": \"Answer\",\n                \"text\": \"Un sogno non è una prova di sfortuna, pericolo o tradimento. Puoi riconoscere le credenze che associ al serpente senza usarle per prevedere eventi o giudicare altre persone.\"\n            }\n        },\n        {\n            \"@type\": \"Question\",\n            \"name\": \"Cosa significa sognare un serpente che mi morde?\",\n            \"acceptedAnswer\": {\n                \"@type\": \"Answer\",\n                \"text\": \"Descrivi il morso, la tua reazione e ciò che succede dopo. La scena può essere spaventosa, ma non dimostra che qualcuno ti abbia tradito o che tu abbia un problema di salute.\"\n            }\n        }\n    ]\n}",
     "{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 1,\n            \"name\": \"Home\",\n            \"item\": \"https://noctalia.app/it/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 2,\n            \"name\": \"Risorse\",\n            \"item\": \"https://noctalia.app/it/blog/\"\n        },\n        {\n            \"@type\": \"ListItem\",\n            \"position\": 3,\n            \"name\": \"Sogni di serpenti\",\n            \"item\": \"https://noctalia.app/it/blog/sogni-sui-serpenti-cio-di-cui-il-tuo-subconscio-ti-sta-davvero-avvertendo\"\n        }\n    ]\n}"
   ],
@@ -66,7 +66,7 @@
 <span class="text-sm text-purple-300/60">5 minuti di lettura</span>
 </div>
 <h1 class="font-serif text-3xl md:text-5xl mb-6 text-transparent bg-clip-text bg-gradient-to-b from-white via-dream-lavender to-purple-400/50 leading-tight">
-Sognare serpenti: significato, comportamento e contesto
+Sognare serpenti in casa, un morso o un inseguimento
 </h1>
 <p class="text-lg text-purple-200/80 leading-relaxed">Un serpente ti si avvicina, resta immobile oppure scappa. Puoi esserne spaventato, incuriosito o sentirti a tuo agio. Per riflettere sul sogno conviene partire da queste differenze: la presenza di un serpente non prova che qualcuno ti stia ingannando e non annuncia un pericolo.</p>
 </header>
@@ -126,6 +126,8 @@ Sognare serpenti: significato, comportamento e contesto
 <h3>Cambia pelle o attacca qualcun altro</h3>
 <p>La muta può evocarti un cambiamento, se questa associazione ti appartiene; non lo annuncia. Se il serpente attacca un’altra persona, annota il tuo ruolo: osservavi, intervenivi, chiedevi aiuto? Non dedurne intenzioni nascoste tue o altrui.</p>
 
+<h3>Un serpente in casa, due finali diversi</h3>
+<p>Immagina che il serpente sia sotto il tavolo. Nel primo sogno esce dalla porta e finalmente respiri. Nel secondo lo perdi di vista e inizi a controllare ogni stanza. Il luogo è identico, ma nel secondo caso può pesare soprattutto il dubbio su dove sia finito. Quale momento ricordi meglio, la comparsa del serpente o la sua scomparsa?</p>
 <h2 id="interpretations">Associare senza accusare o prevedere</h2>
 <p>Paura, curiosità, disgusto e affetto offrono punti di partenza differenti. Scrivi una possibile associazione e poi chiediti quali fatti della vita quotidiana la sostengono. Se non ne trovi, lasciala come ipotesi.</p>
 <p>Una lettura spirituale o simbolica può avere valore personale. Non è però un metodo per identificare persone pericolose, prevedere eventi o riconoscere una malattia. Anche un serpente che parla resta un elemento del racconto, non un consiglio verificato.</p>
@@ -185,7 +187,7 @@ Sognare serpenti: significato, comportamento e contesto
 <ul class="mt-6 space-y-2 text-sm text-gray-400">
 <li><a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep" rel="nofollow noopener noreferrer" target="_blank">NINDS — Sonno, sogni ed esperienze della giornata</a></li>
 </ul>
-<p class="mt-6 text-xs text-purple-200/60">Aggiornato il 21 settembre 2026</p>
+<p class="mt-6 text-xs text-purple-200/60">Aggiornato il 12 dicembre 2026</p>
 </section>
 <!-- Blog Nav Start -->
 <section class="mt-12" aria-label="Navigazione tra articoli" data-blog-nav="">

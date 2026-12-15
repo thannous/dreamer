@@ -1,6 +1,6 @@
 import { EASE } from '@/shared/ui/motion/motion';
 import { LivingPainting } from '@/apps/dreamer/features/symbols/ui/LivingPainting';
-import { SymbolArtwork } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
+import { SymbolArtwork, SymbolBackdrop } from '@/apps/dreamer/features/symbols/ui/SymbolArtwork';
 import {
   SymbolInterpretation,
   SymbolInterpretationUnavailable,
@@ -246,12 +246,7 @@ export function SymbolDetailScreen() {
           // The reading column keeps the symbol's night around it instead of
           // falling onto flat black once the hero has scrolled away.
           <View pointerEvents="none" style={StyleSheet.absoluteFill} accessible={false} importantForAccessibility="no-hide-descendants">
-            <Image
-              source={backdropSource ?? illustration ?? SKY_FALLBACK}
-              contentFit="cover"
-              blurRadius={40}
-              style={[StyleSheet.absoluteFill, styles.backdropArt]}
-            />
+            <SymbolBackdrop symbolId={symbol.id} source={backdropSource ?? illustration ?? SKY_FALLBACK} />
             <LinearGradient
               colors={['rgba(3,4,13,0.42)', 'rgba(3,4,13,0.72)', 'rgba(3,4,13,0.9)']}
               locations={[0, 0.45, 1]}
@@ -524,7 +519,6 @@ const styles = StyleSheet.create({
   lede: { fontFamily: Fonts.fraunces.regular, fontSize: TypeScale.h3.fontSize, lineHeight: 27 },
   // A reading measure on a wide window: lines stay short enough to follow.
   body: { width: '100%', maxWidth: BODY_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: BODY_GUTTER, paddingTop: 8 },
-  backdropArt: { opacity: 0.75, transform: [{ scale: 1.2 }] },
   relatedScroller: { marginHorizontal: -24 },
   relatedPosters: { gap: 12, paddingHorizontal: 24 },
   poster: { width: 140, height: 184, borderRadius: 16, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', justifyContent: 'flex-end', padding: 12, gap: 4 },

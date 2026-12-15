@@ -115,6 +115,36 @@ describe('LibraryProvider', () => {
   });
 
   describe('progress', () => {
+    it('updates one entry to the actual total on resume, without altering older practices', async () => {
+      const historical = { sessionId: 'sleep-descent', dateISO: '2026-08-19', seconds: 560 };
+      await seedStorage({ ...INITIAL_LIBRARY, practiceLog: [historical] });
+      const view = await mountLibrary();
+      await act(async () => {
+        await view.result.current.recordProgress('sleep-descent', 555, false, { id: 'one', seconds: 15 });
+      });
+      expect(view.result.current.practiceLog).toEqual([historical]);
+      await act(async () => {
+        await view.result.current.recordProgress('sleep-descent', 540, true, { id: 'one', seconds: 540 });
+      });
+      view.unmount();
+      const { result } = await mountLibrary();
+      expect(result.current.progress['sleep-descent'].listening).toEqual({ id: 'one', seconds: 540 });
+      await act(async () => {
+        await result.current.recordProgress('sleep-descent', 520, true, { id: 'one', seconds: 540 });
+        await result.current.recordProgress('sleep-descent', 600, true, { id: 'one', seconds: 600 });
+      });
+      expect(result.current.progress['sleep-descent'].completedCount).toBe(1);
+      expect(result.current.practiceLog).toEqual([
+        historical,
+        expect.objectContaining({ sessionId: 'sleep-descent', seconds: 600 }),
+      ]);
+      await act(async () => {
+        await result.current.recordProgress('sleep-descent', 540, true, { id: 'two', seconds: 540 });
+      });
+      expect(result.current.progress['sleep-descent'].completedCount).toBe(2);
+      expect(result.current.practiceLog).toHaveLength(3);
+    });
+
     it('records a position without counting a completion', async () => {
       const { result } = await mountLibrary();
 

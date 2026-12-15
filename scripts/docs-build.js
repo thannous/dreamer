@@ -14,8 +14,11 @@ const {
   siteConfig,
   staticPagesConfig,
 } = require('./lib/docs-site-config');
+const { connectAtlasCovers } = require('./lib/docs-components/atlas-covers');
 const { renderManagedPage } = require('./lib/docs-renderer');
+const { buildFirstStar, firstStarInputs } = require('./lib/docs-components/first-star');
 const { writeLandingStylesheet } = require('./lib/landing-stylesheet');
+const { buildObservatory, observatoryInputs } = require('./lib/docs-components/observatory-assets');
 const { buildReverie, reverieInputs } = require('./lib/build-reverie');
 const { minifyStaticStylesheets } = require('./lib/minify-static-stylesheets');
 const { buildSymbolAtlas, buildSymbolContentByLanguage } = require('./sync-app-symbol-dictionary');
@@ -33,10 +36,19 @@ const {
   markDocsBuildSucceeded,
 } = require('./lib/docs-check-helpers');
 
+// Publish the transparent signature and the journal painting from Dreamer.
+const dreamerArt = [
+  ['assets/images/icon-transparent.webp', 'logo/icon-transparent.webp'],
+  ['assets/images/dreamer/journal-v1.webp', 'screenshot/journal-v1.webp'],
+];
+
 function hashAssetFiles() {
   const hash = crypto.createHash('sha256');
   const assetInputs = [
     ...reverieInputs(ROOT_DIR),
+    ...observatoryInputs(ROOT_DIR),
+    ...firstStarInputs(ROOT_DIR),
+    ...dreamerArt.map(([source]) => path.join(ROOT_DIR, source)),
     path.join(DOCS_SRC_DIR, 'static', 'css'),
     path.join(DOCS_SRC_DIR, 'static', 'js'),
     path.join(DOCS_SRC_DIR, 'static', 'img', 'seo'),
@@ -218,9 +230,14 @@ function copyStaticFiles() {
   // archived or removed maintenance tools cannot survive as stale output.
   fs.rmSync(path.join(DOCS_DIR, 'scripts'), { recursive: true, force: true });
   copyDir(path.join(DOCS_SRC_DIR, 'static'), DOCS_DIR);
+  for (const [source, target] of dreamerArt) {
+    copyFile(path.join(ROOT_DIR, source), path.join(DOCS_DIR, target));
+  }
   writeLandingStylesheet(path.join(DOCS_SRC_DIR, 'static'), DOCS_DIR);
   minifyStaticStylesheets(DOCS_DIR);
   buildReverie(ROOT_DIR, DOCS_DIR);
+  buildObservatory(ROOT_DIR, DOCS_DIR);
+  buildFirstStar(ROOT_DIR, DOCS_DIR);
   // The app and the site share the same three canonical symbol catalogs.
   // Copy them after static assets so stale snapshots under docs-src/static/data
   // can never drive generated symbol or guide pages.
@@ -278,6 +295,7 @@ async function main() {
 
   runNodeScript(path.join('docs', 'scripts', 'generate-symbol-pages.js'));
   runNodeScript(path.join('scripts', 'build-guides-pages.js'));
+  connectAtlasCovers(manifest);
   runNodeScript(path.join('scripts', 'generate-sitemap-v2.js'));
   rewriteWebMedia(ROOT_DIR, DOCS_DIR, siteConfig.domain);
   runNodeScript(path.join('scripts', 'check-docs-shell.js'));

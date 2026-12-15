@@ -337,7 +337,7 @@ function Root({
     };
   }, [keyboardHeight]);
 
-  // The composer's transparent margins let a drag or a tap reach the conversation under them.
+  // Reserve the entire composer in normal flow. Only keyboard travel overlays the list.
   const composerContent = (
     <Animated.View
       ref={containerRef}
@@ -357,15 +357,15 @@ function Root({
 
   const keyboardWrapper = Platform.OS === 'ios' && KeyboardStickyView ? (
     <KeyboardStickyView
-      style={styles.stickyWrapper}
-      offset={{ closed: -insets.bottom, opened: -8 }}
+      style={{ paddingBottom: insets.bottom }}
+      offset={{ closed: 0, opened: insets.bottom - 8 }}
       pointerEvents="box-none"
     >
       {composerContent}
     </KeyboardStickyView>
   ) : (
     <Animated.View
-      style={[styles.fallbackWrapper, { paddingBottom: insets.bottom }, animatedWrapperStyle]}
+      style={[{ paddingBottom: insets.bottom }, animatedWrapperStyle]}
       pointerEvents="box-none"
     >
       {composerContent}
@@ -395,8 +395,7 @@ function Header({ children }: { children?: React.ReactNode }) {
 function Footer({ children, last = false }: { children?: React.ReactNode; last?: boolean }) {
   const isKeyboardUp = useKeyboardUp();
   if (!children) return null;
-  // The footer steps aside while typing and keeps no room above the field. Without a field
-  // under it (`last`), it is the composer's foot and keeps no room below either.
+  // Keep the entire height available for the field when the keyboard is up.
   return (
     <View style={[styles.footerContainer, last && styles.footerContainerLast, isKeyboardUp && styles.footerContainerCollapsed]}
       pointerEvents="box-none">
@@ -558,18 +557,6 @@ export const Composer = {
 };
 
 const styles = StyleSheet.create({
-  stickyWrapper: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  fallbackWrapper: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
   container: {
     paddingHorizontal: 16,
     paddingVertical: 12,

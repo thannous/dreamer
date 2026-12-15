@@ -4,6 +4,7 @@ const { imageSize } = require('../../apps/site/dependencies')('image-size');
 const {
   DOCS_SRC_DIR,
   getLanguageTag,
+  loadLocales,
   readAssetVersion,
   siteConfig,
 } = require('./docs-site-config');
@@ -14,8 +15,11 @@ const { renderViewTransitionHeadStyles } = require('./docs-view-transitions');
 const { createRenderContext } = require('./docs-components/context');
 const { renderFooter: renderSharedFooter } = require('./docs-components/footer');
 const { renderPageHero } = require('./docs-components/hero');
+const { blogScene } = require('./docs-components/guide-scenes');
 const { renderLanding } = require('./docs-components/landing');
+const { renderReading } = require('./docs-components/reading');
 const { renderNavigation } = require('./docs-components/navigation');
+const { observatoryEdition, observatoryHeader, renderObservatory } = require('./docs-components/observatory');
 const { renderContentHubModule } = require('./docs-components/content-hubs');
 const { renderBlogWebAppCtaModule } = require('./docs-components/web-app-cta');
 const { loadContentHubRegistry } = require('./content-hub-registry');
@@ -147,7 +151,8 @@ function htmlAttributes(meta) {
   // Landing pages mark <html> statically so observatory.css never needs
   // html:has(.noctalia-observatory): that selector made every DOM insertion
   // during the intro restyle the whole page (about 2,200 elements each time).
-  const htmlClass = [meta.htmlClass, meta.layout === 'landing' ? 'oh-observatory-root' : '']
+  const htmlClass = [meta.htmlClass, meta.layout === 'landing' ? 'oh-observatory-root' : '',
+    observatoryEdition(meta) ? 'ob-page' : '']
     .map((value) => (value || '').trim())
     .filter(Boolean)
     .join(' ');
@@ -262,13 +267,7 @@ function extractFaqEntities(bodyHtml) {
   return entities;
 }
 
-function blogSectionLabel(lang) {
-  if (lang === 'fr') return 'Ressources';
-  if (lang === 'es') return 'Recursos';
-  if (lang === 'de') return 'Ressourcen';
-  if (lang === 'it') return 'Risorse';
-  return 'Resources';
-}
+const locales = loadLocales();
 
 function homeLabel(lang) {
   if (lang === 'fr') return 'Accueil';
@@ -353,7 +352,7 @@ function buildFallbackBlogJsonLd(meta, entry, bodyHtml) {
         {
           '@type': 'ListItem',
           position: 2,
-          name: blogSectionLabel(lang),
+          name: locales[lang].explore.articles,
           item: `${siteConfig.domain}/${lang}/blog/`,
         },
         {
@@ -423,6 +422,15 @@ function renderJsonLd(meta, entry, bodyHtml, preferredImage = null) {
   const sourceBlocks = blocks.length > 0 ? blocks : buildFallbackBlogJsonLd(meta, entry, bodyHtml);
   const normalizedBlocks = normalizeCanonicalOrganization(sourceBlocks);
   const datedBlocks = synchronizeJsonLdDates(normalizedBlocks, meta);
+  if (meta.layout === 'blogArticle') {
+    const lang = meta.lang || siteConfig.defaultLanguage;
+    for (const block of datedBlocks) {
+      if (block?.['@type'] !== 'BreadcrumbList') continue;
+      for (const crumb of block.itemListElement || []) {
+        if (crumb.item === `${siteConfig.domain}/${lang}/blog/`) crumb.name = locales[lang].explore.articles;
+      }
+    }
+  }
   let synchronizedBlocks = preferredImage
     ? synchronizePreferredImage(datedBlocks, preferredImage)
     : datedBlocks;
@@ -482,6 +490,10 @@ function renderStyles(meta, assetVersion, entryId = '') {
 
   if (meta.layout === 'blogArticle' && assets.blogArticleCss) {
     lines.push(`    <link rel="stylesheet" href="${assets.blogArticleCss}?v=${assetVersion}">`);
+  }
+
+  if (observatoryEdition(meta)) {
+    lines.push(`    <link rel="stylesheet" href="/css/observatory/reader.css?v=${assetVersion}">`);
   }
 
   if (meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium')) {
@@ -620,6 +632,7 @@ function renderCommonHead(meta, entry, assetVersion, bodyHtml) {
 }
 
 function renderBeforeBody(meta) {
+  if (observatoryEdition(meta)) return '';
   // Landing pages paint their own opaque ground (observatory.css), which fully
   // covers the shared aurora and orbs; rendering them would only keep two
   // infinite, invisible animations repainting every frame.
@@ -640,8 +653,9 @@ function renderContent(meta, bodyHtml, heroHtml = '') {
   }
 
   const classAttr = meta.mainClass ? ` class="${escapeHtml(meta.mainClass)}"` : '';
+  const observatory = observatoryEdition(meta) ? ' id="observatory"' : '';
   const sections = [heroHtml, bodyHtml].filter(Boolean).join('\n');
-  return `    <main${classAttr}>\n${sections}\n    </main>`;
+  return `    <main${classAttr}${observatory}>\n${sections}\n    </main>`;
 }
 
 function renderScripts(meta, assetVersion) {
@@ -676,7 +690,9 @@ function renderScripts(meta, assetVersion) {
   }
 
   if (meta.layout === 'blogArticle') {
-    lines.push(`    <script src="${assets.blogArticleJs}?v=${assetVersion}" defer></script>`);
+    lines.push(observatoryEdition(meta)
+      ? `    <script type="module" src="/js/experience/observatory.js?v=${assetVersion}"></script>`
+      : `    <script src="${assets.blogArticleJs}?v=${assetVersion}" defer></script>`);
   }
 
   return lines.join('\n');
@@ -998,7 +1014,6 @@ function protectMailtoLinksFromCloudflareObfuscation(bodyHtml) {
 }
 
 function optimizeBlogIndexImages(bodyHtml, lookupCover) {
-  let localBlogImageIndex = 0;
   let cover;
   return String(bodyHtml || '').replace(/<\/?a\b[^>]*>|<img\b[^>]*>/gi, (tag) => {
     if (!/^<img\b/i.test(tag)) {
@@ -1009,15 +1024,12 @@ function optimizeBlogIndexImages(bodyHtml, lookupCover) {
     const src = tag.match(/\bsrc=(['"])([^"']+)\1/i)?.[2];
     if (!cover && (!src || !/\/img\/blog\//i.test(src) || /^https?:/i.test(src))) return tag;
 
-    const isPriorityImage = localBlogImageIndex === 0;
-    localBlogImageIndex += 1;
-
     let next = tag;
     if (cover) {
       next = upsertHtmlAttribute(next, 'src', cover.src);
       next = upsertHtmlAttribute(next, 'alt', cover.alt);
     }
-    next = upsertHtmlAttribute(next, 'loading', isPriorityImage ? 'eager' : 'lazy');
+    next = upsertHtmlAttribute(next, 'loading', 'lazy');
     next = upsertHtmlAttribute(next, 'decoding', 'async');
     next = upsertHtmlAttribute(next, 'width', String(cover?.width ?? 800));
     next = upsertHtmlAttribute(next, 'height', String(cover?.height ?? 450));
@@ -1030,11 +1042,7 @@ function optimizeBlogIndexImages(bodyHtml, lookupCover) {
     const srcset = cover?.srcset || responsiveBlogImageSrcset(src);
     if (srcset) next = upsertHtmlAttribute(next, 'srcset', srcset);
 
-    if (isPriorityImage) {
-      next = upsertHtmlAttribute(next, 'fetchpriority', 'high');
-    } else {
-      next = removeHtmlAttribute(next, 'fetchpriority');
-    }
+    next = removeHtmlAttribute(next, 'fetchpriority');
     const avifSrcset = cover?.avifSrcset || responsiveBlogAvifSrcset(src);
     if (!avifSrcset) return next;
     // display: contents keeps the card layout that targets the bare <img>.
@@ -1091,14 +1099,20 @@ function renderManagedPage({
           twitterImage: visibleEditorialUrl,
         }
       : meta;
-  const navHtml = renderNavigation(context);
+  const edition = observatoryEdition(renderMeta);
+  const header = edition ? observatoryHeader(renderMeta) : null;
+  const navHtml = renderNavigation(context, header?.actions);
   let renderedBodyHtml = synchronizeVisibleArticleDate(bodyHtml, renderMeta);
   if (renderMeta.layout === 'landing') renderedBodyHtml = renderLanding(renderedBodyHtml, context);
   renderedBodyHtml = protectMailtoLinksFromCloudflareObfuscation(renderedBodyHtml);
   if (renderMeta.layout === 'blogIndex') {
-    renderedBodyHtml = optimizeBlogIndexImages(renderedBodyHtml, createBlogCoverLookup(context));
+    renderedBodyHtml = optimizeBlogIndexImages(renderedBodyHtml, createBlogCoverLookup(context))
+      .replace('<!-- blog-scene -->', blogScene);
   }
   if (renderMeta.layout === 'blogArticle') {
+    renderedBodyHtml = renderedBodyHtml.replace(/<nav\b[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav>/i,
+      nav => nav.replace(/(<a\b[^>]*href="\/[^/]+\/blog\/"[^>]*>\s*(?:<span[^>]*>)?)[^<]+/i,
+        (_, start) => start + escapeHtml(context.locale.explore.articles)));
     renderedBodyHtml = optimizeBlogArticleImages(renderedBodyHtml, renderMeta, imageContext, cover);
     renderedBodyHtml = ensureEditorialArticleHero(renderedBodyHtml, imageContext);
     renderedBodyHtml = insertEducationalImage(renderedBodyHtml, imageContext);
@@ -1135,10 +1149,11 @@ function renderManagedPage({
     BODY_ATTRS: bodyAttributes(renderMeta),
     HEAD_HTML: headHtml,
     BEFORE_BODY_HTML: renderBeforeBody(renderMeta),
-    NAV_HTML: navHtml,
+    NAV_HTML: header ? `${navHtml}\n${header.writer}` : navHtml,
     CONTENT_HTML: renderContent(
       renderMeta,
-      renderedContentBodyHtml,
+      edition ? renderObservatory(renderedContentBodyHtml, context, assetVersion)
+        : renderReading(renderedContentBodyHtml, context),
       renderPageHero(context, imageContext)
     ),
     FOOTER_HTML: renderSharedFooter(context),

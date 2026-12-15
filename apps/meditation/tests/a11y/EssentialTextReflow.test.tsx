@@ -190,7 +190,7 @@ describe('TI-391 essential text reflow', () => {
       render(<SessionDetail />);
 
       const format = screen.getByTestId('session.format');
-      expect(format.props.children).toBe(translate('fr', 'session.format'));
+      expect(format.props.children).toBe(translate('fr', 'studio.guided'));
       expectUntruncated(format);
       expect(screen.queryByTestId('session.ritual')).toBeNull();
       expect(screen.getByTestId(TID.Screen.SessionDetail)).toBeTruthy();

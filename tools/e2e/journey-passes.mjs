@@ -6,6 +6,7 @@
  * not replayed.
  *
  * A pass counts only for the inputs it ran on:
+ *   - the tree of the merge base used by this PR gate;
  *   - every tracked file of the commit except documents, the local development
  *     backend (what the gate's fingerprint leaves out too) and the other
  *     journey files, which no journey imports (journey-passes.test.mjs);
@@ -32,7 +33,8 @@ import { join } from 'node:path';
 export const REUSE_ENV = 'E2E_JOURNEY_REUSE';
 export const REUSE_BEFORE_ENV = 'E2E_JOURNEY_REUSE_BEFORE';
 export const REUSED = 'déjà réussi sur les mêmes entrées';
-const VERSION = 1;
+const VERSION = 2;
+const OBJECT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const JOURNEYS = 'tools/e2e/tests/';
 /** A pass older than this is forgotten: the store stays small and a stale machine state ages out. */
 export const PASS_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
@@ -53,18 +55,26 @@ export function isOutsideJourneyInputs(file) {
  * The inputs of the checkout's journeys, or null when they cannot be named by
  * the commit alone (outside verify:pr's copy, or with a modified, staged or
  * untracked file).
- * @returns {{ common: string, journeys: Map<string, string> } | null}
+ * @returns {{ common: string, journeys: Map<string, string>, baseTree: string } | null}
  */
 export function journeyInputs(root, env = process.env, git = spawnSync) {
-  const run = args => git('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const baseTree = env.VERIFY_LOCAL_BASE_TREE;
+  if (typeof baseTree !== 'string' || !OBJECT_ID.test(baseTree)) return null;
+  const run = args => git('git', args, { cwd: root, encoding: 'utf8' });
   const head = run(['rev-parse', 'HEAD^{tree}']);
   if (env.VERIFY_LOCAL_KIND !== 'pr' || head.status !== 0 || !env.VERIFY_LOCAL_TREE || head.stdout.trim() !== env.VERIFY_LOCAL_TREE) return null;
   const status = run(['status', '--porcelain', '-z', '--untracked-files=all']);
   if (status.status !== 0 || status.stdout !== '') return null;
-  const tree = run(['ls-tree', '-r', '-z', 'HEAD']);
+  return committedInputs(root, git, 'HEAD', baseTree);
+}
+
+function committedInputs(root, git, revision, baseTree) {
+  const tree = git('git', ['ls-tree', '-r', '-z', `${revision}^{commit}`], {
+    cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
+  });
   if (tree.status !== 0) return null;
   const journeys = new Map();
-  const common = createHash('sha256');
+  const common = createHash('sha256').update(`base ${baseTree}\0`);
   for (const entry of tree.stdout.split('\0')) {
     if (!entry) continue;
     const tab = entry.indexOf('\t');
@@ -74,7 +84,7 @@ export function journeyInputs(root, env = process.env, git = spawnSync) {
     if (isJourneyFile(file)) journeys.set(file, object);
     else common.update(`${mode} ${object} ${file}\0`);
   }
-  return { common: common.digest('hex'), journeys };
+  return { common: common.digest('hex'), journeys, baseTree };
 }
 
 /**
@@ -126,7 +136,8 @@ export function readPass(store, name, before) {
  * @returns {number} how many were recorded
  */
 export function recordPasses(store, { inputs, context, passes, revision, run, now = Date.now() }) {
-  if (!inputs || !Array.isArray(passes)) return 0;
+  if (!inputs || !Array.isArray(passes) || typeof revision !== 'string' || !OBJECT_ID.test(revision) ||
+      typeof run !== 'string' || !run.trim()) return 0;
   let recorded = 0;
   for (const { testId } of passes) {
     const name = passName(inputs, context, `tools/e2e/${String(testId).split('::')[0]}`, testId);
@@ -134,7 +145,7 @@ export function recordPasses(store, { inputs, context, passes, revision, run, no
     if (recorded === 0) mkdirSync(store, { recursive: true });
     const file = join(store, `${name}.json`);
     writeFileSync(`${file}.${process.pid}`, JSON.stringify({
-      version: VERSION, name, testId, ...context, revision, run, recordedAt: new Date(now).toISOString(),
+      version: VERSION, name, testId, ...context, baseTree: inputs.baseTree, revision, run, recordedAt: new Date(now).toISOString(),
     }));
     renameSync(`${file}.${process.pid}`, file);
     recorded += 1;
@@ -177,7 +188,7 @@ export function withoutPassed(decision, tests, lookup) {
 
 /** The lookup the filter uses: null unless the gate asked for reuse and the inputs are the commit's. */
 export function passLookup(root, context, env = process.env, git = spawnSync) {
-  if (env[REUSE_ENV] !== '1') return null;
+  if (env[REUSE_ENV] !== '1' || env.VERIFY_LOCAL_FORCE === '1') return null;
   const before = Number(env[REUSE_BEFORE_ENV]);
   if (!Number.isFinite(before) || before <= 0) return null;
   const inputs = journeyInputs(root, env, git);
@@ -185,8 +196,19 @@ export function passLookup(root, context, env = process.env, git = spawnSync) {
   const common = git('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: root, encoding: 'utf8' });
   if (common.status !== 0) return null;
   const store = passStore(common.stdout.trim());
+  // Verify each source commit only once per lookup. A missing commit or a
+  // stale record is a cache miss, so the runner executes the test.
+  const sources = new Map();
   return test => {
     const name = passName(inputs, context, test.file, test.id);
-    return name ? readPass(store, name, before) : null;
+    const pass = name ? readPass(store, name, before) : null;
+    if (!pass || pass.testId !== test.id || pass.baseTree !== inputs.baseTree ||
+        pass.product !== context.product || pass.locale !== context.locale || pass.featureSheets !== context.featureSheets ||
+        typeof pass.revision !== 'string' || !OBJECT_ID.test(pass.revision) || typeof pass.run !== 'string' || !pass.run.trim()) return null;
+    if (!sources.has(pass.revision)) {
+      sources.set(pass.revision, committedInputs(root, git, pass.revision, inputs.baseTree));
+    }
+    const source = sources.get(pass.revision);
+    return source && passName(source, context, test.file, test.id) === name ? pass : null;
   };
 }

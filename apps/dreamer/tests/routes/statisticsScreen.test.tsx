@@ -214,8 +214,8 @@ jest.mock('@/apps/dreamer/features/trends/TrendsReturns', () => ({
     </div>
   ),
 }));
-jest.mock('@/apps/dreamer/features/trends/TrendsSky', () => ({
-  TrendsSky: ({ sky, onOpenDream, focusIndex, onReadTogether, pair, firstDream, periodUnread, period, onChangePage }: any) => (
+jest.mock('@/apps/dreamer/features/trends/SkyJourney', () => ({
+  SkyJourney: ({ sky, onOpenDream, focusIndex, onReadTogether, pair, firstDream, periodUnread, period, onChangePage }: any) => (
     <div data-testid="trends.section.sky" data-stars={sky.stars.length} data-selected={sky.stars[focusIndex]?.dream.title}
       data-first={firstDream} data-unread={periodUnread} data-period={period}>
       <button type="button" data-testid="sky.older" onClick={() => onChangePage(1)} />

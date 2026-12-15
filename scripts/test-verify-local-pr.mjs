@@ -1,5 +1,5 @@
 // Tests of scripts/verify-local.mjs, the engine of the common delivery rule:
-// verify:pr: globs, parallel checks and the PR run itself (reuse, --plan, --external evidence, environment).
+// verify:pr: globs and the PR run itself (reuse, --plan, --external evidence, environment).
 // Each repository keeps and pins its own copy. The engine tests are split by theme
 // into scripts/test-verify-local-*.mjs so that `node --test` runs them side by side;
 // each test builds its own scratch repository. Run: npm run test:verify-local
@@ -38,83 +38,19 @@ describe('globs', () => {
   });
 });
 
-describe('parallel checks', () => {
-  const parallelConfig = (lint, testCommand) => CONFIG
-    .replace(`{ name: 'lint', command: 'echo lint >> "$RUN_LOG"', inputs: ['src/**'] }`,
-      () => `{ name: 'lint', command: ${JSON.stringify(lint)}, inputs: ['src/**'], parallel: true, env: { ONLY_LINT: 'yes' } }`)
-    .replace(`{ name: 'test', command: 'echo test >> "$RUN_LOG" && grep -q ok src/a.js && test -z "$GIT_DIR" && test -z "$FAIL_TEST"' }`,
-      () => `{ name: 'test', command: ${JSON.stringify(testCommand)}, parallel: true, env: { ONLY_TEST: 'yes' } }`);
-
-  test('checks really overlap, keep their own environment and have individual receipts', async () => {
-    const repo = makeRepository();
-    // Each waits for its sibling: sequential execution cannot pass. The bound
-    // avoids hanging on a scheduler regression; no performance threshold here.
-    const wait = (other) => `n=0; until test -f "$RUN_LOG.${other}"; do n=$((n+1)); test "$n" -lt 100 || exit 9; sleep 0.05; done; `;
-    repo.commit('parallel', { 'verify-local.config.mjs': parallelConfig(
-      `touch "$RUN_LOG.lint"; ${wait('test')}test "$ONLY_LINT" = yes && test -z "$ONLY_TEST" && echo lint >> "$RUN_LOG"`,
-      `touch "$RUN_LOG.test"; ${wait('lint')}test "$ONLY_TEST" = yes && test -z "$ONLY_LINT" && echo test >> "$RUN_LOG"`,
-    ) });
-    const {
-  status,
-  proof
-} = await verify('pr', [], repo.options);
-    assert.equal(status, 0, repo.lines.join('\n'));
-    assert.deepEqual(repo.runs().sort(), ['lint', 'test']);
-    for (const name of ['lint', 'test']) {
-      const check = proof.checks.find((entry) => entry.name === name);
-      assert.equal(check.result, 'passed');
-      assert.ok(check.durationMs >= 0);
-    }
-    assert.equal(repo.lines.filter((line) => line.includes('one heavy step')).length, 1);
-  });
-
-  test('a failing child keeps its passing sibling, stops later checks, and reruns the failure', async () => {
-    const repo = makeRepository();
-    repo.commit('parallel', { 'site/index.html': 'site', 'verify-local.config.mjs': parallelConfig(
-      'echo lint >> "$RUN_LOG"; test -z "$FAIL_TEST"', 'echo test >> "$RUN_LOG"',
-    ) });
-    const failed = await verify('pr', [], { ...repo.options, env: { ...repo.env, FAIL_TEST: '1' } });
-    assert.equal(failed.status, 1);
-    assert.equal(failed.proof.checks.find((entry) => entry.name === 'lint').result, 'failed');
-    assert.equal(failed.proof.checks.find((entry) => entry.name === 'test').result, 'passed');
-    assert.ok(!repo.runs().includes('site-check'), 'the serial stage after the batch cannot run');
-    repo.clearRuns();
-    const retry = await verify('pr', [], repo.options);
-    assert.equal(retry.status, 0);
-    assert.deepEqual(repo.runs(), ['lint', 'site-check']);
-    assert.equal(retry.proof.checks.find((entry) => entry.name === 'test').reused, true);
-  });
-
-  test('a killed child fails even when its sibling passes', async () => {
-    const repo = makeRepository();
-    repo.commit('parallel kill', { 'verify-local.config.mjs': parallelConfig('kill -KILL $$', 'echo test >> "$RUN_LOG"') });
-    const {
-  status,
-  proof
-} = await verify('pr', [], repo.options);
-    assert.equal(status, 1);
-    assert.equal(proof.checks.find((entry) => entry.name === 'test').result, 'passed');
-    assert.match(proof.checks.find((entry) => entry.name === 'lint').reason, /killed/);
-  });
-
-  test('--plan counts consecutive parallel checks as their longest one', async () => {
-    const repo = makeRepository();
-    repo.commit('parallel', { 'verify-local.config.mjs': parallelConfig('sleep 1; echo lint >> "$RUN_LOG"', 'echo test >> "$RUN_LOG"') });
-    assert.equal((await verify('pr', [], repo.options)).status, 0);
-    const { plan } = await verify('pr', ['--plan', '--force'], repo.options);
-    const [lint, test] = plan.checks;
-    assert.deepEqual([lint.action, lint.parallel, test.action, test.parallel], ['run', true, 'run', true]);
-    assert.ok(lint.estimateMs >= 1000);
-    assert.equal(plan.estimateMs, Math.max(lint.estimateMs, test.estimateMs));
-  });
-
-  test('parallel checks cannot mutate the shared dependency installation', () => {
-    assert.throws(() => normaliseConfig({ checks: [{ name: 'install', command: 'npm ci', parallel: true, install: true }] }), /parallel checks cannot install/);
-  });
-
-});
-
 describe('verify:pr', () => {
+  test('the engine passes the actual merge-base tree and forces a rerun of an open gate', async () => {
+    const repo = makeRepository();
+    const base = repo.git(['rev-parse', 'origin/main^{tree}']);
+    const command = 'echo "gate $VERIFY_LOCAL_BASE_TREE $VERIFY_LOCAL_FORCE" >> "$RUN_LOG" && test -z "$FAIL_GATE"';
+    repo.commit('trace the gate environment', { 'verify-local.config.mjs': CONFIG.replace('echo lint >> "$RUN_LOG"', command) });
+    const env = { ...repo.env, VERIFY_LOCAL_BASE_TREE: 'a'.repeat(40), VERIFY_LOCAL_FORCE: '0' };
+    assert.equal((await verify('pr', [], { ...repo.options, env })).status, 0);
+    assert.equal((await verify('pr', ['--force'], { ...repo.options, env: { ...env, FAIL_GATE: '1' } })).status, 1);
+    assert.equal((await verify('pr', [], { ...repo.options, env })).status, 0);
+    assert.deepEqual(repo.runs().filter(line => line.startsWith('gate')), [`gate ${base} 0`, `gate ${base} 1`, `gate ${base} 1`]);
+  });
+
   test('checks the commit in an isolated copy and writes a proof keyed by tree', async () => {
     const repo = makeRepository();
     repo.git(['checkout', '--quiet', '-b', 'feature']);
@@ -167,6 +103,49 @@ describe('verify:pr', () => {
     assert.equal(status, 0);
     assert.deepEqual(repo.runs(), []);
     assert.ok(proof.checks.filter((check) => check.result === 'passed').every((check) => check.reused));
+  });
+
+  test('a warm run keeps its fresh proof even if another matching input sorts first', async () => {
+    const repo = makeRepository();
+    const commits = ['a', 'b'].map(text => {
+      const sha = repo.commit(text, { 'docs/readme.md': text });
+      return { sha, tree: repo.git(['rev-parse', sha + '^{tree}']) };
+    }).sort((a, b) => a.tree.localeCompare(b.tree));
+    const [older, current] = commits;
+    assert.equal((await verify('pr', ['--rev', older.sha, '--force'], repo.options)).status, 0);
+    const fresh = await verify('pr', ['--rev', current.sha, '--force'], repo.options);
+    assert.equal(fresh.status, 0);
+    repo.clearRuns();
+    const warm = await verify('pr', ['--rev', current.sha], repo.options);
+    assert.equal(warm.status, 0);
+    assert.deepEqual(repo.runs(), []);
+    assert.ok(repo.lines.some(line => line.includes('the proof is unchanged')));
+    assert.deepEqual(warm.proof, fresh.proof);
+  });
+
+  test('a reused result keeps the original execution time and an incomplete source forces a real run', async () => {
+    const repo = makeRepository();
+    const dir = repo.git(['rev-parse', '--path-format=absolute', '--git-common-dir']);
+    const file = proof => path.join(dir, 'verify-proofs', proof.tree + '.json');
+    const run = async text => {
+      repo.commit(text, { 'docs/readme.md': text });
+      const result = await verify('pr', [], repo.options);
+      assert.equal(result.status, 0);
+      return result.proof;
+    };
+    const original = await run('one');
+    const second = await run('two');
+    // Keep only the proof that carries the original pass, as after pruning.
+    rmSync(file(original));
+    const third = await run('three');
+    const lint = third.checks.find(c => c.name === 'lint');
+    assert.deepEqual(lint.reusedFrom, { sha: original.sha, tree: original.tree, finishedAt: original.finishedAt });
+    rmSync(file(second));
+    delete lint.reusedFrom.finishedAt;
+    writeProof(dir, third);
+    repo.clearRuns();
+    await run('four');
+    assert.deepEqual(repo.runs(), ['lint', 'test']);
   });
 
   test('after the base moves, only checks whose inputs changed run again', async () => {

@@ -15,7 +15,7 @@ async function startFrenchCapture({ app, browser, screen }: Fixtures) {
   await browser.setViewport({ width: 390, height: 844 });
   await app.open();
   await browser.emulateMedia({ reducedMotion: 'reduce' });
-  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v2', 'granted'));
+  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v3', 'granted'));
   await browser.reload();
   await screen.getByTestId('btn.onboarding.intro.next').tap();
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {
@@ -97,7 +97,12 @@ test('capture gives the story room, respects explicit and automatic themes, and 
     await expect(editor).toHaveValue(story);
   }
   await save.tap();
-  for (const paragraph of story.split('\n\n')) await expect(screen.getByTestId('component.transcriptCard')).toContainText(paragraph);
+  const transcript = screen.getByTestId('component.transcriptCard');
+  const paragraphs = story.split('\n\n');
+  await expect(transcript).toContainText(paragraphs[0]);
+  await expect(transcript).not.toContainText(paragraphs[2]);
+  await screen.getByTestId('btn.dreamDetail.story.readMore', { visible: true }).tap();
+  for (const paragraph of paragraphs) await expect(transcript).toContainText(paragraph);
   await expect(screen.getByTestId('component.dreamDetail.readingZone')).toBeVisible();
   await expect(screen.getByTestId('analysis.reading.modal')).toHaveCount(0);
   await screen.getByTestId('btn.editDream').tap();

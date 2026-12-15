@@ -10,6 +10,7 @@ import {
     filterByDreamType,
     filterByFavorites,
     filterBySearch,
+    findDreamExcerpt,
     filterByTheme,
     getUniqueDreamTypes,
     getUniqueThemes,
@@ -31,6 +32,24 @@ describe('dreamFilters', () => {
     chatHistory: [],
     dreamType: 'Symbolic Dream',
     ...overrides,
+  });
+
+  it('previews the matching passage, even far into an accented, multi-paragraph transcript', () => {
+    const dream = buildDream({ transcript: 'Matin. '.repeat(80) + 'La porte mène à un lac.\nUne île bleue.' });
+    expect(findDreamExcerpt(dream, 'LAC')).toMatchObject({ match: 'lac', after: '. Une île bleue.' });
+    expect(findDreamExcerpt(dream, 'ile')).toMatchObject({ match: 'île' });
+    expect(findDreamExcerpt(dream, 'lac')?.before).toHaveLength(13);
+    expect(findDreamExcerpt(dream, 'absent')).toBeNull();
+  });
+
+  it('surfaces a match found only in the reading', () => {
+    const dream = buildDream({ interpretation: 'A new beginning.' });
+    expect(findDreamExcerpt(dream, 'beginning')?.match).toBe('beginning');
+  });
+
+  it('excludes the day just before a seven-date filter', () => {
+    const days = [5, 6, 12].map(day => buildDream({ id: new Date(2026, 11, day, 23).getTime() }));
+    expect(filterByDateRange(days, new Date(2026, 11, 6), new Date(2026, 11, 12, 23, 59, 59, 999))).toEqual(days.slice(1));
   });
 
   const mockDreams: DreamAnalysis[] = [
@@ -190,6 +209,16 @@ describe('dreamFilters', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].title).toBe('Hello');
+    });
+
+    it('folds a translated type once per search and still matches across the label boundary', () => {
+      const journal = Array.from({ length: 100 }, () =>
+        buildDream({ dreamType: 'Nightmare', symbols: [{ name: 'Étoiles', meaning: 'Sky' }] }));
+      const resolver = jest.fn(() => 'Cauchemar récurrent');
+      expect(filterBySearch(journal, 'etoiles cauchemar', { dreamTypeLabelResolver: resolver })).toEqual(journal);
+      expect(resolver).toHaveBeenCalledTimes(1);
+      resolver.mockReturnValue('Pesadilla');
+      expect(filterBySearch(journal, 'cauchemar', { dreamTypeLabelResolver: resolver })).toEqual([]);
     });
 
     it('given a resolver when title already matches then does not resolve localized labels', () => {

@@ -12,6 +12,15 @@ export const REFUNDABLE_TEXT_ANALYSIS_FAILURE_CODES = [
 
 export type TextAnalysisRefundCode = typeof REFUNDABLE_TEXT_ANALYSIS_FAILURE_CODES[number];
 
+export class TextRequestError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: TextAnalysisRefundCode = status === 504 ? 'ANALYSIS_TIMEOUT' : 'ANALYSIS_PROVIDER_UNAVAILABLE'
+  ) { super(status === 504 ? 'Request timeout, please retry' : 'Text AI unavailable, please retry'); }
+}
+
+export class InvalidTextOutputError extends Error {}
+
 export const isRefundableTextAnalysisFailure = (code: unknown): code is TextAnalysisRefundCode =>
   typeof code === 'string'
   && (REFUNDABLE_TEXT_ANALYSIS_FAILURE_CODES as readonly string[]).includes(code);

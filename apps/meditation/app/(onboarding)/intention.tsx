@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import React, { useEffect } from 'react';
+import { useNavigation } from 'expo-router';
+import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ScopedTheme } from 'uniwind';
 
@@ -17,18 +17,34 @@ import { DAILY_INTENTIONS, type DailyIntention } from '@/lib/types';
 const DEFAULT_INTENTION: DailyIntention = 10;
 
 export default function IntentionStep() {
-  const router = useRouter();
+  const rootNavigation = useNavigation<{
+    getState(): object | undefined;
+    reset(state: object): void;
+  }>('/');
+  const submitting = useRef(false);
+  const [leaving, setLeaving] = useState(false);
   const { t } = useTranslation();
   const { state, update } = useOnboarding();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, height, width } = useWindowDimensions();
   const largeText = fontScale >= 1.5;
   const selected = state.dailyIntentionMin ?? DEFAULT_INTENTION;
 
-  useEffect(() => {
-    if (state.dailyIntentionMin === null) {
-      void update({ dailyIntentionMin: DEFAULT_INTENTION });
-    }
-  }, [state.dailyIntentionMin, update]);
+  const finish = async () => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setLeaving(true);
+    // Keep the full Expo Router root state. Replacing only the last screen
+    // would leave Welcome underneath Home on Android's system back.
+    await update((current) => ({
+      completed: true,
+      dailyIntentionMin: current.dailyIntentionMin ?? DEFAULT_INTENTION,
+    }));
+    rootNavigation.reset({
+      ...rootNavigation.getState(),
+      index: 0,
+      routes: [{ name: '(drawer)' }],
+    });
+  };
 
   const footer = (
     <View className="pb-4 pt-1" style={styles.footer}>
@@ -36,7 +52,9 @@ export default function IntentionStep() {
         testID={TID.Button.OnboardingContinue}
         label={t('common.continue')}
         labelVariant="body"
-        onPress={() => router.push('/reminder')}
+        luminous
+        loading={leaving}
+        onPress={finish}
       />
     </View>
   );
@@ -50,15 +68,17 @@ export default function IntentionStep() {
           <View className="flex-row items-center justify-between px-gutter pb-2 pt-2">
             <BackLink
               label={t('common.back')}
-              fallbackHref="/experience"
+              fallbackHref="/goals"
               testID={TID.Button.OnboardingBack}
             />
-            <StepDots current={3} total={4} />
+            <StepDots current={2} total={2} />
           </View>
 
           <ScrollView
             className="flex-1"
-            contentContainerClassName="pb-2 pt-5"
+            contentContainerClassName={height < 680
+              ? 'pb-2 pt-1'
+              : 'grow justify-center gap-8 pb-6 pt-5'}
             showsVerticalScrollIndicator={false}>
             <View className="gap-3 px-gutter" style={styles.copyBlock}>
               <Text variant="h1">{t('onboarding.intention.title')}</Text>
@@ -75,6 +95,8 @@ export default function IntentionStep() {
                   key={minutes}
                   testID={`option.onboarding.intention.${minutes}`}
                   label={t('onboarding.intention.minutes', { count: minutes })}
+                  compact={width < 380}
+                  disabled={leaving}
                   selected={selected === minutes}
                   onPress={() => void update({ dailyIntentionMin: minutes })}
                 />

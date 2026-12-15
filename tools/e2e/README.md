@@ -299,17 +299,121 @@ do not establish coverage. Start and end snapshots detect persistent changes
 but can miss a mutation restored between them.
 
 The site's release check uses four sequential [SDK shards](https://e2e.com/docs/ci).
-Each batch gets the exclusive machine lock and returns it after teardown.
-The verifier can give a live PR in the same verification directory up to two
-minutes of priority across the release. A running test is never suspended.
-A long test or a job using the previous verifier can still hold up a PR.
+Each batch holds the fleet lock through teardown. Local Macs with at least
+16 cores and 64 GiB can admit two heavy jobs and one light check from
+separate verifications. Either heavy slot can take a build, an app PR
+gate (up to twelve browser workers) or a site shard (up to four workers).
+Each can use the next available slot regardless of arrival order. Two
+shards, two builds or two app gates cannot run together.
+The light slot takes TesterArmy type checking or a PR gate whose diff
+requires no browser. The gate runs its selector
+again and fails if a browser is now required.
 
-The site uses the same worker limit, with an isolated browser context per
-journey even within one file. Keep site tests independent of worker-local
+On this Mac profile, the Dreamer and Lucid mock web servers started by
+the PR gate share four Metro transform workers by default. A single
+lane, including the smoke suite, gets all four. Two parallel lanes
+get two each. The SDK's browser worker budget is separate.
+
+Alongside browsers, the build slot can also take one PR batch if every
+check opts in with `shareBuild`. Up to four run at a time, longest
+median duration first when local timings are available. History only
+affects the order. Each check keeps its own result.
+The changed Jest suites still follow that batch and use the same build
+slot with at most three workers while browsers run. A solo PR keeps its
+normal parallelism. Timing tests and installations remain exclusive.
+
+Joining a running job requires normal memory pressure and six idle cores
+over 150 ms (two for light checks). When the CPU is busy, a job can start
+alone. Each arrival samples the load again. Missing readings, elevated
+memory pressure, unknown commands and older exclusive locks prevent
+sharing. Set `VERIFY_LOCAL_SERIAL=1` to serialize a run.
+The verifier can give live PRs in the same verification directory up to two
+minutes of priority across a release. A site build or shard can request
+admission while every such PR holds the app slot. A running test
+is never suspended.
+A long test or a job using the previous verifier can still hold up a PR.
+`npm run test:verify-local` exercises these locks on Macs with `flock`
+and as part of Linux native qualification.
+
+On a PR, both app gates run before the site build rewrites tracked assets.
+This keeps the checkout clean for the [journey filter](journey-passes.mjs).
+When a follow-up fixes one journey, the filter can reuse a previous pass
+for an unchanged journey only on the same merge-base tree, with matching
+inputs, product, locale and feature flags. It checks the source commit
+again. Missing evidence, a changed checkout, an open failure on the same
+commit or `npm run verify:pr -- --force` makes the gate run those tests.
+The smoke suite and release never use individual journey passes.
+
+After the final browser group exits, the verifier runs
+`node tools/e2e/run.mjs site web collect` in the same isolated copy. This
+step lists tests and validates evidence without requesting the heavy lock
+or another PR turn. It can overlap another job's CPU and disk use. The
+verifier still waits for collection and rejects a failed or interrupted run.
+
+The local site release check limits each shard to four workers on macOS
+to reduce rendering contention. Standalone runs (including manual
+`--shard`) still default to half the logical cores, up to eight.
+CI defaults to one. Set `E2E_WORKERS` to compare budgets.
+Every site journey gets an isolated browser context, even within one
+file. Keep site tests independent of worker-local
 state and shared hooks. Collection checks the four shard identities, the
 source and generated assets, and the complete unfiltered SDK inventory.
 A missing, repeated, failed or skipped case prevents a passing verdict.
 Standalone `npm run test:testerarmy:site` still runs the entire site in one go.
+
+The dictionary has 239 entries plus the tiger, which has its own journey.
+Every run of the complete site checks all 1,434 generated documents for
+those entries. It checks each canonical URL, title, interpretation, three
+readings, artwork configuration and app or guide destinations locally.
+It never signs in or visits the store. A missing entry or duplicate URL
+fails discovery. A missing document or invalid reading fails its batch.
+
+Twelve examples cover the reading variants, longest headings and known
+artwork regressions. Each starts in its own browser context and tests the
+actual desktop and phone layouts, consent, deep links, three choices and
+reduced motion. Other unchanged entries are fetched in batches from that
+origin and parsed without running their scripts. The original 36 Atlas
+entries retain their text, FAQ and structured data checks. Eight examples
+also test keyboard navigation, animations and the fixed navigation on a
+phone. The historical illustration lots check their six sets of names and
+routes and exercise a rotating language sample alongside French. The boat
+also keeps its English visit and the German masked highlights at 14 seconds.
+
+New or changed entries get their own browser visits. A changed common
+input restores all visits. A plain SDK list without a site snapshot shows
+the conservative full inventory. The release collector lists against the
+same generated site as the four shards. Each shard retains a hashed
+`symbol-pages-<id>.json` per completed group with the visited entry and the
+paths actually checked. Collection matches them to the browser visits and
+all six generated paths per catalogue entry, refusing omissions, duplicates
+and missing file hashes. Detached checks
+cannot detect an isolated rendering problem on an unchanged page.
+A direct `--grep` restores individual visits for selection by name.
+Use `E2E_SITE_ALL_LOCALES=1` for exhaustive rendering.
+
+[The reference](site-pack-reference.json) records the six generated pages
+per symbol and shared inputs from a full interaction run. Missing inputs or
+changes to shared assets, generator, preview server or dependency locks
+restore the full journeys. The runner never updates the reference or reuses
+a test verdict. To refresh after an exhaustive four-shard campaign, check
+the successful collection and matching revision, then review the output
+of `node tools/e2e/site-pack-profile.ts <path-to-source-start.json>` on that
+checkout before replacing the reference.
+
+The symbol journeys read the generated HTML for every translation. They
+exercise the shared layout at both widths on representative French pages and check
+the longest translated heading in each other language. The 37-page Atlas
+series also renders a sample of each FAQ variant per language. A translation
+with missing or different styles, script tags, body or article tags, or hero
+picture markup (except translated alt text) gets both real visits. Language
+switching, search and other locale-specific interactions still use the browser.
+Detached HTML checks cannot detect a layout problem specific to one translation.
+For changes to localized styles or font metrics, render every translation at
+both widths after building the docs:
+
+```sh
+E2E_SITE_ALL_LOCALES=1 npm run test:testerarmy:site -- run
+```
 
 `npm run test:testerarmy:guards` exercises observed failure modes with public
 synthetic fixtures, without starting an engine or device. These controls supplement

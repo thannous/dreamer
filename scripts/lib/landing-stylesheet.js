@@ -19,6 +19,8 @@ const LANDING_CSS_SOURCES = [
   'css/landing-hero.css',
   'css/landing-scenes.css',
   'css/experience.css',
+  'css/landing-dreams.css',
+  'css/dream-writer.css',
 ];
 
 function buildLandingStylesheet(staticDir) {

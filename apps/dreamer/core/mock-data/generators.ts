@@ -305,8 +305,8 @@ export function generateAnalysisResult(transcript: string, lang = 'en') {
     theme,
     dreamType,
     imagePrompt: `A ${theme} dream scene: ${transcript.slice(0, 50)}`,
-    symbols: copy.symbols.map(symbol => ({ ...symbol })),
+    symbols: copy.symbols.map(symbol => ({ ...symbol, language })),
     emotions: copy.emotions.map(emotion => ({ ...emotion })),
-    reflectionQuestions: [...copy.questions],
+    reflectionQuestions: [pickFromTranscript(transcript, copy.questions)],
   };
 }

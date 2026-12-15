@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Subset the app's text and icon fonts.
 
-Run from the repository root with fontTools installed (`pip install fonttools`):
+Run from the repository root with fontTools and Brotli installed (`pip install fonttools brotli`):
 
     python3 scripts/subset-app-fonts.py
 
@@ -103,6 +103,21 @@ def write_text_fonts():
             print(f'{key}: {os.path.getsize(source):,} -> {os.path.getsize(target):,} B')
 
 
+def write_web_fonts():
+    # Encode the very same subsets, including their name tables and kerning.
+    web = os.path.join(OUT, 'web')
+    os.makedirs(web, exist_ok=True)
+    for package, faces in TEXT_FACES.items():
+        for face in faces:
+            key = f'{package.capitalize()}_{face}'
+            source = os.path.join(OUT, f'{key}.ttf')
+            target = os.path.join(web, f'{key}.woff2')
+            font = TTFont(source, recalcTimestamp=False)
+            font.flavor = 'woff2'
+            font.save(target)
+            print(f'{key}: {os.path.getsize(source):,} -> {os.path.getsize(target):,} B')
+
+
 def write_material_icons():
     source_text = open(ICON_SYMBOL).read()
     mapping = re.search(r'const MAPPING[^=]*= \{(.*?)\n\};', source_text, re.S)
@@ -128,4 +143,5 @@ def write_material_icons():
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     write_text_fonts()
+    write_web_fonts()
     write_material_icons()

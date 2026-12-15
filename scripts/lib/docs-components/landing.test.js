@@ -8,18 +8,59 @@ const { readSourceDocument } = require('../docs-source-utils');
 const { createRenderContext } = require('./context');
 const { renderLanding } = require('./landing');
 
+it.each(siteConfig.languages)('links iPhone visitors only after the store opens (%s)', lang => {
+  const { meta, body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages/page.home', lang + '.md'));
+  const context = createRenderContext({ manifest, entryId: 'page.home', meta });
+  for (const iphoneAvailable of [false, true]) {
+    const page = document.createElement('div');
+    page.innerHTML = renderLanding(body, {
+      ...context,
+      siteConfig: { ...siteConfig, storeLinks: { ...siteConfig.storeLinks, iphoneAvailable } },
+    });
+    const iphone = iphoneAvailable ? 'https://apps.apple.com/app/id6805876363' : null;
+    const label = iphoneAvailable ? meta.landingHero.iphoneDownload : meta.landingHero.iphonePending;
+    expect(label).toContain('iPhone');
+    expect(page.querySelectorAll('a[href*="apps.apple.com"]')).toHaveLength(iphoneAvailable ? 2 : 0);
+    for (const slot of ['header .oh-hero-cta', '.oh-ending #download']) {
+      const buttons = page.querySelector(slot);
+      expect(buttons.querySelector('.oh-iphone').getAttribute('href')).toBe(iphone);
+      expect(buttons.querySelector('.oh-iphone').textContent.trim()).toBe(label);
+      expect(buttons.querySelector('.oh-btn-primary').getAttribute('href')).toBe(getAndroidStoreUrl(lang));
+    }
+    expect(page.querySelectorAll('a[href="#download"]')).toHaveLength(3);
+  }
+});
+
+it('provides a direct contact and both store instructions on the Brazilian support page', () => {
+  const { body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages/page.faq/pt-br.md'));
+  const page = document.createElement('div');
+  page.innerHTML = body;
+  const contact = page.querySelector('a[href="mailto:contact@noctalia.app"]');
+  expect(contact.textContent).toBe('contact@noctalia.app');
+  expect(contact.closest('details')).toBeNull();
+  expect(page.textContent).toMatch(/No iPhone, abra Ajustes.*No Android, abra o Google Play/);
+});
+
 it.each(siteConfig.languages)('links the %s landing preview to its illustrated journal entries', (lang) => {
   const { meta, body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages/page.home', lang + '.md'));
   const context = createRenderContext({ manifest, entryId: 'page.home', meta });
   const copy = meta.landingHero;
   const page = document.createElement('div');
   page.innerHTML = renderLanding(body, context);
+  expect(page.querySelectorAll('.oh-dreams .rv-open')).toHaveLength(1);
   const hero = page.querySelector('header');
   const text = node => node.textContent.trim();
   expect(Array.from(hero.querySelectorAll('h1 span'), text)).toEqual([copy.title, copy.accent]);
   expect(text(hero.querySelector('.oh-kicker'))).toBe(copy.eyebrow);
   expect(text(hero.querySelector('.oh-hero-lede'))).toBe(copy.lede);
-  expect(page.querySelector('.phone-frame img').alt).toBe(copy.journalAlt);
+  expect(page.querySelector('.oh-manifesto-visual img').alt).toBe(meta.landingScreens.journal);
+  const journal = page.querySelector('.oh-manifesto');
+  expect(journal.querySelectorAll('p, li')).toHaveLength(0);
+  expect(text(journal.querySelector('h2 em'))).toBeTruthy();
+  const scene = journal.querySelector('.oh-landscape img');
+  expect(scene.getAttribute('src')).toBe('/screenshot/journal-v1.webp');
+  expect(scene.alt).toBe('');
+  expect(scene.getAttribute('loading')).toBe('lazy');
   const horizon = page.querySelector('#oh-horizon').content;
   expect(page.querySelector('.oh-horizon')).toBeNull();
   for (const plane of ['.oh-clouds', '.oh-galaxy']) {
@@ -29,8 +70,17 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
     expect(picture.querySelector('img').alt).toBe('');
   }
 
+  const excerpts = [...page.querySelectorAll('.oh-dream-excerpt')];
+  expect(excerpts).toHaveLength(3);
+  expect(page.querySelectorAll('.oh-starmap-dream')).toHaveLength(excerpts.length);
+  for (const key of ['insight', 'question']) {
+    const readings = excerpts.map(node => node.dataset[key]?.trim());
+    expect(readings.every(Boolean)).toBe(true);
+    expect(new Set(readings).size).toBe(excerpts.length);
+  }
+
   const samples = [...hero.querySelectorAll('a[href^="#dream-"]')];
-  expect(samples.map(link => link.hash)).toEqual(['#dream-floating', '#dream-doors', '#dream-harbour']);
+  expect(samples.map(link => link.hash)).toEqual(['#dream-harbour', '#dream-doors', '#dream-floating']);
   expect(samples.map(link => link.hidden)).toEqual([false, true, true]);
   for (const link of samples) {
     const dream = page.querySelector(link.hash);
@@ -45,8 +95,86 @@ it.each(siteConfig.languages)('links the %s landing preview to its illustrated j
 
   const links = new Map(Array.from(hero.querySelectorAll('a'), link => [text(link), link.getAttribute('href')]));
   expect(links.get(copy.download)).toBe(getAndroidStoreUrl(lang));
-  expect(links.get(copy.dictionary)).toBe(manifest.collections.guides.entries['guide.dictionary'].locales[lang].path);
-  expect(links.get(copy.how)).toBe('#' + page.querySelector('[data-chapter="manifesto"]').id);
+  expect(links.get(copy.how)).toBe('#' + page.querySelector('.oh-wake').id);
+  const dictionary = manifest.collections.guides.entries['guide.dictionary'].locales[lang].path;
+  expect([...links.values()]).not.toContain(dictionary);
+  expect(page.querySelector('.oh-symbols-cta a').getAttribute('href')).toBe(dictionary);
+
+  // The unenhanced page, keyboard and scroll journey all read in this order.
+  const chapters = '.oh-wake-head, .oh-rec, .oh-manifesto, .oh-dreams, .oh-understand, .oh-dictionary, .oh-features, .oh-ending';
+  expect([...page.querySelectorAll(chapters)]).toEqual(chapters.split(', ').map(selector => page.querySelector(selector)));
+  const times = Array.from(page.querySelectorAll('.oh-index'), el => text(el).replace(/\D/g, ''));
+  expect(times).toEqual(['710', '712', '714', '715']);
+  expect(text(page.querySelector('.oh-rec-text'))).toBe(text(excerpts[0]));
+  expect(page.querySelector('.oh-dream-title').textContent).toBe(meta.landingDreams.harbour.title);
+  const shots = [...page.querySelectorAll('.phone-frame img')];
+  expect(shots.map(img => path.basename(img.src, '.webp'))).toEqual([
+    'journal', 'dream', 'analysis', 'atlas', 'trends', 'seals', 'dream',
+  ]);
+  for (const img of shots) {
+    expect(img.getAttribute('src')).toContain('/' + lang + '/');
+    expect(img.alt).toBeTruthy();
+    expect(img.getAttribute('loading')).toBe('lazy');
+  }
+});
+
+it.each(siteConfig.languages)('connects each %s story to its own words, symbols and local writer', (lang) => {
+  const { meta, body } = readSourceDocument(path.join(DOCS_SRC_DIR, 'content/pages/page.home', lang + '.md'));
+  const page = document.createElement('div');
+  page.innerHTML = renderLanding(body, createRenderContext({ manifest, entryId: 'page.home', meta }));
+  const entries = [...page.querySelectorAll('.oh-dream-slot .oh-dream')];
+  const stories = [...page.querySelectorAll('.oh-starmap-dream')];
+  const stars = [...page.querySelectorAll('.oh-star-item')];
+  expect(entries.map(entry => entry.id)).toEqual(['dream-harbour', 'dream-floating', 'dream-doors']);
+  expect(entries.map(entry => entry.dataset.symbols)).toEqual(['2,14', '1,2', '13,15,10']);
+  expect(stars.map(star => Number(star.dataset.sym))).toEqual([1, 2, 14, 13, 10, 15]);
+  expect(page.querySelector('.oh-starmap-progress, .oh-starmap-step, .oh-starmap-stat')).toBeNull();
+  for (const [index, story] of stories.entries()) {
+    const entry = entries[index];
+    const ids = entry.dataset.symbols.split(',');
+    expect(story.dataset.symbols).toBe(entry.dataset.symbols);
+    expect(story.querySelector('h3').textContent).toBe(entry.querySelector('h3').textContent);
+    expect(story.querySelector('.oh-starmap-text').textContent).toBe(entry.querySelector('.oh-dream-excerpt').textContent);
+    expect(Array.from(story.querySelectorAll('mark.oh-sym-word'), word => word.dataset.sym).sort()).toEqual([...ids].sort());
+    const links = [...page.querySelectorAll(`.oh-link[data-dream="${index}"]`)];
+    expect(links).toHaveLength(ids.length * (ids.length - 1) / 2);
+    for (const link of links) {
+      expect(ids).toContain(link.dataset.a);
+      expect(ids).toContain(link.dataset.b);
+      expect(link.nextElementSibling.classList.contains('oh-link-tip')).toBe(true);
+      expect(link.nextElementSibling.getAttribute('d')).toBe(link.getAttribute('d'));
+    }
+  }
+  for (const star of stars) {
+    const tooltip = star.querySelector('[role="tooltip"]');
+    expect(star.querySelector('button').getAttribute('aria-describedby')).toBe(tooltip.id);
+    const related = entries.filter(entry => entry.dataset.symbols.split(',').includes(star.dataset.sym));
+    const lines = [...tooltip.querySelectorAll('li')];
+    expect(lines).toHaveLength(related.length);
+    related.forEach((entry, i) => expect(lines[i].textContent).toContain(entry.querySelector('h3').textContent));
+  }
+  expect(page.querySelectorAll('button.oh-dream-write')).toHaveLength(1);
+  const write = page.querySelector('.oh-dreamspace-stage > button.oh-dream-write');
+  expect(write.textContent.trim()).toBe(meta.landingDreams.write);
+  expect(write.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  expect(write.hidden).toBe(true);
+  expect(write.getAttribute('aria-haspopup')).toBe('dialog');
+  const dialog = page.querySelector('dialog.oh-writer');
+  const play = page.querySelector('.oh-preview .oh-dream-play');
+  const words = JSON.parse(dialog.dataset.firstStar);
+  expect(play.getAttribute('aria-haspopup')).toBe('dialog');
+  expect(play.textContent.trim()).toBe(words.launch);
+  expect(play.hidden).toBe(true);
+  expect(dialog.querySelector('iframe').hasAttribute('srcdoc')).toBe(false);
+  expect(Object.values(words).every(value => value.trim())).toBe(true);
+  for (const key of ['heading', 'ownHint', 'myStar', 'ownTitle', 'seaTitle', 'forestTitle']) {
+    expect(words[key].split('|').filter(Boolean)).toHaveLength(2);
+  }
+  expect(dialog.querySelector('h2').textContent).toBe(meta.landingDreams.writer.heading);
+  expect(dialog.querySelector('iframe').getAttribute('sandbox')).toBe('allow-scripts allow-downloads');
+  const sheet = dialog.querySelector('template').content;
+  expect(sheet.querySelector('textarea').placeholder).toBe(meta.landingDreams.writer.prompt);
+  expect(sheet.querySelector('button').textContent).toBe(meta.landingDreams.writer.save);
 });
 
 it.each(siteConfig.languages)('pairs the %s symbol links and landscapes with their atlas paintings', (lang) => {
@@ -56,8 +184,8 @@ it.each(siteConfig.languages)('pairs the %s symbol links and landscapes with the
   const page = document.createElement('div');
   page.innerHTML = renderLanding(body, createRenderContext({ manifest, entryId: 'page.home', meta }));
   const symbols = [
-    'water', 'falling', 'flying', 'teeth', 'snake', 'spider', 'dog', 'cat',
-    'house', 'car', 'door', 'fire', 'death', 'chase', 'ocean', 'forest',
+    'flying', 'water', 'door', 'forest', 'snake', 'spider', 'falling', 'teeth',
+    'dog', 'cat', 'house', 'car', 'fire', 'death', 'chase', 'ocean',
   ];
   expect(Array.from(page.querySelectorAll('a.oh-symbol picture'), el => el.dataset.symbol)).toEqual(symbols);
   const mapImages = Array.from(page.querySelectorAll('.oh-starmap img'), img => img.getAttribute('src'));
@@ -73,7 +201,7 @@ it.each(siteConfig.languages)('pairs the %s symbol links and landscapes with the
     } else if (['spider', 'snake'].includes(id)) {
       expect(image.getAttribute('src')).toBe(`/img/seo/symbols-v2/${id}-240w.webp`);
     } else {
-      expect(mapImages).toContain(image.getAttribute('src'));
+      if (['chase', 'ocean', 'falling'].includes(id)) expect(mapImages).toContain(image.getAttribute('src'));
       expect(image.getAttribute('src')).toContain(`/${id === 'chase' ? 'chased' : id}-160w.webp`);
     }
   }

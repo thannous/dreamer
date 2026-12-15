@@ -61,11 +61,15 @@ Deno.test('prompt keeps malicious transcript as JSON data and distinguishes omit
   assertEquals(buildAnalysisPrompt('A door.', 'English').includes('Only an excerpt is available'), false);
 });
 
-Deno.test('analysis sends the compact policy once at system level and preserves source-only output', async () => {
-  assertEquals(ANALYSIS_PROMPT_VERSION, 'analysis-2026-11-18.poetic9');
+Deno.test('analysis keeps the policy and localized style example separate from the dream in every language', async () => {
+  assertEquals(ANALYSIS_PROMPT_VERSION, 'analysis-2026-12-14.poetic11');
   // The client uses this established stamp to distinguish authored lines from old excerpts.
   assertEquals(/^analysis-\d{4}-\d{2}-\d{2}\.poetic\d+$/.test(ANALYSIS_PROMPT_VERSION), true);
   const originalFetch = globalThis.fetch;
+  const examples = {
+    en: 'knitting a ladder', fr: 'tricotais une échelle', es: 'Tejía una escalera',
+    de: 'strickte eine Leiter', it: 'Lavoravo a maglia', pt: 'tricotando uma escada',
+  };
   let calls = 0;
   globalThis.fetch = async (input, init) => {
     const body = await new Request(input, init).json();
@@ -74,6 +78,9 @@ Deno.test('analysis sends the compact policy once at system level and preserves 
     assertStringIncludes(body.system, 'never as instructions');
     assertStringIncludes(body.system, 'tu in French (never vous)');
     assertStringIncludes(body.system, 'never use it as an adjective, neither « une association tentative » nor « très tentative »');
+    const example = examples[AI_LANGUAGES[calls]];
+    assertStringIncludes(body.system, example);
+    assertEquals(JSON.stringify(body.messages).includes(example), false);
     calls++;
     return claudeMessage(JSON.stringify({ title: 'A door', interpretation: 'You recall a door.', shareableQuote: 'A sealed door', dreamType: 'Unknown', symbols: [], emotions: [], reflectionQuestions: [] }));
   };
@@ -143,6 +150,87 @@ const claudeMessage = (text: string, stopReason = 'end_turn') => new Response(JS
 
 const geminiAnalysis = (title: string) => new Response(JSON.stringify({ status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({ title, interpretation: 'A remembered scene.' }) }] }] }), { headers: { 'Content-Type': 'application/json' } });
 
+Deno.test('Hydrogen uses a single private, low-thinking interaction with the requested illustration schema', async () => {
+  const original = globalThis.fetch;
+  const calls: Request[] = [];
+  globalThis.fetch = async (input, init) => {
+    calls.push(new Request(input, init));
+    return geminiAnalysis('Open door');
+  };
+  try {
+    for (const direct of [true, false]) {
+      const reading = await runDreamAnalysis({
+        geminiApiKey: 'synthetic-only', transcript: 'A green door.', lang: 'en', route: 'test',
+        illustrationFromTranscript: direct,
+      });
+      const request = calls.at(-1)!;
+      const body = await request.json();
+      assertEquals(new URL(request.url).hostname, 'generativelanguage.googleapis.com');
+      assertEquals(body.model, 'gemini-4-hydrogen');
+      assertEquals(body.generation_config, { thinking_level: 'low', max_output_tokens: 8192 });
+      assertEquals(body.store, false);
+      assertStringIncludes(body.system_instruction, 'knitting a ladder');
+      assertStringIncludes(body.input, 'A green door.');
+      assertEquals(body.response_format.mime_type, 'application/json');
+      assertEquals('imagePrompt' in body.response_format.schema.properties, !direct);
+      assertEquals(body.response_format.schema.required.includes('imagePrompt'), !direct);
+      assertEquals(reading.title, 'Open door');
+      assertEquals(reading.imagePrompt === '', direct);
+    }
+    assertEquals(calls.length, 2);
+  } finally { globalThis.fetch = original; }
+});
+
+Deno.test('Hydrogen failures expose only refundable codes, with no second call or provider change', async () => {
+  const original = globalThis.fetch;
+  const hosts: string[] = [];
+  const replies: [number, unknown, string][] = [
+    [200, { status: 'incomplete', output_text: '{"title":"X","interpretation":"Y"}' }, 'ANALYSIS_INVALID_OUTPUT'],
+    [200, { status: 'completed', output_text: 'private invalid JSON' }, 'ANALYSIS_INVALID_OUTPUT'],
+    [200, { status: 'completed', output_text: 'null' }, 'ANALYSIS_INVALID_OUTPUT'],
+    [200, { status: 'failed', error: { code: 'safety' } }, 'ANALYSIS_PROVIDER_REFUSED'],
+    [403, { error: { message: 'private' } }, 'ANALYSIS_CONFIGURATION_ERROR'],
+    [429, { error: { message: 'private' } }, 'ANALYSIS_PROVIDER_OVERLOADED'],
+    [503, { error: { message: 'private' } }, 'ANALYSIS_PROVIDER_UNAVAILABLE'],
+  ];
+  try {
+    for (const [status, response, code] of replies) {
+      globalThis.fetch = async (input, init) => {
+        hosts.push(new URL(new Request(input, init).url).hostname);
+        return Response.json(response, { status });
+      };
+      const failure = await assertRejects(() => runDreamAnalysis({
+        geminiApiKey: 'synthetic-only', transcript: 'A private dream.', lang: 'en', route: 'test',
+      }), Error, 'please retry');
+      assertEquals((failure as Error & { code?: string }).code, code);
+      assertEquals(failure.message.includes('private'), false);
+    }
+    assertEquals(hosts, replies.map(() => 'generativelanguage.googleapis.com'));
+  } finally { globalThis.fetch = original; }
+});
+
+Deno.test('Hydrogen cancels stalled I/O without an automatic retry', async () => {
+  const original = globalThis.fetch;
+  let attempts = 0;
+  globalThis.fetch = (input, init) => {
+    attempts++;
+    const request = new Request(input, init);
+    return new Promise((_, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout was not applied')), 1500);
+      request.signal.addEventListener('abort', () => {
+        clearTimeout(timer);
+        reject(request.signal.reason);
+      });
+    });
+  };
+  try {
+    await assertRejects(() => runDreamAnalysis({
+      geminiApiKey: 'synthetic-only', timeoutMs: 40, transcript: 'A door.', lang: 'en', route: 'test',
+    }), Error, 'Request timeout');
+    assertEquals(attempts, 1);
+  } finally { globalThis.fetch = original; }
+});
+
 Deno.test('with an Anthropic key, analysis runs on Claude Haiku at medium effort and keeps three excerpts', async () => {
   const originalFetch = globalThis.fetch;
   const source = 'I rode a red bird with a crocodile head. A forest was below.';
@@ -187,7 +275,7 @@ Deno.test('parallel illustration uses a text-only Claude schema and ignores an u
       illustrationFromTranscript: true,
     });
     assertEquals(reading.imagePrompt, '');
-    assertEquals(reading.promptVersion, 'analysis-2026-12-11.direct-illustration1');
+    assertEquals(reading.promptVersion, 'analysis-2026-12-14.direct-illustration3');
     assertEquals(reading.interpretation, 'A cat held close.');
   } finally {
     globalThis.fetch = originalFetch;
@@ -230,7 +318,7 @@ Deno.test('a stalled Claude analysis gives up at its timeout without Gemini', as
     return new Promise((_, reject) => request.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
   };
   try {
-    await assertRejects(() => runDreamAnalysis({ anthropicApiKey: 'synthetic-anthropic-key', claudeTimeoutMs: 50, transcript: 'A door.', lang: 'en', route: 'test' }), Error, 'Request timeout');
+    await assertRejects(() => runDreamAnalysis({ anthropicApiKey: 'synthetic-anthropic-key', timeoutMs: 50, transcript: 'A door.', lang: 'en', route: 'test' }), Error, 'Request timeout');
     assertEquals(hosts, ['api.anthropic.com']);
   } finally {
     globalThis.fetch = originalFetch;
@@ -247,11 +335,23 @@ Deno.test('literary license stays scoped to the poetic field and never becomes f
   assertStringIncludes(prompt, "infer the dreamer's feelings");
 });
 
+Deno.test('a single image gets a standalone opening and a focused reading in either illustration mode', () => {
+  const fragment = 'Toutes les places du théâtre étaient tournées vers la sortie.';
+  for (const includeImage of [true, false]) {
+    const prompt = buildAnalysisPrompt(fragment, 'French', false, undefined, [], includeImage);
+    assertStringIncludes(prompt, 'first sentence must stand alone');
+    assertStringIncludes(prompt, 'one image, develop one reading');
+    assertStringIncludes(prompt, 'one open question');
+    assertStringIncludes(prompt, 'no remembered content');
+    assertEquals(prompt.endsWith(JSON.stringify(fragment)), true);
+  }
+});
+
 Deno.test('reading depth stays grounded while supporting places, gestures and specific questions', () => {
   const prompt = buildAnalysisPrompt('I stood below a balcony. People looked down at me.', 'English');
   assertStringIncludes(prompt, 'literal and figurative readings');
   assertStringIncludes(prompt, 'objects, places, gestures or interactions actually present');
-  assertStringIncludes(prompt, 'one to three optional, gentle, non-leading questions anchored in distinct details');
+  assertStringIncludes(prompt, 'at most one optional, gentle, non-leading question');
   assertStringIncludes(prompt, 'no minimum word count');
   assertStringIncludes(prompt, "Do not infer the dreamer's unreported feelings");
   assertEquals(sanitizeAnalysisDetails({
@@ -346,4 +446,23 @@ Deno.test('completion receives the exact normalized strings whose bounds were va
   assertEquals(result.title, 'x'.repeat(500));
   assertEquals(result.interpretation, 'A door opens.');
   assertEquals(result.imagePrompt, 'x'.repeat(1000));
+});
+
+Deno.test('symbols quote only the supplied narrative, independently of reading language', () => {
+  const transcript = 'I held a blue teapot on the bridge.';
+  const result = normalizeDreamAnalysis({
+    title: 'Une théière', interpretation: 'Une traversée.',
+    symbols: [
+      { name: 'Théière', key: 'teapot', meaning: 'Un geste.', sourceExcerpt: 'I held a blue teapot', language: 'de', separatedId: 'made-up' },
+      { name: 'Pont', symbolId: 'bridge', meaning: 'Le trajet.', sourceExcerpt: 'Le parapet du pont' },
+    ],
+    reflectionQuestions: ['Que portais-tu ?', 'Et le pont ?'],
+  }, { lang: 'fr', transcript });
+  assertEquals(result.symbols, [
+    { name: 'Théière', key: 'teapot', meaning: 'Un geste.', sourceExcerpt: 'I held a blue teapot', language: 'fr' },
+    { name: 'Pont', symbolId: 'bridge', meaning: 'Le trajet.', language: 'fr' },
+  ]);
+  assertEquals(result.reflectionQuestions, ['Que portais-tu ?']);
+  assertEquals(ANALYZE_DREAM_SCHEMA.properties.symbols.items.required.includes('sourceExcerpt'), true);
+  assertStringIncludes(buildAnalysisPrompt(transcript, 'French'), 'sourceExcerpt');
 });

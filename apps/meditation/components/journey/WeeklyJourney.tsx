@@ -9,6 +9,8 @@ import type { PracticeEntry } from '@/lib/types';
 type Props = {
   practiceLog: PracticeEntry[];
   today: string;
+  minutes?: number;
+  showDays?: boolean;
 };
 
 type JourneyDay = {
@@ -41,7 +43,7 @@ export function weekJourney(practiceLog: PracticeEntry[], today: string): Journe
  * A seven-step ritual path, rather than a dashboard chart. The line stays
  * quiet; completed practices become the constellation drawn over it.
  */
-export function WeeklyJourney({ practiceLog, today }: Props) {
+export function WeeklyJourney({ practiceLog, today, minutes, showDays = true }: Props) {
   const { language, t } = useTranslation();
   const days = useMemo(() => weekJourney(practiceLog, today), [practiceLog, today]);
   const completedCount = days.filter((day) => day.practised).length;
@@ -49,7 +51,8 @@ export function WeeklyJourney({ practiceLog, today }: Props) {
     completed: completedCount,
     total: days.length,
   });
-  const compactProgress = t('home.journey.progressCompact', {
+  const total = minutes === undefined ? null : t('common.minutes', { count: minutes });
+  const compactProgress = total ?? t('home.journey.progressCompact', {
     completed: completedCount,
     total: days.length,
   });
@@ -59,16 +62,16 @@ export function WeeklyJourney({ practiceLog, today }: Props) {
       className="gap-3"
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`${t('home.journey.progress')}. ${progressLabel}`}
+      accessibilityLabel={[t('home.journey.progress'), total, progressLabel].filter(Boolean).join('. ')}
       accessibilityValue={{ min: 0, max: days.length, now: completedCount }}>
-      <View className="flex-row items-end justify-between gap-3">
+      <View className="flex-row flex-wrap items-center justify-between gap-3">
         <Text variant="overline">{t('home.journey.progress')}</Text>
-        <Text variant="caption" tone="default" className="shrink text-right" accessibilityElementsHidden>
+        <Text variant={total ? 'h2' : 'caption'} tone="default" className="shrink text-right" accessibilityElementsHidden>
           {compactProgress}
         </Text>
       </View>
 
-      <View className="relative flex-row items-start justify-between">
+      {showDays ? <View className="relative flex-row items-start justify-between">
         <View
           className="absolute left-3 right-3 top-2 h-px bg-hairline"
           pointerEvents="none"
@@ -97,7 +100,7 @@ export function WeeklyJourney({ practiceLog, today }: Props) {
             </View>
           );
         })}
-      </View>
+      </View> : null}
     </View>
   );
 }

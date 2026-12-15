@@ -5,6 +5,7 @@ import path from 'node:path';
 import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { cleanGitEnv, ENGINE_FILE_SHA256 } from '../verify-local.mjs';
+import { fixtureLock } from './fixture-lock.mjs';
 export const ENGINE = fileURLToPath(new URL('../verify-local.mjs', import.meta.url));
 export const scratch = mkdtempSync(path.join(os.tmpdir(), 'verify-local-test-'));
 
@@ -55,8 +56,7 @@ function repositoryAt(base) {
     GIT_COMMITTER_EMAIL: 'test@example.com',
     GIT_CONFIG_NOSYSTEM: '1',
     HOME: base,
-    // Each fixture takes its own heavy-check lock, never the machine's.
-    VERIFY_LOCAL_HEAVY_LOCK: path.join(base, 'heavy.lock'),
+    VERIFY_LOCAL_HEAVY_LOCK: fixtureLock(base),
   };
   const git = (args, cwd = work, extra = {}) => {
     const result = spawnSync('git', args, { cwd, env: { ...env, ...extra }, encoding: 'utf8' });

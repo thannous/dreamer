@@ -16,7 +16,7 @@ async function prepareReflection({ app, screen, browser }: Fixtures, media: 'loa
   await browser.setViewport(media === 'failed' ? { width: 320, height: 640 } : { width: 390, height: 844 });
   await app.open();
   await browser.emulateMedia({ reducedMotion: 'reduce' });
-  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v2', 'granted'));
+  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v3', 'granted'));
   await browser.reload();
   await screen.getByTestId('btn.onboarding.intro.next').tap();
   // With feature sheets, "Commencer" first tells the three stories; the cross moves on.

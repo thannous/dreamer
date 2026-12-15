@@ -3,7 +3,8 @@ import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useTabBarInSideColumn } from '@/apps/dreamer/core/navigation/SideColumnTabBarContext';
 import { useQuickSettings } from '@/apps/dreamer/features/settings/QuickSettingsContext';
 import { CollectionEntryCard } from '@/apps/dreamer/features/badges/CollectionEntry';
-import { GuestAccountRow } from '@/apps/dreamer/features/settings/GuestAccountRow';
+import { Image } from 'expo-image';
+import { getSleepSoundCopy } from '@/shared/sleep-sounds/copy';
 import { PressableScale } from '@/shared/ui/motion';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { RitualPickerSheet } from '@/apps/dreamer/features/ritual/RitualPickerSheet';
@@ -34,6 +35,7 @@ type IconName = Parameters<typeof IconSymbol>[0]['name'];
 
 type ExplorerRowProps = {
   icon: IconName;
+  artwork?: number;
   title: string;
   body: string;
   testID: string;
@@ -41,7 +43,7 @@ type ExplorerRowProps = {
   separator?: boolean;
 };
 
-function ExplorerRow({ icon, title, body, testID, onPress, separator = false }: ExplorerRowProps) {
+function ExplorerRow({ icon, artwork, title, body, testID, onPress, separator = false }: ExplorerRowProps) {
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
 
@@ -54,9 +56,13 @@ function ExplorerRow({ icon, title, body, testID, onPress, separator = false }: 
       accessibilityHint={body}
       className={`min-h-[88px] flex-row items-center gap-4 py-3 active:opacity-[0.78] ${separator ? 'border-b border-line' : ''}`}
     >
-      <View accessible={false} className="w-8 shrink-0 items-center justify-center">
-        <IconSymbol name={icon} size={24} color={noctalia.accent.text} />
-      </View>
+      {artwork ? (
+        <Image accessible={false} source={artwork} contentFit="cover" style={{ width: 48, height: 56, borderRadius: 12 }} />
+      ) : (
+        <View accessible={false} className="w-8 shrink-0 items-center justify-center">
+          <IconSymbol name={icon} size={24} color={noctalia.accent.text} />
+        </View>
+      )}
       <View className="min-w-0 flex-1 gap-1">
         <Text className="text-h3 leading-[24px] font-display-semibold text-ivory">
           {title}
@@ -74,7 +80,7 @@ function ExploreScreen() {
   // This screen's own scroll, published to its header painting and title.
   const onHeaderScroll = useHeaderScroll();
   const openQuickSettings = useQuickSettings();
-  const { t } = useTranslation();
+  const { t, currentLang } = useTranslation();
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
   const { width, height, fontScale } = useContentWindow();
@@ -209,8 +215,6 @@ function ExploreScreen() {
         <ScreenContainer key="resources" maxWidth={tabletLayout.maxWidth} desktopPaddingHorizontal={tabletLayout.gutter(16)}>
           <View className="gap-5 px-4 pt-3">
             <CollectionEntryCard testID="btn.explore.collection" />
-            {/* A guest's cards stay on this device until an account keeps them. */}
-            <GuestAccountRow reason="explore" divider={false} className="-mt-2" />
             <View className="border-t border-line">
               <ExplorerRow
                 icon="book.closed.fill"
@@ -231,7 +235,8 @@ function ExploreScreen() {
               {sleepSoundsAvailable ? (
                 <ExplorerRow
                   icon="speaker.wave.2.fill"
-                  title={t('explore.sleep_sounds.title')}
+                  artwork={require('@/assets/images/dreamer/discover/sleep-v2.webp')}
+                  title={getSleepSoundCopy(currentLang).screenTitle}
                   body={t('explore.sleep_sounds.body')}
                   testID={TID.Button.ExplorerSleepSounds}
                   onPress={() => router.push('/sleep-sounds')}

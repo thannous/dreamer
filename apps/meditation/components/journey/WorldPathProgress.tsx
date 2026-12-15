@@ -23,6 +23,33 @@ type Props = {
 export function WorldPathProgress({ world, progress, className, sessionId, onPress }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const steps = world.personality.progression;
+  const count = steps.filter((step) => progress[step.sessionId]?.completedCount > 0).length;
+  if (onPress) {
+    return (
+      <View testID={WORLD_PATH_PROGRESS_TEST_ID} className={className}>
+        <Pressable testID="btn.journey.open" accessibilityRole="button"
+          accessibilityLabel={`${t('journey.open')}. ${t(world.nameKey)}. ${t('journey.practised', { count, total: steps.length })}`}
+          onPress={onPress} className="min-h-12 flex-row items-center gap-3 py-2 active:opacity-70">
+          <View className="flex-row items-center gap-1" importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden>
+            {steps.map((step) => {
+              const done = progress[step.sessionId]?.completedCount > 0;
+              return (
+                <View key={step.id} className="h-4 w-4 items-center justify-center rounded-full border"
+                  style={{ borderColor: done ? colors.accent : colors.textSecondary,
+                    backgroundColor: done ? colors.accent : 'transparent' }}>
+                  {done ? <IconSymbol name="checkmark" size={12} color={colors.textOnAccent} /> : null}
+                </View>
+              );
+            })}
+          </View>
+          <Text variant="label" className="min-w-0 flex-1">{t('journey.open')}</Text>
+          <IconSymbol name="chevron.right" size={16} color={colors.accentText} />
+        </Pressable>
+      </View>
+    );
+  }
   const state = journeyStateForWorld(world.id, progress);
   const selectedIndex = world.personality.progression.findIndex((step) => step.sessionId === sessionId);
   const index = selectedIndex >= 0 ? selectedIndex : state.index;
@@ -33,7 +60,6 @@ export function WorldPathProgress({ world, progress, className, sessionId, onPre
   const stageLabel = t(
     `world.${world.id}.progress.${world.personality.progression[index].id}` as TranslationKey
   );
-  const positionLabel = t('journey.position', { current, total: world.personality.progression.length });
   const progressLabel = t('journey.step', {
     current,
     total: world.personality.progression.length,
@@ -44,28 +70,12 @@ export function WorldPathProgress({ world, progress, className, sessionId, onPre
     <View
       testID={WORLD_PATH_PROGRESS_TEST_ID}
       className={`gap-2 ${className ?? ''}`}
-      accessible={!onPress}
-      accessibilityRole={onPress ? undefined : 'progressbar'}
-      accessibilityLabel={onPress ? undefined : `${t(world.nameKey)}. ${progressLabel}`}
-      accessibilityValue={onPress ? undefined : { text: completed ? t('journey.complete') : progressLabel }}>
-      <Pressable
-        testID={onPress ? 'btn.journey.open' : undefined}
-        accessibilityRole={onPress ? 'button' : undefined}
-        accessibilityLabel={`${t(world.nameKey)}. ${completed ? t('journey.complete') + '. ' : ''}${onPress ? positionLabel : progressLabel}`}
-        accessibilityHint={onPress ? t('journey.open') : undefined}
-        onPress={onPress}
-        disabled={!onPress}
-        className={onPress ? 'min-h-12 justify-center active:opacity-70' : 'justify-center'}>
-        <View className="min-w-0 gap-2">
-          {completed ? <Text variant="bodySm" tone="accent">{t('journey.complete')}</Text> : null}
-          {onPress ? (
-            <View className="flex-row items-center gap-1">
-              <Text variant="bodySm">{positionLabel}</Text>
-              <IconSymbol name="chevron.right" color={colors.accentText} size={16} />
-            </View>
-          ) : <Text variant="bodySm">{progressLabel}</Text>}
-        </View>
-      </Pressable>
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={`${t(world.nameKey)}. ${progressLabel}`}
+      accessibilityValue={{ text: completed ? t('journey.complete') : progressLabel }}>
+      {completed ? <Text variant="bodySm" tone="accent">{t('journey.complete')}</Text> : null}
+      <Text variant="bodySm">{progressLabel}</Text>
     </View>
   );
 }

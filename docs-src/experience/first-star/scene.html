@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="{{lang}}"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Noctalia</title>
+<style>/* STYLE */</style></head>
+<body data-copy="{{words}}" data-mode-start="{{mode}}" data-scene="story" data-mode="story" data-path="door">
+<svg class="defs" aria-hidden="true" width="0" height="0"><defs>
+<path id="spark" d="M0 -25 C1.6 -5.3 2.4 -3.2 17 0 C2.4 3.2 1.6 5.3 0 25 C-1.6 5.3 -2.4 3.2 -17 0 C-2.4 -3.2 -1.6 -5.3 0 -25Z"/>
+<g id="gleam"><use href="#spark"/><use href="#spark" transform="rotate(45) scale(.43)" opacity=".8"/><use href="#spark" transform="rotate(-45) scale(.43)" opacity=".8"/></g>
+</defs></svg>
+<div id="space" aria-hidden="true"><div class="night"></div><div class="dreamscape sea"></div><div class="dreamscape forest"></div><div class="beyond"></div><div class="shade"></div><canvas id="stars"></canvas></div>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40"><path fill="currentColor" d="M16 3C3 7 0 24 11 33C23 43 38 32 38 22C26 34 8 20 16 3Z"/><use href="#spark" transform="translate(27 11) scale(.32)" fill="currentColor"/></svg>Noctalia</div>
+<div id="tools">
+<button id="personal" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 16 8m-11 11 1-7L15 3a4.25 4.25 0 0 1 6 6l-4 4h-4l2 2-3 3-7 1Z"/></svg>{{personal}}</button>
+<button id="pause" type="button" aria-label="{{pause}}" aria-pressed="false" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="stop" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="resume" d="M6 4l14 8-14 8z"/></svg></button>
+<button id="replay" type="button" title="{{replay}}" aria-label="{{replay}}" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg></button>
+</div></header>
+<main>
+<section id="writing" aria-labelledby="heading">
+ <div class="invitation">
+  <p class="kicker"><svg aria-hidden="true" viewBox="-20 -26 40 52"><use href="#spark"/></svg><span id="eyebrow">{{tonight}}</span></p>
+  <h1 id="heading"></h1>
+  <div id="fork">
+    <p class="intro">{{question}}</p>
+    <div id="choices" role="group" aria-label="{{choiceLabel}}">
+     <button id="sea" aria-pressed="false" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c5 0 6-10 13-9 4 .5 5 4 5 5-6-4-7 5-2 5h4M2 19q2 1.5 5 0t5 0q2 1.5 5 0t5 0"/></svg>{{sea}}</button>
+     <button id="forest" aria-pressed="false" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L4 12h3l-5 6h16l-5-6h3zM10 18v4m7-16 4 6h-2l3 5h-2"/></svg>{{forest}}</button>
+    </div>
+  </div>
+  <p class="intro" id="ownHint" hidden></p>
+  <button type="button" id="again" hidden>{{again}} <span aria-hidden="true">✦</span></button>
+ </div>
+ <div class="page">
+  <div class="vista" aria-hidden="true"><div class="scene door"></div><div class="scene sea"></div><div class="scene forest"></div><div class="scene journal"></div></div>
+  <div class="gilt" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="line"><span></span><svg aria-hidden="true" viewBox="-20 -26 40 52"><use href="#gleam"/></svg><span></span></div>
+  <div class="ink" id="ink"><p id="storyText"></p><svg id="nib" aria-hidden="true" viewBox="0 0 54 68">
+   <defs>
+    <linearGradient id="plume" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f7da99"/><stop offset=".51" stop-color="#c99255"/><stop offset="1" stop-color="#643857"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#fffcbd"/><stop offset="1" stop-color="#ffc243" stop-opacity="0"/></radialGradient>
+   </defs>
+   <g id="feather">
+   <path fill="url(#plume)" stroke="#f2ca89" stroke-width=".8" d="M12 49Q8 37 19 24L19 30Q22 17 42 11Q46 10 51 3Q50 14 43 20L47 18Q44 27 33 33L41 31Q35 41 21 43L25 44Q21 48 12 49Z"/>
+   <path d="M6 57Q27 24 45 14M19 38L20 31M26 30L29 21M20 38L31 34M32 25L40 21" stroke="#ffe0a2" stroke-width="1.1" fill="none"/>
+   <path d="M6 60L8 52L12 55Z" fill="#ffd693"/>
+   </g>
+   <circle cx="6" cy="60" r="13" fill="url(#halo)"/><use href="#spark" transform="translate(6 60) scale(.26)" fill="#fffdf3"/>
+  </svg></div>
+  <textarea class="ink" id="draft" hidden aria-label="{{draftLabel}}" placeholder="{{placeholder}}" spellcheck="false" autocomplete="off" autocorrect="off"></textarea>
+  <div class="imprint">
+   <button id="signet" type="button" aria-label="{{seal}}" disabled><svg aria-hidden="true" viewBox="-30 -30 60 60"><use href="#gleam"/></svg>
+    <svg aria-hidden="true" class="etch" viewBox="-32 -32 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path class="waves" d="M-19 10q5-4 10 0t10 0t10 0t9 0M-14 15q5-4 10 0t10 0t9 0"/>
+      <path class="sprig" d="M-19 3q8 17 20 17T19 3M-14 10l1-8m3 13v-7m-2 6-8-2M14 10l-1-8m-3 13v-7m2 6 8-2"/>
+    </svg>
+   </button>
+  </div>
+  <div class="actions" hidden>
+   <button id="send" type="button" disabled><span id="seal" aria-hidden="true"><svg viewBox="-25 -25 50 50"><use href="#gleam"/></svg></span>{{create}}</button>
+   <button id="save" type="button" aria-label="{{save}}" title="{{save}}" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>
+  </div>
+ </div>
+</section>
+<section id="heaven" aria-labelledby="sky-title" inert>
+ <button type="button" id="star" aria-label="{{reread}}"><span class="orbit o1"></span><span class="orbit o2"></span><svg aria-hidden="true" viewBox="-30 -30 60 60"><use href="#gleam"/></svg></button>
+ <div class="caption"><div class="kicker" id="skyTag"></div><h2 id="sky-title"></h2><p></p></div>
+</section>
+</main>
+<footer><span id="note"></span></footer>
+<div class="visually-hidden" id="announce" role="status" aria-atomic="true"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<script>/* MOTION */</script></body></html>

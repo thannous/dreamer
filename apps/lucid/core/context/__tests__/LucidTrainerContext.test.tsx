@@ -46,9 +46,11 @@ jest.mock('@/apps/dreamer/features/journal/DreamsContext', () => ({
 jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: true }));
 jest.mock('@/shared/analytics/analytics', () => ({ trackProductEvent: jest.fn() }));
 jest.mock('@/shared/analytics/productAnalytics', () => ({ setProductAnalyticsEnabled: jest.fn() }));
+const mockCancelCues = jest.fn(async () => [] as string[]);
 const mockCancelReminders = jest.fn(async () => [] as string[]);
 jest.mock('@/apps/lucid/core/services/notifications', () => ({
   reconcileLucidTrainerReminders: (...args: unknown[]) => mockReconcileReminders(...args),
+  cancelLucidNightCues: () => mockCancelCues(),
   cancelLucidTrainerReminders: () => mockCancelReminders(),
 }));
 
@@ -143,6 +145,83 @@ describe('LucidTrainerContext account boundary', () => {
     // reminders, the night-time one included, keep firing on this device.
     await waitFor(() => expect(mockCancelReminders).toHaveBeenCalled());
     expect(mockReconcileReminders).not.toHaveBeenCalled();
+  });
+
+  it('stops scheduled night cues on loading a sensitive profile, even outside the Night tab', async () => {
+    const current = createInitialLucidTrainerState({ now: Date.now(), timeZone: 'UTC' }) as LucidTrainerState;
+    current.onboarding.status = 'completed';
+    current.onboarding.audioSafetyAccepted = true;
+    current.onboarding.wakeSensitivity = 'sensitive';
+    mockLoadState.mockResolvedValue({ state: current, source: 'stored' });
+    renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(mockCancelCues).toHaveBeenCalled());
+  });
+
+  it('records the optional two-minute daytime lesson as daytime practice with consent', async () => {
+    const now = Date.now();
+    const current = createInitialLucidTrainerState({ now, timeZone: 'UTC' }) as LucidTrainerState;
+    current.onboarding.analyticsConsent = true;
+    current.progress = [{
+      ...createLucidProgramProgress('mild', now), status: 'active', currentDay: 6, startedAt: now,
+      completedExerciseIds: ['mild-01', 'mild-02', 'mild-03', 'mild-04', 'mild-05'],
+    }];
+    mockLoadState.mockResolvedValue({ state: current, source: 'stored' });
+    mockUpdateState.mockImplementation(async (_scope, updater) => updater(current));
+    const { result } = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => {
+      await result.current.completeProgramSession('mild', 'mild-06', 6, 7, 'day');
+    });
+    expect(trackProductEvent).toHaveBeenCalledWith('lucid_training_completed', {
+      technique: 'mild', phase: 'day', duration: 'under_5m', outcome: 'completed',
+    });
+    expect(result.current.state?.experiments).toHaveLength(0);
+  });
+
+  it('upserts the same local records when enqueue fails after an offline write', async () => {
+    const initial = createInitialLucidTrainerState({ now: 1_700_000_000_000, timeZone: 'UTC' });
+    let persisted: LucidTrainerState = { ...initial, preferences: { ...initial.preferences, cloudSyncEnabled: true } };
+    mockLoadState.mockResolvedValue({ state: persisted, source: 'stored' });
+    mockGetState.mockImplementation(async () => persisted);
+    mockUpdateState.mockImplementation(async (_scope, updater) => {
+      persisted = await updater(persisted);
+      return persisted;
+    });
+    const sync = jest.requireMock('@/apps/lucid/core/services/sync') as {
+      pullLucidTrainerRemoteState: jest.Mock; replayLucidTrainerQueue: jest.Mock;
+    };
+    sync.pullLucidTrainerRemoteState.mockResolvedValue({ outcome: 'completed', received: 0, merged: 0, deleted: 0, reset: false });
+    sync.replayLucidTrainerQueue.mockResolvedValue({
+      outcome: 'completed', attempted: 0, acknowledged: 0, failed: 0, conflicts: 0, blocked: 0, pending: 0,
+    });
+    const { result } = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(result.current.syncStatus).toBe('synced'));
+    const record = (submissionId: string) => result.current.addExperiment({
+      submissionId, technique: null, preparationMinutes: null, result: null, lucidityLevel: null,
+      recallLevel: null, sleepQuality: null, factors: [], captureMode: 'write',
+      recallText: 'In the garden', cueOutcome: 'indeterminate',
+    });
+    const writes = [
+      () => record('morning-1'),
+      () => result.current.addRealityCheck({
+        submissionId: 'pause-1', method: 'nose_breathing', context: 'spontaneous', outcome: 'awake', mindful: true,
+      }),
+      () => result.current.saveWeeklyReview({
+        submissionId: 'review-1', weekStart: '2026-12-07', practiceDays: 0, recallDays: 1,
+        lucidDreams: 0, recommendedTechnique: null,
+      }),
+    ];
+    for (const write of writes) {
+      mockQueueMutation.mockRejectedValueOnce(new Error('queue full'));
+      await act(async () => { await expect(write()).rejects.toThrow('queue full'); });
+      await act(async () => { await write(); });
+    }
+    for (const entries of [persisted.experiments, persisted.realityChecks, persisted.weeklyReviews]) {
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).not.toHaveProperty('submissionId');
+    }
+    await act(async () => { await record('morning-2'); });
+    expect(persisted.experiments).toHaveLength(2);
   });
 
   it('reports an error, not a completed sync, when the push failed or changes are blocked', async () => {
@@ -748,7 +827,7 @@ describe('LucidTrainerContext account boundary', () => {
     );
   });
 
-  it('persists guided-ritual start, progress, abandon, resume and atomic completion', async () => {
+  it('persists and replays a ritual without granting credit for an unpracticed lesson', async () => {
     let persistedState = createInitialLucidTrainerState({
       now: 1_700_000_000_000,
       timeZone: 'UTC',
@@ -812,8 +891,9 @@ describe('LucidTrainerContext account boundary', () => {
     expect(result.current.state?.progress[0]).toMatchObject({
       technique: 'mild',
       status: 'active',
-      currentDay: 2,
-      completedExerciseIds: ['mild-01'],
+      currentDay: 1,
+      completedExerciseIds: [],
+      practiceDates: [],
       guidedRitual: {
         status: 'completed',
         stepIndex: 4,
@@ -821,6 +901,47 @@ describe('LucidTrainerContext account boundary', () => {
       },
     });
     expect(persistedState.progress[0]?.guidedRitual?.completedAt).not.toBeNull();
+    await act(async () => {
+      await result.current.updateGuidedRitual({ ...mutation, action: 'start' });
+    });
+    expect(persistedState.progress[0]?.guidedRitual).toMatchObject({ status: 'in_progress', stepIndex: 0 });
+    await act(async () => {
+      await result.current.updateGuidedRitual({ ...mutation, action: 'abandon' });
+      await result.current.completeProgramSession('mild', 'mild-01', 1, 7);
+    });
+    expect(persistedState.progress[0]).toMatchObject({ currentDay: 2, completedExerciseIds: ['mild-01'] });
+  });
+
+  it.each([true, false])('keeps recovery separate from lesson credit with audio consent %s', async (consent) => {
+    const now = Date.now();
+    let persistedState = createInitialLucidTrainerState({ now, timeZone: 'UTC' }) as LucidTrainerState;
+    persistedState.onboarding.audioSafetyAccepted = consent;
+    persistedState.onboarding.analyticsConsent = true;
+    persistedState.experiments = [{
+      id: 'sleep-debt', occurredAt: now, updatedAt: now, factors: ['sleep_debt'],
+      technique: null, preparationMinutes: null, result: null, lucidityLevel: null, recallLevel: null, sleepQuality: null,
+    }];
+    mockLoadState.mockResolvedValue({ state: persistedState, source: 'stored' });
+    mockGetState.mockImplementation(async () => persistedState);
+    mockUpdateState.mockImplementation(async (_scope: string, updater: (state: LucidTrainerState) => Promise<LucidTrainerState>) => {
+      persistedState = await updater(persistedState);
+      return persistedState;
+    });
+
+    const { result } = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const input = { technique: 'mild', exerciseId: 'mild-01', sessionNumber: 1, sessionCount: 7 };
+    await act(async () => {
+      await result.current.updateGuidedRitual({ ...input, action: 'start' });
+      await result.current.updateGuidedRitual({ ...input, action: 'advance' });
+      await result.current.completeGuidedRitualSession('mild', 'mild-01', 1, 7);
+      await expect(result.current.completeProgramSession('mild', 'mild-01', 1, 7)).rejects.toThrow('recovery');
+    });
+    expect(persistedState.progress[0]).toMatchObject({
+      status: 'active', currentDay: 1, completedExerciseIds: [], practiceDates: [],
+      guidedRitual: { mode: 'replacement', status: 'completed', stepCount: 2 },
+    });
+    expect(trackProductEvent).not.toHaveBeenCalledWith('lucid_training_completed', expect.anything());
   });
 
   it('never partially completes a guided ritual and enforces sequential access', async () => {
@@ -929,6 +1050,63 @@ describe('LucidTrainerContext account boundary', () => {
     expect(persistedState.onboarding.notificationsPermission).toBe('granted');
     expect(persistedState.progress[0]?.completedExerciseIds).toContain('mild-session-1');
     expect(mockSaveState).not.toHaveBeenCalled();
+  });
+
+  it('honors local nightly protections after reload and keeps them out of the sync queue', async () => {
+    let persistedState = createInitialLucidTrainerState({ now: Date.now(), timeZone: 'UTC' }) as LucidTrainerState;
+    persistedState.onboarding.audioSafetyAccepted = true;
+    persistedState.preferences.cloudSyncEnabled = true;
+    mockLoadState.mockImplementation(async () => ({ state: persistedState, source: 'stored' }));
+    mockGetState.mockImplementation(async () => persistedState);
+    mockUpdateState.mockImplementation(async (_scope, updater) => {
+      persistedState = await updater(persistedState);
+      return persistedState;
+    });
+    const { result } = renderHook(() => useLucidTrainer(), { wrapper });
+    await waitFor(() => expect(result.current.state).not.toBeNull());
+    mockQueueMutation.mockClear();
+    await act(async () => {
+      await result.current.updateNightProtection('sleepIsFragile', true);
+      await result.current.reload();
+    });
+    expect(result.current.state?.localNightProtection).toMatchObject({ sleepIsFragile: true });
+    await act(async () => {
+      await expect(result.current.startProgram('wbtb')).rejects.toThrow('fragile_sleep');
+      await result.current.updateNightProtection('hearingConcern', true);
+      await result.current.updateNightProtection('sleepIsFragile', false);
+    });
+    expect(persistedState.localNightProtection).toMatchObject({ sleepIsFragile: false, hearingConcern: true });
+    await act(async () => {
+      await expect(result.current.startProgram('wbtb')).rejects.toThrow('hearing_concern');
+      await result.current.updateNightProtection('hearingConcern', false);
+    });
+    expect(persistedState.localNightProtection).toBeUndefined();
+    expect(mockQueueMutation).not.toHaveBeenCalled();
+  });
+
+  it('clears only nightly answers at the next local wake while the app stays mounted', async () => {
+    jest.useFakeTimers({ now: Date.parse('2026-03-29T04:59:00Z') });
+    try {
+      let persisted = createInitialLucidTrainerState({ now: Date.now(), timeZone: 'Europe/Paris' }) as LucidTrainerState;
+      persisted.onboarding.sleepSchedule = { bedtime: '22:30', wakeTime: '07:00', timeZone: 'Europe/Paris' };
+      persisted.onboarding.wakeSensitivity = 'sensitive';
+      persisted.localNightProtection = { wakeDate: '2026-03-29', sleepIsFragile: true, hearingConcern: true };
+      mockLoadState.mockImplementation(async () => ({ state: persisted, source: 'stored' }));
+      mockGetState.mockImplementation(async () => persisted);
+      mockUpdateState.mockImplementation(async (_scope, updater) => {
+        persisted = await updater(persisted);
+        return persisted;
+      });
+      const { result, unmount } = renderHook(() => useLucidTrainer(), { wrapper });
+      await waitFor(() => expect(result.current.state?.localNightProtection?.hearingConcern).toBe(true));
+      await act(async () => { jest.advanceTimersByTime(60_000); });
+      expect(result.current.state?.localNightProtection).toBeUndefined();
+      expect(persisted.localNightProtection).toBeUndefined();
+      expect(persisted.onboarding.wakeSensitivity).toBe('sensitive');
+      unmount();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('persists audio safety consent independently of onboarding', async () => {

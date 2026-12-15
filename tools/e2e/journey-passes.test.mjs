@@ -26,8 +26,10 @@ function scratch(t) {
   write(OTHER, 'settings 1');
   write('tools/e2e/web-fixtures.ts', 'fixture 1');
   commit('first');
-  const inputs = () => journeyInputs(root, { VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_TREE: git('rev-parse', 'HEAD^{tree}') });
-  return { root, git, write, commit, inputs };
+  const base = git('rev-parse', 'HEAD^{tree}');
+  const environment = () => ({ VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_TREE: git('rev-parse', 'HEAD^{tree}'), VERIFY_LOCAL_BASE_TREE: base });
+  const inputs = () => journeyInputs(root, environment());
+  return { root, git, write, commit, inputs, environment };
 }
 
 test('a journey\'s inputs are the commit less the documents, the local backend and the other journeys', (t) => {
@@ -61,20 +63,20 @@ test('a journey\'s inputs are the commit less the documents, the local backend a
 
 test('only verify:pr\'s clean copy of the commit has inputs to name', (t) => {
   const repo = scratch(t);
-  const tree = repo.git('rev-parse', 'HEAD^{tree}');
-  assert.ok(journeyInputs(repo.root, { VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_TREE: tree }));
+  const env = repo.environment();
+  assert.ok(journeyInputs(repo.root, env));
   // By hand in a checkout, or in a scratch repository of another tree.
   assert.equal(journeyInputs(repo.root, {}), null);
-  assert.equal(journeyInputs(repo.root, { VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_TREE: 'a'.repeat(40) }), null);
-  assert.equal(journeyInputs(repo.root, { VERIFY_LOCAL_KIND: 'release', VERIFY_LOCAL_TREE: tree }), null);
-  assert.equal(journeyInputs(repo.root, { VERIFY_LOCAL_TREE: tree }), null);
+  assert.equal(journeyInputs(repo.root, { ...env, VERIFY_LOCAL_TREE: 'a'.repeat(40) }), null);
+  assert.equal(journeyInputs(repo.root, { ...env, VERIFY_LOCAL_KIND: 'release' }), null);
+  assert.equal(journeyInputs(repo.root, { ...env, VERIFY_LOCAL_KIND: undefined }), null);
   // An untracked file, then a modified one: the commit no longer says what ran.
   repo.write('app/untracked.tsx', 'x');
-  assert.equal(journeyInputs(repo.root, { VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_TREE: tree }), null);
+  assert.equal(journeyInputs(repo.root, env), null);
   rmSync(join(repo.root, 'app/untracked.tsx'));
-  assert.ok(journeyInputs(repo.root, { VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_TREE: tree }));
+  assert.ok(journeyInputs(repo.root, env));
   repo.write('app/index.tsx', 'edited');
-  assert.equal(journeyInputs(repo.root, { VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_TREE: tree }), null);
+  assert.equal(journeyInputs(repo.root, env), null);
 });
 
 test('a pass belongs to one journey in one product, language and feature-sheet context', (t) => {
@@ -145,20 +147,65 @@ test('the filter leaves a passed journey out with its reason, and never brings a
 
 test('the lookup is off unless the gate asked for it, with the runner\'s cut-off, in verify:pr\'s copy', (t) => {
   const repo = scratch(t);
-  const tree = repo.git('rev-parse', 'HEAD^{tree}');
   const revision = repo.git('rev-parse', 'HEAD');
   const now = Date.now();
   const testId = 'tests/dreamer-billing.web.e2e.ts::pays';
   recordPasses(passStore(join(repo.root, '.git')), { inputs: repo.inputs(), context, revision, run: 'r', passes: [{ testId }], now: now - 1000 });
-  const env = { [REUSE_ENV]: '1', [REUSE_BEFORE_ENV]: String(now), VERIFY_LOCAL_KIND: 'pr', VERIFY_LOCAL_TREE: tree };
+  const env = { ...repo.environment(), [REUSE_ENV]: '1', [REUSE_BEFORE_ENV]: String(now) };
   assert.equal(passLookup(repo.root, context, env)({ id: testId, file: JOURNEY }).revision, revision);
   assert.equal(passLookup(repo.root, context, env)({ id: 'tests/dreamer-billing.web.e2e.ts::other', file: JOURNEY }), null);
   assert.equal(passLookup(repo.root, context, { ...env, [REUSE_ENV]: '0' }), null);
+  assert.equal(passLookup(repo.root, context, { ...env, VERIFY_LOCAL_FORCE: '1' }), null);
   assert.equal(passLookup(repo.root, context, { ...env, [REUSE_BEFORE_ENV]: undefined }), null);
   assert.equal(passLookup(repo.root, context, { ...env, VERIFY_LOCAL_TREE: undefined }), null);
   // A release reuses no check, and no journey either.
   assert.equal(passLookup(repo.root, context, { ...env, VERIFY_LOCAL_KIND: 'release' }), null);
   assert.equal(passLookup(repo.root, context, { ...env, [REUSE_BEFORE_ENV]: String(now - 5000) })({ id: testId, file: JOURNEY }), null);
+});
+
+test('individual passes follow the verified base tree and never a missing comparison', (t) => {
+  const repo = scratch(t);
+  const testId = 'tests/dreamer-billing.web.e2e.ts::pays';
+  const key = inputs => passName(inputs, context, JOURNEY, testId);
+  const original = repo.inputs();
+  repo.write('README.md', 'a second base');
+  repo.commit('base advanced');
+  const env = repo.environment();
+  const changed = journeyInputs(repo.root, { ...env, VERIFY_LOCAL_BASE_TREE: env.VERIFY_LOCAL_TREE });
+  assert.equal(key(repo.inputs()), key(original));
+  assert.notEqual(key(changed), key(original));
+  for (const base of [undefined, '', 'not-a-tree']) {
+    assert.equal(journeyInputs(repo.root, { ...env, VERIFY_LOCAL_BASE_TREE: base }), null);
+  }
+});
+
+test('a pass needs its original journey, context and recorded source revision', (t) => {
+  const repo = scratch(t);
+  const store = passStore(join(repo.root, '.git'));
+  const now = Date.now();
+  const id = 'tests/dreamer-billing.web.e2e.ts::pays';
+  const stale = repo.git('rev-parse', 'HEAD');
+  repo.write(JOURNEY, 'billing 2');
+  repo.commit('change this journey');
+  const revision = repo.git('rev-parse', 'HEAD');
+  const inputs = repo.inputs();
+  recordPasses(store, { inputs, context, revision, run: 'run-1', passes: [{ testId: id }], now: now - 1000 });
+  const file = join(store, passName(inputs, context, JOURNEY, id) + '.json');
+  const pass = JSON.parse(readFileSync(file, 'utf8'));
+  repo.write(OTHER, 'fixed elsewhere');
+  repo.commit('change another journey');
+  const env = { ...repo.environment(), [REUSE_ENV]: '1', [REUSE_BEFORE_ENV]: String(now) };
+  const lookup = passLookup(repo.root, context, env);
+  const journey = { id, file: JOURNEY };
+  assert.equal(lookup(journey).revision, revision);
+  for (const mutation of [
+    { revision: undefined }, { revision: [revision] }, { revision: 'f'.repeat(40) }, { revision: stale },
+    { baseTree: undefined }, { run: '' },
+    { testId: id + 'x' }, { product: 'lucid' }, { locale: 'fr-FR' }, { featureSheets: false },
+  ]) {
+    writeFileSync(file, JSON.stringify({ ...pass, ...mutation }));
+    assert.equal(lookup(journey), null, JSON.stringify(mutation));
+  }
 });
 
 // What the two gate switches rest on. A journey file imported by another would be an input of

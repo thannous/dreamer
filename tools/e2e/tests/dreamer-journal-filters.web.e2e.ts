@@ -58,7 +58,7 @@ async function chooseInSheet(screen: Screen, choose: (filters: Locator) => Promi
   await journal(screen).getByTestId('btn.filterMore').tap();
   await expect(sheet(screen)).toBeVisible();
   await choose(sheet(screen));
-  await sheet(screen).getByRole('button', 'Done').tap();
+  await sheet(screen).getByRole('button', 'Show results').tap();
   await expect(sheet(screen)).toBeHidden();
 }
 
@@ -97,6 +97,32 @@ test('the bar keeps the favorite dreams or those left to deepen, and a second ta
   await expectPressed(toDeepen, false);
 });
 
+test('the filtered journal keeps its cards in order after resizing a reading and returning', async ({ screen, browser }) => {
+  await openJournal(screen, browser);
+  const favorites = journal(screen).getByTestId('btn.filterFavorites');
+  const titles = ['The Infinite Library', 'Ocean of Stars', 'Meeting My Future Self'];
+  await favorites.tap();
+  await expectShown(browser, titles);
+  // Return once to the same grid, then resize while the journal is hidden.
+  for (const width of [1280, 390, 1280]) {
+    await card(screen, titles[0]).tap();
+    await expect(screen.getByTestId('screen.dreamDetail', { visible: true })).toBeVisible();
+    await browser.setViewport({ width, height: width < 600 ? 2400 : 4800 });
+    await screen.getByTestId('btn.navigateJournal', { visible: true }).tap();
+    await expectPressed(favorites, true);
+    await expectShown(browser, titles);
+    await expect.poll(() => browser.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll('[data-testid^="dream.item."]'))
+        .map(row => row.getBoundingClientRect()).filter(box => box.width && box.height);
+      return cards.length === 3 && cards.every((box, i) => box.left >= 0 && box.right <= innerWidth + 1
+        && cards.slice(i + 1).every(other => box.right <= other.left || other.right <= box.left
+          || box.bottom <= other.top || other.bottom <= box.top));
+    })).toBe(true);
+  }
+  await favorites.tap();
+  await expectEveryDream(screen, browser);
+});
+
 test('the analysis status keeps the dreams not yet read, those read, or those already deepened', async ({ screen, browser }) => {
   await openJournal(screen, browser);
   const more = journal(screen).getByTestId('btn.filterMore');
@@ -108,16 +134,18 @@ test('the analysis status keeps the dreams not yet read, those read, or those al
 
   // A failed or running analysis has not read the dream yet.
   await filters.getByTestId('btn.filterStatus.unanalyzed').tap();
-  await expectShown(browser, ['The Shadowy Pursuer', 'The Forgotten Classroom', 'The Broken Mirror']);
+  await expectShown(browser, TITLES);
   await expectPressed(filters.getByTestId('btn.filterStatus.unanalyzed'), true);
   await expectPressed(filters.getByTestId('btn.filterStatus.all'), false);
 
-  await filters.getByTestId('btn.filterStatus.analyzed').tap();
+  await filters.getByTestId('btn.advancedFilters.apply').tap();
+  await expect(filters).toBeHidden();
+  await expectShown(browser, ['The Shadowy Pursuer', 'The Forgotten Classroom', 'The Broken Mirror']);
+  await chooseInSheet(screen, current => current.getByTestId('btn.filterStatus.analyzed').tap());
   await expectShown(browser, ['The Infinite Library', 'Ocean of Stars', 'Garden in the Clouds', 'Meeting My Future Self', 'The Singing Forest']);
 
-  await filters.getByTestId('btn.filterStatus.explored').tap();
+  await chooseInSheet(screen, current => current.getByTestId('btn.filterStatus.explored').tap());
   await expectShown(browser, ['Ocean of Stars']);
-  await filters.getByRole('button', 'Done').tap();
   await expect(filters).toBeHidden();
   // The button that opens the sheet shows an advanced filter is on.
   await expectPressed(more, true);
@@ -160,6 +188,8 @@ test('the oldest dream comes first on request, within a status filter, until the
   await sheet(screen).getByTestId('btn.advancedFilters.clear').tap();
   await browser.keyboard.press('Escape');
   await expect(sheet(screen)).toBeHidden();
+  await expectShown(browser, ['The Broken Mirror', 'The Forgotten Classroom', 'The Shadowy Pursuer']);
+  await chooseInSheet(screen, filters => filters.getByTestId('btn.advancedFilters.clear').tap());
   await expect(bar.getByTestId('btn.filterAnalyzed')).toHaveCount(0);
   await expectEveryDream(screen, browser);
 });
@@ -169,7 +199,9 @@ test('a filter narrows a search, and clearing an empty result brings back every 
   const field = searchField(screen);
   await field.fill('light');
   await expectShown(browser, ['Ocean of Stars', 'The Shadowy Pursuer', 'Garden in the Clouds']);
-  await expect(journal(screen).getByTestId('btn.filterSearch')).toContainText('light');
+  await expect(field).toHaveValue('light');
+  await expect(journal(screen).getByTestId('btn.filterSearch')).toHaveCount(0);
+  await expect(journal(screen).getByTestId(/^journal\.match\./)).toHaveCount(3);
 
   await journal(screen).getByTestId('btn.filterToDeepen').tap();
   await expectShown(browser, ['Garden in the Clouds']);

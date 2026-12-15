@@ -10,7 +10,7 @@ import { RecordingInputModeSelect } from '@/apps/dreamer/features/capture/ui/Rec
 import { CaptureDraftEditor } from '@/apps/dreamer/features/capture/ui/CaptureDraftEditor';
 import { parseCaptureEditableDraft, serializeCaptureEditableDraft, updateCaptureDraftSection, type CaptureEditableDraft } from '@/apps/dreamer/features/capture/draft/editableDraft';
 import { CaptureReviewPanel } from '@/apps/dreamer/features/capture/ui/CaptureReviewPanel';
-import { buildCaptureNarrative, decodeCaptureDraft, encodeCaptureReview, type CaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
+import { buildCaptureNarrative, decodeCaptureDraft, encodeCaptureDraft, encodeCaptureReview, type CaptureMemory, type CaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { RecordingConversation } from '@/apps/dreamer/features/capture/ui/RecordingConversation';
 import { DoorQuestionNote } from './ui/DoorQuestionNote';
 import type { DoorAssociation } from '@/apps/dreamer/features/onboarding/doorQuestion';
@@ -226,8 +226,38 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const handsFreeRestartGenerationRef = useRef(0);
   const handsFreeRestartInFlightRef = useRef(false);
   const consecutiveEmptyHandsFreeRestartsRef = useRef(0);
+  const [captureIntent, setCaptureIntent] = useState<CaptureIntent>('fresh');
+  const [rememberedCaptureSource, setRememberedCaptureSource] =
+    useState<RememberedCaptureSource>('journal');
+  const [rememberedKind, setRememberedKind] = useState<RememberedDreamKind | undefined>();
+  const [rememberedApproximatePeriod, setRememberedApproximatePeriod] =
+    useState<DreamApproximatePeriod | undefined>();
+  const [rememberedStrongestFragment, setRememberedStrongestFragment] =
+    useState<DreamStrongestFragment | undefined>();
+  const [showRememberedDetailsSheet, setShowRememberedDetailsSheet] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const memory = useMemo(() => captureIntent === 'remembered' ? {
+    createdFrom: rememberedCaptureSource,
+    rememberedKind,
+    approximatePeriod: rememberedApproximatePeriod,
+    strongestFragment: rememberedStrongestFragment,
+  } : undefined, [captureIntent, rememberedCaptureSource, rememberedKind, rememberedApproximatePeriod, rememberedStrongestFragment]);
   const handleRestoreDraft = useCallback((savedValue: string) => {
-    const { transcript: savedTranscript, review } = decodeCaptureDraft(savedValue);
+    const { transcript: savedTranscript, review, memory: restored } = decodeCaptureDraft(savedValue);
+    if (restored) {
+      setCaptureIntent('remembered');
+      setRememberedCaptureSource(resolveRememberedCaptureSource(restored.createdFrom));
+      setRememberedKind(restored.rememberedKind);
+      setRememberedApproximatePeriod(restored.approximatePeriod);
+      setRememberedStrongestFragment(restored.strongestFragment);
+    } else {
+      // A route may have selected memory mode before storage finished loading.
+      // An existing ordinary draft keeps its own intent, including on the next edit.
+      setCaptureIntent('fresh');
+      setRememberedKind(undefined);
+      setRememberedApproximatePeriod(undefined);
+      setRememberedStrongestFragment(undefined);
+    }
     captureReviewRef.current = review;
     setCaptureReview(review);
     setTranscript(savedTranscript);
@@ -239,15 +269,18 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     transcriptSelectionRef.current = undefined;
     setTranscriptSelection(undefined);
   }, []);
-  const persistedDraftValue = useMemo(
+  const draftContent = useMemo(
     () => captureReview ? encodeCaptureReview(captureReview) : transcript,
     [captureReview, transcript]
   );
-  const { noteInput, persistBeforeExit, clearAfterSuccessfulSave, isHydrated, hydrationStatus, retryHydration } = useRecordingDraftPersistence({
+  const persistedDraftValue = useMemo(() => encodeCaptureDraft(draftContent, memory), [draftContent, memory]);
+  const { noteInput: noteDraft, flushPending, persistBeforeExit, clearAfterSuccessfulSave, isHydrated, hydrationStatus, retryHydration } = useRecordingDraftPersistence({
     transcript: persistedDraftValue,
     onRestore: handleRestoreDraft,
     scope: draftScope,
   });
+  // Event writes and lifecycle flushes must carry the same details as render-driven saves.
+  const noteInput = useCallback((value: string) => noteDraft(encodeCaptureDraft(value, memory)), [noteDraft, memory]);
   // The guided questions need the AI: ask for consent when the first one is due, not before.
   const requestCaptureConsent = useCallback(() => requestAiConsent(t), [t]);
   const conversation = useCaptureConversation({ language, t, scope: onboardingScope, requestConsent: requestCaptureConsent });
@@ -280,15 +313,6 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     useState<string | null>(null);
   const [recordingVoiceHintDismissed, setRecordingVoiceHintDismissed] = useState(false);
   const recordingVoiceHintCompletedRef = useRef(false);
-  const [captureIntent, setCaptureIntent] = useState<CaptureIntent>('fresh');
-  const [rememberedCaptureSource, setRememberedCaptureSource] =
-    useState<RememberedCaptureSource>('journal');
-  const [rememberedKind, setRememberedKind] = useState<RememberedDreamKind | undefined>();
-  const [rememberedApproximatePeriod, setRememberedApproximatePeriod] =
-    useState<DreamApproximatePeriod | undefined>();
-  const [rememberedStrongestFragment, setRememberedStrongestFragment] =
-    useState<DreamStrongestFragment | undefined>();
-  const [showRememberedDetailsSheet, setShowRememberedDetailsSheet] = useState(false);
   const [inputMode, setInputMode] = useState<RecordingInputModePreference>('text');
   const keyboardVisible = useKeyboardVisible();
   const [footerHeight, setFooterHeight] = useState(0);
@@ -601,6 +625,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     setTranscript('');
     setVoiceFallbackReason(null);
     setCaptureIntent('fresh');
+    setShowRememberedDetailsSheet(false);
+    setConfirmClear(false);
     setRememberedCaptureSource('journal');
     setRememberedKind(undefined);
     setRememberedApproximatePeriod(undefined);
@@ -635,6 +661,17 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const firstGuestReading = !user && quotaTier === 'guest' && dreams.length === 0
     && (savedAnalysisAction === 'checking' || savedAnalysisAction === 'check'
       || (readingOffered && (quotaStatus?.guestFirstDreamBonusAvailable ?? (quotaUsage?.analysis?.used === 0))));
+  // An empty journal can follow a deletion. Check the lifetime count before naming
+  // the action, then check it again on save in case another session saved first.
+  const [guestHasRecorded, setGuestHasRecorded] = useState(false);
+  useEffect(() => {
+    if (!firstGuestReading) return;
+    let active = true;
+    void getGuestRecordedDreamCount(0).then(count => {
+      if (active) setGuestHasRecorded(count > 0);
+    }, () => { /* Keep the possible reading visible until save can check again. */ });
+    return () => { active = false; };
+  }, [firstGuestReading]);
   /** The dream being sealed until its page takes over, null otherwise. */
   const [sealing, setSealing] = useState<{
     /** Its pre-analysis's key, as the save registered it. */
@@ -851,7 +888,12 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     setIsRestartingCapture(true);
     await attempt(async () => {
       await stopRecording({ silent: true, reason: 'stop' });
-      if (noteInput('') !== true) return;
+      if (!await persistBeforeExit('')) {
+        discardDictationRef.current = false;
+        setConfirmClear(false);
+        Alert.alert(t('common.error_title'), t('recording.review.exit_error'));
+        return;
+      }
       // Starting over keeps the dreamer in the mode they were telling it in.
       resetCaptureSave();
       resetComposer();
@@ -863,7 +905,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
         setIsRestartingCapture(false);
       },
     });
-  }, [isHydrated, isSaveLocked, noteInput, resetCaptureSave, resetComposer, stopRecording]);
+  }, [isHydrated, isSaveLocked, persistBeforeExit, resetCaptureSave, resetComposer, stopRecording, t]);
 
   const handleRestartCapture = useCallback(() => {
     if (!isHydrated || isSaveLocked || restartingCaptureRef.current) return;
@@ -1265,6 +1307,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     : null;
   const gradientColors = noctalia.screen.gradient;
   const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= DESKTOP_BREAKPOINT;
+  const shortPortrait = viewportHeight < 700 && !isCompactLandscape && !isDesktopWeb;
   // On the iPhone Duo the navigation stands in the side column, beside the screen.
   const navInSideColumn = useTabBarInSideColumn();
   const showsNavigation = !keyboardVisible && !isDesktopWeb && !editableCapture;
@@ -1287,7 +1330,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     leavingReviewRef.current = true;
     setIsLeavingReview(true);
     await attempt(async () => {
-      const saved = await persistBeforeExit(discard ? '' : encodeCaptureReview(captureReview));
+      const saved = await persistBeforeExit(discard ? '' : persistedDraftValue);
       if (!saved) {
         Alert.alert(t('common.error_title'), t('recording.review.exit_error'));
         return;
@@ -1304,7 +1347,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
         setIsLeavingReview(false);
       },
     });
-  }, [captureReview, isHydrated, isSaveLocked, persistBeforeExit, resetCaptureSave, resetComposer, t]);
+  }, [captureReview, isHydrated, isSaveLocked, persistBeforeExit, persistedDraftValue, resetCaptureSave, resetComposer, t]);
 
   const fixedFooterBottomOffset = showsNavigation && !navInSideColumn
     ? Math.max(bottomNavHeight, insets.bottom)
@@ -1327,7 +1370,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       chatLayout && styles.chatMainContent,
       isCompactLandscape && styles.mainContentCompact,
       {
-        paddingTop: 16,
+        paddingTop: shortPortrait && !keyboardVisible ? 6 : 16,
         // Unless Save follows the editor in the document, it sits outside it: below the scroll
         // view, whose margin keeps clear of it, or right after it with the keyboard up. Room for it
         // here would be an empty end, brought into view with the keyboard up at the editor's top.
@@ -1335,7 +1378,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
         // the keyboard, as right after the scroll view: the keyboard covers the home indicator.
         // On the folded iPhone Duo the view above the keyboard is 220 points, and the 50 of an
         // end padded for the indicator took the writing area's first line off the screen.
-        paddingBottom: chatMode ? 8 : inlineFooter
+        paddingBottom: chatMode || (shortPortrait && !keyboardVisible) ? 8 : inlineFooter
           ? keyboardVisible ? Platform.OS === 'ios' ? 0 : 16 + insets.bottom : 16
           : 16,
       },
@@ -1345,6 +1388,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       chatLayout,
       editableCapture,
       isCompactLandscape,
+      shortPortrait,
       inlineFooter,
       keyboardVisible,
       insets.bottom,
@@ -1845,16 +1889,41 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     Keyboard.dismiss();
   }, [askCaptureQuestion, handleValidateCapture, isRecordingRef, noteInput, stopRecording, t]);
 
+  const autoReading = firstGuestReading && !guestHasRecorded;
+  const finalSaveLabel = memory ? t('recording.remembered.save_button')
+    : autoReading ? t('recording.button.save_and_analyze') : t('recording.button.save_dream');
+  const validating = !captureReview && (inputMode === 'voice' || !!editableCapture);
   const saveButtonLabel = isFormatting ? t('recording.review.preparing')
-    : captureReview ? t('recording.button.save_dream')
-    : inputMode === 'voice' || editableCapture ? t('recording.review.validate')
-    : captureIntent === 'remembered' ? t('recording.remembered.save_button') : t('recording.button.save_dream');
+    : validating ? t('recording.review.validate') : finalSaveLabel;
+  const saveNotice = autoReading && !validating && !isFormatting ? t('recording.button.first_reading') : undefined;
+  // Removing the final detail can leave an empty draft. Treat it as an explicit
+  // edit, just like removing the last character, even before typing any text.
+  const noteDetail = (change: CaptureMemory) =>
+    memory && noteDraft(encodeCaptureDraft(draftContent, { ...memory, ...change }));
+  const memoryControls = {
+    rememberedKind, approximatePeriod: rememberedApproximatePeriod, strongestFragment: rememberedStrongestFragment,
+    disabled: interactionDisabled || isPreparingRecording,
+    onRememberedKindChange: (value?: RememberedDreamKind) => {
+      if (noteDetail({ rememberedKind: value })) setRememberedKind(value);
+    },
+    onApproximatePeriodChange: (value?: DreamApproximatePeriod) => {
+      if (noteDetail({ approximatePeriod: value })) setRememberedApproximatePeriod(value);
+    },
+    onStrongestFragmentChange: (value?: DreamStrongestFragment) => {
+      if (noteDetail({ strongestFragment: value })) setRememberedStrongestFragment(value);
+    },
+  };
+  const closeRememberedDetails = () => {
+    flushPending();
+    setShowRememberedDetailsSheet(false);
+  };
   const saveFooter = (
     <RecordingFooter
       onSave={() => { void ((inputMode === 'voice' || editableCapture) && !captureReview ? handleValidateCapture() : handleSaveDream()); }}
       isSaveDisabled={isSaveDisabled}
       saveButtonLabel={saveButtonLabel}
       saveButtonAccessibilityLabel={saveButtonLabel}
+      saveHint={saveNotice}
     />
   );
 
@@ -1876,7 +1945,6 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     captureMicrophoneMutedRef.current = true;
     return stopRecording({ silent: true, reason: 'stop' });
   };
-  const openRememberedDetails = () => setShowRememberedDetailsSheet(true);
 
   return (
     <>
@@ -1892,10 +1960,13 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
         {/* The scroll view starts below the status bar, so the sky is painted here to
             reach the top edge like the other destinations. */}
         {!isDesktopWeb && !isCompactLandscape ? (
-          <NightSkyBand background={noctalia.screen.background} scene="capture" pinned fixed
-            // In text mode the painting reaches the top third, behind the title and the top of the
-            // composer, which stay where they are; the conversation and keyboard keep it compact.
-            height={Math.max(insets.top + (headerHeight || 140), captureStage ? Math.round(Math.min(420, viewportHeight * 0.33)) : 0) + 40} />
+          <View pointerEvents="none" style={styles.skyFrame}>
+            {/* On short screens the single-line title would cross the bright crescent. */}
+            <View style={shortPortrait && mode === 'dark' ? styles.compactNight : StyleSheet.absoluteFill}>
+              <NightSkyBand background={noctalia.screen.background} scene="capture" pinned fixed
+                height={Math.max(insets.top + (headerHeight || 140), captureStage ? Math.round(Math.min(420, viewportHeight * 0.33)) : 0) + 40} />
+            </View>
+          </View>
         ) : null}
         {/* The desktop sidebar leads everywhere. Keep a back control only
             while a capture review is open, so leaving still offers to keep or
@@ -1952,9 +2023,13 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
               <NoctaliaScreenHeader
                 includeTopInset={false}
                 backdrop={false}
+                overArtwork={shortPortrait && mode === 'dark'}
+                brand={!shortPortrait}
                 prominentTitle={!isCompactLandscape}
-                variant={isCompactLandscape ? 'standard' : 'tab'}
+                variant={isCompactLandscape || shortPortrait ? 'standard' : 'tab'}
                 titleKey="nav.capture_dream"
+                showSignIn={!interactionDisabled && !isPreparingRecording && !isVoiceListening
+                  && dictationIntent !== 'listening' && !captureReview && !editableCapture}
                 actions={isDesktopWeb ? [] : [{
                   icon: 'gear',
                   onPress: openQuickSettings,
@@ -2000,6 +2075,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                     weaving={isFormatting}
                     onReviewChange={handleReviewChange}
                     onSave={saveReview}
+                    saveLabel={finalSaveLabel}
+                    saveNotice={saveNotice}
                     onExitReview={openReviewExit}
                     onRestart={handleRestartCapture}
                     transcript={transcript}
@@ -2051,8 +2128,15 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                   autoFocus={false}
                   onSwitchToVoice={handleVoiceCapturePress}
                   onEditTranscript={switchToTextMode}
-                  onOpenDetails={captureIntent === 'remembered' ? openRememberedDetails : undefined}
-                  onClear={handleClearTranscript}
+                  onOpenDetails={memory ? () => {
+                    Keyboard.dismiss();
+                    setShowRememberedDetailsSheet(true);
+                  } : undefined}
+                  onClear={() => {
+                    flushPending();
+                    Keyboard.dismiss();
+                    setConfirmClear(true);
+                  }}
                 />}
 
                 {showsDraftProgress ? (
@@ -2092,6 +2176,26 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       </View>
 
       <StandardBottomSheet
+        visible={confirmClear}
+        onClose={() => { if (!restartingCaptureRef.current) setConfirmClear(false); }}
+        title={t('recording.review.discard_title')}
+        subtitle={t('recording.review.discard_message')}
+        dismissBehavior={isRestartingCapture ? 'none' : 'pan'}
+        testID="capture-clear-sheet"
+        actions={{
+          primaryLabel: t('recording.review.discard_confirm'),
+          primaryVariant: 'danger',
+          onPrimary: handleClearTranscript,
+          primaryLoading: isRestartingCapture,
+          primaryTestID: 'capture-clear-confirm',
+          secondaryLabel: t('common.cancel'),
+          onSecondary: () => setConfirmClear(false),
+          secondaryDisabled: isRestartingCapture,
+          secondaryTestID: 'capture-clear-cancel',
+        }}
+      />
+
+      <StandardBottomSheet
         visible={reviewExitStep !== null}
         onClose={dismissReviewExit}
         title={t(reviewExitStep === 'confirm' ? 'recording.review.discard_title' : 'recording.review.exit_title')}
@@ -2127,11 +2231,11 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
       <StandardBottomSheet
         visible={captureIntent === 'remembered' && showRememberedDetailsSheet}
         bodyScrollEnabled={false}
-        onClose={() => setShowRememberedDetailsSheet(false)}
+        onClose={closeRememberedDetails}
         title={t('recording.remembered_profile.accordion_title')}
         actions={{
           primaryLabel: t('common.done'),
-          onPrimary: () => setShowRememberedDetailsSheet(false),
+          onPrimary: closeRememberedDetails,
           primaryDisabled: interactionDisabled || isPreparingRecording,
           primaryTestID: TID.Button.RememberedDreamDetailsDone,
         }}
@@ -2144,16 +2248,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <RememberedDreamProfileChips
-            presentation="form"
-            rememberedKind={rememberedKind}
-            approximatePeriod={rememberedApproximatePeriod}
-            strongestFragment={rememberedStrongestFragment}
-            disabled={interactionDisabled || isPreparingRecording}
-            onRememberedKindChange={setRememberedKind}
-            onApproximatePeriodChange={setRememberedApproximatePeriod}
-            onStrongestFragmentChange={setRememberedStrongestFragment}
-          />
+          <RememberedDreamProfileChips presentation="form" {...memoryControls} />
         </ScrollView>
       </StandardBottomSheet>
 
@@ -2177,6 +2272,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
 }
 
 const styles = StyleSheet.create({
+  skyFrame: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  compactNight: { ...StyleSheet.absoluteFill, transformOrigin: 'left 144px', transform: [{ scale: 1.65 }] },
   chatScrollContent: { flex: 1, minHeight: 0 },
   chatMainContent: { minHeight: 0 },
   chatBody: { minHeight: 0 },

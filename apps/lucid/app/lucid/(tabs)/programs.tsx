@@ -5,13 +5,14 @@ import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { lucidCardShade } from '@/apps/lucid/core/ui/artworkFade';
 import {
   LUCID_TAB_BAR_INSET,
   LucidCard,
   LucidProgressBar,
   LucidScreen,
 } from '@/apps/lucid/core/ui/LucidUI';
-import { getLucidPalette, LucidIcon, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { getLucidPalette, LucidIcon, LucidRadius, LucidScene, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import type { LucidTechnique } from '@/apps/lucid/core/lib/model';
@@ -265,8 +266,7 @@ export default function LucidProgramsScreen() {
               testID={`lucid-program-${id}-art`}
             />
             <LinearGradient
-              colors={['transparent', `${palette.backgroundDeep}80`, palette.backgroundDeep]}
-              locations={[0.08, 0.5, 1]}
+              {...lucidCardShade}
               pointerEvents="none"
               style={StyleSheet.absoluteFill}
             />
@@ -280,37 +280,38 @@ export default function LucidProgramsScreen() {
                     <Text style={[styles.suggested, { color: palette.accentOn }]}>{copy.suggested}</Text>
                   </View>
                 ) : hideReadyBecauseUnavailable ? null : (
-                  <View style={[styles.statusRow, { backgroundColor: `${palette.backgroundDeep}CC` }]}>
-                    <View style={[styles.statusDot, { backgroundColor: progress?.status === 'active' ? palette.accent : palette.textMuted }]} />
-                    <Text style={[styles.status, { color: progress?.status === 'active' ? palette.accent : palette.textSecondary }]}>{status}</Text>
+                  <View style={[styles.statusRow, { backgroundColor: `${LucidScene.shadow}CC` }]}>
+                    <View style={[styles.statusDot, { backgroundColor: progress?.status === 'active' ? LucidScene.accent : LucidScene.textSecondary }]} />
+                    <Text style={[styles.status, { color: progress?.status === 'active' ? LucidScene.accent : LucidScene.text }]}>{status}</Text>
                   </View>
                 )}
                 {unavailable ? (
                   <View
-                    style={[styles.statusRow, { backgroundColor: `${palette.backgroundDeep}CC` }]}
+                    style={[styles.statusRow, { backgroundColor: `${LucidScene.shadow}CC` }]}
                     testID={`lucid-program-${id}-unavailable`}
                   >
-                    <Text style={[styles.status, { color: palette.textSecondary }]}>{copy.unavailable}</Text>
+                    <Text style={[styles.status, { color: LucidScene.text }]}>{copy.unavailable}</Text>
                   </View>
                 ) : null}
               </View>
               <View style={styles.destinationBottom}>
                 <View style={styles.destinationTitleRow}>
                   <View style={styles.destinationCopy}>
-                    <Text style={[styles.title, { color: palette.text }]}>{program.title}</Text>
-                    <Text numberOfLines={1} style={[styles.expanded, { color: palette.textSecondary }]}>{program.expandedName}</Text>
+                    <Text style={[styles.title, { color: LucidScene.text }]}>{program.title}</Text>
+                    <Text numberOfLines={1} style={[styles.expanded, { color: LucidScene.text }]}>{program.expandedName}</Text>
                   </View>
-                  <Ionicons name="arrow-forward" size={LucidIcon.lg} color={palette.accent} />
+                  <Ionicons name="arrow-forward" size={LucidIcon.lg} color={LucidScene.accent} />
                 </View>
                 {recommended ? (
                   <Text
-                    style={[styles.why, { color: palette.textSecondary }]}
+                    style={[styles.why, { color: LucidScene.text }]}
                     testID={`lucid-program-${id}-why`}
                   >
                     {whyText}
                   </Text>
                 ) : null}
                 <LucidProgressBar
+                  onArtwork
                   accessibilityLabel={`${program.title}, ${completed} / ${program.sessions.length} ${copy.sessions}`}
                   value={completed / program.sessions.length}
                 />

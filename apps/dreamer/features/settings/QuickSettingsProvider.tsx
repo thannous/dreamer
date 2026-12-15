@@ -9,6 +9,8 @@ import { withUniwind } from 'uniwind';
 
 import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { QuickSettingsContext } from '@/apps/dreamer/features/settings/QuickSettingsContext';
+import { GuestSignInContext } from '@/apps/dreamer/core/navigation/GuestSignInContext';
+import { SIGN_IN_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useSubscription } from '@/shared/subscription/useSubscription';
 import { isSilentAccount } from '@/shared/subscription/silentAccount';
@@ -206,7 +208,7 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
   const pathname = usePathname();
   // The welcome owns its controls; a closed web drawer can overflow its viewport.
   const drawerDisabled = pathname === '/onboarding';
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const reducedMotion = useReducedMotion();
   const { width } = useWindowDimensions();
   const { colors, mode } = useTheme();
@@ -235,7 +237,7 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
 
   const showAccount = useCallback(() => {
     setOpen(false);
-    router.push(user ? '/settings?section=account' : '/settings?section=account&auth=signin');
+    router.push(user ? '/settings?section=account' : SIGN_IN_ROUTE);
   }, [user]);
   const showPlus = useCallback(() => {
     setOpen(false);
@@ -260,7 +262,9 @@ export function QuickSettingsProvider({ children }: React.PropsWithChildren) {
         <View className="flex-1" pointerEvents={visible ? 'none' : 'auto'}
           {...(Platform.OS === 'web' ? { 'aria-hidden': visible, inert: visible } : {})}
           accessibilityElementsHidden={visible} importantForAccessibility={visible ? 'no-hide-descendants' : 'auto'}>
-          {children}
+          <GuestSignInContext.Provider value={!user && !authLoading ? showAccount : undefined}>
+            {children}
+          </GuestSignInContext.Provider>
         </View>
         {!drawerDisabled ? (
           // The web drawer is positioned beyond the viewport while closed.

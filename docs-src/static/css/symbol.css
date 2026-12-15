@@ -12,19 +12,13 @@ html, body { overflow-x: hidden; }
     outline: 2px solid var(--oh-champagne-on);
     outline-offset: 3px;
 }
-/* Static night backdrop + film grain (no animated aurora, no orbs) */
+/* Keep the sky behind the page. A fixed full-screen grain layer would composite over each frame. */
 .aurora-bg {
     position: fixed; inset: 0; z-index: -1;
     background:
         radial-gradient(58rem 38rem at 88% -12%, rgba(234, 212, 180, 0.07), transparent 62%),
         radial-gradient(46rem 34rem at -8% -6%, var(--oh-veil), transparent 58%),
         var(--oh-ink);
-}
-.symbol-page::after {
-    content: '';
-    position: fixed; inset: 0; z-index: 90;
-    pointer-events: none; opacity: 0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
 }
 .symbol-page-main {
     position: relative;
@@ -36,6 +30,10 @@ html, body { overflow-x: hidden; }
     margin-inline: auto;
 }
 .symbol-breadcrumb {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    max-width: 100%;
     margin-bottom: auto;
     padding-top: 0;
     font-size: var(--oh-text-sm);
@@ -43,7 +41,15 @@ html, body { overflow-x: hidden; }
     letter-spacing: 0.03em;
     color: var(--symbol-quiet);
 }
-.symbol-breadcrumb a { color: var(--oh-ivory-80); transition: color var(--oh-normal) ease; }
+.symbol-breadcrumb::before {
+    content: "";
+    position: absolute;
+    inset: -2.5rem -6rem;
+    z-index: -1;
+    background: radial-gradient(ellipse, var(--oh-reading-shade) 35%, transparent 72%);
+    pointer-events: none;
+}
+.symbol-breadcrumb a { color: var(--oh-ivory); transition: color var(--oh-normal) ease; }
 .symbol-breadcrumb a:hover { color: var(--oh-champagne-on); }
 .symbol-breadcrumb .text-purple-400 { color: var(--symbol-rule); }
 .symbol-breadcrumb .text-dream-cream { color: var(--oh-ivory); }
@@ -92,11 +98,11 @@ html, body { overflow-x: hidden; }
     z-index: 1;
     pointer-events: none;
     background: linear-gradient(180deg,
-        rgba(8, 3, 15, 0.45) 0%,
-        rgba(8, 3, 15, 0.05) 32%,
-        rgba(8, 3, 15, 0.10) 55%,
+        rgba(3, 4, 13, 0.78) 0%, rgba(3, 4, 13, 0.38) 14%,
+        rgba(8, 3, 15, 0.02) 32%,
+        rgba(8, 3, 15, 0.02) 55%,
         rgba(9, 4, 19, 0.82) 88%,
-        var(--oh-ink) 100%);
+        var(--oh-ink) var(--fade-end, 100%));
 }
 .symbol-hero-overlay {
     position: absolute;
@@ -124,7 +130,11 @@ html, body { overflow-x: hidden; }
     inset: calc(-1 * var(--oh-space-16)) auto auto -10rem;
     width: 38rem;
     height: 15rem;
-    background: radial-gradient(ellipse, var(--oh-reading-shade) 8%, transparent 70%);
+    /* Shield the small category label even when a light crosses behind it. */
+    background:
+        radial-gradient(ellipse 10rem 4rem at 15rem calc(var(--oh-space-16) + var(--oh-control) / 2),
+            var(--oh-reading-shade) 22%, transparent),
+        radial-gradient(ellipse, var(--oh-reading-shade) 8%, transparent 70%);
 }
 .symbol-hero-chips { margin-bottom: var(--oh-space-2); }
 .symbol-chip {
@@ -702,8 +712,7 @@ a.symbol-chip:hover { color: var(--oh-ivory); text-decoration: underline; text-u
 }
 .symbol-hero--pack::after {
     inset: -1px;
-    background: linear-gradient(180deg, rgba(8, 3, 15, 0.45) 0%, rgba(8, 3, 15, 0.05) 32%,
-        rgba(8, 3, 15, 0.10) 55%, rgba(9, 4, 19, 0.82) 88%, var(--oh-ink) 98%, var(--oh-ink) 100%);
+    --fade-end: 98%;
 }
 /* A scene without its thumbnail yet: the published variation title is the label. */
 .atlas-scene.atlas-scene--text { grid-template-columns: minmax(0, 1fr) auto; padding: 0 1rem 0 1.25rem; min-height: 4rem; }
@@ -711,4 +720,89 @@ a.symbol-chip:hover { color: var(--oh-ivory); text-decoration: underline; text-u
     /* Reached by #scenes, the title line lands where a variation card lands (12rem),
        below the fixed navbar and section bar. */
     .symbol-hero--pack + .atlas .atlas-scenes { scroll-margin-top: 9.75rem; }
+}
+
+/* Two anchored textures and a single luminous engraving. The drawing is
+   sized against the full painting (including the crop), never the viewport. */
+.symbol-hero.symbol-living--running .slp-l {
+    transform: translate3d(calc(var(--slp-u, 0) * var(--near, 0%)), calc(var(--slp-v, 0) * var(--near, 0%)), 0);
+    transition: transform 620ms var(--oh-ease-out);
+}
+.slp-air {
+    position: absolute;
+    top: var(--wide-y);
+    left: var(--wide-x);
+    width: var(--wide-width);
+    aspect-ratio: 5 / 3;
+    translate: -50% -50%;
+    transform: translate3d(calc(var(--slp-u, 0) * -7%), calc(var(--slp-v, 0) * -6%), 0);
+}
+.symbol-hero[data-living-scene="portrait"] .slp-air {
+    top: var(--tall-y);
+    left: var(--tall-x);
+    width: var(--tall-width);
+}
+.symbol-living--running .slp-air { transition: transform 620ms var(--oh-ease-out); }
+.slp-mote, .slp-mote svg, .slp-flash {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.slp-mote { translate: 0 calc(-8svh * var(--slp-p, 0)); }
+.slp-mote svg {
+    fill: none;
+    stroke: url(#slp-ink);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1;
+    animation: slp-illuminate var(--cycle) ease-in-out var(--lag) infinite paused;
+}
+.slp-mote circle { fill: var(--oh-ivory); stroke: currentColor; }
+.slp-flash {
+    --flare: clamp(20px, 2.4vw, 46px);
+    opacity: 0;
+}
+.slp-flash::before, .slp-flash::after {
+    content: "";
+    position: absolute;
+    width: var(--flare);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, var(--oh-ivory) 6%, currentColor 12%, transparent 85%);
+}
+.slp-flash::after {
+    width: calc(var(--flare) * .68);
+    background: var(--oh-ivory);
+    clip-path: polygon(50% 0, 55% 40%, 60% 45%, 100% 50%, 60% 55%, 55% 60%, 50% 100%, 45% 60%, 40% 55%, 0 50%, 40% 45%, 45% 40%);
+}
+.slp-air[data-material="water"] .slp-flash::before { aspect-ratio: 4; width: calc(var(--flare) * 1.6); }
+.slp-air:is([data-material="water"], [data-material="wind"]) .slp-flash::after { aspect-ratio: 3; }
+.slp-air:is([data-material="blossom"], [data-material="leaf"]) .slp-flash::after {
+    width: calc(var(--flare) * .32);
+    background: linear-gradient(45deg, currentColor, var(--oh-ivory));
+    clip-path: none;
+    border-radius: 100% 0 90% 15%;
+    rotate: 14deg;
+}
+.slp-air:is([data-material="pollen"], [data-material="silk"], [data-material="dust"], [data-material="mist"]) .slp-flash::after {
+    width: calc(var(--flare) * .16);
+    border-radius: 50%;
+    clip-path: none;
+}
+.slp-air:is([data-material="ember"], [data-material="rain"]) .slp-flash::after { aspect-ratio: .42; rotate: 18deg; }
+.slp-air[data-material="crystal"] .slp-flash::after { rotate: 35deg; }
+.symbol-living--running .slp-mote svg { animation-play-state: running; }
+@keyframes slp-illuminate {
+    0%, 100% { opacity: .06; }
+    19% { opacity: .43; }
+    54% { opacity: .66; }
+    76% { opacity: .24; }
+}
+.symbol-hero:not(.symbol-living--running) :is(.slp-air, .slp-l, .slp-stage) { transition: none; }
+.symbol-living--reduced .slp-air { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .slp-air { display: none; }
+    .symbol-hero.symbol-living--running .slp-l { transform: none; transition: none; }
 }

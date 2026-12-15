@@ -1,6 +1,6 @@
 const { contextConversionLinkAttributes: conversionLink } = require('./conversion-link');
 const { getAndroidStoreUrl, getLanguageTag, getWebAppUrl, siteConfig } = require('../docs-site-config');
-const { renderReverie } = require('./reverie');
+const { explorationLinks, renderExploreLink } = require('./exploration');
 const { escapeHtml } = require('../docs-source-utils');
 
 function downloadAppLabel(lang) {
@@ -58,38 +58,13 @@ function renderLanguageDropdown({ entry, lang, locales }) {
     .join('\n');
 }
 
-function navLinkClass(isActive) {
-  return `${isActive ? 'text-dream-salmon' : 'hover:text-white'} transition-colors`;
-}
-
-// Primary nav destinations, rendered only when the destination exists in the
-// current language (collections unavailable in a language are hidden).
-function primaryNavLinks(context) {
-  const { lang, locale, hasRoute, routePath } = context;
-  return [
-    { pageId: 'blog.index', label: locale.resources, nav: 'resources' },
-    { pageId: 'guide.index', label: locale.dreamGuides, nav: 'guides' },
-    { pageId: 'guide.dictionary', label: locale.dreamDictionary, nav: 'dictionary' },
-    { pageId: 'page.about', label: locale.about, nav: 'about' },
-  ]
-    .filter((link) => hasRoute(link.pageId, lang))
-    .map((link) => ({ ...link, href: routePath(link.pageId) }));
-}
-
-function renderMobileMenuPanel(context) {
+function renderMobileMenuPanel(context, links) {
   const { entry, lang, locale, locales } = context;
-  const links = primaryNavLinks(context);
   const downloadLabel = downloadAppLabel(lang);
   const webAppHref = getWebAppUrl({ medium: 'nav' });
   const linkClass = 'block px-4 py-3 text-sm text-purple-100/80 hover:text-white hover:bg-white/5 transition-colors';
 
-  const navLinks = links
-    .map(
-      (link) =>
-        `                <a href="${link.href}" class="${linkClass}">${escapeHtml(link.label)}</a>`
-    )
-    .join('\n');
-
+  const navLinks = links.map(link => renderExploreLink(link, true)).join('\n');
   const langLinks = availableLanguages(entry)
     .map((candidate) => {
       const candidateLocale = locales[candidate];
@@ -113,10 +88,10 @@ function renderMobileMenuPanel(context) {
   ].join('\n');
 }
 
-function renderNavigation(context) {
+function renderNavigation(context, { searchButton, writeButton } = {}) {
   const { entry, lang, locale, locales, meta } = context;
   const dropdown = renderLanguageDropdown({ entry, lang, locales });
-  const links = primaryNavLinks(context);
+  const links = explorationLinks(context);
   const homeHref = lang === 'en' ? '/' : `/${lang}/`;
   const isBlogPremium = meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium');
   const downloadLabel = downloadAppLabel(lang);
@@ -125,16 +100,7 @@ function renderNavigation(context) {
   const languageLabel = languageSwitcherLabel(lang);
   const menuLabel = mobileMenuLabel(lang);
 
-  const desktopLinks = links
-    .map((link) => {
-      const linkClass =
-        link.nav === 'about'
-          ? 'noctalia-premium-action noctalia-premium-about hover:text-white transition-colors'
-          : navLinkClass(meta.activeNav === link.nav);
-      return `                <a href="${link.href}" class="${linkClass}">${escapeHtml(link.label)}</a>`;
-    })
-    .join('\n');
-
+  const desktopLinks = links.map(link => renderExploreLink(link)).join('\n');
   const navClasses = [
     'fixed w-full z-50 top-0 left-0 transition-colors duration-300 py-4 noctalia-premium-nav',
     isBlogPremium ? 'blog-premium-nav' : '',
@@ -143,14 +109,14 @@ function renderNavigation(context) {
     `    <nav class="${navClasses}" id="navbar" data-shrink-on-scroll="true" data-expanded-class="py-4" data-compact-class="py-2">`,
     '        <div class="noctalia-premium-nav-inner px-4 sm:px-8">',
     `            <a href="${homeHref}" class="flex items-center gap-2 min-w-max">`,
-    '                <i data-lucide="moon" class="w-6 h-6 text-dream-salmon"></i>',
+    '                <span class="noctalia-brand-mark" aria-hidden="true"></span>',
     '                <span class="noctalia-premium-brand-text font-serif text-2xl font-semibold tracking-wide text-dream-cream">Noctalia</span>',
     '            </a>',
     '            <div id="navDesktopLinks" class="noctalia-premium-links flex items-center text-sm font-sans text-purple-100/80">',
     desktopLinks,
     '            </div>',
+    ...(searchButton ? [searchButton] : []),
     '            <div class="noctalia-premium-nav-actions flex items-center gap-3">',
-    renderReverie(context),
     '                <div id="navDesktopLangDropdown" class="language-dropdown-wrapper relative">',
     `                    <button type="button" class="px-3 py-2 rounded-full text-sm text-purple-100/80 hover:text-white transition-colors flex items-center gap-2" aria-haspopup="true" aria-expanded="false" aria-label="${escapeHtml(languageLabel)}" id="languageDropdownButton">`,
     '                        <i data-lucide="languages" class="w-4 h-4"></i>',
@@ -163,13 +129,14 @@ function renderNavigation(context) {
     '                </div>',
     `                <a${conversionLink(context, 'nav-desktop', 'play')} href="${storeHref}" class="noctalia-premium-download rounded-full px-4 py-2 text-sm font-semibold transition-colors" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(downloadLabel)}</a>`,
     `                <a${conversionLink(context, 'nav-desktop', 'web')} href="${webAppHref}" class="noctalia-premium-download noctalia-premium-webapp rounded-full px-4 py-2 text-sm font-semibold transition-colors" rel="noopener">${escapeHtml(locale.webAppCta)}</a>`,
+    ...(writeButton ? [writeButton] : []),
     `                <button id="mobileMenuButton" type="button" aria-controls="mobileMenuPanel" class="p-2 text-purple-100/80 hover:text-white transition-colors" aria-label="${escapeHtml(menuLabel)}" aria-expanded="false">`,
     '                    <i data-lucide="menu" id="mobileMenuIcon" class="w-5 h-5"></i>',
     '                </button>',
     '            </div>',
     '        </div>',
     '        <div id="mobileMenuBackdrop" class="hidden mobile-menu-backdrop" aria-hidden="true"></div>',
-    renderMobileMenuPanel(context),
+    renderMobileMenuPanel(context, links),
     '    </nav>',
   ].join('\n');
 }

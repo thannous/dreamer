@@ -31,7 +31,10 @@ export async function runLucidVisualJourney({ browser, base, output, revision, o
     await viewport.set({ width: 390, height: 844 });
     if (onboarding) {
     await goto('/lucid/onboarding', 'light');
-    check('Fresh onboarding opens at step 1', (await observe()).includes('Étape 1 / 4'));
+    await shot('00-intro-light');
+    await tab.playwright.getByTestId('lucid-intro-moon-right').click();
+    await tab.playwright.getByTestId('lucid-intro-continue').click();
+    check('First choices open after finding the moon', (await observe()).includes('Étape 1 / 4'));
     await shot('01-onboarding-light');
     await tab.playwright.getByRole('radio', { name: /^Mieux remarquer/ }).click();
     await observe();
@@ -124,15 +127,9 @@ export async function runLucidVisualJourney({ browser, base, output, revision, o
     const notes = ['Fixture Lucid : un jardin calme et une porte lumineuse.', 'Fixture Lucid : je traverse le jardin et je remarque la porte lumineuse.'];
     for (const note of notes) {
       await goto('/lucid/morning', 'light');
-      await tab.playwright.getByRole('radio', { name: /Écrire Notez/ }).click();
-      await observe();
       await tab.playwright.getByRole('textbox', { name: 'Écrivez ce qui reste', exact: true }).fill(note);
       await observe();
-      await press('Continuer');
-      await tab.playwright.getByRole('radio', { name: /Non entendue/ }).click();
-      await observe();
-      await press('Continuer');
-      await press('Enregistrer la capture');
+      await press('Enregistrer le rêve');
       await new Promise(r => setTimeout(r, 500));
     }
     await goto('/lucid/journal', 'light');

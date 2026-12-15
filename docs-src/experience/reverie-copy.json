@@ -1,6 +1,7 @@
 {
   "fr": {
-    "launch": "Rêver",
+    "launch": "Lire un rêve illustré",
+    "scenes": "Voir les scènes en plein écran",
     "close": "Fermer",
     "previous": "Rêve précédent",
     "next": "Rêve suivant",
@@ -37,7 +38,8 @@
     ]
   },
   "en": {
-    "launch": "Dream",
+    "launch": "Read an illustrated dream",
+    "scenes": "View scenes in full screen",
     "close": "Close",
     "previous": "Previous dream",
     "next": "Next dream",
@@ -74,7 +76,8 @@
     ]
   },
   "es": {
-    "launch": "Soñar",
+    "launch": "Leer un sueño ilustrado",
+    "scenes": "Ver las escenas a pantalla completa",
     "close": "Cerrar",
     "previous": "Sueño anterior",
     "next": "Sueño siguiente",
@@ -111,7 +114,8 @@
     ]
   },
   "de": {
-    "launch": "Träumen",
+    "launch": "Einen illustrierten Traum lesen",
+    "scenes": "Szenen im Vollbild ansehen",
     "close": "Schließen",
     "previous": "Voriger Traum",
     "next": "Nächster Traum",
@@ -148,7 +152,8 @@
     ]
   },
   "it": {
-    "launch": "Sogna",
+    "launch": "Leggi un sogno illustrato",
+    "scenes": "Guarda le scene a schermo intero",
     "close": "Chiudi",
     "previous": "Sogno precedente",
     "next": "Sogno successivo",
@@ -185,7 +190,8 @@
     ]
   },
   "pt-br": {
-    "launch": "Sonhar",
+    "launch": "Ler um sonho ilustrado",
+    "scenes": "Ver as cenas em tela cheia",
     "close": "Fechar",
     "previous": "Sonho anterior",
     "next": "Próximo sonho",

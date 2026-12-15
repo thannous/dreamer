@@ -17,17 +17,17 @@ type Props = {
 export function BreathGauge({ progress, remainingSec, compact = false }: Props) {
   return (
     <View className={`w-full ${compact ? 'gap-1 px-4' : 'gap-4 px-8'}`}>
+      <Text
+        variant={compact ? 'h1' : 'display'}
+        className="text-center">
+        {remainingSec > 0 ? remainingSec : '·'}
+      </Text>
       <View className="h-2 w-full overflow-hidden rounded-full bg-ink-panel">
         <View
           className="h-full rounded-full bg-champagne"
           style={{ width: `${Math.min(100, Math.max(0, progress * 100))}%` }}
         />
       </View>
-      <Text
-        variant={compact ? 'h1' : 'display'}
-        className="text-center">
-        {remainingSec > 0 ? remainingSec : '·'}
-      </Text>
     </View>
   );
 }

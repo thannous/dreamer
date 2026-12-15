@@ -1,13 +1,19 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { EmptyIllustration } from '@/components/atmosphere/EmptyIllustration';
+import { Beat } from '@/components/atmosphere/Beat';
+import { PracticeCue, PracticePortal, usePortalSize } from '@/components/session/PracticePortal';
+import { NarrationControl } from '@/components/narration';
+import { MixEditor } from '@/components/studio/MixEditor';
+import { isGuidedSession } from '@/content/narration';
+import { decodeMix, initialMix, isSilentMix, isSoundMix } from '@/lib/soundMix';
 import { PlayerControls } from '@/components/player/PlayerControls';
 import { ProgressScrubber } from '@/components/player/ProgressScrubber';
 import { BackLink, Button, Chip, Rule, Text } from '@/components/ui';
 import { WorldScene } from '@/components/worlds';
-import { SESSION_BY_ID } from '@/content/sessions';
+import { isFreeTimer, isStory, SESSION_BY_ID } from '@/content/sessions';
 import { Atmosphere, Themes } from '@/constants/theme';
 import { resolveAccessibleWorld } from '@/constants/worlds';
 import { useTranslation } from '@/context/LanguageContext';
@@ -17,32 +23,46 @@ import { useSubscription } from '@/context/SubscriptionContext';
 import { usePlayerCommands, usePlayerState, usePlayerProgress } from '@/context/PlayerContext';
 import { useWorld } from '@/context/WorldContext';
 import { useWorldPurchases } from '@/context/WorldPurchaseContext';
-import { FADE_TIMERS, formatTime } from '@/lib/audio';
+import { availableFadeTimers, formatTime } from '@/lib/audio';
 import type { TranslationKey } from '@/lib/i18n';
 import { isSessionIncludedInOwnedWorld } from '@/lib/worldJourneys';
 
 export default function PlayerScreen() {
-  const { id, worldId: worldParam } = useLocalSearchParams<{
+  const { id, worldId: worldParam, intent, mix: encodedMix } = useLocalSearchParams<{
     id: string;
     worldId?: string;
+    intent?: 'resume' | 'start';
+    mix?: string;
   }>();
   const { t } = useTranslation();
   const router = useRouter();
-  const [timerExpanded, setTimerExpanded] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [guided, setGuided] = useState(true);
+  const { height, fontScale } = useWindowDimensions();
+  const size = usePortalSize();
+  const compact = height < 750 || fontScale > 1.15;
   const { loaded, progress } = useLibrary();
-  const { gateForSession, gateForTimer, openPaywall } = useSubscription();
+  const { gateForSession, openPaywall } = useSubscription();
   const state = usePlayerState();
   const commands = usePlayerCommands();
   const player = { ...state, ...commands };
   const { world: selectedWorld } = useWorld();
   const { loaded: worldPurchasesLoaded, isWorldOwned } = useWorldPurchases();
   const requestedWorld = resolveAccessibleWorld([worldParam, selectedWorld.id], isWorldOwned);
-  const world = resolveAccessibleWorld([player.worldId, requestedWorld.id], isWorldOwned);
+  const sameSession = player.session?.id === id;
+  // The mini-player reopens its own controls. A deliberate start from a
+  // different world must switch both the artwork and the underlying tracks.
+  const freshTimer = intent === 'start' && !!id && isFreeTimer(id);
+  const switchingWorld = sameSession && intent === 'resume' && worldParam != null &&
+    player.worldId != null && player.worldId !== requestedWorld.id;
+  const world = sameSession && !switchingWorld && !freshTimer
+    ? resolveAccessibleWorld([player.worldId, requestedWorld.id], isWorldOwned)
+    : requestedWorld;
   const worldColors = Themes[world.appearance];
   const worldAtmosphere = Atmosphere[world.appearance];
 
   const session = id ? SESSION_BY_ID[id] : undefined;
-  const alreadyOpen = player.session?.id === id;
+  const alreadyOpen = sameSession && !switchingWorld && !freshTimer;
   const startedSessionIdRef = useRef<string | null>(null);
 
   // Opening the screen starts the session; coming back to it from the mini
@@ -55,12 +75,15 @@ export default function PlayerScreen() {
   // hydrates, which would send an already-bought world through the session
   // gate and paywall.
   useEffect(() => {
-    if (!id || !session) return;
+    if (!id || !session || startedSessionIdRef.current === id) return;
+    if (intent === 'resume' && !worldPurchasesLoaded) return;
     if (alreadyOpen) {
       startedSessionIdRef.current = id;
+      // Only a deliberate Resume command should start a paused handle.
+      // Opening the mini-player merely shows its controls.
+      if (intent === 'resume' && state.status === 'paused') commands.toggle();
       return;
     }
-    if (startedSessionIdRef.current === id) return;
     if (!loaded || !worldPurchasesLoaded) return;
     if (!isSessionIncludedInOwnedWorld(requestedWorld.id, session.id, isWorldOwned)) {
       const gate = gateForSession(session);
@@ -70,18 +93,30 @@ export default function PlayerScreen() {
       }
     }
     startedSessionIdRef.current = id;
-    player.open(id, progress[id]?.positionSec ?? 0, requestedWorld.id);
-    // Opening is scoped to the route; hydration and rights are resolved first.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const saved = freshTimer ? undefined : progress[id];
+    const start = switchingWorld ? 'current' : saved?.positionSec ?? 0;
+    const mix = freshTimer ? decodeMix(encodedMix) : saved?.listening?.mix;
+    if (isSoundMix(mix) && !switchingWorld) {
+      commands.open(id, start, requestedWorld.id, saved?.listening, mix);
+    } else {
+      commands.open(id, start, requestedWorld.id, saved?.listening);
+    }
   }, [
     alreadyOpen,
+    encodedMix,
+    freshTimer,
+    commands,
     gateForSession,
     id,
+    intent,
     isWorldOwned,
     loaded,
     openPaywall,
+    progress,
     requestedWorld.id,
     session,
+    state.status,
+    switchingWorld,
     worldPurchasesLoaded,
   ]);
 
@@ -104,6 +139,7 @@ export default function PlayerScreen() {
     );
   }
 
+  const narrated = isGuidedSession(session.id);
   const playing = player.status === 'playing';
   const loading = player.status === 'loading';
 
@@ -134,7 +170,10 @@ export default function PlayerScreen() {
             </Text>
             <Button
               label={t('library.persistence.retry')}
-              onPress={() => player.open(session.id, progress[session.id]?.positionSec ?? 0, world.id)}
+              onPress={() => {
+                const saved = freshTimer ? undefined : progress[session.id];
+                player.open(session.id, saved?.positionSec ?? 0, world.id, saved?.listening, player.mix);
+              }}
             />
           </View>
         </View>
@@ -143,35 +182,38 @@ export default function PlayerScreen() {
   }
 
   return (
-    // The selected world is the player artwork. Its dedicated trainer scene is
-    // a deeper continuation of the journey card, rather than an unrelated
-    // generic video or a second competing illustration.
-    <WorldScene world={world} artwork="trainer" scrimStrength={1.18}>
+    <WorldScene world={world} artwork="trainer" video={session.categorySlug === 'sleep' ? 'sleep' : 'player'}
+      quietGround={guided} scrimStrength={1.18}>
         <View testID={TID.Screen.Player} className="flex-1">
-          {/* Essential transport stays visible throughout the practice. */}
-          <View className="px-gutter pt-2" style={{ zIndex: 3 }}>
+          <View className="min-h-12 flex-row flex-wrap items-center justify-between gap-x-4 px-gutter py-2">
             <BackLink
               testID={TID.Button.PlayerClose}
               label={t('player.minimize')}
               iconColor={worldColors.accentText}
               fallbackHref="/(drawer)/(tabs)"
             />
+            <Pressable testID="btn.player.guide" accessibilityRole="button"
+              accessibilityState={{ expanded: guided }}
+              className="min-h-12 justify-center active:opacity-70"
+              onPress={() => setGuided((value) => !value)}>
+              <Text variant="bodySm" tone="accent">
+                {t(guided ? 'session.hideGuide' : 'session.showGuide')}
+              </Text>
+            </Pressable>
           </View>
-
-          {/* Keep space for the artwork above the accessible controls. */}
-          <View
-            className="flex-1"
-            pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-
-          <View className="max-h-[72%] pb-4">
-            <ScrollView
-              contentContainerClassName="gap-5 px-gutter pb-4"
-              showsVerticalScrollIndicator={false}>
-              <Text variant="h2">{t(`session.${session.id}.title` as TranslationKey)}</Text>
-
+          <ScrollView contentContainerClassName="grow justify-end px-gutter pb-4"
+            showsVerticalScrollIndicator={false}>
+            <View className={`w-full max-w-md grow justify-end self-center ${compact ? 'gap-1' : 'gap-3'}`}>
+              <Beat rank={0} className={guided ? 'grow items-center justify-center gap-3 pt-2' : 'hidden'}>
+                {guided ? (
+                  <PracticePortal session={session} appearance={world.appearance}
+                    size={Math.min(size, compact ? 125 : isStory(session.id) ? 152 : narrated ? 196 : 238)}
+                    testID="player.artwork" />
+                ) : null}
+                {guided && !narrated ? <PracticeCue session={session} testID="player.cue" /> : null}
+                <NarrationControl sessionId={session.id} hidden={!guided} />
+              </Beat>
+              <Text variant="chapter" className="text-center">{t(`session.${session.id}.title` as TranslationKey)}</Text>
               <PlayerPosition />
 
               <PlayerControls
@@ -183,60 +225,17 @@ export default function PlayerScreen() {
                 primaryIconColor={worldColors.textOnAccent}
               />
 
-              <View className="flex-row flex-wrap gap-x-2 gap-y-3 pt-2">
-                <Chip
-                  testID={TID.Button.PlayerSound}
-                  accessibilityRole="switch"
-                  accessibilityLabel={
-                    player.soundEnabled ? t('trainer.sound.on') : t('trainer.sound.off')
-                  }
-                  accessibilityState={{ checked: player.soundEnabled }}
-                  label={player.soundEnabled ? t('trainer.sound.on') : t('trainer.sound.off')}
-                  // An action, so never filled: the fill is kept for the one
-                  // chosen timer below. Filled, « Mute » read as a selected
-                  // option sitting next to it.
-                  selected={false}
-                  onPress={player.toggleSound}
-                />
-                <Chip
-                  testID="btn.player.timer"
-                  label={`${t('player.timer.label')} · ${player.fadeMinutes === null
-                    ? t('player.timer.none')
-                    : t('common.minutes', { count: player.fadeMinutes })}`}
-                  accessibilityState={{ expanded: timerExpanded }}
-                  onPress={() => setTimerExpanded((expanded) => !expanded)}
-                />
-              </View>
-
-              {timerExpanded ? (
-                <View className="flex-row flex-wrap gap-x-2 gap-y-3" testID="player.timer.options">
-                  <Chip
-                    label={t('player.timer.none')}
-                    selected={player.fadeMinutes === null}
-                    onPress={() => {
-                      player.setFadeTimer(null);
-                      setTimerExpanded(false);
-                    }}
-                  />
-                  {FADE_TIMERS.map((minutes) => (
-                    <Chip
-                      key={minutes}
-                      label={t('player.timer.minutes', { count: minutes })}
-                      selected={player.fadeMinutes === minutes}
-                      onPress={() => {
-                        setTimerExpanded(false);
-                        const gate = gateForTimer(minutes);
-                        if (gate.allowed) player.setFadeTimer(minutes);
-                        else openPaywall(gate.reason);
-                      }}
-                    />
-                  ))}
-                </View>
+              <PlayerOptions onEdit={() => setEditing(true)} />
+              {editing && sameSession ? (
+                <MixEditor appearance={world.appearance} initial={player.mix ?? initialMix(world.id, session.id)}
+                  close={() => setEditing(false)}
+                  apply={mix => {
+                    setEditing(false);
+                    player.open(session.id, 'current', world.id, undefined, mix);
+                  }} />
               ) : null}
-
-              <PlayerTimerRemaining />
-            </ScrollView>
-          </View>
+            </View>
+          </ScrollView>
         </View>
     </WorldScene>
   );
@@ -250,13 +249,87 @@ function PlayerPosition() {
   return <ProgressScrubber positionSec={positionSec} durationSec={durationSec} onSeek={seekTo} />;
 }
 
-function PlayerTimerRemaining() {
-  const { fadeRemainingSec } = usePlayerProgress();
-  const { t } = useTranslation();
-  if (fadeRemainingSec === null) return null;
+function PlayerOptions({ onEdit }: { onEdit: () => void }) {
+  const { t, language } = useTranslation();
+  const { gateForTimer, openPaywall } = useSubscription();
+  const [timerExpanded, setTimerExpanded] = useState(false);
+  const { positionSec, fadeRemainingSec } = usePlayerProgress();
+  const player = { ...usePlayerState(), ...usePlayerCommands() };
+  const remaining = Math.max(0, player.durationSec - positionSec);
+  const choices = availableFadeTimers(remaining);
+  const selectedMinutes = fadeRemainingSec === null ? null : player.fadeMinutes;
+  const silent = !!player.mix && isSilentMix(player.mix);
+  const scheduled = selectedMinutes !== null;
+  const interactive = scheduled || choices.length > 0;
+  // Seeking can bring the natural end ahead of an already selected timer.
+  const effective = Math.min(fadeRemainingSec ?? remaining, remaining);
+
   return (
-    <Text variant="caption" className="text-center">
-      {t('player.timer.remaining', { time: formatTime(fadeRemainingSec) })}
-    </Text>
+    <>
+      <View className="flex-row flex-wrap justify-center gap-x-2 gap-y-2 pt-2">
+        <Chip
+          testID={TID.Button.PlayerSound}
+          accessibilityRole="switch"
+          accessibilityLabel={t(silent ? 'studio.silence' : player.soundEnabled ? 'studio.mute' : 'studio.unmute')}
+          accessibilityState={{ checked: !silent && player.soundEnabled, disabled: silent }}
+          disabled={silent}
+          label={t(silent ? 'studio.silence' : player.soundEnabled ? 'studio.mute' : 'studio.unmute')}
+          // An action, so never filled: the fill is kept for the one
+          // chosen timer below. Filled, « Mute » read as a selected
+          // option sitting next to it.
+          selected={false}
+          onPress={player.toggleSound}
+        />
+        <Chip testID="btn.player.mix" label={t('studio.edit')}
+          disabled={player.status === 'loading'} onPress={onEdit} />
+        <Chip
+          testID="btn.player.timer"
+          label={`${t('player.timer.label')} · ${!scheduled
+            ? t('player.timer.none')
+            : t('common.minutes', { count: selectedMinutes })}`}
+          disabled={!interactive}
+          accessibilityState={{ expanded: interactive && timerExpanded, disabled: !interactive }}
+          onPress={() => setTimerExpanded((expanded) => !expanded)}
+        />
+      </View>
+
+      {timerExpanded && interactive ? (
+        <View className="flex-row flex-wrap gap-x-2 gap-y-3" testID="player.timer.options">
+          <Chip
+            label={t('player.timer.none')}
+            selected={!scheduled}
+            onPress={() => {
+              player.setFadeTimer(null);
+              setTimerExpanded(false);
+            }}
+          />
+          {choices.map((minutes) => (
+            <Chip
+              key={minutes}
+              label={t('player.timer.minutes', { count: minutes })}
+              selected={selectedMinutes === minutes}
+              onPress={() => {
+                setTimerExpanded(false);
+                const gate = gateForTimer(minutes);
+                if (gate.allowed) player.setFadeTimer(minutes);
+                else openPaywall(gate.reason);
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
+      {scheduled ? (
+        <Text testID="player.timer.stop" variant="caption" className="text-center">
+          {player.status === 'playing'
+            ? t('player.timer.stopAt', { time: stopTime(effective, language) })
+            : t('player.timer.paused', { time: formatTime(effective) })}
+        </Text>
+      ) : null}
+    </>
   );
+}
+
+function stopTime(seconds: number, language: string) {
+  const stop = new Date(Date.now() + seconds * 1000);
+  return stop.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
 }

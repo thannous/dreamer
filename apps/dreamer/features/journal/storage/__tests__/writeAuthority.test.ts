@@ -237,6 +237,37 @@ describe('Journal primary storage write authority', () => {
         : await restarted.getCachedRemoteDreams(scope);
       expect(result).toMatchObject({ status: 'loaded', value: changed });
       expect(JSON.parse(primaryValues.get(key)!)).toEqual([originalDream]);
+      if (result.status !== 'loaded') throw new Error('Expected the committed journal');
+      const history = Array.from({ length: 205 }, (_, i) => ({ id: String(i), role: 'user' as const, text: String(i) }));
+      const next = [{ ...originalDream, id: 2, chatHistory: history }, ...result.value];
+      const changes = () => Number(db.prepare('SELECT total_changes() AS n').get()!.n);
+      const before = changes();
+      if (target === 'journal') await restarted.saveDreams(next);
+      else await restarted.saveCachedRemoteDreams(next, scope);
+      expect(changes() - before).toBe(2);
+      expect(history).toHaveLength(205);
+      jest.resetModules();
+      const cold: typeof import('../real') = require('../real');
+      const persisted = target === 'journal' ? await cold.getSavedDreams() : await cold.getCachedRemoteDreams(scope);
+      expect(persisted).toMatchObject({ status: 'loaded', value: [
+        { id: 2, chatHistory: history.slice(-200) }, ...changed,
+      ] });
+      if (target === 'account-cache') {
+        const server = [{ ...originalDream, remoteId: 31, revisionId: 'v1', chatHistory: [] }];
+        await cold.saveServerDreamCheckpoint(server, scope);
+        await cold.saveCachedRemoteDreams(server, scope);
+        const accountB = 'user:other';
+        await cold.saveCachedRemoteDreams([{ ...server[0], captureOriginalTranscript: 'private' }], accountB);
+        jest.resetModules();
+        const refreshed: typeof import('../real') = require('../real');
+        await refreshed.getCachedRemoteDreams(scope);
+        await refreshed.getCachedRemoteDreams(accountB);
+        const checkpoint = await refreshed.getServerDreamCheckpoint(scope);
+        expect(checkpoint).toEqual(server);
+        const start = changes();
+        await refreshed.saveCachedRemoteDreams(checkpoint.slice(), scope);
+        expect(changes() - start).toBe(0);
+      }
       db.close();
     }
   );

@@ -4,7 +4,8 @@ describe('unsent chat drafts', () => {
   beforeEach(() => clearUnsentDrafts());
 
   it('keeps each draft under its own account and dream', () => {
-    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
+    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?', { text: 'La porte ?', category: 'symbols' });
+    expect(getChatDraft('user-1:client:dream-a').suggestion?.category).toBe('symbols');
     setUnsentDraft('user-2:client:dream-a', 'Une autre question');
     expect(getUnsentDraft('user-1:client:dream-a')).toBe('Pourquoi cette porte bleue ?');
     expect(getUnsentDraft('user-2:client:dream-a')).toBe('Une autre question');

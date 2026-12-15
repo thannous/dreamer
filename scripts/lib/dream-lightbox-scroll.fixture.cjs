@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const ts = require('typescript');
 const { JSDOM } = require('jsdom');
 const siteRequire = require('../../apps/site/dependencies');
 
@@ -14,11 +15,6 @@ test('an open dream preserves native touch and wheel scrolling while the backgro
     <p class="oh-dream-excerpt">A house.</p><p class="oh-dream-rest">An unknown staircase.</p>
     <ul class="oh-dream-symbols"><li>House</li></ul><button class="oh-dream-open">Open</button>
   </article></section>`, { url: 'https://example.org', pretendToBeVisual: true });
-  // JSDOM has no matchMedia; Lenis 1.3.27 reads prefers-reduced-motion when it
-  // is constructed. A browser without that preference answers like this.
-  dom.window.matchMedia = query => ({
-    matches: false, media: query, addEventListener() {}, removeEventListener() {},
-  });
   const saved = {};
   for (const key of ['window', 'document', 'HTMLElement', 'Window', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) {
     saved[key] = Object.getOwnPropertyDescriptor(globalThis, key);
@@ -35,18 +31,21 @@ test('an open dream preserves native touch and wheel scrolling while the backgro
   try {
     const { default: Lenis } = siteRequire('lenis');
     lenis = new Lenis({ autoResize: false, autoRaf: false });
-    const source = fs.readFileSync(path.join(__dirname, '../../docs-src/experience/experience.js'), 'utf8');
-    // Stop at the next function. The old end marker was the Waking comment,
-    // removed when that section became initCapture. A missing marker used to
-    // slice through later code that closes over `tier`.
-    const start = source.indexOf('const initLightbox =');
-    const end = source.indexOf('const initCapture =');
-    if (start < 0 || end <= start) throw new Error('dream lightbox fixture could not slice initLightbox');
-    const lightbox = source.slice(start, end);
+    // Read the declaration itself so reordering or removing adjacent scenes
+    // cannot change the code exercised by the real Lenis integration.
+    const filename = path.join(__dirname, '../../docs-src/experience/experience.js');
+    const file = ts.createSourceFile(filename, fs.readFileSync(filename, 'utf8'), ts.ScriptTarget.Latest);
+    const statement = file.statements.find(node =>
+      ts.isVariableStatement(node) && node.declarationList.declarations.some(
+        ({ name }) => ts.isIdentifier(name) && name.text === 'initLightbox'
+      )
+    );
+    assert(statement, 'expected a top-level initLightbox declaration');
+    const lightbox = statement.getText(file);
     const init = new Function('document', 'window', 'Image', 'Event', 'activeLenis', 'EASE_FILM', `${lightbox}; return initLightbox;`)(
       dom.window.document, dom.window, dom.window.Image, dom.window.Event, lenis, 'ease'
     );
-    init({ pause() {}, resume() {} });
+    init();
     dom.window.document.querySelector('.oh-dream-open').click();
     const panel = dom.window.document.querySelector('.oh-lightbox-panel');
     assert(panel);

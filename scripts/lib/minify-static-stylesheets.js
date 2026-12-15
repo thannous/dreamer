@@ -37,9 +37,14 @@ function minifyStaticStylesheets(outputDir) {
   const shell = esbuild.transformSync(shared, { loader: 'css', minify: true });
   fs.appendFileSync(path.join(outputDir, 'css/styles.min.css'), shell.code);
 
+  // Bundle shared scene styles into the three indexes without another blocking request.
+  const scene = fs.readFileSync(path.join(outputDir, 'css/system/guide-scene.css'), 'utf8');
   for (const relativePath of MINIFIED_STYLESHEETS) {
     const filePath = path.join(outputDir, relativePath);
-    const { code } = esbuild.transformSync(fs.readFileSync(filePath, 'utf8'), {
+    const base = ['css/guides.css', 'css/dictionary.css', 'css/blog-premium.css'].includes(relativePath) ? scene : '';
+    const reading = relativePath === 'css/blog-article.css'
+      ? fs.readFileSync(path.join(outputDir, 'css/system/reading.css'), 'utf8') : '';
+    const { code } = esbuild.transformSync([base, fs.readFileSync(filePath, 'utf8'), reading].join('\n'), {
       loader: 'css',
       minify: true,
       legalComments: 'none',

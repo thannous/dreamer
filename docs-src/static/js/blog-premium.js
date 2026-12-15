@@ -4,7 +4,9 @@
   const prevButton = document.querySelector('[data-carousel-prev]');
   const nextButton = document.querySelector('[data-carousel-next]');
   const articlesGrid = document.querySelector('#articlesGrid');
-  const nonArticleGridItems = Array.from(document.querySelectorAll('#articlesGrid > :not(.article-card)'));
+  const featured = document.querySelector('.blog-premium-carousel');
+  const latest = document.querySelector('.blog-premium-latest-heading');
+  const emptySearch = document.querySelector('#emptySearch');
   const searchInput = document.querySelector('#blogSearch');
   const filterButtons = Array.from(document.querySelectorAll('#categoryFilters .filter-chip'));
   const sortButton = document.querySelector('#sortButton');
@@ -91,7 +93,7 @@
     const sorted = activeSort === 'recent'
       ? articles
       : [...articles].sort((a, b) => direction * (a.minutes - b.minutes));
-    articlesGrid.append(...sorted.map(({ card }) => card), ...nonArticleGridItems);
+    articlesGrid.append(...sorted.map(({ card }) => card));
   };
 
   const setHidden = (item, hidden) => {
@@ -119,10 +121,15 @@
       if (visible) visibleCount += 1;
     });
 
-    nonArticleGridItems.forEach((item) => setHidden(item, controlsActive));
+    // Keep filters stationary when browsing by category. Only a text search
+    // starts in the header, above the editorial selection.
+    if (featured) featured.hidden = Boolean(query);
+    if (latest) latest.hidden = Boolean(query);
+    if (emptySearch) emptySearch.hidden = visibleCount > 0;
     if (resultsCount && resultsNumber) {
       resultsNumber.textContent = String(visibleCount);
-      resultsCount.classList.toggle('hidden', !controlsActive);
+      resultsCount.tabIndex = -1;
+      resultsCount.hidden = !controlsActive;
     }
   };
 
@@ -135,11 +142,21 @@
     });
   });
 
-  if (searchInput && !searchInput.hasAttribute('aria-label')) {
-    searchInput.setAttribute('aria-label', searchInput.placeholder);
-  }
   searchInput?.addEventListener('input', applyArticleControls);
-  resultsCount?.setAttribute('role', 'status');
+  searchInput?.addEventListener('keydown', (event) => {
+    if (event.isComposing || !searchInput.value) return;
+    if (event.key === 'Enter' && resultsCount && !resultsCount.hidden) {
+      // Dismiss the mobile keyboard and place the count above the first match.
+      event.preventDefault();
+      resultsCount.focus({ preventScroll: true });
+      resultsCount.scrollIntoView({ block: 'start', behavior: prefersReducedMotion.matches ? 'instant' : 'smooth' });
+      return;
+    }
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    searchInput.value = '';
+    applyArticleControls();
+  });
 
   const setSortOpen = (open) => {
     sortMenu?.classList.toggle('hidden', !open);

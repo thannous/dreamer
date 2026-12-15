@@ -11,8 +11,8 @@ import {
   triggerAnalysisWorker,
   type AnalysisJobRow,
 } from '../api/services/analysisJobs.ts';
-import { keepStoredDreamClass, loadKnownDreamSymbols, runDreamAnalysis } from '../api/services/dreamAnalysis.ts';
-import { classifyClaudeError, textAnalysisFailureCode } from '../api/services/claude.ts';
+import { analysisCredentials, keepStoredDreamClass, loadKnownDreamSymbols, runDreamAnalysis } from '../api/services/dreamAnalysis.ts';
+import { classifyTextError, textAnalysisFailureCode } from '../api/services/claude.ts';
 import { ProviderCircuitOpenError } from '../api/lib/providerCircuit.ts';
 import { isTerminalTextAnalysisFailure } from '../api/lib/textAnalysisRefund.ts';
 import {
@@ -147,7 +147,7 @@ export const requeueJob = async (
 };
 
 export const serializeAnalysisJobError = (error: unknown) => {
-  const classified = classifyClaudeError(error);
+  const classified = classifyTextError(error);
   const errorCode = textAnalysisFailureCode(error);
   // Retrying a service attempt is safe: every mutation is guarded on status=running.
   // Refund authority remains the independent SQL allowlist at terminal failure.
@@ -294,7 +294,7 @@ export const processAnalysisJob = async (input: {
         }).catch(() => console.warn('[analysis-job-worker] Early illustration admission unavailable'))
       : undefined;
     const reading = prepared ?? await runDreamAnalysis({
-      anthropicApiKey: Deno.env.get('ANTHROPIC_API_KEY')?.trim(),
+      ...analysisCredentials(job.request_payload?.aiConsentVersion),
       transcript: resolvedTranscript.promptTranscript,
       truncatedForPrompt: resolvedTranscript.truncatedForPrompt,
       lang,

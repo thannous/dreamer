@@ -9,6 +9,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamThemeLabel, getDreamTypeLabel } from '@/apps/dreamer/core/dream/labels';
 import { formatLocaleDate } from '@/apps/dreamer/core/lib/dateUtils';
+import { repeatsOpening } from '@/apps/dreamer/core/lib/textPreview';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { areDreamMemoryMetadataEqual, getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
 import { getShownDreamType, isRememberedDream, isRecurringDream } from '@/apps/dreamer/features/journal/filters';
@@ -357,7 +358,7 @@ export const DreamCard = memo(function DreamCard({
   const hyphenateTitle = shouldHyphenateTitle(dream.title);
   const readingText = (
     <>
-      <Text
+      {repeatsOpening(dream.title, dream.transcript) ? null : <Text
         key={`title-${fontScale}`}
         allowFontScaling={false}
         {...(hyphenateTitle ? { lang: currentLang ?? 'en' } : null)}
@@ -367,7 +368,7 @@ export const DreamCard = memo(function DreamCard({
       >
         {/* A dream saved without a name still has a heading the card can be found by. */}
         {dream.title.trim() || t('journal.detail.untitled_dream')}
-      </Text>
+      </Text>}
       {/* The arrow's column is kept even when the dream fits, so the text never rewraps once measured. */}
       <View className="flex-row items-end gap-1">
       <View className="relative min-w-0 flex-1">
@@ -380,8 +381,9 @@ export const DreamCard = memo(function DreamCard({
         onLayout={(event) => {
           // A page hidden behind another route (on the web) lays its cards out at zero
           // size: keep the last real measure instead of rendering the card twice.
-          if (event.nativeEvent.layout.height <= 0) return;
-          const overflows = event.nativeEvent.layout.height > 3 * 22 * compactTextScale + 1;
+          const { width, height } = event.nativeEvent.layout;
+          if (width <= 0 || height <= 0) return;
+          const overflows = height > 3 * 22 * compactTextScale + 1;
           setReading((previous) => previous.canExpand === overflows ? previous : { ...previous, canExpand: overflows });
         }}>
         {transcriptPreview}
@@ -408,9 +410,10 @@ export const DreamCard = memo(function DreamCard({
   const metadata = (
     <View key={`metadata-${fontScale}`} className="flex-row flex-wrap items-center gap-x-3 gap-y-1 pt-1" testID={testID && `journal.metadata.${testID}`}
       onLayout={(event) => {
-        // A page hidden behind another route (on the web) lays its cards out at zero size.
-        const { height } = event.nativeEvent.layout;
-        if (height > 0) setMetadataHeight((previous) => previous === height ? previous : height);
+        // A retained web page can report zero width but *positive* height:
+        // its labels have wrapped one character per line behind another route.
+        const { width, height } = event.nativeEvent.layout;
+        if (width > 0 && height > 0) setMetadataHeight((previous) => previous === height ? previous : height);
       }}>
       <Text allowFontScaling={false} style={captionStyle} className="min-w-0 shrink font-sans-medium text-[12px] leading-[18px] text-illustration-text">{typeLabel}</Text>
       {themeLabel ? <Text allowFontScaling={false} style={captionStyle} className={labelClass}>{themeLabel}</Text> : null}
@@ -556,8 +559,10 @@ export const DreamCard = memo(function DreamCard({
         {/* In-flow backing grows with the dream's text; the card grows past 9:16 only when unfolded. */}
         <View className="gap-2 bg-illustration-scrim px-6 pb-6" testID={testID && `journal.text.${testID}`}
           onLayout={(event) => {
-            const { height } = event.nativeEvent.layout;
-            if (height <= 0 || expanded) return;
+            const { width, height } = event.nativeEvent.layout;
+            // The backing can keep its horizontal padding even when the
+            // hidden screen has no room for a single character.
+            if (width <= 2 * READING_INSET || height <= 0 || expanded) return;
             foldedReading.current = height;
             if (!hasImage) setFoldedReadingHeight((previous) => previous === height ? previous : height);
           }}>
@@ -579,7 +584,7 @@ export const DreamCard = memo(function DreamCard({
   if (prev.onToggleFavorite !== next.onToggleFavorite) return false;
   if (prev.testID !== next.testID) return false;
   if (prev.dateLabel !== next.dateLabel) return false;
-  if (prev.variant !== next.variant) return false;
+  if (prev.variant !== next.variant || prev.maxHeight !== next.maxHeight) return false;
   if (prev.glow !== next.glow) return false;
   if (prev.onGlowDone !== next.onGlowDone) return false;
 

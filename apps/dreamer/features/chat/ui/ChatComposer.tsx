@@ -18,6 +18,7 @@ export type ChatComposerHandle = {
 type ChatComposerProps = {
   /** The account and dream the unsent text belongs to; it comes back when the conversation reopens. */
   draftKey?: string;
+  onPersonalDraftChange?: (active: boolean) => void;
   onSendText: (text: string, suggestion?: ChatSuggestion, clientRequestId?: string) => void;
   /** While this card owns the retry, leave the input free for another question. */
   retryRequestId?: string;
@@ -36,7 +37,7 @@ type ChatComposerProps = {
 };
 
 export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(function ChatComposer(
-  { draftKey, onSendText, retryRequestId, placeholder, isLoading, submitting, isDisabled, transcriptionLocale, footer, header, hideInput = false,
+  { draftKey, onPersonalDraftChange, onSendText, retryRequestId, placeholder, isLoading, submitting, isDisabled, transcriptionLocale, footer, header, hideInput = false,
     contentMaxWidth },
   ref
 ) {
@@ -44,6 +45,10 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
   const draft = retryRequestId && stored.clientRequestId === retryRequestId ? EMPTY_DRAFT : stored;
   const [pending, setPending] = useState<ChatSuggestion>();
   const [recording, setRecording] = useState(false);
+  const hasPersonalDraft = !canReplaceDraft(draft);
+  useEffect(() => {
+    onPersonalDraftChange?.(hasPersonalDraft);
+  }, [hasPersonalDraft, onPersonalDraftChange]);
   const storedKeyRef = useRef(draftKey);
 
   useEffect(() => {
@@ -52,7 +57,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       setUnsentDraft(storedKeyRef.current, '');
     }
     storedKeyRef.current = draftKey;
-    if (draftKey) setUnsentDraft(draftKey, stored.text, stored.suggestion, stored.clientRequestId);
+    if (draftKey) setUnsentDraft(draftKey, canReplaceDraft(stored) ? '' : stored.text, stored.suggestion, stored.clientRequestId);
   }, [stored, draftKey]);
 
   useImperativeHandle(ref, () => ({
@@ -70,7 +75,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       if (stored.text.trim() !== text || stored.clientRequestId === clientRequestId) return;
       // Navigation may unmount us before the next effect. Save the id before
       // the network request, alongside the exact draft it belongs to.
-      if (draftKey) setUnsentDraft(draftKey, stored.text, stored.suggestion, clientRequestId);
+      if (draftKey) setUnsentDraft(draftKey, canReplaceDraft(stored) ? '' : stored.text, stored.suggestion, clientRequestId);
       setDraft({ ...stored, clientRequestId });
     },
     clearSentText: (sentText, clientRequestId) => {

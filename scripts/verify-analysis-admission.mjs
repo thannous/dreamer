@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { mock } from 'node:test';
 const { PGlite } = createRequire(import.meta.url)('@electric-sql/pglite');
 const db = new PGlite();
 try {
@@ -27,6 +28,9 @@ try {
     where n.nspname='public' and p.proname='claim_ai_analysis_admission'`)).rows;
   assert.deepEqual(signatures, [{ arguments: functionContract.identityArguments, result: functionContract.result }],
     'admission manifest RPC signature must match migrated schema');
+  // PGlite reads Date.now() for clock_timestamp(). A real ten-minute
+  // boundary between these claims would give the actor a new window.
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-01-15T12:09:59.999Z') });
   const actor = 'a'.repeat(64);
   const key = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
   const claim = async (n, who = actor, daily = 20) => (await db.query(`select public.claim_ai_analysis_admission($1,'analyze_dream',$2,600,2,300,$3) r`, [who, key(n), daily])).rows[0].r;
@@ -58,6 +62,15 @@ try {
   // Retention also runs on denied claims, without retaining raw request IDs.
   assert.equal((await db.query(`select count(*)::int n from private.ai_analysis_admissions where admitted_at<now()-interval '7 days'`)).rows[0].n, 0);
   assert.equal((await db.query(`select column_name from information_schema.columns where table_schema='private' and table_name='ai_analysis_admissions' and column_name='request_id'`)).rows.length, 0);
+
+  // Cross the boundary explicitly. The denied request now takes a fresh
+  // slot, and replaying it leaves both fixed-window counts unchanged.
+  mock.timers.tick(1);
+  assert.equal((await claim(3)).code, 'ADMITTED');
+  assert.equal((await claim(3)).code, 'ALREADY_ADMITTED');
+  const windows = await db.query(`select request_count from public.ai_rate_limit_buckets
+    where actor_hash=$1 and capability='analyze_dream' order by window_started_at`, [actor]);
+  assert.deepEqual(windows.rows.map(row => row.request_count), [2, 1]);
 
   // Real guest reserve/refund RPCs: refunds restore product quota, never the
   // anti-abuse budgets. Both synchronous capabilities must count the next try.
@@ -106,4 +119,7 @@ try {
     await assert.rejects(() => claim(4), error => error.code === '42501');
   }
   console.log('PASS: manifest/schema parity, bounded/expired replay, guest/auth refund-replay, retention, hashed receipts, budgets, RLS and service-only grants');
-} finally { await db.close(); }
+} finally {
+  mock.timers.reset();
+  await db.close();
+}

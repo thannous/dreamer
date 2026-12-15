@@ -5,6 +5,7 @@ export type AnalysisJobStatus = 'queued' | 'running' | 'succeeded' | 'failed';
 
 export type AnalysisJobRequestPayload = {
   lang?: string;
+  aiConsentVersion?: number;
   replaceExistingImage?: boolean;
   transcript_sha256?: string;
   /** Worker-owned retry deadline; clients cannot supply it at admission. */

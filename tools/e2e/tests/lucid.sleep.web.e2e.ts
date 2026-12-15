@@ -49,11 +49,9 @@ test.each([
   await openSleepFixture(f);
   await openLucid(app, browser, '/lucid/morning');
   await screen.getByTestId('lucid-morning-nothing').tap();
-  await screen.getByRole('radio', /Non entendue/, { visible: true }).tap();
-  await screen.getByTestId('lucid-morning-next').tap();
   await screen.getByTestId('lucid-morning-details').tap();
   const note = 'Je me sens anormalement fatigué.';
-  await screen.getByRole('textbox', 'Quelques détails neutres').fill(note);
+  await screen.getByRole('textbox', 'Notes sur la nuit').fill(note);
   if (debt) await screen.getByRole('checkbox', 'Dette de sommeil').tap();
   await screen.getByTestId('lucid-morning-details-done').tap();
   await screen.getByTestId('lucid-morning-save').tap();
@@ -118,7 +116,8 @@ test('Lucid sleep first: missed practice dates preserve the next session and its
   await expect(screen.getByTestId('lucid-journey-safety')).toContainText('Les jours manqués restent disponibles');
   expect((await guestState(browser)).progress).toEqual(state.progress);
   await resume.tap();
-  await expect(screen.getByTestId('lucid-guided-intro')).toBeVisible();
+  await expect(screen.getByTestId('lucid-lesson-next')).toBeVisible();
+  await expect(screen.getByTestId('lucid-ritual-open')).toBeVisible();
   await expect.poll(() => browser.evaluate(() => location.pathname)).toBe('/lucid/session/mild/2');
   expect((await guestState(browser)).progress[0]).toMatchObject({
     status: 'active', currentDay: 2, completedExerciseIds: ['mild-01'], practiceDates: ['2026-11-02'],

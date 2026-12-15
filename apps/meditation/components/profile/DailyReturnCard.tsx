@@ -1,7 +1,9 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 
+import { SessionArtwork } from '@/components/session/SessionArtwork';
 import { ArtworkGlassPanel, Button, Text } from '@/components/ui';
+import { getSessionArtwork } from '@/constants/catalogArtwork';
 import type { ThemeMode } from '@/constants/theme';
 import { useTranslation } from '@/context/LanguageContext';
 import type { TranslationKey } from '@/lib/i18n';
@@ -9,64 +11,55 @@ import { toMinutes } from '@/lib/library';
 import type { DailyReturnOffer } from '@/lib/streak';
 
 type Props = {
-  offer: DailyReturnOffer | null;
-  practisedToday: boolean;
+  offer: DailyReturnOffer;
   locked: boolean;
   compact?: boolean;
   appearance: ThemeMode;
   onPress: () => void;
 };
 
-/**
- * The first useful action on Profile: a familiar session, or a quiet path
- * into the catalogue. Never a scoreboard, never a missed-day reprimand.
- */
 export function DailyReturnCard({
   offer,
-  practisedToday,
   locked,
   compact = false,
   appearance,
   onPress,
 }: Props) {
   const { t } = useTranslation();
-  const title = practisedToday ? t('profile.today.done') : t('profile.return.title');
-  const subtitle = offer
-    ? t(offer.kind === 'recent' ? 'profile.return.recent' : 'profile.return.saved', {
-        session: t(`session.${offer.session.id}.title` as TranslationKey),
-        count: toMinutes(offer.session.durationSec),
-      })
-    : practisedToday
-      ? t('profile.return.rest')
-      : t('profile.return.catalogue');
-  const cta = offer
-    ? t(offer.kind === 'recent' ? 'profile.return.cta.recent' : 'profile.return.cta.saved')
-    : t('profile.empty.cta');
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width / fontScale < 300;
+  const { session } = offer;
+  const title = t(`session.${session.id}.title` as TranslationKey);
+  const cta = locked || offer.kind === 'recent' ? t('journey.details') : t('profile.listen');
 
   return (
     <ArtworkGlassPanel
       appearance={appearance}
-      contentStyle={{ gap: compact ? 10 : 12, padding: compact ? 16 : 20 }}
+      contentStyle={{ gap: 16, padding: compact ? 14 : 18 }}
       testID="profile.return-glass">
-      <View className="gap-2">
-        <Text variant="overline">{t('profile.return.eyebrow')}</Text>
-        <Text variant={compact ? 'h3' : 'h2'} testID="profile.return.title">
-          {title}
-        </Text>
-        <Text variant="bodySm" testID="profile.return.subtitle">
-          {subtitle}
-        </Text>
-        {locked ? (
-          <Text variant="caption" testID="profile.return.locked">
-            {t('session.saved.locked')}
+      <View className={stacked ? 'gap-3' : 'flex-row items-center gap-4'}>
+        <SessionArtwork
+          testID="profile.return.artwork"
+          source={getSessionArtwork(session.id, appearance)}
+          accent={session.accent}
+          className={stacked ? 'h-28 w-full' : 'h-20 w-20'}
+        />
+        <View className={stacked ? 'gap-1' : 'flex-1 gap-1'}>
+          <Text variant="overline">{t(offer.kind === 'saved' ? 'profile.lastSaved' : 'profile.lastPractice')}</Text>
+          <Text variant={compact || stacked ? 'h3' : 'h2'} testID="profile.return.title">{title}</Text>
+          <Text variant="bodySm" testID="profile.return.subtitle">
+            {t('common.minutes', { count: toMinutes(session.durationSec) })}
           </Text>
-        ) : null}
+        </View>
       </View>
+      {locked ? (
+        <Text variant="caption" testID="profile.return.locked">{t('session.saved.locked')}</Text>
+      ) : null}
       <Button
         testID="profile.return.cta"
         label={cta}
-        variant="primary"
-        size={compact ? 'md' : 'lg'}
+        size="md"
+        labelVariant="body"
         onPress={onPress}
       />
     </ArtworkGlassPanel>

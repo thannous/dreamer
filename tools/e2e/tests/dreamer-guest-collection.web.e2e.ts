@@ -11,8 +11,7 @@ import { answerSeal } from '../web-journeys';
 
 const GUEST_LEDGER = 'noctalia_badge_ledger_v2:guest';
 const ACCOUNT_LEDGER = 'noctalia_badge_ledger_v2:user:';
-const waiting = (count: number) => 'Cards are earned with a free account. What you have done already counts: '
-  + `${count} cards are waiting for you when you create your account.`;
+const waiting = (count: number) => `${count} cards are waiting for you. Your progress carries over when you sign up.`;
 
 async function start(app: App, screen: Screen, browser: Browser) {
   await app.open();
@@ -87,6 +86,8 @@ test('a guest holds no card, yet its first account receives everything it did, f
     await openCollection(screen, '2 cards waiting for your account');
     const body = screen.getByTestId('collection.guest.body', { visible: true });
     await expect(body).toHaveText(waiting(2));
+    await expect(screen.getByTestId('collection.guest.signup', { visible: true })).toHaveCount(1);
+    await expect(card(screen, 'night-journal')).not.toContainText('With an account');
     await expect(screen.getByTestId('collection.summary')).toHaveCount(0);
     await expect(screen.getByTestId('collection.summary.new')).toHaveCount(0);
     await expect(card(screen, 'night-journal')).toHaveAttribute('aria-label', 'Night Journal. Earned with a free account.');

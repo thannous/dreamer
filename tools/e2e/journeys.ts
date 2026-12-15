@@ -16,14 +16,7 @@ export async function meditationJourney(app: App, screen: Screen, nativeIosStack
   await expect(next()).toBeDisabled();
   await screen.getByTestId('option.onboarding.goal.sleep', { visible: true }).tap();
   await next().tap();
-  if (nativeIosStack) await expect(screen.getByTestId('screen.onboarding.experience', { visible: true })).toBeVisible();
-  await screen.getByTestId('option.onboarding.experience.beginner', { visible: true }).tap();
-  await next().tap();
   await expect(screen.getByTestId('screen.onboarding.intention', { visible: true })).toBeVisible();
-  await next().tap();
-  await expect(screen.getByTestId('screen.onboarding.reminder', { visible: true })).toBeVisible();
-  await expect(screen.getByTestId('text.onboarding.reminder.time', { visible: true })).toBeVisible();
-  await expect(next()).toHaveText(/^(Not now|Pas maintenant)$/);
   await next().tap();
   await expect(screen.getByTestId('screen.home', { visible: true })).toBeVisible();
   if (restart) await app.restart();

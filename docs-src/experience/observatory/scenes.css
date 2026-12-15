@@ -1,0 +1,84 @@
+/* One full-bleed painting per chapter. The transparent edge belongs to
+   the stage, so the text contrast never depends on which scene is active. */
+.ob-gallery {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(var(--ob-right) + 2vw);
+  background: var(--ob-midnight);
+  opacity: 0;
+  mask-image: linear-gradient(90deg, transparent, black 23%);
+}
+.ob-gallery.ob-lit { opacity: 1; }
+.ob-window {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.57;
+  margin: var(--oh-space-5) 0;
+  overflow: clip;
+  border-radius: var(--oh-radius-lg);
+}
+.ob-scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: clip;
+}
+.ob-gallery .ob-scene { opacity: 0; }
+.ob-gallery .ob-shown { opacity: 1; }
+.ob-gallery::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--ob-midnight) 0%, transparent 26%),
+    linear-gradient(0deg, var(--ob-wash), transparent 16% 78%, var(--ob-wash));
+}
+.ob-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 80cqh);
+  aspect-ratio: 4 / 5;
+  transform: translate(-50%, -50%);
+}
+#article .ob-canvas :is(picture, img), .ob-thread, .ob-thread span {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+.ob-thread i, .ob-thread span::before {
+  position: absolute;
+  width: clamp(1.25rem, 6cqw, 3rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffeb 4%, #ffe1a477 28%, transparent);
+}
+.ob-thread span::before {
+  content: '';
+  width: clamp(3rem, 15cqw, 7rem);
+  transform: translate(-50%, -50%);
+}
+.ob-thread i::after {
+  content: '';
+  position: absolute;
+  inset: 25%;
+  clip-path: var(--ob-star);
+  background: var(--oh-ivory);
+}
+@media (min-width: 64rem) and (aspect-ratio > 11/10) {
+  .ob-ready .ob-window { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ob-gallery, .ob-gallery .ob-scene { transition: opacity var(--ob-fade); }
+  @starting-style { .ob-gallery .ob-shown { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-thread { display: none; }
+  .ob-canvas { transform: translate(-50%, -50%) !important; }
+}

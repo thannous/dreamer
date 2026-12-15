@@ -23,7 +23,7 @@ export function usePersonalSymbolConfirmation(symbol: LinkedSymbol | undefined, 
     const key = symbol?.personalKey;
     if (!active || !key || !isNewPersonalSymbol(symbol) || confirming.current.has(key)) return;
     // An older reading that joined the symbol by its name holds no key to confirm.
-    const keyed = symbol.appearances.filter((entry) => entry.insight.key === key);
+    const keyed = symbol.appearances.filter((entry) => !entry.insight.separatedId && entry.insight.key === key);
     const appearance = keyed.find((entry) => sameDream(entry.dream, dream)) ?? keyed[keyed.length - 1];
     const symbols = appearance ? confirmPersonalSymbol(appearance.dream, key) : null;
     if (!appearance || !symbols) return;

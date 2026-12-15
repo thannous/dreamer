@@ -19,6 +19,8 @@ type Props = {
   pending: boolean;
   onChange: (text: string) => void;
   onSave: () => void | Promise<void>;
+  saveLabel?: string;
+  saveNotice?: string;
   onExit: () => void;
 };
 
@@ -65,6 +67,7 @@ export function CaptureConversationCard(props: Props) {
   }, [paragraphs.length, reduced, told]);
 
   const saveDisabled = props.disabled || props.pending || !props.text.trim() || editing;
+  const saveLabel = props.saveLabel ?? t('recording.button.save_dream');
   return <Told motion={motion.card} testID="capture-review-card" className="w-full gap-4 rounded-2xl border border-line bg-ink-raised px-5 pb-5 pt-4">
     <View className="flex-row items-start gap-2">
       <View className="flex-1 gap-2">
@@ -115,16 +118,16 @@ export function CaptureConversationCard(props: Props) {
         <Text className="font-sans-medium text-[14px] leading-5 text-ivory">{t(editing ? 'common.done' : 'recording.chat.edit')}</Text>
       </PressableScale>
       {props.pending ? <Text className="font-sans text-[13px] leading-[18px] text-ivory-muted">{t('recording.chat.pending_hint')}</Text> : null}
-      <PressableScale accessibilityRole="button" accessibilityLabel={t('recording.button.save_dream')}
+      <PressableScale accessibilityRole="button" accessibilityLabel={saveLabel} accessibilityHint={props.saveNotice}
         accessibilityState={{ disabled: saveDisabled, busy: props.disabled }} disabled={saveDisabled}
         onPress={() => { void props.onSave(); }} testID={TID.Button.SaveDream}
         className="min-h-[52px] flex-row items-center justify-between gap-3 rounded-[14px] bg-champagne px-4 py-3"
         // Opacity only while disabled: a constant one would override the pressed opacity.
         style={saveDisabled ? { opacity: 0.45 } : undefined}>
-        <Text className="shrink font-sans-medium text-[16px] leading-[23px] text-on-champagne">{t('recording.button.save_dream')}</Text>
+        <Text className="shrink font-sans-medium text-[16px] leading-[23px] text-on-champagne">{saveLabel}</Text>
         {props.disabled ? <ActivityIndicator color={tokens.action.primaryText} /> : <IconSymbol name="arrow.right" size={22} color={tokens.action.primaryText} />}
       </PressableScale>
-      <Text className="text-center font-sans text-[13px] leading-5 text-ivory-muted">{t('recording.chat.next_hint')}</Text>
+      <Text className="text-center font-sans text-[13px] leading-5 text-ivory-muted">{props.saveNotice ?? t('recording.chat.next_hint')}</Text>
     </Told>
   </Told>;
 }

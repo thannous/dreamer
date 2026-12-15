@@ -133,7 +133,12 @@ test('free user edits a story, cancels deletion, then deletes only that dream', 
   await journal(screen);
   await search(screen, 'The Infinite Library');
   const library = screen.getByTestId(/^dream\.item\./).filter({ hasText: 'The Infinite Library' });
-  await library.getByRole('button', 'Edit this dream').tap();
+  // Compact search rows keep their actions beside the open button.
+  await expect(library).toHaveCount(1);
+  const libraryId = await library.getAttribute('data-testid');
+  const edit = screen.getByTestId(`journal.edit.${libraryId}`, { visible: true });
+  await expect(edit).toHaveAttribute('aria-label', 'Edit this dream');
+  await edit.tap();
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
   const title = detail.getByTestId('component.metadataCard').getByTestId('input.dreamTitle');
   const story = detail.getByTestId('component.transcriptCard').getByTestId('input.dreamTranscript');
@@ -257,8 +262,11 @@ test('Plus user continues a reflection and sees the conversation on revisit', { 
   const answer = screen.getByText(/^(That's an interesting question|Based on your dream,|Dreams like yours often|The elements you mentioned|I sense that this dream)/);
   await expect(answer).toBeVisible();
   const response = (await answer.textContent())!;
-  // Unsent text stays with its conversation when the reader leaves and comes back.
-  const draft = 'E2E: an unsent thought about the shelves';
+  // Open a quick topic, then replace the suggestion with a question only its metadata can identify.
+  await screen.getByTestId('btn.chat.quickTopics').tap();
+  await screen.getByTestId('quick-category-symbols').tap();
+  await expect(message).toHaveValue('Which image in this dream is worth a second look?');
+  const draft = 'What might the endless shelves represent?';
   await message.fill(draft);
   await screen.getByRole('button', 'Back').tap();
   await screen.getByTestId('btn.dreamCategory.freeChat').tap();
@@ -271,7 +279,12 @@ test('Plus user continues a reflection and sees the conversation on revisit', { 
     return shown && input && shown.y >= 0 ? input.y - (shown.y + shown.height) : -1;
   }).toBeGreaterThanOrEqual(0);
   await expect(screen.getByText('E2E: why did the library feel so familiar?')).toBeVisible();
+  const recap = screen.getByTestId('btn.exploration360.synthesis', { visible: true });
+  await expect(recap).toHaveCount(0);
+  await screen.getByTestId('chat.button.send', { visible: true }).tap();
+  await expect(recap).toBeEnabled();
   await screen.getByRole('button', 'Back').tap();
+  await expect(screen.getByTestId('btn.dreamCategory.symbols', { visible: true })).toContainText('Resume');
   await screen.getByRole('button', 'Back').tap();
   // Returning can restore the previous scroll position without a new scroll
   // event. Read further in the inline analysis to reveal the contextual dock.
@@ -279,7 +292,7 @@ test('Plus user continues a reflection and sees the conversation on revisit', { 
   await reading.scrollIntoView();
   await reading.hover();
   await browser.mouse.wheel(0, 200);
-  await expect(screen.getByTestId('component.dreamDetail.actionCard')).toContainText('Continue my reflection');
+  await expect(screen.getByTestId('component.dreamDetail.actionCard')).toContainText('Continue the chat');
 });
 
 test('exhausted free account can keep a dream and decline the analysis offer', { tags: ['zone-consentement-quota'] }, async ({ screen, browser }) => {
@@ -347,6 +360,8 @@ recapTest('reflection offers an optional recap after one angle and updates it af
   await expect(recapTitle).toBeVisible();
   await expect(screen.getByTestId('text.reflection.recapCurrent', { visible: true })).toBeVisible();
   await expect(recap).toHaveCount(0);
+  await expect(screen.getByTestId('quick-category-emotions')).toHaveCount(0);
+  await screen.getByTestId('btn.chat.quickTopics').tap();
   await screen.getByTestId('quick-category-emotions').tap();
   await expect(draft).toHaveValue('What might have moved me in this dream?');
   await send.tap();
@@ -376,9 +391,23 @@ test('free reflection opens Plus directly and declining returns to reflection wi
   await openDream(screen, 'The Infinite Library');
   await screen.getByTestId('component.dreamDetail.actionCard').tap();
   await screen.getByTestId('btn.dreamCategory.symbols').tap();
-  await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue('Which image in this dream is worth a second look?');
+  const draft = screen.getByTestId('chat.input.message', { visible: true });
+  const counter = screen.getByTestId('text.chat.messageCounter', { visible: true });
+  await expect(draft).toHaveValue('Which image in this dream is worth a second look?');
+  await expect(counter).toContainText('0/10');
+  await draft.fill('Which symbol matters most in the library?');
+  await expect(counter).toContainText('0/10');
   await screen.getByTestId('chat.button.send', { visible: true }).tap();
   await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toBeEnabled();
+  await expect(counter).toContainText('1/10');
+  await expect(screen.getByText('Which symbol matters most in the library?', { exact: true })).toHaveCount(1);
+  await expect.poll(() => browser.evaluate(() => {
+    const box = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+    const messages = box('component.chat.viewport');
+    const input = box('chat.input.message');
+    const meter = box('text.chat.messageCounter');
+    return !!(messages && input && meter && messages.bottom <= input.top && input.bottom <= meter.top);
+  })).toBe(true);
   await screen.getByRole('button', 'Back').tap();
   const reflection = screen.getByTestId('screen.dreamCategories', { visible: true });
   await expect(reflection).toBeVisible();

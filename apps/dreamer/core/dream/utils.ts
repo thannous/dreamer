@@ -1,5 +1,5 @@
 import { parsePersonalNotes } from './personalNotes';
-import { type DreamTarget, matchesDreamTarget, resolveDreamTarget } from './identity';
+import { type DreamTarget, indexDreamTargets, matchesDreamTarget, resolveDreamTarget } from './identity';
 /**
  * Pure utility functions for dream data manipulation
  * Extracted from useDreamJournal for reusability and testability
@@ -636,16 +636,16 @@ export const areDreamsEqualForLocalState = (a: DreamAnalysis, b: DreamAnalysis):
  * Normalize a list of dreams
  */
 export const normalizeDreamList = (list: DreamAnalysis[]): DreamAnalysis[] => {
-  let hasChanges = false;
-  const normalized = list.map((dream) => {
+  let normalized: DreamAnalysis[] | undefined;
+  for (let i = 0; i < list.length; i++) {
+    const dream = list[i];
     const next = normalizeDreamMemory(normalizeDreamImages(dream));
     if (next !== dream) {
-      hasChanges = true;
+      normalized ??= list.slice();
+      normalized[i] = next;
     }
-    return next;
-  });
-
-  return hasChanges ? normalized : list;
+  }
+  return normalized ?? list;
 };
 
 /**
@@ -654,7 +654,8 @@ export const normalizeDreamList = (list: DreamAnalysis[]): DreamAnalysis[] => {
 export const upsertDream = (list: DreamAnalysis[], dream: DreamAnalysis): DreamAnalysis[] => {
   const index = list.findIndex((entry) => matchesDreamTarget(entry, dream));
   if (index === -1) {
-    return [dream, ...list];
+    // Let the engine allocate the final length up front on a capture.
+    return [dream].concat(list);
   }
   const next = [...list];
   next[index] = dream;
@@ -693,48 +694,44 @@ export const applyPendingMutations = (
   mutations: DreamMutation[]
 ): DreamAnalysis[] => {
   if (!mutations.length) return sortDreams(source);
-  let next = [...source];
-  [...mutations]
-    .filter(isMutationActive)
-    .sort((a, b) => getMutationSortTime(a) - getMutationSortTime(b))
-    .forEach((mutation) => {
-      const dream = getMutationDream(mutation);
-      switch (getMutationOperation(mutation)) {
-        case 'create':
-        case 'update':
-          if (dream) {
-            next = upsertDream(
-              next,
-              setDreamSyncState(dream, dreamSyncStateFromMutationStatus(mutation.status), {
-                lastSyncError: mutation.lastError,
-              })
-            );
-          }
-          break;
-        case 'delete':
-          if ((mutation.status === 'failed' || mutation.status === 'blocked') && getMutationRemoteId(mutation) != null) {
-            if (dream) {
-              next = upsertDream(
-                next,
-                setDreamSyncState(dream, dreamSyncStateFromMutationStatus(mutation.status), {
-                  lastSyncError: mutation.lastError,
-                })
-              );
-            }
-            break;
-          }
-          const payload = getMutationPayload(mutation);
-          next = removeDream(
-            next,
-            getMutationDreamTarget(mutation),
-            payload.remoteId ?? dream?.remoteId
-          );
-          break;
-        default:
-          break;
+  const ordered = mutations.filter(isMutationActive)
+    .sort((a, b) => getMutationSortTime(a) - getMutationSortTime(b));
+  // Own one working array. Most replays contain one or two mutations, but a
+  // backlog of edits can reuse the same receipt and pending-capture positions.
+  let next = source.slice();
+  let lookup: ReturnType<typeof indexDreamTargets> | undefined;
+  let stableEdits = 0;
+  for (const mutation of ordered) {
+    const dream = getMutationDream(mutation);
+    const operation = getMutationOperation(mutation);
+    const keepDeleted = operation === 'delete' &&
+      (mutation.status === 'failed' || mutation.status === 'blocked') && getMutationRemoteId(mutation) != null;
+    if (operation === 'delete' && !keepDeleted) {
+      const remaining = removeDream(next, getMutationDreamTarget(mutation), getMutationPayload(mutation).remoteId ?? dream?.remoteId);
+      if (remaining !== next) {
+        next = remaining;
+        lookup = undefined;
+        stableEdits = 0;
       }
-    });
-  return sortDreams(next);
+    } else if (dream && (operation === 'create' || operation === 'update' || keepDeleted)) {
+      const edit = setDreamSyncState(dream, dreamSyncStateFromMutationStatus(mutation.status), {
+        lastSyncError: mutation.lastError,
+      });
+      if (!lookup && stableEdits >= 4) lookup = indexDreamTargets(next);
+      const position = lookup ? lookup(edit) : next.findIndex(row => matchesDreamTarget(row, edit));
+      const previous = next[position];
+      if (position === -1) next.unshift(edit);
+      else next[position] = edit;
+      if (previous && previous.remoteId === edit.remoteId && previous.clientRequestId === edit.clientRequestId
+        && previous.id === edit.id) {
+        stableEdits++;
+      } else {
+        lookup = undefined;
+        stableEdits = 0;
+      }
+    }
+  }
+  return next.sort((a, b) => b.id - a.id);
 };
 
 export const clearDreamConflict = (dream: DreamAnalysis): DreamAnalysis =>

@@ -30,7 +30,8 @@ import { TrendsMoonLetters } from '@/apps/dreamer/features/trends/TrendsMoonLett
 import { TrendsNights } from '@/apps/dreamer/features/trends/TrendsNights';
 import { TrendsPeriodSwitch } from '@/apps/dreamer/features/trends/TrendsPeriodSwitch';
 import { TrendsReturns } from '@/apps/dreamer/features/trends/TrendsReturns';
-import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
+import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
+import { SkyPreviewOpen } from '@/apps/dreamer/features/trends/useSkyVisible';
 import { useEndOfLocalDay } from '@/apps/dreamer/features/trends/useEndOfLocalDay';
 import { useTrendsReveal } from '@/apps/dreamer/features/trends/useTrendsReveal';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -159,7 +160,9 @@ export function TrendsScreen() {
   const week = dreamPreview?.week;
   return (
     <>
-      <TrendsScreenContent key={`${sessionGeneration}:${visit?.visit ?? 0}`} onPreview={showPreview} arrival={visit?.route} />
+      <SkyPreviewOpen.Provider value={dreamPreview !== null}>
+        <TrendsScreenContent key={`${sessionGeneration}:${visit?.visit ?? 0}`} onPreview={showPreview} arrival={visit?.route} />
+      </SkyPreviewOpen.Provider>
       {dreamPreview && (
         <TrendsDreamPreview dreams={dreamPreview.dreams} together={dreamPreview.together} onClose={closePreview}
           onOpenDream={openPreviewDream} onOpenWeek={week ? () => openWeek(week) : undefined} />
@@ -205,7 +208,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   const { t, currentLang } = useTranslation();
   const { formatDate, formatNumber, locale } = useLocaleFormatting();
   const { user } = useAuth();
-  const { tier, usage, loading: quotaLoading, error: quotaError } = useQuota();
+  const { tier, usage, quotaStatus, loading: quotaLoading, error: quotaError } = useQuota();
   const analysesUsedUp = getFreeAnalysesNudge({
     tier, signedIn: Boolean(user), loading: quotaLoading, error: quotaError, usage, maxRemaining: 0,
   }) !== null;
@@ -308,7 +311,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
   }), [shortDate, t]);
 
   const { nightsRef, returnsRef, skyRef, nightsLit, returnsLit, skyLit, onRevealLayout, onRevealScroll } =
-    useTrendsReveal(loaded && !trends.empty, trends.count > 0);
+    useTrendsReveal(loaded && !trends.empty, !trends.empty);
   const handleScroll = useHeaderScroll(onRevealScroll);
 
   // A replay is watched on the sky itself: the page brings the whole canvas into sight
@@ -519,9 +522,10 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
     </View>
   );
 
-  const skySection = trends.count > 0 ? (
+  const skySection = (
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className={skyFirst ? '' : 'border-t border-line pt-7'}>
-      <TrendsSky sky={sky} lit={skyLit || skyFirst} onScreen={onScreen} reduced={reduced}
+      <SkyJourney sky={sky} journal={dreams} lit={skyLit || skyFirst} onScreen={onScreen && openSymbol === null} reduced={reduced}
+        language={currentLang} today={today} printOwner={tier === 'plus' && !quotaLoading && !quotaError ? user?.id : undefined}
         firstDream={dreams.length === 1} periodUnread={trends.patterns.unanalyzed}
         firstNights={skyFirst && sky.stars.length <= 3} focusIndex={focusIndex} onChangePage={switchPage}
         pair={pair} onReadTogether={previewPair}
@@ -533,7 +537,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
         onCaptureDream={capture} onOpenMoonLetter={user ? openMoonLetter : undefined}
         period={skyRange} bringIntoView={bringSkyIntoView} />
     </View>
-  ) : null;
+  );
 
   const constellationsSection = (
     <View className="gap-5 border-t border-line pt-7">
@@ -548,7 +552,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
     <View className="border-t border-line pt-7">
       <TrendsMoonLetters t={t} chevron={noctalia.text.tertiary} onOpen={() => router.push(MOON_LETTER_ROUTE)} />
     </View>
-  ) : <GuestAccountRow reason="trends" />;
+  ) : <GuestAccountRow reason="trends" quotaStatus={quotaStatus} />;
 
   return (
     <View className="flex-1 bg-ink" testID="screen.trends">

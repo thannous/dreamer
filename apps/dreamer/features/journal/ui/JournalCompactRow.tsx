@@ -9,6 +9,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { repeatsOpening } from '@/apps/dreamer/core/lib/textPreview';
 import { getDreamThemeLabel } from '@/apps/dreamer/core/dream/labels';
 import { getJournalBadgeStatus } from '@/apps/dreamer/features/journal/usage';
 import { getDreamSyncState } from '@/apps/dreamer/core/dream/utils';
@@ -22,6 +23,7 @@ import {
 } from '@/apps/dreamer/core/dream/images';
 import { getCardPictureKey, rememberCardPicture } from '@/apps/dreamer/features/journal/cardPictures';
 import { thumbnailFailures } from '@/apps/dreamer/features/journal/media/thumbnailFailureCache';
+import type { findDreamExcerpt } from '../filters';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 interface JournalCompactRowProps {
@@ -33,6 +35,8 @@ interface JournalCompactRowProps {
   onEdit?: (dream: DreamAnalysis) => void;
   onToggleFavorite?: (dream: DreamAnalysis) => void;
   testID?: string;
+  onShare?: (dream: DreamAnalysis) => void;
+  searchExcerpt?: ReturnType<typeof findDreamExcerpt>;
 }
 
 /** expo-image is not a Uniwind component, so its fill style stays an object. */
@@ -68,6 +72,8 @@ export const JournalCompactRow = memo(function JournalCompactRow({
   sectionLabel,
   onPress,
   onEdit,
+  onShare,
+  searchExcerpt,
   onToggleFavorite,
   testID,
 }: JournalCompactRowProps) {
@@ -170,9 +176,13 @@ export const JournalCompactRow = memo(function JournalCompactRow({
       ? noctalia.status.danger.text
       : noctalia.text.secondary;
 
+  const searching = searchExcerpt !== undefined;
+  const matchText = searchExcerpt && searchExcerpt.before + searchExcerpt.match + searchExcerpt.after;
+  const duplicateTitle = repeatsOpening(dream.title, matchText || dream.transcript || excerpt);
   const accessibilityLabel = [
     dream.title || t('journal.card.accessibility.open'),
     dateLabel,
+    !duplicateTitle && matchText,
     isFavorite ? t('journal.badge.favorite') : undefined,
     themeLabel,
     stateLabel,
@@ -187,15 +197,20 @@ export const JournalCompactRow = memo(function JournalCompactRow({
           <View className="h-px flex-1 bg-line opacity-[0.78]" />
         </View>
       ) : null}
-      <View className="flex-row items-center border-b-[length:hairlineWidth()] border-line">
+      <View className={searching
+        ? 'border-b-[length:hairlineWidth()] border-line pb-1'
+        : 'flex-row items-center border-b-[length:hairlineWidth()] border-line'}>
         <PressableScale
           onPress={handlePress}
-          className="min-w-0 flex-1 flex-row items-center gap-3 py-3"
+          className={searching
+            ? 'min-w-0 flex-row items-start gap-3 pt-3'
+            : 'min-w-0 flex-1 flex-row items-center gap-3 py-3'}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
           testID={testID}
         >
-          <View className="h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-xl border-continuous bg-ink-raised">
+          <View testID={testID && `journal.cover.${testID}`}
+            className="h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-xl border-continuous bg-ink-raised">
             {hasImage ? (
               <Image
                 source={imageSource}
@@ -220,12 +235,15 @@ export const JournalCompactRow = memo(function JournalCompactRow({
           </View>
 
           <View className="min-w-0 flex-1 gap-0.5" accessible={false} importantForAccessibility="no-hide-descendants">
-            <Text className="font-serif-bold text-[18px] leading-6 text-ivory" numberOfLines={1}
+            {duplicateTitle ? null : <Text className="font-serif-bold text-[18px] leading-6 text-ivory" numberOfLines={searching ? 2 : 1}
               testID={testID && `journal.compact.title.${testID}`}>
-              {dream.title}
-            </Text>
-            <Text className="font-sans text-[13px] leading-[18px] text-ivory-muted" numberOfLines={2}>
-              {excerpt}
+              {dream.title || t('journal.detail.untitled_dream')}
+            </Text>}
+            <Text className={duplicateTitle ? 'font-serif-bold text-[18px] leading-6 text-ivory' : 'font-sans text-[13px] leading-[18px] text-ivory-muted'} numberOfLines={2}>
+              {searchExcerpt ? <>{searchExcerpt.before}<Text
+                testID={testID && `journal.match.${testID}`}
+                className="bg-champagne font-sans-bold text-on-champagne"
+              >{searchExcerpt.match}</Text>{searchExcerpt.after}</> : excerpt}
             </Text>
             <View className="mt-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
               <Text className="font-sans text-[12px] leading-4 text-ivory-faint" numberOfLines={1}>{dateLabel}</Text>
@@ -246,35 +264,48 @@ export const JournalCompactRow = memo(function JournalCompactRow({
           </View>
         </PressableScale>
 
-        {onEdit ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('journal.detail.edit_page_accessibility')}
-            onPress={() => onEdit(dream)}
-            testID={testID && `journal.edit.${testID}`}
-            className="h-11 w-11 items-center justify-center"
-          >
-            <IconSymbol name="pencil" size={20} color={noctalia.text.secondary} />
-          </Pressable>
-        ) : null}
-        {onToggleFavorite ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: isFavorite }}
-            aria-pressed={isFavorite}
-            accessibilityLabel={t('journal.badge.favorite')}
-            hitSlop={FAVORITE_HIT_SLOP}
-            onPress={() => onToggleFavorite(dream)}
-            testID={testID && `journal.favorite.${testID}`}
-            className="h-11 w-11 items-center justify-center"
-          >
-            <IconSymbol
-              name={isFavorite ? 'heart.fill' : 'heart'}
-              size={20}
-              color={isFavorite ? noctalia.accent.text : noctalia.text.secondary}
-            />
-          </Pressable>
-        ) : null}
+        <View className="flex-row items-center justify-end">
+          {onShare ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('journal.detail.share.button_default')}
+              onPress={() => onShare(dream)}
+              testID={testID && `journal.share.${testID}`}
+              className="h-11 w-11 items-center justify-center"
+            >
+              <IconSymbol name="square.and.arrow.up" size={20} color={noctalia.text.secondary} />
+            </Pressable>
+          ) : null}
+          {onEdit ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('journal.detail.edit_page_accessibility')}
+              onPress={() => onEdit(dream)}
+              testID={testID && `journal.edit.${testID}`}
+              className="h-11 w-11 items-center justify-center"
+            >
+              <IconSymbol name="pencil" size={20} color={noctalia.text.secondary} />
+            </Pressable>
+          ) : null}
+          {onToggleFavorite ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: isFavorite }}
+              aria-pressed={isFavorite}
+              accessibilityLabel={t('journal.badge.favorite')}
+              hitSlop={FAVORITE_HIT_SLOP}
+              onPress={() => onToggleFavorite(dream)}
+              testID={testID && `journal.favorite.${testID}`}
+              className="h-11 w-11 items-center justify-center"
+            >
+              <IconSymbol
+                name={isFavorite ? 'heart.fill' : 'heart'}
+                size={20}
+                color={isFavorite ? noctalia.accent.text : noctalia.text.secondary}
+              />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
     </View>
   );

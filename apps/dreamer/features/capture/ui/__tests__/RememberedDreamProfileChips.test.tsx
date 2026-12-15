@@ -97,6 +97,17 @@ jest.mock('@/shared/i18n/useTranslation', () => ({
 }));
 
 describe('RememberedDreamProfileChips', () => {
+  it('lets the user remove each saved choice from the details sheet', () => {
+    const handlers = { onRememberedKindChange: jest.fn(), onApproximatePeriodChange: jest.fn(), onStrongestFragmentChange: jest.fn() };
+    render(<RememberedDreamProfileChips presentation="form" {...handlers} rememberedKind="recurring" approximatePeriod="childhood" strongestFragment="person" />);
+    for (const option of ['Récurrent', 'L’enfance', 'Une personne']) {
+      fireEvent.click(screen.getByText(option));
+    }
+    expect(handlers.onRememberedKindChange).toHaveBeenCalledWith(undefined);
+    expect(handlers.onApproximatePeriodChange).toHaveBeenCalledWith(undefined);
+    expect(handlers.onStrongestFragmentChange).toHaveBeenCalledWith(undefined);
+  });
+
   it('renders remembered dream qualifiers and emits selected profile signals', () => {
     const onRememberedKindChange = jest.fn();
     const onApproximatePeriodChange = jest.fn();

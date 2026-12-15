@@ -1,0 +1,48 @@
+/* One native reading document. The optional atlas uses a separate viewport. */
+html.ob-page {
+  --ob-height: 100dvh;
+  --ob-midnight: #0a0e20;
+  --ob-candle: #ffe3a3;
+  --ob-edge: clamp(var(--oh-space-5), 2.4vw, 4rem);
+  --ob-border: 1px solid rgb(255 235 198 / 58%);
+  --ob-wash: rgb(7 10 26 / 72%);
+  --ob-vignette: linear-gradient(var(--oh-glass), transparent);
+  --ob-halo: 0 0 0.8rem rgb(255 196 99 / 65%);
+  --ob-star: polygon(50% 0, 57% 31%, 63% 41%, 74% 45%, 100% 50%, 74% 55%, 63% 59%, 57% 69%, 50% 100%, 43% 69%, 37% 59%, 26% 55%, 0 50%, 26% 45%, 37% 41%, 43% 31%);
+  --ob-bar: calc(var(--oh-control) + var(--oh-space-5));
+  --ob-top: clamp(6rem, 13svh, 10rem);
+  --ob-left: 22vw;
+  --ob-right: 40vw;
+  --ob-headline: clamp(2.6rem, min(4.85vw, 8.9svh), 6.25rem);
+  --ob-tool-height: calc(var(--oh-control) + 2px);
+  --ob-safe-bottom: max(var(--oh-space-6), 4.5svh, env(safe-area-inset-bottom));
+  --ob-fade: 680ms ease-in-out;
+  /* Opening an overlay must not rewrap the article behind it on systems
+     with a persistent scrollbar. */
+  scrollbar-gutter: stable;
+  scroll-padding-top: 0;
+  scroll-behavior: auto;
+}
+.ob-page body:not(.mobile-menu-lock) { overflow-x: clip; }
+.ob-page #observatory {
+  isolation: isolate;
+  position: relative;
+  background: var(--ob-midnight);
+  padding: 0;
+}
+.ob-page :is(#article, #atlas):focus { outline: none; }
+.ob-page :is(#article [id], #article a) { scroll-margin-block-start: calc(var(--ob-bar) + var(--oh-space-6)); }
+.ob-page #article .ob-guide a { scroll-margin-block-start: 0; }
+.ob-page :is(.ob-map, .ob-open, .ob-rail, .ob-credit, #ob-library, .ob-search) svg:not(.ob-trails, .ob-connection) {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  stroke-width: 1.55;
+}
+.ob-page :is(.ob-map, .ob-rail, #ob-library) :is(a, button, summary),
+.ob-page .ob-search {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.ob-page :is(.ob-map, .ob-rail, .ob-credit, #ob-library) [hidden] { display: none; }

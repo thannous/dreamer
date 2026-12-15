@@ -29,6 +29,7 @@ let mockOnboarding: {
   goal: 'improve_recall' | 'first_lucid_dream' | 'more_frequent_lucidity' | 'stabilize_lucidity';
   experience: 'beginner' | 'occasional' | 'experienced';
   weeklyTarget: number;
+  wakeSensitivity?: 'sensitive' | 'not_sensitive';
   audioSafetyAccepted: boolean;
   sleepSchedule: { bedtime: string; wakeTime: string; timeZone: string };
 } = {
@@ -43,8 +44,10 @@ jest.mock('expo-router', () => ({ router: { push: mockPush } }));
 
 jest.mock('@expo/vector-icons/Ionicons', () => ({ __esModule: true, default: () => <span aria-hidden="true" /> }));
 
+jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null }));
+
 jest.mock('expo-image', () => ({
-  Image: () => <img alt="" data-testid="lucid-today-artwork" />,
+  Image: ({ testID }: { testID: string }) => <img alt="" data-testid={testID} />,
 }));
 
 jest.mock('expo-linear-gradient', () => ({
@@ -196,7 +199,7 @@ describe('Lucid Trainer today screen', () => {
 
     expect(screen.getByText('Renforcer le rappel')).not.toBeNull();
     expect(screen.getByText('Gardez le fil de vos rêves')).not.toBeNull();
-    expect(screen.getByText('Notez ce qui reste avant d’entraîner cette nuit.')).not.toBeNull();
+    expect(screen.getByText('Un fragment au réveil suffit pour commencer.')).not.toBeNull();
     expect(screen.getByLabelText('3 nuits / semaine')).not.toBeNull();
     expect(screen.queryByText('Formuler une intention précise')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
@@ -214,11 +217,30 @@ describe('Lucid Trainer today screen', () => {
     expect(screen.getAllByTestId('lucid-today-primary')).toHaveLength(1);
     expect(screen.queryByTestId('lucid-today-context-primary')).toBeNull();
     expect(screen.getByTestId('lucid-today-primary').getAttribute('aria-label')).toBe('Faire un test conscient');
-    expect(screen.getByText('Maintenant')).not.toBeNull();
+    expect(screen.getByText('Le détail inattendu')).not.toBeNull();
     expect(screen.getAllByText('Test de réalité').length).toBeGreaterThan(0);
     expect(screen.getByTestId('lucid-today-day-thread').getAttribute('aria-label')).toBe(
       'Moment de la journée : Jour',
     );
+  });
+
+  it.each([[8, 'morning'], [12, 'day'], [21, 'bedtime'], [23, 'sleep']] as const)(
+    'matches the artwork to the configured moment at %i h', (hour, phase) => {
+      mockNow = Date.UTC(2026, 7, 24, hour, 30);
+      render(<LucidTodayScreen />);
+      expect(screen.getByTestId(`lucid-today-artwork-${phase}`)).not.toBeNull();
+      expect(screen.getAllByTestId('lucid-today-primary')).toHaveLength(1);
+    },
+  );
+
+  it('never invents a history of signals that woke a new sensitive sleeper', () => {
+    mockOnboarding.wakeSensitivity = 'sensitive';
+    mockOnboarding.audioSafetyAccepted = false;
+    mockNow = Date.UTC(2026, 7, 24, 23, 30);
+    render(<LucidTodayScreen />);
+    expect(screen.queryByText(/qui vous ont réveillé/)).toBeNull();
+    expect(screen.getAllByText(/Gardez les signaux désactivés/)).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Préparer cette nuit' })).toHaveLength(1);
   });
 
   it('prioritizes the morning review during the configured wake window', () => {
@@ -291,7 +313,7 @@ describe('Lucid Trainer today screen', () => {
     expect(mockPush).toHaveBeenNthCalledWith(2, '/lucid/reality-check');
     expect(mockPush).toHaveBeenNthCalledWith(3, '/lucid/(tabs)/night');
     expect(mockPush).toHaveBeenNthCalledWith(4, '/lucid/(tabs)/settings');
-    expect(screen.getByRole('button', { name: 'Préparer cette nuit' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Nuit' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Profil' })).not.toBeNull();
   });
 

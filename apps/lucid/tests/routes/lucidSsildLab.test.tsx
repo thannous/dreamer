@@ -40,6 +40,8 @@ const mockUseGuidedRitualSound = jest.fn((enabled: boolean, onUnexpectedInterrup
 
 let mockLocale: 'en' | 'fr' | 'es' | 'de' | 'it' = 'fr';
 let mockAudioEnabled = false;
+let mockAudioConsent = true;
+let mockSleepDebt = false;
 let mockReduceMotion = false;
 let mockSleepQuality: number | null = 4;
 let mockWakeSensitive = false;
@@ -161,11 +163,11 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => ({
     content: { locale: mockLocale, chrome: { common: { loading: 'Chargement…', retry: 'Réessayer' } } },
     state: {
       onboarding: {
-        audioSafetyAccepted: true,
+        audioSafetyAccepted: mockAudioConsent,
         wakeSensitivity: mockWakeSensitive ? 'sensitive' : 'not_sensitive',
       },
       experiments: mockSleepQuality == null ? [] : [
-        { id: 'obs', occurredAt: NOW, updatedAt: NOW, sleepQuality: mockSleepQuality, recallLevel: 3, result: 'none' },
+        { id: 'obs', occurredAt: NOW, updatedAt: NOW, sleepQuality: mockSleepQuality, recallLevel: 3, result: 'none', factors: mockSleepDebt ? ['sleep_debt'] : [] },
       ],
       preferences: { audioCuesEnabled: mockAudioEnabled },
     },
@@ -238,6 +240,8 @@ describe('Lucid SSILD sensory lab screen', () => {
   beforeEach(() => {
     mockLocale = 'fr';
     mockAudioEnabled = false;
+    mockAudioConsent = true;
+    mockSleepDebt = false;
     mockReduceMotion = false;
     mockSleepQuality = 4;
     mockWakeSensitive = false;
@@ -280,6 +284,23 @@ describe('Lucid SSILD sensory lab screen', () => {
     expect(mockReplace).toHaveBeenCalledWith('/lucid/(tabs)/programs');
     expect(mockStartNew).not.toHaveBeenCalled();
     expect(screen.queryByText(/premium/i)).toBeNull();
+  });
+
+  it.each([false, true])('protects sleep even with a running cycle and audio consent set to %s', (consent) => {
+    mockSleepDebt = true;
+    mockAudioConsent = consent;
+    mockAudioEnabled = true;
+    syncLab(running());
+    render(<LucidSsildSensoryLabScreen />);
+    expect(screen.getByTestId('lucid-ssild-lab-recovery').textContent).toMatch(/récupération/);
+    expect(screen.queryByTestId('lucid-ssild-lab-step')).toBeNull();
+    expect(screen.queryByText('Environ 5 min')).toBeNull();
+    expect(mockUseGuidedRitualSound).toHaveBeenCalledWith(false, expect.any(Function));
+    fireEvent.click(screen.getByTestId('lucid-ssild-lab-primary'));
+    expect(mockReplace).toHaveBeenCalledWith('/lucid/(tabs)/programs');
+    expect(mockTick).not.toHaveBeenCalled();
+    expect(mockStartNew).not.toHaveBeenCalled();
+    expect(mockComplete).not.toHaveBeenCalled();
   });
 
   it('starts a full 300s plan and a reduced 180s plan from current safety', async () => {

@@ -2,7 +2,7 @@ import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { isolateWeb } from '../web-fixtures';
 
-const KEY = 'noctalia.aiConsent.v2';
+const KEY = 'noctalia.aiConsent.v3';
 
 // Withdrawing the AI permission in Settings takes effect in the same session: the next AI
 // action asks again and a refusal sends nothing. Turning it back on shows the same

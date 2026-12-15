@@ -126,11 +126,15 @@ for (const mode of ['light', 'dark'] as const) {
     await expect(screen.getByTestId('screen.dreamCategories', { visible: true })).toBeVisible();
     await app.screenshot(`native-reflection-${mode}`);
     await screen.getByTestId('btn.dreamCategory.symbols', { visible: true }).tap();
-    await expect(screen.getByTestId('chat.suggestion', { visible: true })).toBeVisible();
+    await expect(screen.getByTestId('chat.input.message', { visible: true })).toHaveValue('Quelle image de ce rêve mérite un deuxième regard ?');
+    await expect(screen.getByTestId('modal.aiConsent', { visible: true })).toHaveCount(0);
     await screen.getByTestId('chat.button.send', { visible: true }).tap();
     await acceptAiConsent(screen, platform);
-    // The question is sent only after confirmation, then the field becomes editable again.
+    // The suggestions collapse after a choice and can be reopened.
     await expect(screen.getByTestId('chat.input.message', { visible: true })).toBeEnabled();
+    const topics = screen.getByTestId('btn.chat.quickTopics', { visible: true });
+    await screen.scrollUntilVisible(topics, { direction: 'up' });
+    await topics.tap();
     await expect(screen.getByTestId('quick-category-symbols', { visible: true })).toBeEnabled();
     await app.screenshot(`native-dialogue-${mode}`);
   });

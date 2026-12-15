@@ -22,18 +22,17 @@ describe('daily return personalization', () => {
     render(
       <DailyReturnCard
         offer={{ kind: 'recent', session: SESSION_BY_ID['sleep-descent'] }}
-        practisedToday={false}
         locked={false}
         appearance="dark"
         onPress={mockPress}
       />
     );
 
-    expect(screen.getByTestId('profile.return.title')).toHaveTextContent('A familiar pause is ready');
+    expect(screen.getByTestId('profile.return.title')).toHaveTextContent('Bringing the breath down');
     expect(screen.getByTestId('profile.return.subtitle')).toHaveTextContent(
-      /Return to .* · 10 min/
+      /^10 min$/
     );
-    expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('Open this session');
+    expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('View session');
     expect(screen.queryByText('Not yet today')).toBeNull();
     expect(screen.queryByText('Best run')).toBeNull();
     expect(screen.queryByText(/missed/i)).toBeNull();
@@ -42,30 +41,27 @@ describe('daily return personalization', () => {
     expect(mockPress).toHaveBeenCalledTimes(1);
   });
 
-  it('congratulates a completed day without a missed-streak reprimand', () => {
+  it('names a saved session once and offers playback right from its artwork', () => {
     render(
       <DailyReturnCard
-        offer={{ kind: 'recent', session: SESSION_BY_ID['sleep-descent'] }}
-        practisedToday
+        offer={{ kind: 'saved', session: SESSION_BY_ID['sleep-descent'] }}
         locked={false}
-        appearance="dark"
+        appearance="light"
         onPress={mockPress}
       />
     );
 
-    expect(screen.getByTestId('profile.return.title')).toHaveTextContent('Practised today');
-    expect(screen.getByTestId('profile.return.subtitle')).toHaveTextContent(
-      /Return to .* · 10 min/
-    );
-    expect(screen.queryByText('Not yet today')).toBeNull();
-    expect(screen.queryByText(/missed/i)).toBeNull();
+    expect(screen.getAllByText('Bringing the breath down')).toHaveLength(1);
+    expect(screen.getByTestId('profile.return.artwork')).toBeTruthy();
+    expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('Listen');
+    fireEvent.press(screen.getByTestId('profile.return.cta'));
+    expect(mockPress).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a locked saved session as a bookmark, not as acquired access', () => {
     render(
       <DailyReturnCard
         offer={{ kind: 'saved', session: SESSION_BY_ID['sleep-body-scan'] }}
-        practisedToday={false}
         locked
         appearance="dark"
         onPress={mockPress}
@@ -73,12 +69,12 @@ describe('daily return personalization', () => {
     );
 
     expect(screen.getByTestId('profile.return.subtitle')).toHaveTextContent(
-      /A saved session waits/
+      /^20 min$/
     );
     expect(screen.getByTestId('profile.return.locked')).toHaveTextContent(
       'Saved, but Plus is still required'
     );
-    expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('Open a saved session');
+    expect(screen.getByTestId('profile.return.cta')).toHaveTextContent('View session');
     expect(screen.queryByText(/^Begin$/)).toBeNull();
     expect(screen.queryByText('Commencer')).toBeNull();
   });

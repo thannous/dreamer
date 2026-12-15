@@ -1,3 +1,5 @@
+import type { SoundMix } from '@/content/worldSounds';
+
 /** Six languages, as in the Noctalia journal app. */
 export type AppLanguage = 'en' | 'fr' | 'es' | 'de' | 'it' | 'pt';
 
@@ -82,7 +84,7 @@ export type MeditationSession = {
   categorySlug: CategorySlug;
   durationSec: number;
   /** Three, always. A fourth stops being read. */
-  benefitCount: 3;
+  benefitCount: 0 | 3;
   isPremium: boolean;
   accent: AccentPair;
 };
@@ -92,7 +94,11 @@ export type SessionProgress = {
   positionSec: number;
   completedCount: number;
   lastPlayedISO: string;
+  /** Older installations only recorded the cursor. Never infer listening from it. */
+  listening?: ListeningProgress;
 };
+
+export type ListeningProgress = { id: string; seconds: number; mix?: SoundMix };
 
 /**
  * One completed practice — guided session or breathing exercise alike. This is
@@ -103,6 +109,8 @@ export type PracticeEntry = {
   /** Local calendar day, `YYYY-MM-DD`. The streak is counted in local days. */
   dateISO: string;
   sessionId?: SessionId;
+  /** A resumed session extends the original entry, even after a restart. */
+  listeningId?: string;
   patternId?: string;
   seconds: number;
 };

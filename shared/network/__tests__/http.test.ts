@@ -61,6 +61,22 @@ describe('http', () => {
   });
 
   describe('fetchJSON', () => {
+    it('exposes an entity tag only alongside a parsed response and preserves 304 errors', async () => {
+      const onETag = jest.fn();
+      const headers = { get: (name: string) => name === 'etag' ? 'W/"rev1"' : null };
+      global.fetch = jest.fn()
+        .mockResolvedValueOnce({ ok: true, headers, text: async () => '{"item":1}' })
+        .mockResolvedValueOnce({ ok: false, status: 304, headers, text: async () => '' })
+        .mockResolvedValueOnce({ ok: true, headers, text: async () => '<html>' });
+      const url = 'https://example.com/public.json';
+      await expect(fetchJSON(url, { onETag })).resolves.toEqual({ item: 1 });
+      expect(onETag).toHaveBeenCalledWith('W/"rev1"');
+      await expect(fetchJSON(url, { headers: { 'If-None-Match': 'W/"rev1"' }, onETag }))
+        .rejects.toMatchObject({ status: 304 });
+      await expect(fetchJSON(url, { onETag })).rejects.toThrow('Invalid JSON');
+      expect(onETag).toHaveBeenCalledTimes(1);
+    });
+
     it('given successful response when fetching then returns JSON data', async () => {
       const mockData = { result: 'success' };
       global.fetch = jest.fn().mockResolvedValue({

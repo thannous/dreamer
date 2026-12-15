@@ -27,7 +27,7 @@ test('Meditation release persists saving and removing a favourite across restart
   await app.screenshot('meditation-native-favourite-removal');
 });
 
-test('Meditation release keeps playback across background and records one session and a one-day streak', { tags: ['audio', 'recovery', 'persistence'], timeout: 240_000 }, async ({ app, screen, platform, device }) => {
+test('Meditation release keeps playback across background and records one session and a one-day streak', { tags: ['audio', 'recovery', 'persistence'], timeout: 450_000 }, async ({ app, screen, platform, device }) => {
   await app.open();
   await app.clearState();
   await meditationJourney(app, screen, platform === 'ios');
@@ -35,7 +35,7 @@ test('Meditation release keeps playback across background and records one sessio
   await expect(screen.getByTestId('profile.empty-glass', { visible: true })).toBeVisible();
   await expect(screen.getByTestId('text.profile.streak', { visible: true })).toHaveCount(0);
   await screen.getByTestId('tab.home', { visible: true }).tap();
-  await screen.getByTestId('home.journey.cta', { visible: true }).tap();
+  await openNativeLink({ device, screen, platform }, 'noctaliameditation:///session/sleep-quick-fall');
   await screen.getByTestId('btn.session.play', { visible: true }).tap();
   const position = screen.getByTestId('text.player.position', { visible: true });
   await expect(position).not.toHaveText('0:00');
@@ -55,12 +55,8 @@ test('Meditation release keeps playback across background and records one sessio
   const after = seconds(await position.textContent());
   const elapsedSeconds = Math.floor((performance.now() - started) / 1_000);
   expect(after - before).toBeGreaterThanOrEqual(elapsedSeconds - 2);
-  // UIKit reports this adjustable Pressable as "other"; its label is shared.
-  const slider = screen.getByLabel(/^(Playback position|Position de lecture)$/, { visible: true });
-  const bounds = await slider.boundingBox();
-  if (!bounds) throw new Error('Playback position control is unavailable.');
-  await slider.tap({ position: { x: bounds.width - 1, y: bounds.height / 2 } });
-  await expect(screen.getByTestId('screen.sessionComplete', { visible: true })).toBeVisible();
+  // The full five-minute audio, including its background interval, must count once.
+  await expect(screen.getByTestId('screen.sessionComplete', { visible: true })).toBeVisible({ timeout: 330_000 });
   await screen.getByTestId('btn.complete.home', { visible: true }).tap();
   for (let restart = 0; restart <= 2; restart++) {
     if (restart > 0) await app.restart();
@@ -92,9 +88,12 @@ test('Meditation release breathing starts, pauses, resumes and leaves the exerci
   const phase = screen.getByTestId('text.breathe.phase', { visible: true });
   await expect(phase).toBeVisible();
   const readyPhase = await phase.textContent();
+  const guidance = screen.getByTestId('btn.breathe.guidance', { visible: true });
+  await guidance.tap();
   for (const option of ['sound', 'voice', 'haptic']) {
     await expect(screen.getByTestId(`btn.breathe.${option}`, { visible: true })).toBeEnabled();
   }
+  await guidance.tap();
   const control = screen.getByTestId('btn.breathe.start', { visible: true });
   await control.tap();
   await expect(phase).not.toHaveText(readyPhase ?? '');
@@ -195,10 +194,10 @@ test('Meditation release erases its data and a new onboarding starts from nothin
   await expect(screen.getByRole('button', /^(Saved|Enregistrée)$/, { visible: true })).toBeVisible();
   await app.restart();
   await screen.getByTestId('tab.profile', { visible: true }).tap();
-  const savedLabel = /^(Saved sessions|Séances enregistrées)$/;
-  const saved = screen.getByRole('button', /^(Saved sessions|Séances enregistrées)/, { visible: true });
+  const savedLabel = /^(Favorites|Favourites|Favoris)$/;
+  const saved = screen.getByRole('button', /^(Favorites|Favourites|Favoris)/, { visible: true });
   await screen.scrollUntilVisible(saved);
-  await expect(saved).toHaveText(/^(Saved sessions|Séances enregistrées) · 1$/);
+  await expect(saved).toHaveText(/^(Favorites|Favourites|Favoris) · 1$/);
   await screen.scrollUntilVisible(screen.getByTestId('btn.profile.settings', { visible: true }));
   await screen.getByTestId('btn.profile.settings', { visible: true }).tap();
   await screen.getByRole('button', /^(Your profile|Votre profil)/, { visible: true }).tap();

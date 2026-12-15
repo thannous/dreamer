@@ -161,8 +161,13 @@ describe('AiConsentModal', () => {
     const view = render(<AiConsentModal visible onAccept={onAccept} onDecline={onDecline} />);
 
     expect(view.getByText('Donner vie à ton rêve ?')).toBeTruthy();
-    // The shipped French message must name where the dream goes.
-    expect(view.getByText(/partenaires d’IA : Anthropic pour le texte, Google pour les images/)).toBeTruthy();
+    expect(view.getByText(/^Noctalia utilise l’IA pour analyser ton rêve\./)).toBeTruthy();
+    expect(view.getByText(/Noctalia peut envoyer ton récit aux modèles Gemini de Google pour illustrer et comprendre ton rêve\.$/)).toBeTruthy();
+    expect(view.queryByText(/Anthropic/)).toBeNull();
+    expect(view.getByText(/Ni ton nom, ni ton e-mail, ni ton compte ne sont joints à ton récit\./)).toBeTruthy();
+    expect(view.getByText(/Ton journal fonctionne sans IA, et tu peux changer d’avis à tout moment dans Paramètres\./)).toBeTruthy();
+    expect(view.queryByTestId(TID.Component.AiConsentDetails)).toBeNull();
+    expect(view.queryByText(/de façon chiffrée/)).toBeNull();
 
     fireEvent.press(view.getByTestId(TID.Button.AiConsentPrivacyPolicy));
     expect(mockOpenURL).toHaveBeenCalledWith('https://noctalia.app/fr/politique-confidentialite/');
@@ -181,9 +186,11 @@ describe('AiConsentModal', () => {
 
     fireEvent.press(view.getByTestId(TID.Button.AiConsentDetailsToggle));
     expect(view.getByText(fr['ai_consent.details_sent_title'])).toBeTruthy();
-    expect(view.getByText(fr['ai_consent.details_sent_body'])).toBeTruthy();
+    expect(view.getByText(/Google ou Anthropic peuvent analyser ton rêve/)).toBeTruthy();
+    expect(view.getByText(/de façon chiffrée/)).toBeTruthy();
     expect(view.getByText(fr['ai_consent.details_when_title'])).toBeTruthy();
     expect(view.getByText(fr['ai_consent.details_when_body'])).toBeTruthy();
+    expect(view.getAllByText(/Ton journal fonctionne sans IA/)).toHaveLength(1);
     expect(view.getByText(fr['ai_consent.details_hide'])).toBeTruthy();
 
     fireEvent.press(view.getByTestId(TID.Button.AiConsentDetailsToggle));

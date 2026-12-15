@@ -9,6 +9,17 @@
   "privacy": "Datenschutz",
   "terms": "AGB",
   "accountDeletion": "Konto löschen",
+  "explore": {
+    "articles": "Artikel",
+    "guides": "Ratgeber",
+    "understand": "Träume verstehen",
+    "understandHint": "Fragen und Artikel",
+    "dictionaryName": "Traumlexikon",
+    "dictionary": "Symbol suchen",
+    "dictionaryHint": "Traumlexikon von A bis Z",
+    "map": "Interaktiver Guide",
+    "mapHint": "Fünf Themen entdecken"
+  },
   "resources": "Ressourcen",
   "blog": "Blog",
   "dreamGuides": "Traumratgeber",

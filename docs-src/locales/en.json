@@ -9,6 +9,17 @@
   "privacy": "Privacy policy",
   "terms": "Terms of use",
   "accountDeletion": "Account deletion",
+  "explore": {
+    "articles": "Articles",
+    "guides": "Guides",
+    "understand": "Understand my dreams",
+    "understandHint": "Questions and articles",
+    "dictionaryName": "Dictionary",
+    "dictionary": "Find a symbol",
+    "dictionaryHint": "Dream dictionary A–Z",
+    "map": "Interactive guide",
+    "mapHint": "Five topics to explore"
+  },
   "resources": "Resources",
   "blog": "Blog",
   "dreamGuides": "Dream Guides",

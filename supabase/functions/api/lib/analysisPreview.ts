@@ -1,3 +1,4 @@
+import { AI_LANGUAGES } from './aiLanguage.ts';
 import type { StructuredDreamAnalysis } from '../services/dreamAnalysis.ts';
 import { DREAM_THEME_VALUES } from './dreamThemes.ts';
 import { sha256Hex } from './sha256.ts';
@@ -22,8 +23,8 @@ export function transcriptSha256(text: string): Promise<string> {
 }
 
 /**
- * The reading's prose, as plain text: the interpretation is Markdown, opened by a heading
- * meaning "What stands out", and the card shows its first sentence as a plain line.
+ * The card shows the first sentence as plain text. A fragment opens directly
+ * in prose, while a longer reading may start with a Markdown heading.
  */
 const plainProse = (markdown: string) => markdown
   .split('\n').filter((line) => !/^\s*#{1,6}(\s|$)/.test(line)).join('\n')
@@ -37,7 +38,7 @@ export const PREVIEW_PAINTING_TIMEOUT_MS = 3 * 60 * 1000;
  * The languages an analysis job is admitted in (`admit_authenticated_analysis_job`): a reading
  * prepared in another could never be opened, so none is prepared.
  */
-export const PREVIEW_LANGUAGES: readonly string[] = ['en', 'fr', 'es', 'de', 'it'];
+export const PREVIEW_LANGUAGES: readonly string[] = AI_LANGUAGES;
 
 /** The reading's first sentence, as a free account reads it. */
 export function previewOpening(interpretation: string): string {

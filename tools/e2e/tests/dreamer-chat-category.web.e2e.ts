@@ -61,7 +61,9 @@ test('plus opens a symbols question once and resumes the saved exchange from its
   await expect(field).toHaveValue(symbolsQuestion);
   const consent = screen.getByTestId('modal.aiConsent', { visible: true });
   await expect(consent).toHaveCount(0);
+  await expect(screen.getByTestId('btn.exploration360.synthesis', { visible: true })).toHaveCount(0);
   await field.fill(edited);
+  await screen.getByTestId('btn.chat.quickTopics', { visible: true }).tap();
   await screen.getByTestId('quick-category-emotions', { visible: true }).tap();
   await expect(screen.getByTestId('chat.suggestion.append')).toBeVisible();
   await expect(field).toHaveValue(edited);
@@ -95,8 +97,7 @@ test('plus opens a symbols question once and resumes the saved exchange from its
   await resume.tap();
 
   // Completed category links reopen the conversation without a category or
-  // messageId parameter. This proves that supported UI path; the explicit
-  // messageId gate and the 500 ms replacement race have isolated coverage.
+  // messageId parameter. A completed angle must not refill the composer.
   const resumed = new URL(await browser.url());
   expect(resumed.searchParams.has('category')).toBe(false);
   expect(resumed.searchParams.has('messageId')).toBe(false);

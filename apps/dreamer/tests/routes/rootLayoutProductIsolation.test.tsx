@@ -284,6 +284,24 @@ describe('root product composition (real root and DreamsProvider)', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('keeps the welcome sign-in form open on return from email without skipping onboarding elsewhere', async () => {
+    mockUser = null;
+    mockOnboardingStatus = 'in_progress';
+    mockPathname = '/onboarding';
+    const view = await mountStartup();
+    mockPathname = '/settings';
+    mockSearchParams = { section: 'account', auth: 'signin' };
+    await act(async () => { view.rerender(<RootLayout />); });
+    mockReplace.mockClear();
+    await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    mockSearchParams = {};
+    await act(async () => { view.rerender(<RootLayout />); });
+    await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
+    expect(mockReplace).toHaveBeenCalledWith('/onboarding');
+  });
+
   it('keeps guest account settings mounted while a capture is pending across foreground returns', async () => {
     mockUser = null;
     const view = await mountStartup();
@@ -471,9 +489,8 @@ describe('root product composition (real root and DreamsProvider)', () => {
     const { getUnsentDraft, setUnsentDraft } = require('@/apps/dreamer/features/chat/unsentDrafts');
     const { clearRemoteDreamStorage } = require('@/apps/dreamer/features/journal/storage');
     const journalCleared = Promise.resolve();
-    let draftWhenJournalCleared: string | undefined;
     clearRemoteDreamStorage.mockImplementationOnce(() => {
-      draftWhenJournalCleared = getUnsentDraft('user-1:client:dream-a');
+      expect(getUnsentDraft('user-1:client:dream-a')).toBeUndefined();
       return journalCleared;
     });
     mockUser = null;
@@ -481,7 +498,6 @@ describe('root product composition (real root and DreamsProvider)', () => {
     setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
     const onAccountSwitch = mockAuthProviderProps.onAccountSwitch as () => Promise<void>;
     expect(onAccountSwitch()).toBe(journalCleared);
-    expect(draftWhenJournalCleared).toBe('');
     expect(clearRemoteDreamStorage).toHaveBeenCalledWith();
   });
 

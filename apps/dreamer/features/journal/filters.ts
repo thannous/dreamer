@@ -55,41 +55,38 @@ export function filterBySearch(
   const trimmedQuery = query.trim();
   if (!trimmedQuery) return dreams;
 
-  const normalizedQuery = foldSearchText(trimmedQuery);
-  const queryHasWhitespace = /\s/.test(normalizedQuery);
-
-  return dreams.filter((dream) => matchesSearch(dream, normalizedQuery, queryHasWhitespace, options));
+  return dreams.filter(searchPredicate(trimmedQuery, options));
 }
 
-/**
- * Predicate to check if a dream matches the search query, already folded.
- * Useful for single-pass filtering loops.
- */
-function matchesSearch(
-  dream: DreamAnalysis,
-  normalizedQuery: string,
-  queryHasWhitespace: boolean,
-  options: FilterBySearchOptions = {}
-): boolean {
-  // The dream's own words are joined with single spaces, so one check also covers a
-  // multi-word query that spans two of them (title then transcript).
-  const ownText = getFoldedDreamText(dream);
-  if (ownText.includes(normalizedQuery)) return true;
+/** Resolve and fold each translated type at most once in this search. */
+function searchPredicate(query: string, options: FilterBySearchOptions = {}) {
+  const needle = foldSearchText(query);
+  const canSpanLabels = needle.includes(' ');
+  const types = new Map<DreamType | undefined, string>();
+  return (dream: DreamAnalysis): boolean => {
+    const ownText = getFoldedDreamText(dream);
+    if (ownText.includes(needle)) return true;
 
-  // Perf: resolve localized labels only when needed (most searches match the dream's own words).
-  const dreamTypeLabel = options.dreamTypeLabelResolver?.(getShownDreamType(dream));
-  const labels = getDreamMemorySearchFields(dream, options);
-  if (dreamTypeLabel) labels.unshift(dreamTypeLabel);
-  if (labels.length === 0) return false;
-
-  const foldedLabels = labels.map(foldSearchText);
-  if (foldedLabels.some((value) => value.includes(normalizedQuery))) return true;
-
-  // Perf: cross-field matching only matters when the query contains whitespace, since every
-  // field is joined with a single space.
-  if (!queryHasWhitespace) return false;
-
-  return `${ownText} ${foldedLabels.join(' ')}`.includes(normalizedQuery);
+    let labels = '';
+    if (options.dreamTypeLabelResolver) {
+      const type = getShownDreamType(dream);
+      let label = types.get(type);
+      if (label === undefined) {
+        label = foldSearchText(options.dreamTypeLabelResolver(type) || '');
+        types.set(type, label);
+      }
+      labels = label;
+    }
+    if (dream.memory) {
+      const memory = getDreamMemorySearchFields(dream, options).map(foldSearchText);
+      if (memory.length) labels = (labels ? labels + ' ' : '') + memory.join(' ');
+    }
+    if (!labels) return false;
+    if (labels.includes(needle)) return true;
+    // A cross-field match can only start within the last query-length
+    // characters. Avoid copying and searching the entire transcript again.
+    return canSpanLabels && (ownText.slice(-needle.length) + ' ' + labels).includes(needle);
+  };
 }
 
 export function isRememberedDream(dream: Pick<DreamAnalysis, 'memory'>): boolean {
@@ -161,6 +158,46 @@ function getDreamMemorySearchFields(
   }
 
   return fields;
+}
+
+/** Short fragment for the results list. Keep the original accents and punctuation. */
+export function findDreamExcerpt(dream: DreamAnalysis, query: string, options: FilterBySearchOptions = {}) {
+  const needle = foldSearchText(query.trim());
+  if (!needle) return null;
+  const type = getShownDreamType(dream);
+  const fields = [
+    dream.transcript, dream.interpretation, ...(dream.symbols ?? []).map(symbol => symbol.name),
+    options.dreamTypeLabelResolver?.(type), type, ...getDreamMemorySearchFields(dream, options),
+    dream.title,
+  ];
+  for (const field of fields) {
+    if (!field) continue;
+    const folded = foldSearchText(field);
+    const index = folded.indexOf(needle);
+    if (index < 0) continue;
+    // Combining marks and letter expansions can shift an index in the folded string.
+    let start = index;
+    let end = index + needle.length;
+    if (folded.length !== field.length) {
+      let count = 0;
+      start = end = 0;
+      for (const char of field) {
+        const length = foldSearchText(char).length;
+        if (count >= index + needle.length && length) break;
+        if (count < index) start += char.length;
+        end += char.length;
+        count += length;
+      }
+    }
+    const before = field.slice(Math.max(0, start - 12), start).replace(/^[\uDC00-\uDFFF]/u, '');
+    const after = field.slice(end, end + 120).replace(/[\uD800-\uDBFF]$/u, '');
+    return {
+      before: (start > 12 ? '…' : '') + before.replace(/\s+/g, ' '),
+      match: field.slice(start, end),
+      after: after.replace(/\s+/g, ' ') + (end + 120 < field.length ? '…' : ''),
+    };
+  }
+  return null;
 }
 
 /**
@@ -293,8 +330,7 @@ export function applyFilters(
     return dreams;
   }
 
-  const normalizedQuery = hasSearchQuery ? foldSearchText(trimmedQuery) : '';
-  const queryHasWhitespace = hasSearchQuery && /\s/.test(normalizedQuery);
+  const matchesSearch = hasSearchQuery ? searchPredicate(trimmedQuery, options.searchOptions) : null;
   const startTime = startDate ? startDate.getTime() : null;
   const endOfDayTime = endDate ? new Date(endDate).setHours(23, 59, 59, 999) : null;
 
@@ -351,11 +387,7 @@ export function applyFilters(
     }
 
     // 4. Most expensive check: String search
-    if (hasSearchQuery) {
-      return matchesSearch(dream, normalizedQuery, queryHasWhitespace, options.searchOptions);
-    }
-
-    return true;
+    return !matchesSearch || matchesSearch(dream);
   });
 }
 

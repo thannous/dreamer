@@ -1,0 +1,90 @@
+.ob-spark {
+  position: absolute;
+  inset: -0.5rem auto auto -0.5rem;
+  width: 1rem;
+  height: 1rem;
+  opacity: 0;
+  background: radial-gradient(closest-side, var(--ob-candle), transparent);
+  pointer-events: none;
+}
+.ob-spark::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: var(--ob-star);
+  background: var(--oh-ivory);
+}
+.ob-map .ob-guiding-star {
+  --star-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  width: var(--star-size);
+  height: var(--star-size);
+  inset: calc(var(--star-size) / -2) auto auto calc(var(--star-size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--oh-ivory) 10%, var(--ob-candle) 22%, transparent 85%);
+  box-shadow: var(--ob-halo);
+}
+.ob-guiding-star::after {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  transform: rotate(45deg);
+  clip-path: var(--ob-star);
+  background: var(--ob-candle);
+}
+.ob-map .ob-ember {
+  inset: -.25rem auto auto -.25rem;
+  width: .5rem;
+  height: .5rem;
+}
+.ob-arrival {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--ob-candle);
+  box-shadow: var(--ob-halo), inset var(--ob-halo);
+  opacity: 0;
+  pointer-events: none;
+}
+.ob-lens {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  top: -180px;
+  left: -180px;
+  max-width: none;
+  opacity: 0;
+  color: var(--ob-candle);
+  background: radial-gradient(circle closest-side, transparent 75%, rgb(255 189 94 / 36%) 83.3%, transparent 97%);
+}
+.ob-explorer[open] .ob-lens { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Close immediately for focus and history. Retract the painted layer
+     through the dome so that two pages of type never show through each other. */
+  @supports (transition-behavior: allow-discrete) {
+    .ob-explorer:not([open]) {
+      --ob-close: 380ms;
+      pointer-events: none;
+      transition: display var(--ob-close) allow-discrete, overlay var(--ob-close) allow-discrete;
+    }
+    .ob-explorer:not([open]) .ob-map {
+      animation: ob-close var(--ob-close) cubic-bezier(.36,.03,.19,1) both;
+    }
+    @keyframes ob-close {
+      from { clip-path: circle(120% at var(--x) var(--y)); }
+      to { clip-path: circle(0% at var(--x) var(--y)); }
+    }
+  }
+  .ob-pin, .ob-pin::after, .ob-open svg, .ob-guides svg {
+    transition: transform var(--oh-normal) var(--oh-ease-out), opacity var(--oh-normal);
+  }
+  .ob-switched .ob-shelf:not([hidden]) .ob-guides, .ob-map[data-view="list"] .ob-places, #ob-library[open], .ob-chapters[open] ol { animation: oh-open var(--oh-normal) var(--oh-ease-out); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-page :is(.ob-pin, .ob-pin::after) { transform: none; }
+}
+@media print {
+  .ob-page :is(.ob-map, .ob-explorer, .ob-room, .ob-rail, .ob-open, #navbar) { display: none; }
+  .ob-page #article { padding: 0; }
+  .ob-page .ob-window { display: none; }
+}

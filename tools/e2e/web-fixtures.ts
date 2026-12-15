@@ -3,9 +3,13 @@ import type { App } from 'e2e';
 import { appMediaResponse } from './app-media-fixtures.ts';
 import { webLocale } from './web-engine.ts';
 
-// The AI consent modal must name where the dream goes (App Review 5.1.2(i), Google
-// Play's User Data policy): check that mention in the run's locale, not the whole text.
-export const aiConsentDisclosure = ({ 'fr-FR': 'partenaires d’IA : Anthropic pour le texte, Google pour les images', 'de-DE': 'KI-Partner: Anthropic für Text, Google für Bilder' } as Record<string, string>)[webLocale] ?? 'AI partners: Anthropic for text, Google for images';
+// The last sentence names Google. Details cover the other AI uses.
+const aiConsentDisclosures: Record<string, string> = {
+  'fr-FR': 'Noctalia peut envoyer ton récit aux modèles Gemini de Google pour illustrer et comprendre ton rêve.',
+  'de-DE': 'Noctalia kann deinen Traumtext an die Gemini-Modelle von Google senden, um deinen Traum zu illustrieren und zu verstehen.',
+  'en-US': 'Noctalia may send your story to Google’s Gemini models to illustrate and understand your dream.',
+};
+export const aiConsentDisclosure = aiConsentDisclosures[webLocale] ?? aiConsentDisclosures['en-US'];
 
 const PICSUM_HOST = /^(picsum\.photos|fastly\.picsum\.photos)$/;
 const PICSUM_SVG = { contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#eee"/></svg>' };

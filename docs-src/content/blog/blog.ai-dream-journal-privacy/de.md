@@ -61,7 +61,7 @@
 <p>Das steht Punkt für Punkt in unserer <a class="text-dream-salmon hover:underline" href="/de/datenschutz">Datenschutzerklärung</a>:</p>
 <ul>
 <li><strong>Audio:</strong> Die Diktierfunktion nutzt die Spracherkennung des Geräts oder Browsers. Diese kann Sprache lokal verarbeiten oder an ihren Anbieter übertragen. Einige App-Versionen können Audio auch vorübergehend über Noctalia an Google Cloud Speech-to-Text senden.</li>
-<li><strong>KI-Anbieter:</strong> Der Traumtext geht für Analyse und Gespräch an Anthropic (Claude), für Bilder und bei Bedarf zur Vorbereitung ihrer Anweisungen aus dem Traum an Google (Gemini). Analyse, Gespräch und Bilder erfolgen nur, nachdem du in der App zugestimmt hast.</li>
+<li><strong>KI-Anbieter:</strong> Google (Gemini) oder Anthropic (Claude) können deinen Traumtext analysieren. Anthropic verarbeitet den Chat. Google erstellt die Bilder und kann die Bildanweisungen aus dem Traumtext ableiten. Diese Funktionen setzen deine Zustimmung in der App voraus.</li>
 <li><strong>Training:</strong> Das Training allgemeiner Modelle ist deaktiviert, soweit der Dienst das erlaubt.</li>
 <li><strong>Löschung:</strong> <a class="text-dream-salmon hover:underline" href="/de/konto-loeschen">Dein Konto löschst</a> du in den Einstellungen; die Daten werden in der Regel innerhalb von 30 Tagen entfernt.</li>
 <li><strong>Werbung &amp; Hosting:</strong> Das Tagebuch liegt in der EU; kein Datenverkauf, keine personalisierte Werbung.</li>

@@ -82,20 +82,37 @@ describe('metro native stubs', () => {
     expect(resolveNativeStub('./browser/nativeModule', 'ios', {}, from('other/dist/purchases.js'))).toBeNull();
   });
 
+  it('omits the SQLite web worker only for Dreamer imports guarded by native platform checks', () => {
+    for (const [moduleName, origin] of [
+      ['expo-sqlite/kv-store', 'shared/storage/deviceStore.ts'],
+      ['expo-sqlite/kv-store', 'shared/storage/keyValueStorage.ts'],
+      ['expo-sqlite/kv-store', 'shared/platform/qaEnvironmentBootstrap.ts'],
+      ['expo-sqlite', 'apps/dreamer/features/journal/storage/real.ts'],
+    ]) {
+      const context = { originModulePath: path.join(ROOT, origin), dev: false };
+      expect(resolveNativeStub(moduleName, 'web', {}, context)).toEqual(EMPTY);
+      expect(resolveNativeStub(moduleName, 'web', { NOCTALIA_APP_VARIANT: 'lucid' }, context)).toBeNull();
+      expect(resolveNativeStub(moduleName, 'web', { EXPO_PUBLIC_APP_VARIANT: 'lucid' }, context)).toBeNull();
+      expect(resolveNativeStub(moduleName, 'web', {}, { ...context, dev: true })).toBeNull();
+      expect(resolveNativeStub(moduleName, 'web', {}, { ...context, originModulePath: 'another/file.ts' })).toBeNull();
+      for (const platform of NATIVE) expect(resolveNativeStub(moduleName, platform, {}, context)).toBeNull();
+    }
+  });
+
   it('loads Framer Motion’s actual presence exports for Moti without its DOM bundle', () => {
     const shim = SHIMS.framerMotionPresence;
     const origin = from('moti/build/core/motify.js');
     const moduleNames = Array.from(fs.readFileSync(shim, 'utf8').matchAll(/from '(framer-motion\/[^']+)'/g),
       ([, moduleName]) => moduleName);
     expect(moduleNames).toHaveLength(3);
-    for (const platform of NATIVE) {
+    for (const platform of [...NATIVE, 'web']) {
       expect(resolveNativeStub('framer-motion', platform, {}, origin)).toEqual({ type: 'sourceFile', filePath: shim });
       for (const moduleName of moduleNames) {
         expect(fs.existsSync(resolveNativeStub(moduleName, platform, {}, { originModulePath: shim }).filePath)).toBe(true);
       }
     }
     expect(resolveNativeStub('framer-motion', 'ios', {}, from('another-package/index.js'))).toBeNull();
-    expect(resolveNativeStub('framer-motion', 'web', {}, origin)).toBeNull();
+    expect(resolveNativeStub('framer-motion', 'web', {}, from('another-package/index.js'))).toBeNull();
   });
 
   describe('Reanimated presets', () => {
@@ -158,11 +175,20 @@ describe('metro native stubs', () => {
     });
   });
 
-  it('shims Supabase Realtime and stubs iceberg-js on native only', () => {
+  it('keeps private job updates in native Dreamer and the real environment of the QA client', () => {
     const supabase = from('@supabase/supabase-js/dist/index.mjs');
     const storage = from('@supabase/storage-js/dist/index.mjs');
     for (const platform of NATIVE) {
-      expect(resolveNativeStub('@supabase/realtime-js', platform, {}, supabase)).toEqual({ type: 'sourceFile', filePath: SHIMS.supabaseRealtime });
+      for (const env of [{}, { NOCTALIA_APP_VARIANT: 'noctalia', EXPO_PUBLIC_MOCK_MODE: 'false' }]) {
+        expect(resolveNativeStub('@supabase/realtime-js', platform, env, supabase)).toBeNull();
+      }
+      const mock = { EXPO_PUBLIC_MOCK_MODE: 'true' };
+      expect(resolveNativeStub('@supabase/realtime-js', platform,
+        { ...mock, NOCTALIA_DREAMER_QA_BUILD: '1' }, { ...supabase, dev: true })).toBeNull();
+      for (const env of [mock, { NOCTALIA_APP_VARIANT: 'lucid' }]) {
+        expect(resolveNativeStub('@supabase/realtime-js', platform, env, supabase))
+          .toEqual({ type: 'sourceFile', filePath: SHIMS.supabaseRealtime });
+      }
       expect(resolveNativeStub('iceberg-js', platform, {}, storage)).toEqual(EMPTY);
     }
     expect(resolveNativeStub('@supabase/realtime-js', 'web', {}, supabase)).toBeNull();
@@ -204,7 +230,7 @@ describe('metro native stubs', () => {
 
   // The specifiers come from the installed index, so a package update that
   // rewrites its imports (1.2.0 dropped `.js` from the editor's) fails here.
-  it('stubs the unused enriched-markdown editor on native only', () => {
+  it('limits the native enriched-markdown editor rule to the native entry', () => {
     const origin = from('react-native-enriched-markdown/lib/module/index.js');
     const index = fs.readFileSync(origin.originModulePath, 'utf8');
     const reexportedFrom = (name) => index.match(new RegExp(`export\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*['"]([^'"]+)['"]`))?.[1];
@@ -217,6 +243,14 @@ describe('metro native stubs', () => {
       expect([platform, resolveNativeStub(renderer, platform, {}, origin)]).toEqual([platform, null]);
     }
     expect(resolveNativeStub(editor, 'web', {}, origin)).toBeNull();
+  });
+
+  it('omits the web Markdown editor and keeps the separate web renderer', () => {
+    const origin = from('react-native-enriched-markdown/lib/module/index.web.js');
+    const index = fs.readFileSync(origin.originModulePath, 'utf8');
+    expect(index).toContain('from "./EnrichedMarkdownTextInput.web.js"');
+    expect(resolveNativeStub('./EnrichedMarkdownTextInput.web.js', 'web', {}, origin)).toEqual(EMPTY);
+    expect(resolveNativeStub('./web/EnrichedMarkdownText.js', 'web', {}, origin)).toBeNull();
   });
 
   it('stubs dev-only tooling in release bundles and keeps it in development', () => {
@@ -245,6 +279,27 @@ describe('build-flag stubs', () => {
   const resolved = (file) => ({ type: 'sourceFile', filePath: path.join(ROOT, file) });
   const QA_SHIM = { type: 'sourceFile', filePath: SHIMS.qaLabsOff };
   const release = { dev: false };
+
+  it('omits the unused store only on keyless or simulated Dreamer web releases', () => {
+    const store = resolved('shared/subscription/store/real.ts');
+    expect(resolveBuildFlagStub(ROOT, store, 'web', {}, release)).toEqual(EMPTY);
+    expect(resolveBuildFlagStub(ROOT, store, 'web', { EXPO_PUBLIC_APP_VARIANT: 'noctalia' }, release)).toEqual(EMPTY);
+    expect(resolveBuildFlagStub(ROOT, store, 'web', {
+      EXPO_PUBLIC_MOCK_MODE: 'true', EXPO_PUBLIC_REVENUECAT_WEB_KEY: 'mock',
+    }, release)).toEqual(EMPTY);
+    for (const env of [
+      { EXPO_PUBLIC_REVENUECAT_WEB_KEY: 'test-key' },
+      { NOCTALIA_APP_VARIANT: 'lucid' },
+      { EXPO_PUBLIC_APP_VARIANT: 'lucid-trainer' },
+      { EXPO_PUBLIC_APP_VARIANT: 'lucid' },
+    ]) {
+      expect(resolveBuildFlagStub(ROOT, store, 'web', env, release)).toBeNull();
+    }
+    expect(resolveBuildFlagStub(ROOT, store, 'web', {}, { dev: true })).toBeNull();
+    for (const platform of NATIVE) {
+      expect(resolveBuildFlagStub(ROOT, store, platform, {}, release)).toBeNull();
+    }
+  });
 
   it('leaves the mock services out unless EXPO_PUBLIC_MOCK_MODE is true, read like shared/platform/env.ts', () => {
     for (const file of MOCK_ONLY_FILES) {

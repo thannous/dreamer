@@ -267,7 +267,7 @@ describe('geminiServiceReal', () => {
         'https://api.example.com/analyzeDream',
         expect.objectContaining({
           method: 'POST',
-          body: JSON.stringify({ transcript: 'I was flying', lang: 'en', themes: DREAM_THEMES }),
+          body: JSON.stringify({ transcript: 'I was flying', lang: 'en', themes: DREAM_THEMES, aiConsentVersion: 3 }),
         })
       );
       expect(result).toEqual(mockResult);
@@ -283,7 +283,7 @@ describe('geminiServiceReal', () => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
-          body: JSON.stringify({ transcript: 'Test dream', lang: 'en', themes: DREAM_THEMES }),
+          body: JSON.stringify({ transcript: 'Test dream', lang: 'en', themes: DREAM_THEMES, aiConsentVersion: 3 }),
         })
       );
     });
@@ -298,7 +298,7 @@ describe('geminiServiceReal', () => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
-          body: JSON.stringify({ transcript: 'Test dream', lang: 'fr', themes: DREAM_THEMES, fingerprint: 'fingerprint-123' }),
+          body: JSON.stringify({ transcript: 'Test dream', lang: 'fr', themes: DREAM_THEMES, aiConsentVersion: 3, fingerprint: 'fingerprint-123' }),
         })
       );
     });
@@ -313,7 +313,7 @@ describe('geminiServiceReal', () => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
-          body: JSON.stringify({ transcript: 'Test dream', lang: 'en', themes: DREAM_THEMES }),
+          body: JSON.stringify({ transcript: 'Test dream', lang: 'en', themes: DREAM_THEMES, aiConsentVersion: 3 }),
         })
       );
     });
@@ -335,6 +335,7 @@ describe('geminiServiceReal', () => {
             transcript: 'Test dream',
             lang: 'en',
             themes: DREAM_THEMES,
+            aiConsentVersion: 3,
             remoteDreamId: 123,
             analysisRequestId: '11111111-1111-4111-8111-111111111111',
           }),
@@ -480,6 +481,7 @@ describe('geminiServiceReal', () => {
             analysisRequestId: '3f73ab45-9a14-4db9-94a3-d24724457d9e',
             lang: 'fr',
             replaceExistingImage: true,
+            aiConsentVersion: 3,
           }),
         })
       );

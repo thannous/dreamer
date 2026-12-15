@@ -186,7 +186,7 @@ describe('AuthContext', () => {
     });
 
     expect(mockClearRemoteDreamStorage).toHaveBeenCalled();
-    expect(getUnsentDraft('user-1:client:dream-a')).toBe('');
+    expect(getUnsentDraft('user-1:client:dream-a')).toBeUndefined();
     expect(result.current.user?.id).toBe('user-2');
     expect(result.current.sessionReady).toBe(true);
   });
@@ -206,18 +206,18 @@ describe('AuthContext', () => {
 
     const handler = mockGetAuthChangeHandler();
     expect(typeof handler).toBe('function');
-    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?');
+    setUnsentDraft('user-1:client:dream-a', 'Pourquoi cette porte bleue ?', 'symbols');
 
     await act(async () => {
       await handler?.({ id: 'user-1', email: 'test@example.com', app_metadata: {}, user_metadata: {} }, { access_token: 'token' });
     });
-    expect(getUnsentDraft('user-1:client:dream-a')).toBe('Pourquoi cette porte bleue ?');
+    expect(getUnsentDraft('user-1:client:dream-a')).toEqual({ text: 'Pourquoi cette porte bleue ?', category: 'symbols' });
 
     await act(async () => {
       await handler?.(null);
     });
 
-    expect(getUnsentDraft('user-1:client:dream-a')).toBe('');
+    expect(getUnsentDraft('user-1:client:dream-a')).toBeUndefined();
     expect(result.current.user).toBeNull();
   });
 
@@ -240,7 +240,7 @@ describe('AuthContext', () => {
       await mockGetAuthChangeHandler()?.(null);
     });
 
-    expect(getUnsentDraft('user-1:client:dream-a')).toBe('Pourquoi cette porte bleue ?');
+    expect(getUnsentDraft('user-1:client:dream-a')).toEqual({ text: 'Pourquoi cette porte bleue ?' });
     expect(result.current.user).toBeNull();
     clearUnsentDrafts();
   });

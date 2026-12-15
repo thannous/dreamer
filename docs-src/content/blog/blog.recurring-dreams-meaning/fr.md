@@ -2,6 +2,7 @@
 {
   "pageId": "blog.recurring-dreams-meaning",
   "layout": "blogArticle",
+  "reading": { "topic": "Rêves récurrents", "title": ["Pourquoi ce rêve","revient-il ?"] },
   "lang": "fr",
   "slug": "signification-reves-recurrents",
   "title": "Rêves récurrents : causes possibles et pistes utiles | Noctalia",

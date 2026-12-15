@@ -1,3 +1,4 @@
+import { allowsGoogleAnalysis } from '../lib/models.ts';
 import { requireUser } from '../lib/guards.ts';
 import { jsonResponse } from '../lib/http.ts';
 import {
@@ -133,6 +134,7 @@ export async function handleCreateAnalysisJob(ctx: ApiContext): Promise<Response
       analysisRequestId?: unknown;
       clientRequestId?: unknown;
       lang?: unknown;
+      aiConsentVersion?: unknown;
       replaceExistingImage?: unknown;
     };
     const dreamId = parsePositiveDreamId(body.remoteDreamId ?? body.dreamId);
@@ -186,7 +188,9 @@ export async function handleCreateAnalysisJob(ctx: ApiContext): Promise<Response
     }
     const tier = normalizeTier(tierData);
     const policy = resolveAnalysisJobAdmissionPolicy(tier);
-    const { data, error } = await adminClient.rpc('admit_authenticated_analysis_job', {
+    const admissionRpc = allowsGoogleAnalysis(body.aiConsentVersion)
+      ? 'admit_authenticated_analysis_job_v3' : 'admit_authenticated_analysis_job';
+    const { data, error } = await adminClient.rpc(admissionRpc, {
       p_job_id: crypto.randomUUID(),
       p_user_id: ctx.user.id,
       p_dream_id: dreamId,

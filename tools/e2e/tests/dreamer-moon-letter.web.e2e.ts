@@ -51,7 +51,13 @@ test('a Plus account opens the whole full moon letter from Today, then an earlie
   await openLetterFromToday(page);
   const letter = letterScreen(page);
   await expect(letter).toContainText('Full moon of October 26');
+  await expect(letter.getByTestId('moon.letter.inside')).toHaveCount(0);
+  await letter.getByTestId('moon.letter.seal').click();
   await expect(letter).toContainText(BODY);
+  await expect(letter.getByTestId('moon.letter.print')).toBeVisible();
+  await letter.getByTestId('moon.reply.input').fill('I will remember the light.');
+  await letter.getByTestId('moon.reply.save').click();
+  await expect(letter.getByTestId('moon.reply.save')).toHaveText('Reply saved');
   await expect(letter).toContainText('Written from 5 dreams noted between two full moons.');
   await expect(letter.getByTestId('btn.moonLetter.plus')).toHaveCount(0);
   await expect(letter).not.toContainText('The rest of this letter is written.');
@@ -64,6 +70,8 @@ test('a Plus account opens the whole full moon letter from Today, then an earlie
   await expect(previous).toHaveCount(1);
   await expect(previous).toContainText('Full moon of September 26');
   await expect(previous.getByTestId('text.moonLetter.opening')).toHaveText(OPENING);
+  await previous.getByRole('button', { name: 'Open the letter' }).click();
+  await expect(previous.getByTestId('moon.reply.input')).toHaveValue('');
   // An earlier letter is only read: it lists no letters before it.
   await expect(previous.getByTestId(/^btn\.moonLetter\.previous\./)).toHaveCount(0);
 
@@ -80,6 +88,8 @@ test('a free account reads the first sentence of its letter and opens Plus for t
   const letter = letterScreen(page);
   await expect(letter).toContainText('The rest of this letter is written. It can be read with Noctalia Plus.');
   await expect(letter).not.toContainText(BODY);
+  await expect(letter.getByTestId('moon.letter.seal')).toHaveCount(0);
+  await expect(letter.getByTestId('moon.reply.input')).toHaveCount(0);
   await letter.getByTestId('btn.moonLetter.plus').click();
   const offer = page.getByTestId('screen.paywall');
   await expect(offer).toBeVisible();
@@ -113,6 +123,7 @@ test('a withdrawn AI permission holds the letter until it is given again', async
   await page.getByTestId('btn.aiConsent.accept').filter({ visible: true }).click();
   await expect(consent).toBeHidden();
   await expect(letterScreen(page).getByTestId('text.moonLetter.opening')).toHaveText(OPENING);
+  await letterScreen(page).getByTestId('moon.letter.seal').click();
   await expect(letterScreen(page)).toContainText(BODY);
 });
 

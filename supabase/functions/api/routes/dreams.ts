@@ -5,7 +5,7 @@ import { describeDreamThemes, LEGACY_DREAM_THEMES, normalizeDreamTheme } from '.
 import { CLAUDE_MODELS } from '../lib/models.ts';
 import { PLUS_DAILY_LIMITS, plusDailyLimitResponse } from '../lib/plusDailyLimits.ts';
 import { CATEGORIZE_DREAM_SCHEMA, DREAM_TYPE_VALUES, withDreamThemes } from '../lib/schemas.ts';
-import { ClaudeRequestError, classifyClaudeError, textAnalysisFailureCode, requireAnthropicApiKey, requestClaudeJson, runClaudeOnly } from '../services/claude.ts';
+import { ClaudeRequestError, classifyTextError, textAnalysisFailureCode, requireAnthropicApiKey, requestClaudeJson, runClaudeOnly } from '../services/claude.ts';
 import { generateImageFromPrompt, resolveImageModel } from '../services/geminiImages.ts';
 import { optimizeImage } from '../services/image.ts';
 import { createStorageHelpers } from '../services/storage.ts';
@@ -23,7 +23,7 @@ import {
 import { boundTranscriptForPrompt } from '../lib/prompts.ts';
 import { hashAnalysisTranscript } from '../lib/analysisTranscriptHash.ts';
 import { admitSynchronousAiRequest } from '../services/aiAdmission.ts';
-import { CLAUDE_SYNC_ANALYSIS_TIMEOUT_MS, CORE_REFLECTION_POLICY, runDreamAnalysis, normalizeAnalysisDreamType, DREAM_TYPE_POLICY } from '../services/dreamAnalysis.ts';
+import { analysisCredentials, SYNC_ANALYSIS_TIMEOUT_MS, CORE_REFLECTION_POLICY, runDreamAnalysis, normalizeAnalysisDreamType, DREAM_TYPE_POLICY } from '../services/dreamAnalysis.ts';
 
 export {
   sanitizeAnalysisDetails,
@@ -52,6 +52,7 @@ const serviceUnavailable = (message = 'Service unavailable') =>
   });
 
 type AnalyzeDreamBody = {
+  aiConsentVersion?: unknown;
   transcript?: string;
   lang?: string;
   fingerprint?: string;
@@ -315,7 +316,7 @@ export async function handleAnalyzeDream(ctx: ApiContext): Promise<Response> {
     });
     if (admission instanceof Response) return admission;
 
-    requireAnthropicApiKey();
+    const credentials = analysisCredentials(body.aiConsentVersion);
 
     console.log('[api] /analyzeDream request', {
       transcriptLength: transcript.length,
@@ -412,7 +413,7 @@ export async function handleAnalyzeDream(ctx: ApiContext): Promise<Response> {
       };
     }
 
-    const analysis = await runDreamAnalysis({ anthropicApiKey: Deno.env.get('ANTHROPIC_API_KEY'), claudeTimeoutMs: CLAUDE_SYNC_ANALYSIS_TIMEOUT_MS, transcript: promptTranscript, truncatedForPrompt, lang, themes, knownSymbols, route: '/analyzeDream' });
+    const analysis = await runDreamAnalysis({ ...credentials, timeoutMs: SYNC_ANALYSIS_TIMEOUT_MS, transcript: promptTranscript, truncatedForPrompt, lang, themes, knownSymbols, route: '/analyzeDream' });
 
     console.log('[api] /analyzeDream success', {
       titleLength: analysis.title.length,
@@ -430,7 +431,7 @@ export async function handleAnalyzeDream(ctx: ApiContext): Promise<Response> {
     await releaseQuota?.(req.signal.aborted ? 'ANALYSIS_CLIENT_CANCELLED' : textAnalysisFailureCode(e))
       .catch(() => console.error('[api] analysis refund unavailable'));
     console.error('[api] /analyzeDream failed');
-    const errorInfo = classifyClaudeError(e);
+    const errorInfo = classifyTextError(e);
     return new Response(JSON.stringify({ error: errorInfo.userMessage, code: errorInfo.code, retryAfter: errorInfo.retryAfter }), {
       status: errorInfo.status,
       headers: { 'Content-Type': 'application/json', ...corsHeaders },
@@ -464,7 +465,7 @@ export async function handleAnalyzeDreamFull(ctx: ApiContext): Promise<Response>
     });
     if (admission instanceof Response) return admission;
 
-    requireAnthropicApiKey();
+    const credentials = analysisCredentials(body.aiConsentVersion);
     const apiKey = Deno.env.get('GEMINI_API_KEY');
     if (!apiKey) throw new Error('GEMINI_API_KEY not set');
 
@@ -491,7 +492,7 @@ export async function handleAnalyzeDreamFull(ctx: ApiContext): Promise<Response>
     releaseQuota = quotaClaim.release;
     const imageModel = resolveImageModel(quotaClaim.tier);
 
-    const analysis = await runDreamAnalysis({ anthropicApiKey: Deno.env.get('ANTHROPIC_API_KEY'), claudeTimeoutMs: CLAUDE_SYNC_ANALYSIS_TIMEOUT_MS, transcript: promptTranscript, truncatedForPrompt, lang, themes, knownSymbols, route: '/analyzeDreamFull' });
+    const analysis = await runDreamAnalysis({ ...credentials, timeoutMs: SYNC_ANALYSIS_TIMEOUT_MS, transcript: promptTranscript, truncatedForPrompt, lang, themes, knownSymbols, route: '/analyzeDreamFull' });
     const imagePrompt = analysis.imagePrompt;
 
     const { imageBase64, mimeType } = await generateImageFromPrompt({
@@ -550,7 +551,7 @@ export async function handleAnalyzeDreamFull(ctx: ApiContext): Promise<Response>
     await releaseQuota?.(req.signal.aborted ? 'ANALYSIS_CLIENT_CANCELLED' : textAnalysisFailureCode(e))
       .catch(() => console.error('[api] analysis refund unavailable'));
     console.error('[api] /analyzeDreamFull failed');
-    const errorInfo = classifyClaudeError(e);
+    const errorInfo = classifyTextError(e);
     return new Response(
       JSON.stringify({
         error: errorInfo.userMessage, code: errorInfo.code, retryAfter: errorInfo.retryAfter,
@@ -653,7 +654,7 @@ export async function handleCategorizeDream(ctx: ApiContext): Promise<Response> 
     );
   } catch (e) {
     console.error('[api] /categorizeDream failed');
-    const errorInfo = classifyClaudeError(e);
+    const errorInfo = classifyTextError(e);
     return new Response(JSON.stringify({ error: errorInfo.userMessage, code: errorInfo.code, retryAfter: errorInfo.retryAfter }), {
       status: errorInfo.status,
       headers: { 'Content-Type': 'application/json', ...corsHeaders },

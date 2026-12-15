@@ -1,5 +1,5 @@
 /** Scrub an account and its symbol flights with the scroll position. */
-export function createDreamSymbolFlight(words, first, stars, manageStars = true) {
+export function createDreamSymbolFlight(first, stars) {
   const clamp = value => Math.max(0, Math.min(1, value));
   const flights = [...first.querySelectorAll('.oh-sym-word')].map(mark => {
     const star = stars.get(Number(mark.dataset.sym));
@@ -23,12 +23,12 @@ export function createDreamSymbolFlight(words, first, stars, manageStars = true)
     arrival.setAttribute('aria-hidden', 'true');
     arrival.hidden = true;
     document.body.append(arrival);
-    return { mark, star, picture: star.querySelector('img'), ghost, trail, arrival };
+    return { mark, picture: star.querySelector('img'), ghost, trail, arrival };
   }).filter(Boolean);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const update = (progress, visible = true) => {
     const landed = [];
-    const p = clamp(progress);
+    const p = 0.48 + clamp(progress) * 0.52;
     const animate = visible && !reduced.matches;
     // Read every live flight before changing classes, visibility or transforms.
     // Interleaved reads/writes forced a style/layout flush for each following comet.
@@ -39,20 +39,12 @@ export function createDreamSymbolFlight(words, first, stars, manageStars = true)
       if (!animate || ((t <= 0 || t === 1) && (burst <= 0 || burst >= 1))) return null;
       return { from: mark.getBoundingClientRect(), to: picture.getBoundingClientRect() };
     });
-    words.forEach((word, index) => {
-      word.classList.toggle('is-in', p >= (index + 1) / words.length * 0.48);
-    });
-    flights.forEach(({mark, star, ghost, trail, arrival}, index) => {
+    flights.forEach(({mark, ghost, trail, arrival}, index) => {
       const start = 0.5 + index / Math.max(1, flights.length) * 0.24;
       const t = clamp((p - start) / 0.25);
       const arrived = t === 1;
       mark.classList.toggle('is-marked', p >= 0.48);
       if (arrived) landed.push(Number(mark.dataset.sym));
-      if (manageStars) {
-        star.classList.toggle('is-flown', arrived);
-        star.classList.toggle('is-born', arrived);
-        star.classList.toggle('is-glow', arrived);
-      }
       ghost.hidden = !animate || t <= 0 || arrived;
       trail.forEach(dot => { dot.hidden = ghost.hidden; });
       const burst = clamp((p - start - 0.21) / 0.13);

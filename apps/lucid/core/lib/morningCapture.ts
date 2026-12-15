@@ -9,6 +9,22 @@ import { isLucidMorningVoiceNoteId } from '@/apps/lucid/features/morning-voice/m
 
 export const LUCID_MORNING_VOICE_AUTOSTART_HREF = '/lucid/morning-voice?autoStart=1' as const;
 
+// Web has no native save alert. Pass a short-lived receipt to the focused
+// Journal, without putting the capture, its mode or its id into URL history.
+type MorningConfirmation = 'saved' | 'neutralSaved';
+let pendingConfirmation: { userScope: string; message: MorningConfirmation; expiresAt: number } | null = null;
+
+export function queueLucidMorningConfirmation(userScope: string, message: MorningConfirmation) {
+  pendingConfirmation = { userScope, message, expiresAt: Date.now() + 15000 };
+}
+
+export function takeLucidMorningConfirmation(userScope: string): MorningConfirmation | null {
+  const pending = pendingConfirmation;
+  pendingConfirmation = null;
+  if (!pending || pending.userScope !== userScope || pending.expiresAt <= Date.now()) return null;
+  return pending.message;
+}
+
 export function getLucidDateKeyInTimeZone(
   timestamp: number,
   timeZone: string

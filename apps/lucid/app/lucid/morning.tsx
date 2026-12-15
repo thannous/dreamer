@@ -1,16 +1,24 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { LucidButton, LucidCard, LucidChoiceCard, LucidIconAction, LucidIconTile, LucidPill, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
-import { getLucidPalette, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { LucidArtworkEdge, lucidArtworkDepth } from '@/apps/lucid/core/ui/LucidArtworkEdge';
+import { lucidArtworkShade } from '@/apps/lucid/core/ui/artworkFade';
+import { LucidButton, LucidCard, LucidIconAction, LucidScreen } from '@/apps/lucid/core/ui/LucidUI';
+import { getLucidPalette, LucidIcon, LucidScene, LucidPress, LucidRadius, LucidSpace, LucidType } from '@/apps/lucid/core/theme';
+import { useLucidSubmissionId } from '@/apps/lucid/core/hooks/useLucidSubmissionId';
 import { useLucidTrainer } from '@/apps/lucid/core/context/LucidTrainerContext';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useLucidNow } from '@/apps/lucid/core/hooks/useLucidNow';
 import {
   LUCID_MORNING_VOICE_AUTOSTART_HREF,
   parseLucidMorningVoiceNoteIdParam,
+  queueLucidMorningConfirmation,
   resolveLucidMorningVoiceRecallText,
   resolvePreviousNightTechniqueLink,
 } from '@/apps/lucid/core/lib/morningCapture';
@@ -34,16 +42,17 @@ const CUE_OUTCOMES: readonly LucidNightCueOutcome[] = [
 const COPY = {
   en: {
     eyebrow: 'On waking',
-    title: 'What remains this morning?',
-    screenTitle: 'Morning check-in',
+    title: 'What’s left of your dream?',
+    fragment: 'Your fragment',
+    saveDream: 'Save dream',
+    saveFailed: 'Couldn’t save. Your text is still here.',
+    linkFailed: 'Saved, but the voice note couldn’t be linked.',
+    retry: 'Retry link',
     speak: 'Speak',
     speakHint: 'The first tap asks for the microphone. Recording starts only if you allow it. Audio stays on this device and is not synced.',
     linkedVoice: 'Voice note attached',
     linkedVoiceHint: 'This local recording will be attached when you save the morning capture. Nothing is uploaded.',
-    write: 'Write',
-    writeHint: 'Type a few words while they are still close.',
     nothing: 'Nothing for now',
-    nothingHint: 'Skip capturing now. You can return later.',
     recallTitle: 'Write what remains',
     recallPlaceholder: 'A place, a feeling, a fragment…',
     recallNeeded: 'Add a few words before continuing.',
@@ -57,7 +66,7 @@ const COPY = {
     details: 'Add optional details',
     detailsTitle: 'Optional details',
     detailsHint: 'Skip anything you do not want to answer.',
-    detailsDone: 'Back to recap',
+    detailsDone: 'Back to entry',
     unset: 'Leave unset',
     technique: 'Which practice did you try?',
     prep: 'How long did you prepare?',
@@ -73,18 +82,10 @@ const COPY = {
     notes: 'A few neutral details',
     placeholder: 'Optional',
     outOf: 'out of',
-    save: 'Save morning capture',
+    save: 'Save this morning',
     saved: 'Saved offline',
-    incomplete: 'Choose an answer to continue.',
-    next: 'Continue',
     back: 'Back',
-    step: 'Step',
-    of: 'of',
-    summary: 'Your morning capture',
     nothingSummary: 'Nothing captured for now',
-    context: 'Optional context',
-    noNotes: 'No additional note',
-    skipped: 'Not answered',
     stress: 'Stress',
     alcohol: 'Alcohol',
     caffeine_late: 'Late caffeine',
@@ -95,33 +96,34 @@ const COPY = {
   },
   fr: {
     eyebrow: 'Au réveil',
-    title: 'Que reste-t-il ce matin ?',
-    screenTitle: 'Point du matin',
+    title: 'Que reste-t-il de votre rêve ?',
+    fragment: 'Votre fragment',
+    saveDream: 'Enregistrer le rêve',
+    saveFailed: 'Échec de l’enregistrement. Votre texte est toujours là.',
+    linkFailed: 'Enregistré, mais la note vocale n’a pas pu être rattachée.',
+    retry: 'Réessayer la liaison',
     speak: 'Parler',
     speakHint: 'Le premier appui demande le micro. L’enregistrement commence seulement si vous l’autorisez. L’audio reste sur cet appareil et n’est pas synchronisé.',
     linkedVoice: 'Note vocale rattachée',
     linkedVoiceHint: 'Cet enregistrement local sera rattaché quand vous enregistrerez la capture du matin. Rien n’est envoyé.',
-    write: 'Écrire',
-    writeHint: 'Notez quelques mots tant qu’ils sont encore proches.',
     nothing: 'Rien pour l’instant',
-    nothingHint: 'Ne rien capturer maintenant. Vous pourrez y revenir.',
     recallTitle: 'Écrivez ce qui reste',
-    recallPlaceholder: 'Un lieu, une sensation, un fragment…',
-    recallNeeded: 'Ajoutez quelques mots avant de continuer.',
+    recallPlaceholder: 'Une porte, une couleur, un lieu…',
+    recallNeeded: 'Quelques mots suffisent.',
     cue: 'Avez-vous remarqué un signal nocturne ?',
-    cue_not_heard: 'Non entendue',
-    cue_heard_in_dream: 'Entendue dans le rêve',
-    cue_heard_woke: 'Entendue et m’a réveillé·e',
+    cue_not_heard: 'Non entendu',
+    cue_heard_in_dream: 'Entendu dans le rêve',
+    cue_heard_woke: 'Il m’a réveillé·e',
     cue_indeterminate: 'Incertain',
     linkedPractice: 'Pratique liée',
     linkedPracticeHint: 'D’une pratique de programme déjà réalisée, pas d’une technique que vous venez de déclarer.',
     details: 'Ajouter des détails facultatifs',
     detailsTitle: 'Détails facultatifs',
     detailsHint: 'Passez tout ce que vous ne souhaitez pas renseigner.',
-    detailsDone: 'Retour au récapitulatif',
+    detailsDone: 'Retour à la saisie',
     unset: 'Laisser vide',
     technique: 'Quelle pratique avez-vous essayée ?',
-    prep: 'Combien de temps avez-vous préparé ?',
+    prep: 'Durée de préparation',
     minutes: 'minutes',
     result: 'Que retenez-vous de la lucidité ?',
     none: 'Pas de lucidité',
@@ -131,21 +133,13 @@ const COPY = {
     lucidity: 'À quel point étiez-vous conscient·e ?',
     sleep: 'Comment votre sommeil vous a-t-il semblé ?',
     factors: 'Quel contexte retenir ?',
-    notes: 'Quelques détails neutres',
+    notes: 'Notes sur la nuit',
     placeholder: 'Facultatif',
     outOf: 'sur',
-    save: 'Enregistrer la capture',
+    save: 'Enregistrer le bilan',
     saved: 'Enregistré hors ligne',
-    incomplete: 'Choisissez une réponse pour continuer.',
-    next: 'Continuer',
     back: 'Retour',
-    step: 'Étape',
-    of: 'sur',
-    summary: 'Votre capture du matin',
     nothingSummary: 'Rien capturé pour l’instant',
-    context: 'Contexte facultatif',
-    noNotes: 'Aucune note supplémentaire',
-    skipped: 'Non renseigné',
     stress: 'Stress',
     alcohol: 'Alcool',
     caffeine_late: 'Caféine tardive',
@@ -156,16 +150,17 @@ const COPY = {
   },
   es: {
     eyebrow: 'Al despertar',
-    title: '¿Qué queda esta mañana?',
-    screenTitle: 'Revisión de la mañana',
+    title: '¿Qué queda de tu sueño?',
+    fragment: 'Tu fragmento',
+    saveDream: 'Guardar el sueño',
+    saveFailed: 'No se pudo guardar. Tu texto sigue aquí.',
+    linkFailed: 'Guardado, pero no se pudo vincular la nota de voz.',
+    retry: 'Reintentar vinculación',
     speak: 'Hablar',
     speakHint: 'El primer toque pide el micrófono. La grabación empieza solo si lo permites. El audio permanece en este dispositivo y no se sincroniza.',
     linkedVoice: 'Nota de voz vinculada',
     linkedVoiceHint: 'Esta grabación local se vinculará al guardar la captura de la mañana. Nada se sube.',
-    write: 'Escribir',
-    writeHint: 'Anota unas palabras mientras siguen cerca.',
     nothing: 'Nada por ahora',
-    nothingHint: 'No capturar ahora. Puedes volver más tarde.',
     recallTitle: 'Escribe lo que queda',
     recallPlaceholder: 'Un lugar, una sensación, un fragmento…',
     recallNeeded: 'Añade unas palabras antes de continuar.',
@@ -179,7 +174,7 @@ const COPY = {
     details: 'Añadir detalles opcionales',
     detailsTitle: 'Detalles opcionales',
     detailsHint: 'Omite lo que no quieras responder.',
-    detailsDone: 'Volver al resumen',
+    detailsDone: 'Volver a la entrada',
     unset: 'Dejar en blanco',
     technique: '¿Qué práctica probaste?',
     prep: '¿Cuánto te preparaste?',
@@ -195,18 +190,10 @@ const COPY = {
     notes: 'Algunos detalles neutrales',
     placeholder: 'Opcional',
     outOf: 'de',
-    save: 'Guardar captura',
+    save: 'Guardar esta mañana',
     saved: 'Guardado sin conexión',
-    incomplete: 'Elige una respuesta para continuar.',
-    next: 'Continuar',
     back: 'Atrás',
-    step: 'Paso',
-    of: 'de',
-    summary: 'Tu captura de la mañana',
     nothingSummary: 'Nada capturado por ahora',
-    context: 'Contexto opcional',
-    noNotes: 'Sin nota adicional',
-    skipped: 'Sin respuesta',
     stress: 'Estrés',
     alcohol: 'Alcohol',
     caffeine_late: 'Cafeína tardía',
@@ -217,16 +204,17 @@ const COPY = {
   },
   de: {
     eyebrow: 'Beim Aufwachen',
-    title: 'Was bleibt heute Morgen?',
-    screenTitle: 'Morgen-Check-in',
+    title: 'Was bleibt von deinem Traum?',
+    fragment: 'Dein Fragment',
+    saveDream: 'Traum speichern',
+    saveFailed: 'Speichern fehlgeschlagen. Dein Text ist noch da.',
+    linkFailed: 'Gespeichert, aber die Sprachnotiz konnte nicht verknüpft werden.',
+    retry: 'Erneut verknüpfen',
     speak: 'Sprechen',
     speakHint: 'Der erste Tipp fragt nach dem Mikrofon. Die Aufnahme startet nur, wenn du zustimmst. Das Audio bleibt auf diesem Gerät und wird nicht synchronisiert.',
     linkedVoice: 'Sprachnotiz verknüpft',
     linkedVoiceHint: 'Diese lokale Aufnahme wird verknüpft, wenn du die Morgennotiz speicherst. Es wird nichts hochgeladen.',
-    write: 'Schreiben',
-    writeHint: 'Schreib ein paar Worte, solange sie nah sind.',
     nothing: 'Jetzt nichts',
-    nothingHint: 'Jetzt nichts festhalten. Du kannst später zurückkommen.',
     recallTitle: 'Schreib auf, was bleibt',
     recallPlaceholder: 'Ein Ort, ein Gefühl, ein Fragment…',
     recallNeeded: 'Füge ein paar Worte hinzu, bevor du weitergehst.',
@@ -240,7 +228,7 @@ const COPY = {
     details: 'Optionale Details hinzufügen',
     detailsTitle: 'Optionale Details',
     detailsHint: 'Überspringe, was du nicht beantworten möchtest.',
-    detailsDone: 'Zurück zur Übersicht',
+    detailsDone: 'Zurück zum Eintrag',
     unset: 'Offen lassen',
     technique: 'Welche Übung hast du ausprobiert?',
     prep: 'Wie lange hast du dich vorbereitet?',
@@ -258,16 +246,8 @@ const COPY = {
     outOf: 'von',
     save: 'Morgennotiz speichern',
     saved: 'Offline gespeichert',
-    incomplete: 'Wähle eine Antwort, um fortzufahren.',
-    next: 'Weiter',
     back: 'Zurück',
-    step: 'Schritt',
-    of: 'von',
-    summary: 'Deine Morgennotiz',
     nothingSummary: 'Jetzt nichts festgehalten',
-    context: 'Optionaler Kontext',
-    noNotes: 'Keine zusätzliche Notiz',
-    skipped: 'Nicht beantwortet',
     stress: 'Stress',
     alcohol: 'Alkohol',
     caffeine_late: 'Spätes Koffein',
@@ -278,16 +258,17 @@ const COPY = {
   },
   it: {
     eyebrow: 'Al risveglio',
-    title: 'Cosa resta stamattina?',
-    screenTitle: 'Check-in del mattino',
+    title: 'Cosa resta del tuo sogno?',
+    fragment: 'Il tuo frammento',
+    saveDream: 'Salva il sogno',
+    saveFailed: 'Salvataggio non riuscito. Il testo è ancora qui.',
+    linkFailed: 'Salvato, ma non è stato possibile collegare la nota vocale.',
+    retry: 'Riprova il collegamento',
     speak: 'Parlare',
     speakHint: 'Il primo tap chiede il microfono. La registrazione inizia solo se lo consenti. L’audio resta su questo dispositivo e non viene sincronizzato.',
     linkedVoice: 'Nota vocale collegata',
     linkedVoiceHint: 'Questa registrazione locale verrà collegata quando salvi la cattura del mattino. Niente viene inviato.',
-    write: 'Scrivere',
-    writeHint: 'Annota poche parole mentre sono ancora vicine.',
     nothing: 'Niente per ora',
-    nothingHint: 'Non catturare ora. Potrai tornarci più tardi.',
     recallTitle: 'Scrivi ciò che resta',
     recallPlaceholder: 'Un luogo, una sensazione, un frammento…',
     recallNeeded: 'Aggiungi qualche parola prima di continuare.',
@@ -301,7 +282,7 @@ const COPY = {
     details: 'Aggiungi dettagli facoltativi',
     detailsTitle: 'Dettagli facoltativi',
     detailsHint: 'Salta ciò che non vuoi indicare.',
-    detailsDone: 'Torna al riepilogo',
+    detailsDone: 'Torna alla nota',
     unset: 'Lascia vuoto',
     technique: 'Quale pratica hai provato?',
     prep: 'Per quanto tempo ti sei preparato?',
@@ -317,18 +298,10 @@ const COPY = {
     notes: 'Alcuni dettagli neutrali',
     placeholder: 'Facoltativo',
     outOf: 'su',
-    save: 'Salva cattura',
+    save: 'Salva questa mattina',
     saved: 'Salvato offline',
-    incomplete: 'Scegli una risposta per continuare.',
-    next: 'Continua',
     back: 'Indietro',
-    step: 'Passo',
-    of: 'di',
-    summary: 'La tua cattura del mattino',
     nothingSummary: 'Niente catturato per ora',
-    context: 'Contesto facoltativo',
-    noNotes: 'Nessuna nota aggiuntiva',
-    skipped: 'Non indicato',
     stress: 'Stress',
     alcohol: 'Alcol',
     caffeine_late: 'Caffeina tardiva',
@@ -339,7 +312,6 @@ const COPY = {
   },
 } as const;
 
-type MorningStep = 'capture' | 'text' | 'cue' | 'summary' | 'details';
 type LocalCopy = (typeof COPY)[keyof typeof COPY];
 
 function formatLinkedDate(dateKey: string, locale: string): string {
@@ -351,11 +323,16 @@ function formatLinkedDate(dateKey: string, locale: string): string {
 
 export default function LucidMorningScreen() {
   const { content, addExperiment, state, userScope } = useLucidTrainer();
+  const { colors, mode } = useTheme();
+  const palette = getLucidPalette(colors, mode);
+  const insets = useContext(SafeAreaInsetsContext);
+  const { height } = useWindowDimensions();
+  const sceneHeight = Math.min(330, Math.max(168, height * 0.38));
   const now = useLucidNow();
   const copy = COPY[content.locale];
   const params = useLocalSearchParams<{ voiceNoteId?: string | string[] }>();
   const returnedVoiceNoteId = parseLucidMorningVoiceNoteIdParam(params.voiceNoteId);
-  const [captureMode, setCaptureMode] = useState<LucidDreamCaptureMode | null>(null);
+  const [captureMode, setCaptureMode] = useState<LucidDreamCaptureMode>('write');
   const [linkedVoiceNoteId, setLinkedVoiceNoteId] = useState<string | null>(null);
   const [recallText, setRecallText] = useState('');
   const [cueOutcome, setCueOutcome] = useState<LucidNightCueOutcome | null>(null);
@@ -368,7 +345,11 @@ export default function LucidMorningScreen() {
   const [factors, setFactors] = useState<LucidPersonalFactor[]>([]);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
-  const [step, setStep] = useState<MorningStep>('capture');
+  const [details, setDetails] = useState(false);
+  const [error, setError] = useState<'saveFailed' | 'linkFailed' | null>(null);
+  const saveLocked = useRef(false);
+  // Linking local audio is a separate write. A retry must reuse the saved entry.
+  const committedId = useRef<string | null>(null);
   const autoLink = useMemo(
     () =>
       state
@@ -376,169 +357,103 @@ export default function LucidMorningScreen() {
         : null,
     [now, state]
   );
-  const skippedTextStep =
-    captureMode === 'nothing_for_now' || (captureMode === 'speak' && Boolean(linkedVoiceNoteId));
-  const stepNumber =
-    step === 'capture'
-      ? 1
-      : step === 'text'
-        ? 2
-        : step === 'cue'
-          ? skippedTextStep
-            ? 2
-            : 3
-          : skippedTextStep
-            ? 3
-            : 4;
-  const stepCount = skippedTextStep ? 3 : captureMode ? 4 : 3;
+  const writing = captureMode === 'write';
+  const neutral = captureMode === 'nothing_for_now';
   const trimmedRecall = recallText.trim();
-  const answerReady =
-    step === 'capture'
-      ? captureMode !== null
-      : step === 'text'
-        ? trimmedRecall.length > 0
-        : step === 'cue'
-          ? cueOutcome !== null
-          : true;
-  const close = () => closeLucidRoute(router, LUCID_HOME_HREF);
+  const canSave = neutral || (writing ? Boolean(trimmedRecall) : Boolean(linkedVoiceNoteId));
+  const cueRelevant = state?.preferences.audioCuesEnabled && state.onboarding?.audioSafetyAccepted;
+  const retryLink = error === 'linkFailed';
   const goBack = () => {
-    if (step === 'capture') close();
-    else if (step === 'text') setStep('capture');
-    else if (step === 'cue') setStep(skippedTextStep ? 'capture' : 'text');
-    else if (step === 'summary') setStep('cue');
-    else setStep('summary');
-  };
-  const goNext = () => {
-    if (!answerReady) return;
-    if (step === 'capture') {
-      if (captureMode === 'nothing_for_now') setStep('cue');
-      else if (captureMode === 'write') setStep('text');
-      return;
-    }
-    if (step === 'text') setStep('cue');
-    if (step === 'cue') setStep('summary');
+    if (saveLocked.current) return;
+    if (details) setDetails(false);
+    else if (retryLink) router.replace('/lucid/(tabs)/journal');
+    else if (neutral) setCaptureMode('write');
+    else closeLucidRoute(router, LUCID_HOME_HREF);
   };
   useEffect(() => {
     if (!returnedVoiceNoteId) return;
     let cancelled = false;
     void (async () => {
       const note = await getLucidMorningVoiceNote(userScope, returnedVoiceNoteId).catch(() => null);
-      if (cancelled || !note) return;
+      if (cancelled || !note || saveLocked.current) return;
       const nextRecall = resolveLucidMorningVoiceRecallText(note);
       setLinkedVoiceNoteId(note.id);
       setCaptureMode('speak');
       if (nextRecall) {
         setRecallText((current) => current.trim() || nextRecall);
       }
-      setStep((current) => (current === 'capture' ? 'cue' : current));
     })();
     return () => {
       cancelled = true;
     };
   }, [returnedVoiceNoteId, userScope]);
 
-  const chooseCapture = (mode: LucidDreamCaptureMode) => {
-    if (mode === 'speak') {
-      router.push(LUCID_MORNING_VOICE_AUTOSTART_HREF as Href);
-      return;
-    }
-    setLinkedVoiceNoteId(null);
-    setCaptureMode(mode);
-    if (mode === 'write') {
-      setStep('text');
-      return;
-    }
-    setRecallText('');
-    setStep('cue');
-  };
   const toggleFactor = (factor: LucidPersonalFactor) =>
     setFactors((items) => (items.includes(factor) ? items.filter((item) => item !== factor) : [...items, factor]));
   const selectResult = (value: LucidExperimentResult) => {
     setResult(value);
     if (value !== 'pre_lucid' && value !== 'lucid') setLucidityLevel(null);
   };
+  const submissionId = useLucidSubmissionId(userScope);
   const save = async () => {
-    if (captureMode === null || cueOutcome === null) return;
-    const linkedLocalNote = captureMode === 'speak' && Boolean(linkedVoiceNoteId);
-    if (captureMode === 'write' && trimmedRecall.length === 0) return;
-    if (captureMode === 'speak' && !linkedLocalNote && trimmedRecall.length === 0) return;
+    // The synchronous guard also covers repeated taps before React re-renders,
+    // a pending native confirmation and the outgoing navigation transition.
+    if (!canSave || saveLocked.current) return;
+    saveLocked.current = true;
     setSaving(true);
+    setError(null);
     try {
-      const created = await addExperiment({
-        technique,
-        preparationMinutes,
-        result,
-        lucidityLevel: result === 'pre_lucid' || result === 'lucid' ? lucidityLevel : null,
-        recallLevel,
-        sleepQuality,
-        factors,
-        notes: notes.trim() || undefined,
-        captureMode,
-        ...(trimmedRecall && captureMode !== 'nothing_for_now' ? { recallText: trimmedRecall } : {}),
-        cueOutcome,
-        ...(linkedLocalNote ? { voiceCapture: 'local_note' as const } : {}),
-      });
-      if (captureMode === 'speak' && linkedVoiceNoteId) {
-        await linkStoredLucidMorningVoiceNoteToExperiment(userScope, linkedVoiceNoteId, created.id);
+      if (!committedId.current) {
+        const created = await addExperiment({
+          submissionId: submissionId(),
+          technique: neutral ? null : technique,
+          preparationMinutes: neutral ? null : preparationMinutes,
+          result: neutral ? null : result,
+          lucidityLevel: !neutral && (result === 'pre_lucid' || result === 'lucid') ? lucidityLevel : null,
+          recallLevel: neutral ? null : recallLevel,
+          sleepQuality,
+          factors,
+          notes: notes.trim() || undefined,
+          captureMode,
+          ...(trimmedRecall && !neutral ? { recallText: trimmedRecall } : {}),
+          // The v1 schema requires this field. An unanswered cue is never a negative report.
+          cueOutcome: cueRelevant && cueOutcome ? cueOutcome : 'indeterminate',
+          ...(linkedVoiceNoteId ? { voiceCapture: 'local_note' as const } : {}),
+        });
+        committedId.current = created.id;
       }
-      if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      Alert.alert(copy.saved, content.morningReview.saveOfflineNote, [{ text: content.chrome.common.done, onPress: close }]);
-    } finally {
+      if (linkedVoiceNoteId) {
+        await linkStoredLucidMorningVoiceNoteToExperiment(userScope, linkedVoiceNoteId, committedId.current);
+      }
+    } catch {
+      setError(committedId.current ? 'linkFailed' : 'saveFailed');
+      saveLocked.current = false;
       setSaving(false);
+      return;
     }
+    if (Platform.OS === 'web') {
+      queueLucidMorningConfirmation(userScope, neutral ? 'neutralSaved' : 'saved');
+      router.replace('/lucid/(tabs)/journal');
+      return;
+    }
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    Alert.alert(copy.saved, content.morningReview.saveOfflineNote, [
+      { text: content.chrome.common.done, onPress: () => router.replace('/lucid/(tabs)/journal') },
+    ], { cancelable: false });
   };
-  return (
-    <LucidScreen
-      eyebrow={step === 'details' ? copy.detailsTitle : `${copy.step} ${stepNumber} ${copy.of} ${stepCount}`}
-      title={step === 'summary' ? (captureMode === 'nothing_for_now' ? copy.nothingSummary : copy.summary) : step === 'details' ? copy.detailsTitle : copy.screenTitle}
-      subtitle={step === 'details' ? copy.detailsHint : undefined}
-      trailing={<LucidIconAction label={step === 'capture' ? content.chrome.common.cancel : copy.back} icon={step === 'capture' ? 'close' : 'arrow-back'} onPress={goBack} />}
-      testID="lucid-morning"
-    >
-      {autoLink && (step === 'summary' || step === 'details' || step === 'cue') ? (
-        <LinkedPracticeBanner
-          copy={copy}
-          locale={content.locale}
-          techniqueTitle={content.programs[autoLink.technique].title}
-          practiceDate={autoLink.practiceDate}
-        />
-      ) : null}
-      {linkedVoiceNoteId && captureMode === 'speak' && step !== 'capture' ? (
-        <LinkedVoiceBanner copy={copy} />
-      ) : null}
-      {step === 'capture' ? (
-        <ChoiceStep
-          title={copy.title}
-          groupLabel={copy.title}
-          choices={[
-            { label: copy.speak, description: copy.speakHint, selected: false, onPress: () => chooseCapture('speak'), icon: 'mic', testID: 'lucid-morning-speak' },
-            { label: copy.write, description: copy.writeHint, selected: captureMode === 'write', onPress: () => chooseCapture('write'), icon: 'create', testID: 'lucid-morning-write' },
-            { label: copy.nothing, description: copy.nothingHint, selected: captureMode === 'nothing_for_now', onPress: () => chooseCapture('nothing_for_now'), icon: 'pause', testID: 'lucid-morning-nothing' },
-          ]}
-        />
-      ) : null}
-      {step === 'text' ? (
-        <RecallStep
-          copy={copy}
-          value={recallText}
-          onChange={setRecallText}
-        />
-      ) : null}
-      {step === 'cue' ? (
-        <ChoiceStep
-          title={copy.cue}
-          groupLabel={copy.cue}
-          choices={CUE_OUTCOMES.map((item) => ({
-            label: copy[`cue_${item}`],
-            selected: cueOutcome === item,
-            onPress: () => setCueOutcome(item),
-            icon: item === 'not_heard' ? 'volume-mute' : item === 'heard_in_dream' ? 'moon' : item === 'heard_woke' ? 'alert' : 'help',
-            testID: `lucid-morning-cue-${item}`,
-          }))}
-        />
-      ) : null}
-      {step === 'details' ? (
+
+  if (details) {
+    return (
+      <LucidScreen
+        key="details"
+        title={copy.detailsTitle}
+        subtitle={copy.detailsHint}
+        trailing={<LucidIconAction label={copy.back} icon="arrow-back" onPress={goBack} />}
+        footer={<LucidButton label={copy.detailsDone} icon="arrow-back" onPress={goBack} testID="lucid-morning-details-done" />}
+        testID="lucid-morning"
+      >
         <DetailsStep
+          neutral={neutral}
           copy={copy}
           content={content}
           technique={technique}
@@ -567,41 +482,122 @@ export default function LucidMorningScreen() {
           onToggleFactor={toggleFactor}
           onNotesChange={setNotes}
         />
-      ) : null}
-      {step === 'summary' ? (
-        <Summary
-          copy={copy}
-          content={content}
-          captureMode={captureMode}
-          recallText={trimmedRecall}
-          cueOutcome={cueOutcome}
-          technique={technique}
-          preparationMinutes={preparationMinutes}
-          result={result}
-          recallLevel={recallLevel}
-          lucidityLevel={lucidityLevel}
-          sleepQuality={sleepQuality}
-          factors={factors}
-          notes={notes}
+      </LucidScreen>
+    );
+  }
+
+  return (
+    <LucidScreen key="capture" contentStyle={styles.edge} darkTop={lucidArtworkDepth(sceneHeight)} testID="lucid-morning">
+      <View style={[styles.scene, { minHeight: sceneHeight, paddingTop: Math.max(insets?.top ?? 0, LucidSpace.lg) + LucidSpace.sm }]}>
+        <Image
+          source={require('@/assets/images/lucid/onboarding/onboarding-step-5.webp')}
+          contentFit="cover"
+          contentPosition={{ top: '13%' }}
+          accessible={false}
+          style={StyleSheet.absoluteFill}
         />
-      ) : null}
-      {step === 'summary' ? (
-        <>
-          <LucidButton label={copy.details} variant="secondary" icon="add" onPress={() => setStep('details')} testID="lucid-morning-details" />
-          <LucidButton label={copy.save} icon="checkmark" loading={saving} onPress={() => void save()} testID="lucid-morning-save" />
-        </>
-      ) : step === 'details' ? (
-        <LucidButton label={copy.detailsDone} icon="arrow-back" variant="secondary" onPress={() => setStep('summary')} testID="lucid-morning-details-done" />
-      ) : (
+        <LinearGradient
+          {...lucidArtworkShade}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+        <LucidArtworkEdge ground={palette.background} placement="scene" />
+        <View style={styles.eyebrow}>
+          <Ionicons name="sunny-outline" size={LucidIcon.md} color={LucidScene.accent} />
+          <Text style={styles.eyebrowText}>{copy.eyebrow}</Text>
+        </View>
+        <LucidIconAction
+          label={neutral ? copy.back : content.chrome.common.cancel}
+          icon={neutral ? 'arrow-back' : 'close'}
+          onPress={goBack}
+        />
+      </View>
+      <View style={styles.body}>
+        {writing ? (
+          <>
+            <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{copy.title}</Text>
+            <RecallStep copy={copy} value={recallText} onChange={setRecallText} editable={!saving} />
+          </>
+        ) : neutral ? (
+          <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{copy.nothingSummary}</Text>
+        ) : (
+          <>
+            <LinkedVoiceBanner copy={copy} />
+            {trimmedRecall ? <Text style={[styles.transcript, { color: palette.text }]}>{trimmedRecall}</Text> : null}
+          </>
+        )}
+        {error ? <Text accessibilityRole="alert" style={[styles.bannerHint, { color: palette.danger }]}>{copy[error]}</Text> : null}
         <LucidButton
-          label={copy.next}
-          icon="arrow-forward"
-          disabled={!answerReady}
-          disabledReason={step === 'text' ? copy.recallNeeded : copy.incomplete}
-          onPress={goNext}
-          testID="lucid-morning-next"
+          label={retryLink ? copy.retry : writing ? copy.saveDream : copy.save}
+          icon={retryLink ? 'refresh' : 'checkmark'}
+          disabled={!canSave || saving}
+          disabledReason={copy.recallNeeded}
+          loading={saving}
+          onPress={() => void save()}
+          testID="lucid-morning-save"
         />
-      )}
+        {writing && !trimmedRecall ? (
+          <>
+            <View style={styles.alternatives}>
+              <View style={styles.alternative}>
+                <LucidButton
+                  label={copy.speak}
+                  variant="secondary"
+                  icon="mic-outline"
+                  accessibilityHint={copy.speakHint}
+                  onPress={() => router.push(LUCID_MORNING_VOICE_AUTOSTART_HREF as Href)}
+                  testID="lucid-morning-speak"
+                />
+              </View>
+              <View style={styles.alternative}>
+                <LucidButton
+                  label={copy.nothing}
+                  variant="ghost"
+                  onPress={() => { setError(null); setCaptureMode('nothing_for_now'); }}
+                  testID="lucid-morning-nothing"
+                />
+              </View>
+            </View>
+            <Text style={[styles.bannerHint, { color: palette.textSecondary }]}>{copy.speakHint}</Text>
+          </>
+        ) : null}
+        {canSave && !saving && !retryLink ? (
+          <>
+            {cueRelevant ? (
+              <ChoiceStep
+                title={copy.cue}
+                choices={CUE_OUTCOMES.map((item) => ({
+                  label: copy[`cue_${item}`],
+                  selected: cueOutcome === item,
+                  onPress: () => setCueOutcome(item),
+                  testID: `lucid-morning-cue-${item}`,
+                }))}
+              />
+            ) : null}
+            <LucidButton label={copy.details} variant="ghost" icon="add" onPress={() => setDetails(true)} testID="lucid-morning-details" />
+            <Summary
+              copy={copy}
+              content={content}
+              technique={neutral ? null : technique}
+              preparationMinutes={neutral ? null : preparationMinutes}
+              result={neutral ? null : result}
+              recallLevel={neutral ? null : recallLevel}
+              lucidityLevel={neutral ? null : lucidityLevel}
+              sleepQuality={sleepQuality}
+              factors={factors}
+              notes={notes}
+            />
+            {autoLink ? (
+              <LinkedPracticeBanner
+                copy={copy}
+                locale={content.locale}
+                techniqueTitle={content.programs[autoLink.technique].title}
+                practiceDate={autoLink.practiceDate}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </View>
     </LucidScreen>
   );
 }
@@ -641,23 +637,10 @@ function LinkedPracticeBanner({
 }
 
 function ChoiceStep({
-  title,
-  groupLabel,
-  choices,
-  unsetLabel,
-  onClear,
-  unsetTestID,
+  title, choices, unsetLabel, onClear, unsetTestID,
 }: {
   title: string;
-  groupLabel: string;
-  choices: {
-    label: string;
-    description?: string;
-    selected: boolean;
-    onPress: () => void;
-    icon: 'mic' | 'create' | 'pause' | 'moon' | 'sparkles' | 'alarm' | 'time' | 'cloudy-night' | 'volume-mute' | 'alert' | 'help';
-    testID?: string;
-  }[];
+  choices: { label: string; selected: boolean; onPress: () => void; testID?: string }[];
   unsetLabel?: string;
   onClear?: () => void;
   unsetTestID?: string;
@@ -665,56 +648,45 @@ function ChoiceStep({
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
   return (
-    <View style={styles.step}>
+    <View style={styles.group}>
       <View style={styles.prompt}>
-        {!unsetLabel ? <LucidIconTile icon="sunny" tone="amber" size="lg" /> : null}
         <Text accessibilityRole="header" style={[styles.promptTitle, { color: palette.text }]}>{title}</Text>
+        {unsetLabel && onClear && choices.some(choice => choice.selected) ? (
+          <UnsetControl label={unsetLabel} fieldTitle={title} onPress={onClear} testID={unsetTestID} />
+        ) : null}
       </View>
-      <View accessibilityRole="radiogroup" accessibilityLabel={groupLabel} style={styles.choiceList}>
-        {choices.map((choice) => (
-          <LucidChoiceCard
-            key={choice.testID ?? choice.label}
-            title={choice.label}
-            description={choice.description}
-            selected={choice.selected}
-            onPress={choice.onPress}
-            icon={choice.icon}
-            testID={choice.testID}
-          />
-        ))}
+      <View accessibilityRole="radiogroup" accessibilityLabel={title} style={styles.factorList}>
+        {choices.map((choice) => <SelectChip key={choice.testID ?? choice.label} {...choice} />)}
       </View>
-      {unsetLabel && onClear ? (
-        <UnsetControl label={unsetLabel} fieldTitle={title} onPress={onClear} testID={unsetTestID} />
-      ) : null}
     </View>
   );
 }
 
 function RecallStep({
-  copy,
-  value,
-  onChange,
+  copy, value, onChange, editable,
 }: {
   copy: LocalCopy;
   value: string;
   onChange: (value: string) => void;
+  editable: boolean;
 }) {
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
   return (
-    <View style={styles.step}>
-      <View style={styles.prompt}>
-        <LucidIconTile icon="create" tone="amber" size="lg" />
-        <Text accessibilityRole="header" style={[styles.promptTitle, { color: palette.text }]}>{copy.recallTitle}</Text>
+    <View style={[styles.paper, { backgroundColor: palette.surface, borderColor: palette.borderInteractive }]}>
+      <View style={styles.eyebrow}>
+        <Ionicons name="pencil-outline" size={LucidIcon.sm} color={palette.accent} />
+        <Text style={[styles.bannerTitle, { color: palette.accent }]}>{copy.fragment}</Text>
       </View>
       <TextInput
         accessibilityLabel={copy.recallTitle}
+        editable={editable}
         multiline
         maxLength={4000}
         onChangeText={onChange}
         placeholder={copy.recallPlaceholder}
         placeholderTextColor={palette.textMuted}
-        style={[styles.notes, { backgroundColor: palette.surface, borderColor: palette.borderInteractive, color: palette.text }]}
+        style={[styles.recall, styles.transcript, { color: palette.text }]}
         testID="lucid-morning-recall-text"
         textAlignVertical="top"
         value={value}
@@ -724,6 +696,7 @@ function RecallStep({
 }
 
 function DetailsStep({
+  neutral,
   copy,
   content,
   technique,
@@ -749,6 +722,7 @@ function DetailsStep({
   onToggleFactor,
   onNotesChange,
 }: {
+  neutral: boolean;
   copy: LocalCopy;
   content: ReturnType<typeof useLucidTrainer>['content'];
   technique: LucidTechnique | null;
@@ -776,48 +750,46 @@ function DetailsStep({
 }) {
   return (
     <View style={styles.step}>
-      <ChoiceStep
-        title={copy.technique}
-        groupLabel={copy.technique}
-        unsetLabel={copy.unset}
-        onClear={onClearTechnique}
-        unsetTestID="lucid-morning-unset-technique"
-        choices={(['mild', 'ssild', 'wbtb'] as const).map((item) => ({
-          label: content.programs[item].title,
-          selected: technique === item,
-          onPress: () => onTechnique(item),
-          icon: item === 'mild' ? 'moon' : item === 'ssild' ? 'sparkles' : 'alarm',
-        }))}
-      />
-      <ChoiceStep
-        title={copy.prep}
-        groupLabel={copy.prep}
-        unsetLabel={copy.unset}
-        onClear={onClearPreparation}
-        unsetTestID="lucid-morning-unset-preparation"
-        choices={[0, 5, 10, 20, 30].map((value) => ({
-          label: `${value} ${copy.minutes}`,
-          selected: preparationMinutes === value,
-          onPress: () => onPreparation(value),
-          icon: 'time',
-        }))}
-      />
-      <ChoiceStep
-        title={copy.result}
-        groupLabel={copy.result}
-        unsetLabel={copy.unset}
-        onClear={onClearResult}
-        unsetTestID="lucid-morning-unset-result"
-        choices={(['none', 'pre_lucid', 'lucid'] as const).map((item) => ({
-          label: copy[item],
-          selected: result === item,
-          onPress: () => onResult(item),
-          icon: item === 'none' ? 'cloudy-night' : item === 'pre_lucid' ? 'moon' : 'sparkles',
-        }))}
-      />
-      <Score title={copy.recall} outOf={copy.outOf} unsetLabel={copy.unset} value={recallLevel} onChange={onRecallLevel} onClear={onClearRecallLevel} />
-      {result === 'pre_lucid' || result === 'lucid' ? (
-        <Score title={copy.lucidity} outOf={copy.outOf} unsetLabel={copy.unset} value={lucidityLevel} onChange={onLucidityLevel} onClear={onClearLucidityLevel} />
+      {!neutral ? (
+        <>
+          <ChoiceStep
+            title={copy.technique}
+            unsetLabel={copy.unset}
+            onClear={onClearTechnique}
+            unsetTestID="lucid-morning-unset-technique"
+            choices={(['mild', 'ssild', 'wbtb'] as const).map((item) => ({
+              label: content.programs[item].title,
+              selected: technique === item,
+              onPress: () => onTechnique(item),
+            }))}
+          />
+          <ChoiceStep
+            title={copy.prep}
+            unsetLabel={copy.unset}
+            onClear={onClearPreparation}
+            unsetTestID="lucid-morning-unset-preparation"
+            choices={[0, 5, 10, 20, 30].map((value) => ({
+              label: `${value} ${copy.minutes}`,
+              selected: preparationMinutes === value,
+              onPress: () => onPreparation(value),
+            }))}
+          />
+          <ChoiceStep
+            title={copy.result}
+            unsetLabel={copy.unset}
+            onClear={onClearResult}
+            unsetTestID="lucid-morning-unset-result"
+            choices={(['none', 'pre_lucid', 'lucid'] as const).map((item) => ({
+              label: copy[item],
+              selected: result === item,
+              onPress: () => onResult(item),
+            }))}
+          />
+          <Score title={copy.recall} outOf={copy.outOf} unsetLabel={copy.unset} value={recallLevel} onChange={onRecallLevel} onClear={onClearRecallLevel} />
+          {result === 'pre_lucid' || result === 'lucid' ? (
+            <Score title={copy.lucidity} outOf={copy.outOf} unsetLabel={copy.unset} value={lucidityLevel} onChange={onLucidityLevel} onClear={onClearLucidityLevel} />
+          ) : null}
+        </>
       ) : null}
       <Score title={copy.sleep} outOf={copy.outOf} unsetLabel={copy.unset} value={sleepQuality} onChange={onSleepQuality} onClear={onClearSleepQuality} />
       <ContextStep copy={copy} factors={factors} notes={notes} onNotesChange={onNotesChange} onToggleFactor={onToggleFactor} />
@@ -829,9 +801,8 @@ function ContextStep({ copy, factors, notes, onNotesChange, onToggleFactor }: { 
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
   return (
-    <View style={styles.step}>
+    <View style={styles.group}>
       <View style={styles.prompt}>
-        <LucidIconTile icon="leaf" tone="neutral" size="lg" />
         <Text accessibilityRole="header" style={[styles.promptTitle, { color: palette.text }]}>{copy.factors}</Text>
       </View>
       <View style={styles.factorList}>
@@ -858,9 +829,6 @@ function ContextStep({ copy, factors, notes, onNotesChange, onToggleFactor }: { 
 function Summary({
   copy,
   content,
-  captureMode,
-  recallText,
-  cueOutcome,
   technique,
   preparationMinutes,
   result,
@@ -872,9 +840,6 @@ function Summary({
 }: {
   copy: LocalCopy;
   content: ReturnType<typeof useLucidTrainer>['content'];
-  captureMode: LucidDreamCaptureMode | null;
-  recallText: string;
-  cueOutcome: LucidNightCueOutcome | null;
   technique: LucidTechnique | null;
   preparationMinutes: number | null;
   result: LucidExperimentResult | null;
@@ -886,13 +851,7 @@ function Summary({
 }) {
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
-  const captureLabel =
-    captureMode === 'speak' ? copy.speak : captureMode === 'write' ? copy.write : copy.nothing;
-  const rows: [string, string][] = [
-    [copy.title, captureLabel],
-    ...(recallText ? ([[copy.recallTitle, recallText]] as [string, string][]) : []),
-    [copy.cue, cueOutcome ? copy[`cue_${cueOutcome}`] : copy.skipped],
-  ];
+  const rows: [string, string][] = [];
   if (technique) rows.push([copy.technique, content.programs[technique].title]);
   if (preparationMinutes !== null) rows.push([copy.prep, `${preparationMinutes} ${copy.minutes}`]);
   if (result) rows.push([copy.result, copy[result]]);
@@ -901,11 +860,9 @@ function Summary({
     rows.push([copy.lucidity, `${lucidityLevel} / 5`]);
   }
   if (sleepQuality !== null) rows.push([copy.sleep, `${sleepQuality} / 5`]);
+  if (!rows.length && !factors.length && !notes.trim()) return null;
   return (
     <LucidCard accent="amber">
-      <View style={styles.summaryTop}>
-        <LucidIconTile icon="sunny" tone="amber" size="lg" />
-      </View>
       {rows.map(([label, value]) => (
         <View key={label} style={[styles.summaryRow, { borderBottomColor: palette.border }]}>
           <Text style={[styles.summaryLabel, { color: palette.textSecondary }]}>{label}</Text>
@@ -947,17 +904,18 @@ function UnsetControl({
       testID={testID}
       style={({ pressed }) => [styles.unset, { opacity: pressed ? LucidPress.opacity : 1, borderColor: palette.borderInteractive }]}
     >
-      <Text style={[styles.unsetText, { color: palette.textSecondary }]}>{label}</Text>
+      <Ionicons name="close-circle-outline" size={LucidIcon.md} color={palette.textSecondary} />
     </Pressable>
   );
 }
 
-function SelectChip({ label, selected, onPress, role = 'radio' }: { label: string; selected: boolean; onPress: () => void; role?: 'radio' | 'checkbox' }) {
+function SelectChip({ label, selected, onPress, testID, role = 'radio' }: { testID?: string; label: string; selected: boolean; onPress: () => void; role?: 'radio' | 'checkbox' }) {
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
   return (
     <Pressable
       accessibilityRole={role}
+      testID={testID}
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, selected }}
       onPress={onPress}
@@ -995,10 +953,10 @@ function Score({
   const { fontScale, width } = useWindowDimensions();
   const compact = width < 380 || fontScale >= 1.3;
   return (
-    <View style={styles.step}>
+    <View style={styles.group}>
       <View style={styles.prompt}>
         <Text accessibilityRole="header" style={[styles.promptTitle, { color: palette.text }]}>{title}</Text>
-        <LucidPill label={value === null ? unsetLabel : `${value} / 5`} tone={value !== null && value >= 4 ? 'accent' : 'neutral'} />
+        {value !== null ? <UnsetControl label={unsetLabel} fieldTitle={title} onPress={onClear} /> : null}
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel={title} style={[styles.scoreRow, compact && styles.scoreRowCompact]}>
         {[0, 1, 2, 3, 4, 5].map((score) => (
@@ -1018,16 +976,26 @@ function Score({
           </Pressable>
         ))}
       </View>
-      <UnsetControl label={unsetLabel} fieldTitle={title} onPress={onClear} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  step: { gap: LucidSpace.lg },
-  prompt: { alignItems: 'center', gap: LucidSpace.sm, paddingVertical: LucidSpace.sm },
-  promptTitle: { fontFamily: 'Outfit_700Bold', fontSize: LucidType.h3[0], lineHeight: LucidType.h3[1], textAlign: 'center' },
-  choiceList: { gap: LucidSpace.sm },
+  edge: { paddingHorizontal: 0, paddingTop: 0, gap: 0 },
+  scene: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: LucidSpace.gutter },
+  eyebrow: { alignItems: 'center', flexDirection: 'row', gap: LucidSpace.sm },
+  eyebrowText: { fontFamily: 'Outfit_700Bold', fontSize: LucidType.overline[0], lineHeight: LucidType.overline[1], letterSpacing: 1.6, textTransform: 'uppercase', color: LucidScene.text, paddingVertical: LucidSpace.md },
+  body: { paddingHorizontal: LucidSpace.gutter, gap: LucidSpace.lg },
+  title: { fontFamily: 'Fraunces_400Regular', fontSize: LucidType.display[0], lineHeight: LucidType.display[1] },
+  paper: { borderWidth: 1, borderRadius: LucidRadius.xl, padding: LucidSpace.lg, gap: LucidSpace.sm },
+  recall: { minHeight: 100, padding: 0 },
+  transcript: { fontFamily: 'Outfit_400Regular', fontSize: LucidType.body[0], lineHeight: LucidType.body[1] },
+  alternatives: { flexDirection: 'row', flexWrap: 'wrap', gap: LucidSpace.sm },
+  alternative: { flexGrow: 1, flexBasis: 132 },
+  step: { gap: LucidSpace.xl },
+  group: { gap: LucidSpace.sm },
+  prompt: { alignItems: 'center', flexDirection: 'row', gap: LucidSpace.sm },
+  promptTitle: { flex: 1, fontFamily: 'Outfit_700Bold', fontSize: LucidType.body[0], lineHeight: LucidType.body[1] },
   factorList: { flexDirection: 'row', flexWrap: 'wrap', gap: LucidSpace.sm },
   fieldTitle: { fontFamily: 'Outfit_700Bold', fontSize: LucidType.body[0], lineHeight: LucidType.body[1] },
   chip: { minHeight: 44, justifyContent: 'center', borderRadius: LucidRadius.md, borderWidth: 1, paddingHorizontal: LucidSpace.md, paddingVertical: LucidSpace.sm },
@@ -1037,12 +1005,10 @@ const styles = StyleSheet.create({
   score: { flex: 1, minWidth: 44, minHeight: 52, borderRadius: LucidRadius.lg, alignItems: 'center', justifyContent: 'center' },
   scoreCompact: { flexBasis: '30%' },
   scoreText: { fontFamily: 'Outfit_700Bold', fontSize: LucidType.body[0], lineHeight: LucidType.body[1] },
-  unset: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: LucidRadius.md, borderWidth: 1, paddingHorizontal: LucidSpace.md },
-  unsetText: { fontFamily: 'Outfit_500Medium', fontSize: LucidType.caption[0], lineHeight: LucidType.caption[1] },
+  unset: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   notes: { minHeight: 120, borderRadius: LucidRadius.lg, borderWidth: 1, padding: LucidSpace.lg, fontFamily: 'Outfit_400Regular', fontSize: LucidType.bodySm[0], lineHeight: LucidType.bodySm[1] },
   bannerTitle: { fontFamily: 'Outfit_700Bold', fontSize: LucidType.bodySm[0], lineHeight: LucidType.bodySm[1] },
   bannerHint: { fontFamily: 'Outfit_400Regular', fontSize: LucidType.caption[0], lineHeight: LucidType.caption[1] },
-  summaryTop: { alignItems: 'center', gap: LucidSpace.md },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: LucidSpace.md, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: LucidSpace.sm },
   summaryLabel: { flex: 1, fontFamily: 'Outfit_500Medium', fontSize: LucidType.caption[0], lineHeight: LucidType.caption[1] },
   summaryValue: { flex: 1, fontFamily: 'Outfit_700Bold', fontSize: LucidType.caption[0], lineHeight: LucidType.caption[1], textAlign: 'right' },

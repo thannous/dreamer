@@ -29,14 +29,14 @@ type Props = { value: DailyIntention; valueLabel: string };
  * language to onboarding.
  */
 export function DurationLunarDial({ value, valueLabel }: Props) {
-  const { width } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const compact = useCompactLayout();
   const reducedMotion = useReducedMotion();
   const isFocused = useIsFocused();
   const { progress } = useBreath();
   const settle = useSharedValue(1);
   const previousValue = useRef(value);
-  const dialSize = Math.min(width - 24, compact ? 252 : 300);
+  const dialSize = Math.min(width - 50, Math.max(180, height * 0.39), compact ? 252 : 320);
 
   useEffect(() => {
     if (!isFocused) {
@@ -92,7 +92,7 @@ export function DurationLunarDial({ value, valueLabel }: Props) {
         accessibilityLiveRegion="polite"
         style={[styles.valueStack, isFocused ? selectionStyle : styles.motionRest]}>
         <Text testID={TID.Text.IntentionDuration} variant="display" tone="accent"
-          style={[styles.value, compact ? styles.valueCompact : null]}>
+          style={[styles.value, compact && styles.valueCompact, fontScale > 1.15 && styles.valueLargeText]}>
           {valueLabel}
         </Text>
       </Animated.View>
@@ -122,8 +122,12 @@ const styles = StyleSheet.create({
     textShadowRadius: 14,
   },
   valueCompact: {
-    fontSize: 52,
-    lineHeight: 62,
+    fontSize: 42,
+    lineHeight: 52,
+  },
+  valueLargeText: {
+    fontSize: 25,
+    lineHeight: 32,
   },
   valueStack: {
     alignItems: 'center',

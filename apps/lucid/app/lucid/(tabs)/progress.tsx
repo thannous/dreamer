@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { lucidArtworkDepth } from '@/apps/lucid/core/ui/LucidArtworkEdge';
 import {
   LucidProgressConstellation,
   shouldUseLucidProgressReflow,
 } from '@/apps/lucid/core/ui/LucidProgressConstellation';
 import {
-  LUCID_HERO_DARK_SHARE,
   LUCID_TAB_BAR_INSET,
   LucidButton,
   LucidCard,
@@ -411,6 +412,7 @@ const PAUSES_COPY: Record<LucidLocale, {
 export default function LucidProgressScreen() {
   const [heroHeight, setHeroHeight] = React.useState<number>();
   const { fontScale, width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const reflow = shouldUseLucidProgressReflow(width, fontScale);
   const { colors, mode } = useTheme();
   const palette = getLucidPalette(colors, mode);
@@ -481,7 +483,7 @@ export default function LucidProgressScreen() {
       bottomInset={LUCID_TAB_BAR_INSET}
       testID="lucid-progress"
       contentStyle={styles.screenContent}
-      darkTop={heroHeight === undefined ? undefined : heroHeight * LUCID_HERO_DARK_SHARE}
+      darkTop={lucidArtworkDepth(heroHeight, LucidSpace.xl * 2)}
     >
       <LucidProgressConstellation
         onLayout={({ nativeEvent }) => setHeroHeight(nativeEvent.layout.height)}
@@ -492,7 +494,7 @@ export default function LucidProgressScreen() {
         <View
           accessibilityLabel={copy.methods}
           pointerEvents="box-none"
-          style={styles.methodScene}
+          style={reflow ? { paddingTop: Math.max(insets.top, LucidSpace.sm) } : styles.methodScene}
         >
           {review.comparison.methods.map((method) => {
             const leader = review.comparison.leader === method.technique;
@@ -1014,16 +1016,12 @@ const styles = StyleSheet.create({
     fontSize: LucidType.caption[0],
     lineHeight: LucidType.caption[1],
     textAlign: 'center',
-    textShadowColor: LucidScene.shadow,
-    textShadowRadius: 5,
   },
   starMeta: {
     fontFamily: 'Outfit_400Regular',
     fontSize: LucidType.overline[0],
     lineHeight: LucidType.overline[1],
     textAlign: 'center',
-    textShadowColor: LucidScene.shadow,
-    textShadowRadius: 5,
   },
   mainContent: {
     marginTop: -LucidSpace.xl * 2,

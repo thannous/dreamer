@@ -4,14 +4,14 @@
     "googlePlay": "de-DE"
   },
   "name": "Noctalia Meditation",
-  "description": "Wenn dir das Abschalten schwerfällt, nimm dir mit Noctalia Meditation einen Moment Zeit. Wähle eine Atemübung, starte eine Meditation oder höre vor dem Schlafengehen eine Klangkulisse.\n\nEntdecke sechs Welten mit jeweils eigener Optik und Klangkulisse. Atme in deinem Tempo, speichere Einheiten für später und stelle bei Bedarf eine Erinnerung ein.\n\nDie Klangkulissen sind kostenlos in der App enthalten. Streaming oder separate Audio-Downloads sind nicht nötig. Du brauchst weder ein Konto noch ein Abo.",
-  "releaseNotes": "Die erste Version bietet Atemübungen, Meditationen, sechs Welten, eine Merkliste für Einheiten und optionale Erinnerungen.",
+  "description": "Verbinde vor dem Schlafengehen das Prasseln des Regens mit Meeresrauschen. Oder gönn dir fünf Minuten Stille. Mit Noctalia Meditation wählst du den Rhythmus, die Umgebung und die Klänge deiner Auszeit.\n\nWähle aus 24 Meditationen. Bei 12 davon erscheinen im Verlauf der Übung kurze Hinweise. Dazu kommen zwei Gute-Nacht-Geschichten von je 5 Minuten. Lies die Texte selbst oder lass sie dir vom Smartphone vorlesen. Die Sprachausgabe hängt von den verfügbaren Stimmen ab und kann eine Internetverbindung erfordern.\n\nEntdecke 3 Programme mit je 7 Tagen für Schlaf, Ruhe oder Konzentration. Jeder Tag beginnt mit einem kleinen Ritual und einer Meditation. Du kannst jederzeit pausieren und in deinem Tempo weitermachen.\n\nErkunde 6 Welten und 15 Klangkulissen in Endlosschleife. Kombiniere zwei Klänge und stelle die Lautstärke für jeden einzeln ein. Bei Einheiten ab 10 Minuten verändert sich die Lautstärke langsam. Für deine eigene Meditation kannst du den Timer auf 1 bis 60 Minuten stellen.\n\nAußerdem gibt es Atemübungen, Favoriten und optionale Erinnerungen. Alle Klänge sind kostenlos in der App enthalten. Du brauchst weder ein Konto noch ein Abo.",
+  "releaseNotes": "Entdecke 3 Programme mit je 7 Tagen, 2 Gute-Nacht-Geschichten und 12 Meditationen mit zeitlich abgestimmten Texten. Wenn dein Smartphone eine passende Stimme bietet, kannst du dir die Texte vorlesen lassen. Kombiniere zwei von 15 Klängen und stelle den Timer auf 1 bis 60 Minuten.",
   "appStore": {
     "subtitle": "Atmen und zur Ruhe kommen",
-    "keywords": "Atmung,Schlaf,Entspannung,Achtsamkeit,Klangkulisse,Timer,offline",
-    "promotionalText": "Gönn dir eine Pause: Folge einem Atemrhythmus, lausche einer Klangkulisse oder wähle eine Meditation zum Tagesausklang."
+    "keywords": "Schlaf,Entspannung,Achtsamkeit,Atemübung,Regen,Geschichten,Timer,Fokus,Klänge",
+    "promotionalText": "Starte mit einem kleinen Abendritual und einer Meditation. Folge einem Siebentageprogramm oder lies fünf Minuten lang eine Geschichte bei Regenklängen."
   },
   "googlePlay": {
-    "shortDescription": "Atemübungen, Meditation und Klangwelten für einen ruhigen Abend."
+    "shortDescription": "Meditation, Atemübungen, Gute-Nacht-Geschichten und Klänge zum Mischen."
   }
 }

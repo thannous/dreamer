@@ -23,13 +23,13 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "App dicionário de sonhos Noctalia",
   "publishedTime": "2026-06-04T00:00:00+02:00",
-  "modifiedTime": "2026-10-18T00:00:00+02:00",
+  "modifiedTime": "2026-12-12T00:00:00+01:00",
   "author": "Thanh Chau",
   "prevPath": "",
   "nextPath": "",
   "preloadImage": "",
   "jsonLd": [
-    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"App dicionário de sonhos\",\"description\":\"Percorra 240 fichas públicas de símbolos, compare significados possíveis e conecte um símbolo ao seu próprio sonho no Noctalia para Android.\",\"url\":\"https://noctalia.app/pt-br/app-dicionario-de-sonhos\",\"inLanguage\":\"pt-BR\",\"dateModified\":\"2026-10-18T00:00:00+02:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
+    "{\"@context\":\"https://schema.org\",\"@type\":\"WebPage\",\"name\":\"App dicionário de sonhos\",\"description\":\"Percorra 240 fichas públicas de símbolos, compare significados possíveis e conecte um símbolo ao seu próprio sonho no Noctalia para Android.\",\"url\":\"https://noctalia.app/pt-br/app-dicionario-de-sonhos\",\"inLanguage\":\"pt-BR\",\"dateModified\":\"2026-12-12T00:00:00+01:00\",\"about\":{\"@id\":\"https://noctalia.app/#software\"},\"publisher\":{\"@id\":\"https://noctalia.app/#organization\"}}",
     "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Início\",\"item\":\"https://noctalia.app/pt-br/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"App dicionário de sonhos\",\"item\":\"https://noctalia.app/pt-br/app-dicionario-de-sonhos\"}]} ",
     "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"O dicionário do Noctalia é gratuito?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Sim. O dicionário web público permite percorrer 240 fichas editoriais de símbolos por categoria ou de A a Z sem instalar o app.\"}},{\"@type\":\"Question\",\"name\":\"Um símbolo tem sempre o mesmo significado?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Não. Um mesmo símbolo pode remeter a lembranças, emoções e situações diferentes. Use o dicionário como um conjunto de possibilidades a comparar com o sonho completo.\"}},{\"@type\":\"Question\",\"name\":\"O que o app Android adiciona ao dicionário?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"O app adiciona o registro por voz ou texto, um diário privado, a reflexão por IA, o contexto emocional e simbólico, imagens geradas e perguntas de acompanhamento.\"}},{\"@type\":\"Question\",\"name\":\"Um dicionário de sonhos pode diagnosticar ou prever?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Não. As fichas são pistas informativas, não uma orientação médica, um diagnóstico psicológico ou uma previsão.\"}}]}"
   ],
@@ -37,12 +37,13 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-4 text-dream-cream">App dicionário de sonhos</h1>
-<p class="text-sm text-purple-300/70 mb-6">Atualizado em 18 de outubro de 2026</p>
+<p class="text-sm text-purple-300/70 mb-6">Atualizado em 12 de dezembro de 2026</p>
 <p class="text-lg text-purple-200/80 leading-relaxed mb-10">O Noctalia associa um dicionário público de 240 fichas editoriais de símbolos a um diário Android. Pesquise os significados possíveis de um símbolo e depois recoloque-o no sonho completo, nas suas emoções e nos detalhes registrados ao acordar.</p>
 
 <div class="space-y-8 text-gray-300 leading-relaxed">
   <section class="glass-panel p-8 rounded-2xl border border-white/10 bg-white/5">
     <h2 class="text-2xl font-serif text-white mb-4">Usar o dicionário como ponto de partida</h2>
+    <p class="mb-4">Lembra de mais de uma imagem? Veja <a class="text-dream-salmon hover:underline" href="/pt-br/perguntas-frequentes#varios-simbolos">como interpretar vários símbolos juntos</a> com o exemplo de um rosto conhecido na multidão.</p>
     <p>Uma ficha pode dar palavras para descrever a água, um cachorro, uma porta ou uma ponte. Ela não sabe o que essa imagem significa para você. Leia as possibilidades comuns, anote a variante que apareceu e verifique a emoção do sonho antes de adotar uma interpretação.</p>
   </section>
 

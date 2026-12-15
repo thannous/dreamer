@@ -1,0 +1,86 @@
+/* Shared by the guides, dictionary and blog. The base illustrated hero still owns
+   the image crop, safe area and text contrast. */
+:is(.guides-page, .dictionary-page, .blog-index) {
+  --art-veil: linear-gradient(0deg, var(--oh-ink) 0%, var(--oh-glass) 21%, transparent 76%);
+  --art-focus: color-mix(in srgb, var(--oh-champagne) 70%, transparent);
+  --art-zoom: 1.055;
+  --art-time: 800ms;
+  --art-border: 1px solid var(--oh-line);
+  --art-spacing: clamp(var(--oh-space-4), 2vw, var(--oh-space-6));
+}
+
+:is(.guides-hero, .dictionary-header, .blog-premium-hero) {
+  overflow: clip;
+}
+
+:is(.guides-hero, .dictionary-header, .blog-premium-hero) h1 em {
+  color: var(--oh-champagne);
+  font-style: italic;
+  font-weight: 340;
+}
+
+.guide-orbit {
+  position: absolute;
+  z-index: 1;
+  width: min(61%, 68rem);
+  top: 46%;
+  right: 2%;
+  transform: translateY(-50%);
+  color: var(--oh-champagne-light);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.guide-arc { opacity: .31; stroke-width: .8; }
+.guide-glint { filter: drop-shadow(0 0 5px var(--oh-champagne)); }
+.dictionary-header .guide-orbit { width: min(54%, 62rem); top: 49%; }
+
+@media (max-width: 48rem), (max-aspect-ratio: 11/10) {
+  :is(.guides-hero, .dictionary-header, .blog-premium-hero) .guide-orbit {
+    width: 100%;
+    right: 0;
+    top: calc(var(--scene-headroom) * .63);
+  }
+}
+
+/* A single passage of light, without an ambient animation loop. */
+@media (prefers-reduced-motion: no-preference) {
+  .guide-arc path:first-child {
+    stroke-dasharray: 1;
+    animation: guide-trace 2.4s var(--oh-ease-film);
+  }
+  .guide-glint { opacity: .86; animation: guide-spark 1.5s calc(var(--star) * .32s) backwards; }
+  @keyframes guide-trace { from { stroke-dashoffset: 1; } }
+  @keyframes guide-spark {
+    0% { opacity: .22; transform: scale(.4); }
+    55% { opacity: 1; transform: scale(1.38); }
+    100% { opacity: .86; transform: scale(1); }
+  }
+}
+
+/* Preserve the native link target as the artwork moves underneath it. */
+.guide-art {
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.guide-art img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+:is(.guide-pick, .guides-card, .category-browse-card):is(:hover, :focus-visible) {
+  border-color: var(--art-focus);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .guide-art img, .symbol-card-image {
+    transition: transform var(--art-time) var(--oh-ease-film);
+  }
+  a:hover > .guide-art img, .symbol-card:hover .symbol-card-image {
+    transform: scale(var(--art-zoom));
+  }
+}

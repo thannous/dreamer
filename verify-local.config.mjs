@@ -26,10 +26,10 @@
 // A check without `when` runs on every PR unless a run with identical inputs
 // already passed in this clone; only node-runtime, repository-hygiene, boundaries,
 // source-contracts, migration-grants and test-collection are in that case. A release reuses nothing. A `when` check runs only
-// when the commit changes those paths since origin/master; on the published
-// master commit nothing changed, so a
-// surface a release always needs carries releaseAlways, and the release-only
-// checks at the end carry the rest of the full portfolio.
+// when the commit changes those paths since origin/master. A release runs
+// every check for its target, including those with `when` on a clean master.
+
+import { availableParallelism } from 'node:os';
 
 // Markdown and planning documents feed no compiler and no linter.
 const DOCS = ['**/*.md', '**/*.mdx', 'doc_web_interne/**', 'marketing/**', 'specs/**'];
@@ -110,12 +110,13 @@ const LINT_SCRIPTS = [
   'apps/dreamer/core/speech/capability.ts', 'apps/dreamer/features/badges/catalog.ts',
   'apps/dreamer/features/quota/limits.ts', 'apps/lucid/core/lib/audio.ts',
   'apps/meditation/eas.json', 'apps/meditation/lib/env.ts',
-  'data/app/dream-guides.json', 'data/app/dream-symbols.json',
+  'data/app/dream-guides.json', 'data/app/dream-symbols.json', 'data/app/dream-symbols-extended.json',
   'data/practicalDreamGuides.ts', 'shared/i18n/language.ts',
   'supabase/functions/api/lib/aiLanguage.ts', 'supabase/functions/api/lib/aiRequestPolicy.ts',
   'supabase/functions/api/lib/constants.ts', 'supabase/functions/api/lib/prompts.ts',
 
   'scripts/', 'eslint.config.js', 'package.json', 'package-lock.json', 'tsconfig.json', 'babel.config.js', 'jest.config.js',
+  'vercel.json', 'workbox-config.js',
   'app.config.ts', 'app.json', 'eas.json', 'apps/meditation/app.json', 'apps/meditation/app/index.tsx', 'apps/site/dependencies.js',
   'apps/dreamer/features/journal/DreamsContext.tsx', 'shared/design/ThemeContext.tsx', 'apps/dreamer/core/types.ts', 'apps/dreamer/features/journal/sync/contracts.ts',
   'apps/dreamer/features/journal/remote/supabaseDreamService.ts', 'data/site-manifest.json',
@@ -164,6 +165,16 @@ const SITE_LIBS = [
   'site-media', 'symbol-image-assets', 'symbol-locales',
 ].map((name) => `scripts/lib/${name}.js`);
 const SITE = [
+  'assets/images/icon-transparent.webp',
+  'assets/images/dreamer/journal-v1.webp',
+  'assets/images/dreamer/observatory-v1.webp',
+  'assets/images/onboarding-reverie-background.webp',
+  'assets/images/dreamer/dream-sky-orbit.webp',
+  'assets/images/journal-paper.webp',
+  'assets/fonts/Lora_400Regular_Italic.ttf',
+  'assets/fonts/OFL-Lora.txt',
+  'assets/fonts/OFL-Outfit.txt',
+  'assets/fonts/OFL-Fraunces.txt',
   'assets/images/dreamer/sleep-v1.webp',
   'assets/images/dreamer/ritual-v1.webp',
   'assets/images/dreamer/discover/guides-v2.webp',
@@ -226,7 +237,8 @@ const MOBILE_VERSIONS = [
 // What the atlas tooling tests load: the tools and every local module they import (the config
 // test walks those imports), and the catalogue and atlas configuration they copy from the checkout.
 const ATLAS_TOOLS = [
-  'scripts/test-atlas-tools.mjs', 'scripts/atlas-pack.mjs', 'scripts/atlas-handoff.mjs', 'scripts/atlas-qualification-receipt.mjs',
+  'scripts/test-atlas-tools.mjs', 'scripts/atlas-pack-cases.mjs', 'scripts/atlas-workflow-cases.mjs', 'scripts/atlas-tools-fixtures.mjs',
+  'scripts/atlas-pack.mjs', 'scripts/atlas-handoff.mjs', 'scripts/atlas-qualification-receipt.mjs',
   'scripts/atlas-review-gallery.mjs', 'scripts/symbol-rollout-report.mjs', 'scripts/atlas-pack.example.json', 'scripts/atlas-review-pages.example.json',
   // Reached through the imports of the files above.
   'scripts/lib/atlas-pack-contract.mjs', 'scripts/lib/atlas-paths.mjs', 'scripts/lib/symbol-locales.js', 'apps/site/dependencies.js',
@@ -284,6 +296,14 @@ const CI_CONTRACT_READS = [
   'tools/e2e/install-browsers.mjs', 'tools/e2e/install-browsers.test.mjs',
 ];
 const CI_CONTRACTS = 'node --test .circleci/tests/benchmark.test.mjs tools/e2e/benchmark-setup.test.mjs tools/e2e/install-browsers.test.mjs scripts/deploy-switches.test.mjs';
+
+// Keep the independent Git, CLI and cross-target guards in separate processes.
+// The files are balanced by measured duration, with their own scratch repositories.
+const PUBLISH_GUARD_TESTS = [
+  'scripts/test-publish-proof-git.mjs',
+  'scripts/test-publish-proof-cli.mjs',
+  'scripts/test-publish-proof-targets.mjs',
+];
 
 // Former CI edge-contracts and edge-functions (PGlite), now local only.
 // These tests read migrations and routes as files, so Jest's related-test
@@ -373,6 +393,15 @@ const UNIT_TESTS = ['!**/__tests__/', '!**/*.test.*', '!**/*.snap'];
 // takes back what the globs before it took.
 const APP_DOCUMENTS = ['!**/*.md', '!**/*.mdx'];
 
+// Only the site's release shards. On the Mac mini eight competing renderers
+// delayed scene taps. Keep the runner's default for CI, explicit budgets
+// and other hosts, including small machines with fewer than eight cores.
+export function siteShardEnv(host, cores, env) {
+  if (host !== 'darwin' || cores < 8 || env.E2E_WORKERS !== undefined
+      || !['', '0', 'false'].includes(env.CI ?? '')) return {};
+  return { E2E_WORKERS: '4' };
+}
+
 // The verifier also uses this config from outside the checkout.
 export const SMOKE_STACK = Object.freeze([
   '.nvmrc', 'package.json', 'package-lock.json', 'patches/', 'app.json', 'app.config.ts', 'metro.config.js', 'babel.config.js',
@@ -384,7 +413,7 @@ export const SMOKE_STACK = Object.freeze([
   'apps/dreamer/core/mock-data/mockDataset.ts',
   'tools/e2e/package.json', 'tools/e2e/package-lock.json', 'tools/e2e/e2e.config.ts', 'tools/e2e/run.mjs',
   'tools/e2e/qualification.mjs', 'tools/e2e/web-ports.mjs', 'tools/e2e/web-engine.ts', 'tools/e2e/preload-web-matchers.mjs',
-  'tools/e2e/journey-passes.mjs',
+  'tools/e2e/journey-passes.mjs', 'tools/e2e/managed-app.ts',
   'tools/e2e/traced-parity-test.ts', 'tools/e2e/web-journeys.ts', 'tools/e2e/web-parity-fixtures.ts', 'tools/e2e/web-fixtures.ts',
 ]);
 
@@ -456,7 +485,7 @@ const cachedTypecheck = (name, script) => {
 // tests compare the file with it, so an engine edit is a deliberate change of
 // this pin. No other repository is read or compared.
 export const ENGINE_SHA256 =
-  '78140c107699a4807dee1736e197f32cbdb546c2c293ce07d4b3bb01d7b1591a';
+  '22999d1ecff0d5088adebf8968770e274e7b5602d03fc4cebf7d7454ebd92f85';
 
 export default {
   mainBranch: 'master',
@@ -534,6 +563,7 @@ export default {
     // split by theme, beside their shared fixture and the runner that picks them.
     'scripts/test-verify-local*.mjs',
     'scripts/test-support/verify-fixture.mjs',
+    'scripts/test-support/fixture-lock.mjs',
     'scripts/run-verify-tests.mjs',
     // The EAS workflows and their config: any edit needs the owner's review
     // (the release gate only catches honest mistakes).
@@ -553,6 +583,8 @@ export default {
     'docs-src/config/cloudflare-pages.json',
     'scripts/check-site-publish-proof.mjs',
     'scripts/test-check-site-publish-proof.mjs',
+    'scripts/test-support/site-publish-fixture.mjs',
+    ...PUBLISH_GUARD_TESTS,
     // The Vercel web app production publish (web:deploy:prod), same guard.
     'scripts/web-deploy.js',
     'scripts/web-deploy.test.ts',
@@ -589,11 +621,9 @@ export default {
   ],
   checks: [
     // ---- verify:pr, reused by verify:release when the inputs are identical.
-    // First and alone: under another Node than .nvmrc pins, it fails as soon as
-    // the isolated copy is ready and no other check runs. The journeys refuse another Node anyway, and
-    // results are tied to the Node that produced them: a run that learnt it at
-    // its last check had done the others for nothing, the rerun reusing none.
-    // Under the pinned Node its pass is reused (it reads .nvmrc and its script).
+    // First in this run. The engine can run this exact preflight while a
+    // different run holds the machine lock. Keep it read-only and dependency
+    // free. A different command uses normal scheduling.
     {
       name: 'node-runtime',
       command: 'node scripts/check-node-runtime.mjs && node --test scripts/check-node-runtime.test.mjs',
@@ -602,12 +632,25 @@ export default {
         'mise.toml', '.circleci/config.yml', 'eas.json', 'apps/meditation/eas.json',
         'package.json', 'apps/meditation/package.json', 'apps/site/package.json', 'tools/e2e/package.json', 'tools/expo-agent/package.json'],
     },
+    // The app tsconfigs exclude TesterArmy. Catch a broken journey before
+    // starting the heavy batch on an E2E PR and on every release. Keep a
+    // whole-tree fingerprint: these tests also import app and backend types.
+    {
+      name: 'testerarmy-typecheck',
+      command: 'npm run test:testerarmy:typecheck',
+      when: ['tools/e2e/', ...TOOLING_ENVIRONMENT, ...APP_DOCUMENTS],
+      specialised: true,
+      requires: TESTERARMY,
+    },
     // The checks up to mobile-versions write no file another one reads (their
     // scratch repositories and caches are their own), so they run as one
     // parallel step: one supervised step and machine lock, each check with its
     // own receipt, reuse and result. The step lasts about as long as its
     // longest member, usually the engine tests. A check whose safety beside
     // them is unclear stays serial after them, with its reason.
+    // shareBuild opts isolated CPU checks into a bounded PR batch on a
+    // large Mac while another verification is running browsers. Every
+    // member must opt in. Keep engine, deployment and timing tests out.
 
     // Its tests read scratch configs only: verify-config checks this file's
     // ENGINE_SHA256 pin, so an edit here does not rerun them.
@@ -615,7 +658,7 @@ export default {
       name: 'verify-local-engine',
       command: 'npm run test:verify-local',
       parallel: true,
-      ...scoped(['scripts/verify-local.mjs', 'scripts/test-verify-local*.mjs', 'scripts/test-platform-contracts.mjs', 'scripts/test-test-auth-permissions-native.mjs', 'scripts/test-auth-setup.mjs', 'scripts/test-support/**', 'scripts/run-verify-tests.mjs', 'tools/e2e/campaign-contexts.mjs',
+      ...scoped(['scripts/verify-local.mjs', 'scripts/test-verify-local*.mjs', 'scripts/retire-verified-copies.mjs', 'scripts/verify_archive.py', 'scripts/test-platform-contracts.mjs', 'scripts/test-test-auth-permissions-native.mjs', 'scripts/test-auth-setup.mjs', 'scripts/test-support/**', 'scripts/run-verify-tests.mjs', 'tools/e2e/campaign-contexts.mjs',
         // Reached through the imports of the files above.
         'scripts/test-supabase-guard.mjs', 'scripts/test-seed-users.mjs', 'scripts/test-supabase-targets.json',
       ]),
@@ -627,11 +670,14 @@ export default {
     // release targets against this file.
     {
       name: 'site-publish-guard',
-      command: 'node --test scripts/test-check-site-publish-proof.mjs && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts --json --outputFile="$TMPDIR/publish-$VERIFY_LOCAL_RUN_ID.json"',
+      command: `node --test ${PUBLISH_GUARD_TESTS.join(' ')} && npm run test:file -- scripts/docs-deploy.test.ts scripts/web-deploy.test.ts --json --outputFile="$TMPDIR/publish-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
       ...scoped([
         'scripts/check-site-publish-proof.mjs',
         'scripts/test-check-site-publish-proof.mjs',
+        'scripts/test-support/site-publish-fixture.mjs',
+        'scripts/test-support/fixture-lock.mjs',
+        ...PUBLISH_GUARD_TESTS,
         'scripts/verify-local.mjs',
         'scripts/docs-deploy.js',
         'scripts/docs-deploy.test.ts',
@@ -654,6 +700,7 @@ export default {
       name: 'test-supabase-guard',
       command: 'node --test scripts/test-test-supabase-guard.mjs scripts/test-test-seed-auth.mjs && npm run test:file -- scripts/expo-safe-runner.test.js',
       parallel: true,
+      shareBuild: true,
       ...scoped([
         'scripts/test-supabase-guard.mjs',
         'scripts/test-test-supabase-guard.mjs',
@@ -707,12 +754,13 @@ export default {
       name: 'repository-hygiene',
       command: 'npm run repository:hygiene && npm run test:repository-hygiene',
       parallel: true,
+      shareBuild: true,
     },
     // Import boundaries between the apps (ADR-003): Lucid's bundle reaches no Dreamer file,
     // shared code imports no app. About one second. Whole-tree inputs on purpose: a new
     // folder Lucid starts importing must not reuse an older pass. scripts/mobile-release.js
     // relies on this running on every PR to bump Dreamer alone for a change under apps/dreamer/.
-    { name: 'boundaries', command: 'npm run boundaries:check', parallel: true },
+    { name: 'boundaries', command: 'npm run boundaries:check', parallel: true, shareBuild: true },
     // What the agent guides and the build configuration name by path must be in
     // the index, and the platform files Metro picks between must export the same
     // names: a moved file, or an export added to one sibling, fails no compiler
@@ -724,6 +772,7 @@ export default {
       name: 'source-contracts',
       command: 'npm run paths:check && npm run siblings:check && npm run test:source-contracts && node --test scripts/eslint-noctalia-rules.test.cjs scripts/architecture-contract.test.mjs scripts/spec-contracts.test.mjs scripts/lib/mobile-publication.test.cjs',
       parallel: true,
+      shareBuild: true,
     },
     // A new public table gets no Data API grant (Supabase from 2026-10-30, and
     // auto_expose_new_tables = false locally): its migration must enable RLS and
@@ -732,6 +781,7 @@ export default {
       name: 'migration-grants',
       command: 'npm run migrations:grants && npm run test:migration-grants',
       parallel: true,
+      shareBuild: true,
       inputs: ['supabase/migrations/**', 'scripts/check-migration-grants.cjs', 'scripts/check-migration-grants.test.cjs', 'package.json'],
     },
     // The launchers of the reflection evaluations (credentials, Deno permissions, output
@@ -763,6 +813,7 @@ export default {
       name: 'test-collection',
       command: `${CONFIG_TESTS} -t '^${TEST_COLLECTION_TEST}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
+      shareBuild: true,
       requires: TESTERARMY,
     },
     // Prove the selector, runner and reuse rules before launching the browsers.
@@ -780,19 +831,19 @@ export default {
     // previous copy's build info. TypeScript rechecks what changed; a release
     // starts from nothing. A PR that changes nothing tsc reads (TYPESCRIPT)
     // skips both.
-    { name: 'typecheck-app', command: cachedTypecheck('app', 'typecheck:app'), parallel: true, inputs: TYPESCRIPT, when: TYPESCRIPT },
-    { name: 'typecheck-tests', command: cachedTypecheck('tests', 'typecheck:tests'), parallel: true, inputs: TYPESCRIPT, when: TYPESCRIPT },
+    { name: 'typecheck-app', command: cachedTypecheck('app', 'typecheck:app'), parallel: true, shareBuild: true, inputs: TYPESCRIPT, when: TYPESCRIPT },
+    { name: 'typecheck-tests', command: cachedTypecheck('tests', 'typecheck:tests'), parallel: true, shareBuild: true, inputs: TYPESCRIPT, when: TYPESCRIPT },
     // `npm run lint` with ESLint narrowed, in a PR, to the files changed since
     // the merge base and the files importing them (scripts/check-lint-warnings.js
     // --changed); a change to the ESLint config, the packages or the baseline,
     // and every release, lint every file. On PR #570: 190 files of 1,580. The
     // files linted come from the diff: reused only against a merge base with the same tree.
-    { name: 'lint', command: 'npm run brand:check && npm run lint:warnings -- --changed', perBase: true, parallel: true, inputs: LINT, when: LINT },
+    { name: 'lint', command: 'npm run brand:check && npm run lint:warnings -- --changed', perBase: true, parallel: true, shareBuild: true, inputs: LINT, when: LINT },
     // All of scripts/ with no warning allowed, for a PR that changes scripts/
     // or what they import (LINT_SCRIPTS): 21 to 29 s.
-    { name: 'lint-scripts', command: 'npm run lint:scripts', parallel: true, inputs: LINT_SCRIPTS, when: LINT_SCRIPTS },
+    { name: 'lint-scripts', command: 'npm run lint:scripts', parallel: true, shareBuild: true, inputs: LINT_SCRIPTS, when: LINT_SCRIPTS },
     // A PR that changes nothing these tests read (DB) skips them: 11 s.
-    { name: 'db-contracts', command: DB_CONTRACTS, parallel: true, inputs: DB, when: DB },
+    { name: 'db-contracts', command: DB_CONTRACTS, parallel: true, shareBuild: true, inputs: DB, when: DB },
     // The tests of this configuration, scope guards and the engine pin
     // included, read it and the engine through a child process: Jest relates no
     // change of either to them, so jest-changed never runs them for a PR that
@@ -802,6 +853,7 @@ export default {
       name: 'verify-config',
       command: `${CONFIG_TESTS} -t '^(?!${TEST_COLLECTION_TEST}$)' --json --outputFile="$TMPDIR/config-$VERIFY_LOCAL_RUN_ID.json"`,
       parallel: true,
+      shareBuild: true,
       // scripts/: the scope guards walk the quoted specifiers of every script and script test, so
       // an edit there can break them (a test example naming a real module did, unseen, in #824).
       when: ['verify-local.config.mjs', 'scripts/verify-local.mjs', '.gitattributes', 'scripts/'],
@@ -822,11 +874,12 @@ export default {
     },
     // The atlas tooling of the site (pack, handoff, receipt, gallery, rollout report). Its tests copy
     // the live catalogue and atlas configuration into scratch repositories, so a content change that
-    // breaks an expectation fails here, in the PR that makes it: unrun, one had drifted red. 13 s.
+    // breaks an expectation fails here, in the PR that makes it: unrun, one had drifted red.
     {
       name: 'atlas-tools',
-      command: 'node --test scripts/test-atlas-tools.mjs',
+      command: 'node --test scripts/atlas-pack-cases.mjs scripts/atlas-workflow-cases.mjs',
       parallel: true,
+      shareBuild: true,
       ...scoped(ATLAS_TOOLS),
     },
     // The refusals of the iPhone sandbox purchase campaign (foreign target, abandoned attempt, stale
@@ -871,7 +924,8 @@ export default {
 
     // ---- Serial from here.
     // jest-changed: its own workers fill the machine, and a test under Jest's
-    // 5 s timeout would flake beside the step above.
+    // 5 s timeout would flake beside the step above. It stays after the
+    // batch, with at most three workers when sharing with a browser PR.
     // Root Jest tests related to the files changed since the merge-base with
     // origin/master, or the engine's VERIFY_LOCAL_MERGE_BASE
     // (scripts/run-jest-changed.js). Whole tree: tests read files.
@@ -939,19 +993,8 @@ export default {
     // supabase/functions/node_modules (nodeModulesDir auto) that lint resolves.
     { name: 'meditation', command: MEDITATION_CHECKS, inputs: MEDITATION, when: MEDITATION, releaseAlways: true, requires: MEDITATION_DEPS },
     { name: 'edge-functions', command: EDGE_CHECKS, inputs: EDGE_READS, when: EDGE, releaseAlways: true, specialised: true, requires: DENO },
-    // The site's scope test runs with the site check: a PR that wires a new
-    // script into the site build without adding it to SITE fails here, before
-    // later PRs that touch only that script skip the check. It also reads the
-    // config and the engine, so a change to either reruns a reused pass.
-    // Serial and after the checks above: docs:build rewrites the tracked
-    // data/site-manifest.json that lint-scripts reads, and writes docs/.
-    {
-      name: 'site',
-      command: `npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t '${SITE_SCOPE_TEST}'`,
-      inputs: [...SITE, ...SITE_SCOPE_TEST_READS],
-      when: SITE,
-    },
-    // The two browser gates, serial and last. Each run starts its own Metro on a
+    // Let the two serial browser gates see the clean PR diff before the site
+    // build rewrites tracked assets. Each run starts its own Metro on a
     // free port; a gate overlaps its own runs within a worker budget that follows
     // the machine's load (gateBudget and gateLanes in tools/e2e/pr-gate.mjs), and
     // plays a file's journeys side by side. The parcours leave out the journeys
@@ -992,6 +1035,19 @@ export default {
       },
     },
 
+    // The site's scope test runs with the site check: a PR that wires a new
+    // script into the site build without adding it to SITE fails here, before
+    // later PRs that touch only that script skip the check. It also reads the
+    // config and the engine, so a change to either reruns a reused pass.
+    // Serial and after the checks above: docs:build rewrites the tracked
+    // data/site-manifest.json that lint-scripts reads, and writes docs/.
+    {
+      name: 'site',
+      command: `npm run docs:build && npm run docs:check && npm run test:file -- scripts/verify-local-config.test.js -t '${SITE_SCOPE_TEST}'`,
+      inputs: [...SITE, ...SITE_SCOPE_TEST_READS],
+      when: SITE,
+    },
+
     // ---- verify:release only: the full local validation, then the delivered builds.
     // The pins and CI contracts are already in every release: mobile-versions
     // and ci-contracts above run whatever their `when`.
@@ -1029,7 +1085,7 @@ export default {
     },
     {
       name: 'testerarmy-tooling',
-      command: 'npm run test:testerarmy:typecheck && npm run test:testerarmy:guards',
+      command: 'npm run test:testerarmy:guards',
       kinds: ['release'],
       specialised: true,
       requires: TESTERARMY,
@@ -1041,6 +1097,7 @@ export default {
     {
       name: 'testerarmy-site',
       command: 'npm run test:testerarmy:site',
+      env: siteShardEnv(process.platform, availableParallelism(), process.env),
       // Release the machine lock between SDK shards. Only the complete union qualifies.
       e2eShards: 4,
       kinds: ['release'],

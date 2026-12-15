@@ -15,6 +15,9 @@ import {
 } from '@/apps/lucid/core/services/notifications';
 import { createLucidNightSignalPlan, LUCID_TLR_CUE_DURATION_MS } from '@/apps/lucid/core/lib/audio';
 import { evaluateLucidSafetyPolicy } from '@/apps/lucid/core/lib/safety';
+import { getLucidContent } from '@/apps/lucid/core/lib/content';
+import { createInitialLucidTrainerState } from '@/apps/lucid/core/lib/domain';
+import { buildLucidReminderPlan } from '@/apps/lucid/core/lib/reminders';
 
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3 },
@@ -158,6 +161,42 @@ const nightContent = {
 } as const;
 
 describe('lucidTrainerNotifications', () => {
+  it.each(['ios', 'android'] as const)('retires all historical WBTB reminders on %s and keeps daytime reminders', async (platform) => {
+    const mock = adapterFactory({ platform });
+    const options = { adapter: mock.adapter, timeZoneOffsetMinutes: -60 };
+    const state = createInitialLucidTrainerState({ now: NIGHT_START, timeZone: 'Europe/Paris' });
+    state.preferences.notificationsEnabled = true;
+    state.preferences.realityCheckRemindersPerDay = 1;
+    state.onboarding.audioSafetyAccepted = true;
+    state.progress = [{
+      technique: 'wbtb', programId: 'wbtb', status: 'active', currentDay: 1,
+      completedExerciseIds: [], practiceDates: [], startedAt: NIGHT_START, completedAt: null, updatedAt: NIGHT_START,
+    }];
+    const current = buildLucidReminderPlan(state, getLucidContent('en'));
+    const legacy: LucidReminderPlan = {
+      ...current,
+      reminders: [...current.reminders, {
+        id: 'wbtb-window', family: 'wbtb', enabled: true, weekdays: [1, 2, 3, 4, 5, 6, 7],
+        time: '03:00', title: 'WBTB', body: 'Wake up', url: '/lucid/program/wbtb',
+      }],
+    };
+    await reconcileLucidTrainerReminders(legacy, options);
+    expect(mock.scheduled).toHaveLength(28);
+    const rebuilt = await reconcileLucidTrainerReminders(current, options);
+    expect(rebuilt.cancelledIds).toHaveLength(7);
+    expect(rebuilt.scheduledIds).toEqual([]);
+    expect(rebuilt.unchangedOccurrenceIds).toHaveLength(21);
+    expect(mock.scheduled.some(({ content }) => content.title === 'WBTB')).toBe(false);
+    const resumed = await reconcileLucidTrainerReminders(current, options);
+    expect(resumed).toMatchObject({ scheduledIds: [], cancelledIds: [] });
+    state.onboarding.sleepSchedule.wakeTime = state.onboarding.sleepSchedule.bedtime;
+    const invalid = buildLucidReminderPlan(state, getLucidContent('en'));
+    const cleared = await reconcileLucidTrainerReminders(invalid, options);
+    expect(cleared.cancelledIds).toHaveLength(21);
+    expect(mock.scheduled).toHaveLength(0);
+    expect(mock.adapter.requestPermissions).not.toHaveBeenCalled();
+  });
+
   it('normalizes granted, provisional and permanently denied permissions', () => {
     expect(normalizeLucidNotificationPermission(permission('granted')).status).toBe(
       'granted'

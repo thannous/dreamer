@@ -3,6 +3,7 @@ import { resolveLucidTodayAction } from '@/apps/lucid/core/lib/todayAction';
 const plan = {
   primaryAction: 'practice_mild' as const,
   intensity: 'normal' as const,
+  allowWbtb: true,
 };
 
 const policy = { mode: 'normal' as const };
@@ -36,6 +37,13 @@ describe('resolveLucidTodayAction', () => {
     });
   });
 
+  it.each(['active', 'paused'] as const)('does not send an %s WBTB program into a protected night', status => {
+    expect(resolveLucidTodayAction({
+      phase: 'bedtime', plan: { ...plan, allowWbtb: false }, policy,
+      program: { ...active, technique: 'wbtb', status }, sessionCount: 7, sessionId: 'wbtb-03',
+    }).route).toBe('/lucid/(tabs)/programs');
+  });
+
   it('keeps paused-program resume explicit at bedtime and never opens its session', () => {
     expect(resolveLucidTodayAction({
       phase: 'bedtime', plan, policy, program: { ...active, status: 'paused' },
@@ -59,7 +67,7 @@ describe('resolveLucidTodayAction', () => {
 
   it.each([
     [{ mode: 'recovery' as const }, plan],
-    [policy, { primaryAction: 'protect_sleep' as const, intensity: 'recovery' as const }],
+    [policy, { primaryAction: 'protect_sleep' as const, intensity: 'recovery' as const, allowWbtb: false }],
   ])('routes sleep recovery away from night interruptions', (safety, currentPlan) => {
     expect(resolveLucidTodayAction({
       phase: 'sleep', plan: currentPlan, policy: safety, program: active,

@@ -370,6 +370,24 @@ describe('getLucidPersonalizedPlan', () => {
     });
   });
 
+  it('preserves requested recovery even after two cue wakeups', () => {
+    const plan = getLucidPersonalizedPlan({
+      goal: 'first_lucid_dream',
+      experience: 'occasional',
+      observations: [
+        observation({ id: '1', occurredAt: 1, cueOutcome: 'heard_woke', recallText: 'a' }),
+        observation({ id: '2', occurredAt: 2, cueOutcome: 'heard_woke', recallText: 'b' }),
+      ],
+      policy: { mode: 'recovery', allowWbtb: false, allowNightSignals: false },
+    });
+    expect(plan).toMatchObject({
+      reasonCode: 'policy_recovery',
+      intensity: 'recovery',
+      allowWbtb: false,
+      allowNightSignals: false,
+    });
+  });
+
   it('lets sleep recovery take precedence over repeated cue wakeups', () => {
     const plan = getLucidPersonalizedPlan({
       goal: 'first_lucid_dream',

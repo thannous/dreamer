@@ -15,13 +15,11 @@ export function DreamReadingWait() {
   const { t } = useTranslation();
 
   return (
-    <View testID={TID.Component.DreamReadingWait} className="items-center gap-3 rounded-lg bg-ink-soft px-5 py-6">
-      <WaitingStars />
-      <Text accessibilityLiveRegion="polite" className="text-center font-display-medium text-[18px] leading-6 text-ivory">
+    <View testID={TID.Component.DreamReadingWait} className="min-h-11 flex-row items-center justify-center gap-3 py-2">
+      <WaitingStars count={3} compact />
+      <Text accessibilityLiveRegion="polite" testID={TID.Text.DreamDetailActionTitle}
+        className="shrink text-center font-sans-medium text-[15px] leading-[22px] text-ivory">
         {t('journal.detail.reading.wait.title')}
-      </Text>
-      <Text className="text-center font-sans text-[14px] leading-5 text-ivory-muted">
-        {t('journal.detail.reading.wait.body')}
       </Text>
     </View>
   );

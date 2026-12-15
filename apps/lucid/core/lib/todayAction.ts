@@ -38,7 +38,7 @@ export type LucidTodayAction = {
 
 export type LucidTodayActionInput = {
   phase: LucidDayPhase;
-  plan: Pick<LucidPersonalizedPlan, 'primaryAction' | 'intensity'>;
+  plan: Pick<LucidPersonalizedPlan, 'primaryAction' | 'intensity' | 'allowWbtb'>;
   policy: Pick<LucidSafetyPolicy, 'mode'>;
   program?: Pick<
     LucidProgramProgress,
@@ -78,7 +78,10 @@ export function resolveLucidTodayAction(input: LucidTodayActionInput): LucidToda
       : { kind: 'night_tools', copyKey: 'night', route: '/lucid/(tabs)/night' };
   }
 
-  const program = input.program;
+  // An older active or paused WBTB program may outlive permission to practise it.
+  const program = input.program?.technique === 'wbtb' && !input.plan.allowWbtb
+    ? null
+    : input.program;
   if (program?.status === 'paused') {
     return {
       kind: 'resume_program',

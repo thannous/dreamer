@@ -1,6 +1,8 @@
 /* @jest-environment jsdom */
 
 import React from 'react';
+import { Platform } from 'react-native';
+import { takeLucidMorningConfirmation } from '@/apps/lucid/core/lib/morningCapture';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const mockAlert = jest.fn();
@@ -25,7 +27,8 @@ const mockState = {
     practiceDates: string[];
     updatedAt: number;
   }[],
-  preferences: { timeZone: 'UTC' },
+  preferences: { timeZone: 'UTC', audioCuesEnabled: false },
+  onboarding: { audioSafetyAccepted: false },
 };
 
 jest.mock('react-native', () => {
@@ -96,6 +99,12 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ voiceNoteId: mockVoiceNoteId }),
 }));
 
+jest.mock('expo-image', () => ({ Image: () => null }));
+jest.mock('expo-haptics', () => ({
+  notificationAsync: jest.fn().mockResolvedValue(undefined),
+  NotificationFeedbackType: { Success: 'success' },
+}));
+
 jest.mock('expo-audio', () => ({
   AudioModule: {
     getRecordingPermissionsAsync: (...args: unknown[]) => mockMicrophone.getRecordingPermissionsAsync(...args),
@@ -155,11 +164,13 @@ jest.mock('@/apps/lucid/core/context/LucidTrainerContext', () => {
 jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
   LucidScreen: ({
     children,
+    footer,
     testID,
     title,
     trailing,
   }: {
     children: React.ReactNode;
+    footer?: React.ReactNode;
     testID?: string;
     title?: string;
     trailing?: React.ReactNode;
@@ -168,6 +179,7 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
       {title ? <h1>{title}</h1> : null}
       {trailing}
       {children}
+      {footer}
     </main>
   ),
   LucidIconAction: ({ label, onPress }: { label: string; onPress: () => void }) => (
@@ -204,41 +216,18 @@ jest.mock('@/apps/lucid/core/ui/LucidUI', () => ({
     children: React.ReactNode;
     testID?: string;
   }) => <section data-testid={testID}>{children}</section>,
-  LucidChoiceCard: ({
-    description,
-    onPress,
-    selected,
-    testID,
-    title,
-  }: {
-    description?: string;
-    onPress: () => void;
-    selected: boolean;
-    testID?: string;
-    title: string;
-  }) => (
-    <button aria-pressed={selected} data-testid={testID} onClick={onPress}>
-      {title}
-      {description ? <span>{description}</span> : null}
-    </button>
-  ),
-  LucidIconTile: () => null,
-  LucidPill: ({ label }: { label: string }) => <span>{label}</span>,
 }));
 
 const { default: LucidMorningScreen } = require('@/apps/lucid/app/lucid/morning');
-
-async function completeNothingPath(cueLabel = 'Unsure') {
-  fireEvent.click(screen.getByTestId('lucid-morning-nothing'));
-  fireEvent.click(screen.getByRole('button', { name: cueLabel }));
-  fireEvent.click(screen.getByTestId('lucid-morning-next'));
-}
 
 describe('Lucid morning review form', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLocale = 'en';
     mockVoiceNoteId = undefined;
+    Platform.OS = 'web';
+    mockState.preferences.audioCuesEnabled = false;
+    mockState.onboarding.audioSafetyAccepted = false;
     mockState.progress = [];
     mockGetVoiceNote.mockReset().mockResolvedValue(null);
     mockLinkVoiceNote.mockReset().mockResolvedValue(undefined);
@@ -247,16 +236,12 @@ describe('Lucid morning review form', () => {
 
   afterEach(cleanup);
 
-  it('keeps the capture prompt without repeating it as the screen title', () => {
+  it('starts on writing with a single prompt and no irrelevant cue question', () => {
     render(<LucidMorningScreen />);
-
-    expect(screen.getAllByText('Morning check-in')).toHaveLength(1);
-    expect(screen.getAllByText('What remains this morning?')).toHaveLength(1);
-
-    fireEvent.click(screen.getByTestId('lucid-morning-write'));
-    expect(screen.getAllByText('Morning check-in')).toHaveLength(1);
-    expect(screen.queryByText('What remains this morning?')).toBeNull();
-    expect(screen.getAllByText('Write what remains')).toHaveLength(1);
+    expect(screen.getAllByText('What’s left of your dream?')).toHaveLength(1);
+    expect(screen.getByTestId('lucid-morning-recall-text')).toBeTruthy();
+    expect(screen.queryByTestId('lucid-morning-next')).toBeNull();
+    expect(screen.queryByText('Did you notice a night cue?')).toBeNull();
   });
 
   it('does not request the microphone on mount, write, or nothing for now', async () => {
@@ -271,39 +256,90 @@ describe('Lucid morning review form', () => {
     expect(screen.getByTestId('lucid-morning')).toBeTruthy();
     expectNoMicrophone();
 
-    fireEvent.click(screen.getByTestId('lucid-morning-write'));
     expectNoMicrophone();
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.focus(screen.getByTestId('lucid-morning-recall-text'));
 
     fireEvent.click(screen.getByTestId('lucid-morning-nothing'));
     expectNoMicrophone();
   });
 
-  it('requires non-empty trimmed write text and a cue before save', async () => {
+  it('keeps a successful capture locked while the native confirmation is open', async () => {
+    Platform.OS = 'ios';
     render(<LucidMorningScreen />);
+    fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), { target: { value: 'stairs' } });
+    const save = screen.getByTestId('lucid-morning-save');
+    fireEvent.click(save);
+    fireEvent.click(save);
+    await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(1));
+    expect(mockReplace).not.toHaveBeenCalled();
+    fireEvent.click(save);
+    expect(mockAddExperiment).toHaveBeenCalledTimes(1);
+    mockAlert.mock.calls[0][2][0].onPress();
+    expect(mockReplace).toHaveBeenCalledWith('/lucid/(tabs)/journal');
+  });
 
-    fireEvent.click(screen.getByTestId('lucid-morning-write'));
-    const next = screen.getByTestId('lucid-morning-next') as HTMLButtonElement;
-    expect(next.disabled).toBe(true);
-    fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), {
-      target: { value: '   ' },
-    });
-    expect(next.disabled).toBe(true);
-    fireEvent.click(next);
+  it('keeps typed words and allows retry after a rejected write', async () => {
+    mockAddExperiment.mockRejectedValueOnce(new Error('disk'));
+    render(<LucidMorningScreen />);
+    fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), { target: { value: 'stairs' } });
+    const save = screen.getByTestId('lucid-morning-save');
+    fireEvent.click(save);
+    await screen.findByText(/Couldn’t save/);
+    expect(screen.getByTestId('lucid-morning-recall-text')).toHaveProperty('value', 'stairs');
+    expect(mockReplace).not.toHaveBeenCalled();
+    fireEvent.click(save);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    expect(mockAddExperiment).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries linking the voice note without creating a second experiment', async () => {
+    mockVoiceNoteId = 'mvn_morning_note01';
+    mockGetVoiceNote.mockResolvedValue({ id: mockVoiceNoteId, transcript: 'a forest' });
+    mockLinkVoiceNote.mockRejectedValueOnce(new Error('disk'));
+    render(<LucidMorningScreen />);
+    await screen.findByTestId('lucid-morning-voice-link');
+    fireEvent.click(screen.getByTestId('lucid-morning-save'));
+    await screen.findByText(/couldn’t be linked/);
+    expect(screen.queryByTestId('lucid-morning-details')).toBeNull();
+    expect(mockReplace).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry link' }));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    expect(mockAddExperiment).toHaveBeenCalledTimes(1);
+    expect(mockLinkVoiceNote).toHaveBeenCalledTimes(2);
+    expect(mockLinkVoiceNote.mock.calls[1]).toEqual(mockLinkVoiceNote.mock.calls[0]);
+  });
+
+  it('keeps neutral context independent of results and lucidity levels', () => {
+    render(<LucidMorningScreen />);
+    fireEvent.click(screen.getByTestId('lucid-morning-nothing'));
+    fireEvent.click(screen.getByTestId('lucid-morning-details'));
+    expect(screen.queryByText('MILD')).toBeNull();
+    expect(screen.queryByText('Lucid')).toBeNull();
+    expect(screen.queryByText('How much of the scene remains?')).toBeNull();
+    expect(screen.getByText('How did your sleep feel?')).toBeTruthy();
+  });
+
+  it('saves trimmed text in one press and replaces the form only once on web', async () => {
+    render(<LucidMorningScreen />);
+    const save = screen.getByTestId('lucid-morning-save') as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), { target: { value: '   ' } });
+    fireEvent.click(save);
     expect(mockAddExperiment).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), {
-      target: { value: '  the hallway  ' },
-    });
-    fireEvent.click(next);
-    expect(screen.getByTestId('lucid-morning-next')).toHaveProperty('disabled', true);
-    fireEvent.click(screen.getByTestId('lucid-morning-cue-indeterminate'));
-    fireEvent.click(screen.getByTestId('lucid-morning-next'));
-    expect(screen.getAllByText('Your morning capture')).toHaveLength(1);
-    fireEvent.click(screen.getByTestId('lucid-morning-save'));
-
-    await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
+    fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), { target: { value: '  the hallway  ' } });
+    expect(screen.queryByTestId('lucid-morning-nothing')).toBeNull();
+    expect(screen.queryByTestId('lucid-morning-cue-indeterminate')).toBeNull();
+    fireEvent.click(save);
+    fireEvent.click(save);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/lucid/(tabs)/journal'));
+    expect(takeLucidMorningConfirmation('guest')).toBe('saved');
+    fireEvent.click(save);
+    expect(mockAlert).not.toHaveBeenCalled();
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    expect(mockAddExperiment).toHaveBeenCalledTimes(1);
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -321,7 +357,7 @@ describe('Lucid morning review form', () => {
   it('saves the shortest nothing-for-now path without claiming no dream or no recall', async () => {
     render(<LucidMorningScreen />);
 
-    await completeNothingPath();
+    fireEvent.click(screen.getByTestId('lucid-morning-nothing'));
     const recap = screen.getByTestId('lucid-morning').textContent ?? '';
     expect(recap.toLowerCase()).not.toMatch(/did not dream|no dream|no recall|i did not dream/);
     expect(screen.getAllByText('Nothing captured for now')).toHaveLength(1);
@@ -331,6 +367,7 @@ describe('Lucid morning review form', () => {
     fireEvent.click(screen.getByTestId('lucid-morning-save'));
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -354,7 +391,7 @@ describe('Lucid morning review form', () => {
     fireEvent.click(screen.getByTestId('lucid-morning-speak'));
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/lucid/morning-voice?autoStart=1');
-    expect(screen.queryByTestId('lucid-morning-recall-text')).toBeNull();
+    expect(screen.getByTestId('lucid-morning-recall-text')).toBeTruthy();
     expect(mockAddExperiment).not.toHaveBeenCalled();
     expect(mockGetVoiceNote).not.toHaveBeenCalled();
     expect(mockLinkVoiceNote).not.toHaveBeenCalled();
@@ -373,12 +410,11 @@ describe('Lucid morning review form', () => {
     expect(mockAddExperiment).not.toHaveBeenCalled();
     expect(mockLinkVoiceNote).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByTestId('lucid-morning-voice-link').textContent).toMatch(/Voice note attached/));
-    fireEvent.click(screen.getByTestId('lucid-morning-cue-indeterminate'));
-    fireEvent.click(screen.getByTestId('lucid-morning-next'));
     fireEvent.click(screen.getByTestId('lucid-morning-save'));
 
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -413,12 +449,11 @@ describe('Lucid morning review form', () => {
     expect(mockAddExperiment).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByTestId('lucid-morning-voice-link')).toBeTruthy());
     expect(screen.queryByTestId('lucid-morning-recall-text')).toBeNull();
-    fireEvent.click(screen.getByTestId('lucid-morning-cue-indeterminate'));
-    fireEvent.click(screen.getByTestId('lucid-morning-next'));
     fireEvent.click(screen.getByTestId('lucid-morning-save'));
 
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -470,18 +505,14 @@ describe('Lucid morning review form', () => {
   it('clears optional technique, preparation and result through explicit unset controls', async () => {
     render(<LucidMorningScreen />);
 
-    fireEvent.click(screen.getByTestId('lucid-morning-write'));
     fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), {
       target: { value: 'a garden path' },
     });
-    fireEvent.click(screen.getByTestId('lucid-morning-next'));
-    fireEvent.click(screen.getByTestId('lucid-morning-cue-indeterminate'));
-    fireEvent.click(screen.getByTestId('lucid-morning-next'));
     fireEvent.click(screen.getByTestId('lucid-morning-details'));
 
-    fireEvent.click(screen.getByRole('button', { name: 'MILD' }));
-    fireEvent.click(screen.getByRole('button', { name: '10 minutes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lucid' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'MILD' }));
+    fireEvent.click(screen.getByRole('radio', { name: '10 minutes' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Lucid' }));
     fireEvent.click(screen.getByRole('button', { name: 'Leave unset, Which practice did you try?' }));
     fireEvent.click(screen.getByRole('button', { name: 'Leave unset, How long did you prepare?' }));
     fireEvent.click(screen.getByRole('button', { name: 'Leave unset, What do you remember about lucidity?' }));
@@ -490,6 +521,7 @@ describe('Lucid morning review form', () => {
 
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: null,
       preparationMinutes: null,
       result: null,
@@ -504,21 +536,20 @@ describe('Lucid morning review form', () => {
     });
   });
 
-  it('persists optional details selected before returning to recap', async () => {
+  it('persists optional details selected before returning to the capture', async () => {
+    mockState.preferences.audioCuesEnabled = true;
+    mockState.onboarding.audioSafetyAccepted = true;
     render(<LucidMorningScreen />);
 
-    fireEvent.click(screen.getByTestId('lucid-morning-write'));
     fireEvent.change(screen.getByTestId('lucid-morning-recall-text'), {
       target: { value: 'the staircase' },
     });
-    fireEvent.click(screen.getByTestId('lucid-morning-next'));
     fireEvent.click(screen.getByTestId('lucid-morning-cue-heard_in_dream'));
-    fireEvent.click(screen.getByTestId('lucid-morning-next'));
     fireEvent.click(screen.getByTestId('lucid-morning-details'));
 
-    fireEvent.click(screen.getByRole('button', { name: 'MILD' }));
-    fireEvent.click(screen.getByRole('button', { name: '10 minutes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lucid' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'MILD' }));
+    fireEvent.click(screen.getByRole('radio', { name: '10 minutes' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Lucid' }));
     fireEvent.click(screen.getByRole('radio', { name: 'How much of the scene remains?, 3 out of 5' }));
     fireEvent.click(screen.getByRole('radio', { name: 'How aware did you feel?, 4 out of 5' }));
     fireEvent.click(screen.getByRole('radio', { name: 'How did your sleep feel?, 2 out of 5' }));
@@ -533,6 +564,7 @@ describe('Lucid morning review form', () => {
 
     await waitFor(() => expect(mockAddExperiment).toHaveBeenCalledTimes(1));
     expect(mockAddExperiment).toHaveBeenCalledWith({
+      submissionId: expect.any(String),
       technique: 'mild',
       preparationMinutes: 10,
       result: 'lucid',
@@ -554,7 +586,7 @@ describe('Lucid morning review form', () => {
     render(<LucidMorningScreen />);
 
     expect(screen.queryByTestId('lucid-morning-auto-link')).toBeNull();
-    await completeNothingPath();
+    fireEvent.click(screen.getByTestId('lucid-morning-nothing'));
     expect(screen.getByTestId('lucid-morning-auto-link').textContent).toContain('Practice linked: MILD');
     expect(screen.getByTestId('lucid-morning-auto-link').textContent).toContain(
       'From a completed program practice'

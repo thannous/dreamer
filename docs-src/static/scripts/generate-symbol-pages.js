@@ -25,7 +25,9 @@ const { getAndroidStoreUrl, getCollectionLanguages, getLanguageTag, getStaticPag
 const { createBlogTitleLookup } = require('../../scripts/lib/blog-title-lookup');
 const { aliasWebLocales } = require('../../scripts/lib/symbol-locales');
 const { renderFooter: renderSharedFooter } = require('../../scripts/lib/docs-components/footer');
+const { renderReverie } = require('../../scripts/lib/docs-components/reverie');
 const { renderNavigation } = require('../../scripts/lib/docs-components/navigation');
+const { focusHero, frameSceneLights, sharedTextures, symbolAtmosphere } = require('../../scripts/lib/docs-components/symbol-atmosphere');
 const { inlineLucideIcons } = require('../../scripts/lib/lucide-inline');
 const { canonicalOrganization } = require('../../scripts/lib/canonical-organization');
 // Texture boxes and sizes, shared with the app's copy of the atlas.
@@ -725,11 +727,12 @@ const TIGER_ATLAS_ASSETS = {
   layer: { width: 384, height: 384, webp: { 384: `${TIGER_LIVING.assets}/lantern-glow.webp` } },
   accent: { width: 1600, height: 533, webp: { 800: `${TIGER_LIVING.assets}/mist-mobile.webp`, 1600: `${TIGER_LIVING.assets}/mist.webp` } },
 };
-// The start of the file names of each painting, which tells the engine which painting the browser shows.
+// The engine searches currentSrc for these filename prefixes. Including directories
+// would expose incomplete, crawlable image URLs in the inline JSON.
 const TIGER_ATLAS_MATCH = {
-  portrait: `${TIGER_LIVING.assets}/${TIGER_LIVING.portrait.name}-`,
-  plate: `${TIGER_ATLAS_IMAGES}/tiger-atlas-vignette-`,
-  ...Object.fromEntries(TIGER_ATLAS.scenes.choices.map((choice) => [`scene-${choice.id}`, `${TIGER_ATLAS_IMAGES}/tiger-${choice.image}-`])),
+  portrait: `${TIGER_LIVING.portrait.name}-`,
+  plate: 'tiger-atlas-vignette-',
+  ...Object.fromEntries(TIGER_ATLAS.scenes.choices.map((choice) => [`scene-${choice.id}`, `tiger-${choice.image}-`])),
 };
 
 function plainText(html) {
@@ -917,6 +920,7 @@ function renderAtlasArticle(c, atlas) {
                                 ${opening}
                             </div>
                         </section>` : ''}
+                        ${c.reverie}
                     </div>
                     ${decorHtml || questionsHtml}
                     <!-- The app, right after the meaning -->
@@ -1036,7 +1040,7 @@ function renderSceneStyles(choices) {
 // sentence or an asset file disappears.
 // Motion: every painting carries two distinct raster effects, channel a (layer) and
 // channel b (accent); boxes are fractions of the painting shown (see js/symbol-living).
-const SYMBOL_LIVING_DIR = '/js/symbol-living/eb0635253f69';
+const SYMBOL_LIVING_DIR = '/js/symbol-living/845626ee71dd';
 const ATLAS_SIX_ASSETS_PATH = path.join(DOCS_SRC_DIR, 'config', 'symbol-atlas-six-assets.json');
 const ATLAS_SIX_PORTRAIT_MEDIA = TIGER_LIVING.media;
 // The six pages, an explicit allowlist read from docs-src/config/symbol-atlas-pilots.json: per
@@ -1291,6 +1295,7 @@ function loadAtlasSixAssets() {
   return manifest;
 }
 const ATLAS_SIX_ASSETS = loadAtlasSixAssets();
+const SHARED_TEXTURES = sharedTextures(ATLAS_SIX_ASSETS);
 
 // The shared motion script is served from a folder named after its hash (immutable /js/* cache).
 function checkSymbolLivingScript() {
@@ -1432,13 +1437,16 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   if (atlasSix && lang === 'fr' && symbolData.slug !== atlasSix.slug) throw new Error(`Atlas ${symbol.id}: the French slug is ${symbolData.slug}, not ${atlasSix.slug}`);
   const atlasSixAssets = atlasSix ? ATLAS_SIX_ASSETS[symbol.id] || {} : null;
   const livingPage = livingPainting || Boolean(atlasSix);
-  const heroPortraitPosition = livingPainting ? '50% 35%' : atlasSix ? atlasSix.portraitPosition : SYMBOL_HERO_PORTRAIT[symbol.id] || '50% 50%';
+  // Both subjects live high in the portrait. Centre-cropping them on a
+  // squarer tablet hides the bee's wings and cuts through the volcano.
+  const topAligned = symbol.id === 'bee' || symbol.id === 'volcano';
+  const heroPortraitPosition = topAligned ? '50% 0%' : livingPainting ? '50% 35%' : atlasSix ? atlasSix.portraitPosition : SYMBOL_HERO_PORTRAIT[symbol.id] || '50% 50%';
   let livingPaintingScriptHtml = '';
   // The tiger moves its own paintings on the same engine; its landscape hero is the page's illustration.
-  const tigerHeroMatch = livingPainting && responsiveIllustration ? responsiveIllustration.src.match(/^(.*-)[0-9]+w\.\w+$/)?.[1] : null;
+  const tigerHeroMatch = livingPainting && responsiveIllustration ? path.posix.basename(responsiveIllustration.src).match(/^(.*-)[0-9]+w\.\w+$/)?.[1] : null;
   if (livingPainting && responsiveIllustration && !tigerHeroMatch) throw new Error(`Tiger atlas: the hero ${responsiveIllustration.src} is not named <name>-<width>w.<format>`);
   const livingConfig = atlasSix
-    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${ATLAS_SIX_IMAGES}/${symbol.id}/${role}-`)
+    ? atlasSixLivingConfig(atlasSix, atlasSixAssets, (role) => `${role}-`)
     : tigerHeroMatch
       ? atlasSixLivingConfig(
         { motion: TIGER_ATLAS.motion, scenes: TIGER_ATLAS.scenes.choices },
@@ -1448,6 +1456,11 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
       : null;
   if (livingConfig) {
     checkSymbolLivingScript();
+    livingConfig.atmosphere = symbolAtmosphere(symbol, atlasSixAssets, SHARED_TEXTURES);
+    if (atlasSix) {
+      focusHero(livingConfig);
+      frameSceneLights(livingConfig);
+    }
     livingPaintingScriptHtml = `
     <script type="application/json" id="symbol-living-config">${JSON.stringify(livingConfig).replace(/</g, '\\u003c')}</script>
     <script src="${SYMBOL_LIVING_DIR}/symbol-living.js" defer></script>`;
@@ -1590,7 +1603,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: t.symbols, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: SHARED_LOCALES[lang].explore.dictionaryName, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: symbolData.name, item: `https://noctalia.app/${lang}/${CONFIG.symbolsPath[lang]}/${symbolData.slug}` }
     ]
   };
@@ -1623,6 +1636,7 @@ function generatePage(symbol, allSymbols, i18n, extended, lang) {
   const shellContext = createGeneratedShellContext(lang, currentPaths);
   const atlasArticleHtml = renderAtlasArticle({
     lang, t, symbolData, sheetLabels,
+    reverie: renderReverie(shellContext),
     interpretationHtml: hasInterpretation ? fullInterpretation : '',
     variations,
     variationsHtml,
@@ -1726,7 +1740,7 @@ ${heroPictureHtml}
                         <ol class="flex items-center gap-2 flex-wrap">
                             <li><a href="${homePath}" class="hover:text-dream-salmon transition-colors">${t.home}</a></li>
                             <li class="text-purple-400">/</li>
-                            <li><a href="/${lang}/guides/${t.dictionary_slug}" class="hover:text-dream-salmon transition-colors">${t.symbols}</a></li>
+                            <li><a href="/${lang}/guides/${t.dictionary_slug}" class="hover:text-dream-salmon transition-colors">${SHARED_LOCALES[lang].explore.dictionaryName}</a></li>
                             <li class="text-purple-400">/</li>
                             <li><span class="text-dream-cream">${escapeHtml(symbolData.name)}</span></li>
                         </ol>
@@ -1749,7 +1763,7 @@ ${heroPictureHtml}
         ${atlasArticleHtml}
     </main>
 
-${renderSharedFooter(shellContext)}
+${renderSharedFooter(shellContext, { includeReverie: false })}
 
     <script src="/js/site-shell.js?v=${CONFIG.cssVersion}" defer></script>
     <script>
@@ -2137,7 +2151,7 @@ function generateCategoryPage(categoryId, symbolsInCategory, allCategories, i18n
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: t.symbols, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: SHARED_LOCALES[lang].explore.dictionaryName, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: categoryName, item: `https://noctalia.app/${lang}/${CONFIG.symbolsPath[lang]}/${categorySlug}` }
     ]
   };
@@ -2461,7 +2475,7 @@ ${renderNavigation(shellContext)}
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
-                        <a href="/${lang}/guides/${t.dictionary_slug}">${t.symbols}</a>
+                        <a href="/${lang}/guides/${t.dictionary_slug}">${SHARED_LOCALES[lang].explore.dictionaryName}</a>
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
@@ -2686,7 +2700,7 @@ function generateCurationPage(page, allSymbols, i18n, lang) {
   const currentPaths = Object.fromEntries(
     CONFIG.languages.map(l => [l, `/${l}/guides/${page.slugs[l]}`])
   );
-  const shellContext = createGeneratedShellContext(lang, currentPaths);
+  const shellContext = createGeneratedShellContext(lang, currentPaths, 'guides');
 
   const symbolCardsHtml = resolvedSymbols.map(s => {
     const symbolData = s[lang];
@@ -2738,7 +2752,7 @@ function generateCurationPage(page, allSymbols, i18n, lang) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t.home, item: homeUrl },
-      { '@type': 'ListItem', position: 2, name: t.symbols, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
+      { '@type': 'ListItem', position: 2, name: shellContext.locale.explore.dictionaryName, item: `https://noctalia.app/${lang}/guides/${t.dictionary_slug}` },
       { '@type': 'ListItem', position: 3, name: pageData.title, item: `https://noctalia.app/${lang}/guides/${slug}` }
     ]
   };
@@ -3058,7 +3072,7 @@ ${renderNavigation(shellContext)}
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
-                        <a href="/${lang}/guides/${t.dictionary_slug}">${t.symbols}</a>
+                        <a href="/${lang}/guides/${t.dictionary_slug}">${shellContext.locale.explore.dictionaryName}</a>
                     </li>
                     <li class="text-purple-400">/</li>
                     <li>
@@ -3085,7 +3099,7 @@ ${renderPseoHeroIllustration(pageIllustration)}
                 </h1>
 
                 <p class="curation-intro">
-                    ${escapeHtml(sanitizeEmDashes(pageData.intro))}
+                    ${escapeHtml(sanitizeEmDashes(pageData.heroIntro || pageData.intro))}
                 </p>
                 </div>
             </header>

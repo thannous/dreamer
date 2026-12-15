@@ -1,7 +1,7 @@
+import { initDreamWriter } from './dream-writer.js';
 import { initStarmapSteps } from './starmap-steps.js';
 import { initDreamJourney } from './dream-journey.js';
 import { initDreamHeadings } from './dream-headings.js';
-import { attachDreamDrag } from './dream-drag.js';
 import { createLandscapeLight } from './dream-landscapes.js';
 import { initSharedSky } from './shared-sky.js';
 import { initDreamPreview } from './dream-preview.js';
@@ -263,10 +263,12 @@ const initDawn = () => {
   dawn.setAttribute('aria-hidden', 'true');
   main.prepend(dawn);
   const stops = [
-    ['.oh-dreams', 0, 0.55],
-    ['.oh-understand', 0.55, 0.5],
-    ['.oh-symbols', 0.7, 0.5],
+    [HERO_SELECTOR, 0, 0.5],
     ['.oh-wake-head', 1, 0.5],
+    ['.oh-manifesto', 0.7, 0.5],
+    ['.oh-dreams', 0.2, 0.55],
+    ['.oh-understand', 0.25, 0.5],
+    ['.oh-symbols', 0.35, 0.5],
     ['.oh-ending', 0.35, 0.5],
   ]
     .map(([selector, value, anchor]) => ({ el: document.querySelector(selector), value, anchor }))
@@ -282,7 +284,9 @@ const initDawn = () => {
       const rect = el.getBoundingClientRect();
       return { rect, draw, y: rect.top + rect.height * anchor - mid, value };
     });
-    for (const point of points) point.draw?.(point.rect, viewport);
+    if (!html.classList.contains('exp-static')) {
+      for (const point of points) point.draw?.(point.rect, viewport);
+    }
     let value = points[0].y > 0 ? 0 : points[points.length - 1].value;
     for (let i = 0; i < points.length - 1; i += 1) {
       const a = points[i];
@@ -304,122 +308,9 @@ const initDawn = () => {
   update();
 };
 
-/* ------------------------------------------------------------------ */
-/* Dream: the example entries float on a Fibonacci sphere in CSS 3D.   */
-/* ------------------------------------------------------------------ */
-
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-
-const initDreamSpace = (journey) => {
-  const space = document.querySelector('.oh-dreamspace');
-  const list = space?.querySelector('.oh-dream-list');
-  if (!space || !list || !CSS.supports('transform-style', 'preserve-3d')) return null;
-  const slots = Array.from(list.querySelectorAll('.oh-dream-slot'));
-  if (slots.length < 4) return null;
-  html.classList.add('exp-3d');
-
-  const vectors = slots.map((slot, i) => {
-    const y = 1 - ((i + 0.5) * 2) / slots.length;
-    const r = Math.sqrt(1 - y * y);
-    const theta = i * GOLDEN_ANGLE;
-    return { x: Math.cos(theta) * r, y, z: Math.sin(theta) * r };
-  });
-
-  let radius = 300;
-  const layout = () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const cardWidth = w < 700 ? 150 : w < 1100 ? 188 : 214;
-    radius = clamp(Math.min(w * 0.46, h * 0.5), 175, 440);
-    space.style.setProperty('--card-w', `${cardWidth}px`);
-    slots.forEach((slot, i) => {
-      const { x, y, z } = vectors[i];
-      const yaw = Math.atan2(x, z);
-      const pitch = -Math.asin(y);
-      slot.style.transform = `rotateY(${yaw.toFixed(4)}rad) rotateX(${pitch.toFixed(4)}rad) translateZ(${radius.toFixed(0)}px)`;
-    });
-  };
-  layout();
-  window.addEventListener('resize', layout);
-
-  const state = { drift: 0, dragYaw: 0, dragPitch: 0, velocity: 0, dragging: false, paused: false, visible: false };
-  let last = performance.now();
-  let raf = 0;
-  let fading = false;
-  const canAnimate = () => state.visible && !state.paused && !document.hidden && (!journey || journey.cardsActive) && !html.classList.contains('exp-intro-pending');
-  const opacities = slots.map(() => -1);
-
-  const tick = (now) => {
-    raf = 0;
-    if (!canAnimate()) return;
-    const dt = Math.min(64, now - last);
-    last = now;
-    if (!state.dragging) {
-      state.drift += dt * 0.00007;
-      state.dragYaw += state.velocity;
-      state.velocity *= 0.94;
-    }
-    // The journey already measured scroll geometry this frame.
-    const rect = journey ? null : space.getBoundingClientRect();
-    const p = journey ? journey.cardsProgress : clamp(-rect.top / Math.max(1, rect.height - window.innerHeight), 0, 1);
-    const approach = smooth(clamp(p / 0.72, 0, 1));
-    const wake = smooth(clamp((p - 0.74) / 0.26, 0, 1));
-    const yaw = state.drift + p * Math.PI * 1.1 + state.dragYaw;
-    const pitch = 0.16 * Math.sin(state.drift * 0.8) + (p - 0.4) * 0.4 + state.dragPitch;
-    const dolly = -radius * 0.85 + approach * radius * 0.95 - wake * radius * 2.6;
-    list.style.transform = `translate3d(0, 0, ${dolly.toFixed(1)}px) rotateX(${pitch.toFixed(4)}rad) rotateY(${yaw.toFixed(4)}rad)`;
-
-    const cy = Math.cos(yaw);
-    const sy = Math.sin(yaw);
-    const cp = Math.cos(pitch);
-    const sp = Math.sin(pitch);
-    vectors.forEach((v, i) => {
-      const z1 = -v.x * sy + v.z * cy;
-      const zc = v.y * sp + z1 * cp;
-      const facing = clamp((zc + 0.15) / 1.15, 0, 1);
-      const opacity = Math.round((0.28 + 0.72 * facing) * (1 - wake) * 100) / 100;
-      if (opacity !== opacities[i]) {
-        opacities[i] = opacity;
-        slots[i].style.opacity = String(opacity);
-        slots[i].classList.toggle('is-back', zc < -0.05);
-      }
-    });
-    if (fading !== (wake > 0.15)) {
-      fading = wake > 0.15; space.classList.toggle('is-fading', fading);
-    }
-    if (canAnimate()) raf = window.requestAnimationFrame(tick);
-  };
-  const start = () => {
-    if (!raf && canAnimate()) {
-      last = performance.now();
-      raf = window.requestAnimationFrame(tick);
-    }
-  };
-  new IntersectionObserver((entries) => {
-    state.visible = entries[0].isIntersecting;
-    start();
-  }).observe(space.querySelector('.oh-dreamspace-stage'));
-  document.addEventListener('visibilitychange', start);
-  document.addEventListener('dream-journey-change', start);
-  document.addEventListener('dream-sky-visibility-change', start);
-  new MutationObserver(start).observe(html, { attributes: true, attributeFilter: ['class'] });
-
-  attachDreamDrag(space.querySelector('.oh-dreamspace-stage'), state, clamp);
-
-  return {
-    pause: () => {
-      state.paused = true;
-    },
-    resume: () => {
-      state.paused = false;
-      start();
-    },
-  };
-};
-
 /* FLIP lightbox: an entry grows from its card into the full page the app
  * would show. Transform and opacity only; Escape or the backdrop closes. */
-const initLightbox = (space, enhanced = true) => {
+const initLightbox = (enhanced = true) => {
   const section = document.querySelector('.oh-dreams');
   if (!section) return;
   let labels = {};
@@ -481,7 +372,6 @@ const initLightbox = (space, enhanced = true) => {
     close.setAttribute('aria-label', labels.close || 'Close');
     close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-    space?.pause();
     activeLenis?.stop();
     document.documentElement.classList.add('oh-lightbox-open');
     document.dispatchEvent(new Event('dream-dialog-change'));
@@ -522,7 +412,6 @@ const initLightbox = (space, enhanced = true) => {
         document.documentElement.classList.remove('oh-lightbox-open');
         document.dispatchEvent(new Event('dream-dialog-change'));
         activeLenis?.start();
-        space?.resume();
         trigger.focus({ preventScroll: true });
       }, reduced ? 0 : 190);
     };
@@ -540,49 +429,8 @@ const initLightbox = (space, enhanced = true) => {
   return open;
 };
 
-/* Step 1: while the capture screen is on view the waveform breathes, the
- * timer runs and the example transcript appears word by word, once. */
-const initCapture = () => {
-  const rec = document.querySelector('.oh-rec');
-  if (!rec || !('IntersectionObserver' in window)) return;
-  const text = rec.querySelector('.oh-rec-text');
-  const time = rec.querySelector('.oh-rec-time');
-  rec.querySelectorAll('.oh-rec-wave span').forEach((bar, i) => bar.style.setProperty('--i', String(i)));
-  const words = text.textContent.trim().split(/\s+/);
-  text.textContent = '';
-  const spans = words.map((word) => {
-    const span = document.createElement('span');
-    span.className = 'oh-rec-word';
-    span.textContent = `${word} `;
-    text.append(span);
-    return span;
-  });
-  let seconds = 14;
-  let timer = 0;
-  let typed = false;
-  new IntersectionObserver(
-    (entries) => {
-      const live = entries[0].isIntersecting;
-      rec.classList.toggle('is-live', live);
-      window.clearInterval(timer);
-      if (!live) return;
-      timer = window.setInterval(() => {
-        seconds += 1;
-        time.textContent = `00:${String(seconds % 60).padStart(2, '0')}`;
-      }, 1000);
-      if (typed) return;
-      typed = true;
-      spans.forEach((span, i) => window.setTimeout(() => span.classList.add('is-in'), 500 + i * 120));
-    },
-    { threshold: 0.45 }
-  ).observe(rec);
-};
-
-/* Understanding: a 2D star map of the example dreams. The finished map is
- * the HTML default; here it is rebuilt on scroll. The first dream types out
- * and its symbol words fly into the sky, then each dream lights its stars and
- * draws its lines, which thicken as symbols recur. Transform, opacity and
- * stroke only. */
+/* The static constellation is complete in HTML. The journey illuminates
+ * just the chosen dream and flies the highlighted words to their stars. */
 const initStarmap = (journey) => {
   const root = document.querySelector('.oh-starmap');
   if (!root) return;
@@ -605,7 +453,7 @@ const initStarmap = (journey) => {
     });
   };
   initPinning();
-  if (!('IntersectionObserver' in window) || typeof ResizeObserver !== 'function') return;
+  if (!journey) return;
 
   html.classList.add('exp-starmap');
   const dreams = Array.from(root.querySelectorAll('.oh-starmap-dream')).map((el) => ({
@@ -615,13 +463,8 @@ const initStarmap = (journey) => {
   const links = Array.from(root.querySelectorAll('.oh-link')).map((path) => ({
     path,
     tip: path.nextElementSibling,
-    a: Number(path.dataset.a),
-    b: Number(path.dataset.b),
     dream: Number(path.dataset.dream),
-    drawn: false,
   }));
-  const stepLabel = root.querySelector('.oh-starmap-step');
-  let step = -1;
 
   // Dash lengths only follow pathLength without non-scaling strokes, so the
   // staged map draws in real pixels and is re-laid out on resize.
@@ -642,198 +485,13 @@ const initStarmap = (journey) => {
     });
   };
   layoutLines();
-  new ResizeObserver(layoutLines).observe(svg);
-
-  const setStep = (k, selected = Math.max(0, k - 1)) => {
-    const key = `${k}:${selected}`;
-    if (key === step) return;
-    step = key;
-    const counts = new Map();
-    dreams.slice(0, k).forEach(({ syms }) => syms.forEach((s) => counts.set(s, (counts.get(s) || 0) + 1)));
-    const current = selected;
-    const glowing = k > 0 ? dreams[current].syms : [];
-    dreams.forEach(({ el }, i) => el.classList.toggle('is-current', i === current));
-    stars.forEach((li, sym) => {
-      const count = counts.get(sym) || 0;
-      li.classList.toggle('is-born', count > 0 || li.classList.contains('is-flown'));
-      li.classList.toggle('is-glow', glowing.includes(sym));
-      li.style.setProperty('--c', String(Math.max(1, count)));
-    });
-    links.forEach((link) => {
-      const drawn = link.dream < k;
-      if (drawn && !link.drawn) {
-        link.tip.classList.remove('is-running');
-        link.tip.getBoundingClientRect();
-        link.tip.classList.add('is-running');
-      }
-      link.drawn = drawn;
-      link.path.classList.toggle('is-drawn', drawn);
-      const ca = counts.get(link.a) || 1;
-      const cb = counts.get(link.b) || 1;
-      link.path.style.setProperty('--w-now', (1 + 0.6 * (ca - 1 + cb - 1)).toFixed(2));
-    });
-    const label = String(selected + 1);
-    if (stepLabel.textContent !== label) stepLabel.textContent = label;
+  const resize = new ResizeObserver(layoutLines);
+  resize.observe(svg);
+  const cleanup = initStarmapSteps(root, dreams, stars, journey, links);
+  journey.mapCleanup = () => {
+    resize.disconnect();
+    cleanup();
   };
-
-  if (journey) {
-    journey.mapCleanup = initStarmapSteps(root, dreams, stars, journey, setStep);
-    return;
-  }
-
-  // Intro: the first dream's words appear one by one; symbol words underline
-  // and fly to their stars.
-  const first = dreams[0].el.querySelector('.oh-starmap-text');
-  const words = [];
-  Array.from(first.childNodes).forEach((node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const parts = node.textContent.split(/(\s+)/);
-      const frag = document.createDocumentFragment();
-      parts.forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) {
-          frag.append(part);
-          return;
-        }
-        const span = document.createElement('span');
-        span.className = 'oh-type-word';
-        span.textContent = part;
-        frag.append(span);
-        words.push(span);
-      });
-      node.replaceWith(frag);
-    } else {
-      node.classList.add('oh-type-word');
-      words.push(node);
-    }
-  });
-
-  let introStarted = false;
-  let introDone = false;
-  const timers = [];
-  const fly = (mark) => {
-    const star = stars.get(Number(mark.dataset.sym));
-    if (!star) return;
-    const from = mark.getBoundingClientRect();
-    const to = star.querySelector('img').getBoundingClientRect();
-    const ghost = mark.cloneNode(true);
-    ghost.classList.add('oh-sym-ghost');
-    Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px` });
-    document.body.append(ghost);
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-    const flight = ghost.animate(
-      [
-        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-        { transform: `translate(${dx * 0.55}px, ${dy * 0.35 - 40}px) scale(1.15)`, opacity: 1, offset: 0.45 },
-        { transform: `translate(${dx}px, ${dy}px) scale(0.4)`, opacity: 0 },
-      ],
-      { duration: 1100, easing: EASE_FILM, fill: 'forwards' }
-    );
-    flight.onfinish = () => ghost.remove();
-    timers.push(
-      window.setTimeout(() => {
-        star.classList.add('is-flown', 'is-born', 'is-glow');
-      }, 800)
-    );
-  };
-  const finishIntro = () => {
-    if (introDone) return;
-    introDone = true;
-    timers.forEach((t) => window.clearTimeout(t));
-    words.forEach((w) => w.classList.add('is-in'));
-    first.querySelectorAll('.oh-sym-word').forEach((mark) => {
-      mark.classList.add('is-marked');
-      stars.get(Number(mark.dataset.sym))?.classList.add('is-flown');
-    });
-    step = -1;
-    update();
-  };
-  const startIntro = () => {
-    introStarted = true;
-    setStep(0);
-    let delay = 300;
-    words.forEach((word) => {
-      timers.push(window.setTimeout(() => word.classList.add('is-in'), delay));
-      if (word.classList.contains('oh-sym-word')) {
-        timers.push(window.setTimeout(() => word.classList.add('is-marked'), delay + 250));
-        timers.push(window.setTimeout(() => fly(word), delay + 700));
-        delay += 500;
-      }
-      delay += 110;
-    });
-    timers.push(window.setTimeout(finishIntro, delay + 1400));
-  };
-
-  const progress = () => {
-    if (journey) return journey.mapProgress;
-    const rect = root.getBoundingClientRect();
-    return clamp(-rect.top / Math.max(1, rect.height - window.innerHeight), 0, 1);
-  };
-  const update = () => {
-    const p = progress();
-    const rect = root.getBoundingClientRect();
-    if (!introStarted) {
-      if (journey ? journey.mapActive : rect.top < window.innerHeight * 0.35) startIntro();
-      else return setStep(0);
-    }
-    if (!introDone) {
-      if (p > 0.16) finishIntro();
-      return undefined;
-    }
-    return setStep(1 + clamp(Math.floor(((p - 0.14) / 0.76) * 10), 0, 9));
-  };
-  let frame = 0;
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!frame)
-        frame = window.requestAnimationFrame(() => {
-          frame = 0;
-          update();
-        });
-    },
-    { passive: true }
-  );
-  if (journey) setStep(0);
-  update();
-};
-
-/* Remembering: the journal cascades in, the emotion lines draw across six
- * weeks and the streak counts up, each once. */
-const initRemember = () => {
-  const section = document.querySelector('.oh-remember');
-  if (!section || !('IntersectionObserver' in window)) return;
-  section.querySelectorAll('.oh-timeline-item').forEach((item, i) => item.style.setProperty('--i', String(i)));
-  section.querySelectorAll('.oh-regularity span').forEach((cell, i) => cell.style.setProperty('--i', String(i)));
-  const onceVisible = (el, run, threshold = 0.35) => {
-    if (!el) return;
-    new IntersectionObserver(
-      (entries, observer) => {
-        if (!entries[0].isIntersecting) return;
-        observer.disconnect();
-        run();
-      },
-      { threshold }
-    ).observe(el);
-  };
-  section.classList.add('is-staged');
-  onceVisible(section.querySelector('.oh-journal'), () => section.querySelector('.oh-journal').classList.add('is-in'), 0.2);
-  onceVisible(section.querySelector('.oh-chart'), () => section.querySelector('.oh-chart').classList.add('is-drawn'));
-  const streak = section.querySelector('.oh-streak');
-  onceVisible(streak, () => {
-    streak.classList.add('is-in');
-    streak.querySelectorAll('.oh-streak-num').forEach((num) => {
-      const target = Number(num.textContent);
-      const started = performance.now();
-      const step = (now) => {
-        const t = clamp((now - started) / 1200, 0, 1);
-        num.textContent = String(Math.round(target * smooth(t)));
-        if (t < 1) window.requestAnimationFrame(step);
-      };
-      window.requestAnimationFrame(step);
-    });
-  });
 };
 
 /* Waking: one accordion entry stays open, so its object always fills the
@@ -1204,8 +862,8 @@ const initFilm = (isFull) => {
   let filmVisible = true;
   const sync = () => {
     if (!film.isConnected || !started || introPlaying) return;
-    const reading = html.classList.contains('oh-lightbox-open') || html.classList.contains('rv-active');
-    if (filmVisible && !document.hidden && !reading && document.querySelector('.oh-shared-sky')?.style?.visibility !== 'hidden') {
+    const reading = html.classList.contains('oh-lightbox-open') || html.classList.contains('rv-active') || html.classList.contains('oh-writing');
+    if (filmVisible && !html.classList.contains('exp-static') && !document.hidden && !reading && document.querySelector('.oh-shared-sky')?.style?.visibility !== 'hidden') {
       video.play().catch(remove);
     } else {
       video.pause();
@@ -1321,8 +979,9 @@ const bootStatic = () => {
   window.setTimeout(showStaticState, 1200);
 };
 
+let journey;
 const bootEnhanced = async (heroReady) => {
-  let journey;
+  if (html.classList.contains('exp-static')) return;
 
   try {
     journey = initDreamJourney(heroReady, (top, options = { immediate: true }) => {
@@ -1336,26 +995,27 @@ const bootEnhanced = async (heroReady) => {
     html.classList.add('exp-motion');
     initReveals();
     initDawn();
-    dreamSpace = initDreamSpace(journey);
     await yieldToMain();
-    initCapture();
+    if (html.classList.contains('exp-static')) return;
     initStarmap(journey);
     await yieldToMain();
-    initRemember();
     initEnding();
     await yieldToMain();
 
     const { default: Lenis } = await import('lenis');
+    if (html.classList.contains('exp-static')) return;
     const lenis = new Lenis({ autoRaf: true, anchors: true });
     activeLenis = lenis;
     const syncReader = () => {
-      if (html.classList.contains('rv-active')) lenis.stop();
+      if (activeLenis !== lenis) return;
+      if (html.classList.contains('rv-active') || html.classList.contains('oh-writing')) lenis.stop();
       else if (!html.classList.contains('oh-lightbox-open')) lenis.start();
     };
-    if (html.classList.contains('oh-lightbox-open') || html.classList.contains('rv-active')) lenis.stop();
+    if (html.classList.contains('oh-lightbox-open') || html.classList.contains('rv-active') || html.classList.contains('oh-writing')) lenis.stop();
     document.addEventListener('dream-dialog-change', syncReader);
   } catch {
     journey?.restore();
+    journey = null;
     showStaticState();
   }
 };
@@ -1368,7 +1028,20 @@ if (tier !== 'static' && typeof window.matchMedia === 'function') {
   const onReducedMotionChange = (event) => {
     if (!event.matches) return;
     showStaticState();
-    window.location.reload();
+    // Reloading would erase a local draft, even when the sheet is closed.
+    if (!document.querySelector('.oh-writer-page[srcdoc]')) {
+      window.location.reload();
+      return;
+    }
+    journey?.restore();
+    journey = null;
+    activeLenis?.destroy();
+    activeLenis = null;
+    html.dataset.expTier = window.__EXP_TIER__ = 'static';
+    html.classList.remove('exp-motion');
+    html.classList.add('exp-static');
+    document.querySelectorAll('.oh-dream-open').forEach(button => { button.hidden = true; });
+    document.dispatchEvent(new Event('dream-dialog-change'));
   };
   if (typeof reducedMotion.addEventListener === 'function') {
     reducedMotion.addEventListener('change', onReducedMotionChange);
@@ -1382,12 +1055,9 @@ initFeatures();
 initReadout();
 // The cover is interactive before the optional scroll scenes load. The
 // static tier keeps native details for the entries further down the page.
-let dreamSpace;
-initDreamPreview(initLightbox({
-  pause: () => dreamSpace?.pause(),
-  resume: () => dreamSpace?.resume(),
-}, tier !== 'static'));
-// Start the lightweight video immediately; defer the heavier 3D scenes to idle.
+initDreamWriter();
+initDreamPreview(initLightbox(tier !== 'static'));
+// Start the lightweight video immediately; defer the scroll scenes to idle.
 const heroReady = tier === 'static' ? Promise.resolve() : initFilm(tier === 'full');
 
 if (tier === 'static') {

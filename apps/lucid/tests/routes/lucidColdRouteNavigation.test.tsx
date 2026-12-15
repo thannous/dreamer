@@ -314,20 +314,14 @@ describe('Lucid cold-route navigation', () => {
     }
   );
 
-  it('uses the same cold-launch fallback after saving a morning review', async () => {
+  it('goes directly to the Journal after saving a morning review from a cold launch on web', async () => {
+    mockAddExperiment.mockResolvedValueOnce({ id: 'exp_morning_save01' });
     render(<LucidMorningScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Nothing for now' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Unsure' }));
-    fireEvent.click(screen.getByTestId('lucid-morning-next'));
-
     fireEvent.click(screen.getByTestId('lucid-morning-save'));
-    await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(1));
-
-    const actions = mockAlert.mock.calls[0][2] as { onPress?: () => void }[];
-    actions[0].onPress?.();
-
-    expect(mockReplace).toHaveBeenCalledWith('/lucid');
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/lucid/(tabs)/journal'));
+    expect(mockAlert).not.toHaveBeenCalled();
     expect(mockBack).not.toHaveBeenCalled();
   });
 

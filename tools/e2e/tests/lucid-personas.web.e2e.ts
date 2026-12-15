@@ -23,11 +23,7 @@ test('Lucid journal reader retrieves a saved morning capture', { agent: 'journal
   await completeOnboarding(fixtures);
   const note = 'Un jardin calme et une porte lumineuse, fixture locale.';
   await app.open('/lucid/morning');
-  await screen.getByTestId('lucid-morning-write', { visible: true }).tap();
   await screen.getByTestId('lucid-morning-recall-text', { visible: true }).fill(note);
-  await screen.getByTestId('lucid-morning-next', { visible: true }).tap();
-  await screen.getByTestId('lucid-morning-cue-not_heard', { visible: true }).tap();
-  await screen.getByTestId('lucid-morning-next', { visible: true }).tap();
   await screen.getByTestId('lucid-morning-save', { visible: true }).tap();
   await app.open('/lucid/journal');
   await expect(screen.getByRole('button', `Ouvrir le rêve : ${note}`, { visible: true })).toBeVisible();

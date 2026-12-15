@@ -2,9 +2,9 @@ const { escapeHtml } = require('../docs-source-utils');
 const atlas = require('../../../docs-src/config/symbol-atlas-six-assets.json');
 
 // Ordering belongs to the layout, not to the translators' object keys.
-const paintings = ['water', 'falling', 'flying', 'teeth'];
+const paintings = ['flying', 'water', 'door', 'forest'];
 const thumbnails = ['snake', 'spider'];
-const medallions = ['dog', 'cat', 'house', 'car', 'door', 'fire', 'death', 'chase', 'ocean', 'forest'];
+const medallions = ['falling', 'teeth', 'dog', 'cat', 'house', 'car', 'fire', 'death', 'chase', 'ocean'];
 const symbols = [...paintings, ...thumbnails, ...medallions];
 
 // Transparent planes stay in templates on slow connections and in the static layout.
@@ -37,19 +37,23 @@ function srcset(files) {
   return Object.entries(files).map(([size, path]) => `${path} ${size}w`).join(', ');
 }
 
-// The portrait and landscape paintings have different compositions. Each
-// keeps its own focal point. These images never compete with the hero.
-function renderLandscape(id) {
-  const { hero, portrait, accent } = atlas[id];
+// Keep the two compositions and the image priority together for every scene.
+function landscapePicture(id, { priority = false } = {}) {
+  const { hero, portrait } = atlas[id];
   const mobile = 'media="(max-width: 47.999rem)"';
-  return `<div class="oh-scene" aria-hidden="true">
-    <picture class="oh-landscape">
+  return `<picture class="oh-landscape">
       <source ${mobile} type="image/avif" srcset="${srcset(portrait.avif)}" sizes="100vw">
       <source ${mobile} type="image/webp" srcset="${srcset(portrait.webp)}" sizes="100vw">
       <source type="image/avif" srcset="${srcset(hero.avif)}" sizes="100vw">
       <img src="${hero.webp[800]}" srcset="${srcset(hero.webp)}" sizes="100vw" width="${hero.width}" height="${hero.height}"
-        alt="" loading="lazy" decoding="async" fetchpriority="low">
-    </picture>
+        alt="" loading="${priority ? 'eager' : 'lazy'}" decoding="async" fetchpriority="${priority ? 'high' : 'low'}">
+    </picture>`;
+}
+
+function renderLandscape(id) {
+  const { accent } = atlas[id];
+  return `<div class="oh-scene" aria-hidden="true">
+    ${landscapePicture(id)}
     <template class="oh-foreground">
       ${skyPlane('stardust', atlas.night.layer)}
       ${skyPlane('mist', accent)}
@@ -96,4 +100,4 @@ function renderSymbolIndex({ meta, lang, routePath, hasRoute }) {
     </div>`;
 }
 
-module.exports = { horizon, renderLandscape, renderSymbolIndex };
+module.exports = { horizon, landscapePicture, renderLandscape, renderSymbolIndex };

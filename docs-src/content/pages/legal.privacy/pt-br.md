@@ -23,7 +23,7 @@
   "twitterImage": "https://noctalia.app/img/og/noctalia-en-1200x630.jpg",
   "twitterImageAlt": "Política de Privacidade",
   "publishedTime": "",
-  "modifiedTime": "2026-10-25",
+  "modifiedTime": "2026-12-13",
   "author": "",
   "prevPath": "",
   "nextPath": "",
@@ -36,7 +36,7 @@
 }
 ---
 <h1 class="font-serif text-4xl md:text-5xl mb-6 text-dream-cream">Política de Privacidade</h1>
-        <p class="text-lg text-purple-200/80 mb-10">Última atualização: 25 de outubro de 2026</p>
+        <p class="text-lg text-purple-200/80 mb-10">Atualizada em 13 de dezembro de 2026</p>
         <div class="space-y-8 text-gray-300 leading-relaxed">
             <div class="p-6 rounded-2xl bg-dream-salmon/5 border border-dream-salmon/20">
                 <p class="text-dream-salmon font-medium flex gap-2 items-start">
@@ -82,10 +82,11 @@
                 </ul>
                 <h3 class="text-white font-semibold mb-2 mt-6">Noctalia Meditação</h3>
                 <ul class="list-disc pl-5 mt-2 space-y-2">
-                    <li><strong>Sem conta, sem coleta:</strong> o Meditação funciona sem conta. Suas preferências, objetivos, favoritos, progresso, lembretes e a foto de perfil opcional ficam no seu dispositivo; não recebemos nenhum desses dados.</li>
-                    <li><strong>Sem medição de uso, anúncios ou compras:</strong> o aplicativo não envia eventos de análise, não exibe anúncios e todos os mundos são gratuitos nesta versão, portanto nenhum serviço de pagamento está ativo.</li>
-                    <li><strong>Lembretes e voz:</strong> os lembretes são notificações agendadas no dispositivo; o anúncio das fases da respiração, se você ativá-lo, usa a síntese de voz do sistema.</li>
-                    <li><strong>Exclusão:</strong> “Apagar meus dados”, nas configurações da conta, exclui tudo o que o aplicativo salvou; desinstalá-lo tem o mesmo efeito.</li>
+                    <li><strong>Meditação funciona sem conta.</strong> O app guarda no seu dispositivo suas preferências, objetivos, favoritos, histórico de práticas, progresso nos programas, lembretes e foto de perfil opcional. A Noctalia não recebe esses dados.</li>
+                    <li><strong>Todos os universos são gratuitos.</strong> O app não exibe publicidade, não envia estatísticas de uso e não ativa serviços de pagamento.</li>
+                    <li><strong>Os lembretes são locais.</strong> Seu celular agenda e exibe as notificações.</li>
+                    <li><strong>A leitura em voz alta é opcional.</strong> Se você ativá-la, o app passa o texto das fases de respiração, das instruções de meditação ou das histórias para dormir ao mecanismo de síntese de voz do celular. Dependendo do mecanismo e da voz disponível, a leitura pode exigir conexão com a internet. O app não usa o microfone para essa função.</li>
+                    <li><strong>Você pode apagar seus dados.</strong> Nas configurações, abra “Seu perfil” e escolha “Apagar meus dados”. Isso também remove seu progresso nos programas deste dispositivo.</li>
                 </ul>
             </section>
 
@@ -132,7 +133,7 @@
                 <p>A Noctalia se baseia em serviços de Inteligência Artificial para transcrever e analisar seus sonhos, bem como para gerar imagens associadas.</p>
                 <ul class="list-disc pl-5 mt-4 space-y-2">
                     <li><strong>Reconhecimento de voz:</strong> Noctalia usa o reconhecimento de voz do seu dispositivo ou navegador. Dependendo do serviço e das configurações, a voz pode ser processada no dispositivo ou enviada ao fornecedor do sistema ou navegador. O ditado não depende do interruptor de IA. Algumas versões do aplicativo ainda podem enviar temporariamente áudio ao Google Cloud Speech-to-Text pelo nosso backend se o reconhecimento falhar. A Noctalia não mantém essas gravações de forma permanente em seus servidores.</li>
-                    <li><strong>Análise de sonhos e geração de conteúdo:</strong> o texto dos seus sonhos e certos metadados estritamente necessários são enviados aos nossos provedores de IA: a <strong>Anthropic (Claude)</strong> para as análises, resumos e elementos de diálogo, e o <strong>Google (Gemini)</strong> para gerar ilustrações e, quando necessário, preparar as instruções a partir da transcrição do sonho.</li>
+                    <li><strong>Análise de sonhos e geração de conteúdo:</strong> O texto do seu sonho e os metadados necessários podem ser enviados ao <strong>Google (Gemini)</strong> ou à <strong>Anthropic (Claude)</strong> para análise. A Anthropic também processa os resumos e as conversas. O Google gera as ilustrações e pode preparar as instruções a partir do relato.</li>
                     <li><strong>Outros provedores de IA de primeiro nível:</strong> no futuro, poderemos recorrer a outros provedores de IA de alto nível, como <strong>OpenAI, Perplexity, Mistral</strong>, ou serviços equivalentes. Só os ativaremos se dispusermos de garantias contratuais e técnicas equivalentes (segurança, confidencialidade, limitações de uso).</li>
                     <li><strong>Treinamento dos modelos:</strong> na medida em que esses serviços o permitam, configuramos nossos provedores de IA para que <strong>não usem seus dados para treinar seus modelos gerais</strong>. Quando aplicável, seus dados são usados apenas para fornecer o serviço solicitado (transcrição, análise, geração de imagem ou de texto).</li>
                 </ul>

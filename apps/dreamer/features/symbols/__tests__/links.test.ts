@@ -1,5 +1,7 @@
 import {
   buildSymbolIndex,
+  changeSymbolLink,
+  verifiedSymbolExcerpt,
   collectKnownSymbols,
   confirmPersonalSymbol,
   getSymbolStatus,
@@ -167,5 +169,37 @@ describe('symbol links', () => {
     expect(companions(dreams)).toEqual(['d:house', 'd:water', 'd:moon']);
     // Below fifteen dreams, the most frequent companions lead, as before.
     expect(companions(dreams.slice(0, TELLING_COMPANIONS_FROM - 1))).toEqual(['d:water', 'd:house', 'd:moon']);
+  });
+});
+
+describe('the same object across languages and corrections', () => {
+  const teapot = { name: 'La théière', meaning: 'Un geste', key: 'teapot', language: 'fr', confirmedAt: 123 };
+  const last = { ...teapot, name: 'The teapot', language: 'en', sourceExcerpt: 'je la laisse là' };
+  const bridge = { name: 'Pont', meaning: 'Passage', symbolId: 'bridge' };
+  const dreams = [night(1, [teapot]), night(2, [teapot]), night(3, [{ ...teapot, key: 'cup', name: 'Tasse' }]),
+    night(4, [teapot, bridge]), night(5, [last, bridge], { transcript: 'Cette fois je la laisse là.' })];
+  const id = 'c0e0d124-afcf-407d-b0da-2bfaa70fc45e';
+
+  it('uses the active language, checks quotations again after edits and preserves original words', () => {
+    const sym = buildSymbolIndex(dreams, 'en').symbols.get('p:teapot')!;
+    expect(sym.name).toBe('The teapot');
+    expect(buildSymbolIndex(dreams, 'fr').symbols.get(sym.linkKey)?.name).toBe('La théière');
+    expect(verifiedSymbolExcerpt(sym.appearances[3])).toBe(last.sourceExcerpt);
+    expect(verifiedSymbolExcerpt({ dream: dreams[0], insight: last })).toBeUndefined();
+    expect(verifiedSymbolExcerpt(sym.appearances[1])).toBeUndefined();
+  });
+
+  it('separates just one occurrence and restores the original link after serialization', () => {
+    const before = buildSymbolIndex(dreams, 'en');
+    const changed = changeSymbolLink(before, dreams[4], 'p:teapot', id)!;
+    const after = [...dreams.slice(0, 4), JSON.parse(JSON.stringify({ ...dreams[4], symbols: changed }))];
+    const index = buildSymbolIndex(after, 'en');
+    expect(index.symbols.get('p:teapot')?.appearances).toHaveLength(3);
+    expect(index.symbols.get('d:bridge')?.appearances).toHaveLength(2);
+    expect(index.symbols.get('p:cup')?.appearances).toHaveLength(1);
+    expect(index.symbols.get('s:' + id)?.appearances).toHaveLength(1);
+    expect(collectKnownSymbols([after[4]])).toEqual([]);
+    expect(changeSymbolLink(index, after[4], 's:' + id, null)).toEqual(dreams[4].symbols);
+    expect(dreams[4].symbols).toEqual([last, bridge]);
   });
 });

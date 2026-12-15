@@ -207,10 +207,18 @@ Deno.test('the prepared analysis is a journal route, for signed-in free accounts
   const plus = setup({ tier: 'plus' });
   const refused = await handleAnalysisPreview(plus.ctx(prepare), plus.deps);
   assertEquals([refused.status, (await refused.json()).code], [409, 'PLUS_ANALYZES']);
-  // A reading the analysis job could not open in this language is never prepared.
-  const portuguese = await handleAnalysisPreview(ctx({ ...prepare, lang: 'pt-BR' }), deps);
-  assertEquals([portuguese.status, (await portuguese.json()).code], [409, 'LANGUAGE_UNSUPPORTED']);
   assertEquals(calls.analyze + plus.calls.analyze, 0);
+});
+
+Deno.test('a Brazilian Portuguese preview is prepared once and reopened in the same language', async () => {
+  const { ctx, deps, calls, previews } = setup();
+  const response = await handleAnalysisPreview(ctx({ ...prepare, lang: 'pt-BR', aiConsentVersion: 3 }), deps);
+  assertEquals(response.status, 200);
+  assertEquals(calls.analyzeOptions[0].lang, 'pt');
+  assertEquals(previews[0].lang, 'pt');
+  const again = await handleAnalysisPreview(ctx({ dreamId: 7, lang: 'pt' }), deps);
+  assertEquals((await again.json()).state, 'ready');
+  assertEquals(calls.analyze, 1);
 });
 
 Deno.test('without prepare, it only says a preview can be prepared and costs nothing', async () => {
@@ -218,6 +226,14 @@ Deno.test('without prepare, it only says a preview can be prepared and costs not
   const result = await (await handleAnalysisPreview(ctx({ dreamId: 7, lang: 'fr' }), deps)).json();
   assertEquals(result, { state: 'available', preview: null, preparedAt: null, retryAt: null });
   assertEquals([calls.analyze, calls.admit, calls.quota, previews.length], [0, 0, 0, 0]);
+});
+
+Deno.test('a preview with v3 consent uses Hydrogen without an Anthropic key', async () => {
+  const { ctx, deps, calls } = setup();
+  const response = await handleAnalysisPreview(ctx({ ...prepare, aiConsentVersion: 3 }), { ...deps, anthropicApiKey: null });
+  assertEquals(response.status, 200);
+  assertEquals(calls.analyzeOptions[0].geminiApiKey, 'gemini-key');
+  assertEquals(calls.analyzeOptions[0].anthropicApiKey, undefined);
 });
 
 Deno.test('prepares the analysis once and gives its title, first sentence, symbols and painted band only', async () => {
@@ -248,8 +264,8 @@ Deno.test('prepares the analysis once and gives its title, first sentence, symbo
   assertEquals(calls.analyzeOptions[0].route, '/analysis-preview');
   assertEquals(calls.analyzeOptions[0].lang, 'fr');
   assertEquals(calls.analyzeOptions[0].knownSymbols, [{ key: 'glass-river', name: 'Rivière de verre' }]);
-  // Like the other synchronous analyses, Claude has twenty seconds before Gemini takes over.
-  assertEquals(calls.analyzeOptions[0].claudeTimeoutMs, 35_000);
+  assertEquals(calls.analyzeOptions[0].anthropicApiKey, 'synthetic-key');
+  assertEquals(calls.analyzeOptions[0].timeoutMs, 35_000);
 
   // Read again, prepared or not: the same preview, no second writing.
   const again = await (await handleAnalysisPreview(ctx({ dreamId: 7, lang: 'fr' }), deps)).json();

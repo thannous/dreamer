@@ -3,6 +3,7 @@ import { expect, type TestFixtures } from 'e2e';
 import { tapWhenStill, waitForNativeDismissal, waitUntilStill } from '../native-settle';
 import { firstTextAndroid } from '../test-support/first-text-android';
 import { openApp } from '../test-support/open-app';
+import { recordSkyFrames } from '../test-support/sky-frames';
 import { type NativeBackgroundFixtures, FLEET_PHONE, PHONE_SETTINGS_SKIP, restore, billingTap, billingHome, billingSettings, submitIosSearch, billingGuest, leaveGuidedStories, acceptAiConsent, declineVoicePack, acceptDreamerLink, openBackgroundRoute, tapClearOfActionDock, dismissCaptureKeyboard, restoreDeviceSettings } from '../dreamer-native-fixtures';
 
 afterEach(restoreDeviceSettings);
@@ -352,12 +353,18 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   await expect.poll(keyboardShown).toBe(true);
   const save = screen.getByTestId('btn.saveDream', { visible: true });
   await expect(save).toBeEnabled();
+  await expect(save).toHaveAccessibleName(/Enregistrer et analyser/);
+  await expect(screen.getByTestId('recording-save-notice')).toHaveCount(0);
+  await expect(screen.getByTestId('component.recording.remembered.metadata')).toHaveCount(0);
+  await expect(screen.getByTestId('btn.recording.remembered.metadata.toggle')).toHaveCount(0);
+  await expect(screen.getByTestId(/^btn\.recording\.remembered\.remove\./)).toHaveCount(0);
+  await expect(screen.getByTestId('component.recording.rememberedProfileChips', { visible: true })).toHaveCount(0);
   await app.screenshot('french-first-text-ime-open');
   await save.tap();
   const detail = screen.getByTestId('screen.dreamDetail', { visible: true });
   await expect(detail).toBeVisible();
   const prose = screen.getByTestId('text.dreamDetail.transcript', { visible: true });
-  // On a tall-text phone the saved page starts at the seal, above the story.
+  // Make both paragraphs observable even with enlarged text on a short screen.
   await screen.scrollUntilVisible(prose, { direction: 'down' });
   // The raised initial can be a separate inline object in Android's accessible text.
   await expect(prose).toContainText(first.slice(1));
@@ -371,7 +378,13 @@ firstTextAndroid('Dreamer first French guest saves two paragraphs on one tap wit
   await entries.tap();
   await expect(detail).toBeVisible();
   const edit = screen.getByTestId('btn.editDream', { visible: true });
+  // A restart can interrupt an in-flight mock analysis. Editing is then
+  // protected for the two-minute recovery window, checked every 15 seconds.
+  await screen.scrollUntilVisible(edit);
+  await expect(edit).toBeEnabled({ timeout: 145_000 });
   await tapClearOfActionDock(screen, edit);
+  await expect(screen.getByTestId('input.dreamTitle', { visible: true })).toBeVisible();
+  await app.screenshot('french-first-text-title-and-type');
   const restored = screen.getByTestId('input.dreamTranscript', { visible: true });
   await screen.scrollUntilVisible(restored);
   await expect(restored).toHaveValue(story);
@@ -564,6 +577,28 @@ test('Dreamer release every destination opens in system dark mode', {
   await expect(screen.getByTestId(/^dream\.item\./, { visible: true }).first()).toBeVisible();
   await screen.getByTestId('tab.stats', { visible: true }).tap();
   await shown('screen.trends', 'trends-dark');
+  await screen.scrollUntilVisible(screen.getByTestId('trends.orbit.summary', { visible: true }));
+  await shown('trends.orbit.scene', 'planetarium');
+  if (platform === 'android' && process.env.E2E_ANDROID_SKY_FRAMES === '1') {
+    await recordSkyFrames(screen);
+    await shown('trends.orbit.scene', 'planetarium-after-gesture');
+  }
+  await screen.scrollUntilVisible(screen.getByTestId('trends.passages.gap', { visible: true }));
+  await shown('trends.passages', 'passages');
+  await billingTap(screen, 'trends.aurora.star.0');
+  await shown('trends.aurora', 'aurora');
+  await billingTap(screen, 'trends.voyage.print');
+  await screen.scrollUntilVisible(screen.getByTestId('trends.print.month', { visible: true }), { direction: 'up' });
+  await shown('trends.print', 'monthly-print');
+  await expect(screen.getByTestId('trends.print.title', { visible: true })).toBeVisible();
+  if (await screen.getByTestId('trends.print.month.previous').count()) {
+    await billingTap(screen, 'trends.print.month.previous');
+    await shown('trends.print.engraving', 'previous-print');
+  }
+  // Close the album before tapping the map. A tall print can leave that button under the floating tab bar.
+  await billingTap(screen, 'trends.voyage.print', 'up');
+  await expect(screen.getByTestId('trends.print')).toHaveCount(0);
+  await billingTap(screen, 'trends.voyage.map');
   const sky = screen.getByTestId('trends.sky.canvas', { visible: true });
   await screen.scrollUntilVisible(sky);
   await shown('trends.sky.canvas', 'orbital-sky-dark');

@@ -51,9 +51,9 @@ type RememberedDreamProfileChipsProps = {
   approximatePeriod?: DreamApproximatePeriod;
   strongestFragment?: DreamStrongestFragment;
   disabled?: boolean;
-  onRememberedKindChange: (value: RememberedDreamKind) => void;
-  onApproximatePeriodChange: (value: DreamApproximatePeriod) => void;
-  onStrongestFragmentChange: (value: DreamStrongestFragment) => void;
+  onRememberedKindChange: (value: RememberedDreamKind | undefined) => void;
+  onApproximatePeriodChange: (value: DreamApproximatePeriod | undefined) => void;
+  onStrongestFragmentChange: (value: DreamStrongestFragment | undefined) => void;
 };
 
 export function RememberedDreamProfileChips({
@@ -88,6 +88,7 @@ export function RememberedDreamProfileChips({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
+      aria-pressed={selected}
       style={({ pressed }) => [
         styles.chip,
         {
@@ -116,7 +117,7 @@ export function RememberedDreamProfileChips({
           renderChip({
             option,
             selected: rememberedKind === option.value,
-            onPress: () => onRememberedKindChange(option.value),
+            onPress: () => onRememberedKindChange(rememberedKind === option.value ? undefined : option.value),
             testID: TID.Button.RememberedDreamKind(option.value),
           })
         )}
@@ -127,7 +128,7 @@ export function RememberedDreamProfileChips({
           renderChip({
             option,
             selected: approximatePeriod === option.value,
-            onPress: () => onApproximatePeriodChange(option.value),
+            onPress: () => onApproximatePeriodChange(approximatePeriod === option.value ? undefined : option.value),
             testID: TID.Button.RememberedDreamPeriod(option.value),
           })
         )}
@@ -138,7 +139,7 @@ export function RememberedDreamProfileChips({
           renderChip({
             option,
             selected: strongestFragment === option.value,
-            onPress: () => onStrongestFragmentChange(option.value),
+            onPress: () => onStrongestFragmentChange(strongestFragment === option.value ? undefined : option.value),
             testID: TID.Button.RememberedDreamFragment(option.value),
           })
         )}

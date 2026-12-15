@@ -2,6 +2,7 @@ import { createLucidJournalImportStorage } from '@/apps/lucid/features/journal-i
 import { projectLucidObservations, lucidObservationSourceId } from '@/apps/lucid/core/lib/observations';
 import { Platform } from 'react-native';
 import { createInitialLucidTrainerState } from '@/apps/lucid/core/lib/domain';
+import { getLucidNightProtection } from '@/apps/lucid/core/lib/safety';
 import { journalCopyIdentity } from '@/apps/lucid/features/journal-import/model';
 import type { LucidSyncMutation } from '@/apps/lucid/core/lib/model';
 import {
@@ -138,6 +139,18 @@ describe('lucidTrainerStorage', () => {
   function state() {
     return createInitialLucidTrainerState({ now: NOW, timeZone: 'Europe/Paris', locale: 'fr' });
   }
+
+  it('reopens a protected night only within the declaring profile and until its local wake', async () => {
+    const original = state();
+    original.onboarding.sleepSchedule = { bedtime: '22:30', wakeTime: '07:00', timeZone: 'Europe/Paris' };
+    original.localNightProtection = { wakeDate: '2026-03-29', sleepIsFragile: true, hearingConcern: false };
+    await saveLucidTrainerState('guest', original);
+    const loaded = await loadLucidTrainerState('guest');
+    expect(loaded.source).toBe('stored');
+    expect(getLucidNightProtection(loaded.state, Date.parse('2026-03-29T04:59:59Z'))).toEqual(original.localNightProtection);
+    expect(getLucidNightProtection(loaded.state, Date.parse('2026-03-29T05:00:00Z'))).toBeUndefined();
+    expect((await loadLucidTrainerState(SCOPE)).state.localNightProtection).toBeUndefined();
+  });
 
   it('reopens complete local observations in their original guest or account scope', async () => {
     const original = state();

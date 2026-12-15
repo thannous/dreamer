@@ -4,7 +4,7 @@
 // must exist and retain the former CircleCI validation portfolio. The frozen
 // list below prevents an edit from silently dropping that local coverage.
 
-const { execFile, execFileSync, spawnSync } = require('node:child_process');
+const { exec, execFile, execFileSync, spawnSync } = require('node:child_process');
 const { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -13,6 +13,7 @@ const { promisify } = require('node:util');
 
 const ROOT = path.resolve(__dirname, '..');
 const ENGINE = pathToFileURL(path.join(ROOT, 'scripts/verify-local.mjs')).href;
+const execFileAsync = promisify(execFile);
 
 // The config is an ES module; Jest runs this project without ESM support.
 const config = JSON.parse(execFileSync(process.execPath, [
@@ -28,25 +29,53 @@ const tracked = () => execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: '
 
 /** The files a scope leaves out, by the engine's own matcher (an ES module). */
 function outside(globs, files) {
+  return outsideBatch([{ globs, files }])[0];
+}
+
+// Keep each comparison separate, but load the matcher once per batch.
+function outsideBatch(scopes) {
   // Passing the full inventory through execFileSync's stdin can stall on macOS.
   const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-verify-globs-'));
   try {
     const input = path.join(dir, 'scope.json');
-    writeFileSync(input, JSON.stringify([globs, files]));
-    return JSON.parse(execFileSync(process.execPath, [
+    writeFileSync(input, JSON.stringify(scopes));
+    const results = JSON.parse(execFileSync(process.execPath, [
       '--input-type=module', '-e',
       `import { readFileSync } from 'node:fs';
        import { matchesAny } from ${JSON.stringify(ENGINE)};
-       const [globs, files] = JSON.parse(readFileSync(process.argv[1], 'utf8'));
-       process.stdout.write(JSON.stringify(files.filter((file) => !matchesAny(file, globs))));`,
+       const scopes = JSON.parse(readFileSync(process.argv[1], 'utf8'));
+       const results = scopes.map(({ globs, files }) => files.filter((file) => !matchesAny(file, globs)));
+       process.stdout.write(JSON.stringify(results));`,
       input,
     ], { encoding: 'utf8', maxBuffer: 64 << 20 }));
+    if (results.length !== scopes.length || results.some((row) => !Array.isArray(row))) throw new Error('Incomplete scope results');
+    return results;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
 const checkNamed = (name) => config.checks.find((check) => check.name === name);
+
+async function typecheckInputs(project, files, run = execFileAsync) {
+  const tsc = path.join(ROOT, 'node_modules/typescript/bin/tsc');
+  const args = [tsc, '-p', project, '--listFilesOnly', '--pretty', 'false', '--locale', 'en'];
+  const { stdout } = await run(process.execPath, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
+    .catch((error) => {
+      // On a fresh checkout tsc can report a missing generated declaration
+      // and still list the program. No other error can stand in for a list.
+      const generated = project === 'tsconfig.test.json' ? '.expo/types/noctalia-router.d.ts' : 'expo-env.d.ts';
+      const diagnostics = (error.stdout ?? '').split(/\r?\n/).filter((line) => /\berror TS\d+:/.test(line));
+      const missing = /error TS6053: File '(.+)' not found\.$/.exec(diagnostics[0] ?? '');
+      if (error.code === 1 && !error.signal && !error.killed && !error.stderr && diagnostics.length === 1
+          && missing && path.resolve(ROOT, missing[1]) === path.join(ROOT, generated)) return error;
+      const detail = diagnostics[0] || error.stderr || error.message;
+      throw new Error(`tsc --listFilesOnly for ${project} failed (${error.signal ?? error.code}): ${detail}`, { cause: error });
+    });
+  const read = stdout.split('\n').map((line) => path.relative(ROOT, line.trim()).split(path.sep).join('/')).filter((file) => files.has(file));
+  if (!read.length) throw new Error(`tsc --listFilesOnly for ${project} listed no tracked files`);
+  return read;
+}
 
 // Records, in each Node process, the repository files that repository code
 // reads (a tool reading for itself, such as Jest's haste map, does not count).
@@ -62,12 +91,15 @@ function record(target) {
   if (typeof target !== 'string') return;
   const relative = path.relative(root, path.resolve(target));
   if (!relative || relative.startsWith('..') || path.isAbsolute(relative) || relative.split(path.sep)[0] === 'node_modules') return;
+  const file = relative.split(path.sep).join('/');
+  // An earlier tool-only read is not evidence that repository code read it.
+  if (reads.has(file)) return;
   const limit = Error.stackTraceLimit;
   Error.stackTraceLimit = 100;
   const stack = new Error().stack.split('\\n').slice(3);
   Error.stackTraceLimit = limit;
   if (stack.some((line) => line.includes(root + path.sep) && !line.includes(path.sep + 'node_modules' + path.sep))) {
-    reads.add(relative.split(path.sep).join('/'));
+    reads.add(file);
   }
 }
 for (const [owner, names] of [[fs, ['readFileSync', 'readFile', 'openSync', 'open', 'readdirSync', 'readdir', 'createReadStream']],
@@ -139,14 +171,17 @@ describe('verify-local.config.mjs', () => {
       return candidates.find((candidate) => existsSync(path.join(ROOT, candidate)) && statSync(path.join(ROOT, candidate)).isFile()) ?? null;
     };
     const files = tracked();
-    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts', 'reflection-launchers'];
-    for (const name of scopedChecks) {
-      const check = checkNamed(name);
-      // The files it names one by one (a whole-folder glob is read as text, not imported).
-      const named = check.inputs.filter((glob) => !glob.includes('**') && !glob.endsWith('/'));
-      const modules = files.filter((file) => MODULE.test(file));
-      const unnamed = new Set(outside(named, modules));
-      const roots = modules.filter((file) => !unnamed.has(file));
+    const scopedChecks = ['verify-local-engine', 'site-publish-guard', 'test-supabase-guard', 'backend-runner-guards', 'release-simulators', 'atlas-tools', 'iphone-sandbox-guards', 'installed-package-contracts', 'reflection-launchers'].map(checkNamed);
+    // The files each check names one by one (a whole-folder glob is read as text, not imported).
+    const modules = files.filter((file) => MODULE.test(file));
+    const unnamed = outsideBatch(scopedChecks.map(({ inputs }) => ({
+      globs: inputs.filter((glob) => !glob.includes('**') && !glob.endsWith('/')), files: modules,
+    })));
+    const notInputs = outsideBatch(scopedChecks.map(({ inputs }) => ({ globs: inputs, files })));
+    const comparisons = [];
+    for (const [index, { name, when }] of scopedChecks.entries()) {
+      const excluded = new Set(unnamed[index]);
+      const roots = modules.filter((file) => !excluded.has(file));
       expect({ name, roots: roots.length > 0 }).toEqual({ name, roots: true });
       const seen = new Set(roots);
       const queue = [...roots];
@@ -160,14 +195,18 @@ describe('verify-local.config.mjs', () => {
           }
         }
       }
-      expect({ name, missing: outside(check.when, [...seen]) }).toEqual({ name, missing: [] });
+      comparisons.push({ name, globs: when, files: [...seen] });
       // What the fingerprint covers besides the files: Node, the packages and the command.
-      expect({ name, missing: outside(check.when, ['.nvmrc', 'mise.toml', 'package.json', 'package-lock.json', 'verify-local.config.mjs']) }).toEqual({ name, missing: [] });
-      const notInputs = new Set(outside(check.inputs, files));
-      expect({ name, missing: outside(check.when, files.filter((file) => !notInputs.has(file))) }).toEqual({ name, missing: [] });
+      comparisons.push({ name, globs: when, files: ['.nvmrc', 'mise.toml', 'package.json', 'package-lock.json', 'verify-local.config.mjs'] });
+      const excludedInputs = new Set(notInputs[index]);
+      comparisons.push({ name, globs: when, files: files.filter((file) => !excludedInputs.has(file)) });
     }
     for (const name of ['site-publish-guard', 'test-supabase-guard', 'installed-package-contracts']) {
-      expect({ name, missing: outside(checkNamed(name).when, ['jest.config.js', 'jest.setup.ts', 'babel.config.js']) }).toEqual({ name, missing: [] });
+      comparisons.push({ name, globs: checkNamed(name).when, files: ['jest.config.js', 'jest.setup.ts', 'babel.config.js'] });
+    }
+    const missing = outsideBatch(comparisons);
+    for (const [index, { name }] of comparisons.entries()) {
+      expect({ name, missing: missing[index] }).toEqual({ name, missing: [] });
     }
     // Every PR still runs these, whatever it changes: the Node check first, then the five.
     const always = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr') && !check.when).map((check) => check.name);
@@ -279,6 +318,22 @@ describe('verify-local.config.mjs', () => {
     expect(config.stripEnv).toEqual(['VERIFY_LOCAL_KEEP_FAILED']);
   });
 
+  it('limits only local site release shards on larger Macs and leaves explicit budgets alone', () => {
+    const budgets = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
+      `import config, { siteShardEnv } from './verify-local.config.mjs';
+       import { availableParallelism } from 'node:os';
+       const local = env => siteShardEnv('darwin', 18, env);
+       process.stdout.write(JSON.stringify([
+         local({}), local({ CI: 'false' }), local({ CI: 'true' }), local({ E2E_WORKERS: '6' }),
+         siteShardEnv('darwin', 6, {}), siteShardEnv('linux', 18, {}),
+         config.checks.find(c => c.name === 'testerarmy-site').env,
+         siteShardEnv(process.platform, availableParallelism(), process.env),
+       ]));`], { cwd: ROOT, encoding: 'utf8' }));
+    expect(budgets.slice(0, 6)).toEqual([{ E2E_WORKERS: '4' }, { E2E_WORKERS: '4' }, {}, {}, {}, {}]);
+    expect(budgets[6]).toEqual(budgets[7]);
+    expect(config.checks.filter(check => check.name !== 'testerarmy-site' && check.env?.E2E_WORKERS !== undefined)).toEqual([]);
+  });
+
   it('verify:release runs the app checks the web app publish requires; verify:release:site runs the site campaign instead', () => {
     // The site publish asks the guard for the site target, so the backend journey and the app
     // campaigns never hold back noctalia.app, and the site campaign never holds back the app.
@@ -307,6 +362,10 @@ describe('verify-local.config.mjs', () => {
     const names = config.checks.map((check) => check.name);
     expect(names.indexOf('site')).toBeLessThan(names.indexOf('testerarmy-site'));
     expect(checkNamed('testerarmy-site')).toMatchObject({ command: 'npm run test:testerarmy:site', e2eShards: 4 });
+    // The verifier calls this entry point directly for collection after the last shard.
+    expect(scripts['test:testerarmy:site']).toBe('node tools/e2e/run.mjs site web');
+    expect(scripts['pretest:testerarmy:site']).toBeUndefined();
+    expect(scripts['posttest:testerarmy:site']).toBeUndefined();
     // targets apply on release only. A target here would drop the PR gates.
     // A missing browser on a touched zone must be incomplete, not a green pass.
     for (const [name, probe] of [['parcours-touches', 'probe parcours'], ['smoke-journeys', 'probe smoke']]) {
@@ -380,17 +439,17 @@ describe('verify-local.config.mjs', () => {
     expect(uncovered).toEqual([]);
   });
 
-  it('scopes both typechecks to every tracked file the two tsc programs read', () => {
+  // The compiler inventories and the DB read recorder are independent.
+  // Only these two cases overlap. Jest still reports each result separately.
+  it.concurrent('scopes both typechecks to every tracked file the two tsc programs read', async () => {
     // A file tsc reads but TYPESCRIPT leaves out would let a PR changing only
     // that file skip both typechecks, or reuse an old pass.
     const files = new Set(tracked());
-    const tsc = path.join(ROOT, 'node_modules/typescript/bin/tsc');
-    const read = ['tsconfig.json', 'tsconfig.test.json'].flatMap((project) => {
-      // Before any typecheck, the generated route types may be missing: tsc
-      // reports it and still lists the rest.
-      const listed = spawnSync(process.execPath, [tsc, '-p', project, '--listFilesOnly'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
-      return listed.stdout.split('\n').map((line) => path.relative(ROOT, line.trim()).split(path.sep).join('/')).filter((file) => files.has(file));
-    });
+    // Two independent lists. Drain both children even if either command fails.
+    const read = (await runListings([
+      () => typecheckInputs('tsconfig.json', files),
+      () => typecheckInputs('tsconfig.test.json', files),
+    ])).flat();
     expect(read.length).toBeGreaterThan(500);
     for (const name of ['typecheck-app', 'typecheck-tests']) {
       const check = checkNamed(name);
@@ -398,6 +457,24 @@ describe('verify-local.config.mjs', () => {
       expect({ name, outside: outside(check.when, [...new Set(read)]) }).toEqual({ name, outside: [] });
     }
   }, 60000);
+
+  it('requires a usable list from each tsc project even when generated types are absent', async () => {
+    const files = new Set(['app.ts']);
+    const listing = path.join(ROOT, 'app.ts') + '\n';
+    for (const [project, declaration] of [['tsconfig.json', 'expo-env.d.ts'], ['tsconfig.test.json', '.expo/types/noctalia-router.d.ts']]) {
+      const diagnostic = `error TS6053: File '${path.join(ROOT, declaration)}' not found.\n`;
+      const fail = (overrides) => async () => {
+        throw Object.assign(new Error('tsc failed'), { code: 1, stdout: diagnostic + listing, ...overrides });
+      };
+      await expect(typecheckInputs(project, files, fail({}))).resolves.toEqual(['app.ts']);
+      await expect(typecheckInputs(project, files, async () => ({ stdout: '' }))).rejects.toThrow(project);
+      for (const error of [
+        { stdout: diagnostic }, { stdout: diagnostic + 'error TS1234: invalid config\n' + listing },
+        { stdout: diagnostic.replace(path.basename(declaration), 'other.d.ts') + listing },
+        { signal: 'SIGTERM' }, { code: 'ENOENT' }, { code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' },
+      ]) await expect(typecheckInputs(project, files, fail(error))).rejects.toThrow(project);
+    }
+  });
 
   it('scopes lint and lint-scripts to every file their import graph reaches', () => {
     // lint --changed lints a changed file and every file importing it, through
@@ -443,7 +520,7 @@ describe('verify-local.config.mjs', () => {
     ])).toEqual([]);
   });
 
-  it('scopes db-contracts to every tracked file its tests read', () => {
+  it.concurrent('scopes db-contracts to every tracked file its tests read', async () => {
     // These tests read migrations and sources as files, which no import graph
     // shows: they run here with every file they read recorded.
     const check = checkNamed('db-contracts');
@@ -451,11 +528,10 @@ describe('verify-local.config.mjs', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'noctalia-db-reads-'));
     try {
       writeFileSync(path.join(dir, 'recorder.cjs'), READ_RECORDER);
-      const run = spawnSync(check.command, {
-        cwd: ROOT, shell: true, encoding: 'utf8', maxBuffer: 64 << 20,
+      await promisify(exec)(check.command, {
+        cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20,
         env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(path.join(dir, 'recorder.cjs'))}`, SCOPE_READS_ROOT: ROOT, SCOPE_READS_DIR: dir },
       });
-      expect({ status: run.status, output: run.status === 0 ? '' : `${run.stdout}${run.stderr}` }).toEqual({ status: 0, output: '' });
       const files = new Set(tracked());
       const dirs = new Set([...files].flatMap((file) => file.split('/').slice(0, -1).map((_, index, parts) => parts.slice(0, index + 1).join('/'))));
       const reads = new Set(readdirSync(dir).filter((name) => name.endsWith('.reads'))
@@ -618,24 +694,52 @@ describe('verify-local.config.mjs', () => {
     });
   });
 
+  it('typechecks TesterArmy before the heavy batch on E2E PRs and on both release targets', () => {
+    const check = checkNamed('testerarmy-typecheck');
+    expect(config.checks.slice(0, 2).map((entry) => entry.name)).toEqual(['node-runtime', check.name]);
+    expect(check.kinds ?? ['pr', 'release']).toEqual(['pr', 'release']);
+    expect(check.targets).toBeUndefined();
+    expect(check.parallel).toBeFalsy();
+    expect(check.specialised).toBe(true);
+    expect(check.requires).toEqual(checkNamed('test-collection').requires);
+    expect(check.requires.installHere).toBe(true);
+    expect(check.command).toBe('npm run test:testerarmy:typecheck');
+    expect(checkNamed('testerarmy-tooling')).toMatchObject({
+      command: 'npm run test:testerarmy:guards', kinds: ['release'], specialised: true, requires: check.requires,
+    });
+    // The fingerprint covers imports outside the E2E project too.
+    expect(check.inputs).toBeUndefined();
+    expect(check.exclude).toBeUndefined();
+    expect(outside(check.when, [
+      'tools/e2e/tests/site.web.e2e.ts', 'tools/e2e/tests/nested/new.ts', 'tools/e2e/manual/probe.ts',
+      'tools/e2e/site-fixtures.ts', 'tools/e2e/tsconfig.json', 'tools/e2e/package.json', 'tools/e2e/package-lock.json',
+      'package.json', 'package-lock.json', '.nvmrc', 'mise.toml', 'verify-local.config.mjs',
+      'tools/e2e/README.md', 'docs-src/static/css/theme.css',
+    ])).toEqual(['tools/e2e/README.md', 'docs-src/static/css/theme.css']);
+  });
+
   it('runs the independent checks in one parallel step, and the writers, Jest and the browsers serially after it', () => {
     const pr = config.checks.filter((check) => (check.kinds ?? ['pr', 'release']).includes('pr'));
     const parallel = pr.filter((check) => check.parallel).map((check) => check.name);
     // The Node check runs first and alone: under another Node nothing else starts.
     expect({ name: pr[0].name, parallel: Boolean(pr[0].parallel), when: pr[0].when }).toEqual({ name: 'node-runtime', parallel: false, when: undefined });
-    // The engine overlaps consecutive parallel checks only: one step, right after it.
-    expect(pr.slice(1, 1 + parallel.length).map((check) => check.name)).toEqual(parallel);
+    // The engine overlaps consecutive parallel checks only, after the two early checks.
+    expect(pr.slice(2, 2 + parallel.length).map((check) => check.name)).toEqual(parallel);
     expect(parallel).toEqual(expect.arrayContaining(['verify-local-engine', 'site-publish-guard', 'typecheck-app', 'lint-scripts', 'db-contracts', 'verify-config', 'parcours-contracts']));
     const parcours = checkNamed('parcours-touches');
     expect(checkNamed('parcours-contracts')).toEqual(expect.objectContaining({
       when: parcours.when, inputs: parcours.inputs, perBase: parcours.perBase, env: parcours.env,
     }));
-    // docs:build rewrites data/site-manifest.json, which lint-scripts reads, and docs/;
-    // root and Meditation Jest keep their deadlines; the browser gates come last.
+    // Both browser gates need the pristine checkout before docs:build
+    // rewrites tracked assets. Keep Jest and the site writer serial.
     for (const name of ['site', 'jest-changed', 'meditation', 'edge-functions', 'parcours-touches', 'smoke-journeys']) {
       expect({ name, parallel: Boolean(checkNamed(name).parallel) }).toEqual({ name, parallel: false });
     }
-    expect(pr.slice(-2).map((check) => check.name)).toEqual(['parcours-touches', 'smoke-journeys']);
+    expect(pr.slice(-3).map((check) => check.name)).toEqual(['parcours-touches', 'smoke-journeys', 'site']);
+    const release = config.checks.filter((check) => !check.kinds || check.kinds.includes('release'));
+    const order = release.map((check) => check.name);
+    expect(order.indexOf('site')).toBeGreaterThan(order.indexOf('lint-scripts'));
+    expect(order.indexOf('site')).toBeLessThan(order.indexOf('testerarmy-site'));
     expect(config.checks.filter((check) => check.kinds && !check.kinds.includes('pr') && check.parallel)).toEqual([]);
   });
 
@@ -908,10 +1012,22 @@ const E2E_LAUNCHERS = {
   }],
 };
 
-const execFileAsync = promisify(execFile);
+// Share the existing six slots across all runners. Retain the command order
+// and drain the children before a listing error escapes the verification copy.
+async function runListings(tasks) {
+  let next = 0;
+  const results = [];
+  const workers = await Promise.allSettled(Array.from({ length: Math.min(6, tasks.length) }, async () => {
+    while (next < tasks.length) {
+      const index = next++;
+      results[index] = await tasks[index]();
+    }
+  }));
+  for (const worker of workers) if (worker.status === 'rejected') throw worker.reason;
+  return results;
+}
 
-/** The journeys (repository paths) each e2e run selects to run, by the e2e CLI's own listing, as run.mjs collects a run. */
-async function e2eSelections(runs) {
+async function listSelections(tools, runs) {
   // The backend config starts its stack only as a service of a run, never for a listing;
   // `--mail` reaches it as E2E_BACKEND_MAIL, which decides the mailbox journey's skip.
   const base = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('E2E_') && name !== 'NODE_OPTIONS'));
@@ -934,13 +1050,12 @@ async function e2eSelections(runs) {
     const pairs = JSON.parse(listing.stdout).pairs ?? [];
     return [key, new Set(pairs.filter((pair) => pair.disposition === 'run').map((pair) => toRelative(path.resolve(E2E_DIR, pair.file))))];
   };
-  const pending = [...new Map(runs.map((run) => [JSON.stringify(run), run]))];
-  const listed = [];
-  // A few at a time: each loads the config and every journey it selects (0.3 to 0.7 s).
-  await Promise.all(Array.from({ length: 6 }, async () => {
-    while (pending.length) listed.push(await list(pending.shift()));
-  }));
-  return new Map(listed);
+  const unique = new Map(runs.map((run) => [JSON.stringify(run), run]));
+  const results = await runListings([
+    ...tools.map(([tool, invocation]) => async () => [tool, await listedBy(tool, invocation)]),
+    ...Array.from(unique, (entry) => () => list(entry)),
+  ]);
+  return { files: results.slice(0, tools.length), selections: new Map(results.slice(tools.length)) };
 }
 
 /** What one check command hands to each test runner, following npm scripts and `cd`. */
@@ -1005,19 +1120,19 @@ function runnerInvocations(command, cwd, found = { node: new Set(), deno: [], je
 }
 
 /** The runner's own answer: the files a Jest or vitest invocation collects. */
-function listedBy(tool, { cwd, args }) {
+async function listedBy(tool, { cwd, args }) {
   const local = (bin) => [path.join(cwd, 'node_modules', bin), path.join(ROOT, 'node_modules', bin)].find(isFile);
   const [bin, list] = tool === 'jest'
     ? [local('jest/bin/jest.js'), [...args, '--listTests', '--json']]
     : [local('vitest/vitest.mjs'), ['list', '--filesOnly', '--json', ...args]];
-  const run = spawnSync(process.execPath, [bin, ...list], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 });
-  if (run.status !== 0) throw new Error(`${tool} ${list.join(' ')} (in ${toRelative(cwd) || '.'}) failed:\n${run.stdout}${run.stderr}`);
+  const run = await execFileAsync(process.execPath, [bin, ...list], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
+    .catch((error) => { throw new Error(`${tool} ${list.join(' ')} (in ${toRelative(cwd) || '.'}) failed:\n${error.stdout}${error.stderr}`, { cause: error }); });
   const listed = JSON.parse(run.stdout.slice(run.stdout.indexOf('[')));
   return listed.map((entry) => toRelative(typeof entry === 'string' ? entry : entry.file));
 }
 
 /** Every test file (file → source), what collects each (file → how), and the kinds of collection seen. */
-async function testCollection(checks) {
+async function testCollection(checks, campaignRuns = []) {
   const files = workingFiles();
   const sources = new Map();
   const read = (file) => {
@@ -1044,6 +1159,7 @@ async function testCollection(checks) {
     for (const file of taken) take(file, 'deno test');
   }
   const asked = new Set();
+  const tools = [];
   for (const [tool, invocations] of [['jest', found.jest], ['vitest', found.vitest]]) {
     for (const invocation of invocations) {
       const { cwd, args } = invocation;
@@ -1054,9 +1170,19 @@ async function testCollection(checks) {
       const key = JSON.stringify([tool, cwd, args]);
       if (asked.has(key)) continue;
       asked.add(key);
-      for (const file of listedBy(tool, invocation)) take(file, tool);
+      tools.push([tool, invocation]);
     }
   }
+  // A journey runs when a check starts an e2e run, itself or through a launcher, whose listing selects it.
+  const runs = found.e2e.filter(Boolean);
+  for (const { script, args, env } of found.launches) {
+    if (Object.hasOwn(E2E_LAUNCHERS, script)) runs.push(...E2E_LAUNCHERS[script](args, env).filter(Boolean));
+    else if (isFile(path.join(ROOT, script)) && STARTS_E2E_RUNNER.test(read(script))) {
+      throw new Error(`a check runs ${script}, which starts ${E2E_RUNNER}: add the runs it starts to E2E_LAUNCHERS (scripts/verify-local-config.test.js)`);
+    }
+  }
+  const { files: listings, selections } = await listSelections(tools, [...runs, ...campaignRuns]);
+  for (const [tool, entries] of listings) for (const file of entries) take(file, tool);
   // A file that spawns `node --test` runs the test files it names; a file Node runs
   // as a test runs the test files it imports.
   const runByNode = new Set([...found.node, ...found.scripts]);
@@ -1087,19 +1213,12 @@ async function testCollection(checks) {
       queue.push(target);
     }
   }
-  // A journey runs when a check starts an e2e run, itself or through a launcher, whose listing selects it.
-  const runs = found.e2e.filter(Boolean);
-  for (const { script, args, env } of found.launches) {
-    if (Object.hasOwn(E2E_LAUNCHERS, script)) runs.push(...E2E_LAUNCHERS[script](args, env).filter(Boolean));
-    else if (isFile(path.join(ROOT, script)) && STARTS_E2E_RUNNER.test(read(script))) {
-      throw new Error(`a check runs ${script}, which starts ${E2E_RUNNER}: add the runs it starts to E2E_LAUNCHERS (scripts/verify-local-config.test.js)`);
-    }
-  }
-  const selections = await e2eSelections(runs);
+  // The extra campaign listings only verify exceptions. They never give a
+  // journey credit for running in a check.
   for (const run of runs) {
     for (const file of selections.get(JSON.stringify(run))) take(file, 'e2e list', `the e2e ${run.env.E2E_PRODUCT} ${run.env.E2E_PLATFORM} run`);
   }
-  return { tests, collected, kinds };
+  return { tests, collected, kinds, selections };
 }
 
 /** Where a test file of this kind gets collected. */
@@ -1113,6 +1232,28 @@ function whereToWire(file, source) {
 }
 
 describe('test collection', () => {
+  it('limits concurrent listings, keeps their order and propagates failures after the other workers finish', async () => {
+    let active = 0;
+    let peak = 0;
+    const jobs = Array.from({ length: 14 }, (_, index) => async () => {
+      active += 1;
+      peak = Math.max(peak, active);
+      await Promise.resolve();
+      if (index % 2 === 0) await Promise.resolve();
+      active -= 1;
+      return index;
+    });
+    expect(await runListings(jobs)).toEqual([...jobs.keys()]);
+    expect(peak).toBe(6);
+    const error = new Error('listing failed');
+    let finished = false;
+    await expect(runListings([
+      async () => { throw error; },
+      async () => { await new Promise((resolve) => setTimeout(resolve, 0)); finished = true; },
+    ])).rejects.toBe(error);
+    expect(finished).toBe(true);
+  });
+
   it('collects every test file in a check, save the listed exceptions', async () => {
     // The test-collection check runs this test by name on every PR: a test file
     // added anywhere, or a command that stops naming one, fails here.
@@ -1121,13 +1262,15 @@ describe('test collection', () => {
     expect(check.command).toBe(`npm run test:file -- scripts/verify-local-config.test.js -t '^${name}$' --json --outputFile="$TMPDIR/collection-$VERIFY_LOCAL_RUN_ID.json"`);
     expect({ when: check.when, inputs: check.inputs }).toEqual({ when: undefined, inputs: undefined });
 
-    const { tests, collected, kinds } = await testCollection(config.checks);
+    const campaigns = Object.entries(UNCHECKED_JOURNEYS);
+    const runsOf = (listed) => listed.flatMap((command) => runnerInvocations(command, ROOT).e2e.filter(Boolean));
+    const campaignRuns = campaigns.flatMap(([, { listed = [] }]) => runsOf(listed));
+    const { tests, collected, kinds, selections } = await testCollection(config.checks, campaignRuns);
     // Each runner is in reach: an empty answer would let every file through or none.
     for (const kind of ['node --test', 'deno test', 'jest', 'jest --runTestsByPath', 'vitest', 'e2e list']) {
       expect({ kind, collects: kinds.has(kind) }).toEqual({ kind, collects: true });
     }
     // The journeys no check runs that a campaign of UNCHECKED_JOURNEYS accepts.
-    const campaigns = Object.entries(UNCHECKED_JOURNEYS);
     const accepted = new Map([...tests.keys()].filter((file) => file.startsWith('tools/e2e/') && !collected.has(file)).flatMap((file) => {
       const campaign = campaigns.find(([, { journeys }]) => journeys.some((glob) => path.matchesGlob(file.slice('tools/e2e/'.length), glob)));
       return campaign ? [[file, campaign[0]]] : [];
@@ -1140,8 +1283,6 @@ describe('test collection', () => {
       if (collected.has(file)) return [`${file} is in UNCOLLECTED but ${collected.get(file)} collects it: remove the entry`];
       return [];
     });
-    const runsOf = (listed) => listed.flatMap((command) => runnerInvocations(command, ROOT).e2e.filter(Boolean));
-    const selections = await e2eSelections(campaigns.flatMap(([, { listed = [] }]) => runsOf(listed)));
     for (const [campaign, { runBy, listed }] of campaigns) {
       const mine = [...accepted].filter(([, owner]) => owner === campaign).map(([file]) => file);
       if (!mine.length) stale.push(`${campaign} in UNCHECKED_JOURNEYS accepts no journey that no check runs: remove the entry`);
@@ -1154,8 +1295,10 @@ describe('test collection', () => {
 
   it('counts a journey only for an e2e run the given checks start', async () => {
     // A journey file on disk is no proof: dropping the check that runs a campaign orphans its journeys.
-    const journeys = async (checks) => [...(await testCollection(checks)).collected.keys()].filter((file) => file.startsWith('tools/e2e/tests/'));
+    const journeys = async (checks, campaigns) => [...(await testCollection(checks, campaigns)).collected.keys()].filter((file) => file.startsWith('tools/e2e/tests/'));
     expect(await journeys([])).toEqual([]);
+    const campaign = e2eRun(['site', 'web', 'run'], {});
+    expect(await journeys([], [campaign])).toEqual([]);
     const site = await journeys([checkNamed('testerarmy-site')]);
     expect(site.length).toBeGreaterThan(0);
     expect(site.filter((file) => !path.matchesGlob(file, 'tools/e2e/tests/site*.web.e2e.ts'))).toEqual([]);

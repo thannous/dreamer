@@ -153,6 +153,17 @@ describe('progress scrubber', () => {
     expect(scrubber.props.accessibilityValue).toEqual({ min: 0, max: 600, now: 60 });
   });
 
+  it('handles native taps and browser clicks without ever passing an invalid position', () => {
+    const onSeek = jest.fn();
+    render(<ProgressScrubber positionSec={60} durationSec={600} onSeek={onSeek} />);
+    const scrubber = screen.getByRole('adjustable');
+    fireEvent(scrubber, 'layout', { nativeEvent: { layout: { width: 200 } } });
+    fireEvent.press(scrubber, { nativeEvent: { locationX: 0, offsetX: 100 } });
+    fireEvent.press(scrubber, { nativeEvent: { offsetX: 150 } });
+    fireEvent.press(scrubber, { nativeEvent: {} });
+    expect(onSeek.mock.calls).toEqual([[0], [450]]);
+  });
+
   it('can be moved without touching a four-pixel bar', () => {
     const onSeek = jest.fn();
     render(<ProgressScrubber positionSec={60} durationSec={600} onSeek={onSeek} />);

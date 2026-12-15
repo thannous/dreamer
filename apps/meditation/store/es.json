@@ -4,14 +4,14 @@
     "googlePlay": "es-ES"
   },
   "name": "Noctalia Meditación",
-  "description": "Si te cuesta dejar atrás el día, haz una pausa con Noctalia Meditación. Prueba un ejercicio de respiración, inicia una meditación o escucha un paisaje sonoro antes de acostarte.\n\nExplora seis mundos, cada uno con su propio entorno visual y sonoro. Respira a tu ritmo, guarda sesiones para volver a ellas y programa un recordatorio si te apetece.\n\nLos sonidos ambientales son gratuitos y vienen incluidos en la app. No necesitas reproducirlos en línea ni descargarlos por separado. No hace falta crear una cuenta ni suscribirse.",
-  "releaseNotes": "La primera versión incluye ejercicios de respiración, meditaciones, seis mundos, sesiones guardadas y recordatorios opcionales.",
+  "description": "Antes de acostarte, combina la lluvia con el sonido de las olas. O dedica cinco minutos al silencio. Con Noctalia Meditación eliges el ritmo, el entorno y los sonidos de tu pausa.\n\nElige entre 24 meditaciones. En 12 de ellas aparecen indicaciones breves a medida que avanza la sesión. También encontrarás dos cuentos para dormir de 5 minutos cada uno. Puedes leer estos textos o pedir al teléfono que los lea en voz alta. La síntesis de voz depende de las voces disponibles y puede requerir conexión a Internet.\n\nPrueba uno de los 3 programas de 7 días para prepararte para dormir, recuperar la calma o cultivar la atención. Cada día empieza con un pequeño ritual y una meditación. Haz una pausa y retoma el programa a tu ritmo.\n\nExplora 6 mundos y 15 sonidos ambientales en bucle. Combina dos sonidos y ajusta cada volumen por separado. En las sesiones de 10 minutos o más, los niveles varían lentamente. Con el temporizador libre puedes meditar de 1 a 60 minutos.\n\nTambién puedes practicar ejercicios de respiración, guardar favoritos y programar recordatorios opcionales. Los sonidos son gratuitos y vienen incluidos en la aplicación. No necesitas cuenta ni suscripción.",
+  "releaseNotes": "Descubre 3 programas de 7 días, 2 cuentos para dormir y 12 sesiones con texto sincronizado. Activa la lectura en voz alta si tu teléfono dispone de una voz compatible. Combina dos de los 15 sonidos y ajusta el temporizador de 1 a 60 minutos.",
   "appStore": {
     "subtitle": "Respira y desconecta",
-    "keywords": "respiración,sueño,relajación,atención plena,ambiente,temporizador,sin conexión",
-    "promotionalText": "Date un momento para bajar el ritmo: sigue un ejercicio de respiración, escucha un paisaje sonoro o elige una meditación para la noche."
+    "keywords": "sueño,calma,respiración,relajación,atención plena,lluvia,cuentos,temporizador,sonidos",
+    "promotionalText": "Empieza con un pequeño ritual y una meditación. Sigue un programa de siete días o dedica cinco minutos a leer un cuento al son de la lluvia."
   },
   "googlePlay": {
-    "shortDescription": "Respiración, meditaciones y sonidos ambientales para una noche más tranquila."
+    "shortDescription": "Meditación, respiración, cuentos para dormir y sonidos que puedes combinar."
   }
 }

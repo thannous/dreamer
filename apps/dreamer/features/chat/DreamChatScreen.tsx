@@ -92,7 +92,7 @@ const QUICK_CATEGORIES = [
   { id: 'symbols', labelKey: 'dream_chat.quick.symbols', icon: 'sparkles' as const },
   { id: 'emotions', labelKey: 'dream_chat.quick.emotions', icon: 'heart.fill' as const },
   { id: 'growth', labelKey: 'dream_chat.quick.growth', icon: 'leaf.fill' as const },
-];
+] as const;
 
 const QUOTA_CHECK_TIMEOUT_MS = 12000; // Fail gracefully if quota check hangs
 /** The conversation's reading column on a wide window: about seventy characters a line. */
@@ -680,6 +680,10 @@ function DreamChatContent() {
     ]
   );
 
+  const [quickTopicsOpen, setQuickTopicsOpen] = useState<boolean | null>(null);
+  const collapseForWriting = useCallback((active: boolean) => {
+    if (active) setQuickTopicsOpen(false);
+  }, []);
   const routeSuggestion = chatSuggestion(category, routeMode, dream?.reflectionQuestions, t);
   const canInteract = hasQuotaCheckClearance && !isQuotaGateBlocked
     && !isInteractionLocked && !(shouldGateOnQuotaCheck && quotaCheckError);
@@ -694,10 +698,12 @@ function DreamChatContent() {
       && (!routeSuggestion?.synthesis || (exploration360Status.canGenerateSynthesis && !synthesisRequiresPlus)),
     onPrepare: () => {
       if (!routeSuggestion || !composerRef.current) return;
+      setQuickTopicsOpen(false);
       composerRef.current.prepare(routeSuggestion);
       router.setParams({ category: undefined, mode: undefined });
     },
   });
+  const showTopics = quickTopicsOpen ?? (!routeSuggestion && userMessageCount === 0);
 
   const handleRetryMessage = useCallback(
     (message: ChatMessage) => {
@@ -748,6 +754,7 @@ function DreamChatContent() {
     if (!allowSuggestions) return;
     const suggestion = chatSuggestion(categoryId, undefined, undefined, t);
     if (suggestion) composerRef.current?.prepare(suggestion);
+    setQuickTopicsOpen(false);
   };
 
   const gradientColors = noctalia.screen.gradient;
@@ -991,17 +998,26 @@ function DreamChatContent() {
           ) : null}
         </View>
       ) : null}
-      {(
+      {!messageLimitReached && (
         <View style={styles.quickCategoriesContainer}>
-          <Text
-            accessibilityLiveRegion="polite"
-            style={[styles.quickCategoriesLabel, { color: noctalia.text.secondary }]}
+          <PressableScale
+            testID="btn.chat.quickTopics"
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showTopics }}
+            onPress={() => setQuickTopicsOpen(!showTopics)}
+            style={styles.quickTopicsToggle}
           >
-            {activeSendCategory && activeSendCategory !== 'general'
-              ? t('dream_chat.quick_topics_loading')
-              : t('dream_chat.quick_topics')}
-          </Text>
-          <View style={styles.quickCategories}>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[styles.quickCategoriesLabel, { color: noctalia.text.secondary }]}
+            >
+              {activeSendCategory && activeSendCategory !== 'general'
+                ? t('dream_chat.quick_topics_loading')
+                : t('dream_chat.quick_topics')}
+            </Text>
+            <IconSymbol name={showTopics ? 'chevron.up' : 'chevron.down'} size={16} color={noctalia.text.secondary} />
+          </PressableScale>
+          {showTopics && <View style={styles.quickCategories}>
             {QUICK_CATEGORIES.map((cat, index) => {
               const catColor = getQuickCategoryColor(cat.id);
               const isActiveQuickCategory = activeSendCategory === cat.id;
@@ -1041,7 +1057,7 @@ function DreamChatContent() {
                 </Reveal>
               );
             })}
-          </View>
+          </View>}
         </View>
       )}
       </View>
@@ -1103,8 +1119,10 @@ function DreamChatContent() {
       <ChatComposer
         ref={composerRef}
         draftKey={draftKey}
+        onPersonalDraftChange={collapseForWriting}
         retryRequestId={lastMessage?.meta?.retry?.clientRequestId}
         onSendText={(text, suggestion, requestId) => {
+          setQuickTopicsOpen(false);
           void sendMessage(text, undefined, {
             userText: text, suggestion, category: suggestion?.category, clientRequestId: requestId,
             meta: suggestion?.synthesis ? { exploration360Synthesis: true } : undefined,
@@ -1431,6 +1449,13 @@ const styles = StyleSheet.create({
     fontSize: TypeScale.bodySm.fontSize,
     fontFamily: Fonts.outfit.bold,
   },
+  quickTopicsToggle: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+  },
   quickCategoriesLabel: {
     fontSize: TypeScale.caption.fontSize,
     fontFamily: Fonts.lora.regularItalic,
@@ -1523,8 +1548,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1,
+    maxWidth: '100%',
   },
   messageCounter: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontFamily: Fonts.outfit.medium,
     fontSize: TypeScale.caption.fontSize,
   },
@@ -1598,8 +1626,6 @@ const styles = StyleSheet.create({
   },
   footerWrapper: {
     width: '100%',
-    paddingTop: 4,
-    paddingBottom: 6,
     alignItems: 'center',
   },
   footerWrapperHidden: {

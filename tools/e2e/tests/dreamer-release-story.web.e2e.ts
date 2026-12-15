@@ -101,8 +101,9 @@ test('plus account watches its saved dream being read, then lit as a constellati
   await answerAiConsent(screen, 'accept');
   await expect(screen.getByTestId('component.dreamDetail.savedMoment', { visible: true })).toBeVisible();
   const wait = screen.getByTestId('component.dreamDetail.readingWait');
-  await expect(wait).toContainText('Noctalia is reading your dream…');
-  await expect(wait).toContainText('Its symbols and emotions will appear here.');
+  await expect(wait).toContainText('Reading your dream…');
+  await expect(screen.getByTestId('text.dreamDetail.actionTitle')).toHaveCount(1);
+  await expect(screen.getByTestId('component.dreamDetail.readingZone')).toHaveCount(0);
   await browser.evaluate(() => {
     const reading = document.querySelector<HTMLElement>('[data-testid="journal.detail.readingScroll"]');
     if (reading) reading.scrollTop = reading.scrollHeight;
@@ -136,7 +137,7 @@ test('plus account watches its saved dream being read, then lit as a constellati
   await expect(screen.getByTestId('modal.aiConsent')).toHaveCount(0);
   await settledMotion(browser);
   const landed = await constellation.boundingBox();
-  // The reading lands under the seal, above the story, where the reader already is.
+  // A requested reading is brought into view once it lands.
   expect(landed!.y).toBeGreaterThan(0);
   expect(landed!.y + landed!.height).toBeLessThan(844);
   await app.screenshot('plus-reading-constellation');
@@ -164,6 +165,12 @@ test('plus account watches its saved dream being read, then lit as a constellati
   await expect(card).toHaveCount(1);
   await card.tap();
   await expect(screen.getByTestId('component.dreamDetail.constellation')).toContainText('Doorway');
+  const storyBox = await screen.getByTestId('component.transcriptCard', { visible: true }).boundingBox();
+  const mapBox = await screen.getByTestId('component.dreamDetail.constellation', { visible: true }).boundingBox();
+  expect(storyBox!.y).toBeGreaterThanOrEqual(0);
+  expect(storyBox!.y + storyBox!.height).toBeLessThan(844);
+  expect(storyBox!.y + storyBox!.height).toBeLessThan(mapBox!.y);
+  await app.screenshot('revisit-story-first');
   // A read dream can be reported to us from the end of its page.
   await screen.getByTestId('btn.dream.report').scrollIntoView();
   await expect(screen.getByTestId('btn.dream.report', { visible: true })).toContainText('Report generated content');

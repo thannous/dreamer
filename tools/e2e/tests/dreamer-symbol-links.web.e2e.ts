@@ -43,6 +43,8 @@ async function tellAndRead(screen: Screen, story: string, firstReading = false) 
   if (firstReading) await screen.getByTestId('btn.aiConsent.accept', { visible: true }).tap();
   await expect(screen.getByTestId('component.dreamDetail.readingZone', { visible: true })).toContainText('Symbols');
   await expect(screen.getByTestId('component.dreamDetail.readingWait')).toHaveCount(0);
+  await expect(screen.getByTestId('dream.symbol.d.water', { visible: true })).toHaveCount(0);
+  await screen.getByTestId('btn.dreamDetail.symbolList', { visible: true }).tap();
 }
 
 async function newDream(screen: Screen) {
@@ -64,7 +66,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     const light = screen.getByTestId('dream.symbol.p.guiding-light', { visible: true });
     await light.scrollIntoView();
     await expect(water).toHaveAttribute('aria-label', 'Water, First appearance');
-    await expect(light).toHaveAttribute('aria-label', 'Light, New, First appearance');
+    await expect(light).toHaveAttribute('aria-label', 'Light, New');
     await settledMotion(browser);
     await light.scrollIntoView();
     await app.screenshot('first-reading-symbols');
@@ -75,7 +77,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(sheet).toContainText(/a symbol is born/i);
     await app.screenshot('personal-symbol-being-born');
     await expect(screen.getByTestId('text.dreamSymbol.born', { visible: true }))
-      .toContainText('No dictionary knows it: it comes from this dream.');
+      .toContainText('This symbol comes from your dream.');
     await expect(sheet).toContainText('Followed in your journal');
     await settledMotion(browser);
     await app.screenshot('personal-symbol-born');
@@ -106,16 +108,34 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(sheet).not.toContainText(/a symbol is born/i);
     await expect(screen.getByTestId('text.dreamSymbol.status')).toContainText('In 2 of 7 dreams');
     await expect(sheet).toContainText('In your dreams');
+    await expect(sheet).toContainText('What changed');
+    await expect(screen.getByTestId(/^dreamSymbol\.compare\./, { visible: true })).toHaveCount(2);
     await expect(sheet).toContainText(/this dream/i);
     await expect(screen.getByTestId(/^dreamSymbol\.appearance\./, { visible: true })).toHaveCount(1);
     await settledMotion(browser);
+    await screen.getByTestId(/^dreamSymbol\.compare\./, { visible: true }).first().scrollIntoView();
     await app.screenshot('personal-symbol-thread');
+
+    // The correction is per occurrence, and reversible from the newly separated symbol.
+    await screen.getByTestId('btn.dreamSymbol.edit', { visible: true }).tap();
+    const separate = screen.getByTestId(/^dreamSymbol\.separate\./, { visible: true });
+    await expect(separate).toHaveCount(2);
+    await separate.first().tap();
+    await expect(sheet).toContainText('This appearance is tracked separately.');
+    await screen.getByTestId('btn.dreamSymbol.close', { visible: true }).tap();
+    await expect(screen.getByTestId('dream.symbol.d.water', { visible: true }))
+      .toHaveAttribute('aria-label', 'Water, In 2 of 7 dreams');
+    await screen.getByTestId(/^dream\.symbol\.s\./, { visible: true }).tap();
+    await screen.getByTestId('btn.dreamSymbol.restore', { visible: true }).tap();
+    await expect(screen.getByTestId('text.dreamSymbol.status')).toContainText('In 2 of 7 dreams');
 
     // Its companion from the dictionary opens in place, with the dictionary's landmarks.
     await screen.getByTestId('dreamSymbol.companion.d.water', { visible: true }).tap();
     await expect(screen.getByTestId('text.dreamSymbol.title')).toContainText('Water');
     await expect(sheet).toContainText(/dictionary symbol/i);
     await expect(sheet).toContainText('Landmarks');
+    await screen.getByTestId('btn.dreamSymbol.questions', { visible: true }).tap();
+    await expect(sheet).toContainText('Hide questions');
     await expect(screen.getByTestId('btn.dreamSymbol.readMore', { visible: true })).toBeVisible();
     await settledMotion(browser);
     await app.screenshot('dictionary-symbol-landmarks');
@@ -133,6 +153,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(screen.getByTestId('component.transcriptCard', { visible: true })).toContainText(first);
 
     // From that reading, the journal opens on every dream of the thread, filtered on the symbol.
+    await screen.getByTestId('btn.dreamDetail.symbolList', { visible: true }).tap();
     const firstLight = screen.getByTestId('dream.symbol.p.guiding-light', { visible: true });
     await firstLight.scrollIntoView();
     await firstLight.tap();
@@ -183,6 +204,9 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await settledMotion(browser);
     await app.screenshot('trends-returning-symbols');
 
+    const map = screen.getByTestId('trends.voyage.map', { visible: true });
+    await map.scrollIntoView();
+    await map.tap();
     const skyWater = screen.getByTestId('trends.sky.constellation.d.water', { visible: true });
     await skyWater.scrollIntoView();
     await screen.getByTestId('trends.sky.constellation.p.guiding-light', { visible: true }).tap();
@@ -213,6 +237,7 @@ test('a personal symbol is born when first opened, then the reading and Tendance
     await expect(screen.getByTestId('component.transcriptCard', { visible: true })).toContainText(first);
 
     // From there, the dictionary's full entry.
+    await screen.getByTestId('btn.dreamDetail.symbolList', { visible: true }).tap();
     await screen.getByTestId('dream.symbol.d.water', { visible: true }).tap();
     await screen.getByTestId('btn.dreamSymbol.readMore', { visible: true }).tap();
     await expect(screen.getByTestId('screen.symbolDetail', { visible: true })).toBeVisible();

@@ -1,4 +1,5 @@
-import { Pressable, View, type GestureResponderEvent } from 'react-native';
+import { Image, type ImageProps } from 'expo-image';
+import { Pressable, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import React from 'react';
 
@@ -70,6 +71,8 @@ function WorldIndexEntry({
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const { width, fontScale } = useWindowDimensions();
+  const singleColumn = width < 405 || fontScale > 1.15;
   const name = t(world.nameKey);
   const purchasable = world.access === 'purchase';
   const owned = purchasable && isWorldOwned(world.id);
@@ -101,8 +104,14 @@ function WorldIndexEntry({
       hitSlop={HIT_SLOP}
       pressRetentionOffset={PRESS_RETENTION}
       onPress={handlePress}
-      className="min-h-12 w-[48%] flex-row items-center gap-1.5"
+      className="min-h-12 flex-row items-center gap-2 py-1.5"
+      style={{ width: singleColumn ? '100%' : '48%' }}
       testID={testID}>
+      <Image source={world.thumbnail as ImageProps['source']} accessible={false}
+        testID={testID ? `${testID}.preview` : undefined}
+        style={{ width: 44, height: 44, borderRadius: 22,
+          borderColor: highlighted ? Themes[appearance].accent : Themes[appearance].divider,
+          borderWidth: highlighted ? 2 : 1 }} />
       <Text
         variant={highlighted ? 'label' : 'bodySm'}
         tone="default"
@@ -136,7 +145,7 @@ function WorldIndexEntry({
 
 /**
  * The home's index of worlds, in the manner of the landing's symbol index: six
- * names on the artwork of the chosen one. Worlds never advance by themselves.
+ * thumbnail choices with names. Worlds never advance by themselves.
  * A flat, wrapping row has no nested scroll, so a screen reader walks the six
  * radios in visual order, then leaves for the session below.
  */
@@ -159,7 +168,7 @@ export function WorldJourneyPicker({
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
       importantForAccessibility="no"
-      className="flex-row flex-wrap justify-between"
+      className="mt-3 flex-row flex-wrap justify-between rounded-xl border border-hairline bg-ink-raised px-3 py-1"
       testID={testID}>
       {worlds.map((world) => (
         <WorldIndexEntry

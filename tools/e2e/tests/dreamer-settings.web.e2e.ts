@@ -20,6 +20,147 @@ async function chooseTheme(page: Page, theme: 'light' | 'dark' | 'auto') {
   await expect(page.getByTestId('settings-theme-choice.sheet')).toBeHidden();
 }
 
+test('welcome sign-in next to privacy leads to signup and back to the introduction', async ({ page }, testInfo) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const privacy = page.getByTestId('btn.onboarding.privacy');
+  const signIn = page.getByRole('link', { name: 'Se connecter', exact: true });
+  await expect(privacy).toHaveText('Confidentialité');
+  await expect(signIn).toBeInViewport({ ratio: 0.99 });
+  await expect(page.getByText('NOCTALIA', { exact: true })).toHaveCount(0);
+  await expect.poll(() => signIn.evaluate(el => el.checkVisibility({ checkOpacity: true }))).toBe(true);
+  const left = (await privacy.boundingBox())!;
+  const right = (await signIn.boundingBox())!;
+  expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+  expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+  await page.screenshot({ path: testInfo.outputPath('welcome-fr.png'), animations: 'disabled' });
+  await signIn.click();
+  await expect(page.getByTestId('btn.auth.signIn')).toHaveText('Se connecter');
+  const switchMode = page.getByTestId('auth.switchMode');
+  await expect(switchMode).toHaveText('Créer un compte');
+  await switchMode.click();
+  await expect(page.getByTestId('btn.auth.signUp')).toHaveText('Créer un compte');
+  await expect(switchMode).toHaveText('J’ai déjà un compte');
+  await page.getByTestId('settings.back').click();
+  await expect(signIn).toBeVisible();
+  await privacy.click();
+  await expect(page.getByTestId('sheet.onboarding.privacy')).toBeVisible();
+});
+
+test('after sign-out Capture and Today offer sign-in without opening settings', async ({ page }, testInfo) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await leaveOnboarding(page);
+  const capture = page.getByTestId('screen.recording').filter({ visible: true });
+  const signIn = page.getByRole('link', { name: 'Se connecter', exact: true });
+  await expect(capture).toBeVisible();
+  for (const viewport of [{ width: 320, height: 568 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(viewport);
+    await expect(page.getByTestId('input.dreamTranscript')).toBeInViewport({ ratio: 0.9 });
+    await expect(signIn).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: testInfo.outputPath(`guest-capture-${viewport.width}.png`), animations: 'disabled' });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSettings(page);
+  await page.getByTestId('settings-account-open-signin').click();
+  await page.getByTestId('btn.mockProfile.existing').click();
+  await expect(capture).toBeVisible();
+  await expect(signIn).toHaveCount(0);
+  await openSettings(page);
+  await page.getByTestId('btn.auth.signOut').click();
+  await expect(capture).toBeVisible();
+  await expect(signIn).toBeInViewport({ ratio: 0.99 });
+  await page.screenshot({ path: testInfo.outputPath('signed-out-capture.png'), animations: 'disabled' });
+  await signIn.click();
+  await expect(page.getByTestId('btn.auth.signIn')).toHaveText('Se connecter');
+  await page.getByTestId('auth.switchMode').click();
+  await expect(page.getByTestId('btn.auth.signUp')).toHaveText('Créer un compte');
+  await page.getByTestId('settings.back').click();
+  await expect(capture).toBeVisible();
+  await page.getByTestId('tab.home').or(page.getByTestId('btn.recording.home')).filter({ visible: true }).click();
+  await expect(page.getByTestId('screen.home')).toBeVisible();
+  await expect(signIn).toBeInViewport({ ratio: 0.99 });
+  await page.screenshot({ path: testInfo.outputPath('signed-out-today.png'), animations: 'disabled' });
+  await signIn.click();
+  await expect(page.getByTestId('btn.auth.signIn')).toHaveText('Se connecter');
+  await page.getByTestId('btn.mockProfile.existing').click();
+  await expect(capture).toBeVisible();
+  await expect(signIn).toHaveCount(0);
+});
+
+test('guest tab headers offer the same sign-in and return to the selected tab', async ({ page }, info) => {
+  await page.goto('/');
+  await leaveOnboarding(page);
+  await expect(page.getByTestId('screen.recording')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const [tab, screen] of [['journal', 'journal'], ['stats', 'trends'], ['explore', 'explore']]) {
+    await page.getByTestId(`tab.${tab}`).filter({ visible: true }).click();
+    const active = page.getByTestId(`screen.${screen}`).filter({ visible: true });
+    await expect(active).toBeVisible();
+    if (tab === 'journal') await expect(active.getByTestId('journal-first-page')).toBeVisible();
+    const link = active.getByRole('link', { name: 'Se connecter', exact: true });
+    await expect(link).toBeInViewport({ ratio: 0.99 });
+    const gear = active.getByRole('button', { name: 'Paramètres', exact: true });
+    const left = (await link.boundingBox())!;
+    const right = (await gear.boundingBox())!;
+    expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+    expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+    await page.screenshot({ path: info.outputPath(`guest-${screen}.png`), animations: 'disabled' });
+    await link.click();
+    await expect(page.getByTestId('btn.auth.signIn')).toHaveText('Se connecter');
+    await expect(page.getByTestId('auth.switchMode')).toHaveText('Créer un compte');
+    await page.getByTestId('settings.back').click();
+    await expect(active).toBeVisible();
+  }
+});
+
+test('guest tab headers keep sign-in beside journal settings after the first dream', async ({ page }, info) => {
+  await page.goto('/');
+  await leaveOnboarding(page);
+  const story = 'Une étoile traverse la mer et se pose sur une île.';
+  await page.getByTestId('input.dreamTranscript').fill(story);
+  await page.getByTestId('btn.saveDream').click();
+  await expect(page.getByTestId('component.transcriptCard')).toContainText(story);
+  await page.getByTestId('btn.navigateJournal').click();
+  const journal = page.getByTestId('screen.journal').filter({ visible: true });
+  await expect(journal.getByTestId(/^dream\.item\./).first()).toBeVisible();
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(journal.getByTestId('journal-search-chrome')).toHaveCount(width === 390 ? 1 : 0);
+    const signIn = journal.getByRole('link', { name: 'Se connecter', exact: true });
+    await expect(signIn).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: info.outputPath(`journal-${width}.png`), animations: 'disabled' });
+    await signIn.click();
+    await expect(page.getByTestId('btn.auth.signIn')).toBeVisible();
+    await page.getByTestId('screen.account').getByTestId('settings.back').click();
+    await expect(journal).toBeVisible();
+  }
+});
+
+test('a guest can enable only weekends and open signup separately from Plus', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await leaveOnboarding(page);
+  await expect(page.getByTestId('screen.recording').filter({ visible: true })).toHaveCount(1);
+  await openSettings(page);
+  const weekdays = page.getByTestId('settings-notifications-reminder-toggle');
+  const weekend = page.getByTestId('settings-notifications-weekend-toggle');
+  await expect(weekdays).toHaveAttribute('aria-checked', 'false');
+  await weekend.click();
+  await expect(weekend).toHaveAttribute('aria-checked', 'true');
+  await expect(weekdays).toHaveAttribute('aria-checked', 'false');
+  await weekend.click();
+  await expect(weekend).toHaveAttribute('aria-checked', 'false');
+  await expect(weekdays).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('text.settings.nextReminder')).toHaveCount(0);
+  const quota = page.getByTestId('settings-quota-rn-content');
+  await expect(quota.getByTestId('quota.analysisValue')).toHaveText('2 analyses restantes');
+  await expect(quota.getByText('Discussion incluse', { exact: true })).toHaveCount(1);
+  await quota.getByRole('button', { name: 'Créer un compte gratuit', exact: true }).click();
+  await expect(page.getByTestId('btn.auth.signUp').filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByTestId('screen.paywall')).toBeHidden();
+  await page.getByTestId('screen.account').getByTestId('settings.back').click();
+  await page.getByTestId('settings-section-subscription').click();
+  await expect(page.getByTestId('screen.paywall')).toBeVisible();
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`grouped settings preserve account, choices and reminder states in ${theme}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: theme === 'light' ? 'dark' : 'light' });

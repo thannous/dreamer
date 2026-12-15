@@ -247,6 +247,7 @@ test('past the days Today offers it, Trends still opens the latest full moon let
   const letter = letterScreen(page);
   await expect(letter).toContainText('Full moon of October 26');
   await expect(letter.getByTestId('text.moonLetter.opening')).toHaveText(LETTER_OPENING);
+  await letter.getByTestId('moon.letter.seal').click();
   await expect(letter).toContainText(LETTER_BODY);
   await letter.getByTestId('btn.moonLetter.back').click();
   await expect(letterScreen(page)).toHaveCount(0);
@@ -263,7 +264,9 @@ test('a guest finds an account offer in Trends in place of the full moon letters
   await trends(page);
   const offer = page.getByTestId('btn.guest.account.trends');
   await offer.scrollIntoViewIfNeeded();
-  await expect(offer).toContainText('Without an account, you get 2 dream analyses in total. With a free account, you get 3 every month.');
+  await expect(offer).toContainText('Analyses left ·');
+  await expect(offer).toContainText('of 2. A free account includes 3 analyses a month.');
+  await expect(offer).not.toContainText('in total');
   await expect(page.getByTestId('trends.section.moon_letters')).toHaveCount(0);
   await offer.click();
   await expect(page.getByTestId('screen.account')).toBeVisible();

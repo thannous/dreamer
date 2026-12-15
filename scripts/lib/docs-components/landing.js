@@ -1,26 +1,43 @@
 const { escapeHtml } = require('../docs-source-utils');
 const { getAndroidStoreUrl } = require('../docs-site-config');
 const { horizon, renderLandscape, renderSymbolIndex } = require('./landing-atlas');
+const { renderDreams } = require('./landing-dreams');
 
 // The preview links to the very same entries as the night journey. Their
 // translations, artwork, transcription and symbols all live in page.home.
-const SAMPLES = ['dream-floating', 'dream-doors', 'dream-harbour'];
+const SAMPLES = ['harbour', 'doors', 'floating'];
 
-function renderSamples(body, copy) {
-  const entries = new Map(Array.from(
-    body.matchAll(/<article\b[^>]*\bid="(dream-[\w-]+)"[^>]*>([\s\S]*?)<\/article>/g),
-    ([, id, entry]) => [id, entry]
-  ));
+// The example at dawn follows the same story as the first journal entry.
+// The waveform is illustrative. No microphone is accessed on the site.
+function renderVoice(copy) {
+  const bars = [14, 23, 40, 26, 54, 72, 48, 24, 43, 61, 83, 100, 65, 36, 57, 78, 45, 28, 42, 64, 34, 24, 14];
+  const text = copy.harbour.excerpt.map(part => typeof part === 'string' ? part : Object.values(part)[0]).join('');
+  return `<div class="oh-wake-object reveal">
+      <figure class="oh-rec">
+        <figcaption class="oh-rec-head"><i data-lucide="mic"></i>${escapeHtml(copy.labels.transcript)}</figcaption>
+        <div class="oh-rec-wave" aria-hidden="true">${bars.map((h, i) => `<span style="--h:${h}%;--i:${i}"></span>`).join('')}</div>
+        <blockquote class="oh-rec-text">${text.split(' ').map((word, i) => `<span class="oh-rec-word" style="--i:${i}">${escapeHtml(word)}</span>`).join(' ')}</blockquote>
+      </figure>
+    </div>`;
+}
+
+function renderScreen({ lang, meta }, name) {
+  const alt = meta.landingScreens[name];
+  if (!alt) throw new Error(`Missing ${lang} landing screen ${name}`);
+  return `<img src="/screenshot/dreamer-4.1-20261212/${lang}/${name}.webp" width="648" height="1152"
+    alt="${escapeHtml(alt)}" loading="lazy" decoding="async" fetchpriority="low">`;
+}
+
+function renderSamples(dreams, copy) {
   return SAMPLES.map((id, index) => {
-    const entry = entries.get(id);
-    const title = entry?.match(/<h3 class="oh-dream-title">([^<]+)<\/h3>/)?.[1];
-    const image = entry?.match(/<img class="oh-dream-img" src="([^"]+)"/)?.[1];
-    if (!title || !image) throw new Error(`Missing illustrated landing entry #${id}`);
-    return `<a class="oh-sample" href="#${id}"${index ? ' hidden' : ''}>
+    const title = dreams[id]?.title;
+    const image = `/img/dreams/${id}-480w.webp`;
+    if (!title) throw new Error(`Missing illustrated landing entry #dream-${id}`);
+    return `<a class="oh-sample" href="#dream-${id}"${index ? ' hidden' : ''}>
       <img src="${image}" alt="" width="480" height="600" decoding="async" loading="${index ? 'lazy' : 'eager'}">
       <span class="oh-sample-copy">
         <span class="oh-sample-label">${copy.excerpt}</span>
-        <span class="oh-sample-title">${title}</span>
+        <span class="oh-sample-title">${escapeHtml(title)}</span>
         <span class="oh-sample-read">${copy.read} <i data-lucide="arrow-up-right"></i></span>
       </span>
     </a>`;
@@ -63,13 +80,18 @@ const orbit = `<svg class="oh-orbit" viewBox="0 0 600 600" aria-hidden="true" fi
 </svg>`;
 
 function renderLanding(body, context) {
-  const { meta, lang, routePath } = context;
+  const { meta, lang } = context;
   if (!body.includes('<!-- landing:hero -->')) return body;
   const copy = Object.fromEntries(Object.entries(meta.landingHero).map(([key, text]) => [key, escapeHtml(text)]));
-  const how = body.match(/<section id="([^"]+)" class="oh-manifesto"/)?.[1];
+  const how = body.match(/<section id="([^"]+)" class="oh-wake"/)?.[1];
   if (!how) throw new Error(`Missing landing chapter in ${lang}`);
-  const store = escapeHtml(getAndroidStoreUrl(lang));
-  const dictionary = escapeHtml(routePath('guide.dictionary', lang));
+  // Keep the App Store URL out of the public page until the listing is live.
+  const native = context.siteConfig.storeLinks.iphoneAvailable === true;
+  const iphone = native
+    ? `<a href="https://apps.apple.com/app/id6805876363" class="oh-btn-quiet oh-iphone">${copy.iphoneDownload} <i data-lucide="arrow-up-right"></i></a>`
+    : `<span class="oh-hero-note oh-iphone">${copy.iphonePending}</span>`;
+  const stores = `<a href="${escapeHtml(getAndroidStoreUrl(lang))}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
+            ${iphone}`;
   const hero = `<header>
     <div class="oh-hero-inner">
       <div class="oh-hero-foot">
@@ -81,43 +103,45 @@ function renderLanding(body, context) {
         <div class="oh-hero-intro hero-anim">
           <p class="oh-hero-lede">${copy.lede}</p>
           <div class="oh-hero-cta">
-            <a href="${store}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
-            <a href="${dictionary}" class="oh-btn-quiet"><i data-lucide="book-open"></i> ${copy.dictionary}</a>
+            ${stores}
           </div>
+          <a class="oh-btn-quiet oh-hero-scroll" href="#${how}"><i data-lucide="arrow-down"></i> ${copy.how}</a>
         </div>
       </div>
       <div class="oh-preview hero-anim" role="group" aria-label="${copy.excerpt}">
         <div class="oh-preview-art">
           ${orbit}
           <div class="oh-preview-window" aria-live="polite" aria-atomic="true">
-            ${renderSamples(body, copy)}
+            ${renderSamples(meta.landingDreams, copy)}
           </div>
         </div>
+        <button type="button" class="oh-dream-play" aria-haspopup="dialog" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 1C9 10 8 11 1 12c7 1 8 2 9 11 1-9 2-10 9-11-7-1-8-2-9-11Zm9 0-1 4-3 1 3 1 1 4 1-4 3-1-3-1Z"/></svg>
+          ${escapeHtml(meta.landingDreams.firstStar.launch)}
+        </button>
         <div class="oh-preview-controls" hidden>
           <button type="button" aria-label="${copy.previous}" data-step="-1"><i data-lucide="arrow-left"></i></button>
           <span class="oh-preview-dots" aria-hidden="true">${SAMPLES.map((_, i) => `<span${i ? '' : ' class="is-current"'}></span>`).join('')}</span>
           <button type="button" aria-label="${copy.next}" data-step="1"><i data-lucide="arrow-right"></i></button>
         </div>
       </div>
-      <a class="oh-hero-scroll hero-anim" href="#${how}"><i data-lucide="arrow-down"></i> ${copy.how}</a>
     </div>
   </header>`;
 
-  const src = `/img/app/${lang === 'fr' ? 'fr' : 'en'}/journal`;
-  const phone = `<picture>
-    <source type="image/webp" srcset="${src}-480w.webp 480w, ${src}-800w.webp 800w" sizes="(min-width: 768px) 300px, 78vw">
-    <img src="${src}-800w.jpg" alt="${copy.journalAlt}" class="w-full h-full object-cover" width="800" height="1639" loading="lazy" decoding="async">
-  </picture>`;
-  const icons = ['mic', 'sparkles', 'network', 'lock-keyhole'];
-  const promise = /<li class="oh-promise reveal">/g;
-  if (body.match(promise)?.length !== icons.length) throw new Error(`Missing landing feature in ${lang}`);
-  return body.replace('<!-- landing:hero -->', hero)
-    .replace(promise, (tag) => `${tag}<i data-lucide="${icons.shift()}"></i>`)
-    .replace('<!-- landing:journal -->', `${horizon}<div class="oh-manifesto-visual reveal"><div class="phone-frame">${phone}</div></div>`)
+  const journal = renderScreen(context, 'journal');
+  return body.replace('<!-- landing:hero -->', () => hero)
+    .replace('<!-- landing:stores -->', () => stores)
+    .replace('<!-- landing:journal -->', () => `<div class="oh-manifesto-visual reveal"><div class="phone-frame">${journal}</div></div>
+        <div class="oh-scene" aria-hidden="true">
+            <picture class="oh-landscape"><img src="/screenshot/journal-v1.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async" fetchpriority="low"></picture>
+        </div>`)
+    .replace('<!-- landing:voice -->', () => renderVoice(meta.landingDreams))
+    .replace(/<!-- landing:screen:(\w+) -->/g, (_, name) => `<div class="phone-frame">${renderScreen(context, name)}</div>`)
+    .replace('<!-- landing:dreams -->', () => renderDreams(context))
     .replace('<!-- landing:symbols -->', renderSymbolIndex(context))
-    .replace('<!-- landing:sunrise -->', renderLandscape('sky'))
+    .replace('<!-- landing:sunrise -->', renderLandscape('sky') + horizon)
     .replace('<!-- landing:moonrise -->', renderLandscape('moon'))
-    .replace('<!-- landing:phone -->', phone);
+    .replace('<!-- landing:phone -->', renderScreen(context, 'dream'));
 }
 
 module.exports = { renderLanding };

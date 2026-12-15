@@ -107,3 +107,18 @@ export function toggleDay(days: Weekday[], day: Weekday): Weekday[] {
     ? selected.filter((item) => item !== day)
     : [...selected, day].sort();
 }
+
+/**
+ * Older installs stored all seven days as an empty list. When removing the
+ * last selected day, turn the schedule off and remember that single day.
+ * A later, explicit re-enable must not silently expand it into seven alerts.
+ */
+export function toggleReminderDay(schedule: ReminderSchedule, day: Weekday): ReminderSchedule {
+  const days = toggleDay(schedule.days, day);
+  return days.length ? { ...schedule, days } : { ...schedule, enabled: false };
+}
+
+export function shiftTime(hour: number, minute: number, minutes: number) {
+  const total = (hour * 60 + minute + minutes + 1440) % 1440;
+  return { hour: Math.floor(total / 60), minute: total % 60 };
+}

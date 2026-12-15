@@ -42,8 +42,17 @@ describe('requestAiConsent', () => {
     await attempt;
   });
 
-  it('never asks again a user who accepted the text naming the providers', async () => {
+  it('asks again before Google can receive a dream for analysis', async () => {
     await AsyncStorage.setItem('noctalia.aiConsent.v2', 'granted');
+    await expect(hasAiConsent()).resolves.toBe(false);
+    const attempt = requestAiConsent(t);
+    await flush();
+    answer(0);
+    await expect(attempt).resolves.toBe(false);
+  });
+
+  it('keeps acceptance of the current disclosure', async () => {
+    await AsyncStorage.setItem('noctalia.aiConsent.v3', 'granted');
     await expect(hasAiConsent()).resolves.toBe(true);
     await expect(requestAiConsent(t)).resolves.toBe(true);
     expect(Alert.alert).not.toHaveBeenCalled();
@@ -85,7 +94,7 @@ describe('requestAiConsent', () => {
     await expect(hasAiConsent()).resolves.toBe(false);
     resetAiConsentCacheForTests();
     await expect(hasAiConsent()).resolves.toBe(false);
-    await expect(AsyncStorage.getItem('noctalia.aiConsent.v2')).resolves.toBeNull();
+    await expect(AsyncStorage.getItem('noctalia.aiConsent.v3')).resolves.toBeNull();
   });
 
   it('grants nothing from a prompt answered after consent was withdrawn', async () => {
@@ -95,7 +104,7 @@ describe('requestAiConsent', () => {
     answer(1);
     await expect(attempt).resolves.toBe(false);
     await expect(hasAiConsent()).resolves.toBe(false);
-    await expect(AsyncStorage.getItem('noctalia.aiConsent.v2')).resolves.toBeNull();
+    await expect(AsyncStorage.getItem('noctalia.aiConsent.v3')).resolves.toBeNull();
   });
 });
 
@@ -123,7 +132,17 @@ describe('requestAiConsent on Android', () => {
     unregister();
     expect(show).not.toHaveBeenCalled();
     expect(Alert.alert).not.toHaveBeenCalled();
-    await expect(AsyncStorage.getItem('noctalia.aiConsent.v2')).resolves.toBe('granted');
+    await expect(AsyncStorage.getItem('noctalia.aiConsent.v3')).resolves.toBe('granted');
+  });
+
+  it.each(['withdrawn', 'granted'])('does not silently upgrade v2 Android consent (%s)', async (oldValue) => {
+    await AsyncStorage.setItem('noctalia.aiConsent.v2', oldValue);
+    const attempt = requestAiConsent(t);
+    await flush();
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    answer(0);
+    await expect(attempt).resolves.toBe(false);
+    await expect(hasAiConsent()).resolves.toBe(false);
   });
 
   it('asks again after a withdrawal in Settings, so no automatic step turns AI back on', async () => {
@@ -160,7 +179,7 @@ describe('requestAiConsent on Android', () => {
     expect(sendDream).not.toHaveBeenCalled();
     expect(write).not.toHaveBeenCalled();
     read.mockReset().mockImplementation(readStorage);
-    await expect(AsyncStorage.getItem('noctalia.aiConsent.v2')).resolves.toBe('withdrawn');
+    await expect(AsyncStorage.getItem('noctalia.aiConsent.v3')).resolves.toBe('withdrawn');
   });
 
   it('recovers from unreadable Android consent only after an explicit acceptance', async () => {
@@ -181,7 +200,7 @@ describe('requestAiConsent on Android', () => {
       respond(true);
       await expect(attempt).resolves.toBe(true);
       await flush();
-      expect(write).toHaveBeenCalledWith('noctalia.aiConsent.v2', 'granted');
+      expect(write).toHaveBeenCalledWith('noctalia.aiConsent.v3', 'granted');
       await expect(hasAiConsent()).resolves.toBe(true);
     } finally {
       unregister();
@@ -203,10 +222,10 @@ describe('requestAiConsent on Android', () => {
     finishRead(null);
     await expect(attempt).resolves.toBe(false);
     expect(Alert.alert).not.toHaveBeenCalled();
-    expect(write).not.toHaveBeenCalledWith('noctalia.aiConsent.v2', 'granted');
+    expect(write).not.toHaveBeenCalledWith('noctalia.aiConsent.v3', 'granted');
     await expect(hasAiConsent()).resolves.toBe(false);
     read.mockReset().mockImplementation(readStorage);
-    await expect(AsyncStorage.getItem('noctalia.aiConsent.v2')).resolves.toBe('withdrawn');
+    await expect(AsyncStorage.getItem('noctalia.aiConsent.v3')).resolves.toBe('withdrawn');
   });
 
   it('remembers the withdrawal across launches until the user accepts again', async () => {

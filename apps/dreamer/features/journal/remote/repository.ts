@@ -73,33 +73,41 @@ export function createJournalRepository({ getClient, now = () => Date.now() }: {
     // Every row update rotates revision_id (trg_touch_dream_revision). Scan all
     // identities for deletion detection, but transfer histories only if changed.
     const page = await readJournalPage(userId, options, 'id,revision_id', (row) => row);
-    const resolved = new Map<number, DreamAnalysis>();
+    const items = new Array<DreamAnalysis>(page.items.length);
     const missing: number[] = [];
-    for (const row of page.items) {
+    for (let i = 0; i < page.items.length; i++) {
+      const row = page.items[i];
       const dream = cached.get(row.id);
       if (row.revision_id && dream?.remoteId === row.id && dream.revisionId === row.revision_id) {
-        resolved.set(row.id, dream);
-      } else missing.push(row.id);
+        items[i] = dream;
+      } else missing.push(i);
     }
-    // A bulk change should not turn one full-page read into many detail requests.
-    if (missing.length > 100) return readJournalPage(userId, options, '*', (row) => mapRowToDream(row, now));
+    if (!missing.length) return { ...page, items };
+    // At most one extra round trip, only when it saves more than half
+    // the histories on the page. A bulk change still gets one full read.
+    const batchSize = 100;
+    if (missing.length > batchSize && (missing.length > batchSize * 2 || missing.length * 2 >= items.length)) {
+      return readJournalPage(userId, options, '*', (row) => mapRowToDream(row, now));
+    }
     try {
       // Bound URL size and never silently accept a capped/partial detail query.
-      for (let offset = 0; offset < missing.length; offset += 100) {
-        const ids = missing.slice(offset, offset + 100);
+      for (let offset = 0; offset < missing.length; offset += batchSize) {
+        const remaining = new Map(missing.slice(offset, offset + batchSize).map(i => [page.items[i].id, i]));
+        const ids = [...remaining.keys()];
         await assertJournalSession(userId);
         const { data, error } = await getClient().from(DREAMS_TABLE).select('*')
           .eq('user_id', userId).in('id', ids).limit(ids.length);
         await assertJournalSession(userId);
         if (error) throw formatError(error, 'Failed to refresh dreams from Supabase');
         if (!Array.isArray(data) || data.length !== ids.length) throw new Error('Incomplete journal detail response');
-        const remaining = new Set(ids);
         for (const row of data as unknown as SupabaseDreamRow[]) {
-          if (!remaining.delete(row.id)) throw new Error('Invalid journal detail identity');
-          resolved.set(row.id, mapRowToDream(row, now));
+          const index = remaining.get(row.id);
+          if (index === undefined) throw new Error('Invalid journal detail identity');
+          remaining.delete(row.id);
+          items[index] = mapRowToDream(row, now);
         }
       }
-      return { ...page, items: page.items.map((row) => resolved.get(row.id)!) };
+      return { ...page, items };
     } catch (error) {
       throw new JournalTraversalError(userId, options.cursor ?? null, error);
     }

@@ -6,6 +6,11 @@ import { isolateWeb } from '../web-fixtures';
 test('Lucid requires intention and experience before opening sleep settings', async ({ app, screen, browser }) => {
   await isolateWeb(browser, app);
   await openLucid(app, browser);
+  await expect(screen.getByTestId('lucid-intro-reveal')).toBeVisible();
+  await screen.getByTestId('lucid-intro-moon-right', { visible: true }).tap();
+  await expect(screen.getByTestId('lucid-intro-continue')).toBeVisible();
+  await app.screenshot('first-moment-of-awareness');
+  await screen.getByTestId('lucid-intro-continue').tap();
   const next = screen.getByRole('button', 'Continuer', { exact: true });
   await expect(next).toBeDisabled();
   await screen.getByTestId('lucid-goal-improve_recall', { visible: true }).tap();

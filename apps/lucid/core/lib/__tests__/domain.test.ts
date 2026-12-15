@@ -17,6 +17,26 @@ import type { LucidExperiment, LucidSyncEntity } from '@/apps/lucid/core/lib/mod
 describe('Lucid Trainer domain', () => {
   const NOW = 1_700_000_000_000;
 
+  it('preserves local nightly protections on guest import without syncing them', () => {
+    const state = createInitialLucidTrainerState({ now: NOW, timeZone: 'UTC' });
+    const left = {
+      ...state,
+      localNightProtection: { wakeDate: '2026-03-29', sleepIsFragile: true, hearingConcern: false },
+    };
+    const right = {
+      ...state,
+      localNightProtection: { wakeDate: '2026-03-29', sleepIsFragile: false, hearingConcern: true },
+    };
+    const merged = mergeLucidTrainerStates(left, right);
+    expect(merged.localNightProtection).toEqual({
+      wakeDate: '2026-03-29', sleepIsFragile: true, hearingConcern: true,
+    });
+    expect(getLucidSyncEntities(merged)).toEqual(getLucidSyncEntities(state));
+    const newer = { ...left, localNightProtection: { ...left.localNightProtection, wakeDate: '2026-03-30' } };
+    expect(mergeLucidTrainerStates(newer, right).localNightProtection).toEqual(newer.localNightProtection);
+    expect(mergeLucidTrainerStates(right, newer).localNightProtection).toEqual(newer.localNightProtection);
+  });
+
   it('merges program progress without losing exercises or practice dates', () => {
     const left = {
       ...createLucidProgramProgress('mild', NOW),

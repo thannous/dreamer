@@ -19,6 +19,8 @@ type Props = React.PropsWithChildren<{
 export function WorldTrainerSignature({ motion, size, children }: Props) {
   const { colors } = useTheme();
   const frameSize = size + 48;
+  // Point at 45 degrees on the orbit, independent of the screen width.
+  const orbitInset = frameSize / 2 - (frameSize / 2 - 5) / Math.SQRT2 - 3;
   const line = colors.accentLight;
   const subtle = colors.divider;
 
@@ -46,7 +48,7 @@ export function WorldTrainerSignature({ motion, size, children }: Props) {
             <View
               style={[
                 styles.dot,
-                { backgroundColor: line, right: 25, top: 25 },
+                { backgroundColor: line, right: orbitInset, top: orbitInset },
               ]}
             />
           </>

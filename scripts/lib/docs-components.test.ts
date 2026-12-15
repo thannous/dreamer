@@ -20,10 +20,12 @@ describe('docs shared components', () => {
     expect(html).toContain('<nav');
     expect(html).toContain('id="navbar"');
     expect(html).toContain('Noctalia');
-    expect(html).toContain('Ressources');
-    expect(html).toContain('Guides des rêves');
-    expect(html).toContain('Dictionnaire des rêves');
-    expect(html).toContain('À propos');
+    expect(html).toContain('>Comprendre mes rêves</a>');
+    expect(html).not.toContain('>Guides</a>');
+    expect(html).toContain('>Chercher un symbole</a>');
+    expect(html).toContain('>Guide interactif</span>');
+    expect(html).not.toContain('À propos');
+    expect(html).not.toContain('rv-open');
     expect(html).toContain('Télécharger l&#39;app');
   });
 
@@ -68,51 +70,40 @@ describe('docs shared components', () => {
     expect(html).toContain('<footer class="site-footer landing-footer');
     expect(html).toContain('Noctalia');
     expect(html).toContain('Ressources');
-    expect(html).toContain('>Blog</a>');
+    expect(html).toContain('>Comprendre mes rêves</a>');
     expect(html).toContain('>Guides</h5>');
-    expect(html).toContain('Dictionnaire des rêves');
+    expect(html).toContain('>Chercher un symbole</a>');
+    expect(html).toContain('>À propos</a>');
     expect(html).toContain('Symboles populaires');
     expect(html).toContain('Suppression de compte');
   });
 
   it.each([
-    ['en', 'Resources', 'Blog', 'Guides', 'Dream Dictionary'],
-    ['fr', 'Ressources', 'Blog', 'Guides', 'Dictionnaire des rêves'],
-    ['es', 'Recursos', 'Blog', 'Guías', 'Diccionario de sueños'],
-    ['de', 'Ressourcen', 'Blog', 'Ratgeber', 'Traumlexikon'],
-    ['it', 'Risorse', 'Blog', 'Guide', 'Dizionario dei sogni'],
-  ])(
-    'keeps the %s footer column titles distinct from their first links',
-    (lang, resourcesTitle, blogLabel, guidesTitle, dictionaryLabel) => {
-      const { createRenderContext } = require('./docs-components/context');
-      const { renderFooter } = require('./docs-components/footer');
-
-      const context = createRenderContext({
-        manifest,
-        entryId: 'page.home',
-        meta: {
-          lang,
-          layout: 'landing',
-        },
-      });
-
-      const html = renderFooter(context);
-      const columns = Array.from<RegExpMatchArray>(
-        html.matchAll(
-          /<h5 class="font-bold mb-4 text-white">([^<]+)<\/h5>\s*<ul class="space-y-2 text-sm text-gray-500">\s*<li><a [^>]*>([^<]+)<\/a>/g
-        )
-      );
-
-      expect(columns.map(([, title, firstLink]) => ({ title, firstLink }))).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ title: resourcesTitle, firstLink: blogLabel }),
-          expect.objectContaining({ title: guidesTitle, firstLink: dictionaryLabel }),
-        ])
-      );
-      expect(resourcesTitle).not.toBe(blogLabel);
-      expect(guidesTitle).not.toBe(dictionaryLabel);
-      }
-  );
+    ['fr', 'Comprendre mes rêves', 'Chercher un symbole', 'Guide interactif'],
+    ['en', 'Understand my dreams', 'Find a symbol', 'Interactive guide'],
+    ['de', 'Träume verstehen', 'Symbol suchen', 'Interaktiver Guide'],
+    ['es', 'Entender mis sueños', 'Buscar un símbolo', 'Guía interactiva'],
+    ['it', 'Capire i miei sogni', 'Cercare un simbolo', 'Guida interattiva'],
+    ['pt-br', 'Entender meus sonhos', 'Buscar um símbolo'],
+  ])('shares the available %s reading links in order across header, menu and footer', (lang, ...labels) => {
+    const { createRenderContext } = require('./docs-components/context');
+    const { renderNavigation } = require('./docs-components/navigation');
+    const { renderFooter } = require('./docs-components/footer');
+    const context = createRenderContext({ manifest, entryId: 'page.home', meta: { lang, layout: 'landing' } });
+    const header = renderNavigation(context);
+    const footer = renderFooter(context);
+    const destinations = (html: string) => Array.from(
+      html.matchAll(/<a href="([^"]+)" data-explore="[^"]+"[^>]*>([\s\S]*?)<\/a>/g),
+      ([all, href, body]) => [href, all.match(/aria-label="([^"]+)"/)?.[1] || body]
+    );
+    const links = destinations(footer);
+    expect(links.map(([, label]) => label)).toEqual(labels);
+    expect(destinations(header)).toEqual([...links, ...links]);
+    expect(header.match(/class="noctalia-medallion"/g)).toHaveLength(labels.length);
+    for (const [, title, firstLink] of footer.matchAll(/<h5[^>]*>([^<]+)<\/h5>\s*<ul[^>]*>\s*<li><a [^>]*>([^<]+)<\/a>/g)) {
+      expect(title).not.toBe(firstLink);
+    }
+  });
 
   it('keeps the landing hero special while supporting managed page heroes', () => {
     const { createRenderContext } = require('./docs-components/context');

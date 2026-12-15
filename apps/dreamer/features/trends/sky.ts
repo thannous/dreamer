@@ -3,7 +3,7 @@ import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { emotionFamilies } from '@/apps/dreamer/features/trends/model';
-import { fullMoonMorningKey, fullMoonsBetween, isFullMoonDream } from '@/apps/dreamer/core/dream/fullMoon';
+import { fullMoonMorningKey, fullMoonsBetween } from '@/apps/dreamer/core/dream/fullMoon';
 import type { EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
@@ -110,12 +110,11 @@ export function buildDreamSky(
   symbols: readonly PeriodSymbol[],
   pageOrDream: number | DreamAnalysis = 0,
 ): DreamSky {
+  // Compare timestamps to local midnight boundaries once, including 23/25-hour nights.
+  const until = endOfLocalDay(range.end);
+  const from = range.start === startOfLocalDay(range.start) ? range.start : endOfLocalDay(range.start);
   const inPeriod = dreams
-    .filter((dream) => Number.isFinite(dream.id))
-    .filter((dream) => {
-      const day = startOfLocalDay(dream.id);
-      return day >= range.start && day <= range.end;
-    })
+    .filter(dream => Number.isFinite(dream.id) && dream.id >= from && dream.id < until)
     .sort((a, b) => a.id - b.id);
   const index = typeof pageOrDream === 'number' ? -1 : inPeriod.indexOf(pageOrDream);
   const requested = typeof pageOrDream === 'number' ? pageOrDream
@@ -128,12 +127,17 @@ export function buildDreamSky(
   const start = shown.length < inPeriod.length ? startOfLocalDay(shown[0].id) : range.start;
   const end = startOfLocalDay(page > 0 ? shown[shown.length - 1].id : range.end);
   const span = Math.max(1, endOfLocalDay(end) - start);
+  // One lunar calendar serves both the rail and the silver rings. Only the rail is capped.
+  const moons = fullMoonsBetween(start - DAY, endOfLocalDay(end) + DAY)
+    .map(at => ({ at, morning: morningOf(at) }))
+    .filter(moon => moon.morning >= start && moon.morning <= end);
+  const silver = new Set(moons.map(moon => moon.morning));
   const stars = shown.map((dream) => ({
     dream,
     x: Math.min(1, Math.max(0, (dream.id - start) / span)),
     y: heightOf(dream.id),
     analyzed: isDreamAnalyzed(dream),
-    fullMoon: isFullMoonDream(dream.id),
+    fullMoon: silver.has(startOfLocalDay(dream.id)),
   }));
   const at = new Map(stars.map((star, index) => [getDreamIdentityKey(star.dream), index]));
   const constellations = symbols
@@ -148,19 +152,17 @@ export function buildDreamSky(
     .filter((constellation) => constellation.stars.length >= 2);
   // Rounded: a night the clocks change lasts 23 or 25 hours.
   const nightCount = Math.max(1, Math.round((end - start) / DAY) + 1);
-  const dreamt = new Set(inPeriod.map((dream) => startOfLocalDay(dream.id)));
   const middleOf = (day: number) => Math.min(1, Math.max(0, ((day + endOfLocalDay(day)) / 2 - start) / span));
   const nights: SkyNight[] = [];
   if (nightCount <= MAX_RAIL_NIGHTS) {
+    const dreamt = new Set(inPeriod.map(dream => startOfLocalDay(dream.id)));
     for (let day = start; day <= end; day = endOfLocalDay(day)) {
       nights.push({ x: middleOf(day), dreamt: dreamt.has(day) });
     }
   }
   // A full moon belongs to the night whose midnight is nearest; its morning must be in the
   // span, so a full moon still to come tonight is left out until its morning.
-  const fullMoons = fullMoonsBetween(start - DAY, endOfLocalDay(end) + DAY)
-    .map((at) => ({ at, morning: morningOf(at) }))
-    .filter(({ morning }) => morning >= start && morning <= end)
+  const fullMoons = moons
     .slice(-MAX_SKY_FULL_MOONS)
     .map(({ at, morning }) => ({ at, x: middleOf(morning) }));
   return {
@@ -173,7 +175,7 @@ export function buildDreamSky(
     middle: startOfLocalDay(start + span / 2),
     nightCount,
     nights,
-    todayNoted: dreamt.has(end),
+    todayNoted: inPeriod.length > 0 && inPeriod[inPeriod.length - 1].id >= end,
     todayX: middleOf(end),
     fullMoons,
   };

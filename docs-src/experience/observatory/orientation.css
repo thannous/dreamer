@@ -1,0 +1,174 @@
+/* Leave the shared navigation and the map instructions in separate rows. */
+.ob-map {
+  --ob-menu-top: calc(var(--oh-nav-height) + var(--oh-space-2));
+  --ob-caption-size: clamp(1.65rem, 2.2vw, 2.25rem);
+}
+.ob-orientation {
+  position: absolute;
+  z-index: 2;
+  left: var(--ob-edge);
+  top: var(--ob-menu-top);
+  pointer-events: none;
+  color: var(--oh-ivory);
+  text-shadow: 0 1px 4px var(--oh-ink), 0 1px 8px var(--oh-ink);
+}
+.ob-orientation::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -85% -30%;
+  background: radial-gradient(ellipse, var(--ob-wash), transparent 70%);
+}
+.ob-orientation svg { color: var(--ob-candle); }
+.ob-orientation .ob-atlas-title {
+  font-size: clamp(1.55rem, 3.2vw, 4rem);
+  min-height: 0;
+  letter-spacing: -.03em;
+}
+.ob-map .ob-orientation p {
+  margin: var(--oh-space-1) 0 0;
+  font: 400 clamp(1rem, 1.35vw, 1.35rem)/1.35 var(--oh-font-body);
+}
+.ob-location {
+  display: flex;
+  align-items: center;
+  gap: var(--oh-space-4);
+  padding-left: var(--oh-space-2);
+  margin-bottom: var(--oh-space-4);
+  font: 500 clamp(.74rem, .9vw, .95rem)/1.35 var(--oh-font-body);
+  color: var(--ob-candle);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.ob-location .ob-pin { --pin-size: var(--ob-caption-size); }
+.ob-location::after {
+  content: '';
+  flex: 0 1 4rem;
+  height: 1px;
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+.ob-map .ob-connection {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--ob-candle);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+.ob-map > .ob-spark { z-index: 3; }
+.ob-map[data-view="list"] .ob-connection { display: none; }
+.ob-map[data-view="map"] .ob-trails { opacity: .42; }
+.ob-map[data-view="map"] .ob-place[aria-pressed="true"] .ob-name { color: var(--ob-candle); }
+@media (max-width: 68rem) {
+  .ob-tools .ob-resume { width: var(--ob-tool-height); padding: 0; }
+  .ob-resume span { display: none; }
+}
+@media (max-width: 44rem) {
+  .ob-switch button { padding-inline: var(--oh-space-3); }
+  .ob-tools { gap: var(--oh-space-1); }
+}
+@media (max-width: 25rem) {
+  .ob-switch button { padding-inline: var(--oh-space-2); }
+  .ob-switch svg { display: none; }
+}
+@media (max-width: 44rem) and (orientation: portrait), (max-aspect-ratio: 4/5), (width < 30rem) {
+  .ob-map {
+    --ob-stacked: 1;
+    --ob-menu-top: var(--oh-nav-height);
+    --ob-frame-top: calc(var(--ob-menu-top) + var(--oh-space-6));
+    --ob-caption-size: 1.5rem;
+    --ob-reading-space: 18.5rem;
+  }
+  .ob-map .ob-frame, .ob-map:not([data-view="list"]) .ob-frame {
+    top: var(--ob-frame-top);
+    height: calc((100% - var(--ob-reading-space) - var(--ob-frame-top)) * 1.5);
+  }
+  .ob-scenery { mask-image: linear-gradient(transparent, black 10%); }
+  .ob-map::before {
+    background: linear-gradient(transparent calc(100% - var(--ob-reading-space) - 6rem), var(--ob-midnight) calc(100% - var(--ob-reading-space) + 2rem));
+  }
+  .ob-orientation { right: var(--ob-edge); text-align: center; }
+  .ob-map .ob-orientation p { font-size: clamp(.875rem, 3.9vw, 1.1rem); }
+  .ob-orientation .ob-atlas-title { font-size: clamp(1.35rem, 6.6vw, 2.2rem); }
+  .ob-location { margin-bottom: var(--oh-space-3); font-size: .68rem; letter-spacing: .1em; }
+  .ob-map:not([data-view="list"]) .ob-ocean .ob-name {
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%);
+    text-align: right;
+  }
+  .ob-map[data-view="list"] .ob-places { top: calc(var(--ob-menu-top) + 5rem); max-height: calc(100% - var(--ob-menu-top) - 10rem); }
+}
+@media (max-width: 23rem) {
+  .ob-location::after { display: none; }
+  .ob-location { font-size: .63rem; gap: var(--oh-space-3); }
+}
+@media (max-height: 43rem) and (orientation: portrait), (width < 30rem) and (orientation: landscape) {
+  .ob-map {
+    --ob-frame-top: calc(var(--ob-menu-top) + var(--oh-space-4));
+    --ob-reading-space: 14.5rem;
+    --ob-caption-size: 1.2rem;
+  }
+  .ob-map .ob-place { --pin-size: 1.4rem; font-size: .9rem; }
+  .ob-location { margin-bottom: var(--oh-space-2); }
+  .ob-map .ob-shelf h2 { font-size: 1.06rem; }
+  .ob-map .ob-shelf a { min-height: 2.38rem; font-size: .9rem; }
+  .ob-map:not([data-view="list"]) .ob-library .ob-name { right: 0; }
+}
+@media (min-width: 30rem) and (orientation: landscape) and (max-height: 43rem) {
+  .ob-map { --ob-menu-top: var(--oh-nav-height); --ob-caption-size: 1.2rem; }
+  .ob-location { font-size: .64rem; letter-spacing: .07em; margin-bottom: var(--oh-space-2); }
+  .ob-location::after { display: none; }
+  .ob-orientation .ob-atlas-title { font-size: 1.25rem; }
+  .ob-map .ob-orientation p { font-size: .91rem; }
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name {
+    top: 50%;
+    left: 100%;
+    right: auto;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+}
+@media (min-width: 30rem) and (orientation: landscape) and (max-height: 30rem) {
+  .ob-orientation .ob-atlas-title { display: none; }
+  .ob-explorer #navbar { padding-block: var(--oh-space-1); }
+  .ob-map { --ob-menu-top: calc(var(--oh-control) + var(--oh-space-2)); }
+  .ob-orientation { max-width: min(9rem, 25vw); }
+  .ob-map .ob-frame { top: var(--oh-space-5); }
+  .ob-map .ob-tools { gap: var(--oh-space-1); }
+  .ob-map .ob-orientation p { font-size: .8rem; line-height: 1.15; }
+  .ob-map .ob-place { --pin-size: 1.4rem; font-size: .87rem; }
+  .ob-map .ob-shelf h2 { font-size: 1rem; }
+  .ob-map .ob-shelf a { min-height: 1.85rem; font-size: .84rem; }
+  .ob-map .ob-shelf .ob-guides { bottom: var(--oh-space-2); }
+  .ob-map .ob-isles .ob-name { font-size: .85rem; }
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name em { font-size: .82rem; }
+}
+@media (min-width: 30rem) and (max-width: 39rem) and (orientation: landscape) {
+  .ob-map { --ob-edge: var(--oh-space-3); }
+  .ob-switch button { padding-inline: var(--oh-space-2); }
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name { left: 88%; top: 24%; }
+}
+@media (min-width: 30rem) and (max-width: 34rem) and (orientation: landscape) {
+  .ob-map { --ob-edge: var(--oh-space-2); }
+  .ob-map .ob-frame { top: var(--oh-space-1); }
+  .ob-map:not([data-view="list"]) .ob-isles .ob-name {
+    top: 88%;
+    max-width: 18vw;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  /* Five icon targets share the last row with the reading links. */
+  .ob-map .ob-switch button { width: var(--oh-control); font-size: 0; gap: 0; }
+  .ob-map .ob-switch svg { display: block; font-size: var(--oh-text-base); }
+  .ob-guides { width: calc(100% - 5 * var(--ob-tool-height) - 4 * var(--oh-space-1) - 3 * var(--ob-edge)); }
+}
+@media (min-aspect-ratio: 5/4) and (min-height: 43.01rem) {
+  .ob-orientation .ob-atlas-title { font-size: min(3.2vw, 3.8rem); }
+  .ob-map .ob-orientation p { font-size: min(1.3vw, 1.35rem); }
+  .ob-orientation .ob-atlas-title:lang(es) { font-size: 2.75vw; }
+}

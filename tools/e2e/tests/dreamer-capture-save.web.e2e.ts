@@ -12,7 +12,7 @@ test('capture keeps its draft after a storage failure, then saves it once across
 }, async ({ app, screen, browser }) => {
   await app.open();
   await browser.setViewport({ width: 390, height: 844 });
-  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v2', 'granted'));
+  await browser.addInitScript(() => localStorage.setItem('noctalia.aiConsent.v3', 'granted'));
   await browser.reload();
   await screen.getByTestId('btn.onboarding.intro.next').tap();
   if (process.env.EXPO_PUBLIC_ONBOARDING_FEATURE_SHEETS_ENABLED === 'true') {

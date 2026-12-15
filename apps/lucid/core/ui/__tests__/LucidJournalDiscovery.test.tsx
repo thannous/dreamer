@@ -62,7 +62,7 @@ it('falls back to the official website and leaves an unavailable link retryable'
   const open = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('unavailable'));
   render(<LucidJournalDiscovery locale="fr" />);
   fireEvent.click(await screen.findByText('Découvrir Noctalia'));
-  await screen.findByText('Noctalia n’a pas pu être ouvert. Tu peux réessayer plus tard.');
+  await screen.findByText('Noctalia n’a pas pu être ouvert. Vous pouvez réessayer plus tard.');
   expect(open.mock.calls.map(([url]) => url)).toEqual([JOURNAL_APP_URL, JOURNAL_WEBSITE_URL]);
   expect(screen.getByText('Masquer cette recommandation')).toBeTruthy();
   open.mockResolvedValue(undefined);

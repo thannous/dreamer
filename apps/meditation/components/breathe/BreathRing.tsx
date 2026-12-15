@@ -1,8 +1,10 @@
+import { Image } from 'expo-image';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { useTheme } from '@/context/ThemeContext';
+import { RING_SCALE_MIN } from '@/lib/breathing';
 import type { AccentPair } from '@/lib/types';
 
 type Props = {
@@ -27,14 +29,15 @@ export function BreathRing({ scale, accent, size }: Props) {
   // accent and stays in its palette.
   const haloColor = mode === 'light' ? colors.accent : accent[0];
 
+  // Keep the centre large enough for a two-word phase while fully exhaled.
   const ringStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.get() }],
+    transform: [{ scale: 0.8 + ((scale.get() - RING_SCALE_MIN) / (1 - RING_SCALE_MIN)) * 0.2 }],
   }));
 
   const haloStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.get() }],
     // The halo lags the rule in weight, not in time: brightest fully inhaled.
-    opacity: 0.18 + (scale.get() - 0.55) * 0.5,
+    opacity: 0.18 + (scale.get() - RING_SCALE_MIN) * 0.5,
   }));
 
   return (
@@ -58,11 +61,19 @@ export function BreathRing({ scale, accent, size }: Props) {
             width: size,
             height: size,
             borderRadius: size / 2,
-            borderWidth: 1.5,
+            borderWidth: 1,
             borderColor: colors.accent,
+            backgroundColor: colors.background + (mode === 'dark' ? '78' : 'B0'),
           },
         ]}
-      />
+      >
+        <Image
+          accessible={false}
+          source={require('@/assets/onboarding/breath-halo-v2.png')}
+          contentFit="contain"
+          style={[StyleSheet.absoluteFill, { transform: [{ scale: 1.32 }], opacity: 0.68 }]}
+        />
+      </Animated.View>
     </View>
   );
 }
