@@ -115,7 +115,6 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       sendTestID={TID.Chat.Send}
       contentMaxWidth={contentMaxWidth}
     >
-      <Composer.Footer last={hideInput}>{footer}</Composer.Footer>
       {/* With the field gone there is no reply to wait for: the card rests on the screen's foot. */}
       {hideInput ? null : (
         <Composer.Header>
@@ -140,6 +139,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
           <Composer.SendButton />
         </Composer.Body>
       )}
+      <Composer.Footer last>{footer}</Composer.Footer>
     </Composer.Root>
   );
 });

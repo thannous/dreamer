@@ -155,6 +155,9 @@ test.describe('feature sheet previews', () => {
     await expect(note).toContainText('What do you miss about that house?');
     await expect(draft).toHaveValue(words);
     await page.getByTestId('btn.recording.clearDream').click();
+    await expect(page.getByTestId('capture-clear-sheet')).toBeVisible();
+    await expect(draft).toHaveValue(words);
+    await page.getByTestId('capture-clear-confirm').click();
     await expect(draft).toHaveValue('');
     await expect(toggle).toHaveCount(0);
   });
