@@ -8,8 +8,8 @@ export function getChatDraft(key: string): ChatDraft {
   return unsentDrafts.get(key) ?? { text: '' };
 }
 
-export function getUnsentDraft(key: string): string {
-  return getChatDraft(key).text;
+export function getUnsentDraft(key: string): ChatDraft | undefined {
+  return unsentDrafts.get(key);
 }
 
 export function setUnsentDraft(key: string, text: string, suggestion?: ChatSuggestion, clientRequestId?: string): void {
