@@ -2007,6 +2007,8 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                 prominentTitle={!isCompactLandscape}
                 variant={isCompactLandscape || shortPortrait ? 'standard' : 'tab'}
                 titleKey="nav.capture_dream"
+                showSignIn={!interactionDisabled && !isPreparingRecording && !isVoiceListening
+                  && dictationIntent !== 'listening' && !captureReview && !editableCapture}
                 actions={isDesktopWeb ? [] : [{
                   icon: 'gear',
                   onPress: openQuickSettings,

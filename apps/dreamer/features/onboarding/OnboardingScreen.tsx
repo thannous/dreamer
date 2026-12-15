@@ -16,6 +16,7 @@ import { getLegalLink } from '@/shared/platform/legalLinks';
 import { Fonts } from '@/shared/design/theme';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { useOnboarding } from '@/apps/dreamer/features/onboarding/OnboardingContext';
+import { SIGN_IN_ROUTE } from '@/apps/dreamer/features/settings/accountRoutes';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getPaywallTrigger, trackProductEvent } from '@/shared/analytics/analytics';
@@ -133,6 +134,7 @@ export function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const {
     state,
+    scope,
     loading,
     error: contextError,
     transition,
@@ -951,17 +953,33 @@ export function OnboardingScreen() {
                 }}
               />
             </Animated.View>
-            <Animated.View style={introEnter(STORY.privacy)}>
+            <Animated.View style={[styles.introLinks, introEnter(STORY.privacy)]}>
               <PressableScale
                 accessibilityRole="button"
                 onPress={openPrivacy}
-                style={styles.privacyLink}
+                style={styles.introLink}
                 testID={TID.Button.OnboardingPrivacy}
               >
-                <Text style={[styles.privacyLinkText, { color: titleAccent }]}>
+                <Text style={[styles.introLinkText, { color: titleAccent }]}>
                   {t('onboarding.privacy.link')}
                 </Text>
               </PressableScale>
+              {scope === 'guest' && !isReplay ? (
+                <>
+                  <View accessible={false} style={[styles.linkDot, { backgroundColor: noctalia.text.tertiary }]} />
+                  <PressableScale
+                    accessibilityRole="link"
+                    onPress={() => router.push(SIGN_IN_ROUTE)}
+                    disabled={isLeaving || isStepTransitioning}
+                    style={styles.introLink}
+                    testID="btn.onboarding.signIn"
+                  >
+                    <Text style={[styles.introLinkText, { color: noctalia.text.secondary }]}>
+                      {t('settings.account.button.sign_in')}
+                    </Text>
+                  </PressableScale>
+                </>
+              ) : null}
             </Animated.View>
             </View>
             </Animated.View>
@@ -1288,8 +1306,10 @@ const styles = StyleSheet.create({
   signalList: { width: '100%', alignItems: 'center' },
   titleBlock: { alignItems: 'center' },
   titleAccent: { marginTop: -2 },
-  privacyLink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
-  privacyLinkText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, textDecorationLine: 'underline' },
+  introLinks: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
+  introLink: { minHeight: 44, flexShrink: 1, justifyContent: 'center', paddingHorizontal: 8 },
+  introLinkText: { fontFamily: Fonts.outfit.medium, fontSize: TypeScale.bodySm.fontSize, textAlign: 'center', textDecorationLine: 'underline' },
+  linkDot: { width: 3, height: 3, borderRadius: 2 },
   stepStage: { position: 'relative', alignSelf: 'stretch' },
   column: { width: '100%', maxWidth: 560, alignSelf: 'center' },
   copyVeil: { position: 'absolute', left: -60, right: -60, height: 560 },

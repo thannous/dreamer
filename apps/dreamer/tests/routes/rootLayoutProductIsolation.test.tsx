@@ -284,6 +284,24 @@ describe('root product composition (real root and DreamsProvider)', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('keeps the welcome sign-in form open on return from email without skipping onboarding elsewhere', async () => {
+    mockUser = null;
+    mockOnboardingStatus = 'in_progress';
+    mockPathname = '/onboarding';
+    const view = await mountStartup();
+    mockPathname = '/settings';
+    mockSearchParams = { section: 'account', auth: 'signin' };
+    await act(async () => { view.rerender(<RootLayout />); });
+    mockReplace.mockClear();
+    await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    mockSearchParams = {};
+    await act(async () => { view.rerender(<RootLayout />); });
+    await act(async () => { mockForeground?.(); jest.advanceTimersByTime(100); });
+    expect(mockReplace).toHaveBeenCalledWith('/onboarding');
+  });
+
   it('keeps guest account settings mounted while a capture is pending across foreground returns', async () => {
     mockUser = null;
     const view = await mountStartup();
