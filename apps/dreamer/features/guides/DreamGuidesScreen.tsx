@@ -6,6 +6,8 @@ import { GUIDE_READING_IDS, guideReadingStatus } from '@/apps/dreamer/features/g
 import { getGuideReadingCopy } from '@/apps/dreamer/features/guides/readingCopy';
 import { retryGuideReading } from '@/apps/dreamer/features/guides/readingStore';
 import { DreamGuideCard } from '@/apps/dreamer/features/guides/DreamGuideCard';
+import { dreamFilmsAvailable } from './films/availability';
+import { DreamFilms } from './films/DreamFilms';
 import { BOOK_MEASURE } from '@/apps/dreamer/features/journal/ui/JournalBook';
 import { DreamerArtworkWindow } from '@/shared/ui/DreamerBackground';
 import { IconSymbol } from '@/shared/ui/icon-symbol';
@@ -126,6 +128,7 @@ export function DreamGuidesScreen() {
               <Text accessibilityRole="alert" style={[styles.dictionaryBody, { color: noctalia.text.secondary }]}>{readingCopy.pending}</Text>
               <Pressable accessibilityRole="button" onPress={() => { void retryGuideReading(reading.scope); }} style={styles.readingAction}><Text style={{ color: noctalia.accent.text }}>{readingCopy.retry}</Text></Pressable>
             </View> : null}
+            {dreamFilmsAvailable() && <DreamFilms key={reading.scope} language={language} />}
             <View>
               <Text accessibilityRole="header" style={[styles.sectionLabel, { color: noctalia.accent.text }]}>
                 {copy.practicalLabel}

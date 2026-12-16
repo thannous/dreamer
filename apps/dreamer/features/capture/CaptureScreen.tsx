@@ -18,6 +18,8 @@ import { useCaptureConversation } from '@/apps/dreamer/features/capture/conversa
 import { useCaptureSave } from '@/apps/dreamer/features/capture/useCaptureSave';
 import { useCaptureReviewPreparation } from '@/apps/dreamer/features/capture/useCaptureReviewPreparation';
 import { useRecordingDraftScope } from '@/apps/dreamer/features/capture/draft/useRecordingDraftScope';
+import { dreamFilmsAvailable } from '@/apps/dreamer/features/guides/films/availability';
+import { getFilmCopy } from '@/apps/dreamer/features/guides/films/copy';
 import { RecordingTextInput } from '@/apps/dreamer/features/capture/ui/RecordingTextInput';
 import { RecordingDraftProgress } from '@/apps/dreamer/features/capture/ui/RecordingDraftProgress';
 import { RecordingDraftHydrationNotice } from '@/apps/dreamer/features/capture/ui/RecordingDraftHydrationNotice';
@@ -168,7 +170,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   // the status bar, only the part outside our own safe area is missing from layout.
   const keyboardOffset = Platform.OS === 'android' ? Math.max(0, (StatusBar.currentHeight ?? 0) - insets.top) : 0;
   const { width: viewportWidth, height: viewportHeight } = useContentWindow();
-  const recordingParams = useLocalSearchParams<RecordingRouteParams>();
+  const recordingParams = useLocalSearchParams<RecordingRouteParams & { film?: string | string[] }>();
   const parsedRecordingParams = useMemo(
     () => parseRecordingRouteParams(recordingParams),
     [recordingParams]
@@ -326,6 +328,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   const [appliedRouteEntries, setAppliedRouteEntries] = useState<ReadonlySet<string>>(() => new Set());
   const [appliedEntry, setAppliedEntry] = useState<{
     intent: NonNullable<typeof resolvedRecordingEntryIntent>; clearParams: boolean;
+    film?: 'memory' | 'patterns';
   } | null>(null);
   const [doorNote, setDoorNote] = useState<{ entryId: string; association: DoorAssociation; folded: boolean }>();
   const toggleDoorNote = useCallback(() => {
@@ -437,6 +440,11 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
   }, [onboardingScope]);
 
   const trimmedTranscript = useMemo(() => transcript.trim(), [transcript]);
+  // Only an empty, restored editor can show the prompt. It never becomes draft content.
+  const film = appliedEntry?.film;
+  const filmHint = film && isHydrated && !transcript && captureIntent === 'fresh'
+    ? getFilmCopy(language).captureHints[film]
+    : undefined;
   const interactionDisabled = isSaveLocked || isFormatting || isLeavingReview || isRestartingCapture || !isHydrated;
   const isCompactLandscape = viewportWidth > viewportHeight && viewportHeight < 600;
   const hasSaveableContent = useMemo(() => isTranscriptSaveable(captureReview?.text ??
@@ -1533,8 +1541,12 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     }
 
     setAppliedRouteEntries(nextApplied);
+    const { film: requestedFilm } = recordingParams;
     setAppliedEntry({
       intent: resolvedRecordingEntryIntent,
+      film: (requestedFilm === 'memory' || requestedFilm === 'patterns')
+        && parsedRecordingParams.intent === 'fresh' && parsedRecordingParams.mode === 'text' && dreamFilmsAvailable()
+        ? requestedFilm : undefined,
       clearParams: resolvedRecordingEntryIntent.origin === 'route'
         || !!parsedRecordingParams.entryId || !!parsedRecordingParams.mode,
     });
@@ -1546,6 +1558,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     if (appliedEntry.intent.mode) initialRouteModeRef.current = appliedEntry.intent.mode;
     if (appliedEntry.clearParams) {
       router.setParams({
+        film: undefined,
         entryId: undefined,
         intent: undefined,
         source: undefined,
@@ -2134,8 +2147,9 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
                   placeholder={
                     captureIntent === 'remembered'
                       ? t('recording.remembered.placeholder')
-                      : t('recording.placeholder')
+                      : filmHint ?? t('recording.placeholder')
                   }
+                  inputAccessibilityLabel={filmHint}
                   autoFocus={false}
                   onSwitchToVoice={handleVoiceCapturePress}
                   onEditTranscript={switchToTextMode}

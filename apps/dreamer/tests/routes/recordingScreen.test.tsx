@@ -8,6 +8,7 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { decodeCaptureDraft, encodeCaptureDraft, encodeCaptureReview } from '@/apps/dreamer/features/capture/draft/reviewDraft';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { isInitialDreamCategorizationPending } from '@/apps/dreamer/features/capture/initialDreamCategorization';
+import { getFilmCopy } from '@/apps/dreamer/features/guides/films/copy';
 import { TID } from '@/shared/platform/testIDs';
 
 // Decorative artwork; expo-image needs a native view the test runtime does not provide.
@@ -58,10 +59,15 @@ let mockQuotaState = { tier: 'free' as 'guest' | 'free' | 'plus', loading: false
 let mockCurrentUser: { id: string } | null = { id: 'user-1' };
 let mockDreams: DreamAnalysis[] = [];
 let mockMemoryEntry = false;
+let mockRecordingParams: Record<string, string | string[]> = {};
+let mockFilmsAvailable = false;
 let mockPendingRecordingIntent: {
   entryId: string;
-  savedDreamId: number;
+  savedDreamId?: number;
   phase: string;
+  intent?: 'remembered';
+  source?: 'onboarding';
+  postSave?: 'confirm_analysis';
 } | null = null;
 let mockTransitionOnboarding = jest.fn().mockResolvedValue(undefined);
 let mockPlatformOS: 'android' | 'ios' | 'web' = 'web';
@@ -126,7 +132,11 @@ jest.doMock('expo-router', () => ({
     setParams: jest.fn(),
   },
   useFocusEffect: mockUseFocusEffect,
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockRecordingParams,
+}));
+
+jest.doMock('@/apps/dreamer/features/guides/films/availability', () => ({
+  dreamFilmsAvailable: () => mockFilmsAvailable,
 }));
 
 jest.doMock('react-native', () => {
@@ -365,6 +375,8 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
         onClear,
         showVoiceHint,
         voiceStatus,
+        placeholder,
+        inputAccessibilityLabel,
         value,
         inputTestID = TID.Input.DreamTranscript,
       }: {
@@ -378,6 +390,8 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
         onClear?: () => void;
         showVoiceHint?: boolean;
         voiceStatus?: string;
+        placeholder?: string;
+        inputAccessibilityLabel?: string;
         value: string;
         inputTestID?: string;
       },
@@ -390,6 +404,8 @@ jest.doMock('@/apps/dreamer/features/capture/ui/RecordingTextInput', () => {
         <textarea
           ref={ref}
           data-testid={inputTestID}
+          placeholder={placeholder}
+          aria-label={inputAccessibilityLabel}
           disabled={disabled}
           onChange={(event) => onChange(event.currentTarget.value)}
           onSelect={(event) => onSelectionChange?.({ nativeEvent: { selection: {
@@ -700,18 +716,11 @@ jest.doMock('@/shared/platform/logger', () => ({
 }));
 
 jest.doMock('@/apps/dreamer/features/onboarding/state', () => ({
-  parseRecordingRouteParams: () => ({
-    entryId: null,
-    intent: null,
-    mode: null,
-    postSave: null,
-    replayGuide: false,
-    source: null,
-  }),
+  parseRecordingRouteParams: jest.requireActual('@/apps/dreamer/features/onboarding/state').parseRecordingRouteParams,
   resolvePendingAnalysisRestart: () => 'none',
-  resolveRecordingEntryIntent: () => mockMemoryEntry ? {
+  resolveRecordingEntryIntent: (...args: unknown[]) => mockMemoryEntry ? {
     entryId: 'memory-entry', source: 'journal', origin: 'route', intent: 'remembered', mode: 'text',
-  } : null,
+  } : jest.requireActual('@/apps/dreamer/features/onboarding/state').resolveRecordingEntryIntent(...args),
 }));
 
 jest.doMock('@/apps/dreamer/features/capture/activation', () => ({
@@ -990,6 +999,8 @@ describe('Recording screen', () => {
     mockQuotaState = { tier: 'free', loading: false, error: null, usage: { analysis: { used: 0, limit: 3, remaining: 3 } } };
     mockDreams = [];
     mockMemoryEntry = false;
+    mockRecordingParams = {};
+    mockFilmsAvailable = false;
     mockPendingRecordingIntent = null;
     mockTransitionOnboarding = jest.fn().mockResolvedValue(undefined);
     mockPlatformOS = 'web';
@@ -1703,6 +1714,66 @@ describe('Recording screen', () => {
       expect(screen.getByTestId('recording-composer').getAttribute('data-layout')).toBe('textFirst');
       expect(mockSaveInputModePreference).toHaveBeenCalledWith('text', 'guest');
     });
+  });
+
+  it.each(['memory', 'patterns'])('shows a localized hint after the %s film without starting a draft', async (film: 'memory' | 'patterns') => {
+    mockFilmsAvailable = true;
+    mockRecordingParams = { film, mode: 'text', intent: 'fresh' };
+    mockGetInputModePreference.mockResolvedValue('voice');
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    const editor = screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement;
+    const hint = getFilmCopy('fr').captureHints[film];
+    expect(editor.placeholder).toBe(hint);
+    expect(editor.getAttribute('aria-label')).toBe(hint);
+    expect(editor.value).toBe('');
+    expect((getCaptureSaveAction() as HTMLButtonElement).disabled).toBe(true);
+    await advancePastAutosaveWindow();
+    expect(mockSaveTranscript).not.toHaveBeenCalled();
+    expect(mockSaveInputModePreference).not.toHaveBeenCalled();
+  });
+
+  it('keeps the film hint after consuming the route even with an older onboarding intent', async () => {
+    mockFilmsAvailable = true;
+    mockPendingRecordingIntent = {
+      entryId: 'earlier', phase: 'capture', intent: 'remembered', source: 'onboarding', postSave: 'confirm_analysis',
+    };
+    mockRecordingParams = { film: 'memory', mode: 'text', intent: 'fresh' };
+    const { rerender } = render(<RecordingScreen />);
+    await awaitEditorReady();
+    mockRecordingParams = {};
+    rerender(<RecordingScreen />);
+    const editor = screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement;
+    expect(editor.placeholder).toBe(getFilmCopy('fr').captureHints.memory);
+    expect(editor.value).toBe('');
+    expect(mockTransitionOnboarding).not.toHaveBeenCalled();
+  });
+
+  it('restores a draft unchanged when arriving from a film', async () => {
+    mockFilmsAvailable = true;
+    mockRecordingParams = { film: 'memory', mode: 'text', intent: 'fresh' };
+    mockGetSavedTranscript.mockResolvedValue('Une forêt bleue');
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    const editor = screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement;
+    expect(editor.value).toBe('Une forêt bleue');
+    expect(editor.placeholder).toBe('recording.placeholder');
+    await advancePastAutosaveWindow();
+    expect(mockSaveTranscript).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [false, { film: 'memory', mode: 'text', intent: 'fresh' }],
+    [true, { film: 'meaning', mode: 'text', intent: 'fresh' }],
+    [true, { film: ['memory', 'patterns'], mode: 'text', intent: 'fresh' }],
+    [true, { film: 'patterns', intent: 'fresh' }],
+    [true, {}],
+  ])('keeps the normal hint with film eligibility %s and params %j', async (available: boolean, params: typeof mockRecordingParams) => {
+    mockFilmsAvailable = available;
+    mockRecordingParams = params;
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.getByTestId(TID.Input.DreamTranscript).getAttribute('placeholder')).toBe('recording.placeholder');
   });
 
   it('keeps the save button visible and disabled for empty or whitespace drafts', async () => {
