@@ -95,7 +95,7 @@
 <h2 class="font-serif text-2xl text-dream-cream mb-3">Atrapa el sueño antes de que la mañana lo borre</h2>
 <p>Cuenta en voz alta el sueño y la noche, o escríbelos. Noctalia los transcribe y los guarda en tu diario: podrás releer tus sueños de ola de calor uno al lado del otro y ver qué vuelve cuando las noches refrescan.</p>
 <p><a class="inline-flex items-center justify-center gap-2 rounded-full bg-dream-salmon px-6 py-3 text-sm font-semibold text-dream-dark hover:bg-dream-cream transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=ola-calor-sueno-suenos_es" rel="nofollow noopener noreferrer" target="_blank">Descargar Noctalia en Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a></p>
-<p class="text-xs text-purple-300/70 mt-3">Disponible en Android (Google Play) · Próximamente en el App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 <h2>Preguntas frecuentes</h2>
 <details class="glass-panel rounded-xl p-5 border border-white/10 my-3"><summary class="font-semibold text-dream-cream cursor-pointer">¿Por qué siento que sueño más cuando hace calor?</summary><p class="mt-3">Probablemente no sueñas más. Te despiertas más a menudo y cada despertar puede atrapar un sueño en curso, así que por la mañana te quedan más fragmentos.</p></details>

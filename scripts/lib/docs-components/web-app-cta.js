@@ -58,7 +58,11 @@ function insertBlogWebAppCta(bodyHtml, moduleHtml) {
 }
 
 function renderBlogWebAppCtaModule({ bodyHtml, lang, locale, pageId, pagePath }) {
-  return insertBlogWebAppCta(bodyHtml, renderBlogWebAppCta({ lang, locale, pageId, pagePath }));
+  const article = String(bodyHtml || '').replace('<!-- blog:iphone -->', () => {
+    if (!locale?.iphoneStore) throw new Error(`Missing App Store label for ${lang}`);
+    return `<p class="mt-3"><a${conversionLinkAttributes(pagePath, 'article', 'ios')} class="inline-flex items-center gap-2 px-5 py-3 glass-button rounded-full text-sm font-bold text-dream-cream" href="${siteConfig.storeLinks.iphoneBase}" rel="nofollow noopener noreferrer" target="_blank"><i data-lucide="smartphone" class="w-4 h-4"></i> ${escapeHtml(locale.iphoneStore)}</a></p>`;
+  });
+  return insertBlogWebAppCta(article, renderBlogWebAppCta({ lang, locale, pageId, pagePath }));
 }
 
 module.exports = {

@@ -95,7 +95,7 @@
 <h2 class="font-serif text-2xl text-dream-cream mb-3">Catch the dream before the morning erases it</h2>
 <p>Say the dream and the night out loud, or type them. Noctalia transcribes them and keeps them in your journal, so you can read your heatwave dreams side by side and see what comes back once the nights cool down.</p>
 <p><a class="inline-flex items-center justify-center gap-2 rounded-full bg-dream-salmon px-6 py-3 text-sm font-semibold text-dream-dark hover:bg-dream-cream transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=heatwave-sleep-dreams_en" rel="nofollow noopener noreferrer" target="_blank">Get Noctalia on Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a></p>
-<p class="text-xs text-purple-300/70 mt-3">Available now on Android (Google Play) · Coming soon to the App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 <h2>FAQ</h2>
 <details class="glass-panel rounded-xl p-5 border border-white/10 my-3"><summary class="font-semibold text-dream-cream cursor-pointer">Why do I feel like I dream more when it is hot?</summary><p class="mt-3">You probably do not dream more. You wake more often, and each waking can catch a dream in progress, so more fragments stay with you in the morning.</p></details>

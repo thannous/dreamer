@@ -95,7 +95,7 @@
 <h2 class="font-serif text-2xl text-dream-cream mb-3">Gardez le rêve avant que la matinée l'efface</h2>
 <p>Racontez le rêve et la nuit à voix haute, ou tapez-les. Noctalia les transcrit et les range dans votre journal : vous pouvez relire vos rêves de canicule côte à côte et voir ce qui revient quand les nuits se rafraîchissent.</p>
 <p><a class="inline-flex items-center justify-center gap-2 rounded-full bg-dream-salmon px-6 py-3 text-sm font-semibold text-dream-dark hover:bg-dream-cream transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=canicule-sommeil-reves_fr" rel="nofollow noopener noreferrer" target="_blank">Télécharger Noctalia sur Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a></p>
-<p class="text-xs text-purple-300/70 mt-3">Disponible sur Android (Google Play) · Bientôt sur l’App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 <h2>Questions fréquentes</h2>
 <details class="glass-panel rounded-xl p-5 border border-white/10 my-3"><summary class="font-semibold text-dream-cream cursor-pointer">Pourquoi ai-je l'impression de rêver davantage quand il fait chaud ?</summary><p class="mt-3">Vous ne rêvez probablement pas davantage. Vous vous réveillez plus souvent, et chaque réveil peut saisir un rêve en cours : plus de fragments restent donc en mémoire au matin.</p></details>

@@ -95,7 +95,7 @@
 <h3 class="font-serif text-lg text-dream-cream mb-2">Note how the night felt, not only the plot</h3>
 <p class="text-sm text-gray-400 mb-4">In Noctalia, tell your dream out loud as soon as you wake up: it is transcribed and saved in your journal. Add a word on how vivid it was and how rested you feel, then read your nights side by side.</p>
 <a class="inline-flex items-center gap-2 px-6 py-3 bg-dream-salmon text-dream-dark rounded-full text-sm font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=vivid-dreams-restful-sleep_en" rel="nofollow noopener noreferrer" target="_blank">Get Noctalia on Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a>
-<p class="text-xs text-purple-300/70 mt-3">Available now on Android (Google Play) · Coming soon to the App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 </div>
 </aside>

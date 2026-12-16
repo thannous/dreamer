@@ -95,7 +95,7 @@
 <h2 class="font-serif text-2xl text-dream-cream mb-3">Ferma il sogno prima che la mattina lo cancelli</h2>
 <p>Racconta a voce il sogno e la notte, oppure scrivili. Noctalia li trascrive e li conserva nel tuo diario: potrai rileggere fianco a fianco i sogni delle notti di caldo e vedere cosa ritorna quando le notti rinfrescano.</p>
 <p><a class="inline-flex items-center justify-center gap-2 rounded-full bg-dream-salmon px-6 py-3 text-sm font-semibold text-dream-dark hover:bg-dream-cream transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=it&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=ondata-calore-sonno-sogni_it" rel="nofollow noopener noreferrer" target="_blank">Scarica Noctalia su Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a></p>
-<p class="text-xs text-purple-300/70 mt-3">Disponibile su Android (Google Play) · Presto su App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 <h2>Domande frequenti</h2>
 <details class="glass-panel rounded-xl p-5 border border-white/10 my-3"><summary class="font-semibold text-dream-cream cursor-pointer">Perché mi sembra di sognare di più quando fa caldo?</summary><p class="mt-3">Probabilmente non sogni di più. Ti svegli più spesso, e ogni risveglio può catturare un sogno in corso: così al mattino ti restano più frammenti.</p></details>

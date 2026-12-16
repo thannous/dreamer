@@ -226,7 +226,7 @@ Bewahre deine Träume in Noctalia auf, per Sprache oder schriftlich, zusammen mi
 <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=de&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=traumkontrolle-problemloesung_de" rel="nofollow noopener noreferrer" target="_blank">
                     Noctalia bei Google Play laden <i class="w-5 h-5" data-lucide="arrow-right"></i>
                 </a>
-<p class="text-xs text-purple-300/70 mt-4">Jetzt für Android (Google Play) · Bald im App Store (iOS)</p>
+<!-- blog:iphone -->
 </aside>
 <!-- FAQ Section -->
 <section class="mt-16">
