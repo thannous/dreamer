@@ -228,6 +228,27 @@ describe('metro native stubs', () => {
     }
   });
 
+  it('only replaces the Dreamer Markdown reader in a local mock Expo Go preview', () => {
+    const request = 'react-native-enriched-markdown';
+    const reader = { originModulePath: path.join(ROOT, 'apps/dreamer/core/ui/MarkdownText.tsx'), dev: true };
+    const mock = { EXPO_PUBLIC_MOCK_MODE: 'true' };
+    const go = ['node', 'expo', 'start', '--go'];
+    for (const platform of NATIVE) {
+      expect(resolveNativeStub(request, platform, mock, reader, go))
+        .toEqual({ type: 'sourceFile', filePath: SHIMS.expoGoMarkdown });
+    }
+    expect(resolveNativeStub(request, 'web', mock, reader, go)).toBeNull();
+    expect(resolveNativeStub(request, 'android', mock, { ...reader, dev: false }, go)).toBeNull();
+    expect(resolveNativeStub(request, 'android', mock, fromDev('some-other-importer/index.js'), go)).toBeNull();
+    for (const env of [{}, { ...mock, EAS_BUILD: 'true' }, { ...mock, NOCTALIA_APP_VARIANT: 'lucid' },
+      { ...mock, EXPO_PUBLIC_APP_VARIANT: 'lucid-trainer' }]) {
+      expect(resolveNativeStub(request, 'android', env, reader, go)).toBeNull();
+    }
+    for (const args of [['start'], ['start', '--dev-client'], ['export', '--go']]) {
+      expect(resolveNativeStub(request, 'android', mock, reader, ['node', 'expo', ...args])).toBeNull();
+    }
+  });
+
   // The specifiers come from the installed index, so a package update that
   // rewrites its imports (1.2.0 dropped `.js` from the editor's) fails here.
   it('limits the native enriched-markdown editor rule to the native entry', () => {
