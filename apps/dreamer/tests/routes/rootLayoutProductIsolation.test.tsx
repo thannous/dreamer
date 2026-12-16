@@ -3,8 +3,13 @@ import React from 'react';
 import { URL as NodeURL } from 'node:url';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { clearReturnToPaywallIntent, requestReturnToPaywallIntent } from '@/shared/auth/navigationIntents';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 
 let mockPlatform = 'ios';
+let mockMode: 'light' | 'dark' = 'dark';
+const mockWindowBackground = jest.fn(async (_color: string) => {});
+const mockStatusBar = jest.fn();
+const mockTopInset = jest.fn();
 const mockReportRuntimeIdentity = jest.fn();
 let mockUser: { id: string } | null = null;
 let mockPathname = '/recording';
@@ -34,10 +39,18 @@ const mockChildren = ({ children }: React.PropsWithChildren) => <>{children}</>;
 let mockAuthProviderProps: Record<string, unknown> = {};
 
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-keyboard-controller/src/animated', () => ({
+  KeyboardProvider: ({ children, statusBarTranslucent }: React.PropsWithChildren<{ statusBarTranslucent?: boolean }>) => {
+    mockTopInset(statusBarTranslucent);
+    return <>{children}</>;
+  },
+}));
+jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: (color: string) => mockWindowBackground(color) }));
 jest.mock('@/apps/dreamer/core/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
 jest.mock('react-native', () => ({
   ...jest.requireActual('@/tests/react-native-stub'),
-  StatusBar: () => null,
+  NativeModules: { KeyboardController: {} },
+  StatusBar: ({ barStyle }: { barStyle: string }) => { mockStatusBar(barStyle); return null; },
   Platform: { get OS() { return mockPlatform; } },
   LogBox: { ignoreLogs: jest.fn() },
   InteractionManager: { runAfterInteractions: (fn: () => void) => { fn(); return { cancel: jest.fn() }; } },
@@ -65,7 +78,7 @@ jest.mock('@/shared/platform/appVariant', () => ({ isLucidTrainer: false }));
 jest.mock('@/shared/auth/AuthContext', () => ({ AuthProvider: (props: React.PropsWithChildren) => { mockAuthProviderProps = props; return mockChildren(props); }, useAuth: () => ({ user: mockUser, loading: false }) }));
 jest.mock('@/apps/dreamer/features/onboarding/OnboardingContext', () => ({ OnboardingProvider: (props: React.PropsWithChildren) => mockChildren(props), useOnboarding: () => ({ loading: false, persisting: mockOnboardingPersisting, scope: mockUser ? `user:${mockUser.id}` : 'guest', state: { status: mockOnboardingStatus, selectedPath: mockOnboardingPath, pendingRecordingIntent: mockPendingRecordingIntent } }) }));
 jest.mock('@/shared/i18n/LanguageContext', () => ({ LanguageProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
-jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: 'dark' }) }));
+jest.mock('@/shared/design/ThemeContext', () => ({ ThemeProvider: (props: React.PropsWithChildren) => mockChildren(props), useTheme: () => ({ mode: mockMode }) }));
 jest.mock('@/shared/subscription/SubscriptionContext', () => ({ SubscriptionProvider: (props: React.PropsWithChildren) => mockChildren(props) }));
 jest.mock('@/apps/dreamer/features/journal/useDreamJournal', () => ({ useDreamJournal: () => mockJournal() }));
 jest.mock('@/shared/subscription/useSubscriptionInitialize', () => ({ useSubscriptionInitialize: jest.fn() }));
@@ -143,6 +156,7 @@ describe('root product composition (real root and DreamsProvider)', () => {
     jest.useFakeTimers(); jest.clearAllMocks();
     mockSplashDone = false; mockFinishSplash = undefined;
     mockPlatform = 'ios';
+    mockMode = 'dark';
     mockReportRuntimeIdentity.mockReset();
     mockGetScheduled.mockResolvedValue([]);
     mockPathname = '/recording'; mockSearchParams = {}; mockAuthReturn = null;
@@ -153,6 +167,41 @@ describe('root product composition (real root and DreamsProvider)', () => {
     require('react-native').Linking.getInitialURL.mockResolvedValue(null);
   });
   afterEach(() => { cleanup(); jest.useRealTimers(); });
+
+  // Web screenshots do not include Android's window behind the clock and battery.
+  it('keeps the Android status bar transparent and the icons readable through theme changes and night scenes', async () => {
+    mockPlatform = 'android';
+    mockUser = null;
+    const view = await mountStartup();
+    const expectBars = (mode: 'light' | 'dark') => {
+      expect(mockTopInset).toHaveBeenLastCalledWith(true);
+      expect(mockWindowBackground).toHaveBeenLastCalledWith(getNoctaliaPalette(mode).background);
+      expect(mockStatusBar).toHaveBeenLastCalledWith(mode === 'dark' ? 'light-content' : 'dark-content');
+    };
+    expectBars('dark');
+    mockMode = 'light';
+    view.rerender(<RootLayout />);
+    expectBars('light');
+    for (const path of ['/sleep-sounds', '/onboarding']) {
+      mockPathname = path;
+      view.rerender(<RootLayout />);
+      expectBars('dark');
+      mockPathname = '/recording';
+      view.rerender(<RootLayout />);
+      expectBars('light');
+    }
+    mockMode = 'dark';
+    view.rerender(<RootLayout />);
+    expectBars('dark');
+  });
+
+  it.each(['ios', 'web'])('leaves the native window background alone on %s', async (platform) => {
+    mockPlatform = platform;
+    mockUser = null;
+    await mountStartup();
+    expect(mockWindowBackground).not.toHaveBeenCalled();
+    expect(mockTopInset).toHaveBeenLastCalledWith(undefined);
+  });
 
   // A visual E2E cannot inspect the native Observe call or hold the splash after
   // route readiness. Keep that counterexample here using the real root lifecycle.

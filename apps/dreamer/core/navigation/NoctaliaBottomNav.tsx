@@ -48,7 +48,7 @@ type NoctaliaBottomNavProps = {
   onCapturePress?: () => void;
   /** What that press does now, for screen readers (focus the text, start or stop dictation). */
   capturePressHint?: string;
-  onBarLayout?: (event: LayoutChangeEvent) => void;
+  onBarHeightChange?: (occupiedHeight: number) => void;
 };
 
 /**
@@ -132,7 +132,7 @@ export function NoctaliaBottomNav({
   addDreamIcon = 'pencil',
   onCapturePress,
   capturePressHint,
-  onBarLayout,
+  onBarHeightChange,
 }: NoctaliaBottomNavProps) {
   const { colors, mode } = useTheme();
   const noctalia = useMemo(() => getNoctaliaDesignTokens(colors, mode), [colors, mode]);
@@ -155,13 +155,11 @@ export function NoctaliaBottomNav({
   const iconSlotSize = getIconSlotSize(navigationLayout);
   const captureAction = getCaptureAction(navigationLayout);
   const captureOverhang = getCaptureOverhang(navigationLayout);
-  // Callers keep content above the bar; report the raised Capture action's top as the bar's top.
-  const handleBarLayout = onBarLayout && captureOverhang
-    ? (event: LayoutChangeEvent) => onBarLayout({
-      ...event,
-      nativeEvent: { ...event.nativeEvent, layout: { ...event.nativeEvent.layout, y: event.nativeEvent.layout.y - captureOverhang } },
-    })
-    : onBarLayout;
+  // With a transparent status bar, the layout can start above Android's reported
+  // window. Measure from the bottom without mixing those coordinate systems.
+  const handleBarLayout = onBarHeightChange && ((event: LayoutChangeEvent) => {
+    onBarHeightChange(Math.ceil(event.nativeEvent.layout.height + floatingBottomInset + captureOverhang));
+  });
   const horizontalLayout = getTabBarHorizontalLayout(width);
 
   const barClassName = [

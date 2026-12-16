@@ -10,6 +10,7 @@ import { useLocales } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { Stack, router, useGlobalSearchParams, useNavigationContainerRef, usePathname, useRootNavigationState, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { setBackgroundColorAsync } from 'expo-system-ui';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Linking, LogBox, NativeModules, Platform, StatusBar } from 'react-native';
 import { NavigationBar } from '@zoontek/react-native-navigation-bar';
@@ -39,6 +40,7 @@ import { OnboardingProvider, useOnboarding } from '@/apps/dreamer/features/onboa
 import { StartupRouteProvider } from '@/shared/platform/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
 import { ThemeProvider, useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useAppState } from '@/shared/platform/useAppState';
 import { useAuthReturnIntent } from '@/shared/auth/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/shared/platform/useSplashFailsafe';
@@ -219,7 +221,7 @@ if (__DEV__) {
 
 // The package index re-exports every keyboard component; require only the
 // provider (deep path checked by lib/__tests__/keyboardControllerPaths.test.ts).
-const KeyboardProviderComponent: React.ComponentType<React.PropsWithChildren> =
+const KeyboardProviderComponent: React.ComponentType<React.PropsWithChildren<{ statusBarTranslucent?: boolean }>> =
   Platform.OS !== 'web' && NativeModules?.KeyboardController
     ? // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('react-native-keyboard-controller/src/animated').KeyboardProvider
@@ -854,7 +856,10 @@ function RootLayoutNav({
     user,
   ]);
 
-  return <RootNavigator mode={mode} nonCriticalStartupEnabled={nonCriticalStartupEnabled} />;
+  // Both screens always paint a night scene, even with a light journal.
+  const nightScene = pathname === '/onboarding' || pathname === '/sleep-sounds';
+  const windowMode = Platform.OS === 'android' && nightScene ? 'dark' : mode;
+  return <RootNavigator mode={windowMode} nonCriticalStartupEnabled={nonCriticalStartupEnabled} />;
 }
 
 /**
@@ -870,9 +875,17 @@ const RootNavigator = memo(function RootNavigator({
   mode: ReturnType<typeof useTheme>['mode'];
   nonCriticalStartupEnabled: boolean;
 }) {
+  // The gesture area can still expose the window below the React surface.
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      void setBackgroundColorAsync(getNoctaliaPalette(mode).background).catch(() => {});
+    }
+  }, [mode]);
+
   return (
     <NavigationThemeProvider value={mode === 'dark' ? DarkTheme : DefaultTheme}>
-      <KeyboardProviderComponent>
+      {/* Let the artwork reach the clock. Screens already inset their controls. */}
+      <KeyboardProviderComponent statusBarTranslucent={Platform.OS === 'android' ? true : undefined}>
         <JournalRuntime>
           {/* Startup redirects happen behind the custom splash. Disabling that
               one native transition avoids scheduling transition work for a

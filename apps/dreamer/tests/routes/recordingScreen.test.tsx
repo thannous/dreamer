@@ -72,7 +72,7 @@ let mockBottomInset = 0;
 let mockTopInset = 0;
 let mockFontScale = 1;
 let mockFooterLayout: ((event: any) => void) | undefined;
-let mockBottomNavLayout: ((event: any) => void) | undefined;
+let mockBottomNavHeight: ((height: number) => void) | undefined;
 let mockInSideColumn = false;
 let mockSideColumnBar: {
   onSelect: (key: string) => void;
@@ -320,8 +320,8 @@ jest.doMock('@/apps/dreamer/core/navigation/NoctaliaBottomNav', () => ({
     stats: '/(tabs)/statistics',
     explore: '/(tabs)/explore',
   },
-  NoctaliaBottomNav: ({ onBarLayout, onCapturePress }: { onBarLayout?: (event: any) => void; onCapturePress?: () => void }) => {
-    mockBottomNavLayout = onBarLayout;
+  NoctaliaBottomNav: ({ onBarHeightChange, onCapturePress }: { onBarHeightChange?: (height: number) => void; onCapturePress?: () => void }) => {
+    mockBottomNavHeight = onBarHeightChange;
     return <div data-testid="recording-bottom-nav" onClick={onCapturePress} />;
   },
 }));
@@ -823,7 +823,7 @@ describe('Recording screen', () => {
         mockViewportHeight = height;
         view.rerender(<RecordingScreen />);
         const navHeight = getBottomNavigationLayout(width, height, scale).barHeight;
-        act(() => mockBottomNavLayout?.({ nativeEvent: { layout: { y: height - navHeight - 24 } } }));
+        act(() => mockBottomNavHeight?.(navHeight + 24));
         const scroll = screen.getByTestId(TID.Screen.Recording);
         const save = getCaptureSaveAction() as HTMLButtonElement;
         expect(screen.getAllByTestId('recording-save')).toHaveLength(1);
@@ -863,7 +863,7 @@ describe('Recording screen', () => {
     await awaitEditorReady();
     act(() => {
       mockFooterLayout?.({ nativeEvent: { layout: { height: 128 } } });
-      mockBottomNavLayout?.({ nativeEvent: { layout: { y: height - navHeight - 24 } } });
+      mockBottomNavHeight?.(navHeight + 24);
     });
     const styles = JSON.parse(screen.getByTestId(TID.Screen.Recording).getAttribute('data-native-style') ?? '[]');
     const style = Object.assign({}, ...styles.filter(Boolean));
@@ -875,13 +875,13 @@ describe('Recording screen', () => {
   // Larger text makes Save's footer and the navigation taller: on an 844 dp window the scroll
   // view stops above both, at the height each one measures at that scale.
   it.each([
-    [1, 96, 760, 180],
-    [1.5, 132, 744, 232],
-    [2, 168, 728, 284],
+    [1, 96, 84, 180],
+    [1.5, 132, 100, 232],
+    [2, 168, 116, 284],
   ])('keeps scrolling above the measured footer and navigation at scale %s', async (
     fontScale: number,
     footerHeight: number,
-    navTop: number,
+    navHeight: number,
     expectedMargin: number,
   ) => {
     mockPlatformOS = 'android';
@@ -891,7 +891,7 @@ describe('Recording screen', () => {
 
     act(() => {
       mockFooterLayout?.({ nativeEvent: { layout: { height: footerHeight } } });
-      mockBottomNavLayout?.({ nativeEvent: { layout: { y: navTop } } });
+      mockBottomNavHeight?.(navHeight);
     });
 
     const styles = JSON.parse(screen.getByTestId(TID.Screen.Recording).getAttribute('data-native-style') ?? '[]');
@@ -1000,7 +1000,7 @@ describe('Recording screen', () => {
     mockTopInset = 0;
     mockFontScale = 1;
     mockFooterLayout = undefined;
-    mockBottomNavLayout = undefined;
+    mockBottomNavHeight = undefined;
     mockInSideColumn = false;
     mockSideColumnBar = null;
     mockDismissTo.mockClear();
@@ -2967,7 +2967,7 @@ describe('Recording screen', () => {
     await awaitEditorReady();
     act(() => {
       mockFooterLayout?.({ nativeEvent: { layout: { height: 96 } } });
-      mockBottomNavLayout?.({ nativeEvent: { layout: { y: 951 - 120 } } });
+      mockBottomNavHeight?.(120);
     });
     expect(screen.getByTestId('recording-bottom-nav')).toBeTruthy();
     mockInSideColumn = true;
