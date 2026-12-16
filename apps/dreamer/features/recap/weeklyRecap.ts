@@ -46,10 +46,10 @@ export function buildWeeklyRecap(dreams: DreamAnalysis[], now: number = Date.now
   const weekStart = localMidnight(-6);
   const previousWeekStart = localMidnight(-13);
 
-  const recorded = dreams.filter(hasRecordedNight);
+  // Both weeks count journal entries and readings. The streak alone requires a dated night.
   const week: DreamAnalysis[] = [];
   let previousWeekCount = 0;
-  for (const dream of recorded) {
+  for (const dream of dreams) {
     if (typeof dream.id !== 'number') continue;
     if (dream.id >= weekStart && dream.id < weekEnd) {
       week.push(dream);
@@ -115,7 +115,7 @@ export function buildWeeklyRecap(dreams: DreamAnalysis[], now: number = Date.now
     dreamCount: week.length,
     previousWeekCount,
     analyzedCount,
-    currentStreak: calculateStreaks(recorded, now).current,
+    currentStreak: calculateStreaks(dreams.filter(hasRecordedNight), now).current,
     topTheme,
     topEmotion,
     topSymbol,

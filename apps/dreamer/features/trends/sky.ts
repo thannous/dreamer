@@ -2,6 +2,7 @@ import type { LinkedSymbol } from '@/apps/dreamer/features/symbols/links';
 import type { PeriodSymbol } from '@/apps/dreamer/features/trends/symbols';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import { emotionFamilies } from '@/apps/dreamer/features/trends/model';
 import { fullMoonMorningKey, fullMoonsBetween } from '@/apps/dreamer/core/dream/fullMoon';
 import type { EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
@@ -155,7 +156,7 @@ export function buildDreamSky(
   const middleOf = (day: number) => Math.min(1, Math.max(0, ((day + endOfLocalDay(day)) / 2 - start) / span));
   const nights: SkyNight[] = [];
   if (nightCount <= MAX_RAIL_NIGHTS) {
-    const dreamt = new Set(inPeriod.map(dream => startOfLocalDay(dream.id)));
+    const dreamt = new Set(inPeriod.filter(hasRecordedNight).map(dream => startOfLocalDay(dream.id)));
     for (let day = start; day <= end; day = endOfLocalDay(day)) {
       nights.push({ x: middleOf(day), dreamt: dreamt.has(day) });
     }

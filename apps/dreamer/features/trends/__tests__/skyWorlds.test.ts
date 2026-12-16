@@ -22,6 +22,14 @@ const night = (day: number, emotions: string[] = [], read = true): DreamAnalysis
 const range = { start: new Date(2026, 9, 1).getTime(), end: new Date(2026, 9, 31).getTime() };
 
 describe('the planetarium', () => {
+  it('preserves a memory as a star without marking a night on the rail or monthly print', () => {
+    const dreams = [night(1), { ...night(2), memory: { origin: 'remembered' as const } }];
+    const sky = buildDreamSky(dreams, range, []);
+    expect(sky.stars).toHaveLength(2);
+    expect(sky.nights.filter((entry) => entry.dreamt)).toHaveLength(1);
+    expect(printMonths(dreams)[0]).toMatchObject({ dreams, nights: 1 });
+  });
+
   it('starts on the recurring symbol and keeps chronological access to all the dreams', () => {
     const symbols = [{ name: 'Water', meaning: 'Calm.', symbolId: 'water' }];
     const dreams = [{ ...night(5), symbols }, night(3), { ...night(2), symbols }, { ...night(6, [], false), symbols }];
