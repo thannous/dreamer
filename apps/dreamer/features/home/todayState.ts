@@ -1,3 +1,4 @@
+import { hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
 
@@ -33,6 +34,7 @@ export type TodayReason =
 
 export type TodayDreamInput = {
   id: number;
+  memory?: DreamAnalysis['memory'];
   createdAt?: number;
   date?: number;
   isAnalyzed?: boolean;
@@ -65,6 +67,7 @@ function pickLatestTodayDream(
   let latestTimestamp = Number.NEGATIVE_INFINITY;
 
   for (const dream of dreams) {
+    if (!hasRecordedNight(dream)) continue;
     const timestamp = dreamTimestamp(dream);
     if (!Number.isFinite(timestamp)) continue;
     if (localDateKey(timestamp) !== todayKey) continue;
@@ -92,6 +95,7 @@ export function resolveHomeToday(dreams: readonly DreamAnalysis[], now: number, 
     day.setDate(day.getDate() + 1);
     const end = day.setHours(0, 0, 0, 0);
     for (const dream of dreams) {
+      if (!hasRecordedNight(dream)) continue;
       const { id } = dream;
       if (Number.isFinite(id) && id >= start && id < end && (!latest || id > latest.id)) latest = dream;
     }

@@ -39,6 +39,16 @@ const fear = [{ name: 'fear', insight: '' }];
 const joy = [{ name: 'joy', insight: '' }];
 
 describe('buildDreamTrends', () => {
+  it('includes a memory in the full journal without assigning it a night', () => {
+    const dreams = [analyzed(nightsAgo(0), { memory: { origin: 'remembered' } })];
+    for (const period of ['7', '30', 'all'] as const) {
+      const trends = buildDreamTrends(dreams, { now: NOW, period });
+      expect(trends.count).toBe(period === 'all' ? 1 : 0);
+      expect(trends.activeNights).toBe(0);
+      expect(trends.streak).toEqual({ current: 0, longest: 0, dreamedToday: false });
+    }
+  });
+
   it('reads an empty journal as empty, with no comparison, theme or pattern', () => {
     const trends = buildDreamTrends([], { now: NOW });
 

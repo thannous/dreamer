@@ -1,6 +1,6 @@
 import { buildEmotionProfile, type EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import { isDreamAnalyzed, isDreamExplored } from '@/apps/dreamer/features/journal/usage';
-import { calculateStreaks, startOfDay } from '@/apps/dreamer/core/dream/streaks';
+import { calculateStreaks, hasRecordedNight, startOfDay } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
 
 export const WEEKLY_RECAP_ROUTE = '/weekly-recap' as const;
@@ -46,9 +46,10 @@ export function buildWeeklyRecap(dreams: DreamAnalysis[], now: number = Date.now
   const weekStart = localMidnight(-6);
   const previousWeekStart = localMidnight(-13);
 
+  const recorded = dreams.filter(hasRecordedNight);
   const week: DreamAnalysis[] = [];
   let previousWeekCount = 0;
-  for (const dream of dreams) {
+  for (const dream of recorded) {
     if (typeof dream.id !== 'number') continue;
     if (dream.id >= weekStart && dream.id < weekEnd) {
       week.push(dream);
@@ -114,7 +115,7 @@ export function buildWeeklyRecap(dreams: DreamAnalysis[], now: number = Date.now
     dreamCount: week.length,
     previousWeekCount,
     analyzedCount,
-    currentStreak: calculateStreaks(dreams, now).current,
+    currentStreak: calculateStreaks(recorded, now).current,
     topTheme,
     topEmotion,
     topSymbol,

@@ -28,6 +28,16 @@ const analyzed = (overrides: Partial<DreamAnalysis>): DreamAnalysis =>
   });
 
 describe('buildWeeklyRecap', () => {
+  it('keeps memories out of both weeks, the streak and the next dream to read', () => {
+    const memory = { origin: 'remembered' as const };
+    const recent = dream({ id: now - DAY });
+    const recap = buildWeeklyRecap([analyzed({ id: now, memory }), recent, dream({ id: now - 8 * DAY, memory })], now);
+    expect(recap).toMatchObject({
+      dreamCount: 1, previousWeekCount: 0, currentStreak: 1, analyzedCount: 0,
+      dreamToExplore: null, dreamToAnalyze: recent,
+    });
+  });
+
   it('returns an empty recap without dreams', () => {
     const recap = buildWeeklyRecap([], now);
     expect(recap.dreamCount).toBe(0);

@@ -170,7 +170,9 @@ function WeeklyRecapContent() {
             </View>
             <View style={[styles.tile, cardStyle]}>
               <Text style={[styles.tileValue, { color: noctalia.text.primary }]}>{recap.analyzedCount}</Text>
-              <Text style={[styles.tileLabel, { color: noctalia.text.secondary }]}>{t('weekly_recap.tile.analyzed')}</Text>
+              <Text style={[styles.tileLabel, { color: noctalia.text.secondary }]}>
+                {recap.analyzedCount === 1 ? t('weekly_recap.tile.analyzed_one') : t('weekly_recap.tile.analyzed')}
+              </Text>
             </View>
           </Reveal>
 

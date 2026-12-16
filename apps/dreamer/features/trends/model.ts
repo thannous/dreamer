@@ -3,7 +3,7 @@ import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import { compareDreamFacets } from '@/apps/dreamer/core/dream/facets';
 import { matchEmotionFamily, type EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
-import { startOfDay } from '@/apps/dreamer/core/dream/streaks';
+import { hasRecordedNight, startOfDay } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 
 /** The span the whole Tendances screen reads: the last 7 nights, the last 30, or the whole journal. */
@@ -332,13 +332,16 @@ export function buildDreamTrends(
     const dayStart = calendar.startOfLocalDay(dream.id);
     if (!Number.isFinite(dayStart)) continue;
     total++;
-    days.add(dayStart);
+    const recorded = hasRecordedNight(dream);
+    if (recorded) days.add(dayStart);
     if (firstDay === null || dayStart < firstDay) firstDay = dayStart;
     if (lastActivityAt === null || dream.id > lastActivityAt) lastActivityAt = dream.id;
+    // The full journal includes memories. Only dated nights belong in the 7/30-night windows.
+    if (!recorded && period !== 'all') continue;
     if (dayStart >= windowStart && dayStart <= todayStart) {
       periodDreams.push(dream);
       const key = calendar.localDateKey(dream.id);
-      activeKeys.add(key);
+      if (recorded) activeKeys.add(key);
       if (period === 'all') {
         const month = key.slice(0, 7);
         monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
@@ -422,6 +425,7 @@ export function buildDreamTrends(
   if (periodDreams.length >= MIN_DREAMS_FOR_RICHEST_WEEKDAY) {
     const byWeekday = new Map<number, number>();
     for (const dream of periodDreams) {
+      if (!hasRecordedNight(dream)) continue;
       const weekday = calendar.weekday(dream.id);
       if (Number.isFinite(weekday)) byWeekday.set(weekday, (byWeekday.get(weekday) ?? 0) + 1);
     }

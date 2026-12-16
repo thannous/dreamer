@@ -105,6 +105,12 @@ describe('WeeklyRecapScreen', () => {
     expect(mockPush).toHaveBeenCalledWith('/recording');
   });
 
+  it('uses the singular analysis label even when there are two dreams', () => {
+    mockDreams = [analyzed({ id: NOW }), analyzed({ id: NOW - DAY, isAnalyzed: false, analysisStatus: 'none', interpretation: '', analyzedAt: undefined })];
+    render(<WeeklyRecapScreen />);
+    expect(screen.getByText('weekly_recap.tile.analyzed_one')).toBeTruthy();
+  });
+
   it('shows the week signals, the recurring emotion included, and links the dream to explore', () => {
     mockDreams = [
       analyzed({ id: NOW - DAY, theme: 'calm', symbols: [{ name: 'Water', meaning: '' }], emotions: [{ name: 'fear', insight: '' }] }),
@@ -113,6 +119,7 @@ describe('WeeklyRecapScreen', () => {
     render(<WeeklyRecapScreen />);
 
     expect(screen.getByTestId(TID.Text.WeeklyRecapCount).textContent).toBe('2');
+    expect(screen.getByText('weekly_recap.tile.analyzed')).toBeTruthy();
     expect(screen.getByTestId(TID.Text.WeeklyRecapTheme).textContent).toBe('dream.theme.calm');
     expect(screen.getByTestId(TID.Text.WeeklyRecapSymbol).textContent).toBe('weekly_recap.signals.symbol_value|Water,2');
     expect(screen.getByTestId(TID.Text.WeeklyRecapEmotion).textContent).toBe('stats.emotion.family.fear');

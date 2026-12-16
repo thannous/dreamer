@@ -91,6 +91,21 @@ describe('FilterBar', () => {
     expect(favorite).not.toHaveBeenCalled();
   });
 
+  it('scrolls back to All when another control clears the filters, without resetting on re-render', () => {
+    const onClear = jest.fn();
+    const bar = (all: boolean) => <FilterBar items={[
+      { id: 'all', active: all, onPress: onClear, label: 'All' },
+      { id: 'favorites', active: !all, onPress: jest.fn(), label: 'Favorites' },
+    ]} onClear={onClear} />;
+    const { rerender } = render(bar(false));
+    const scrollTo = jest.fn<HTMLElement['scrollTo']>();
+    screen.getByTestId('journal-filter-scroll').scrollTo = scrollTo;
+    rerender(bar(true));
+    rerender(bar(true));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ x: 0, animated: false });
+  });
+
   it('does not show Clear when only the All chip is active', () => {
     const onClear = jest.fn();
     render(

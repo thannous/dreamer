@@ -2,7 +2,7 @@ import { PressableScale } from '@/shared/ui/motion';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -273,11 +273,23 @@ export const FilterBar = memo(function FilterBar({
     setCanScrollRight(metrics.content > metrics.viewport + metrics.offset + 1);
   }, []);
   const hasActiveFilters = items.some((item) => item.id !== 'all' && item.active);
+  const allActive = items.some((item) => item.id === 'all' && item.active);
+  const scrollRef = useRef<ScrollView>(null);
+  const wasAllActive = useRef(allActive);
+  useLayoutEffect(() => {
+    // Filters can also be cleared from the empty state or the advanced sheet.
+    if (allActive && !wasAllActive.current) {
+      scrollRef.current?.scrollTo({ x: 0, animated: false });
+      updateScrollMetrics({ offset: 0 });
+    }
+    wasAllActive.current = allActive;
+  }, [allActive, updateScrollMetrics]);
   const iconColor = noctalia.text.primary;
   const activeIconColor = noctalia.action.primaryText;
   return (
     <View className="relative w-full">
     <ScrollView
+      ref={scrollRef}
       horizontal
       showsHorizontalScrollIndicator={false}
       className="w-full"

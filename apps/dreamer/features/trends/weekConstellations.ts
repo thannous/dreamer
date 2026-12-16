@@ -1,3 +1,4 @@
+import { hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
 import type { LinkedSymbol, SymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import type { DreamAnalysis, DreamTheme } from '@/apps/dreamer/core/types';
@@ -41,7 +42,7 @@ function weekFrom(start: number, dreams: DreamAnalysis[], end = nextMonday(start
 function groupByWeek(dreams: readonly DreamAnalysis[]): Map<number, DreamAnalysis[]> {
   const weeks = new Map<number, DreamAnalysis[]>();
   for (const dream of dreams) {
-    if (!Number.isFinite(dream.id)) continue;
+    if (!Number.isFinite(dream.id) || !hasRecordedNight(dream)) continue;
     const start = startOfWeek(dream.id);
     const week = weeks.get(start);
     if (week) week.push(dream);
@@ -57,7 +58,7 @@ export function getWeekNights(dreams: readonly DreamAnalysis[], now: number): We
   const end = nextMonday(start);
   const week: DreamAnalysis[] = [];
   for (const dream of dreams) {
-    if (Number.isFinite(dream.id) && dream.id >= start && dream.id < end) week.push(dream);
+    if (dream.id >= start && dream.id < end && hasRecordedNight(dream)) week.push(dream);
   }
   return weekFrom(start, week, end);
 }

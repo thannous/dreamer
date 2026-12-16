@@ -126,6 +126,7 @@ import {
   Pressable,
   type LayoutChangeEvent,
   ScrollView,
+  StatusBar,
   StyleSheet,
   type TextInputInstance,
   View,
@@ -163,6 +164,9 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
     transition: transitionOnboarding,
   } = useOnboarding();
   const insets = useSafeAreaInsets();
+  // Android reports the keyboard in screen coordinates. In a window starting below
+  // the status bar, only the part outside our own safe area is missing from layout.
+  const keyboardOffset = Platform.OS === 'android' ? Math.max(0, (StatusBar.currentHeight ?? 0) - insets.top) : 0;
   const { width: viewportWidth, height: viewportHeight } = useContentWindow();
   const recordingParams = useLocalSearchParams<RecordingRouteParams>();
   const parsedRecordingParams = useMemo(
@@ -1997,6 +2001,7 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
             writing area and Save above the screen until the keyboard closed. */}
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={keyboardOffset}
           style={[styles.keyboardView, { paddingTop: isDesktopWeb ? insets.top : 0 }]}
         >
           <HeaderScrollView
@@ -2039,6 +2044,16 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
             </View>
             <View style={mainContentStyle}>
               <View style={[styles.bodySection, isCompactLandscape && styles.bodySectionCompact, chatLayout && styles.chatBody]}>
+                {textFallbackNotice && isVoiceFallbackToastVisible ? (
+                  <Toast
+                    compact
+                    message={textFallbackNotice}
+                    mode="error"
+                    onHide={() => setIsVoiceFallbackToastVisible(false)}
+                    style={styles.voiceFallbackToast}
+                    testID={TID.Text.RecordingFallbackNotice}
+                  />
+                ) : null}
                 {!editableCapture && !keyboardVisible ? <RecordingInputModeSelect
                   value={inputMode}
                   disabled={interactionDisabled || isPreparingRecording}
@@ -2161,16 +2176,6 @@ function RecordingScreen({ draftScope }: RecordingScreenProps) {
             onCapturePress={handleCaptureNavPress}
             capturePressHint={capturePressHint}
             onBarLayout={handleBottomNavMeasure}
-          />
-        ) : null}
-        {textFallbackNotice && isVoiceFallbackToastVisible ? (
-          <Toast
-            compact
-            message={textFallbackNotice}
-            mode="error"
-            onHide={() => setIsVoiceFallbackToastVisible(false)}
-            style={styles.voiceFallbackToast}
-            testID={TID.Text.RecordingFallbackNotice}
           />
         ) : null}
       </View>
@@ -2302,9 +2307,9 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   voiceFallbackToast: {
-    top: 16,
-    left: 16,
-    zIndex: 120,
+    position: 'relative',
+    maxWidth: '100%',
+    marginBottom: 4,
   },
   rememberedDetailsSheet: {
     maxHeight: '92%',
