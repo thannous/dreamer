@@ -221,7 +221,7 @@ if (__DEV__) {
 
 // The package index re-exports every keyboard component; require only the
 // provider (deep path checked by lib/__tests__/keyboardControllerPaths.test.ts).
-const KeyboardProviderComponent: React.ComponentType<React.PropsWithChildren> =
+const KeyboardProviderComponent: React.ComponentType<React.PropsWithChildren<{ statusBarTranslucent?: boolean }>> =
   Platform.OS !== 'web' && NativeModules?.KeyboardController
     ? // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('react-native-keyboard-controller/src/animated').KeyboardProvider
@@ -875,8 +875,7 @@ const RootNavigator = memo(function RootNavigator({
   mode: ReturnType<typeof useTheme>['mode'];
   nonCriticalStartupEnabled: boolean;
 }) {
-  // StatusBar sets icon contrast. When Android insets the React surface,
-  // the transparent system bars show the native window behind it.
+  // The gesture area can still expose the window below the React surface.
   useEffect(() => {
     if (Platform.OS === 'android') {
       void setBackgroundColorAsync(getNoctaliaPalette(mode).background).catch(() => {});
@@ -885,7 +884,8 @@ const RootNavigator = memo(function RootNavigator({
 
   return (
     <NavigationThemeProvider value={mode === 'dark' ? DarkTheme : DefaultTheme}>
-      <KeyboardProviderComponent>
+      {/* Let the artwork reach the clock. Screens already inset their controls. */}
+      <KeyboardProviderComponent statusBarTranslucent={Platform.OS === 'android' ? true : undefined}>
         <JournalRuntime>
           {/* Startup redirects happen behind the custom splash. Disabling that
               one native transition avoids scheduling transition work for a

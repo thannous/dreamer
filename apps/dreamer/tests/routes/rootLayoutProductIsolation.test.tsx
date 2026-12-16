@@ -9,6 +9,7 @@ let mockPlatform = 'ios';
 let mockMode: 'light' | 'dark' = 'dark';
 const mockWindowBackground = jest.fn(async (_color: string) => {});
 const mockStatusBar = jest.fn();
+const mockTopInset = jest.fn();
 const mockReportRuntimeIdentity = jest.fn();
 let mockUser: { id: string } | null = null;
 let mockPathname = '/recording';
@@ -38,10 +39,17 @@ const mockChildren = ({ children }: React.PropsWithChildren) => <>{children}</>;
 let mockAuthProviderProps: Record<string, unknown> = {};
 
 jest.mock('@/global.css', () => ({}));
+jest.mock('react-native-keyboard-controller/src/animated', () => ({
+  KeyboardProvider: ({ children, statusBarTranslucent }: React.PropsWithChildren<{ statusBarTranslucent?: boolean }>) => {
+    mockTopInset(statusBarTranslucent);
+    return <>{children}</>;
+  },
+}));
 jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: (color: string) => mockWindowBackground(color) }));
 jest.mock('@/apps/dreamer/core/lib/runtimeIdentity', () => ({ reportRuntimeIdentity: mockReportRuntimeIdentity }));
 jest.mock('react-native', () => ({
   ...jest.requireActual('@/tests/react-native-stub'),
+  NativeModules: { KeyboardController: {} },
   StatusBar: ({ barStyle }: { barStyle: string }) => { mockStatusBar(barStyle); return null; },
   Platform: { get OS() { return mockPlatform; } },
   LogBox: { ignoreLogs: jest.fn() },
@@ -161,11 +169,12 @@ describe('root product composition (real root and DreamsProvider)', () => {
   afterEach(() => { cleanup(); jest.useRealTimers(); });
 
   // Web screenshots do not include Android's window behind the clock and battery.
-  it('keeps the Android window and icons in sync through theme changes and night scenes', async () => {
+  it('keeps the Android status bar transparent and the icons readable through theme changes and night scenes', async () => {
     mockPlatform = 'android';
     mockUser = null;
     const view = await mountStartup();
     const expectBars = (mode: 'light' | 'dark') => {
+      expect(mockTopInset).toHaveBeenLastCalledWith(true);
       expect(mockWindowBackground).toHaveBeenLastCalledWith(getNoctaliaPalette(mode).background);
       expect(mockStatusBar).toHaveBeenLastCalledWith(mode === 'dark' ? 'light-content' : 'dark-content');
     };
@@ -191,6 +200,7 @@ describe('root product composition (real root and DreamsProvider)', () => {
     mockUser = null;
     await mountStartup();
     expect(mockWindowBackground).not.toHaveBeenCalled();
+    expect(mockTopInset).toHaveBeenLastCalledWith(undefined);
   });
 
   // A visual E2E cannot inspect the native Observe call or hold the splash after
