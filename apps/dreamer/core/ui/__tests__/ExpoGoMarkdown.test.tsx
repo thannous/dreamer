@@ -4,7 +4,7 @@ import { render } from '@testing-library/react';
 import type { TextProps } from 'react-native';
 import { MarkdownText } from '@/apps/dreamer/core/ui/MarkdownText';
 
-jest.mock('react-native-enriched-markdown', () => require('./expo-go-markdown'));
+jest.mock('react-native-enriched-markdown', () => require('@/scripts/metro-shims/expo-go-markdown'));
 jest.mock('@/shared/i18n/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/shared/design/ThemeContext', () => ({ useTheme: () => ({ colors: {
   textPrimary: '#fff9ef', textOnAccentSurface: '#24160b', accentText: '#e8d4b8',
