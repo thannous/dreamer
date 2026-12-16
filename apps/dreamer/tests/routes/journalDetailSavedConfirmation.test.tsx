@@ -1987,7 +1987,7 @@ describe('asking for a review on leaving the journal', () => {
     expect(requestStoreReviewIfDue).toHaveBeenCalledWith({ kind: 'journal_read', nights: 2, readAnalysis: false });
   });
 
-  it.each([{ saved: '1' }, { edit: '1' }, { share: '1' }])('skips action arrivals such as %o', (params) => {
+  it.each([{ saved: '1' }, { edit: '1' }, { share: '1' }])('skips action arrivals such as %o', (params: Partial<typeof mockSearchParams>) => {
     mockSearchParams = { id: '42', ...params };
     const view = render(<JournalDetailScreen />);
     act(() => { jest.advanceTimersByTime(8100); });

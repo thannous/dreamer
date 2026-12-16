@@ -31,7 +31,7 @@ export function useJournalReview(dreams: readonly DreamAnalysis[], rereading: bo
       clearTimeout(timer);
       if (state === 'active') timer = setTimeout(() => { readJournal.current = true; }, REREAD_MS);
     };
-    timeReading(AppState.currentState);
+    timeReading(AppState.currentState ?? 'unknown');
     const subscription = AppState.addEventListener('change', timeReading);
     return () => {
       clearTimeout(timer);
