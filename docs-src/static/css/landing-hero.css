@@ -77,7 +77,18 @@
   justify-content: flex-start;
 }
 
-.oh-hero-intro .oh-btn-primary svg { fill: currentColor; }
+.oh-hero-cta .oh-btn-primary {
+  min-height: var(--oh-control);
+  padding-inline: var(--oh-space-5);
+}
+.oh-hero-cta .oh-btn-primary:not(.oh-iphone) svg { fill: currentColor; }
+.oh-hero-cta .oh-iphone {
+  color: var(--oh-ivory);
+  background: var(--oh-veil);
+  box-shadow: inset 0 0 0 1px var(--oh-champagne);
+}
+.oh-hero-cta .oh-iphone svg { fill: none; }
+#download { scroll-margin-top: max(var(--oh-nav-height), 32vh); }
 
 .oh-hero-scroll svg {
   color: var(--oh-champagne);
@@ -352,7 +363,12 @@
 }
 
 @media (min-width: 48rem) and (max-width: 68rem) {
-  .oh-hero-intro .oh-hero-cta { flex-direction: column; align-items: flex-start; gap: 0; }
+  .oh-hero-intro .oh-hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 22rem;
+    gap: var(--oh-space-3);
+  }
   .oh-preview { width: 73%; }
 }
 
@@ -387,9 +403,9 @@
   .oh-hero-intro .oh-hero-cta {
     flex-direction: column;
     align-items: center;
-    gap: var(--oh-space-1);
+    gap: var(--oh-space-3);
   }
-  .oh-hero-intro .oh-btn-primary { width: min(100%, 22rem); padding-block: var(--oh-space-3); }
+  .oh-hero-cta .oh-btn-primary { width: min(100%, 22rem); padding-block: var(--oh-space-3); }
   .oh-preview { width: min(70%, 20rem); margin-top: var(--oh-space-4); }
   .oh-preview-controls {
     inset: 0 calc(-1 * (var(--oh-control) + var(--oh-space-2)));

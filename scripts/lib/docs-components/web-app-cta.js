@@ -1,5 +1,5 @@
 const { conversionLinkAttributes } = require('./conversion-link');
-const { getAndroidStoreUrl, getWebAppUrl } = require('../docs-site-config');
+const { getAndroidStoreUrl, getWebAppUrl, siteConfig } = require('../docs-site-config');
 const { escapeHtml } = require('../docs-source-utils');
 
 // Shared "try it in your browser" module for blog articles. Article bodies
@@ -33,6 +33,7 @@ function renderBlogWebAppCta({ lang, locale, pageId, pagePath = '' }) {
     '<div class="flex flex-col sm:flex-row flex-wrap justify-center gap-3">',
     `<a${conversionLinkAttributes(pagePath, 'final', 'web')} class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="${webAppHref}" rel="noopener">${escapeHtml(locale.webAppCta)} <i class="w-5 h-5" data-lucide="arrow-right"></i></a>`,
     `<a${conversionLinkAttributes(pagePath, 'final', 'play')} class="inline-flex items-center justify-center gap-2 px-8 py-4 glass-button text-dream-cream rounded-full font-bold transition-colors" href="${storeHref}" rel="nofollow noopener noreferrer" target="_blank"><i class="w-5 h-5" data-lucide="play"></i> ${escapeHtml(locale.googlePlay)}</a>`,
+    `<a${conversionLinkAttributes(pagePath, 'final', 'ios')} class="inline-flex items-center justify-center gap-2 px-8 py-4 glass-button text-dream-cream rounded-full font-bold transition-colors" href="${siteConfig.storeLinks.iphoneBase}" rel="nofollow noopener noreferrer" target="_blank"><i class="w-5 h-5" data-lucide="smartphone"></i> App Store</a>`,
     '</div>',
     '</aside>',
   ].join('\n');

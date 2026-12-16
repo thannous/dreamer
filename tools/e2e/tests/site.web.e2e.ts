@@ -1069,7 +1069,7 @@ test('the Portuguese landing opens the illustrated symbol on a phone with reduce
   expect(await browser.evaluate(() => location.pathname)).toBe('/pt-br/simbolos/voar');
 });
 
-test('the French homepage names Android before sending mobile visitors to Google Play', async ({ app, browser, screen }) => {
+test('the French homepage offers iPhone and Android downloads at both ends of the page', async ({ app, browser, screen }) => {
   await browser.emulateMedia({ reducedMotion: 'reduce' });
   await browser.setViewport(phone);
   await app.open('/fr/');
@@ -1091,10 +1091,8 @@ test('the French homepage names Android before sending mobile visitors to Google
   ));
   expect(destinations).toHaveLength(2);
   expect(destinations[0]).toEqual(destinations[1]);
-  expect(destinations[0]).toEqual(destinations[0][0] === 'A'
-    ? ['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger pour iPhone']
-    : ['SPAN', null, 'Version iPhone en préparation']);
-  await app.screenshot('homepage-fr-android-390');
+  expect(destinations[0]).toEqual(['A', 'https://apps.apple.com/app/id6805876363', 'Télécharger pour iPhone']);
+  await app.screenshot('homepage-fr-stores-390');
   await browser.locator('.oh-plan--free .oh-plan-cta').tap();
   await expect.poll(() => browser.evaluate(() => {
     const target = document.querySelector('#download .oh-btn-primary')!;
