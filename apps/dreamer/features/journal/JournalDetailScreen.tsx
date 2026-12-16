@@ -82,7 +82,7 @@ import { CONTACT_EMAIL, openContactMail } from '@/apps/dreamer/core/lib/contact'
 import { blurActiveElement } from '@/shared/platform/accessibility';
 import { buildFirstValueProperties } from '@/apps/dreamer/core/lib/activationAnalytics';
 import { trackProductEvent } from '@/shared/analytics/analytics';
-import { recordStoreReviewAnalysisRead, requestStoreReviewIfDue } from '@/apps/dreamer/core/lib/storeReview';
+import { useJournalReview } from './useJournalReview';
 import {
   isRecoverablePendingAnalysis,
   isResumableAnalysisRequest,
@@ -410,8 +410,9 @@ export function JournalDetailScreen() {
   // Held here, above the turner: once the dream leaves the store, the page is no longer
   // under it and mounts afresh, forgetting it was deleting.
   const [deleting, setDeleting] = useState(false);
+  const onAnalysisRead = useJournalReview(dreams, opensOnLikeness && Boolean(dream?.transcript?.trim()), deleting || !dream);
   const content = <JournalDetailContent key={JSON.stringify([user?.id, route.id, route.remoteId, route.clientRequestId])}
-    dream={dream} folio={neighbours.folio} onDeletingChange={setDeleting} />;
+    dream={dream} folio={neighbours.folio} onDeletingChange={setDeleting} onAnalysisRead={onAnalysisRead} />;
   // The dream is gone before router.replace lands: the plain ground for those few frames,
   // not the "not found" page.
   if (!dream && deleting) return <View className="flex-1 bg-ink" />;
@@ -421,7 +422,8 @@ export function JournalDetailScreen() {
     : content;
 }
 
-const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, onDeletingChange }: {
+const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, onDeletingChange, onAnalysisRead }: {
+  onAnalysisRead: () => void;
   dream?: DreamAnalysis; folio?: number; onDeletingChange?: (deleting: boolean) => void;
 }) {
   const { id, remoteId, clientRequestId, saved: savedParam, recall: recallParam, autoAnalyze: autoAnalyzeParam, analyzeAfterPurchase, analysisOwnerId, share: shareParam, edit: editParam } = useLocalSearchParams<{ id: string; remoteId?: string; clientRequestId?: string; saved?: string | string[]; recall?: string | string[]; autoAnalyze?: string; analyzeAfterPurchase?: string; analysisOwnerId?: string; share?: string; edit?: string }>();
@@ -595,7 +597,6 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
   const [imageErrorNeedsSubscription, setImageErrorNeedsSubscription] = useState(false);
 
   const trackedAnalysisResultRef = useRef<string | null>(null);
-  const storeReviewAfterLeaveRef = useRef(false);
 
   useEffect(() => {
     if (isShareModalVisible) {
@@ -977,8 +978,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
     void trackProductEvent('analysis_result_viewed', {
       source: isOnboardingResult ? 'recording_flow' : 'journal_detail',
     });
-    storeReviewAfterLeaveRef.current = true;
-    void recordStoreReviewAnalysisRead();
+    onAnalysisRead();
     if (onboardingState.completionReason === 'analyze') {
       void trackProductEvent(
         'first_value_viewed',
@@ -992,13 +992,7 @@ const JournalDetailContent = memo(function JournalDetailContent({ dream, folio, 
         // safely on the next launch.
       });
     }
-  }, [analysisState.isAnalyzed, dream, onboardingState, transitionOnboarding]);
-  // Ask once the person leaves a reading they have just seen, not while reading it.
-  useEffect(() => () => {
-    if (storeReviewAfterLeaveRef.current) {
-      void requestStoreReviewIfDue({ kind: 'analysis_read' });
-    }
-  }, []);
+  }, [analysisState.isAnalyzed, dream, onAnalysisRead, onboardingState, transitionOnboarding]);
   const reflectionJourney = useMemo(
     () => getReflectionJourney(dream, analysisRecoveryClock, { tier }),
     [analysisRecoveryClock, dream, tier]

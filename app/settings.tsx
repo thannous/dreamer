@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useCallback, useMemo } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
@@ -218,7 +219,11 @@ export default function SettingsScreen() {
             footer={user ? <View testID="settings-signout-footer"><SettingsSignOutAction /></View> : undefined}
             onOpenSubscription={handleOpenPaywall}
             onReplayOnboarding={() => router.push({ pathname: '/onboarding', params: { replay: '1' } })}
-            onRateApp={!canOpenStoreReviewPage() ? undefined : () => void openStoreReviewPage()}
+            onRateApp={!canOpenStoreReviewPage() ? undefined : async () => {
+              if (!await openStoreReviewPage()) {
+                Alert.alert(t('settings.rate_app'), t(Platform.OS === 'android' ? 'settings.feedback.unavailable' : 'error.unknown'));
+              }
+            }}
             quota={quota}
             subscriptionSubtitle={t('settings.plus.subtitle')}
             subscriptionTitle={t('subscription.settings.title.plus')}
