@@ -1,6 +1,7 @@
 // Historical exact UI assertions executed under the guarded TesterArmy engine.
 import type { Locator, Page } from 'playwright/test';
 import { createParityTest, expect, leaveOnboarding } from '../web-parity-fixtures';
+import { getFilmCopy } from '../../../apps/dreamer/features/guides/films/copy';
 import { PRACTICAL_DREAM_GUIDES } from '../../../data/practicalDreamGuides';
 import curation from '../../../docs-src/static/data/curation-pages.json';
 import dictionary from '../../../data/dream-symbols.json';
@@ -142,4 +143,36 @@ test('guides follow the system preference and keep explicit appearance choices',
   await expect(screen).toHaveCSS('background-color', 'rgb(3, 4, 13)');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(screen).toHaveCSS('background-color', 'rgb(240, 228, 212)');
+});
+
+test('dream films can be closed and the full recall transcript leads to capture', async ({ page }) => {
+  await openGuides(page, 'dark');
+  const guidesScreen = page.getByTestId('screen.dreamGuides');
+  for (const id of ['memory', 'meaning', 'patterns']) {
+    await expect(guidesScreen.getByTestId(`film.open.${id}`)).toBeVisible();
+  }
+
+  const close = page.getByTestId('film.close');
+  await guidesScreen.getByTestId('film.open.meaning').click();
+  await close.click();
+  await expect(close).toBeHidden();
+  await expect(page).toHaveURL(/\/dream-guides$/);
+
+  const copy = getFilmCopy('fr');
+  await guidesScreen.getByTestId('film.open.memory').click();
+  // Wait for either outcome of WebGL startup. The text button can disappear
+  // during loading when the player opens the transcript automatically.
+  const ready = page.getByTestId('film.toggle').and(page.getByRole('button', { disabled: false }));
+  const fallback = page.getByText(copy.still, { exact: true });
+  await expect(ready.or(fallback)).toBeVisible({ timeout: 30_000 });
+  if (await ready.isVisible()) await page.getByTestId('film.transcript').click();
+  for (const cue of copy.films.memory.cues) {
+    await expect(page.getByText(cue, { exact: true })).toBeVisible();
+  }
+  const action = page.getByTestId('film.action');
+  await expect(action).toHaveAccessibleName(copy.films.memory.action);
+  await action.click();
+  await expect(close).toBeHidden();
+  await expect(page).toHaveURL(/\/recording(?:\?|$)/);
+  await expect(page.getByTestId('screen.recording').filter({ visible: true })).toBeVisible();
 });
