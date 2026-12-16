@@ -62,10 +62,10 @@
           }
         ]
       },
-      "buildNumber": "28"
+      "buildNumber": "29"
     },
     "android": {
-      "versionCode": 92,
+      "versionCode": 94,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
