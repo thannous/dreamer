@@ -29,19 +29,44 @@
   margin-inline: auto;
   padding-inline: var(--oh-gutter);
 }
-/* Optical version of Dreamer's moon for the small navigation and footer marks. */
+/* Keep the moon and wordmark aligned in the navigation and the footer. */
+.noctalia-brand {
+  --brand-size: clamp(2.375rem, 3.25vw, var(--oh-control));
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(.45rem, .7vw, .65rem);
+  min-height: var(--oh-control);
+  border-radius: var(--oh-radius-sm);
+  isolation: isolate;
+  position: relative;
+}
+.noctalia-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--brand-size);
+  background: radial-gradient(ellipse, var(--oh-champagne-12), transparent 70%);
+  transform: scale(1.7);
+  z-index: -1;
+  pointer-events: none;
+}
 .noctalia-brand-mark {
   --mark: url('/logo/dreamer-mark-v1.svg') center / contain no-repeat;
-  width: clamp(2.25rem, 3.25vw, var(--oh-control));
+  width: var(--brand-size);
   aspect-ratio: 1;
   flex: none;
-  background: linear-gradient(145deg, var(--oh-ivory) 12%, var(--oh-champagne) 65%, #dfaa90);
+  background:
+    radial-gradient(ellipse at 74% 31%, var(--oh-ivory) 14%, transparent 42%),
+    linear-gradient(145deg, var(--oh-champagne-light) 14%, var(--oh-champagne) 52%, #d89c80 95%);
   -webkit-mask: var(--mark);
   mask: var(--mark);
 }
 .noctalia-premium-brand-text {
-  font: 500 clamp(1.375rem, 2vw, 1.75rem) / 1 var(--oh-font-display);
-  letter-spacing: -0.03em;
+  margin: 0;
+  font: 600 clamp(1.45rem, 2vw, 1.875rem) / 1 var(--oh-font-display);
+  letter-spacing: -.035em;
+  font-kerning: normal;
+  text-shadow: 0 2px 8px var(--oh-glass);
   color: var(--oh-ivory);
 }
 .noctalia-premium-nav .text-dream-salmon,

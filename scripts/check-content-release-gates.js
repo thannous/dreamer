@@ -97,6 +97,7 @@ const HOME_PRODUCT_FACTS = {
   es: { audio: 'El audio de voz se utiliza solo para la transcripción y Noctalia no lo conserva de forma permanente' },
   fr: { audio: 'L’audio vocal sert uniquement à la transcription et n’est pas conservé durablement par Noctalia' },
   it: { audio: 'L’audio vocale viene usato solo per la trascrizione e non viene conservato in modo permanente da Noctalia' },
+  'pt-br': { audio: 'O áudio de voz serve apenas para a transcrição e não é guardado de forma permanente pelo Noctalia' },
 };
 // Plan facts follow the app: `apps/dreamer/features/quota/limits.ts` is the source of truth and
 // `{n}` is filled from it, so a changed limit fails this gate until the copy
@@ -767,7 +768,9 @@ function checkPlanFacts(errors) {
 }
 
 function checkHomeProductFacts(errors) {
-  const storeUrl = siteConfig.storeLinks.androidBase;
+  const { androidBase, iphoneBase } = siteConfig.storeLinks;
+  const hasBoth = (values, first, second) => Array.isArray(values) && values.length === 2 &&
+    values.includes(first) && values.includes(second);
   let pageCount = 0;
 
   for (const lang of staticPageSourceLanguages('page.home')) {
@@ -795,12 +798,13 @@ function checkHomeProductFacts(errors) {
     if (
       app?.['@id'] !== `${siteConfig.domain}/#mobile-application` ||
       app?.url !== `${siteConfig.domain}/` ||
-      app?.downloadUrl !== storeUrl ||
-      app?.offers?.url !== storeUrl ||
+      !hasBoth(app?.operatingSystem, 'Android', 'iOS') ||
+      !hasBoth(app?.downloadUrl, androidBase, iphoneBase) ||
+      !hasBoth(app?.offers?.url, androidBase, iphoneBase) ||
       app?.offers?.price !== '0'
     ) {
       errors.push(
-        `[home product facts] ${path.relative(ROOT_DIR, filePath)}: MobileApplication identity, free-install Offer and Google Play URL must stay aligned`
+        `[home product facts] ${path.relative(ROOT_DIR, filePath)}: MobileApplication identity, platforms, free-install Offer and both store URLs must stay aligned`
       );
     }
 

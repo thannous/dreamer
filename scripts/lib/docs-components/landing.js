@@ -85,13 +85,8 @@ function renderLanding(body, context) {
   const copy = Object.fromEntries(Object.entries(meta.landingHero).map(([key, text]) => [key, escapeHtml(text)]));
   const how = body.match(/<section id="([^"]+)" class="oh-wake"/)?.[1];
   if (!how) throw new Error(`Missing landing chapter in ${lang}`);
-  // Keep the App Store URL out of the public page until the listing is live.
-  const native = context.siteConfig.storeLinks.iphoneAvailable === true;
-  const iphone = native
-    ? `<a href="https://apps.apple.com/app/id6805876363" class="oh-btn-quiet oh-iphone">${copy.iphoneDownload} <i data-lucide="arrow-up-right"></i></a>`
-    : `<span class="oh-hero-note oh-iphone">${copy.iphonePending}</span>`;
   const stores = `<a href="${escapeHtml(getAndroidStoreUrl(lang))}" class="oh-btn-primary"><i data-lucide="play"></i> ${copy.download}</a>
-            ${iphone}`;
+            <a href="${escapeHtml(context.siteConfig.storeLinks.iphoneBase)}" class="oh-btn-primary oh-iphone"><i data-lucide="smartphone"></i> ${copy.iphoneDownload}</a>`;
   const hero = `<header>
     <div class="oh-hero-inner">
       <div class="oh-hero-foot">

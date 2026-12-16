@@ -60,7 +60,6 @@ function renderLanguageDropdown({ entry, lang, locales }) {
 
 function renderMobileMenuPanel(context, links) {
   const { entry, lang, locale, locales } = context;
-  const downloadLabel = downloadAppLabel(lang);
   const webAppHref = getWebAppUrl({ medium: 'nav' });
   const linkClass = 'block px-4 py-3 text-sm text-purple-100/80 hover:text-white hover:bg-white/5 transition-colors';
 
@@ -78,7 +77,8 @@ function renderMobileMenuPanel(context, links) {
     '        <div id="mobileMenuPanel" class="hidden px-4 pb-4 pt-2">',
     '            <div class="mobile-menu-surface rounded-2xl py-2">',
     navLinks,
-    `                <a${conversionLink(context, 'nav-mobile', 'play')} href="${getAndroidStoreUrl(lang)}" class="${linkClass} text-dream-salmon" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(downloadLabel)}</a>`,
+    `                <a${conversionLink(context, 'nav-mobile', 'play')} href="${getAndroidStoreUrl(lang)}" class="${linkClass} text-dream-salmon" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(locale.googlePlay)}</a>`,
+    `                <a${conversionLink(context, 'nav-mobile', 'ios')} href="${siteConfig.storeLinks.iphoneBase}" class="${linkClass} text-dream-salmon" rel="nofollow noopener noreferrer" target="_blank">App Store</a>`,
     `                <a${conversionLink(context, 'nav-mobile', 'web')} href="${webAppHref}" class="${linkClass} noctalia-premium-webapp-mobile" rel="noopener">${escapeHtml(locale.webAppCta)}</a>`,
     '                <div class="border-t border-white/10 mt-2 pt-2">',
     langLinks,
@@ -95,7 +95,6 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
   const homeHref = lang === 'en' ? '/' : `/${lang}/`;
   const isBlogPremium = meta.layout === 'blogIndex' && String(meta.mainClass || '').includes('blog-premium');
   const downloadLabel = downloadAppLabel(lang);
-  const storeHref = getAndroidStoreUrl(lang);
   const webAppHref = getWebAppUrl({ medium: 'nav' });
   const languageLabel = languageSwitcherLabel(lang);
   const menuLabel = mobileMenuLabel(lang);
@@ -108,9 +107,9 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
   return [
     `    <nav class="${navClasses}" id="navbar" data-shrink-on-scroll="true" data-expanded-class="py-4" data-compact-class="py-2">`,
     '        <div class="noctalia-premium-nav-inner px-4 sm:px-8">',
-    `            <a href="${homeHref}" class="flex items-center gap-2 min-w-max">`,
+    `            <a href="${homeHref}" class="noctalia-brand min-w-max">`,
     '                <span class="noctalia-brand-mark" aria-hidden="true"></span>',
-    '                <span class="noctalia-premium-brand-text font-serif text-2xl font-semibold tracking-wide text-dream-cream">Noctalia</span>',
+    '                <span class="noctalia-premium-brand-text">Noctalia</span>',
     '            </a>',
     '            <div id="navDesktopLinks" class="noctalia-premium-links flex items-center text-sm font-sans text-purple-100/80">',
     desktopLinks,
@@ -127,7 +126,7 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
     dropdown,
     '                    </div>',
     '                </div>',
-    `                <a${conversionLink(context, 'nav-desktop', 'play')} href="${storeHref}" class="noctalia-premium-download rounded-full px-4 py-2 text-sm font-semibold transition-colors" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(downloadLabel)}</a>`,
+    `                <a href="${homeHref}#download" class="noctalia-premium-download rounded-full px-4 py-2 text-sm font-semibold transition-colors">${escapeHtml(downloadLabel)}</a>`,
     `                <a${conversionLink(context, 'nav-desktop', 'web')} href="${webAppHref}" class="noctalia-premium-download noctalia-premium-webapp rounded-full px-4 py-2 text-sm font-semibold transition-colors" rel="noopener">${escapeHtml(locale.webAppCta)}</a>`,
     ...(writeButton ? [writeButton] : []),
     `                <button id="mobileMenuButton" type="button" aria-controls="mobileMenuPanel" class="p-2 text-purple-100/80 hover:text-white transition-colors" aria-label="${escapeHtml(menuLabel)}" aria-expanded="false">`,

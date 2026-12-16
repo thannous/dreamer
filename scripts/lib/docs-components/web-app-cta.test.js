@@ -84,6 +84,8 @@ describe('blog web app CTA module', () => {
       expect(html).toContain(`>${locales[lang].webAppCta.replace(/'/g, '&#39;')} <`);
       expect(html).toContain(getWebAppUrl({ medium: 'blog', content: 'dream-journal-guide' }));
       expect(html).toContain(siteConfig.storeLinks.androidBase);
+      expect(html).toContain(`href="${siteConfig.storeLinks.iphoneBase}"`);
+      expect(html).toContain('App Store</a>');
     }
   });
 
