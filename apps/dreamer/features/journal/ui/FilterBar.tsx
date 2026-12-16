@@ -274,7 +274,7 @@ export const FilterBar = memo(function FilterBar({
   }, []);
   const hasActiveFilters = items.some((item) => item.id !== 'all' && item.active);
   const allActive = items.some((item) => item.id === 'all' && item.active);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const wasAllActive = useRef(allActive);
   useLayoutEffect(() => {
     // Filters can also be cleared from the empty state or the advanced sheet.

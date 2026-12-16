@@ -2992,7 +2992,7 @@ describe('Recording screen', () => {
     expect(mockSideColumnBar).toBeNull();
   });
 
-  it.each([[0, 48], [48, 0], [52, 0]])('accounts for Android status bar space outside the window (inset %i)', async (inset, offset) => {
+  it.each([[0, 48], [48, 0], [52, 0]])('accounts for Android status bar space outside the window (inset %i)', async (inset: number, offset: number) => {
     mockPlatformOS = 'android';
     mockTopInset = inset;
     render(<RecordingScreen />);

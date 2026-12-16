@@ -98,7 +98,7 @@ describe('FilterBar', () => {
       { id: 'favorites', active: !all, onPress: jest.fn(), label: 'Favorites' },
     ]} onClear={onClear} />;
     const { rerender } = render(bar(false));
-    const scrollTo = jest.fn<HTMLElement['scrollTo']>();
+    const scrollTo = jest.fn();
     screen.getByTestId('journal-filter-scroll').scrollTo = scrollTo;
     rerender(bar(true));
     rerender(bar(true));
