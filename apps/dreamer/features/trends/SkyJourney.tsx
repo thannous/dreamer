@@ -27,16 +27,16 @@ type JourneyProps = React.ComponentProps<typeof TrendsSky> & PrintGallery & { sk
 type NightProps = Omit<SkyScene, 'selected' | 'select' | 'replay'> & {
   planet: number;
   symbols: SymbolIndex;
-  arrival?: number;
+  arrival?: string;
   children: React.ReactNode;
 };
 
 /** The date belongs to the whole selection, including when a dream has no identified emotion. */
 function NightColumn({ planet, symbols, arrival, children, ...scene }: NightProps) {
   const { stars } = scene.world;
-  const [focus, setFocus] = useState<{ id: number; replay: boolean }>();
-  const select = useCallback((id: number, replay = false) => setFocus({ id, replay }), []);
-  const star = stars.find(star => star.dream.id === (focus?.id ?? arrival)) ?? stars[stars.length - 1];
+  const [focus, setFocus] = useState<{ key: string; replay: boolean }>();
+  const select = useCallback<SkyScene['select']>((dream, replay = false) => setFocus({ key: getDreamIdentityKey(dream), replay }), []);
+  const star = stars.find(star => getDreamIdentityKey(star.dream) === (focus?.key ?? arrival)) ?? stars[stars.length - 1];
   const selected = star.dream;
   // Follow the chosen world, otherwise surface the strongest thread in this particular reading.
   const symbol = useMemo(() => {
@@ -47,7 +47,7 @@ function NightColumn({ planet, symbols, arrival, children, ...scene }: NightProp
   }, [scene.world.id, selected, star.analyzed, symbols]);
   const thread = symbol && (symbol.appearances.length === 1 ? scene.t('trends.voyage.first_symbol')
     : scene.t('trends.voyage.thread', { count: scene.formatNumber(symbol.appearances.length) }));
-  const props = { ...scene, selected, select, replay: focus?.id === selected.id && focus.replay };
+  const props = { ...scene, selected, select, replay: focus?.key === getDreamIdentityKey(selected) && focus.replay };
   return (
     <>
       <View style={styles.orbit}>
@@ -80,6 +80,7 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
   const [choice, setChoice] = useState<string>();
   const worlds = useMemo(() => skyWorlds(sky, t('trends.period.all'), id => getEmotionFamilyLabel(id, t) ?? id), [sky, t]);
   const arrival = sky.stars[timeline.focusIndex ?? -1]?.dream;
+  const arrivalKey = arrival && getDreamIdentityKey(arrival);
   const initialWorld = arrival && worlds.find(world => world.stars.some(star => star.dream === arrival));
   const planet = Math.max(0, worlds.findIndex(world => world.id === (choice ?? initialWorld?.id)));
   const symbols = useMemo(() => getSymbolIndex(journal, language), [journal, language]);
@@ -126,8 +127,8 @@ export function SkyJourney({ journal, language, today, printOwner, skyTitleInHea
               </Text>
             </View>
             {!lit ? <View style={styles.placeholder} /> : (
-              <NightColumn key={`${sky.start}:${sky.end}:${world.id}:${arrival?.id}`} world={world}
-                planet={planet} symbols={symbols} arrival={arrival?.id} {...props}>
+              <NightColumn key={`${sky.start}:${sky.end}:${world.id}:${arrivalKey}`} world={world}
+                planet={planet} symbols={symbols} arrival={arrivalKey} {...props}>
                 {worlds.length > 1 ? (
                   <View style={styles.choices}>
                     {worlds.map((option, i) => (
