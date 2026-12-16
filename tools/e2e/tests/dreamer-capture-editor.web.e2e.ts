@@ -69,7 +69,7 @@ test('capture gives the story room, respects explicit and automatic themes, and 
   const count = screen.getByTestId('component.recording.draftProgress.count');
   await expect(save).toBeDisabled();
   await expect(screen.getByText('Décris ton rêve', { exact: true })).toHaveCount(0);
-  await expect(editor).toHaveAttribute('placeholder', 'Parle-moi de ton rêve…');
+  await expect(editor).toHaveAttribute('placeholder', 'De quoi te souviens-tu ? Même un détail suffit…');
   await editor.fill(story);
   await expect.poll(() => browser.evaluate(() => localStorage.getItem('noctalia_mock_dogfood_v1:gemini_dream_journal_recording_transcript:guest'))).toContain(story);
   await expect(count).toHaveCount(0);

@@ -226,7 +226,7 @@ if (process.env.E2E_PERSONAS === '1') {
       await screen.getByTestId('btn.saveDream').tap();
       await expect(screen.getByTestId('component.transcriptCard')).toContainText(story);
       // The page it lands on names the spent allowance and the account that opens new analyses.
-      await expect(screen.getByText('Tes analyses offertes sont utilisées. Un compte gratuit t’ouvre de nouvelles analyses.', { visible: true })).toBeVisible();
+      await expect(screen.getByText('Tu as utilisé toutes les analyses offertes sans compte. Crée un compte gratuit pour en obtenir d’autres.', { visible: true })).toBeVisible();
       await expect(screen.getByTestId('btn.dream.primaryCta', { visible: true })).toContainText('Créer un compte');
       // The local guest fixture has no server-confirmed date. Only the free account has a known cadence here.
       await screen.getByTestId('btn.savedDream.discoverPlus', { visible: true }).tap();
