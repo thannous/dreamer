@@ -74,7 +74,7 @@
 <h2 class="font-serif text-2xl text-dream-cream mb-3">Dites votre rêve, gardez le texte</h2>
 <p>Dans Noctalia, racontez votre rêve à voix haute au réveil. Il est transcrit dans votre journal ; l'enregistrement n'est pas conservé. Relisez ensuite vos rêves côte à côte.</p>
 <p><a class="inline-flex items-center justify-center gap-2 rounded-full bg-dream-salmon px-6 py-3 text-sm font-semibold text-dream-dark hover:bg-dream-cream transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=confidentialite-ia-journal-reves_fr" rel="nofollow noopener noreferrer" target="_blank">Télécharger Noctalia sur Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a></p>
-<p class="text-xs text-purple-300/70 mt-3">Disponible sur Android (Google Play) · Bientôt sur l’App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 </section>
 <section class="mt-16 glass-panel rounded-2xl p-6" id="sources">

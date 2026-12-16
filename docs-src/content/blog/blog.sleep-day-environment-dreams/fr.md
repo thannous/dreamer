@@ -205,7 +205,7 @@
 <h4 class="font-serif text-lg text-dream-cream mb-2">Notez la nuit en même temps que le rêve</h4>
 <p class="text-sm text-gray-400 mb-4">Dans Noctalia, vous pouvez dicter votre rêve dès le réveil, puis ajouter une ligne sur la nuit : chaleur, bruit, lumière. En relisant vos notes côte à côte, vous voyez si certains rêves reviennent après certaines nuits.</p>
 <a class="inline-flex items-center gap-2 px-6 py-3 bg-dream-salmon text-dream-dark rounded-full text-sm font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=journee-sommeil-environnement-reves_fr" rel="nofollow noopener noreferrer" target="_blank">Télécharger Noctalia sur Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a>
-<p class="text-xs text-purple-300/70 mt-3">Disponible sur Android (Google Play) · Bientôt sur l’App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 </div>
 </aside>

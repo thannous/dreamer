@@ -319,7 +319,7 @@ Gardez vos rêves de dents dans Noctalia, avec ce que vous avez ressenti et ce q
 <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=fr&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=reves-dents-qui-tombent_fr" rel="nofollow noopener noreferrer" target="_blank">
                     Télécharger Noctalia sur Google Play <i class="w-5 h-5" data-lucide="arrow-right"></i>
                 </a>
-<p class="text-xs text-purple-300/70 mt-4">Disponible sur Android (Google Play) · Bientôt sur l’App Store (iOS)</p>
+<!-- blog:iphone -->
 </aside>
 <!-- Symbol Guide CTA -->
 <aside class="glass-panel rounded-xl p-6 my-8 border border-dream-salmon/20">

@@ -74,7 +74,7 @@
 <h2 class="font-serif text-2xl text-dream-cream mb-3">Say your dream, keep the text</h2>
 <p>In Noctalia, tell your dream out loud when you wake. It is transcribed into your journal; the recording is not kept. Reread your dreams side by side.</p>
 <p><a class="inline-flex items-center justify-center gap-2 rounded-full bg-dream-salmon px-6 py-3 text-sm font-semibold text-dream-dark hover:bg-dream-cream transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=en&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=ai-dream-journal-privacy_en" rel="nofollow noopener noreferrer" target="_blank">Get Noctalia on Google Play <i class="w-4 h-4" data-lucide="arrow-right"></i></a></p>
-<p class="text-xs text-purple-300/70 mt-3">Available now on Android (Google Play) · Coming soon to the App Store (iOS)</p>
+<!-- blog:iphone -->
 </div>
 </section>
 <section class="mt-16 glass-panel rounded-2xl p-6" id="sources">

@@ -320,7 +320,7 @@ Trata la lucidez como algo que practicas notar, no como un resultado que te debe
 Guarda cada sueño en tu <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="https://play.google.com/store/apps/details?id=com.tanuki75.noctalia&amp;hl=es&amp;utm_source=noctalia_site&amp;utm_medium=blog_page&amp;utm_campaign=blog_cta&amp;utm_content=guia-suenos-lucidos-principiantes_es" rel="nofollow noopener noreferrer" target="_blank">
                     Descargar Noctalia en Google Play <i class="w-5 h-5" data-lucide="arrow-right"></i>
                 </a>
-<p class="text-xs text-purple-300/70 mt-4">Disponible en Android (Google Play) · Próximamente en el App Store (iOS)</p> de Noctalia, por voz o por escrito, y después léelos uno al lado del otro. Los lugares, las personas y los fallos que se repiten son los detalles en los que fijarte esta noche.
+<!-- blog:iphone --> de Noctalia, por voz o por escrito, y después léelos uno al lado del otro. Los lugares, las personas y los fallos que se repiten son los detalles en los que fijarte esta noche.
 </p>
 <a class="inline-flex items-center gap-2 px-8 py-4 bg-dream-salmon text-dream-dark rounded-full font-bold hover:bg-dream-salmon/90 transition-colors" href="/es/">
 Empezar mi diario de sueños <i class="w-5 h-5" data-lucide="arrow-right"></i>
