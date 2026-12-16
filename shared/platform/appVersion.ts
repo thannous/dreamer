@@ -33,9 +33,11 @@ export function getQaRevision() {
   return __DEV__ && revision && /^[a-f0-9]{8,40}$/.test(revision) ? revision : null;
 }
 
+/** Store version, without a build number or QA label. */
+export const getAppVersion = () => Application.nativeApplicationVersion ?? Constants?.expoConfig?.version ?? null;
+
 export const getAppVersionString = (options: AppVersionOptions = {}) => {
-  const config = Constants?.expoConfig;
-  const version = Application.nativeApplicationVersion ?? config?.version;
+  const version = getAppVersion();
   if (!version) {
     return null;
   }

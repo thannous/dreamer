@@ -275,7 +275,7 @@ export const ZONES = [
     sources: ['app/(tabs)/index.tsx', 'apps/dreamer/features/home/', 'apps/dreamer/features/quota/MonthEndAnalysesCard.tsx',
       'apps/dreamer/features/quota/monthEndAnalyses.ts', 'apps/dreamer/core/dream/fullMoon.ts', 'apps/dreamer/features/trends/weekConstellations.ts',
       // The release notes open over the first screen after an update.
-      'apps/dreamer/core/ui/WhatsNewModal.tsx'],
+      'apps/dreamer/core/ui/WhatsNewModal.tsx', 'apps/dreamer/core/releaseNotes.ts', 'shared/platform/appVersion.ts'],
     tests: ['tools/e2e/tests/dreamer-home-editorial.web.e2e.ts', 'tools/e2e/tests/dreamer-today-fomo.web.e2e.ts',
       'tools/e2e/tests/dreamer-whats-new.web.e2e.ts'],
   },
