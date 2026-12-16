@@ -3,7 +3,7 @@ import { DREAM_THEMES } from '@/apps/dreamer/core/dream/themes';
 import { compareDreamFacets } from '@/apps/dreamer/core/dream/facets';
 import { matchEmotionFamily, type EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
 import { isDreamAnalyzed } from '@/apps/dreamer/features/journal/usage';
-import { startOfDay } from '@/apps/dreamer/core/dream/streaks';
+import { hasRecordedNight, startOfDay } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis, DreamTheme, DreamType } from '@/apps/dreamer/core/types';
 
 /** The span the whole Tendances screen reads: the last 7 nights, the last 30, or the whole journal. */
@@ -332,17 +332,19 @@ export function buildDreamTrends(
     const dayStart = calendar.startOfLocalDay(dream.id);
     if (!Number.isFinite(dayStart)) continue;
     total++;
-    days.add(dayStart);
+    const recorded = hasRecordedNight(dream);
+    if (recorded) days.add(dayStart);
     if (firstDay === null || dayStart < firstDay) firstDay = dayStart;
-    if (lastActivityAt === null || dream.id > lastActivityAt) lastActivityAt = dream.id;
+    if (recorded && (lastActivityAt === null || dream.id > lastActivityAt)) lastActivityAt = dream.id;
+    // Keep entries and their analyses in the journal period, even when their night is unknown.
     if (dayStart >= windowStart && dayStart <= todayStart) {
       periodDreams.push(dream);
       const key = calendar.localDateKey(dream.id);
-      activeKeys.add(key);
+      if (recorded) activeKeys.add(key);
       if (period === 'all') {
         const month = key.slice(0, 7);
         monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
-      } else {
+      } else if (recorded) {
         const list = byDay.get(dayStart);
         if (list) list.push(dream);
         else byDay.set(dayStart, [dream]);
@@ -350,7 +352,7 @@ export function buildDreamTrends(
     }
     if (previous && dayStart >= previous.start && dayStart <= previous.end) {
       previousDreams.push(dream);
-      previousActiveKeys.add(calendar.localDateKey(dream.id));
+      if (recorded) previousActiveKeys.add(calendar.localDateKey(dream.id));
     }
   }
   const rangeStart = nightsInPeriod === null ? Math.min(firstDay ?? todayStart, todayStart) : windowStart;
@@ -419,9 +421,10 @@ export function buildDreamTrends(
   }
 
   let richestWeekday: number | null = null;
-  if (periodDreams.length >= MIN_DREAMS_FOR_RICHEST_WEEKDAY) {
+  const datedDreams = periodDreams.filter(hasRecordedNight);
+  if (datedDreams.length >= MIN_DREAMS_FOR_RICHEST_WEEKDAY) {
     const byWeekday = new Map<number, number>();
-    for (const dream of periodDreams) {
+    for (const dream of datedDreams) {
       const weekday = calendar.weekday(dream.id);
       if (Number.isFinite(weekday)) byWeekday.set(weekday, (byWeekday.get(weekday) ?? 0) + 1);
     }

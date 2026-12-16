@@ -60,7 +60,8 @@ journey('a guest rereads two dreams linked by a house without AI', {
   check(requests).toEqual([]);
 });
 
-// The mock Plus journal holds 8 dreams, one every two nights back from 2 October 2026:
+// The mock Plus journal holds 8 entries, one every two days back from 2 October 2026.
+// Garden in the Clouds is a memory entered on 26 September, so only 7 nights are known.
 // 5 analyzed, 3 not (failed, pending, never asked). Mystical, noir and calm hold two each.
 const SECTIONS = ['trends.section.period', 'trends.section.seal', 'trends.section.nights', 'trends.section.returns'];
 
@@ -168,7 +169,7 @@ test('30 nights read honestly, a chosen sign turns the seal, and Intl.PluralRule
 
   await expect(page.getByTestId('trends.period.30')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('trends.figure.dreams.value')).toHaveText('8');
-  await expect(page.getByTestId('trends.figure.nights.value')).toHaveText('8');
+  await expect(page.getByTestId('trends.figure.nights.value')).toHaveText('7');
   await expect(page.getByTestId('trends.figure.streak.value')).toHaveText('1');
   // Nothing was noted in the 30 nights before: no comparison is claimed.
   await expect(page.getByTestId('trends.range')).toHaveText('Sep 3 – Oct 2');
@@ -266,6 +267,8 @@ test('each door opens the journal on exactly those dreams, and the period change
   await expect(page.getByTestId('trends.nights.selected')).toContainText('Oct 2');
   await expect(page.getByTestId('trends.period.7')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('trends.figure.dreams.value')).toHaveText('4');
+  await expect(page.getByTestId('trends.figure.nights.value')).toHaveText('3');
+  await expect(page.getByTestId('trends.nights.night.2026-09-26')).toHaveAttribute('aria-label', /no dream$/);
   await expect(page.getByTestId('trends.figure.dreams.note')).toHaveText('+1');
   await expect(page.getByTestId('trends.range')).toHaveText('Sep 26 – Oct 2 · compared with the 7 nights before');
   await expect(page.getByTestId(/^trends\.nights\.night\./)).toHaveCount(7);
@@ -501,7 +504,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByTestId('trends.print.tile.10')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('trends.print.summary')).toHaveText('1 dream · 1 night');
     await page.getByTestId('trends.print').getByRole('button', { name: 'Previous', exact: true }).click();
-    await expect(page.getByTestId('trends.print.summary')).toHaveText('7 dreams · 7 nights');
+    await expect(page.getByTestId('trends.print.summary')).toHaveText('7 dreams · 6 nights');
     const trace = page.getByTestId('trends.print.replay');
     if (motion === 'reduce') await expect(trace).toHaveCount(0);
     else {

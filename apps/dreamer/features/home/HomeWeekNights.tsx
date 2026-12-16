@@ -9,6 +9,7 @@ import { useTheme } from '@/shared/design/ThemeContext';
 import { useDreamMedia } from '@/apps/dreamer/features/journal/media/useDreamMedia';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import { hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import { getDreamThumbnailCacheKey, getDreamThumbnailUri } from '@/apps/dreamer/core/dream/images';
 import { getFormattingLocale } from '@/apps/dreamer/core/lib/locale';
 import { getLocalDateKey } from '@/apps/dreamer/core/lib/ritualProgress';
@@ -33,6 +34,7 @@ export function HomeWeekNights({ dreams, now }: { dreams: DreamAnalysis[]; now: 
   const nights = useMemo<Night[]>(() => {
     const latest = new Map<string, DreamAnalysis>();
     for (const dream of dreams) {
+      if (!hasRecordedNight(dream)) continue;
       const key = getLocalDateKey(new Date(dream.id));
       const kept = latest.get(key);
       if (!kept || dream.id > kept.id) latest.set(key, dream);

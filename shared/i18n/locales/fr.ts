@@ -1701,6 +1701,7 @@ const translations: Record<string, string> = {
     'weekly_recap.tile.streak': 'jours d’affilée',
     'weekly_recap.tile.streak_one': 'jour d’affilée',
     'weekly_recap.tile.analyzed': 'analysés',
+    'weekly_recap.tile.analyzed_one': 'analysé',
     'weekly_recap.delta.more': '+{count} vs la semaine dernière',
     'weekly_recap.delta.fewer': '−{count} vs la semaine dernière',
     'weekly_recap.delta.same': 'comme la semaine dernière',

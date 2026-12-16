@@ -268,6 +268,7 @@ jest.doMock('react-native', () => {
     // The seal's journal and pen are decorative art; these journeys only need it to render.
     Image: () => null,
     KeyboardAvoidingView: createElement('div'),
+    StatusBar: { currentHeight: 48 },
     Pressable: MockPressable,
     Platform: {
       get OS() {
@@ -1204,6 +1205,7 @@ describe('Recording screen', () => {
 
     await waitFor(() => expect(screen.getByTestId(TID.Text.RecordingFallbackNotice).textContent)
       .toContain('recording.status.fallback.stt_unavailable'));
+    expect(screen.getByTestId(TID.Screen.Recording).contains(screen.getByTestId(TID.Text.RecordingFallbackNotice))).toBe(true);
     expect((screen.getByTestId(TID.Input.DreamTranscript) as HTMLTextAreaElement).value).toBe('Brouillon précédent.');
   });
 
@@ -2988,6 +2990,14 @@ describe('Recording screen', () => {
     // Keyboard up, the column shows no navigation, as the bottom bar hides.
     act(() => mockKeyboardListeners.keyboardWillShow?.());
     expect(mockSideColumnBar).toBeNull();
+  });
+
+  it.each([[0, 48], [48, 0], [52, 0]])('accounts for Android status bar space outside the window (inset %i)', async (inset: number, offset: number) => {
+    mockPlatformOS = 'android';
+    mockTopInset = inset;
+    render(<RecordingScreen />);
+    await awaitEditorReady();
+    expect(screen.getByTestId(TID.Screen.Recording).parentElement?.getAttribute('keyboardVerticalOffset')).toBe(String(offset));
   });
 
   it.each([['ios', 'padding'], ['android', 'height']])('avoids the %s keyboard with the %s behavior', async (os: string, behavior: string) => {

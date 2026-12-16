@@ -8,6 +8,7 @@ import type { BottomSheetSurfaceProps } from './BottomSheetSurface.types';
 export function BottomSheetSurface({
   isPresented,
   onDismiss,
+  onRequestBack,
   dismissible,
   children,
   showDragIndicator,
@@ -59,13 +60,21 @@ export function BottomSheetSurface({
         key={presentation}
         ref={ref}
         onDismissRequest={() => {
-          if (dismissible) onDismiss();
+          if (!isPresented) return;
+          if (dismissible) {
+            onDismiss();
+          } else if (onRequestBack) {
+            // Compose hides the sheet before reporting Back. Keep the same page
+            // visible while its owner asks whether the user wants to leave.
+            void ref.current?.expand().catch(() => {});
+            onRequestBack();
+          }
         }}
         skipPartiallyExpanded={!hasPartial}
         showDragHandle={showDragIndicator && dismissible}
         sheetGesturesEnabled={dismissible}
         properties={{
-          shouldDismissOnBackPress: dismissible,
+          shouldDismissOnBackPress: dismissible || Boolean(onRequestBack),
           shouldDismissOnClickOutside: dismissible,
         }}
         containerColor={containerColor ?? colors.backgroundCard}

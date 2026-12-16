@@ -33,8 +33,8 @@ export type BottomSheetProps = {
   transparentContent?: boolean;
   /** Test ID for E2E testing. */
   testID?: string;
-  /** How users can dismiss the sheet by gesture (default: 'pan'). */
-  dismissBehavior?: 'pan' | 'none';
+  /** 'confirm-back' sends Android Back to onClose while keeping gestures disabled. */
+  dismissBehavior?: 'pan' | 'none' | 'confirm-back';
   /** Show the native gesture handle above the hosted content. */
   showDragIndicator?: boolean;
   /** Disable when the caller owns scrolling and a fixed action area. */
@@ -154,6 +154,7 @@ export function BottomSheet({
       key={`${testID ?? 'bottom-sheet'}-${presentationEpoch}`}
       isPresented={visible}
       dismissible={dismissBehavior === 'pan'}
+      {...(Platform.OS === 'android' && dismissBehavior === 'confirm-back' ? { onRequestBack: onClose } : {})}
       scrimColor={backdropColor}
       containerColor={surfaceColor}
       onDismiss={handleDismiss}

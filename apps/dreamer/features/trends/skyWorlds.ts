@@ -1,4 +1,5 @@
 import type { EmotionFamilyId } from '@/apps/dreamer/core/dream/emotions';
+import { hasRecordedNight } from '@/apps/dreamer/core/dream/streaks';
 import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { emotionFamilies } from './model';
 import type { DreamSky, SkyStar } from './sky';
@@ -82,7 +83,7 @@ export function printMonths(journal: readonly DreamAnalysis[]) {
       months.set(key, entry);
     }
     entry.dreams.push(dream);
-    entry.days.add(date.getDate());
+    if (hasRecordedNight(dream)) entry.days.add(date.getDate());
   }
   return [...months.values()].sort((a, b) => b.month - a.month).map(({ month, dreams, days }) => ({
     month,

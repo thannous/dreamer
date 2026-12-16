@@ -314,8 +314,8 @@ export function OnboardingFeatureSheet({ feature: opening, visible = true, held 
     onPress: () => turn(() => (demo ? ending.onFinish() : story.next())),
   } : undefined;
 
-  // Only the cross closes the stories, and it asks first: no swipe can end them by accident.
-  return <StandardBottomSheet visible={visible} onClose={onClose} dismissBehavior="none" title={t(`onboarding.feature.${feature}.title`)} focusKey={page}
+  // The cross and Android Back ask first. A swipe cannot end the stories.
+  return <StandardBottomSheet visible={visible} onClose={onClose} dismissBehavior="confirm-back" title={t(`onboarding.feature.${feature}.title`)} focusKey={page}
     testID="sheet.onboarding.feature" style={{ height: sheetHeight, ...(Platform.OS === 'web' ? WEB_SHEET_STYLE(width) : {}) }}
     surfaceColor={tokens.screen.background} transparentContent
     // The whole sheet is the night: sky, stars, and a shooting star at each page.

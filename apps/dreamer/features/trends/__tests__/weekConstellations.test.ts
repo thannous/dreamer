@@ -20,6 +20,13 @@ const read = (id: number, theme?: DreamTheme) => dream(id, { isAnalyzed: true, a
 // Monday 19 October 2026 to Sunday 25.
 const MONDAY = at(10, 19, 0);
 
+it('cannot form a fifth night with a memory entered on Friday', () => {
+  const recent = [19, 20, 21, 22].map((day) => dream(at(10, day)));
+  const journal = [...recent, dream(at(10, 23), { memory: { origin: 'remembered' } })];
+  expect(getWeekNights(journal, at(10, 23))).toMatchObject({ dreams: recent, count: 4, formed: false });
+  expect(getFormedWeeks(journal)).toEqual([]);
+});
+
 it('opens each week on its Monday, Sunday included', () => {
   expect(startOfWeek(at(10, 19))).toBe(MONDAY);
   expect(startOfWeek(at(10, 25, 23))).toBe(MONDAY);
