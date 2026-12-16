@@ -4,6 +4,8 @@ Follow thanh’s request and product contract. Unless limited, validate, commit,
 push and open a PR. Audits are read-only. Merge only on explicit request
 after resolving comments and blockers.
 
+If you find a bug unrelated to the changes you’re making, mention it briefly and open a new issue to track it. Don’t stop to fix it.
+
 Group approval requests. Get separate decisions for merge, production, rollback,
 Store submission, EAS builds, destructive database actions, spending, providers
 and access changes. Reuse approvals for the same app, version, scope, conditions
