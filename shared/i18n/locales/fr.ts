@@ -962,6 +962,8 @@ const translations: Record<string, string> = {
     'release_notes.keyboard.body': "Le bouton d’enregistrement reste lisible quand le clavier est ouvert. Le bouton Retour d’Android permet aussi de quitter la démo.",
     'release_notes.dream_pages.title': "Des étoiles au journal",
     'release_notes.dream_pages.body': "Touche une date pour relire un extrait. Dans l’Atlas et la lettre de pleine lune, retrouve les rêves associés et feuillette-les.",
+    'release_notes.feedback.title': "Ton avis, à ta façon",
+    'release_notes.feedback.body': "Dans les réglages rapides, choisis entre noter Noctalia sur Google Play et préparer un e-mail privé à l’équipe.",
     'release_notes.atlas.title': "Atlas des constellations",
     'release_notes.atlas.body': "Dans Tendances, un symbole présent dans deux rêves analysés forme une constellation. Ouvre-la pour relire ces rêves.",
     'release_notes.editing.title': "Un détail te revient ?",

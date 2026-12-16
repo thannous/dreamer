@@ -961,6 +961,8 @@ const translations: Record<string, string> = {
     'release_notes.keyboard.body': "Il pulsante per salvare resta visibile con la tastiera aperta. Puoi anche uscire dalla demo con il tasto Indietro di Android.",
     'release_notes.dream_pages.title': "Dalle stelle al diario",
     'release_notes.dream_pages.body': "Tocca una data per rileggere un brano. Nell’Atlante e nella lettera di luna piena puoi sfogliare i sogni collegati.",
+    'release_notes.feedback.title': "Scegli come dire la tua",
+    'release_notes.feedback.body': "Nelle impostazioni rapide puoi valutare Noctalia su Google Play o preparare un’e-mail privata per il team.",
     'release_notes.atlas.title': "Atlante delle costellazioni",
     'release_notes.atlas.body': "In Tendenze, un simbolo presente in due sogni analizzati forma una costellazione. Aprila per rileggere i sogni che unisce.",
     'release_notes.editing.title': "Ti torna in mente un dettaglio?",

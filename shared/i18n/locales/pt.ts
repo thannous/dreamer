@@ -961,6 +961,8 @@ const translations: Record<string, string> = {
     'release_notes.keyboard.body': "O botão de salvar continua visível com o teclado aberto. Use o botão Voltar do Android para sair da demonstração.",
     'release_notes.dream_pages.title': "Das estrelas ao diário",
     'release_notes.dream_pages.body': "Toque em uma data para reler um trecho. No Atlas e na carta da lua cheia, folheie os sonhos relacionados.",
+    'release_notes.feedback.title': "Sua opinião do seu jeito",
+    'release_notes.feedback.body': "Nos ajustes rápidos, escolha entre avaliar o Noctalia no Google Play e preparar um e-mail privado para a equipe.",
     'release_notes.atlas.title': "Atlas das constelações",
     'release_notes.atlas.body': "Em Tendências, um símbolo presente em dois sonhos analisados forma uma constelação. Abra a constelação para reler esses sonhos.",
     'release_notes.editing.title': "Lembrou de um detalhe?",

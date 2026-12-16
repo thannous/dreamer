@@ -217,6 +217,7 @@ describe('WhatsNewModal', () => {
     expect(view.getByText('Des nuits bien comptées')).toBeTruthy();
     expect(view.getByText('Des étoiles au journal')).toBeTruthy();
     expect(Boolean(view.queryByText('Écrire sur un petit écran'))).toBe(os === 'android');
+    expect(Boolean(view.queryByText('Ton avis, à ta façon'))).toBe(os === 'android');
     fireEvent.press(view.getByText('4.1.0'));
     expect(view.getByText('Atlas des constellations')).toBeTruthy();
     expect(Boolean(view.queryByText('Plus sans inscription'))).toBe(os !== 'web');

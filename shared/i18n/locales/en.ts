@@ -961,6 +961,8 @@ const translations: Record<string, string> = {
     'release_notes.keyboard.body': "The save button stays readable with the keyboard open. You can also use Android’s Back button to leave the demo.",
     'release_notes.dream_pages.title': "From stars to stories",
     'release_notes.dream_pages.body': "Tap a date to reread an excerpt. In the atlas and the full moon letter, flip through the dreams they bring together.",
+    'release_notes.feedback.title': "Choose how to share feedback",
+    'release_notes.feedback.body': "In quick settings, rate Noctalia on Google Play or draft a private email to the team.",
     'release_notes.atlas.title': "Constellation atlas",
     'release_notes.atlas.body': "In Trends, a symbol found in two analyzed dreams forms a constellation. Open it to revisit those dreams.",
     'release_notes.editing.title': "Remember another detail?",

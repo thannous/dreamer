@@ -961,6 +961,8 @@ const translations: Record<string, string> = {
     'release_notes.keyboard.body': "Die Schaltfläche zum Speichern bleibt bei geöffneter Tastatur lesbar. Mit der Android-Zurück-Taste kannst du die Demo verlassen.",
     'release_notes.dream_pages.title': "Von den Sternen zum Tagebuch",
     'release_notes.dream_pages.body': "Tippe auf ein Datum, um einen Auszug zu lesen. Im Atlas und im Vollmondbrief kannst du durch die zugehörigen Träume blättern.",
+    'release_notes.feedback.title': "Deine Meinung zählt",
+    'release_notes.feedback.body': "In den Schnelleinstellungen kannst du Noctalia bei Google Play bewerten oder eine private E-Mail an das Team vorbereiten.",
     'release_notes.atlas.title': "Sternbildatlas",
     'release_notes.atlas.body': "Unter „Trends“ bildet ein Symbol aus zwei analysierten Träumen ein Sternbild. Öffne es, um diese Träume nachzulesen.",
     'release_notes.editing.title': "Ein Detail fällt dir wieder ein?",
