@@ -14,11 +14,11 @@ jest.mock('expo-constants', () => ({
 }));
 
 describe('supportsDreamFilms', () => {
-  it.each(['4.2', '4.2.0', '4.10.1', '5.0.0'])('allows %s', (version) => {
+  it.each(['4.2', '4.2.0', '4.10.1', '5.0.0'])('allows %s', (version: string) => {
     expect(supportsDreamFilms(version)).toBe(true);
   });
 
-  it.each([null, undefined, '', '4', '3.20.0', '4.1.99', '4.2.x', '4.2.0-preview'])('rejects %s', (version) => {
+  it.each([null, undefined, '', '4', '3.20.0', '4.1.99', '4.2.x', '4.2.0-preview'])('rejects %s', (version: string | null | undefined) => {
     expect(supportsDreamFilms(version)).toBe(false);
   });
 });
@@ -27,7 +27,7 @@ describe('dreamFilmsAvailable', () => {
   const globals = globalThis as typeof globalThis & { __DEV__: boolean };
   afterEach(() => { jest.restoreAllMocks(); });
 
-  it.each(['ios', 'android'])('uses only the installed version on %s, even after an OTA', (platform) => {
+  it.each(['ios', 'android'])('uses only the installed version on %s, even after an OTA', (platform: string) => {
     jest.replaceProperty(globals, '__DEV__', false);
     mockPlatform = platform;
     mockWebVersion = '4.2.0';
