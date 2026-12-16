@@ -126,7 +126,7 @@ function renderNavigation(context, { searchButton, writeButton } = {}) {
     dropdown,
     '                    </div>',
     '                </div>',
-    `                <a href="${homeHref}#download" class="noctalia-premium-download rounded-full px-4 py-2 text-sm font-semibold transition-colors">${escapeHtml(downloadLabel)}</a>`,
+    `                <a${conversionLink(context, 'nav-desktop', 'stores')} href="${homeHref}#download" class="noctalia-premium-download rounded-full px-4 py-2 text-sm font-semibold transition-colors">${escapeHtml(downloadLabel)}</a>`,
     `                <a${conversionLink(context, 'nav-desktop', 'web')} href="${webAppHref}" class="noctalia-premium-download noctalia-premium-webapp rounded-full px-4 py-2 text-sm font-semibold transition-colors" rel="noopener">${escapeHtml(locale.webAppCta)}</a>`,
     ...(writeButton ? [writeButton] : []),
     `                <button id="mobileMenuButton" type="button" aria-controls="mobileMenuPanel" class="p-2 text-purple-100/80 hover:text-white transition-colors" aria-label="${escapeHtml(menuLabel)}" aria-expanded="false">`,
