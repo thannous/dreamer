@@ -29,16 +29,19 @@ import { useTranslation } from '@/shared/i18n/useTranslation';
 import { isMockDogfoodPersistenceEnabled } from '@/shared/platform/env';
 import { isOnboardingTerminal } from '@/apps/dreamer/features/onboarding/state';
 import { onReleaseNotesQaReplay } from '@/apps/dreamer/core/qa/releaseNotesQaReplay';
+import {
+  compareVersions,
+  installedReleaseNotes,
+  RELEASES,
+  releaseNotesFor,
+  type ReleaseNotes,
+} from '@/apps/dreamer/core/releaseNotes';
 import { TID } from '@/shared/platform/testIDs';
 import {
   getLastSeenReleaseNotesVersion,
   saveLastSeenReleaseNotesVersion,
 } from '@/apps/dreamer/core/preferences';
 import { TypeScale } from '@/shared/design/typeScale';
-
-export const RELEASE_NOTES_VERSION = '4.0.0';
-// The title names the release series (4.0), so a version bump cannot leave an older one behind.
-const RELEASE_NOTES_SERIES = RELEASE_NOTES_VERSION.split('.').slice(0, 2).join('.');
 
 const webTitleFocusResetStyle: TextStyle | null = process.env.EXPO_OS === 'web'
   ? ({
@@ -49,18 +52,16 @@ const webTitleFocusResetStyle: TextStyle | null = process.env.EXPO_OS === 'web'
   : null;
 
 type WhatsNewModalProps = {
-  visible: boolean;
+  releases: readonly ReleaseNotes[];
   onClose: () => void;
-  onPrimary: () => void;
+  /** Only the after-update introduction offers a shortcut to the journal. */
+  onPrimary?: () => void;
 };
 
-type Feature = {
-  icon: Parameters<typeof IconSymbol>[0]['name'];
-  title: string;
-  body: string;
-};
-
-export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProps) {
+export function WhatsNewModal({ releases, onClose, onPrimary }: WhatsNewModalProps) {
+  const [historyIndex, setHistoryIndex] = useState<number | null>(onPrimary ? null : 0);
+  const history = historyIndex !== null;
+  const release = releases[historyIndex ?? 0];
   const { colors, mode, shadows } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -70,57 +71,9 @@ export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProp
   const titleRef = useRef<ViewInstance | null>(null);
   const isDark = mode === 'dark';
   const decorativeAccent = isDark ? noctalia.accent.soft : noctalia.accent.strong;
-  const maxCardHeight = Math.max(300, height - insets.top - insets.bottom - 32);
-
-  const features = useMemo<Feature[]>(
-    () => [
-      {
-        icon: 'photo.on.rectangle',
-        title: t('release_notes.journal.title'),
-        body: t('release_notes.journal.body'),
-      },
-      // The widgets exist only in the iOS build.
-      ...(Platform.OS === 'ios'
-        ? [
-            {
-              icon: 'iphone',
-              title: t('release_notes.widgets.title'),
-              body: t('release_notes.widgets.body'),
-            } satisfies Feature,
-          ]
-        : []),
-      {
-        icon: 'sun.max.fill',
-        title: t('release_notes.today.title'),
-        body: t('release_notes.today.body'),
-      },
-      {
-        icon: 'moon.stars.fill',
-        title: t('release_notes.full_moon.title'),
-        body: t('release_notes.full_moon.body'),
-      },
-      {
-        icon: 'sparkles',
-        title: t('release_notes.sky.title'),
-        body: t('release_notes.sky.body'),
-      },
-      {
-        icon: 'book.fill',
-        title: t('release_notes.symbols.title'),
-        body: t('release_notes.symbols.body'),
-      },
-      {
-        icon: 'star.fill',
-        title: t('release_notes.collection.title'),
-        body: t('release_notes.collection.body'),
-      },
-    ],
-    [t]
-  );
+  const maxCardHeight = height - insets.top - insets.bottom - 32;
 
   useEffect(() => {
-    if (!visible) return;
-
     const timer = setTimeout(() => {
       if (Platform.OS === 'web') {
         titleRef.current?.focus();
@@ -132,7 +85,12 @@ export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProp
     }, 180);
 
     return () => clearTimeout(timer);
-  }, [visible]);
+  }, [history]);
+
+  if (!release) return null;
+  const { version } = release;
+  const features = history ? release.features : release.features.slice(0, 3);
+  const series = version.endsWith('.0') ? version.slice(0, -2) : version;
 
   return (
     <Modal
@@ -142,12 +100,17 @@ export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProp
       onRequestClose={onClose}
       statusBarTranslucent
       transparent
-      visible={visible}
+      visible
     >
       <View
         accessibilityViewIsModal
         // Clear of the side safe areas too: the iPhone Duo's status bar column, a phone's camera on its side.
-        style={[styles.overlay, { paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right }]}
+        style={[styles.overlay, {
+          paddingLeft: 20 + insets.left,
+          paddingRight: 20 + insets.right,
+          paddingTop: 16 + insets.top,
+          paddingBottom: 16 + insets.bottom,
+        }]}
         testID={TID.Modal.WhatsNew}
       >
         <BlurView
@@ -205,45 +168,92 @@ export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProp
             <IconSymbol name="xmark" size={21} color={noctalia.text.secondary} />
           </Pressable>
 
-          <ScrollView
-            bounces={false}
-            contentContainerStyle={styles.content}
-            showsVerticalScrollIndicator={false}
-          >
-            <View
-              style={[
-                styles.badge,
-                {
-                  backgroundColor: noctalia.surface.soft,
-                  borderColor: noctalia.accent.base,
-                },
-              ]}
-            >
-              <Text style={[styles.badgeText, { color: decorativeAccent }]}>
-                {t('release_notes.badge', { version: RELEASE_NOTES_VERSION })}
+          {history && (
+            <View style={styles.historyHeader}>
+              <Text
+                ref={titleRef}
+                {...(Platform.OS === 'web' ? { tabIndex: -1 as const } : {})}
+                accessibilityRole="header"
+                style={[styles.historyTitle, { color: noctalia.text.primary }, webTitleFocusResetStyle]}
+              >
+                {t('release_notes.history')}
               </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.versions}
+                accessibilityRole="tablist"
+              >
+                {releases.map((item, index) => {
+                  const selected = index === historyIndex;
+                  return (
+                    <Pressable
+                      key={item.version}
+                      accessibilityLabel={t('settings.app_version', { version: item.version })}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected }}
+                      aria-selected={selected}
+                      onPress={() => setHistoryIndex(index)}
+                      style={({ pressed }) => [
+                        styles.version,
+                        {
+                          backgroundColor: selected ? noctalia.action.primary : noctalia.surface.soft,
+                          borderColor: selected ? noctalia.action.primaryBorder : noctalia.surface.borderStrong,
+                        },
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={[styles.versionLabel, {
+                        color: selected ? noctalia.action.primaryText : noctalia.text.secondary,
+                      }]}>
+                        {item.version}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
             </View>
+          )}
+          <ScrollView
+            key={history ? version : 'intro'}
+            bounces={false}
+            contentContainerStyle={[styles.content, !history && styles.intro]}
+            showsVerticalScrollIndicator={history}
+          >
+            {!history && (
+              <>
+                <View
+                  style={[
+                    styles.badge,
+                    {
+                      backgroundColor: noctalia.surface.soft,
+                      borderColor: noctalia.accent.base,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.badgeText, { color: decorativeAccent }]}>
+                    {t('release_notes.badge', { version })}
+                  </Text>
+                </View>
 
-            <Text
-              ref={titleRef}
-              {...(Platform.OS === 'web' ? { tabIndex: -1 as const } : {})}
-              accessibilityRole="header"
-              style={[
-                styles.title,
-                { color: noctalia.text.primary },
-                webTitleFocusResetStyle,
-              ]}
-            >
-              {t('release_notes.title', { version: RELEASE_NOTES_SERIES })}
-            </Text>
-            <Text style={[styles.subtitle, { color: noctalia.text.secondary }]}>
-              {t('release_notes.subtitle')}
-            </Text>
-
-            <View style={styles.features}>
+                <Text
+                  ref={titleRef}
+                  {...(Platform.OS === 'web' ? { tabIndex: -1 as const } : {})}
+                  accessibilityRole="header"
+                  style={[
+                    styles.title,
+                    { color: noctalia.text.primary },
+                    webTitleFocusResetStyle,
+                  ]}
+                >
+                  {t('release_notes.title', { version: series })}
+                </Text>
+              </>
+            )}
+            <View style={!history && styles.features}>
               {features.map((feature, index) => (
                 <View
-                  key={feature.title}
+                  key={feature.key}
                   style={[
                     styles.feature,
                     index > 0 && {
@@ -265,45 +275,59 @@ export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProp
                   </View>
                   <View style={styles.featureCopy}>
                     <Text style={[styles.featureTitle, { color: noctalia.text.primary }]}>
-                      {feature.title}
+                      {t(`release_notes.${feature.key}.title`)}
                     </Text>
                     <Text style={[styles.featureBody, { color: noctalia.text.secondary }]}>
-                      {feature.body}
+                      {t(`release_notes.${feature.key}.body`)}
                     </Text>
                   </View>
                 </View>
               ))}
             </View>
 
-            <PressableScale
-              accessibilityRole="button"
-              onPress={onPrimary}
-              style={[
-                styles.primaryButton,
-                {
-                  backgroundColor: noctalia.action.primary,
-                  borderColor: noctalia.action.primaryBorder,
-                },
-              ]}
-              testID={TID.Button.WhatsNewPrimary}
-            >
-              <Text style={[styles.primaryButtonText, { color: noctalia.action.primaryText }]}>
-                {t('release_notes.primary')}
-              </Text>
-              <IconSymbol name="arrow.right" size={19} color={noctalia.action.primaryText} />
-            </PressableScale>
+            {!history && (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setHistoryIndex(0)}
+                  style={({ pressed }) => [styles.laterButton, pressed && styles.pressed]}
+                  testID={TID.Button.WhatsNewHistory}
+                >
+                  <Text style={[styles.laterText, { color: decorativeAccent }]}>
+                    {t('release_notes.all')}
+                  </Text>
+                </Pressable>
+                <PressableScale
+                  accessibilityRole="button"
+                  onPress={onPrimary}
+                  style={[
+                    styles.primaryButton,
+                    {
+                      backgroundColor: noctalia.action.primary,
+                      borderColor: noctalia.action.primaryBorder,
+                    },
+                  ]}
+                  testID={TID.Button.WhatsNewPrimary}
+                >
+                  <Text style={[styles.primaryButtonText, { color: noctalia.action.primaryText }]}>
+                    {t('release_notes.primary')}
+                  </Text>
+                  <IconSymbol name="arrow.right" size={19} color={noctalia.action.primaryText} />
+                </PressableScale>
 
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={onClose}
-              style={({ pressed }) => [styles.laterButton, pressed && styles.pressed]}
-              testID={TID.Button.WhatsNewLater}
-            >
-              <Text style={[styles.laterText, { color: noctalia.text.tertiary }]}>
-                {t('release_notes.later')}
-              </Text>
-            </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  onPress={onClose}
+                  style={({ pressed }) => [styles.laterButton, pressed && styles.pressed]}
+                  testID={TID.Button.WhatsNewLater}
+                >
+                  <Text style={[styles.laterText, { color: noctalia.text.tertiary }]}>
+                    {t('release_notes.later')}
+                  </Text>
+                </Pressable>
+              </>
+            )}
           </ScrollView>
         </View>
       </View>
@@ -313,7 +337,9 @@ export function WhatsNewModal({ visible, onClose, onPrimary }: WhatsNewModalProp
 
 export function WhatsNewModalHost({ ready }: { ready: boolean }) {
   const { state, loading, scope } = useOnboarding();
-  const [visible, setVisible] = useState(false);
+  const [mode, setMode] = useState<'automatic' | 'preview' | null>(null);
+  const releases = installedReleaseNotes();
+  const version = releases[0]?.version;
   const nonTerminalScopesRef = useRef(new Set<string>());
   const scopeKey = scope ?? 'default';
   const eligible = ready && !loading && isOnboardingTerminal(state) && !isMockDogfoodPersistenceEnabled();
@@ -325,11 +351,11 @@ export function WhatsNewModalHost({ ready }: { ready: boolean }) {
   }, [loading, scopeKey, state]);
 
   useEffect(() => {
-    if (!eligible) return;
+    if (!eligible || !version) return;
 
     let active = true;
     if (nonTerminalScopesRef.current.has(scopeKey)) {
-      void saveLastSeenReleaseNotesVersion(RELEASE_NOTES_VERSION).catch((error) => {
+      void saveLastSeenReleaseNotesVersion(version).catch((error) => {
         if (__DEV__) {
           console.warn('[WhatsNewModal] Unable to mark release notes seen after onboarding', error);
         }
@@ -340,35 +366,37 @@ export function WhatsNewModalHost({ ready }: { ready: boolean }) {
     }
 
     void getLastSeenReleaseNotesVersion().then((lastSeenVersion) => {
-      if (active && lastSeenVersion !== RELEASE_NOTES_VERSION) {
-        setVisible(true);
+      if (active && (!lastSeenVersion || compareVersions(lastSeenVersion, version) < 0)) {
+        setMode('automatic');
       }
     });
 
     return () => {
       active = false;
     };
-  }, [eligible, scopeKey]);
+  }, [eligible, scopeKey, version]);
 
-  useEffect(() => onReleaseNotesQaReplay(() => setVisible(true)), []);
+  useEffect(() => onReleaseNotesQaReplay(() => setMode('preview')), []);
 
   const persistDismissal = useCallback(() => {
-    setVisible(false);
-    void saveLastSeenReleaseNotesVersion(RELEASE_NOTES_VERSION).catch((error) => {
+    setMode(null);
+    if (mode !== 'automatic' || !version) return;
+    void saveLastSeenReleaseNotesVersion(version).catch((error) => {
       if (__DEV__) {
         console.warn('[WhatsNewModal] Unable to persist dismissal', error);
       }
     });
-  }, []);
+  }, [mode, version]);
 
   const handlePrimary = useCallback(() => {
     persistDismissal();
     router.navigate('/(tabs)/journal');
   }, [persistDismissal]);
 
+  if (!mode) return null;
   return (
     <WhatsNewModal
-      visible={visible}
+      releases={mode === 'preview' ? releaseNotesFor(RELEASES[0].version, Platform.OS) : releases}
       onClose={persistDismissal}
       onPrimary={handlePrimary}
     />
@@ -380,8 +408,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
   },
   card: {
     width: '100%',
@@ -393,8 +419,38 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 24,
-    paddingTop: 52,
     paddingBottom: 22,
+  },
+  intro: {
+    paddingTop: 52,
+  },
+  historyHeader: {
+    paddingTop: 20,
+    paddingHorizontal: 24,
+    paddingBottom: 8,
+    gap: 16,
+    flexShrink: 0,
+  },
+  historyTitle: {
+    fontFamily: Fonts.fraunces.bold,
+    fontSize: TypeScale.h2.fontSize,
+    lineHeight: TypeScale.h2.lineHeight,
+    paddingRight: 48,
+  },
+  versions: {
+    gap: 8,
+  },
+  version: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 1,
+  },
+  versionLabel: {
+    fontFamily: Fonts.outfit.bold,
+    fontSize: TypeScale.bodySm.fontSize,
+    fontVariant: ['tabular-nums'],
   },
   closeButton: {
     position: 'absolute',
@@ -430,13 +486,6 @@ const styles = StyleSheet.create({
     fontSize: TypeScale.h1.fontSize,
     lineHeight: TypeScale.h1.lineHeight,
     textAlign: 'center',
-  },
-  subtitle: {
-    fontFamily: Fonts.outfit.medium,
-    fontSize: TypeScale.body.fontSize,
-    lineHeight: TypeScale.body.lineHeight,
-    textAlign: 'center',
-    marginTop: 6,
   },
   features: {
     marginTop: 20,

@@ -13,6 +13,8 @@ import {
 } from 'react-native';
 
 import { QAMasterStatus } from '@/apps/dreamer/core/qa/QAMasterStatus';
+import { installedReleaseNotes } from '@/apps/dreamer/core/releaseNotes';
+import { WhatsNewModal } from '@/apps/dreamer/core/ui/WhatsNewModal';
 import { getQaRevision } from '@/shared/platform/appVersion';
 import { PressableScale } from '@/shared/ui/motion';
 import { DateTimePicker } from '@/shared/ui/DateTimePicker';
@@ -238,7 +240,7 @@ function PreferenceSheet<T extends string>({
 }
 
 type PreferenceRowProps = {
-  icon: 'sun.max.fill' | 'globe' | 'book.closed.fill' | 'arrow.clockwise' | 'star.fill';
+  icon: 'sun.max.fill' | 'globe' | 'book.closed.fill' | 'arrow.clockwise' | 'star.fill' | 'sparkles';
   isLast?: boolean;
   label: string;
   noctalia: NoctaliaDesignTokens;
@@ -337,6 +339,8 @@ export function SettingsFieldGroup({
   const { theme, language } = useSettingsPreferences();
   const notifications = useNotificationSettingsController();
   const sounds = useSignatureSoundsPreference();
+  const releases = installedReleaseNotes();
+  const [showHistory, setShowHistory] = useState(false);
   const [themeSheetVisible, setThemeSheetVisible] = useState(false);
   const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
   const [activeTimePicker, setActiveTimePicker] = useState<'weekday' | 'weekend' | null>(null);
@@ -434,6 +438,16 @@ export function SettingsFieldGroup({
                 <SettingsToggle onValueChange={sounds.toggle} value={sounds.enabled} />
               </Pressable>
             ) : null}
+            {releases.length > 0 && (
+              <PreferenceRow
+                icon="sparkles"
+                label={t('release_notes.history')}
+                value={releases[0].version}
+                noctalia={noctalia}
+                onPress={() => setShowHistory(true)}
+                testID={TID.Button.SettingsWhatsNew}
+              />
+            )}
             <PreferenceRow
               icon="globe"
               isLast={!onReplayOnboarding && !onRateApp}
@@ -672,6 +686,9 @@ export function SettingsFieldGroup({
         </ScrollView>
       </SettingsContentHost>
 
+      {showHistory && (
+        <WhatsNewModal releases={releases} onClose={() => setShowHistory(false)} />
+      )}
       <PreferenceSheet
         controller={theme}
         isPresented={themeSheetVisible}

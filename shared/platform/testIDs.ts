@@ -237,6 +237,8 @@ export const TID = {
     WhatsNewClose: 'btn.whatsNew.close',
     WhatsNewPrimary: 'btn.whatsNew.primary',
     WhatsNewLater: 'btn.whatsNew.later',
+    WhatsNewHistory: 'btn.whatsNew.history',
+    SettingsWhatsNew: 'btn.settings.whatsNew',
     DreamSymbolClose: 'btn.dreamSymbol.close',
     DreamSymbolEdit: 'btn.dreamSymbol.edit',
     DreamSymbolRestore: 'btn.dreamSymbol.restore',
