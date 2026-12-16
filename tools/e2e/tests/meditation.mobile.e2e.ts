@@ -185,13 +185,12 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
   await app.screenshot('release-audio-resumed');
   if (platform === 'android' && process.env.E2E_ANDROID_MEMORY === '1') {
     const before = await elapsed();
-    const started = performance.now();
-    await recordAndroidMemory(device, 'meditation');
+    const duration = await recordAndroidMemory(device, 'meditation');
     await expect(screen.getByRole('button', 'Pause', { visible: true })).toBeVisible();
     // Resuming a paused track would still show Pause. Check that the time
     // spent on the Android home screen also counted as playback.
     const after = await elapsed();
-    expect(after - before).toBeGreaterThanOrEqual(Math.floor((performance.now() - started) / 1000) - 2);
+    expect(after - before).toBeGreaterThanOrEqual(Math.floor(duration) - 2);
     await app.screenshot('release-player-after-background');
     await screen.getByTestId('btn.player.close', { visible: true }).tap();
     await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
