@@ -23,7 +23,7 @@ import { SkyPlanetarium } from './SkyPlanetarium';
 import { skyWorlds } from './skyWorlds';
 import { SkyPreviewOpen } from './useSkyVisible';
 
-type JourneyProps = React.ComponentProps<typeof TrendsSky> & PrintGallery;
+type JourneyProps = React.ComponentProps<typeof TrendsSky> & PrintGallery & { skyTitleInHeader?: boolean };
 type NightProps = Omit<SkyScene, 'selected' | 'select' | 'replay'> & {
   planet: number;
   symbols: SymbolIndex;
@@ -73,7 +73,7 @@ function NightColumn({ planet, symbols, arrival, children, ...scene }: NightProp
   );
 }
 
-export function SkyJourney({ journal, language, today, printOwner, ...timeline }: JourneyProps) {
+export function SkyJourney({ journal, language, today, printOwner, skyTitleInHeader, ...timeline }: JourneyProps) {
   const { sky, lit, reduced, onScreen = true, onOpenDream, onCaptureDream,
     period, t, formatDate, formatNumber, bringIntoView } = timeline;
   const { mode } = useTheme();
@@ -120,7 +120,10 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
           <View testID="trends.voyage">
             <View style={styles.header} testID="trends.voyage.heading">
               <Text style={skyType.kicker}>{period}</Text>
-              <Text style={skyType.title} accessibilityRole="header">{t('trends.section.sky')}</Text>
+              {skyTitleInHeader ? null : <Text style={skyType.title} accessibilityRole="header">{t('trends.section.sky')}</Text>}
+              <Text style={skyType.caption}>
+                {t(reduced || world.stars.length === 1 ? 'trends.voyage.date_hint' : 'trends.voyage.orbit_hint')}
+              </Text>
             </View>
             {!lit ? <View style={styles.placeholder} /> : (
               <NightColumn key={`${sky.start}:${sky.end}:${world.id}:${arrival?.id}`} world={world}

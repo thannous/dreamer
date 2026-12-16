@@ -31,6 +31,8 @@ journey('a guest rereads two dreams linked by a house without AI', {
   await visible('btn.savedDream.star').tap();
   await check(visible('trends.section.sky')).toContainText('Your first star');
   await check(visible('trends.sky.timeline')).toContainText('Tap your star to read a passage from your dream.');
+  await check(visible('trends.voyage.heading')).toContainText('Tap a date to read a dream excerpt.');
+  await check(visible('trends.voyage.heading')).not.toContainText('The sky of your dreams');
   await check.poll(() => browser.evaluate(() => {
     const map = document.querySelector('[data-testid="trends.sky.timeline"]')?.getBoundingClientRect();
     const orbit = document.querySelector('[data-testid="trends.orbit.scene"]')?.getBoundingClientRect();
