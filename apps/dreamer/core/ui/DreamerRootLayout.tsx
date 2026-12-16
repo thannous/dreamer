@@ -10,6 +10,7 @@ import { useLocales } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { Stack, router, useGlobalSearchParams, useNavigationContainerRef, usePathname, useRootNavigationState, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { setBackgroundColorAsync } from 'expo-system-ui';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Linking, LogBox, NativeModules, Platform, StatusBar } from 'react-native';
 import { NavigationBar } from '@zoontek/react-native-navigation-bar';
@@ -39,6 +40,7 @@ import { OnboardingProvider, useOnboarding } from '@/apps/dreamer/features/onboa
 import { StartupRouteProvider } from '@/shared/platform/StartupRouteContext';
 import { SubscriptionProvider } from '@/shared/subscription/SubscriptionContext';
 import { ThemeProvider, useTheme } from '@/shared/design/ThemeContext';
+import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useAppState } from '@/shared/platform/useAppState';
 import { useAuthReturnIntent } from '@/shared/auth/useAuthReturnIntent';
 import { useSplashFailsafe } from '@/shared/platform/useSplashFailsafe';
@@ -854,7 +856,10 @@ function RootLayoutNav({
     user,
   ]);
 
-  return <RootNavigator mode={mode} nonCriticalStartupEnabled={nonCriticalStartupEnabled} />;
+  // Both screens always paint a night scene, even with a light journal.
+  const nightScene = pathname === '/onboarding' || pathname === '/sleep-sounds';
+  const windowMode = Platform.OS === 'android' && nightScene ? 'dark' : mode;
+  return <RootNavigator mode={windowMode} nonCriticalStartupEnabled={nonCriticalStartupEnabled} />;
 }
 
 /**
@@ -870,6 +875,14 @@ const RootNavigator = memo(function RootNavigator({
   mode: ReturnType<typeof useTheme>['mode'];
   nonCriticalStartupEnabled: boolean;
 }) {
+  // StatusBar sets icon contrast. When Android insets the React surface,
+  // the transparent system bars show the native window behind it.
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      void setBackgroundColorAsync(getNoctaliaPalette(mode).background).catch(() => {});
+    }
+  }, [mode]);
+
   return (
     <NavigationThemeProvider value={mode === 'dark' ? DarkTheme : DefaultTheme}>
       <KeyboardProviderComponent>
