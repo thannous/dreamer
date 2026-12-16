@@ -5,6 +5,7 @@ import { act, fireEvent, render } from '@testing-library/react-native-legacy';
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { TrendsSky } from '@/apps/dreamer/features/trends/TrendsSky';
+import { SkyJourney } from '@/apps/dreamer/features/trends/SkyJourney';
 import { TrendsSkyPoster } from '@/apps/dreamer/features/trends/TrendsSkyPoster';
 import { ConstellationLayer } from '@/apps/dreamer/features/trends/TrendsSkyField';
 import { shareViewImage } from '@/apps/dreamer/features/journal/share/shareViewImage';
@@ -18,6 +19,18 @@ import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 
 // Counted, so a replay's steps can be shown to leave the painting and the chips alone.
 const mockRenders = { painting: 0, medallion: 0 };
+jest.mock('react-native-gesture-handler', () => {
+  const passthrough = ({ children }: React.PropsWithChildren) => children;
+  const chain = () => pan;
+  const pan = { enabled: chain, activeOffsetX: chain, failOffsetY: chain, onStart: chain, onUpdate: chain, onEnd: chain };
+  return { Gesture: { Pan: chain }, GestureDetector: passthrough, GestureHandlerRootView: passthrough };
+});
+jest.mock('@/apps/dreamer/features/trends/useSkyVisible', () => ({
+  SkyPreviewOpen: require('react').createContext(false),
+  useSkyVisible: () => ({ visible: false }),
+}));
+jest.mock('@/apps/dreamer/features/trends/SkyMonthlyPrint', () => ({ SkyMonthlyPrint: () => null }));
+jest.mock('expo-router', () => ({ router: { push: () => {} } }));
 jest.mock('expo-image', () => {
   const { Image } = require('react-native');
   const React = require('react');
@@ -82,6 +95,20 @@ const screenFor = (props: SkyProps = {}) => (
 );
 const renderView = (props: SkyProps = {}) => render(screenFor(props));
 const renderSky = (onOpenDream: (dream: DreamAnalysis) => void) => renderView({ onOpenDream }).getByTestId('trends.sky.canvas');
+
+it('keeps the requested orbit entry and subsequent choices distinct at the same timestamp', () => {
+  const a = { ...older, remoteId: 7 };
+  const b = { ...older, remoteId: 8, title: 'The other dream' };
+  const onOpenDream = jest.fn();
+  const sharedTime = { ...sky, stars: [{ ...sky.stars[0], dream: a }, { ...sky.stars[1], dream: b }] };
+  const view = render(<SkyJourney {...screenFor({ sky: sharedTime, focusIndex: 1, reduced: true, onOpenDream }).props}
+    language="en" journal={[a, b]} today={sky.end} />);
+  fireEvent.press(view.getByTestId('trends.orbit.open'));
+  expect(onOpenDream).toHaveBeenLastCalledWith(b);
+  fireEvent.press(view.getByTestId('trends.passages.dream.0'));
+  fireEvent.press(view.getByTestId('trends.orbit.open'));
+  expect(onOpenDream).toHaveBeenLastCalledWith(a);
+});
 
 describe('TrendsSky with a screen reader', () => {
   it('keeps the web canvas and restores keyboard focus when a page button disappears', () => {
@@ -305,7 +332,7 @@ describe('the first lights and a visit from the journal', () => {
     const view = renderView({ sky: lone, firstDream: true, firstNights: true, focusIndex: 0, onOpenDream, reduced });
     layout(view);
     expect(view.getByText('trends.sky.first')).toBeTruthy();
-    expect(view.getByText('trends.sky.hint')).toBeTruthy();
+    expect(view.getByText('trends.sky.first_hint')).toBeTruthy();
     expect(view.getByTestId('trends.sky.arrival', hidden)).toBeTruthy();
     expect(view.getByTestId('trends.sky.ring', hidden)).toBeTruthy();
     expect(view.queryByTestId('trends.sky.axis', hidden)).toBeNull();

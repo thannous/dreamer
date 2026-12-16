@@ -30,6 +30,14 @@ journey('a guest rereads two dreams linked by a house without AI', {
   await answerAiConsent(screen, 'decline');
   await visible('btn.savedDream.star').tap();
   await check(visible('trends.section.sky')).toContainText('Your first star');
+  await check(visible('trends.sky.timeline')).toContainText('Tap your star to read a passage from your dream.');
+  await check(visible('trends.voyage.heading')).toContainText('Tap a date to read a dream excerpt.');
+  await check(visible('trends.voyage.heading')).not.toContainText('The sky of your dreams');
+  await check.poll(() => browser.evaluate(() => {
+    const map = document.querySelector('[data-testid="trends.sky.timeline"]')?.getBoundingClientRect();
+    const orbit = document.querySelector('[data-testid="trends.orbit.scene"]')?.getBoundingClientRect();
+    return !!map && !!orbit && map.top < orbit.top;
+  })).toBe(true);
   await visible('trends.period.7').tap();
   await visible('tab.addDream').tap();
   await save(next);
@@ -584,11 +592,11 @@ test('the sky names its time, its marks and its full moon, and its lenses light 
   // Today already holds a dream: no star waits.
   await expect(page.getByTestId('trends.sky.next')).toHaveCount(0);
   await expect(page.getByTestId('trends.sky.legend')).toHaveText(
-    /^Analyzed dream\s*To analyze · 3\s*Full moon\s*Night without a dream$/);
+    /^Analyzed dream\s*To analyze · 3\s*Full moon\s*No dream recorded$/);
   await expect(page.getByTestId('trends.sky.legend.toAnalyze')).toHaveAccessibleName('See the 3 dreams to analyze');
   await expect(page.getByTestId('trends.sky.legend.next')).toHaveCount(0);
   await expect(caption).toHaveText(
-    'When a symbol returns, it will link its dreams into a constellation. Tap a star to preview its dream.');
+    'The atlas links dreams when the same symbol appears in their analyses. Tap a star to preview its dream.');
   await expect(page.getByTestId('trends.sky.constellations')).toHaveCount(0);
   await expect(page.getByTestId('trends.sky.story.open')).toHaveCount(0);
   // The replay is offered; a web page cannot share the sky as a picture.
@@ -699,7 +707,7 @@ test('the next star waits for today’s dream, opens the capture, and the new dr
   await page.getByTestId('trends.sky.canvas').scrollIntoViewIfNeeded();
   await expect(next).toHaveCount(1);
   await expect(next).toHaveText('Your next star');
-  await expect(page.getByTestId('trends.sky.legend.next')).toHaveText('Next star');
+  await expect(page.getByTestId('trends.sky.legend.next')).toHaveText('Record a dream');
   await expect(page.getByTestId('trends.sky.legend.next'))
     .toHaveAccessibleName('Record last night’s dream: it will become your next star');
   await settledMotion(page);

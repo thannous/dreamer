@@ -526,7 +526,7 @@ const TrendsScreenContent = memo(function TrendsScreenContent({ onPreview, arriv
     <View ref={skyRef} collapsable={false} onLayout={onRevealLayout} className={skyFirst ? '' : 'border-t border-line pt-7'}>
       <SkyJourney sky={sky} journal={dreams} lit={skyLit || skyFirst} onScreen={onScreen && openSymbol === null} reduced={reduced}
         language={currentLang} today={today} printOwner={tier === 'plus' && !quotaLoading && !quotaError ? user?.id : undefined}
-        firstDream={dreams.length === 1} periodUnread={trends.patterns.unanalyzed}
+        skyTitleInHeader={skyFirst} firstDream={dreams.length === 1} periodUnread={trends.patterns.unanalyzed}
         firstNights={skyFirst && sky.stars.length <= 3} focusIndex={focusIndex} onChangePage={switchPage}
         pair={pair} onReadTogether={previewPair}
         t={t} formatNumber={formatNumber}

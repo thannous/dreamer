@@ -16,7 +16,7 @@ export function SkyPassages({ world, selected, select, onOpenDream, t, formatDat
   // A dream can occur in two pairs. Keep an explicit comparison when it
   // contains the selection, otherwise follow the moon or emotion date.
   const [preferred, setPreferred] = useState(0);
-  const includesSelection = (pair: typeof pairs[number]) => pair.some(dream => dream.id === selected.id);
+  const includesSelection = (pair: typeof pairs[number]) => pair.some(dream => dream === selected);
   const index = pairs[preferred] && includesSelection(pairs[preferred]) ? preferred : pairs.findIndex(includesSelection);
   const pair = pairs[index];
   if (!pair) return null;
@@ -32,7 +32,7 @@ export function SkyPassages({ world, selected, select, onOpenDream, t, formatDat
         onPress={() => {
           const next = (index + (previous ? -1 : 1) + pairs.length) % pairs.length;
           setPreferred(next);
-          select(pairs[next][1].id);
+          select(pairs[next][1]);
         }}>
         <View style={[styles.circle, { borderColor: ink.line }]}>
           <IconSymbol name={previous ? 'chevron.left' : 'chevron.right'} size={16} color={ink.accent} />
@@ -53,7 +53,7 @@ export function SkyPassages({ world, selected, select, onOpenDream, t, formatDat
           const title = dream.title?.trim() || t('trends.nights.untitled');
           return (
             <PressableScale key={side} testID={`trends.passages.dream.${side}`} accessibilityRole="button" hitSlop={0}
-              accessibilityLabel={`${title}, ${date}`} onPress={() => { setPreferred(index); select(dream.id); onOpenDream(dream); }}
+              accessibilityLabel={`${title}, ${date}`} onPress={() => { setPreferred(index); select(dream); onOpenDream(dream); }}
               style={[styles.excerpt, side === 0 ? styles.left : [styles.right, { borderColor: ink.line }]]}>
               <Text style={[skyType.hint, { color: ink.accent, textAlign: 'left' }]}>{date}</Text>
               <Text numberOfLines={5} style={[styles.quote, { color: ink.title }]} testID={`trends.passages.quote.${side}`}>

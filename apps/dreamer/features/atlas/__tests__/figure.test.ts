@@ -1,6 +1,14 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { layoutConstellationFigure, type FigureFrame, type FigureStar } from '../figure';
+import { layoutConstellationFigure, starAt, type FigureFrame, type FigureStar } from '../figure';
+
+it('allows imprecise taps, resolves nearby stars and ignores empty sky', () => {
+  const stars = [{ dreamId: 3, x: 48, y: 50 }, { dreamId: 4, x: 66, y: 50 }];
+  expect(starAt(stars, 25, 50)).toBe(0);
+  expect(starAt(stars, 61, 43)).toBe(1);
+  expect(starAt(stars, 57, 110)).toBeUndefined();
+  expect(starAt([], 48, 50)).toBeUndefined();
+});
 
 // The original exhaustive walk is the visual reference. Running it here keeps the comparison
 // exact even when the host's trigonometric functions round differently.

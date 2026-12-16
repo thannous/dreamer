@@ -15,7 +15,7 @@ test('the opening screen leads directly to writing without a story or path selec
   const write = page.getByTestId('btn.onboarding.intro.write');
   await expect(write).toContainText('Write my dream');
   await write.click();
-  await expect(page.getByTestId('input.dreamTranscript')).toHaveAttribute('placeholder', 'Tell me about your dream…');
+  await expect(page.getByTestId('input.dreamTranscript')).toHaveAttribute('placeholder', 'What do you remember? Even one detail is enough…');
   await expect(page.getByTestId('sheet.onboarding.feature')).toHaveCount(0);
 });
 // This OFF-only case is excluded during collection before an ON bundle opens.

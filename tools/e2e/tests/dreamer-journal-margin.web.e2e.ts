@@ -264,10 +264,10 @@ for (const theme of ['light', 'dark'] as const) {
 test('the first dream opens the same writing mode as the capture tab', async ({ page }) => {
   await startGuest(page);
   const editor = page.getByTestId('input.dreamTranscript').filter({ visible: true });
-  await expect(editor).toHaveAttribute('placeholder', 'Tell me about your dream…');
+  await expect(editor).toHaveAttribute('placeholder', 'What do you remember? Even one detail is enough…');
   await openJournal(page);
   await page.getByTestId('btn.journal.empty.start-dream').click();
-  await expect(editor).toHaveAttribute('placeholder', 'Tell me about your dream…');
+  await expect(editor).toHaveAttribute('placeholder', 'What do you remember? Even one detail is enough…');
   await expect(page.getByTestId('btn.recording.remembered.metadata.toggle')).toHaveCount(0);
 });
 

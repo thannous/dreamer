@@ -9,7 +9,8 @@ import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
 import { SymbolPage } from '@/apps/dreamer/features/journal/symbols/DreamSymbolSheet';
 import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
 import { usePersonalSymbolConfirmation } from '@/apps/dreamer/features/journal/symbols/usePersonalSymbolConfirmation';
-import { getSymbolIndex } from '@/apps/dreamer/features/symbols/links';
+import { DreamPages } from '@/apps/dreamer/features/journal/ui/DreamPages';
+import { getSymbolIndex, verifiedSymbolExcerpt } from '@/apps/dreamer/features/symbols/links';
 import { useContentWindow } from '@/shared/design/ContentWindowContext';
 import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -38,7 +39,7 @@ const figureHeightFor = (width: number) => Math.round(Math.min(280, Math.max(168
  * says so and leads back to the atlas.
  */
 export function ConstellationScreen() {
-  const { key } = useLocalSearchParams<{ key?: string | string[] }>();
+  const { key, star } = useLocalSearchParams<{ key?: string | string[]; star?: string }>();
   const { dreams, loaded } = useDreamsData();
   const { t, currentLang } = useTranslation();
   const { colors, mode } = useTheme();
@@ -49,16 +50,18 @@ export function ConstellationScreen() {
   const factsOf = useConstellationFacts();
 
   const index = useMemo(() => (loaded ? getSymbolIndex(dreams, currentLang) : null), [currentLang, dreams, loaded]);
-  const { shown, constellation, dreamIds } = useMemo(() => {
+  const { shown, constellation, entries, dreamIds } = useMemo(() => {
     const requested = linkKeyFromParam(key);
     // An older reading's name that has become the dreamer's own symbol leads to that symbol.
     const linkKey = requested && index ? index.aliases.get(requested) ?? requested : null;
     const symbol = linkKey && index ? index.symbols.get(linkKey) : undefined;
     const described = symbol ? describeConstellation(symbol) : null;
+    const entries = symbol?.appearances.map(appearance => appearance.dream) ?? [];
     return {
       shown: described ? symbol : undefined,
       constellation: described?.kind === 'constellation' ? described.constellation : null,
-      dreamIds: symbol?.appearances.map((appearance) => appearance.dream.id) ?? [],
+      entries,
+      dreamIds: entries.map(entry => entry.id),
     };
   }, [index, key]);
 
@@ -99,16 +102,24 @@ export function ConstellationScreen() {
     body = (
       <>
         <View testID="constellation.hero" className="gap-4">
-          <View className="overflow-hidden rounded-[20px] border border-line">
-            <AtlasFigure linkKey={shown.linkKey} dreamIds={dreamIds} width={contentWidth - 2}
-              height={figureHeightFor(contentWidth)} engaged={false} reduced={reduced} />
-          </View>
           <View className="flex-row items-center gap-3">
             <SymbolMedallion symbol={shown} size={MEDALLION} />
             <Text testID="constellation.name" accessibilityRole="header"
               className="min-w-0 flex-1 text-h2 font-display-semibold text-ivory">
               {shown.name}
             </Text>
+          </View>
+          <View className="gap-2">
+            {constellation ? (
+              <Text className="text-center font-sans text-body-sm text-ivory-muted">{t('atlas.explore')}</Text>
+            ) : null}
+            <DreamPages key={shown.linkKey} id="atlas.dreams" dreams={entries} initialKey={star}
+              excerpt={index => verifiedSymbolExcerpt(shown.appearances[index])}
+              figure={(selected, onSelect) => (
+                <AtlasFigure linkKey={shown.linkKey} dreamIds={dreamIds} width={contentWidth - 2}
+                  height={constellation ? figureHeightFor(contentWidth) : 100} engaged={false} reduced={reduced}
+                  selected={selected} onSelect={onSelect} />
+              )} />
           </View>
           {facts && constellation ? (
             <View className="gap-3">

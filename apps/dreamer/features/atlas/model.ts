@@ -34,8 +34,8 @@ export function linkKeyFromParam(param: string | string[] | undefined): string |
 }
 
 /** The constellation page's link for a symbol of the journal. */
-export const constellationHref = (linkKey: string) =>
-  ({ pathname: CONSTELLATION_ROUTE, params: { key: constellationParam(linkKey) } });
+export const constellationHref = (linkKey: string, star?: string) =>
+  ({ pathname: CONSTELLATION_ROUTE, params: { key: constellationParam(linkKey), ...(star ? { star } : {}) } });
 /** A symbol becomes a constellation on its second analyzed dream. */
 export const MIN_CONSTELLATION_STARS = 2;
 /** The symbols seen once that the atlas shows as faint entries, newest first. */

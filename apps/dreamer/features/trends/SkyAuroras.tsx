@@ -45,15 +45,15 @@ function NightLights({ nights, selected, select, replay, moving: enabled, reduce
   const ink = getNoctaliaPalette(mode);
   const { ref, visible: moving, onLayout } = useSkyVisible(enabled);
   // Unread entries stay on the orbit. Only dated emotions belong to this strip.
-  const at = nights.findIndex(n => n.dream.id === selected.id);
+  const at = nights.findIndex(n => n.dream === selected);
   const index = at < 0 ? nights.length - 1 : at;
   const { dream, emotion } = nights[index];
   const playing = replay && at >= 0 && !reduced;
-  const pick = (i: number) => select(nights[i].dream.id);
+  const pick = (i: number) => select(nights[i].dream);
   useEffect(() => {
     if (!playing || !moving || index >= nights.length - 1) return;
     const timer = setTimeout(() => {
-      select(nights[index + 1].dream.id, index + 2 < nights.length);
+      select(nights[index + 1].dream, index + 2 < nights.length);
     }, 2000);
     return () => clearTimeout(timer);
   }, [index, moving, nights, playing, select]);
@@ -67,7 +67,7 @@ function NightLights({ nights, selected, select, replay, moving: enabled, reduce
         {!reduced && nights.length > 1 ? (
           <PressableScale accessibilityRole="button" testID="trends.aurora.play" style={styles.play} hitSlop={0}
             accessibilityLabel={t(playing ? 'trends.sky.replay.stop' : 'trends.sky.replay.start')}
-            onPress={() => select(nights[!playing && index === nights.length - 1 ? 0 : index].dream.id, !playing)}>
+            onPress={() => select(nights[!playing && index === nights.length - 1 ? 0 : index].dream, !playing)}>
             <IconSymbol name={playing ? 'pause.fill' : 'play.fill'} size={16} color={ink.accent} />
           </PressableScale>
         ) : null}
@@ -83,7 +83,7 @@ function NightLights({ nights, selected, select, replay, moving: enabled, reduce
           locations={[0, 0.49, 0.88]} pointerEvents="none" />
         <PressableScale testID="trends.aurora.open" accessibilityRole="button" style={styles.reading}
           accessibilityLabel={`${date(dream.id)}, ${dream.title?.trim() || t('trends.nights.untitled')}`}
-          onPress={() => { select(dream.id); onOpenDream(dream); }}>
+          onPress={() => { select(dream); onOpenDream(dream); }}>
           <Text testID="trends.aurora.emotion" accessibilityLiveRegion="polite" style={styles.emotion}>
             {getEmotionFamilyLabel(emotion, t)}
           </Text>

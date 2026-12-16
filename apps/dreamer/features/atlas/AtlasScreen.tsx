@@ -5,6 +5,9 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
+import { getDreamRouteParams } from '@/apps/dreamer/core/dream/route';
+import type { DreamAnalysis } from '@/apps/dreamer/core/types';
 import { NoctaliaScreenHeader } from '@/apps/dreamer/core/ui/NoctaliaScreenHeader';
 import { useLocaleFormatting } from '@/apps/dreamer/core/hooks/useLocaleFormatting';
 import { useDreamsData } from '@/apps/dreamer/features/journal/DreamsContext';
@@ -16,6 +19,7 @@ import { getNoctaliaDesignTokens } from '@/shared/design/noctaliaDesign';
 import { useTheme } from '@/shared/design/ThemeContext';
 import { useTranslation } from '@/shared/i18n/useTranslation';
 import { TID } from '@/shared/platform/testIDs';
+import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion';
 
 import { AtlasSeals, useConstellationFacts } from './AtlasFacts';
@@ -91,7 +95,7 @@ const AtlasCard = memo(function AtlasCard({ constellation, width, label, stars, 
   );
 });
 
-/** A symbol seen once: a single faint star, not yet a figure. */
+/** A symbol seen once, with the dream it came from. */
 const FormingEntry = memo(function FormingEntry({ symbol, line, ink, onOpen }: {
   symbol: LinkedSymbol;
   line: string;
@@ -102,15 +106,10 @@ const FormingEntry = memo(function FormingEntry({ symbol, line, ink, onOpen }: {
   return (
     <PressableScale onPress={open} accessibilityRole="button" accessibilityLabel={`${symbol.name}. ${line}`}
       testID={`atlas.forming.${symbol.linkKey}`}
-      className="min-h-[56px] flex-row items-center gap-3 rounded-[18px] border border-line px-3 py-2 opacity-80">
+      className="min-h-[56px] flex-row items-center gap-3 border-t border-line py-2">
       <SymbolMedallion symbol={symbol} size={MEDALLION} />
-      <View className="min-w-0 flex-1 gap-0.5">
-        <Text numberOfLines={1} className="text-body font-sans-medium text-ivory">{symbol.name}</Text>
-        <Text className="text-caption font-sans text-ivory-muted">{line}</Text>
-      </View>
-      <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <Svg width={14} height={14}><Path d={sparklePath(7, 7, 6)} fill={ink} opacity={0.55} /></Svg>
-      </View>
+      <Text numberOfLines={2} className="min-w-0 flex-1 text-body font-sans-medium text-ivory">{symbol.name}</Text>
+      <IconSymbol name="chevron.right" size={16} color={ink} />
     </PressableScale>
   );
 });
@@ -124,16 +123,41 @@ export const AtlasFormingBlock = memo(function AtlasFormingBlock({ forming, coun
   ink: string;
   onOpen: (linkKey: string) => void;
 }) {
-  const line = t('atlas.forming.entry');
+  const { formatDate } = useLocaleFormatting();
+  const groups = new Map<DreamAnalysis, LinkedSymbol[]>();
+  for (const { symbol } of forming) {
+    const dream = symbol.appearances[0].dream;
+    const group = groups.get(dream);
+    if (group) group.push(symbol);
+    else groups.set(dream, [symbol]);
+  }
   return (
     <View className="gap-3 pt-4" testID="atlas.forming">
       <Text accessibilityRole="header" className="text-h3 font-display-semibold text-ivory">{t('atlas.forming.title')}</Text>
       <Text className="text-body-sm font-sans text-ivory-muted" testID="atlas.forming.count">
         {t(count === 1 ? 'atlas.forming.body_one' : 'atlas.forming.body', { count: formatNumber(count) })}
       </Text>
-      {forming.map(({ symbol }) => (
-        <FormingEntry key={symbol.linkKey} symbol={symbol} line={line} ink={ink} onOpen={onOpen} />
-      ))}
+      {Array.from(groups, ([dream, symbols]) => {
+        const title = dream.title?.trim() || t('trends.nights.untitled');
+        const date = formatDate(dream.id, { day: 'numeric', month: 'short', year: 'numeric' });
+        return (
+          <View key={getDreamIdentityKey(dream)} className="rounded-[20px] border border-line bg-ink-card px-4 pb-1">
+            <PressableScale testID="atlas.first.dream" accessibilityRole="link" hitSlop={0}
+              accessibilityLabel={`${t('moon_letter.read')}, ${title}, ${date}`}
+              onPress={() => router.push({ pathname: '/journal/[id]', params: getDreamRouteParams(dream) })}
+              className="min-h-12 flex-row items-center gap-3 py-4">
+              <View className="min-w-0 flex-1 gap-1">
+                <Text className="text-caption font-sans-medium text-champagne-on">{date}</Text>
+                <Text numberOfLines={2} className="text-h3 font-display-semibold text-ivory">{title}</Text>
+              </View>
+              <IconSymbol name="arrow.right" size={16} color={ink} />
+            </PressableScale>
+            {symbols.map(symbol => (
+              <FormingEntry key={symbol.linkKey} symbol={symbol} line={`${date} · ${title}`} ink={ink} onOpen={onOpen} />
+            ))}
+          </View>
+        );
+      })}
     </View>
   );
 });
@@ -184,6 +208,12 @@ export function AtlasScreen() {
         <View style={{ width: contentWidth, alignSelf: 'center' }}>
           <AtlasFormingBlock forming={atlas.forming} count={atlas.formingCount} t={t} formatNumber={formatNumber}
             ink={ink} onOpen={openConstellation} />
+          {atlas.constellations.length === 0 ? (
+            <PressableScale testID="atlas.first.capture" accessibilityRole="button" onPress={capture}
+              className="mt-5 min-h-12 items-center justify-center self-center rounded-full border border-champagne-soft px-6">
+              <Text className="text-body font-sans-bold text-champagne-on">{t('atlas.empty.cta')}</Text>
+            </PressableScale>
+          ) : null}
         </View>
       ) : null;
     }
@@ -199,7 +229,7 @@ export function AtlasScreen() {
         })}
       </View>
     );
-  }, [atlas, cardWidth, contentWidth, factsOf, formatNumber, ink, openConstellation, reduced, t]);
+  }, [atlas, capture, cardWidth, contentWidth, factsOf, formatNumber, ink, openConstellation, reduced, t]);
 
   const listHeader = (
     <View style={{ width: contentWidth, alignSelf: 'center' }} className="gap-5 pb-5 pt-2">
@@ -209,7 +239,7 @@ export function AtlasScreen() {
         <Text testID="atlas.count" className="text-body font-sans-medium text-champagne-on">
           {t(count === 1 ? 'atlas.count_one' : 'atlas.count', { count: formatNumber(count) })}
         </Text>
-      ) : (
+      ) : atlas?.formingCount ? null : (
         <View className="items-center gap-5 px-2 pb-2 pt-8" testID="atlas.empty">
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Svg width={44} height={44}><Path d={sparklePath(22, 22, 20)} fill={ink} /></Svg>

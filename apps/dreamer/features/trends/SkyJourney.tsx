@@ -1,7 +1,12 @@
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type ViewInstance } from 'react-native';
 
+import { getDreamIdentityKey } from '@/apps/dreamer/core/dream/identity';
 import { getEmotionFamilyLabel } from '@/apps/dreamer/core/dream/labels';
+import { constellationHref } from '@/apps/dreamer/features/atlas/model';
+import { SymbolMedallion } from '@/apps/dreamer/features/journal/symbols/SymbolMedallion';
+import { getSymbolIndex, readingSymbols, type SymbolIndex } from '@/apps/dreamer/features/symbols/links';
 import { Fonts } from '@/shared/design/theme';
 import { getNoctaliaPalette } from '@/shared/design/noctaliaPalette';
 import { useTheme } from '@/shared/design/ThemeContext';
@@ -18,24 +23,49 @@ import { SkyPlanetarium } from './SkyPlanetarium';
 import { skyWorlds } from './skyWorlds';
 import { SkyPreviewOpen } from './useSkyVisible';
 
-type JourneyProps = React.ComponentProps<typeof TrendsSky> & PrintGallery;
+type JourneyProps = React.ComponentProps<typeof TrendsSky> & PrintGallery & { skyTitleInHeader?: boolean };
 type NightProps = Omit<SkyScene, 'selected' | 'select' | 'replay'> & {
   planet: number;
+  symbols: SymbolIndex;
+  arrival?: string;
   children: React.ReactNode;
 };
 
 /** The date belongs to the whole selection, including when a dream has no identified emotion. */
-function NightColumn({ planet, children, ...scene }: NightProps) {
+function NightColumn({ planet, symbols, arrival, children, ...scene }: NightProps) {
   const { stars } = scene.world;
-  const [focus, setFocus] = useState<{ id: number; replay: boolean }>();
-  const select = useCallback((id: number, replay = false) => setFocus({ id, replay }), []);
-  const selected = (stars.find(star => star.dream.id === focus?.id) ?? stars[stars.length - 1]).dream;
-  const props = { ...scene, selected, select, replay: focus?.id === selected.id && focus.replay };
+  const [focus, setFocus] = useState<{ key: string; replay: boolean }>();
+  const select = useCallback<SkyScene['select']>((dream, replay = false) => setFocus({ key: getDreamIdentityKey(dream), replay }), []);
+  const star = stars.find(star => getDreamIdentityKey(star.dream) === (focus?.key ?? arrival)) ?? stars[stars.length - 1];
+  const selected = star.dream;
+  // Follow the chosen world, otherwise surface the strongest thread in this particular reading.
+  const symbol = useMemo(() => {
+    if (!star.analyzed) return undefined;
+    const linked = readingSymbols(selected.symbols, symbols).flatMap(entry => entry.linked ? [entry.linked] : []);
+    return linked.find(entry => entry.linkKey === scene.world.id)
+      ?? linked.sort((a, b) => b.appearances.length - a.appearances.length)[0];
+  }, [scene.world.id, selected, star.analyzed, symbols]);
+  const thread = symbol && (symbol.appearances.length === 1 ? scene.t('trends.voyage.first_symbol')
+    : scene.t('trends.voyage.thread', { count: scene.formatNumber(symbol.appearances.length) }));
+  const props = { ...scene, selected, select, replay: focus?.key === getDreamIdentityKey(selected) && focus.replay };
   return (
     <>
       <View style={styles.orbit}>
         <SkyPlanetarium planet={planet} {...props} />
         {children}
+        {symbol ? (
+          <PressableScale testID="trends.voyage.atlas" accessibilityRole="link"
+            accessibilityLabel={`${symbol.name}. ${thread}`}
+            onPress={() => router.push(constellationHref(symbol.linkKey, getDreamIdentityKey(selected)))}
+            style={styles.thread}>
+            <SymbolMedallion symbol={symbol} size={38} />
+            <View style={styles.threadLabel}>
+              <Text numberOfLines={2} style={styles.symbol}>{symbol.name}</Text>
+              <Text style={styles.threadAction}>{thread}</Text>
+            </View>
+            <IconSymbol name="chevron.right" size={16} color={skyInk.gold} />
+          </PressableScale>
+        ) : null}
       </View>
       {stars.length > 1 ? <SkyPassages {...props} /> : null}
       <SkyAuroras {...props} />
@@ -43,15 +73,21 @@ function NightColumn({ planet, children, ...scene }: NightProps) {
   );
 }
 
-export function SkyJourney({ journal, language, today, printOwner, ...timeline }: JourneyProps) {
+export function SkyJourney({ journal, language, today, printOwner, skyTitleInHeader, ...timeline }: JourneyProps) {
   const { sky, lit, reduced, onScreen = true, onOpenDream, onCaptureDream,
     period, t, formatDate, formatNumber, bringIntoView } = timeline;
   const { mode } = useTheme();
   const [choice, setChoice] = useState<string>();
   const worlds = useMemo(() => skyWorlds(sky, t('trends.period.all'), id => getEmotionFamilyLabel(id, t) ?? id), [sky, t]);
-  const planet = Math.max(0, worlds.findIndex(world => world.id === choice));
+  const arrival = sky.stars[timeline.focusIndex ?? -1]?.dream;
+  const arrivalKey = arrival && getDreamIdentityKey(arrival);
+  const initialWorld = arrival && worlds.find(world => world.stars.some(star => star.dream === arrival));
+  const planet = Math.max(0, worlds.findIndex(world => world.id === (choice ?? initialWorld?.id)));
+  const symbols = useMemo(() => getSymbolIndex(journal, language), [journal, language]);
   const world = worlds[planet];
-  const [chart, setChart] = useState(Boolean(timeline.firstNights || (timeline.focusIndex ?? -1) >= 0));
+  // “See my star” should land on the star itself. Keep this order while changing periods.
+  const [mapFirst] = useState(Boolean(timeline.firstDream || arrival));
+  const [chart, setChart] = useState(Boolean(timeline.firstNights || mapFirst));
   const [print, setPrint] = useState(false);
   const covered = React.useContext(SkyPreviewOpen);
   const moving = lit && onScreen && !covered && !reduced;
@@ -68,17 +104,31 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
     lastPrint.current = print;
     if (fold.current) bringIntoView?.(fold.current, () => {});
   }, [bringIntoView, print]);
+  const map = hasStars && chart ? <TrendsSky {...timeline} onScreen={onScreen && !covered} /> : null;
+  const toggle = hasStars ? (
+    <PressableScale accessibilityRole="button" accessibilityState={{ expanded: chart }}
+      testID="trends.voyage.map" onPress={() => setChart(value => !value)}
+      className="min-h-[44px] flex-row items-center gap-1 self-center">
+      <Text className="text-body-sm font-sans-medium text-champagne-on">{t(chart ? 'trends.voyage.hide_map' : 'trends.voyage.map')}</Text>
+      <IconSymbol name={chart ? 'chevron.up' : 'chevron.down'} size={14} color={skyInk.ochre} />
+    </PressableScale>
+  ) : null;
   return (
     <View testID="trends.section.sky" className="gap-3">
+      {mapFirst ? <>{map}{toggle}</> : null}
       <View style={[styles.column, { backgroundColor: mode === 'dark' ? skyInk.blue : getNoctaliaPalette(mode).raised }]}>
         {hasStars ? (
           <View testID="trends.voyage">
             <View style={styles.header} testID="trends.voyage.heading">
               <Text style={skyType.kicker}>{period}</Text>
-              <Text style={skyType.title} accessibilityRole="header">{t('trends.section.sky')}</Text>
+              {skyTitleInHeader ? null : <Text style={skyType.title} accessibilityRole="header">{t('trends.section.sky')}</Text>}
+              <Text style={skyType.caption}>
+                {t(reduced || world.stars.length === 1 ? 'trends.voyage.date_hint' : 'trends.voyage.orbit_hint')}
+              </Text>
             </View>
             {!lit ? <View style={styles.placeholder} /> : (
-              <NightColumn key={`${sky.start}:${sky.end}:${world.id}`} world={world} planet={planet} {...props}>
+              <NightColumn key={`${sky.start}:${sky.end}:${world.id}:${arrivalKey}`} world={world}
+                planet={planet} symbols={symbols} arrival={arrivalKey} {...props}>
                 {worlds.length > 1 ? (
                   <View style={styles.choices}>
                     {worlds.map((option, i) => (
@@ -117,14 +167,7 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
         </View>
       </View>
       <View className="flex-row flex-wrap items-center justify-center gap-x-5">
-        {hasStars ? (
-          <PressableScale accessibilityRole="button" accessibilityState={{ expanded: chart }}
-            testID="trends.voyage.map" onPress={() => setChart(value => !value)}
-            className="min-h-[44px] flex-row items-center gap-1">
-            <Text className="text-body-sm font-sans-medium text-champagne-on">{t('trends.voyage.map')}</Text>
-            <IconSymbol name={chart ? 'chevron.up' : 'chevron.down'} size={14} color={skyInk.ochre} />
-          </PressableScale>
-        ) : null}
+        {mapFirst ? null : toggle}
         {(!hasStars || !chart) && !sky.todayNoted ? (
           <PressableScale accessibilityRole="button" accessibilityLabel={t('trends.sky.legend.next_label')}
             testID="trends.voyage.capture" onPress={onCaptureDream} className="min-h-[44px] justify-center">
@@ -132,7 +175,7 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
           </PressableScale>
         ) : null}
       </View>
-      {hasStars && chart ? <TrendsSky {...timeline} onScreen={onScreen && !covered} /> : null}
+      {mapFirst ? null : map}
     </View>
   );
 }
@@ -140,6 +183,11 @@ export function SkyJourney({ journal, language, today, printOwner, ...timeline }
 const styles = StyleSheet.create({
   column: { borderRadius: 24, overflow: 'hidden', alignSelf: 'center', width: '100%', maxWidth: 520 },
   orbit: { backgroundColor: skyInk.blue, paddingBottom: 10 },
+  thread: { marginHorizontal: 16, marginTop: 10, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1,
+    borderRadius: 16, borderColor: skyInk.rule, flexDirection: 'row', gap: 12, alignItems: 'center' },
+  threadLabel: { flex: 1, gap: 2 },
+  symbol: { color: skyInk.ivory, fontFamily: Fonts.fraunces.medium, fontSize: 17, lineHeight: 22 },
+  threadAction: { ...skyType.hint, textAlign: 'left' },
   header: { backgroundColor: skyInk.blue, paddingHorizontal: 14, gap: 5, paddingTop: 20, paddingBottom: 8 },
   fold: { marginHorizontal: 14, marginVertical: 14, gap: 8 },
   cover: { padding: 12, flexDirection: 'row', gap: 12, alignItems: 'center', borderRadius: 18, backgroundColor: skyInk.paper },
