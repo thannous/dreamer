@@ -194,6 +194,13 @@ test('Meditation release plays a bundled session, seeks exactly fifteen seconds 
     await app.screenshot('release-player-after-background');
     await screen.getByTestId('btn.player.close', { visible: true }).tap();
     await expect(screen.getByTestId('screen.session', { visible: true })).toBeVisible();
+    // Let the artwork fade in and verify the mini-player still advances.
+    const remaining = screen.getByTestId('mini.remaining', { visible: true });
+    await expect(remaining).toHaveText(/\d+:\d{2}/);
+    for (let tick = 0; tick < 2; tick++) {
+      const previous = await remaining.textContent();
+      await expect(remaining).not.toHaveText(previous ?? '');
+    }
     await app.screenshot('release-session-after-background');
   }
 });
