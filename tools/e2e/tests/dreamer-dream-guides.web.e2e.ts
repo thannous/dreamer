@@ -1,6 +1,6 @@
 // Historical exact UI assertions executed under the guarded TesterArmy engine.
 import type { Locator, Page } from 'playwright/test';
-import { createParityTest, expect, leaveOnboarding } from '../web-parity-fixtures';
+import { createParityTest, expect, leaveOnboarding, signInFromToday } from '../web-parity-fixtures';
 import { getFilmCopy } from '../../../apps/dreamer/features/guides/films/copy';
 import { PRACTICAL_DREAM_GUIDES } from '../../../data/practicalDreamGuides';
 import curation from '../../../docs-src/static/data/curation-pages.json';
@@ -145,34 +145,76 @@ test('guides follow the system preference and keep explicit appearance choices',
   await expect(screen).toHaveCSS('background-color', 'rgb(240, 228, 212)');
 });
 
-test('dream films can be closed and the full recall transcript leads to capture', async ({ page }) => {
+test('dream films can be closed and the full recall transcript leads to capture', async ({ page }, testInfo) => {
   await openGuides(page, 'dark');
   const guidesScreen = page.getByTestId('screen.dreamGuides');
-  for (const id of ['memory', 'meaning', 'patterns']) {
-    await expect(guidesScreen.getByTestId(`film.open.${id}`)).toBeVisible();
+  const copy = getFilmCopy('fr');
+  for (const id of ['memory', 'meaning', 'patterns'] as const) {
+    const film = guidesScreen.getByTestId(`film.open.${id}`);
+    await expect(film).toBeVisible();
+    await expectCompleteText(film.getByText(copy.films[id].question, { exact: true }), film);
   }
 
+  await guidesScreen.getByTestId('film.open.patterns').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('film-questions.png') });
   const close = page.getByTestId('film.close');
   await guidesScreen.getByTestId('film.open.meaning').click();
   await close.click();
   await expect(close).toBeHidden();
   await expect(page).toHaveURL(/\/dream-guides$/);
 
-  const copy = getFilmCopy('fr');
   await guidesScreen.getByTestId('film.open.memory').click();
+  const action = page.getByTestId('film.action');
+  await expect(action).toHaveAccessibleName(copy.films.memory.action);
   // Wait for either outcome of WebGL startup. The text button can disappear
   // during loading when the player opens the transcript automatically.
   const ready = page.getByTestId('film.toggle').and(page.getByRole('button', { disabled: false }));
   const fallback = page.getByText(copy.still, { exact: true });
   await expect(ready.or(fallback)).toBeVisible({ timeout: 30_000 });
-  if (await ready.isVisible()) await page.getByTestId('film.transcript').click();
+  if (await ready.isVisible()) {
+    await page.screenshot({ path: testInfo.outputPath('film-player.png') });
+    await page.getByTestId('film.transcript').click();
+  }
   for (const cue of copy.films.memory.cues) {
     await expect(page.getByText(cue, { exact: true })).toBeVisible();
   }
-  const action = page.getByTestId('film.action');
   await expect(action).toHaveAccessibleName(copy.films.memory.action);
   await action.click();
   await expect(close).toBeHidden();
   await expect(page).toHaveURL(/\/recording(?:\?|$)/);
   await expect(page.getByTestId('screen.recording').filter({ visible: true })).toBeVisible();
+  const input = page.getByPlaceholder(copy.captureHints.memory);
+  await expect(input).toBeVisible();
+  await expect(input).toHaveValue('');
+});
+
+test('dream films offer the water guide immediately, without requiring playback', async ({ page }) => {
+  await openGuides(page, 'light');
+  await page.getByTestId('film.open.meaning').click();
+  const action = page.getByTestId('film.action');
+  await expect(action).toHaveAccessibleName(getFilmCopy('fr').films.meaning.action);
+  await action.click();
+  await expect(page).toHaveURL(/\/dream-guide\/water-dream-symbols$/);
+  await expect(page.getByTestId('film.close')).toBeHidden();
+});
+
+test('dream films compare the latest two mock stories only after an explicit tap', async ({ page }) => {
+  await page.goto('/');
+  await leaveOnboarding(page);
+  await page.getByTestId('btn.recording.home').or(page.getByTestId('tab.home')).filter({ visible: true }).click();
+  await signInFromToday(page, 'existing');
+  await page.getByRole('tab', { name: 'Explorer', exact: true }).click();
+  await page.getByTestId('btn.explorer.guides').click();
+  await page.getByTestId('film.open.patterns').click();
+  const comparison = page.getByTestId('film.comparison');
+  const copy = getFilmCopy('fr');
+  const action = page.getByTestId('film.action');
+  await expect(action).toHaveAccessibleName(copy.films.patterns.action);
+  await expect(comparison).toHaveCount(0);
+  await action.click();
+  await expect(comparison).toContainText(copy.compare);
+  await expect(comparison).toContainText('The Infinite Library');
+  await expect(comparison).toContainText('Ocean of Stars');
+  await expect(comparison).not.toContainText('The Shadowy Pursuer');
+  await expect(action).toHaveAccessibleName(copy.openJournal);
 });

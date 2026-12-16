@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, ActivityIndicator, Platform, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions,
+  AccessibilityInfo, ActivityIndicator, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions,
 } from 'react-native';
 import Animated, {
   cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming,
@@ -14,6 +14,7 @@ import { IconSymbol } from '@/shared/ui/icon-symbol';
 import { PressableScale } from '@/shared/ui/motion/PressableScale';
 
 import type { FilmCopy, FilmId } from './copy';
+import { DreamComparison } from './DreamComparison';
 import DreamScene from './DreamScene';
 import { CUE_MS, useFilmPlayback } from './useFilmPlayback';
 
@@ -42,7 +43,7 @@ function useFilmScreenReader() {
   return reader;
 }
 
-function CueProgress({ cue, offsetMs, rolling }: { cue: number; offsetMs: number; rolling: boolean }) {
+function CueProgress({ label, cue, offsetMs, rolling }: { label: string; cue: number; offsetMs: number; rolling: boolean }) {
   const fraction = offsetMs / CUE_MS - cue;
   const fill = useSharedValue(fraction);
   useEffect(() => {
@@ -54,7 +55,7 @@ function CueProgress({ cue, offsetMs, rolling }: { cue: number; offsetMs: number
 
   return (
     <View style={styles.timeline} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Text style={styles.time}>0{cue + 1} / 04</Text>
+      <Text style={styles.time}>{label} {cue + 1}/4</Text>
       <View style={styles.segments}>
         {[0, 1, 2, 3].map(index => (
           <View key={index} style={[styles.track, index < cue && styles.complete, index === cue && styles.current]}>
@@ -72,14 +73,17 @@ type Props = { id: FilmId; copy: FilmCopy; nextDream: boolean; onClose: () => vo
 export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
   const { title, cues: script } = copy.films[id];
   const cues = nextDream ? [...script.slice(0, 3), copy.nextDream] : script;
-  const action = nextDream ? copy.films.memory.action : copy.films[id].action;
   const [scene, setScene] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [transcript, setTranscript] = useState(false);
+  const [panel, setPanel] = useState<'film' | 'transcript' | 'compare'>('film');
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const reader = useFilmScreenReader();
   const reduced = useReducedMotion() || reader === true;
   const ready = scene === 'ready' && reader !== null;
-  const reading = transcript || scene === 'failed';
+  const canCompare = id === 'patterns' && !nextDream;
+  const comparing = panel === 'compare' && canCompare;
+  const reading = panel !== 'film' || scene === 'failed';
+  const backToFilm = reading && scene !== 'failed';
+  const action = comparing ? copy.openJournal : nextDream ? copy.films.memory.action : copy.films[id].action;
   const { playing, ended, cue, offsetMs, toggle, seek, pause } = useFilmPlayback(ready, reduced);
   const last = cue === cues.length - 1;
   const onReady = useCallback(async () => {
@@ -94,10 +98,19 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
     return () => clearTimeout(timeout);
   }, [scene]);
 
-  const switchMode = () => {
+  const switchMode = (mode: typeof panel) => {
     pause();
-    setTranscript(!transcript);
+    setPanel(mode);
     scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+
+  const actOnFilm = () => {
+    if (canCompare && !comparing) {
+      switchMode('compare');
+    } else {
+      pause();
+      onAction();
+    }
   };
 
   const insets = useSafeAreaInsets();
@@ -114,7 +127,7 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
       accessibilityViewIsModal onAccessibilityEscape={onClose}>
       {Platform.OS !== 'web' && <StatusBar barStyle="light-content" />}
       <View style={[styles.header, { width: measure }]}>
-        <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+        <Text accessibilityRole="header" style={styles.title}>{comparing ? copy.films.patterns.action : title}</Text>
         <PressableScale accessibilityRole="button" accessibilityLabel={copy.close} testID="film.close"
           onPress={onClose} style={styles.close}>
           <IconSymbol name="xmark" color={PAPER} size={21} />
@@ -127,10 +140,13 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
           {/* Preserve the WebGL context when switching to the transcript. */}
           {scene !== 'failed' && (
             <View style={[styles.stage, { width: sceneWidth, height: sceneHeight }, reading && styles.hidden]}
-              pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              pointerEvents={reading ? 'none' : 'auto'} accessible={false}
+              accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <DreamScene film={id} playing={playing} offsetMs={offsetMs} onReady={onReady} onFailure={onFailure} dom={DOM} />
               <LinearGradient style={StyleSheet.absoluteFill} colors={[NIGHT, '#06081700', '#06081700', NIGHT]}
                 locations={[0, 0.1, 0.84, 1]} />
+              {ready && !reading && <Pressable testID="film.scene" style={StyleSheet.absoluteFill}
+                accessible={false} focusable={false} onPress={toggle} />}
               {scene === 'loading' && (
                 <View style={[StyleSheet.absoluteFill, styles.loading]}>
                   {!reduced && <ActivityIndicator color={GOLD} />}
@@ -139,7 +155,7 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
             </View>
           )}
           <View style={[styles.details, !reading && styles.controls, wide && !reading && styles.side]}>
-            {reading ? (
+            {comparing ? <DreamComparison prompt={copy.compare} /> : reading ? (
               <View style={styles.reading}>
                 {scene === 'failed' && <Text accessibilityLiveRegion="polite" style={styles.notice}>{copy.still}</Text>}
                 {cues.map((line, index) => (
@@ -154,7 +170,7 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
                 <View style={styles.caption}>
                   <Text accessibilityLiveRegion="polite" style={styles.subtitle}>{cues[cue]}</Text>
                 </View>
-                <CueProgress cue={cue} offsetMs={offsetMs} rolling={playing && !reduced} />
+                <CueProgress label={copy.scene} cue={cue} offsetMs={offsetMs} rolling={playing && !reduced} />
                 <View style={styles.transport}>
                   <PressableScale accessibilityRole="button" accessibilityLabel={copy.previous} testID="film.previous"
                     disabled={cue === 0} onPress={() => seek(cue - 1)} style={styles.step}>
@@ -172,18 +188,17 @@ export function FilmPlayer({ id, copy, nextDream, onClose, onAction }: Props) {
                 </View>
               </>
             )}
-            {scene !== 'failed' && (
-              <PressableScale accessibilityRole="button" testID="film.transcript" onPress={switchMode}
-                accessibilityLabel={reading ? copy.watch : copy.transcript} hitSlop={0} style={styles.mode}>
-                <IconSymbol name={reading ? 'play.fill' : 'book'} size={18} color={GOLD} />
-                <Text style={styles.modeText}>{reading ? copy.watch : copy.transcript}</Text>
-              </PressableScale>
-            )}
-            {(reading || last) && (
-              <PressableScale accessibilityRole="button" accessibilityLabel={action} testID="film.action"
-                onPress={() => { pause(); onAction(); }} hitSlop={0} style={styles.action}>
-                <Text style={styles.actionText}>{action}</Text>
-                <IconSymbol name="arrow.right" color={NIGHT} size={21} />
+            <PressableScale accessibilityRole="button" accessibilityLabel={action} testID="film.action"
+              onPress={actOnFilm} hitSlop={0} style={styles.action}>
+              <Text style={styles.actionText}>{action}</Text>
+              <IconSymbol name="arrow.right" color={NIGHT} size={21} />
+            </PressableScale>
+            {(scene !== 'failed' || comparing) && (
+              <PressableScale accessibilityRole="button" testID="film.transcript"
+                onPress={() => switchMode(backToFilm ? 'film' : 'transcript')}
+                hitSlop={0} style={styles.mode}>
+                <IconSymbol name={backToFilm ? 'play.fill' : 'book'} size={18} color={GOLD} />
+                <Text style={styles.modeText}>{backToFilm ? copy.watch : copy.transcript}</Text>
               </PressableScale>
             )}
           </View>
@@ -209,7 +224,6 @@ const styles = StyleSheet.create({
   loading: { backgroundColor: NIGHT, justifyContent: 'center', alignItems: 'center' },
   hidden: { position: 'absolute', opacity: 0 },
   details: { alignSelf: 'center', width: '100%', maxWidth: 540, paddingHorizontal: 24 },
-  // Keep the controls in place when the action appears under the fourth caption.
   controls: { minHeight: 334 },
   side: { flex: 1 },
   caption: { minHeight: 96, justifyContent: 'center', paddingVertical: 6 },

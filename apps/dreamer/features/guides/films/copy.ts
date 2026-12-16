@@ -4,7 +4,11 @@ export type FilmId = 'memory' | 'meaning' | 'patterns';
 
 export type FilmCopy = {
   section: string;
+  scene: string;
   nextDream: string;
+  captureHints: Record<'memory' | 'patterns', string>;
+  compare: string;
+  openJournal: string;
   play: string;
   pause: string;
   replay: string;
@@ -16,6 +20,7 @@ export type FilmCopy = {
   still: string;
   films: Record<FilmId, {
     title: string;
+    question: string;
     cues: [string, string, string, string];
     action: string;
   }>;
@@ -23,7 +28,14 @@ export type FilmCopy = {
 
 const FILM_COPY: Record<DreamGuideLanguage, FilmCopy> = {
   fr: {
+    scene: 'Scène',
     nextDream: 'Au prochain réveil, note ce qui te semble familier.',
+    captureHints: {
+      memory: 'Un lieu, un mot, une sensation… Que te reste-t-il du rêve ?',
+      patterns: 'Quel détail de ce rêve te semble familier ?',
+    },
+    compare: 'Un détail revient-il ? As-tu ressenti la même chose les deux fois ?',
+    openJournal: 'Ouvrir mon journal',
     section: 'Trois films sur les rêves',
     play: 'Lire',
     pause: 'Mettre en pause',
@@ -37,38 +49,48 @@ const FILM_COPY: Record<DreamGuideLanguage, FilmCopy> = {
     films: {
       memory: {
         title: 'Un rêve qui s’efface',
+        question: 'Comment retenir un rêve au réveil ?',
         cues: [
-          'Au réveil, l’image du rêve s’efface dans la brume.',
+          'Au réveil, le phare disparaît dans la brume.',
           'Il te reste trois mots. Phare, mer, calme.',
           'Note le premier détail qui te revient.',
-          'Si d’autres images reviennent, ajoute-les plus tard.',
+          'Tu pourras compléter ton récit plus tard.',
         ],
         action: 'Noter un détail',
       },
       meaning: {
         title: 'Les deux visages de la mer',
+        question: 'Que signifie l’eau dans mes rêves ?',
         cues: [
           'La mer est calme. Tu te laisses porter.',
           'La tempête éclate. Les vagues te font peur.',
-          'Une même image peut éveiller des émotions différentes.',
+          'Pour comprendre une image, pars de ton émotion.',
           'Quel souvenir cette mer réveille-t-elle en toi ?',
         ],
         action: 'Explorer les rêves d’eau',
       },
       patterns: {
         title: 'Le phare qui revient',
+        question: 'Qu’est-ce qui revient dans mes rêves ?',
         cues: [
           'Une nuit, le phare est loin. Tu crains de te perdre.',
           'Une autre nuit, sa lumière toute proche te rassure.',
-          'Le même phare relie ces deux rêves. Ton émotion change.',
-          'Relis deux de tes rêves. Qu’est-ce qui a changé ?',
+          'Le phare revient. La peur laisse place au calme.',
+          'Relis deux rêves. Un lieu ou un objet revient-il ?',
         ],
-        action: 'Relire mon journal',
+        action: 'Comparer mes deux derniers rêves',
       },
     },
   },
   en: {
+    scene: 'Scene',
     nextDream: 'Next time you wake, write down what feels familiar.',
+    captureHints: {
+      memory: 'A place, a word, a feeling… What do you remember?',
+      patterns: 'What detail in this dream feels familiar?',
+    },
+    compare: 'Does a detail come up again? Did you feel the same way both times?',
+    openJournal: 'Open my journal',
     section: 'Three films about dreams',
     play: 'Play',
     pause: 'Pause',
@@ -82,38 +104,48 @@ const FILM_COPY: Record<DreamGuideLanguage, FilmCopy> = {
     films: {
       memory: {
         title: 'A fading dream',
+        question: 'How can I remember a dream when I wake up?',
         cues: [
-          'As you wake, the dream fades into the mist.',
+          'As you wake, the lighthouse fades into the mist.',
           'Three words linger. Lighthouse, sea, calm.',
           'Write down the first detail that comes to mind.',
-          'If more images come back, add them later.',
+          'You can fill in the rest later.',
         ],
         action: 'Write down a detail',
       },
       meaning: {
         title: 'Two sides of the sea',
+        question: 'What does water mean in my dreams?',
         cues: [
           'The sea is calm. You let yourself float.',
           'A storm breaks. The waves frighten you.',
-          'The same image can stir different feelings.',
+          'To explore an image, start with how you felt.',
           'What memory does this sea bring back for you?',
         ],
         action: 'Explore dreams about water',
       },
       patterns: {
         title: 'The lighthouse returns',
+        question: 'What keeps coming up in my dreams?',
         cues: [
           'One night, the lighthouse is far away. You fear getting lost.',
           'Another night, its light is close and you feel safe.',
-          'The same lighthouse connects both dreams. Your feelings change.',
-          'Read two of your dreams again. What changed?',
+          'The lighthouse is back. Fear has given way to calm.',
+          'Read two dreams again. Do they share a place or an object?',
         ],
-        action: 'Reread my journal',
+        action: 'Compare my last two dreams',
       },
     },
   },
   es: {
+    scene: 'Escena',
     nextDream: 'Al despertar, anota lo que te resulte familiar.',
+    captureHints: {
+      memory: 'Un lugar, una palabra, una sensación… ¿Qué recuerdas del sueño?',
+      patterns: '¿Qué detalle de este sueño te resulta familiar?',
+    },
+    compare: '¿Se repite algún detalle? ¿Sentiste lo mismo las dos veces?',
+    openJournal: 'Abrir mi diario',
     section: 'Tres cortos sobre los sueños',
     play: 'Reproducir',
     pause: 'Pausar',
@@ -127,38 +159,48 @@ const FILM_COPY: Record<DreamGuideLanguage, FilmCopy> = {
     films: {
       memory: {
         title: 'Un sueño que se desvanece',
+        question: '¿Cómo recordar un sueño al despertar?',
         cues: [
-          'Al despertar, el sueño se desvanece entre la niebla.',
+          'Al despertar, el faro se pierde entre la niebla.',
           'Te quedan tres palabras. Faro, mar, calma.',
           'Anota el primer detalle que recuerdes.',
-          'Si vuelves a recordar otras imágenes, añádelas más tarde.',
+          'Puedes completar el relato más tarde.',
         ],
         action: 'Anotar un detalle',
       },
       meaning: {
         title: 'Las dos caras del mar',
+        question: '¿Qué significa el agua en mis sueños?',
         cues: [
           'El mar está en calma. Te dejas llevar.',
           'Estalla la tormenta. Las olas te dan miedo.',
-          'Una misma imagen puede despertar emociones distintas.',
+          'Para entender una imagen, empieza por lo que sentiste.',
           'Y a ti, ¿qué recuerdo te trae este mar?',
         ],
         action: 'Explorar los sueños con agua',
       },
       patterns: {
         title: 'El faro que vuelve',
+        question: '¿Qué se repite en mis sueños?',
         cues: [
           'Una noche, el faro está lejos. Temes perderte.',
           'Otra noche, su luz está cerca y te tranquiliza.',
-          'El mismo faro une los dos sueños. Cambia lo que sientes.',
-          'Vuelve a leer dos de tus sueños. ¿Qué ha cambiado?',
+          'El faro vuelve. El miedo da paso a la calma.',
+          'Relee dos sueños. ¿Se repite algún lugar u objeto?',
         ],
-        action: 'Releer mi diario',
+        action: 'Comparar mis dos últimos sueños',
       },
     },
   },
   de: {
+    scene: 'Szene',
     nextDream: 'Notiere beim nächsten Aufwachen, was dir vertraut vorkommt.',
+    captureHints: {
+      memory: 'Ein Ort, ein Wort, ein Gefühl… Was ist dir vom Traum geblieben?',
+      patterns: 'Welches Detail in diesem Traum kommt dir vertraut vor?',
+    },
+    compare: 'Wiederholt sich ein Detail? Hast du dich beide Male gleich gefühlt?',
+    openJournal: 'Mein Tagebuch öffnen',
     section: 'Drei Filme über Träume',
     play: 'Abspielen',
     pause: 'Pausieren',
@@ -172,38 +214,48 @@ const FILM_COPY: Record<DreamGuideLanguage, FilmCopy> = {
     films: {
       memory: {
         title: 'Ein Traum verblasst',
+        question: 'Wie merke ich mir einen Traum beim Aufwachen?',
         cues: [
-          'Beim Aufwachen verschwindet dein Traum im Nebel.',
+          'Beim Aufwachen verschwindet der Leuchtturm im Nebel.',
           'Drei Worte bleiben. Leuchtturm, Meer, Ruhe.',
           'Schreib das erste Detail auf, das dir einfällt.',
-          'Wenn weitere Bilder auftauchen, ergänze sie später.',
+          'Den Rest kannst du später ergänzen.',
         ],
         action: 'Ein Detail notieren',
       },
       meaning: {
         title: 'Zwei Seiten des Meeres',
+        question: 'Was bedeutet Wasser in meinen Träumen?',
         cues: [
           'Das Meer ist ruhig. Du lässt dich treiben.',
           'Ein Sturm zieht auf. Die Wellen machen dir Angst.',
-          'Dasselbe Bild kann verschiedene Gefühle wecken.',
+          'Überlege zuerst, wie du dich bei diesem Bild gefühlt hast.',
           'Welche Erinnerung weckt dieses Meer in dir?',
         ],
         action: 'Träume über Wasser erkunden',
       },
       patterns: {
         title: 'Der Leuchtturm kehrt zurück',
+        question: 'Was wiederholt sich in meinen Träumen?',
         cues: [
           'Der Leuchtturm ist fern. Du hast Angst, dich zu verirren.',
           'In einer anderen Nacht ist sein Licht nah und beruhigt dich.',
-          'Der Leuchtturm bleibt derselbe. Dein Gefühl ändert sich.',
-          'Lies zwei deiner Träume noch einmal. Was hat sich verändert?',
+          'Der Leuchtturm ist wieder da. Die Angst weicht der Ruhe.',
+          'Lies zwei Träume. Kommt ein Ort oder Gegenstand in beiden vor?',
         ],
-        action: 'Mein Tagebuch lesen',
+        action: 'Letzte zwei Träume vergleichen',
       },
     },
   },
   it: {
+    scene: 'Scena',
     nextDream: 'Al prossimo risveglio, annota ciò che ti sembra familiare.',
+    captureHints: {
+      memory: 'Un luogo, una parola, una sensazione… Cosa ricordi del sogno?',
+      patterns: 'Quale dettaglio di questo sogno ti sembra familiare?',
+    },
+    compare: 'Un dettaglio si ripete? Hai provato la stessa emozione entrambe le volte?',
+    openJournal: 'Apri il diario',
     section: 'Tre corti sui sogni',
     play: 'Riproduci',
     pause: 'Metti in pausa',
@@ -217,38 +269,48 @@ const FILM_COPY: Record<DreamGuideLanguage, FilmCopy> = {
     films: {
       memory: {
         title: 'Un sogno che svanisce',
+        question: 'Come ricordare un sogno al risveglio?',
         cues: [
-          'Al risveglio, il sogno svanisce nella nebbia.',
+          'Al risveglio, il faro svanisce nella nebbia.',
           'Ti restano tre parole. Faro, mare, calma.',
           'Annota il primo dettaglio che ti torna in mente.',
-          'Se riaffiorano altre immagini, aggiungile più tardi.',
+          'Puoi completare il racconto più tardi.',
         ],
         action: 'Annota un dettaglio',
       },
       meaning: {
         title: 'I due volti del mare',
+        question: 'Che cosa significa l’acqua nei miei sogni?',
         cues: [
           'Il mare è calmo. Ti lasci cullare.',
           'Scoppia la tempesta. Le onde ti fanno paura.',
-          'La stessa immagine può suscitare emozioni diverse.',
+          'Per capire un’immagine, parti da ciò che hai provato.',
           'E a te, quale ricordo fa riaffiorare questo mare?',
         ],
         action: 'Esplora i sogni sull’acqua',
       },
       patterns: {
         title: 'Il faro che ritorna',
+        question: 'Cosa si ripete nei miei sogni?',
         cues: [
           'Una notte, il faro è lontano. Hai paura di perderti.',
           'Un’altra notte, la sua luce è vicina e ti rassicura.',
-          'Lo stesso faro unisce i due sogni. Cambia ciò che provi.',
-          'Rileggi due dei tuoi sogni. Che cosa è cambiato?',
+          'Il faro ritorna. La paura lascia spazio alla calma.',
+          'Rileggi due sogni. Ritrovi lo stesso luogo o oggetto?',
         ],
-        action: 'Rileggi il diario',
+        action: 'Confronta gli ultimi due sogni',
       },
     },
   },
   pt: {
+    scene: 'Cena',
     nextDream: 'Na próxima vez que acordar, anote o que parece familiar.',
+    captureHints: {
+      memory: 'Um lugar, uma palavra, uma sensação… Do que você se lembra?',
+      patterns: 'Que detalhe desse sonho parece familiar?',
+    },
+    compare: 'Algum detalhe se repete? Você sentiu a mesma coisa nas duas vezes?',
+    openJournal: 'Abrir meu diário',
     section: 'Três curtas sobre sonhos',
     play: 'Reproduzir',
     pause: 'Pausar',
@@ -262,33 +324,36 @@ const FILM_COPY: Record<DreamGuideLanguage, FilmCopy> = {
     films: {
       memory: {
         title: 'Um sonho que se apaga',
+        question: 'Como lembrar de um sonho ao acordar?',
         cues: [
-          'Ao acordar, o sonho se desfaz na neblina.',
+          'Ao acordar, o farol desaparece na neblina.',
           'Sobram três palavras. Farol, mar, calma.',
           'Anote o primeiro detalhe que vier à mente.',
-          'Se outras imagens voltarem, anote cada uma mais tarde.',
+          'Você pode completar o relato mais tarde.',
         ],
         action: 'Anotar um detalhe',
       },
       meaning: {
         title: 'As duas faces do mar',
+        question: 'O que a água significa nos meus sonhos?',
         cues: [
           'O mar está calmo. Você se deixa levar.',
           'Começa uma tempestade. As ondas dão medo.',
-          'A mesma imagem pode despertar emoções diferentes.',
+          'Para entender uma imagem, comece pelo que você sentiu.',
           'E você, que lembrança esse mar traz à sua mente?',
         ],
         action: 'Explorar sonhos com água',
       },
       patterns: {
         title: 'O farol que volta',
+        question: 'O que se repete nos meus sonhos?',
         cues: [
           'Numa noite, o farol está longe. Você tem medo de se perder.',
           'Em outra noite, a luz dele está perto e traz alívio.',
-          'O mesmo farol liga os dois sonhos. O que você sente muda.',
-          'Releia dois dos seus sonhos. O que mudou?',
+          'O farol volta. O medo dá lugar à calma.',
+          'Releia dois sonhos. Algum lugar ou objeto se repete?',
         ],
-        action: 'Reler meu diário',
+        action: 'Comparar meus dois últimos sonhos',
       },
     },
   },

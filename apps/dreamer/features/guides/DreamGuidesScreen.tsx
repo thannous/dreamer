@@ -128,7 +128,7 @@ export function DreamGuidesScreen() {
               <Text accessibilityRole="alert" style={[styles.dictionaryBody, { color: noctalia.text.secondary }]}>{readingCopy.pending}</Text>
               <Pressable accessibilityRole="button" onPress={() => { void retryGuideReading(reading.scope); }} style={styles.readingAction}><Text style={{ color: noctalia.accent.text }}>{readingCopy.retry}</Text></Pressable>
             </View> : null}
-            {dreamFilmsAvailable() && <DreamFilms language={language} />}
+            {dreamFilmsAvailable() && <DreamFilms key={reading.scope} language={language} />}
             <View>
               <Text accessibilityRole="header" style={[styles.sectionLabel, { color: noctalia.accent.text }]}>
                 {copy.practicalLabel}
