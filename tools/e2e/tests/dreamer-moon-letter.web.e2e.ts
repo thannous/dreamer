@@ -67,10 +67,10 @@ test('a Plus account opens the whole full moon letter from Today, then an earlie
   const entry = pages.getByTestId('moon.dreams.open');
   const last = await entry.textContent();
   if (!last) throw new Error('The cycle is missing its last dream');
-  await pages.getByTestId('moon.dreams.previous').click();
+  await pages.getByRole('button', { name: 'Previous dream' }).click();
   await expect(entry).not.toHaveText(last);
   await info.attach('cycle-dreams', { body: await page.screenshot(), contentType: 'image/png' });
-  await pages.getByTestId('moon.dreams.next').click();
+  await pages.getByRole('button', { name: 'Next dream' }).click();
   await expect(entry).toHaveText(last);
   await expect(letter.getByTestId('moon.reply.input')).toHaveValue('I will remember the light.');
   await letter.getByTestId('moon.reply.save').click();
